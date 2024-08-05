@@ -57,6 +57,7 @@ void DoubleSpinBox::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_SingleStep = attri->getAttriValue("singleStep").toDouble();
     m_currentValue = attri->getAttriValue("currentValue").toDouble();
+    m_digit = attri->getAttriValue("Mdigit").toInt();
 
 
     ui->doubleSpinBox->setSingleStep(m_SingleStep);
@@ -71,6 +72,33 @@ void DoubleSpinBox::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("currentValue",m_currentValue);
     attri->setAttribute("singleStep",m_SingleStep);
+    attri->setAttribute("Mdigit",m_digit);
+}
+
+int DoubleSpinBox::getDecimalPlaces(double factor) const
+{
+    // 将 double 转换为字符串
+    std::ostringstream out;
+    out << std::setprecision(16) << factor; // 设定精度为16位
+    std::string factorStr = out.str();
+
+    // 找到小数点的位置
+    size_t decimalPos = factorStr.find('.');
+    if (decimalPos == std::string::npos) {
+        // 如果没有小数点，返回 0
+        return 0;
+    }
+
+    // 计算小数点后面的位数
+    size_t decimalPlaces = factorStr.length() - decimalPos - 1;
+
+    // 去掉末尾的零
+    while (factorStr.back() == '0') {
+        factorStr.pop_back();
+        decimalPlaces--;
+    }
+
+    return decimalPlaces;
 }
 
 void DoubleSpinBox::setSingleStep(double SingleStep)
@@ -116,7 +144,8 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         else
         {
             m_SingleStep = 0.1;
-            m_digit = 2;
+            auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
+            m_digit = factorDecimalPlaces;
         }
         editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble(tr("Single Step"),m_SingleStep,m_SingleStep);
@@ -133,6 +162,11 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 void DoubleSpinBox::customInstallFilter(bool install)
 {
     Q_UNUSED(install)
+}
+
+void DoubleSpinBox::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
 }
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
@@ -161,10 +195,6 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
 
     if(!m_sig.m_sigName.isEmpty())
     {
-        ui->doubleSpinBox->setSuffix(m_sig.m_unit);
-        ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
-        ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
-        ui->doubleSpinBox->setValue(m_sig.defaultValue);
 
         if(m_sig.type == signalType::signalDiscrete)
         {
@@ -174,8 +204,16 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         else
         {
             m_SingleStep = 0.1;
-            m_digit = 2;
+            auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
+            m_digit = factorDecimalPlaces;
         }
+
+        ui->doubleSpinBox->setSuffix(m_sig.m_unit);
+        ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
+        ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
+        ui->doubleSpinBox->setDecimals(m_digit);
+        ui->doubleSpinBox->setValue(m_sig.defaultValue);
+
 
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }else

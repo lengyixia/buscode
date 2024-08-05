@@ -479,32 +479,37 @@
 <context>
     <name>CanSigModel</name>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="240"/>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="242"/>
         <source>Signal Name</source>
         <translation>信号名</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="243"/>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="245"/>
         <source>Signal Parameters</source>
         <translation>信号参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="245"/>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="247"/>
         <source>Raw Value</source>
         <translation>原始值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="249"/>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="252"/>
         <source>Phy Value</source>
         <translation>物理值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="253"/>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="257"/>
+        <source>Phy Value Description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="261"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="258"/>
+        <location filename="../nodeconfiguration/can/ecu/cansigmodel.cpp" line="266"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
@@ -4681,32 +4686,37 @@ Error code:%1</source>
 <context>
     <name>FxrSigModel</name>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="254"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="255"/>
         <source>Signal Name</source>
         <translation>信号名</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="257"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="258"/>
         <source>Signal Parameters</source>
         <translation>信号参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="259"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="260"/>
         <source>Raw Value</source>
         <translation>原始值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="263"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="264"/>
         <source>Phy Value</source>
         <translation>物理值</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="267"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="268"/>
+        <source>Phy Value Description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="272"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="272"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrsigmodel.cpp" line="277"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
@@ -6662,7 +6672,7 @@ Loading</source>
     <message>
         <location filename="../panel/PanelPropertyEditorDialog.cpp" line="398"/>
         <source>CurrentTime</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">绝对时间</translation>
     </message>
     <message>
         <location filename="../panel/PanelPropertyEditorDialog.cpp" line="400"/>
@@ -6706,7 +6716,7 @@ Loading</source>
     <message>
         <location filename="../panel/PanelPropertyEditorDialog.cpp" line="578"/>
         <source>Timer Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">时钟模式</translation>
     </message>
 </context>
 <context>
@@ -6847,32 +6857,32 @@ Loading</source>
 <context>
     <name>PanelWidgetBase</name>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="93"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="92"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="120"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="112"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="125"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="117"/>
         <source>Please confirm deletion</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="125"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="117"/>
         <source>This operation will delete the selected module. Please operate with caution.</source>
         <translation type="unfinished">是否确认删除所选模块？</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="368"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="391"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="368"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="391"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
@@ -7103,131 +7113,131 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="253"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="252"/>
         <source>Select Media Source Folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="521"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="520"/>
         <source>Loading...</source>
         <translation type="unfinished">加载...</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="525"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="562"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="524"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="561"/>
         <source>Buffering %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="528"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="560"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="527"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="559"/>
         <source>Stalled %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="635"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="634"/>
         <source>Play Signal Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="636"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="635"/>
         <source>Play Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="639"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="656"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="673"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="638"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="655"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="672"/>
         <source>Channel</source>
         <translation type="unfinished">通道</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="642"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="659"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="676"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="641"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="658"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="675"/>
         <source>Value List</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="645"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="662"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="679"/>
+        <source>Unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="646"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="663"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="680"/>
-        <source>Unit</source>
+        <source>Minimum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="647"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="664"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="681"/>
-        <source>Minimum</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="648"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="665"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="682"/>
         <source>Maximum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="650"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="667"/>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="684"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="649"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="666"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="683"/>
         <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="652"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="651"/>
         <source>Next Signal Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="653"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="652"/>
         <source>Next Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="669"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="668"/>
         <source>Volume Signal Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="670"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="669"/>
         <source>Volume Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="686"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="685"/>
         <source>Module Setting</source>
         <translation type="unfinished">模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="851"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="850"/>
         <source>Brightness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="852"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="851"/>
         <source>Contrast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="853"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="852"/>
         <source>Hue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="854"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="853"/>
         <source>Saturation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="856"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="855"/>
         <source>Close</source>
         <translation type="unfinished">关闭</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="860"/>
+        <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="859"/>
         <source>Color Options</source>
         <translation type="unfinished"></translation>
     </message>

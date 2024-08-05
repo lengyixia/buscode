@@ -64,6 +64,7 @@ private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void customInstallFilter(bool install) override;
+     virtual void decreaseModuleCount(const int &subtrahend) override;
     static int sm_widgetCount;
     QString m_textname;
     int m_checkedValue=0;

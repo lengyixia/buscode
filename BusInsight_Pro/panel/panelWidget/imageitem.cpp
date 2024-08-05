@@ -113,9 +113,11 @@ void ImageItem::imageshow(const int &value)
 void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    QPixmap pixmap(PathMap[m_number]);
-    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
-
+    if(PathMap[m_number]!="")
+    {
+        QPixmap pixmap(PathMap[m_number]);
+        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+     }
     editor->insertSplitLine(tr("Module Setting"));
     for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
@@ -129,6 +131,11 @@ void ImageItem::setvalue(const SigValueInfo &value)
 {
     m_value=(int)value.phyValue;
     imageshow(m_value);
+}
+
+void ImageItem::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
 }
 
 void ImageItem::updateAppearanceBySignal(const signalInfo &signal)

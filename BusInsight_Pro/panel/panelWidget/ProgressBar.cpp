@@ -177,11 +177,16 @@ void ProgressBar::saveCfg(PAttriArray &attri)
     attri->setAttribute("curValue",ui->progressBar->value());
 }
 
+void ProgressBar::setCurrentValue(const int &currentValue)
+{
+    ui->progressBar->setValue(currentValue);
+}
+
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine("Module Setting");
-    //editor->editEnum(tr("Value Pos"),tr("Inside"),m_valuePosMap);
+
     if(ui->progressBar->orientation()==Qt::Horizontal)
     {
         editor->editEnum("Orientation",tr("Horizontal"),m_orientationMap);
@@ -192,6 +197,7 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
     editor->editEnum("Format",m_formatMap.key(m_decimalPlace),m_formatMap);
     editor->editColor("Indicator Color",m_indicatorColor);
+     editor->editInt("Current Value",ui->progressBar->value(),1,ui->progressBar->minimum(),ui->progressBar->maximum());
 }
 
 void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
@@ -207,6 +213,11 @@ void ProgressBar::setvalue(const SigValueInfo &value)
     {
      ui->progressBar->setFormat(QString("%1").arg(QString::number(value.phyValue,'f',m_decimalPlace))+value.unit);
     }
+}
+
+void ProgressBar::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
 }
 
 //QString ProgressBar::color2rgb(const QColor &color, const QString &colorFormat)

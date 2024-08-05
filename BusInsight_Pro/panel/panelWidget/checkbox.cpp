@@ -120,9 +120,10 @@ void CheckBox::customInstallFilter(bool install)
 
 }
 
-
-
-
+void CheckBox::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
 
 void CheckBox::CheckBoxState(int state)
 {

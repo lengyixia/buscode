@@ -374,7 +374,7 @@ double Signal::maximumPhyValue(bool isOutputDirectly) const
     if ((maximumPhysicalValue) || (isOutputDirectly))
 		return maximumPhysicalValue;
 	else
-		return rawToPhysicalValue(maximumRawValue());
+        return rawToPhysicalValue(maximumRawValue());
 }
 
 double Signal::minimumRawValue() const

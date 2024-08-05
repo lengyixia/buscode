@@ -140,6 +140,7 @@ private:
 
     typedef void (Lightbutton::*ColorFunction)();
     QMap<QString, ColorFunction> colorMap;
+
 };
 
 namespace Ui {
@@ -214,6 +215,8 @@ private:
     int ShapeStyle;
     int m_BorderShape;
     QColor m_LEDColor;
+
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 };
 
 

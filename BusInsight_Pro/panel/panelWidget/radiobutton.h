@@ -71,6 +71,7 @@ private:
     QMap<QString,QString> RadioMap;
     QMap<QString,QString> reRadioMap;
     virtual void customInstallFilter(bool install) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 private slots:
 //    void DisPlay(const int &displayValue);
     QList<QRadioButton *> SetRadio(const int &number);

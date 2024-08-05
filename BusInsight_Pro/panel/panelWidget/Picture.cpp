@@ -67,8 +67,11 @@ Picture::~Picture()
 void Picture::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
   PanelWidgetBase::addPropToEditor(editor);
-  QPixmap pixmap(m_path);
-  ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+  if(m_path!="")
+  {
+      QPixmap pixmap(m_path);
+      ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+  }
   editor->insertSplitLine(tr("Module Setting"));
   editor->editStr(tr("Image"),m_picturename);
 //  editor->editStr(tr("Transparency"),"degree");
@@ -114,7 +117,12 @@ void Picture::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
 //    if(!m_sig.m_sigName.isEmpty())
-//        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void Picture::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
 }
 
 //void Picture::mouseReleaseEvent(QMouseEvent *event)

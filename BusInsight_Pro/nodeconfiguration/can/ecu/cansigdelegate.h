@@ -2,6 +2,8 @@
 #define CANSIGDELEGATE_H
 
 #include <QStyledItemDelegate>
+#include <sstream>
+#include <iomanip>
 class CanPeriodicMessage;
 
 //CAN信号的代理
@@ -15,6 +17,8 @@ public:
     void setEditorData(QWidget *editor, const QModelIndex &index) const override;
     void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const override;
     void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+
+    int getDecimalPlaces(double factor) const;
 
 private:
     QList<CanPeriodicMessage*> &m_periodicMessages;

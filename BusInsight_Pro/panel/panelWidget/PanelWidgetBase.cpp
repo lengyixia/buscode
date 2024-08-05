@@ -2,13 +2,15 @@
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
+#include "PanelView.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
 #include<QGraphicsScene>
 #include<QScreen>
 #include<QApplication>
-#include "PanelView.h"
+#include<QDesktopWidget>
+
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
@@ -105,7 +107,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
         addPropToEditor(m_editor);
         resizeEditor(m_editor);
-
         m_editor->show();
         m_editor->activateWindow();
     });
@@ -113,7 +114,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     {
         ButtonNames btnNames;
         btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
-
         auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
         if(ret == ButtonValue::Yes){
             emit sigRemoveItem(this);
@@ -154,7 +154,6 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         });
 
     }
-
 
     for(auto item:list)
     {
@@ -403,24 +402,34 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     {
         editor->resize(300,20*26+100);
     }
-    auto editorPos{m_contextMenuPos};
-    auto cursorPosOnThis{mapFromGlobal(editorPos)};
-    editorPos.rx()=editorPos.x()-cursorPosOnThis.x()+width();
-    editorPos.ry()=editorPos.y()-cursorPosOnThis.y();
-    auto curScreen{QApplication::screenAt(QCursor::pos())};
-    auto curScreenHalfHeight{curScreen->geometry().height()*(2.0/3)};
-    if(mapToGlobal(editorPos).y()>curScreenHalfHeight)
-    {
-        editorPos.setY(editorPos.y()-editor->height());
-    }
-    if(editorPos.y()<0||(editorPos.y()+editor->height())>curScreen->geometry().height())
+    QPoint editorPos{mapToGlobal(QPoint(width(),height()))};
+    editorPos.ry()=editorPos.y()-editor->height();
+   // auto screecSize{QApplication::screenAt(QCursor::pos())->availableSize()};
+
+//    if((editorPos.y()+editor->height())>screecSize.height())
+//    {
+//        editorPos.setY(screecSize.height()-editor->height()-40);
+//    }
+    if(editorPos.y()<0)
     {
         editorPos.setY(0);
     }
-    if((editorPos.x()+editor->width())>curScreen->geometry().width())
+    int curScreenWidth{0};
+    auto curScreen{QApplication::screenAt(QCursor::pos())};
+    auto screenList{QApplication::screens()};
+    for(auto const &screenItem:screenList)
+    {
+        curScreenWidth+=screenItem->availableSize().width();
+        if(screenItem==curScreen)
+        {
+            break;
+        }
+    }
+    if((editorPos.x()+editor->width())>curScreenWidth)
     {
         editorPos.setX(editorPos.x()-editor->width()-width());
     }
+
     editor->move(editorPos);
 }
 

@@ -61,7 +61,7 @@ PanelSignalForm::PanelSignalForm(SignalType type,
         QComboBox *cmb = new QComboBox(ui->displayValueWidget);
         cmb->addItems(sigInfo.m_valueList);
         cmb->setMinimumHeight(15);
-        cmb->setStyleSheet("background-color:white;border:1px solid black");
+//        cmb->setStyleSheet("background-color:white;border:1px solid black");
         cmb->setFixedSize(100, 15);
         ui->displayValueWidget->setMinimumHeight(cmb->sizeHint().rheight() + 10);
         m_value = cmb->currentText();

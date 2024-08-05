@@ -184,3 +184,8 @@ void DisplayValue::setvalue(const SigValueInfo &value)
     //setLabelText(value.phyValue);
 }
 
+void DisplayValue::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+

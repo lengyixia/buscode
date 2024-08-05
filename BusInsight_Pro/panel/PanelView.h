@@ -14,6 +14,7 @@ class PanelView : public QWidget
     Q_OBJECT
 public:
     explicit PanelView(QWidget *parent=nullptr);
+    ~PanelView();
     const QList<PanelWidgetBase*>& getAllModule()const;
     PanelWidgetBase* addModuleToScene(const int &moduleType);
 
@@ -51,7 +52,9 @@ signals:
 protected:
     //拖拽
     void dragEnterEvent(QDragEnterEvent *event) override;
+    void dragLeaveEvent(QDragLeaveEvent *event) override;
     void dropEvent(QDropEvent *event) override;
+
     void dragMoveEvent(QDragMoveEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
