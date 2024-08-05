@@ -2,6 +2,8 @@
 #define FXRSIGDELEGATE_H
 
 #include <QStyledItemDelegate>
+#include <sstream>
+#include <iomanip>
 class FxrPeriodicMessage;
 
 class FxrSigDelegate : public QStyledItemDelegate
@@ -14,6 +16,7 @@ public:
     void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const override;
     void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
+    int getDecimalPlaces(double factor) const;
 private:
     QList<FxrPeriodicMessage*> &m_fxrPeriodicMsgs;
 };
