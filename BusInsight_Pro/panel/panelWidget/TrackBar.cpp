@@ -63,7 +63,8 @@ void TrackBar::setOrientation(int orientation)
         auto layout{new QVBoxLayout};
         layout->addLayout(hLayout,0);
         ui->label_text->setAlignment(Qt::AlignHCenter|Qt::AlignTop);
-        layout->addWidget(ui->label_text,1);
+        layout->addWidget(ui->label_text,0);
+        layout->insertSpacerItem(2,new QSpacerItem(20,20,QSizePolicy::Expanding,QSizePolicy::Expanding));
         layout->setSpacing(0);
         layout->setContentsMargins(4,4,4,4);
         delete this->layout();
@@ -130,11 +131,13 @@ void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
-    ui->horizontalSlider1->setMaximum((int)signal.m_maxPhyValue);
-    ui->horizontalSlider1->setMaximum((int)signal.m_minPhyValue);
-    ui->horizontalSlider1->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
-    ui->horizontalSlider1->setValue(signal.defaultValue);
-    ui->horizontalSlider1->setUnit(signal.m_unit);
+    ui->horizontalSlider1->setMaximum((int)m_sig.m_maxPhyValue);
+    ui->horizontalSlider1->setMaximum((int)m_sig.m_minPhyValue);
+    ui->horizontalSlider1->setRange(m_sig.m_minPhyValue,signal.m_maxPhyValue);
+    ui->horizontalSlider1->setValue(m_sig.defaultValue);
+    ui->horizontalSlider1->setUnit(m_sig.m_unit);
+    auto valueStr=QString::number(m_sig.defaultValue);
+    ui->label->setText(valueStr+m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
