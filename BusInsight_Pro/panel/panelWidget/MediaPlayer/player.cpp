@@ -819,6 +819,11 @@ void Player::changePlayerState()
     }
 }
 
+void Player::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 void Player::showColorDialog()
 {
     if (!m_colorDialog) {

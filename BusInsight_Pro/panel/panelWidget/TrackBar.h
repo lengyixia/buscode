@@ -23,12 +23,13 @@ public:
 
 private:
     Ui::TrackBar *ui;
-    int m_orientation=0;
+    int m_orientation=1;
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),(int)Qt::Horizontal},{tr("Vertical"),(int)Qt::Vertical}};
     static int sm_widgetCount;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void setvalue(const SigValueInfo& value) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
 
 private slots:
     void initForm();

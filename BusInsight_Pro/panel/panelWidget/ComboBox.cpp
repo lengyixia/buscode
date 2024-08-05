@@ -100,6 +100,11 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
 
 }
 
+void ComboBox::decreaseModuleCount(const int &subtrahend)
+{
+    cm_widgetCount-=subtrahend;
+}
+
 void ComboBox::onComboBoxTextChanged()
 {
     if(!m_sig.m_sigName.isEmpty())

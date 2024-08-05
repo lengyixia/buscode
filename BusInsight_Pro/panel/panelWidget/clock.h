@@ -59,7 +59,7 @@ private:
     static int sm_widgetCount;
 
     void resizeEvent(QResizeEvent *event) override;
-
+    virtual void decreaseModuleCount(const int &subtrahend) override;
     QTimer *timeCureent= nullptr;
     QElapsedTimer* elapesedTime; 
     QTimer *timercount=nullptr;

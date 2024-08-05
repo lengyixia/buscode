@@ -112,6 +112,11 @@ void TextEditor::customInstallFilter(bool install)
     //    }
 }
 
+void TextEditor::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 bool TextEditor::eventFilter(QObject *watched, QEvent *event)
 {
     PanelWidgetBase::event(event);

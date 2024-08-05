@@ -133,6 +133,11 @@ void ImageItem::setvalue(const SigValueInfo &value)
     imageshow(m_value);
 }
 
+void ImageItem::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
 {
     m_list=signal.m_valueList;

@@ -205,6 +205,11 @@ void RadioButton::customInstallFilter(bool install)
 
 }
 
+void RadioButton::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 //void RadioButton::DisPlay(const int &displayValue)
 //{
 //    for (QRadioButton *button : m_radioButtons)

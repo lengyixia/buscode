@@ -158,3 +158,8 @@ void AnalogGauge::customInstallFilter(bool install)
 {
 
 }
+
+void AnalogGauge::decreaseModuleCount(const int &subtrahend)
+{
+     sm_widgetCount-=subtrahend;
+}

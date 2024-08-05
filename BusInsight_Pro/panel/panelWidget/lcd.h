@@ -50,6 +50,7 @@ private:
     QString m_un;
     double m_pi;
     void setvalue(const SigValueInfo& value) override;
+    virtual void decreaseModuleCount(const int &subtrahend) override;
     //    int m_digitnumber=5;
 private slots:
     void numbershow(const int &place);

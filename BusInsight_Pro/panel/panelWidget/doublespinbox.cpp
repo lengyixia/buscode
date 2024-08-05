@@ -135,6 +135,11 @@ void DoubleSpinBox::customInstallFilter(bool install)
     Q_UNUSED(install)
 }
 
+void DoubleSpinBox::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
 {
     if(event->type()==QEvent::MouseButtonRelease)
