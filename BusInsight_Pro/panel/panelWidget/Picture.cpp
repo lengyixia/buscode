@@ -13,8 +13,6 @@ Picture::Picture(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
 
-
-
     auto name=tr("Picture")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
