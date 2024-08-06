@@ -78,6 +78,7 @@ private:
 
     NavLabel *labTip;               //气泡提示标签
     double m_curValue{0};
+    int m_decimal{2};
 
     void moveLabel(int curValue);
 
@@ -124,6 +125,7 @@ public Q_SLOTS:
     //设置单位字符
     void setUnit(const QString &unit);
     void setCurValue(const double &curValue);
+    void setDecimals(const int &decimal);
 
 Q_SIGNALS:
     void clicked();

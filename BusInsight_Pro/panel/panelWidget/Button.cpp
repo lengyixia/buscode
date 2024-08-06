@@ -117,13 +117,20 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void Button::customInstallFilter(bool install)
 {
-    if(install)
+    if(m_isRunningMode)
     {
-        ui->pushButton->installEventFilter(this);
+       ui->pushButton->removeEventFilter(this);
     }
     else
     {
-        ui->pushButton->removeEventFilter(this);
+        if(install)
+        {
+            ui->pushButton->installEventFilter(this);
+        }
+        else
+        {
+            ui->pushButton->removeEventFilter(this);
+        }
     }
 }
 
@@ -151,12 +158,14 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     {
         watched->event(event);
     }
-    return false;
+    return true;
 }
 
 
 void Button::on_pushButton_pressed()
 {
+    if(!m_isRunningMode)
+        return;
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue,10)) ;
@@ -165,6 +174,8 @@ void Button::on_pushButton_pressed()
 
 void Button::on_pushButton_released()
 {
+    if(!m_isRunningMode)
+        return;
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;

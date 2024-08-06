@@ -536,7 +536,7 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
 //            sabug<<"pos().x()-m_colorDialog.width():"<<pos().x()-m_colorDialog.width();
 //            sabug<<"pos().x():"<<pos().x();
 //            sabug<<"m_colorDialog.width():"<<m_colorDialog.width();
-            m_colorDialog.move(pos().x()-m_colorDialog.width(),pos().y());
+            //m_colorDialog.move(pos().x()-m_colorDialog.width(),pos().y());
             if(m_colorDialog.exec()==QDialog::Accepted)
             {
                 m_selectedColor=m_colorDialog.selectedColor();

@@ -155,7 +155,7 @@ void DisplayValue::updateAppearanceBySignal(const signalInfo &signal)
         {
             m_signalValueListMap.clear();
         }
-        ui->label->setText(QString::number(signal.defaultValue,'f',m_decimalPointNum));
+        ui->label->setText(QString::number(signal.defaultValue,'f',m_sig.decimalNumber));
     }
 }
 
@@ -178,7 +178,7 @@ void DisplayValue::setvalue(const SigValueInfo &value)
     }
     else
     {
-        ui->label->setText(QString::number(value.phyValue,'f',m_decimalPointNum));
+        ui->label->setText(QString::number(value.phyValue,'f',m_sig.decimalNumber));
     }
 
     //setLabelText(value.phyValue);

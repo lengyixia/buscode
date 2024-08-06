@@ -153,7 +153,6 @@ int PlayerControls::volume() const
 
 void PlayerControls::setVolume(int volume)
 {
-    qDebug()<<"volume:"<<volume;
     m_volumeSlider->setValue(volume);
 //    qreal logarithmicVolume = QAudio::convertVolume(volume / qreal(100),
 //                                                    QAudio::LinearVolumeScale,
