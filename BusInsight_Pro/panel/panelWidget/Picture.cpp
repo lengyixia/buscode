@@ -13,8 +13,7 @@ Picture::Picture(QWidget *parent) :
     ui->setupUi(this);
     ++sm_widgetCount;
 
-//    PanelWidgetBase::setModuleName(tr("Picture"));
-//    PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
+
 
     auto name=tr("Picture")+QString::number(sm_widgetCount);
     setModuleName(name);
@@ -23,9 +22,7 @@ Picture::Picture(QWidget *parent) :
 
     ui->label->setScaledContents(true);//保证比例
     ui->label->setCursor(Qt::ArrowCursor);
-    QTimer::singleShot(50,[&](){raise();});
-     QTimer::singleShot(100,[&](){lower();});
-    //ui->groupBox->setTitle(getText());
+
 }
 
 void Picture::setText(const QString &text)
@@ -116,8 +113,6 @@ void Picture::pictureshow(const QString &path)
 void Picture::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
-//    if(!m_sig.m_sigName.isEmpty())
-    //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
 void Picture::decreaseModuleCount(const int &subtrahend)
@@ -125,9 +120,4 @@ void Picture::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
-//void Picture::mouseReleaseEvent(QMouseEvent *event)
-//{
-//   // lower();//picture在底层
-//    return PanelWidgetBase::mouseReleaseEvent(event);
-//}
 
