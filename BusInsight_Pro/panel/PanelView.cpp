@@ -39,6 +39,7 @@
 #include<QDragEnterEvent>
 #include<QMimeData>
 #include<QApplication>
+#include<QDrag>
 
 PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
@@ -355,6 +356,7 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
     event->accept();
     m_isDragEnter=false;
     m_lastNewItem->decreaseModuleCount(1);
+   // QDrag::cancel();
     QWidget::dragLeaveEvent(event);
 }
 
@@ -1227,7 +1229,6 @@ void PanelView::getItemUnderCursor(const QPoint &p)
     for(auto item:m_moduleList)
     {
         auto pos=item->geometry();
-        qDebug()<<pos;
         if(pos.contains(p))
         {
             moduleUnderCursor<<item;

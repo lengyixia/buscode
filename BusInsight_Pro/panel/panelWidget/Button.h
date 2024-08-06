@@ -39,13 +39,11 @@ public:
 public slots:
     void setPressedValue(const int &pressedValue)
     {
-        qDebug()<<"pressedValue:"<<pressedValue;
         m_pressedValue = pressedValue;
     }
 
     void setReleasedValue(const int &releasedValue)
     {
-        qDebug()<<"releasedValue:"<<releasedValue;
         m_releasedValue = releasedValue;
     }
 
@@ -58,7 +56,7 @@ private:
     static int sm_widgetCount;
     int m_pressedValue=1;
     int m_releasedValue=0;
-    QColor m_buttonBackgroundColor=QColor(Qt::white);
+    QColor m_buttonBackgroundColor{Qt::white};
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void customInstallFilter(bool install) override;

@@ -117,13 +117,20 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void Button::customInstallFilter(bool install)
 {
-    if(install)
+    if(m_isRunningMode)
     {
-        ui->pushButton->installEventFilter(this);
+       ui->pushButton->removeEventFilter(this);
     }
     else
     {
-        ui->pushButton->removeEventFilter(this);
+        if(install)
+        {
+            ui->pushButton->installEventFilter(this);
+        }
+        else
+        {
+            ui->pushButton->removeEventFilter(this);
+        }
     }
 }
 
@@ -151,7 +158,7 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     {
         watched->event(event);
     }
-    return false;
+    return true;
 }
 
 
