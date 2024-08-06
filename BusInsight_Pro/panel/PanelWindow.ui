@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>879</width>
-    <height>609</height>
+    <width>1032</width>
+    <height>701</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -58,8 +58,8 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>879</width>
-     <height>25</height>
+     <width>1032</width>
+     <height>23</height>
     </rect>
    </property>
   </widget>

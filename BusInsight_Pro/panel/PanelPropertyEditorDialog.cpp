@@ -32,6 +32,7 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
     QTimer::singleShot(10,[&](){});
     setFocusPolicy(Qt::StrongFocus);
+
 }
 
 PanelPropertyEditorDialog::~PanelPropertyEditorDialog()
@@ -529,14 +530,12 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         {
             QColor m_selectedColor;
             m_selectedColor.setAlpha(255);
+            QColorDialog m_colorDialog;
             m_colorDialog.setCurrentColor(m_selectedColor);
             m_colorDialog.setOption(QColorDialog::ShowAlphaChannel);
             m_colorDialog.setWindowFlags(m_colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
             m_colorDialog.setWindowTitle(propName);
-//            sabug<<"pos().x()-m_colorDialog.width():"<<pos().x()-m_colorDialog.width();
-//            sabug<<"pos().x():"<<pos().x();
-//            sabug<<"m_colorDialog.width():"<<m_colorDialog.width();
-            m_colorDialog.move(pos().x()-m_colorDialog.width(),pos().y());
+            m_colorDialog.move(pos().x()+width()-m_colorDialog.width()+60,pos().y());
             if(m_colorDialog.exec()==QDialog::Accepted)
             {
                 m_selectedColor=m_colorDialog.selectedColor();
@@ -662,23 +661,6 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QString 
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
-    //第二列
-    //        auto colorButton=new QPushButton(tr("..."),ui->tableWidget);
-    //        auto font=colorButton->font();
-    //        font.setPointSize(font.pointSize()*2);
-    //        colorButton->setFont(font);
-    //        connect(colorButton,&QPushButton::clicked,[=]()
-    //        {
-    //            QFontDialog fontDialog(originalValue);
-    //            fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
-    //            fontDialog.setWindowTitle(propName);
-    //            fontDialog.move(QCursor::pos());
-    //            if(fontDialog.exec()==QDialog::Accepted)
-    //            {
-    //                mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),fontDialog.selectedFont());
-    //            }
-    //        });
-    //        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,colorButton);
     auto layout=new QHBoxLayout;
     layout->setMargin(0);
     layout->setSpacing(0);
@@ -687,25 +669,25 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QString 
     familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
     layout->addWidget(familyText);
 
-    auto colorButton=new QToolButton(ui->tableWidget);
-    connect(colorButton,&QToolButton::clicked,[=]()
+    auto fontButton=new QToolButton(ui->tableWidget);
+    connect(fontButton,&QToolButton::clicked,[=]()
     {
         QFontDialog fontDialog(originalValue);
         fontDialog.setWindowFlags(fontDialog.windowFlags()|Qt::WindowStaysOnTopHint);
         fontDialog.setWindowTitle(propName);
-        fontDialog.move(pos().x()-(m_colorDialog.width()-width()),pos().y());
+        fontDialog.move(pos().x()-(fontDialog.width()-width()),pos().y());
         if(fontDialog.exec()==QDialog::Accepted)
         {
             familyText->setText(fontDialog.selectedFont().family());
             mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),fontDialog.selectedFont());
         }
     });
-    colorButton->setText(tr("..."));
-    auto font=colorButton->font();
+    fontButton->setText(tr("..."));
+    auto font=fontButton->font();
     font.setPointSize(font.pointSize()*2);
-    colorButton->setFont(font);
-    colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred));
-    layout->addWidget(colorButton);
+    fontButton->setFont(font);
+    fontButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred));
+    layout->addWidget(fontButton);
     layout->setStretch(1,0);
     layout->setStretch(0,1);
     auto cellWidget=new QWidget;
@@ -791,38 +773,4 @@ void PanelPropertyEditorDialog::on_tableWidget_itemChanged(QTableWidgetItem *ite
     mp_module->setProperty(propName.toLatin1().data(),value);
 }
 
-//bool PanelPropertyEditorDialog::event(QEvent *event)
-//{
-//    if(event->type()==QEvent::WindowDeactivate)
-//    {
-//        hide();
-//    }
-//    return QDialog::event(event);
-//}
-
-//void PanelPropertyEditorDialog::resizeEvent(QResizeEvent *event)
-//{
-//    sabug<<"rowCount:"<<ui->tableWidget->rowCount();
-//    sabug<<"event->size():"<<event->size();
-//    return QDialog::resizeEvent(event);
-//}
-
-//void PanelPropertyEditorDialog::onItemDoubleClicked(int row, int column)
-//{
-//    if ((row == 7 || row == 8) && column == 1) // 确保只在值单元格双击时弹出对话框
-//    {
-//        QTableWidgetItem *valueItem = ui->tableWidget->item(row, column);
-
-//        QColor value;
-//        auto colorDialog=new QColorDialog(value);
-//        colorDialog->move(QCursor::pos());
-//        colorDialog->exec();
-//        auto promColor=colorDialog->selectedColor();
-
-//        QPixmap pixmap(16, 16); // 创建一个16x16的像素图
-//        pixmap.fill(promColor); // 填充颜色
-//        QIcon icon(pixmap);
-//        valueItem->setIcon(icon);
-//    }
-//}
 
