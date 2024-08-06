@@ -138,7 +138,7 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     else
     {
 
-       editor->editInt("NumberSetting",tr("Number Setting"),m_number,1,1,10);
+       editor->editInt("Number Setting",tr("Number Setting"),m_number,1,1,10);
     for(auto item:m_radioButtons)
     {
         editor->editLineEdit(item->text(),item->text(),item->property("value").toInt());
@@ -210,13 +210,6 @@ void RadioButton::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
-//void RadioButton::DisPlay(const int &displayValue)
-//{
-//    for (QRadioButton *button : m_radioButtons)
-//    {
-//        button->setEnabled(displayValue);
-//    }
-//}
 
 QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 {
@@ -224,15 +217,6 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
     int sz=m_radioButtons.size();
     QWidget *internalWidget = ui->scrollArea->widget();
     QLayout *layout= ui->scrollArea->layout();
-
-//        if (!internalWidget) {
-//            internalWidget = new QWidget;
-//            QVBoxLayout *layout = new QVBoxLayout(internalWidget);
-//            ui->scrollArea->setWidget(internalWidget);
-//            ui->scrollArea->setWidgetResizable(true); // 可选，根据需求设置
-//        }
-
-
 
     while(sz>number)
     {
@@ -249,7 +233,6 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 
        auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1)/*, ui->scrollAreaWidgetContents_2*/); // 设置
        auto layout = internalWidget->layout();
-//       layout->addWidget(ui->radioButton);
        layout->addWidget(button); // 将按钮添加到布局中
        button->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
        m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中

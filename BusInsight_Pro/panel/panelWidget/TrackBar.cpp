@@ -116,10 +116,13 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
     if(m_sig.m_maxPhyValue!=0)
     {
       ui->horizontalSlider1->setValue((m_sig.defaultValue/m_sig.m_maxPhyValue)*100);
+      ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
+      ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
     }
     ui->horizontalSlider1->setUnit(m_sig.m_unit);
     ui->doubleSpinBox->setValue(m_sig.defaultValue);
     ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+    ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
     ui->label->setText(m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
@@ -152,7 +155,7 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     ui->horizontalSlider1->setCurValue(trueValue);
     if(!m_sig.m_sigName.isEmpty())
     {
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',6));
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
     }
 }
 
@@ -160,10 +163,10 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
 {
     ui->horizontalSlider1->blockSignals(true);
     ui->horizontalSlider1->setCurValue(trueValue);
-    ui->horizontalSlider1->setValue(qAbs(qRound((trueValue/(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)*100))));
+    ui->horizontalSlider1->setValue(qRound(((trueValue-ui->doubleSpinBox->minimum()))/(ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())*100));
     ui->horizontalSlider1->blockSignals(false);
     if(!m_sig.m_sigName.isEmpty())
     {
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',6));
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
     }
 }

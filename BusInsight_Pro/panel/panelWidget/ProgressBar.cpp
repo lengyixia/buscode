@@ -189,6 +189,7 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 
     if(ui->progressBar->orientation()==Qt::Horizontal)
     {
+
         editor->editEnum("Orientation",tr("Orientation"),tr("Horizontal"),m_orientationMap);
     }
     else
@@ -198,6 +199,7 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editEnum("Format",tr("Format"),m_formatMap.key(m_decimalPlace),m_formatMap);
     editor->editColor("IndicatorColor",tr("Indicator Color"),m_indicatorColor);
      editor->editInt("CurrentValue",tr("Current Value"),ui->progressBar->value(),1,ui->progressBar->minimum(),ui->progressBar->maximum());
+
 }
 
 void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)

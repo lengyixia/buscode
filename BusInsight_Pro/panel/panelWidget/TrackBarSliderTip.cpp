@@ -83,7 +83,7 @@ void TrackBarSliderTip::mouseMoveEvent(QMouseEvent *e)
     if (e->button() & Qt::RightButton) {
         return;
     }
-    QString str = QString("%1").arg(m_curValue);
+    QString str = QString::number(m_curValue,'f',m_decimal);
 
     if (showTime) {
         uint length = value() / 1000;
@@ -292,5 +292,10 @@ void TrackBarSliderTip::setUnit(const QString &unit)
 void TrackBarSliderTip::setCurValue(const double &curValue)
 {
     m_curValue=curValue;
+}
+
+void TrackBarSliderTip::setDecimals(const int &decimal)
+{
+    m_decimal=decimal;
 }
 

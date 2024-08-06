@@ -692,9 +692,10 @@ void Player::addPropToEditor(PanelPropertyEditorDialog *editor)
 void Player::setVolume(const double &volume)
 {
     m_volume=(int)((volume/m_volumeSig.m_maxPhyValue)*100);
-    qDebug()<<"m_volume:"<<m_volume;
     m_player->setVolume(m_volume);
+    controls->blockSignals(true);
     controls->setVolume(volume);
+    controls->blockSignals(false);
 }
 
 void Player::updateAppearanceBySignal(const signalInfo &signal)

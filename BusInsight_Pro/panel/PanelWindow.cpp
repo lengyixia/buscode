@@ -19,7 +19,7 @@ PanelWindow::PanelWindow(msgType type,QWidget *parent):QMainWindow(parent),
 
 PanelWindow::~PanelWindow()
 {
-    sabug<<"~PanelWindow()";
+    //sabug<<"~PanelWindow()";
     delete ui;
 }
 
