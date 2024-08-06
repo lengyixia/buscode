@@ -98,6 +98,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.m_unit = sig->m_unit;
         sigInfo.flexFrameName = frame->name();
         //felxray默认值未解析，后续需要再进行解析（jyq）
+                //以及小数位数
     }
 
     return;
