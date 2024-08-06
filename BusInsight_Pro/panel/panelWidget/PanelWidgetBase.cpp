@@ -19,9 +19,9 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
-//    auto font=this->font();
-//    font.setPixelSize(40);
-//    this->setFont(font);
+    //    auto font=this->font();
+    //    font.setPixelSize(40);
+    //    this->setFont(font);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -125,7 +125,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     PanelView* view=qobject_cast<PanelView*>(parent());
     auto& list=view->getModuleUnderCursor();
     if(!list.isEmpty())
-       menu.addSeparator();
+        menu.addSeparator();
     int maxZValue{m_zValue};
     int minZValue{0};
     for(auto &moduleItem:view->getAllModule())
@@ -149,8 +149,8 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         }
         menu.addAction(QString("Put %1 To Front").arg(item->objectName()),[=]()
         {
-           item->raise();
-           item->setZValue(maxZValue+1);
+            item->raise();
+            item->setZValue(maxZValue+1);
         });
 
     }
@@ -163,8 +163,8 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         }
         menu.addAction(QString("Put %1 To Back").arg(item->objectName()),[=]()
         {
-           item->lower();
-           item->setZValue(minZValue-1);
+            item->lower();
+            item->setZValue(minZValue-1);
         });
     }
     //=========================
@@ -408,12 +408,12 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     }
     QPoint editorPos{mapToGlobal(QPoint(width(),height()))};
     editorPos.ry()=editorPos.y()-editor->height();
-   // auto screecSize{QApplication::screenAt(QCursor::pos())->availableSize()};
+    // auto screecSize{QApplication::screenAt(QCursor::pos())->availableSize()};
 
-//    if((editorPos.y()+editor->height())>screecSize.height())
-//    {
-//        editorPos.setY(screecSize.height()-editor->height()-40);
-//    }
+    //    if((editorPos.y()+editor->height())>screecSize.height())
+    //    {
+    //        editorPos.setY(screecSize.height()-editor->height()-40);
+    //    }
     if(editorPos.y()<0)
     {
         editorPos.setY(0);
@@ -504,6 +504,19 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     else if(m_isMousePress)
     {
         move(mapToParent(pos)-lastPos);
+        //防止按钮移出父窗口
+        if(this->mapToParent(this->rect().topLeft()).x() <= 0){
+            this->move(0, this->pos().y());
+        }
+        if(this->mapToParent(this->rect().bottomRight()).x() >= this->parentWidget()->rect().width()){
+            this->move(this->parentWidget()->rect().width() - this->width(), this->pos().y());
+        }
+        if(this->mapToParent(this->rect().topLeft()).y() <= 0){
+            this->move(this->pos().x(), 0);
+        }
+        if(this->mapToParent(this->rect().bottomRight()).y() >= this->parentWidget()->rect().height()){
+            this->move(this->pos().x(), this->parentWidget()->rect().height() - this->height());
+        }
     }
     parentWidget()->repaint();
     event->accept();

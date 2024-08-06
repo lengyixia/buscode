@@ -119,14 +119,10 @@ void Button::customInstallFilter(bool install)
 {
     if(m_isRunningMode)
     {
-        ui->pushButton->blockSignals(false);
-        ui->pushButton->setEnabled(true);
        ui->pushButton->removeEventFilter(this);
     }
     else
     {
-        ui->pushButton->blockSignals(install);
-        ui->pushButton->setEnabled(!install);
         if(install)
         {
             ui->pushButton->installEventFilter(this);
@@ -136,7 +132,6 @@ void Button::customInstallFilter(bool install)
             ui->pushButton->removeEventFilter(this);
         }
     }
-
 }
 
 void Button::decreaseModuleCount(const int &subtrahend)
