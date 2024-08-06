@@ -549,7 +549,6 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 {
-
     if (event->button() == Qt::LeftButton)
     {
         m_isMousePress = false;
@@ -557,6 +556,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
+
     }
 
     QFrame::mouseReleaseEvent(event);

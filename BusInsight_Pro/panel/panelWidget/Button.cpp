@@ -117,14 +117,26 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void Button::customInstallFilter(bool install)
 {
-    if(install)
+    if(m_isRunningMode)
     {
-        ui->pushButton->installEventFilter(this);
+        ui->pushButton->blockSignals(false);
+        ui->pushButton->setEnabled(true);
+       ui->pushButton->removeEventFilter(this);
     }
     else
     {
-        ui->pushButton->removeEventFilter(this);
+        ui->pushButton->blockSignals(install);
+        ui->pushButton->setEnabled(!install);
+        if(install)
+        {
+            ui->pushButton->installEventFilter(this);
+        }
+        else
+        {
+            ui->pushButton->removeEventFilter(this);
+        }
     }
+
 }
 
 void Button::decreaseModuleCount(const int &subtrahend)
@@ -151,7 +163,7 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     {
         watched->event(event);
     }
-    return false;
+    return true;
 }
 
 
