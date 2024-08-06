@@ -36,7 +36,7 @@ PanelWidget::PanelWidget(Channel::ChannelType chnType,QWidget *parent)
     }
     setWindowFlag(Qt::WindowMinMaxButtonsHint);
     ui->panelScrollAera->ensureWidgetVisible(ui->panelAera);
-    ui->panelAera->setStyleSheet("background-color:rgb(240,240,240);");
+//    ui->panelAera->setStyleSheet("background-color:rgb(240,240,240);");
 }
 
 PanelWidget::~PanelWidget()
