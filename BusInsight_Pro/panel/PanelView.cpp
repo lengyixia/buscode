@@ -647,7 +647,7 @@ void PanelView::startTimer(bool enable)
                     if(ClockType::TimerNumber == clockItem->getType())
                         clockItem->stratTimerCount(false);
                     if(ClockType::Timing == clockItem->getType())
-                        clockItem->timerStop();
+                        clockItem->stopTimer();
                 }
             }
         }
