@@ -7,6 +7,7 @@ DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
     ui(new Ui::DoubleSpinBox)
 {
     ui->setupUi(this);
+    ui->label_2->hide();
 
     ++sm_widgetCount;
     auto name=(tr("SpinBox")+QString::number(sm_widgetCount));
@@ -130,6 +131,7 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     if(m_sig.m_sigName.isEmpty())
     {
+        ui->label_2->hide();
         editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble("SingleStep",tr("Single Step"),0.5,m_SingleStep);
         editor->editDouble("MaximumValue",tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
@@ -148,6 +150,7 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
             m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
+        ui->label_2->show();
         editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble("SingleStep",tr("Single Step"),m_SingleStep,m_SingleStep);
         editor->editInt("Decimal",tr("Decimal"),m_digit);
@@ -179,15 +182,14 @@ bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
 
 void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
 {
-    QString unit = ui->doubleSpinBox->suffix();
-
-    QString pattern = QString("^\\d+\\.?\\d*") + QRegularExpression::escape(unit) + "?";
+    // 使用正则表达式直接匹配数值部分
+    QString pattern = "^\\d+\\.?\\d*";
     QRegularExpression re(pattern);
     QRegularExpressionMatch match = re.match(arg1);
 
     // 如果匹配成功，提取数值部分
-    QString numericValue = match.hasMatch() ? match.captured(0).remove(unit) : arg1;
-    emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,numericValue) ;
+    QString numericValue = match.hasMatch() ? match.captured(0) : arg1;
+    emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
 }
 
 void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
@@ -199,17 +201,23 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
 
         if(m_sig.type == signalType::signalDiscrete)
         {
-            m_SingleStep = 1;
-            m_digit = 0;
+            m_SingleStep = m_SingleStep > 1 ? m_SingleStep : 1;
+            auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
+            m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
         else
         {
-            m_SingleStep = 0.1;
+            m_SingleStep = m_SingleStep > 0.1 ? m_SingleStep : 0.1;
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
-            m_digit = factorDecimalPlaces;
+            m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
 
-        ui->doubleSpinBox->setSuffix(m_sig.m_unit);
+        if(m_sig.m_unit != "")
+            ui->label_2->show();
+        else
+            ui->label_2->hide();
+
+        ui->label_2->setText(m_sig.m_unit);
         ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
         ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
         ui->doubleSpinBox->setDecimals(m_digit);
@@ -219,6 +227,7 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }else
     {
+        ui->label_2->hide();
         ui->doubleSpinBox->setMaximum(m_MaximumValue);
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
     }
