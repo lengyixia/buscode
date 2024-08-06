@@ -4729,79 +4729,79 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="106"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="107"/>
         <source>Number Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="223"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="343"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="224"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="344"/>
         <source>No image selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="240"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="359"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="241"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="360"/>
         <source>Select Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="240"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="359"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="241"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="360"/>
         <source>Image Files (*.png *.jpg *.jpeg *.bmp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="334"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="335"/>
         <source>Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="398"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="399"/>
         <source>CurrentTime</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="400"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="401"/>
         <source>display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="410"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="411"/>
         <source>Timer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="412"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="413"/>
         <source>Start/Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="421"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="422"/>
         <source>Mode group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="441"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="451"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="442"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="452"/>
         <source>延迟开始</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="444"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="458"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="445"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="459"/>
         <source>延迟结束</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="516"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="702"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="735"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="517"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="703"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="736"/>
         <source>...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="584"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="585"/>
         <source>Timer Mode</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4809,22 +4809,22 @@ Loading</source>
 <context>
     <name>PanelSiganalDisplayDialog</name>
     <message>
-        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="256"/>
+        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="285"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="256"/>
+        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="285"/>
         <source>Tx Node</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="256"/>
+        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="285"/>
         <source>Id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="256"/>
+        <location filename="../dbdisplaydialog/panelsiganaldisplaydialog.cpp" line="285"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8841,12 +8841,12 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.ui" line="71"/>
+        <location filename="../panel/panelWidget/TrackBar.ui" line="122"/>
         <source>value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.ui" line="101"/>
+        <location filename="../panel/panelWidget/TrackBar.ui" line="74"/>
         <source>text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8856,24 +8856,24 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="120"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="101"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="123"/>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="127"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="108"/>
         <source>Orientation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="123"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="127"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="108"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Vertical</source>
         <translation type="unfinished"></translation>

@@ -5,6 +5,9 @@
 #include "channel.h"
 #include "GlobalDefine.h"
 
+#include <sstream>
+#include <iomanip>
+
 //panel信号选择窗口
 class PanelSiganalDisplayDialog : public DbDisplayDialog
 {
@@ -25,6 +28,8 @@ public:
     void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
     void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
+
+    int getDecimalPlaces(double factor) const;
 
 protected:
     StateMap buildModels() override;

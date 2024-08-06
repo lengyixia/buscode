@@ -56,19 +56,8 @@ void TrackBar::setOrientation(int orientation)
         ui->horizontalSlider1->setOrientation(Qt::Horizontal);
         ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Bottom);
         ui->horizontalSlider1->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
-        auto hLayout{new QHBoxLayout };
-        hLayout->addWidget(ui->horizontalSlider1,1);
-        hLayout->addWidget(ui->label,0);
-        hLayout->setSpacing(2);
-        auto layout{new QVBoxLayout};
-        layout->addLayout(hLayout,0);
-        ui->label_text->setAlignment(Qt::AlignHCenter|Qt::AlignTop);
-        layout->addWidget(ui->label_text,0);
-        layout->insertSpacerItem(2,new QSpacerItem(20,20,QSizePolicy::Expanding,QSizePolicy::Expanding));
-        layout->setSpacing(0);
-        layout->setContentsMargins(4,4,4,4);
-        delete this->layout();
-        setLayout(layout);
+        ui->verticalLayout_2->setStretch(0,0);
+        ui->verticalLayout_2->setStretch(1,1);
         setGeometry(preGeo.x(),preGeo.y(),preGeo.height(),preGeo.width());
         break;
     }
@@ -81,16 +70,8 @@ void TrackBar::setOrientation(int orientation)
         ui->horizontalSlider1->setOrientation(Qt::Vertical);
         ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Left);
         ui->horizontalSlider1->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Expanding);
-        auto layout{new QVBoxLayout{this}};
-        layout->addWidget(ui->label,0);
-        layout->addWidget(ui->horizontalSlider1,1);
-        layout->addWidget(ui->label_text,0);
-        //ui->label->setAlignment(Qt::AlignBottom|Qt::AlignLeft);
-        ui->label_text->setAlignment(Qt::AlignTop|Qt::AlignLeft);
-        layout->setSpacing(2);
-        layout->setContentsMargins(4,4,4,4);
-        delete this->layout();
-        this->setLayout(layout);
+        ui->verticalLayout_2->setStretch(0,1);
+        ui->verticalLayout_2->setStretch(1,0);
         break;
     }
     default:
@@ -126,7 +107,6 @@ void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         editor->editEnum("Orientation",tr("Orientation"),tr("Vertical"),m_orientationMap);
     }
-
 }
 
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
