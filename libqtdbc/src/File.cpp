@@ -120,7 +120,6 @@ bool File::readValueDescriptionSignal(QString &line)
                         sig->valueDescriptions.insert(
                             match.captured(1).toInt(),
                             match.captured(2));
-                        qDebug() << "int :" <<  match.captured(1).toInt() << match.captured(2);
 #ifndef F_NO_DEBUG
                         qDebug() << "sig val " << match.captured(1).toInt() << ", desc " << match.captured(2);
 #endif

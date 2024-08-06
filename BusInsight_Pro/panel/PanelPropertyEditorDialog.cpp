@@ -30,11 +30,6 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     setWindowFlags(windowFlags()|Qt::Widget);
     ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
-<<<<<<< HEAD
-=======
-    //ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    //connect(ui->tableWidget,&QTableWidget::rowCountChanged,[&](const int &oldCount,const int &newCount){this->resize(280,ui->tableWidget->rowCount()*25+100);});
->>>>>>> aa8ca5820d0507dd665c5317134c58935d5b47ae
     QTimer::singleShot(10,[&](){});
     setFocusPolicy(Qt::StrongFocus);
 }
