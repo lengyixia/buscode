@@ -131,7 +131,10 @@ void DbDisplayDialog::on_lineEdit_textChanged(const QString &text)
 
 void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
 {
+
     if(index.column()!=0) return;
+    if(!(index.flags()&Qt::ItemIsEnabled))
+        return;
     if(index.isValid() && !index.child(0, 0).isValid()) accept();
 }
 

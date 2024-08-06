@@ -162,11 +162,11 @@ void DisplayValue::updateAppearanceBySignal(const signalInfo &signal)
 void DisplayValue::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Module Setting"));
-    editor->editFont(tr("Text Font"),getTextFont());
-    editor->editFont(tr("Unit Font"),ui->label_unit->font());
-    editor->editColor(tr("Unit Color"),m_unitColor);
-    editor->editEnum(tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),(int)Qt::AlignLeft|Qt::AlignVCenter},{tr("Right"),(int)Qt::AlignRight|Qt::AlignVCenter},{tr("Horizontal Center"),(int)Qt::AlignCenter}});
+    editor->insertSplitLine(tr("ModuleSetting"));
+    editor->editFont("TextFont",tr("Text Font"),getTextFont());
+    editor->editFont("UnitFont",tr("Unit Font"),ui->label_unit->font());
+    editor->editColor("UnitColor",tr("Unit Color"),m_unitColor);
+    editor->editEnum("TextAlign",tr("Text Align"),tr("Left"),QMap<QString,int>{{tr("Left"),(int)Qt::AlignLeft|Qt::AlignVCenter},{tr("Right"),(int)Qt::AlignRight|Qt::AlignVCenter},{tr("Horizontal Center"),(int)Qt::AlignCenter}});
     //editor->editInt(tr("Rotation Angle"),m_rotationAngle);
 }
 

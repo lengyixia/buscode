@@ -563,14 +563,14 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->setWindowTitle(m_text);
     editor->clearContent();
     //basic
-    editor->insertSplitLine("Basic Settings");
-    editor->editStr("Module Name",m_moduleName,true);
-    editor->editInt("Width",width(),10,20);
-    editor->editInt("Height",height(),10,20);
-    editor->editInt("Enter Border Width",m_enterBorderWidth,1,0,10);
-    editor->editInt("Leave Border Width",m_leaveBorderWidth,1,0,10);
-    editor->editStr("Text",m_text);
-    editor->editColor("Text Color",m_textColor);
+    editor->insertSplitLine(tr("Basic Settings"));
+    editor->editStr("ModuleName",tr("Module Name"),m_moduleName,true);
+    editor->editInt("Width",tr("Width"),width(),10,20);
+    editor->editInt("Height",tr("Height"),height(),10,20);
+    editor->editInt("EnterBorderWidth",tr("Enter Border Width"),m_enterBorderWidth,1,0,10);
+    editor->editInt("LeaveBorderWidth",tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
+    editor->editStr("Text",tr("Text"),m_text);
+    editor->editColor("TextColor",tr("Text Color"),m_textColor);
 
     //signal
     if(m_signalType != signalType::signalGroup)
@@ -582,24 +582,24 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                 &&m_ItemType!= ItemType::Clock)
         {
             editor->insertSplitLine("Signal Setting");
-            editor->editStrByChoose("Signal",m_sig.m_sigName,true,false);
+            editor->editStrByChoose("Signal",tr("Signal"),m_sig.m_sigName,true,false);
         }
         if(!m_sig.m_sigName.isEmpty())
         {
-            editor->editStr("Channel",m_sig.m_vname,true);
+            editor->editStr("Channel",tr("Channel"),m_sig.m_vname,true);
             if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
             {
-                editor->showStrList("Value List",m_sig.m_valueList.at(0),m_sig.m_valueList);
+                editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
                 auto splitted{splitSignalValueList(m_sig.m_valueList)};
                 sabug<<*splitted;
-                editor->editStr("Default",splitted->value(qRound(m_sig.defaultValue)),true);
+                editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
             }
             if(m_sig.type == signalType::signalContinuous)
             {
-                editor->editStr("Unit",m_sig.m_unit,true);
-                editor->editStr("Minimum",QString::number(m_sig.m_minPhyValue,'f',6),true);
-                editor->editStr("Maximum",QString::number(m_sig.m_maxPhyValue,'f',6),true);
-                editor->editStr("Default",QString::number(m_sig.defaultValue,'f',6),true);
+                editor->editStr("Unit",tr("Unit"),m_sig.m_unit,true);
+                editor->editStr("Minimum",tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
+                editor->editStr("Maximum",tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
+                editor->editStr("Default",tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
             }
 
         }
@@ -607,7 +607,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         editor->insertSplitLine("Signal Group Setting");
         QString signalGroupName = m_groupBox.isEmpty() ? "" : m_groupBox.keys().first();
-        editor->editStrByChoose("Signal Group",signalGroupName,true,false);
+        editor->editStrByChoose("SignalGroup",tr("Signal Group"),signalGroupName,true,false);
     }
 }
 

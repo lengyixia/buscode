@@ -121,7 +121,7 @@ void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
-        editor->editPath(iter.key(),PictureMap[iter.key()]);
+        editor->editPath(iter.key(),iter.key(),PictureMap[iter.key()]);
         sabug<<"jieguo:"<<PictureMap[iter.key()];
     }
 }
