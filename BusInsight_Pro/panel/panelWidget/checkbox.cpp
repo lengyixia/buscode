@@ -75,6 +75,8 @@ void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
 {
+    m_checkedValue=0;
+    m_uncheckedValue=0;
     CheckMap.clear();
     m_type=signal.type;
     m_map=signal.m_valueList;

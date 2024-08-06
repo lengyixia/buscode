@@ -138,23 +138,24 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         if(m_sig.type == signalType::signalDiscrete)
         {
-            m_SingleStep = 1;
-            m_digit = 0;
+            m_SingleStep = m_SingleStep > 1 ? m_SingleStep : 1;
+            auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
+            m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
         else
         {
-            m_SingleStep = 0.1;
+            m_SingleStep = m_SingleStep > 0.1 ? m_SingleStep : 0.1;
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
-            m_digit = factorDecimalPlaces;
+            m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
         editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble("SingleStep",tr("Single Step"),m_SingleStep,m_SingleStep);
         editor->editInt("Decimal",tr("Decimal"),m_digit);
-        editor->editDouble("MaximumValue",tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
-        editor->editDouble("MinimumValue",tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
+        editor->editDouble("MaximumValue",tr("Maximum Value"),m_sig.m_maxPhyValue > m_MaximumValue ? m_sig.m_maxPhyValue : m_MaximumValue,m_SingleStep);
+        editor->editDouble("MinimumValue",tr("Minimum Value"),m_sig.m_minPhyValue < m_MinimumValue ? m_sig.m_minPhyValue : m_MinimumValue,m_SingleStep);
         ui->doubleSpinBox->setSingleStep(m_SingleStep);
-        ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
-        ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
+        ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue > m_MaximumValue ? m_sig.m_maxPhyValue : m_MaximumValue);
+        ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue < m_MinimumValue ? m_sig.m_minPhyValue : m_MinimumValue);
         ui->doubleSpinBox->setDecimals(m_digit);
     }
 }

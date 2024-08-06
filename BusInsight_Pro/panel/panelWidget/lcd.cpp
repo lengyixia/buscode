@@ -71,6 +71,7 @@ void Lcd::decreaseModuleCount(const int &subtrahend)
 
 void Lcd::numbershow(const int &place)
 {
+//    ui->lcdNumber->setDigitCount(place);
     ui->lcdNumber->display(QString::number(m_pi, 'f', place).toDouble());
 }
 
@@ -80,6 +81,4 @@ void Lcd::updateAppearanceBySignal(const signalInfo &signal)
         m_un=signal.m_unit;
     else
         m_un="("+signal.m_unit+")";
-//    if(!m_sig.m_sigName.isEmpty())
-//        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
