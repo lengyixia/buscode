@@ -39,6 +39,7 @@ void TrackBar::setTextColor(const QColor &color)
     palette.setColor(QPalette::WindowText,color);
     ui->label->setPalette(palette);
     ui->label_text->setPalette(palette);
+    ui->doubleSpinBox->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
 void TrackBar::setOrientation(int orientation)
@@ -111,20 +112,17 @@ void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
-    ui->horizontalSlider1->setMaximum((int)m_sig.m_maxPhyValue);
-    ui->horizontalSlider1->setMaximum((int)m_sig.m_minPhyValue);
-    ui->horizontalSlider1->setRange(m_sig.m_minPhyValue,signal.m_maxPhyValue);
-    ui->horizontalSlider1->setValue(m_sig.defaultValue);
+    Q_UNUSED(signal);
+    if(m_sig.m_maxPhyValue!=0)
+    {
+      ui->horizontalSlider1->setValue((m_sig.defaultValue/m_sig.m_maxPhyValue)*100);
+    }
     ui->horizontalSlider1->setUnit(m_sig.m_unit);
-    auto valueStr=QString::number(m_sig.defaultValue);
-    ui->label->setText(valueStr+m_sig.m_unit);
+    ui->doubleSpinBox->setValue(m_sig.defaultValue);
+    ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+    ui->label->setText(m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-}
-
-void TrackBar::setvalue(const SigValueInfo &value)
-{
-    //ui->horizontalSlider1->setValue(value.phyValue);
 }
 
 void TrackBar::decreaseModuleCount(const int &subtrahend)
@@ -147,11 +145,25 @@ void TrackBar::initForm()
 
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
-    auto valueStr=QString::number(value);
-    ui->label->setText(valueStr+m_sig.m_unit);
+    auto trueValue{(((double)value)/((double)ui->horizontalSlider1->maximum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue};
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(trueValue);
+    ui->doubleSpinBox->blockSignals(false);
+    ui->horizontalSlider1->setCurValue(trueValue);
     if(!m_sig.m_sigName.isEmpty())
     {
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',6));
     }
 }
 
+void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
+{
+    ui->horizontalSlider1->blockSignals(true);
+    ui->horizontalSlider1->setCurValue(trueValue);
+    ui->horizontalSlider1->setValue(qAbs(qRound((trueValue/(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)*100))));
+    ui->horizontalSlider1->blockSignals(false);
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',6));
+    }
+}

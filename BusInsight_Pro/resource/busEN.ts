@@ -4944,93 +4944,103 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="390"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="150"/>
+        <source>Put %1 To Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="165"/>
+        <source>Put %1 To Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="390"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="566"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="568"/>
         <source>Basic Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="567"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="569"/>
         <source>Module Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="568"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="570"/>
         <source>Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="569"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="571"/>
         <source>Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="570"/>
-        <source>Enter Border Width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="571"/>
-        <source>Leave Border Width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="572"/>
-        <source>Text</source>
+        <source>Default Border Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="573"/>
+        <source>Hover Border Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="574"/>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="575"/>
         <source>Text Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="585"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="587"/>
         <source>Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="589"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="591"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="592"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="594"/>
         <source>Value List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="595"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="602"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="597"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="604"/>
         <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="599"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="601"/>
         <source>Unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="600"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="602"/>
         <source>Minimum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="601"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="603"/>
         <source>Maximum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="610"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="612"/>
         <source>Signal Group</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8841,12 +8851,12 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.ui" line="122"/>
+        <location filename="../panel/panelWidget/TrackBar.ui" line="135"/>
         <source>value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.ui" line="74"/>
+        <location filename="../panel/panelWidget/TrackBar.ui" line="77"/>
         <source>text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8856,24 +8866,29 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="101"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="42"/>
+        <source>color:%1;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="102"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="108"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="105"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="109"/>
         <source>Orientation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="105"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="108"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="109"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Vertical</source>
         <translation type="unfinished"></translation>

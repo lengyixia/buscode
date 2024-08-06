@@ -19,7 +19,7 @@
     <message>
         <location filename="../panel/panelWidget/AnalogGauge.cpp" line="14"/>
         <source>AnalogGauge</source>
-        <translation>模拟仪表</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/AnalogGauge.cpp" line="104"/>
@@ -836,7 +836,7 @@
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="251"/>
         <source>Current time</source>
-        <translation>绝对时间</translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/clock.cpp" line="256"/>
@@ -4205,7 +4205,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.ui" line="44"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">文本</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.ui" line="73"/>
@@ -4323,7 +4323,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="152"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>小数位数</translation>
     </message>
 </context>
 <context>
@@ -6192,12 +6192,12 @@ Loading</source>
     <message>
         <location filename="../mainwindow.cpp" line="696"/>
         <source>New CAN Panel Designer</source>
-        <translation type="unfinished"></translation>
+        <translation>新建CAN设计面板</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="699"/>
         <source>New FlexRay Panel Designer</source>
-        <translation type="unfinished"></translation>
+        <translation>新建FlexRay设计面板</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="702"/>
@@ -6892,93 +6892,111 @@ Loading</source>
         <translation>是否确认删除所选模块？</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="390"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="150"/>
+        <source>Put %1 To Front</source>
+        <translation>将%1放在前面</translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="165"/>
+        <source>Put %1 To Back</source>
+        <translation>将%1放在后面</translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="390"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="392"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="566"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="568"/>
         <source>Basic Settings</source>
         <translation>基本设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="567"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="569"/>
         <source>Module Name</source>
         <translation>模块名</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="568"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="570"/>
         <source>Width</source>
         <translation>宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="569"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="571"/>
         <source>Height</source>
         <translation>高度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="570"/>
-        <source>Enter Border Width</source>
-        <translation>悬浮边框宽度</translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="571"/>
-        <source>Leave Border Width</source>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="572"/>
+        <source>Default Border Width</source>
         <translation>默认边框宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="572"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="573"/>
+        <source>Hover Border Width</source>
+        <translation>悬浮边框宽度</translation>
+    </message>
+    <message>
+        <source>Enter Border Width</source>
+        <translation type="vanished">悬浮边框宽度</translation>
+    </message>
+    <message>
+        <source>Leave Border Width</source>
+        <translation type="vanished">默认边框宽度</translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="574"/>
         <source>Text</source>
         <translation>文本</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="573"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="575"/>
         <source>Text Color</source>
         <translation>文本色彩</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="585"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="587"/>
         <source>Signal</source>
         <translation>信号</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="589"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="591"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="592"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="594"/>
         <source>Value List</source>
         <translation>值表</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="595"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="602"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="597"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="604"/>
         <source>Default</source>
         <translation>默认值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="599"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="601"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="600"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="602"/>
         <source>Minimum</source>
         <translation>最小值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="601"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="603"/>
         <source>Maximum</source>
         <translation>最大值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="610"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="612"/>
         <source>Signal Group</source>
         <translation>信号组</translation>
     </message>
@@ -7252,7 +7270,7 @@ Please check the media service plugins are installed.</source>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="658"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="675"/>
         <source>Value List</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">值表</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="645"/>
@@ -7266,21 +7284,21 @@ Please check the media service plugins are installed.</source>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="663"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="680"/>
         <source>Minimum</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">最小值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="647"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="664"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="681"/>
         <source>Maximum</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">最大值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="649"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="666"/>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="683"/>
         <source>Default</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">默认值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/MediaPlayer/player.cpp" line="651"/>
@@ -12069,12 +12087,12 @@ Please check the media service plugins are installed.</source>
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.ui" line="122"/>
+        <location filename="../panel/panelWidget/TrackBar.ui" line="135"/>
         <source>value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.ui" line="74"/>
+        <location filename="../panel/panelWidget/TrackBar.ui" line="77"/>
         <source>text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12084,24 +12102,29 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="101"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="42"/>
+        <source>color:%1;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="102"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="108"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="105"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="109"/>
         <source>Orientation</source>
         <translation>布局方向</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="105"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Horizontal</source>
         <translation>水平放置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="108"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="109"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Vertical</source>
         <translation>竖直放置</translation>

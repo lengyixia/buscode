@@ -147,7 +147,8 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         {
             maxZValue=item->zValue();
         }
-        menu.addAction(QString("Put %1 To Front").arg(item->objectName()),[=]()
+        QString actionText=tr("Put %1 To Front").arg(item->objectName());
+        menu.addAction(actionText,[=]()
         {
            item->raise();
            item->setZValue(maxZValue+1);
@@ -161,7 +162,8 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         {
             maxZValue=item->zValue();
         }
-        menu.addAction(QString("Put %1 To Back").arg(item->objectName()),[=]()
+        QString actionText=tr("Put %1 To Back").arg(item->objectName());
+        menu.addAction(actionText,[=]()
         {
            item->lower();
            item->setZValue(minZValue-1);
@@ -567,8 +569,8 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editStr("ModuleName",tr("Module Name"),m_moduleName,true);
     editor->editInt("Width",tr("Width"),width(),10,20);
     editor->editInt("Height",tr("Height"),height(),10,20);
-    editor->editInt("EnterBorderWidth",tr("Enter Border Width"),m_enterBorderWidth,1,0,10);
-    editor->editInt("LeaveBorderWidth",tr("Leave Border Width"),m_leaveBorderWidth,1,0,10);
+    editor->editInt("LeaveBorderWidth",tr("Default Border Width"),m_leaveBorderWidth,1,0,10);
+    editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
 
