@@ -83,7 +83,7 @@ void TrackBarSliderTip::mouseMoveEvent(QMouseEvent *e)
     if (e->button() & Qt::RightButton) {
         return;
     }
-    QString str = QString("%1").arg(value());
+    QString str = QString("%1").arg(m_curValue);
 
     if (showTime) {
         uint length = value() / 1000;
@@ -287,5 +287,10 @@ void TrackBarSliderTip::setUnit(const QString &unit)
     if (this->unit != unit) {
         this->unit = unit;
     }
+}
+
+void TrackBarSliderTip::setCurValue(const double &curValue)
+{
+    m_curValue=curValue;
 }
 
