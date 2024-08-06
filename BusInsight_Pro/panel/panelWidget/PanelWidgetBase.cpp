@@ -607,7 +607,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         editor->insertSplitLine("Signal Group Setting");
         QString signalGroupName = m_groupBox.isEmpty() ? "" : m_groupBox.keys().first();
-        editor->editStrByChoose("SignalGroup",tr("Signal Group"),signalGroupName,true,false);
+        editor->editStrByChoose("Signal Group",tr("Signal Group"),signalGroupName,true,false);
     }
 }
 
