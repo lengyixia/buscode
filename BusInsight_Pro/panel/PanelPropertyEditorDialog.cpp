@@ -220,7 +220,7 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
         QString picturename;
         if(value=="")
         {
-            picturename="No image selected";
+            picturename=tr("No image selected");
         }
         else
             picturename=value;
@@ -247,6 +247,7 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
                 it->setMap(propName,filePath);
             }
         });
+
         selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
         layout->addWidget(selectImageButton);
 
@@ -336,11 +337,10 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
             layout->setMargin(0);
             layout->setSpacing(0);
 
-            // 创建一个QLabel来显示图片路径
             QString picturename;
             if(value=="")
             {
-                picturename="No image selected";
+                picturename=tr("No image selected");
             }
             else
                 picturename=value;
@@ -354,8 +354,6 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
             auto font=selectImageButton->font();
                 font.setPointSize(font.pointSize()*2);
                 selectImageButton->setFont(font);
-//            selectImageButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon); // 如果需要图标和文本
-            // 假设没有图标，只显示文本
             selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
             connect(selectImageButton, &QToolButton::clicked, [=]() {
                 QString filePath = QFileDialog::getOpenFileName(nullptr, tr("Select Image"), "", tr("Image Files (*.png *.jpg *.jpeg *.bmp)"));
@@ -536,6 +534,7 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
             m_colorDialog.setWindowFlags(m_colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
             m_colorDialog.setWindowTitle(propName);
             m_colorDialog.move(pos().x()+width()-m_colorDialog.width()+60,pos().y());
+
             if(m_colorDialog.exec()==QDialog::Accepted)
             {
                 m_selectedColor=m_colorDialog.selectedColor();

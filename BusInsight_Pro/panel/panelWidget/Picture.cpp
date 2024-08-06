@@ -12,10 +12,6 @@ Picture::Picture(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-
-//    PanelWidgetBase::setModuleName(tr("Picture"));
-//    PanelWidgetBase::setText(tr("Picture")+QString::number(sm_widgetCount));
-
     auto name=tr("Picture")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
@@ -23,9 +19,9 @@ Picture::Picture(QWidget *parent) :
 
     ui->label->setScaledContents(true);//保证比例
     ui->label->setCursor(Qt::ArrowCursor);
-    QTimer::singleShot(50,[&](){raise();});
-     QTimer::singleShot(100,[&](){lower();});
-    //ui->groupBox->setTitle(getText());
+//    QTimer::singleShot(1,[&](){raise();});
+//     QTimer::singleShot(2,[&](){lower();});
+//    //ui->groupBox->setTitle(getText());
 }
 
 void Picture::setText(const QString &text)
