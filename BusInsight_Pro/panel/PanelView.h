@@ -41,9 +41,6 @@ public slots:
 
     //添加scrollbar
 private slots:
-    void valueChangedVScrollBar(int value);
-    void valueChangedHScrollBar(int value);
-
 
 signals:
     void StopchangePicture();
@@ -124,12 +121,7 @@ private:
     int currentFrameIndex;
 
 private:
-    QVBoxLayout *layout;
-    int vscrollbar_previous_value = 0;
-    int hscrollbar_previous_value = 0;
-    double currentScaleFactor = 1.0;
-    const double minScaleFactor = 0.1; //最小缩放比例
-    const double maxScaleFactor = 10.0; //最大缩放比例
+
 };
 extern PeriodicMsgReceiver* pMsgReciever;
 

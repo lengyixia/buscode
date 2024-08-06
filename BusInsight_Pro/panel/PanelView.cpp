@@ -583,26 +583,6 @@ void PanelView::deleRegisteredPanelFunc(const QString &fucName, const QString &p
     }
 }
 
-void PanelView::valueChangedVScrollBar(int value)
-{
-    int delta = value - vscrollbar_previous_value;
-    for(auto item : m_moduleList)
-    {
-        item->move(item->x(), item->y() - delta);
-    }
-    vscrollbar_previous_value = value;
-}
-
-void PanelView::valueChangedHScrollBar(int value)
-{
-    int delta = value - hscrollbar_previous_value;
-    for(auto item : m_moduleList)
-    {
-        item->move(item->x() - delta, item->y());
-    }
-    hscrollbar_previous_value = value;
-}
-
 const QList<PanelWidgetBase *>& PanelView::getAllModule() const
 {
     return m_moduleList;
@@ -849,21 +829,18 @@ void PanelView::paintEvent(QPaintEvent *event)
 void PanelView::setMsgtype(msgType type)
 {
     m_type = type;
-    layout = new QVBoxLayout(this);
     if(m_type == msgType::canMsg)
     {
         m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
         m_configWidget->hide();
         m_configWidget->hideSomeAction();
         m_configWidget->panelDisbale();
-        layout->addWidget(m_configWidget);
     }else if(m_type == msgType::FlexMsg)
     {
         m_FlexconfigWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,"FlexRay-1"),m_flexPeriodicMessages,false,this);
         m_FlexconfigWidget->hide();
         m_FlexconfigWidget->hideSomeAction();
         m_FlexconfigWidget->panelDisbale();
-        layout->addWidget(m_FlexconfigWidget);
     }
 
     qApp->installEventFilter(this);
