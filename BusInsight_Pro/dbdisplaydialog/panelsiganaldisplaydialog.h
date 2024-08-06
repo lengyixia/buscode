@@ -8,6 +8,9 @@
 #include <sstream>
 #include <iomanip>
 
+typedef std::pair<bool,signalInfo> SelectedResult;
+typedef QMap<QString,QList<signalInfo>> SignalGroupInfoMap;
+typedef std::pair<bool,SignalGroupInfoMap> SelectSignalGroupResult;
 //panel信号选择窗口
 class PanelSiganalDisplayDialog : public DbDisplayDialog
 {
@@ -16,9 +19,9 @@ public:
     explicit PanelSiganalDisplayDialog(QWidget *parent = nullptr);
 
     //返回SignalInfo
-    signalInfo getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
-    QMap<QString,QList<signalInfo>>  getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
-    signalInfo getAllSignalInfo(const Channel &chn);
+    SelectedResult getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
+    SelectSignalGroupResult  getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
+    SelectedResult getAllSignalInfo(const Channel &chn);
 
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
     void fillsigGroupInfo(QMap<QString,QList<signalInfo>> &sigGroup,QString groupName,QString vname, quint32 id);
@@ -52,8 +55,8 @@ private:
 
     void createFrxMessageItem(QStandardItem *chnNameItem);
 
-    signalInfo getAllResult();
-    QMap<QString,QList<signalInfo>> getSignalGroup();
+    SelectedResult getAllResult();
+    SelectSignalGroupResult getSignalGroup();
 
     signalType m_type;
 };

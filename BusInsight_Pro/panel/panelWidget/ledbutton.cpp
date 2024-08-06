@@ -22,9 +22,9 @@ LEDButton::LEDButton(QWidget *parent) :
     ui->verticalLayout->addWidget(m_label);
     ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
     m_label->setMaximumHeight(50);
-    QFont font("DengXian", 12);
+    QFont font("DengXian", 9);
     m_label->setFont(font);
-    m_light->setYellow();
+    m_light->setRed();
 
     ++sm_widgetCount;
     auto name=tr("LED")+QString::number(sm_widgetCount);

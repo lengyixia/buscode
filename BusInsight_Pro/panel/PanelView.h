@@ -41,10 +41,6 @@ public slots:
 
     //添加scrollbar
 private slots:
-    void valueChangedVScrollBar(int value);
-    void valueChangedHScrollBar(int value);
-protected:
-    void resizeEvent(QResizeEvent* event) override;
 
 signals:
     void StopchangePicture();
@@ -56,7 +52,6 @@ protected:
     void dropEvent(QDropEvent *event) override;
 
     void dragMoveEvent(QDragMoveEvent *event) override;
-    void wheelEvent(QWheelEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
@@ -97,8 +92,6 @@ private:
         BottomLeft,
         BottomRight
     };
-
-    void handleZoom(QWheelEvent *event);
     void handleSelection();
     void moveSelectedFrames(const QPoint &newPos);
     void resizeDragRect(const QPoint &pos);
@@ -128,14 +121,7 @@ private:
     int currentFrameIndex;
 
 private:
-    QVBoxLayout *layout;
-    QScrollBar* vscrollbar;
-    QScrollBar* hscrollbar;
-    int vscrollbar_previous_value = 0;
-    int hscrollbar_previous_value = 0;
-    double currentScaleFactor = 1.0;
-    const double minScaleFactor = 0.1; //最小缩放比例
-    const double maxScaleFactor = 10.0; //最大缩放比例
+
 };
 extern PeriodicMsgReceiver* pMsgReciever;
 

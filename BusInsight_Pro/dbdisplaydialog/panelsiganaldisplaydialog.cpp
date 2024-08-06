@@ -17,19 +17,19 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
 }
 
-signalInfo PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
+SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
     resetChnList(getProtocolChannels(flag));
     return getAllResult();
 }
 
-QMap<QString,QList<signalInfo>> PanelSiganalDisplayDialog::getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag)
+SelectSignalGroupResult PanelSiganalDisplayDialog::getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag)
 {
     resetChnList(getProtocolChannels(flag));
     return getSignalGroup();
 }
 
-signalInfo PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
+SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
 {
     resetChnList(QList<Channel>()<<chn);
     return getAllResult();
@@ -548,11 +548,11 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
     }
 }
 
-signalInfo PanelSiganalDisplayDialog::getAllResult()
+SelectedResult PanelSiganalDisplayDialog::getAllResult()
 {
     signalInfo sigInfo;
     if(exec() != QDialog::Accepted)
-        return sigInfo;
+        return std::make_pair(false,sigInfo);
 
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
 
@@ -591,14 +591,14 @@ signalInfo PanelSiganalDisplayDialog::getAllResult()
     }
 
     fillSignalInfo(sigInfo, vname, signame, id);
-    return sigInfo;
+    return std::make_pair(true,sigInfo);
 }
 
-QMap<QString,QList<signalInfo>> PanelSiganalDisplayDialog::getSignalGroup()
+SelectSignalGroupResult PanelSiganalDisplayDialog::getSignalGroup()
 {
     QMap<QString,QList<signalInfo>> sigInfoList;
     if(exec() != QDialog::Accepted)
-        return sigInfoList;
+        return std::make_pair(false,sigInfoList);
 
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
 
@@ -652,5 +652,5 @@ QMap<QString,QList<signalInfo>> PanelSiganalDisplayDialog::getSignalGroup()
             }
         }
     }
-    return sigInfoList;
+    return std::make_pair(true,sigInfoList);
 }

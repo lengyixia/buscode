@@ -250,7 +250,7 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 
     if(clockType == ClockType::SystemTime)
     {
-        editor->editEnum("TimerMode",tr("Timer Mode"),tr("CurrentTime"),m_TimeModeMap);
+        editor->editEnum("Timer Mode",tr("Timer Mode"),tr("CurrentTime"),m_TimeModeMap);
         editor->editEnum("TimeFormat",tr("Time Format"),tr("Full format time"),m_TimeFormatMap);
         editor->editEnum("AppearanceFormat",tr("Appearance Format"),tr("Show Dot"),m_TimeFormat2Map);
         ui->label->setText(tr("Current time"));
@@ -258,13 +258,13 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
     }else if(clockType == ClockType::TimerNumber)
     {
         //可以设置计时器步长,单位等
-        editor->editEnum("TimerMode",tr("Timer Mode"),tr("Timer"),m_TimeModeMap);
+        editor->editEnum("Timer Mode",tr("Timer Mode"),tr("Timer"),m_TimeModeMap);
         ui->label->setText(tr("Timer"));
 
     }else if(clockType == ClockType::Timing)
     {
         //显示延迟开始结束的具体参数设置
-        editor->editEnum("TimerMode",tr("Timer Mode"),tr("Timing(ms)"),m_TimeModeMap);
+        editor->editEnum("Timer Mode",tr("Timer Mode"),tr("Timing(ms)"),m_TimeModeMap);
         QString timing;
         if (tmType == TimingType::StartAct)
         {
