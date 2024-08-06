@@ -631,62 +631,62 @@ void Player::updateDurationInfo(qint64 currentInfo)
 void Player::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Play Signal Setting"));
-    editor->editStrByChoose(tr("Play Signal"),m_playSig.m_sigName,true,false);
+    editor->insertSplitLine(tr("PlaySignal Setting"));
+    editor->editStrByChoose("PlaySignal",tr("Play Signal"),m_playSig.m_sigName,true,false);
     if(!m_playSig.m_sigName.isEmpty())
     {
-        editor->editStr(tr("Channel"),m_playSig.m_vname,true);
+        editor->editStr("Channel",tr("Channel"),m_playSig.m_vname,true);
         if(m_playSig.type == signalType::signalDiscrete&&(!m_playSig.m_valueList.isEmpty()))
         {
-            editor->showStrList(tr("Value List"),m_playSig.m_valueList.at(0),m_playSig.m_valueList);
+            editor->showStrList("ValueList",tr("Value List"),m_playSig.m_valueList.at(0),m_playSig.m_valueList);
         }
         if(m_playSig.type == signalType::signalContinuous)
         {
-            editor->editStr(tr("Unit"),m_playSig.m_unit,true);
-            editor->editStr(tr("Minimum"),QString::number(m_playSig.m_minPhyValue,'f',6),true);
-            editor->editStr(tr("Maximum"),QString::number(m_playSig.m_maxPhyValue,'f',6),true);
+            editor->editStr("Unit",tr("Unit"),m_playSig.m_unit,true);
+            editor->editStr("Minimum",tr("Minimum"),QString::number(m_playSig.m_minPhyValue,'f',6),true);
+            editor->editStr("Maximum",tr("Maximum"),QString::number(m_playSig.m_maxPhyValue,'f',6),true);
         }
-        editor->editStr(tr("Default"),QString::number(m_playSig.defaultValue,'f',6),true);
+        editor->editStr("Default",tr("Default"),QString::number(m_playSig.defaultValue,'f',6),true);
     }
     editor->insertSplitLine(tr("Next Signal Setting"));
-    editor->editStrByChoose(tr("Next Signal"),m_nextSig.m_sigName,true,false);
+    editor->editStrByChoose("NextSignal",tr("Next Signal"),m_nextSig.m_sigName,true,false);
     if(!m_nextSig.m_sigName.isEmpty())
     {
-        editor->editStr(tr("Channel"),m_nextSig.m_vname,true);
+        editor->editStr("Channel",tr("Channel"),m_nextSig.m_vname,true);
         if(m_nextSig.type == signalType::signalDiscrete&&(!m_nextSig.m_valueList.isEmpty()))
         {
-            editor->showStrList(tr("Value List"),m_nextSig.m_valueList.at(0),m_nextSig.m_valueList);
+            editor->showStrList("ValueList",tr("Value List"),m_nextSig.m_valueList.at(0),m_nextSig.m_valueList);
         }
         if(m_nextSig.type == signalType::signalContinuous)
         {
-            editor->editStr(tr("Unit"),m_nextSig.m_unit,true);
-            editor->editStr(tr("Minimum"),QString::number(m_nextSig.m_minPhyValue,'f',6),true);
-            editor->editStr(tr("Maximum"),QString::number(m_nextSig.m_maxPhyValue,'f',6),true);
+            editor->editStr("Unit",tr("Unit"),m_nextSig.m_unit,true);
+            editor->editStr("Minimum",tr("Minimum"),QString::number(m_nextSig.m_minPhyValue,'f',6),true);
+            editor->editStr("Maximum",tr("Maximum"),QString::number(m_nextSig.m_maxPhyValue,'f',6),true);
         }
-        editor->editStr(tr("Default"),QString::number(m_nextSig.defaultValue,'f',6),true);
+        editor->editStr("Default",tr("Default"),QString::number(m_nextSig.defaultValue,'f',6),true);
     }
     editor->insertSplitLine(tr("Volume Signal Setting"));
-    editor->editStrByChoose(tr("Volume Signal"),m_volumeSig.m_sigName,true,false);
+    editor->editStrByChoose("VolumeSignal",tr("Volume Signal"),m_volumeSig.m_sigName,true,false);
     if(!m_volumeSig.m_sigName.isEmpty())
     {
-        editor->editStr(tr("Channel"),m_volumeSig.m_vname,true);
+        editor->editStr("Channel",tr("Channel"),m_volumeSig.m_vname,true);
         if(m_volumeSig.type == signalType::signalDiscrete&&(!m_volumeSig.m_valueList.isEmpty()))
         {
-            editor->showStrList(tr("Value List"),m_volumeSig.m_valueList.at(0),m_volumeSig.m_valueList);
+            editor->showStrList("ValueList",tr("Value List"),m_volumeSig.m_valueList.at(0),m_volumeSig.m_valueList);
         }
         if(m_volumeSig.type == signalType::signalContinuous)
         {
-            editor->editStr(tr("Unit"),m_volumeSig.m_unit,true);
-            editor->editStr(tr("Minimum"),QString::number(m_volumeSig.m_minPhyValue,'f',6),true);
-            editor->editStr(tr("Maximum"),QString::number(m_volumeSig.m_maxPhyValue,'f',6),true);
+            editor->editStr("Unit",tr("Unit"),m_volumeSig.m_unit,true);
+            editor->editStr("Minimum",tr("Minimum"),QString::number(m_volumeSig.m_minPhyValue,'f',6),true);
+            editor->editStr("Maximum",tr("Maximum"),QString::number(m_volumeSig.m_maxPhyValue,'f',6),true);
         }
-        editor->editStr(tr("Default"),QString::number(m_volumeSig.defaultValue,'f',6),true);
+        editor->editStr("Default",tr("Default"),QString::number(m_volumeSig.defaultValue,'f',6),true);
     }
     editor->insertSplitLine(tr("Module Setting"));
-    editor->editInt("Play Value",m_playValue,1,0);
-    editor->editInt("Pause Value",m_pauseValue,1,0);
-    editor->editInt("Next Value",m_nextValue,1,0);
-    editor->editInt("Previous Value",m_previousValue,1,0);
+    editor->editInt("PlayValue",tr("Play Value"),m_playValue,1,0);
+    editor->editInt("PauseValue",tr("Pause Value"),m_pauseValue,1,0);
+    editor->editInt("NextValue",tr("Next Value"),m_nextValue,1,0);
+    editor->editInt("PreviousValue",tr("Previous Value"),m_previousValue,1,0);
 }
 
 void Player::setVolume(const double &volume)

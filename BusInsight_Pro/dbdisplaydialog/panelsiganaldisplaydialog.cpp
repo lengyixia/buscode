@@ -77,6 +77,8 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         auto phy =  sig->rawToPhysicalValue(rawvalue);
         sigInfo.defaultValue = phy;
 
+        sigInfo.decimalNumber = getDecimalPlaces(phy);
+
         fillSignalDetails(sig, id);
         sigInfo.m_unit = sig->unit;
     }
@@ -96,6 +98,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.m_unit = sig->m_unit;
         sigInfo.flexFrameName = frame->name();
         //felxray默认值未解析，后续需要再进行解析（jyq）
+                //以及小数位数
     }
 
     return;
@@ -246,6 +249,32 @@ void PanelSiganalDisplayDialog::setItemVisibilityFlags(QStandardItem *item, bool
     {
         item->setFlags(item->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
     }
+}
+
+int PanelSiganalDisplayDialog::getDecimalPlaces(double factor) const
+{
+    // 将 double 转换为字符串
+    std::ostringstream out;
+    out << std::setprecision(16) << factor; // 设定精度为16位
+    std::string factorStr = out.str();
+
+    // 找到小数点的位置
+    size_t decimalPos = factorStr.find('.');
+    if (decimalPos == std::string::npos) {
+        // 如果没有小数点，返回 0
+        return 0;
+    }
+
+    // 计算小数点后面的位数
+    size_t decimalPlaces = factorStr.length() - decimalPos - 1;
+
+    // 去掉末尾的零
+    while (factorStr.back() == '0') {
+        factorStr.pop_back();
+        decimalPlaces--;
+    }
+
+    return decimalPlaces;
 }
 
 StateMap PanelSiganalDisplayDialog::buildModels()

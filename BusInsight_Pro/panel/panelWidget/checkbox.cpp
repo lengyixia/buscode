@@ -63,13 +63,13 @@ void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     if(m_type==1)
     {
-        editor->editCheck(tr("Checked Value"),m_map,CheckMap[m_checkedValue]);
-        editor->editCheck(tr("UnChecked Value"),m_map,CheckMap[m_uncheckedValue]);
+        editor->editCheck("CheckedValue",tr("Checked Value"),m_map,CheckMap[m_checkedValue]);
+        editor->editCheck("UnCheckedValue",tr("UnChecked Value"),m_map,CheckMap[m_uncheckedValue]);
     }
     else
     {
-        editor->editInt(tr("Checked Value"),m_checkedValue,1);
-        editor->editInt(tr("UnChecked Value"),m_uncheckedValue,1);
+        editor->editInt("CheckedValue",tr("Checked Value"),m_checkedValue,1);
+        editor->editInt("UnCheckedValue",tr("UnChecked Value"),m_uncheckedValue,1);
     }
 }
 

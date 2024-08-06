@@ -30,6 +30,11 @@ PanelPropertyEditorDialog::PanelPropertyEditorDialog(QWidget *module) :
     setWindowFlags(windowFlags()|Qt::Widget);
     ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->tableWidget->horizontalHeader()->setStretchLastSection(true);
+<<<<<<< HEAD
+=======
+    //ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+    //connect(ui->tableWidget,&QTableWidget::rowCountChanged,[&](const int &oldCount,const int &newCount){this->resize(280,ui->tableWidget->rowCount()*25+100);});
+>>>>>>> aa8ca5820d0507dd665c5317134c58935d5b47ae
     QTimer::singleShot(10,[&](){});
     setFocusPolicy(Qt::StrongFocus);
 }
@@ -46,11 +51,11 @@ void PanelPropertyEditorDialog::resizeToContent()
     resize(ui->tableWidget->size());
 }
 
-void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &value,const QString &trueStr,const QString &falseStr)
+void PanelPropertyEditorDialog::editBool(const QString &propName, const QString &displayValue, const bool &value,const QString &trueStr,const QString &falseStr)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -87,6 +92,7 @@ void PanelPropertyEditorDialog::editBool(const QString &propName, const bool &va
 }
 
 void PanelPropertyEditorDialog::editInt(const QString &propName,
+                                        const QString &displayValue,
                                         const int &value,
                                         const int &singleStep,
                                         const int &minimum,
@@ -94,7 +100,7 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -173,11 +179,11 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
 
 
 
-void PanelPropertyEditorDialog::editLineEdit(const QString &propName, const int &value)
+void PanelPropertyEditorDialog::editLineEdit(const QString &propName,const QString &displayValue, const int &value)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -200,11 +206,11 @@ void PanelPropertyEditorDialog::editLineEdit(const QString &propName, const int 
 
 }
 
-void PanelPropertyEditorDialog::editPath(const QString &propName, const QString &value)
+void PanelPropertyEditorDialog::editPath(const QString &propName, const QString &displayValue,const QString &value)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -259,11 +265,11 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
         ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1, 1, cellWidget);
 }
 
-void PanelPropertyEditorDialog::editCheck(const QString &propName, const QStringList &map,const QString &value)
+void PanelPropertyEditorDialog::editCheck(const QString &propName,const QString &displayValue, const QStringList &map,const QString &value)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -291,11 +297,11 @@ void PanelPropertyEditorDialog::editCheck(const QString &propName, const QString
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,checkvalue);
 }
 
-void PanelPropertyEditorDialog::editDouble(const QString &propName, const double &value, const double &singleStep, const double &minimum, const double &maximum)
+void PanelPropertyEditorDialog::editDouble(const QString &propName,const QString &displayValue, const double &value, const double &singleStep, const double &minimum, const double &maximum)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -316,12 +322,13 @@ void PanelPropertyEditorDialog::editDouble(const QString &propName, const double
 }
 
 void PanelPropertyEditorDialog::editStr(const QString &propName,
+                                        const QString &displayValue,
                                         const QString &value,
                                         bool displayOnly)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -475,13 +482,14 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
 }
 
 void PanelPropertyEditorDialog::editColor(const QString &propName,
+                                          const QString &displayValue,
                                           const QColor originalValue,
                                           const QString &colorName,
                                           bool displayOnly)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -524,15 +532,15 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
         cellWidget->setContentsMargins(4,0,0,0);
         connect(colorButton,&QPushButton::clicked,[&,signalText,propItem,propName]()
         {
-             QColor m_selectedColor;
+            QColor m_selectedColor;
             m_selectedColor.setAlpha(255);
             m_colorDialog.setCurrentColor(m_selectedColor);
             m_colorDialog.setOption(QColorDialog::ShowAlphaChannel);
             m_colorDialog.setWindowFlags(m_colorDialog.windowFlags()|Qt::WindowStaysOnTopHint);
             m_colorDialog.setWindowTitle(propName);
-            sabug<<"pos().x()-m_colorDialog.width():"<<pos().x()-m_colorDialog.width();
-            sabug<<"pos().x():"<<pos().x();
-            sabug<<"m_colorDialog.width():"<<m_colorDialog.width();
+//            sabug<<"pos().x()-m_colorDialog.width():"<<pos().x()-m_colorDialog.width();
+//            sabug<<"pos().x():"<<pos().x();
+//            sabug<<"m_colorDialog.width():"<<m_colorDialog.width();
             m_colorDialog.move(pos().x()-m_colorDialog.width(),pos().y());
             if(m_colorDialog.exec()==QDialog::Accepted)
             {
@@ -552,12 +560,13 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
 }
 
 void PanelPropertyEditorDialog::editEnum(const QString &propName,
+                                         const QString &displayValue,
                                          const QString curValue,
                                          const QMap<QString,int> valueMap)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -583,11 +592,11 @@ void PanelPropertyEditorDialog::editEnum(const QString &propName,
     });
 }
 
-void PanelPropertyEditorDialog::editColorEnum(const QString &propName, const QColor &color, const QString curValue, const QStringList &valueList)
+void PanelPropertyEditorDialog::editColorEnum(const QString &propName, const QString &displayValue,const QColor &color, const QString curValue, const QStringList &valueList)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -610,11 +619,11 @@ void PanelPropertyEditorDialog::editColorEnum(const QString &propName, const QCo
     });
 }
 
-void PanelPropertyEditorDialog::showStrList(const QString &propName, const QString curValue, const QStringList &valueList)
+void PanelPropertyEditorDialog::showStrList(const QString &propName, const QString &displayValue,const QString curValue, const QStringList &valueList)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -649,11 +658,11 @@ void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
     ui->tableWidget->setSpan(ui->tableWidget->rowCount()-1, 0, 1, ui->tableWidget->columnCount());
 }
 
-void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont originalValue)
+void PanelPropertyEditorDialog::editFont(const QString &propName, const QString &displayValue,const QFont originalValue)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
@@ -709,11 +718,11 @@ void PanelPropertyEditorDialog::editFont(const QString &propName, const QFont or
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);
 }
 
-void PanelPropertyEditorDialog::editStrByChoose(const QString &propName, const QString &value,const bool &isSignal,const bool &hideLabel)
+void PanelPropertyEditorDialog::editStrByChoose(const QString &propName,const QString &displayValue, const QString &value,const bool &isSignal,const bool &hideLabel)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
     //第一列
-    auto propItem=new QTableWidgetItem(propName);
+    auto propItem=new QTableWidgetItem(displayValue);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));

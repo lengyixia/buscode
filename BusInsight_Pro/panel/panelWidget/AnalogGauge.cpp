@@ -104,16 +104,16 @@ void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     if(!m_sig.m_sigName.isEmpty())
     {
-        editor->editDouble(tr("Lower Range"),ui->widget->getLowerRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
-        editor->editDouble(tr("Upper Range"),ui->widget->getUpperRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+        editor->editDouble("LowerRange",tr("Lower Range"),ui->widget->getLowerRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+        editor->editDouble("UpperRange",tr("Upper Range"),ui->widget->getUpperRange(),1,m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
     }
     else
     {
-        editor->editInt(tr("Lower Range"),ui->widget->getLowerRange(),1,0,60);
-        editor->editInt(tr("Upper Range"),ui->widget->getUpperRange(),1,200,300);
+        editor->editInt("LowerRange",tr("Lower Range"),ui->widget->getLowerRange(),1,0,60);
+        editor->editInt("UpperRange",tr("Upper Range"),ui->widget->getUpperRange(),1,200,300);
     }
-    editor->editInt(tr("Scale Angle"),getScaleAngle(),10,0,270);
-    editor->editColor(tr("Indicator Color"),getIndicatorColor());
+    editor->editInt("ScaleAngle",tr("Scale Angle"),getScaleAngle(),10,0,270);
+    editor->editColor("IndicatorColor",tr("Indicator Color"),getIndicatorColor());
 }
 
 void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)

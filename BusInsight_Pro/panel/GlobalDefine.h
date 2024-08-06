@@ -84,6 +84,7 @@ struct signalInfo
     QString defaultText;
     qint16 m_baseCycle;
     qint16 m_cycleRepetition;
+    int decimalNumber;
 public:
     void reset();
     void printSignalInfo();
