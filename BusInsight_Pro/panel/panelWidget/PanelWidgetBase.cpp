@@ -525,6 +525,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
+
     if(m_isRunningMode)
         return;
     //raise();//被点击的部件在在上层
@@ -536,7 +537,6 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         rectW = this->width();
         rectH = this->height();
         lastPos = event->pos();
-
         //判断按下的手柄的区域位置
 
         if(rectRightBottom.contains(lastPos))
@@ -557,7 +557,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         }
     }
 
-    return QFrame::mousePressEvent(event);//不能写
+    //return QFrame::mousePressEvent(event);//不能写
 }
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
