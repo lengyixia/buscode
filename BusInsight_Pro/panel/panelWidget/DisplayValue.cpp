@@ -11,7 +11,7 @@ DisplayValue::DisplayValue(QWidget *parent) :
     ++sm_widgetCount;
     auto name=tr("DisplayValue")+QString::number(sm_widgetCount);
     setModuleName(name);
-    setText(name);
+    setText("SignalName");
     setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->label->setWordWrap(true);
