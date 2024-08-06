@@ -680,9 +680,12 @@ void PanelView::startTimer(bool enable)
             if(item->getItemType() == ItemType::Clock)
             {
                 Clock* clockItem = dynamic_cast<Clock*>(item);
-                if((clockItem != nullptr) && (ClockType::TimerNumber == clockItem->getType()))
+                if((clockItem != nullptr))
                 {
-                    clockItem->stratTimerCount(false);
+                    if(ClockType::TimerNumber == clockItem->getType())
+                        clockItem->stratTimerCount(false);
+                    if(ClockType::Timing == clockItem->getType())
+                        clockItem->timerStop();
                 }
             }
         }
