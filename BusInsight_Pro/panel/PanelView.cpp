@@ -1189,6 +1189,8 @@ void PanelView::updateScrollBarRanges()
         boundingRect = boundingRect.united(itemRect);
     }
 
+        qDebug() << "boundingRect range : "<<boundingRect;
+        qDebug() << "this : "<< this->height() << "  " << this->width();
     // 考虑到视图窗口的大小，调整滚动条的最大范围
     int vMaxRange = std::max(
         boundingRect.height() - this->height(),
@@ -1200,6 +1202,9 @@ void PanelView::updateScrollBarRanges()
     ) + 20;
     vscrollbar->setRange(0, vMaxRange);
     hscrollbar->setRange(0, hMaxRange);
+
+    qDebug() << "vmaxrange : "<< vMaxRange;
+    qDebug() << "hmaxrange : " << hMaxRange;
 
     // 根据缩放后的边界框和视图大小，计算滚动条的合适位置
     int vScrollPos = std::max(
@@ -1219,6 +1224,9 @@ void PanelView::updateScrollBarRanges()
 
     vscrollbar->setValue(vScrollPos);
     hscrollbar->setValue(hScrollPos);
+
+    qDebug() << "vmaxrange : "<< vScrollPos;
+    qDebug() << "hmaxrange : " << hScrollPos;
 }
 
 void PanelView::getItemUnderCursor(const QPoint &p)
