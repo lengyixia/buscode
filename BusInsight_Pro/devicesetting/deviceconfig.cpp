@@ -2723,16 +2723,12 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         {
             ui->selfNegotiatingCheck->setChecked(true);
             ui->radioButton_5->setChecked(false);
-            ui->comboBox->setEnabled(false);
-            ui->comboBox_3->setEnabled(false);
         }else{
             ui->selfNegotiatingCheck->setChecked(false);
             ui->radioButton_5->setChecked(true);
-            ui->comboBox->setEnabled(true);
-            ui->comboBox_3->setEnabled(true);
         }
-        ui->comboBox_3->setCurrentIndex(speed);
-        ui->comboBox->setCurrentIndex(mode);
+        ui->lspeed->setText(speed?"1000M":"100M");
+        ui->lmode->setText(mode?"Slave":"Master");
     }
 
 }
@@ -2769,10 +2765,12 @@ void DeviceConfig::configureEthSettings()
     ret=wbSetEcuVlanId(rChnName.toLatin1().data(),ui->spinBox_7->value());
 
     //设置PHY
-    wb_int8_t selfNegotiating = ui->selfNegotiatingCheck->isChecked()? 1:0;
-    wb_int8_t speed = ui->comboBox_3->currentIndex();
-    wb_int8_t mode = ui->comboBox->currentIndex();
-    ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
+    /// @date: 2024.08.07 change by mahg
+    /// @brief:新版下位机为自动，不需要设定
+//    wb_int8_t selfNegotiating = ui->selfNegotiatingCheck->isChecked()? 1:0;
+//    wb_int8_t speed = ui->comboBox_3->currentIndex();
+//    wb_int8_t mode = ui->comboBox->currentIndex();
+//    ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
 
 }
 

@@ -193,6 +193,10 @@ void TraceModel::removeAllData()
 
 void TraceModel::updateUi()
 {
+    /// @date: 2024.08.07 change by mahg
+    /// @brief:当进度条不在最下边时，停止刷新页面，防止没法展开信号
+    if(!acceptData)
+        return;
     /// @date: 2024.06.21 change by jyq
     /// @brief:鼠标滚轮上滑下拉相应操作
     QScrollBar *scrollBar = m_view->verticalScrollBar();
@@ -262,10 +266,11 @@ void TraceModel::expanded(const QModelIndex &index)
     endInsertRows();
 
     //添加信号行
-    int sigRowCount = dataframe->sigMap.size();
+    auto& mp=dataframe->getSigMap();
+    int sigRowCount = mp.size();
     if(sigRowCount<=0) return;
     beginInsertRows(index,1,sigRowCount);
-    for(auto it = dataframe->sigMap.constBegin();it!=dataframe->sigMap.constEnd();++it)
+    for(auto it =mp.constBegin();it!=mp.constEnd();++it)
     {
         QList<QVariant> sigdata;
         QString phyDataStr = buildValueStringStr(it.value());

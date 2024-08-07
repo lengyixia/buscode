@@ -345,9 +345,10 @@ void DataWindow::customMenuRequested(QPoint pos)
 
 void DataWindow::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
-    for(int i =0;i<dataframes.size();++i)
+    for(size_t i =0;i<dataframes.size();++i)
     {
-        for(auto it = dataframes[i]->sigMap.begin();it!=dataframes[i]->sigMap.end();++it)
+        auto& mp=dataframes[i]->getSigMap();
+        for(auto it = mp.begin();it!=mp.end();++it)
         {
             appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName,it.key()),it.value());
         }

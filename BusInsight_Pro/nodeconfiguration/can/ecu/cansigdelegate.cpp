@@ -22,16 +22,16 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
 
     CanPeriodicMessage *msgdata = m_periodicMessages[msgIdx];
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
-    bool ok = false;
-    auto message = dbObj.getDbcMessage(msgdata->getChnName(),msgdata->getId(),ok);
-    if(!ok) return nullptr;
+    auto message = dbObj.getDbcMessagePtr(msgdata->getChnName(),msgdata->getId());
+    if(!message)
+        return nullptr;
 
-    auto it = message.m_signals.cbegin();
-    for(int i =0;it!=message.m_signals.cend() && i<index.row();++i)
+    auto it = message->m_signals.cbegin();
+    for(int i =0;it!=message->m_signals.cend() && i<index.row();++i)
     {
         ++it;
     }
-    if(it==message.m_signals.cend()) return nullptr;
+    if(it==message->m_signals.cend()) return nullptr;
 
     QWidget *editor = nullptr;
     CanSigColumn canSigCol = CanSigColumn(index.column());

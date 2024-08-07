@@ -1031,7 +1031,7 @@ void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataf
         {
             for(auto &msg : dataframes)
             {
-                if(msg->sigMap.contains(it.key()))
+                if(msg->getSigMap().contains(it.key()))
                 {
                     processSignal(msg,it.key());
                 }
@@ -1051,7 +1051,7 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
     frame.dataLen = QString::number(msg->rxMsg->dataLeng);
-    frame.sigs = msg->sigMap;
+    frame.sigs = msg->getSigMap();
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;
@@ -1078,7 +1078,7 @@ void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QStrin
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
     frame.dataLen = QString::number(msg->rxMsg->dataLeng);
-    frame.sigs = msg->sigMap;
+    frame.sigs = msg->getSigMap();
     frame.brs = msg->getBrsStr();
     frame.error = msg->getInfo();
     frame.m_timestamp = msg->rxMsg->m_timestamp.alltime;

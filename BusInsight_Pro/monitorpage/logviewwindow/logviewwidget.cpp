@@ -286,9 +286,8 @@ void LogViewWidget::onStopParse(const std::vector<std::shared_ptr<BusDataFrame>>
     }
 
     //只负责插入数据
-    for(int i =0;i<dataframes.size();++i)
+    for(size_t i =0;i<dataframes.size();++i)
     {
-        dataframes[i]->fillDbInfo();
         m_logViewModel->appendData(dataframes[i]);
         m_filterTreeWidget->appendData(dataframes[i]);
     }

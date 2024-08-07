@@ -85,22 +85,6 @@ void TraceFoldModel::updata()
 
 void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
 {
-//    //首行
-//    auto displayProxIdx = m_prxModel->mapFromSource(displaySourceIdx);
-//    if(!m_view->isExpanded(displayProxIdx)) return;
-
-//    //数据行
-//    auto dataProxIdx = m_prxModel->mapFromSource(index(0,0,displaySourceIdx));
-//    bool needExpand = m_view->isExpanded(dataProxIdx);
-
-//    collapsed(displaySourceIdx);
-//    expanded(displaySourceIdx);
-
-//    if(needExpand)
-//    {
-//        expanded(index(0,0,displaySourceIdx));
-//    }
-
     if(!m_view->isExpanded(m_prxModel->mapFromSource(curModlIdx))) return;
 
     //获取改行
@@ -150,10 +134,11 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
     }
 
     //修改信号行
-    int sigRowCount = dataframe->sigMap.size();
+    auto& mp=dataframe->getSigMap();
+    int sigRowCount = mp.size();
     if(curItem->childCount() == sigRowCount+1)
     {
-        auto it = dataframe->sigMap.constBegin();
+        auto it = mp.constBegin();
         for(int i =1;i<curItem->childCount();++i,++it)
         {
             QString sigName = it.key();
@@ -174,7 +159,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         endRemoveRows();
 
         beginInsertRows(curModlIdx,1,sigRowCount);
-        for(auto it = dataframe->sigMap.constBegin();it!=dataframe->sigMap.constEnd();++it)
+        for(auto it = mp.constBegin();it!=mp.constEnd();++it)
         {
             QList<QVariant> sigdata;
             QString phyDataStr = buildValueStringStr(it.value());

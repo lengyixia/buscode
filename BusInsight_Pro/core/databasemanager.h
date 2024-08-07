@@ -27,7 +27,12 @@ public:
 
     Vector::DBC::File *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
-    Vector::DBC::Message getDbcMessage(const QString &chnName,quint32 id,bool &ok);
+    /// @date: 2024.08.07 change by mahg
+    /// @brief:按值返回改为按指针返回
+//    Vector::DBC::Message getDbcMessage(const QString &chnName,quint32 id,bool &ok);
+    //改为
+    Vector::DBC::Message* getDbcMessagePtr(const QString &chnName,quint32 id);
+
 
     ASAM::LDF::File *getLdfHandle(const QString &chnName);
     ASAM::LDF::LdfNetwork *getLdfNetwork(const QString &chnName);

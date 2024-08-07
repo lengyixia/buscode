@@ -1152,7 +1152,8 @@ void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDa
 {
     for(const auto &frame : dataframes)
     {
-        for(auto it = frame->sigMap.cbegin();it!=frame->sigMap.cend();++it)
+        auto & mp=frame->getSigMap();
+        for(auto it = mp.cbegin();it!=mp.cend();++it)
         {
             addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->absolutTime/1000);
         }
