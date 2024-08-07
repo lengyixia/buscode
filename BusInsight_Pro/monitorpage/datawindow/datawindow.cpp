@@ -91,7 +91,7 @@ DataWindow::DataWindow(QWidget *parent)
     });
     time->start(1000);
 
-    refreshTimer.setInterval(10);
+    refreshTimer.setInterval(100);
 
     connect(&refreshTimer,&QTimer::timeout,this,&DataWindow::processData);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
