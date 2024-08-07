@@ -356,8 +356,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
         {
             emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
         }
-        m_sig.reset();
-        m_sig = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+
+        auto [ret,sig] = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+        if(!ret)
+                return;
+        m_sig=sig;
         if(m_ItemType== ItemType::MediaPlayer)
         {
             return;
@@ -377,8 +380,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
         {
             emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
         }
-        m_groupBox.clear();
-        m_groupBox = AppSingleton<PanelSiganalDisplayDialog>::instance().getSignalGroupInfo(flag);
+       auto [ret,group] = AppSingleton<PanelSiganalDisplayDialog>::instance().getSignalGroupInfo(flag);
+       if(!ret)
+             return;
+       m_groupBox.swap(group);
         if(!m_groupBox.isEmpty())
         {
             setText(m_groupBox.keys().first());
@@ -410,12 +415,6 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     }
     QPoint editorPos{mapToGlobal(QPoint(width(),height()))};
     editorPos.ry()=editorPos.y()-editor->height();
-    // auto screecSize{QApplication::screenAt(QCursor::pos())->availableSize()};
-
-    //    if((editorPos.y()+editor->height())>screecSize.height())
-    //    {
-    //        editorPos.setY(screecSize.height()-editor->height()-40);
-    //    }
     if(editorPos.y()<0)
     {
         editorPos.setY(0);

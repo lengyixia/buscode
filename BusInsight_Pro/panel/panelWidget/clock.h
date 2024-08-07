@@ -46,6 +46,7 @@ public:
    int getTimeFormat2() const;
 
    void startTimer();
+   void stopTimer();
    void startFunc();
 
    int getTimingMode() const;

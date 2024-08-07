@@ -155,6 +155,11 @@ void Clock::startTimer()
     }
 }
 
+void Clock::stopTimer()
+{
+    timer->stop();
+}
+
 int Clock::getTimeFormat() const
 {
     return m_TimeFormat;

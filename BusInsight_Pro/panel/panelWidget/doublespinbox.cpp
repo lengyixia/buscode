@@ -7,8 +7,6 @@ DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
     ui(new Ui::DoubleSpinBox)
 {
     ui->setupUi(this);
-    ui->label_2->hide();
-
     ++sm_widgetCount;
     auto name=(tr("SpinBox")+QString::number(sm_widgetCount));
     setModuleName(name);
@@ -131,7 +129,6 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     if(m_sig.m_sigName.isEmpty())
     {
-        ui->label_2->hide();
         editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble("SingleStep",tr("Single Step"),0.5,m_SingleStep);
         editor->editDouble("MaximumValue",tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
@@ -150,7 +147,6 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
             m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
-        ui->label_2->show();
         editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble("SingleStep",tr("Single Step"),m_SingleStep,m_SingleStep);
         editor->editInt("Decimal",tr("Decimal"),m_digit);
@@ -212,11 +208,6 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
             m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
 
-        if(m_sig.m_unit != "")
-            ui->label_2->show();
-        else
-            ui->label_2->hide();
-
         ui->label_2->setText(m_sig.m_unit);
         ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
         ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
@@ -227,7 +218,6 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }else
     {
-        ui->label_2->hide();
         ui->doubleSpinBox->setMaximum(m_MaximumValue);
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
     }

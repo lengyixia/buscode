@@ -91,7 +91,12 @@ DataWindow::DataWindow(QWidget *parent)
     });
     time->start(1000);
 
+    refreshTimer.setInterval(100);
+
+    connect(&refreshTimer,&QTimer::timeout,this,&DataWindow::processData);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
+
+    refreshTimer.start();
 }
 
 DataWindow::~DataWindow()
@@ -345,13 +350,27 @@ void DataWindow::customMenuRequested(QPoint pos)
 
 void DataWindow::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
 {
-    for(int i =0;i<dataframes.size();++i)
-    {
-        for(auto it = dataframes[i]->sigMap.begin();it!=dataframes[i]->sigMap.end();++it)
-        {
-            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName,it.key()),it.value());
+
+    this->dataframes = dataframes;
+
+//    for(int i =0;i<dataframes.size();++i)
+//    {
+//        for(auto it = dataframes[i]->sigMap.begin();it!=dataframes[i]->sigMap.end();++it)
+//        {
+//            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName,it.key()),it.value());
+//        }
+//    }
+}
+
+void DataWindow::processData()
+{
+    for (int i = 0; i < dataframes.size(); ++i) {
+        for (auto it = dataframes[i]->sigMap.begin(); it != dataframes[i]->sigMap.end(); ++it) {
+            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName, it.key()), it.value());
         }
     }
+
+    dataframes.clear();
 }
 
 void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sigInfo)

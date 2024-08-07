@@ -54,8 +54,8 @@ public:
                 SapyfuncName = funcName;}
     void deleteSapyFuc(){isRegisterFuc = false;
                 SapyfuncName = "";}
-    int zValue()const {return m_zValue;};
-    void setZValue(const int &zValue){m_zValue=zValue;};
+    int zValue()const {return m_zValue;}
+    void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
 
 public slots:
@@ -72,7 +72,7 @@ public slots:
 
 private slots:
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());}
-    virtual void colorChanged(const QString &propertyName, const QColor &newColor){};
+    virtual void colorChanged(const QString &, const QColor &){}
 
 private:
     //property data
