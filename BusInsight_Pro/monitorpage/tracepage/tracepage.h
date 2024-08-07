@@ -64,8 +64,11 @@ private slots:
 
     void on_treeView_customContextMenuRequested(const QPoint &pos);
 
+    bool eventFilter(QObject *watched, QEvent *event)override;
+
 signals:
     void continueAppendData(bool);
+
 
 private:
     Ui::TracePage *ui;

@@ -93,12 +93,6 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
     absolutTime = impl.calAbsoluteTime(currentTime);
     relativeTime = impl.calRelativeTime(getFrameKey(),absolutTime);
-
-    /// @date: 2024.07.19 change by mahg
-    /// @brief:从SDK中修改
-//    //sdk传来的数据没有进行data没有进行memset，影响了后面信号的解析
-//    memset(rxMsg->data+rxMsg->dataLeng,0,sizeof(rxMsg->data)-rxMsg->dataLeng);
-
     //去除lin的校验和
     if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
     {

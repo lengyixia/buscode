@@ -19,12 +19,17 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
                  << tr("Brs") << tr("Dir")  << tr("Data Len") << tr("Info") << tr("Data");
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
 
-    connect(m_view->verticalScrollBar(), &QScrollBar::valueChanged, this, [this]() {
+    //进度条释放鼠标事件
+    connect(m_view->verticalScrollBar(), &QScrollBar::sliderReleased, this, [this]() {
         QScrollBar *scrollBar = m_view->verticalScrollBar();
-        if ((m_rootItem->childCount() == m_maxRow) && (scrollBar->value() == scrollBar->maximum())) {
-//            emit stopAppendData(false);
-        }
+        acceptData=scrollBar->value() == scrollBar->maximum();
     });
+    //进度条按下鼠标事件
+    connect(m_view->verticalScrollBar(), &QScrollBar::sliderPressed, this, [this]() {
+        acceptData=false;
+    });
+    //鼠标滚轮事件
+
 }
 
 TraceModel::~TraceModel()
@@ -158,15 +163,11 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     /// @date: 2024.06.28 change by jyq
     /// @brief:鼠标滚轮上滑下拉相应操作
-    QScrollBar *scrollBar = m_view->verticalScrollBar();
-    int scrollPosition = scrollBar->value();
-    int maxScroll = scrollBar->maximum();
-
-    bool atBottom = (scrollPosition == maxScroll);
-    if (atBottom)
+    if (acceptData)
     {
         m_lastSearchText.clear();
         m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
+
     }else
     {
         return;
@@ -362,6 +363,11 @@ QModelIndex TraceModel::searchText(const QString &text,bool findNext)
     }
 
     return m_modelIndexList[m_curShowIndex];
+}
+
+void TraceModel::setAcceptData(bool b)
+{
+    acceptData=b;
 }
 
 void TraceModel::continueAppendData(bool)

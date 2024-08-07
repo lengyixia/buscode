@@ -90,7 +90,7 @@ public slots:
     void sendUpdateDataToDev(const PByteArr& data);
     void feedDog();
     void updateValidPort(QStringList& list);
-    void changeEnable();
+    void setEnable(bool b);
 
 private:
     //重要字段，下位机名称，默认为连接的名称

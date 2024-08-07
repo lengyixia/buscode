@@ -31,7 +31,7 @@ public:
     virtual ~CANConnection();
     bool getIsOpened()const{return m_isOpen;}
 
-    virtual void setEnable(bool b){m_Enable=b;}
+    void setEnable(bool b){m_Enable=b;}
     const ConnectKey& getConnectKey()const{return connectKey;}
     void enquequeDataToSend(QByteArray &data);
 

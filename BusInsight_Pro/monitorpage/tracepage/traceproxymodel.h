@@ -9,6 +9,7 @@ class TraceFilterData;
 //主要功能：用于过滤trace中无需显示的内容
 class TraceProxyModel : public QSortFilterProxyModel
 {
+    Q_OBJECT
 public:
     TraceProxyModel(TraceFilterData &filterData,QObject *parent = nullptr);
 

@@ -181,6 +181,7 @@ void CANConnManager::removeFinishedDev()
     m_AllDevList.removeOne(cl);
     m_AllDevMap.remove(key.getConnectKeyStr());
     QLOG_INFO()<<QString("Device %1 been remove from devmanager！").arg(key.getConnectKeyStr());
+    setDeviceEnable(key.getConnectName(),CANCon::Connect_Type::XILINX_ZYNQ_USB,true);
     //重新检测一次libusb
     if(key.getConnectType()==CANCon::Connect_Type::XILINX_ZYNQ_USB)
         detectXinlixUsb();
@@ -237,6 +238,9 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
         QMetaObject::invokeMethod(dev,"feedDog");
         return;
     }
+    /// @date: 2024.08.07 change by mahg
+    /// @brief:当以太网连接的时候，监测和他同名的USB连接，禁用掉USB连接
+    setDeviceEnable(key.getConnectName(),CANCon::Connect_Type::XILINX_ZYNQ_USB,false);
 
     DevClient* newClinet=new DevClient(key,address,port);
     if(newClinet->startWork()<0){
@@ -251,7 +255,6 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     connect(thread,&QThread::finished,thread,&QThread::deleteLater);
     newClinet->moveToThread(thread);
     thread->start();
-//    thread->start(QThread::HighPriority);
     {
         /// @date: 2024.07.15 change by mahg
         /// @brief:随着QList改为Qmap，同步修改
@@ -288,6 +291,9 @@ void CANConnManager::manageDev(const ConnectKey& key,libusb_device *dev)
         m_AllDevList.append(newClinet);
         m_AllDevMap.insert(key.getConnectKeyStr(),newClinet);
     }
+    auto udpclient=getClientByDeviceKey({key.getConnectName(),CANCon::Connect_Type::NET_UDP});
+    if(!udpclient.isNull())
+       newClinet->setEnable(false);
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
@@ -359,26 +365,21 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
     QStringList allChannelNames;
     for(auto& client:m_AllDevList)
     {
+        if(!client->getIsEnable())
+            continue;
         auto& protoMap= client->getProtocolAliasList();
         DeviceChannelInfo info;
         info.deviceName=client->getDeviceName();
         info.connetType=client->getConnectKey().getConnectType();
         info.wizbusVersion=client->getWizbusVersion();
-        info.isDevEnable=client->getIsEnable();
+        info.devType=client->getDevType();
         foreach (auto& key, protoMap.keys()) {
             //不管CAN/LIN/FLEXRAY 所有别名都不可以重复
             info.protocolChannels.insert(key,DeviceChannelInfo::ChnlList());
             for(auto& sf:protoMap.value(key))
             {
-                if(info.isDevEnable)
-                {
-                    info.protocolChannels[key].append(qMakePair(sf,!allChannelNames.contains(sf)));
-                    allChannelNames.append(sf);
-                }
-                else
-                {
-                    info.protocolChannels[key].append(qMakePair(sf,false));
-                }
+                info.protocolChannels[key].append(qMakePair(sf,!allChannelNames.contains(sf)));
+                allChannelNames.append(sf);
             }
         }
         devinfo->append(info);
@@ -583,12 +584,12 @@ bool CANConnManager::getIsDevEnable(const QString &devName, CANCon::Connect_Type
     else return cl->getIsEnable();
 }
 
-void CANConnManager::changeDevEnable(const QString &devName, CANCon::Connect_Type ct)
+void CANConnManager::setDeviceEnable(const QString &devName, CANCon::Connect_Type ct, bool b)
 {
     auto cl=getClientByDeviceKey({devName,ct});
     if(cl.isNull())
         return;
-    QMetaObject::invokeMethod(cl,"changeEnable");
+    cl->setEnable(b);
 }
 
 void CANConnManager::startDetectUdp()

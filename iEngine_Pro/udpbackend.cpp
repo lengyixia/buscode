@@ -166,6 +166,7 @@ int UDPBackend::close()
     m_WriteTimer->stop();
     sendEnable=false;
     stopAutoRead();
+    qInfo()<<QString("close UDP device:%1!").arg(connectKey.getConnectName());
     return 0;
 }
 

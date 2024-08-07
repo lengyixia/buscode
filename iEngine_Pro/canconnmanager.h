@@ -19,9 +19,9 @@ struct DeviceChannelInfo
 {
     DeviceChannelInfo() {}
     QString deviceName;
-    bool isDevEnable;
     CANCon::Connect_Type connetType;
     QString wizbusVersion;
+    TagDeviceType devType;
     typedef QPair<QString,bool/*是否可用，为1时可用，显示白色*/>ChannelPair;
     typedef QList<ChannelPair>  ChnlList;
     QMap<BusType,ChnlList> protocolChannels;
@@ -66,7 +66,7 @@ public slots:
     void setUpdateDialogPointer(const QString& devName,CANCon::Connect_Type,QPointer<UpdateDevDialog>);
     QString getDevNameByPortName(const QString &portname);//根据端口名获取这个端口所在的设备名
     bool getIsDevEnable(const QString &devName, CANCon::Connect_Type cyt);
-    void changeDevEnable(const QString &devName, CANCon::Connect_Type ct);
+    void setDeviceEnable(const QString &devName, CANCon::Connect_Type ct,bool);
     void startDetectUdp();//开始检测设备，包括USB和UDP
     void stopDetectUdp();//停止检测设备
     void detectFtlUsb();
