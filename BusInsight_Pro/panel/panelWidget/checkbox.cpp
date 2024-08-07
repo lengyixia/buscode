@@ -102,14 +102,6 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
 void CheckBox::customInstallFilter(bool install)
 {
 
-//    if(install)
-//    {
-//        ui->checkBox->installEventFilter(this);
-//    }
-//    else
-//    {
-//        ui->checkBox->removeEventFilter(this);
-//    }
 
     if(install)
     {
@@ -129,21 +121,11 @@ void CheckBox::decreaseModuleCount(const int &subtrahend)
 
 void CheckBox::CheckBoxState(int state)
 {
-    if(state==Qt::Checked)
+    if (!m_sig.m_sigName.isEmpty())
     {
-        if(!m_sig.m_sigName.isEmpty())
-        {
-            sabug<<m_checkedValue;
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_checkedValue,10)) ;
-        }
-    }
-    else
-    {
-        if(!m_sig.m_sigName.isEmpty())
-        {
-            sabug<<m_uncheckedValue;
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_uncheckedValue,10)) ;
-        }
+        int valueToSend = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
+        QString valueStr = QString::number(valueToSend, 10);
+        emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, valueStr);
     }
 }
 
