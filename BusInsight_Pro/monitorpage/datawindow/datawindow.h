@@ -5,6 +5,7 @@
 #include <QTableWidget>
 #include <QProgressBar>
 #include <QElapsedTimer>
+#include <QTimer>
 
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
@@ -58,6 +59,7 @@ public slots:
 private slots:
     void customMenuRequested(QPoint pos);
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void processData();
 
 private:
     static const QStringList headerLabel;
@@ -67,9 +69,12 @@ private:
     QAction *add = NULL, *remove = NULL;
 
     QTimer* time;
+    QTimer refreshTimer;
+    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
 
     typedef QSharedPointer<QElapsedTimer> QSTime;
     typedef QPair<QSTime,QWidget*> Witem;
+
 
     QMap<QString,Witem> delayTimeMap;
     void addSignal();
