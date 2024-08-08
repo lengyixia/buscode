@@ -10,7 +10,7 @@ int LEDButton::sm_widgetCount=-1;
 LEDButton::LEDButton(QWidget *parent) :
     PanelWidgetBase(parent),
     ui(new Ui::LEDButton),
-    m_LEDColor(Qt::yellow)
+    m_LEDColor(Qt::red)
 {
     ui->setupUi(this);
 
@@ -192,10 +192,10 @@ void LEDButton::setBorderShape(int BorderShape)
     }
     else if(m_BorderShape == 1)
     {
-        m_light->setBorderOutColorStart(Qt::white);
-        m_light->setBorderInColorStart(Qt::white);
-        m_light->setBorderOutColorEnd(Qt::white);
-        m_light->setBorderInColorEnd(Qt::white);
+        m_light->setBorderOutColorStart(QColor(240, 240, 240));
+        m_light->setBorderInColorStart(QColor(240, 240, 240));
+        m_light->setBorderOutColorEnd(QColor(240, 240, 240));
+        m_light->setBorderInColorEnd(QColor(240, 240, 240));
     }
 }
 

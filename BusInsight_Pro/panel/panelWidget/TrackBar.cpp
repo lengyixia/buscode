@@ -86,9 +86,10 @@ void TrackBar::setOrientation(int orientation)
 
 void TrackBar::loadCfg(const PAttriArray &attri)
 {
+    PanelWidgetBase::loadCfg(attri);
     setOrientation( attri->getAttriValue("orientation").toInt());
     ui->horizontalSlider1->setValue(attri->getAttriValue("curValue").toInt());
-    PanelWidgetBase::loadCfg(attri);
+
 }
 
 void TrackBar::saveCfg(PAttriArray &attri)

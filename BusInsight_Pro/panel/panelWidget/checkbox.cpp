@@ -33,12 +33,46 @@ void CheckBox::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void CheckBox::setcheckedValue(const int &checkedValue)
+{
+    m_checkedValue=checkedValue;
+    if(ui->checkBox->isChecked())
+    {
+        if (!m_sig.m_sigName.isEmpty())
+        {
+            QString valueStr = QString::number(m_checkedValue, 10);
+            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, valueStr);
+        }
+    }
+    sabug<<checkedValue;
+}
+
+void CheckBox::setuncheckedValue(const int &uncheckedValue)
+{
+
+    m_uncheckedValue=uncheckedValue;
+    if(!ui->checkBox->isChecked())
+    {
+        if (!m_sig.m_sigName.isEmpty())
+        {
+            QString valueStr = QString::number(m_uncheckedValue, 10);
+            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, valueStr);
+        }
+    }
+    sabug<<uncheckedValue;
+}
+
 void CheckBox::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     m_checkedValue=attri->getAttriValue("checkedValue").toInt();
     m_uncheckedValue=attri->getAttriValue("uncheckedValue").toInt();
-
+    if (!m_sig.m_sigName.isEmpty())
+    {
+        int valueToSend = (ui->checkBox->isChecked()) ? m_checkedValue : m_uncheckedValue;
+        QString valueStr = QString::number(valueToSend, 10);
+        emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, valueStr);
+    }
 }
 
 void CheckBox::saveCfg(PAttriArray &attri)

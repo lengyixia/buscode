@@ -199,7 +199,6 @@ void PanelPropertyEditorDialog::editLineEdit(const QString &propName,const QStri
             bt->setRValue(lastNumber,text);
     });
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
-
 }
 
 void PanelPropertyEditorDialog::editPath(const QString &propName, const QString &displayValue,const QString &value)

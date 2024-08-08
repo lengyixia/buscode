@@ -50,6 +50,12 @@
    </item>
    <item>
     <widget class="QLabel" name="label_timer">
+     <property name="font">
+      <font>
+       <family>等线</family>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="text">
       <string>TextLabel</string>
      </property>

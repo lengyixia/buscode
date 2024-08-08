@@ -1,6 +1,6 @@
 #include "TextEditor.h"
 #include "ui_TextEditor.h"
-
+#include"lasaLog.h"
 int TextEditor::sm_widgetCount=-1;
 TextEditor::TextEditor(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -48,6 +48,7 @@ void TextEditor::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     ui->textEdit->setText(attri->getAttriValue("content").toString());
     setWordWrap(attri->getAttriValue("displayMode").toBool());
+    setTextFont(QFont(attri->getAttriValue("textfont").toString()));
 }
 
 void TextEditor::saveCfg(PAttriArray &attri)
@@ -55,6 +56,7 @@ void TextEditor::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("content",ui->textEdit->toPlainText());
     attri->setAttribute("displayMode",m_displayMode);
+    attri->setAttribute("textfont",m_textFont);
 }
 
 void TextEditor::setWordWrap(const bool displayMode)
@@ -87,6 +89,7 @@ void TextEditor::setTextFont(QFont textFont)
 {
     ui->textEdit->setFont(textFont);
     m_textFont = textFont;
+    sabug<<m_textFont;
 }
 
 void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)

@@ -748,7 +748,7 @@
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/checkbox.ui" line="75"/>
+        <location filename="../panel/panelWidget/checkbox.ui" line="81"/>
         <location filename="../panel/panelWidget/checkbox.cpp" line="11"/>
         <source>CheckBox</source>
         <translation type="unfinished"></translation>
@@ -785,7 +785,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.ui" line="54"/>
+        <location filename="../panel/panelWidget/clock.ui" line="60"/>
         <source>TextLabel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -794,108 +794,108 @@
         <translation type="vanished">设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="244"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="249"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="248"/>
-        <location filename="../panel/panelWidget/clock.cpp" line="256"/>
-        <location filename="../panel/panelWidget/clock.cpp" line="262"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="253"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="261"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="267"/>
         <source>Timer Mode</source>
         <translation>时钟模式</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="248"/>
-        <location filename="../panel/panelWidget/clock.h" line="84"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="253"/>
+        <location filename="../panel/panelWidget/clock.h" line="85"/>
         <source>CurrentTime</source>
         <translation>绝对时间</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="249"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="254"/>
         <source>Time Format</source>
         <translation>时钟格式</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="249"/>
-        <location filename="../panel/panelWidget/clock.h" line="85"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="254"/>
+        <location filename="../panel/panelWidget/clock.h" line="86"/>
         <source>Full format time</source>
         <translation>完整格式</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="250"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="255"/>
         <source>Appearance Format</source>
         <translation>显示样式</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="250"/>
-        <location filename="../panel/panelWidget/clock.h" line="86"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="255"/>
+        <location filename="../panel/panelWidget/clock.h" line="87"/>
         <source>Show Dot</source>
         <translation>冒号常亮</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="251"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="256"/>
         <source>Current time</source>
         <translation>绝对时间</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="256"/>
-        <location filename="../panel/panelWidget/clock.cpp" line="257"/>
-        <location filename="../panel/panelWidget/clock.h" line="84"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="261"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="262"/>
+        <location filename="../panel/panelWidget/clock.h" line="85"/>
         <source>Timer</source>
         <translation>计时器</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="262"/>
-        <location filename="../panel/panelWidget/clock.h" line="84"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="267"/>
+        <location filename="../panel/panelWidget/clock.h" line="85"/>
         <source>Timing(ms)</source>
         <translation>定时器</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="266"/>
         <location filename="../panel/panelWidget/clock.cpp" line="271"/>
-        <location filename="../panel/panelWidget/clock.h" line="87"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="276"/>
+        <location filename="../panel/panelWidget/clock.h" line="88"/>
         <source>Delay Start</source>
         <translation>延迟开始</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="269"/>
-        <location filename="../panel/panelWidget/clock.h" line="87"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="274"/>
+        <location filename="../panel/panelWidget/clock.h" line="88"/>
         <source>Delay End</source>
         <translation>延迟结束</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="273"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="278"/>
         <source>Timing Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="274"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="279"/>
         <source>Time</source>
         <translation type="unfinished">时间</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="393"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="398"/>
         <source>Delay Start (ms)</source>
         <translation>延迟开始(ms)</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.cpp" line="400"/>
+        <location filename="../panel/panelWidget/clock.cpp" line="405"/>
         <source>Delay End (ms)</source>
         <translation>延迟结束(ms)</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.h" line="85"/>
+        <location filename="../panel/panelWidget/clock.h" line="86"/>
         <source>Only Day</source>
         <translation>仅显示日期</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.h" line="85"/>
+        <location filename="../panel/panelWidget/clock.h" line="86"/>
         <source>Only Time</source>
         <translation>仅显示时间</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/clock.h" line="86"/>
+        <location filename="../panel/panelWidget/clock.h" line="87"/>
         <source>Hide Dot</source>
         <translation>冒号隐藏</translation>
     </message>
@@ -984,80 +984,80 @@
 <context>
     <name>DataWindow</name>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.h" line="64"/>
+        <location filename="../monitorpage/datawindow/datawindow.h" line="66"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.h" line="64"/>
+        <location filename="../monitorpage/datawindow/datawindow.h" line="66"/>
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.h" line="64"/>
+        <location filename="../monitorpage/datawindow/datawindow.h" line="66"/>
         <source>Value</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.h" line="64"/>
+        <location filename="../monitorpage/datawindow/datawindow.h" line="66"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.h" line="64"/>
+        <location filename="../monitorpage/datawindow/datawindow.h" line="66"/>
         <source>Raw Value</source>
         <translation>原始值</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.h" line="64"/>
+        <location filename="../monitorpage/datawindow/datawindow.h" line="66"/>
         <source>Value Bar</source>
         <translation>数值栏</translation>
     </message>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="61"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="252"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="257"/>
         <source>Add Signal</source>
         <translation>添加信号</translation>
     </message>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="62"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="169"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="209"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="174"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="214"/>
         <source>Delete Signal</source>
         <translation>删除信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="131"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="136"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="131"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="136"/>
         <source>There are added signals that have been ignored.</source>
         <translation>该信号已经添加.</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="242"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="247"/>
         <source>Find failed</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="242"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="247"/>
         <source>There is no signal for %1</source>
         <translation>没有找到信号%1</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="255"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="260"/>
         <source>Delete Selected Signal</source>
         <translation>删除选择的信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="258"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="263"/>
         <source>Delete All Signal</source>
         <translation>删除所有信号</translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="261"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="266"/>
         <source>Search Signals</source>
         <translation>查找信号</translation>
     </message>
@@ -4292,36 +4292,36 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="12"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="11"/>
         <source>SpinBox</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="133"/>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="151"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="132"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="150"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="134"/>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="152"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="133"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="151"/>
         <source>Single Step</source>
         <translation>步长</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="135"/>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="154"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="134"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="153"/>
         <source>Maximum Value</source>
         <translation>最大值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="136"/>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="155"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="135"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="154"/>
         <source>Minimum Value</source>
         <translation>最小值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/doublespinbox.cpp" line="153"/>
+        <location filename="../panel/panelWidget/doublespinbox.cpp" line="152"/>
         <source>Decimal</source>
         <translation>小数位数</translation>
     </message>
@@ -5133,7 +5133,7 @@ Error code:%1</source>
     <message>
         <location filename="../panel/panelWidget/ledbutton.h" line="213"/>
         <source>border</source>
-        <translation type="unfinished"></translation>
+        <translation>有边框</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ledbutton.h" line="213"/>
@@ -5149,7 +5149,7 @@ Error code:%1</source>
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/lcd.ui" line="66"/>
+        <location filename="../panel/panelWidget/lcd.ui" line="72"/>
         <location filename="../panel/panelWidget/lcd.cpp" line="17"/>
         <source>LCD</source>
         <translation type="unfinished"></translation>
@@ -6657,79 +6657,79 @@ Loading</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="107"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="106"/>
         <source>Number Setting</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="224"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="344"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="222"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="342"/>
         <source>No image selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="241"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="360"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="239"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="358"/>
         <source>Select Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="241"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="360"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="239"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="358"/>
         <source>Image Files (*.png *.jpg *.jpeg *.bmp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="335"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="333"/>
         <source>Image</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="399"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="397"/>
         <source>CurrentTime</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="401"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="399"/>
         <source>display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="411"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="409"/>
         <source>Timer</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="413"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="411"/>
         <source>Start/Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="422"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="420"/>
         <source>Mode group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="442"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="452"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="440"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="450"/>
         <source>延迟开始</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="445"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="459"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="443"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="457"/>
         <source>延迟结束</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="517"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="703"/>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="736"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="515"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="683"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="716"/>
         <source>...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="585"/>
+        <location filename="../panel/PanelPropertyEditorDialog.cpp" line="582"/>
         <source>Timer Mode</source>
         <translation></translation>
     </message>
@@ -6902,42 +6902,42 @@ Loading</source>
         <translation>将%1放在后面</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="396"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="401"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="396"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="401"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="585"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="584"/>
         <source>Basic Settings</source>
         <translation>基本设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="586"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="585"/>
         <source>Module Name</source>
         <translation>模块名</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="587"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="586"/>
         <source>Width</source>
         <translation>宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="588"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="587"/>
         <source>Height</source>
         <translation>高度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="589"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="588"/>
         <source>Default Border Width</source>
         <translation>默认边框宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="590"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="589"/>
         <source>Hover Border Width</source>
         <translation>悬浮边框宽度</translation>
     </message>
@@ -6950,53 +6950,53 @@ Loading</source>
         <translation type="vanished">默认边框宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="591"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="590"/>
         <source>Text</source>
         <translation>文本</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="592"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="591"/>
         <source>Text Color</source>
         <translation>文本色彩</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="604"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="603"/>
         <source>Signal</source>
         <translation>信号</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="608"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="607"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="611"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="610"/>
         <source>Value List</source>
         <translation>值表</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="614"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="621"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="613"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="620"/>
         <source>Default</source>
         <translation>默认值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="618"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="617"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="619"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="618"/>
         <source>Minimum</source>
         <translation>最小值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="620"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="619"/>
         <source>Maximum</source>
         <translation>最大值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="629"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="628"/>
         <source>Signal Group</source>
         <translation>信号组</translation>
     </message>
@@ -7399,7 +7399,7 @@ Please check the media service plugins are installed.</source>
         <location filename="../panel/panelWidget/ProgressBar.cpp" line="193"/>
         <location filename="../panel/panelWidget/ProgressBar.cpp" line="197"/>
         <source>Orientation</source>
-        <translation type="unfinished">布局方向</translation>
+        <translation>布局方向</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ProgressBar.cpp" line="197"/>
@@ -7420,7 +7420,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/ProgressBar.cpp" line="201"/>
         <source>Current Value</source>
-        <translation type="unfinished"></translation>
+        <translation>当前值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ProgressBar.h" line="48"/>
@@ -7511,17 +7511,17 @@ Please check the media service plugins are installed.</source>
 <context>
     <name>RadioButton</name>
     <message>
-        <location filename="../panel/panelWidget/radiobutton.ui" line="31"/>
+        <location filename="../panel/panelWidget/radiobutton.ui" line="27"/>
         <source>Form</source>
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/radiobutton.ui" line="62"/>
+        <location filename="../panel/panelWidget/radiobutton.ui" line="51"/>
         <source>TextLabel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/radiobutton.ui" line="114"/>
+        <location filename="../panel/panelWidget/radiobutton.ui" line="92"/>
         <source>RadioButton</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12087,11 +12087,6 @@ Please check the media service plugins are installed.</source>
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.ui" line="138"/>
-        <source>Unit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../panel/panelWidget/TrackBar.ui" line="77"/>
         <source>text</source>
         <translation type="unfinished"></translation>
@@ -12102,29 +12097,29 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="42"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="44"/>
         <source>color:%1;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="102"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="105"/>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="109"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="107"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="111"/>
         <source>Orientation</source>
         <translation>布局方向</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="105"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="107"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Horizontal</source>
         <translation>水平放置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="109"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="111"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Vertical</source>
         <translation>竖直放置</translation>

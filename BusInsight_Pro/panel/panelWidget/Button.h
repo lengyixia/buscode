@@ -45,6 +45,11 @@ public slots:
     void setReleasedValue(const int &releasedValue)
     {
         m_releasedValue = releasedValue;
+
+        if(!m_sig.m_sigName.isEmpty())
+        {
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
+        }
     }
 
 private slots:
@@ -56,6 +61,7 @@ private:
     static int sm_widgetCount;
     int m_pressedValue=1;
     int m_releasedValue=0;
+    QString m_releasedValuestr;
     QColor m_buttonBackgroundColor{Qt::white};
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;

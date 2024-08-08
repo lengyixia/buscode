@@ -37,32 +37,15 @@ public:
         return m_checkedValue;
     }
 
-    void setcheckedValue(const int &checkedValue)
-    {
-        m_checkedValue=checkedValue;
-        if (!m_sig.m_sigName.isEmpty())
-        {
-            QString valueStr = QString::number(m_checkedValue, 10);
-            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, valueStr);
-        }
-        sabug<<checkedValue;
-    }
+    void setcheckedValue(const int &checkedValue);
 
     int getuncheckedValue() const
     {
         return m_uncheckedValue;
     }
 
-    void setuncheckedValue(const int &uncheckedValue)
-    {
-        m_uncheckedValue=uncheckedValue;
-        if (!m_sig.m_sigName.isEmpty())
-        {
-            QString valueStr = QString::number(m_uncheckedValue, 10);
-            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, valueStr);
-        }
-        sabug<<uncheckedValue;
-    }
+    void setuncheckedValue(const int &uncheckedValue);
+
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
 
