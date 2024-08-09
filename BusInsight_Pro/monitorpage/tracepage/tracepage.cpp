@@ -50,6 +50,8 @@ TracePage::TracePage(QWidget *parent) :
 
     //连接项目开始的状态
     connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,this,&TracePage::onProStatusChange);
+
+    ui->treeView->verticalScrollBar()->installEventFilter(this);
 }
 
 TracePage::~TracePage()
@@ -560,5 +562,22 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 
     // 显示菜单栏
     contextMenu.exec(ui->treeView->viewport()->mapToGlobal(pos));
+}
+
+/// @date: 2024.08.07 change by mahg
+/// @brief:添加鼠标滚轮向上滚动时停止页面刷新功能
+bool TracePage::eventFilter(QObject *watched, QEvent *event)
+{
+  bool ret=watched->event(event);
+  if(event->type()==QEvent::Wheel)
+  {
+    TraceProxyModel* md=qobject_cast<TraceProxyModel*>(ui->treeView->model());
+    if(md)
+    {
+        TraceModel* model=qobject_cast<TraceModel*>(md->sourceModel());
+        model->setAcceptData(ui->treeView->verticalScrollBar()->value()==ui->treeView->verticalScrollBar()->maximum());
+    }
+  }
+  return ret;
 }
 

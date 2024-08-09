@@ -29,11 +29,6 @@ XilinxUsbBackend::~XilinxUsbBackend()
     }
 }
 
-void XilinxUsbBackend::setEnable(bool b)
-{
-    CANConnection::setEnable(b);
-}
-
 void XilinxUsbBackend::runRecv()
 {
     while(commEnable)

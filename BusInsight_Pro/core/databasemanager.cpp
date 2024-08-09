@@ -41,17 +41,14 @@ Vector::DBC::Network *DataBaseManager::getDbcNetwork(const QString &chnName)
     return nullptr;
 }
 
-Vector::DBC::Message DataBaseManager::getDbcMessage(const QString &chnName,quint32 id,bool &ok)
+Vector::DBC::Message *DataBaseManager::getDbcMessagePtr(const QString &chnName, quint32 id)
 {
-    Vector::DBC::Message msg;
     auto network = getDbcNetwork(chnName);
     if(!network || !network->messages.contains(id))
     {
-        ok = false;
-        return msg;
+        return nullptr;
     }
-    ok = true;
-    return network->messages[id];
+    return &(network->messages[id]);
 }
 
 ASAM::LDF::File *DataBaseManager::getLdfHandle(const QString &chnName)

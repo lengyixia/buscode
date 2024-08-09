@@ -145,14 +145,10 @@ void DevClient::updateValidPort(QStringList &mlist)
     }
 }
 
-void DevClient::changeEnable()
+void DevClient::setEnable(bool b)
 {
-    m_isEnable=!m_isEnable;
+    m_isEnable=b;
     connection->setEnable(m_isEnable);
-    emit channelInfoChange(true,false);
-    QByteArray arr("\xAF\x80\xA2");
-    arr.append(m_isEnable?0x0C:0x1F);
-    connection->enquequeDataToSend(arr);
 }
 
 std::pair<BusType, int> DevClient::getAliasInfo(const QString & alais)

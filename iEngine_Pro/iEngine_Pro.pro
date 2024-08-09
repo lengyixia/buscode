@@ -14,7 +14,7 @@ TEMPLATE = app
 
 CONFIG += c++17
 
-APPLICATION_VERSION = 1.1.0
+APPLICATION_VERSION = 1.1.1
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which has been marked as deprecated (the exact warnings

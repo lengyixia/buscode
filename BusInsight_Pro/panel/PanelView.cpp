@@ -706,8 +706,9 @@ void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
         }
 
         if (found) {
-            auto sigIt = foundValue->sigMap.find(signame);
-            if (sigIt != foundValue->sigMap.end())
+            auto& mp=foundValue->getSigMap();
+            auto sigIt = mp.find(signame);
+            if (sigIt != mp.end())
             {
                 const SigValueInfo &sigValueInfo = sigIt.value();
                 item->recvSignalValue(sigValueInfo,signame);

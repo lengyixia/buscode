@@ -15,8 +15,6 @@ class XilinxUsbBackend : public CANConnection
 public:
     XilinxUsbBackend(const ConnectKey& key,libusb_device*,QObject* parent);
     ~XilinxUsbBackend();
-    void setEnable(bool b) override;
-
 public slots:
     int open()override;
     int close()override;

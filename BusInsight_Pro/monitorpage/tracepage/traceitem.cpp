@@ -54,7 +54,7 @@ QVariant TraceItem::data(int column)
         switch (column)
         {
             case 0: return "";
-            case 1: return m_dataFrame->nodeName;
+            case 1: return m_dataFrame->getNodeName();
             case 2: return m_dataFrame->vChnName;
             case 3: return m_dataFrame->getIdStr();
             case 4: return m_dataFrame->getCycleStr();

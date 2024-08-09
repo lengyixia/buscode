@@ -194,36 +194,16 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
         return;
     auto name=data.dev->deviceName;
     auto ctype=data.dev->connetType;
-    auto en=m_connMgr->getIsDevEnable(name,ctype);
+    auto devType=data.dev->devType;
     switch (data.type) {
     case DEVICE:
-        if(data.dev->connetType!=CANCon::NET_UDP)
+        if(devType==DevType::EthGateWay||ctype==CANCon::Connect_Type::XILINX_ZYNQ_USB)
         {
-
-            QString eab=en?"enable UDP":"disable UDP";
-            /// @date: 2023.07.17 change by mahg
-            /// @brief:新增enable和disable
-            m_enableAction = m_contexMenu->addAction(eab);
-            auto func=std::bind(static_cast<void(CANConnManager::*)(const QString&,CANCon::Connect_Type)>
-                                  (&CANConnManager::changeDevEnable),m_connMgr,name,ctype);
-            //这里匿名函数必须按值传递
-            connect(m_enableAction,&QAction::triggered,this,[=]()
-                    {
-                        QMetaObject::invokeMethod(m_connMgr,func);
-                    });
-        }
             m_multiFuncAction = m_contexMenu->addAction("update dev rom");
             connect(m_multiFuncAction, &QAction::triggered,this,[=](){
-                /// @date: 2024.05.24 change by mahg
-                /// @brief:网关产品可以通过udp更新程序
-//                if(ctype==CANCon::Connect_Type::NET_UDP)
-//                {
-//                    QMessageBox::warning(this,"Error","Unable to up date Wizbus rom through EtherNet,\n please try link it by USB");
-//                    return ;
-//                }
-                showUpdateDevRomWindow(name,ctype);
+            showUpdateDevRomWindow(name,ctype);
             });
-
+        }
         break;
     case PROTOCOL:
         break;
@@ -238,9 +218,8 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
     default:
         break;
     }
-
-    // m_contexMenu->exec(QCursor::pos());
-    m_contexMenu->exec(ui->DeviceListInfoTree->mapToGlobal(point));
+    if(!m_contexMenu->isEmpty())
+        m_contexMenu->exec(ui->DeviceListInfoTree->mapToGlobal(point));
 }
 
 void MainWindow::initializeTrayIcon()
@@ -708,7 +687,7 @@ void MainWindow::refreshDisplay()
         foreach(auto it,itemList)
         {
             it->setData(QVariant::fromValue(data));
-            it->setBackground(dev.isDevEnable?QBrush(Qt::white):QBrush(Qt::gray));
+            it->setBackground(QBrush(Qt::white));
         }
         model->appendRow(itemList);
         ui->DeviceListInfoTree->setExpanded(model->indexFromItem(item1),DevExpadeState.value(dev.deviceName).isExpade);
@@ -718,7 +697,7 @@ void MainWindow::refreshDisplay()
             QStandardItem* protocol= new QStandardItem(getBusName(iter.key()));
             ITEMDATA protocldata(PROTOCOL,&dev);
             protocol->setData(QVariant::fromValue(protocldata));
-            protocol->setBackground(dev.isDevEnable?QBrush(Qt::white):QBrush(Qt::gray));
+            protocol->setBackground(QBrush(Qt::white));
             item1->appendRow(protocol);
             for(int i=0;i<iter.value().size();i++)
             {
@@ -727,18 +706,13 @@ void MainWindow::refreshDisplay()
                 chnname->setData(QVariant::fromValue(chndata));
                 protocol->appendRow(chnname);
                 QBrush brush(Qt::white);
-                if(dev.isDevEnable)
-                    {
-                    if(iter.value()[i].second)
-                    {
-                        if(!UserClientManager::instance()->getPortListener(iter.value()[i].first).isEmpty())
-                            brush.setColor(Qt::green);
-                    }
-                    else
-                        brush.setColor(Qt::red);
+                if(iter.value()[i].second)
+                {
+                    if(!UserClientManager::instance()->getPortListener(iter.value()[i].first).isEmpty())
+                        brush.setColor(Qt::green);
                 }
                 else
-                    brush.setColor(Qt::gray) ;
+                    brush.setColor(Qt::red);
                 chnname->setBackground(brush);
             }
             ui->DeviceListInfoTree->setExpanded(model->indexFromItem(protocol),chdMap.value(protocol->text(),true));

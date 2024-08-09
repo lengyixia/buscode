@@ -93,28 +93,19 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
     absolutTime = impl.calAbsoluteTime(currentTime);
     relativeTime = impl.calRelativeTime(getFrameKey(),absolutTime);
-
-    /// @date: 2024.07.19 change by mahg
-    /// @brief:从SDK中修改
-//    //sdk传来的数据没有进行data没有进行memset，影响了后面信号的解析
-//    memset(rxMsg->data+rxMsg->dataLeng,0,sizeof(rxMsg->data)-rxMsg->dataLeng);
-
     //去除lin的校验和
     if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
     {
         --rxMsg->dataLeng;
         rxMsg->data[rxMsg->dataLeng] = 0;
     }
-    fillDbInfo();
 }
 
-void BusDataFrame::fillDbInfo()
+void BusDataFrame::fillDbSigInfo()
 {
-    if(!sigMap.isEmpty()) return;
-
-    if(rxMsg->protocol == BusCAN) fillCanDbInfo();
-    else if(rxMsg->protocol == BusLIN) fillLinDbInfo();
-    else if(rxMsg->protocol == BusFLEXRAY) fillFxrDbInfo();
+    if(rxMsg->protocol == BusCAN) fillCanDbSigInfo();
+    else if(rxMsg->protocol == BusLIN) fillLinDbSigInfo();
+    else if(rxMsg->protocol == BusFLEXRAY) fillFxrDbSigInfo();
 }
 
 quint32 BusDataFrame::getId()
@@ -210,6 +201,26 @@ QString BusDataFrame::getFrameKey()
     return "";
 }
 
+const QMap<QString, SigValueInfo> &BusDataFrame::getSigMap()
+{
+  if(!sigMapHasAnlysis)
+  {
+     sigMapHasAnlysis=true;
+     fillDbSigInfo();
+  }
+  return sigMap;
+}
+
+const QString &BusDataFrame::getNodeName()
+{
+    if(!nodeNameHasAnlasis)
+    {
+        nodeNameHasAnlasis=true;
+        fillDbFrameNameInfo();
+    }
+    return nodeName;
+}
+
 void BusDataFrame::sendMessage()
 {
     if(rxMsg->protocol == BusCAN) sendCanMessage();
@@ -218,14 +229,42 @@ void BusDataFrame::sendMessage()
     else Q_ASSERT(false);
 }
 
-void BusDataFrame::fillCanDbInfo()
+void BusDataFrame::fillDbFrameNameInfo()
 {
-    bool ok = false;
-    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessage(vChnName,rxMsg->m_Id.canId,ok);
-    if(!ok) return;
+    if(rxMsg->protocol == BusCAN) fillCanDbFrameNameInfo();
+    else if(rxMsg->protocol == BusLIN) fillLinDbFrameNameInfo();
+    else if(rxMsg->protocol == BusFLEXRAY) fillFxrDbFrameNameInfo();
+}
 
-    nodeName = dbcMsg.name;
-    for(auto it = dbcMsg.m_signals.constBegin();it!=dbcMsg.m_signals.constEnd();++it)
+void BusDataFrame::fillCanDbFrameNameInfo()
+{
+    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
+    if(!dbcMsg) return;
+    nodeName = dbcMsg->name;
+}
+
+void BusDataFrame::fillLinDbFrameNameInfo()
+{
+    auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
+    if(!ldfFrame) return;
+    nodeName = ldfFrame->name();
+}
+
+void BusDataFrame::fillFxrDbFrameNameInfo()
+{
+    auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+    if(!fxrFrame) return;
+
+    nodeName = fxrFrame->name();
+    rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
+    rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
+}
+
+void BusDataFrame::fillCanDbSigInfo()
+{
+    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
+    if(!dbcMsg) return;
+    for(auto it = dbcMsg->m_signals.constBegin();it!=dbcMsg->m_signals.constEnd();++it)
     {
         Vector::DBC::Signal sig = it.value();
         SigValueInfo info;
@@ -240,12 +279,10 @@ void BusDataFrame::fillCanDbInfo()
     }
 }
 
-void BusDataFrame::fillLinDbInfo()
+void BusDataFrame::fillLinDbSigInfo()
 {
     auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
     if(!ldfFrame) return;
-
-    nodeName = ldfFrame->name();
     for(auto it = ldfFrame->mySignals().constBegin();it!=ldfFrame->mySignals().constEnd();++it)
     {
         auto sig = it->signal;
@@ -255,23 +292,13 @@ void BusDataFrame::fillLinDbInfo()
         info.unit = sig->getUnit();
         sig->getValueDescription(info.rawValue,info.valueDescription);
         sigMap.insert(it.key(),info);
-        //test
-        if(it.key()=="StoAmbLiStngBlue_IHU_LIN2")
-        {
-            int aaa = 0;
-            aaa++;
-        }
     }
 }
 
-void BusDataFrame::fillFxrDbInfo()
+void BusDataFrame::fillFxrDbSigInfo()
 {
     auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
     if(!fxrFrame) return;
-
-    nodeName = fxrFrame->name();
-    rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
-    rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
     if(fxrFrame->byteLength()<=rxMsg->dataLeng)
     {
         for(const auto &it : fxrFrame->m_signals)

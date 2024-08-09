@@ -56,9 +56,8 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                 case CanMsgColumn::Name:
                 {
                     quint32 id = msgdata->getId();
-                    bool ok = false;
-                    auto message = AppSingleton<DataBaseManager>::instance().getDbcMessage(msgdata->getChnName(),id,ok);
-                    if(ok) return message.name;
+                    auto message = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(msgdata->getChnName(),id);
+                    if(message) return message->name;
                     return Utils::Base::formatHexNum(id);
                 }
                 case CanMsgColumn::Id:

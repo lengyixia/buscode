@@ -48,6 +48,7 @@ public:
     void setTimeMode(TraceTimeMode mode) { m_timeMode = mode; }
     virtual QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
+    void setAcceptData(bool b);
 
 public slots:
     void continueAppendData(bool);
@@ -64,6 +65,7 @@ private:
     QString m_searchTextCached;
     bool m_presentContentUpdated;
     QModelIndex m_indexesCached;
+    bool acceptData=true; //是否接受数据，当滚动条在最底下时接受数据
 
 protected:
     bool m_hasLimit = false;

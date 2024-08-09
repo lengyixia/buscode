@@ -22,28 +22,37 @@ public:
     QString getInfo();
     QString getFrameKey();
 
+    const QMap<QString, SigValueInfo> &getSigMap();
+    const  QString& getNodeName();
 
-    void fillDbInfo();
     void sendMessage();
 
-    std::shared_ptr<RxDataMessage> rxMsg;
-    QMap<QString,SigValueInfo> sigMap;
-
     QString vChnName;
-    QString nodeName;   //消息所在数据库的节点名称
+    std::shared_ptr<RxDataMessage> rxMsg;
     //时间都精确到微秒
     qint64 absolutTime;         //项目的时间
     qint64 relativeTime;        //相对上一个id相同帧的时间间隔
     qint64 currentTime = 0;     //下位机回上来的时间戳
 
 private:
-    void fillCanDbInfo();
-    void fillLinDbInfo();
-    void fillFxrDbInfo();
+    void fillDbFrameNameInfo();
+    void fillCanDbFrameNameInfo();
+    void fillLinDbFrameNameInfo();
+    void fillFxrDbFrameNameInfo();
+
+    void fillDbSigInfo();
+    void fillCanDbSigInfo();
+    void fillLinDbSigInfo();
+    void fillFxrDbSigInfo();
 
     void sendCanMessage();
     void sendLinMessage();
     void sendFxrMessage();
+
+    QString nodeName;   //消息所在数据库的节点名称
+    QMap<QString,SigValueInfo> sigMap;
+    bool nodeNameHasAnlasis=false;
+    bool sigMapHasAnlysis=false;
 };
 typedef BusDataFrame* BusDataFrameptr;
 Q_DECLARE_METATYPE(BusDataFrame);

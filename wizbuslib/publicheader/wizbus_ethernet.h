@@ -27,9 +27,9 @@ WB_SHARED_EXPORT int wbGetEthChnLanIpv6(const wb_int8_t *chnName,char* ip,wb_uin
 WB_SHARED_EXPORT int wbGetEthChnLanMacAddr(const wb_int8_t *chnName,char* mac,wb_uint16_t len);
 
 //selfNegotiating: if is self-Negotiating,speed:0,100M;1,1000M,mode:0,master;1,slave
-WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName,wb_int8_t selfNegotiating,
-                                     wb_int8_t speed,wb_int8_t mode
-                                     );
+//WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName,wb_int8_t selfNegotiating,
+//                                     wb_int8_t speed,wb_int8_t mode
+//                                     );
 WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName,wb_int8_t* selfNegotiating,
                                      wb_int8_t* speed,wb_int8_t* mode
                                      );
