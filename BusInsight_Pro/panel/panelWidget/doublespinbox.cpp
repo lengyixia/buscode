@@ -185,6 +185,7 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
 
     // 如果匹配成功，提取数值部分
     QString numericValue = match.hasMatch() ? match.captured(0) : arg1;
+    m_currentValue=numericValue.toDouble();
     emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
 }
 

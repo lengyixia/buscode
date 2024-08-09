@@ -51,6 +51,7 @@ private:
     int m_rotationAngle=0;
     int m_decimalPointNum=1;
     QSharedPointer<QMap<int,QString>> m_signalValueListMap{nullptr};
+    QMap<int,QString> alignmap{{(int)Qt::AlignLeft|Qt::AlignVCenter,tr("Left")},{(int)Qt::AlignRight|Qt::AlignVCenter,tr("Right")},{(int)Qt::AlignCenter,tr("Horizontal Center")}};
     void updateLabel();
     void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;

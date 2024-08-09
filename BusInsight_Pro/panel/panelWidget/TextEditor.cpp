@@ -48,7 +48,11 @@ void TextEditor::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     ui->textEdit->setText(attri->getAttriValue("content").toString());
     setWordWrap(attri->getAttriValue("displayMode").toBool());
-    setTextFont(QFont(attri->getAttriValue("textfont").toString()));
+    auto font=ui->textEdit->font();
+    font.setPointSize(attri->getAttriValue("textFontPointSize").toInt());
+    font.setBold(attri->getAttriValue("textFontBold").toBool());
+    font.setFamily(attri->getAttriValue("textFontFamily").toString());
+    ui->textEdit->setFont(font);
 }
 
 void TextEditor::saveCfg(PAttriArray &attri)
@@ -56,7 +60,9 @@ void TextEditor::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("content",ui->textEdit->toPlainText());
     attri->setAttribute("displayMode",m_displayMode);
-    attri->setAttribute("textfont",m_textFont);
+    attri->setAttribute("textFontPointSize",ui->textEdit->font().pointSize());
+    attri->setAttribute("textFontBold",ui->textEdit->font().bold());
+    attri->setAttribute("textFontFamily",ui->textEdit->font().family());
 }
 
 void TextEditor::setWordWrap(const bool displayMode)
@@ -98,7 +104,7 @@ void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     // editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editBool("WordWrap",tr("Word Wrap"),true,tr("Line Wrap"),tr("No Wrap"));
-    editor->editFont("TextFont",tr("Text Font"),m_textFont);
+    editor->editFont("TextFont",tr("Text Font"),ui->textEdit->font());
     // editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
 }
 

@@ -105,8 +105,8 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
             }
             else
             {
-                editor->editCheck("PressedValue",tr("Pressed Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_pressedValue));
-                editor->editCheck("ReleasedValue",tr("Released Value"),m_sig.m_valueList,m_sig.m_valueList.at(m_releasedValue));
+                editor->editCheck("PressedValue",tr("Pressed Value"),m_sig.m_valueList,ButtonMap[m_pressedValue]);
+                editor->editCheck("ReleasedValue",tr("Released Value"),m_sig.m_valueList,ButtonMap[m_releasedValue]);
             }
         }
 
@@ -190,7 +190,25 @@ void Button::updateAppearanceBySignal(const signalInfo &signal)
 {
     m_pressedValue=1;
     m_releasedValue=0;
-    Q_UNUSED(signal)
+    ButtonMap.clear();
+    if(m_sig.type==signalType::signalDiscrete)
+    {
+        for(int i =0;i<m_sig.m_valueList.size();i++)
+        {
+            QString item=m_sig.m_valueList.at(i);
+            int endIndex = item.indexOf(']');
+            if (endIndex != -1)
+            {
+                // 提取数字部分（包括'['但不包括']'）
+                QString numberPart = item.mid(1, endIndex - 1);
+                ButtonMap[numberPart.toInt()]=item;
+            }
+        }
+        sabug<<"我的Button:"<<ButtonMap;
+    }
+
+
+
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
