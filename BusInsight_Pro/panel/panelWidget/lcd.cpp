@@ -37,9 +37,9 @@ void Lcd::setText(const QString &text)
 void Lcd::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->lcdNumber->palette();
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->lcdNumber->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 Lcd::~Lcd()
@@ -53,7 +53,7 @@ void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
    editor->insertSplitLine(tr("Module Setting"));
-    editor->editInt("Decimal Place",tr("Decimal Place"),m_decimalPlace,1,0,6);
+    editor->editInt("Effective decimal places",tr("Effective decimal places"),m_decimalPlace,1,0,6);
 
 }
 

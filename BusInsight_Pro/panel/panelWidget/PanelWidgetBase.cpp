@@ -599,7 +599,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                 &&m_ItemType!= ItemType::MediaPlayer
                 &&m_ItemType!= ItemType::Clock)
         {
-            editor->insertSplitLine("Signal Setting");
+            editor->insertSplitLine(tr("Signal Setting"));
             editor->editStrByChoose("Signal",tr("Signal"),m_sig.m_sigName,true,false);
         }
         if(!m_sig.m_sigName.isEmpty())
@@ -623,7 +623,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
     }else  //signal group
     {
-        editor->insertSplitLine("Signal Group Setting");
+        editor->insertSplitLine(tr("Signal Group Setting"));
         QString signalGroupName = m_groupBox.isEmpty() ? "" : m_groupBox.keys().first();
         editor->editStrByChoose("Signal Group",tr("Signal Group"),signalGroupName,true,false);
     }

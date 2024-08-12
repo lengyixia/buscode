@@ -75,6 +75,7 @@ void TrackBar::setOrientation(int orientation)
         ui->horizontalSlider1->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Expanding);
         ui->verticalLayout_2->setStretch(0,1);
         ui->verticalLayout_2->setStretch(1,0);
+
         break;
     }
     default:
@@ -87,7 +88,17 @@ void TrackBar::setOrientation(int orientation)
 void TrackBar::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-    setOrientation( attri->getAttriValue("orientation").toInt());
+    auto orientation{attri->getAttriValue("orientation").toInt()};
+    if(orientation==2)
+    {
+        ui->horizontalSlider1->setOrientation(Qt::Vertical);
+        ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Left);
+        ui->horizontalSlider1->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Expanding);
+        ui->verticalLayout_2->setStretch(0,1);
+        ui->verticalLayout_2->setStretch(1,0);
+        m_orientation=orientation;
+
+    }
     ui->horizontalSlider1->setValue(attri->getAttriValue("curValue").toInt());
 
 }

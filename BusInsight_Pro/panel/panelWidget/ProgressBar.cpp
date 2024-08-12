@@ -185,7 +185,7 @@ void ProgressBar::setCurrentValue(const int &currentValue)
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine("Module Setting");
+    editor->insertSplitLine(tr("Module Setting"));
 
     if(ui->progressBar->orientation()==Qt::Horizontal)
     {
@@ -198,7 +198,7 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
     editor->editEnum("Format",tr("Format"),m_formatMap.key(m_decimalPlace),m_formatMap);
     editor->editColor("IndicatorColor",tr("Indicator Color"),m_indicatorColor);
-     editor->editInt("CurrentValue",tr("Current Value"),ui->progressBar->value(),1,ui->progressBar->minimum(),ui->progressBar->maximum());
+//     editor->editInt("CurrentValue",tr("Current Value"),ui->progressBar->value(),1,ui->progressBar->minimum(),ui->progressBar->maximum());
 
 }
 

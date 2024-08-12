@@ -10,7 +10,7 @@ class Lcd : public PanelWidgetBase
 {
     Q_OBJECT
     //    Q_PROPERTY(int Digit READ getdigit WRITE setdigit MEMBER m_digitnumber)
-    Q_PROPERTY(int DecimalPlace READ getDecimalPlace WRITE setDecimalPlace MEMBER m_decimalPlace)
+    Q_PROPERTY(int Effectivedecimalplaces READ getDecimal WRITE setDecimal MEMBER m_decimalPlace)
 public:
     explicit Lcd(QWidget *parent = nullptr);
     void setText(const QString &text) override;
@@ -29,12 +29,12 @@ public:
 
     //    }
 
-    int getDecimalPlace() const
+    int getDecimal() const
     {
         return m_decimalPlace;
     }
 
-    void setDecimalPlace(const int &place)
+    void setDecimal(const int &place)
     {
         m_decimalPlace=place;
         numbershow(place);

@@ -95,7 +95,7 @@ void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    if(m_type==1)
+    if(m_type==signalType::signalDiscrete)//离散量
     {
         editor->editCheck("CheckedValue",tr("Checked Value"),m_map,CheckMap[m_checkedValue]);
         editor->editCheck("UnCheckedValue",tr("UnChecked Value"),m_map,CheckMap[m_uncheckedValue]);
@@ -114,7 +114,7 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
     CheckMap.clear();
     m_type=signal.type;
     m_map=signal.m_valueList;
-    if(m_type==1)
+    if(m_type==signalType::signalDiscrete)
     {
         for(int i =0;i<m_map.size();i++)
         {
