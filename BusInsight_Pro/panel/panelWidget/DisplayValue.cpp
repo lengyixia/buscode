@@ -9,7 +9,7 @@ DisplayValue::DisplayValue(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    auto name=tr("DisplayValue")+QString::number(sm_widgetCount);
+    auto name=tr("InfoDisplayPanel")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText("SignalName");
     setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);

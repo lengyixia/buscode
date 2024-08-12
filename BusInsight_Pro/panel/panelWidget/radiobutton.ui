@@ -8,7 +8,6 @@
     <y>0</y>
     <width>186</width>
     <height>82</height>
-
    </rect>
   </property>
   <property name="minimumSize">
@@ -47,6 +46,11 @@
        <height>17</height>
       </size>
      </property>
+     <property name="font">
+      <font>
+       <pointsize>12</pointsize>
+      </font>
+     </property>
      <property name="text">
       <string>TextLabel</string>
      </property>
@@ -69,8 +73,7 @@
         <x>0</x>
         <y>0</y>
         <width>149</width>
-        <height>39</height>
-
+        <height>43</height>
        </rect>
       </property>
       <property name="sizePolicy">

@@ -17,7 +17,7 @@ class DoubleSpinBox : public PanelWidgetBase
     Q_PROPERTY(double SingleStep READ getSingleStep WRITE setSingleStep)
     Q_PROPERTY(double MaximumValue READ getMaximumValue WRITE setMaximumValue)
     Q_PROPERTY(double MinimumValue READ getMininumValue WRITE setMininumValue)
-    Q_PROPERTY(int Decimal READ getDigit WRITE setDigit)
+    Q_PROPERTY(int Effectivedecimalplaces READ getDigit WRITE setDigit)
 
 public:
     explicit DoubleSpinBox(QWidget *parent = nullptr);

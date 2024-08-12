@@ -23,11 +23,17 @@ RulerTemp::RulerTemp(QWidget *parent) : QWidget(parent)
     userValue = 80;
     userValueColor = QColor(255, 107, 107);
 
-    bgColorStart = QColor(0, 0, 0,0);
-    bgColorEnd = QColor(0, 0, 0,0 );
-    lineColor = QColor(0, 120, 215);
+//    bgColorStart = QColor(0, 0, 0,0);
+//    bgColorEnd = QColor(0, 0, 0,0 );
+//    lineColor = QColor(0, 120, 215);
 
-    barBgColor = QColor(173, 216, 230);
+//    barBgColor = QColor(173, 216, 230);
+//    barColor = QColor(100, 184, 255);
+    bgColorStart = QColor(0, 0, 0,0 );
+    bgColorEnd = QColor(0, 0, 0,0 );
+    lineColor = QColor(0,0,0);
+
+    barBgColor = QColor(230, 230, 230);
     barColor = QColor(100, 184, 255);
 
     barPosition = BarPosition_Center;
