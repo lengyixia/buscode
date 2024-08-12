@@ -119,10 +119,6 @@ void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
         ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
      }
     editor->insertSplitLine(tr("Module Setting"));
-//    for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
-//    {
-//        editor->editPath(iter.key(),iter.key(),PictureMap[iter.key()]);
-//    }
     for(int i=0;i<m_list.size();i++)
     {
         editor->editPath(m_list.at(i),m_list.at(i),PictureMap[m_list.at(i)]);
@@ -147,12 +143,6 @@ void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
     PictureMap.clear();
     PathMap.clear();
     ComboMap.clear();
-    sabug<<m_list;
-//    for (QString key : m_list)
-//    {
-//        ComboMap[key] = "";
-//    }
-//    sabug<<ComboMap;
 }
 
 

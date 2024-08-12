@@ -42,7 +42,6 @@ public:
     {
         numChange=number-m_number;
         m_number=number;
-        sabug<<number;
         btAdded=SetRadio(number);
     }
     QList<QRadioButton*> getAddedBt()const{return btAdded;}
