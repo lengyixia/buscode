@@ -154,36 +154,36 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="82"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="86"/>
         <source>background-color:%1;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="90"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="94"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="91"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="95"/>
         <source>Font</source>
         <translation>字体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="92"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="96"/>
         <source>Background Color</source>
         <translation>背景颜色</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="99"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="104"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="112"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="103"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="108"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="116"/>
         <source>Pressed Value</source>
         <translation>按压触发值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="100"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="105"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="113"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="104"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="109"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="117"/>
         <source>Released Value</source>
         <translation>释放触发值</translation>
     </message>
@@ -364,92 +364,92 @@
 <context>
     <name>CanMsgModel</name>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="220"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="219"/>
         <source>Setting Failed</source>
         <translation>设置失败</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="220"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="219"/>
         <source>If period set as zero,the times must be one.</source>
         <translation>如果周期为0，次数必须设置为1.</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="334"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="333"/>
         <source>Message Name</source>
         <translation>消息名称</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="337"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="336"/>
         <source>Message Parameters</source>
         <translation>消息参数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="339"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="338"/>
         <source>Identifier</source>
         <translation>标识符</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="343"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="342"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="347"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="346"/>
         <source>Format</source>
         <translation>格式</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="351"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="350"/>
         <source>Brs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="355"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="354"/>
         <source>DataLen</source>
         <translation>数据长度</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="360"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="359"/>
         <source>Triggering</source>
         <translation>触发</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="362"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="361"/>
         <source>Enable</source>
         <translation>使能</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="367"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="366"/>
         <source>Period</source>
         <translation>周期</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="372"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="371"/>
         <source>Delay</source>
         <translation>延时</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="377"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="376"/>
         <source>Times</source>
         <translation>次数</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="384"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="383"/>
         <source>Data Field</source>
         <translation>数据</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="387"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="386"/>
         <source>%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="392"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="391"/>
         <source>+</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="398"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="397"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
@@ -754,19 +754,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="63"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="97"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="66"/>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="71"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="100"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="105"/>
         <source>Checked Value</source>
         <translation>选中触发值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="67"/>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="72"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="101"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="106"/>
         <source>UnChecked Value</source>
         <translation>未选中触发值</translation>
     </message>
@@ -1745,17 +1745,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6516"/>
-        <source>PHY Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6531"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6534"/>
         <source>Auto-Negotiating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6545"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6551"/>
         <source>Manu-Negotiating</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1782,27 +1777,21 @@
         <translation type="vanished">自动协商</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6591"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6595"/>
         <source>Master</source>
         <translation>主节点</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6596"/>
         <source>Slave</source>
-        <translation>从节点</translation>
+        <translation type="vanished">从节点</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6628"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6626"/>
         <source>Transmission speed: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6643"/>
-        <source>100M</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6648"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6640"/>
         <source>1000M</source>
         <translation></translation>
     </message>
@@ -1972,8 +1961,8 @@
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="1468"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="1668"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="3083"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="3154"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="3081"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="3152"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
@@ -2399,7 +2388,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6576"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6516"/>
+        <source>PHY Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="6582"/>
         <source>Mode:                         </source>
         <translation type="unfinished"></translation>
     </message>
@@ -2543,17 +2537,17 @@
         <translation type="vanished">ISO15765-2扩展ID</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6700"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6691"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6777"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6768"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6724"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6715"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -2766,14 +2760,14 @@ Error code:%1</source>
         <translation>设置过滤器失败：%1</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2877"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2903"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2920"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2875"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2901"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2918"/>
         <source>Input Error</source>
         <translation>填写失败</translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2877"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2875"/>
         <source>Only values between 0 and 99999 can be entered.</source>
         <translation>只能输入0到99999之间的值。</translation>
     </message>
@@ -4213,16 +4207,6 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/DisplayValue.ui" line="94"/>
-        <source>Unit</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/DisplayValue.cpp" line="12"/>
-        <source>DisplayValue</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="86"/>
         <source>background-color:%1;</source>
         <translation type="unfinished"></translation>
@@ -4239,9 +4223,14 @@ Error code:%1</source>
         <translation type="vanished">模块设置</translation>
     </message>
     <message>
+        <location filename="../panel/panelWidget/DisplayValue.cpp" line="12"/>
+        <source>InfoDisplayPanel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="165"/>
         <source>ModuleSetting</source>
-        <translation type="unfinished"></translation>
+        <translation>模块设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="166"/>
@@ -4265,16 +4254,19 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
+        <location filename="../panel/panelWidget/DisplayValue.h" line="54"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
+        <location filename="../panel/panelWidget/DisplayValue.h" line="54"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
+        <location filename="../panel/panelWidget/DisplayValue.h" line="54"/>
         <source>Horizontal Center</source>
         <translation>水平居中</translation>
     </message>
@@ -4322,8 +4314,12 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="152"/>
+        <source>Effective decimal places</source>
+        <translation>有效小数位</translation>
+    </message>
+    <message>
         <source>Decimal</source>
-        <translation>小数位数</translation>
+        <translation type="vanished">小数位数</translation>
     </message>
 </context>
 <context>
@@ -4941,17 +4937,17 @@ Error code:%1</source>
         <translation>没有信号%1</translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1192"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1193"/>
         <source>Begin: </source>
         <translation>开始: </translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1193"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1194"/>
         <source>End: </source>
         <translation>结束： </translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1194"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1195"/>
         <source>Div: </source>
         <translation>间隔： </translation>
     </message>
@@ -5161,8 +5157,16 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../panel/panelWidget/lcd.cpp" line="56"/>
+        <source>Effective decimal places</source>
+        <translation>有效小数位</translation>
+    </message>
+    <message>
+        <source>Decimal</source>
+        <translation type="vanished">小数位数</translation>
+    </message>
+    <message>
         <source>Decimal Place</source>
-        <translation>小数位数</translation>
+        <translation type="vanished">小数位数</translation>
     </message>
 </context>
 <context>
@@ -5607,12 +5611,12 @@ Error code:%1</source>
         <translation>请等待日志加载后再进行搜索。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="315"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="314"/>
         <source>Open Log File</source>
         <translation>打开日志文件</translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="315"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="314"/>
         <source>Log (*.asc *.bin *.blf)</source>
         <translation>日志 (*.asc *.bin *.blf)</translation>
     </message>
@@ -5621,12 +5625,12 @@ Error code:%1</source>
         <translation type="vanished">日志 (*.blf)</translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="320"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="319"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="320"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="319"/>
         <source>There should be no Chinese characters in the path!</source>
         <translation>路径上不可以有中文！</translation>
     </message>
@@ -6960,6 +6964,11 @@ Loading</source>
         <translation>文本色彩</translation>
     </message>
     <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="602"/>
+        <source>Signal Setting</source>
+        <translation>信号设置</translation>
+    </message>
+    <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="603"/>
         <source>Signal</source>
         <translation>信号</translation>
@@ -6994,6 +7003,11 @@ Loading</source>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="619"/>
         <source>Maximum</source>
         <translation>最大值</translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="626"/>
+        <source>Signal Group Setting</source>
+        <translation>信号组设置</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="628"/>
@@ -7136,8 +7150,8 @@ Loading</source>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="98"/>
-        <source>Display Value</source>
-        <translation></translation>
+        <source>InfoDisplayPanel</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="102"/>
@@ -7390,6 +7404,11 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="188"/>
+        <source>Module Setting</source>
+        <translation type="unfinished">模块设置</translation>
+    </message>
+    <message>
         <location filename="../panel/panelWidget/ProgressBar.cpp" line="193"/>
         <location filename="../panel/panelWidget/ProgressBar.h" line="49"/>
         <source>Horizontal</source>
@@ -7418,9 +7437,8 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished">指示器颜色</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/ProgressBar.cpp" line="201"/>
         <source>Current Value</source>
-        <translation>当前值</translation>
+        <translation type="vanished">当前值</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/ProgressBar.h" line="48"/>
@@ -7726,7 +7744,7 @@ Please check the media service plugins are installed.</source>
         <translation>帧名</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="256"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="258"/>
         <source>Open Log file</source>
         <translation>打开日志文件</translation>
     </message>
@@ -7735,60 +7753,60 @@ Please check the media service plugins are installed.</source>
         <translation type="vanished">日志文件 (*.blf)</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="258"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="260"/>
         <source>Log Files (*.blf *.asc *.bin)</source>
         <translation>日志文件 (*.blf *.asc *.bin)</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="286"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="288"/>
         <source>continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="291"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="299"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="293"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
         <source>pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="351"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="353"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="351"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="353"/>
         <source>There are added id that have been ignored.</source>
         <translation>已经添加了此id。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="416"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="423"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="428"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="418"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="425"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="430"/>
         <source>Input Error</source>
         <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="416"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="418"/>
         <source>Please enter the number in hexadecimal format as &quot;0x**&quot;.</source>
         <translation>请以十六进制格式将数字输入为“0x**”。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="423"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="425"/>
         <source>The format of the number input is incorrect.</source>
         <translation>输入的数字格式不正确。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="428"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="430"/>
         <source>The number cannot be zero.</source>
         <translation>数字不能为零。</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="435"/>
         <source>Add Failed</source>
         <translation>添加失败</translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="435"/>
         <source>Message 0x%1 in the node already Exists in the list,the other same infos will not display!</source>
         <translation>节点中的消息0x%1已存在于列表中，其他相同的信息将不会显示！</translation>
     </message>
@@ -11774,27 +11792,27 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="95"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="104"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="106"/>
         <source>Word Wrap</source>
         <translation>自动换行</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="106"/>
         <source>Line Wrap</source>
         <translation>自动换行</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="106"/>
         <source>No Wrap</source>
         <translation>不换行</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="98"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="107"/>
         <source>Text Font</source>
         <translation>字体</translation>
     </message>
@@ -11906,37 +11924,37 @@ Please check the media service plugins are installed.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="69"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="71"/>
         <source>Toggle Display Mode</source>
         <translation>触发模式</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="82"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="84"/>
         <source>Toggle Time Absolute/Relative</source>
         <translation>绝对/相对触发时间</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="87"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="89"/>
         <source>Absolute</source>
         <translation>相对时间</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="87"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="89"/>
         <source>Relative</source>
         <translation>间隔时间</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="87"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="89"/>
         <source>Currently</source>
         <translation>绝对时间</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="91"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="93"/>
         <source>Toggle Time </source>
         <translation>切换时间 </translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="104"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="106"/>
         <source>Clear All</source>
         <translation>清除所有</translation>
     </message>
@@ -11945,79 +11963,79 @@ Please check the media service plugins are installed.</source>
         <translation type="vanished">暂停/继续</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="108"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="120"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="110"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="122"/>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="115"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="117"/>
         <source>Resume</source>
         <translation>恢复</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="133"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="135"/>
         <source>Search Prev</source>
         <translation>搜索前一个</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="137"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="139"/>
         <source>Search Next</source>
         <translation>搜索下一个</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="143"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="145"/>
         <source>Trace Setting</source>
         <translation>监控窗口设定</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="147"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="149"/>
         <source>Log Message To File</source>
         <translation>导出消息至文件</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="152"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="154"/>
         <source>Filter/Statistics</source>
         <translation>过滤/统计</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="159"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="161"/>
         <source>Show Column</source>
         <translation>隐藏/显示列</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="254"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="290"/>
         <source>Tip</source>
         <translation>提示</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="254"/>
         <source>There are added signals that have been ignored.</source>
         <translation>已经添加了该信号。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="290"/>
         <source>The search function only supports use in pause mode.</source>
         <translation>搜索功能仅支持在暂停模式下使用。</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="302"/>
         <source>Search Error</source>
         <translation>查找失败</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="302"/>
         <source>Can not find frame that contains text &quot;%1&quot;!</source>
         <translation>找不到包含“%1”的文本！</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="428"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="428"/>
         <source>Log Files (*.blf);;ASC Files (*.asc)</source>
         <translation>日志文件 (*.blf);;ASC Files (*.asc)</translation>
     </message>
@@ -12026,22 +12044,22 @@ Please check the media service plugins are installed.</source>
         <translation type="vanished">日志文件 (*.blf)</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="519"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="521"/>
         <source>Add to Graphic Windows</source>
         <translation>添加到图表窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="520"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="522"/>
         <source>Add to Data Windows</source>
         <translation>添加到数据窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="526"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="528"/>
         <source>New Graphic Window</source>
         <translation>新的图表窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="527"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="529"/>
         <source>New Data Window</source>
         <translation>新的数据窗口</translation>
     </message>
@@ -12102,24 +12120,24 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="116"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="107"/>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="111"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="119"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="123"/>
         <source>Orientation</source>
         <translation>布局方向</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="107"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="119"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Horizontal</source>
         <translation>水平放置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="111"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="123"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Vertical</source>
         <translation>竖直放置</translation>

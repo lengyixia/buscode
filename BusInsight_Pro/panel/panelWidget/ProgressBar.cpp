@@ -185,7 +185,7 @@ void ProgressBar::setCurrentValue(const int &currentValue)
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine("Module Setting");
+    editor->insertSplitLine(tr("Module Setting"));
 
     if(ui->progressBar->orientation()==Qt::Horizontal)
     {

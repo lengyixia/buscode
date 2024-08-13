@@ -41,7 +41,9 @@ void Thermometer::setText(const QString &text)
 void Thermometer::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    ui->widget->setTitleColor(color);
+    auto palette=ui->label->palette();
+    palette.setColor(QPalette::WindowText,color);
+    ui->label->setPalette(palette);
 }
 
 void Thermometer::initForm()

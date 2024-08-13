@@ -149,7 +149,7 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
         editor->insertSplitLine(tr("Module Setting"));
         editor->editDouble("SingleStep",tr("Single Step"),m_SingleStep,m_SingleStep);
-        editor->editInt("Decimal",tr("Decimal"),m_digit);
+        editor->editInt("Effective decimal places",tr("Effective decimal places"),m_digit);
         editor->editDouble("MaximumValue",tr("Maximum Value"),m_sig.m_maxPhyValue > m_MaximumValue ? m_sig.m_maxPhyValue : m_MaximumValue,m_SingleStep);
         editor->editDouble("MinimumValue",tr("Minimum Value"),m_sig.m_minPhyValue < m_MinimumValue ? m_sig.m_minPhyValue : m_MinimumValue,m_SingleStep);
         ui->doubleSpinBox->setSingleStep(m_SingleStep);

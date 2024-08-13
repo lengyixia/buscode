@@ -107,36 +107,36 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="82"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="86"/>
         <source>background-color:%1;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="90"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="94"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="91"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="95"/>
         <source>Font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="92"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="96"/>
         <source>Background Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="99"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="104"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="112"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="103"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="108"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="116"/>
         <source>Pressed Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/Button.cpp" line="100"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="105"/>
-        <location filename="../panel/panelWidget/Button.cpp" line="113"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="104"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="109"/>
+        <location filename="../panel/panelWidget/Button.cpp" line="117"/>
         <source>Released Value</source>
         <translation type="unfinished"></translation>
     </message>
@@ -317,92 +317,92 @@
 <context>
     <name>CanMsgModel</name>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="220"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="219"/>
         <source>Setting Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="220"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="219"/>
         <source>If period set as zero,the times must be one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="334"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="333"/>
         <source>Message Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="337"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="336"/>
         <source>Message Parameters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="339"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="338"/>
         <source>Identifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="343"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="342"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="347"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="346"/>
         <source>Format</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="351"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="350"/>
         <source>Brs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="355"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="354"/>
         <source>DataLen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="360"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="359"/>
         <source>Triggering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="362"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="361"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="367"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="366"/>
         <source>Period</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="372"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="371"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="377"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="376"/>
         <source>Times</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="384"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="383"/>
         <source>Data Field</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="387"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="386"/>
         <source>%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="392"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="391"/>
         <source>+</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="398"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="397"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -672,19 +672,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="63"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="97"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="66"/>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="71"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="100"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="105"/>
         <source>Checked Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="67"/>
-        <location filename="../panel/panelWidget/checkbox.cpp" line="72"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="101"/>
+        <location filename="../panel/panelWidget/checkbox.cpp" line="106"/>
         <source>UnChecked Value</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1580,22 +1580,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6591"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6516"/>
+        <source>PHY Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../devicesetting/deviceconfig.ui" line="6595"/>
         <source>Master</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6596"/>
-        <source>Slave</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6643"/>
-        <source>100M</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6648"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6640"/>
         <source>1000M</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1881,42 +1876,37 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6516"/>
-        <source>PHY Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6531"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6534"/>
         <source>Auto-Negotiating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6545"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6551"/>
         <source>Manu-Negotiating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6576"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6582"/>
         <source>Mode:                         </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6628"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6626"/>
         <source>Transmission speed: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6700"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6691"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6777"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6768"/>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.ui" line="6724"/>
+        <location filename="../devicesetting/deviceconfig.ui" line="6715"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2033,8 +2023,8 @@ Error code:%1</source>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="1468"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="1668"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="3083"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="3154"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="3081"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="3152"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2129,14 +2119,14 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2877"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2903"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2920"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2875"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2901"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2918"/>
         <source>Input Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="2877"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="2875"/>
         <source>Only values between 0 and 99999 can be entered.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2602,13 +2592,8 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/DisplayValue.ui" line="94"/>
-        <source>Unit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="12"/>
-        <source>DisplayValue</source>
+        <source>InfoDisplayPanel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2650,16 +2635,19 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
+        <location filename="../panel/panelWidget/DisplayValue.h" line="54"/>
         <source>Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
+        <location filename="../panel/panelWidget/DisplayValue.h" line="54"/>
         <source>Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/DisplayValue.cpp" line="169"/>
+        <location filename="../panel/panelWidget/DisplayValue.h" line="54"/>
         <source>Horizontal Center</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2707,7 +2695,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../panel/panelWidget/doublespinbox.cpp" line="152"/>
-        <source>Decimal</source>
+        <source>Effective decimal places</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3294,17 +3282,17 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1192"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1193"/>
         <source>Begin: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1193"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1194"/>
         <source>End: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1194"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1195"/>
         <source>Div: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -3510,7 +3498,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../panel/panelWidget/lcd.cpp" line="56"/>
-        <source>Decimal Place</source>
+        <source>Effective decimal places</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3944,22 +3932,22 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="315"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="314"/>
         <source>Open Log File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="315"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="314"/>
         <source>Log (*.asc *.bin *.blf)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="320"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="319"/>
         <source>Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="320"/>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="319"/>
         <source>There should be no Chinese characters in the path!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5004,6 +4992,11 @@ Loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="602"/>
+        <source>Signal Setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="603"/>
         <source>Signal</source>
         <translation type="unfinished"></translation>
@@ -5037,6 +5030,11 @@ Loading</source>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="619"/>
         <source>Maximum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="626"/>
+        <source>Signal Group Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5180,7 +5178,7 @@ Loading</source>
     </message>
     <message>
         <location filename="../panel/PanelWindow.cpp" line="98"/>
-        <source>Display Value</source>
+        <source>InfoDisplayPanel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5434,6 +5432,11 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../panel/panelWidget/ProgressBar.cpp" line="188"/>
+        <source>Module Setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../panel/panelWidget/ProgressBar.cpp" line="193"/>
         <location filename="../panel/panelWidget/ProgressBar.h" line="49"/>
         <source>Horizontal</source>
@@ -5459,11 +5462,6 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../panel/panelWidget/ProgressBar.cpp" line="200"/>
         <source>Indicator Color</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/ProgressBar.cpp" line="201"/>
-        <source>Current Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5730,65 +5728,65 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="256"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="258"/>
         <source>Open Log file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="258"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="260"/>
         <source>Log Files (*.blf *.asc *.bin)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="286"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="288"/>
         <source>continue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="291"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="299"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="293"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="301"/>
         <source>pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="351"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="353"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="351"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="353"/>
         <source>There are added id that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="416"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="423"/>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="428"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="418"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="425"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="430"/>
         <source>Input Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="416"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="418"/>
         <source>Please enter the number in hexadecimal format as &quot;0x**&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="423"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="425"/>
         <source>The format of the number input is incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="428"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="430"/>
         <source>The number cannot be zero.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="435"/>
         <source>Add Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="433"/>
+        <location filename="../simulationpage/replaywidget/replaycanwidget.cpp" line="435"/>
         <source>Message 0x%1 in the node already Exists in the list,the other same infos will not display!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8546,27 +8544,27 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="95"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="104"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="106"/>
         <source>Word Wrap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="106"/>
         <source>Line Wrap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="97"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="106"/>
         <source>No Wrap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TextEditor.cpp" line="98"/>
+        <location filename="../panel/panelWidget/TextEditor.cpp" line="107"/>
         <source>Text Font</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8678,134 +8676,134 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="69"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="71"/>
         <source>Toggle Display Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="82"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="84"/>
         <source>Toggle Time Absolute/Relative</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="87"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="89"/>
         <source>Absolute</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="87"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="89"/>
         <source>Relative</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="87"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="89"/>
         <source>Currently</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="91"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="93"/>
         <source>Toggle Time </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="104"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="106"/>
         <source>Clear All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="108"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="120"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="110"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="122"/>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="115"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="117"/>
         <source>Resume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="133"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="135"/>
         <source>Search Prev</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="137"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="139"/>
         <source>Search Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="143"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="145"/>
         <source>Trace Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="147"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="149"/>
         <source>Log Message To File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="152"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="154"/>
         <source>Filter/Statistics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="159"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="161"/>
         <source>Show Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="254"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="290"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="252"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="254"/>
         <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="288"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="290"/>
         <source>The search function only supports use in pause mode.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="302"/>
         <source>Search Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="300"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="302"/>
         <source>Can not find frame that contains text &quot;%1&quot;!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="428"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="426"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="428"/>
         <source>Log Files (*.blf);;ASC Files (*.asc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="519"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="521"/>
         <source>Add to Graphic Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="520"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="522"/>
         <source>Add to Data Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="526"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="528"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="527"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="529"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8866,24 +8864,24 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="104"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="116"/>
         <source>Module Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="107"/>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="111"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="119"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="123"/>
         <source>Orientation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="107"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="119"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/TrackBar.cpp" line="111"/>
+        <location filename="../panel/panelWidget/TrackBar.cpp" line="123"/>
         <location filename="../panel/panelWidget/TrackBar.h" line="27"/>
         <source>Vertical</source>
         <translation type="unfinished"></translation>

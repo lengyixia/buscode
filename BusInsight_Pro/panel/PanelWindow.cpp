@@ -95,7 +95,7 @@ void PanelWindow::initDockWidget()
     analogGauge->setIcon(0,QIcon(":/resource/panelIcon/dashboard.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
-    auto displayValue=new QTreeWidgetItem(QStringList()<<tr("Display Value"),(int)ItemType::DisplayValue);
+    auto displayValue=new QTreeWidgetItem(QStringList()<<tr("InfoDisplayPanel"),(int)ItemType::DisplayValue);
     displayValue->setIcon(0,QIcon(":/resource/panelIcon/statictext.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,displayValue);
 
