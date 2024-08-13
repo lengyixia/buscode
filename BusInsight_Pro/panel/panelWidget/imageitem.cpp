@@ -41,24 +41,43 @@ void ImageItem::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("number").toInt();
     auto children=attri->getChildren();
-    foreach(auto child,children)
-    {
+    QPixmap pixmap;
+            foreach(auto child,children)
+            {
 
-        QString name=child.second->getName();
-        QString path=child.second->getAttriValue("path").toString();
-        ComboMap.insert(name,path);
-      QFileInfo fileInfo(path);
-      QString fileName = fileInfo.fileName();
-      PictureMap.insert(name,fileName);
-      int startIndex = name.indexOf('[');
-      int endIndex = name.indexOf(']');
-      QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
-      int number = numberStr.toInt();
-      PathMap.insert(number,path);
+                QString name=child.second->getName();
+                QString path=child.second->getAttriValue("path").toString();
+                if (!QFile::exists(path))
+                {
+                        // 如果图片不存在，尝试在项目路径的 images 文件夹下查找
+                        // 获取项目路径并去除 .xml 文件名
+                        QString projectPath = AppSingleton<ProjectObject>::instance().getProjectPath();
+                        QFileInfo projectFileInfo(projectPath);
 
-    }
-    QPixmap pixmap(PathMap[m_number]);
-    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+                        // 去除文件名，保留目录路径
+                        QString projectDir = projectFileInfo.absolutePath();
+                        QString imagesPath = projectDir + "/images/" + QFileInfo(path).fileName();
+
+                        if (QFile::exists(imagesPath)) {
+                            pixmap.load(imagesPath);
+                            path = imagesPath;  // 更新 path 为找到的图片路径
+                        } else {
+                            qWarning() << "Image file not found:" << path << "and in images folder:" << imagesPath;
+                        }
+                    }
+                ComboMap.insert(name,path);
+                QFileInfo fileInfo(path);
+                QString fileName = fileInfo.fileName();
+                PictureMap.insert(name,fileName);
+                int startIndex = name.indexOf('[');
+                int endIndex = name.indexOf(']');
+                QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
+                int number = numberStr.toInt();
+                PathMap.insert(number,path);
+            }
+            sabug<<"姜god!:"<<ComboMap;
+    QPixmap qixmap(PathMap[m_number]);
+    ui->label->setPixmap(qixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
 
 void ImageItem::saveCfg(PAttriArray &attri)
@@ -68,6 +87,7 @@ void ImageItem::saveCfg(PAttriArray &attri)
     {
         auto child=attri->addChild(iter.key());
         child->setAttribute("path",iter.value());
+        AppSingleton<ProjectObject>::instance().addPanelPicturePath(iter.value());
     }
     attri->setAttribute("number",m_number);
 }
