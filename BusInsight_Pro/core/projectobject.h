@@ -51,6 +51,9 @@ public:
     int getChannelNum(Channel::ChannelType type);
     void resetChannelNum(Channel::ChannelType type,int num);
 
+    QStringList getPanelPicturePath();
+    void addPanelPicturePath(const QString &path);
+
 signals:
     void proStatusChange(bool isRunning);
     void canNumChange(int num);
@@ -68,6 +71,10 @@ private:
     bool m_running = false;             //项目是否start
     QMap<int,int> m_channelNumMap;      //保存每种类型chn的数量
     qint64 timeStart =0 ;               //项目开始时间
+
+
+    //保存panel用到的图片路径
+    QStringList m_imagePath;
 };
 
 #endif // PROJECTOBJECT_H

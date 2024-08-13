@@ -1480,6 +1480,20 @@ void MainWindow::on_actionExport_Project_triggered()
         const QString newName = QString("%1/%2").arg(dir,info.fileName());
         QFile::copy(it.value(),newName);
     }
+
+    // 获取并移动图片文件
+    QString imageDir = dir + "/images";
+    QDir().mkpath(imageDir); // 创建 images 子文件夹
+
+    auto imagePath = AppSingleton<ProjectObject>::instance().getPanelPicturePath();
+    for (auto it = imagePath.begin(); it != imagePath.end(); ++it) {
+        QFileInfo imageInfo(*it);
+        QString newImagePath = QString("%1/%2").arg(imageDir, imageInfo.fileName());
+
+        if (!QFile::copy(*it, newImagePath)) {
+            qWarning() << "Failed to copy image file:" << *it;
+        }
+    }
 }
 
 void MainWindow::on_actionImport_Project_triggered()
