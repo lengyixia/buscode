@@ -133,7 +133,7 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
 
         for(int i=0;i<m_analog.size();i++)
-         editor->editStr(reRadioMap[m_radioButtons[i]->text()],reRadioMap[m_radioButtons[i]->text()], m_analog.at(i),true);
+            editor->editLineEdit2(reRadioMap[m_analog.at(i)],reRadioMap[m_analog.at(i)], m_radioButtons[i]->text());
     }
     else
     {
@@ -171,9 +171,9 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
          reRadioMap[m_analog.at(i)]=m_radioButtons[i]->text();//双向映射
          m_radioButtons[i]->setText(m_analog.at(i));
      }
-     sabug<<"hello im here:"<<RadioMap;
         for (int i=0;i<m_analog.size();++i)
-        {       QString item=m_analog.at(i);
+        {
+            QString item=m_analog.at(i);
             int endIndex = item.indexOf(']');
             if (endIndex != -1) {
                 // 提取数字部分（包括'['但不包括']'）

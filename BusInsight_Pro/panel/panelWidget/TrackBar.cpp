@@ -11,7 +11,7 @@ TrackBar::TrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::TrackB
     ui->setupUi(this);
     this->initForm();
     ++sm_widgetCount;
-    auto name=tr("TrackBar")+QString::number(sm_widgetCount);
+    auto name=tr("TrackBar")+QString::number(sm_widgetCount)+":";
     setModuleName(name);
     setText(name);
     setModuleType(ItemType::TrackBar,signalType::signalContinuous,component::SendData);

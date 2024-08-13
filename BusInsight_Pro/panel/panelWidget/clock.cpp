@@ -49,10 +49,10 @@ void Clock::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
 //    auto palette=ui->lcdNumber->palette();
-    auto palette=ui->label_timer->palette();
+    auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
 //    ui->lcdNumber->setPalette(palette);
-    ui->label_timer->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 Clock::~Clock()

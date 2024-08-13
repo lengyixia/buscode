@@ -74,7 +74,7 @@
         </font>
        </property>
        <property name="text">
-        <string>text</string>
+        <string>text：</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignRight|Qt::AlignTop|Qt::AlignTrailing</set>
@@ -88,6 +88,11 @@
        </property>
        <item>
         <widget class="QDoubleSpinBox" name="doubleSpinBox">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
          <property name="styleSheet">
           <string notr="true">background-color: transparent;</string>
          </property>
