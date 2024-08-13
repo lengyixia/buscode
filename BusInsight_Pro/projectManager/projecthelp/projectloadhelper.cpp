@@ -52,12 +52,12 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadFxrPanelWindow();
     loadReplayWindow();
     loadDiagnoseWindow();
+    //设置项目名称
+    AppSingleton<ProjectObject>::instance().setProjectPath(path);
     loadPanelWindow();
 
     ProjectManager::instance()->clearAllModule();
 
-    //设置项目名称
-    AppSingleton<ProjectObject>::instance().setProjectPath(path);
     QString projectName = filePathToProjectName(path);
     m_mainWindow.setWindowTitle(QString("BusInsight_Pro: %1").arg(projectName));
     AppSingleton<ProjectObject>::instance().addHistoryPath(path);
@@ -511,6 +511,7 @@ void ProjectLoadHelper::loadDiagnoseWindow()
 
 void ProjectLoadHelper::loadPanelWindow()
 {
+
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"PanelWindow");
     if(!module)
         return;

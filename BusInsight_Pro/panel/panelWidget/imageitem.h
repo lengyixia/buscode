@@ -38,6 +38,8 @@ private:
     QMap<int, QString> PathMap;
     QMap<QString,QString> PictureMap;
     QMap<QString,QString> ComboMap;
+
+    QHash<QString,QMap<QString,QString>> mmap;  //<信号名，<路径,数字>>
 };
 
 

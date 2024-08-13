@@ -146,3 +146,13 @@ void ProjectObject::resetChannelNum(Channel::ChannelType type, int num)
             break;
     }
 }
+
+QStringList ProjectObject::getPanelPicturePath()
+{
+    return m_imagePath;
+}
+
+void ProjectObject::addPanelPicturePath(const QString &path)
+{
+    m_imagePath.push_back(path);
+}

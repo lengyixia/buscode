@@ -39,13 +39,49 @@ void Picture::setTextColor(const QColor &color)
 
 void Picture::loadCfg(const PAttriArray &attri)
 {
+    //    PanelWidgetBase::loadCfg(attri);
+    //    m_path=attri->getAttriValue("Path").toString();
+    //    QPixmap pixmap(m_path);
+
+    //    auto path = AppSingleton<ProjectObject>::instance().getProjectPath();
+
+    //    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+
+    //    m_picturename=attri->getAttriValue("picturename").toString();
+
     PanelWidgetBase::loadCfg(attri);
-    m_path=attri->getAttriValue("Path").toString();
 
-    QPixmap pixmap(m_path);
-    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+    m_path = attri->getAttriValue("Path").toString();
+    QPixmap pixmap;
 
-    m_picturename=attri->getAttriValue("picturename").toString();
+    if (!QFile::exists(m_path)) {
+        // 如果图片不存在，尝试在项目路径的 images 文件夹下查找
+        // 获取项目路径并去除 .xml 文件名
+        QString projectPath = AppSingleton<ProjectObject>::instance().getProjectPath();
+        QFileInfo projectFileInfo(projectPath);
+
+        // 去除文件名，保留目录路径
+        QString projectDir = projectFileInfo.absolutePath();
+        QString imagesPath = projectDir + "/images/" + QFileInfo(m_path).fileName();
+
+        if (QFile::exists(imagesPath)) {
+            pixmap.load(imagesPath);
+            m_path = imagesPath;  // 更新 m_path 为找到的图片路径
+        } else {
+            qWarning() << "Image file not found:" << m_path << "and in images folder:" << imagesPath;
+        }
+    } else {
+        pixmap.load(m_path);
+    }
+
+    if (!pixmap.isNull()) {
+        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+    } else {
+        qWarning() << "Failed to load image from both original and images folder paths.";
+
+    }
+
+    m_picturename = attri->getAttriValue("picturename").toString();
 }
 
 void Picture::saveCfg(PAttriArray &attri)
@@ -53,6 +89,8 @@ void Picture::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("Path",m_path);
     attri->setAttribute("picturename",m_picturename);
+
+    AppSingleton<ProjectObject>::instance().addPanelPicturePath(m_path);
 }
 Picture::~Picture()
 {
