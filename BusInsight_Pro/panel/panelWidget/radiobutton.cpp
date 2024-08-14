@@ -61,24 +61,15 @@ void RadioButton::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("numberset").toInt();
     SetRadio(m_number);
-//    for(int i=0;i<m_number;i++)
-//    {
-
-//        QString radioname = QString("RadioButton%1").arg(i + 1);
-//        if(radioname=="RadioButton1")
-//            radioname="RadioButton";
-//        m_radioButtons[i]->setProperty("value",attri->getAttriValue(radioname));
-//    }
     auto children=attri->getChildren();
+    int m=0;
     foreach(auto child,children)
     {
         QString name=child.second->getName();
         QString value=child.second->getAttriValue("value").toString();
-        QStringList parts = name.split(QRegExp("\\s+"), Qt::SkipEmptyParts);
-        int lastNumber=parts.last().toInt();
-        if(lastNumber==0)
-            lastNumber=1;
-        m_radioButtons[lastNumber-1]->setProperty("value",value);
+        m_radioButtons[m]->setText(name);
+        m_radioButtons[m]->setProperty("value",value);
+        m++;
     }
 }
 
@@ -86,19 +77,6 @@ void RadioButton::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("numberset",m_number);
-    //    for(auto item:m_radioButtons)
-    //    {
-    //        attri->setAttribute(item->text(),item->property("value"));
-    //    }
-    if(m_type==1)
-    {
-        for(auto item:m_radioButtons)
-        {
-            auto child=attri->addChild(reRadioMap[item->text()]);
-            child->setAttribute("value",item->property("value"));
-        }
-    }
-    else
         for(auto item:m_radioButtons)
         {
             auto child=attri->addChild(item->text());
@@ -133,7 +111,7 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
 
         for(int i=0;i<m_analog.size();i++)
-         editor->editStr(reRadioMap[m_radioButtons[i]->text()],reRadioMap[m_radioButtons[i]->text()], m_analog.at(i),true);
+            editor->editLineEdit2(reRadioMap[m_analog.at(i)],reRadioMap[m_analog.at(i)], m_radioButtons[i]->text());
     }
     else
     {
@@ -171,9 +149,11 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
          reRadioMap[m_analog.at(i)]=m_radioButtons[i]->text();//双向映射
          m_radioButtons[i]->setText(m_analog.at(i));
      }
-     sabug<<"hello im here:"<<RadioMap;
+     sabug<<"RAdiomap:"<<RadioMap;
+     sabug<<"reradiomap:"<<reRadioMap;
         for (int i=0;i<m_analog.size();++i)
-        {       QString item=m_analog.at(i);
+        {
+            QString item=m_analog.at(i);
             int endIndex = item.indexOf(']');
             if (endIndex != -1) {
                 // 提取数字部分（包括'['但不包括']'）

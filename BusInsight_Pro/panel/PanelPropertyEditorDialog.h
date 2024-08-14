@@ -63,6 +63,9 @@ public:
                       const QString &displayValue,
                       const int &value);//radiobutton专属
 
+    void editLineEdit2(const QString &propName,
+                       const QString &displayValue,
+                       const QString &value);//radiobutton改名功能
     void editPath(const QString &propName,
                   const QString &displayValue,
                   const QString &value);//ImageItem专属

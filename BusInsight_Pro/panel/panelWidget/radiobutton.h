@@ -48,7 +48,7 @@ public:
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
 
-
+    QList<QRadioButton*> m_radioButtons; // 存储所有创建的QRadioButton指针
     void setRValue(int index,const QString& value);
     ~RadioButton();
 
@@ -65,7 +65,6 @@ private:
     QStringList m_analog;
     QStringList m_value;
     QButtonGroup *m_buttonGroup;
-    QList<QRadioButton*> m_radioButtons; // 存储所有创建的QRadioButton指针
     QList<QRadioButton*> btAdded;
     QMap<QString,QString> RadioMap;
     QMap<QString,QString> reRadioMap;
