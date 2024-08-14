@@ -241,6 +241,35 @@ WB_SHARED_EXPORT int  wbSetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t inde
 WB_SHARED_EXPORT int  wbGetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t* duty);
 
 /*!
+ *  set the can msg to send when PWM pulse up or down.
+ * \param@in devName: the device's name to be operate
+ * \param@in index: 0 or 1
+ * \param@in option: 0:disable,1:pulse up,2:pulse down
+ * \param@in delay: delay time(ms),inneeded when option is 0.
+ * \param@in canMsg: canMsg to be send.inneeded when option is 0.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbSetPwmTrgCanMsg(const wb_int8_t *devName,
+                                              wb_uint8_t index,
+                                              wb_uint8_t option,
+                                              wb_uint16_t delay=0,
+                                              const TxDataMessage* canMsg=nullptr);
+/*!
+ *  get the can msg to send when PWM pulse up or down.
+ * \param@in devName: the device's name to be operate
+ * \param@in index: channel
+ * \param@in option: 0:disable,1:pulse up,2:pulse down
+ * \param@in delay: delay time(ms).
+ * \param@in canMsg: canMsg to be send.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetPwmTrgCanMsg(const wb_int8_t *devName,
+                                        wb_uint8_t index,
+                                        wb_uint8_t* option,
+                                        wb_uint16_t* delay,
+                                        RxDataMessage* canMsg);
+
+/*!
  *  Drv the Trigger Out port of a device.when in DO mode,output a DO Signal,when in PWM mode,out put a PWM signal
  * \param@in devName: the device's name to be operate
  * \param@in state: 1: output,0 : no output,2:tonggle

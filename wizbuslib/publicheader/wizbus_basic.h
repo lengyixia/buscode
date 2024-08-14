@@ -280,6 +280,16 @@ WB_SHARED_EXPORT int    wbSetRecvFilter(const wb_int8_t *chnName,
                                      const wbMessageFilter *filter);
 
 /*!
+ *  Set the filtering parameters in wizbus for a port to receive messages. Only one filter can be set for each port at the same time,
+ *  and the later settings will overwrite the earlier settings
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int    wbSetRecvFilterInHw(const wb_int8_t *chnName,
+                                     const wbMessageFilter *filter);
+
+/*!
  *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,
  *  and the later settings will overwrite the earlier settings
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -303,12 +313,17 @@ WB_SHARED_EXPORT int    wbSetRecvFilterParamit(const wb_int8_t *chnName,
  * */
 WB_SHARED_EXPORT int    wbGetRecvFilter(const wb_int8_t *chnName,wbMessageFilter* filter);
 
+
+WB_SHARED_EXPORT int    wbGetRecvFilterInHw(const wb_int8_t *chnName,wbMessageFilter* filter);
+
 /*!
  *  Clear the filter function of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbClearRecvFilter(const wb_int8_t *chnName); //清除过滤
+
+WB_SHARED_EXPORT int    wbClearRecvFilterInHw(const wb_int8_t *chnName); //清除过滤
 
 /*!
  *  Clear the receive buffer data of a port

@@ -17,7 +17,8 @@ enum DoipAckType{
     ConnectFail=-1,
     ResonseTimeout = -2,
     NeedMoreSpace =-3,
-    WriteDataFail = -4
+    WriteDataFail = -4,
+    RoutingActiveFail=-5
 };
 
 //肯定响应/否定响应

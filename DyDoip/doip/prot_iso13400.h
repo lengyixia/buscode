@@ -83,9 +83,9 @@ public:
     void closeConnection();
     void setUdpWorkMode(int mode,const std::string& addr,int port);
     int getVehicleInfo(VehicleInfo* info);
-    int sendDoipdataWaitResp(const ByteArray& req, int& ackType, int ackCode, ByteArray& response);
+    int sendDoipdataWaitResp(const ByteArray& req, int& ackType, int& ackCode, ByteArray& response);
 
-    void RoutingActivationRequest();
+    int RoutingActivationRequest();
     void sendVehicleIdentificationRequest();
 
 
@@ -99,7 +99,7 @@ private:
     void buildDoipAliveCheck(ByteArray &data);
     ByteArray buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 payLoadLen);
     void parseReceivedData(const ByteArray &data);
-    bool tryReadyForDiagnose();
+    int tryReadyForDiagnose();
     int writeTcpData(const ByteArray& data);
     int writeUdpData(const ByteArray& data);
 

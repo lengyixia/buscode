@@ -150,23 +150,27 @@ bool DoIPClient::buildTcpSocket()
                 return false;
             }
         }
-
         SOCKADDR_IN6  serverAddr;
+        ZeroMemory(&serverAddr,sizeof(SOCKADDR_IN6));
         serverAddr.sin6_family=AF_INET6;
         if(m_UseUserIp)
         {
+            std::cout<<"user ip:"<<m_remoteIp<<"port:"<<m_remotePort<<std::endl;
             inet_pton(AF_INET6, m_remoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
             serverAddr.sin6_port = htons(m_remotePort);
         }
         else
         {
+            std::cout<<"find ip:"<<m_remoteIp<<"port:"<<m_remotePort<<std::endl;
             serverAddr.sin6_port = htons(detectRemotePort);
             inet_pton(AF_INET6, detectRemoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
         }
 
         if (connect(m_tcpSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR)
         {
-            printf("open udp socket fail! \n\r");
+            std::cout<<"tcp connect fail!"<<errno<<std::endl;
+            closesocket(m_tcpSocket);
+            m_tcpSocket=INVALID_SOCKET;
             return false;
         }
         else
@@ -185,7 +189,9 @@ bool DoIPClient::buildTcpSocket()
                 return false;
             }
         }
+
         SOCKADDR_IN serverAddr;
+        ZeroMemory(&serverAddr,sizeof(SOCKADDR_IN));
         int status;
         serverAddr.sin_family = AF_INET;
         if(m_UseUserIp)
@@ -201,6 +207,8 @@ bool DoIPClient::buildTcpSocket()
 
         status = connect(m_tcpSocket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
         if (status != 0) {
+            closesocket(m_tcpSocket);
+            m_tcpSocket=INVALID_SOCKET;
             return false;
         }
         isTcpConnect=true;
@@ -458,17 +466,16 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
     }
 }
 
-bool DoIPClient::tryReadyForDiagnose()
+int DoIPClient::tryReadyForDiagnose()
 {
     if(isDiagnosticReady)
-        return true;
+        return SUCCESS;
     if(!isTcpConnect)
     {
         if(!buildTcpSocket())
-            return false;
+            return ConnectFail;
     }
-   RoutingActivationRequest();
-   return isDiagnosticReady;
+   return RoutingActivationRequest();
 }
 
 int DoIPClient::writeTcpData(const ByteArray &data)
@@ -563,12 +570,15 @@ int DoIPClient::getVehicleInfo(VehicleInfo *info)
     return 0;
 }
 
-int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType,int ackCode, ByteArray &response)
+int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ackCode, ByteArray &response)
 {
+
+
     if(!isDiagnosticReady)
     {
-     if(!tryReadyForDiagnose())
-         return -1;
+        auto ret=tryReadyForDiagnose();
+        if(ret!=SUCCESS)
+            return ret;
     }
     state=SendReqWaitResp;
     int ret=sendTcpData(req);
@@ -578,7 +588,7 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType,int ackC
     unique_lock<mutex> lock(waitmutex);
     waitResponseCv.wait_for(lock,Ms1000);
     if(state==SendReqWaitResp)
-        return -2;
+        return ResonseTimeout;
     ackType=acknowledgeType.ackCode;
     ackCode=acknowledgeType.N_Code;
     response=std::move(responseData.data);
@@ -586,7 +596,7 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType,int ackC
 
 }
 
-void DoIPClient::RoutingActivationRequest()
+int DoIPClient::RoutingActivationRequest()
 {
     ByteArray data;
     buildRoutingActivationRequest(data);
@@ -596,8 +606,10 @@ void DoIPClient::RoutingActivationRequest()
         mutex mx;
         unique_lock<mutex> lock(mx);
         waitResponseCv.wait_for(lock,Ms1000);
+        return isDiagnosticReady?SUCCESS:RoutingActiveFail;
     }
-    return;
+    else
+        return ret;
 }
 
 

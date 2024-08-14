@@ -344,7 +344,86 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, char *ip, wb_uint16_t len)
 
     return ret;
 }
+wbByteArray unCompressIpv6(wb_int8_t *ipstr)
+{
+    wbByteArray ipv6Addr;
+    ipv6Addr.reserve(16);
 
+    // 使用std::stringstream来解析IPv6地址
+    std::stringstream ss(reinterpret_cast<const char*>(ipstr)); // 将ipstr转换为stringstream
+
+    // 判断是否包含双冒号压缩表示
+    bool compressed = false;
+    size_t doubleColonPos = std::string(reinterpret_cast<const char*>(ipstr)).find("::");
+    if (doubleColonPos != std::string::npos) {
+        compressed = true;
+    }
+
+    std::string segment;
+    int i = 0;
+
+    if (compressed) {
+        // 处理压缩表示的IPv6地址
+        std::string leftSegment = ss.str().substr(0, doubleColonPos);
+        std::string rightSegment = ss.str().substr(doubleColonPos + 2);
+
+        // 处理左侧段
+        std::stringstream leftSS(leftSegment);
+        while (std::getline(leftSS, segment, ':')) {
+            std::stringstream hexStr;
+            hexStr << std::hex << segment;
+            unsigned int value;
+            hexStr >> value;
+
+            ipv6Addr.push_back(value >> 8);
+            ipv6Addr.push_back(value);
+        }
+
+        // 计算压缩段需要的空位数
+        int leftSegments = i / 2;
+        int rightSegments = 0;
+
+        std::stringstream rightSS(rightSegment);
+        while (std::getline(rightSS, segment, ':')) {
+            rightSegments++;
+        }
+
+        int compressCount = 8 - (leftSegments + rightSegments);
+
+        // 将0填充到压缩段中
+        while (compressCount > 0) {
+            ipv6Addr.push_back(0);
+            ipv6Addr.push_back(0);
+            compressCount--;
+        }
+
+        // 处理右侧段
+        rightSS.clear();
+        rightSS.str(rightSegment);
+        while (std::getline(rightSS, segment, ':')) {
+            std::stringstream hexStr;
+            hexStr << std::hex << segment;
+            unsigned int value;
+            hexStr >> value;
+
+            ipv6Addr.push_back(value >> 8);
+            ipv6Addr.push_back(value);
+        }
+    } else {
+        // 处理标准表示的IPv6地址
+        while (std::getline(ss, segment, ':')) {
+            std::stringstream hexStr;
+            hexStr << std::hex << segment;
+            unsigned int value;
+            hexStr >> value;
+
+            ipv6Addr.push_back(value >> 8);
+            ipv6Addr.push_back(value);
+        }
+    }
+
+    return ipv6Addr;
+}
 int wbSetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t *ipstr,wb_int8_t mask)
 {
     std::string name(devName);
@@ -459,7 +538,6 @@ int wbGetTargetEcuIpv6(const wb_int8_t *devName,wb_int8_t* ip1,wb_uint16_t len, 
         strcpy(ip1, simplifiedIp.c_str());
 
         *mask = response[16];
-        *mask = changeEndian(*mask);
 
     }
     return ret;
@@ -628,5 +706,79 @@ int wbSetTesterIpToDevice(const wb_int8_t *chnName, wb_int8_t *ipstr)
     arr.emplace_back(ipArray[2]);
     arr.emplace_back(ipArray[3]);
     int ret= sendEthSetCommandCheckOk(name,arr,false);
+    return ret;
+}
+
+int wbSetSpecifiedIpv4(const wb_int8_t *chnName, wb_int8_t *ip)
+{
+    std::string name(chnName);
+    wbByteArray arr{0x0a};
+    int ipArray[4];
+    //"192.168.1.1"
+    sscanf(ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+    int ret= sendEthSetCommandCheckOk(name,arr,false);
+    return ret;
+}
+
+int wbSetSpecifiedIpv6(const wb_int8_t *chnName, wb_int8_t *ip)
+{
+  auto ipv6=unCompressIpv6(ip);
+  // 将解析后的IPv6地址放入到wbByteArray数组中
+  wbByteArray arr{0x0b};
+  arr.insert(arr.end(), ipv6.begin(), ipv6.end());
+
+  string nm(chnName);
+  int ret = sendEthSetCommandCheckOk(nm, arr,false);
+  return ret;
+}
+
+int wbGetSpecifiedIpv4(const wb_int8_t *chnName, wb_int32_t *ip)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x0a};
+
+    wbByteArray response;
+    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<17)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+        *ip=*(wb_int32_t*)response.data();
+    }
+    return ret;
+}
+
+int wbGetSpecifiedIpv6(const wb_int8_t *chnName, wb_int8_t *ip,wb_uint16_t len)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x0b};
+    wbByteArray response;
+    int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
+    if (!ret)
+    {
+        if (response.size() < 16)
+            return ERR_DEVICE_RESPONSE_INVALID;
+
+        std::stringstream ipStream;
+        for (size_t i = 0; i < 16; i += 2) {
+            if (i > 0) ipStream << ":";
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i];
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i + 1];
+        }
+
+        std::string ipstr = ipStream.str();
+        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        if (simplifiedIp.size() >= len)
+            return ERR_NO_ENOUGH_SPACE;
+
+        strcpy(ip, simplifiedIp.c_str());
+
+    }
     return ret;
 }
