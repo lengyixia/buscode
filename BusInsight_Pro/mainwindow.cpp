@@ -1473,6 +1473,9 @@ void MainWindow::on_actionExport_Project_triggered()
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     obj.saveProject(savePath);
     //使用到的数据库也都移动过去
+//    QString dataBaseDir=dir+"/database";
+//    QDir().mkpath(dataBaseDir);
+
     auto pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
     for(auto it = pathMap.begin();it!=pathMap.end();++it)
     {

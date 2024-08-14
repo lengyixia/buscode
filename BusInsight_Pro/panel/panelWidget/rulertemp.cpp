@@ -31,9 +31,9 @@ RulerTemp::RulerTemp(QWidget *parent) : QWidget(parent)
 //    barColor = QColor(100, 184, 255);
     bgColorStart = QColor(0, 0, 0,0 );
     bgColorEnd = QColor(0, 0, 0,0 );
-    lineColor = QColor(0,0,0);
+    lineColor = QColor(60,60,60);
 
-    barBgColor = QColor(230, 230, 230);
+    barBgColor = QColor(255, 255, 255,255);
     barColor = QColor(100, 184, 255);
 
     barPosition = BarPosition_Center;

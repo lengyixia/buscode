@@ -48,7 +48,12 @@ public slots:
 
         if(!m_sig.m_sigName.isEmpty())
         {
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+                   if(!network) return;
+                   auto sig = network->findSignalByName(m_sig.m_sigName);
+                   if(!sig) return;
+            auto phyvalue =  sig->rawToPhysicalValue(m_releasedValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
         }
     }
 
