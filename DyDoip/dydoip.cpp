@@ -45,8 +45,6 @@ int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen
   ByteArray  requestDataArr;
   requestDataArr.emplace_back(serviceId);
   requestDataArr.insert(requestDataArr.end(),requestData,requestData+requestDataLen);
-
-
   ByteArray responseArray;
   int ack;
   int nnackcode;
@@ -61,9 +59,7 @@ int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen
       *realResponseLen=responseArray.size();
       return SUCCESS;
   }
-
   return ret;
-
 }
 
 void setIpVersion(bool isIpv6)

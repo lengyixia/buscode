@@ -737,3 +737,59 @@ int wbClearAllTriggerInStateChangeCallback()
 {
     return Usermanager->clearDiInputCallBack();
 }
+
+int wbSetPwmTrgCanMsg(const wb_int8_t *devName, wb_uint8_t index, wb_uint8_t option, wb_uint16_t delay, const TxDataMessage *canMsg)
+{
+    if(index>1)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+    wbByteArray data{0xaf,0x80,0xa7};
+    data.emplace_back(index);
+    data.emplace_back(option);
+    if(option)
+    {
+        wb_uint16_t t=changeEndian(delay);
+        data.insert(data.end(),(wb_uint8_t*)&t,(wb_uint8_t*)&t+2);
+        Usermanager->packCanDataMsg(index,canMsg,data);
+    }
+    int ret=sendSetCommandCheckResult(devName,data);
+    return ret;
+}
+
+int wbGetPwmTrgCanMsg(const wb_int8_t *devName, wb_uint8_t index, wb_uint8_t *option, wb_uint16_t *delay, RxDataMessage *canMsg)
+{
+    if(index>1)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xa7};
+    arr.emplace_back(index);
+
+    wbByteArray response;
+    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<15)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+        *option=response.at(1);
+        if(*option)
+        {
+            if(response.size()<11)
+                return ERR_DEVICE_RESPONSE_INVALID;
+            *delay=changeEndian(*(wb_uint16_t*)(response.data()+2));
+            canMsg->option.CanOption.option=response.at(6);
+            canMsg->m_Id.msgid=changeEndian(*(wb_uint32_t*)(response.data()+7));
+            response.erase(response.begin(),response.begin()+11);
+            canMsg->dataLeng=response.size()>255?255:response.size();
+            memcpy(canMsg->data,response.data(),canMsg->dataLeng);
+        }
+        return SUCCESS;
+
+    }
+    return ret;
+}

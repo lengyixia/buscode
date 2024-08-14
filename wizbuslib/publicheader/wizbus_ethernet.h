@@ -77,6 +77,19 @@ WB_SHARED_EXPORT int wbSetEcuVlanId(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int wbGetEcuVlanId(const wb_int8_t *chnName,
                                   wb_uint16_t *id
                                       );
+WB_SHARED_EXPORT int wbSetSpecifiedIpv4(const wb_int8_t *chnName,
+                                    wb_int8_t* ip
+                                    );
+WB_SHARED_EXPORT int wbGetSpecifiedIpv4(const wb_int8_t *chnName,
+                                        wb_int32_t* ip
+                                        );
+WB_SHARED_EXPORT int wbSetSpecifiedIpv6(const wb_int8_t *chnName,
+                                        wb_int8_t* ip
+                                        );
+WB_SHARED_EXPORT int wbGetSpecifiedIpv6(const wb_int8_t *chnName,
+                                        wb_int8_t* ip,wb_uint16_t len
+                                        );
+
 
 
 #ifdef __cplusplus

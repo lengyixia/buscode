@@ -678,6 +678,18 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, b
     return SUCCESS;
 }
 
+void UserManager::packCanDataMsg(int chnNum, const TxDataMessage *msg, std::vector<wb_uint8_t> &ret)
+{
+  ret.push_back(0xa0);
+  char instance=0x40+ chnNum;
+  ret.emplace_back(instance);
+  ret.emplace_back(msg->option.CanOption.option);
+  wbByteArray id;
+  changeEndian(msg->m_Id.canId,id);
+  ret.insert(ret.end(),id.begin(),id.end());
+  ret.insert(ret.end(),msg->data,msg->data+msg->dataLen);
+}
+
 void UserManager::registerFrIdCalcFunc(const std::string & name, const FrIdCalcFunc & func)
 {
     PortBasic::registerFrIdCalcFunc(name,func);
