@@ -375,6 +375,11 @@ void TraceModel::setAcceptData(bool b)
     acceptData=b;
 }
 
+bool TraceModel::isOverMax() const
+{
+    return m_rootItem->childCount()>=m_maxRow;
+}
+
 void TraceModel::continueAppendData(bool)
 {
     m_view->scrollToBottom();

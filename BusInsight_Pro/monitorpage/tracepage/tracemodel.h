@@ -49,6 +49,7 @@ public:
     virtual QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
     void setAcceptData(bool b);
+    bool isOverMax()const;
 
 public slots:
     void continueAppendData(bool);
