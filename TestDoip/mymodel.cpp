@@ -70,3 +70,10 @@ void MyModel::appendData(const ModelData &data)
     modelData.append(data);
     endResetModel();
 }
+
+void MyModel::clear()
+{
+    beginResetModel();
+    modelData.clear();
+    endResetModel();
+}

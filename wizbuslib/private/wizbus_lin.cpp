@@ -480,7 +480,6 @@ int wbEnableDoLin(const wb_int8_t *chnName,
         if(resp.back()!=WB_SUCCESS)
             return ERR_DEVICE_EXEC_COMMAND_FAIL;
         resp.erase(resp.end()-2,resp.end());
-
         auto start=resp.begin()+3;
         wb_uint16_t value=0;
         wbByteArray newCmd;
@@ -513,12 +512,14 @@ int wbEnableDoLin(const wb_int8_t *chnName,
     if(ret)
         return ret;
     }
-
     wbByteArray cmd{0x01};
     cmd.emplace_back(enable);
     int r= sendLinSetCommandCheckOk(port,cmd,true);
+
     if(r==SUCCESS)
+    {
          wbEnableRecvByLinChn(chnName,true);
+    }
     return r;
 }
 

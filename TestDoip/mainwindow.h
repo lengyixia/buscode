@@ -25,8 +25,13 @@ private slots:
 
     void on_pushButton_4_clicked();
 
+    void on_pushButton_5_clicked();
+
 private:
     Ui::MainWindow *ui;
     MyModel * dataModel;
+    void runTest();
+    bool running=false;
+    int erroNum=0;
 };
 #endif // MAINWINDOW_H

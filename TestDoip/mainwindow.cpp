@@ -3,6 +3,7 @@
 #include "dydoip.h"
 #include <QDebug>
 #include <QDateTime>
+#include <QThread>
 
 QString ecuaddr("fd53:7cb8:383:2::4f");
 MainWindow::MainWindow(QWidget *parent)
@@ -38,94 +39,128 @@ void MainWindow::on_pushButton_2_clicked()
 
 void MainWindow::on_pushButton_3_clicked()
 {
-    setDoipAddress(0x0e80,0x104f);
+  auto modle=qobject_cast<MyModel*>(ui->dataView->model());
+  modle->clear();
+  erroNum=0;
+  ui->label_4->setText(QString::number(erroNum));
 }
 
 void MainWindow::on_pushButton_4_clicked()
 {
-   QByteArray req;
-   req.append(0x03);
-   int ackType,ackCode;
-   char resp[4096];
-   int respLen=0;
-   auto model=static_cast<MyModel*>(ui->dataView->model());
-   auto txtime=QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
-   int ret=sendRequestWaitResponse(0x10,req.data(),req.size(),&ackType,&ackCode,resp,4096,&respLen);
-   if(ret)
-   {
-       QString text;
-       switch (ret) {
-       case ConnectFail:
-           text="TCP Connect Fail!";
-           break;
-       case ResonseTimeout:
-           text="Response Time Out!";
-           break;
-       case NeedMoreSpace:
-           text="Need More Space!";
-           break;
-       case WriteDataFail:
-           text="Tcp Write Data Fail!";
-           break;
-       case RoutingActiveFail:
-           text="Routing Active Fail!";
-           break;
-       default:
-           break;
-       }
-       model->appendData(std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Error",text));
+    if(running)
+        return;
+    erroNum=0;
+    ui->label_4->setText(QString::number(erroNum));
+    running=true;
+    auto t=QThread::create(&MainWindow::runTest,this);
+    connect(t,&QThread::finished,t,&QThread::deleteLater);
+    t->start();
+}
 
-   }
-   else
-   {
-       QByteArray disData;
-       disData.append(0x10).append(req);
-       model->appendData(std::make_tuple(txtime,"Tx",
-                         QString(disData.toHex(' '))));
-       model->appendData(std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Rx",
-                         QString(QByteArray(resp,respLen).toHex(' '))));
-   }
+void MainWindow::runTest()
+{
+    int num=ui->spinBox->value();
+    int al=0;
+    while(al++<num&&running)
+    {
+        QByteArray req;
+        req.append(0x03);
+        int ackType,ackCode;
+        char resp[4096];
+        int respLen=0;
+        auto model=static_cast<MyModel*>(ui->dataView->model());
+        auto txtime=QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
+        int ret=sendRequestWaitResponse(0x10,req.data(),req.size(),&ackType,&ackCode,resp,4096,&respLen);
+        if(ret)
+        {
+            QString text;
+            QMetaObject::invokeMethod(ui->label_4,"setText",Q_ARG(QString,QString::number(++erroNum)));
+            switch (ret) {
+            case ConnectFail:
+                text="TCP Connect Fail!";
+                break;
+            case ResonseTimeout:
+                text="Response Time Out!";
+                break;
+            case NeedMoreSpace:
+                text="Need More Space!";
+                break;
+            case WriteDataFail:
+                text="Tcp Write Data Fail!";
+                break;
+            case RoutingActiveFail:
+                text="Routing Active Fail!";
+                break;
+            default:
+                break;
+            }
+            QMetaObject::invokeMethod(model,"appendData",
+                                      Q_ARG(const ModelData&,std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Error",text)));
 
-   for(int i=0;i<ui->spinBox->value();++i)
-   {
-   req.clear();
-   req.append(0x10).append((char)0x00);
-   auto txtime=QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
-   ret=sendRequestWaitResponse(0x22,req.data(),req.size(),&ackType,&ackCode,resp,4096,&respLen);
-   if(ret)
-   {
-       QString text;
-       switch (ret) {
-       case ConnectFail:
-           text="TCP Connect Fail!";
-           break;
-       case ResonseTimeout:
-           text="Response Time Out!";
-           break;
-       case NeedMoreSpace:
-           text="Need More Space!";
-           break;
-       case WriteDataFail:
-           text="Tcp Write Data Fail!";
-           break;
-       case RoutingActiveFail:
-           text="Routing Active Fail!";
-           break;
-       default:
-           break;
-       }
-       model->appendData(std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Error",text));
+        }
+        else
+        {
+            QByteArray disData;
+            disData.append(0x10).append(req);
+            QMetaObject::invokeMethod(model,"appendData",
+                                      Q_ARG(const ModelData&,std::make_tuple(txtime,"Tx",
+                                                                             QString(disData.toHex(' ')))));
+            QMetaObject::invokeMethod(model,"appendData",
+                                      Q_ARG(const ModelData&,std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Rx",
+                                                                             QString(QByteArray(resp,respLen).toHex(' ')))));
+        }
 
-   }
-   else
-   {
-       QByteArray disData;
-       disData.append(0x22).append(req);
-       model->appendData(std::make_tuple(txtime,"Tx",
-                         QString(disData.toHex(' '))));
-       model->appendData(std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Rx",
-                         QString(QByteArray(resp,respLen).toHex(' '))));
-   }
-   }
+        for(int i=0;i<20;++i)
+        {
+            req.clear();
+            req.append(0x10).append((char)0x00);
+            auto txtime=QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
+            ret=sendRequestWaitResponse(0x22,req.data(),req.size(),&ackType,&ackCode,resp,4096,&respLen);
+            if(ret)
+            {
+                QMetaObject::invokeMethod(ui->label_4,"setText",Q_ARG(QString,QString::number(++erroNum)));
+                QString text;
+                switch (ret) {
+                case ConnectFail:
+                    text="TCP Connect Fail!";
+                    break;
+                case ResonseTimeout:
+                    text="Response Time Out!";
+                    break;
+                case NeedMoreSpace:
+                    text="Need More Space!";
+                    break;
+                case WriteDataFail:
+                    text="Tcp Write Data Fail!";
+                    break;
+                case RoutingActiveFail:
+                    text="Routing Active Fail!";
+                    break;
+                default:
+                    break;
+                }
+                QMetaObject::invokeMethod(model,"appendData",
+                                          Q_ARG(const ModelData&,std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Error",text)));
+            }
+            else
+            {
+                QByteArray disData;
+                disData.append(0x22).append(req);
+                QMetaObject::invokeMethod(model,"appendData",
+                                          Q_ARG(const ModelData&,std::make_tuple(txtime,"Tx",
+                                                                                 QString(disData.toHex(' ')))));
+                QMetaObject::invokeMethod(model,"appendData",
+                                          Q_ARG(const ModelData&,std::make_tuple(QDateTime::currentDateTime().toString("hh:mm:ss.zzz"),"Rx",
+                                                                                 QString(QByteArray(resp,respLen).toHex(' ')))));
+            }
+        }
+        if(al<num)
+            QThread::msleep(10*1000);
+    }
+    running=false;
+}
 
+void MainWindow::on_pushButton_5_clicked()
+{
+    running=false;
 }
