@@ -441,7 +441,41 @@ void IOPWM::on_pushButton_clicked()
 
 void IOPWM::on_pushButton_2_clicked()
 {
-    //待完成...
+    // 发送 PWM 消息的通用函数
+    auto sendPwmMessage = [&](QTableWidget* tableWidget, QRadioButton* rb1, QRadioButton* rb2, QRadioButton* rb3) {
+        TxDataMessage txMsg;
+
+        // 根据选中的 RadioButton 设置 option
+        wb_uint8_t option = 0;
+        if (rb1->isChecked())
+            option = 0;
+        else if (rb2->isChecked())
+            option = 1;
+        else if (rb3->isChecked())
+            option = 2;
+
+        quint16 delay = tableWidget->item(0, 2)->text().toUShort();
+        memset(&txMsg, 0, sizeof(txMsg));
+
+        int idx = static_cast<QComboBox*>(tableWidget->cellWidget(0, 0))->currentIndex();
+        if (idx == 1) txMsg.option.CanOption.option |= 0x80;
+        if (getPackageCb(tableWidget->cellWidget(0, 3))->isChecked()) txMsg.option.CanOption.option |= 0x40;
+        txMsg.m_Id.canId = tableWidget->item(0, 1)->text().toUInt(nullptr, 16);
+
+        QString dataStr = tableWidget->item(0, 5)->text().remove(' ');
+        QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
+        txMsg.dataLen = dataBa.size();
+        txMsg.data = reinterpret_cast<quint8*>(dataBa.data());
+
+        int ret = wbSetPwmTrgCanMsg(devName.toLatin1().data(), 0, option, delay, &txMsg);
+        if (ret != 0) qDebug() << __LINE__ << ret;
+    };
+
+    // 发送第1路 PWM 消息
+    sendPwmMessage(ui->tableWidget, ui->radioButton_5, ui->radioButton_6, ui->radioButton_7);
+
+    // 发送第2路 PWM 消息
+    sendPwmMessage(ui->tableWidget_2, ui->radioButton_8, ui->radioButton_9,ui->radioButton_10);
 }
 
 void IOPWM::on_pushButton_3_clicked()
