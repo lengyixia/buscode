@@ -49,6 +49,7 @@ private slots:
     void on_checkBox_4_clicked(bool checked);
 
     void handleCellDoubleClicked(int row, int column);
+    void handleCellDoubleClicked2(int row, int column);
 
     void on_devComBox_currentTextChanged(const QString &arg1);
 
