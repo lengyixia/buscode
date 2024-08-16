@@ -535,7 +535,7 @@ void CANConnManager::getAllDevice(QByteArray &arr)
         if(!cl->getIsEnable()||cl->getDeviceName()=="BootLoader")
             continue;
         if(!ret.isEmpty())
-            ret.append(';');
+            ret.append("**!!##**");
         ret.append(cl->getDeviceName());
         ret.append("$#$");
         ret.append(cl->getConnectKey().getConnectName());

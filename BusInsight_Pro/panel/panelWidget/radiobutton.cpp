@@ -27,7 +27,12 @@ RadioButton::RadioButton(QWidget *parent) :
         auto value=ui->radioButton->property("value").toInt();
         if(!m_sig.m_sigName.isEmpty())
         {
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+                   if(!network) return;
+                   auto sig = network->findSignalByName(m_sig.m_sigName);
+                   if(!sig) return;
+            auto phyvalue =sig->rawToPhysicalValue(value);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
             sabug<<value;
         }
     });
@@ -209,8 +214,6 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
 
     while(sz<number)
     {
-
-
        auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1)/*, ui->scrollAreaWidgetContents_2*/); // 设置
        auto layout = internalWidget->layout();
        layout->addWidget(button); // 将按钮添加到布局中
@@ -223,7 +226,13 @@ QList<QRadioButton*> RadioButton::SetRadio(const int &number)
               auto value=button->property("value").toInt();
               if(!m_sig.m_sigName.isEmpty())
               {
-                  emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value,10)) ;
+
+                  auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+                         if(!network) return;
+                         auto sig = network->findSignalByName(m_sig.m_sigName);
+                         if(!sig) return;
+                  auto phyvalue =  sig->rawToPhysicalValue(value);
+                  emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
                   sabug<<value;
               }
        });

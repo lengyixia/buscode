@@ -1,4 +1,4 @@
-#include "thermometer.h"
+ #include "thermometer.h"
 #include "ui_thermometer.h"
 #include"rulertemp.h"
 #include "qdatetime.h"

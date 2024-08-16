@@ -3,7 +3,7 @@
 
 #include <QAbstractTableModel>
 typedef std::tuple<QString,QString,QString> ModelData;
-
+Q_DECLARE_METATYPE(ModelData)
 class MyModel : public QAbstractTableModel
 {
     Q_OBJECT
@@ -20,8 +20,9 @@ public:
 
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
 
+    void clear();
+public slots:
     void appendData(const ModelData& data);
-
 private:
     QList<ModelData> modelData;
     QStringList headerList;
