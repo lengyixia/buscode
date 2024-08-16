@@ -55,6 +55,7 @@ void Thermometer::initForm()
     ui->widget->setBarColor(QColor(255, 107, 107));
     ui->widget->setAnimation(true);
 
+    ui->widget->setBarBgColor(Qt::blue);
 }
 
 
