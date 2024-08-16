@@ -48,15 +48,29 @@ private slots:
 
     void on_checkBox_4_clicked(bool checked);
 
-    void on_checkBox_5_stateChanged(int arg1);
-
-    void on_checkBox_6_stateChanged(int arg1);
-
     void handleCellDoubleClicked(int row, int column);
 
     void on_devComBox_currentTextChanged(const QString &arg1);
 
     void onDeviceNumChange(const QString deviceNames);
+
+    void on_radioButton_6_clicked();
+
+    void on_radioButton_7_clicked();
+
+    void on_radioButton_5_clicked();
+
+    void on_radioButton_9_clicked();
+
+    void on_radioButton_10_clicked();
+
+    void on_radioButton_8_clicked();
+
+    void on_pushButton_clicked();
+
+    void on_pushButton_2_clicked();
+
+    void on_pushButton_3_clicked();
 
 signals:
     void deviceNumChanged(const QString  names);

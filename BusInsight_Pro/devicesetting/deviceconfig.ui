@@ -98,7 +98,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>1</number>
+      <number>5</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -5460,7 +5460,7 @@
              </font>
             </property>
             <property name="title">
-             <string>Specified IP Settings</string>
+             <string>Specified Parterner IP Settings</string>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_27">
              <property name="spacing">

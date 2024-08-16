@@ -5,6 +5,7 @@
 #include "wizbus_devsetting.h"
 #include "wizbus_basic_c++.h"
 #include "hexeditdialog.h"
+#include "utils.h"
 
 
 const int kCycMsgMaxRow = 1;
@@ -18,6 +19,19 @@ static QWidget *packageCb(QCheckBox *cb)
     layout->setAlignment(Qt::AlignCenter);
     layout->addWidget(cb);
     return w;
+}
+
+static QCheckBox *getPackageCb(QWidget *w)
+{
+    for(auto child : w->children())
+    {
+        if(child->objectName() == "cb")
+        {
+            return static_cast<QCheckBox*>(child);
+        }
+    }
+    Q_ASSERT(false);
+    return nullptr;
 }
 
 IOPWM::IOPWM(QWidget *parent) :
@@ -83,18 +97,6 @@ void IOPWM::initSettings()
     wbGetTriggerOutState(devName.toLatin1().data(),0,&outMode);
     ui->checkBox_2->setChecked(outMode==1);
 
-    /*pwm can 第1路*/
-    wb_uint8_t option;
-    wb_uint16_t delay;
-    RxDataMessage canMsg;
-    wbGetPwmTrgCanMsg(devName.toLatin1().data(),0,&option,&delay,&canMsg);
-
-    /*pwm can 第2路*/
-    wb_uint8_t option1;
-    wb_uint16_t delay1;
-    RxDataMessage canMsg1;
-    wbGetPwmTrgCanMsg(devName.toLatin1().data(),1,&option1,&delay1,&canMsg1);
-
     //第二路
     wbGetTriggerOutMode(devName.toLatin1().data(),1,&outMode);
     ui->radioButton_4->setChecked(outMode);
@@ -137,7 +139,7 @@ void IOPWM::initMsgTable()
     ui->tableWidget->setFixedHeight(rowHeight + headerHeight);
 
     QVector<int> widths = {
-        90, 56, 70, 70, 56, 70, 100
+        90, 56, 70, 56, 70, 100
     };
 
     for (int i = 0; i < widths.size(); ++i)
@@ -191,11 +193,6 @@ void IOPWM::initMsgTable()
     QTableWidgetItem *idItem = new QTableWidgetItem;
     idItem->setTextAlignment(Qt::AlignCenter);
 
-    QComboBox *optionCb = new QComboBox;
-    itemList.clear();
-    itemList << "pulse up" << "pulse down";
-    optionCb->addItems(itemList);
-
     QTableWidgetItem *delayItem = new QTableWidgetItem;
     delayItem->setTextAlignment(Qt::AlignCenter);
     QCheckBox *brsCb = new QCheckBox;
@@ -205,11 +202,10 @@ void IOPWM::initMsgTable()
 
     ui->tableWidget->setCellWidget(0,0,frameTypeCb);
     ui->tableWidget->setItem(0,1,idItem);
-    ui->tableWidget->setCellWidget(0,2,optionCb);
-    ui->tableWidget->setItem(0,3,delayItem);
-    ui->tableWidget->setCellWidget(0,4,packageCb(brsCb));
-    ui->tableWidget->setCellWidget(0,5,dataLen);
-    ui->tableWidget->setItem(0,6,dataItem);
+    ui->tableWidget->setItem(0,2,delayItem);
+    ui->tableWidget->setCellWidget(0,3,packageCb(brsCb));
+    ui->tableWidget->setCellWidget(0,4,dataLen);
+    ui->tableWidget->setItem(0,5,dataItem);
 
     dataItem->setFlags(dataItem->flags() & ~Qt::ItemIsEditable);
 
@@ -234,7 +230,7 @@ void IOPWM::initMsgTable2()
 
 
     QVector<int> widths = {
-        90, 56, 70, 70, 56, 70, 100
+        90, 56, 70, 56, 70, 100
     };
 
     for (int i = 0; i < widths.size(); ++i)
@@ -288,11 +284,6 @@ void IOPWM::initMsgTable2()
     QTableWidgetItem *idItem = new QTableWidgetItem;
     idItem->setTextAlignment(Qt::AlignCenter);
 
-    QComboBox *optionCb = new QComboBox;
-    itemList.clear();
-    itemList << "pulse up" << "pulse down";
-    optionCb->addItems(itemList);
-
     QTableWidgetItem *delayItem = new QTableWidgetItem;
     delayItem->setTextAlignment(Qt::AlignCenter);
     QCheckBox *brsCb = new QCheckBox;
@@ -302,11 +293,10 @@ void IOPWM::initMsgTable2()
 
     ui->tableWidget_2->setCellWidget(0,0,frameTypeCb);
     ui->tableWidget_2->setItem(0,1,idItem);
-    ui->tableWidget_2->setCellWidget(0,2,optionCb);
-    ui->tableWidget_2->setItem(0,3,delayItem);
-    ui->tableWidget_2->setCellWidget(0,4,packageCb(brsCb));
-    ui->tableWidget_2->setCellWidget(0,5,dataLen);
-    ui->tableWidget_2->setItem(0,6,dataItem);
+    ui->tableWidget_2->setItem(0,2,delayItem);
+    ui->tableWidget_2->setCellWidget(0,3,packageCb(brsCb));
+    ui->tableWidget_2->setCellWidget(0,4,dataLen);
+    ui->tableWidget_2->setItem(0,5,dataItem);
 
     dataItem->setFlags(dataItem->flags() & ~Qt::ItemIsEditable);
 
@@ -362,18 +352,6 @@ void IOPWM::on_checkBox_4_clicked(bool checked)
     wbSetTrggerInEnable(devName.toLatin1().data(),checked);
 }
 
-void IOPWM::on_checkBox_5_stateChanged(int arg1)
-{
-    bool isChecked = (arg1 == Qt::Checked);
-    ui->tableWidget->setEnabled(isChecked);
-}
-
-void IOPWM::on_checkBox_6_stateChanged(int arg1)
-{
-    bool isChecked = (arg1 == Qt::Checked);
-    ui->tableWidget_2->setEnabled(isChecked);
-}
-
 void IOPWM::handleCellDoubleClicked(int row, int column)
 {
     if (column == 6)  // 检查是否双击了 dataItem 所在的列
@@ -424,4 +402,120 @@ void IOPWM::onDeviceNumChange(const QString deviceNames)
 
     auto nameList{names.split(',')};
     ui->devComBox->addItems(nameList);
+}
+
+void IOPWM::on_radioButton_6_clicked()
+{
+    ui->tableWidget->setEnabled(true);
+}
+
+void IOPWM::on_radioButton_7_clicked()
+{
+    ui->tableWidget->setEnabled(true);
+}
+
+void IOPWM::on_radioButton_5_clicked()
+{
+    ui->tableWidget->setEnabled(false);
+}
+
+void IOPWM::on_radioButton_9_clicked()
+{
+    ui->tableWidget_2->setEnabled(true);
+}
+
+void IOPWM::on_radioButton_10_clicked()
+{
+    ui->tableWidget_2->setEnabled(true);
+}
+
+void IOPWM::on_radioButton_8_clicked()
+{
+    ui->tableWidget_2->setEnabled(false);
+}
+
+void IOPWM::on_pushButton_clicked()
+{
+    QWidget::hide();
+}
+
+void IOPWM::on_pushButton_2_clicked()
+{
+    //待完成...
+}
+
+void IOPWM::on_pushButton_3_clicked()
+{
+    /*pwm can 第1路*/
+    wb_uint8_t option;
+    wb_uint16_t delay;
+    RxDataMessage canMsg;
+    int ret = wbGetPwmTrgCanMsg(devName.toLatin1().data(),0,&option,&delay,&canMsg);
+    if(ret != 0)
+        return;
+
+    if(option == 0)
+    {
+        ui->radioButton_5->setChecked(true);
+    }else if(option == 1)
+    {
+        ui->radioButton_6->setChecked(true);
+    }else if(option == 2)
+    {
+        ui->radioButton_7->setChecked(true);
+    }
+
+    bool isFd = canMsg.option.CanOption.option & 0x80;
+    bool isBrs = canMsg.option.CanOption.option & 0x40;
+    quint32 id = canMsg.m_Id.canId;
+
+    QComboBox* frameTypeCb = static_cast<QComboBox*>(ui->tableWidget->cellWidget(0, 0));
+    frameTypeCb->setCurrentIndex(isFd ? 1 :0);
+    QTableWidgetItem* idItem = ui->tableWidget->item(0, 1);
+    idItem->setText(Utils::Base::formatHexNum(id));
+    QTableWidgetItem* delayItem = ui->tableWidget->item(0, 2);
+    delayItem->setText(QString::number(delay));
+    QWidget* brsWidget = ui->tableWidget->cellWidget(0, 3);
+    getPackageCb(brsWidget)->setChecked(isBrs);
+    QComboBox* dataLenCombo = static_cast<QComboBox*>(ui->tableWidget->cellWidget(0, 4));
+    dataLenCombo->setCurrentText(QString::number(canMsg.dataLeng));
+    QTableWidgetItem* dataItem = ui->tableWidget->item(0, 5);
+    dataItem->setText(QByteArray((char*)canMsg.data, canMsg.dataLeng).toHex());
+
+    /*pwm can 第2路*/
+    wb_uint8_t option1;
+    wb_uint16_t delay1;
+    RxDataMessage canMsg1;
+    ret = wbGetPwmTrgCanMsg(devName.toLatin1().data(),1,&option1,&delay1,&canMsg1);
+
+    if(ret != 0)
+        return;
+
+    if(option1 == 0)
+    {
+        ui->radioButton_8->setChecked(true);
+    }else if(option1 == 1)
+    {
+        ui->radioButton_9->setChecked(true);
+    }else if(option1 == 2)
+    {
+        ui->radioButton_10->setChecked(true);
+    }
+
+    isFd = canMsg1.option.CanOption.option & 0x80;
+    isBrs = canMsg1.option.CanOption.option & 0x40;
+    id = canMsg1.m_Id.canId;
+
+    frameTypeCb = static_cast<QComboBox*>(ui->tableWidget_2->cellWidget(0, 0));
+    frameTypeCb->setCurrentIndex(isFd ? 1 :0);
+    idItem = ui->tableWidget_2->item(0, 1);
+    idItem->setText(Utils::Base::formatHexNum(id));
+    delayItem = ui->tableWidget_2->item(0, 2);
+    delayItem->setText(QString::number(delay1));
+    brsWidget = ui->tableWidget_2->cellWidget(0, 3);
+    getPackageCb(brsWidget)->setChecked(isBrs);
+    dataLenCombo = static_cast<QComboBox*>(ui->tableWidget_2->cellWidget(0, 4));
+    dataLenCombo->setCurrentText(QString::number(canMsg1.dataLeng));
+    dataItem = ui->tableWidget_2->item(0, 5);
+    dataItem->setText(QByteArray((char*)canMsg1.data, canMsg1.dataLeng).toHex());
 }
