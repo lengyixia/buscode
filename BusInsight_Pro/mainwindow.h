@@ -14,6 +14,7 @@
 #include "msgsenderdialog.h"
 #include "carconfigwindow.h"
 #include "canE2eSetting/cane2e.h"
+#include "PWMSetting/iopwm.h"
 #include "Log2CsvConvertor/log2csv.h"
 #include <QProxyStyle>
 #include "updatedialog.h"
@@ -174,12 +175,15 @@ private slots:
 
     void on_actionCAN_E2E_Settings_triggered();
 
+    void on_actionPWM_Settings_triggered();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;
     CanE2e *m_e2eSetting = nullptr;
+    IOPWM *m_pwmSetting = nullptr;
 
     Log2Csv *m_Log2Csv = nullptr;
 

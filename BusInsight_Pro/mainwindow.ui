@@ -1475,6 +1475,7 @@ QPushButton:checked{
     <addaction name="actionLog2Csv"/>
     <addaction name="actionCarConfigure"/>
     <addaction name="actionCAN_E2E_Settings"/>
+    <addaction name="actionPWM_Settings"/>
    </widget>
    <widget class="QMenu" name="menuLanguange">
     <property name="minimumSize">
@@ -1736,6 +1737,14 @@ QPushButton:checked{
    </property>
    <property name="toolTip">
     <string>CAN E2E Settings</string>
+   </property>
+  </action>
+  <action name="actionPWM_Settings">
+   <property name="text">
+    <string>PWM Settings</string>
+   </property>
+   <property name="toolTip">
+    <string>PWM Settings</string>
    </property>
   </action>
  </widget>

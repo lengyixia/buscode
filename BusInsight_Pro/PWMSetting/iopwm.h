@@ -1,0 +1,69 @@
+#ifndef IOPWM_H
+#define IOPWM_H
+
+#include <QDialog>
+#include <QRegularExpression>
+#include <QLineEdit>
+#include "projectobject.h"
+#include "appsingleton.h"
+
+#include "busdataframe.h"
+
+#include <QMessageBox>
+
+namespace Ui {
+class IOPWM;
+}
+
+class IOPWM : public QDialog
+{
+    Q_OBJECT
+
+public:
+    explicit IOPWM(QWidget *parent = nullptr);
+    ~IOPWM();
+
+    void initDeviceList();
+    void initSettings();
+
+    void initMsgTable();
+    void initMsgTable2();
+private slots:
+
+    void on_radioButton_2_toggled(bool checked);
+
+    void on_spinBox_valueChanged(int arg1);
+
+    void on_spinBox_2_valueChanged(int arg1);
+
+    void on_checkBox_2_clicked(bool checked);
+
+    void on_radioButton_4_toggled(bool checked);
+
+    void on_spinBox_4_valueChanged(int arg1);
+
+    void on_spinBox_5_valueChanged(int arg1);
+
+    void on_checkBox_3_clicked(bool checked);
+
+    void on_checkBox_4_clicked(bool checked);
+
+    void on_checkBox_5_stateChanged(int arg1);
+
+    void on_checkBox_6_stateChanged(int arg1);
+
+    void handleCellDoubleClicked(int row, int column);
+
+    void on_devComBox_currentTextChanged(const QString &arg1);
+
+    void onDeviceNumChange(const QString deviceNames);
+
+signals:
+    void deviceNumChanged(const QString  names);
+
+private:
+    Ui::IOPWM *ui;
+    QString devName;
+};
+
+#endif // IOPWM_H

@@ -347,7 +347,7 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, char *ip, wb_uint16_t len)
 wbByteArray unCompressIpv6(wb_int8_t *ipstr)
 {
     wbByteArray ipv6Addr;
-    ipv6Addr.reserve(16);
+    ipv6Addr.resize(16);
 
     // 使用std::stringstream来解析IPv6地址
     std::stringstream ss(reinterpret_cast<const char*>(ipstr)); // 将ipstr转换为stringstream
@@ -375,8 +375,8 @@ wbByteArray unCompressIpv6(wb_int8_t *ipstr)
             unsigned int value;
             hexStr >> value;
 
-            ipv6Addr.push_back(value >> 8);
-            ipv6Addr.push_back(value);
+            ipv6Addr[i++] = (value >> 8) & 0xff;
+            ipv6Addr[i++] = value & 0xff;
         }
 
         // 计算压缩段需要的空位数
@@ -392,8 +392,8 @@ wbByteArray unCompressIpv6(wb_int8_t *ipstr)
 
         // 将0填充到压缩段中
         while (compressCount > 0) {
-            ipv6Addr.push_back(0);
-            ipv6Addr.push_back(0);
+            ipv6Addr[i++] = 0;
+            ipv6Addr[i++] = 0;
             compressCount--;
         }
 
@@ -406,8 +406,8 @@ wbByteArray unCompressIpv6(wb_int8_t *ipstr)
             unsigned int value;
             hexStr >> value;
 
-            ipv6Addr.push_back(value >> 8);
-            ipv6Addr.push_back(value);
+            ipv6Addr[i++] = (value >> 8) & 0xff;
+            ipv6Addr[i++] = value & 0xff;
         }
     } else {
         // 处理标准表示的IPv6地址
@@ -417,8 +417,8 @@ wbByteArray unCompressIpv6(wb_int8_t *ipstr)
             unsigned int value;
             hexStr >> value;
 
-            ipv6Addr.push_back(value >> 8);
-            ipv6Addr.push_back(value);
+            ipv6Addr[i++] = (value >> 8) & 0xff;
+            ipv6Addr[i++] = value & 0xff;
         }
     }
 
@@ -749,7 +749,8 @@ int wbGetSpecifiedIpv4(const wb_int8_t *chnName, wb_int32_t *ip)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
-        *ip=*(wb_int32_t*)response.data();
+        wb_int32_t raw_ip=*(wb_int32_t*)response.data();
+        *ip = ntohl(raw_ip);  // 使用 ntohl 来转换字节序
     }
     return ret;
 }

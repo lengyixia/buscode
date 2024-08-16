@@ -254,9 +254,16 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui->lineEdit_4->setValidator(ipValidator);
     ui->lineEdit_2->setValidator(ipValidator);
     ui->lineEdit->setValidator(ipValidator);
+    ui->lineEdit_7->setValidator(ipValidator);
 
-    ui->ioCtrBox->setVisible(false);
+//    ui->ioCtrBox->setVisible(false);
     ui->gateWayIpWidget->setVisible(false);
+
+//    //pwm上升沿下降沿发送消息默认为不可用状态
+//    ui->comboBox->setEnabled(false);
+//    ui->lineEdit_3->setEnabled(false);
+//    ui->comboBox_3->setEnabled(false);
+//    ui->lineEdit_5->setEnabled(false);
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -778,61 +785,72 @@ void DeviceConfig::queryDeviceInfo()
     queryIpSetting();
     ui->groupBox_curDevice->setEnabled(true);
 
-    //获取DI/DO 的一些状态
-    wb_uint8_t modelName[128]={0};
-    wb_uint8_t sz=sizeof(modelName);
-    wbGetModelName(devName.toLatin1().data(),modelName,&sz);
-    QString modelStr((char*)modelName);
-    if(modelStr.contains("6220")||modelStr.contains("6200")){
-      ui->ioCtrBox->setVisible(true);
-      //第一路
-      wb_uint8_t outMode=false;
-      wbGetTriggerOutMode(devName.toLatin1().data(),0,&outMode);
-      ui->radioButton_2->setChecked(outMode);
-      ui->radioButton->setChecked(!outMode);
-      wb_uint16_t frequency=1;
-      wbGetPwmFrequency(devName.toLatin1().data(),0,&frequency);
-      ui->spinBox->setValue(frequency);
-      wbGetPwmDutyRadio(devName.toLatin1().data(),0,&outMode);
-      ui->spinBox_2->setValue(outMode);
-      wbGetTriggerOutState(devName.toLatin1().data(),0,&outMode);
-      ui->checkBox_2->setChecked(outMode==1);
+//    //获取DI/DO 的一些状态
+//    wb_uint8_t modelName[128]={0};
+//    wb_uint8_t sz=sizeof(modelName);
+//    wbGetModelName(devName.toLatin1().data(),modelName,&sz);
+//    QString modelStr((char*)modelName);
+//    if(modelStr.contains("6220")||modelStr.contains("6200")){
+//      ui->ioCtrBox->setVisible(true);
+//      //第一路
+//      wb_uint8_t outMode=false;
+//      wbGetTriggerOutMode(devName.toLatin1().data(),0,&outMode);
+//      ui->radioButton_2->setChecked(outMode);
+//      ui->radioButton->setChecked(!outMode);
+//      wb_uint16_t frequency=1;
+//      wbGetPwmFrequency(devName.toLatin1().data(),0,&frequency);
+//      ui->spinBox->setValue(frequency);
+//      wbGetPwmDutyRadio(devName.toLatin1().data(),0,&outMode);
+//      ui->spinBox_2->setValue(outMode);
+//      wbGetTriggerOutState(devName.toLatin1().data(),0,&outMode);
+//      ui->checkBox_2->setChecked(outMode==1);
 
-      //第二路
-      wbGetTriggerOutMode(devName.toLatin1().data(),1,&outMode);
-      ui->radioButton_4->setChecked(outMode);
-      ui->radioButton_3->setChecked(!outMode);
-      frequency=1;
-      wbGetPwmFrequency(devName.toLatin1().data(),1,&frequency);
-      ui->spinBox_4->setValue(frequency);
-      wbGetPwmDutyRadio(devName.toLatin1().data(),1,&outMode);
-      ui->spinBox_5->setValue(outMode);
-      wbGetTriggerOutState(devName.toLatin1().data(),1,&outMode);
-      ui->checkBox_3->setChecked(outMode==1);
+//      /*pwm can 第1路*/
+//      wb_uint8_t option;
+//      wb_uint16_t delay;
+//      RxDataMessage canMsg;
+//      wbGetPwmTrgCanMsg(devName.toLatin1().data(),0,&option,&delay,&canMsg);
 
+//      /*pwm can 第2路*/
+//      wb_uint8_t option1;
+//      wb_uint16_t delay1;
+//      RxDataMessage canMsg1;
+//      wbGetPwmTrgCanMsg(devName.toLatin1().data(),1,&option1,&delay1,&canMsg1);
 
-      //trigger in
-      outMode=false;
-      wbGetTrggerInEnable(devName.toLatin1().data(),&outMode);
-      ui->checkBox_4->setChecked(outMode);
+//      //第二路
+//      wbGetTriggerOutMode(devName.toLatin1().data(),1,&outMode);
+//      ui->radioButton_4->setChecked(outMode);
+//      ui->radioButton_3->setChecked(!outMode);
+//      frequency=1;
+//      wbGetPwmFrequency(devName.toLatin1().data(),1,&frequency);
+//      ui->spinBox_4->setValue(frequency);
+//      wbGetPwmDutyRadio(devName.toLatin1().data(),1,&outMode);
+//      ui->spinBox_5->setValue(outMode);
+//      wbGetTriggerOutState(devName.toLatin1().data(),1,&outMode);
+//      ui->checkBox_3->setChecked(outMode==1);
 
-      wb_uint32_t sts=0;
-      wbReadTriggerInState(devName.toLatin1().data(),&sts);
-      ui->label_47->setText(sts&0x1?"On":"Off");
-      ui->label_75->setText(sts&0x02?"On":"Off");
+//      //trigger in
+//      outMode=false;
+//      wbGetTrggerInEnable(devName.toLatin1().data(),&outMode);
+//      ui->checkBox_4->setChecked(outMode);
 
-      auto lambda=[&](int value){
-        ui->label_47->setText(value&0x1?"On":"Off");
-        ui->label_75->setText(value&0x02?"On":"Off");
-      };
-      wbClearAllTriggerInStateChangeCallback();
-      wbSetDIInputChangeCallBackObj(devName.toLatin1().data(),std::bind(lambda,std::placeholders::_1));
+//      wb_uint32_t sts=0;
+//      wbReadTriggerInState(devName.toLatin1().data(),&sts);
+//      ui->label_47->setText(sts&0x1?"On":"Off");
+//      ui->label_75->setText(sts&0x02?"On":"Off");
 
-    }
-    else
-    {
-        ui->ioCtrBox->setVisible(false);
-    }
+//      auto lambda=[&](int value){
+//        ui->label_47->setText(value&0x1?"On":"Off");
+//        ui->label_75->setText(value&0x02?"On":"Off");
+//      };
+//      wbClearAllTriggerInStateChangeCallback();
+//      wbSetDIInputChangeCallBackObj(devName.toLatin1().data(),std::bind(lambda,std::placeholders::_1));
+
+//    }
+//    else
+//    {
+//        ui->ioCtrBox->setVisible(false);
+//    }
 }
 
 void DeviceConfig::queryIpSetting()
@@ -2731,6 +2749,39 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         ui->lmode->setText(mode?"Slave":"Master");
     }
 
+    //获取specified IPv4,IPv6地址
+    //wbGetSpecifiedIpv4,wbGetSpecifiedIpv6
+    {
+        wb_int32_t ip;
+
+        int ret= wbGetSpecifiedIpv4(rChnName.toLatin1().constData(),&ip);
+        if(ret!=SUCCESS)
+            return;
+        // 将 ip 转换为四个字节
+        quint8 ipPart1 = (ip >> 24) & 0xFF; // 高位字节
+        quint8 ipPart2 = (ip >> 16) & 0xFF;
+        quint8 ipPart3 = (ip >> 8) & 0xFF;
+        quint8 ipPart4 = ip & 0xFF; // 低位字节
+
+        QString ipStr = QString("%1.%2.%3.%4")
+                            .arg(ipPart1)
+                            .arg(ipPart2)
+                            .arg(ipPart3)
+                            .arg(ipPart4);
+
+        ui->lineEdit_6->setText(QString::number(ipPart1));
+        ui->lineEdit_8->setText(QString::number(ipPart2));
+        ui->lineEdit_9->setText(QString::number(ipPart3));
+        ui->lineEdit_10->setText(QString::number(ipPart4));
+
+        wb_int8_t ipv6[128] = {0};
+        wb_uint16_t len = sizeof (ipv6);
+        ret = wbGetSpecifiedIpv6(rChnName.toLatin1().constData(),ipv6,len);
+        if(ret!=SUCCESS)
+            return;
+        ui->lineEdit_7->setText(QString(ipv6));
+
+    }
 }
 
 void DeviceConfig::configureEthSettings()
@@ -2771,6 +2822,17 @@ void DeviceConfig::configureEthSettings()
 //    wb_int8_t speed = ui->comboBox_3->currentIndex();
 //    wb_int8_t mode = ui->comboBox->currentIndex();
 //    ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
+
+
+    //设置specified Ipv4,Ipv6地址
+    //wbSetSpecifiedIpv4,wbSetSpecifiedIpv6
+    QString specifedIpString = ui->lineEdit_6->text() + "."
+            + ui->lineEdit_8->text() + "."
+            + ui->lineEdit_9->text() + "."
+            + ui->lineEdit_10->text();
+    ret = wbSetSpecifiedIpv4(rChnName.toLatin1().data(),specifedIpString.toLatin1().data());
+
+    ret = wbSetSpecifiedIpv6(rChnName.toLatin1().data(),ui->lineEdit_7->text().toLatin1().data());
 
 }
 
@@ -3226,56 +3288,70 @@ void DeviceConfig::on_checkBox_clicked(bool checked)
     if(! checked) ui->spinBox_7->setValue(0);
 }
 
-void DeviceConfig::on_radioButton_2_toggled(bool checked)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbSetTriggerOutMode(devName.toLatin1().data(),0,checked);
-}
+//void DeviceConfig::on_radioButton_2_toggled(bool checked)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbSetTriggerOutMode(devName.toLatin1().data(),0,checked);
+//}
 
-void DeviceConfig::on_spinBox_valueChanged(int arg1)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbSetPwmFrequency(devName.toLatin1().data(),0,arg1);
-}
+//void DeviceConfig::on_spinBox_valueChanged(int arg1)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbSetPwmFrequency(devName.toLatin1().data(),0,arg1);
+//}
 
-void DeviceConfig::on_spinBox_2_valueChanged(int arg1)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbSetPwmDutyRadio(devName.toLatin1().data(),0,arg1);
-}
+//void DeviceConfig::on_spinBox_2_valueChanged(int arg1)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbSetPwmDutyRadio(devName.toLatin1().data(),0,arg1);
+//}
 
-void DeviceConfig::on_checkBox_2_clicked(bool checked)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbTriggerOut(devName.toLatin1().data(),0,checked);
-}
+//void DeviceConfig::on_checkBox_2_clicked(bool checked)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbTriggerOut(devName.toLatin1().data(),0,checked);
+//}
 
-void DeviceConfig::on_radioButton_4_toggled(bool checked)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbSetTriggerOutMode(devName.toLatin1().data(),1,checked);
-}
+//void DeviceConfig::on_radioButton_4_toggled(bool checked)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbSetTriggerOutMode(devName.toLatin1().data(),1,checked);
+//}
 
-void DeviceConfig::on_spinBox_4_valueChanged(int arg1)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbSetPwmFrequency(devName.toLatin1().data(),1,arg1);
-}
+//void DeviceConfig::on_spinBox_4_valueChanged(int arg1)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbSetPwmFrequency(devName.toLatin1().data(),1,arg1);
+//}
 
-void DeviceConfig::on_spinBox_5_valueChanged(int arg1)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbSetPwmDutyRadio(devName.toLatin1().data(),1,arg1);
-}
+//void DeviceConfig::on_spinBox_5_valueChanged(int arg1)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbSetPwmDutyRadio(devName.toLatin1().data(),1,arg1);
+//}
 
-void DeviceConfig::on_checkBox_3_clicked(bool checked)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbTriggerOut(devName.toLatin1().data(),1,checked);
-}
+//void DeviceConfig::on_checkBox_3_clicked(bool checked)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbTriggerOut(devName.toLatin1().data(),1,checked);
+//}
 
-void DeviceConfig::on_checkBox_4_clicked(bool checked)
-{
-    const QString devName =ui->groupBox_curDevice->title();
-    wbSetTrggerInEnable(devName.toLatin1().data(),checked);
-}
+//void DeviceConfig::on_checkBox_4_clicked(bool checked)
+//{
+//    const QString devName =ui->groupBox_curDevice->title();
+//    wbSetTrggerInEnable(devName.toLatin1().data(),checked);
+//}
+
+//void DeviceConfig::on_checkBox_5_stateChanged(int arg1)
+//{
+//    bool isChecked = (arg1 == Qt::Checked);
+//    ui->comboBox->setEnabled(isChecked);
+//    ui->lineEdit_3->setEnabled(isChecked);
+//}
+
+//void DeviceConfig::on_checkBox_6_stateChanged(int arg1)
+//{
+//    bool isChecked = (arg1 == Qt::Checked);
+//    ui->comboBox_3->setEnabled(isChecked);
+//    ui->lineEdit_5->setEnabled(isChecked);
+//}
