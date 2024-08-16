@@ -193,7 +193,7 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
     if(!data.dev)
         return;
     auto name=data.dev->deviceName;
-    auto ctype=data.dev->connetType;
+    auto ctype=data.dev->connectKey.getConnectType();
     auto devType=data.dev->devType;
     switch (data.type) {
     case DEVICE:
@@ -211,8 +211,8 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
     {
         m_multiFuncAction = m_contexMenu->addAction("Change chn name");
         connect(m_multiFuncAction, &QAction::triggered, m_aliasDialog, &AliasDialog::show);
-        m_aliasDialog->setCurDevice(name);
-        m_aliasDialog->setCurAlias(item->text(),ctype,data.busType,data.m_channel);
+        m_aliasDialog->setCurDevice(name,data.dev->connectKey);
+        m_aliasDialog->setCurAlias(item->text(),data.busType,data.m_channel);
     }
         break;
     default:
@@ -680,7 +680,7 @@ void MainWindow::refreshDisplay()
         QStandardItem* item1=new QStandardItem(dev.deviceName);
         QStandardItem* item2=new QStandardItem(dev.wizbusVersion);
         item2->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-        QStandardItem* item3=new QStandardItem(getConnetTypeStr(dev.connetType));
+        QStandardItem* item3=new QStandardItem(getConnetTypeStr(dev.connectKey.getConnectType()));
         item3->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
         ITEMDATA data(DEVICE,&dev);
         itemList<<item1<<item2<<item3;

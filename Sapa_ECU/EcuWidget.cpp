@@ -274,7 +274,7 @@ void EcuWidget::initDevice()
 
 }
 
-void EcuWidget::recvDoCanDataCallBack(wb_uint8_t* data, wb_uint16_t dataLen)
+void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen,int err)
 {
     QByteArray byteArray{(char*)data,dataLen};
     //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
@@ -284,7 +284,7 @@ void EcuWidget::recvDoCanDataCallBack(wb_uint8_t* data, wb_uint16_t dataLen)
     //onGetNewDiagData(byteArray.toHex());
 }
 
-void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen)
+void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen,int error)
 {
     Q_UNUSED(id);
     Q_UNUSED(nad);
@@ -405,8 +405,8 @@ void EcuWidget::on_comboBox_curLinPort_currentIndexChange(const QString &portNam
             auto ret{wbClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toLatin1().data())};
             sainfo<<"wbClearRecvDoLinDataCallBack:"<<ret;
         }
-        auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen){
-                recvDoLinDataCallBack(id,nad,data,dataLen);
+        auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen,int err){
+                recvDoLinDataCallBack(id,nad,data,dataLen,err);
             })};
         //sabug<<"wbSetDoLinRecvDataCallBackObj:"<<ret2;
     }
@@ -435,8 +435,8 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
             wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toLatin1().data());
         }
         auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toLatin1().data(),
-                                                          [&](wb_uint8_t* data,wb_uint16_t dataLen){
-                recvDoCanDataCallBack(data,dataLen);
+                                                          [&](const wb_uint8_t* data,wb_uint16_t dataLen,int err){
+                recvDoCanDataCallBack(data,dataLen,err);
             })};
         sainfo<<"wbSetDoCanRecvDataCallBackObj:"<<setCallBackRet;
     }

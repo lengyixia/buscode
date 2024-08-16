@@ -516,6 +516,8 @@ int wbEnableDoLin(const wb_int8_t *chnName,
     cmd.emplace_back(enable);
     int r= sendLinSetCommandCheckOk(port,cmd,true);
 
+    /// @date: 2024.08.15 change by mahg
+    /// @brief:不需要接收普通消息
     if(r==SUCCESS)
     {
          wbEnableRecvByLinChn(chnName,true);
@@ -604,6 +606,12 @@ int wbRecvDoLinData(const wb_int8_t *chnName,
     int ret=Usermanager->readOneDiagnoseMessage(port,arr,maxWaitTime);
     if(ret==SUCCESS)
     {
+        wbByteArray data(arr.end()-8-2,arr.end());
+        if(data.at(1)) //下位机返回错误
+        {
+          *leng=0;
+           return data.at(1);
+        }
         *linId=arr.at(5);
         *nad=arr.at(6);
 
@@ -626,7 +634,7 @@ int wbSetRecvDoLinDataCallBack(const wb_int8_t *chnName,
                                )
 {
     std::string port(chnName);
-    auto cfunc=std::bind(callback,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
+    auto cfunc=std::bind(callback,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4,std::placeholders::_5);
     return Usermanager->setDoLinRecvCallBack(port,cfunc);
 }
 

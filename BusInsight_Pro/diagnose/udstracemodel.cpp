@@ -86,6 +86,8 @@ void UdsTraceModel::repaintPage()
 void UdsTraceModel::appendData(const pUTD &&data)
 {
   beginResetModel();
+  if(modelData.size()>10000)
+     modelData.removeFirst();
   modelData.append(data);
   endResetModel();
 }

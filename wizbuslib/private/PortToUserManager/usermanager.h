@@ -110,7 +110,7 @@ public:
     void setLastErrorCode(const wbByteArray& code);
     void updatePortsInfo();   //当下位机端口表变化时，更新User 的一些信息
 
-    int packDataMessage(const std::string&,TxDataMessage* msg,bool isDiagnose,std::vector<wb_uint8_t>& ret);
+    int packDataMessage(const std::string&, TxDataMessage* msg, std::vector<wb_uint8_t>& ret);
     void packCanDataMsg(int chnNum,const TxDataMessage* msg,std::vector<wb_uint8_t>& ret);
    void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
    void delFrIdCalcFunc(const std::string&);

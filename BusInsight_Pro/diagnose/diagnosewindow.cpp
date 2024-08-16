@@ -1312,3 +1312,8 @@ void DiagnoseWindow::on_ckSuppressPosRes0x3E_Cyclic_toggled(bool checked)
 {
    presentSetting.isPositive= checked;
 }
+
+void DiagnoseWindow::on_pushButton_clicked()
+{
+  traceModel->clearData();
+}

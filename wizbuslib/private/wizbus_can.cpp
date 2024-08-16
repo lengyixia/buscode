@@ -458,8 +458,8 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
     wbByteArray arr={0x01};
     arr.emplace_back(enbale);
     ret=sendCanSetCommandCheckOk(port,arr,true);
-    if(ret==SUCCESS)
-        wbEnableRecvByCanChn(portname,true); //启用接收功能
+//    if(ret==SUCCESS)
+//        wbEnableRecvByCanChn(portname,true); //启用接收功能
     return ret;
 }
 
@@ -572,7 +572,7 @@ int    wbSendDoCanData(const wb_int8_t *portname,
                     wb_uint8_t* data,  //请求
                     wb_uint16_t dataLen, wb_uint8_t option)
 {
-     std::string port(portname);
+    std::string port(portname);
     TxDataMessage message;
     message.data=data;
     message.dataLen=dataLen;
@@ -593,6 +593,12 @@ int wbRecvDoCanData(const wb_int8_t *portname,
     int ret=Usermanager->readOneDiagnoseMessage(port,arr,maxWaitTime);
     if(ret==SUCCESS)
     {
+        wbByteArray data(arr.end()-8-2,arr.end());
+        if(data.at(1)) //下位机返回错误
+        {
+          *requestLen=0;
+           return data.at(1);
+        }
         arr.erase(arr.begin(),
                                arr.begin()+2/*协议头和实例*/+1/*控制字节*/+4/*id字段*/);
         arr.erase(arr.end()-8/*时间戳*/-2/*故障码*/,arr.end());
@@ -611,7 +617,7 @@ int wbSetRecvDoCanDataCallBack(const wb_int8_t *portname,
                                )
 {
     std::string port(portname);
-    auto cfunc=std::bind(func,std::placeholders::_1,std::placeholders::_2);
+    auto cfunc=std::bind(func,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
     return Usermanager->setDoCanRecvCallBack(port,cfunc);
 }
 

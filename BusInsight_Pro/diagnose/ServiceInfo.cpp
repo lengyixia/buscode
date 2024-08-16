@@ -237,7 +237,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
             QByteArray arr=item.getTxData();
 
             switch(protocol){
-            case 0:
+            case 0: //CAN
             {
                 wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
                 int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
@@ -247,6 +247,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
+                if(ret)
+                    return;
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
@@ -308,6 +310,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
+                    if(ret)
+                        return;
                     QThread::msleep(100);
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
@@ -322,14 +326,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                     //åˆ¤æ–­æ˜¯å¦è¶…æ—¶
                     if(ret != 0)
                         return;
-                    //                   int state = m_transferDataService->sendCmd(ret);
-                    //                   handleNegativeResponseState(ret, state);
-
-                    // parse ret
-                    // if failed send out error
-                    //                   if (state != (int)UDSReply::NoError) {
-                    //                       break;
-                    //                   }
                     blockSequence++;
                     if (blockSequence % 0xFF == 0) {
                         QCoreApplication::processEvents();
@@ -350,6 +346,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
+                    if(ret)
+                        return;
                     QThread::msleep(100);
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
@@ -368,7 +366,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
 
             }
                 break;
-            case 1:
+            case 1: //lin
             {
                 int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
@@ -377,6 +375,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
+                if(ret)
+                    return;
                 QThread::msleep(100);
                 wb_uint8_t id ,nad;
                 wb_uint8_t response[4096];
@@ -438,6 +438,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
+                    if(ret)
+                        return;
                     QThread::msleep(100);
                     wb_uint8_t id ,nad;
                     wb_uint8_t response[4096];
@@ -472,6 +474,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
+                    if(ret)
+                        return;
                     QThread::msleep(100);
                     wb_uint8_t id ,nad;
                     wb_uint8_t response[4096];
@@ -523,6 +527,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
+                if(ret)
+                    return;
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
@@ -545,6 +551,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
+                if(ret)
+                    return;
                 if(noResponse)
                     return;
                 QThread::msleep(option);
@@ -581,6 +589,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret));
+        if(ret)
+            return;
         if(noResponse)
             return ;
         QThread::msleep(100);
@@ -607,6 +617,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret));
+        if(ret)
+            return;
         if(noResponse)
             return;
         QThread::msleep(option);

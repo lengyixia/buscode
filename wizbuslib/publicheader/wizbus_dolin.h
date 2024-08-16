@@ -1,7 +1,7 @@
 #ifndef WIZBUS_DOLIN_H
 #define WIZBUS_DOLIN_H
 #include "wizbus_types.h"
-typedef void (*DOLINRECVFUNC)(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t datalen);
+typedef void (*DOLINRECVFUNC)(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t datalen,int error);
 #ifdef __cplusplus
 extern "C" {
 #endif

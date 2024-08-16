@@ -9,7 +9,7 @@
  * The interface in this file is designed based on some parameters specified in the ISO 15765 protocol file
  */
 
-typedef void (*DOCANRECVFUNC)(const wb_uint8_t* data,wb_uint16_t datalen);
+typedef void (*DOCANRECVFUNC)(const wb_uint8_t* data,wb_uint16_t datalen,int error);
 #ifdef __cplusplus
 extern "C" {
 #endif

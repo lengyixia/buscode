@@ -368,9 +368,8 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
         if(!client->getIsEnable())
             continue;
         auto& protoMap= client->getProtocolAliasList();
-        DeviceChannelInfo info;
+        DeviceChannelInfo info(client->getConnectKey());
         info.deviceName=client->getDeviceName();
-        info.connetType=client->getConnectKey().getConnectType();
         info.wizbusVersion=client->getWizbusVersion();
         info.devType=client->getDevType();
         foreach (auto& key, protoMap.keys()) {
@@ -406,12 +405,8 @@ int CANConnManager::getDevcieUdpPort() const
 }
 
 
-void CANConnManager::changeAliasName(const QString &devName, CANCon::Connect_Type ctype, BusType ptype, quint16 channel, const QString &toAlias)
+void CANConnManager::changeAliasName(const QString &keyNameStr,  BusType ptype, quint16 channel, const QString &toAlias)
 {
-    if(devName.isEmpty())
-    {
-        return;
-    }
     QStringList list;
     getAllPorts(list);
     if(list.contains(toAlias))
@@ -420,8 +415,7 @@ void CANConnManager::changeAliasName(const QString &devName, CANCon::Connect_Typ
         return;
     }
 
-    auto nameKey=ConnectKey::makeConnectKeyStr(devName,ctype);
-    auto dev=m_AllDevMap.value(nameKey,nullptr);
+    auto dev=m_AllDevMap.value(keyNameStr,nullptr);
     if(dev)
     {
         QMetaObject::invokeMethod(dev,"setAlias",Q_ARG(BusType,ptype)

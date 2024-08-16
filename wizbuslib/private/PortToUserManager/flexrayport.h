@@ -17,7 +17,8 @@ public:
     int getMsgIndex(const MessageID& id); //查询msg对应的index，没有时返回 -1]
 
 private:
-    virtual void packDataFrame(const TxDataMessage* message,bool isDiagnose,wbByteArray& dest)override;
+    virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
+    void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
 
     //存储当前配置的index和id映射表

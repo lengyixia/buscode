@@ -89,13 +89,13 @@ typedef std::function<void(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t lostNum
  * \param
  * \return none
  * */
-typedef std::function<void(const wb_uint8_t*/*data*/,wb_uint16_t/*data len*/)> DOCANDATA_FUNCTION_OBJ;
+typedef std::function<void(const wb_uint8_t*/*data*/,wb_uint16_t/*data len*/,int error)> DOCANDATA_FUNCTION_OBJ;
 /*!
  *  Prototype of callback function object for receiving DOLIN data
  * \param
  * \return none
  * */
-typedef std::function<void(wb_uint8_t/*id*/,wb_uint8_t/*nad*/,wb_uint8_t*/*data*/,wb_uint16_t/*data len*/)> DOLINDATA_FUNCTION_OBJ;
+typedef std::function<void(wb_uint8_t/*id*/,wb_uint8_t/*nad*/,wb_uint8_t*/*data*/,wb_uint16_t/*data len*/,int error)> DOLINDATA_FUNCTION_OBJ;
 /*!
  *  Prototype of callback function object for receiving port changing or device changing.
  * \param
@@ -116,7 +116,7 @@ typedef std::function<void(bool /*connection state*/)> CommStateCallBackObj;
  * \param
  * \return none
  * */
-typedef DOCANDATA_FUNCTION_OBJ DevRawDataRecvCallBackObj;
+typedef std::function<void(const wb_uint8_t*/*data*/,wb_uint16_t/*data len*/)> DevRawDataRecvCallBackObj;
 
 typedef std::function<void(int)> DIInputCallBackObj;
 #ifdef __cplusplus

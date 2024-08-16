@@ -17,9 +17,9 @@ typedef QPointer<DevClient> QPDevClient;
 
 struct DeviceChannelInfo
 {
-    DeviceChannelInfo() {}
+    DeviceChannelInfo(const ConnectKey& key):connectKey(key) {}
     QString deviceName;
-    CANCon::Connect_Type connetType;
+    ConnectKey connectKey;
     QString wizbusVersion;
     TagDeviceType devType;
     typedef QPair<QString,bool/*是否可用，为1时可用，显示白色*/>ChannelPair;
@@ -58,7 +58,7 @@ signals:
     void devicePortChange(bool isPortChange,bool isBootLoader);
 
 public slots:
-    void changeAliasName(const QString&  devName,CANCon::Connect_Type ctype,BusType ptype,quint16 channel,const QString& toAlias);//修改别名
+    void changeAliasName(const QString &keyNameStr,BusType ptype,quint16 channel,const QString& toAlias);//修改别名
     void stopManager();
     void UserSendMessageToDev(PLPChMessage);
     void getAllAvailblePorts(QByteArray &arr);

@@ -227,6 +227,8 @@ private slots:
     void on_ckSuppressPosRes0x3E_Cyclic_toggled(bool checked);
 
 
+    void on_pushButton_clicked();
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;

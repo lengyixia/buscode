@@ -16,12 +16,12 @@ public:
     explicit AliasDialog(QWidget *parent = 0);
     ~AliasDialog();
 
-    void setCurDevice(QString devName);
-    void setCurAlias(const QString& alias, CANCon::Connect_Type tp1, BusType tp2, int channel);
+    void setCurDevice(const QString& devName,const ConnectKey& key);
+    void setCurAlias(const QString& alias, BusType tp2, int channel);
 
 
 signals:
-    void sigAliasAccepted(QString devName,CANCon::Connect_Type,BusType,int, QString aliasName);
+    void sigAliasAccepted(QString keyNameStr,BusType,int, QString aliasName);
 
 private slots:
     void on_buttonBox_accepted();
@@ -31,9 +31,10 @@ private:
     Ui::AliasDialog *ui;
     QString m_devName;
     BusType ptype;
-    CANCon::Connect_Type ctype;
+    ConnectKey connectKey;
     int m_channel;
     QString oldAlias;
+
 
 };
 

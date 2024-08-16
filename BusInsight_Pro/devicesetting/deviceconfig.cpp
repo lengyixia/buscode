@@ -2728,9 +2728,8 @@ void DeviceConfig::queryEthSettings(int chnIdx)
             ui->radioButton_5->setChecked(true);
         }
         ui->lspeed->setText(speed?"1000M":"100M");
-        ui->lmode->setText(mode?"Slave":"Master");
+        ui->lmode->setText(mode?"Master":"Slave");
     }
-
 }
 
 void DeviceConfig::configureEthSettings()
