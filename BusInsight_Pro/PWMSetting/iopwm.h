@@ -9,11 +9,22 @@
 
 #include "busdataframe.h"
 
+#include <QTableWidgetItem>
 #include <QMessageBox>
 
 namespace Ui {
 class IOPWM;
 }
+
+
+enum test {
+    kCMFrameType,
+    kCMDID,
+    kCMDelay,
+    kCMBrs,
+    kCMDlen,
+    kCMData,
+};
 
 class IOPWM : public QDialog
 {
@@ -72,6 +83,10 @@ private slots:
     void on_pushButton_2_clicked();
 
     void on_pushButton_3_clicked();
+
+    void on_tableWidget_itemChanged(QTableWidgetItem *item);
+
+    void on_tableWidget_2_itemChanged(QTableWidgetItem *item);
 
 signals:
     void deviceNumChanged(const QString  names);

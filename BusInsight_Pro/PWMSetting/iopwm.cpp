@@ -34,6 +34,63 @@ static QCheckBox *getPackageCb(QWidget *w)
     return nullptr;
 }
 
+QPair<QRegExp, QString> getCycMsgIdReAndTip(const QString &typeStr)
+{
+
+    QRegExp idRegExp;
+    QString errorTip;
+    if(typeStr == "CAN STD"||typeStr == "CAN FD")
+    {
+        idRegExp.setPattern("^(0x|0X)?[0-1]?[0-9A-Fa-f]{0,7}$");
+        errorTip = "The id range of CAN should be in range[0x00,0x1FFFFFFF].";
+    }
+    else if(typeStr == "LIN STD")
+    {
+        idRegExp.setPattern("^(0x|0X)?[0-3]?[0-9A-Fa-f]$");
+        errorTip = "The id range of LIN should be in range [0x00,0x3F].";
+    }
+    else
+    {
+        Q_ASSERT(false);
+    }
+    return qMakePair(idRegExp,errorTip);
+}
+
+QPair<QRegExp, QString> getCycMsgDataReAndTip(const QString &typeStr,bool useChecksum)
+{
+    //qDebug()<<"typeStr:"<<typeStr;
+    QRegExp dataRegExp;
+    QString errorTip;
+    if(typeStr == "CAN STD")
+    {
+        dataRegExp.setPattern("^[0-9A-Fa-f]{0,16}$");
+        errorTip = "The data length of a CAN STD frame should be 0-8.";
+    }
+    else if(typeStr == "CAN FD")
+    {
+        dataRegExp.setPattern("^[0-9A-Fa-f]{0,128}$");
+        errorTip = "The data length of a CAN FD frame should be 0-64.";
+    }
+    else if(typeStr == "LIN STD")
+    {
+        if(useChecksum)
+        {
+            dataRegExp.setPattern("^[0-9A-Fa-f]{0,16}$");
+            errorTip = "The data length of a LIN STD frame should be 0-8.";
+        }
+        else
+        {
+            dataRegExp.setPattern("^[0-9A-Fa-f]{0,18}$");
+            errorTip = "The data length of a LIN STD frame without checksum should be 1-9.";
+        }
+    }
+    else
+    {
+        Q_ASSERT(false);
+    }
+    return qMakePair(dataRegExp,errorTip);
+}
+
 IOPWM::IOPWM(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::IOPWM)
@@ -606,4 +663,126 @@ void IOPWM::on_pushButton_3_clicked()
     dataLenCombo1->setCurrentText(QString::number(canMsg1.dataLeng));
     QTableWidgetItem* dataItem1 = ui->tableWidget_2->item(0, 5);
     dataItem1->setText(QByteArray((char*)canMsg1.data, canMsg1.dataLeng).toHex());
+}
+
+void IOPWM::on_tableWidget_itemChanged(QTableWidgetItem *item)
+{
+    QSignalBlocker blocker(ui->tableWidget);
+    const QString text = item->text();
+    if(text.isEmpty()) return;
+
+    const int col = item->column();
+    if(col == kCMDelay)
+    {
+        QRegExp rx("^[0-9]{0,5}$");
+        if(!rx.exactMatch(text))
+        {
+            QMessageBox::information(this,tr("Input Error"),tr("Only values between 0 and 99999 can be entered."));
+            item->setText("0");
+        }
+        return;
+    }
+
+    //id和data需要根据类型来处理
+    QComboBox *typeCb = static_cast<QComboBox*>(ui->tableWidget->cellWidget(item->row(),kCMFrameType));
+    const QString typeStr = typeCb->currentText();
+    if(typeStr.isEmpty())
+        return;
+    if(col == kCMDID)
+    {
+        auto [idRegExp,errorTip] = getCycMsgIdReAndTip(typeStr);
+                if(idRegExp.exactMatch(text))
+        {
+            QString idStr = text.toUpper();
+            if(idStr.startsWith("0X"))
+            {
+                idStr[1] = 'x';
+                item->setText(idStr);
+            }
+            else item->setText("0x"+idStr);
+        }
+        else
+        {
+            QMessageBox::information(this,tr("Input Error"),errorTip);
+            item->setText("");
+        }
+    }
+    else if(col == kCMData)
+    {
+        auto [idRegExp,errorTip] = getCycMsgDataReAndTip(typeStr,getPackageCb(ui->tableWidget->cellWidget(item->row(),kCMBrs))->isChecked());
+                QString dataStr = text.simplified();
+                dataStr.replace(" ","");
+                QString showStr;
+                if(idRegExp.exactMatch(dataStr))
+        {
+            QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+            showStr=QString(arr.toHex(' ').toUpper());
+        }
+        else
+        {
+            QMessageBox::information(this,tr("Input Error"),errorTip);
+        }
+        item->setText(showStr);
+    }
+}
+
+void IOPWM::on_tableWidget_2_itemChanged(QTableWidgetItem *item)
+{
+    QSignalBlocker blocker(ui->tableWidget_2);
+    const QString text = item->text();
+    if(text.isEmpty()) return;
+
+    const int col = item->column();
+    if(col == kCMDelay)
+    {
+        QRegExp rx("^[0-9]{0,5}$");
+        if(!rx.exactMatch(text))
+        {
+            QMessageBox::information(this,tr("Input Error"),tr("Only values between 0 and 99999 can be entered."));
+            item->setText("0");
+        }
+        return;
+    }
+
+    //id和data需要根据类型来处理
+    QComboBox *typeCb = static_cast<QComboBox*>(ui->tableWidget_2->cellWidget(item->row(),kCMFrameType));
+    const QString typeStr = typeCb->currentText();
+    if(typeStr.isEmpty())
+        return;
+    if(col == kCMDID)
+    {
+        auto [idRegExp,errorTip] = getCycMsgIdReAndTip(typeStr);
+                if(idRegExp.exactMatch(text))
+        {
+            QString idStr = text.toUpper();
+            if(idStr.startsWith("0X"))
+            {
+                idStr[1] = 'x';
+                item->setText(idStr);
+            }
+            else item->setText("0x"+idStr);
+        }
+        else
+        {
+            QMessageBox::information(this,tr("Input Error"),errorTip);
+            item->setText("");
+        }
+    }
+    else if(col == kCMData)
+    {
+        auto [idRegExp,errorTip] = getCycMsgDataReAndTip(typeStr,getPackageCb(ui->tableWidget_2->cellWidget(item->row(),kCMBrs))->isChecked());
+                QString dataStr = text.simplified();
+                dataStr.replace(" ","");
+                QString showStr;
+                if(idRegExp.exactMatch(dataStr))
+        {
+            QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+            showStr=QString(arr.toHex(' ').toUpper());
+        }
+        else
+        {
+            QMessageBox::information(this,tr("Input Error"),errorTip);
+        }
+        item->setText(showStr);
+    }
 }
