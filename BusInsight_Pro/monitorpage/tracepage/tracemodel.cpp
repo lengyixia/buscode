@@ -22,11 +22,11 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     //进度条释放鼠标事件
     connect(m_view->verticalScrollBar(), &QScrollBar::sliderReleased, this, [this]() {
         QScrollBar *scrollBar = m_view->verticalScrollBar();
-        acceptData=scrollBar->value() == scrollBar->maximum();
+        isSliderInBottom=scrollBar->value() == scrollBar->maximum();
     });
     //进度条按下鼠标事件
     connect(m_view->verticalScrollBar(), &QScrollBar::sliderPressed, this, [this]() {
-        acceptData=false;
+        isSliderInBottom=false;
     });
     //鼠标滚轮事件
 
@@ -163,7 +163,7 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     /// @date: 2024.06.28 change by jyq
     /// @brief:鼠标滚轮上滑下拉相应操作
-    if (acceptData)
+    if (isSliderInBottom||m_rootItem->childCount()<m_maxRow)
     {
         m_lastSearchText.clear();
         m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
@@ -193,10 +193,12 @@ void TraceModel::removeAllData()
 
 void TraceModel::updateUi()
 {
-    /// @date: 2024.08.07 change by mahg
-    /// @brief:当进度条不在最下边时，停止刷新页面，防止没法展开信号
-    if(!acceptData)
-        return;
+    /// @date: 2024.08.17 change by mahg
+    /// @brief:功能优化，当不在最下边，但是条数没达到最大时，继续增加条目，但是页面保持不变，进度条自动移动
+//    /// @date: 2024.08.07 change by mahg
+//    /// @brief:当进度条不在最下边时，停止刷新页面，防止没法展开信号
+//    if(!isSliderInBottom)
+//        return;
     /// @date: 2024.06.21 change by jyq
     /// @brief:鼠标滚轮上滑下拉相应操作
     QScrollBar *scrollBar = m_view->verticalScrollBar();
@@ -215,8 +217,10 @@ void TraceModel::updateUi()
     }
     else
     {
-        // 恢复原来的滚动位置
-        scrollBar->setValue(scrollPosition);
+        /// @date: 2024.08.17 change by mahg
+        /// @brief:滚动条自动移动，保持页面不变
+        scrollBar->setMaximum(m_rootItem->childCount());
+//        scrollBar->setValue(scrollPosition);
     }
 }
 
@@ -370,9 +374,9 @@ QModelIndex TraceModel::searchText(const QString &text,bool findNext)
     return m_modelIndexList[m_curShowIndex];
 }
 
-void TraceModel::setAcceptData(bool b)
+void TraceModel::setSliderPosition(bool b)
 {
-    acceptData=b;
+    isSliderInBottom=b;
 }
 
 bool TraceModel::isOverMax() const

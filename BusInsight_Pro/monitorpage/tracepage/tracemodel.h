@@ -48,7 +48,7 @@ public:
     void setTimeMode(TraceTimeMode mode) { m_timeMode = mode; }
     virtual QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
-    void setAcceptData(bool b);
+    void setSliderPosition(bool b);
     bool isOverMax()const;
 
 public slots:
@@ -66,7 +66,7 @@ private:
     QString m_searchTextCached;
     bool m_presentContentUpdated;
     QModelIndex m_indexesCached;
-    bool acceptData=true; //是否接受数据，当滚动条在最底下时接受数据
+    bool isSliderInBottom=true;
 
 protected:
     bool m_hasLimit = false;
@@ -75,7 +75,7 @@ protected:
     TraceTimeMode m_timeMode;
     QStringList m_headerList;
     TraceItem *m_rootItem = nullptr;
-    int m_maxRow = 1000;
+    int m_maxRow = 5000;
 };
 
 #endif // TRACEMODEL_H
