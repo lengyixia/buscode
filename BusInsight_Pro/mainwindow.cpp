@@ -1790,12 +1790,12 @@ void MainWindow::on_actionCAN_E2E_Settings_triggered()
     m_e2eSetting->showNormal();
 }
 
-void MainWindow::on_actionPWM_Settings_triggered()
+void MainWindow::on_ioController_triggered()
 {
-    if (m_pwmSetting == nullptr)
+    if (iocontrol == nullptr)
     {
-        m_pwmSetting = new IOPWM(this);
+        iocontrol = new IOPWM(this);
     }
 
-    m_pwmSetting->showNormal();
+    iocontrol->showNormal();
 }

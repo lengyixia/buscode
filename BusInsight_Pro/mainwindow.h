@@ -175,7 +175,7 @@ private slots:
 
     void on_actionCAN_E2E_Settings_triggered();
 
-    void on_actionPWM_Settings_triggered();
+    void on_ioController_triggered();
 
 private:
     Ui::MainWindow *ui;
@@ -183,7 +183,7 @@ private:
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;
     CanE2e *m_e2eSetting = nullptr;
-    IOPWM *m_pwmSetting = nullptr;
+    IOPWM *iocontrol = nullptr;
 
     Log2Csv *m_Log2Csv = nullptr;
 

@@ -2780,7 +2780,6 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         if(ret!=SUCCESS)
             return;
         ui->lineEdit_7->setText(QString(ipv6));
-
     }
 }
 
