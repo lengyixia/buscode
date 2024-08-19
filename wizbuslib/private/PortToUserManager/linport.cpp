@@ -19,17 +19,24 @@ bool LinPort::protocolMatch(WizbusProtocol type)
 void LinPort::recvDiagnoseMessage(const SPData &data)
 {
     bool isReqReturn=data->at(1)&0x40; //发送请求下位机的反馈
+    wbByteArray arr(data->end()-8-2,data->end());
     if(isReqReturn) //
     {
-        //处理下位机反馈
+        //处理发送完3C下位机反馈
+        sendDiagnoseRet.store(arr.at(1),std::memory_order_release);
+        diagnoseCv.notify_all();
         return;
     }
+    //处理发送完3D下位机反馈,3D下位机反馈以A6 00反上来
+    sendDiagnoseRet.store(arr.at(1),std::memory_order_release);
+    diagnoseCv.notify_all();
+
     if(doLinRecvCallBack)
     {
         wb_uint8_t nad=data->at(6);
         wb_uint8_t id=data->at(5);
         wbByteArray arr(data->begin()+7,data->end()-8-2);
-        doLinRecvCallBack(id,nad,arr.data(),arr.size());
+        doLinRecvCallBack(id,nad,arr.data(),arr.size(),arr.at(1));
         return;
     }
     PPortNameData dt(std::make_shared<PortNameData>("",data));
@@ -46,9 +53,26 @@ void LinPort::clearDoLinRecvFunction()
     doLinRecvCallBack=nullptr;
 }
 
-void LinPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, wbByteArray &dest)
+void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
 {
-    dest.emplace_back(isDiagnose?WizbusDOLIN:WizbusLIN);
+    dest.emplace_back(WizbusLIN);
+    packInstance(false, dest);
+    if(message->option.LinOption.needAddChecksum&0x1) //需要计算校验
+    {
+        dest.emplace_back(message->option.LinOption.needAddChecksum<<7); //告诉下位机由上位机计算校验和
+    }
+    else
+    {
+        dest.emplace_back(char(0x0)); //告诉下位机不需要计算校验和
+    }
+    wb_uint32_t id=changeEndian(message->m_Id.msgid);
+    dest.insert(dest.end(),(wb_uint8_t*)&id,(wb_uint8_t*)&id+4);
+    dest.insert(dest.end(),message->data,message->data+message->dataLen);
+}
+
+void LinPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+{
+    dest.emplace_back(WizbusDOLIN);
     packInstance(false, dest);
     if(message->option.LinOption.needAddChecksum&0x1) //需要计算校验
     {

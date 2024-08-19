@@ -20,7 +20,8 @@ public:
     void setDoLinRecvFunction(DOLINDATA_FUNCTION_OBJ obj);
     void clearDoLinRecvFunction();
 private:
-    virtual void packDataFrame(const TxDataMessage* message,bool isDiagnose,wbByteArray& dest)override;
+    virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
+    void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
     DOLINDATA_FUNCTION_OBJ doLinRecvCallBack;
 };

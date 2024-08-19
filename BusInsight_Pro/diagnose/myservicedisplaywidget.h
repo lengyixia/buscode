@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include "QVBoxLayout"
+#include "ServiceInfo.h"
 
 
 class MyServiceDisplayWidget : public QWidget

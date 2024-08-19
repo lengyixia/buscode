@@ -1,5 +1,6 @@
 #include "myservicedisplaywidget.h"
 #include <QDebug>
+#include "servicebase.h"
 
 MyServiceDisplayWidget::MyServiceDisplayWidget(QWidget *parent)
     : QWidget{parent},laytout(new QVBoxLayout(this))
@@ -16,3 +17,4 @@ void MyServiceDisplayWidget::setDisplayWidget(QWidget *w)
     currentShowWidget.reset(w);
     laytout->addWidget(w);
 }
+

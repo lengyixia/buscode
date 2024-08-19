@@ -17,14 +17,31 @@ ListenSendPort::~ListenSendPort()
         CommInstance->removeListenPort(m_portName);
 }
 
-int ListenSendPort::sendData(TxDataMessage *message, bool isDiagnose)
+int ListenSendPort::sendData(TxDataMessage *message)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
     TxDataArray tx=std::make_shared<wbByteArray>(0);
     tx->reserve(1024);
-    packSendData(message,isDiagnose,*tx);
+    packSendData(message,*tx);
+    return CommInstance->addDataToTxList(tx);
+}
+
+int ListenSendPort::sendDiagnoseData(TxDataMessage *message)
+{
+    if(!CommInstance->isPortNameValid(m_portName))
+        return NO_PORT_FOUND;
+    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    tx->reserve(1024);
+    packSendDiagnoseData(message,*tx);
     int ret=CommInstance->addDataToTxList(tx);
+    if(ret==SUCCESS)
+    {
+        sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
+        std::unique_lock <std::mutex> lck(diagnoseMutex);
+        diagnoseCv.wait_for(lck,std::chrono::milliseconds(1000));
+        return sendDiagnoseRet.load(std::memory_order_acquire);
+    }
     return ret;
 }
 
@@ -122,10 +139,16 @@ char ListenSendPort::getPortInstance()
     return std::get<1>(portOption);
 }
 
-void ListenSendPort::packSendData(const TxDataMessage *message, bool diag, wbByteArray &dest)
+void ListenSendPort::packSendData(const TxDataMessage *message, wbByteArray &dest)
 {
     packDataHead(dest);
-    packDataFrame(message,diag,dest);
+    packDataFrame(message,dest);
+}
+
+void ListenSendPort::packSendDiagnoseData(const TxDataMessage *message, wbByteArray &dest)
+{
+    packDataHead(dest);
+    packDiagnoseDataFrame(message,dest);
 }
 
 void ListenSendPort::packDataHead(wbByteArray &dest)

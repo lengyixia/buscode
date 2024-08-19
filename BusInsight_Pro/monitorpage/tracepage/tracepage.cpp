@@ -395,6 +395,7 @@ void TracePage::onClearActTriggered()
     m_filterTreeWidget->removeAllData();
     m_filterTreeWidget->updateUi();
     m_needUpdate = true;
+    m_unfoldModel->setSliderPosition(true);
 }
 
 void TracePage::onSearchLineEditReturnPressed()
@@ -575,7 +576,7 @@ bool TracePage::eventFilter(QObject *watched, QEvent *event)
     if(md)
     {
         TraceModel* model=qobject_cast<TraceModel*>(md->sourceModel());
-        model->setAcceptData(ui->treeView->verticalScrollBar()->value()==ui->treeView->verticalScrollBar()->maximum());
+        model->setSliderPosition(ui->treeView->verticalScrollBar()->value()==ui->treeView->verticalScrollBar()->maximum());
     }
   }
   return ret;

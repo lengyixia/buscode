@@ -11,26 +11,23 @@ CanPort::~CanPort()
 
 }
 
-void CanPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, wbByteArray &dest)
-{
-    char option;
-    wbByteArray id;
-    uint32_t mid=0;
-    if(isDiagnose)
-    {
-        option=WizbusISO15765; //ISO15765-2诊断数据
-    }
-    else
-    {
-        option=WizbusCAN;
-        mid=message->m_Id.canId;
-    }
-    dest.emplace_back(option);//协议头
+void CanPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
+{   
+    dest.emplace_back(WizbusCAN);//协议头
     packInstance(false, dest);
-    option=(message->option.CanOption.option);
-    dest.emplace_back(option);  //控制是否为canfd    
-    changeEndian(mid,id);
-    dest.insert(dest.end(),id.begin(),id.end());
+    dest.emplace_back(message->option.CanOption.option);  //控制是否为canfd
+    uint32_t mid=changeEndian(message->m_Id.canId);
+    dest.insert(dest.end(),(char*)&mid,(char*)&mid+sizeof(mid));
+    dest.insert(dest.end(),message->data,message->data+message->dataLen);
+}
+
+void CanPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+{
+    uint32_t mid=0;
+    dest.emplace_back(WizbusISO15765);//协议头
+    packInstance(false, dest);
+    dest.emplace_back(message->option.CanOption.option);  //控制是否为canfd
+    dest.insert(dest.end(),(char*)&mid,(char*)&mid+sizeof(mid));
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }
 
@@ -133,15 +130,18 @@ void CanPort::clearDoCanRecvFunc()
 void CanPort::recvDiagnoseMessage(const SPData &data)
 {
     bool isReqReturn=data->at(1)&0x40; //发送请求下位机的反馈
+    wbByteArray arr(data->end()-8-2,data->end());
     if(isReqReturn) //
     {
-            //处理下位机反馈
-            return;
+            //处理下位机反馈        
+        sendDiagnoseRet.store(arr.at(1),std::memory_order_release);
+        diagnoseCv.notify_all();
+        return;
     }
     if(f_DiagnoseData)
     {
             wbByteArray arr(data->begin()+7,data->end()-8-2);
-            f_DiagnoseData(arr.data(),arr.size());
+            f_DiagnoseData(arr.data(),arr.size(),arr.at(1));
             return;
     }
     PPortNameData dt(std::make_shared<PortNameData>("",data));

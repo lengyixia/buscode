@@ -85,8 +85,10 @@ int UserManager::sendMessage(const std::string &port,WizbusProtocol_T prtc, TxDa
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=userPortMap[port].second;
   }
-  int ret= p->sendData(message,isDiagnose);
-  return ret;
+  if(isDiagnose)
+      return p->sendDiagnoseData(message);
+  else
+      return p->sendData(message);
 }
 
 int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDataMessage *message, wb_uint16_t *realread, int maxtime)
@@ -664,7 +666,7 @@ void UserManager::updatePortsInfo()
   }
 }
 
-int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, bool isDiagnose, std::vector<wb_uint8_t> &ret)
+int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, std::vector<wb_uint8_t> &ret)
 {
     if(!msg)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -674,7 +676,7 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, b
         std::shared_lock<std::shared_mutex> lock(portMutex);
         p=userPortMap[port].second;
     }
-    p->packDataFrame(msg,isDiagnose,ret);
+    p->packDataFrame(msg,ret);
     return SUCCESS;
 }
 

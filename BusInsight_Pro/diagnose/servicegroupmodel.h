@@ -46,6 +46,7 @@ public:
 
     void update();
     ModelItem* getRootItem()const{return rootItem;}
+    ModelItem* getItemSiblin(ModelItem* item)const;
 private:
     ModelItem *getItemOfIndex(const QModelIndex &index)const;
     ModelItem* rootItem;

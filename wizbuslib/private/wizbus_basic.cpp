@@ -336,7 +336,7 @@ int  wbSetCycleMsgInHw(const wb_int8_t *portname,
     data.insert(data.end(),(wb_uint8_t*)&t,(wb_uint8_t*)&t+2);
     t=changeEndian(delay);
     data.insert(data.end(),(wb_uint8_t*)&t,(wb_uint8_t*)&t+2);
-    int ret=Usermanager->packDataMessage(name,message,false,data) ;
+    int ret=Usermanager->packDataMessage(name,message,data) ;
     if(ret)
         return ret;
     ret=Usermanager->sendChnSetCommand(portname,NOT_CERTAIN,data,false);

@@ -7,7 +7,7 @@
 
 AliasDialog::AliasDialog(QWidget *parent) :
     QDialog(parent),
-    ui(new Ui::AliasDialog)
+    ui(new Ui::AliasDialog),connectKey("",CANCon::Connect_Type::UNKNOWN)
 {
     ui->setupUi(this);
     QRegExp rx("^[A-Za-z]\\w{0,15}$");
@@ -30,7 +30,7 @@ void AliasDialog::on_buttonBox_accepted()
     if(aliasName==oldAlias)
         return;
 
-    emit sigAliasAccepted(m_devName,ctype,ptype,m_channel,aliasName);
+    emit sigAliasAccepted(connectKey.getConnectKeyStr(),ptype,m_channel,aliasName);
 }
 
 void AliasDialog::on_buttonBox_rejected()
@@ -38,18 +38,18 @@ void AliasDialog::on_buttonBox_rejected()
 
 }
 
-void AliasDialog::setCurDevice(QString devName) {
+void AliasDialog::setCurDevice(const QString &devName, const ConnectKey &key) {
     m_devName = devName;
+    connectKey=key;
     if (!m_devName.isEmpty()) {
         ui->label->setText(m_devName+":");
     }
 }
 
-void AliasDialog::setCurAlias(const QString &alias, CANCon::Connect_Type tp1, BusType tp2, int channel)
+void AliasDialog::setCurAlias(const QString &alias, BusType tp2, int channel)
 {
     ui->lineEdit->setText(alias);
     oldAlias=alias;
-    ctype= tp1;
     ptype=tp2;
     m_channel=channel;
 }

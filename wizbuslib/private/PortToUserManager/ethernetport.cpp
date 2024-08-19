@@ -11,9 +11,14 @@ EthernetPort::~EthernetPort()
 
 }
 
-void EthernetPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, wbByteArray &dest)
+void EthernetPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
 {
     //ETHERNET 待补充
+}
+
+void EthernetPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+{
+
 }
 
 wbByteArray EthernetPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)

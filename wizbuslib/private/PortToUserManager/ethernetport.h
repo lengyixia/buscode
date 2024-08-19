@@ -12,7 +12,8 @@ public:
      virtual bool protocolMatch(WizbusProtocol type)override;
     void recvDiagnoseMessage(const SPData& data)override;
 private:
-    virtual void packDataFrame(const TxDataMessage* message,bool isDiagnose,wbByteArray& dest)override;
+    virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
+    void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
 
 };

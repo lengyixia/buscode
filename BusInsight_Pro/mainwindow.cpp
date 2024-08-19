@@ -1791,7 +1791,6 @@ void MainWindow::on_tileSubWindow_clicked(bool checked)
     }
 }
 
-
 //显示car configure窗口
 void MainWindow::on_actionCarConfigure_triggered()
 {
@@ -1809,5 +1808,16 @@ void MainWindow::on_actionCAN_E2E_Settings_triggered()
         m_e2eSetting = new CanE2e(this);
     }
     m_e2eSetting->showNormal();
+}
+
+
+void MainWindow::on_ioController_triggered()
+{
+    if (iocontrol == nullptr)
+    {
+        iocontrol = new IOPWM(this);
+    }
+
+    iocontrol->showNormal();
 }
 

@@ -18,6 +18,7 @@ CONFIG += c++17
 
 FORMS += \
     Log2CsvConvertor/log2csv.ui \
+    PWMSetting/iopwm.ui \
     busyindicator/busyindicator.ui \
     canE2eSetting/cane2e.ui \
     carconfig/carconfigwindow.ui \
@@ -105,6 +106,7 @@ FORMS += \
 
 HEADERS += \
     Log2CsvConvertor/logparser.h \
+    PWMSetting/iopwm.h \
     aboutdialog/aboutdialog.h \
     app_version.h \
     Log2CsvConvertor/log2csv.h \
@@ -324,6 +326,7 @@ HEADERS += \
 
 SOURCES += \
     Log2CsvConvertor/logparser.cpp \
+    PWMSetting/iopwm.cpp \
     aboutdialog/aboutdialog.cpp \
     Log2CsvConvertor/log2csv.cpp \
     Log2CsvConvertor/logtocsvconvertor.cpp \

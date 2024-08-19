@@ -3,8 +3,8 @@
 
 
 ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *window, QWidget *parent)
-    : QWidget(parent),groupItem(GroupItem),mWndow(window)
-    , ui(new Ui::ServiceGroupSetting)
+    : QWidget(parent),groupItem(GroupItem)
+    , ui(new Ui::ServiceGroupSetting),mWndow(window)
 {
     ui->setupUi(this);
 

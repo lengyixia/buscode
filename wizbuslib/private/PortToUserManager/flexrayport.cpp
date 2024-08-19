@@ -119,7 +119,7 @@ int FlexrayPort::getMsgIndex(const MessageID &id)
     return index;
 }
 
-void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, wbByteArray &dest)
+void FlexrayPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
 {
     dest.emplace_back(WizbusFLEXRAY);
     packInstance(false, dest);
@@ -140,6 +140,11 @@ void FlexrayPort::packDataFrame(const TxDataMessage *message, bool isDiagnose, w
     dest.emplace_back(message->m_Id.flexrayId.offset);
     dest.emplace_back(message->m_Id.flexrayId.repetition);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
+}
+
+void FlexrayPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+{
+
 }
 
 wbByteArray FlexrayPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
