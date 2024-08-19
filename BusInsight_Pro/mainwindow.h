@@ -174,6 +174,8 @@ private slots:
 
     void on_actionCAN_E2E_Settings_triggered();
 
+
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

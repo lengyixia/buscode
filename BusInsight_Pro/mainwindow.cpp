@@ -49,6 +49,10 @@
 #include "wizbus_error.h"
 #include "wizbus_ethernet.h"
 
+#include <QFileDialog>
+#include <QDir>
+#include <QInputDialog>
+#include <QMessageBox>
 //panel
 #include"PanelWindow.h"
 extern bool isChinese;
@@ -1466,10 +1470,26 @@ void MainWindow::on_actionExport_Project_triggered()
     QString exeDir = QCoreApplication::applicationDirPath();
     QString name = isChinese ? "导出项目" : "Export Project";
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+    QString projectName;
     if(dir.isEmpty()) return;
+    while(true)
+    {
+        bool ok;
+        QString dbug;
+        QString dbug1;
+        projectName = QInputDialog::getText(this, dbug=isChinese ?"项目名称":"projectName", dbug1= isChinese ? "请输入项目名称：" : "Please enter project name:",
+                                            QLineEdit::Normal, QDir(dir).dirName(), &ok);
 
-    QString projectName = QDir(dir).dirName();
-    QString savePath = QString("%1/%2.xml").arg(dir,projectName);
+        // 如果用户点击了取消，则不继续执行
+        if (!ok || projectName.isEmpty())
+        {
+            QMessageBox::warning(this, dbug=isChinese?"错误":"wrong", dbug1=isChinese?"项目名称不能为空！":"The project name cannot be empty!");
+        }
+        else
+            break;
+    }
+
+    QString savePath = QString("%1/%2.xml").arg(dir, projectName);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     obj.saveProject(savePath);
     //使用到的数据库也都移动过去
@@ -1790,3 +1810,4 @@ void MainWindow::on_actionCAN_E2E_Settings_triggered()
     }
     m_e2eSetting->showNormal();
 }
+

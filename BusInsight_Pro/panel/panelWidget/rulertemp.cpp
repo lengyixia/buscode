@@ -61,7 +61,7 @@ void RulerTemp::resizeEvent(QResizeEvent *)
     //水银柱底部圆的半径为宽高中最小值的 5分之一
     radius = qMin(width(), height()) / 5;
     //水银柱的宽度为底部圆的直径的 3分之一
-    barWidth = (radius * 2) / 3;
+    barWidth = (radius * 2) /3 ;
     barHeight = height() - radius * 2;
 
     if (barPosition == BarPosition_Left) {
@@ -121,26 +121,54 @@ void RulerTemp::drawBg(QPainter *painter)
 
 void RulerTemp::drawBarBg(QPainter *painter)
 {
-    painter->save();
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(barBgColor);
+            painter->save();
+            painter->setPen(Qt::NoPen);
 
-    int barX = targetX - barWidth / 2;
-    int barY = space;
-    QRectF barRect(barX, barY, barWidth, barHeight);
+            // 仅设置外圈颜色
+            painter->setBrush(barBgColor);
 
-    int circleX = targetX - radius;
-    //偏移 2 个像素,使得看起来边缘完整
-    int circleY = height() - radius * 2 - 2;
-    int circleWidth = radius * 2;
-    QRectF circleRect(circleX, circleY, circleWidth, circleWidth);
+            int barX = targetX - barWidth / 2 ;
+            int barY = space;
+            QRectF barRect(barX, barY, barWidth, barHeight);
 
-    QPainterPath path;
-    path.addRect(barRect);
-    path.addEllipse(circleRect);
-    path.setFillRule(Qt::WindingFill);
-    painter->drawPath(path);
-    painter->restore();
+            int circleX = targetX - radius;
+            //偏移 2 个像素,使得看起来边缘完整
+            int circleY = height() - radius * 2 - 2;
+            int circleWidth = radius * 2;
+            QRectF circleRect(circleX, circleY, circleWidth, circleWidth);
+
+            // 创建外圈路径
+            QPainterPath outerPath;
+            outerPath.addRect(barRect);
+            outerPath.addEllipse(circleRect);
+
+            // 设置外圈颜色
+            painter->save(); // 保存当前状态，以便稍后恢复
+            painter->setPen(Qt::NoPen); // 假设我们不需要边框
+            painter->setBrush(QColor(173, 216, 230)); // 设置为蓝色，作为外圈颜色
+            painter->drawPath(outerPath); // 绘制外圈
+            painter->restore(); // 恢复之前的状态
+
+            // 创建内圈路径
+            QPainterPath innerPath;
+            QRectF innerBarRect = barRect.adjusted(3, 3, -3, -3); // 调整以确保外圈和内圈之间有间距
+            QRectF innerCircleRect = circleRect.adjusted(3, 3, -3, -3); // 同样调整圆形
+            innerPath.addRect(innerBarRect);
+            innerPath.addEllipse(innerCircleRect);
+
+            // 设置内圈颜色
+            painter->save(); // 再次保存当前状态
+            painter->setPen(Qt::NoPen); // 假设我们不需要边框
+            painter->setBrush(Qt::white); // 设置为白色，作为内圈颜色
+            painter->drawPath(innerPath); // 绘制内圈
+            painter->restore(); // 恢复之前的状态
+
+//            // 绘制路径：外圈减去内圈
+//            outerPath = outerPath.subtracted(innerPath);
+//            painter->drawPath(outerPath);
+
+            painter->restore(); // 恢复之前的状态
+
 }
 
 void RulerTemp::drawRuler(QPainter *painter, int type)
@@ -218,7 +246,7 @@ void RulerTemp::drawBar(QPainter *painter)
     painter->setBrush(barColor);
 
     //计算在背景宽度的基础上缩小的百分比, 至少为 2
-    int barPercent = barWidth / 8;
+    int barPercent = barWidth / 4;
     int circlePercent = radius / 6;
 
     if (barPercent < 2) {
