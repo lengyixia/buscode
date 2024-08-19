@@ -13,6 +13,7 @@ public:
 
     void initPage();
     void noticfyChange();
+    ModelItem* getItem()const{return item;}
 public slots:
     void setName();
     void setServiceData(const QByteArray& data);

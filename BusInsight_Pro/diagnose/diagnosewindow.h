@@ -207,8 +207,6 @@ private slots:
 
     void on_pbReqVehicleId_clicked();
 
-
-
     void updateDoippage();
     void doipEntityRoutineActivationChanged(bool b);
 
@@ -226,7 +224,6 @@ private slots:
 
     void on_ckSuppressPosRes0x3E_Cyclic_toggled(bool checked);
 
-
     void on_pushButton_clicked();
 
 private:
@@ -242,7 +239,11 @@ private:
 
     QString getIp()const;
     QString getDirectConnectIp()const;
-
+    /// @date: 2024.08.19 change by mahg
+    /// @brief:添加，解决当正在显示一个item的信息时删除这个item，右边的信息不更新，
+    /// 此时编辑右边信息会导致崩溃问题。
+    void showItemInfo(ModelItem *item);
+    ModelItem* currentShowitem=nullptr;
 };
 
 #endif // DIAGNOSEWINDOW_H

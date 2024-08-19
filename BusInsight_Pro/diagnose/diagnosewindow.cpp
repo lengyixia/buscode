@@ -648,146 +648,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_clicked(const QModelIndex &inde
     if(!index.isValid())
         return;
     ModelItem* item=static_cast<ModelItem*>(index.internalPointer());
-    switch(item->kind)
-    {
-    case   ModelItem::RootItem:
-        return;
-    case   ModelItem::ServiceGroup:
-    {
-        auto serviceGroupSet=new ServiceGroupSetting(item,this,ui->infoDisWidget);
-        ui->infoDisWidget->setDisplayWidget(serviceGroupSet);
-        serviceGroupSet->show();
-        return;
-    }
-        break;
-
-    case ModelItem::NewService:
-    {
-        auto serviceMenu=new ServiceMnu(ui->infoDisWidget);
-        ui->infoDisWidget->setDisplayWidget(serviceMenu);
-        serviceMenu->show();
-        connect(serviceMenu,&ServiceMnu::newSevcieAdd,this,[=](int id,const QString& name){
-            ModelItem* serviceItem=new  ModelItem(name,id,QByteArray(),QByteArray(),this);
-            serviceItem->serviceId=id;
-            serviceItem->internalRequestId=ui->leTxReqId->text().toInt(nullptr,16);
-            serviceItem->intermalResponseId=ui->leRxId->text().toInt(nullptr,16);
-            model->AddNewService(item->m_parent,serviceItem);
-            expandTreeView();
-        });
-    }
-        break;
-    case ModelItem::NewGroup:
-        break;
-    case ModelItem::ServiceItem:
-    {
-        ServiceBase* widget=nullptr;
-        switch(item->serviceId)
-        {
-        case 0x10:
-        {
-            widget=makeServiceWidget<Service_DiagSessionCtrl>(item,ui->infoDisWidget);
-        }
-            break;
-        case 0x11:
-            widget=makeServiceWidget<Service_ECUReset>(item,ui->infoDisWidget);
-            break;
-        case 0x27:
-            widget=makeServiceWidget<Service_ScrtyAccess>(item,ui->infoDisWidget);
-            break;
-        case 0x2A:
-            widget=makeServiceWidget<Service_2A>(item,ui->infoDisWidget);
-            break;
-        case 0x2C:
-            widget=makeServiceWidget<Service_2C>(item,ui->infoDisWidget);
-            break;
-        case 0x2E:
-            widget=makeServiceWidget<Service_2e>(item,ui->infoDisWidget);
-            break;
-        case 0x2f:
-            widget=makeServiceWidget<Service_2f>(item,ui->infoDisWidget);
-            break;
-        case 0x3D:
-            widget=makeServiceWidget<Service_3D>(item,ui->infoDisWidget);
-            break;
-        case 0x3e:
-            widget=makeServiceWidget<Service_3e>(item,ui->infoDisWidget);
-            break;
-        case 0x14:
-            widget=makeServiceWidget<Service_14>(item,ui->infoDisWidget);
-            break;
-        case 0x19:
-            widget=makeServiceWidget<Service_19>(item,ui->infoDisWidget);
-            break;
-        case 0x22:
-            widget=makeServiceWidget<Service_22>(item,ui->infoDisWidget);
-            break;
-        case 0x23:
-            widget=makeServiceWidget<Service_23>(item,ui->infoDisWidget);
-            break;
-        case 0x24:
-            widget=makeServiceWidget<Service_24>(item,ui->infoDisWidget);
-            break;
-        case 0x28:
-            widget=makeServiceWidget<Service_28>(item,ui->infoDisWidget);
-            break;
-        case 0x31:
-            widget=makeServiceWidget<Service_31>(item,ui->infoDisWidget);
-            break;
-        case 0x34:
-            widget=makeServiceWidget<Service_34>(item,ui->infoDisWidget);
-            break;
-        case 0x35:
-            widget=makeServiceWidget<Service_35>(item,ui->infoDisWidget);
-            break;
-        case 0x36:
-            widget=makeServiceWidget<Service_36>(item,ui->infoDisWidget);
-            break;
-        case 0x37:
-            widget=makeServiceWidget<Service_37>(item,ui->infoDisWidget);
-            break;
-        case 0x83:
-            widget=makeServiceWidget<Service_83>(item,ui->infoDisWidget);
-            break;
-        case 0x84:
-            widget=makeServiceWidget<Service_84>(item,ui->infoDisWidget);
-            break;
-        case 0x85:
-            widget=makeServiceWidget<Service_85>(item,ui->infoDisWidget);
-            break;
-        case 0x86:
-            widget=makeServiceWidget<Service_86>(item,ui->infoDisWidget);
-            break;
-        case 0x87:
-            widget=makeServiceWidget<Service_87>(item,ui->infoDisWidget);
-            break;
-        case 0xFB:
-            widget=makeServiceWidget<Service_FB>(item,ui->infoDisWidget);
-            break;
-        case 0xFC:
-            widget=makeServiceWidget<Service_FC>(item,ui->infoDisWidget);
-            break;
-        case 0xFD:
-            widget=makeServiceWidget<Service_FD>(item,ui->infoDisWidget);
-            break;
-        case 0xfe:
-            widget=makeServiceWidget<Service_Delay>(item,ui->infoDisWidget);
-            break;
-        case 0xFF:
-            widget=makeServiceWidget<CustomSevice>(item,ui->infoDisWidget);
-            break;
-
-        }
-        if(widget)
-        {
-            ui->infoDisWidget->setDisplayWidget(widget);
-            widget->initPage();
-            connect(widget,&ServiceBase::requestDiagnose,this,&DiagnoseWindow::requestDiagnose);
-            widget->show();
-        }
-    }
-
-        break;
-    }
+    showItemInfo(item);
 }
 
 void DiagnoseWindow::on_leTxReqId_editingFinished()
@@ -990,10 +851,19 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
     {
         QMenu menu;
         menu.addAction(tr("Delete Diagnostic Task"),this,[=]() {
+            if(item->m_parent->child.size()==2)
+            {
+              QMessageBox::warning(this,tr("Warning"),"You can not delete the last Service Group!");
+              return;
+            }
             auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this task,continue?");
             if(bt!=QMessageBox::Yes)
                 return;
-            model->deleteItem(item);
+            if(currentShowitem==item){
+            auto nextItem=model->getItemSiblin(item);
+            showItemInfo(nextItem);
+            }
+            model->deleteItem(item);          
             delete item;
             expandTreeView();
         });
@@ -1006,7 +876,11 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this service,continue?");
             if(bt!=QMessageBox::Yes)
                 return;
-            model->deleteItem(item);
+            if(currentShowitem==item){
+            auto nextItem=model->getItemSiblin(item);
+            showItemInfo(nextItem);
+            }
+            model->deleteItem(item);                        
             expandTreeView();
             delete item;
         });
@@ -1241,6 +1115,153 @@ QString DiagnoseWindow::getDirectConnectIp() const
 {
     QString str=ui->tcpip1->text()+"."+ui->tcpip2->text()+"."+ui->tcpip3->text()+"."+ui->tcpip4->text();
     return str;
+}
+
+void DiagnoseWindow::showItemInfo(ModelItem *item)
+{
+    if(currentShowitem==item)
+        return;
+    currentShowitem=item;
+    switch(item->kind)
+    {
+    case   ModelItem::RootItem:
+        return;
+    case   ModelItem::ServiceGroup:
+    {
+        auto serviceGroupSet=new ServiceGroupSetting(item,this,ui->infoDisWidget);
+        ui->infoDisWidget->setDisplayWidget(serviceGroupSet);
+        serviceGroupSet->show();
+        return;
+    }
+        break;
+
+    case ModelItem::NewService:
+    {
+        auto serviceMenu=new ServiceMnu(ui->infoDisWidget);
+        ui->infoDisWidget->setDisplayWidget(serviceMenu);
+        serviceMenu->show();
+        connect(serviceMenu,&ServiceMnu::newSevcieAdd,this,[=](int id,const QString& name){
+            ModelItem* serviceItem=new  ModelItem(name,id,QByteArray(),QByteArray(),this);
+            serviceItem->serviceId=id;
+            serviceItem->internalRequestId=ui->leTxReqId->text().toInt(nullptr,16);
+            serviceItem->intermalResponseId=ui->leRxId->text().toInt(nullptr,16);
+            model->AddNewService(item->m_parent,serviceItem);
+            expandTreeView();
+        });
+    }
+        break;
+    case ModelItem::NewGroup:
+        break;
+    case ModelItem::ServiceItem:
+    {
+        ServiceBase* widget=nullptr;
+        switch(item->serviceId)
+        {
+        case 0x10:
+        {
+            widget=makeServiceWidget<Service_DiagSessionCtrl>(item,ui->infoDisWidget);
+        }
+            break;
+        case 0x11:
+            widget=makeServiceWidget<Service_ECUReset>(item,ui->infoDisWidget);
+            break;
+        case 0x27:
+            widget=makeServiceWidget<Service_ScrtyAccess>(item,ui->infoDisWidget);
+            break;
+        case 0x2A:
+            widget=makeServiceWidget<Service_2A>(item,ui->infoDisWidget);
+            break;
+        case 0x2C:
+            widget=makeServiceWidget<Service_2C>(item,ui->infoDisWidget);
+            break;
+        case 0x2E:
+            widget=makeServiceWidget<Service_2e>(item,ui->infoDisWidget);
+            break;
+        case 0x2f:
+            widget=makeServiceWidget<Service_2f>(item,ui->infoDisWidget);
+            break;
+        case 0x3D:
+            widget=makeServiceWidget<Service_3D>(item,ui->infoDisWidget);
+            break;
+        case 0x3e:
+            widget=makeServiceWidget<Service_3e>(item,ui->infoDisWidget);
+            break;
+        case 0x14:
+            widget=makeServiceWidget<Service_14>(item,ui->infoDisWidget);
+            break;
+        case 0x19:
+            widget=makeServiceWidget<Service_19>(item,ui->infoDisWidget);
+            break;
+        case 0x22:
+            widget=makeServiceWidget<Service_22>(item,ui->infoDisWidget);
+            break;
+        case 0x23:
+            widget=makeServiceWidget<Service_23>(item,ui->infoDisWidget);
+            break;
+        case 0x24:
+            widget=makeServiceWidget<Service_24>(item,ui->infoDisWidget);
+            break;
+        case 0x28:
+            widget=makeServiceWidget<Service_28>(item,ui->infoDisWidget);
+            break;
+        case 0x31:
+            widget=makeServiceWidget<Service_31>(item,ui->infoDisWidget);
+            break;
+        case 0x34:
+            widget=makeServiceWidget<Service_34>(item,ui->infoDisWidget);
+            break;
+        case 0x35:
+            widget=makeServiceWidget<Service_35>(item,ui->infoDisWidget);
+            break;
+        case 0x36:
+            widget=makeServiceWidget<Service_36>(item,ui->infoDisWidget);
+            break;
+        case 0x37:
+            widget=makeServiceWidget<Service_37>(item,ui->infoDisWidget);
+            break;
+        case 0x83:
+            widget=makeServiceWidget<Service_83>(item,ui->infoDisWidget);
+            break;
+        case 0x84:
+            widget=makeServiceWidget<Service_84>(item,ui->infoDisWidget);
+            break;
+        case 0x85:
+            widget=makeServiceWidget<Service_85>(item,ui->infoDisWidget);
+            break;
+        case 0x86:
+            widget=makeServiceWidget<Service_86>(item,ui->infoDisWidget);
+            break;
+        case 0x87:
+            widget=makeServiceWidget<Service_87>(item,ui->infoDisWidget);
+            break;
+        case 0xFB:
+            widget=makeServiceWidget<Service_FB>(item,ui->infoDisWidget);
+            break;
+        case 0xFC:
+            widget=makeServiceWidget<Service_FC>(item,ui->infoDisWidget);
+            break;
+        case 0xFD:
+            widget=makeServiceWidget<Service_FD>(item,ui->infoDisWidget);
+            break;
+        case 0xfe:
+            widget=makeServiceWidget<Service_Delay>(item,ui->infoDisWidget);
+            break;
+        case 0xFF:
+            widget=makeServiceWidget<CustomSevice>(item,ui->infoDisWidget);
+            break;
+
+        }
+        if(widget)
+        {
+            ui->infoDisWidget->setDisplayWidget(widget);
+            widget->initPage();
+            connect(widget,&ServiceBase::requestDiagnose,this,&DiagnoseWindow::requestDiagnose);
+            widget->show();
+        }
+    }
+
+        break;
+    }
 }
 
 void DiagnoseWindow::updateDoippage()

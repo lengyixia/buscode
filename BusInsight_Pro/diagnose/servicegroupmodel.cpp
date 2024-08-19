@@ -207,6 +207,17 @@ void ServiceGroupModel::update()
  endResetModel();
 }
 
+ModelItem *ServiceGroupModel::getItemSiblin(ModelItem *item) const
+{
+    auto paretn=item->m_parent;
+    auto index=paretn->child.indexOf(item);
+        //一定有一个添加条目的项，且在最后一个
+//    qDebug()<<"index"<<index<<item<<paretn->child;
+//    if(index>=(paretn->child.size()-1))
+//        return paretn;
+    return paretn->child.at(index+1);
+}
+
 ModelItem* ServiceGroupModel::getItemOfIndex(const QModelIndex &index) const
 {
     if (index.isValid()) {
