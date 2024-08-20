@@ -46,8 +46,12 @@ private:
     void loadSetting();
     void saveSetting();
     void initDevice();//注册端口变化回调函数
+//   void recvDoCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen);
+//    void recvDoLinDataCallBack(wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen);
+
     void recvDoCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err);
     void recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t* data, wb_uint16_t dataLen, int error);
+
     void onIdChanged();//绑定requestID和responseID
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin
@@ -139,6 +143,8 @@ private slots:
     void on_lineEdit_furtherAction_editingFinished();
     void on_lineEdit_eid_editingFinished();
     void on_lineEdit_gid_editingFinished();
+
+
 
 signals:
     void sigGetCanData(const QString &data);

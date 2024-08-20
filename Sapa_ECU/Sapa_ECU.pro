@@ -42,3 +42,8 @@ win32: LIBS += -L$$APP_LIB_PATH/ -lwizbus_lib
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 DEPENDPATH += $$PWD/../wizbuslib/publicheader
 
+
+#win32: LIBS += -L$$PWD/../../make-out/x64/release/bin/ -lwizbus_lib
+
+#INCLUDEPATH += $$PWD/../wizbuslib/publicheader
+#DEPENDPATH += $$PWD/../wizbuslib/publicheader

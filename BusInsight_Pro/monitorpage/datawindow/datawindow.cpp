@@ -309,12 +309,15 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     else if(type == Channel::FxrChannel) sigInfo = getFxrSignalInfo(vname,signame);
     else Q_ASSERT(false);
 
+
     auto &[flag,min,max,unit,rawValue] = sigInfo;
     if(!flag) return;
 
     tableWidget->insertRow(row);
     signalRowMap.insert(realname,row);
     tableWidget->setRowHeight(row,ROW_HEIGHT);
+//            int desiredColumnWidth = 800; // 你可以根据实际情况调整这个值
+//                tableWidget->setColumnWidth(0, desiredColumnWidth);
     tableWidget->setItem(row,0,new QTableWidgetItem(vname));
     tableWidget->setItem(row, 1, new QTableWidgetItem(signame));
     tableWidget->setItem(row,2,new QTableWidgetItem(""));
