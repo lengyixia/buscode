@@ -504,16 +504,16 @@ void EcuWidget::on_pushButton_addNewCanResponse_clicked()
         // 将容器QWidget设置到第一列的单元格
         ui->tableWidget_canData->setCellWidget(newRow, 0, cellWidget);
 
-        // 连接复选框的clicked信号
-        connect(checkBox, &QCheckBox::clicked, this, [this, newRow, checkBox](bool checked) {
-            // 根据复选框的状态启用或禁用行中的其他单元格
-            for (int column = 1; column < ui->tableWidget_canData->columnCount(); ++column) {
-                QTableWidgetItem *item = ui->tableWidget_canData->item(newRow, column);
-                if (item) {
-                    item->setFlags(checked ? item->flags() | Qt::ItemIsEnabled : item->flags() & ~Qt::ItemIsEnabled);
-                }
-            }
-        });
+//        // 连接复选框的clicked信号
+//        connect(checkBox, &QCheckBox::clicked, this, [this, newRow, checkBox](bool checked) {
+//            // 根据复选框的状态启用或禁用行中的其他单元格
+//            for (int column = 1; column < ui->tableWidget_canData->columnCount(); ++column) {
+//                QTableWidgetItem *item = ui->tableWidget_canData->item(newRow, column);
+//                if (item) {
+//                    item->setFlags(checked ? item->flags() | Qt::ItemIsEnabled : item->flags() & ~Qt::ItemIsEnabled);
+//                }
+//            }
+//        });
 
         // 为第二列设置默认的响应数据
         QString defaultResponseData = tr("2233");

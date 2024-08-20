@@ -293,6 +293,12 @@ QWidget* DataWindow::createCoreWidget()
 
     tableWidget->setObjectName(QStringLiteral("tableWidget"));
     tableWidget->setContextMenuPolicy(Qt::CustomContextMenu );
+
+    tableWidget->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    tableWidget->verticalHeader()->setDefaultSectionSize(16);
+    tableWidget->verticalHeader()->setMinimumWidth(24);
+    tableWidget->horizontalHeader()->setStretchLastSection(true);
+
     connect(tableWidget, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(customMenuRequested(QPoint)));
     return tableWidget;
 }
@@ -315,8 +321,6 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     tableWidget->insertRow(row);
     signalRowMap.insert(realname,row);
     tableWidget->setRowHeight(row,ROW_HEIGHT);
-//            int desiredColumnWidth = 800; // 你可以根据实际情况调整这个值
-//                tableWidget->setColumnWidth(0, desiredColumnWidth);
     tableWidget->setItem(row,0,new QTableWidgetItem(vname));
     tableWidget->setItem(row, 1, new QTableWidgetItem(signame));
     tableWidget->setItem(row,2,new QTableWidgetItem(""));
