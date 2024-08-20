@@ -20,6 +20,7 @@ public:
     void setOrientation(int orientation);
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+    void displayRealValue(double trueValue);
 
 private:
     Ui::TrackBar *ui;

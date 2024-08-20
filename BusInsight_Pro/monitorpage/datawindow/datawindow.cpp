@@ -318,6 +318,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
 
     auto &[flag,min,max,unit,rawValue] = sigInfo;
     if(!flag) return;
+
     tableWidget->insertRow(row);
     signalRowMap.insert(realname,row);
     tableWidget->setRowHeight(row,ROW_HEIGHT);

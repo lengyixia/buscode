@@ -42,7 +42,6 @@ void PanelWindow::initToolBar()
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->toolBar->addWidget(spacer);
     ui->toolBar->addAction(ui->action_hide);
-
 }
 
 void PanelWindow::initDockWidget()
