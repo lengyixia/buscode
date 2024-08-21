@@ -293,6 +293,12 @@ QWidget* DataWindow::createCoreWidget()
 
     tableWidget->setObjectName(QStringLiteral("tableWidget"));
     tableWidget->setContextMenuPolicy(Qt::CustomContextMenu );
+
+    tableWidget->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    tableWidget->verticalHeader()->setDefaultSectionSize(16);
+    tableWidget->verticalHeader()->setMinimumWidth(24);
+    tableWidget->horizontalHeader()->setStretchLastSection(true);
+
     connect(tableWidget, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(customMenuRequested(QPoint)));
     return tableWidget;
 }
@@ -309,8 +315,10 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     else if(type == Channel::FxrChannel) sigInfo = getFxrSignalInfo(vname,signame);
     else Q_ASSERT(false);
 
+
     auto &[flag,min,max,unit,rawValue] = sigInfo;
     if(!flag) return;
+
     tableWidget->insertRow(row);
     signalRowMap.insert(realname,row);
     tableWidget->setRowHeight(row,ROW_HEIGHT);

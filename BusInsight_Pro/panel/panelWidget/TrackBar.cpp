@@ -110,6 +110,18 @@ void TrackBar::saveCfg(PAttriArray &attri)
     attri->setAttribute("curValue",ui->horizontalSlider1->value());
 }
 
+void TrackBar::displayRealValue(double trueValue)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+    if(!network) return;
+    auto sig = network->findSignalByName(m_sig.m_sigName);
+    if(!sig) return;
+    auto rawvalue = sig->physicalToRawValue(trueValue);
+    auto phyvalue = sig->rawToPhysicalValue((int)rawvalue);
+    ui->doubleSpinBox->setValue(phyvalue);
+    ui->horizontalSlider1->setCurValue(phyvalue);
+}
+
 void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -167,9 +179,11 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     ui->doubleSpinBox->setValue(trueValue);
     ui->doubleSpinBox->blockSignals(false);
     ui->horizontalSlider1->setCurValue(trueValue);
+
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
+        displayRealValue(trueValue);
     }
 }
 
@@ -179,8 +193,10 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     ui->horizontalSlider1->setCurValue(trueValue);
     ui->horizontalSlider1->setValue(qRound(((trueValue-ui->doubleSpinBox->minimum()))/(ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())*100));
     ui->horizontalSlider1->blockSignals(false);
+
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
+        displayRealValue(trueValue);
     }
 }

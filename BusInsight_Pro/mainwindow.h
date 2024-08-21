@@ -177,6 +177,7 @@ private slots:
 
     void on_ioController_triggered();
 
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

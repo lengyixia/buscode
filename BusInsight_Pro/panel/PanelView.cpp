@@ -53,8 +53,8 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&PanelView::onDataFrameReadyRead);
 
     //绑定bscore
-    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);
-    connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc);
+    connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);  //注册bscore python脚本
+    connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc); //删除bscore 中的python脚本
 }
 
 PanelView::~PanelView()

@@ -100,6 +100,18 @@ int DoubleSpinBox::getDecimalPlaces(double factor) const
     return decimalPlaces;
 }
 
+void DoubleSpinBox::displayRealValue(double trueValue)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+    if(!network) return;
+    auto sig = network->findSignalByName(m_sig.m_sigName);
+    if(!sig) return;
+    auto rawvalue = sig->physicalToRawValue(trueValue);
+    auto phyvalue = sig->rawToPhysicalValue((int)rawvalue);
+    ui->doubleSpinBox->setValue(phyvalue);
+    m_currentValue = phyvalue;
+}
+
 void DoubleSpinBox::setSingleStep(double SingleStep)
 {
     m_SingleStep = SingleStep;
@@ -187,6 +199,7 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
     QString numericValue = match.hasMatch() ? match.captured(0) : arg1;
     m_currentValue=numericValue.toDouble();
     emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
+    displayRealValue(m_currentValue);
 }
 
 void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)

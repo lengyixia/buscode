@@ -274,7 +274,11 @@ void EcuWidget::initDevice()
 
 }
 
+
+//void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen)
+
 void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen,int err)
+
 {
     QByteArray byteArray{(char*)data,dataLen};
     //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
@@ -435,8 +439,13 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
             wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toLatin1().data());
         }
         auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toLatin1().data(),
+
+//                                                          [&](const wb_uint8_t* data,wb_uint16_t dataLen){
+//                recvDoCanDataCallBack(data,dataLen);
+
                                                           [&](const wb_uint8_t* data,wb_uint16_t dataLen,int err){
                 recvDoCanDataCallBack(data,dataLen,err);
+
             })};
         sainfo<<"wbSetDoCanRecvDataCallBackObj:"<<setCallBackRet;
     }
@@ -459,18 +468,62 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
 
 void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 {
-    ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
+//    ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
 
-    QString defaultRequestDada{tr("1001")};
-    auto column0item{new QTableWidgetItem{defaultRequestDada}};
-    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
-    QString defaultResponseDada{tr("2233")};
-    auto column1item{new QTableWidgetItem{defaultResponseDada}};
-    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,1,column1item);
+//    QString defaultRequestDada{tr("1001")};
+//    auto column0item{new QTableWidgetItem{defaultRequestDada}};
+//    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
+//    QString defaultResponseDada{tr("2233")};
+//    auto column1item{new QTableWidgetItem{defaultResponseDada}};
+//    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,1,column1item);
 
-    auto selectFileBtn{new QPushButton{tr("打开文件")}};
-    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
-    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
+//    auto selectFileBtn{new QPushButton{tr("打开文件")}};
+//    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
+//    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
+    int newRow = ui->tableWidget_canData->rowCount();
+        ui->tableWidget_canData->insertRow(newRow); // 在表格末尾插入新行
+
+        // 创建一个QWidget作为单元格的容器
+        QWidget *cellWidget = new QWidget;
+        QHBoxLayout *layout = new QHBoxLayout(cellWidget);
+
+        // 创建复选框
+        QCheckBox *checkBox = new QCheckBox;
+        layout->addWidget(checkBox); // 将复选框添加到布局中
+
+        // 创建文本标签用于显示QTableWidgetItem的文本
+        QString defaultRequestData = tr("1001");
+        QLineEdit *lineEdit = new QLineEdit(defaultRequestData);
+        lineEdit->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        layout->addWidget(lineEdit);
+        // 设置布局的属性
+        layout->setSpacing(0);
+        layout->setContentsMargins(0, 0, 0, 0);
+        cellWidget->setLayout(layout);
+
+        // 将容器QWidget设置到第一列的单元格
+        ui->tableWidget_canData->setCellWidget(newRow, 0, cellWidget);
+
+//        // 连接复选框的clicked信号
+//        connect(checkBox, &QCheckBox::clicked, this, [this, newRow, checkBox](bool checked) {
+//            // 根据复选框的状态启用或禁用行中的其他单元格
+//            for (int column = 1; column < ui->tableWidget_canData->columnCount(); ++column) {
+//                QTableWidgetItem *item = ui->tableWidget_canData->item(newRow, column);
+//                if (item) {
+//                    item->setFlags(checked ? item->flags() | Qt::ItemIsEnabled : item->flags() & ~Qt::ItemIsEnabled);
+//                }
+//            }
+//        });
+
+        // 为第二列设置默认的响应数据
+        QString defaultResponseData = tr("2233");
+        auto column1item = new QTableWidgetItem(defaultResponseData);
+        ui->tableWidget_canData->setItem(newRow, 1, column1item);
+
+        // 为第三列创建打开文件按钮
+        auto selectFileBtn = new QPushButton(tr("打开文件"));
+        connect(selectFileBtn, &QPushButton::clicked, this, &EcuWidget::onLoadResponseFromFile);
+        ui->tableWidget_canData->setCellWidget(newRow, 2, selectFileBtn);
 }
 
 void EcuWidget::on_pushButton_addNewLinResponse_clicked()
@@ -658,7 +711,7 @@ void EcuWidget::on_tableWidget_linData_cellDoubleClicke(int row, int column)
 
 void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 {
-    if(ui->checkBox_enableCanFD->isChecked()==true)
+    if(ui->checkBox_enableCanFD->isChecked())
     {
         auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toLatin1().data(),
                                              true,
@@ -824,6 +877,7 @@ void EcuWidget::setCanBaudrate()
         if(ok)
         {
             baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+            sabug<<"保存了吗can？"<<baudrate;
         }
     }
     else if(baudrateText.endsWith("M",Qt::CaseInsensitive))
@@ -833,6 +887,7 @@ void EcuWidget::setCanBaudrate()
         if(ok)
         {
             baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+            sabug<<"保存了吗can？"<<baudrate;
         }
     }
     auto ret{wbSetCanBaudrate(ui->comboBox_curCanPort->currentText().toLatin1().data(),
@@ -935,7 +990,6 @@ void EcuWidget::setLinBaudrate()
 
         if (!ok || baudrate < 1000 || baudrate > 20000) {
             QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
-
         }
     }
     auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
@@ -1742,4 +1796,5 @@ void EcuWidget::on_lineEdit_gid_editingFinished()
         QMessageBox::information(this,tr("GID information"),tr("GID too Short!!!"));
     }
 }
+
 
