@@ -1,5 +1,15 @@
 #include "dydoip.h"
 #include "doip/prot_iso13400.h"
+#define SPDLOG_WCHAR_FILENAMES
+#include "log.h"
+#include <string.h>
+#include <tchar.h>
+#include <iostream>
+#include <io.h>
+#include <windows.h>
+
+#define LOG_FILE_SIZE       (64*1024*1024)
+#define LOG_FILE_NUMBER     16
 
 void doIpInit(bool b)
 {
@@ -8,6 +18,8 @@ void doIpInit(bool b)
 
 void dopIpExit()
 {
+  spdlog::shutdown();
+  spdlog::drop_all();
   client.reset();
 }
 
@@ -65,4 +77,47 @@ int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen
 void setIpVersion(bool isIpv6)
 {
   client->setIpVersionV6(isIpv6);
+}
+
+static std::wstring getLogFilePath()
+{
+    TCHAR szFilePath[MAX_PATH + 1]={0};
+    GetModuleFileName(NULL, szFilePath, MAX_PATH);
+    (_tcsrchr(szFilePath, _T('\\')))[1] = 0; // 删除文件名，只获得路径字串
+
+    std::wstring path(szFilePath);
+    path.append(L"Log");
+    int ret=_waccess(path.c_str(),6);
+    if(ret<0)
+        CreateDirectoryW(path.c_str(),nullptr);
+    path.append(L"\\DoipLog.log");
+    std::wcout<<"path:"<<path<<std::endl;
+    return path;
+
+}
+
+void doIpSetLogLevel(int level)
+{
+    static bool isSpxlInitialized = false;
+    if (isSpxlInitialized) {
+        return ;
+    }
+
+    auto file_sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(getLogFilePath(), LOG_FILE_SIZE, LOG_FILE_NUMBER);
+    file_sink->set_pattern("[%Y-%m-%d %H:%M:%S:%e] [%n] [%t] [%l] %v");
+    file_sink->set_level(spdlog::level::debug);
+
+    std::vector<spdlog::sink_ptr> sinks;
+    sinks.push_back(file_sink);
+
+    auto logger = std::make_shared<spdlog::logger>("multi_sink", begin( sinks ), end( sinks ));
+    logger->set_level(spdlog::level::level_enum(level));
+    spdlog::register_logger(logger);
+    spdlog::set_default_logger(logger);
+    spdlog::flush_every(std::chrono::seconds(3));
+
+    isSpxlInitialized = true;
+    SPDLOG_INFO("spxl_init_debug called");
+
+    return;
 }

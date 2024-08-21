@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <chrono>
 #include <iostream>
+#include <fstream>
+
+#include "log.h"
+
 
 PCliet client=nullptr;
 
@@ -289,6 +293,8 @@ void DoIPClient::setUserConnectInfo(bool enable, char *ip, int port)
     m_UseUserIp=enable;
     m_remoteIp=string(ip);
     m_remotePort=port;
+
+    SPDLOG_DEBUG("enable = {},ip={},port={}", enable,m_remoteIp,port);
 }
 
 void DoIPClient::setIpVersionV6(bool b)
@@ -572,28 +578,29 @@ int DoIPClient::getVehicleInfo(VehicleInfo *info)
 
 int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ackCode, ByteArray &response)
 {
-
-
     if(!isDiagnosticReady)
     {
         auto ret=tryReadyForDiagnose();
         if(ret!=SUCCESS)
             return ret;
     }
+    SPDLOG_DEBUG("Routing active success!");
     state=SendReqWaitResp;
     int ret=sendTcpData(req);
     if(ret!=SUCCESS)
         return ret;
+    SPDLOG_DEBUG("Send request {:n} success!",spdlog::to_hex(req.begin(),req.end()));
     mutex waitmutex;
     unique_lock<mutex> lock(waitmutex);
     waitResponseCv.wait_for(lock,Ms1000);
     if(state==SendReqWaitResp)
         return ResonseTimeout;
+
     ackType=acknowledgeType.ackCode;
     ackCode=acknowledgeType.N_Code;
     response=std::move(responseData.data);
+    SPDLOG_DEBUG("Recv response {:n} success!",spdlog::to_hex(response.begin(),response.end()));
     return SUCCESS;
-
 }
 
 int DoIPClient::RoutingActivationRequest()
