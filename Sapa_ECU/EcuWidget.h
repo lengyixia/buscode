@@ -15,6 +15,19 @@
 #include<QSharedPointer>
 #include<QLineEdit>
 
+struct ResponseTableData{
+    ResponseTableData():request("1001"),
+        Resonse("2233"),isEnable(true){}
+    ResponseTableData(const ResponseTableData& other):
+    request(other.request),Resonse(other.Resonse),isEnable(other.isEnable){}
+    ~ResponseTableData()=default;
+    QString request;
+    QString Resonse;
+    bool isEnable;
+};
+Q_DECLARE_METATYPE(ResponseTableData)
+Q_DECLARE_METATYPE(ResponseTableData*)
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class EcuWidget; }
 QT_END_NAMESPACE
@@ -37,9 +50,15 @@ private:
     QHash<QString,QString> m_linResponseDataHash;//LIN
     QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
     QPointer<QSettings> mp_setting{nullptr};
+    QMap<QString, bool> rowCheckStateMap;//映射每行request对应的复选框状态       can
+    QMap<int ,QString> rowRequestMap;//映射每行行号对应request的值
+//    QMap<QString, bool> rowCheckStateMap1;//映射每行request对应的复选框状态      lin
+//    QMap<int ,QString> rowRequestMap1;//映射每行行号对应request的值
+//    QMap<QString, bool> rowCheckStateMap2;//映射每行request对应的复选框状态      ip
+//    QMap<int ,QString> rowRequestMap2;//映射每行行号对应request的值
     int m_canMessageCount=0;
-    int m_linMessageCount=0;
-    int m_ipMessageCount=0;
+//    int m_linMessageCount=0;
+//    int m_ipMessageCount=0;
     void initUi();
     void initConnect();
     void setLineEditValidator(QLineEdit *lineEdit);
@@ -107,6 +126,9 @@ private:
      QStringList getAvailableIP();
      void on_tableWidget_ipData_cellDoubleClicke(int row, int column);
 
+     QList<ResponseTableData*> ResponseDataList;
+
+
 private slots:
     void onChNamesChanged(const char* nameList);//端口变化处理
     void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
@@ -149,4 +171,6 @@ private slots:
 signals:
     void sigGetCanData(const QString &data);
 };
+
+
 #endif // ECUWIDGET_H

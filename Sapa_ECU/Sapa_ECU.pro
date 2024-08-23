@@ -19,12 +19,14 @@ SOURCES += \
     CellEditorDialog.cpp \
     lasaLog.cpp \
     main.cpp \
-    EcuWidget.cpp
+    EcuWidget.cpp \
+    reponsemodel.cpp
 
 HEADERS += \
     CellEditorDialog.h \
     EcuWidget.h \
-    lasaLog.h
+    lasaLog.h \
+    reponsemodel.h
 
 FORMS += \
     CellEditorDialog.ui \
