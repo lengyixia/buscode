@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resource/mainwindow/newproject.png</file>
+        <file>resource/mainwindow/openproject.png</file>
+        <file>resource/monitorpage/newEcu.png</file>
+        <file>resource/monitorpage/newEcuFromDb.png</file>
+        <file>resource/mainwindow/company_logo.png</file>
+        <file>resource/mainwindow/saveas.png</file>
+        <file>resource/mainwindow/save.png</file>
+    </qresource>
+</RCC>
