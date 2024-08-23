@@ -23,7 +23,7 @@ public:
     void showDataSending(bool);
     void processSignal(const signalInfo &sigInfo, PanelWidgetBase* item);
     void setMsgtype(msgType type);
-    const QList<PanelWidgetBase*>& getModuleUnderCursor();
+    QList<PanelWidgetBase*> getModuleUnderCursor(const QPoint& p);
     void setModuleZValue(PanelWidgetBase *module);
 
 
@@ -115,9 +115,6 @@ private:
     QList<QFrame *> selectedFrames;
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
-
-    void getItemUnderCursor(const QPoint& p );
-    QList<PanelWidgetBase*> moduleUnderCursor;
     int currentFrameIndex;
 
 private:

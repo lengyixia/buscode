@@ -123,7 +123,8 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     /// @date: 2024.07.25 change by mahg
     /// @brief:mahg添加多个组件重叠时选择组件
     PanelView* view=qobject_cast<PanelView*>(parent());
-    auto& list=view->getModuleUnderCursor();
+    QPoint globalPoint = QCursor::pos();
+    auto list=view->getModuleUnderCursor(globalPoint);
     if(!list.isEmpty())
         menu.addSeparator();
     int maxZValue{m_zValue};
@@ -170,7 +171,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         });
     }
     //=========================
-    menu.exec(QCursor::pos());
+    menu.exec(globalPoint);
 }
 
 void PanelWidgetBase::hideEvent(QHideEvent *event)

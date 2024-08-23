@@ -791,12 +791,6 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                     setResizeCursor(corner);
                 }
             } else if (event->type() == QEvent::MouseButtonRelease) {
-                QMouseEvent* e= static_cast<QMouseEvent*>(event);
-                 if(e->button()==Qt::RightButton)
-                 {
-                     auto pos=e->pos();
-                     getItemUnderCursor(pos);
-                 }
 
                 if (isDragging) {
                     isDragging = false;
@@ -850,8 +844,18 @@ void PanelView::setMsgtype(msgType type)
     qApp->installEventFilter(this);
 }
 
-const QList<PanelWidgetBase *> &PanelView::getModuleUnderCursor()
+QList<PanelWidgetBase *> PanelView::getModuleUnderCursor(const QPoint &p)
 {
+    auto mpos=mapFromGlobal(p);
+    QList<PanelWidgetBase*> moduleUnderCursor;
+    for(auto item:m_moduleList)
+    {
+        auto pos=item->geometry();
+        if(pos.contains(mpos))
+        {
+            moduleUnderCursor<<item;
+        }
+    }
     return moduleUnderCursor;
 }
 
@@ -1031,18 +1035,5 @@ bool PanelView::isClickOnChildWidget(const QPoint &pos) const
     // 检查点击位置是否在PanelView的子组件上
     QWidget *childWidget = this->childAt(pos);
     return (childWidget != nullptr && childWidget != this);
-}
-
-void PanelView::getItemUnderCursor(const QPoint &p)
-{
-    moduleUnderCursor.clear();
-    for(auto item:m_moduleList)
-    {
-        auto pos=item->geometry();
-        if(pos.contains(p))
-        {
-            moduleUnderCursor<<item;
-        }
-    }
 }
 
