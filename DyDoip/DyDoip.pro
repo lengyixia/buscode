@@ -26,7 +26,10 @@ HEADERS += \
     DyDoip_global.h \
     doip/doipadu.h \
     doip/prot_iso13400.h \
-    dydoip.h
+    dydoip.h \
+    log.h
+
+INCLUDEPATH += $$PWD/spdlog
 
 # Default rules for deployment.
 unix {

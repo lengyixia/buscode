@@ -8,6 +8,7 @@ extern "C" {
 #endif
 //初始化
 void DYDOIP_EXPORT doIpInit(bool isIpV6);
+void DYDOIP_EXPORT doIpSetLogLevel(int level);
 //程序结束时调用
 void DYDOIP_EXPORT dopIpExit();
 

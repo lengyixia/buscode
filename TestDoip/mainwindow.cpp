@@ -30,6 +30,7 @@ MainWindow::~MainWindow()
 void MainWindow::on_pushButton_clicked()
 {
   doIpInit(true);
+  doIpSetLogLevel(0);
 }
 
 void MainWindow::on_pushButton_2_clicked()
