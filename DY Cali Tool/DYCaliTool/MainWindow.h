@@ -24,11 +24,15 @@ private slots:
 
     void on_treeWidget_explorer_itemClicked(QTreeWidgetItem *item, int column);
 
+    void on_treeWidget_explorer_customContextMenuRequested(const QPoint &pos);
+
 private:
     void addSubItem(QTreeWidgetItem *parentItem);
     void addCalibrationItem(QTreeWidgetItem *parentItem);
     void addMeasurementItem(QTreeWidgetItem *parentItem);
-
+    bool removeEcu(QTreeWidgetItem *ecuItem);
+    bool addItem2CGroup(QTreeWidgetItem *caliItem);
+    bool addItem2MGroup(QTreeWidgetItem *measureItem);
     Ui::MainWindow *ui;
     QList<QWidget*> m_stackedWidgetList;
 

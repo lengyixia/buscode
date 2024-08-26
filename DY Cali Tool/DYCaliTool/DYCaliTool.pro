@@ -36,6 +36,7 @@ SOURCES += \
     MC/McSubWidget.cpp \
     MC/McViewBase.cpp \
     MemoryWidget.cpp \
+    ParameterWidget.cpp \
     a2l/ASAP2/Items/addr_epk.cpp \
     a2l/ASAP2/Items/alignment_byte.cpp \
     a2l/ASAP2/Items/alignment_float32_ieee.cpp \
@@ -155,6 +156,7 @@ HEADERS += \
     MainWindow.h \
     MC/McViewBase.h \
     MemoryWidget.h \
+    ParameterWidget.h \
     a2l/ASAP2/Items/addr_epk.h \
     a2l/ASAP2/Items/alignment_byte.h \
     a2l/ASAP2/Items/alignment_float32_ieee.h \
@@ -268,7 +270,8 @@ FORMS += \
     MC/MGraphicsWindow.ui \
     MC/MValueWindow.ui \
     MainWindow.ui \
-    MemoryWidget.ui
+    MemoryWidget.ui \
+    ParameterWidget.ui
 
 TRANSLATIONS += \
     DYCaliTool_zh_CN.ts

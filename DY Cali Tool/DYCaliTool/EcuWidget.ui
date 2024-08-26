@@ -14,6 +14,9 @@
    <string>Form</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout" stretch="1,0">
+   <property name="spacing">
+    <number>4</number>
+   </property>
    <property name="leftMargin">
     <number>0</number>
    </property>
@@ -58,8 +61,92 @@
            <layout class="QVBoxLayout" name="verticalLayout_3">
             <item>
              <layout class="QGridLayout" name="gridLayout">
-              <item row="8" column="1">
-               <widget class="QComboBox" name="comboBox_3"/>
+              <item row="5" column="1">
+               <widget class="QSpinBox" name="spinBox_2">
+                <property name="maximum">
+                 <number>16777215</number>
+                </property>
+                <property name="value">
+                 <number>2</number>
+                </property>
+                <property name="displayIntegerBase">
+                 <number>16</number>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="1">
+               <widget class="QComboBox" name="comboBox_2"/>
+              </item>
+              <item row="2" column="3">
+               <widget class="QLabel" name="label_dllName">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="text">
+                 <string>No File</string>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="0">
+               <widget class="QLabel" name="label_8">
+                <property name="text">
+                 <string>Byte Order:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QComboBox" name="comboBox"/>
+              </item>
+              <item row="0" column="0">
+               <widget class="QLabel" name="label_3">
+                <property name="text">
+                 <string>Channel:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="3">
+               <widget class="QLabel" name="label_a2lName">
+                <property name="text">
+                 <string>No File</string>
+                </property>
+               </widget>
+              </item>
+              <item row="7" column="1">
+               <widget class="QSpinBox" name="spinBox">
+                <property name="maximum">
+                 <number>16777215</number>
+                </property>
+                <property name="value">
+                 <number>2000</number>
+                </property>
+                <property name="displayIntegerBase">
+                 <number>10</number>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="0">
+               <widget class="QLabel" name="label_7">
+                <property name="text">
+                 <string>Slave CAN Frame ID:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="1">
+               <widget class="QPushButton" name="pushButton_dll">
+                <property name="text">
+                 <string>Select</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="0">
+               <widget class="QLabel" name="label_6">
+                <property name="text">
+                 <string>Master CAN  Frame ID:</string>
+                </property>
+               </widget>
               </item>
               <item row="4" column="1">
                <widget class="QSpinBox" name="spinBox_3">
@@ -81,47 +168,27 @@
                 </property>
                </widget>
               </item>
-              <item row="0" column="0">
-               <widget class="QLabel" name="label_3">
-                <property name="text">
-                 <string>Channel:</string>
-                </property>
-               </widget>
-              </item>
-              <item row="7" column="1">
-               <widget class="QSpinBox" name="spinBox">
-                <property name="maximum">
-                 <number>16777215</number>
-                </property>
-                <property name="value">
-                 <number>2000</number>
-                </property>
-                <property name="displayIntegerBase">
-                 <number>10</number>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="0">
-               <widget class="QLabel" name="label_4">
-                <property name="text">
-                 <string>Driver:</string>
-                </property>
-               </widget>
-              </item>
-              <item row="8" column="0">
-               <widget class="QLabel" name="label_8">
-                <property name="text">
-                 <string>Byte Order:</string>
-                </property>
-               </widget>
-              </item>
               <item row="1" column="1">
-               <widget class="QComboBox" name="comboBox_2"/>
+               <widget class="QPushButton" name="pushButton_a2lName">
+                <property name="text">
+                 <string>Select</string>
+                </property>
+               </widget>
               </item>
               <item row="2" column="0">
                <widget class="QLabel" name="label_5">
                 <property name="text">
                  <string>Seed and Key DLL:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="1">
+               <widget class="QComboBox" name="comboBox_3"/>
+              </item>
+              <item row="6" column="0">
+               <widget class="QLabel" name="label_10">
+                <property name="text">
+                 <string>Max Retry Count:</string>
                 </property>
                </widget>
               </item>
@@ -135,81 +202,17 @@
                 </property>
                </widget>
               </item>
-              <item row="4" column="0">
-               <widget class="QLabel" name="label_6">
-                <property name="text">
-                 <string>Master CAN  Frame ID:</string>
-                </property>
-               </widget>
-              </item>
-              <item row="6" column="0">
-               <widget class="QLabel" name="label_10">
-                <property name="text">
-                 <string>Max Retry Count:</string>
-                </property>
-               </widget>
-              </item>
-              <item row="2" column="2">
-               <widget class="QLabel" name="label_dllName">
-                <property name="sizePolicy">
-                 <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-                  <horstretch>0</horstretch>
-                  <verstretch>0</verstretch>
-                 </sizepolicy>
-                </property>
-                <property name="text">
-                 <string>No File</string>
-                </property>
-               </widget>
-              </item>
-              <item row="5" column="1">
-               <widget class="QSpinBox" name="spinBox_2">
-                <property name="maximum">
-                 <number>16777215</number>
-                </property>
-                <property name="value">
-                 <number>2</number>
-                </property>
-                <property name="displayIntegerBase">
-                 <number>16</number>
-                </property>
-               </widget>
-              </item>
-              <item row="2" column="1">
-               <widget class="QPushButton" name="pushButton_dll">
-                <property name="text">
-                 <string>Select</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="1">
-               <widget class="QComboBox" name="comboBox"/>
-              </item>
-              <item row="5" column="0">
-               <widget class="QLabel" name="label_7">
-                <property name="text">
-                 <string>Slave CAN Frame ID:</string>
-                </property>
-               </widget>
-              </item>
-              <item row="3" column="0">
+              <item row="1" column="0">
                <widget class="QLabel" name="label_14">
                 <property name="text">
                  <string>A2l:</string>
                 </property>
                </widget>
               </item>
-              <item row="3" column="1">
-               <widget class="QPushButton" name="pushButton_a2lName">
+              <item row="3" column="0">
+               <widget class="QLabel" name="label_4">
                 <property name="text">
-                 <string>Select</string>
-                </property>
-               </widget>
-              </item>
-              <item row="3" column="2">
-               <widget class="QLabel" name="label_a2lName">
-                <property name="text">
-                 <string>No File</string>
+                 <string>Driver:</string>
                 </property>
                </widget>
               </item>
@@ -258,7 +261,7 @@
             </property>
             <property name="font">
              <font>
-              <family>等线</family>
+              <family>Microsoft YaHei UI</family>
               <pointsize>9</pointsize>
               <bold>true</bold>
              </font>
@@ -297,7 +300,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -329,7 +332,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -341,6 +344,13 @@
                </item>
                <item row="1" column="0">
                 <widget class="QLabel" name="label_11">
+                 <property name="font">
+                  <font>
+                   <family>Microsoft YaHei UI</family>
+                   <pointsize>9</pointsize>
+                   <bold>false</bold>
+                  </font>
+                 </property>
                  <property name="text">
                   <string>Filled Byte:</string>
                  </property>
@@ -348,6 +358,13 @@
                </item>
                <item row="1" column="1">
                 <widget class="QSpinBox" name="spinBox_5">
+                 <property name="font">
+                  <font>
+                   <family>Microsoft YaHei UI</family>
+                   <pointsize>9</pointsize>
+                   <bold>true</bold>
+                  </font>
+                 </property>
                  <property name="maximum">
                   <number>16777215</number>
                  </property>
@@ -375,7 +392,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -407,7 +424,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -439,7 +456,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -468,7 +485,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -500,7 +517,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -532,7 +549,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -561,7 +578,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -593,7 +610,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -622,7 +639,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -648,7 +665,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -677,7 +694,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -709,7 +726,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -738,7 +755,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -767,7 +784,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -802,7 +819,7 @@
             </property>
             <property name="font">
              <font>
-              <family>等线</family>
+              <family>Microsoft YaHei UI</family>
               <pointsize>9</pointsize>
               <bold>true</bold>
              </font>
@@ -829,7 +846,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -864,7 +881,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -876,6 +893,13 @@
                </item>
                <item row="1" column="0">
                 <widget class="QLabel" name="label_12">
+                 <property name="font">
+                  <font>
+                   <family>Microsoft YaHei UI</family>
+                   <pointsize>9</pointsize>
+                   <bold>false</bold>
+                  </font>
+                 </property>
                  <property name="text">
                   <string>FD Frame DLC:</string>
                  </property>
@@ -883,6 +907,13 @@
                </item>
                <item row="1" column="1">
                 <widget class="QComboBox" name="comboBox_4">
+                 <property name="font">
+                  <font>
+                   <family>Microsoft YaHei UI</family>
+                   <pointsize>9</pointsize>
+                   <bold>true</bold>
+                  </font>
+                 </property>
                  <item>
                   <property name="text">
                    <string>8</string>
@@ -925,7 +956,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -963,7 +994,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -998,7 +1029,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1030,7 +1061,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1062,7 +1093,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1094,7 +1125,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1123,7 +1154,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1155,7 +1186,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1184,7 +1215,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1216,7 +1247,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1245,7 +1276,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1277,7 +1308,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1306,7 +1337,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1338,7 +1369,7 @@
                  </property>
                  <property name="font">
                   <font>
-                   <family>等线</family>
+                   <family>Microsoft YaHei UI</family>
                    <pointsize>9</pointsize>
                    <bold>false</bold>
                   </font>
@@ -1376,11 +1407,30 @@
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,10">
+    <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,0,10">
      <item>
       <widget class="QPushButton" name="pushButton_connect">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>40</height>
+        </size>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">background-color: rgb(0, 255, 0);</string>
+       </property>
        <property name="text">
         <string>Connect</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_connectStatus">
+       <property name="styleSheet">
+        <string notr="true">color: rgb(255, 0, 0);</string>
+       </property>
+       <property name="text">
+        <string>Set Channel Please. </string>
        </property>
       </widget>
      </item>

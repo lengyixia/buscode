@@ -54,6 +54,7 @@ void McSubWidget::dropEvent(QDropEvent *event)
 {
     sabug;
     auto moduleType=event->mimeData()->text().toInt();
+    sabug<<"event->mimeData()->text():"<<event->mimeData()->text();
     if (moduleType==0)
     {
         event->ignore();

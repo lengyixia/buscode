@@ -12,8 +12,8 @@ A2lWidget::A2lWidget(QWidget *parent) :
 {
     ui->setupUi(this);
     QList<int> stretch{3,1};
-    ui->splitter_treeAndInfo->setSizes(stretch);
-    ui->splitter_sourceCode->setSizes(stretch);
+    // ui->splitter_treeAndInfo->setSizes(stretch);
+    // ui->splitter_sourceCode->setSizes(stretch);
 }
 
 A2lWidget::~A2lWidget()
@@ -70,9 +70,9 @@ void A2lWidget::openProject(const QString &fullA2lName)
     QString str;
     while (!file.atEnd())
         str.append(file.readLine());
-    ui->textBrowser_sourceCode->append(str);
+    //ui->textBrowser_sourceCode->append(str);
 
-    qint64 size = file.size();
+    //qint64 size = file.size();
     file.close();
 
     //Start tokenizer Quex or myLex

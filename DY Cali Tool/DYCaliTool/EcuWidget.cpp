@@ -28,6 +28,7 @@ void EcuWidget::on_pushButton_connect_clicked()
         //do connect
         m_isConnected=true;
         ui->pushButton_connect->setText(tr("Disconnect"));
+        ui->label_connectStatus->setText(tr("Connect to ECU Success."));
     }
 }
 
