@@ -184,7 +184,7 @@ void PanelWindow::on_action_hide_triggered()
     if(m_showing)
     {
         ui->dockWidget->hide();
-        ui->action_hide->setToolTip("Show Toobox");
+        ui->action_hide->setToolTip("Show Toolbox");
         ui->action_hide->setIcon(QIcon(":/resource/monitorpage/show.png"));
     }
     else
@@ -194,16 +194,6 @@ void PanelWindow::on_action_hide_triggered()
         ui->action_hide->setIcon(QIcon(":/resource/monitorpage/hide.png"));
     }
     m_showing = !m_showing;
-}
-
-void PanelWindow::on_action_Start_toggled(bool arg1)
-{
-
-}
-
-void PanelWindow::on_action_Start_changed()
-{
-
 }
 
 void PanelWindow::StopchangePicture()

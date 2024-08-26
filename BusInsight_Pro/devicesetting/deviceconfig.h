@@ -44,6 +44,8 @@ private slots:
 
     int getSampleList(const QString &rChnName,wb_uint64_t rate,bool isDataField);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:双击周期性消息的数据列表弹出数据编辑窗口
     void handleCellDoubleClicked(int row, int column);
 
 private:
@@ -77,6 +79,8 @@ private:
     void queryCanCyclicMesssage(int index);
     void configureCyclicMessage();
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:can e2e 的值计算及相应的crc16计算算法
     void e2eVerification(QByteArray &res, QByteArray data,quint32 id);    //canE2E计算算法
     quint16 calculateCRC16(const QByteArray &data,quint16 poly,quint16 init,quint16 xorout);
 

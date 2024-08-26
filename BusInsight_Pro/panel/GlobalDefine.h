@@ -4,6 +4,8 @@
 #include"FibexKey.h"
 #define DYColor QColor(0,128,128)
 
+/// @date: 2024.08.23 change by jyq
+/// @brief:组件类型
 enum class ItemType
 {
     ProgressBar=1,
@@ -26,6 +28,8 @@ enum class ItemType
     MediaPlayer
 };
 
+/// @date: 2024.08.23 change by jyq
+/// @brief:区分组件时显示组件还是发送组件
 enum class component
 {
     Display = 0,
@@ -69,6 +73,8 @@ enum signalType{
   noSiganl
 };
 
+/// @date: 2024.08.23 change by jyq
+/// @brief:信号选择返回结构体
 struct signalInfo
 {
     signalType type; //1:离散量 0：模拟量
@@ -90,18 +96,24 @@ public:
     void printSignalInfo();
 };
 
+/// @date: 2024.08.23 change by jyq
+/// @brief:clock组件功能类型
 enum class ClockType{
     SystemTime,
     TimerNumber,
     Timing
 };
 
+/// @date: 2024.08.23 change by jyq
+/// @brief:clock组件延迟开始结束的状态
 enum class TimingType{
     NoAct,
     StartAct,
     StopAct
 };
 
+/// @date: 2024.08.23 change by jyq
+/// @brief:组件修改信号帧类型
 enum class msgType{
     canMsg,
     FlexMsg

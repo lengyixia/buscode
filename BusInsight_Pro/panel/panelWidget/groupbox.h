@@ -26,7 +26,14 @@ public:
     QFont getTextFont() const;
 
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:将信号组中的每个组件信号连接到changevalue中
+    /// 使得每个组件都可以改变信号值
     void addItem(PanelSignalForm* psf);
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:选择新的信号组时，删除原先所有的信号组件
     void removeAllItems();
 
 public slots:
@@ -41,6 +48,8 @@ public slots:
         m_TextFont = TextFont;
     }
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:在groupbox中添加信号组每一个小组件
     void addItemToGroupBox();
 private:
     Ui::GroupBox *ui;

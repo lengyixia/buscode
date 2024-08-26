@@ -23,21 +23,33 @@ public:
     SelectSignalGroupResult  getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     SelectedResult getAllSignalInfo(const Channel &chn);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:根据选择的信号进行数据库查询信息，返回相应结构体
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:根据选择的信号组进行数据库查询信息，返回相应信号组list
     void fillsigGroupInfo(QMap<QString,QList<signalInfo>> &sigGroup,QString groupName,QString vname, quint32 id);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:根据不同的组件的可见范围设置数据库的帧可见性
     void showEsPanelSiganelDisDialog(signalType type);
     void setItemsVisibility(int column, bool visible, signalType type);
     void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
     void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:计算数据库默认值的小数点位数
     int getDecimalPlaces(double factor) const;
 
 protected:
     StateMap buildModels() override;
 
 private:
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:初始化数据库的帧显示
+
     //can...
     void createCanMessageDispersedItem(QStandardItem *chnNameItem);
     void createCanMessageSimulationItem(QStandardItem *chnNameItem);
@@ -55,6 +67,8 @@ private:
 
     void createFrxMessageItem(QStandardItem *chnNameItem);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:选择信号及信号组
     SelectedResult getAllResult();
     SelectSignalGroupResult getSignalGroup();
 

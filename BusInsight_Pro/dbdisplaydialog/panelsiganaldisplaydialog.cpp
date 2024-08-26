@@ -97,8 +97,9 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
         sigInfo.m_unit = sig->m_unit;
         sigInfo.flexFrameName = frame->name();
-        //felxray默认值未解析，后续需要再进行解析（jyq）
-                //以及小数位数
+        auto phy = sig->getSigCurPhyValue();
+        sigInfo.defaultValue = phy;
+        sigInfo.decimalNumber = getDecimalPlaces(phy);
     }
 
     return;
@@ -125,7 +126,6 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
     }
     else if (vname.contains("FlexRay"))
     {
-        //待flexray功能实现后再进行编写。
         auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vname);
         if(!network)
             return;

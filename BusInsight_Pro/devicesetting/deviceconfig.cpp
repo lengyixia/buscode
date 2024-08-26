@@ -3122,7 +3122,8 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
     if(num)
     {
         ui->leCan1FDBtSpt->clear();
-        for(int i=0;i<num;i++){
+        for(int i=0;i<num;i++)
+        {
             ui->leCan1FDBtSpt->addItem(QString::number(dSamplePoint[i].sample,'f',2),dSamplePoint[i].sample);
         }
         int index=ui->leCan1BtSpt->currentIndex();
