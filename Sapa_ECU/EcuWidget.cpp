@@ -767,6 +767,7 @@ void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
     Q_UNUSED(column);
     m_responseDataHash.clear();
 
+
     for(int i{0};i<ui->tableWidget_canData->rowCount();++i)
     {
         if((ui->tableWidget_canData->item(i,0)==nullptr)||(ui->tableWidget_canData->item(i,1)==nullptr))
