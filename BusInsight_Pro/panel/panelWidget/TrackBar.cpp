@@ -118,8 +118,14 @@ void TrackBar::displayRealValue(double trueValue)
     if(!sig) return;
     auto rawvalue = sig->physicalToRawValue(trueValue);
     auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
+    ui->doubleSpinBox->blockSignals(true);
     ui->doubleSpinBox->setValue(phyvalue);
+    ui->doubleSpinBox->blockSignals(false);
+
+    ui->horizontalSlider1->blockSignals(true);
     ui->horizontalSlider1->setCurValue(phyvalue);
+    ui->horizontalSlider1->blockSignals(false);
+
 }
 
 void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
