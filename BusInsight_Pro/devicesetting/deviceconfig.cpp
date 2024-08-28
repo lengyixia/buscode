@@ -218,6 +218,16 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     aSamplePoint.resize(24);
     dSamplePoint.resize(24);
 
+    /// @date: 2024.08.28 change by jyq
+    /// @brief:device setting一些combobox安装事件过滤器，禁用鼠标滚轮事件
+    filter = new ComboBoxEventFilter(this);
+    ui->canFreq1->installEventFilter(filter);
+    ui->leCan1BtSpt->installEventFilter(filter);
+    ui->fdDataFreq1->installEventFilter(filter);
+    ui->leCan1FDBtSpt->installEventFilter(filter);
+    ui->comboBox_canType->installEventFilter(filter);
+    ui->comboBox_canProtocol->installEventFilter(filter);
+
     ui->treeWidget->setExpandsOnDoubleClick(false);
     for (int i = 0;i<ui->treeWidget->topLevelItemCount();i++)
     {
@@ -1388,8 +1398,14 @@ void DeviceConfig::initCycMsgPage()
         delayItem->setTextAlignment(Qt::AlignCenter);
         QTableWidgetItem *periodItem = new QTableWidgetItem;
         periodItem->setTextAlignment(Qt::AlignCenter);
+
+        /// @date: 2024.08.28 change by jyq
+        /// @brief:安装事件过滤器，禁用滚轮事件
         QComboBox *typeCb = new QComboBox;
         QComboBox *dataLen = new QComboBox;
+        typeCb->installEventFilter(filter);
+        dataLen->installEventFilter(filter);
+
         QCheckBox *brsCb = new QCheckBox;
         QCheckBox *e2eCb = new QCheckBox;
         QTableWidgetItem *idItem = new QTableWidgetItem;
@@ -3122,7 +3138,8 @@ void DeviceConfig::on_btnCan1FDBtList_clicked()
     if(num)
     {
         ui->leCan1FDBtSpt->clear();
-        for(int i=0;i<num;i++){
+        for(int i=0;i<num;i++)
+        {
             ui->leCan1FDBtSpt->addItem(QString::number(dSamplePoint[i].sample,'f',2),dSamplePoint[i].sample);
         }
         int index=ui->leCan1BtSpt->currentIndex();

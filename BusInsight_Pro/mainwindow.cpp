@@ -531,6 +531,21 @@ MainWindow::MainWindow(QWidget *parent)
     //初始化DeviceLinkManager,为了监听端口的连接
     AppSingleton<DeviceLinkManager>::instance().init();
 
+    /// @date: 2024.08.26 change by jyq
+    /// @brief:项目启动时，由于先创建的mappingpage，后创建的databasepage，
+    /// 导致单例类ProjectObject信号会先触发绑定到mappingpage中的槽函数，将虚拟和真实端口的容器清空，
+    /// 而后database析构时，无法找到真实端口调用sdk，将sdk中的数据库清除，所以第二次加载项目时，sdk报错，导致程序崩溃,
+    /// 方案：在初始化项目时，先创建databasepage，后创建mappingpage。
+    //=================================================
+    initProjectHelper();
+    ui->stackedWidget->setCurrentIndex(0);
+    ui->configureBtn->setFocus();
+    //创建数据库加载窗口(项目加载要用)
+    databasepage = new DatabasePage(this);
+    databasepage->setModal(false);
+    databasepage->resize(630,395);
+    //=================================================
+
     //创建端口映射界面
     mappingpage = new MappingPage(this);
     mappingpage->setModal(false);
@@ -602,14 +617,14 @@ MainWindow::MainWindow(QWidget *parent)
     }
 
     mappingpage->autoBind();
-    //=================================================
-    initProjectHelper();
-    ui->stackedWidget->setCurrentIndex(0);
-    ui->configureBtn->setFocus();
-    //创建数据库加载窗口(项目加载要用)
-    databasepage = new DatabasePage(this);
-    databasepage->setModal(false);
-    databasepage->resize(630,395);
+//    //=================================================
+//    initProjectHelper();
+//    ui->stackedWidget->setCurrentIndex(0);
+//    ui->configureBtn->setFocus();
+//    //创建数据库加载窗口(项目加载要用)
+//    databasepage = new DatabasePage(this);
+//    databasepage->setModal(false);
+//    databasepage->resize(630,395);
 
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     //设定导入的python库的搜索路径

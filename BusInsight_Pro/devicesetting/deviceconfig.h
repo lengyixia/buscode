@@ -5,12 +5,34 @@
 #include"wizbus_error.h"
 #include <QDialog>
 #include<QTableWidget>
+#include <QWheelEvent>
 class QTableWidgetItem;
 class QTreeWidgetItem;
 
 namespace Ui {
 class DeviceConfig;
 }
+
+class ComboBoxEventFilter : public QObject
+{
+    Q_OBJECT
+
+public:
+    ComboBoxEventFilter(QObject *parent = nullptr) : QObject(parent) {}
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override
+    {
+        if (event->type() == QEvent::Wheel) {
+            // 只对鼠标滚轮事件做处理
+//            QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
+            // 禁用滚轮事件
+            return true;
+        }
+        // 对其他事件传递给基类处理
+        return QObject::eventFilter(obj, event);
+    }
+};
 
 //界面中“硬件设置”对应的窗口
 //主要功能：设置可以保存至下位机中的一些参数
@@ -44,6 +66,8 @@ private slots:
 
     int getSampleList(const QString &rChnName,wb_uint64_t rate,bool isDataField);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:双击周期性消息的数据列表弹出数据编辑窗口
     void handleCellDoubleClicked(int row, int column);
 
 private:
@@ -77,6 +101,8 @@ private:
     void queryCanCyclicMesssage(int index);
     void configureCyclicMessage();
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:can e2e 的值计算及相应的crc16计算算法
     void e2eVerification(QByteArray &res, QByteArray data,quint32 id);    //canE2E计算算法
     quint16 calculateCRC16(const QByteArray &data,quint16 poly,quint16 init,quint16 xorout);
 
@@ -180,6 +206,8 @@ private slots:
 
 signals:
     void deviceNumChanged(const QString  names);
+private:
+    ComboBoxEventFilter *filter = nullptr;
 };
 
 

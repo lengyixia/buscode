@@ -10,6 +10,7 @@
 #include <QBoxLayout>
 #include <typeinfo>
 #include "appinputdialog.h"
+#include <databasemanager.h>
 
 PanelSignalForm::PanelSignalForm(SignalType type,
                                  signalInfo sigInfo,
@@ -31,7 +32,8 @@ PanelSignalForm::PanelSignalForm(SignalType type,
     m_signalInfo.m_unit = m_signalInfo.m_unit == "Unitless" ? "" : m_signalInfo.m_unit;
     if (m_signalInfo.m_unit == "Unitless"){
         ui->lbUnit->hide();
-    } else{
+    } else
+    {
         ui->lbUnit->setText(m_signalInfo.m_unit);
     }
 
@@ -99,6 +101,16 @@ PanelSignalForm::PanelSignalForm(SignalType type,
 
         connect(edit, &QLineEdit::editingFinished, [=]() {
             SigValueChanged(edit->text());
+
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_signalInfo.m_vname);
+            if(!network) return;
+            auto sig = network->findSignalByName(m_signalInfo.m_sigName);
+            if(!sig) return;
+            auto rawvalue = sig->physicalToRawValue(m_value.toDouble());
+            auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
+            edit->blockSignals(true);
+            edit->setText(QString::number(phyvalue));
+            edit->blockSignals(false);
         });
 
         QSize size = edit->sizeHint();
