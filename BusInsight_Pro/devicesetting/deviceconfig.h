@@ -5,12 +5,34 @@
 #include"wizbus_error.h"
 #include <QDialog>
 #include<QTableWidget>
+#include <QWheelEvent>
 class QTableWidgetItem;
 class QTreeWidgetItem;
 
 namespace Ui {
 class DeviceConfig;
 }
+
+class ComboBoxEventFilter : public QObject
+{
+    Q_OBJECT
+
+public:
+    ComboBoxEventFilter(QObject *parent = nullptr) : QObject(parent) {}
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override
+    {
+        if (event->type() == QEvent::Wheel) {
+            // 只对鼠标滚轮事件做处理
+//            QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
+            // 禁用滚轮事件
+            return true;
+        }
+        // 对其他事件传递给基类处理
+        return QObject::eventFilter(obj, event);
+    }
+};
 
 //界面中“硬件设置”对应的窗口
 //主要功能：设置可以保存至下位机中的一些参数
@@ -184,6 +206,8 @@ private slots:
 
 signals:
     void deviceNumChanged(const QString  names);
+private:
+    ComboBoxEventFilter *filter = nullptr;
 };
 
 

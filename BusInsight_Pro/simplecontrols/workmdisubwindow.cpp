@@ -63,7 +63,6 @@ WorkMdiSubWindow *WorkMdiSubWindow::createSubWindow(QMdiArea *area, QWidget *w, 
         w->setWindowTitle(newName);
     });
     return sub;
-
 }
 
 void WorkMdiSubWindow::closeSubWindow(QMdiArea *area, QWidget *w)
@@ -89,7 +88,6 @@ void WorkMdiSubWindow::rmRect(const QWidget *w)
     {
         v.remove(w);
     }
-
 }
 
 void WorkMdiSubWindow::closeEvent(QCloseEvent *closeEvent)
