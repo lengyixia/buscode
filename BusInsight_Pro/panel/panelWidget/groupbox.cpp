@@ -132,7 +132,7 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
     }
 
-    removeAllItems();
+//    removeAllItems();
     addItemToGroupBox();
 }
 

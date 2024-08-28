@@ -253,13 +253,13 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editEnum("Timer Mode",tr("Timer Mode"),tr("CurrentTime"),m_TimeModeMap);
         editor->editEnum("TimeFormat",tr("Time Format"),tr("Full format time"),m_TimeFormatMap);
         editor->editEnum("AppearanceFormat",tr("Appearance Format"),tr("Show Dot"),m_TimeFormat2Map);
-        ui->label->setText(tr("Current time"));
+//        ui->label->setText(tr("Current time"));
 
     }else if(clockType == ClockType::TimerNumber)
     {
         //可以设置计时器步长,单位等
         editor->editEnum("Timer Mode",tr("Timer Mode"),tr("Timer"),m_TimeModeMap);
-        ui->label->setText(tr("Timer"));
+//        ui->label->setText(tr("Timer"));
 
     }else if(clockType == ClockType::Timing)
     {
@@ -277,7 +277,7 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
         editor->editEnum("TimingMode",tr("Timing Mode"),timing,TimingMode);
         editor->editInt("Time",tr("Time"),m_DelayTimeStart,singleStep);
-        ui->label->setText(timing);
+//        ui->label->setText(timing);
     }
 }
 
@@ -395,14 +395,14 @@ void Clock::setTimingMode(int TimingMode)
 //        ui->lcdNumber->display(m_DelayTimeStart);
         QString timeString = QString::number(m_DelayTimeStart);
         ui->label_timer->setText(timeString);
-        ui->label->setText(tr("Delay Start (ms)"));
+//        ui->label->setText(tr("Delay Start (ms)"));
     }else
     {
         tmType = TimingType::StopAct;
 //        ui->lcdNumber->display(m_DelayTimeStart);
         QString timeString = QString::number(m_DelayTimeStart);
         ui->label_timer->setText(timeString);
-        ui->label->setText(tr("Delay End (ms)"));
+//        ui->label->setText(tr("Delay End (ms)"));
     }
 }
 

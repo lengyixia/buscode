@@ -149,12 +149,46 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //暂停
-    m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause"));
+//    m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause"));
+    m_stopAct=toolBar->addAction(QIcon(":/resource/trace/stop.png"),tr("Pause"));
     m_stopAct->setCheckable(true);
+        connect(m_stopAct,&QAction::triggered,[&]()
+        {
+            if(m_stopAct->isChecked())
+            {
+                m_stopAct->setIcon(QIcon(":/resource/trace/start.png"));
+                m_stopAct->setToolTip(tr("Resume"));
+            }
+            else
+            {
+                m_stopAct->setIcon(QIcon(":/resource/trace/stop.png"));
+                m_stopAct->setToolTip(tr("Pause"));
+            }
+        });
     QString stylesheelt("QToolButton::menu-indicator"
                         "{"
                         "width:0px;"
                         "}");
+
+
+
+//    //暂停
+//    m_pauseAct = toolBar->addAction(QIcon(":/resource/trace/stop.png"),tr("Pause"));
+//    m_pauseAct->setCheckable(true);
+//    connect(m_pauseAct,&QAction::triggered,[&]()
+//    {
+//        if(m_pauseAct->isChecked())
+//        {
+//            m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
+//            m_pauseAct->setToolTip(tr("Resume"));
+//        }
+//        else
+//        {
+//            m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
+//            m_pauseAct->setToolTip(tr("Pause"));
+//            emit continueAppendData(1);
+//        }
+//    });
     //游标
     m_cursorBtn = new QToolButton(this);
     QMenu *cursorMenu = new QMenu(this);
