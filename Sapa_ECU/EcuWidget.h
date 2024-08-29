@@ -15,6 +15,19 @@
 #include<QSharedPointer>
 #include<QLineEdit>
 
+struct ResponseTableData{
+    ResponseTableData():request("1001"),
+        Resonse("2233"),isEnable(true){}
+    ResponseTableData(const ResponseTableData& other):
+    request(other.request),Resonse(other.Resonse),isEnable(other.isEnable){}
+    ~ResponseTableData()=default;
+    QString request;
+    QString Resonse;
+    bool isEnable;
+};
+Q_DECLARE_METATYPE(ResponseTableData)
+Q_DECLARE_METATYPE(ResponseTableData*)
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class EcuWidget; }
 QT_END_NAMESPACE
@@ -37,9 +50,15 @@ private:
     QHash<QString,QString> m_linResponseDataHash;//LIN
     QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
     QPointer<QSettings> mp_setting{nullptr};
+//    QMap<QString, bool> rowCheckStateMap;//映射每行request对应的复选框状态       can
+//    QMap<int ,QString> rowRequestMap;//映射每行行号对应request的值
+//    QMap<QString, bool> rowCheckStateMap1;//映射每行request对应的复选框状态      lin
+//    QMap<int ,QString> rowRequestMap1;//映射每行行号对应request的值
+//    QMap<QString, bool> rowCheckStateMap2;//映射每行request对应的复选框状态      ip
+//    QMap<int ,QString> rowRequestMap2;//映射每行行号对应request的值
     int m_canMessageCount=0;
-    int m_linMessageCount=0;
-    int m_ipMessageCount=0;
+//    int m_linMessageCount=0;
+//    int m_ipMessageCount=0;
     void initUi();
     void initConnect();
     void setLineEditValidator(QLineEdit *lineEdit);
@@ -56,11 +75,10 @@ private:
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin
     void onGetNewDiagData(const QString &requestData);//往界面写收到的数据
-    void onGetNewLinDiagData(const QString& requestData);//lin
+    void onGetNewLinDiagData(const QString &requestData);
     void on_comboBox_curLinPort_currentIndexChange(const QString &arg1);//使能端口DOLIN
     void on_comboBox_curCanPort_currentIndexChange(const QString &arg1);//CAN
     void on_tableWidget_canData_cellDoubleClicke(int row, int column);//弹出编辑单元格对话框
-    void on_tableWidget_linData_cellDoubleClicke(int row, int column);
     void on_checkBox_enableCanFD_clicke(bool checked);//设置CAN FD相关参数
     //void on_checkBox_enableBrs_clicke(bool checked);
     void on_lineEdit_canPadding_textChange(const QString &arg1);//can 帧填充
@@ -105,26 +123,24 @@ private:
      bool isHeaderRight(const QByteArray& data);
      bool isAvailableFrameType( const quint16& frameType);
      QStringList getAvailableIP();
-     void on_tableWidget_ipData_cellDoubleClicke(int row, int column);
+
+     QList<ResponseTableData*>  ResponseDataList;
+
 
 private slots:
     void onChNamesChanged(const char* nameList);//端口变化处理
     void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
-    void on_pushButton_addNewLinResponse_clicked();
     void on_tableWidget_canData_customContextMenuRequested(const QPoint &pos);//右击编辑表格弹出菜单
-    void on_tableWidget_linData_customContextMenuRequested(const QPoint &pos);
     void on_tableWidget_canData_cellChanged(int row, int column);//编辑表格后自动更新hash
-    void on_tableWidget_linData_cellChanged(int row, int column);
     void on_pushButton_clearRecv_clicked();
     void onLoadResponseFromFile();//从文件加载response
-    void onLoadLinResponseFromFile();
     void on_pushButton_clearLinRecv_clicked();
     void on_pushButton_apply_clicked();//can 应用按钮，所有设置点击应用后才会写到下位机
     void on_pushButton_linApply_clicked();
 
     void on_CanfdcheckboxClicked();//canfd使能
     //ip
-    void onLoadIpResponseFromFile();
+//    void onLoadIpResponseFromFile();
     void onUdpReadyRead();
     void onTcpReadyRead();
     void onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState);
@@ -133,9 +149,6 @@ private slots:
     void onlineResponse(const QByteArray& frame);
     void diagnosticResponse(const QByteArray& frame);
     void onNewConnection();
-    void on_tableWidget_ipData_cellChanged(int row, int column);//编辑表格后自动更新hash
-    void on_tableWidget_ipData_customContextMenuRequested(const QPoint &pos);
-    void on_pushButton_addNewIpResponse_clicked();
     void on_pushButton_clearIpRecv_clicked();
     void on_pushButton_listen_clicked(bool checked);
     void on_lineEdit_sourceAddress_editingFinished();
@@ -146,7 +159,10 @@ private slots:
 
 
 
+
 signals:
     void sigGetCanData(const QString &data);
 };
+
+
 #endif // ECUWIDGET_H

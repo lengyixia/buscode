@@ -19,6 +19,8 @@
 #include<QNetworkDatagram>
 #include<QHostInfo>
 
+#define DataRole Qt::UserRole+1
+
 EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::EcuWidget)
@@ -28,8 +30,8 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->setupUi(this);
     setWindowTitle(tr("Sapa_ECU"));
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
-    ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
-    ui->tableWidget_ipData->setContextMenuPolicy(Qt::CustomContextMenu);
+//    ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
+//    ui->tableWidget_ipData->setContextMenuPolicy(Qt::CustomContextMenu);
 
     initUi();
     initConnect();
@@ -58,42 +60,44 @@ EcuWidget::~EcuWidget()
 
 void EcuWidget::onGetNewDiagData(const QString &requestData)
 {
-    sabug<<"requestData:"<<requestData;
-    ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
-    ui->textBrowser_canData->update();
-    ++m_canMessageCount;
-    if(m_canMessageCount>MAX_LOG_COUNT)
+    sabug<<"requestDatacan:"<<requestData;
+    for(auto data:ResponseDataList)
     {
-        m_canMessageCount=0;
-        ui->textBrowser_canData->clear();
+        if(!data->isEnable)
+            continue;
+        if(data->request==requestData)
+        {
+            ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
+            ui->textBrowser_canData->update();
+            sendResponseData(data->Resonse);
+        }
     }
-    if(m_responseDataHash.keys().contains(requestData))
-    {
-        sendResponseData(m_responseDataHash.value(requestData));
-    }
+
 }
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
-    ui->textBrowser_linData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
-    ui->textBrowser_linData->update();
-    ++m_linMessageCount;
-    if(m_linMessageCount>MAX_LOG_COUNT)
+
+    sabug<<"requestDatalin:"<<requestData;
+    for(auto data:ResponseDataList)
     {
-        m_linMessageCount=0;
-        ui->textBrowser_linData->clear();
+        if(!data->isEnable)
+            continue;
+        if(data->request==requestData)
+        {
+            sabug<<"linrequestData进来了:"<<requestData;
+            ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
+            sendLinResponseData(data->Resonse);
+        }
     }
-    if(m_linResponseDataHash.keys().contains(requestData))
-    {
-        sendLinResponseData(m_linResponseDataHash.value(requestData));
-    }
+
 }
 
 void EcuWidget::initUi()
 {
     ui->tableWidget_canData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    ui->tableWidget_ipData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+//    ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+//    ui->tableWidget_ipData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
     ui->comboBox_curIP->addItems(getAvailableIP());
     setLineEditValidator(ui->lineEdit_sourceAddress);
@@ -119,21 +123,62 @@ void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
 
 void EcuWidget::loadSetting()
 {
-    //can
-    auto canID{mp_setting->value("m_responseDataHashID").toStringList()};
-    auto canData{mp_setting->value("m_responseDataHashData").toStringList()};
-    for(int i{0};i!=canID.length();++i)
+    int sz=mp_setting->beginReadArray("ResponseDataArray");
+    for(int i=0;i<sz;i++)
     {
+     mp_setting->setArrayIndex(i);
+     ResponseTableData* dt=new ResponseTableData;
+     dt->Resonse=mp_setting->value("Response").toString();
+     dt->request=mp_setting->value("Request").toString();
+     dt->isEnable=mp_setting->value("Enable").toBool();
+     ResponseDataList<<dt;
+    }
+    mp_setting->endArray();
+
+    ui->tableWidget_canData->blockSignals(true);
+    for(auto data:ResponseDataList)
+    {
+//        int newrowcount=ui->tableWidget_canData->rowCount();
         ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
-        auto column0item{new QTableWidgetItem{canID[i]}};
+        auto column0item{new QTableWidgetItem{data->request}};
         ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
-        auto column1item{new QTableWidgetItem{canData[i]}};
+        auto column1item{new QTableWidgetItem{data->Resonse}};
         ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,1,column1item);
 
         auto selectFileBtn{new QPushButton{tr("打开文件")}};
         connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
         ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
+
+        QCheckBox *checkBox = new QCheckBox;
+        checkBox->setChecked(data->isEnable);
+        // 创建一个QWidget作为单元格的容器，并设置布局
+        QWidget *checkBoxContainer = new QWidget();
+        QHBoxLayout *checkBoxLayout = new QHBoxLayout(checkBoxContainer);
+        checkBoxLayout->addWidget(checkBox);
+        checkBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
+        checkBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
+        checkBoxLayout->setSpacing(0); // 移除布局中的控件间距
+
+        checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
+        ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 3, checkBoxContainer);
+//            auto item0{ui->tableWidget_canData->item(i,0)->text()};
+//            rowRequestMap[i]=item0;
+
+
+//        rowCheckStateMap[newrowcount] = true;
+        connect(checkBox, &QCheckBox::clicked, this, [=]()
+        {
+            bool isChecked = checkBox->isChecked();
+            data->isEnable=isChecked;
+            column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
+            column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+            selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
+            column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
+            column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+            });
     }
+     ui->tableWidget_canData->blockSignals(false);
+
     auto requestID{mp_setting->value("requestID",2).toString()};
     ui->lineEdit_canRequestID->setText(requestID);
     auto responseID{mp_setting->value("responseID",1).toString()};
@@ -170,11 +215,19 @@ void EcuWidget::loadSetting()
     ui->lineEdit_STmin->setText(canSTmin);
 
     //lin
+ /*
     auto linID{mp_setting->value("m_linResponseDataHashID").toStringList()};
     auto linData{mp_setting->value("m_linResponseDataHashData").toStringList()};
 
+    for (const QString &id : linID) {
+        // 将字符串列表中的每个 id 作为键，值为 true 添加到 QMap
+        rowCheckStateMap1[id] = true;
+    }
+    sabug<<"822："<<rowCheckStateMap1;
+
     for(int i{0};i!=linID.length();++i)
     {
+        int newrowcount=ui->tableWidget_linData->rowCount();
         ui->tableWidget_linData->insertRow(ui->tableWidget_linData->rowCount());
 
         auto column0item{new QTableWidgetItem{linID[i]}};
@@ -185,7 +238,44 @@ void EcuWidget::loadSetting()
         auto selectFileBtn{new QPushButton{tr("打开文件")}};
         connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadLinResponseFromFile);
         ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1,2,selectFileBtn);
+
+        QCheckBox *checkBox = new QCheckBox;
+        checkBox->setChecked(true);
+        // 创建一个QWidget作为单元格的容器，并设置布局
+        QWidget *checkBoxContainer = new QWidget();
+        QHBoxLayout *checkBoxLayout = new QHBoxLayout(checkBoxContainer);
+        checkBoxLayout->addWidget(checkBox);
+        checkBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
+        checkBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
+        checkBoxLayout->setSpacing(0); // 移除布局中的控件间距
+
+        checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
+        ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1, 3, checkBoxContainer);
+            auto item0{ui->tableWidget_linData->item(i,0)->text()};
+            rowRequestMap1[i]=item0;
+
+
+//        rowCheckStateMap[newrowcount] = true;
+        connect(checkBox, &QCheckBox::clicked, this, [this, newrowcount, checkBox,selectFileBtn]()
+        {
+                bool isChecked = checkBox->isChecked();
+                // 遍历行中的所有单元格并更新状态
+                for (int column = 0; column < ui->tableWidget_linData->columnCount(); ++column) {
+                    QTableWidgetItem *item = ui->tableWidget_linData->item(newrowcount, column);
+                    if (item) {
+                        // 如果复选框未选中，禁用单元格并设置为灰色文本
+                        item->setFlags(isChecked ? item->flags() | Qt::ItemIsEnabled : item->flags() & ~Qt::ItemIsEnabled);
+                        item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+                    }
+                }
+                rowCheckStateMap1[rowRequestMap1[newrowcount]]=isChecked;//实时更新Map对应状况
+                sabug<<"没存上吗？lin"<<rowCheckStateMap1;
+               selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
+                // 如果需要，也可以在这里添加其他行状态相关的逻辑
+            });
+
     }
+    */
     auto linPadding{mp_setting->value("linPadding","FF").toString()};
     ui->lineEdit_linPadding->setText(linPadding);
     auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
@@ -199,6 +289,7 @@ void EcuWidget::loadSetting()
     auto ipID{mp_setting->value("m_ipResponseDataHashID").toStringList()};
     auto ipData{mp_setting->value("m_ipResponseDataHashData").toStringList()};
 
+    /*
     for(int i{0};i!=ipID.length();++i)
     {
         ui->tableWidget_ipData->insertRow(ui->tableWidget_ipData->rowCount());
@@ -212,6 +303,7 @@ void EcuWidget::loadSetting()
         connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadIpResponseFromFile);
         ui->tableWidget_ipData->setCellWidget(ui->tableWidget_ipData->rowCount()-1,2,selectFileBtn);
     }
+    */
     //    auto linPadding{mp_setting->value("linPadding","FF").toString()};
     //    ui->lineEdit_linPadding->setText(linPadding);
     //    auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
@@ -226,10 +318,12 @@ void EcuWidget::loadSetting()
 void EcuWidget::saveSetting()
 {
     //can
-    QStringList canID{m_responseDataHash.keys()};
-    mp_setting->setValue("m_responseDataHashID",canID);
-    QStringList canData{m_responseDataHash.values()};
-    mp_setting->setValue("m_responseDataHashData",canData);
+//    QStringList canID{m_responseDataHash.keys()};
+//    mp_setting->setValue("m_responseDataHashID",canID);
+//    qDebug()<<"keys:"<<canID;
+//    QStringList canData{m_responseDataHash.values()};
+//    mp_setting->setValue("m_responseDataHashData",canData);
+
     mp_setting->setValue("requestID",ui->lineEdit_canRequestID->text());
     mp_setting->setValue("responseID",ui->lineEdit_canResponseID->text());
     mp_setting->setValue("enableCanFD",ui->checkBox_enableCanFD->isChecked());
@@ -246,21 +340,30 @@ void EcuWidget::saveSetting()
     mp_setting->setValue("canBlockSize",ui->lineEdit_blockSize->text());
     mp_setting->setValue("canSTmin",ui->lineEdit_STmin->text());
 
+    mp_setting->beginWriteArray("ResponseDataArray");
+    for(int i=0;i<ResponseDataList.size();i++)
+    {
+       mp_setting->setArrayIndex(i);
+       mp_setting->setValue("Request",ResponseDataList.at(i)->request);
+       mp_setting->setValue("Response",ResponseDataList.at(i)->Resonse);
+       mp_setting->setValue("Enable",ResponseDataList.at(i)->isEnable);
+    }
+    mp_setting->endArray();
     //lin
-    QStringList linID{m_linResponseDataHash.keys()};
-    mp_setting->setValue("m_linResponseDataHashID",linID);
-    QStringList linData{m_linResponseDataHash.values()};
-    mp_setting->setValue("m_linResponseDataHashData",linData);
-    mp_setting->setValue("linPadding",ui->lineEdit_linPadding->text());
-    mp_setting->setValue("linSTmin",ui->lineEdit_linSTmin->text());
-    mp_setting->setValue("slaveNad",ui->lineEdit_slaveNad->text());
-    mp_setting->setValue("enableLinPadding",ui->checkBox_linPadding->isChecked());
+//    QStringList linID{m_linResponseDataHash.keys()};
+//    mp_setting->setValue("m_linResponseDataHashID",linID);
+//    QStringList linData{m_linResponseDataHash.values()};
+//    mp_setting->setValue("m_linResponseDataHashData",linData);
+//    mp_setting->setValue("linPadding",ui->lineEdit_linPadding->text());
+//    mp_setting->setValue("linSTmin",ui->lineEdit_linSTmin->text());
+//    mp_setting->setValue("slaveNad",ui->lineEdit_slaveNad->text());
+//    mp_setting->setValue("enableLinPadding",ui->checkBox_linPadding->isChecked());
 
-    //ip
-    QStringList ipID{m_ipResponseDataHash.keys()};
-    mp_setting->setValue("m_ipResponseDataHashID",ipID);
-    QStringList ipData{m_ipResponseDataHash.values()};
-    mp_setting->setValue("m_ipResponseDataHashData",ipData);
+//    //ip
+//    QStringList ipID{m_ipResponseDataHash.keys()};
+//    mp_setting->setValue("m_ipResponseDataHashID",ipID);
+//    QStringList ipData{m_ipResponseDataHash.values()};
+//    mp_setting->setValue("m_ipResponseDataHashData",ipData);
 }
 
 void EcuWidget::initDevice()
@@ -294,6 +397,7 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
     //sabug<<"byteArray:"<<byteArray.toHex();
+    sabug<<"linstr:"<<byteArray.toHex();
     onGetNewLinDiagData(byteArray.toHex());
 }
 
@@ -360,8 +464,8 @@ void EcuWidget::sendLinResponseData(const QString &resp)
     sainfo<<"wbSendDoLinData:"<<ret;
     if(ret==SUCCESS)
     {
-        ui->textBrowser_linData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
-        ui->textBrowser_linData->update();
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
+        ui->textBrowser_canData->update();
     }
 }
 
@@ -468,79 +572,103 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
 
 void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 {
-//    ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
 
-//    QString defaultRequestDada{tr("1001")};
-//    auto column0item{new QTableWidgetItem{defaultRequestDada}};
-//    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
-//    QString defaultResponseDada{tr("2233")};
-//    auto column1item{new QTableWidgetItem{defaultResponseDada}};
-//    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,1,column1item);
+//    int newrowcount=ui->tableWidget_canData->rowCount();
+    ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
+    auto data=new ResponseTableData;
+    ResponseDataList.append(data);
 
-//    auto selectFileBtn{new QPushButton{tr("打开文件")}};
-//    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
-//    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
-    int newRow = ui->tableWidget_canData->rowCount();
-        ui->tableWidget_canData->insertRow(newRow); // 在表格末尾插入新行
-
-        // 创建一个QWidget作为单元格的容器
-        QWidget *cellWidget = new QWidget;
-        QHBoxLayout *layout = new QHBoxLayout(cellWidget);
-
-        // 创建复选框
-        QCheckBox *checkBox = new QCheckBox;
-        layout->addWidget(checkBox); // 将复选框添加到布局中
-
-        // 创建文本标签用于显示QTableWidgetItem的文本
-        QString defaultRequestData = tr("1001");
-        QLineEdit *lineEdit = new QLineEdit(defaultRequestData);
-        lineEdit->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-        layout->addWidget(lineEdit);
-        // 设置布局的属性
-        layout->setSpacing(0);
-        layout->setContentsMargins(0, 0, 0, 0);
-        cellWidget->setLayout(layout);
-
-        // 将容器QWidget设置到第一列的单元格
-        ui->tableWidget_canData->setCellWidget(newRow, 0, cellWidget);
-
-//        // 连接复选框的clicked信号
-//        connect(checkBox, &QCheckBox::clicked, this, [this, newRow, checkBox](bool checked) {
-//            // 根据复选框的状态启用或禁用行中的其他单元格
-//            for (int column = 1; column < ui->tableWidget_canData->columnCount(); ++column) {
-//                QTableWidgetItem *item = ui->tableWidget_canData->item(newRow, column);
-//                if (item) {
-//                    item->setFlags(checked ? item->flags() | Qt::ItemIsEnabled : item->flags() & ~Qt::ItemIsEnabled);
-//                }
-//            }
-//        });
-
-        // 为第二列设置默认的响应数据
-        QString defaultResponseData = tr("2233");
-        auto column1item = new QTableWidgetItem(defaultResponseData);
-        ui->tableWidget_canData->setItem(newRow, 1, column1item);
-
-        // 为第三列创建打开文件按钮
-        auto selectFileBtn = new QPushButton(tr("打开文件"));
-        connect(selectFileBtn, &QPushButton::clicked, this, &EcuWidget::onLoadResponseFromFile);
-        ui->tableWidget_canData->setCellWidget(newRow, 2, selectFileBtn);
-}
-
-void EcuWidget::on_pushButton_addNewLinResponse_clicked()
-{
-    ui->tableWidget_linData->insertRow(ui->tableWidget_linData->rowCount());
-
-    QString defaultRequestDada{tr("1001")};
-    auto column0item{new QTableWidgetItem{defaultRequestDada}};
-    ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,0,column0item);
-    QString defaultResponseDada{tr("2233")};
-    auto column1item{new QTableWidgetItem{defaultResponseDada}};
-    ui->tableWidget_linData->setItem(ui->tableWidget_linData->rowCount()-1,1,column1item);
+    auto column0item{new QTableWidgetItem{data->request}};
+    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
+    auto column1item{new QTableWidgetItem{data->Resonse}};
+    ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,1,column1item);
 
     auto selectFileBtn{new QPushButton{tr("打开文件")}};
-    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadLinResponseFromFile);
-    ui->tableWidget_linData->setCellWidget(ui->tableWidget_linData->rowCount()-1,2,selectFileBtn);
+    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
+    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,2,selectFileBtn);
+
+    QCheckBox *checkBox = new QCheckBox;
+    checkBox->setChecked(data->isEnable);
+    // 创建一个QWidget作为单元格的容器，并设置布局
+    QWidget *checkBoxContainer = new QWidget();
+    QHBoxLayout *checkBoxLayout = new QHBoxLayout(checkBoxContainer);
+    checkBoxLayout->addWidget(checkBox);
+    checkBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
+    checkBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
+    checkBoxLayout->setSpacing(0); // 移除布局中的控件间距
+
+    checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
+    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 3, checkBoxContainer);
+
+//    rowRequestMap[newrowcount]=ui->tableWidget_canData->item(newrowcount,0)->text();
+////    sabug<<"这样村没存上去rowRequestMap:？"<<rowRequestMap;
+////        rowRequestMap[newrowcount]=" ";
+//        rowCheckStateMap[rowRequestMap[newrowcount]] = true;
+//        sabug<<"难道说没有给新的添加上rowCheckStateMap:？"<<rowCheckStateMap;
+
+    connect(checkBox, &QCheckBox::clicked, this, [=](){
+            bool isChecked = checkBox->isChecked();
+            data->isEnable=isChecked;
+            column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
+            column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+            selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
+            column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
+            column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+
+//            // 遍历行中的所有单元格并更新状态
+//            for (int column = 0; column < ui->tableWidget_canData->columnCount(); ++column)
+//            {
+//                QTableWidgetItem *item = ui->tableWidget_canData->item(newrowcount, column);
+//                if (item)
+//                {
+//                    // 如果复选框未选中，禁用单元格并设置为灰色文本
+//                    item->setFlags(isChecked ? item->flags() | Qt::ItemIsEnabled : item->flags() & ~Qt::ItemIsEnabled);
+//                    item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+//                }
+
+//            }
+
+//           selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
+
+
+//           if (clickedCheckBox) {
+//               bool isChecked = clickedCheckBox->isChecked();
+
+//               // 遍历 QTableWidget 的所有行来找到复选框所在的行
+//               for (int row = 0; row < ui->tableWidget_canData->rowCount(); ++row)
+//               {
+//                   for (int column = 0; column < ui->tableWidget_canData->columnCount(); ++column)
+//                   {
+//                       QWidget *cellWidget = ui->tableWidget_canData->cellWidget(row, column);
+//                       if (cellWidget == clickedCheckBox->parentWidget())
+//                       {
+//                           // 找到复选框所在的行，更新该行的状态
+//                           for (int col = 0; col < ui->tableWidget_canData->columnCount(); ++col)
+//                           {
+//                               QTableWidgetItem *item = ui->tableWidget_canData->item(row, col);
+//                               if (item)
+//                               {
+//                                   item->setFlags(isChecked ? item->flags() | Qt::ItemIsEnabled : item->flags() & ~Qt::ItemIsEnabled);
+//                                   item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+//                               }
+//                           }
+//                           break; // 找到行后，退出列循环
+//                       }
+//                   }
+//                   // 一旦找到行，不需要继续检查其他行
+//                   if (clickedCheckBox->parentWidget() == ui->tableWidget_canData->cellWidget(row, 0))
+//                   {
+//                       break;
+//                   }
+//               }
+//           }
+
+        });
+
+
 }
+
+
 
 void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &pos)
 {
@@ -553,8 +681,12 @@ void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &
     auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_canData}};
     menu.addAction(removeItemAction);
     connect(removeItemAction,&QAction::triggered,[&](){
+        QString key=ui->tableWidget_canData->item(item->row(),0)->text();
+        sabug<<"看看key多少?"<<key;
+        sabug<<"row:"<<item->row();
+        ResponseDataList.removeAt(item->row());
         ui->tableWidget_canData->removeRow(item->row());
-        on_tableWidget_canData_cellChanged(0,0);});
+    });
 
     auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_canData}};
     menu.addAction(editItemAction);
@@ -565,68 +697,41 @@ void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &
     menu.exec(QCursor::pos());
 }
 
-void EcuWidget::on_tableWidget_linData_customContextMenuRequested(const QPoint &pos)
-{
-    auto item{ui->tableWidget_linData->itemAt(pos)};
-    if(item==nullptr)
-    {
-        return;
-    }
-    QMenu menu{ui->tableWidget_linData};
-    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_linData}};
-    menu.addAction(removeItemAction);
-    connect(removeItemAction,&QAction::triggered,[&](){
-        ui->tableWidget_linData->removeRow(item->row());
-        on_tableWidget_linData_cellChanged(0,0);});
-
-    auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_linData}};
-    menu.addAction(editItemAction);
-    connect(editItemAction,&QAction::triggered,[&](){
-        on_tableWidget_linData_cellDoubleClicke(item->row(),item->column());
-    });
-
-    menu.exec(QCursor::pos());
-}
 
 void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
 {
     Q_UNUSED(row);
     Q_UNUSED(column);
-    m_responseDataHash.clear();
-    for(int i{0};i<ui->tableWidget_canData->rowCount();++i)
+
+    auto item=ui->tableWidget_canData->item(row,column);
+    if(!item)
+        return;
+    switch (column) {
+    case 0:
+        ResponseDataList.at(row)->request=item->text();
+
+        break;
+    case 1:
+        ResponseDataList.at(row)->Resonse=item->text();
+
+        break;
+    case 3:
     {
-        if((ui->tableWidget_canData->item(i,0)==nullptr)||(ui->tableWidget_canData->item(i,1)==nullptr))
-            continue;
-        auto item0{ui->tableWidget_canData->item(i,0)->text()};
-        auto item1{ui->tableWidget_canData->item(i,1)->text()};
-        item0.remove(' ');
-        item0.remove(' ');
-        if(item0.isEmpty()||item1.isEmpty())
-            continue;
-        m_responseDataHash[item0]=item1;
+        QWidget *cellWidget = ui->tableWidget_canData->cellWidget(row, 3); // 获取第4列的控件
+        QCheckBox* box=cellWidget->findChild<QCheckBox*>();
+        if(box)
+        ResponseDataList.at(row)->isEnable=box->checkState();
     }
-    ////sabug<<m_responseDataHash;
+
+        break;
+    default:
+        break;
+    }
 }
 
-void EcuWidget::on_tableWidget_linData_cellChanged(int row, int column)
-{
-    Q_UNUSED(row);
-    Q_UNUSED(column);
-    m_linResponseDataHash.clear();
-    for(int i{0};i<ui->tableWidget_linData->rowCount();++i)
-    {
-        if((ui->tableWidget_linData->item(i,0)==nullptr)||(ui->tableWidget_linData->item(i,1)==nullptr))
-            continue;
-        auto item0{ui->tableWidget_linData->item(i,0)->text()};
-        auto item1{ui->tableWidget_linData->item(i,1)->text()};
-        item0.remove(' ');
-        item0.remove(' ');
-        if(item0.isEmpty()||item1.isEmpty())
-            continue;
-        m_linResponseDataHash[item0]=item1;
-    }
-    ////sabug<<m_linResponseDataHash;
-}
+
+
+
 
 void EcuWidget::on_pushButton_clearRecv_clicked()
 {
@@ -654,26 +759,7 @@ void EcuWidget::onLoadResponseFromFile()
     ui->tableWidget_canData->item(curRow,1)->setText(fileContent);
 }
 
-void EcuWidget::onLoadLinResponseFromFile()
-{
-    auto curRow{ui->tableWidget_linData->currentRow()};
-    auto filePath{QFileDialog::getOpenFileName(this,tr("Select LIN response file."),QDir::currentPath())};
-    if(filePath.isEmpty())
-        return;
-    QFileInfo info{filePath};
-    QDir::setCurrent(info.path());
 
-    QFile responseFile{filePath};
-    if(!responseFile.open(QIODevice::ReadOnly))
-    {
-        QMessageBox::warning(this,tr("Warning!"),tr("Open file %1 failed！！！").arg(info.fileName()));
-    }
-
-    QString fileContent{responseFile.readAll()};
-    responseFile.close();
-    fileContent.remove("\r\n");
-    ui->tableWidget_linData->item(curRow,1)->setText(fileContent);
-}
 
 void EcuWidget::on_tableWidget_canData_cellDoubleClicke(int row, int column)
 {
@@ -692,22 +778,6 @@ void EcuWidget::on_tableWidget_canData_cellDoubleClicke(int row, int column)
 
 }
 
-void EcuWidget::on_tableWidget_linData_cellDoubleClicke(int row, int column)
-{
-    if(mp_cellEdtorDialog==nullptr)
-    {
-        sawarn<<"dialog null.";
-        return;
-    }
-    mp_cellEdtorDialog->setContent(ui->tableWidget_linData->item(row,column)->text());
-    mp_cellEdtorDialog->setWindowTitle(tr("Cell(%1:%2)").arg(row).arg(column));
-    auto ret{mp_cellEdtorDialog->exec()};
-    if(ret==QDialog::Accepted)
-    {
-        ui->tableWidget_linData->item(row,column)->setText(mp_cellEdtorDialog->getContent());
-    }
-
-}
 
 void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 {
@@ -911,7 +981,7 @@ void EcuWidget::setCanfdBaudrate()
         if(ok)
         {
             baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
-            sainfo<<"东看看："<<baudrate;
+
         }
     }
     else if(fdbaudrateText.endsWith("M",Qt::CaseInsensitive))
@@ -925,7 +995,7 @@ void EcuWidget::setCanfdBaudrate()
             if(ok)
             {
                 baudrate=static_cast<wb_uint64_t>(baseBaudrate1*1000000);
-                sainfo<<"中看看："<<baudrate;
+
             }
         }
         else
@@ -934,7 +1004,7 @@ void EcuWidget::setCanfdBaudrate()
             if(ok)
             {
                 baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
-                sainfo<<"西看看："<<baudrate;
+
             }
         }
     }
@@ -962,7 +1032,6 @@ void EcuWidget::setLinBaudrate()
             {
                 sainfo<<"baseBaudrate:"<<baseBaudrate;
                 baudrate=static_cast<wb_uint16_t>(baseBaudrate*1000);
-                sainfo<<"大概看看："<<baudrate;
             }
             else
             {
@@ -1128,25 +1197,11 @@ QStringList EcuWidget::getAvailableIP()
     return ipv4Andipv6;
 }
 
-void EcuWidget::on_tableWidget_ipData_cellDoubleClicke(int row, int column)
-{
-    if(mp_cellEdtorDialog==nullptr)
-    {
-        sawarn<<"dialog null.";
-        return;
-    }
-    mp_cellEdtorDialog->setContent(ui->tableWidget_ipData->item(row,column)->text());
-    mp_cellEdtorDialog->setWindowTitle(tr("Cell(%1:%2)").arg(row).arg(column));
-    auto ret{mp_cellEdtorDialog->exec()};
-    if(ret==QDialog::Accepted)
-    {
-        ui->tableWidget_ipData->item(row,column)->setText(mp_cellEdtorDialog->getContent());
-    }
-}
+
 
 void EcuWidget::on_pushButton_clearLinRecv_clicked()
 {
-    ui->textBrowser_linData->clear();
+    ui->textBrowser_canData->clear();
 }
 
 void EcuWidget::on_pushButton_linApply_clicked()
@@ -1187,39 +1242,19 @@ void EcuWidget::on_CanfdcheckboxClicked()
     }
 }
 
-void EcuWidget::onLoadIpResponseFromFile()
-{
-    auto curRow{ui->tableWidget_ipData->currentRow()};
-    auto filePath{QFileDialog::getOpenFileName(this,tr("Select IP response file."),QDir::currentPath())};
-    if(filePath.isEmpty())
-        return;
-    QFileInfo info{filePath};
-    QDir::setCurrent(info.path());
-
-    QFile responseFile{filePath};
-    if(!responseFile.open(QIODevice::ReadOnly))
-    {
-        QMessageBox::warning(this,tr("Warning!"),tr("Open file %1 failed！！！").arg(info.fileName()));
-    }
-
-    QString fileContent{responseFile.readAll()};
-    responseFile.close();
-    fileContent.remove("\r\n");
-    ui->tableWidget_ipData->item(curRow,1)->setText(fileContent);
-}
 
 
 void EcuWidget::onUdpReadyRead()
 {
     auto datagram{m_udpSocket.receiveDatagram(10*1024)};
     auto data{datagram.data()};
-    ++m_ipMessageCount;
-    if(m_ipMessageCount>MAX_LOG_COUNT)
+    ++m_canMessageCount;
+    if(m_canMessageCount>MAX_LOG_COUNT)
     {
-        m_ipMessageCount=0;
-        ui->textBrowser_ipData->clear();
+        m_canMessageCount=0;
+        ui->textBrowser_canData->clear();
     }
-    ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
+    ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     auto&& senderIP{datagram.senderAddress()};
     auto&& senderPort{datagram.senderPort()};
 
@@ -1230,7 +1265,7 @@ void EcuWidget::onUdpReadyRead()
         auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
         if(sendNum==formatErrorArray.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
         }
         sawarn<<"Frame length wrong.";
         return;
@@ -1242,7 +1277,7 @@ void EcuWidget::onUdpReadyRead()
         auto sendNum{m_udpSocket.writeDatagram(formatErrorArray,senderIP,senderPort)};
         if(sendNum==formatErrorArray.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+formatErrorArray.toHex(' ')+'\n');
         }
         sawarn<<"Wrong protocol header.";
         return;
@@ -1258,7 +1293,7 @@ void EcuWidget::onUdpReadyRead()
         auto sendNum{m_udpSocket.writeDatagram(unknowFrameTypeArray,senderIP,senderPort)};
         if(sendNum==unknowFrameTypeArray.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+unknowFrameTypeArray.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+unknowFrameTypeArray.toHex(' ')+'\n');
         }
         sawarn<<"unknow frame type.";
         return ;
@@ -1292,7 +1327,7 @@ void EcuWidget::onUdpReadyRead()
             auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
             if(sendNum==respArray.length())
             {
-                ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+                ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
             }
             break;
         }
@@ -1303,7 +1338,7 @@ void EcuWidget::onUdpReadyRead()
             auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
             if(sendNum==respArray.length())
             {
-                ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
+                ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
             }
             break;
         }
@@ -1323,20 +1358,20 @@ void EcuWidget::onUdpReadyRead()
     auto sendNum{m_udpSocket.writeDatagram(response,datagram.senderAddress(),datagram.senderPort())};
     if(sendNum==response.length())
     {
-        ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
     }
 }
 
 void EcuWidget::onTcpReadyRead()
 {
     auto data{m_tcpSocket->readAll()};
-    ++m_ipMessageCount;
-    if(m_ipMessageCount>MAX_LOG_COUNT)
+    ++m_canMessageCount;
+    if(m_canMessageCount>MAX_LOG_COUNT)
     {
-        m_ipMessageCount=0;
-        ui->textBrowser_ipData->clear();
+        m_canMessageCount=0;
+        ui->textBrowser_canData->clear();
     }
-    ui->textBrowser_ipData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
+    ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     //    if(!isHeaderRight(data))
     //    {
     //        sawarn<<"Ivalid header.";
@@ -1409,7 +1444,7 @@ void EcuWidget::activateResponse(const QByteArray& frame)
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
         m_tcpSocket->disconnectFromHost();
     }
@@ -1419,7 +1454,7 @@ void EcuWidget::activateResponse(const QByteArray& frame)
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
 }
@@ -1460,7 +1495,7 @@ void EcuWidget::onlineResponse(const QByteArray& frame)
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
         m_tcpSocket->disconnectFromHost();
     }
@@ -1471,7 +1506,7 @@ void EcuWidget::onlineResponse(const QByteArray& frame)
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
 }
@@ -1522,7 +1557,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         m_tcpSocket->flush();
         if(sendNum==response.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' '));
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' '));
         }
         auto response0{QByteArray::fromHex("02fd8002")};
         auto userDataStr0{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+m_ipResponseDataHash[diagnosticID]};
@@ -1534,7 +1569,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         m_tcpSocket->flush();
         if(sendNum0==response0.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response0.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response0.toHex(' ')+'\n');
         }
     }
     else
@@ -1548,7 +1583,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         auto sendNum{m_tcpSocket->write(response)};
         if(sendNum==response.length())
         {
-            ui->textBrowser_ipData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
     }
     //sabug<<"m_tcpSocket->peerAddress():"<<m_tcpSocket->peerAddress();
@@ -1564,46 +1599,9 @@ void EcuWidget::onNewConnection()
     ////sabug<<"new connection";
 }
 
-void EcuWidget::on_tableWidget_ipData_cellChanged(int row, int column)
-{
-    Q_UNUSED(row);
-    Q_UNUSED(column);
-    m_ipResponseDataHash.clear();
-    for(int i{0};i<ui->tableWidget_ipData->rowCount();++i)
-    {
-        if((ui->tableWidget_ipData->item(i,0)==nullptr)||(ui->tableWidget_ipData->item(i,1)==nullptr))
-            continue;
-        auto item0{ui->tableWidget_ipData->item(i,0)->text()};
-        auto item1{ui->tableWidget_ipData->item(i,1)->text()};
-        item0.remove(' ');
-        item0.remove(' ');
-        if(item0.isEmpty()||item1.isEmpty())
-            continue;
-        m_ipResponseDataHash[item0]=item1;
-    }
-}
 
-void EcuWidget::on_tableWidget_ipData_customContextMenuRequested(const QPoint &pos)
-{
-    auto item{ui->tableWidget_ipData->itemAt(pos)};
-    if(item==nullptr)
-    {
-        return;
-    }
-    QMenu menu{ui->tableWidget_ipData};
-    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_ipData}};
-    menu.addAction(removeItemAction);
-    connect(removeItemAction,&QAction::triggered,[&](){
-        ui->tableWidget_ipData->removeRow(item->row());
-        on_tableWidget_ipData_cellChanged(0,0);});
 
-    auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_ipData}};
-    menu.addAction(editItemAction);
-    connect(editItemAction,&QAction::triggered,[&](){
-        on_tableWidget_ipData_cellDoubleClicke(item->row(),item->column());
-    });
-    menu.exec(QCursor::pos());
-}
+
 
 bool EcuWidget::isHeaderRight(const QByteArray &data)
 {
@@ -1695,25 +1693,11 @@ bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
 
 }
 
-void EcuWidget::on_pushButton_addNewIpResponse_clicked()
-{
-    ui->tableWidget_ipData->insertRow(ui->tableWidget_ipData->rowCount());
 
-    QString defaultRequestDada{tr("1001")};
-    auto column0item{new QTableWidgetItem{defaultRequestDada}};
-    ui->tableWidget_ipData->setItem(ui->tableWidget_ipData->rowCount()-1,0,column0item);
-    QString defaultResponseDada{tr("2233")};
-    auto column1item{new QTableWidgetItem{defaultResponseDada}};
-    ui->tableWidget_ipData->setItem(ui->tableWidget_ipData->rowCount()-1,1,column1item);
-
-    auto selectFileBtn{new QPushButton{tr("打开文件")}};
-    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadIpResponseFromFile);
-    ui->tableWidget_ipData->setCellWidget(ui->tableWidget_ipData->rowCount()-1,2,selectFileBtn);
-}
 
 void EcuWidget::on_pushButton_clearIpRecv_clicked()
 {
-    ui->textBrowser_ipData->clear();
+    ui->textBrowser_canData->clear();
 }
 
 void EcuWidget::on_pushButton_listen_clicked(bool checked)
@@ -1796,5 +1780,6 @@ void EcuWidget::on_lineEdit_gid_editingFinished()
         QMessageBox::information(this,tr("GID information"),tr("GID too Short!!!"));
     }
 }
+
 
 

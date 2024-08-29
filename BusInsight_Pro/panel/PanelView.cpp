@@ -269,6 +269,7 @@ void PanelView::processCachedData()
     // 遍历 m_moduleList
     for (PanelWidgetBase* item : m_moduleList)
     {
+        //对mdiaplayer组件的特殊处理
         if(item->getItemType() == ItemType::MediaPlayer)
         {
             Player* mediaPlayer = dynamic_cast<Player*>(item);
@@ -385,6 +386,8 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         auto sig = network->findSignalByName(sigName);
         if(!sig) return;
 
+        //由于参数sigvalue是string类型，建议保留此处的转化
+        //当sigvalue是[value]+description时也可以进行处理
         bool ok;
         double value = sigValue.toDouble(&ok);
         double rawValue = 0;
@@ -420,6 +423,8 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         if(!sig)
              return;
 
+        //由于参数sigvalue是string类型，建议保留此处的转化
+        //当sigvalue是[value]+description时也可以进行处理
         bool ok;
         double value = sigValue.toDouble(&ok);
         double rawValue = 0;
@@ -474,6 +479,7 @@ void PanelView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
     }
 }
 
+//组件信号的绑定
 void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &signalName)
 {
     if(!m_signal.contains(chnName))
@@ -486,6 +492,7 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
         m_signal[chnName].insert(id,QList<QString>());
         if(m_type == msgType::canMsg)
         {
+            //在can发送类中添加绑定的该帧消息
             m_configWidget->addMessage(chnName,id);
         }
         else if(m_type == msgType::FlexMsg)
@@ -503,12 +510,15 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
                     return;
             }
 
+            //在Flexray发送类中添加绑定的该帧消息
             m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
         }
     }
     m_signal[chnName][id].append(signalName);
 }
 
+//删除绑定的信号
+//每当panelWidgetBase中绑定新的信号时，会将原来绑定的信号删除
 void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString &signalName)
 {
     if (m_signal.contains(chnName))
@@ -557,6 +567,7 @@ void PanelView::StartSendData(bool mode)
     }
 }
 
+//向绑定bscore即python脚本指定的组件注册回调函数,可以让py进行数据处理
 void PanelView::regisetPanelFuc(const QString &fucName, const QString &para, const QString &moduleName)
 {
     //  para: "panel名" ，moduleName: "组件名"
@@ -588,6 +599,7 @@ const QList<PanelWidgetBase *>& PanelView::getAllModule() const
     return m_moduleList;
 }
 
+//开始发送数据
 void PanelView::startTimer(bool enable)
 {
     if(enable)
@@ -599,6 +611,7 @@ void PanelView::startTimer(bool enable)
 
         for (PanelWidgetBase* item : m_moduleList)
         {
+            //若有clock组件,则对clock组件进行特殊处理,延迟开始延迟关闭或计时等功能
             if(item->getItemType() == ItemType::Clock)
             {
                 Clock* clockItem = dynamic_cast<Clock*>(item);
@@ -654,6 +667,7 @@ void PanelView::startTimer(bool enable)
     }
 }
 
+//penel收发数据可视化
 void PanelView::showDataSending(bool state)
 {
     if(state)
@@ -824,17 +838,20 @@ void PanelView::paintEvent(QPaintEvent *event)
     }
 }
 
+//设置panel是使用can收发消息还是使用flexray收发消息
 void PanelView::setMsgtype(msgType type)
 {
     m_type = type;
     if(m_type == msgType::canMsg)
     {
+        //初始化can收发消息类
         m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
         m_configWidget->hide();
         m_configWidget->hideSomeAction();
         m_configWidget->panelDisbale();
     }else if(m_type == msgType::FlexMsg)
     {
+        //初始化flexray收发消息类
         m_FlexconfigWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,"FlexRay-1"),m_flexPeriodicMessages,false,this);
         m_FlexconfigWidget->hide();
         m_FlexconfigWidget->hideSomeAction();
@@ -872,6 +889,7 @@ void PanelView::setModuleZValue(PanelWidgetBase *module)
     module->setZValue(maxZValue+1);
 }
 
+//在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。
 void PanelView::initConnect(PanelWidgetBase *widget)
 {
     if (!m_moduleList.contains(widget))
@@ -882,6 +900,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
     //设置Msg是CAN或者Flexray类型
     widget->setMsgTYpe(m_type);
 
+    //删除组件时，删除其绑定的相应的信号
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
     {
         if(item->getComType() == component::SendData)

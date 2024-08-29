@@ -38,8 +38,10 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
 {
     loadWorkArea();
     loadChannlWindow();
+
     loadMappingWindow();
     loadDatabaseWindow(path);
+
     loadHardwareWindow();
     loadTraceWinow();
     loadGraphicWindow();

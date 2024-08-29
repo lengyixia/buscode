@@ -21,7 +21,8 @@ HEADERS += \
     publicheader/typedef.h \
     publicheader/zlgcan.h
 
-
+INCLUDEPATH += $$PWD/../wizbuslib/publicheader
+DEPENDPATH += $$PWD/../wizbuslib/publicheader
 
 INCLUDEPATH += $$PWD/publicheader
 DEPENDPATH += $$PWD/publicheader
@@ -29,9 +30,12 @@ DEPENDPATH += $$PWD/publicheader
 INCLUDEPATH += $$PWD/private
 DEPENDPATH += $$PWD/private
 
-INCLUDEPATH += $$PWD/../wizbuslib/publicheader
+#INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 
 include($$PWD/../common.pri)
 
 LIBS += -L$$lib_out_dir \
         -lwizbus_lib    \
+
+#win32: LIBS += -L$$PWD/../../make-out/x64/debug/bin/ -lwizbus_lib
+win32: LIBS += -L$$APP_LIB_PATH/ -lwizbus_lib

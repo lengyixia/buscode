@@ -29,8 +29,12 @@ class PanelWidgetBase: public QFrame
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase(){}
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:设置组件的消息类型(can/flexray)
     void setMsgTYpe(msgType type) {m_Msgtype = type;}
     msgType getMsgType() const{return m_Msgtype;}
+
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
@@ -43,17 +47,24 @@ public:
     bool operator==(const PanelWidgetBase &item);
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
-    ItemType getItemType(){return m_ItemType;}
-    component getComType(){return m_type;}
+    ItemType getItemType(){return m_ItemType;}  //组件具体类型（led，tarck bar...）
+    component getComType(){return m_type;}      //组件类型（发送组件，显示组件）
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:panelwiew接收总线数据，找到本组件绑定的信号后，通过
+    /// 该借口进行数值的更新，其中包含py脚本的处理
     void recvSignalValue(const SigValueInfo &signal,const QString &signalName="");
+
     virtual void decreaseModuleCount(const int &subtrahend){Q_UNUSED(subtrahend);}
 
-    //注册回调函数
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:注册python回调函数
     QString getSapyFucName(){return SapyfuncName;}
     void registerSapyFuc(QString funcName){isRegisterFuc = true;
                 SapyfuncName = funcName;}
     void deleteSapyFuc(){isRegisterFuc = false;
                 SapyfuncName = "";}
+
     int zValue()const {return m_zValue;}
     void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
@@ -68,10 +79,16 @@ public slots:
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:信号选择接口
     void openPanelSiganelSelect();
 
 private slots:
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:派生类组件可通过次信号快速刷新组件属性编辑窗口
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());}
+
     virtual void colorChanged(const QString &, const QColor &){}
 
 private:
@@ -100,6 +117,7 @@ private:
     QPoint m_mousePoint{0,0};//鼠标当前位置点
     int m_zValue{0};
     void setFrameWidth(int width);
+
     //sapy回调函数注册
     bool isRegisterFuc = false;
     QString SapyfuncName = "";
@@ -129,11 +147,11 @@ protected:
     bool event(QEvent *e) override;
 
 signals:
-    void sigRemoveItem(PanelWidgetBase* item);
-    void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
-    void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item);
-    void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
-    void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName);
+    void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
+    void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue); //发送组件修改值发出的信号
+    void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item); //组件绑定信号
+    void sigSendBand(const QString &chnName,quint32 id,const QString &signalName); //解除绑定信号
+    void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName); //每当panelWidgetBase中绑定新的信号时，会将原来绑定的信号删除
 
     //clock组件使用的信号
     void StartSendData(bool);

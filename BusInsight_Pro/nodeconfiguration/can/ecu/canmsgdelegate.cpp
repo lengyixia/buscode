@@ -10,6 +10,9 @@
 static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");
 static QStringList FdDataLengthList = QString("0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64").split(",");
 
+static QString CANStdFormat = QString("^(0x[1-7][0-9A-Fa-f]{0,2}|0x[0-9A-Fa-f]{1,2}|[1-7][0-9A-Fa-f]{0,2}|[0-9A-Fa-f]{1,2})$");
+static QString CANFdFormat = QString("^(0x([1][0-9A-Fa-f]{0,7}|[0-9A-Fa-f]{1,8})|[1][0-9A-Fa-f]{0,8}|[0-9A-Fa-f]{1,8})$");
+
 CanMsgDelegate::CanMsgDelegate(QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn, QObject *parent)
     : QStyledItemDelegate(parent)
     , m_periodicMessages(periodicMessages)
@@ -26,7 +29,12 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         case CanMsgColumn::Name:
         case CanMsgColumn::Id:
         {
-            editor = new QLineEdit(parent);
+            QLineEdit *lineEdit = new QLineEdit(parent);
+            QString format = index.sibling(index.row(),static_cast<int>(CanMsgColumn::Format)).data().toString();
+            QRegularExpression regex(format == "CAN STD" ? CANStdFormat : CANFdFormat);
+            QRegularExpressionValidator *validator = new QRegularExpressionValidator(regex, lineEdit);
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
             break;
         }
         case CanMsgColumn::Channel:

@@ -28,7 +28,12 @@ public:
     void setTextColor(const QColor &color) override;
     ~Clock();
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:clock组件三种模式，分别为只显示系统时间模式，计时器模式，延迟开始或延迟结束模式
     ClockType getType(){return clockType;}
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:clock控制发送或结束类型
     TimingType getTimingType() {return tmType;}
 
    int getmode() const;
@@ -36,10 +41,11 @@ public:
 
    void stratTimerCount(bool state);
    void timerStart(int interval);  //计时器功能
+
    void timerStop();
    void timedelayStart();  //延迟开始结束功能
-   void cleanupTimers();
 
+   void cleanupTimers();
 
    int getDelayStartTime() const;
    int getTimeFormat() const;
