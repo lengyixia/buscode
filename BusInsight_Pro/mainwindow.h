@@ -183,6 +183,7 @@ private slots:
 
 
 
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

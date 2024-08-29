@@ -204,6 +204,7 @@ private slots:
 
 //    void on_checkBox_6_stateChanged(int arg1);
 
+
 signals:
     void deviceNumChanged(const QString  names);
 private:
