@@ -56,8 +56,7 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
     {
         if(!ifMessageMatchFilter(data))
             return FilterNotMatch;
-        if(!ifPortListened(portName))
-            return NotListend;
+
         if(callBackFunction!=nullptr)
         {
             PRxMsg msg(new RxDataMessage);
@@ -97,6 +96,10 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
             callBackFunction(std::move(msg));
             return RecvSuccess;
         }
+        /// @date: 2024.08.28 change by mahg
+        /// @brief:从函数指针前移动到后面，注册了接收函数，不需要启用enable，也能收到
+        if(!ifPortListened(portName))
+            return NotListend;
         PPortNameData dt(std::make_shared<PortNameData>(portName,data));
         DeviceRawData.enqueue(std::move(dt));
         checkRxBufferSize();
@@ -106,8 +109,7 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
     //非flexray数据
     if(!ifMessageMatchFilter(data))
         return FilterNotMatch;
-    if(!ifPortListened(portName))
-        return NotListend;
+
     if(callBackFunction!=nullptr)
     {
         PRxMsg msg(new RxDataMessage);
@@ -128,6 +130,10 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
         callBackFunction(std::move(msg));
         return RecvSuccess;
     }
+    /// @date: 2024.08.28 change by mahg
+    /// @brief:从函数指针前移动到后面，注册了接收函数，不需要启用enable，也能收到
+    if(!ifPortListened(portName))
+        return NotListend;
     PPortNameData dt(std::make_shared<PortNameData>(portName,data));
     DeviceRawData.enqueue(std::move(dt));
     checkRxBufferSize();

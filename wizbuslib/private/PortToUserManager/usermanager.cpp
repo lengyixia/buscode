@@ -235,13 +235,13 @@ void UserManager::messageFromDev(SMessage mess)
                     std::shared_lock<std::shared_mutex> lock(portMutex);
                     if(userPortMap.find(name)!=userPortMap.end())
                         result=userPortMap[name].second->recvDataMessage(mess,name);
+                    //当端口设置了filter时，不符合filter的，handle也收不到
                     if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
                     {
                         for(auto& handle:RecvHandleMap)
                             handle.first->recvDataMessage(mess,name);
                     }
                 }
-
             }
 
             break;

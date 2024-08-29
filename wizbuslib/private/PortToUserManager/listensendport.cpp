@@ -34,7 +34,14 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message)
     TxDataArray tx=std::make_shared<wbByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
+
     int ret=CommInstance->addDataToTxList(tx);
+    /// @date: 2024.08.26 change by mahg
+    /// @brief:每次发送时把接收区删除，防止数据错位
+    std::vector<PPortNameData> throwaway;
+    throwaway.resize(1000);
+    clearDiagnoseDataBufer(throwaway);
+    //------------------
     if(ret==SUCCESS)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
@@ -42,6 +49,7 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message)
         diagnoseCv.wait_for(lck,std::chrono::milliseconds(1000));
         return sendDiagnoseRet.load(std::memory_order_acquire);
     }
+
     return ret;
 }
 
