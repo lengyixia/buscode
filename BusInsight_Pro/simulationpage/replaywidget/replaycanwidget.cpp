@@ -7,7 +7,7 @@
 #include "appmessagebox.h"
 #include "databasemanager.h"
 #include "nodedisplaydialog.h"
-
+#include "lasaLog.h"
 #include <QDebug>
 #include <QComboBox>
 #include <QStandardItemModel>
@@ -48,7 +48,7 @@ void ReplayCanWidget::init()
     m_isInit = true;
 }
 
-void ReplayCanWidget::initTableWidget(QTableWidget *w, int row, const QString &prefix, QList<QComboBox *> &cbList)
+void ReplayCanWidget::initTableWidget(QTableWidget *w, int row, const QString &prefix,QList<QLineEdit*> &edList, QList<QComboBox *> &cbList)
 {
     w->setColumnWidth(0,150);
     w->setColumnWidth(1,150);
@@ -61,12 +61,13 @@ void ReplayCanWidget::initTableWidget(QTableWidget *w, int row, const QString &p
     sourceItem->setFlags(Qt::ItemIsEnabled);
     w->setItem(0,0,sourceItem);
 
+
     QComboBox *targetCmb = new QComboBox(this);
     w->setCellWidget(0,1,targetCmb);
-    cbList.push_back(targetCmb);
+//    cbList.push_back(targetCmb);
 }
 
-void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix, QList<QComboBox *> &cbList)
+void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix, QList<QLineEdit*> &edList,QList<QComboBox *> &cbList)
 {
     int currentRowCount = w->rowCount();
     w->setRowCount(currentRowCount + 1);
@@ -77,6 +78,8 @@ void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix,
 
     PrefixIntValidator *validator = new PrefixIntValidator(prefix + "-", this);
     sourceItem->setValidator(validator);
+
+    edList.push_back(sourceItem);
 
     QComboBox *targetCmb = new QComboBox(this);
     w->setCellWidget(currentRowCount, 1, targetCmb);
@@ -107,7 +110,7 @@ void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix,
 
 void ReplayCanWidget::initCanTableWidget()
 {
-    initTableWidget(ui->canTableWidget,1,"default",m_canCbList);
+    initTableWidget(ui->canTableWidget,1,"default",m_canEdList,m_canCbList);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::onCanNumChange);
     int canNum = obj.getChannelNum(Channel::CanChannel);
@@ -117,7 +120,7 @@ void ReplayCanWidget::initCanTableWidget()
 
 void ReplayCanWidget::initLinTableWidget()
 {
-    initTableWidget(ui->linTableWidget,1,"default",m_linCbList);
+    initTableWidget(ui->linTableWidget,1,"default",m_linEdList,m_linCbList);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::linNumChange,this,&ReplayCanWidget::onLinNumChange);
     int linNum = obj.getChannelNum(Channel::LinChannel);
@@ -127,7 +130,7 @@ void ReplayCanWidget::initLinTableWidget()
 
 void ReplayCanWidget::initFxrTableWidget()
 {
-    initTableWidget(ui->fxrTableWidget,1,"default",m_fxrCbList);
+    initTableWidget(ui->fxrTableWidget,1,"default",m_fxrEdList,m_fxrCbList);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::fxrNumChange,this,&ReplayCanWidget::onFxrNumChange);
     int fxrNum = obj.getChannelNum(Channel::FxrChannel);
@@ -193,18 +196,21 @@ void ReplayCanWidget::fillReplayInfo()
     /// @brief:离线模式直接回放，在线模式才需要考虑用户输入的映射
     if(!m_replayInfo.isOnline) return;
     QVector<QList<QComboBox*>> listVec = {m_canCbList,m_linCbList,m_fxrCbList};
+    QVector<QList<QLineEdit*>> listedVec = {m_canEdList,m_linEdList,m_fxrEdList};
     QVector<QString> prefixVec = {"CAN","LIN","FlexRay"};
     for(int i =0;i<listVec.size();++i)
     {
         for(int j=0;j<listVec[i].size();++j)
         {
             const auto &cb = listVec[i][j];
+            const auto &ed = listedVec[i][j];
             if(cb->currentIndex()==0) continue;
-            const QString vName = QString("%1-%2").arg(prefixVec[i]).arg(j+1);
+            const QString vName = /*QString("%1-%2").arg(prefixVec[i]).arg(j+1);*/ed->text();
             const QString rName = cb->currentText();
             m_replayInfo.channelMap.insert(vName,rName);
         }
     }
+    sabug<<"新的映射："<<m_replayInfo.channelMap;
 }
 
 void ReplayCanWidget::resetMappingCb(QList<QComboBox *> &cbList, int num, const QString &prefix)
@@ -479,7 +485,7 @@ void ReplayCanWidget::on_addSingleFilterButton_clicked()
 
 void ReplayCanWidget::on_canAddTarget_clicked()
 {
-    addTableWidgetItem(ui->canTableWidget,"CAN",m_canCbList);
+    addTableWidgetItem(ui->canTableWidget,"CAN",m_canEdList,m_canCbList);
 
     auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
     resetMappingCb(m_canCbList, num, "CAN");
@@ -487,7 +493,7 @@ void ReplayCanWidget::on_canAddTarget_clicked()
 
 void ReplayCanWidget::on_linAddTarget_clicked()
 {
-    addTableWidgetItem(ui->linTableWidget,"LIN",m_linCbList);
+    addTableWidgetItem(ui->linTableWidget,"LIN",m_linEdList,m_linCbList);
 
     auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::LinChannel);
     resetMappingCb(m_linCbList, num, "LIN");
@@ -495,7 +501,7 @@ void ReplayCanWidget::on_linAddTarget_clicked()
 
 void ReplayCanWidget::on_flexAddTarget_clicked()
 {
-    addTableWidgetItem(ui->fxrTableWidget,"FlexRay",m_fxrCbList);
+    addTableWidgetItem(ui->fxrTableWidget,"FlexRay",m_fxrEdList,m_fxrCbList);
 
     auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
     resetMappingCb(m_fxrCbList, num, "FlexRay");

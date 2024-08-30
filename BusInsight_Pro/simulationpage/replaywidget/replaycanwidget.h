@@ -5,6 +5,7 @@
 #include <QSet>
 #include <QValidator>
 #include "replayinfo.h"
+#include<QLineEdit>
 class QComboBox;
 class QTableWidget;
 class QStandardItemModel;
@@ -62,8 +63,8 @@ public:
     void init();
 
 private:
-    void initTableWidget(QTableWidget *w,int row,const QString &prefix,QList<QComboBox*> &cbList);
-    void addTableWidgetItem(QTableWidget *w,const QString &prefix,QList<QComboBox*> &cbList);
+    void initTableWidget(QTableWidget *w,int row,const QString &prefix,QList<QLineEdit*> &edList,QList<QComboBox*> &cbList);
+    void addTableWidgetItem(QTableWidget *w,const QString &prefix,QList<QLineEdit*> &edList,QList<QComboBox*> &cbList);
     void initCanTableWidget();
     void initLinTableWidget();
     void initFxrTableWidget();
@@ -113,6 +114,9 @@ private:
     QList<QComboBox*> m_canCbList;
     QList<QComboBox*> m_linCbList;
     QList<QComboBox*> m_fxrCbList;
+    QList<QLineEdit*> m_canEdList;
+    QList<QLineEdit*> m_linEdList;
+    QList<QLineEdit*> m_fxrEdList;
     ReplaySendThread *m_sendThread = nullptr;
     bool m_isOnline = false;    //记录开始回放时（在线/离线播放）的选项
 
