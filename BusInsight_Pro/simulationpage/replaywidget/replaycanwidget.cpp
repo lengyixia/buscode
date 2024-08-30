@@ -13,6 +13,7 @@
 #include <QStandardItemModel>
 #include <QFileDialog>
 #include <QTimer>
+#include <QMessageBox>
 
 static QString lastPath = "./";
 extern bool isChinese;
@@ -55,46 +56,82 @@ void ReplayCanWidget::initTableWidget(QTableWidget *w, int row, const QString &p
     w->setRowCount(row);
     w->verticalHeader()->setVisible(false);
 
-    for(int i=0;i<w->rowCount();++i)
-    {
-        QTableWidgetItem *sourceItem = new QTableWidgetItem(QString("%1-%2").arg(prefix).arg(i+1));
-        sourceItem->setTextAlignment(Qt::AlignCenter);
-        sourceItem->setFlags(Qt::ItemIsEnabled);
-        w->setItem(i,0,sourceItem);
+    QTableWidgetItem *sourceItem = new QTableWidgetItem(QString("%1").arg(prefix));
+    sourceItem->setTextAlignment(Qt::AlignCenter);
+    sourceItem->setFlags(Qt::ItemIsEnabled);
+    w->setItem(0,0,sourceItem);
 
-        QComboBox *targetCmb = new QComboBox(this);
-        w->setCellWidget(i,1,targetCmb);
-        cbList.push_back(targetCmb);
-    }
+    QComboBox *targetCmb = new QComboBox(this);
+    w->setCellWidget(0,1,targetCmb);
+    cbList.push_back(targetCmb);
+}
+
+void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix, QList<QComboBox *> &cbList)
+{
+    int currentRowCount = w->rowCount();
+    w->setRowCount(currentRowCount + 1);
+
+    QLineEdit *sourceItem = new QLineEdit(QString("%1-").arg(prefix));
+    w->setCellWidget(currentRowCount,0,sourceItem);
+    sourceItem->setAlignment(Qt::AlignCenter);
+
+    PrefixIntValidator *validator = new PrefixIntValidator(prefix + "-", this);
+    sourceItem->setValidator(validator);
+
+    QComboBox *targetCmb = new QComboBox(this);
+    w->setCellWidget(currentRowCount, 1, targetCmb);
+    cbList.push_back(targetCmb);
+
+    connect(sourceItem, &QLineEdit::textChanged, this, [=](const QString &text) {
+        QString currentText = sourceItem->text();
+        if (!currentText.startsWith(prefix + "-"))
+        {
+            sourceItem->setText(QString("%1-%2").arg(prefix).arg(text));
+            sourceItem->setCursorPosition(sourceItem->text().length());
+        }
+        else
+        {
+            QString numberPart = currentText.mid(prefix.length() + 1);
+            if(numberPart == "") return;
+            bool ok;
+            numberPart.toInt(&ok);
+            if (!ok)
+            {
+                QMessageBox::warning(this, tr("input error"), tr("Please enter a valid number!"));
+                sourceItem->setText(QString("%1-").arg(prefix));
+                sourceItem->setCursorPosition(sourceItem->text().length());
+            }
+        }
+    });
 }
 
 void ReplayCanWidget::initCanTableWidget()
 {
-    initTableWidget(ui->canTableWidget,ProjectObject::CanNumList.last(),"CAN",m_canCbList);
-
+    initTableWidget(ui->canTableWidget,1,"default",m_canCbList);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::onCanNumChange);
     int canNum = obj.getChannelNum(Channel::CanChannel);
+
     onCanNumChange(canNum);
 }
 
 void ReplayCanWidget::initLinTableWidget()
 {
-    initTableWidget(ui->linTableWidget,ProjectObject::LinNumList.last(),"LIN",m_linCbList);
-
+    initTableWidget(ui->linTableWidget,1,"default",m_linCbList);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::linNumChange,this,&ReplayCanWidget::onLinNumChange);
     int linNum = obj.getChannelNum(Channel::LinChannel);
+
     onLinNumChange(linNum);
 }
 
 void ReplayCanWidget::initFxrTableWidget()
 {
-    initTableWidget(ui->fxrTableWidget,ProjectObject::FrNumList.last(),"FlexRay",m_fxrCbList);
-
+    initTableWidget(ui->fxrTableWidget,1,"default",m_fxrCbList);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::fxrNumChange,this,&ReplayCanWidget::onFxrNumChange);
     int fxrNum = obj.getChannelNum(Channel::FxrChannel);
+
     onFxrNumChange(fxrNum);
 }
 
@@ -439,3 +476,27 @@ void ReplayCanWidget::on_addSingleFilterButton_clicked()
     m_replayInfo.filterIdSet.insert(id);
 }
 
+
+void ReplayCanWidget::on_canAddTarget_clicked()
+{
+    addTableWidgetItem(ui->canTableWidget,"CAN",m_canCbList);
+
+    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
+    resetMappingCb(m_canCbList, num, "CAN");
+}
+
+void ReplayCanWidget::on_linAddTarget_clicked()
+{
+    addTableWidgetItem(ui->linTableWidget,"LIN",m_linCbList);
+
+    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::LinChannel);
+    resetMappingCb(m_linCbList, num, "LIN");
+}
+
+void ReplayCanWidget::on_flexAddTarget_clicked()
+{
+    addTableWidgetItem(ui->fxrTableWidget,"FlexRay",m_fxrCbList);
+
+    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
+    resetMappingCb(m_fxrCbList, num, "FlexRay");
+}
