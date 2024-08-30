@@ -1486,23 +1486,50 @@ void MainWindow::on_actionExport_Project_triggered()
     QString name = isChinese ? "导出项目" : "Export Project";
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
     QString projectName;
+    bool shouldContinue = true;
     if(dir.isEmpty()) return;
-    while(true)
+//    while(true)
+//    {
+//        bool ok;
+//        QString dbug;
+//        QString dbug1;
+//        projectName = QInputDialog::getText(this, isChinese ?dbug="项目名称":"projectName",  isChinese ?dbug1= "请输入项目名称:" : "Please enter project name:",
+//                                            QLineEdit::Normal, QDir(dir).dirName(), &ok);
+
+//        // 如果用户点击了取消，则不继续执行
+//        if (!ok || projectName.isEmpty())
+//        {
+//            QMessageBox::warning(this, dbug=isChinese?"错误":"wrong", dbug1=isChinese?"项目名称不能为空！":"The project name cannot be empty!");
+//        }
+//        else
+//            break;
+//    }
+    while (shouldContinue)
     {
         bool ok;
-        QString dbug;
-        QString dbug1;
-        projectName = QInputDialog::getText(this, dbug=isChinese ?"项目名称":"projectName", dbug1= isChinese ? "请输入项目名称：" : "Please enter project name:",
+        projectName = QInputDialog::getText(this,isChinese ? "项目名称" : "Project Name",isChinese ? "请输入项目名称:" : "Please enter project name:",
                                             QLineEdit::Normal, QDir(dir).dirName(), &ok);
 
-        // 如果用户点击了取消，则不继续执行
-        if (!ok || projectName.isEmpty())
-        {
-            QMessageBox::warning(this, dbug=isChinese?"错误":"wrong", dbug1=isChinese?"项目名称不能为空！":"The project name cannot be empty!");
-        }
-        else
+        if (!ok) {
+            // 用户点击了取消或关闭了对话框
+            QMessageBox::warning(this,isChinese ? "错误" : "Error",isChinese ? "项目名称不能为空！" : "The project name cannot be empty!");
+            // 这里询问用户是否要重新输入或退出
+            QMessageBox::StandardButton button = QMessageBox::question(this,
+                                                   isChinese ? "重新输入" : "Retry Input",
+                                                   isChinese ? "您是否希望重新输入项目名称？" : "Do you want to re-enter the project name?",
+                                                   QMessageBox::Yes | QMessageBox::No,
+                                                   QMessageBox::Yes);
+            if (button == QMessageBox::Yes) {
+                continue; // 继续循环，让用户重新输入
+            } else {
+                shouldContinue = false; // 退出循环，不再要求输入
+            }
+        } else {
+            // 用户输入了项目名称，退出循环
             break;
+        }
     }
+
 
     QString savePath = QString("%1/%2.xml").arg(dir, projectName);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
