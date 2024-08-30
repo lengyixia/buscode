@@ -200,7 +200,7 @@ QTableView::item:selected
     </widget>
    </item>
    <item>
-    <widget class="QTableView" name="sigTableView">
+    <widget class="QTableView" name="msgTableView">
      <property name="font">
       <font>
        <family>等线</family>
@@ -227,7 +227,7 @@ QTableView::item:selected
     </widget>
    </item>
    <item>
-    <widget class="QTableView" name="msgTableView">
+    <widget class="QTableView" name="sigTableView">
      <property name="font">
       <font>
        <family>等线</family>

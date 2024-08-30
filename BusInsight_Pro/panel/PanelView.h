@@ -34,8 +34,7 @@ public:
     /// @date: 2024.08.22 change by jyq
     /// @brief:设置panel数据收发类型(can/flexray)
     void setMsgtype(msgType type);
-
-    const QList<PanelWidgetBase*>& getModuleUnderCursor();
+    QList<PanelWidgetBase*> getModuleUnderCursor(const QPoint& p);
     void setModuleZValue(PanelWidgetBase *module);
 
 public slots:
@@ -148,9 +147,6 @@ private:
     QList<QFrame *> selectedFrames;
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
-
-    void getItemUnderCursor(const QPoint& p );
-    QList<PanelWidgetBase*> moduleUnderCursor;
     int currentFrameIndex;
 
 private:

@@ -1612,7 +1612,7 @@
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-423</y>
+               <y>-521</y>
                <width>850</width>
                <height>957</height>
               </rect>
@@ -3333,7 +3333,7 @@
                     <item>
                      <widget class="QStackedWidget" name="stackedWidget_2">
                       <property name="currentIndex">
-                       <number>1</number>
+                       <number>0</number>
                       </property>
                       <widget class="QWidget" name="page">
                        <layout class="QVBoxLayout" name="verticalLayout_33">
@@ -3769,7 +3769,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>850</width>
+               <width>244</width>
                <height>1072</height>
               </rect>
              </property>

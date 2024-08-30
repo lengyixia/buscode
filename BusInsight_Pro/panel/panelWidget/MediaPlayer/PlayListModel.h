@@ -93,7 +93,10 @@ private slots:
     void changeItems(int start, int end);
 
 private:
-    QScopedPointer<QMediaPlaylist> m_playlist;
+    /// @date: 2024.08.23 change by mahg
+    /// @brief:不要别处定义指针在这里释放
+    QMediaPlaylist* m_playlist;
+//    QScopedPointer<QMediaPlaylist> m_playlist;
     QMap<QModelIndex, QVariant> m_data;
 };
 

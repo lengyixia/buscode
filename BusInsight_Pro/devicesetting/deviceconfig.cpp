@@ -8,7 +8,7 @@
 #include "utils.h"
 #include "fxrparameterinfo.h"
 #include "hexeditdialog.h"
-
+#include"lasaLog.h"
 #include <QDir>
 #include <QShortcut>
 #include <QInputDialog>
@@ -1476,13 +1476,16 @@ void DeviceConfig::queryCanFilter(int index)
     auto ret{wbOpenChn(rChnName.toLatin1().data(),1000)};
     qDebug()<<"wbOpenChn:"<<ret;
     wbMessageFilter filter;
-    ret=wbGetRecvFilter(rChnName.toLatin1().data(),&filter);
+//   ret=wbGetRecvFilter(rChnName.toLatin1().data(),&filter);
+     ret=wbGetCanRecvFilter(rChnName.toLatin1().data(),&filter);
     qDebug()<<"wbGetCanRecvFilter:"<<ret;
     if(ret!=0)
     {
         ui->comboBox_canType->setCurrentIndex(1);
         ui->groupBox_canMain->setEnabled(true);
         ui->comboBox_canType->setCurrentIndex(0);
+        ui->lineEdit_beginID->clear();//未配置的初始化为空
+        ui->lineEdit_endID->clear();
         return;
     }
 
@@ -1515,6 +1518,7 @@ void DeviceConfig::queryCanFilter(int index)
     {
         ui->lineEdit_beginID->setText(QString::number(filter.idList[0].canId,16));
         ui->lineEdit_endID->setText(QString::number(filter.idList[1].canId,16));
+
     }
 
     ui->groupBox_canMain->setEnabled(true);
@@ -1629,6 +1633,7 @@ void DeviceConfig::configureCanFilter()
         filter.idLeng=2;
         filter.idList=filterIDList.data();
     }
+
     else if(filter.filterType==0)
     {
         filter.filterType=0;
@@ -1653,7 +1658,8 @@ void DeviceConfig::configureCanFilter()
         filter.idList=filterIDList.data();
     }
 
-    //auto ret{wbOpenChn(curPortName.data(),1000)};
+//    auto ret{wbOpenChn(curPortName.data(),1000)};
+
     auto ret{wbSetCanRecvFilter(curPortName.data(),&filter)};
     if(ret!=0)
     {
@@ -1677,11 +1683,13 @@ void DeviceConfig::queryLinFilter(int index)
     wbMessageFilter filter;
     ret=wbGetRecvFilter(rChnName.toLatin1().data(),&filter);//***
     qInfo()<<"wbGetRecvFilter:"<<ret;
-    if(ret!=0)
+    if(ret!=0)//没找到配置的
     {
         ui->comboBox_linType->setCurrentIndex(1);
         ui->groupBox_linMain->setEnabled(true);
         ui->comboBox_linType->setCurrentIndex(0);
+        ui->lineEdit_linBeginID->clear();
+        ui->lineEdit_linEndID->clear();
         return;
     }
 
@@ -2220,6 +2228,7 @@ void DeviceConfig::queryLinSettings(int chnIdx)
             ui->tblLIN1SST->item(i,1)->setText(QString::number(id,16));
             getPackageCb(ui->tblLIN1SST->cellWidget(i,2))->setChecked(autoChecksum);
             ui->tblLIN1SST->item(i,3)->setText(QByteArray((char*)data,dataLen).toHex());
+
         }
     }
 }
@@ -2257,8 +2266,10 @@ void DeviceConfig::configureLinSettings()
             if(idStr.isEmpty()) continue;
 
             QString dataStr = ui->tblLIN1SST->item(i,3)->text();
+//            ui->tblLIN1SST->item(i,3)->setText(dataStr);
             dataStr.remove(' ');
             QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
+
 
             quint8 id = ui->tblLIN1SST->item(i,1)->text().toUInt(nullptr,16);
             quint8 dataLen = dataBa.size();
@@ -3027,7 +3038,7 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         if(rx.exactMatch(dataStr))
         {
             QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
-            showStr=QString(arr.toHex(' '));
+            showStr=QString(arr.toHex(' ').toUpper());//输入转大写
         }else {
             QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 16 characters!");
         }
@@ -3371,3 +3382,5 @@ void DeviceConfig::on_checkBox_clicked(bool checked)
 //    ui->comboBox_3->setEnabled(isChecked);
 //    ui->lineEdit_5->setEnabled(isChecked);
 //}
+
+

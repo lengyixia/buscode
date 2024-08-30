@@ -11,6 +11,7 @@
 #include "appmessagebox.h"
 #include "qprocess.h"
 
+const int maxRecvTime =2000;
 ModelItem::ModelItem()
 {
 
@@ -252,7 +253,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
-                ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
@@ -263,12 +264,10 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
 
                 //Âà§Êñ≠ÊòØÂê¶Ê≠£ÂèçÈ¶à
                 if(ret != 0) return;
-                quint8 m_serviceId;
                 QByteArray m_data;
                 QByteArray byteArray(reinterpret_cast<char*>(response), sz);
                 if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // Ê≠£ÂìçÂ∫î
                     // e.g. 71(0x31+0x40) 01 02 03
-                    m_serviceId = byteArray.at(0) - 0x40;
                     if (byteArray.size() > 1) {
                         m_data = byteArray.mid(1);
                     }
@@ -315,7 +314,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                     QThread::msleep(100);
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
-                    ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                    ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
@@ -351,7 +350,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                     QThread::msleep(100);
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
-                    ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                    ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
@@ -377,11 +376,11 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                                           Q_ARG(int,ret));
                 if(ret)
                     return;
-                QThread::msleep(100);
+                QThread::msleep(option);
                 wb_uint8_t id ,nad;
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
-                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,3000);
+                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
@@ -392,12 +391,10 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
 
                 //Âà§Êñ≠ÊòØÂê¶Ê≠£ÂèçÈ¶à
                 if(ret != 0) return;
-                quint8 m_serviceId;
                 QByteArray m_data;
                 QByteArray byteArray(reinterpret_cast<char*>(response), sz);
                 if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // Ê≠£ÂìçÂ∫î
                     // e.g. 71(0x31+0x40) 01 02 03
-                    m_serviceId = byteArray.at(0) - 0x40;
                     if (byteArray.size() > 1) {
                         m_data = byteArray.mid(1);
                     }
@@ -440,11 +437,11 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                                               Q_ARG(int,ret));
                     if(ret)
                         return;
-                    QThread::msleep(100);
+                    QThread::msleep(option);
                     wb_uint8_t id ,nad;
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
-                    ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,3000);
+                    ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,maxRecvTime);
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
@@ -476,11 +473,11 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                                               Q_ARG(int,ret));
                     if(ret)
                         return;
-                    QThread::msleep(100);
+                    QThread::msleep(option);
                     wb_uint8_t id ,nad;
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
-                    ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,3000);
+                    ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,maxRecvTime);
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
@@ -532,7 +529,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
-                ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+                ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
@@ -560,7 +557,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
                 wb_uint8_t id ,nad;
                 wb_uint8_t response[4096];
                 wb_uint16_t respSz=sizeof(response);
-                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,3000);
+                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
@@ -596,7 +593,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
         QThread::msleep(100);
         wb_uint8_t response[4096];
         wb_uint16_t sz=sizeof(response);
-        ret=wbRecvDoCanData(name.data(),response,&sz,1000);
+        ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
@@ -627,7 +624,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*Â
         wb_uint8_t id ,nad;
         wb_uint8_t response[4096];
         wb_uint16_t respSz=sizeof(response);
-        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,3000);
+        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),

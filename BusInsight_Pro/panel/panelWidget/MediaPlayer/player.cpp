@@ -74,7 +74,7 @@ Player::Player(QWidget *parent)
     m_player = new QMediaPlayer(this);
     m_player->setAudioRole(QAudio::VideoRole);
 
-    m_playlist = new QMediaPlaylist();
+    m_playlist = new QMediaPlaylist(this);
     m_player->setPlaylist(m_playlist);
 
     connect(m_player, &QMediaPlayer::durationChanged, this, &Player::durationChanged);
@@ -95,7 +95,6 @@ Player::Player(QWidget *parent)
     m_playlistView = new QListView(this);
     m_playlistView->setModel(m_playlistModel);
     m_playlistView->setCurrentIndex(m_playlistModel->index(m_playlist->currentIndex(), 0));
-
     connect(m_playlistView, &QAbstractItemView::activated, this, &Player::jump);
 
     m_slider = new QSlider(Qt::Horizontal, this);

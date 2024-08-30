@@ -145,12 +145,12 @@ QString TraceModel::buildValueStringStr(const SigValueInfo &info)
 void TraceModel::setViewColumnWidth()
 {
     //设置列宽
-    QVector<int> widths = {
-      100,70,80,76,46,110,50,40,75,80
-    };
-    for(int i =0;i<widths.size();++i)
+//    QVector<int> widths = {
+//      100,70,80,76,46,110,50,40,75,80
+//    };
+    for(int i =0;i<m_headerList.size();++i)
     {
-        m_view->setColumnWidth(i,widths[i]);
+        m_view->setColumnWidth(i,80);
     }
 }
 

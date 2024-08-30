@@ -367,11 +367,18 @@ void BusDataFrame::sendFxrMessage()
     quint8 offset = 0;
     quint8 repetition = 1;
     auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
-    if(fxrFrame)
-    {
-        offset = fxrFrame->m_baseCycle;
-        repetition = fxrFrame->m_cycleRepetition;
-    }
+    /// @date: 2024.08.28 change by mahg
+    /// @brief:数据库中找不到的帧不发送
+//    if(fxrFrame)
+//    {
+//        offset = fxrFrame->m_baseCycle;
+//        repetition = fxrFrame->m_cycleRepetition;
+//    }
+    //改为
+    if(!fxrFrame)
+        return;
+    offset = fxrFrame->m_baseCycle;
+    repetition = fxrFrame->m_cycleRepetition;
 
     int ret = 0;
     ret = wbSendFrMsg(realChannel.toLatin1().data(),

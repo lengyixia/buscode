@@ -476,7 +476,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     //    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
     m_addPagebtn = new QPushButton("+ NewPage", this);
-    m_addPagebtn->setFixedSize(90,28);
+    m_addPagebtn->setFixedSize(80,26);
 
     font.setFamily("等线");
     font.setPointSize(8);
@@ -1542,9 +1542,17 @@ void MainWindow::on_actionImport_Project_triggered()
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
     if(dir.isEmpty()) return;
 
-    QString projectName = QDir(dir).dirName();
-    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
-    if(!QFileInfo(loadPath).isFile())
+    QDir directory(dir);
+
+    // 使用过滤器只获取XML文件
+    directory.setNameFilters({"*.xml"});
+
+    // 列出目录下所有的XML文件
+    QStringList xmlFiles = directory.entryList();
+
+//    QString projectName = QDir(dir).dirName();
+//    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
     {
         if (isChinese)
         {
@@ -1557,6 +1565,26 @@ void MainWindow::on_actionImport_Project_triggered()
 
         return;
     }
+    // 如果有多个XML文件，可以选择让用户选择一个
+    QString selectedFile;
+    if (xmlFiles.size() > 1)
+    {
+        selectedFile = QFileDialog::getOpenFileName(
+            this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
+    } else
+    {
+        // 如果只有一个XML文件，直接使用这个文件
+        selectedFile = dir + "/" + xmlFiles.first();
+    }
+
+    // 检查用户是否取消了选择
+    if (selectedFile.isEmpty()) {
+        return;
+    }
+
+    // 使用选择的XML文件路径
+    QString loadPath = selectedFile;
+
     if(!m_projectLoadHelper->loadProject(loadPath))
     {
         AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
@@ -1835,4 +1863,9 @@ void MainWindow::on_ioController_triggered()
 
     iocontrol->showNormal();
 }
+
+
+
+
+
 
