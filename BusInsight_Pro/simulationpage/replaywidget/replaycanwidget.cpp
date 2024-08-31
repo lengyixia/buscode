@@ -85,7 +85,8 @@ void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix,
     w->setCellWidget(currentRowCount, 1, targetCmb);
     cbList.push_back(targetCmb);
 
-    connect(sourceItem, &QLineEdit::textChanged, this, [=](const QString &text) {
+
+    connect(sourceItem, &QLineEdit::textEdited, this, [=](const QString &text) {
         QString currentText = sourceItem->text();
         if (!currentText.startsWith(prefix + "-"))
         {
@@ -95,14 +96,34 @@ void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix,
         else
         {
             QString numberPart = currentText.mid(prefix.length() + 1);
-            if(numberPart == "") return;
+            if (numberPart.isEmpty()) return;
             bool ok;
             numberPart.toInt(&ok);
             if (!ok)
             {
-                QMessageBox::warning(this, tr("input error"), tr("Please enter a valid number!"));
+                QMessageBox::warning(this, tr("Input Error"), tr("Please enter a valid number!"));
                 sourceItem->setText(QString("%1-").arg(prefix));
                 sourceItem->setCursorPosition(sourceItem->text().length());
+            }
+            else
+            {
+                // 检查当前文本是否已经存在于edList列表中的任何一个QLineEdit对象
+                bool exists = false;
+                for (QLineEdit* item : edList)
+                {
+                    if (item != sourceItem && item->text() == currentText)
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (exists)
+                {
+                    QMessageBox::warning(this, tr("Duplicate Entry"), tr("The value has already been entered!"));
+                    sourceItem->setText(QString("%1-").arg(prefix));
+                    sourceItem->setCursorPosition(sourceItem->text().length());
+                }
             }
         }
     });
