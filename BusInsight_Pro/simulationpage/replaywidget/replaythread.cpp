@@ -317,6 +317,7 @@ ReplaySendThread::ReplaySendThread(const ReplayInfo &info, QObject *parent)
     , m_replayInfo(info)
 {
     m_parseThread = new ReplayParseThread(m_dataQueue,m_mutex,m_replayInfo,this);
+    connect(m_parseThread, &ReplayParseThread::vnameListUpdated, [&](const QStringList & vnameList){qDebug()<<"lala1199"<<vnameList;});
 }
 
 ReplaySendThread::~ReplaySendThread()

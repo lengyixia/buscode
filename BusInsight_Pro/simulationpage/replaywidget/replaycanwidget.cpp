@@ -339,6 +339,7 @@ void ReplayCanWidget::on_pbLoadReplayFile_clicked()
 
 void ReplayCanWidget::on_startBtn_clicked()
 {
+    qDebug()<<"on_startBtn_clicked";
     fillReplayInfo();
     m_isOnline = m_replayInfo.isOnline;
 
