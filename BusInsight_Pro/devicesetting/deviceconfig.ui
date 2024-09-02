@@ -98,7 +98,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>5</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -1612,8 +1612,8 @@
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>0</y>
-               <width>641</width>
+               <y>-521</y>
+               <width>850</width>
                <height>957</height>
               </rect>
              </property>
@@ -3333,7 +3333,7 @@
                     <item>
                      <widget class="QStackedWidget" name="stackedWidget_2">
                       <property name="currentIndex">
-                       <number>1</number>
+                       <number>0</number>
                       </property>
                       <widget class="QWidget" name="page">
                        <layout class="QVBoxLayout" name="verticalLayout_33">

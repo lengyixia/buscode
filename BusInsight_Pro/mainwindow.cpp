@@ -476,7 +476,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     //    QString addpageCHN = isChinese ? "+ 新建页":"+ NewPage";
     m_addPagebtn = new QPushButton("+ NewPage", this);
-    m_addPagebtn->setFixedSize(90,28);
+    m_addPagebtn->setFixedSize(80,26);
 
     font.setFamily("等线");
     font.setPointSize(8);
@@ -530,6 +530,21 @@ MainWindow::MainWindow(QWidget *parent)
 
     //初始化DeviceLinkManager,为了监听端口的连接
     AppSingleton<DeviceLinkManager>::instance().init();
+
+    /// @date: 2024.08.26 change by jyq
+    /// @brief:项目启动时，由于先创建的mappingpage，后创建的databasepage，
+    /// 导致单例类ProjectObject信号会先触发绑定到mappingpage中的槽函数，将虚拟和真实端口的容器清空，
+    /// 而后database析构时，无法找到真实端口调用sdk，将sdk中的数据库清除，所以第二次加载项目时，sdk报错，导致程序崩溃,
+    /// 方案：在初始化项目时，先创建databasepage，后创建mappingpage。
+    //=================================================
+    initProjectHelper();
+    ui->stackedWidget->setCurrentIndex(0);
+    ui->configureBtn->setFocus();
+    //创建数据库加载窗口(项目加载要用)
+    databasepage = new DatabasePage(this);
+    databasepage->setModal(false);
+    databasepage->resize(630,395);
+    //=================================================
 
     //创建端口映射界面
     mappingpage = new MappingPage(this);
@@ -602,14 +617,14 @@ MainWindow::MainWindow(QWidget *parent)
     }
 
     mappingpage->autoBind();
-    //=================================================
-    initProjectHelper();
-    ui->stackedWidget->setCurrentIndex(0);
-    ui->configureBtn->setFocus();
-    //创建数据库加载窗口(项目加载要用)
-    databasepage = new DatabasePage(this);
-    databasepage->setModal(false);
-    databasepage->resize(630,395);
+//    //=================================================
+//    initProjectHelper();
+//    ui->stackedWidget->setCurrentIndex(0);
+//    ui->configureBtn->setFocus();
+//    //创建数据库加载窗口(项目加载要用)
+//    databasepage = new DatabasePage(this);
+//    databasepage->setModal(false);
+//    databasepage->resize(630,395);
 
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     //设定导入的python库的搜索路径
@@ -1471,23 +1486,50 @@ void MainWindow::on_actionExport_Project_triggered()
     QString name = isChinese ? "导出项目" : "Export Project";
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
     QString projectName;
+    bool shouldContinue = true;
     if(dir.isEmpty()) return;
-    while(true)
+//    while(true)
+//    {
+//        bool ok;
+//        QString dbug;
+//        QString dbug1;
+//        projectName = QInputDialog::getText(this, isChinese ?dbug="项目名称":"projectName",  isChinese ?dbug1= "请输入项目名称:" : "Please enter project name:",
+//                                            QLineEdit::Normal, QDir(dir).dirName(), &ok);
+
+//        // 如果用户点击了取消，则不继续执行
+//        if (!ok || projectName.isEmpty())
+//        {
+//            QMessageBox::warning(this, dbug=isChinese?"错误":"wrong", dbug1=isChinese?"项目名称不能为空！":"The project name cannot be empty!");
+//        }
+//        else
+//            break;
+//    }
+    while (shouldContinue)
     {
         bool ok;
-        QString dbug;
-        QString dbug1;
-        projectName = QInputDialog::getText(this, dbug=isChinese ?"项目名称":"projectName", dbug1= isChinese ? "请输入项目名称：" : "Please enter project name:",
+        projectName = QInputDialog::getText(this,isChinese ? "项目名称" : "Project Name",isChinese ? "请输入项目名称:" : "Please enter project name:",
                                             QLineEdit::Normal, QDir(dir).dirName(), &ok);
 
-        // 如果用户点击了取消，则不继续执行
-        if (!ok || projectName.isEmpty())
-        {
-            QMessageBox::warning(this, dbug=isChinese?"错误":"wrong", dbug1=isChinese?"项目名称不能为空！":"The project name cannot be empty!");
-        }
-        else
+        if (!ok) {
+            // 用户点击了取消或关闭了对话框
+            QMessageBox::warning(this,isChinese ? "错误" : "Error",isChinese ? "项目名称不能为空！" : "The project name cannot be empty!");
+            // 这里询问用户是否要重新输入或退出
+            QMessageBox::StandardButton button = QMessageBox::question(this,
+                                                   isChinese ? "重新输入" : "Retry Input",
+                                                   isChinese ? "您是否希望重新输入项目名称？" : "Do you want to re-enter the project name?",
+                                                   QMessageBox::Yes | QMessageBox::No,
+                                                   QMessageBox::Yes);
+            if (button == QMessageBox::Yes) {
+                continue; // 继续循环，让用户重新输入
+            } else {
+                shouldContinue = false; // 退出循环，不再要求输入
+            }
+        } else {
+            // 用户输入了项目名称，退出循环
             break;
+        }
     }
+
 
     QString savePath = QString("%1/%2.xml").arg(dir, projectName);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
@@ -1527,9 +1569,17 @@ void MainWindow::on_actionImport_Project_triggered()
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
     if(dir.isEmpty()) return;
 
-    QString projectName = QDir(dir).dirName();
-    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
-    if(!QFileInfo(loadPath).isFile())
+    QDir directory(dir);
+
+    // 使用过滤器只获取XML文件
+    directory.setNameFilters({"*.xml"});
+
+    // 列出目录下所有的XML文件
+    QStringList xmlFiles = directory.entryList();
+
+//    QString projectName = QDir(dir).dirName();
+//    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
     {
         if (isChinese)
         {
@@ -1542,6 +1592,26 @@ void MainWindow::on_actionImport_Project_triggered()
 
         return;
     }
+    // 如果有多个XML文件，可以选择让用户选择一个
+    QString selectedFile;
+    if (xmlFiles.size() > 1)
+    {
+        selectedFile = QFileDialog::getOpenFileName(
+            this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
+    } else
+    {
+        // 如果只有一个XML文件，直接使用这个文件
+        selectedFile = dir + "/" + xmlFiles.first();
+    }
+
+    // 检查用户是否取消了选择
+    if (selectedFile.isEmpty()) {
+        return;
+    }
+
+    // 使用选择的XML文件路径
+    QString loadPath = selectedFile;
+
     if(!m_projectLoadHelper->loadProject(loadPath))
     {
         AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
@@ -1820,4 +1890,9 @@ void MainWindow::on_ioController_triggered()
 
     iocontrol->showNormal();
 }
+
+
+
+
+
 

@@ -65,11 +65,11 @@ signals:
     void sigParseDone();
     void resolvedDate(QList<BusDataFrame>dataframes,bool ok);
     void readFinish();
-    public slots:
-        void cancelParse();
-    protected:
-        const QString m_wizBusVersionName = "WIZBUS.L";
-        QList<BusDataFrame> allLogData;
+public slots:
+    void cancelParse();
+protected:
+    const QString m_wizBusVersionName = "WIZBUS.L";
+    QList<BusDataFrame> allLogData;
     QString m_fileName;
     LogVersion m_logVersion = LogVersionInvalid;
     LogHeadVersion m_logHeadVersion;
@@ -88,7 +88,6 @@ public:
     bool parseFileToList() override;
     quint8 getHeadLines();
     quint64 skipToFrameAndGetPos(quint64 n);
-
 
 private:
     QFile *ascFile;
@@ -109,8 +108,8 @@ class BLFLogParser : public LogParser
     bool parseObjectToLinFrame(BusDataFrame *busframe,const VBLLINMessage &linMsg,qint64 StartTimeStamp);
 
     bool parseFileToList() override;
-    bool skipToFrameObiect(int index);
-    void parseBlfLogPosToFrameIndex();
+//    bool skipToFrameObiect(int index);
+//    void parseBlfLogPosToFrameIndex();
 
     qint64 calCurrentTime(qint64 cur,qint64 orignalTime);
     qint64 calRelativeTime(qint64 cur);

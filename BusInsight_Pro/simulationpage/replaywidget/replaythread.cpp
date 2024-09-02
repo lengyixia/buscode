@@ -17,6 +17,7 @@ ReplayParseThread::ReplayParseThread(QQueue<std::shared_ptr<BusDataFrame> > &q, 
     , m_replayInfo(info)
     , m_blp(0)
 {
+    qDebug()<<"ReplayParseThread";
 }
 
 ReplayParseThread::~ReplayParseThread()
@@ -140,7 +141,9 @@ void ReplayParseThread::ReplayBlfFrames()
             m_cacheList.push_back(dataframe);
         }
     }
-
+    qDebug()<<"vnameList"<<vnameList;
+    emit vnameListUpdated(vnameList);
+    qDebug()<<"zhihou";
     if(!m_cacheList.isEmpty()) appendDataToQueue();
     m_running = false;
     qDebug() << "解析结束";
@@ -257,6 +260,9 @@ bool ReplayParseThread::needParse(const VBLCANMessage1 &canMsg)
 {
     bool isTx = CAN_MSG_DIR(canMsg.mFlags);
     QString vName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    if(!vnameList.contains(vName))
+        vnameList.append(vName);
+    qDebug()<<"vName:"<<vName;
     quint32 id = canMsg.mID;
     return needParse(isTx,vName,id);
 }

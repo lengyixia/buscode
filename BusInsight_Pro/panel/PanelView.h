@@ -18,31 +18,55 @@ public:
     const QList<PanelWidgetBase*>& getAllModule()const;
     PanelWidgetBase* addModuleToScene(const int &moduleType);
 
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:发送信号和停止发送信号，其中包含对clock组件的特殊处理
     void startTimer(bool enable);
     bool isRunning() { return m_running; }
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:显示panel的内部包含的发送类
     void showDataSending(bool);
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:处理接收到的消息，并进行相应信号值到绑定组件的下发
     void processSignal(const signalInfo &sigInfo, PanelWidgetBase* item);
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:设置panel数据收发类型(can/flexray)
     void setMsgtype(msgType type);
-    const QList<PanelWidgetBase*>& getModuleUnderCursor();
+    QList<PanelWidgetBase*> getModuleUnderCursor(const QPoint& p);
     void setModuleZValue(PanelWidgetBase *module);
 
-
 public slots:
-    void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:接收组件的信号值修改信号，并进行相应值修改
+    void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);  //发送组件修改的信号值
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:储存总线接收到的信号,将其存储到m_cacheMap中，以便周期性从m_cacheMap中查找新的信号值进行对组件进行下发
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:周期性的对存储的帧进行信号下发，下发给相对应的组件
     void processCachedData();
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:组件信号绑定或删除，存储到m_signal中
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
     void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName);
-    //clock控制数据发送
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:clock控制数据发送
     void StartSendData(bool);
-    // 注册py回调函数
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:注册py回调函数
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 
-    //添加scrollbar
-private slots:
-
 signals:
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:clock组件控制信号发送停止，相应按钮状态也随之变更
     void StopchangePicture();
 
 protected:
@@ -54,7 +78,13 @@ protected:
     void dragMoveEvent(QDragMoveEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:panel组件的虚线画框处理，以及放大缩小处理
     bool eventFilter(QObject *obj, QEvent *event) override;
+
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:画框事件
     void paintEvent(QPaintEvent *event) override;
 
 private:
@@ -85,6 +115,8 @@ private:
     void initConnect(PanelWidgetBase* widget);
 
     //虚线选择框...
+    /// @date: 2024.08.22 change by jyq
+    /// @brief:下面多为虚线选择框用的成员变量和函数
     enum Corner {
         None,
         TopLeft,
@@ -115,9 +147,6 @@ private:
     QList<QFrame *> selectedFrames;
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
-
-    void getItemUnderCursor(const QPoint& p );
-    QList<PanelWidgetBase*> moduleUnderCursor;
     int currentFrameIndex;
 
 private:

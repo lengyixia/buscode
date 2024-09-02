@@ -32,8 +32,13 @@ public:
     void cancelConvert();
     void setInputLogName(const QString &logName);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:通过调用回访解析log文件线程来此处解析日志文件
     bool canSend();
     void resetReplayInfo(const ReplayInfo &info);
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:停止解析
     void stopSend();
 
 protected:
@@ -57,7 +62,12 @@ private:
     void startParse();
     void parseLogFrame(std::vector<std::shared_ptr<BusDataFrame>> &dataFrames);
 
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:把解析的帧转化为可见文本格式
     void collectFrameToStringData(QtCSV::StringData &strData,std::vector<std::shared_ptr<BusDataFrame> > &dataFrames);
+
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:将解析出来的可见文本写入一个csv文件中
     bool wirteToCsv(const QtCSV::StringData &strData);
     QString formatHexNumber(uint64_t input);
     QString formatByteArray(const void* data, int length);

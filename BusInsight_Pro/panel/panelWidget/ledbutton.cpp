@@ -147,6 +147,7 @@ void LEDButton::saveCfg(PAttriArray &attri)
     QVariant LEDValue = m_LEDColor;
     attri->setAttribute("LEDColor",LEDValue);
 
+    //存储不同的颜色
     for (auto it = colorBand.constBegin(); it != colorBand.constEnd(); ++it)
     {
         // 对关键字符进行替换

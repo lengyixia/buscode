@@ -52,6 +52,9 @@ private:
     QList<std::shared_ptr<BusDataFrame>> m_cacheList;
     BlfLogParser m_blp;
     AscLogParser m_asp;
+    QStringList vnameList;
+signals:
+    void vnameListUpdated(const QStringList& vnameList);
 };
 
 //日志发送线程

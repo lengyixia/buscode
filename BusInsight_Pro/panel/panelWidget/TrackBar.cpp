@@ -117,9 +117,15 @@ void TrackBar::displayRealValue(double trueValue)
     auto sig = network->findSignalByName(m_sig.m_sigName);
     if(!sig) return;
     auto rawvalue = sig->physicalToRawValue(trueValue);
-    auto phyvalue = sig->rawToPhysicalValue((int)rawvalue);
+    auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
+    ui->doubleSpinBox->blockSignals(true);
     ui->doubleSpinBox->setValue(phyvalue);
+    ui->doubleSpinBox->blockSignals(false);
+
+    ui->horizontalSlider1->blockSignals(true);
     ui->horizontalSlider1->setCurValue(phyvalue);
+    ui->horizontalSlider1->blockSignals(false);
+
 }
 
 void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -141,7 +147,14 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
     Q_UNUSED(signal);
     if(m_sig.m_maxPhyValue!=0)
     {
-      ui->horizontalSlider1->setValue((m_sig.defaultValue/m_sig.m_maxPhyValue)*100);
+      /// @date: 2024.08.26 change by jyq
+      /// @brief:此处出现死循环，阻止其信号发射
+      auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
+      qDebug()<< "Line:" << __LINE__ << value;
+      ui->horizontalSlider1->blockSignals(true);
+      ui->horizontalSlider1->setValue(value);
+      ui->horizontalSlider1->blockSignals(false);
+
       ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
       ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
     }

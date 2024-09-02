@@ -107,8 +107,10 @@ void DoubleSpinBox::displayRealValue(double trueValue)
     auto sig = network->findSignalByName(m_sig.m_sigName);
     if(!sig) return;
     auto rawvalue = sig->physicalToRawValue(trueValue);
-    auto phyvalue = sig->rawToPhysicalValue((int)rawvalue);
+    auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue);  //去除末尾小数点进行转换
+    ui->doubleSpinBox->blockSignals(true);
     ui->doubleSpinBox->setValue(phyvalue);
+    ui->doubleSpinBox->blockSignals(false);
     m_currentValue = phyvalue;
 }
 

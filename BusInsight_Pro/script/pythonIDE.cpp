@@ -21,7 +21,7 @@
 #include "appmessagebox.h"
 #include <QFontMetrics>
 
-
+int ret;
 extern bool isChinese;
 pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     QMainWindow(parent),
@@ -317,6 +317,8 @@ void pythonIDE::closeOneTabWidget(int index)
 
     saveFile(ui->twCodeWindow->currentIndex());
     qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ui->twCodeWindow->tabBar()->count();
+    if(ret==1)
+        return;
     deleteItem(index);
     if (ui->twCodeWindow->tabBar()->count() == 1) {
         QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
@@ -654,13 +656,15 @@ void pythonIDE::saveFile(int tabIndex)
     {
         title = "文件保存";
         content = "是否保存当前文件？";
-        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::Cacel);
+        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);//将不保存设置值为2，直接关闭值为1
     }
     else
-        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::Cacel);
+        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::NoSave)<<qMakePair(QString("cancel"),ButtonValue::Cacel);
 
-    auto ret = AppMessageBox::question(this,title,content,btnNames);
-    if(ret != ButtonValue::Yes) return;
+    ret = AppMessageBox::question(this,title,content,btnNames);
+    qDebug()<<"ret:"<<ret;
+    if(ret != ButtonValue::Yes)
+        return;
 
     if(filePath == "")
     {

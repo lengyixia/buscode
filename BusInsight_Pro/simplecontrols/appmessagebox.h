@@ -42,6 +42,7 @@ private slots:
 private:
     Ui::AppMessageBox *ui;
     ButtonValue clickValue;
+
 };
 
 #endif // APPMESSAGEBOX_H

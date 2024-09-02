@@ -753,6 +753,7 @@ void PanelPropertyEditorDialog::editStrByChoose(const QString &propName,const QS
     cellWidget->setLayout(layout);
     if(propName=="Signal Group" || propName=="Signal"/*|| propName=="Play Signal"|| propName=="Next Signal"|| propName=="Volume Signal"*/)
     {
+        sabug<<"绑定信号组";
         connect(colorButton,&QToolButton::clicked,[=]()
         {
             emit openPanelSiganelSelect();

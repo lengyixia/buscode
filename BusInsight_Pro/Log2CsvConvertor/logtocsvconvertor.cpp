@@ -15,7 +15,8 @@ LogToCsvConvertor::LogToCsvConvertor(const ReplayInfo &info,QObject *parent)
     ,m_replayInfo(info)
 {
       m_notifier = new QtCSV::Notifier(this);
-      m_parseThread = new ReplayParseThread(m_dataQueue,m_mutex,m_replayInfo,this);
+      m_parseThread = new ReplayParseThread(m_dataQueue,m_mutex,m_replayInfo,this);//调用回访解析log线程来解析文件
+      qDebug()<<"LogToCsvConvertor";
 }
 
 LogToCsvConvertor::~LogToCsvConvertor()
@@ -37,7 +38,9 @@ void LogToCsvConvertor::setInputLogName(const QString &logName)
 {
     m_inputLogName = logName;
     m_replayInfo.filePath = logName;
+    qDebug()<<"LogToCsvConvertor::setInputLogName";
     m_parseThread = new ReplayParseThread(m_dataQueue,m_mutex,m_replayInfo,this);
+    connect(m_parseThread, &ReplayParseThread::vnameListUpdated, [&](const QStringList & vnameList){qDebug()<<"lala22"<<vnameList;});
 }
 
 bool LogToCsvConvertor::canSend()
@@ -83,10 +86,10 @@ void LogToCsvConvertor::readLinesFromeFile()
 {
     if(m_replayInfo.filePath.endsWith("asc",Qt::CaseInsensitive))
     {
-        readLineFromeAscFile();
+        readLineFromeAscFile(); //asc文件解析
     }else if(m_replayInfo.filePath.endsWith("blf",Qt::CaseInsensitive))
     {
-        readLineFromeBlfFile();
+        readLineFromeBlfFile(); //blf文件解析
     }else if(m_replayInfo.filePath.endsWith("bin",Qt::CaseInsensitive))
     {
 
@@ -208,6 +211,7 @@ void LogToCsvConvertor::parseLogFrame(std::vector<std::shared_ptr<BusDataFrame> 
     dataFrames.clear();
 }
 
+//把解析到的数据写成asc文件格式
 void LogToCsvConvertor::collectFrameToStringData(QtCSV::StringData &strData,std::vector<std::shared_ptr<BusDataFrame> > &dataFrames)
 {
     if (dataFrames.size() == 0) {

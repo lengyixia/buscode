@@ -116,7 +116,7 @@ void IOPWM::initDeviceList()
     QString names{chnNameList};
     if(names.isEmpty())
     {
-        qWarning()<<"device name empty.";
+        qWarning()<< __LINE__ <<"device name empty.";
         ui->ioCtrBox->setEnabled(false);
         return;
     }
@@ -476,7 +476,7 @@ void IOPWM::onDeviceNumChange(const QString deviceNames)
     if(names.isEmpty())
     {
         ui->ioCtrBox->setEnabled(false);
-        qWarning()<<"device name empty.";
+        qWarning()<< __LINE__<<"device name empty.";
         return;
     }
 
