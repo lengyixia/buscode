@@ -2,7 +2,7 @@
 #include "ui_replaycanwidget.h"
 #include "periodicmsgreceiver.h"
 #include "projectobject.h"
-#include "replaythread.h"
+
 #include "wizbus_basic.h"
 #include "appmessagebox.h"
 #include "databasemanager.h"
@@ -24,6 +24,10 @@ ReplayCanWidget::ReplayCanWidget(QWidget *parent)
 {
     ui->setupUi(this);
     ui->replayTabWidget->setStyleSheet("QTabWidget::pane{border: 0px;};");
+    m_parseThread=new ReplayParseThread(dataQueue, mutex, m_replayInfo, this);
+    qDebug()<<"ReplayCanWidget::ReplayCanWidget";
+    //connect(m_parseThread, &ReplayParseThread::vnameListUpdated, this, &ReplayCanWidget::handleVnameListUpdate);
+    connect(m_parseThread, &ReplayParseThread::vnameListUpdated, [&](const QStringList & vnameList){qDebug()<<"lala11"<<vnameList;});
 }
 
 ReplayCanWidget::~ReplayCanWidget()
@@ -56,15 +60,19 @@ void ReplayCanWidget::initTableWidget(QTableWidget *w, int row, const QString &p
     w->setRowCount(row);
     w->verticalHeader()->setVisible(false);
 
-    QTableWidgetItem *sourceItem = new QTableWidgetItem(QString("%1").arg(prefix));
-    sourceItem->setTextAlignment(Qt::AlignCenter);
-    sourceItem->setFlags(Qt::ItemIsEnabled);
-    w->setItem(0,0,sourceItem);
-
+//    QTableWidgetItem *sourceItem = new QTableWidgetItem(QString("%1").arg(prefix));
+//    sourceItem->setTextAlignment(Qt::AlignCenter);
+//    sourceItem->setFlags(Qt::ItemIsEnabled);
+//    w->setItem(0,0,sourceItem);
+    QLineEdit *sourceItem = new QLineEdit(QString("%1").arg(prefix));
+    w->setCellWidget(0,0,sourceItem);
+    sourceItem->setAlignment(Qt::AlignCenter);
+    sourceItem->setReadOnly(true);
+    edList.push_back(sourceItem);
 
     QComboBox *targetCmb = new QComboBox(this);
     w->setCellWidget(0,1,targetCmb);
-//    cbList.push_back(targetCmb);
+    cbList.push_back(targetCmb);
 }
 
 void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix, QList<QLineEdit*> &edList,QList<QComboBox *> &cbList)
@@ -219,6 +227,8 @@ void ReplayCanWidget::fillReplayInfo()
     QVector<QList<QComboBox*>> listVec = {m_canCbList,m_linCbList,m_fxrCbList};
     QVector<QList<QLineEdit*>> listedVec = {m_canEdList,m_linEdList,m_fxrEdList};
     QVector<QString> prefixVec = {"CAN","LIN","FlexRay"};
+
+
     for(int i =0;i<listVec.size();++i)
     {
         for(int j=0;j<listVec[i].size();++j)
@@ -526,4 +536,11 @@ void ReplayCanWidget::on_flexAddTarget_clicked()
 
     auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
     resetMappingCb(m_fxrCbList, num, "FlexRay");
+}
+
+void ReplayCanWidget::handleVnameListUpdate(const QStringList &vnameList)
+{
+    qDebug()<<"传递值444："<<m_vnameList;
+    m_vnameList=vnameList;
+    qDebug()<<"传递值："<<m_vnameList;
 }

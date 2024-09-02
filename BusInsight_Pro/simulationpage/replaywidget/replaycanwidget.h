@@ -5,7 +5,8 @@
 #include <QSet>
 #include <QValidator>
 #include "replayinfo.h"
-#include<QLineEdit>
+#include "replaythread.h"
+#include <QLineEdit>
 class QComboBox;
 class QTableWidget;
 class QStandardItemModel;
@@ -108,6 +109,7 @@ private slots:
 
     void on_flexAddTarget_clicked();
 
+    void handleVnameListUpdate(const QStringList& vnameList);
 private:
     Ui::ReplayCanWidget *ui;
     bool m_isInit = false;
@@ -117,11 +119,15 @@ private:
     QList<QLineEdit*> m_canEdList;
     QList<QLineEdit*> m_linEdList;
     QList<QLineEdit*> m_fxrEdList;
+    QStringList m_vnameList;
     ReplaySendThread *m_sendThread = nullptr;
     bool m_isOnline = false;    //记录开始回放时（在线/离线播放）的选项
-
     ReplayInfo m_replayInfo;
     QStandardItemModel* m_filterModel = nullptr;
+    QQueue<std::shared_ptr<BusDataFrame>> dataQueue;
+    QMutex mutex;
+//    ReplayInfo replayInfo;
+    ReplayParseThread *m_parseThread = nullptr;
 };
 
 #endif // REPLAYCANWIDGET_H

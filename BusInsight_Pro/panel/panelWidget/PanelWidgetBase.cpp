@@ -1,5 +1,6 @@
 #include"PanelWidgetBase.h"
 #include"lasaLog.h"
+
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
 #include "PanelView.h"
@@ -377,6 +378,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
     }
     else
     {
+        qDebug()<<"831信号组:";
         if(!m_groupBox.isEmpty())
         {
             emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
