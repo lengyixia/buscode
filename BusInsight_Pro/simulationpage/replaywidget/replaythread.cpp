@@ -307,7 +307,6 @@ bool ReplayParseThread::needParse(PROTOCOL p, bool isTx, const QString &name, qu
     {
         auto && chnSlelect=m_replayInfo.canCahnSelect;
         auto vName=chnSlelect.userMap.value(name);
-        qDebug()<<"vname?:"<<vName;
         if(vName.isEmpty())
         {
             if(chnSlelect.defhn=="ignore")
@@ -315,6 +314,9 @@ bool ReplayParseThread::needParse(PROTOCOL p, bool isTx, const QString &name, qu
             else
                 vName=chnSlelect.defhn;
         }
+        else
+            if(vName=="ignore")
+                return false;
         realName=vName;
     }
         break;
@@ -329,6 +331,9 @@ bool ReplayParseThread::needParse(PROTOCOL p, bool isTx, const QString &name, qu
             else
                 vName=chnSlelect.defhn;
         }
+        else
+            if(vName=="ignore")
+                return false;
         realName=vName;
     }
         break;
@@ -344,6 +349,9 @@ bool ReplayParseThread::needParse(PROTOCOL p, bool isTx, const QString &name, qu
             else
                 vName=chnSlelect.defhn;
         }
+        else
+            if(vName=="ignore")
+                return false;
         realName=vName;
     }
         break;
@@ -364,7 +372,6 @@ bool ReplayParseThread::needParse(PROTOCOL p, bool isTx, const QString &name, qu
 }
 
 // ↑解析线程
-///////////////////////////////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 // ↓发送线程
 
 ReplaySendThread::ReplaySendThread(const ReplayInfo &info, QObject *parent)
