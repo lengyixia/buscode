@@ -53,10 +53,15 @@ void Picture::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
 
     m_path = attri->getAttriValue("Path").toString();
+    QString projectPath=ProjectManager::instance()->getLoadPath();
+    QFileInfo info(projectPath);
+    QDir loadDir=info.absoluteDir();
+    QString filepath=loadDir.absoluteFilePath(m_path);
+    qDebug()<<"path::"<<filepath;
     m_picturename = attri->getAttriValue("picturename").toString();
     QPixmap pixmap;
 
-    if (!QFile::exists(m_path)) {
+    if (!QFile::exists(filepath)) {
         // 如果图片不存在，尝试在项目路径的 images 文件夹下查找
         // 获取项目路径并去除 .xml 文件名
         QString projectPath = AppSingleton<ProjectObject>::instance().getProjectPath();
@@ -74,12 +79,12 @@ void Picture::loadCfg(const PAttriArray &attri)
             qWarning() << "Image file not found:" << m_path << "and in images folder:" << imagesPath;
         }
     } else {
-        pixmap.load(m_path);
+        pixmap.load(filepath);
     }
 
     if (!pixmap.isNull()) {
 //        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
-        pictureshow(m_path);
+        pictureshow(filepath);
     } else {
         qWarning() << "Failed to load image from both original and images folder paths.";
 

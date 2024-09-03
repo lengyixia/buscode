@@ -37,7 +37,7 @@ public:
     //加载配置
     bool loadConfigFromFile(const QString& path);
     void saveConfgiToFile(const QString& path);
-
+    QString getLoadPath()const{return lastpath;}
 
 private:
     explicit ProjectManager(QObject *parent = nullptr);
@@ -47,6 +47,7 @@ private:
 
     bool readConfig(const QDomDocument& dom);
     bool hasChange=false;
+    QString lastpath;
 
 signals:
     void projectReloaded();//当重新加载项目时发送
