@@ -13,6 +13,8 @@ class QStandardItemModel;
 class ReplaySendThread;
 class BusDataFrame;
 
+typedef QPair<QLineEdit*,QComboBox*> ChnFilterPair;
+
 namespace Ui {
 class ReplayCanWidget;
 }
@@ -64,15 +66,15 @@ public:
     void init();
 
 private:
-    void initTableWidget(QTableWidget *w,int row,const QString &prefix,QList<QLineEdit*> &edList,QList<QComboBox*> &cbList);
-    void addTableWidgetItem(QTableWidget *w,const QString &prefix,QList<QLineEdit*> &edList,QList<QComboBox*> &cbList);
+    void initTableWidget(QTableWidget *w, int row, const QString &prefix, QList<ChnFilterPair> &edList);
+    void addTableWidgetItem(QTableWidget *w,const QString &prefix,QList<ChnFilterPair> &edList,int num,const QString &cobPre);
     void initCanTableWidget();
     void initLinTableWidget();
     void initFxrTableWidget();
     void initFilterTableView();
     void setBtnsEnable(bool startEn,bool pauseEn,bool stopEn);
     void fillReplayInfo();
-    void resetMappingCb(QList<QComboBox*> &cbList,int num,const QString &prefix);
+    void resetMappingCb(QList<ChnFilterPair> &cbList, int num, const QString &prefix);
 
     //filter
     bool msgHasAddedAlready(quint32 id);
@@ -109,27 +111,35 @@ private slots:
 
     void on_flexAddTarget_clicked();
 
-    void handleVnameListUpdate(const QStringList& vnameList);
-//    void on_canDeleteTarget_clicked();
+
+    void on_canDeleteTarget_clicked();
+
+    void on_flaDeleTartget_clicked();
+
+    void on_linDeleteTarget_clicked();
 
 private:
     Ui::ReplayCanWidget *ui;
     bool m_isInit = false;
-    QList<QComboBox*> m_canCbList;
-    QList<QComboBox*> m_linCbList;
-    QList<QComboBox*> m_fxrCbList;
-    QList<QLineEdit*> m_canEdList;
-    QList<QLineEdit*> m_linEdList;
-    QList<QLineEdit*> m_fxrEdList;
-    QStringList m_vnameList;
+    /// @date: 2024.09.03 change by mahg
+    /// @brief:修改通道过滤算法和页面
+//    QList<QComboBox*> m_canCbList;
+//    QList<QComboBox*> m_linCbList;
+//    QList<QComboBox*> m_fxrCbList;
+//    QList<QLineEdit*> m_canEdList;
+//    QList<QLineEdit*> m_linEdList;
+//    QList<QLineEdit*> m_fxrEdList;
+//    QStringList m_vnameList;
+    //改为
+    QList<ChnFilterPair> CanChnFilter;
+    QList<ChnFilterPair> LinChnFilter;
+    QList<ChnFilterPair> FrChnFilter;
+    //--------------------------
+
     ReplaySendThread *m_sendThread = nullptr;
     bool m_isOnline = false;    //记录开始回放时（在线/离线播放）的选项
     ReplayInfo m_replayInfo;
     QStandardItemModel* m_filterModel = nullptr;
-//    QQueue<std::shared_ptr<BusDataFrame>> dataQueue;
-//    QMutex mutex;
-////    ReplayInfo replayInfo;
-//    ReplayParseThread *m_parseThread = nullptr;
 };
 
 #endif // REPLAYCANWIDGET_H

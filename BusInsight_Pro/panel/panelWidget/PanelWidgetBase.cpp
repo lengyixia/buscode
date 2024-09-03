@@ -17,7 +17,13 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
     setMouseTracking(true);
-    QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
+    /// @date: 2024.09.03 change by mahg
+    /// @brief:此处要加上this指针，不然槽函数没绑定到对象上，如果时间到了之前对象被销毁，
+    /// 会在函数中使用悬挂指针，打开项目时有可能会导致崩溃
+//    QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
+//    改为
+    QTimer::singleShot(1,this,[&](){setFrameWidth(m_leaveBorderWidth);});
+    //------------------------------------------------
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
     //    auto font=this->font();
@@ -401,7 +407,7 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=0;
     }
-    QFrame::setStyleSheet("#"+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
+    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
     setTextColor(m_textColor);
     update();
 }

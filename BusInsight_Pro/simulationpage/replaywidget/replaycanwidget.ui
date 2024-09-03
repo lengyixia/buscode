@@ -87,7 +87,7 @@
           </font>
          </property>
          <property name="currentIndex">
-          <number>1</number>
+          <number>2</number>
          </property>
          <widget class="QWidget" name="configureTab">
           <attribute name="title">
@@ -404,13 +404,13 @@
          </widget>
          <widget class="QWidget" name="mappingTab">
           <attribute name="title">
-           <string>CAN Mapping</string>
+           <string>CAN Chn Mapping</string>
           </attribute>
           <layout class="QGridLayout" name="gridLayout_4">
            <item row="1" column="1">
             <widget class="QPushButton" name="canAddTarget">
              <property name="text">
-              <string>Add Target</string>
+              <string>Add Row</string>
              </property>
             </widget>
            </item>
@@ -430,7 +430,7 @@
            <item row="1" column="2">
             <widget class="QPushButton" name="canDeleteTarget">
              <property name="text">
-              <string>Delete Target</string>
+              <string>Delete Row</string>
              </property>
             </widget>
            </item>
@@ -446,12 +446,12 @@
              </property>
              <column>
               <property name="text">
-               <string>Source</string>
+               <string>Source Chn Number</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Target</string>
+               <string>Target Chn</string>
               </property>
              </column>
             </widget>
@@ -460,7 +460,7 @@
          </widget>
          <widget class="QWidget" name="tab">
           <attribute name="title">
-           <string>LIN Mapping</string>
+           <string>LIN Chn Mapping</string>
           </attribute>
           <layout class="QGridLayout" name="gridLayout_5">
            <item row="1" column="0">
@@ -479,14 +479,14 @@
            <item row="1" column="1">
             <widget class="QPushButton" name="linAddTarget">
              <property name="text">
-              <string>Add Target</string>
+              <string>Add Row</string>
              </property>
             </widget>
            </item>
            <item row="1" column="2">
             <widget class="QPushButton" name="linDeleteTarget">
              <property name="text">
-              <string>Delete Target</string>
+              <string>Delete Row</string>
              </property>
             </widget>
            </item>
@@ -502,12 +502,12 @@
              </property>
              <column>
               <property name="text">
-               <string>Source</string>
+               <string>Source Chn Number</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Target</string>
+               <string>Target Chn</string>
               </property>
              </column>
             </widget>
@@ -516,7 +516,7 @@
          </widget>
          <widget class="QWidget" name="tab_2">
           <attribute name="title">
-           <string>FlexRay Mapping</string>
+           <string>FlexRay Chn Mapping</string>
           </attribute>
           <layout class="QGridLayout" name="gridLayout_6">
            <item row="1" column="0">
@@ -535,14 +535,14 @@
            <item row="1" column="1">
             <widget class="QPushButton" name="flexAddTarget">
              <property name="text">
-              <string>Add Target</string>
+              <string>Add Row</string>
              </property>
             </widget>
            </item>
            <item row="1" column="2">
             <widget class="QPushButton" name="flaDeleTartget">
              <property name="text">
-              <string>Delete Target</string>
+              <string>Delete Row</string>
              </property>
             </widget>
            </item>
@@ -558,12 +558,12 @@
              </property>
              <column>
               <property name="text">
-               <string>Source</string>
+               <string>Source Chn Number</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Target</string>
+               <string>Target Chn</string>
               </property>
              </column>
             </widget>
@@ -572,7 +572,7 @@
          </widget>
          <widget class="QWidget" name="filterTab">
           <attribute name="title">
-           <string>Message Filter</string>
+           <string>Filter Setting</string>
           </attribute>
           <layout class="QVBoxLayout" name="verticalLayout_6">
            <property name="spacing">
@@ -660,6 +660,19 @@
                      <bool>true</bool>
                     </property>
                    </widget>
+                  </item>
+                  <item>
+                   <spacer name="horizontalSpacer_11">
+                    <property name="orientation">
+                     <enum>Qt::Horizontal</enum>
+                    </property>
+                    <property name="sizeHint" stdset="0">
+                     <size>
+                      <width>40</width>
+                      <height>20</height>
+                     </size>
+                    </property>
+                   </spacer>
                   </item>
                  </layout>
                 </item>
@@ -904,9 +917,12 @@
                   <property name="orientation">
                    <enum>Qt::Horizontal</enum>
                   </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Fixed</enum>
+                  </property>
                   <property name="sizeHint" stdset="0">
                    <size>
-                    <width>40</width>
+                    <width>20</width>
                     <height>20</height>
                    </size>
                   </property>
@@ -941,9 +957,12 @@
                   <property name="orientation">
                    <enum>Qt::Horizontal</enum>
                   </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Fixed</enum>
+                  </property>
                   <property name="sizeHint" stdset="0">
                    <size>
-                    <width>40</width>
+                    <width>20</width>
                     <height>20</height>
                    </size>
                   </property>
@@ -972,6 +991,19 @@
                    <bool>true</bool>
                   </property>
                  </widget>
+                </item>
+                <item>
+                 <spacer name="horizontalSpacer_10">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
                 </item>
                </layout>
               </widget>

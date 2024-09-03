@@ -12,7 +12,7 @@
 #include "qprocess.h"
 
 const int maxRecvTime =2000;
-ModelItem::ModelItem()
+ModelItem::ModelItem(DiagnoseWindow *window):m_window(window)
 {
 
 }
@@ -228,7 +228,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         for(auto& data:dataTotx)
         {
             //发送"$34 - Request Download"服务
-            ModelItem item;
+            ModelItem item(this->m_window);
             item.serviceId=0x34;
             item.useDataKind=0;
             item.serviceData.append(data->dataFormatIdentifier);
@@ -501,7 +501,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         for(auto data : m_didList)
         {
             //"$2E - Write Data By Identifier"
-            ModelItem item;
+            ModelItem item(this->m_window);
             item.serviceId=0x2e;
             item.useDataKind=0;
 
