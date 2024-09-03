@@ -1,6 +1,5 @@
 #include "groupbox.h"
 #include "ui_groupbox.h"
-
 int GroupBox::sm_widgetCount=-1;
 GroupBox::GroupBox(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -127,7 +126,10 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(!m_groupBox.isEmpty())
     {
         const auto& itemList = m_groupBox.constBegin().value();
-        for (const auto& item : itemList) {
+        for (const auto& item : itemList)
+        {
+           if(item.m_sigName.isEmpty())                        //避免选择父节点崩溃
+               return;
             editor->showStrList(item.m_sigName,item.m_sigName,item.m_valueList.at(0),item.m_valueList);
         }
     }

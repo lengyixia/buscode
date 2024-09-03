@@ -6,7 +6,7 @@
 
 #include <QWidget>
 #include <QVBoxLayout>
-
+#include "lasaLog.h"
 namespace Ui {
 class GroupBox;
 }
