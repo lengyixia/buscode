@@ -4,6 +4,7 @@
 #include <QMenu>
 #include<QPixmap>
 #include<QDebug>
+#include"lasaLog.h"
 #include <QGraphicsOpacityEffect>
 int Picture::sm_widgetCount=-1;
 Picture::Picture(QWidget *parent) :
@@ -68,6 +69,7 @@ void Picture::loadCfg(const PAttriArray &attri)
         if (QFile::exists(imagesPath)) {
             pixmap.load(imagesPath);
             m_path = imagesPath;  // 更新 m_path 为找到的图片路径
+            sabug<<"新路径m_path"<<m_path;
             pictmap[m_picturename]=m_path;
         } else {
             qWarning() << "Image file not found:" << m_path << "and in images folder:" << imagesPath;
