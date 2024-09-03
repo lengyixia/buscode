@@ -74,12 +74,41 @@ void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix,
 {
     w->insertRow(w->rowCount());
     int currentRowCount=w->rowCount()-1;
+
     QLineEdit *sourceItem = new QLineEdit(QString("%1-").arg(prefix));
     w->setCellWidget(currentRowCount,0,sourceItem);
     sourceItem->setAlignment(Qt::AlignCenter);
 
     PrefixIntValidator *validator = new PrefixIntValidator(prefix + "-", this);
     sourceItem->setValidator(validator);
+
+
+    connect(sourceItem, &QLineEdit::textEdited, this, [=](const QString &text) {
+            QString currentText = sourceItem->text();
+            if (!currentText.startsWith(prefix + "-"))
+            {
+                sourceItem->setText(QString("%1-%2").arg(prefix).arg(text));
+                sourceItem->setCursorPosition(sourceItem->text().length());
+            }
+            else
+            {
+                QString numberPart = currentText.mid(prefix.length() + 1);
+                if (numberPart.isEmpty()) return;
+                bool ok;
+                numberPart.toInt(&ok);
+                if (!ok)
+                {
+                    QMessageBox::warning(this, tr("Input Error"), tr("Please enter a valid number!"));
+                    sourceItem->setText(QString("%1-").arg(prefix));
+                    sourceItem->setCursorPosition(sourceItem->text().length());
+                }
+
+            }
+        });
+    // 连接信号与槽，当失去焦点时检查输入值
+        connect(sourceItem, &QLineEdit::editingFinished, this, [this, sourceItem, &edList, prefix, cobPre](){
+            checkAndWarn(sourceItem, &edList, prefix, cobPre);
+        });
 
     QComboBox *targetCmb = new QComboBox(this);
     w->setCellWidget(currentRowCount, 1, targetCmb);
@@ -89,6 +118,27 @@ void ReplayCanWidget::addTableWidgetItem(QTableWidget *w, const QString &prefix,
       targetCmb->addItem(QString("%1-%2").arg(cobPre).arg(i));
     }
     edList.push_back(qMakePair(sourceItem,targetCmb));
+}
+
+void ReplayCanWidget::checkAndWarn(QLineEdit *lineEdit, QList<ChnFilterPair> *edList, const QString &prefix, const QString &cobPre)
+{
+    bool ok;
+    int value = lineEdit->text().mid(prefix.length() + 1).toInt(&ok); // +1 to skip the dash
+    if (ok && value > 0)
+    {
+        // 检查输入值是否唯一
+        for (const auto &pair : *edList)
+        {
+            if (pair.first->text() == lineEdit->text() && pair.first != lineEdit)
+            {
+                // 如果值不唯一，显示警告并清空输入
+                QMessageBox::warning(this, "Input Error", "This number is already in use, please enter a different number.");
+                lineEdit->setText(QString("%1-").arg(prefix));
+                lineEdit->setCursorPosition(lineEdit->text().length());
+                return;
+            }
+        }
+    }
 }
 
 void ReplayCanWidget::initCanTableWidget()
@@ -198,6 +248,8 @@ void ReplayCanWidget::fillReplayInfo()
          m_replayInfo.canCahnSelect.userMap[canchn.first->text()]=canchn.second->currentText();
         }
     }
+    sabug<<"m_replayInfo.canCahnSelect.defhn:"<<m_replayInfo.canCahnSelect.defhn;
+    sabug<<"m_replayInfo.canCahnSelect.userMap:"<<m_replayInfo.canCahnSelect.userMap;
     //LIN
     for(auto & linchn:LinChnFilter)
     {

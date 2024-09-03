@@ -53,6 +53,7 @@ private:
     static int sm_widgetCount;
     QString m_path;
     QString m_picturename;
+    QMap<QString,QString> pictmap;
 //    double m_degree;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;

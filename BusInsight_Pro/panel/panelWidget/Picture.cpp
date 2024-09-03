@@ -52,6 +52,7 @@ void Picture::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
 
     m_path = attri->getAttriValue("Path").toString();
+    m_picturename = attri->getAttriValue("picturename").toString();
     QPixmap pixmap;
 
     if (!QFile::exists(m_path)) {
@@ -67,6 +68,7 @@ void Picture::loadCfg(const PAttriArray &attri)
         if (QFile::exists(imagesPath)) {
             pixmap.load(imagesPath);
             m_path = imagesPath;  // 更新 m_path 为找到的图片路径
+            pictmap[m_picturename]=m_path;
         } else {
             qWarning() << "Image file not found:" << m_path << "and in images folder:" << imagesPath;
         }
@@ -75,19 +77,21 @@ void Picture::loadCfg(const PAttriArray &attri)
     }
 
     if (!pixmap.isNull()) {
-        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+//        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+        pictureshow(m_path);
     } else {
         qWarning() << "Failed to load image from both original and images folder paths.";
 
     }
 
-    m_picturename = attri->getAttriValue("picturename").toString();
+
 }
 
 void Picture::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
-    attri->setAttribute("Path",m_path);
+//    attri->setAttribute("Path",m_path);
+    attri->setAttribute("Path",pictmap[m_picturename]);
     attri->setAttribute("picturename",m_picturename);
 
     AppSingleton<ProjectObject>::instance().addPanelPicturePath(m_path);
@@ -115,6 +119,7 @@ void Picture::pictureshow(const QString &path)
 {
     QPixmap pixmap(path);
     ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+     pictmap[m_picturename]=m_path;
 }
 
 //void Picture::transparencyshow(const double degree)

@@ -75,7 +75,7 @@ private:
     void setBtnsEnable(bool startEn,bool pauseEn,bool stopEn);
     void fillReplayInfo();
     void resetMappingCb(QList<ChnFilterPair> &cbList, int num, const QString &prefix);
-
+    void checkAndWarn(QLineEdit *lineEdit, QList<ChnFilterPair> *edList, const QString &prefix, const QString &cobPre);//输入值重复情况判断处理
     //filter
     bool msgHasAddedAlready(quint32 id);
     void addMsgToFilterTableModel(const QString &name, const QString &id);
