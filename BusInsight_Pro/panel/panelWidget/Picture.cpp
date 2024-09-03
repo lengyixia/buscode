@@ -5,7 +5,10 @@
 #include<QPixmap>
 #include<QDebug>
 #include"lasaLog.h"
+#include <QPixmap>
+#include <QDebug>
 #include <QGraphicsOpacityEffect>
+#include "projectsavehelper.h"
 int Picture::sm_widgetCount=-1;
 Picture::Picture(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -40,19 +43,12 @@ void Picture::setTextColor(const QColor &color)
 
 void Picture::loadCfg(const PAttriArray &attri)
 {
-    //    PanelWidgetBase::loadCfg(attri);
-    //    m_path=attri->getAttriValue("Path").toString();
-    //    QPixmap pixmap(m_path);
 
-    //    auto path = AppSingleton<ProjectObject>::instance().getProjectPath();
-
-    //    ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
-
-    //    m_picturename=attri->getAttriValue("picturename").toString();
 
     PanelWidgetBase::loadCfg(attri);
-
-    m_path = attri->getAttriValue("Path").toString();
+    QString path=attri->getAttriValue("mychosepath").toString();
+    m_path = path+attri->getAttriValue("Path").toString();
+    sabug<<"m_path"<<m_path;
     m_picturename = attri->getAttriValue("picturename").toString();
     QPixmap pixmap;
 
@@ -93,10 +89,16 @@ void Picture::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
 //    attri->setAttribute("Path",m_path);
-    attri->setAttribute("Path",pictmap[m_picturename]);
+    QString path=ProjectSaveHelper::getCurSavePath();
+    attri->setAttribute("mychosepath",path);
+    sabug<<"path:"<<path;
+    QFileInfo info(path);
+    QDir dir=info.absoluteDir();
+    QString relateive=dir.relativeFilePath(pictmap[m_picturename]);
+    attri->setAttribute("Path",relateive);
     attri->setAttribute("picturename",m_picturename);
 
-    AppSingleton<ProjectObject>::instance().addPanelPicturePath(m_path);
+    AppSingleton<ProjectObject>::instance().addPanelPicturePath(relateive);
 }
 Picture::~Picture()
 {
@@ -124,34 +126,6 @@ void Picture::pictureshow(const QString &path)
      pictmap[m_picturename]=m_path;
 }
 
-//void Picture::transparencyshow(const double degree)
-//{
-//    qDebug()<<"程度"<<degree;
-//    // 创建一个QGraphicsOpacityEffect实例
-//    QGraphicsOpacityEffect *effect = new QGraphicsOpacityEffect(ui->label);
-
-//    // 设置label的图形效果为opacityEffect
-//    ui->label->setGraphicsEffect(effect);
-//    //如果已经设置了QGraphicsOpacityEffect，则直接更新其opacity
-//    if (QGraphicsEffect *effect = ui->label->graphicsEffect())
-//    {
-//        QGraphicsOpacityEffect *opacityEffect = dynamic_cast<QGraphicsOpacityEffect*>(effect);
-//        if (opacityEffect)
-//        {
-//            opacityEffect->setOpacity(degree);
-//        }
-//    }
-//    else {
-//                // 否则，创建一个新的QGraphicsOpacityEffect并设置给QLabel
-//                QGraphicsOpacityEffect *opacityEffect = new QGraphicsOpacityEffect(ui->label);
-//                ui->label->setGraphicsEffect(opacityEffect);
-//                opacityEffect->setOpacity(degree);
-//            }
-
-////    // 设置透明度，范围从0.0（完全透明）到1.0（完全不透明）
-
-////    effect->setOpacity(degree);
-//}
 
 void Picture::updateAppearanceBySignal(const signalInfo &signal)
 {

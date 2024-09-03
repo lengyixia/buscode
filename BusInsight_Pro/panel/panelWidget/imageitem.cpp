@@ -75,7 +75,7 @@ void ImageItem::loadCfg(const PAttriArray &attri)
                 int number = numberStr.toInt();
                 PathMap.insert(number,path);
             }
-            sabug<<"姜god!:"<<ComboMap;
+            sabug<<"ComboMap:"<<ComboMap;
     QPixmap qixmap(PathMap[m_number]);
     ui->label->setPixmap(qixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
@@ -83,11 +83,15 @@ void ImageItem::loadCfg(const PAttriArray &attri)
 void ImageItem::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
+    QString path=ProjectSaveHelper::getCurSavePath();
+    QFileInfo info(path);
+    QDir dir=info.absoluteDir();
     for(auto iter=ComboMap.cbegin();iter!=ComboMap.constEnd();iter++)
     {
         auto child=attri->addChild(iter.key());
-        child->setAttribute("path",iter.value());
-        AppSingleton<ProjectObject>::instance().addPanelPicturePath(iter.value());
+        QString relateive=dir.relativeFilePath(iter.value());
+        child->setAttribute("path",relateive);
+        AppSingleton<ProjectObject>::instance().addPanelPicturePath(relateive);
     }
     attri->setAttribute("number",m_number);
 }

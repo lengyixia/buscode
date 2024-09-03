@@ -51,7 +51,7 @@ public:
     QList<TracePage* >getTracePageList();
     int getCanStatWindowNum() { return m_canStatisticsList.size();}
     int getLinStatWindowNum() { return m_linStatisticsList.size();}
-
+    static QString getCurSavePath();
     template<typename T>
     void keepWorkWidget(T *w)
     {
@@ -148,6 +148,8 @@ private:
 
     WorkWindowManager m_workWindowManager;
     QList<QMdiArea*> m_workAreaList;    //按界面顺序存储area
+
+    static QString savePath;
 };
 
 #endif // PROJECTSAVEHELPER_H
