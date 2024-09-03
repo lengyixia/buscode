@@ -11,6 +11,7 @@
 #include "simulationpage.h"
 #include "simulationarea.h"
 #include "canpredefinednode.h"
+#include "fxrpredefinednode.h"
 #include "canpanelwidget.h"
 #include "fxrpanelwidget.h"
 #include "projectobject.h"
@@ -273,6 +274,8 @@ void ProjectLoadHelper::loadEcuWindow()
                         dataStrList.append(posMap[rowName].toString());
                     }
                     canNode->setMessageDatas(dataStrList);
+                    bool b=posMap.value("Enable",false).toBool();
+                    canNode->setIsEnable(b);
                 }
             }
         }
@@ -298,7 +301,9 @@ void ProjectLoadHelper::loadEcuWindow()
                         if(!posMap.contains(rowName)) break;
                         dataRows.append(posMap[rowName].toString());
                     }
-                    curArea->addLinNode(posMap["Type"].toString(),posMap["Name"].toString(),dataRows);
+                    auto node=curArea->addLinNode(posMap["Type"].toString(),posMap["Name"].toString(),dataRows);
+                    bool b=posMap.value("Enable",false).toBool();
+                    node->setIsEnable(b);
                 }
             }
         }
@@ -324,7 +329,9 @@ void ProjectLoadHelper::loadEcuWindow()
                         if(!posMap.contains(rowName)) break;
                         dataRows.append(posMap[rowName].toString());
                     }
-                    curArea->addFxrNode(posMap["Name"].toString(),dataRows);
+                    auto node=curArea->addFxrNode(posMap["Name"].toString(),dataRows);
+                    bool b=posMap.value("Enable",false).toBool();
+                    node->setIsEnable(b);
                 }
             }
         }

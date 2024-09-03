@@ -531,6 +531,7 @@ void ProjectSaveHelper::saveEcuWindow()
                     CanPredefinedNode *node = static_cast<CanPredefinedNode*>(canNodeList[k]);
                     QList<QString> msgList = node->getMessageData();
                     posArray->setAttribute("Name",node->getName());
+                    posArray->setAttribute("Enable",node->getIsEnable());
                     for(int l=0;l<msgList.size();++l)
                     {
                         posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
@@ -556,6 +557,7 @@ void ProjectSaveHelper::saveEcuWindow()
                         LinPredefinedNode *node = static_cast<LinPredefinedNode*>(linNodeList[k]);
                         QStringList msgList = node->getMessageData();
                         posArray->setAttribute("Name",node->getName());
+                        posArray->setAttribute("Enable",node->getIsEnable());
                         for(int l=0;l<msgList.size();++l)
                         {
                             posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
@@ -567,6 +569,7 @@ void ProjectSaveHelper::saveEcuWindow()
                         LinCustomNode *node = static_cast<LinCustomNode*>(linNodeList[k]);
                         QStringList msgList = node->getMessageData();
                         posArray->setAttribute("Name",node->getName());
+                        posArray->setAttribute("Enable",node->getIsEnable());
                         for(int l=0;l<msgList.size();++l)
                         {
                             posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);
@@ -575,6 +578,8 @@ void ProjectSaveHelper::saveEcuWindow()
                     else if(className=="LinScheduleNode")
                     {
                         posArray->setAttribute("Type","Schedule");
+                        LinScheduleNode *node = static_cast<LinScheduleNode*>(linNodeList[k]);
+                        posArray->setAttribute("Enable",node->getIsEnable());
                     }
                 }
             }
@@ -593,6 +598,7 @@ void ProjectSaveHelper::saveEcuWindow()
                     FxrPredefinedNode *node = static_cast<FxrPredefinedNode*>(canNodeList[k]);
                     QList<QString> msgList = node->getMessageData();
                     posArray->setAttribute("Name",node->getName());
+                    posArray->setAttribute("Enable",node->getIsEnable());
                     for(int l=0;l<msgList.size();++l)
                     {
                         posArray->setAttribute(QString("Row%1").arg(l),msgList[l]);

@@ -58,7 +58,8 @@ LinPeriodicMessage::~LinPeriodicMessage()
 {
     removeSlaveMessage();
     /// @date: 2024.07.12 change by mahg
-    /// @brief:在析构函数中此函数调用了deletelataer，导致程序关闭的时候崩溃，添加一个bool参数，指示是否调用deletelataer
+    /// @brief:在析构函数中此函数调用了deletelataer，导致程序关闭的时候崩溃，
+    /// 添加一个bool参数，指示是否调用deletelataer
     LinTransmitter::removeMsgFromTransmitter(this,false);
 }
 
@@ -89,7 +90,10 @@ void LinPeriodicMessage::setEnable(bool enable)
     m_elapsed = 0;
     if(m_isMaster) return;
     if(m_enable) configureSlaveMessage();
-    else removeSlaveMessage();
+    else
+    {
+        removeSlaveMessage();
+    }
 }
 
 void LinPeriodicMessage::setMessage(const QByteArray &msg)
@@ -128,8 +132,12 @@ void LinPeriodicMessage::setActive(bool active)
 {
     m_active = active;
     if(m_isMaster) return;
-    if(active) configureSlaveMessage();
-    else removeSlaveMessage();
+    if(active)
+        configureSlaveMessage();
+    else
+    {
+        removeSlaveMessage();
+    }
 }
 
 bool LinPeriodicMessage::isNeedSend()
@@ -196,18 +204,17 @@ void LinPeriodicMessage::configureSlaveMessage()
                             m_message.size(),
                             1);
 
-    qDebug() << __LINE__ << ret;
 
     ret = wbEnableLinSlaveData(realName.toLatin1().data(),
                                m_id,
                                1);
 
-    qDebug() << __LINE__ << ret;
 }
 
 void LinPeriodicMessage::removeSlaveMessage()
 {
-    if(m_isMaster) return;
+    if(m_isMaster)
+        return;
     QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 

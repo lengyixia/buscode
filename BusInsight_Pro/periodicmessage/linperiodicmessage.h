@@ -26,7 +26,7 @@ public:
 
     void setId(quint8 id);
     void setChnName(const QString &chnName);
-    void setEnable(bool enable);
+
     void setDelay(int delay) { m_delay = delay; }
     void setTimes(int times) { m_times = times; }
     void setMessage(const QByteArray &msg);
@@ -56,10 +56,13 @@ public:
     bool addElapsed(int elapsed);
     void sendMasterMessage();
 
+    void setEnable(bool enable);
+
 private:
     //slave
     void configureSlaveMessage();
     void removeSlaveMessage();
+
     bool m_isMaster;
 
     quint8 m_id;

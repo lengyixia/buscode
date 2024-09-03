@@ -13,7 +13,9 @@ public:
     VirtualNode(const QString &chnName, QWidget *parent = nullptr);
 
     virtual void initDisplayBtn() = 0;
+    bool getIsEnable()const{return m_enable;}
 
+    void setIsEnable(bool b);
 signals:
     void enableChanged(bool en);
     void removeThisNode();
@@ -29,6 +31,7 @@ protected:
     QMenu *m_menu = nullptr;
     QString m_chnName;
     bool m_enable = true;
+    QAction* enableAction=nullptr;
 };
 
 #endif // VIRTUALNODE_H

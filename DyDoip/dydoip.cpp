@@ -10,17 +10,23 @@
 
 #define LOG_FILE_SIZE       (64*1024*1024)
 #define LOG_FILE_NUMBER     16
-
+static bool isSpdLogUsed=false;
 void doIpInit(bool b)
 {
   client.reset(new DoIPClient(b));
+  SPDLOG_DEBUG("Doip Dll Init Success!");
 }
 
 void dopIpExit()
 {
-  spdlog::shutdown();
-  spdlog::drop_all();
-  client.reset();
+  SPDLOG_DEBUG("Doip Dll Exit Success!");
+  if(isSpdLogUsed)
+  {
+    spdlog::drop_all();
+    spdlog::shutdown();
+    isSpdLogUsed=false;
+  }
+  client.reset();  
 }
 
 void setDoipAddress(int srcAddr, int targetAddr)
@@ -98,11 +104,11 @@ static std::wstring getLogFilePath()
 
 void doIpSetLogLevel(int level)
 {
-    static bool isSpxlInitialized = false;
-    if (isSpxlInitialized) {
+
+    if (isSpdLogUsed) {
         return ;
     }
-
+    isSpdLogUsed=true;
     auto file_sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(getLogFilePath(), LOG_FILE_SIZE, LOG_FILE_NUMBER);
     file_sink->set_pattern("[%Y-%m-%d %H:%M:%S:%e] [%n] [%t] [%l] %v");
     file_sink->set_level(spdlog::level::debug);
@@ -116,7 +122,6 @@ void doIpSetLogLevel(int level)
     spdlog::set_default_logger(logger);
     spdlog::flush_every(std::chrono::seconds(3));
 
-    isSpxlInitialized = true;
     SPDLOG_INFO("spxl_init_debug called");
 
     return;
