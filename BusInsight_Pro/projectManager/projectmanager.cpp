@@ -83,6 +83,7 @@ void ProjectManager::clearAllModule()
 
 bool ProjectManager::loadConfigFromFile(const QString &path)
 {
+    lastpath=path;
     QDomDocument doc;
     // 指定读取的 xml 文件路径
     QFile file(path);

@@ -41,13 +41,18 @@ void ImageItem::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("number").toInt();
     auto children=attri->getChildren();
+    QString projectPath=ProjectManager::instance()->getLoadPath();
+    QFileInfo info(projectPath);
+    QDir loadDir=info.absoluteDir();
     QPixmap pixmap;
             foreach(auto child,children)
             {
 
                 QString name=child.second->getName();
                 QString path=child.second->getAttriValue("path").toString();
-                if (!QFile::exists(path))
+                QString filepath=loadDir.absoluteFilePath(path);
+                    qDebug()<<"path11111::"<<filepath;
+                if (!QFile::exists(filepath))
                 {
                         // 如果图片不存在，尝试在项目路径的 images 文件夹下查找
                         // 获取项目路径并去除 .xml 文件名
@@ -56,24 +61,24 @@ void ImageItem::loadCfg(const PAttriArray &attri)
 
                         // 去除文件名，保留目录路径
                         QString projectDir = projectFileInfo.absolutePath();
-                        QString imagesPath = projectDir + "/images/" + QFileInfo(path).fileName();
+                        QString imagesPath = projectDir + "/images/" + QFileInfo(filepath).fileName();
 
                         if (QFile::exists(imagesPath)) {
                             pixmap.load(imagesPath);
-                            path = imagesPath;  // 更新 path 为找到的图片路径
+                            filepath = imagesPath;  // 更新 path 为找到的图片路径
                         } else {
                             qWarning() << "Image file not found:" << path << "and in images folder:" << imagesPath;
                         }
                     }
-                ComboMap.insert(name,path);
-                QFileInfo fileInfo(path);
+                ComboMap.insert(name,filepath);
+                QFileInfo fileInfo(filepath);
                 QString fileName = fileInfo.fileName();
                 PictureMap.insert(name,fileName);
                 int startIndex = name.indexOf('[');
                 int endIndex = name.indexOf(']');
                 QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
                 int number = numberStr.toInt();
-                PathMap.insert(number,path);
+                PathMap.insert(number,filepath);
             }
             sabug<<"ComboMap:"<<ComboMap;
     QPixmap qixmap(PathMap[m_number]);
