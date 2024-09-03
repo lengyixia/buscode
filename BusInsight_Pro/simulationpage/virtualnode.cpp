@@ -9,8 +9,24 @@ VirtualNode::VirtualNode(const QString &chnName, QWidget *parent)
 
     m_menu = new QMenu(this);
     m_menu->addAction("Configure",this,&VirtualNode::onLeftButtonDoubleClicked);
-    m_menu->addAction("Disable",this,&VirtualNode::onEnableChanged);
+    enableAction=m_menu->addAction("Disable",this,&VirtualNode::onEnableChanged);
     m_menu->addAction("Delete",this,&VirtualNode::onRemoveTriggered);
+}
+
+void VirtualNode::setIsEnable(bool b)
+{
+    m_enable = b;
+    if(m_enable)
+    {
+        enableAction->setText("Disable");
+        setBkPixmap(":/resource/simulation/virtualnode.png");
+    }
+    else
+    {
+        enableAction->setText("Enable");
+        setBkPixmap(":/resource/simulation/virtualnode_disable.png");
+    }
+    setActiveState(m_enable);
 }
 
 void VirtualNode::onRightBUttonClicked()
@@ -20,17 +36,5 @@ void VirtualNode::onRightBUttonClicked()
 
 void VirtualNode::onEnableChanged()
 {
-    QAction *act = static_cast<QAction*>(sender());
-    m_enable = !m_enable;
-    if(m_enable)
-    {
-        act->setText("Disable");
-        setBkPixmap(":/resource/simulation/virtualnode.png");
-    }
-    else
-    {
-        act->setText("Enable");
-        setBkPixmap(":/resource/simulation/virtualnode_disable.png");
-    }
-    setActiveState(m_enable);
+    setIsEnable(!m_enable);
 }

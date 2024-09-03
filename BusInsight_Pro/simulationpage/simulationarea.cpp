@@ -64,7 +64,7 @@ CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)
     return vnode;
 }
 
-void SimulationArea::addLinNode(const QString &type, const QString &name, const QStringList dataRows)
+VirtualNode *SimulationArea::addLinNode(const QString &type, const QString &name, const QStringList dataRows)
 {
     VirtualNode *vNode = nullptr;
     if(type == "Ecu")
@@ -91,9 +91,11 @@ void SimulationArea::addLinNode(const QString &type, const QString &name, const 
         delVirtualNode(vNode);
     });
     addVirtualNode(vNode);
+
+    return vNode;
 }
 
-void SimulationArea::addFxrNode(const QString &name, const QStringList dataRows)
+FxrPredefinedNode *SimulationArea::addFxrNode(const QString &name, const QStringList dataRows)
 {
     FxrPredefinedNode *vNode = new FxrPredefinedNode(m_channel.name,"",m_centerWidget);
     vNode->setName(name);
@@ -104,6 +106,7 @@ void SimulationArea::addFxrNode(const QString &name, const QStringList dataRows)
         delVirtualNode(vNode);
     });
     addVirtualNode(vNode);
+    return vNode;
 }
 
 void SimulationArea::addVirtualNode(BusNode *virtualNode)

@@ -18,6 +18,9 @@ LinPredefinedNode::LinPredefinedNode(const QString &chnName, const QString &dbNo
 LinPredefinedNode::~LinPredefinedNode()
 {
     qDeleteAll(m_linperiodicMsgs);
+    /// @date: 2024.09.03 change by mahg
+    /// @brief:删除完后要清空此列表，不然在m_nodeConfigureWidget析构中又删除一次，导致崩溃
+    m_linperiodicMsgs.clear();
 }
 
 QStringList LinPredefinedNode::getMessageData()

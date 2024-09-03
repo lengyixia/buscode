@@ -32,7 +32,7 @@ void LinTransmitter::removeMsgFromTransmitter(LinPeriodicMessage *msg, bool need
     {
         linTransmitterMap.remove(chnName);
         if(needdelete)
-        transmitter->deleteLater();
+          transmitter->deleteLater();
     }
 }
 

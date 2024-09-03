@@ -6,6 +6,7 @@
 #include "rootnode.h"
 class CanPredefinedNode;
 class VirtualNode;
+class FxrPredefinedNode;
 
 //仿真区域，对应者仿真页面中的每一页
 //主要功能：控制总线和各个节点的显示位置
@@ -19,9 +20,13 @@ public:
     //can
     CanPredefinedNode *addEmptyCanEcuNode(const QString &name);
     //lin
-    void addLinNode(const QString &type,const QString &name,const QStringList dataRows);
+    /// @date: 2024.09.03 change by mahg
+    /// @brief:返回添加的节点指针
+    VirtualNode* addLinNode(const QString &type,const QString &name,const QStringList dataRows);
     //flexray
-    void addFxrNode(const QString &name,const QStringList dataRows);
+    /// @date: 2024.09.03 change by mahg
+    /// @brief:返回添加的节点指针
+    FxrPredefinedNode* addFxrNode(const QString &name,const QStringList dataRows);
 
     void addVirtualNode(BusNode *virtualNode);
     void delVirtualNode(BusNode *virtualNode);
