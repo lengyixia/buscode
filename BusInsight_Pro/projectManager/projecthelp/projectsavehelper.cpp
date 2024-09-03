@@ -25,6 +25,7 @@
 #include "appmessagebox.h"
 #include "panelsignalform.h"
 
+QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
 extern bool isChinese;
 static void saveModelItem(PAttriArray array, ModelItem *item);
@@ -125,6 +126,8 @@ bool ProjectSaveHelper::checkSaveProject()
 //读取各个模块内容，最后保存到文件
 void ProjectSaveHelper::saveProject(const QString &path)
 {
+    savePath=path;
+
     initWorkAreaList();
     saveWorkArea();
     saveChannlWindow();
@@ -228,6 +231,11 @@ QList<SimulationPage *> ProjectSaveHelper::getSimulationPageList()
 QList<TracePage *> ProjectSaveHelper::getTracePageList()
 {
     return m_traceList;
+}
+
+QString ProjectSaveHelper::getCurSavePath()
+{
+    return savePath;
 }
 
 void ProjectSaveHelper::addWidget(TracePage *w)
