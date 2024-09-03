@@ -520,5 +520,37 @@ void ReplayCanWidget::on_flexAddTarget_clicked()
 
 void ReplayCanWidget::on_canDeleteTarget_clicked()
 {
+   auto index=ui->canTableWidget->currentIndex();
+   if(!index.isValid())
+       return;
+   auto row=index.row();
+   if(0==row)
+       return ;
+   ui->canTableWidget->removeRow(row);
+   CanChnFilter.removeAt(row);
 
+}
+
+void ReplayCanWidget::on_flaDeleTartget_clicked()
+{
+    auto index=ui->fxrTableWidget->currentIndex();
+    if(!index.isValid())
+        return;
+    auto row=index.row();
+    if(0==row)
+        return ;
+    ui->fxrTableWidget->removeRow(row);
+    FrChnFilter.removeAt(row);
+}
+
+void ReplayCanWidget::on_linDeleteTarget_clicked()
+{
+    auto index=ui->linTableWidget->currentIndex();
+    if(!index.isValid())
+        return;
+    auto row=index.row();
+    if(0==row)
+        return ;
+    ui->linTableWidget->removeRow(row);
+    LinChnFilter.removeAt(row);
 }

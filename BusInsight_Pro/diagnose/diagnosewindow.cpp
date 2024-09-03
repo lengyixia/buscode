@@ -168,8 +168,8 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->ckSuppressPosRes0x3E_Cyclic->setChecked(presentSetting.isPositive);
 }
 
-ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg){
-    auto item=new ModelItem();
+ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg,DiagnoseWindow* window){
+    auto item=new ModelItem(window);
     item->Name= cfg->getName();
     item->kind= (ModelItem::ItemKind)cfg->getAttriMap().value("kind").toInt();
     item->serviceId= cfg->getAttriMap().value("serviceId").toInt();
@@ -282,11 +282,11 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
             for(auto& group:serviceg)
             {
                 qDebug()<<"groupname:"<<group.second->getName();
-                auto modeitem=makeItemByCfg(group.second);
+                auto modeitem=makeItemByCfg(group.second,this);
                 model->appendNewGroup(modeitem);
                 for(auto& itm:group.second->getChildren())
                 {
-                    auto subitem=makeItemByCfg(itm.second);
+                    auto subitem=makeItemByCfg(itm.second,this);
                     model->appendNewService(modeitem,subitem);
                 }
             }

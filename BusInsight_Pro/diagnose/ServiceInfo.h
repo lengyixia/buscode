@@ -41,7 +41,7 @@ public:
         NewService
     };
 
-    ModelItem();
+    ModelItem(DiagnoseWindow* window);
     ModelItem(const QString& nm, ItemKind kd, ModelItem *parent,DiagnoseWindow* window,bool creatFromConfig=false);
     ModelItem(const QString& nm,int serviceId,const QByteArray& initdata,const QByteArray& userData,DiagnoseWindow* window);
     ~ModelItem();

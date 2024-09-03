@@ -114,6 +114,10 @@ private slots:
 
     void on_canDeleteTarget_clicked();
 
+    void on_flaDeleTartget_clicked();
+
+    void on_linDeleteTarget_clicked();
+
 private:
     Ui::ReplayCanWidget *ui;
     bool m_isInit = false;
