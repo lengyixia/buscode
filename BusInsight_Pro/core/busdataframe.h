@@ -21,7 +21,7 @@ public:
     QString getCycleStr();
     QString getInfo();
     QString getFrameKey();
-
+    PROTOCOL getProtocol()const;
     const QMap<QString, SigValueInfo> &getSigMap();
     const  QString& getNodeName();
 

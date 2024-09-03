@@ -201,6 +201,11 @@ QString BusDataFrame::getFrameKey()
     return "";
 }
 
+PROTOCOL BusDataFrame::getProtocol() const
+{
+    return this->getProtocol();
+}
+
 const QMap<QString, SigValueInfo> &BusDataFrame::getSigMap()
 {
   if(!sigMapHasAnlysis)

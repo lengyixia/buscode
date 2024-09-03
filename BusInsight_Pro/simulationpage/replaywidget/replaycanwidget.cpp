@@ -24,10 +24,10 @@ ReplayCanWidget::ReplayCanWidget(QWidget *parent)
 {
     ui->setupUi(this);
     ui->replayTabWidget->setStyleSheet("QTabWidget::pane{border: 0px;};");
-    m_parseThread=new ReplayParseThread(dataQueue, mutex, m_replayInfo, this);
-    qDebug()<<"ReplayCanWidget::ReplayCanWidget";
-    //connect(m_parseThread, &ReplayParseThread::vnameListUpdated, this, &ReplayCanWidget::handleVnameListUpdate);
-    connect(m_parseThread, &ReplayParseThread::vnameListUpdated, [&](const QStringList & vnameList){qDebug()<<"lala11"<<vnameList;});
+//    m_parseThread=new ReplayParseThread(dataQueue, mutex, m_replayInfo, this);
+//    qDebug()<<"ReplayCanWidget::ReplayCanWidget";
+//    //connect(m_parseThread, &ReplayParseThread::vnameListUpdated, this, &ReplayCanWidget::handleVnameListUpdate);
+//    connect(m_parseThread, &ReplayParseThread::vnameListUpdated, [&](const QStringList & vnameList){qDebug()<<"lala11"<<vnameList;});
 }
 
 ReplayCanWidget::~ReplayCanWidget()
@@ -219,29 +219,96 @@ void ReplayCanWidget::fillReplayInfo()
                        ui->rbReplayRxEnable->isChecked() ? 2 : 3;
     m_replayInfo.isInclude = ui->rbIncludeReplay->isChecked();
 
-    //先清空，防止上一次的映射残留
-    m_replayInfo.channelMap.clear();
+//    //先清空，防止上一次的映射残留
+//    m_replayInfo.channelMap.clear();
     /// @date: 2024.01.24 change by whm
     /// @brief:离线模式直接回放，在线模式才需要考虑用户输入的映射
     if(!m_replayInfo.isOnline) return;
-    QVector<QList<QComboBox*>> listVec = {m_canCbList,m_linCbList,m_fxrCbList};
-    QVector<QList<QLineEdit*>> listedVec = {m_canEdList,m_linEdList,m_fxrEdList};
-    QVector<QString> prefixVec = {"CAN","LIN","FlexRay"};
+//    QVector<QList<QComboBox*>> listVec = {m_canCbList,m_linCbList,m_fxrCbList};
+//    QVector<QList<QLineEdit*>> listedVec = {m_canEdList,m_linEdList,m_fxrEdList};
+//    for(int i=0;i<listVec.size();++i)
+//    {
+//        for(int j=0;j<listVec[i].size();++j)
+//        {
+//            const auto &cb = listVec[i][j];
+//            const auto &ed = listedVec[i][j];
+//            if(cb->currentIndex()==0) continue;
+//            const QString vName =ed->text();
+//            const QString rName = cb->currentText();
+//            if(vName.startsWith("CAN-"))
+//            m_replayInfo.canCahnSelect.userMap.insert(vName,rName);
+//            else if(vName.startsWith("LIN-"))
+//            m_replayInfo.linCahnSelect.userMap.insert(vName,rName);
+//            else if(vName.startsWith("FlexRay-"))
+//            m_replayInfo.frCahnSelect.userMap.insert(vName,rName);
 
-
-    for(int i =0;i<listVec.size();++i)
+//        }
+//    }
+     QTableWidgetItem *firstColumnItem;
+    QTableWidgetItem *secondColumnItem;
+ //can
+    for(int i=0;i<ui->canTableWidget->rowCount();++i)
     {
-        for(int j=0;j<listVec[i].size();++j)
-        {
-            const auto &cb = listVec[i][j];
-            const auto &ed = listedVec[i][j];
-            if(cb->currentIndex()==0) continue;
-            const QString vName = /*QString("%1-%2").arg(prefixVec[i]).arg(j+1);*/ed->text();
-            const QString rName = cb->currentText();
-            m_replayInfo.channelMap.insert(vName,rName);
-        }
+        firstColumnItem=ui->canTableWidget->item(i,0);
+        secondColumnItem=ui->canTableWidget->item(i,1);
+
+        QString fc=firstColumnItem->text();
+        QString sc=secondColumnItem->text();
+        m_replayInfo.canCahnSelect.userMap.insert(fc,sc);
     }
-    sabug<<"新的映射："<<m_replayInfo.channelMap;
+
+    //lin
+       for(int i=0;i<ui->linTableWidget->rowCount();++i)
+       {
+           firstColumnItem=ui->linTableWidget->item(i,0);
+           secondColumnItem=ui->linTableWidget->item(i,1);
+
+           QString fc=firstColumnItem->text();
+           QString sc=secondColumnItem->text();
+           m_replayInfo.linCahnSelect.userMap.insert(fc,sc);
+       }
+
+//       flexray
+
+          for(int i=0;i<ui->fxrTableWidget->rowCount();++i)
+          {
+              firstColumnItem=ui->fxrTableWidget->item(i,0);
+              secondColumnItem=ui->fxrTableWidget->item(i,1);
+
+              QString fc=firstColumnItem->text();
+              QString sc=secondColumnItem->text();
+              m_replayInfo.frCahnSelect.userMap.insert(fc,sc);
+          }
+
+    sabug<<"default"<<m_replayInfo.canCahnSelect.defhn;
+    sabug<<"default2"<<m_replayInfo.linCahnSelect.defhn;
+     sabug<<"usermap:"<<m_replayInfo.canCahnSelect.userMap;
+     sabug<<"usermap2:"<<m_replayInfo.linCahnSelect.userMap;
+
+
+//    for(int i =0;i<listVec.size();++i)
+//    {
+//        for(int j=0;j<listVec[i].size();++j)
+//        {
+//            const auto &cb = listVec[i][j];
+//            const auto &ed = listedVec[i][j];
+//            if(cb->currentIndex()==0) continue;
+//            const QString vName = /*QString("%1-%2").arg(prefixVec[i]).arg(j+1);*/ed->text();
+//            const QString rName = cb->currentText();
+//            if(vName=="default")
+//            {
+//                for(int k=0;k<m_vnameList.size();k++)
+//                {
+//                   vName=m_vnameList.at(k);
+
+//                }
+//            }
+//            m_replayInfo.channelMap.insert(vName,rName);
+//        }
+//    }
+//    sabug<<"新的映射："<<m_replayInfo.channelMap;
+
+
 }
 
 void ReplayCanWidget::resetMappingCb(QList<QComboBox *> &cbList, int num, const QString &prefix)
@@ -347,8 +414,10 @@ void ReplayCanWidget::on_startBtn_clicked()
     if(!m_sendThread)
     {
         m_sendThread = new ReplaySendThread(m_replayInfo,this);
+//        connect(m_sendThread, &ReplaySendThread::vnameListUpdated1, this, &ReplayCanWidget::handleVnameListUpdate);
         connect(m_sendThread,&ReplaySendThread::replayOver,this,&ReplayCanWidget::onReplayOver,Qt::QueuedConnection);
         connect(m_sendThread,&ReplaySendThread::logDataReadyRead,this,&ReplayCanWidget::onLogDataReadyRead,Qt::QueuedConnection);
+
     }
     m_sendThread->resetReplayInfo(m_replayInfo);
     m_sendThread->startSend();
@@ -541,7 +610,11 @@ void ReplayCanWidget::on_flexAddTarget_clicked()
 
 void ReplayCanWidget::handleVnameListUpdate(const QStringList &vnameList)
 {
-    qDebug()<<"传递值444："<<m_vnameList;
     m_vnameList=vnameList;
     qDebug()<<"传递值："<<m_vnameList;
 }
+
+//void ReplayCanWidget::on_canDeleteTarget_clicked()
+//{
+
+//}

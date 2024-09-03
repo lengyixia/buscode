@@ -110,6 +110,8 @@ private slots:
     void on_flexAddTarget_clicked();
 
     void handleVnameListUpdate(const QStringList& vnameList);
+//    void on_canDeleteTarget_clicked();
+
 private:
     Ui::ReplayCanWidget *ui;
     bool m_isInit = false;
@@ -124,10 +126,10 @@ private:
     bool m_isOnline = false;    //记录开始回放时（在线/离线播放）的选项
     ReplayInfo m_replayInfo;
     QStandardItemModel* m_filterModel = nullptr;
-    QQueue<std::shared_ptr<BusDataFrame>> dataQueue;
-    QMutex mutex;
-//    ReplayInfo replayInfo;
-    ReplayParseThread *m_parseThread = nullptr;
+//    QQueue<std::shared_ptr<BusDataFrame>> dataQueue;
+//    QMutex mutex;
+////    ReplayInfo replayInfo;
+//    ReplayParseThread *m_parseThread = nullptr;
 };
 
 #endif // REPLAYCANWIDGET_H
