@@ -244,47 +244,50 @@ void ReplayCanWidget::fillReplayInfo()
 
 //        }
 //    }
-     QTableWidgetItem *firstColumnItem;
-    QTableWidgetItem *secondColumnItem;
+     QLineEdit *firstColumnItem;
+    QComboBox *secondColumnItem;
  //can
     for(int i=0;i<ui->canTableWidget->rowCount();++i)
     {
-        firstColumnItem=ui->canTableWidget->item(i,0);
-        secondColumnItem=ui->canTableWidget->item(i,1);
+        firstColumnItem=qobject_cast<QLineEdit*>(ui->canTableWidget->cellWidget(i, 0));
+        secondColumnItem=qobject_cast<QComboBox*>(ui->canTableWidget->cellWidget(i, 1));
+
 
         QString fc=firstColumnItem->text();
-        QString sc=secondColumnItem->text();
+        QString sc=secondColumnItem->currentText();
+        if(fc=="CAN-"||sc=="ignore")
+            continue;
+        sabug<<"fc:"<<firstColumnItem->text();
+        sabug<<"sc:"<<secondColumnItem->currentText();
         m_replayInfo.canCahnSelect.userMap.insert(fc,sc);
     }
 
     //lin
        for(int i=0;i<ui->linTableWidget->rowCount();++i)
        {
-           firstColumnItem=ui->linTableWidget->item(i,0);
-           secondColumnItem=ui->linTableWidget->item(i,1);
+           firstColumnItem=qobject_cast<QLineEdit*>(ui->linTableWidget->cellWidget(i, 0));
+           secondColumnItem=qobject_cast<QComboBox*>(ui->linTableWidget->cellWidget(i, 1));
 
            QString fc=firstColumnItem->text();
-           QString sc=secondColumnItem->text();
+           QString sc=secondColumnItem->currentText();
+           if(fc=="LIN-"||sc=="ignore")
+               continue;
            m_replayInfo.linCahnSelect.userMap.insert(fc,sc);
        }
 
-//       flexray
 
+    //flexray
           for(int i=0;i<ui->fxrTableWidget->rowCount();++i)
           {
-              firstColumnItem=ui->fxrTableWidget->item(i,0);
-              secondColumnItem=ui->fxrTableWidget->item(i,1);
+              firstColumnItem=qobject_cast<QLineEdit*>(ui->fxrTableWidget->cellWidget(i, 0));
+              secondColumnItem=qobject_cast<QComboBox*>(ui->fxrTableWidget->cellWidget(i, 1));
 
               QString fc=firstColumnItem->text();
-              QString sc=secondColumnItem->text();
+              QString sc=secondColumnItem->currentText();
+              if(fc=="FlexRay-"||sc=="ignore")
+                  continue;
               m_replayInfo.frCahnSelect.userMap.insert(fc,sc);
           }
-
-    sabug<<"default"<<m_replayInfo.canCahnSelect.defhn;
-    sabug<<"default2"<<m_replayInfo.linCahnSelect.defhn;
-     sabug<<"usermap:"<<m_replayInfo.canCahnSelect.userMap;
-     sabug<<"usermap2:"<<m_replayInfo.linCahnSelect.userMap;
-
 
 //    for(int i =0;i<listVec.size();++i)
 //    {
