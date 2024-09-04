@@ -1485,25 +1485,10 @@ void MainWindow::on_actionExport_Project_triggered()
     QString exeDir = QCoreApplication::applicationDirPath();
     QString name = isChinese ? "导出项目" : "Export Project";
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+    qDebug()<<"dir:"<<dir;
     QString projectName;
     bool shouldContinue = true;
     if(dir.isEmpty()) return;
-//    while(true)
-//    {
-//        bool ok;
-//        QString dbug;
-//        QString dbug1;
-//        projectName = QInputDialog::getText(this, isChinese ?dbug="项目名称":"projectName",  isChinese ?dbug1= "请输入项目名称:" : "Please enter project name:",
-//                                            QLineEdit::Normal, QDir(dir).dirName(), &ok);
-
-//        // 如果用户点击了取消，则不继续执行
-//        if (!ok || projectName.isEmpty())
-//        {
-//            QMessageBox::warning(this, dbug=isChinese?"错误":"wrong", dbug1=isChinese?"项目名称不能为空！":"The project name cannot be empty!");
-//        }
-//        else
-//            break;
-//    }
     while (shouldContinue)
     {
         bool ok;
@@ -1551,11 +1536,14 @@ void MainWindow::on_actionExport_Project_triggered()
     QDir().mkpath(imageDir); // 创建 images 子文件夹
 
     auto imagePath = AppSingleton<ProjectObject>::instance().getPanelPicturePath();
-    for (auto it = imagePath.begin(); it != imagePath.end(); ++it) {
+    for (auto it = imagePath.begin(); it != imagePath.end(); ++it)
+    {
         QFileInfo imageInfo(*it);
         QString newImagePath = QString("%1/%2").arg(imageDir, imageInfo.fileName());
+        qDebug()<<"newImagePath:"<<newImagePath;
 
-        if (!QFile::copy(*it, newImagePath)) {
+        if (!QFile::copy(*it, newImagePath))
+        {
             qWarning() << "Failed to copy image file:" << *it;
         }
     }
