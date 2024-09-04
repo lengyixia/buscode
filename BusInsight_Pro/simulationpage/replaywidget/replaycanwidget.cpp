@@ -577,7 +577,10 @@ void ReplayCanWidget::on_canDeleteTarget_clicked()
        return;
    auto row=index.row();
    if(0==row)
+   {
+       QMessageBox::information(this,tr("Tips"),tr("Can Not Delete the default line!"));
        return ;
+   }
    ui->canTableWidget->removeRow(row);
    CanChnFilter.removeAt(row);
 
@@ -590,7 +593,10 @@ void ReplayCanWidget::on_flaDeleTartget_clicked()
         return;
     auto row=index.row();
     if(0==row)
+    {
+        QMessageBox::information(this,tr("Tips"),tr("Can Not Delete the default line!"));
         return ;
+    }
     ui->fxrTableWidget->removeRow(row);
     FrChnFilter.removeAt(row);
 }
@@ -602,7 +608,10 @@ void ReplayCanWidget::on_linDeleteTarget_clicked()
         return;
     auto row=index.row();
     if(0==row)
-        return ;
+        {
+            QMessageBox::information(this,tr("Tips"),tr("Can Not Delete the default line!"));
+            return ;
+        }
     ui->linTableWidget->removeRow(row);
     LinChnFilter.removeAt(row);
 }
