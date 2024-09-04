@@ -96,7 +96,7 @@ void ImageItem::saveCfg(PAttriArray &attri)
         auto child=attri->addChild(iter.key());
         QString relateive=dir.relativeFilePath(iter.value());
         child->setAttribute("path",relateive);
-        AppSingleton<ProjectObject>::instance().addPanelPicturePath(relateive);
+        AppSingleton<ProjectObject>::instance().addPanelPicturePath(iter.value());
     }
     attri->setAttribute("number",m_number);
 }
