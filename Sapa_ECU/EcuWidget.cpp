@@ -32,8 +32,8 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_CalibrationcanData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_DAQcanData->setContextMenuPolicy(Qt::CustomContextMenu);
-//    ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
-//    ui->tableWidget_ipData->setContextMenuPolicy(Qt::CustomContextMenu);
+    //    ui->tableWidget_linData->setContextMenuPolicy(Qt::CustomContextMenu);
+    //    ui->tableWidget_ipData->setContextMenuPolicy(Qt::CustomContextMenu);
 
     initUi();
     initConnect();
@@ -100,8 +100,8 @@ void EcuWidget::initUi()
     ui->tableWidget_canData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableWidget_CalibrationcanData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableWidget_DAQcanData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-//    ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-//    ui->tableWidget_ipData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    //    ui->tableWidget_linData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    //    ui->tableWidget_ipData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
     ui->comboBox_curIP->addItems(getAvailableIP());
     setLineEditValidator(ui->lineEdit_sourceAddress);
@@ -130,19 +130,19 @@ void EcuWidget::loadSetting()
     int sz=mp_setting->beginReadArray("ResponseDataArray");
     for(int i=0;i<sz;i++)
     {
-     mp_setting->setArrayIndex(i);
-     ResponseTableData* dt=new ResponseTableData;
-     dt->Resonse=mp_setting->value("Response").toString();
-     dt->request=mp_setting->value("Request").toString();
-     dt->isEnable=mp_setting->value("Enable").toBool();
-     ResponseDataList<<dt;
+        mp_setting->setArrayIndex(i);
+        ResponseTableData* dt=new ResponseTableData;
+        dt->Resonse=mp_setting->value("Response").toString();
+        dt->request=mp_setting->value("Request").toString();
+        dt->isEnable=mp_setting->value("Enable").toBool();
+        ResponseDataList<<dt;
     }
     mp_setting->endArray();
 
     ui->tableWidget_canData->blockSignals(true);
     for(auto data:ResponseDataList)
     {
-//        int newrowcount=ui->tableWidget_canData->rowCount();
+        //        int newrowcount=ui->tableWidget_canData->rowCount();
         ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
         auto column0item{new QTableWidgetItem{data->request}};
         ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
@@ -165,11 +165,11 @@ void EcuWidget::loadSetting()
 
         checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
         ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 3, checkBoxContainer);
-//            auto item0{ui->tableWidget_canData->item(i,0)->text()};
-//            rowRequestMap[i]=item0;
+        //            auto item0{ui->tableWidget_canData->item(i,0)->text()};
+        //            rowRequestMap[i]=item0;
 
 
-//        rowCheckStateMap[newrowcount] = true;
+        //        rowCheckStateMap[newrowcount] = true;
         connect(checkBox, &QCheckBox::clicked, this, [=]()
         {
             bool isChecked = checkBox->isChecked();
@@ -179,9 +179,9 @@ void EcuWidget::loadSetting()
             selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
             column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
             column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
-            });
+        });
     }
-     ui->tableWidget_canData->blockSignals(false);
+    ui->tableWidget_canData->blockSignals(false);
 
     auto requestID{mp_setting->value("requestID",2).toString()};
     ui->lineEdit_canRequestID->setText(requestID);
@@ -219,7 +219,7 @@ void EcuWidget::loadSetting()
     ui->lineEdit_STmin->setText(canSTmin);
 
     //lin
- /*
+    /*
     auto linID{mp_setting->value("m_linResponseDataHashID").toStringList()};
     auto linData{mp_setting->value("m_linResponseDataHashData").toStringList()};
 
@@ -322,11 +322,11 @@ void EcuWidget::loadSetting()
 void EcuWidget::saveSetting()
 {
     //can
-//    QStringList canID{m_responseDataHash.keys()};
-//    mp_setting->setValue("m_responseDataHashID",canID);
-//    qDebug()<<"keys:"<<canID;
-//    QStringList canData{m_responseDataHash.values()};
-//    mp_setting->setValue("m_responseDataHashData",canData);
+    //    QStringList canID{m_responseDataHash.keys()};
+    //    mp_setting->setValue("m_responseDataHashID",canID);
+    //    qDebug()<<"keys:"<<canID;
+    //    QStringList canData{m_responseDataHash.values()};
+    //    mp_setting->setValue("m_responseDataHashData",canData);
 
     mp_setting->setValue("requestID",ui->lineEdit_canRequestID->text());
     mp_setting->setValue("responseID",ui->lineEdit_canResponseID->text());
@@ -347,27 +347,27 @@ void EcuWidget::saveSetting()
     mp_setting->beginWriteArray("ResponseDataArray");
     for(int i=0;i<ResponseDataList.size();i++)
     {
-       mp_setting->setArrayIndex(i);
-       mp_setting->setValue("Request",ResponseDataList.at(i)->request);
-       mp_setting->setValue("Response",ResponseDataList.at(i)->Resonse);
-       mp_setting->setValue("Enable",ResponseDataList.at(i)->isEnable);
+        mp_setting->setArrayIndex(i);
+        mp_setting->setValue("Request",ResponseDataList.at(i)->request);
+        mp_setting->setValue("Response",ResponseDataList.at(i)->Resonse);
+        mp_setting->setValue("Enable",ResponseDataList.at(i)->isEnable);
     }
     mp_setting->endArray();
     //lin
-//    QStringList linID{m_linResponseDataHash.keys()};
-//    mp_setting->setValue("m_linResponseDataHashID",linID);
-//    QStringList linData{m_linResponseDataHash.values()};
-//    mp_setting->setValue("m_linResponseDataHashData",linData);
-//    mp_setting->setValue("linPadding",ui->lineEdit_linPadding->text());
-//    mp_setting->setValue("linSTmin",ui->lineEdit_linSTmin->text());
-//    mp_setting->setValue("slaveNad",ui->lineEdit_slaveNad->text());
-//    mp_setting->setValue("enableLinPadding",ui->checkBox_linPadding->isChecked());
+    //    QStringList linID{m_linResponseDataHash.keys()};
+    //    mp_setting->setValue("m_linResponseDataHashID",linID);
+    //    QStringList linData{m_linResponseDataHash.values()};
+    //    mp_setting->setValue("m_linResponseDataHashData",linData);
+    //    mp_setting->setValue("linPadding",ui->lineEdit_linPadding->text());
+    //    mp_setting->setValue("linSTmin",ui->lineEdit_linSTmin->text());
+    //    mp_setting->setValue("slaveNad",ui->lineEdit_slaveNad->text());
+    //    mp_setting->setValue("enableLinPadding",ui->checkBox_linPadding->isChecked());
 
-//    //ip
-//    QStringList ipID{m_ipResponseDataHash.keys()};
-//    mp_setting->setValue("m_ipResponseDataHashID",ipID);
-//    QStringList ipData{m_ipResponseDataHash.values()};
-//    mp_setting->setValue("m_ipResponseDataHashData",ipData);
+    //    //ip
+    //    QStringList ipID{m_ipResponseDataHash.keys()};
+    //    mp_setting->setValue("m_ipResponseDataHashID",ipID);
+    //    QStringList ipData{m_ipResponseDataHash.values()};
+    //    mp_setting->setValue("m_ipResponseDataHashData",ipData);
 }
 
 void EcuWidget::initDevice()
@@ -622,7 +622,7 @@ void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portN
 void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 {
 
-//    int newrowcount=ui->tableWidget_canData->rowCount();
+    //    int newrowcount=ui->tableWidget_canData->rowCount();
     ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
     auto data=new ResponseTableData;
     ResponseDataList.append(data);
@@ -652,15 +652,15 @@ void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 
 
     connect(checkBox, &QCheckBox::clicked, this, [=](){
-            bool isChecked = checkBox->isChecked();
-            data->isEnable=isChecked;
-            column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
-            column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
-            selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
-            column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
-            column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+        bool isChecked = checkBox->isChecked();
+        data->isEnable=isChecked;
+        column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
+        column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+        selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
+        column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
+        column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
 
-        });
+    });
 
 
 }
@@ -677,9 +677,9 @@ void EcuWidget::on_pushButton_addNewCanResponse_2_clicked()
     auto column1item{new QTableWidgetItem{data->Resonse}};
     ui->tableWidget_CalibrationcanData->setItem(ui->tableWidget_CalibrationcanData->rowCount()-1,1,column1item);
 
-//    auto selectFileBtn{new QPushButton{tr("打开文件")}};
-//    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
-//    ui->tableWidget_CalibrationcanData->setCellWidget(ui->tableWidget_CalibrationcanData->rowCount()-1,2,selectFileBtn);
+    //    auto selectFileBtn{new QPushButton{tr("打开文件")}};
+    //    connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
+    //    ui->tableWidget_CalibrationcanData->setCellWidget(ui->tableWidget_CalibrationcanData->rowCount()-1,2,selectFileBtn);
 
     QCheckBox *checkBox = new QCheckBox;
     checkBox->setChecked(data->isEnable);
@@ -697,14 +697,14 @@ void EcuWidget::on_pushButton_addNewCanResponse_2_clicked()
 
 
     connect(checkBox, &QCheckBox::clicked, this, [=](){
-            bool isChecked = checkBox->isChecked();
-            data->isEnable=isChecked;
-            column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
-            column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
-            column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
-            column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+        bool isChecked = checkBox->isChecked();
+        data->isEnable=isChecked;
+        column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
+        column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+        column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
+        column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
 
-        });
+    });
 }
 //DAQ
 void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
@@ -713,33 +713,33 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
     ui->tableWidget_DAQcanData->insertRow(row);
     auto data=new DAQTableData;
     DaqdataList.append(data);
-//1列
+    //1列
     // 创建并设置QComboBox
-        QComboBox *comboBox = new QComboBox();
-        comboBox->addItem("char");
-        comboBox->addItem("short");
-        comboBox->addItem("int");
-        comboBox->addItem("float");
-        comboBox->addItem("double");
+    QComboBox *comboBox = new QComboBox();
+    comboBox->addItem("char");
+    comboBox->addItem("short");
+    comboBox->addItem("int");
+    comboBox->addItem("float");
+    comboBox->addItem("double");
 
-        QWidget *comboBoxContainer = new QWidget();
-        QHBoxLayout *comboBoxLayout = new QHBoxLayout(comboBoxContainer);
-        comboBoxLayout->addWidget(comboBox);
-        comboBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
-        comboBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
-        comboBoxLayout->setSpacing(0); // 移除布局中的控件间距
+    QWidget *comboBoxContainer = new QWidget();
+    QHBoxLayout *comboBoxLayout = new QHBoxLayout(comboBoxContainer);
+    comboBoxLayout->addWidget(comboBox);
+    comboBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
+    comboBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
+    comboBoxLayout->setSpacing(0); // 移除布局中的控件间距
 
-        comboBoxContainer->setLayout(comboBoxLayout); // 应用布局
-        ui->tableWidget_DAQcanData->setCellWidget(row, 0, comboBoxContainer);
+    comboBoxContainer->setLayout(comboBoxLayout); // 应用布局
+    ui->tableWidget_DAQcanData->setCellWidget(row, 0, comboBoxContainer);
 
-        // 初始更新第二列
-        updateSecondColumn(row, comboBox->currentText());
-        // 监听QComboBox的信号
-            connect(comboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), [=]()
-            {
-                this->updateSecondColumn(row-1, comboBox->currentText());
-            });
-//3
+    // 初始更新第二列
+    updateSecondColumn(row, comboBox->currentText());
+    // 监听QComboBox的信号
+    connect(comboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), [=]()
+    {
+        this->updateSecondColumn(row, comboBox->currentText());
+    });
+    //3
     QComboBox *percomboBox = new QComboBox();
     percomboBox->addItem("1");
     percomboBox->addItem("2");
@@ -757,7 +757,7 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
     perComboBoxContainer->setLayout(perComboBoxLayout); // 应用布局
     ui->tableWidget_DAQcanData->setCellWidget(row, 2, perComboBoxContainer);
 
-//4
+    //4
     QCheckBox *checkBox = new QCheckBox;
     checkBox->setChecked(data->isEnable);
     // 创建一个QWidget作为单元格的容器，并设置布局
@@ -773,58 +773,58 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
 
 
 
-//    connect(checkBox, &QCheckBox::clicked, this, [=](){
-//            bool isChecked = checkBox->isChecked();
-//            data->isEnable=isChecked;
-//            column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
-//            column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
-//            column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
-//            column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+    //    connect(checkBox, &QCheckBox::clicked, this, [=](){
+    //            bool isChecked = checkBox->isChecked();
+    //            data->isEnable=isChecked;
+    //            column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
+    //            column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
+    //            column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
+    //            column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
 
-//        });
+    //        });
 
 }
 
 void EcuWidget::updateSecondColumn(int row, const QString &type) {
     // 获取当前第二列的控件，如果存在则删除
-        QWidget *currentWidget = ui->tableWidget_DAQcanData->cellWidget(row, 1);
-        if (currentWidget) {
-            delete currentWidget;
-        }
+    //    QWidget *currentWidget = ui->tableWidget_DAQcanData->cellWidget(row, 1);
+    //    if (currentWidget) {
+    //        delete currentWidget;
+    //    }
 
-        // 根据选择的类型创建新的控件
-        QWidget *newWidgetContainer = new QWidget(); // 创建一个新的容器控件
-        QVBoxLayout *layout = new QVBoxLayout(newWidgetContainer); // 为容器控件设置布局
-sabug<<__LINE__;
-        // 根据传入的类型创建相应的控件
-        QWidget *newWidget = nullptr;
-        if (type == "short" || type == "int") {
-            QSpinBox *spinBox = new QSpinBox();
-            spinBox->setMinimum(-32768);
-            spinBox->setMaximum(32767);
-            newWidget = spinBox;
-        } else if (type == "float" || type == "double") {
-            QDoubleSpinBox *doubleSpinBox = new QDoubleSpinBox();
-            doubleSpinBox->setMinimum(-1e6);
-            doubleSpinBox->setMaximum(1e6);
-            newWidget = doubleSpinBox;
-        } else {
-            QLineEdit *lineEdit = new QLineEdit();
-            newWidget = lineEdit;
-        }
-sabug<<__LINE__;
-        // 将新控件添加到布局中
-        if (newWidget) {
-            layout->addWidget(newWidget);
-            layout->setAlignment(Qt::AlignCenter); // 设置布局的对齐方式
-            layout->setContentsMargins(0, 0, 0, 0); // 移除边距
-            layout->setSpacing(0); // 移除布局中的控件间距
-        }
-sabug<<__LINE__;
-        // 将容器控件设置到表格的第二列
-        ui->tableWidget_DAQcanData->setCellWidget(row, 1, newWidgetContainer);
-        sabug<<__LINE__;
+    // 根据选择的类型创建新的控件
+    QWidget *newWidgetContainer = new QWidget(); // 创建一个新的容器控件
+    QVBoxLayout *layout = new QVBoxLayout(newWidgetContainer); // 为容器控件设置布局
+    sabug<<__LINE__;
+    // 根据传入的类型创建相应的控件
+    QWidget *newWidget = nullptr;
+    if (type == "short" || type == "int") {
+        QSpinBox *spinBox = new QSpinBox();
+        spinBox->setMinimum(-32768);
+        spinBox->setMaximum(32767);
+        newWidget = spinBox;
+    } else if (type == "float" || type == "double") {
+        QDoubleSpinBox *doubleSpinBox = new QDoubleSpinBox();
+        doubleSpinBox->setMinimum(-1e6);
+        doubleSpinBox->setMaximum(1e6);
+        newWidget = doubleSpinBox;
+    } else {
+        QLineEdit *lineEdit = new QLineEdit();
+        newWidget = lineEdit;
     }
+    sabug<<__LINE__;
+    // 将新控件添加到布局中
+    if (newWidget) {
+        layout->addWidget(newWidget);
+        layout->setAlignment(Qt::AlignCenter); // 设置布局的对齐方式
+        layout->setContentsMargins(0, 0, 0, 0); // 移除边距
+        layout->setSpacing(0); // 移除布局中的控件间距
+    }
+    sabug<<__LINE__;
+    // 将容器控件设置到表格的第二列
+    ui->tableWidget_DAQcanData->setCellWidget(row, 1, newWidgetContainer);
+    sabug<<__LINE__;
+}
 
 
 void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &pos)
@@ -931,7 +931,7 @@ void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
         QWidget *cellWidget = ui->tableWidget_canData->cellWidget(row, 3); // 获取第4列的控件
         QCheckBox* box=cellWidget->findChild<QCheckBox*>();
         if(box)
-        ResponseDataList.at(row)->isEnable=box->checkState();
+            ResponseDataList.at(row)->isEnable=box->checkState();
     }
 
         break;
@@ -1058,8 +1058,8 @@ void EcuWidget::on_pushButton_apply_clicked()
 
 void EcuWidget::on_pushButton_apply_2_clicked()
 {
-  on_comboBox_curCanPort_2_currentIndexChange(ui->comboBox_curCanPort_2->currentText());
-  onIdChanged2();
+    on_comboBox_curCanPort_2_currentIndexChange(ui->comboBox_curCanPort_2->currentText());
+    onIdChanged2();
 }
 
 void EcuWidget::on_checkBox_canPadding_clicke()
@@ -1303,7 +1303,7 @@ void EcuWidget::setLinBaudrate()
     auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toLatin1().data(),
                               baudrate)};
     sainfo<<"br:"<<baudrate;
-//            sainfo<<"lin的rate"<<ret;
+    //            sainfo<<"lin的rate"<<ret;
     if(ret!=0)
     {
         QMessageBox::information(this,tr("lin波特率设置提示"),tr("设置失败，请重试!"));
@@ -1539,51 +1539,51 @@ void EcuWidget::onUdpReadyRead()
     }
     switch (frameTypeUint)
     {
-        case (quint16)FrameType::EidType:
+    case (quint16)FrameType::EidType:
+    {
+        auto myEid{QByteArray::fromHex(ui->lineEdit_eid->text().toLatin1())};
+        if(myEid!=data.right(6))
         {
-            auto myEid{QByteArray::fromHex(ui->lineEdit_eid->text().toLatin1())};
-            if(myEid!=data.right(6))
-            {
-                sainfo<<"Get unknow EID.";
-                return;
-            }
-            break;
+            sainfo<<"Get unknow EID.";
+            return;
         }
-        case (quint16)FrameType::VinType:
+        break;
+    }
+    case (quint16)FrameType::VinType:
+    {
+        auto myVin{QByteArray::fromHex(ui->textEdit_vin->toPlainText().toLatin1())};
+        if(myVin!=data.right(17))
         {
-            auto myVin{QByteArray::fromHex(ui->textEdit_vin->toPlainText().toLatin1())};
-            if(myVin!=data.right(17))
-            {
-                sainfo<<"Get unknow VIN.";
-                return;
-            }
-            break;
+            sainfo<<"Get unknow VIN.";
+            return;
         }
-        case (quint16)FrameType::NodeType:
+        break;
+    }
+    case (quint16)FrameType::NodeType:
+    {
+        QString response{"02FD400200000003010101"};
+        auto respArray{QByteArray::fromHex(response.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
+        if(sendNum==respArray.length())
         {
-            QString response{"02FD400200000003010101"};
-            auto respArray{QByteArray::fromHex(response.toLatin1())};
-            auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
-            if(sendNum==respArray.length())
-            {
-                ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
-            }
-            break;
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
         }
-        case (quint16)FrameType::DiagnosticPowerMode:
+        break;
+    }
+    case (quint16)FrameType::DiagnosticPowerMode:
+    {
+        QString response{"02FD40040000000101"};
+        auto respArray{QByteArray::fromHex(response.toLatin1())};
+        auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
+        if(sendNum==respArray.length())
         {
-            QString response{"02FD40040000000101"};
-            auto respArray{QByteArray::fromHex(response.toLatin1())};
-            auto sendNum{m_udpSocket.writeDatagram(respArray,datagram.senderAddress(),datagram.senderPort())};
-            if(sendNum==respArray.length())
-            {
-                ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
-            }
-            break;
+            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+respArray.toHex(' ')+'\n');
         }
-        default:
-        {
-        }
+        break;
+    }
+    default:
+    {
+    }
     }
     auto response{QByteArray::fromHex("02fd000400000020")};
     auto vin{ui->textEdit_vin->toPlainText()};
@@ -1623,38 +1623,38 @@ void EcuWidget::onTcpReadyRead()
     in>>frameTypeUint;
     switch (frameTypeUint)
     {
-        case (quint16)FrameType::ActivityType:
-        {
-            //sabug<<"ActivityType";
-            activateResponse(data);
-            break;
-        }
-        case (quint16)FrameType::ActivityResponse:
-        {
-            //sabug<<"ActivityResponse";
-            break;
-        }
-        case (quint16)FrameType::OnlineType:
-        {
-            onlineResponse(data);
-            //sabug<<"OnlineType";
-            break;
-        }
-        case (quint16)FrameType::OnlineResponseType:
-        {
-            //sabug<<"OnlineResponseType";
-            break;
-        }
-        case (quint16)FrameType::DiagnosticSessionControl:
-        {
-            diagnosticResponse(data);
-            break;
-        }
+    case (quint16)FrameType::ActivityType:
+    {
+        //sabug<<"ActivityType";
+        activateResponse(data);
+        break;
+    }
+    case (quint16)FrameType::ActivityResponse:
+    {
+        //sabug<<"ActivityResponse";
+        break;
+    }
+    case (quint16)FrameType::OnlineType:
+    {
+        onlineResponse(data);
+        //sabug<<"OnlineType";
+        break;
+    }
+    case (quint16)FrameType::OnlineResponseType:
+    {
+        //sabug<<"OnlineResponseType";
+        break;
+    }
+    case (quint16)FrameType::DiagnosticSessionControl:
+    {
+        diagnosticResponse(data);
+        break;
+    }
 
-        default:
-        {
-            //sabug<<"default";
-        }
+    default:
+    {
+        //sabug<<"default";
+    }
     }
 }
 
@@ -1871,63 +1871,63 @@ bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
 
     switch (frameType)
     {
-        case (quint16)FrameType::DenyType:
-        {
-            //sabug<<"DenyType";
-            return true;
-        }
-        case (quint16)FrameType::IdentifyType:
-        {
-            //sabug<<"IdentifyType";
-            return true;
-        }
-        case (quint16)FrameType::EidType:
-        {
-            //sabug<<"EidType";
-            return true;
-        }
-        case (quint16)FrameType::VinType:
-        {
-            //sabug<<"VinType";
-            return true;
-        }
-        case (quint16)FrameType::VResponseType:
-        {
-            //sabug<<"VResponseType";
-            return true;
-        }
-        case (quint16)FrameType::ActivityType:
-        {
-            //sabug<<"ActivityType";
-            return true;
-        }
-        case (quint16)FrameType::ActivityResponse:
-        {
-            //sabug<<"ActivityResponse";
-            return true;
-        }
-        case (quint16)FrameType::OnlineType:
-        {
-            //sabug<<"OnlineType";
-            return true;
-        }
-        case (quint16)FrameType::OnlineResponseType:
-        {
-            //sabug<<"OnlineResponseType";
-            return true;
-        }
-        case (quint16)FrameType::DiagnosticSessionControl:
-        {
-            //sabug<<"DiagnosticSessionControl";
-            return true;
-        }
+    case (quint16)FrameType::DenyType:
+    {
+        //sabug<<"DenyType";
+        return true;
+    }
+    case (quint16)FrameType::IdentifyType:
+    {
+        //sabug<<"IdentifyType";
+        return true;
+    }
+    case (quint16)FrameType::EidType:
+    {
+        //sabug<<"EidType";
+        return true;
+    }
+    case (quint16)FrameType::VinType:
+    {
+        //sabug<<"VinType";
+        return true;
+    }
+    case (quint16)FrameType::VResponseType:
+    {
+        //sabug<<"VResponseType";
+        return true;
+    }
+    case (quint16)FrameType::ActivityType:
+    {
+        //sabug<<"ActivityType";
+        return true;
+    }
+    case (quint16)FrameType::ActivityResponse:
+    {
+        //sabug<<"ActivityResponse";
+        return true;
+    }
+    case (quint16)FrameType::OnlineType:
+    {
+        //sabug<<"OnlineType";
+        return true;
+    }
+    case (quint16)FrameType::OnlineResponseType:
+    {
+        //sabug<<"OnlineResponseType";
+        return true;
+    }
+    case (quint16)FrameType::DiagnosticSessionControl:
+    {
+        //sabug<<"DiagnosticSessionControl";
+        return true;
+    }
 
 
-        default:
-        {
-            //sabug<<"default";
-            return false;
-        }
+    default:
+    {
+        //sabug<<"default";
+        return false;
+    }
     }
 
 }
@@ -2006,10 +2006,10 @@ void EcuWidget::on_lineEdit_furtherAction_editingFinished()
 
 void EcuWidget::on_lineEdit_eid_editingFinished()
 {
-   if(ui->lineEdit_eid->text().length()<12)
-   {
-       QMessageBox::information(this,tr("EID information"),tr("EID too Short!!!"));
-   }
+    if(ui->lineEdit_eid->text().length()<12)
+    {
+        QMessageBox::information(this,tr("EID information"),tr("EID too Short!!!"));
+    }
 }
 
 void EcuWidget::on_lineEdit_gid_editingFinished()
@@ -2053,7 +2053,7 @@ void EcuWidget::on_tableWidget_CalibrationcanData_cellChanged(int row, int colum
         QWidget *cellWidget = ui->tableWidget_CalibrationcanData->cellWidget(row, 2); // 获取第3列的控件
         QCheckBox* box=cellWidget->findChild<QCheckBox*>();
         if(box)
-        CtodataList.at(row)->isEnable=box->checkState();
+            CtodataList.at(row)->isEnable=box->checkState();
     }
 
         break;
