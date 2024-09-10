@@ -1348,7 +1348,22 @@ color: rgb(0, 0, 0);
                </column>
                <column>
                 <property name="text">
+                 <string>Length</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
                  <string>Encryption</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>ODT Number</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>DAQ Number</string>
                 </property>
                </column>
                <column>

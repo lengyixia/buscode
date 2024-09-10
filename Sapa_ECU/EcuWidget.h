@@ -41,12 +41,15 @@ struct CTOTableData{
 //DAQ
 struct DAQTableData{
     QString address;
-    QString encryption;
+    int Length;
+    QVariant encryption;
+    QString odtnumber;
+    QString daqnumber;
     QString period;
     bool isEnable;
     DAQTableData():address("char"),isEnable(true){}
     DAQTableData(const DAQTableData& other):
-     address(other.address),isEnable(other.isEnable){}
+    address(other.address),Length(other.Length),encryption(other.encryption),odtnumber(other.odtnumber),daqnumber(other.daqnumber),isEnable(other.isEnable){}
 };
 
 Q_DECLARE_METATYPE(ResponseTableData)
@@ -201,8 +204,11 @@ private slots:
     void on_pushButton_addNewCanResponse_3_clicked();
     void updateSecondColumn(int row, const QString &type);
     void on_tableWidget_DAQcanData_customContextMenuRequested(const QPoint &pos);
-
     void on_tableWidget_DAQcanData_cellDoubleClicke(int row, int column);
+
+    void on_tableWidget_DAQcanData_cellChanged(int row, int column);
+
+//    void on_pushButton_clicked();
 
 signals:
     void sigGetCanData(const QString &data);
