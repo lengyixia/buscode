@@ -50,6 +50,14 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->label->setEnabled(false);
     ui->label_19->setEnabled(false);
     connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
+
+
+
+//    QByteArray m=QByteArray::fromHex("D6FFFF");
+//    sabug<<"m:"<<m;
+//    auto data=m;
+//    auto firstbyte=data.left(1);
+//    sabug<<"firstbyte:"<<firstbyte;
 }
 
 EcuWidget::~EcuWidget()
@@ -76,6 +84,25 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
     }
 
 }
+
+void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
+{
+    sabug<<"requestDatacan:"<<requestData;
+    for(auto data:CtodataList)
+    {
+        if(!data->isEnable)
+            continue;
+        if(data->request==requestData)
+        {
+            ui->textBrowser_canData_4->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
+            ui->textBrowser_canData_4->update();
+            sendResponseData(data->Resonse);
+        }
+    }
+}
+
+
+
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
@@ -114,6 +141,7 @@ void EcuWidget::initUi()
 void EcuWidget::initConnect()
 {
     connect(this,&EcuWidget::sigGetCanData,this,&EcuWidget::onGetNewDiagData);
+    connect(this,&EcuWidget::sigGetCalibrationCanData,this,&EcuWidget::onGetNewCtoDiagData);
 }
 
 void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
@@ -369,7 +397,15 @@ void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLe
     QString str(byteArray.toHex());
     sabug<<"str:"<<str;
     emit sigGetCanData(str);
-    //onGetNewDiagData(byteArray.toHex());
+}
+
+void EcuWidget::recvCalibrationCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err)
+{
+    QByteArray byteArray{(char*)data,dataLen};
+    //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
+    QString str(byteArray.toHex());
+    sabug<<"str:"<<str;
+    emit sigGetCalibrationCanData(str);
 }
 
 void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen,int error)
@@ -444,6 +480,31 @@ void EcuWidget::sendResponseData(const QString &resp)
     {
         ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
         ui->textBrowser_canData->update();
+    }
+}
+
+void EcuWidget::sendCtoResponseData(const QString &resp)
+{
+    if(resp.isEmpty())
+    {
+        sawarn<<"data empty.";
+        return;
+    }
+    QByteArray tx=QByteArray::fromHex(resp.toLatin1());
+    if(tx.isEmpty())
+    {
+        sawarn<<"converting QString to QBtyeArray failed.";
+    }
+    int ret= wbSendCanDataMsg(ui->comboBox_curCanPort->currentText().toLatin1().data(),
+                              ui->lineEdit_canRequestID_2->text().toUInt(),
+                            (wb_uint8_t*)tx.data(),
+                            tx.size(),
+                              false);
+    sainfo<<"wbSendCanDataMsg:"<<ret;
+    if(ret==SUCCESS)
+    {
+        ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
+        ui->textBrowser_canData_4->update();
     }
 }
 
@@ -548,10 +609,7 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
             wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toLatin1().data());
         }
         auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toLatin1().data(),
-
-
-
-                                                          [&](const wb_uint8_t* data,wb_uint16_t dataLen,int err){
+        [&](const wb_uint8_t* data,wb_uint16_t dataLen,int err){
                 recvDoCanDataCallBack(data,dataLen,err);
 
             })};
@@ -579,13 +637,10 @@ void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portN
         {
             wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort_2->itemText(i).toLatin1().data());
         }
-        auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toLatin1().data(),
-
-
-
-                                                          [&](const wb_uint8_t* data,wb_uint16_t dataLen,int err){
-                recvDoCanDataCallBack(data,dataLen,err);
-
+        RxDataMessage MSG;
+        auto setCallBackRet{wbSetRecvCallBackObj(portName.toLatin1().data(),
+         [&](RxDataMessage *MSG){
+//                recvCalibrationCanDataCallBack(data);
             })};
         sainfo<<"wbSetDoCanRecvDataCallBackObj:"<<setCallBackRet;
     }
@@ -688,7 +743,13 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
     ui->tableWidget_DAQcanData->insertRow(row);
     auto data=new DAQTableData;
     DaqdataList.append(data);
-    //1列
+
+    //1
+
+     auto column0item{new QTableWidgetItem{data->address}};
+     ui->tableWidget_DAQcanData->setItem(row,0,column0item);
+
+     //2列
     // 创建并设置QComboBox
     QComboBox *comboBox = new QComboBox();
     comboBox->addItem("char");
@@ -706,11 +767,8 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
 
 
     comboBoxContainer->setLayout(comboBoxLayout); // 应用布局
-    ui->tableWidget_DAQcanData->setCellWidget(row, 0, comboBoxContainer);
-   //2
+    ui->tableWidget_DAQcanData->setCellWidget(row, 1, comboBoxContainer);
 
-    auto column0item{new QTableWidgetItem{data->Length}};
-    ui->tableWidget_DAQcanData->setItem(row,1,column0item);
 
     // 初始更新第3列
     updateSecondColumn(row, comboBox->currentText());
@@ -718,7 +776,7 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
     connect(comboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), [=]()
     {
         this->updateSecondColumn(row, comboBox->currentText());
-        this->on_tableWidget_DAQcanData_cellChanged(row,0);//手动更新
+        this->on_tableWidget_DAQcanData_cellChanged(row,1);//手动更新
     });
 
     //4
@@ -732,27 +790,29 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
 
 
     //6
-    QComboBox *percomboBox = new QComboBox();
-    percomboBox->addItem("1");
-    percomboBox->addItem("2");
-    percomboBox->addItem("3");
-    percomboBox->addItem("4");
+//    QComboBox *percomboBox = new QComboBox();
+//    percomboBox->addItem("1");
+//    percomboBox->addItem("2");
+//    percomboBox->addItem("3");
+//    percomboBox->addItem("4");
 
-    // 创建一个QWidget作为单元格的容器，并设置布局
-    QWidget *perComboBoxContainer = new QWidget();
-    QHBoxLayout *perComboBoxLayout = new QHBoxLayout(perComboBoxContainer);
-    perComboBoxLayout->addWidget(percomboBox);
-    perComboBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
-    perComboBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
-    perComboBoxLayout->setSpacing(0); // 移除布局中的控件间距
+//    // 创建一个QWidget作为单元格的容器，并设置布局
+//    QWidget *perComboBoxContainer = new QWidget();
+//    QHBoxLayout *perComboBoxLayout = new QHBoxLayout(perComboBoxContainer);
+//    perComboBoxLayout->addWidget(percomboBox);
+//    perComboBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
+//    perComboBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
+//    perComboBoxLayout->setSpacing(0); // 移除布局中的控件间距
 
-    perComboBoxContainer->setLayout(perComboBoxLayout); // 应用布局
-    ui->tableWidget_DAQcanData->setCellWidget(row, 5, perComboBoxContainer);
+//    perComboBoxContainer->setLayout(perComboBoxLayout); // 应用布局
+//    ui->tableWidget_DAQcanData->setCellWidget(row, 5, perComboBoxContainer);
 
-    connect(percomboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), [=]()
-    {
-        this->on_tableWidget_DAQcanData_cellChanged(row,5);//手动更新
-    });
+//    connect(percomboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), [=]()
+//    {
+//        this->on_tableWidget_DAQcanData_cellChanged(row,5);//手动更新
+//    });
+    auto column3item{new QTableWidgetItem{data->period}};
+    ui->tableWidget_DAQcanData->setItem(row,5,column3item);
     //7
     QCheckBox *checkBox = new QCheckBox;
     checkBox->setChecked(data->isEnable);
@@ -1011,6 +1071,7 @@ void EcuWidget::on_tableWidget_CalibrationcanData_cellDoubleClicke(int row, int 
         ui->tableWidget_CalibrationcanData->item(row,column)->setText(mp_cellEdtorDialog->getContent());
     }
 }
+
 
 void EcuWidget::on_tableWidget_DAQcanData_cellDoubleClicke(int row, int column)
 {
@@ -2134,6 +2195,24 @@ void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row, int column)
 //        break;
     }
 }
+
+void EcuWidget::onGetNewDaqData()
+{
+
+//    switch (firstbyte) {
+
+
+
+
+//    }
+
+
+
+}
+
+
+
+
 
 //void EcuWidget::on_pushButton_clicked()
 //{

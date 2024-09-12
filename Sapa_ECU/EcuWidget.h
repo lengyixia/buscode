@@ -41,16 +41,17 @@ struct CTOTableData{
 //DAQ
 struct DAQTableData{
     QString address;
-    int Length;
+    QString Length;
     QVariant encryption;
     QString odtnumber;
     QString daqnumber;
     QString period;
     bool isEnable;
-    DAQTableData():address("char"),isEnable(true){}
+    DAQTableData():Length("char"),isEnable(true){}
     DAQTableData(const DAQTableData& other):
     address(other.address),Length(other.Length),encryption(other.encryption),odtnumber(other.odtnumber),daqnumber(other.daqnumber),isEnable(other.isEnable){}
 };
+
 
 Q_DECLARE_METATYPE(ResponseTableData)
 Q_DECLARE_METATYPE(ResponseTableData*)
@@ -79,6 +80,7 @@ private:
     QPointer<QSettings> mp_setting{nullptr};
 //    QMap<QString, bool> rowCheckStateMap;//映射每行request对应的复选框状态       can
 //    QMap<int ,QString> rowRequestMap;//映射每行行号对应request的值
+    // 指令与动作函数的映射
 
     int m_canMessageCount=0;
 //    int m_linMessageCount=0;
@@ -144,6 +146,8 @@ private:
          DiagnosticsResponse=0x8002,
          DiagnosticsDenyResponse=0x8003
      };
+
+
      QHash<QString,QString> m_ipResponseDataHash;
      bool isHeaderRight(const QByteArray& data);
      bool isAvailableFrameType( const quint16& frameType);
@@ -200,7 +204,13 @@ private slots:
 
     void on_tableWidget_CalibrationcanData_cellDoubleClicke(int row, int column);
 
+    void onGetNewCtoDiagData(const QString &requestData);//往表中写
+
+    void sendCtoResponseData(const QString& resp);//回复
 //DAQ
+
+
+
     void on_pushButton_addNewCanResponse_3_clicked();
     void updateSecondColumn(int row, const QString &type);
     void on_tableWidget_DAQcanData_customContextMenuRequested(const QPoint &pos);
@@ -208,10 +218,27 @@ private slots:
 
     void on_tableWidget_DAQcanData_cellChanged(int row, int column);
 
+    void onGetNewDaqData();
+
+
 //    void on_pushButton_clicked();
 
+private:
+    enum class DataType
+    {
+        clearDAQ=0XD6,
+        createODT=0XD4,
+        createEntry=0XD3,
+        controlDAQ=0XDD,
+        controlDAQNumber=0XDE,
+        configureEntry=0XE2,
+        configureEntryextend=0XE1,
+        setSendCycle=0xE0
+    };
+    void recvCalibrationCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err);
 signals:
     void sigGetCanData(const QString &data);
+    void sigGetCalibrationCanData(const QString &data);
 };
 
 
