@@ -637,10 +637,9 @@ void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portN
         {
             wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort_2->itemText(i).toLatin1().data());
         }
-        RxDataMessage MSG;
-        auto setCallBackRet{wbSetRecvCallBackObj(portName.toLatin1().data(),
-         [&](RxDataMessage *MSG){
-//                recvCalibrationCanDataCallBack(data);
+        //PRxMsg  msg{std::make_shared<RxDataMessage>()};
+        auto setCallBackRet{wbSetRecvCallBackObj(portName.toLatin1().data(),[&](PRxMsg par){
+                //recvCalibrationCanDataCallBack()
             })};
         sainfo<<"wbSetDoCanRecvDataCallBackObj:"<<setCallBackRet;
     }
