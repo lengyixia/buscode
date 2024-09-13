@@ -12,6 +12,10 @@ CANConnection::CANConnection(const ConnectKey& ckey,  QObject *parent, int maxpa
     m_parent=qobject_cast<DevClient*>(parent);
     m_WriteTimer=new QTimer(this);
     m_WriteTimer->setInterval(period);
+
+    /// @date: 2024.09.05 change by mahg
+    /// @brief:提高定时器精度
+    m_WriteTimer->setTimerType(Qt::PreciseTimer);
 }
 
 CANConnection::~CANConnection()

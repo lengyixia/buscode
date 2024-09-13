@@ -15,8 +15,8 @@ WB_SHARED_EXPORT int wbOpenEthChannel(const char* chnName,wb_uint16_t bufferSize
 WB_SHARED_EXPORT int wbCloseEthChn(const wb_int8_t *chnName);
 
 // ip is a string like "192.168.1.1"
-WB_SHARED_EXPORT int wbSetEthChnLanIpv4(const wb_int8_t *chnName,char* ip);
-// out ip is a string like "192.168.1.1"
+WB_SHARED_EXPORT int wbSetEthChnLanIpv4(const wb_int8_t *chnName,char* ip1,char* ip2);
+// out ip1、ip2 is a string like "192.168.1.1;192.168.1.2"
 WB_SHARED_EXPORT int wbGetEthChnLanIpv4(const wb_int8_t *chnName,char* ip,wb_uint16_t len);
 
 WB_SHARED_EXPORT int wbSetEthChnLanIpv6(const wb_int8_t *chnName,char* ip);
@@ -42,12 +42,15 @@ WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName,wb_int8_t* selfNeg
  */
 WB_SHARED_EXPORT int  wbSetTargetEcuIpv4(const wb_int8_t *chnName,
                                             wb_int8_t* ip,
-                                            wb_int8_t* mask
-                                            );
+                                            wb_int8_t* mask,
+                                            wb_int8_t *ipstr2,
+                                            wb_int8_t *mask2);
+
 WB_SHARED_EXPORT int  wbGetTargetEcuIpv4(const wb_int8_t *chnName,
                                           wb_int32_t* ip,
-                                          wb_int32_t* mask
-                                          );
+                                          wb_int32_t* mask,
+                                          wb_int32_t *ip2,
+                                          wb_int32_t *mask2);
 
 /**
  * @brief wbSetTesterIpToDevice
@@ -55,9 +58,9 @@ WB_SHARED_EXPORT int  wbGetTargetEcuIpv4(const wb_int8_t *chnName,
  * @param ip,like "192.168.1.1"
  * @return
  */
-WB_SHARED_EXPORT int  wbSetTesterIpToDevice(const wb_int8_t *chnName,
-                                         wb_int8_t* ip
-                                         );
+//WB_SHARED_EXPORT int  wbSetTesterIpToDevice(const wb_int8_t *chnName,
+//                                                 wb_int8_t* ip
+//                                         );
 
 //IPV6 setting
 WB_SHARED_EXPORT int  wbSetTargetEcuIpv6(const wb_int8_t *chnName,
@@ -72,22 +75,25 @@ WB_SHARED_EXPORT int  wbGetTargetEcuIpv6(const wb_int8_t *chnName,
 
 
 WB_SHARED_EXPORT int wbSetEcuVlanId(const wb_int8_t *chnName,
-                                  wb_uint16_t id
+                                          wb_uint16_t id1,
+                                          wb_uint16_t id2
                                       );
 WB_SHARED_EXPORT int wbGetEcuVlanId(const wb_int8_t *chnName,
-                                  wb_uint16_t *id
+                                          wb_uint16_t *id1,
+                                          wb_uint16_t *id2
                                       );
-WB_SHARED_EXPORT int wbSetSpecifiedIpv4(const wb_int8_t *chnName,
-                                    wb_int8_t* ip
+WB_SHARED_EXPORT int wbSetTesterIpv4(const wb_int8_t *chnName,
+                                           wb_int8_t* ip
                                     );
-WB_SHARED_EXPORT int wbGetSpecifiedIpv4(const wb_int8_t *chnName,
-                                        wb_int32_t* ip
+WB_SHARED_EXPORT int wbGetTesterIpv4(const wb_int8_t *chnName,
+                                           wb_int32_t* ip
                                         );
-WB_SHARED_EXPORT int wbSetSpecifiedIpv6(const wb_int8_t *chnName,
-                                        wb_int8_t* ip
+WB_SHARED_EXPORT int wbSetTesterIpv6(const wb_int8_t *chnName,
+                                           wb_int8_t* ip
                                         );
-WB_SHARED_EXPORT int wbGetSpecifiedIpv6(const wb_int8_t *chnName,
-                                        wb_int8_t* ip,wb_uint16_t len
+WB_SHARED_EXPORT int wbGetTesterIpv6(const wb_int8_t *chnName,
+                                           wb_int8_t* ip,
+                                           wb_uint16_t len
                                         );
 
 

@@ -71,7 +71,11 @@ void UserManager::init()
     //do nothing;
 }
 
-int UserManager::sendMessage(const std::string &port,WizbusProtocol_T prtc, TxDataMessage *message, bool isDiagnose)
+int UserManager::sendMessage(const std::string &port,
+                             WizbusProtocol_T prtc,
+                             TxDataMessage *message,
+                             bool isDiagnose,
+                             uint32_t diagnoseWaitTime)
 {
   if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -86,7 +90,7 @@ int UserManager::sendMessage(const std::string &port,WizbusProtocol_T prtc, TxDa
       p=userPortMap[port].second;
   }
   if(isDiagnose)
-      return p->sendDiagnoseData(message);
+      return p->sendDiagnoseData(message,diagnoseWaitTime);
   else
       return p->sendData(message);
 }

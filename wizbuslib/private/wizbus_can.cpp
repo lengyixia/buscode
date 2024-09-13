@@ -570,7 +570,9 @@ int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *portname,
 
 int    wbSendDoCanData(const wb_int8_t *portname,
                     wb_uint8_t* data,  //请求
-                    wb_uint16_t dataLen, wb_uint8_t option)
+                    wb_uint16_t dataLen,
+                    wb_uint8_t option,
+                    wb_uint32_t  maxTime)
 {
     std::string port(portname);
     TxDataMessage message;
@@ -578,7 +580,7 @@ int    wbSendDoCanData(const wb_int8_t *portname,
     message.dataLen=dataLen;
     message.option.CanOption.option=option<<6;
 
-    int ret=Usermanager->sendMessage(port,WizbusCAN,&message,true);
+    int ret=Usermanager->sendMessage(port,WizbusCAN,&message,true,maxTime);
     return ret;
 }
 

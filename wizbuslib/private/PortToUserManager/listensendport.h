@@ -13,7 +13,9 @@ public:
     virtual ~ListenSendPort();
     void setWizbusProtocol(WIZBUS_PROTOCOL_VERSION ver);
     int sendData(TxDataMessage* message);
-    int sendDiagnoseData(TxDataMessage* message);
+    /// @date: 2024.09.12 change by mahg
+    /// @brief:改为虚函数，在linport中重写此函数，解决LIN 诊断发 3D下位机不回复提示超时问题
+    virtual int sendDiagnoseData(TxDataMessage* message, uint32_t maxWaitTime);
     //每一个端口都可以发送本端口的配置命令或设备配置命令
     int sendCommand(const wbByteArray &message, bool isDiagnose);//发送配置信息
     int sendCommandWaitAnswer(const wbByteArray &command,bool isDiagnose, wbByteArray& answer, uint32_t waittime);
@@ -53,10 +55,11 @@ protected:
 
     void clearRawDataBufer(std::vector<PPortNameData>& throwAway);
     void clearDiagnoseDataBufer(std::vector<PPortNameData>& throwAway);
-private:
     /// @date: 2024.08.16 change by mahg
     /// @brief:mahg添加发送诊断数据后需要接收下位机返回再返回
     std::mutex diagnoseMutex;
+private:
+
 
 };
 

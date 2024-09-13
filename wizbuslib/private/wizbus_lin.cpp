@@ -579,7 +579,8 @@ int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
 
 int wbSendDoLinData(const wb_int8_t *chnName,
                     wb_uint8_t*  data,
-                    wb_uint16_t  dataLeng
+                    wb_uint16_t  dataLeng,
+                    wb_uint32_t  maxTime
                     )
 {
     std::string port(chnName);
@@ -589,7 +590,7 @@ int wbSendDoLinData(const wb_int8_t *chnName,
     message.m_Id.msgid=0;
     message.option.LinOption.needAddChecksum=0;
 
-    int ret=Usermanager->sendMessage(port,WizbusLIN,&message,true);
+    int ret=Usermanager->sendMessage(port,WizbusLIN,&message,true,maxTime);
     return ret;
 }
 

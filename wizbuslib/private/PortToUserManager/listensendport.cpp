@@ -27,7 +27,7 @@ int ListenSendPort::sendData(TxDataMessage *message)
     return CommInstance->addDataToTxList(tx);
 }
 
-int ListenSendPort::sendDiagnoseData(TxDataMessage *message)
+int ListenSendPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
@@ -46,7 +46,7 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
         std::unique_lock <std::mutex> lck(diagnoseMutex);
-        diagnoseCv.wait_for(lck,std::chrono::milliseconds(1000));
+        diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxWaitTime));
         return sendDiagnoseRet.load(std::memory_order_acquire);
     }
 
