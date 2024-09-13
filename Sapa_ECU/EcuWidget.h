@@ -14,7 +14,8 @@
 #include<QTcpServer>
 #include<QSharedPointer>
 #include<QLineEdit>
-
+#include<QSpinBox>
+//ECU
 struct ResponseTableData{
     ResponseTableData():request("1001"),
         Resonse("2233"),isEnable(true){}
@@ -25,6 +26,33 @@ struct ResponseTableData{
     QString Resonse;
     bool isEnable;
 };
+//Calibration
+struct CTOTableData{
+    QString request;
+    QString Resonse;
+    bool isEnable;
+    CTOTableData():request("1001"),
+        Resonse("2233"),isEnable(true){}
+    CTOTableData(const CTOTableData& other):
+    request(other.request),Resonse(other.Resonse),isEnable(other.isEnable){}
+    ~CTOTableData()=default;
+};
+
+//DAQ
+struct DAQTableData{
+    QString address;
+    QString Length;
+    QVariant encryption;
+    QString odtnumber;
+    QString daqnumber;
+    QString period;
+    bool isEnable;
+    DAQTableData():Length("char"),isEnable(true){}
+    DAQTableData(const DAQTableData& other):
+    address(other.address),Length(other.Length),encryption(other.encryption),odtnumber(other.odtnumber),daqnumber(other.daqnumber),isEnable(other.isEnable){}
+};
+
+
 Q_DECLARE_METATYPE(ResponseTableData)
 Q_DECLARE_METATYPE(ResponseTableData*)
 
@@ -52,10 +80,8 @@ private:
     QPointer<QSettings> mp_setting{nullptr};
 //    QMap<QString, bool> rowCheckStateMap;//映射每行request对应的复选框状态       can
 //    QMap<int ,QString> rowRequestMap;//映射每行行号对应request的值
-//    QMap<QString, bool> rowCheckStateMap1;//映射每行request对应的复选框状态      lin
-//    QMap<int ,QString> rowRequestMap1;//映射每行行号对应request的值
-//    QMap<QString, bool> rowCheckStateMap2;//映射每行request对应的复选框状态      ip
-//    QMap<int ,QString> rowRequestMap2;//映射每行行号对应request的值
+    // 指令与动作函数的映射
+
     int m_canMessageCount=0;
 //    int m_linMessageCount=0;
 //    int m_ipMessageCount=0;
@@ -72,6 +98,7 @@ private:
     void recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t* data, wb_uint16_t dataLen, int error);
 
     void onIdChanged();//绑定requestID和responseID
+
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin
     void onGetNewDiagData(const QString &requestData);//往界面写收到的数据
@@ -119,14 +146,16 @@ private:
          DiagnosticsResponse=0x8002,
          DiagnosticsDenyResponse=0x8003
      };
+
+
      QHash<QString,QString> m_ipResponseDataHash;
      bool isHeaderRight(const QByteArray& data);
      bool isAvailableFrameType( const quint16& frameType);
      QStringList getAvailableIP();
 
-     QList<ResponseTableData*>  ResponseDataList;
-
-
+     QList<ResponseTableData*>  ResponseDataList;//ECU
+     QList<CTOTableData*> CtodataList; //Calibration
+     QList<DAQTableData*> DaqdataList;//DAQ
 private slots:
     void onChNamesChanged(const char* nameList);//端口变化处理
     void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
@@ -159,9 +188,57 @@ private slots:
 
 
 
+//Calibration
+     void onIdChanged2();//绑定requestID和responseID
+    void on_pushButton_addNewCanResponse_2_clicked();
 
+    void on_comboBox_curCanPort_2_currentIndexChange(const QString &arg1);//calibration can
+
+    void on_pushButton_apply_2_clicked();
+
+    void on_pushButton_clearLinRecv_4_clicked();
+
+    void on_tableWidget_CalibrationcanData_cellChanged(int row, int column);//编辑表格后更新
+
+    void on_tableWidget_CalibrationcanData_customContextMenuRequested(const QPoint &pos);//右击菜单
+
+    void on_tableWidget_CalibrationcanData_cellDoubleClicke(int row, int column);
+
+    void onGetNewCtoDiagData(const QString &requestData);//往表中写
+
+    void sendCtoResponseData(const QString& resp);//回复
+//DAQ
+
+
+
+    void on_pushButton_addNewCanResponse_3_clicked();
+    void updateSecondColumn(int row, const QString &type);
+    void on_tableWidget_DAQcanData_customContextMenuRequested(const QPoint &pos);
+    void on_tableWidget_DAQcanData_cellDoubleClicke(int row, int column);
+
+    void on_tableWidget_DAQcanData_cellChanged(int row, int column);
+
+    void onGetNewDaqData();
+
+
+//    void on_pushButton_clicked();
+
+private:
+    enum class DataType
+    {
+        clearDAQ=0XD6,
+        createODT=0XD4,
+        createEntry=0XD3,
+        controlDAQ=0XDD,
+        controlDAQNumber=0XDE,
+        configureEntry=0XE2,
+        configureEntryextend=0XE1,
+        setSendCycle=0xE0
+    };
+    void recvCalibrationCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err);
 signals:
     void sigGetCanData(const QString &data);
+    void sigGetCalibrationCanData(const QString &data);
 };
 
 
