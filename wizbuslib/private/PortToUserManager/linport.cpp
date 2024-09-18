@@ -1,5 +1,7 @@
 #include "linport.h"
 #include "factoryglobal.h"
+#include "wizbus_error.h"
+#include "icommunication.h"
 LinPort::LinPort(const std::string &portname, const PortOption &opt, uint16_t maxbuffer):
     ListenSendPort(portname,opt,maxbuffer)
 {
@@ -51,6 +53,36 @@ void LinPort::setDoLinRecvFunction(DOLINDATA_FUNCTION_OBJ obj)
 void LinPort::clearDoLinRecvFunction()
 {
     doLinRecvCallBack=nullptr;
+}
+
+int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
+{
+    if(!CommInstance->isPortNameValid(m_portName))
+        return NO_PORT_FOUND;
+    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    tx->reserve(1024);
+    packSendDiagnoseData(message,*tx);
+
+    int ret=CommInstance->addDataToTxList(tx);
+    /// @date: 2024.08.26 change by mahg
+    /// @brief:每次发送时把接收区删除，防止数据错位
+    std::vector<PPortNameData> throwaway;
+    throwaway.resize(1000);
+    clearDiagnoseDataBufer(throwaway);
+
+    //长度为0时为只发3D,此时下位机没回复
+    if(message->dataLen==0)
+        return SUCCESS;
+    //------------------
+    if(ret==SUCCESS)
+    {
+        sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
+        std::unique_lock <std::mutex> lck(diagnoseMutex);
+        diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxWaitTime));
+        return sendDiagnoseRet.load(std::memory_order_acquire);
+    }
+
+    return ret;
 }
 
 void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)

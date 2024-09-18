@@ -19,6 +19,9 @@ public:
     void recvDiagnoseMessage(const SPData& data) override;
     void setDoLinRecvFunction(DOLINDATA_FUNCTION_OBJ obj);
     void clearDoLinRecvFunction();
+    /// @date: 2024.09.12 change by mahg
+    /// @brief:解决发3D时下位机不回复，提示超时问题
+    virtual int sendDiagnoseData(TxDataMessage* message, uint32_t maxWaitTime);
 private:
     virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;

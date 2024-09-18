@@ -74,7 +74,8 @@ WB_SHARED_EXPORT int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
  * */
 WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
                                         wb_uint8_t*  data,
-                                        wb_uint16_t  dataLen
+                                        wb_uint16_t  dataLen,
+                                        wb_uint32_t  maxTime=1000
                                         );
 
 /*!

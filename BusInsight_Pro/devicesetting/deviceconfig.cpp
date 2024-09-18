@@ -2667,39 +2667,41 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     /// @date: 2024.07.22 change by mahg
     /// @brief:添加显示本机的和下位机匹配的ip地址
-    char devName[127];
-    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),devName,127);
-    if(ret!=SUCCESS)
-        return;
-    wb_uint32_t devip = 0;
-    wb_uint32_t devmask = 0;
-    wb_uint32_t gatework = 0;
-    ret = wbGetIpSettings(devName,&devip,&devmask,&gatework);
-    QString devIpStr;
-    for(int i=24;i>0;i-=8)
-    {
-      if(!devIpStr.isEmpty())
-         devIpStr.append(".");
-      devIpStr.append(QString::number((devip>>i)&0xff));
-    }
+    /// @date: 2024.09.12 change by mahg
+    /// @brief:取消此信息的显示
+//    char devName[127];
+//    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),devName,127);
+//    if(ret!=SUCCESS)
+//        return;
+//    wb_uint32_t devip = 0;
+//    wb_uint32_t devmask = 0;
+//    wb_uint32_t gatework = 0;
+//    ret = wbGetIpSettings(devName,&devip,&devmask,&gatework);
+//    QString devIpStr;
+//    for(int i=24;i>0;i-=8)
+//    {
+//      if(!devIpStr.isEmpty())
+//         devIpStr.append(".");
+//      devIpStr.append(QString::number((devip>>i)&0xff));
+//    }
 
-    QHostInfo info = QHostInfo::fromName(QHostInfo::localHostName());
-    auto addresses=info.addresses();
-    foreach (auto addr, addresses) {
-       if(addr.toString().indexOf(devIpStr)==0)
-       {
-         ui->testerIp->setText(addr.toString());
-         break;
-       }
-    }
+//    QHostInfo info = QHostInfo::fromName(QHostInfo::localHostName());
+//    auto addresses=info.addresses();
+//    foreach (auto addr, addresses) {
+//       if(addr.toString().indexOf(devIpStr)==0)
+//       {
+//         ui->testerIp->setText(addr.toString());
+//         break;
+//       }
+//    }
     //===========================================
 
     ui->ethnetSet->setTitle(vChnName);
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
     //获取网关待测设备地址
-    wb_int32_t ip ,mask;
-    ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(),&ip,&mask);
+    wb_int32_t ip ,mask,ip2,mask2;
+    int ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(),&ip,&mask,&ip2,&mask2);
     if(ret != SUCCESS)
     {
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
@@ -2719,6 +2721,18 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     ui->lineMask_3->setText(QString::number((wb_uint8_t)iparr[2]));
     ui->lineMask_4->setText(QString::number((wb_uint8_t)iparr[3]));
 
+    memcpy(iparr.data(),&ip2,4);
+    ui->le_TestIp1_5->setText(QString::number((wb_uint8_t)iparr[0]));
+    ui->le_TestIp1_6->setText(QString::number((wb_uint8_t)iparr[1]));
+    ui->le_TestIp1_7->setText(QString::number((wb_uint8_t)iparr[2]));
+    ui->le_TestIp1_8->setText(QString::number((wb_uint8_t)iparr[3]));
+
+    memcpy(iparr.data(),&mask2,4);
+    ui->lineMask_5->setText(QString::number((wb_uint8_t)iparr[0]));
+    ui->lineMask_6->setText(QString::number((wb_uint8_t)iparr[1]));
+    ui->lineMask_7->setText(QString::number((wb_uint8_t)iparr[2]));
+    ui->lineMask_8->setText(QString::number((wb_uint8_t)iparr[3]));
+
     //获取ECUIPV6地址
     char ipv6[128]={0};
     wb_int8_t v6mask=0;
@@ -2733,7 +2747,9 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     ret=wbGetEthChnLanIpv4(rChnName.toLatin1().constData(),ipv6,128);
     if(ret!=SUCCESS)
         return;
-    QStringList ipParts = QString(ipv6).split(".");
+    QStringList ips=QString(ipv6).split(";");
+    assert(ips.size()==2);
+    QStringList ipParts = ips.at(0).split(".");
 
     if (ipParts.size() == 4) {
         // 填充到 4 个 label 中
@@ -2742,16 +2758,27 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         ui->lineIp_3->setText(ipParts[2]);
         ui->lineIp_4->setText(ipParts[3]);
     }
+
+    ipParts = ips.at(1).split(".");
+    if (ipParts.size() == 4) {
+        // 填充到 4 个 label 中
+        ui->lineIp_5->setText(ipParts[0]);
+        ui->lineIp_6->setText(ipParts[1]);
+        ui->lineIp_7->setText(ipParts[2]);
+        ui->lineIp_8->setText(ipParts[3]);
+    }
+
     ret=wbGetEthChnLanIpv6(rChnName.toLatin1().constData(),ipv6,128);
     if(ret!=SUCCESS)
         return;
     ui->lineEdit->setText(QString(ipv6));
     //获取VLAN
-    wb_uint16_t vlanId=0;
-    ret=wbGetEcuVlanId(rChnName.toLatin1().constData(),&vlanId);
+    wb_uint16_t vlanId=0,vlanId2=0;
+    ret=wbGetEcuVlanId(rChnName.toLatin1().constData(),&vlanId,&vlanId2);
     if(ret!=SUCCESS)
         return;
     ui->spinBox_7->setValue(vlanId);
+    ui->spinBox_8->setValue(vlanId2);
 
     //读取PHY setting
     //获取eth mode,speed,MasterOrSlave
@@ -2781,7 +2808,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     {
         wb_int32_t ip;
 
-        int ret= wbGetSpecifiedIpv4(rChnName.toLatin1().constData(),&ip);
+        int ret= wbGetTesterIpv4(rChnName.toLatin1().constData(),&ip);
         if(ret!=SUCCESS)
             return;
         // 将 ip 转换为四个字节
@@ -2803,7 +2830,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
 
         wb_int8_t ipv6[128] = {0};
         wb_uint16_t len = sizeof (ipv6);
-        ret = wbGetSpecifiedIpv6(rChnName.toLatin1().constData(),ipv6,len);
+        ret = wbGetTesterIpv6(rChnName.toLatin1().constData(),ipv6,len);
         if(ret!=SUCCESS)
             return;
         ui->lineEdit_7->setText(QString(ipv6));
@@ -2816,8 +2843,10 @@ void DeviceConfig::configureEthSettings()
     const QString vChnName = ui->ethnetSet->title();
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
-    if(!ui->testerIp->text().isEmpty())
-        wbSetTesterIpToDevice(rChnName.toLatin1().data(),ui->testerIp->text().toLatin1().data());
+    /// @date: 2024.09.12 change by mahg
+    /// @brief:下位机取消此参数
+//    if(!ui->testerIp->text().isEmpty())
+//        wbSetTesterIpToDevice(rChnName.toLatin1().data(),ui->testerIp->text().toLatin1().data());
     QString ipString = ui->le_TestIp1->text() + "."
             + ui->le_TestIp1_2->text() + "."
             + ui->le_TestIp1_3->text() + "."
@@ -2827,7 +2856,21 @@ void DeviceConfig::configureEthSettings()
             + ui->lineMask_2->text() + "."
             + ui->lineMask_3->text() + "."
             + ui->lineMask_4->text();
-    int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(),ipString.toLatin1().data(),maskString.toLatin1().data());
+    QString ipString2 = ui->le_TestIp1_5->text() + "."
+            + ui->le_TestIp1_6->text() + "."
+            + ui->le_TestIp1_7->text() + "."
+            + ui->le_TestIp1_8->text();
+    QString maskString2=
+            ui->lineMask_5->text() + "."
+            + ui->lineMask_6->text() + "."
+            + ui->lineMask_7->text() + "."
+            + ui->lineMask_8->text();
+    int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(),
+                                 ipString.toLatin1().data(),
+                                 maskString.toLatin1().data(),
+                                 ipString2.toLatin1().data(),
+                                 maskString2.toLatin1().data()
+                                 );
     //设置IPv6地址
     wbSetTargetEcuIpv6(rChnName.toLatin1().data(),ui->lineEdit_2->text().toLatin1().data(),ui->spinBox_6->value());
     //设置Interface
@@ -2835,11 +2878,18 @@ void DeviceConfig::configureEthSettings()
             + ui->lineIp_2->text() + "."
             + ui->lineIp_3->text() + "."
             + ui->lineIp_4->text();
-    ret=wbSetEthChnLanIpv4(rChnName.toLatin1().data(),ipString.toLatin1().data());
+    ipString2 = ui->lineIp_5->text() + "."
+            + ui->lineIp_6->text() + "."
+            + ui->lineIp_7->text() + "."
+            + ui->lineIp_8->text();
+    ret=wbSetEthChnLanIpv4(rChnName.toLatin1().data(),
+                           ipString.toLatin1().data(),
+                           ipString2.toLatin1().data()
+                           );
     ret=wbSetEthChnLanIpv6(rChnName.toLatin1().data(),ui->lineEdit->text().toLatin1().data());
 
     //设置VLAN
-    ret=wbSetEcuVlanId(rChnName.toLatin1().data(),ui->spinBox_7->value());
+    ret=wbSetEcuVlanId(rChnName.toLatin1().data(),ui->spinBox_7->value(),ui->spinBox_8->value());
 
     //设置PHY
     /// @date: 2024.08.07 change by mahg
@@ -2856,9 +2906,9 @@ void DeviceConfig::configureEthSettings()
             + ui->lineEdit_8->text() + "."
             + ui->lineEdit_9->text() + "."
             + ui->lineEdit_10->text();
-    ret = wbSetSpecifiedIpv4(rChnName.toLatin1().data(),specifedIpString.toLatin1().data());
+    ret = wbSetTesterIpv4(rChnName.toLatin1().data(),specifedIpString.toLatin1().data());
 
-    ret = wbSetSpecifiedIpv6(rChnName.toLatin1().data(),ui->lineEdit_7->text().toLatin1().data());
+    ret = wbSetTesterIpv6(rChnName.toLatin1().data(),ui->lineEdit_7->text().toLatin1().data());
 
 }
 

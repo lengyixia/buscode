@@ -137,8 +137,8 @@ WB_SHARED_EXPORT int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *chnNam
 WB_SHARED_EXPORT int    wbSendDoCanData(const wb_int8_t *chnName,
                                              wb_uint8_t* data,  //诊断数据
                                              wb_uint16_t dataLen, //诊断数据长度
-                                             wb_uint8_t option  //选项：bit0：当使用canfd时是否使用brs
-                                        );
+                                             wb_uint8_t option,  //选项：bit0：当使用canfd时是否使用brs
+                                             wb_uint32_t maxTime=1000);
 /*!
  *  Receive diagnostic data,
  *  note that when sending a diagnostic request first and then calling this function to receive the other party's response,

@@ -43,17 +43,12 @@ void Picture::setTextColor(const QColor &color)
 
 void Picture::loadCfg(const PAttriArray &attri)
 {
-
-
     PanelWidgetBase::loadCfg(attri);
-
     m_path = attri->getAttriValue("Path").toString();
-    sabug<<"m_path"<<m_path;
     QString projectPath=ProjectManager::instance()->getLoadPath();
     QFileInfo info(projectPath);
     QDir loadDir=info.absoluteDir();
     QString filepath=loadDir.absoluteFilePath(m_path);
-    qDebug()<<"path::"<<filepath;
     m_picturename = attri->getAttriValue("picturename").toString();
     QPixmap pixmap;
 
@@ -70,7 +65,6 @@ void Picture::loadCfg(const PAttriArray &attri)
         if (QFile::exists(imagesPath)) {
             pixmap.load(imagesPath);
             m_path = imagesPath;  // 更新 m_path 为找到的图片路径
-            sabug<<"新路径m_path"<<m_path;
             pictmap[m_picturename]=m_path;
         } else {
             qWarning() << "Image file not found:" << m_path << "and in images folder:" << imagesPath;

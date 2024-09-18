@@ -35,7 +35,7 @@ public:
     ~UserManager();
     void init();
 
-    int sendMessage(const std::string& port, WizbusProtocol_T p, TxDataMessage* message, bool isDiagnose);//向某个端口发送数据
+    int sendMessage(const std::string& port, WizbusProtocol_T p, TxDataMessage* message, bool isDiagnose,uint32_t diagnoseWaitTime=1000);//向某个端口发送数据
     int readMessage(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint16_t* realread, int maxtime);
     int readMessage(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, wb_uint16_t* realread, int maxtime);
     int readOneDiagnoseMessage(const std::string& port, wbByteArray& message, int maxtime);
