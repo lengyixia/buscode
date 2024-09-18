@@ -1,6 +1,6 @@
 #include"EcuWidget.h"
 #include"ui_EcuWidget.h"
-#include"wizbus_basic_c++.h"
+
 #include"wizbus_basic.h"
 #include"lasaLog.h"
 #include"wizbus_can.h"
@@ -18,7 +18,9 @@
 #include<QNetworkInterface>
 #include<QNetworkDatagram>
 #include<QHostInfo>
-
+#include <QRandomGenerator>
+#include <QTime>
+#include<QUuid>
 #define DataRole Qt::UserRole+1
 
 EcuWidget::EcuWidget(QWidget *parent)
@@ -51,13 +53,25 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->label_19->setEnabled(false);
     connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
 
+//    wb_uint8_t data[256] = {0xD6, 0xD4, 0x1C, 0x3A, 0x9A, 0xBC, 0xDE, 0xF0};
+//      QByteArray ms;
+//      ms.append((char*)data, 8); // 将前8个字节添加到QByteArray中
+////      sabug<<"ms:"<<ms;
+////       sabug<<"data:"<<data[1];
+//      QString hexString = ms.toHex();
+//      QString extractedHex=hexString.mid(4,4);
 
 
-//    QByteArray m=QByteArray::fromHex("D6FFFF");
-//    sabug<<"m:"<<m;
-//    auto data=m;
-//    auto firstbyte=data.left(1);
-//    sabug<<"firstbyte:"<<firstbyte;
+//          // 将十六进制字符串转换为十进制
+//          bool ok;
+//          int decValue=extractedHex.toInt(&ok,16);
+//          sabug << "十进制数:" << decValue;
+
+//      sabug<<"hh:"<<hexString.left(2);
+////      QString refString = QString::number(static_cast<int>(DataType::clearDAQ), 16);
+////      sabug<<"hh666:"<<refString;
+//      sabug<<"ii:"<<hexString.mid(4,4);
+
 }
 
 EcuWidget::~EcuWidget()
@@ -96,9 +110,172 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
         {
             ui->textBrowser_canData_4->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
             ui->textBrowser_canData_4->update();
-            sendResponseData(data->Resonse);
+            sendCtoResponseData(data->Resonse);
         }
     }
+}
+
+void EcuWidget::onGetNewDaqData(PRxMsg msg)
+{
+//wb_uint8_t data[256] = {0xD6, 0xD4, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0};
+     ms.clear();
+     ms.append((char*)msg->data,8);
+     QString hexString=ms.toHex();//用qbytearray
+     //d6
+     if(hexString.left(2)== QString::number(static_cast<int>(DataType::clearDAQ), 16))
+     {
+         on_tableWidget_DAQcanData_customContextMenuRequeste();
+     }//d5
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createDAQ), 16))
+     {
+         QString extractedHex=hexString.mid(4,4);
+
+
+             // 将十六进制字符串转换为十进制
+             bool ok;
+             int decValue=extractedHex.toInt(&ok,16);
+
+         for( int i=0;i<decValue;i++)
+         {
+             auto data=new DAQTableData;
+             data->m_daqNumber=i;
+             DaqdataList.append(data);
+         }
+     }
+     //d4
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createODT), 16))
+     {
+        createodtchild(msg->data[4]);
+     }//d3
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createEntry), 16))
+     {
+         createentrychild(msg->data[4],msg->data[5]);
+         for(int i=0;i<DaqdataList.size();i++)
+         {
+             for(std::vector<Odt>::size_type j=0;j<DaqdataList[i]->odts.size();j++)
+             {
+                 for(std::vector<Entry>::size_type q=0;q<DaqdataList[i]->odts[j].entries.size();q++)
+                     on_pushButton_addNewCanResponse_3_clicked(i,j,q);
+             }
+         }
+
+     }//dd
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::controlDAQ), 16))
+     {
+
+     }//de
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::controlDAQNumber), 16))
+     {
+
+     }//e2
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::configureEntry), 16))
+     {
+//         on_pushButton_addNewCanResponse_3_clicked();
+         bool ok;
+         m_daqNumber= hexString.mid(4,4).toInt(&ok,16);
+         m_odtNumber= hexString.mid(8,2).toInt(&ok,16);
+         m_entryNumber=hexString.mid(10,2).toInt(&ok,16);
+     }//e1
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::configureEntryextend), 16))
+     {
+         setEntryData(m_daqNumber,m_odtNumber,m_entryNumber,msg->data[2]);
+     }
+     //e
+     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::setSendCycle), 16))
+     {
+         setDaqPeriod();
+     }
+
+}
+
+void EcuWidget::setDaqPeriod()
+{
+    QString hexString=ms.toHex();
+    bool ok;
+    for(int i=0;i<DaqdataList.size();i++)
+    {
+        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
+        {
+            if(hexString.mid(8,4)==0)
+                DaqdataList.at(i)->m_period=10;
+            else if(hexString.mid(8,4)==1)
+                DaqdataList.at(i)->m_period=100;
+            else if(hexString.mid(8,4)==2)
+                DaqdataList.at(i)->m_period=1000;
+            break;
+        }
+    }
+}
+
+void EcuWidget::createodtchild(wb_uint8_t data)
+{
+    QString hexString=ms.toHex();
+    bool ok;
+    for(int i=0;i<DaqdataList.size();i++)
+    {
+        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
+        {
+           DaqdataList[i]->createOdts(data);
+           for(int k=0;k<data;k++)
+           {
+               DaqdataList[i]->odts[k].m_odtNumber=k;
+           }
+           break;
+        }
+    }
+
+}
+
+void EcuWidget::createentrychild(wb_uint8_t data0,wb_uint8_t data)
+{
+      if(data==0)
+        return ;
+    QString hexString=ms.toHex();
+    bool ok;
+    for(int i=0;i<DaqdataList.size();i++)
+    {
+        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
+        {
+            Odt& chooseOdt=DaqdataList[i]->odts[data0];
+            chooseOdt.createentrys(data);
+            for(int k=0;k<data;k++)
+            {
+                chooseOdt.entries[k].m_entryNumber=k;
+            }
+            break;
+        }
+    }
+}
+
+void EcuWidget::controlsendDaqenable()
+{
+    QString hexString=ms.toHex();
+    if(hexString.mid(2,2)==0)
+    {
+
+    }
+    else if(hexString.mid(2,2)==1)
+    {
+        for(auto data:DaqdataList)
+        {
+            if(!data->m_isEnable)
+                continue;
+
+
+        }
+    }
+
+}
+
+void EcuWidget::controlsendDaqnumber()
+{
+
+
+}
+
+void EcuWidget::sendDaqData()
+{
+
 }
 
 
@@ -142,6 +319,7 @@ void EcuWidget::initConnect()
 {
     connect(this,&EcuWidget::sigGetCanData,this,&EcuWidget::onGetNewDiagData);
     connect(this,&EcuWidget::sigGetCalibrationCanData,this,&EcuWidget::onGetNewCtoDiagData);
+    connect(this,&EcuWidget::sigGetDaqCanData,this,&EcuWidget::onGetNewDaqData);
 }
 
 void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
@@ -151,6 +329,22 @@ void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
     QRegExp hexRegExp("[0-9a-fA-F]+"); //十六进制数正则表达式
     QRegExpValidator *hexValidator = new QRegExpValidator(hexRegExp, lineEdit);
     lineEdit->setValidator(hexValidator);
+}
+
+void DAQTableData::createOdts(int odtCount) {
+    for (int i = 0; i < odtCount; ++i) {
+        Odt newOdt;
+        odts.push_back(newOdt);
+    }
+}
+
+void Odt::createentrys(int entryCount)
+{
+    for(int i=0;i<entryCount;++i)
+    {
+        Entry newEntry;
+        entries.push_back(newEntry);
+    }
 }
 
 void EcuWidget::loadSetting()
@@ -399,13 +593,22 @@ void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLe
     emit sigGetCanData(str);
 }
 
-void EcuWidget::recvCalibrationCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err)
+void EcuWidget::recvCalibrationCanDataCallBack(PRxMsg msg)
 {
-    QByteArray byteArray{(char*)data,dataLen};
+    if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt())
+         return ;
+    QByteArray byteArray{(char*)msg->data};
     //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
     QString str(byteArray.toHex());
     sabug<<"str:"<<str;
     emit sigGetCalibrationCanData(str);
+}
+
+void EcuWidget::recvDaqCanDataCallBack(PRxMsg msg)
+{
+     if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt())
+          return ;
+    emit sigGetDaqCanData(msg);
 }
 
 void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen,int error)
@@ -440,25 +643,25 @@ void EcuWidget::onIdChanged()
     sainfo<<"wbSetDoCanIds:"<<setDoCanIdRet;
 }
 
-void EcuWidget::onIdChanged2()
-{
-    if(ui->lineEdit_canRequestID_2->text().isEmpty()||ui->lineEdit_canResponseID_2->text().isEmpty())
-    {
-        sawarn<<"Calibration ID empty.";
-        return;
-    }
-    bool requestclib{false};
-    bool responseclib{false};
-    auto requestclibID{ui->lineEdit_canRequestID_2->text().toUInt(&requestclib,16)};
-    auto responseclibID{ui->lineEdit_canResponseID_2->text().toUInt(&responseclib,16)};
-    if(!(requestclib&&responseclib))
-    {
-        sawarn<<"Invalide Calibration ID.";
-        return;
-    }
-    auto setDoClinCanIdRet{wbSetDoCanIds(ui->comboBox_curCanPort->currentText().toLatin1().data(),requestclibID,responseclibID)};
-    sainfo<<"wbSetDoCanIds666:"<<setDoClinCanIdRet;
-}
+//void EcuWidget::onIdChanged2()
+//{
+//    if(ui->lineEdit_canRequestID_2->text().isEmpty()||ui->lineEdit_canResponseID_2->text().isEmpty())
+//    {
+//        sawarn<<"Calibration ID empty.";
+//        return;
+//    }
+//    bool requestclib{false};
+//    bool responseclib{false};
+//    auto requestclibID{ui->lineEdit_canRequestID_2->text().toUInt(&requestclib,16)};
+//    auto responseclibID{ui->lineEdit_canResponseID_2->text().toUInt(&responseclib,16)};
+//    if(!(requestclib&&responseclib))
+//    {
+//        sawarn<<"Invalide Calibration ID.";
+//        return;
+//    }
+//    auto setDoClinCanIdRet{wbSetDoCanIds(ui->comboBox_curCanPort->currentText().toLatin1().data(),requestclibID,responseclibID)};
+//    sainfo<<"wbSetDoCanIds666:"<<setDoClinCanIdRet;
+//}
 void EcuWidget::sendResponseData(const QString &resp)
 {
     if(resp.isEmpty())
@@ -637,9 +840,9 @@ void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portN
         {
             wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort_2->itemText(i).toLatin1().data());
         }
-        //PRxMsg  msg{std::make_shared<RxDataMessage>()};
         auto setCallBackRet{wbSetRecvCallBackObj(portName.toLatin1().data(),[&](PRxMsg par){
-                //recvCalibrationCanDataCallBack()
+                recvCalibrationCanDataCallBack(par);
+                recvDaqCanDataCallBack(par);
             })};
         sainfo<<"wbSetDoCanRecvDataCallBackObj:"<<setCallBackRet;
     }
@@ -735,86 +938,45 @@ void EcuWidget::on_pushButton_addNewCanResponse_2_clicked()
 
     });
 }
+
 //DAQ
-void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
+void EcuWidget::on_pushButton_addNewCanResponse_3_clicked(int i,int j,int q)
 {
     int row = ui->tableWidget_DAQcanData->rowCount();
     ui->tableWidget_DAQcanData->insertRow(row);
-    auto data=new DAQTableData;
-    DaqdataList.append(data);
 
     //1
 
-     auto column0item{new QTableWidgetItem{data->address}};
+     auto column0item{new QTableWidgetItem{DaqdataList[i]->odts[j].entries[q].m_adress}};
      ui->tableWidget_DAQcanData->setItem(row,0,column0item);
 
      //2列
-    // 创建并设置QComboBox
-    QComboBox *comboBox = new QComboBox();
-    comboBox->addItem("char");
-    comboBox->addItem("short");
-    comboBox->addItem("int");
-    comboBox->addItem("float");
-    comboBox->addItem("double");
+     auto column01item{new QTableWidgetItem{DaqdataList[i]->odts[j].entries[q].m_byteNumber}};
+     ui->tableWidget_DAQcanData->setItem(row,1,column01item);
 
-    QWidget *comboBoxContainer = new QWidget();
-    QHBoxLayout *comboBoxLayout = new QHBoxLayout(comboBoxContainer);
-    comboBoxLayout->addWidget(comboBox);
-    comboBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
-    comboBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
-    comboBoxLayout->setSpacing(0); // 移除布局中的控件间距
-
-
-    comboBoxContainer->setLayout(comboBoxLayout); // 应用布局
-    ui->tableWidget_DAQcanData->setCellWidget(row, 1, comboBoxContainer);
 
 
     // 初始更新第3列
-    updateSecondColumn(row, comboBox->currentText());
-    // 监听QComboBox的信号
-    connect(comboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), [=]()
-    {
-        this->updateSecondColumn(row, comboBox->currentText());
-        this->on_tableWidget_DAQcanData_cellChanged(row,1);//手动更新
-    });
+     updateSecondColumn(row,i,j,q, DaqdataList[i]->odts[j].entries[q].m_byteNumber);
+
 
     //4
 
-    auto column1item{new QTableWidgetItem{data->odtnumber}};
+    auto column1item{new QTableWidgetItem{DaqdataList[i]->odts[j].m_odtNumber}};
     ui->tableWidget_DAQcanData->setItem(row,3,column1item);
 
     //5
-    auto column2item{new QTableWidgetItem{data->daqnumber}};
+    auto column2item{new QTableWidgetItem{DaqdataList[i]->m_daqNumber}};
     ui->tableWidget_DAQcanData->setItem(row,4,column2item);
 
 
     //6
-//    QComboBox *percomboBox = new QComboBox();
-//    percomboBox->addItem("1");
-//    percomboBox->addItem("2");
-//    percomboBox->addItem("3");
-//    percomboBox->addItem("4");
 
-//    // 创建一个QWidget作为单元格的容器，并设置布局
-//    QWidget *perComboBoxContainer = new QWidget();
-//    QHBoxLayout *perComboBoxLayout = new QHBoxLayout(perComboBoxContainer);
-//    perComboBoxLayout->addWidget(percomboBox);
-//    perComboBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
-//    perComboBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
-//    perComboBoxLayout->setSpacing(0); // 移除布局中的控件间距
-
-//    perComboBoxContainer->setLayout(perComboBoxLayout); // 应用布局
-//    ui->tableWidget_DAQcanData->setCellWidget(row, 5, perComboBoxContainer);
-
-//    connect(percomboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), [=]()
-//    {
-//        this->on_tableWidget_DAQcanData_cellChanged(row,5);//手动更新
-//    });
-    auto column3item{new QTableWidgetItem{data->period}};
+    auto column3item{new QTableWidgetItem{DaqdataList[i]->m_period}};
     ui->tableWidget_DAQcanData->setItem(row,5,column3item);
     //7
     QCheckBox *checkBox = new QCheckBox;
-    checkBox->setChecked(data->isEnable);
+    checkBox->setChecked(DaqdataList[i]->m_isEnable);
     // 创建一个QWidget作为单元格的容器，并设置布局
     QWidget *checkBoxContainer = new QWidget();
     QHBoxLayout *checkBoxLayout = new QHBoxLayout(checkBoxContainer);
@@ -842,12 +1004,44 @@ void EcuWidget::on_pushButton_addNewCanResponse_3_clicked()
              perComboBoxContainer->setEnabled(enable);
 
 
-             this->on_tableWidget_DAQcanData_cellChanged(row,6);//手动更新
+             this->on_tableWidget_DAQcanData_cellChanged(row,i,j,q,6);//手动更新
             });
 
 }
 
-void EcuWidget::updateSecondColumn(int row, const QString &type) {
+
+void EcuWidget::setEntryData(int dn,int on,int en,wb_uint8_t data)
+{
+    QString hexString=ms.toHex();
+    int row=ui->tableWidget_DAQcanData->rowCount();
+    switch (data) {
+    case 1:
+     DaqdataList[dn]->odts[on].entries[en].m_byteNumber="char";
+        break;
+    case 2:
+        DaqdataList[dn]->odts[on].entries[en].m_byteNumber="short";
+           break;
+    case 4:
+        DaqdataList[dn]->odts[on].entries[en].m_byteNumber="int";
+           break;
+    case 8:
+        DaqdataList[dn]->odts[on].entries[en].m_byteNumber="double";
+           break;
+    }
+    // 获取指定行和列的 QTableWidgetItem
+    QTableWidgetItem* column0Item = ui->tableWidget_DAQcanData->item(row, 1);
+    if (column0Item)
+        column0Item->setText(DaqdataList[dn]->odts[on].entries[en].m_byteNumber);
+
+    updateSecondColumn(row, dn,on,en,DaqdataList[dn]->odts[on].entries[en].m_byteNumber);
+
+    DaqdataList[dn]->odts[on].entries[en].m_adress=hexString.right(8);//设置地址
+    DaqdataList[dn]->odts[on].entries[en].m_extendAdress=hexString.mid(6,2);//拓展地址
+}
+
+
+
+void EcuWidget::updateSecondColumn(int row,int i,int j,int q, const QString &type) {
 
 
     // 根据选择的类型创建新的控件
@@ -860,25 +1054,38 @@ void EcuWidget::updateSecondColumn(int row, const QString &type) {
         spinBox->setMinimum(-32768);
         spinBox->setMaximum(32767);
         newWidget = spinBox;
+        // 生成一个随机数作为初始值
+            int randomValue = QRandomGenerator::global()->bounded(spinBox->minimum(), spinBox->maximum() + 1);
+            spinBox->setValue(randomValue);
+
         connect(spinBox, QOverload<int>::of(&QSpinBox::valueChanged), [=]()
         {
-            this->on_tableWidget_DAQcanData_cellChanged(row,2);//手动更新
+            this->on_tableWidget_DAQcanData_cellChanged(row,i,j,q,2);//手动更新
         });
     } else if (type == "float" || type == "double") {
         QDoubleSpinBox *doubleSpinBox = new QDoubleSpinBox();
         doubleSpinBox->setMinimum(-1e6);
         doubleSpinBox->setMaximum(1e6);
+
+        qsrand(QTime::currentTime().msec());
+        double randomValue = qrand() / (double)RAND_MAX * (1e6 - (-1e6)) - 1e6;
+        doubleSpinBox->setValue(randomValue);
+
         newWidget = doubleSpinBox;
         connect(doubleSpinBox, QOverload<double>::of(&QDoubleSpinBox::valueChanged), [=]()
         {
-            this->on_tableWidget_DAQcanData_cellChanged(row,2);//手动更新
+            this->on_tableWidget_DAQcanData_cellChanged(row,i,j,q,2);//手动更新
         });
     } else {
         QLineEdit *lineEdit = new QLineEdit();
+
+        QString strUUID = QUuid::createUuid().toString().remove("{").remove("}").remove("-");
+          lineEdit->setText(strUUID.right(5));
+
         newWidget = lineEdit;
         connect(lineEdit, &QLineEdit::textChanged, [=]()
         {
-            this->on_tableWidget_DAQcanData_cellChanged(row,2);//手动更新
+            this->on_tableWidget_DAQcanData_cellChanged(row,i,j,q,2);//手动更新
         });
     }
 
@@ -948,32 +1155,21 @@ void EcuWidget::on_tableWidget_CalibrationcanData_customContextMenuRequested(con
 
     menu.exec(QCursor::pos());
 }
-
-void EcuWidget::on_tableWidget_DAQcanData_customContextMenuRequested(const QPoint &pos)
+//删除daq
+void EcuWidget::on_tableWidget_DAQcanData_customContextMenuRequeste()
 {
-//    auto item{ui->tableWidget_DAQcanData->itemAt(pos)};
-//    if(item==nullptr)
-//    {
-//        return;
-//    }
-//    QMenu menu{ui->tableWidget_DAQcanData};
-//    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_DAQcanData}};
-//    menu.addAction(removeItemAction);
-//    connect(removeItemAction,&QAction::triggered,[&](){
-//        QString key=ui->tableWidget_DAQcanData->item(item->row(),0)->text();
-//        sabug<<"看看key...66多少?"<<key;
-//        sabug<<"row...66:"<<item->row();
-//        DaqdataList.removeAt(item->row());
-//        ui->tableWidget_DAQcanData->removeRow(item->row());
-//    });
 
-//    auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_DAQcanData}};
-//    menu.addAction(editItemAction);
-//    connect(editItemAction,&QAction::triggered,[&](){
-//        on_tableWidget_DAQcanData_cellDoubleClicke(item->row(),item->column());
-//    });
-
-//    menu.exec(QCursor::pos());
+    QString hexString=ms.toHex();
+    bool ok;
+    for(int i=0;i<DaqdataList.size();i++)
+    {
+        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
+        {
+            DaqdataList.removeAt(i);
+            ui->tableWidget_DAQcanData->removeRow(i);
+            break;
+        }
+    }
 
 }
 
@@ -1126,7 +1322,7 @@ void EcuWidget::on_pushButton_apply_clicked()
 void EcuWidget::on_pushButton_apply_2_clicked()
 {
     on_comboBox_curCanPort_2_currentIndexChange(ui->comboBox_curCanPort_2->currentText());
-    onIdChanged2();
+//    onIdChanged2();
 }
 
 void EcuWidget::on_checkBox_canPadding_clicke()
@@ -2129,9 +2325,11 @@ void EcuWidget::on_tableWidget_CalibrationcanData_cellChanged(int row, int colum
 }
 
 
-void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row, int column)
+void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q, int column)
 {
-    Q_UNUSED(row);
+    Q_UNUSED(i);
+    Q_UNUSED(j);
+    Q_UNUSED(q);
     Q_UNUSED(column);
 
     QWidget *cellWidget = ui->tableWidget_DAQcanData->cellWidget(row, column);
@@ -2159,15 +2357,15 @@ void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row, int column)
         spinBox = qobject_cast<QSpinBox *>(cellWidget->layout()->itemAt(0)->widget());
         doublespinBox=qobject_cast<QDoubleSpinBox *>(cellWidget->layout()->itemAt(0)->widget());
                 if (lineEdit) {
-                    DaqdataList.at(row)->encryption = lineEdit->text();
-                    sabug << "DaqdataList.at(row)->encryption" << DaqdataList.at(row)->encryption<<row;
+                    DaqdataList[i]->odts[j].entries[q].m_entryData = lineEdit->text();
+                    sabug << "DaqdataList.at(row)->encryption" << DaqdataList[i]->odts[j].entries[q].m_entryData;
                 } else if (spinBox) {
-                    DaqdataList.at(row)->encryption = spinBox->value();
-                    sabug << "DaqdataList.at(row)->encryption" << DaqdataList.at(row)->encryption<<row;
+                    DaqdataList[i]->odts[j].entries[q].m_entryData = spinBox->value();
+                    sabug << "DaqdataList.at(row)->encryption" << DaqdataList[i]->odts[j].entries[q].m_entryData<<row;
                 }else
                 {
-                    DaqdataList.at(row)->encryption = doublespinBox->value();
-                    sabug << "DaqdataList.at(row)->encryption" << DaqdataList.at(row)->encryption<<row;
+                    DaqdataList[i]->odts[j].entries[q].m_entryData = doublespinBox->value();
+                    sabug << "DaqdataList.at(row)->encryption" << DaqdataList[i]->odts[j].entries[q].m_entryData<<row;
                 }
                 break;
 
@@ -2195,19 +2393,7 @@ void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row, int column)
     }
 }
 
-void EcuWidget::onGetNewDaqData()
-{
 
-//    switch (firstbyte) {
-
-
-
-
-//    }
-
-
-
-}
 
 
 
