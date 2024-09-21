@@ -513,7 +513,6 @@ ui->tableWidget_CalibrationcanData->blockSignals(false);
 void EcuWidget::saveSetting()
 {
 
-
     mp_setting->setValue("requestID",ui->lineEdit_canRequestID->text());
     mp_setting->setValue("responseID",ui->lineEdit_canResponseID->text());
     mp_setting->setValue("enableCanFD",ui->checkBox_enableCanFD->isChecked());

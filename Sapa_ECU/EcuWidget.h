@@ -44,7 +44,7 @@ struct CTOTableData{
 
 
 struct Entry{
-    int m_entryNumber;
+    int m_entryNumber;//存放当前entry序号
     QString m_adress;
     QString m_extendAdress;
     QVariant m_entryData;
