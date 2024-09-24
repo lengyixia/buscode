@@ -117,74 +117,73 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
 
 void EcuWidget::onGetNewDaqData(PRxMsg msg)
 {
-//wb_uint8_t data[256] = {0xD6, 0xD4, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0};
-     ms.clear();
-     ms.append((char*)msg->data,8);
-     QString hexString=ms.toHex();//用qbytearray
-     //d6
-     if(hexString.left(2)== QString::number(static_cast<int>(DataType::clearDAQ), 16))
-     {
-         on_tableWidget_DAQcanData_customContextMenuRequeste();
-     }//d5
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createDAQ), 16))
-     {
-         QString extractedHex=hexString.mid(4,4);
+    ms.clear();
+    ms.append((char*)msg->data,8);
+    QString hexString=ms.toHex();//用qbytearray
+    //d6
+    if(hexString.left(2)== QString::number(static_cast<int>(DataType::clearDAQ), 16))
+    {
+        on_tableWidget_DAQcanData_customContextMenuRequeste();
+    }//d5
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createDAQ), 16))
+    {
+        QString extractedHex=hexString.mid(4,4);
 
 
-             // 将十六进制字符串转换为十进制
-             bool ok;
-             int decValue=extractedHex.toInt(&ok,16);
+        // 将十六进制字符串转换为十进制
+        bool ok;
+        int decValue=extractedHex.toInt(&ok,16);
 
-         for( int i=0;i<decValue;i++)
-         {
-             auto data=new DAQTableData;
-             data->m_daqNumber=i;
-             DaqdataList.append(data);
-         }
-     }
-     //d4
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createODT), 16))
-     {
+        for( int i=0;i<decValue;i++)
+        {
+            auto data=new DAQTableData;
+            data->m_daqNumber=i;
+            DaqdataList.append(data);
+        }
+    }
+    //d4
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createODT), 16))
+    {
         createodtchild(msg->data[4]);
-     }//d3
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createEntry), 16))
-     {
-         createentrychild(msg->data[4],msg->data[5]);
-         for(int i=0;i<DaqdataList.size();i++)
-         {
-             for(std::vector<Odt>::size_type j=0;j<DaqdataList[i]->odts.size();j++)
-             {
-                 for(std::vector<Entry>::size_type q=0;q<DaqdataList[i]->odts[j].entries.size();q++)
-                     on_pushButton_addNewCanResponse_3_clicked(i,j,q);
-             }
-         }
+    }//d3
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::createEntry), 16))
+    {
+        createentrychild(msg->data[4],msg->data[5]);
+        for(int i=0;i<DaqdataList.size();i++)
+        {
+            for(std::vector<Odt>::size_type j=0;j<DaqdataList[i]->odts.size();j++)
+            {
+                for(std::vector<Entry>::size_type q=0;q<DaqdataList[i]->odts[j].entries.size();q++)
+                    on_pushButton_addNewCanResponse_3_clicked(i,j,q);
+            }
+        }
 
-     }//dd
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::controlDAQ), 16))
-     {
+    }//dd
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::controlDAQ), 16))
+    {
 
-     }//de
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::controlDAQNumber), 16))
-     {
+    }//de
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::controlDAQNumber), 16))
+    {
 
-     }//e2
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::configureEntry), 16))
-     {
-//         on_pushButton_addNewCanResponse_3_clicked();
-         bool ok;
-         m_daqNumber= hexString.mid(4,4).toInt(&ok,16);
-         m_odtNumber= hexString.mid(8,2).toInt(&ok,16);
-         m_entryNumber=hexString.mid(10,2).toInt(&ok,16);
-     }//e1
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::configureEntryextend), 16))
-     {
-         setEntryData(m_daqNumber,m_odtNumber,m_entryNumber,msg->data[2]);
-     }
-     //e
-     else if(hexString.left(2)== QString::number(static_cast<int>(DataType::setSendCycle), 16))
-     {
-         setDaqPeriod();
-     }
+    }//e2
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::configureEntry), 16))
+    {
+        //         on_pushButton_addNewCanResponse_3_clicked();
+        bool ok;
+        m_daqNumber= hexString.mid(4,4).toInt(&ok,16);
+        m_odtNumber= hexString.mid(8,2).toInt(&ok,16);
+        m_entryNumber=hexString.mid(10,2).toInt(&ok,16);
+    }//e1
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::configureEntryextend), 16))
+    {
+        setEntryData(m_daqNumber,m_odtNumber,m_entryNumber,msg->data[2]);
+    }
+    //e
+    else if(hexString.left(2)== QString::number(static_cast<int>(DataType::setSendCycle), 16))
+    {
+        setDaqPeriod();
+    }
 
 }
 
@@ -1035,6 +1034,9 @@ void EcuWidget::setEntryData(int dn,int on,int en,wb_uint8_t data)
     updateSecondColumn(row, dn,on,en,DaqdataList[dn]->odts[on].entries[en].m_byteNumber);
 
     DaqdataList[dn]->odts[on].entries[en].m_adress=hexString.right(8);//设置地址
+    QTableWidgetItem* column1Item = ui->tableWidget_DAQcanData->item(row, 0);
+    if (column1Item)
+        column0Item->setText(DaqdataList[dn]->odts[on].entries[en].m_adress);
     DaqdataList[dn]->odts[on].entries[en].m_extendAdress=hexString.mid(6,2);//拓展地址
 }
 
