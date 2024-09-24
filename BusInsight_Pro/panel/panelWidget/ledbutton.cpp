@@ -48,7 +48,8 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         if(preSigName != m_sig.m_sigName || preSigName == "")
         {
             preSigName = m_sig.m_sigName;
-            colorBand.clear(); //清空上一个信号绑定
+//            colorBand.clear(); //清空上一个信号绑定
+            itemColors.clear();
             editor->insertSplitLine(tr("Module Setting"));
 
             int colorIndex = 0;
@@ -58,15 +59,16 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
             {
                 QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
                 editor->editColor(item,item, color);
-                colorBand.insert(item,color);
+                itemColors.append(qMakePair(item, color));
+//                colorBand.insert(item,itemColors.last());
                 colorIndex++;
             }
         }else
         {
             editor->insertSplitLine(tr("Module Setting"));
-            for (auto it = colorBand.begin(); it != colorBand.end(); ++it)
+            for (auto it = itemColors.begin(); it != itemColors.end(); ++it)
             {
-                editor->editColor(it.key(),it.key(), it.value());
+                editor->editColor(it->first,it->first, it->second);
             }
         }
 
@@ -102,9 +104,13 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
 {    
     QString key = "[" + sigvalue.valueString + "]" + sigvalue.valueDescription;
 
-    if (colorBand.contains(key))
-    {
-        m_light->setBgColor(colorBand.value(key));
+    for(auto &p:itemColors)
+       {
+        if(p.first==key)
+        {
+           m_light->setBgColor(p.second);
+           break;
+        }
     }
 }
 
@@ -115,26 +121,41 @@ void LEDButton::loadCfg(const PAttriArray &attri)
     m_LEDColor = attri->getAttriValue("LEDColor").value<QColor>();
     m_light->setBgColor(m_LEDColor);
 
-    for (auto it = attri->getAttriMap().constBegin(); it != attri->getAttriMap().constEnd(); ++it)
-    {
-        QString key = it.key();
-        if (key.startsWith("colorBand_"))
-        {
-            // 还原关键字符
-            QString colorKey = key.mid(strlen("colorBand_"))
-                                  .replace("_LB", "[")
-                                  .replace("_RB", "]")
-                                  .replace("_LP", "(")
-                                  .replace("_RP", ")")
-                                  .replace("_CL", ":")
-                                  .replace("_TL", "~")
-                                  .replace("_DT", ".")
-                                  .replace("_DS", "-")
-                                  .replace("_SP", " ");
+    /// @date: 2024.09.14 change by mahg
+    /// @brief:存储时只按顺序存储颜色值
+//    for (auto it = attri->getAttriMap().constBegin(); it != attri->getAttriMap().constEnd(); ++it)
+//    {
+//        QString key = it.key();
+//        if (key.startsWith("colorBand_"))
+//        {
+//            // 还原关键字符
+//            QString colorKey = key.mid(strlen("colorBand_"))
+//                                  .replace("_LB", "[")
+//                                  .replace("_RB", "]")
+//                                  .replace("_LP", "(")
+//                                  .replace("_RP", ")")
+//                                  .replace("_CL", ":")
+//                                  .replace("_TL", "~")
+//                                  .replace("_DT", ".")
+//                                  .replace("_DS", "-")
+//                                  .replace("_SP", " ");
 
-            QColor colorValue = it.value().value<QColor>();
-            colorBand.insert(colorKey, colorValue);
-        }
+//            QColor colorValue = it.value().value<QColor>();
+//            colorBand.insert(colorKey, colorValue);
+//        }
+//    }
+    //改为
+    QString colors=attri->getAttriValue("ColorList").toString();
+    QStringList colorList=colors.split(",");
+    int i=0;
+    for(auto& value: m_sig.m_valueList)
+    {
+      if(i>=colorList.size())
+      {
+         itemColors.append(qMakePair(value,Qt::red));
+         continue;
+      }
+      itemColors.append(qMakePair(value,colorList.at(i++)));
     }
 
     preSigName = m_sig.m_sigName;
@@ -147,25 +168,34 @@ void LEDButton::saveCfg(PAttriArray &attri)
     QVariant LEDValue = m_LEDColor;
     attri->setAttribute("LEDColor",LEDValue);
 
+    /// @date: 2024.09.14 change by mahg
+    /// @brief:修改颜色列表存储方法
     //存储不同的颜色
-    for (auto it = colorBand.constBegin(); it != colorBand.constEnd(); ++it)
-    {
-        // 对关键字符进行替换
-        QString Key = it.key();
-        Key.replace(" ", "_SP")
-           .replace("[", "_LB")
-           .replace("]", "_RB")
-           .replace("(", "_LP")
-           .replace(")", "_RP")
-           .replace(":", "_CL")
-           .replace("~", "_TL")
-           .replace(".", "_DT")
-           .replace("-", "_DS");
+//    for (auto it = colorBand.constBegin(); it != colorBand.constEnd(); ++it)
+//    {
+//        // 对关键字符进行替换
+//        QString Key = it.key();
+//        Key.replace(" ", "_SP")
+//           .replace("[", "_LB")
+//           .replace("]", "_RB")
+//           .replace("(", "_LP")
+//           .replace(")", "_RP")
+//           .replace(":", "_CL")
+//           .replace("~", "_TL")
+//           .replace(".", "_DT")
+//           .replace("-", "_DS");
 
-        QString attributeKey = QString("colorBand_%1").arg(Key);
-        QVariant attributeValue = it.value();
-        attri->setAttribute(attributeKey, attributeValue);
+//        QString attributeKey = QString("colorBand_%1").arg(Key);
+//        QVariant attributeValue = it.value();
+//        attri->setAttribute(attributeKey, attributeValue);
+//    }
+    QStringList list;
+    for(auto& color:itemColors)
+    {
+       list.append(color.second.name());
     }
+    QString colors=list.join(",");
+    attri->setAttribute("ColorList", colors);
 }
 
 void LEDButton::setLightShape(int Style)
@@ -208,17 +238,16 @@ void LEDButton::setEDColor(QColor LEDColor)
 }
 
 void LEDButton::colorChanged(const QString &propertyName, const QColor &newColor)
-{
-    auto it = colorBand.find(propertyName);
-    if (it != colorBand.end())
+{   
+    auto iter=itemColors.begin();
+    for(;iter!=itemColors.end();iter++)
     {
-        colorBand[propertyName] = newColor; // 更新现有颜色
-        m_LEDColor = newColor;
-        m_light->setBgColor(newColor);
-    }
-    else
-    {
-        return;
+        if(iter->first==propertyName)
+        {
+          iter->second=newColor;
+          m_LEDColor = newColor;
+          m_light->setBgColor(newColor);
+        }
     }
 }
 

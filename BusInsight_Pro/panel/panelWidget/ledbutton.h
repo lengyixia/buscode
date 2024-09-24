@@ -208,7 +208,11 @@ private:
         QColor(Qt::cyan),
         QColor(Qt::magenta)
     };
-    QMap<QString,QColor> colorBand;  //<颜色，值描述>
+    /// @date: 2024.09.14 change by mahg
+    /// @brief:信号名称中经常有奇怪的字符，直接使用名称会导致保存的项目打不开
+  //  QMap<QString,QColor> colorBand;
+    //改为：
+    QList<QPair<QString,QColor>> itemColors;
     QMap<QString,int> shape={{tr("circle"),0},{tr("rectangle"),1}};
     QMap<QString,int> borderShape={{tr("border"),0},{tr("no border"),1}};
 
