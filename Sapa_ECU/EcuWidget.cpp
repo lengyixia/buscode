@@ -595,8 +595,8 @@ void EcuWidget::recvCalibrationCanDataCallBack(PRxMsg msg)
 {
     if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt())
          return ;
-    QByteArray byteArray{(char*)msg->data};
-    //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
+//    QByteArray byteArray{(char*)msg->data};
+    QByteArray byteArray(reinterpret_cast<const char*>(msg->data), 256);
     QString str(byteArray.toHex());
     sabug<<"str:"<<str;
     emit sigGetCalibrationCanData(str);
