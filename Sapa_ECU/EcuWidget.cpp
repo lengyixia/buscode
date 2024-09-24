@@ -593,7 +593,7 @@ void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLe
 
 void EcuWidget::recvCalibrationCanDataCallBack(PRxMsg msg)
 {
-    if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt())
+    if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt(nullptr,16))
          return ;
     QByteArray byteArray{(char*)msg->data};
     //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
@@ -604,7 +604,7 @@ void EcuWidget::recvCalibrationCanDataCallBack(PRxMsg msg)
 
 void EcuWidget::recvDaqCanDataCallBack(PRxMsg msg)
 {
-     if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt())
+     if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt(nullptr,16))
           return ;
     emit sigGetDaqCanData(msg);
 }
@@ -828,16 +828,7 @@ void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portN
     sainfo<<"wbOpenCanChn666:"<<openCanChRet;
     if(openCanChRet==SUCCESS)
     {
-        int clearRet{wbClearDoCanConfig(portName.toLatin1().data())};
-        sainfo<<"wbClearDoCanConfig666:"<<clearRet;
         auto enableRecvByChn{wbEnableRecvByChn(portName.toLatin1().data(),1)};
-        sainfo<<"wbEnableRecvByChn666:"<<enableRecvByChn;
-        auto enableDoCanRet{wbEnableDoCanByChn(portName.toLatin1().data(),true)};
-        sainfo<<"wbEnableDoCanByChn666:"<<enableDoCanRet;
-        for(int i{0};i!=ui->comboBox_curCanPort_2->count();++i)
-        {
-            wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort_2->itemText(i).toLatin1().data());
-        }
         auto setCallBackRet{wbSetRecvCallBackObj(portName.toLatin1().data(),[&](PRxMsg par){
                 recvCalibrationCanDataCallBack(par);
                 recvDaqCanDataCallBack(par);
