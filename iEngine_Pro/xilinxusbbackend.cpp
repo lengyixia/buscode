@@ -341,7 +341,7 @@ void XilinxUsbBackend::requestDeviceInfo()
                         if(m_Enable) //当设备被禁用时，不发心跳
                             requestDeviceName();
                     });
-                    keepUsbHeartBeat->start(1000*60);
+                    keepUsbHeartBeat->start(1000*60*2);
                 }
                 return;
             }
