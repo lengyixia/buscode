@@ -2,6 +2,7 @@
 #define ECUWIDGET_H
 #define MAX_LOG_COUNT 50
 #include"wizbus_types.h"
+#include"wizbus_basic_c++.h"
 #include"CellEditorDialog.h"
 #include <QWidget>
 #include<QMenu>
@@ -15,6 +16,7 @@
 #include<QSharedPointer>
 #include<QLineEdit>
 #include<QSpinBox>
+#include<QComboBox>
 //ECU
 struct ResponseTableData{
     ResponseTableData():request("1001"),
@@ -38,19 +40,41 @@ struct CTOTableData{
     ~CTOTableData()=default;
 };
 
+
+
+
+struct Entry{
+    int m_entryNumber;//存放当前entry序号
+    QString m_adress;
+    QString m_extendAdress;
+    QVariant m_entryData;
+    QString m_byteNumber="char"; //char double int float short
+
+};
+
+
+struct Odt{
+    std::vector<Entry> entries;
+    int m_odtNumber;  //存放当前odt序号
+    void createentrys(int entryCount);
+};
+
+
+
 //DAQ
 struct DAQTableData{
-    QString address;
-    QString Length;
-    QVariant encryption;
-    QString odtnumber;
-    QString daqnumber;
-    QString period;
-    bool isEnable;
-    DAQTableData():Length("char"),isEnable(true){}
+    //驼峰形式，带m_
+    int m_daqNumber;// 存放当前daq序号
+    int m_period;
+    bool m_isEnable;
+    std::vector<Odt> odts;
+    DAQTableData():m_isEnable(true){}
+    void createOdts(int odtCount);
     DAQTableData(const DAQTableData& other):
-    address(other.address),Length(other.Length),encryption(other.encryption),odtnumber(other.odtnumber),daqnumber(other.daqnumber),isEnable(other.isEnable){}
+    m_daqNumber(other.m_daqNumber),m_isEnable(other.m_isEnable){}
+
 };
+
 
 
 Q_DECLARE_METATYPE(ResponseTableData)
@@ -189,7 +213,8 @@ private slots:
 
 
 //Calibration
-     void onIdChanged2();//绑定requestID和responseID
+   //CTO
+//     void onIdChanged2();//绑定requestID和responseID
     void on_pushButton_addNewCanResponse_2_clicked();
 
     void on_comboBox_curCanPort_2_currentIndexChange(const QString &arg1);//calibration can
@@ -207,38 +232,52 @@ private slots:
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
 
     void sendCtoResponseData(const QString& resp);//回复
-//DAQ
+    //DAQ
 
-
-
-    void on_pushButton_addNewCanResponse_3_clicked();
-    void updateSecondColumn(int row, const QString &type);
-    void on_tableWidget_DAQcanData_customContextMenuRequested(const QPoint &pos);
+    void on_pushButton_addNewCanResponse_3_clicked(int i,int j,int q);//基础配置   E2
+    void setEntryData(int dn,int on,int en,wb_uint8_t data);  //配置entry数据   E1
+    void updateSecondColumn(int row,int i,int j,int q, const QString &type);
+    void on_tableWidget_DAQcanData_customContextMenuRequeste();//删除daq   D6
     void on_tableWidget_DAQcanData_cellDoubleClicke(int row, int column);
 
-    void on_tableWidget_DAQcanData_cellChanged(int row, int column);
+    void on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q, int column);
 
-    void onGetNewDaqData();
+    void onGetNewDaqData(PRxMsg msg);//接收DAQ指令
 
+    void setDaqPeriod();//配置周期  //E0
 
-//    void on_pushButton_clicked();
+    void createodtchild(wb_uint8_t data); //创建多个odt  //D4
 
+    void createentrychild(wb_uint8_t data0,wb_uint8_t data);//创建多个entry  //D3
+//发送
+    void controlsendDaqenable(); //DD
+
+    void controlsendDaqnumber(); //DE
+
+    void sendDaqData();
 private:
     enum class DataType
     {
-        clearDAQ=0XD6,
-        createODT=0XD4,
-        createEntry=0XD3,
-        controlDAQ=0XDD,
-        controlDAQNumber=0XDE,
-        configureEntry=0XE2,
-        configureEntryextend=0XE1,
-        setSendCycle=0xE0
+        clearDAQ=0Xd6,
+        createDAQ=0Xd5,
+        createODT=0Xd4,
+        createEntry=0Xd3,
+        controlDAQ=0Xdd,
+        controlDAQNumber=0Xde,
+        configureEntry=0Xe2,
+        configureEntryextend=0Xe1,
+        setSendCycle=0Xe0
     };
-    void recvCalibrationCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err);
+    QByteArray ms;
+    void recvCalibrationCanDataCallBack(PRxMsg msg);
+    void recvDaqCanDataCallBack(PRxMsg msg);
+    int m_daqNumber;
+    int m_odtNumber;
+    int m_entryNumber;
 signals:
     void sigGetCanData(const QString &data);
     void sigGetCalibrationCanData(const QString &data);
+    void sigGetDaqCanData(PRxMsg msg);
 };
 
 
