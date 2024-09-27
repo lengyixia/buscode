@@ -101,15 +101,14 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
 
 void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
 {
-    sabug<<"requestDatacan:"<<requestData;
+    ui->textBrowser_canData_4->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
+    ui->textBrowser_canData_4->update();
     for(auto data:CtodataList)
     {
         if(!data->isEnable)
             continue;
         if(data->request==requestData)
         {
-            ui->textBrowser_canData_4->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toLatin1());
-            ui->textBrowser_canData_4->update();
             sendCtoResponseData(data->Resonse);
         }
     }
@@ -596,7 +595,7 @@ void EcuWidget::recvCalibrationCanDataCallBack(PRxMsg msg)
     if(msg->m_Id.msgid!=ui->lineEdit_canResponseID_2->text().toUInt(nullptr,16))
          return ;
 //    QByteArray byteArray{(char*)msg->data};
-    QByteArray byteArray(reinterpret_cast<const char*>(msg->data), 256);
+    QByteArray byteArray(reinterpret_cast<const char*>(msg->data), msg->dataLeng);
     QString str(byteArray.toHex());
     sabug<<"str:"<<str;
     emit sigGetCalibrationCanData(str);
@@ -696,8 +695,8 @@ void EcuWidget::sendCtoResponseData(const QString &resp)
     {
         sawarn<<"converting QString to QBtyeArray failed.";
     }
-    int ret= wbSendCanDataMsg(ui->comboBox_curCanPort->currentText().toLatin1().data(),
-                              ui->lineEdit_canRequestID_2->text().toUInt(),
+    int ret= wbSendCanDataMsg(ui->comboBox_curCanPort_2->currentText().toLatin1().data(),
+                              ui->lineEdit_canRequestID_2->text().toUInt(nullptr,16),
                             (wb_uint8_t*)tx.data(),
                             tx.size(),
                               false);
