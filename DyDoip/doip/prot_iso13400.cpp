@@ -7,9 +7,6 @@
 
 #include "log.h"
 
-
-PCliet client=nullptr;
-
 const chrono::milliseconds Ms1000(1000);
 
 template <typename T>
@@ -282,7 +279,7 @@ void DoIPClient::recvData()
                         }
                     }
                 }
-            }
+         }
     }
 }
 

@@ -77,8 +77,6 @@ int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
     qDebug() << "registerFuc success" << fucName << para;
 
-
-
     return 0;
 }
 
@@ -103,7 +101,6 @@ int BsCore::registerFuc(int type, const QString &fucName, const QString &panelNa
 bool BsCore::getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName)
 {
     FrameDataWrapper wrapper;
-    bool is;
     switch (uint8_t(type)) {
     case eMessage:
         wrapper = para.value<FrameDataWrapper>();
@@ -175,7 +172,7 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
 //    if(m_isBrs) message.option.CanOption.option |= 1<<6;
     int ret = wbSendMsg(realChannel.toLatin1().data(),&message);
 
-    return 0;
+    return ret;
 }
 
 int BsCore::updateFrameByName(QString frName, QByteArray data, QString moduleName)
@@ -611,7 +608,7 @@ void BsCore::registerKeyEvent(int /*type*/, const QString &fucName, const QStrin
     QString keyStr = para.toLower();
     QString keyValue;
     if (keyMap.contains(keyStr)) {
-        keyValue = QString::number(keyMap[keyStr],16);
+        keyValue = QString::number((int)keyMap[keyStr],16);
         m_modulesInfo[m_currentModuleName].registerFucs[eKey][keyValue] = fucName;
     }
 }
@@ -798,15 +795,6 @@ int BsCore::appendPassFilter(quint64 key, const QString &moduleName)
     int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
     MessageID idlist[size];
 
-//    const quint64* datastr = m_modulesInfo[moduleName].msgFilter.passFilters().data();
-//    std::copy(idlist,datastr+size,idlist)
-
-//    int i = 0;
-//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-//    {
-//        idlist[i].msgid = it;
-//        ++i;
-//    }
 
     auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
     for(int i = 0; i < size; ++i) {
@@ -1001,7 +989,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         idlist[i].msgid = it;
         ++i;
     }
-
+    filter.idList=idlist;
     int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
     if(ret != 0) return -1;
 

@@ -83,6 +83,11 @@ extern "C" {
     int WB_WIZBUSFIBEX_EXPORT GetAllFrFrameNames(const char* chnName,
                              char msgsName[][120],
                              int *number);
+    int WB_WIZBUSFIBEX_EXPORT GetAllFrFrameNamesInEcu(const char* chnName,
+                                                 const char* ecuName,
+                                                 char msgsName[][120],
+                                                 int *number,
+                                                 bool isOutput);
     int WB_WIZBUSFIBEX_EXPORT GetAllFrSignalNames(const char* chnName,
                               char signalNames[][120],
                               int *number);

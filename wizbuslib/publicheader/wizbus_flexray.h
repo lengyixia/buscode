@@ -565,6 +565,14 @@ WB_SHARED_EXPORT int  wbGetFrSignalPhyValue(const char* chnName,
 WB_SHARED_EXPORT int wbGetAllFrFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
+
+//Get the all msges in the fibex in one ECU called ecuName.
+WB_SHARED_EXPORT int wbGetAllFrFrameNamesInEcu(const char* chnName,
+                                               const char* ecuName,
+                                          char msgsName[][120],
+                                          int *number,
+                                          bool getOutputFrame
+                                            );
 /*!
  * Get the all signals in the fibex.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'

@@ -823,10 +823,13 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
 
 void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portName)
 {
+
+    wbCloseCanChn(currentOpenchn.toLatin1().data());
     int openCanChRet{wbOpenCanChn(portName.toLatin1().data(),1000)};
     sainfo<<"wbOpenCanChn666:"<<openCanChRet;
     if(openCanChRet==SUCCESS)
     {
+        currentOpenchn=portName;
         auto enableRecvByChn{wbEnableRecvByChn(portName.toLatin1().data(),1)};
         auto setCallBackRet{wbSetRecvCallBackObj(portName.toLatin1().data(),[&](PRxMsg par){
                 recvCalibrationCanDataCallBack(par);
@@ -1313,7 +1316,6 @@ void EcuWidget::on_pushButton_apply_clicked()
 void EcuWidget::on_pushButton_apply_2_clicked()
 {
     on_comboBox_curCanPort_2_currentIndexChange(ui->comboBox_curCanPort_2->currentText());
-//    onIdChanged2();
 }
 
 void EcuWidget::on_checkBox_canPadding_clicke()

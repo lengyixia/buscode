@@ -151,7 +151,4 @@ private:
 };
 
 typedef std::shared_ptr<DoIPClient> PCliet;
-
-extern PCliet client;
-
 #endif // PROT_ISO13400_H

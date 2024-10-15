@@ -152,7 +152,14 @@ void File::parseSiganals(QString &line){
     QRegularExpression regex;
     QRegularExpressionMatch match;
     regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
-    regex.setPattern("^Signals *{ *(.*?) *}");
+    /// @date: 2024.09.30 change by mahg修改
+    /// @brief:此处正则表达式对初始值以数组形式出现的匹配错误
+    /// 如 SWC_PartNumber_60_1: 32, {0,0,0,0}, SWC, VCU_Pro;
+    /// LowBeamReq:               24, {0,0,0}, RLS, BCM;
+    ///信号名称:LowBeamReq,size_bit=24,初始值={0,0,0},以数组形式呈现，发送节点=RLS，接收节点=BCM
+    /// 这种情形会导致找不到信号列表的末尾，加上必须以}结尾的限定
+//    regex.setPattern("^Signals *{ *(.*?) *}");
+    regex.setPattern("^Signals *{ *(.*?) *}$");
     match = regex.match(line);
 
     if (!match.hasMatch()) {
@@ -160,6 +167,8 @@ void File::parseSiganals(QString &line){
     }
 
     QString subString = match.captured(1);
+//    regex.setPattern("(\\w*) *: *(\\d+) *, *([\\dxA-F]+|\\{.+\\}) *, *(.*?) *; *");
+    regex.setPattern("(\\w*) *: *(\\d+) *, *([\\dxA-F]+|{(.+)}) *, *(.*?) *; *");
     while(subString.length() > 0)
     {
         //1: signal name
@@ -167,7 +176,7 @@ void File::parseSiganals(QString &line){
         //3: initial value (scale or array)
         //4: array initial value(if exist)
         //5: publisher node and subscribe node
-        regex.setPattern("(\\w*) *: *(\\d+) *, *([\\dxA-F]+|{(.+)}) *, *(.*?) *; *");
+
         match = regex.match(subString);
         if(match.hasMatch()){
             QString signalName = match.captured(1);
@@ -183,7 +192,6 @@ void File::parseSiganals(QString &line){
                     initValue.push_back(qint16(string2IntByStream(value.simplified())));
                 }
             }
-
             QStringList receiverNodeList = match.captured(5).split(",", QString::SkipEmptyParts);
             QString signalPublishedNodeName = receiverNodeList[0].simplified();
             LdfNode *publisher = m_pNetwork->getNodeByName(signalPublishedNodeName);
@@ -195,7 +203,6 @@ void File::parseSiganals(QString &line){
 
             m_pNetwork->addSignal(signalName, new LdfSignal(signalName, bitLength, valueType, initValue, publisher, subscribers));
         }
-
         QString all = match.captured(0);
         int rightSize = subString.length() - match.captured(0).length();
         if (rightSize >0) {

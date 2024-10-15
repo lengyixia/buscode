@@ -7,14 +7,15 @@
 #include <iostream>
 #include <io.h>
 #include <windows.h>
+#include <map>
 
 #define LOG_FILE_SIZE       (64*1024*1024)
 #define LOG_FILE_NUMBER     16
 static bool isSpdLogUsed=false;
-void doIpInit(bool b)
+std::map<Instance,PCliet> DoipInstanceMap;
+void doIpInit()
 {
-  client.reset(new DoIPClient(b));
-  SPDLOG_DEBUG("Doip Dll Init Success!");
+  return;
 }
 
 void dopIpExit()
@@ -26,40 +27,52 @@ void dopIpExit()
     spdlog::shutdown();
     isSpdLogUsed=false;
   }
-  client.reset();  
+  DoipInstanceMap.clear();
 }
 
-void setDoipAddress(int srcAddr, int targetAddr)
+int setDoipAddress(Instance ins,int srcAddr, int targetAddr)
 {
-  client->setSourceAddress(srcAddr);
-  client->setTargetAddress(targetAddr);
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
+    client->setSourceAddress(srcAddr);
+    client->setTargetAddress(targetAddr);
+    return SUCCESS;
 }
 
-void setConnectECUDirectly(bool enable, char *ip, int port)
+int setConnectECUDirectly(Instance ins,bool enable, char *ip, int port)
 {
+  auto client=DoipInstanceMap[ins];
+  if(!client)
+      return InstanceInvalid;
   client->setUserConnectInfo(enable,ip,port);
+  return SUCCESS;
 }
 
-int getDeviceInfo(VehicleInfo *info)
+int getDeviceInfo(Instance ins,VehicleInfo *info)
 {
-  return   client->getVehicleInfo(info);
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
+    return   client->getVehicleInfo(info);
 }
 
-void setUdpWorkMode(int type, char *address, int port)
+int setUdpWorkMode(Instance ins,int type, char *address, int port)
 {
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
    client->setUdpWorkMode(type,string(address),port);
+   return SUCCESS;
 }
 
-int requestVehicleId()
-{
-    client->sendVehicleIdentificationRequest();
-    return 0;
-}
-
-int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen,
+int sendRequestWaitResponse(Instance ins,int serviceId, char *requestData, int requestDataLen,
                             int *ackType,int* nackcode,
                             char *response, int responseLen, int *realResponseLen)
 {
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
   ByteArray  requestDataArr;
   requestDataArr.emplace_back(serviceId);
   requestDataArr.insert(requestDataArr.end(),requestData,requestData+requestDataLen);
@@ -78,11 +91,6 @@ int sendRequestWaitResponse(int serviceId, char *requestData, int requestDataLen
       return SUCCESS;
   }
   return ret;
-}
-
-void setIpVersion(bool isIpv6)
-{
-  client->setIpVersionV6(isIpv6);
 }
 
 static std::wstring getLogFilePath()
@@ -104,7 +112,6 @@ static std::wstring getLogFilePath()
 
 void doIpSetLogLevel(int level)
 {
-
     if (isSpdLogUsed) {
         return ;
     }
@@ -125,4 +132,25 @@ void doIpSetLogLevel(int level)
     SPDLOG_INFO("spxl_init_debug called");
 
     return;
+}
+
+void createDoipInstance(bool ipv6, Instance * ins)
+{
+   PCliet instance(new DoIPClient(ipv6));
+   *ins=Instance(instance.get());
+   DoipInstanceMap.emplace(*ins,std::move(instance));
+}
+
+int requestVehicleId(Instance ins)
+{
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
+    client->sendVehicleIdentificationRequest();
+    return SUCCESS;
+}
+
+void destroyDoipInstance(Instance ins)
+{
+   DoipInstanceMap.erase(ins);
 }

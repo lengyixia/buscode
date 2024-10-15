@@ -220,7 +220,6 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
 
 QString pythonIDE::LoadFile(const QString &fileName)
 {
-
     QFile file(fileName);
     qInfo()<<fileName;
     if (!file.open(QFile::ReadOnly | QFile::Text)) {
@@ -605,6 +604,8 @@ void pythonIDE::testRunSapy(int tabIndex)
         return;
 
     bsCore.addNodeFile(pyPath,cmb->currentText());
+    codeEdit->setEnabled(false);
+
 }
 
 void pythonIDE::on_actionSave_triggered()
@@ -675,7 +676,8 @@ void pythonIDE::saveFile(int tabIndex)
     QFile file(filePath);
     qInfo() << __LINE__ << filePath;
     if (!file.open(QFile::WriteOnly)) {
-        qInfo()<<"文件打开失败...";
+        QString msg=isChinese?"保存文件失败，请检查文件是否为只读属性！":"Save file fail! Please check whetherif the file is read only!";
+        AppMessageBox::critical(this,"Error",msg);
         return;
     }
     QString text = codeEdit->text();
@@ -844,5 +846,13 @@ void pythonIDE::on_actionactionTest_Stop_triggered()
 {
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     bsCore.deleTest(cmb->currentText());
+    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
+    codeEdit->setEnabled(true);
+}
+
+void pythonIDE::keyPressEvent(QKeyEvent *event)
+{
+    BsCore &bscore = AppSingleton<BsCore>::instance();
+    emit bscore.eventTrigger(BsCore::eKey, QString::number(event->key(),16));
 }
 

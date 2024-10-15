@@ -274,6 +274,7 @@ private:
     int m_daqNumber;
     int m_odtNumber;
     int m_entryNumber;
+    QString currentOpenchn;
 signals:
     void sigGetCanData(const QString &data);
     void sigGetCalibrationCanData(const QString &data);

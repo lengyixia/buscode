@@ -70,6 +70,8 @@ private slots:
 
     void on_actionactionTest_Stop_triggered();
 
+    void keyPressEvent(QKeyEvent *event)override;
+
 
 protected:
 //    void

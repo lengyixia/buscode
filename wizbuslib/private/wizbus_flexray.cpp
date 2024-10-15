@@ -826,3 +826,12 @@ int wbSetFibexHandle(const char *chnName, PFibex handle)
         Usermanager->registerFrIdCalcFunc(chnName,funccallback);
     return ret;
 }
+
+int wbGetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool getOutputFrame)
+{
+    typedef int(*FUNC2)(const char*,const char*,char msgsName[][FRAMENAME_LEN],int*,bool);
+    FUNC2 fun2= (FUNC2)Usermanager->getFibexFuncAddr("GetAllFrFrameNamesInEcu");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    return fun2(chnName,ecuName,msgsName,number,getOutputFrame);
+}

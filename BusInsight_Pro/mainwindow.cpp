@@ -1710,8 +1710,7 @@ void MainWindow::on_sapyide_clicked()
         connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
         connect(&proObj,&ProjectObject::fxrNumChange,msapyIDE,&pythonIDE::updateFr);
-        msapyIDE->setWindowFlags(Qt::Drawer);
-        msapyIDE->show();
+        msapyIDE->setWindowFlags(Qt::Window);
     }
     else
     {

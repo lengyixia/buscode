@@ -1134,3 +1134,29 @@ int mkStartSendFrameDataCmd(const char *chnName,
     key.m_cycleRepetition=repetition;
     return pf->mkSendFrameCmd(key,index,option,data,cmdList);
 }
+
+int GetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool isOutput)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return FIBEX_NOT_LOADED;
+    memset(msgsName, 0, FRAMENAME_LEN* *number);
+    int i = 0;
+    auto frmes=pf->FBFrmsInNodeMap.value(QString(ecuName));
+    if(isOutput)
+    {
+        for (auto& FBFrame : frmes.outputFrames) {
+            memcpy(msgsName[i], FBFrame->name().toUtf8().data(), FBFrame->name().size() + 1);
+            i++;
+        }
+    }
+    else
+    {
+        for (auto& FBFrame : frmes.inputFrames) {
+            memcpy(msgsName[i], FBFrame->name().toUtf8().data(), FBFrame->name().size() + 1);
+            i++;
+        }
+    }
+    *number = i;
+    return SUCCESS;
+}
