@@ -1711,6 +1711,7 @@ void MainWindow::on_sapyide_clicked()
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
         connect(&proObj,&ProjectObject::fxrNumChange,msapyIDE,&pythonIDE::updateFr);
         msapyIDE->setWindowFlags(Qt::Window);
+        msapyIDE->show();
     }
     else
     {

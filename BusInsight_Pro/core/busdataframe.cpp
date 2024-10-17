@@ -203,7 +203,7 @@ QString BusDataFrame::getFrameKey()
 
 PROTOCOL BusDataFrame::getProtocol() const
 {
-    return this->getProtocol();
+    return rxMsg->protocol;
 }
 
 const QMap<QString, SigValueInfo> &BusDataFrame::getSigMap()

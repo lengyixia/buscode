@@ -1,7 +1,7 @@
 #ifndef PYTHONIDE_H
 #define PYTHONIDE_H
 
-#include <QMainWindow>
+#include <QWidget>
 #include <QSplitter>
 #include <QMap>
 #include <QCompleter>
@@ -20,7 +20,7 @@ namespace Ui {
 class pythonIDE;
 }
 
-class pythonIDE : public QMainWindow
+class pythonIDE : public QWidget
 {
     Q_OBJECT
 
@@ -32,7 +32,6 @@ public:
 
 signals:
     void updateInfo(int index, QsciAPIs* apis, QMap<QString, QMap<QString, QString>>& database);
-    void saveCurFile(QString filePath);
     void setAction(int action);
 public slots:
     void handleDatabaseUpdated(void *,const Channel &);
@@ -42,39 +41,35 @@ public slots:
 
 private slots:
     void closeOneTabWidget(int index);
-    void deleteItem(int index);
+//    void deleteItem(int index);
     void notifyErrorLine(const QString& error);
-    void on_actionNew_File_triggered();
     void updateLineNumberWidth();
     void textModified(/*bool isModified*/);
     void handleCursorChanged(int line, int index);
-    void handleItemClicked(QListWidgetItem *item);
 
     void openDemos();
-    void addImportFile();
     void changeActionStatus(int action);
-
-    void on_actionOpen_triggered();
-
-    void on_actionSave_triggered();
-
-    void on_actionTest_Run_triggered();
 
     void on_actionTest_Run_All_Files_triggered();
 
     void on_pushButton_clicked();
 
-    void on_actionSave_As_triggered();
-
-    void on_lwImport_customContextMenuRequested(const QPoint &pos);
-
-    void on_actionactionTest_Stop_triggered();
-
     void keyPressEvent(QKeyEvent *event)override;
+    bool eventFilter(QObject *watched, QEvent *event);
 
+    void on_newFile_clicked();
+
+    void on_openFile_clicked();
+
+    void on_saveFile_clicked();
+
+    void on_saveAs_clicked();
+
+    void on_testRun_clicked();
+
+    void on_testStop_clicked();
 
 protected:
-//    void
 
 private:
     QString LoadFile(const QString &fileName);
@@ -85,13 +80,13 @@ private:
     bool isNodeName(QString name, Vector::DBC::Node &node);
     bool isMsgName(QString name, Vector::DBC::Node &node, Vector::DBC::Message &message);
     void testRunSapy(int tabIndex);
-    void saveFile(int tabIndex);
+    int saveFile(int tabIndex);
+    bool saveFileAs();
     void updateTabDatabase(int index);
     void updateApisDatabase(QsciAPIs *apis);
     int CANNums;
     int LINNums;
     int FRNums;
-    QComboBox *cmb;
 
 private:
     Ui::pythonIDE *ui;
@@ -104,6 +99,7 @@ private:
     QMap<QString, QMap<QString, QStringList>> m_database; //???(jyq)
     int m_index = 0;
     QStringList m_tempFilePaths;
+    bool runState=false;
 };
 
 #endif // PYTHONIDE_H
