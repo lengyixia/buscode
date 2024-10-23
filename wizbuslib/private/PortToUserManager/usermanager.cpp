@@ -746,7 +746,7 @@ void* UserManager::getFibexFuncAddr(const char *name)
         }
         //设置动态库搜索路径
         SetDllDirectoryW(wizbusLibDllPath.c_str());
-        std::wstring frfibexLibPath=wizbusLibDllPath+L"\\\wizbus_frfibex_lib.dll";
+        std::wstring frfibexLibPath=wizbusLibDllPath+L"\\wizbus_frfibex_lib.dll";
         std::wcout<<"dll path:"<<frfibexLibPath<<std::endl;
 
         WizbusFibexHandle=gdl_Open(frfibexLibPath);
@@ -947,7 +947,7 @@ int UserManager::sendDevSettingCommandWaitAnswer(const string &nm, const wbByteA
   std::mutex mutex;
   auto func=FactoryGlobal::makeResponseFunction(nm,answer,head,&ret,&cv);
   int myNum=++funcnumber;
-  m_GlobalResponseFunc.emplace(myNum,func); //添加回调函数
+  m_GlobalResponseFunc.emplace(std::make_pair(myNum,func)); //添加回调函数
   std::unique_lock <std::mutex> lck(mutex);
   cv.wait_for(lck,std::chrono::milliseconds(maxwaittime));
   std::unique_lock<std::shared_mutex> lock(funcmutex);
@@ -971,7 +971,6 @@ void UserManager::recvGlobalCommandResponse(const string &name, SPData &data)
         //break;
             //改为
          return;
-  //===============
   analysisUnexpectedData(name,data);
 
 }

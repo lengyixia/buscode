@@ -138,7 +138,7 @@ void createDoipInstance(bool ipv6, Instance * ins)
 {
    PCliet instance(new DoIPClient(ipv6));
    *ins=Instance(instance.get());
-   DoipInstanceMap.emplace(*ins,std::move(instance));
+   DoipInstanceMap.emplace(std::make_pair(*ins,std::move(instance)));
 }
 
 int requestVehicleId(Instance ins)
@@ -153,4 +153,13 @@ int requestVehicleId(Instance ins)
 void destroyDoipInstance(Instance ins)
 {
    DoipInstanceMap.erase(ins);
+}
+
+int setMaxRespTime(Instance ins, int ms)
+{
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
+   client->setMaxWaitTime(ms);
+   return SUCCESS;
 }

@@ -7,8 +7,6 @@
 
 #include "log.h"
 
-const chrono::milliseconds Ms1000(1000);
-
 template <typename T>
 T changeEndian(T& t){
     T t1(t);
@@ -304,6 +302,11 @@ void DoIPClient::setSourceAddress(UINT16 sa)
     m_sourceAddress = sa;
 }
 
+void DoIPClient::setMaxWaitTime(uint32_t ms)
+{
+    maxWaitTimeMs=chrono::milliseconds(ms);
+}
+
 
 
 ByteArray DoIPClient::buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 msgLen)
@@ -589,7 +592,7 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
     SPDLOG_DEBUG("Send request {:n} success!",spdlog::to_hex(req.begin(),req.end()));
     mutex waitmutex;
     unique_lock<mutex> lock(waitmutex);
-    waitResponseCv.wait_for(lock,Ms1000);
+    waitResponseCv.wait_for(lock,maxWaitTimeMs);
     if(state==SendReqWaitResp)
         return ResonseTimeout;
 
@@ -609,7 +612,7 @@ int DoIPClient::RoutingActivationRequest()
     {
         mutex mx;
         unique_lock<mutex> lock(mx);
-        waitResponseCv.wait_for(lock,Ms1000);
+        waitResponseCv.wait_for(lock,maxWaitTimeMs);
         return isDiagnosticReady?SUCCESS:RoutingActiveFail;
     }
     else
