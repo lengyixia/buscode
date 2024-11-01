@@ -658,6 +658,8 @@ void MainWindow::on_pushButton_38_clicked()
         qDebug()<<"here";
         ret= wbEnableDoCanByChn(port.toLatin1().data(),true);
         qDebug()<<"ret"<<ret;
+        if(ret==SUCCESS)
+            wbEnableRecvByCanChn(port.toLatin1().data(),true);
 //        if(ret==SUCCESS)
 //        {
 //          qDebug()<<"here2";
@@ -688,9 +690,12 @@ void MainWindow::on_pushButton_41_clicked()
 {
   ui->lineEdit_10->clear();
   auto port=ui->comboBox_3->currentText().toLatin1();
-  QByteArray arr=QByteArray::fromHex(ui->lineEdit_9->text().toLatin1());
+  QByteArray arr=QByteArray::fromHex(ui->lineEdit_9->text().remove(QRegExp("\\s")).toLatin1());
+  QElapsedTimer time;
+  time.start();
   int ret=wbSendDoCanData(port.data(),(wb_uint8_t*)arr.data()
-                                   ,arr.size(),ui->checkBox_5->isChecked());
+                                   ,arr.size(),ui->checkBox_5->isChecked(),20000);
+  qDebug()<<"ret:"<<ret<<time.elapsed();
   if(ret==SUCCESS)
   {
   }

@@ -164,24 +164,10 @@ bool DoIPClient::buildTcpSocket()
             serverAddr.sin6_port = htons(detectRemotePort);
             inet_pton(AF_INET6, detectRemoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
         }
-
-        if (connect(m_tcpSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR)
-        {
-            std::cout<<"tcp connect fail!"<<errno<<std::endl;
-            closesocket(m_tcpSocket);
-            m_tcpSocket=INVALID_SOCKET;
-            return false;
-        }
-        else
-        {
-            isTcpConnect=true;
-            return true;
-        }
+        return connectToDevice(m_tcpSocket,reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr));
     }
     else
     {
-
-
         if (m_tcpSocket == INVALID_SOCKET) {
             m_tcpSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
             if (m_tcpSocket == INVALID_SOCKET) {
@@ -191,7 +177,6 @@ bool DoIPClient::buildTcpSocket()
 
         SOCKADDR_IN serverAddr;
         ZeroMemory(&serverAddr,sizeof(SOCKADDR_IN));
-        int status;
         serverAddr.sin_family = AF_INET;
         if(m_UseUserIp)
         {
@@ -203,15 +188,7 @@ bool DoIPClient::buildTcpSocket()
             serverAddr.sin_port = htons(detectRemotePort);
             serverAddr.sin_addr.s_addr = inet_addr(detectRemoteIp.c_str());
         }
-
-        status = connect(m_tcpSocket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
-        if (status != 0) {
-            closesocket(m_tcpSocket);
-            m_tcpSocket=INVALID_SOCKET;
-            return false;
-        }
-        isTcpConnect=true;
-        return true;
+        return connectToDevice(m_tcpSocket,reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr));
     }
 }
 
@@ -221,63 +198,104 @@ void DoIPClient::recvData()
     timeout.tv_sec=0;
     timeout.tv_usec=1000*10;
     while(recvEnable){
-        fd_set rxfd;
-        FD_ZERO(&rxfd);
-        if(m_udpSocket!=INVALID_SOCKET)
-            FD_SET(m_udpSocket,&rxfd);
-        if(m_tcpSocket!=INVALID_SOCKET)
-            FD_SET(m_tcpSocket,&rxfd);
-        int nRet = select(0, &rxfd, NULL, NULL, &timeout);// 检测是否有套接口是否可读
-        if(nRet<0)
+        if(isTcpConnect)
         {
-            if(errno!=EINTR)
+            fd_set rxfd;
+            FD_ZERO(&rxfd);
+            if(m_udpSocket!=INVALID_SOCKET)
+                FD_SET(m_udpSocket,&rxfd);
+            if(m_tcpSocket!=INVALID_SOCKET)
+                FD_SET(m_tcpSocket,&rxfd);
+            int nRet = select(0, &rxfd, NULL, NULL, &timeout);// 检测是否有套接口是否可读
+            if(nRet<0)
             {
-                cout<<errno<<endl;
-                break;
-            }
-        }
-        else
-            if(nRet==0) //读取超时
-            {
-
+                if(errno!=EINTR)
+                {
+                    cout<<errno<<endl;
+                    break;
+                }
             }
             else
-            {
-                if (FD_ISSET(m_udpSocket, &rxfd))	// udp可读
+                if(nRet==0)
                 {
-                    int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
-                    if(bytesRecved>0)
-                    {
-                        cout<<"recv UDP data:";
-                        print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
-                        parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
-                    }
-                    else  //读取数据出错
-                    {
-                        closesocket(m_udpSocket);
-                        m_udpSocket=INVALID_SOCKET;
-                    }
+                    //没有数据到来
                 }
-                if(FD_ISSET(m_tcpSocket, &rxfd))
+                else
                 {
-                    int bytesRecved=recv(m_tcpSocket,tcpRecvBuffer.data(),tcpRecvBuffer.size(),0);
-                    if(bytesRecved>0)
+                    if (FD_ISSET(m_udpSocket, &rxfd))	// udp可读
                     {
-                        parseReceivedData(ByteArray(tcpRecvBuffer.begin(),tcpRecvBuffer.begin()+bytesRecved));
-
-                    }
-                    else
-                    {
-                        if(errno!=EINTR)
+                        int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
+                        if(bytesRecved>0)
                         {
-                            closesocket(m_tcpSocket);
-                            m_tcpSocket=INVALID_SOCKET;
-                            isTcpConnect=false;
-                            isDiagnosticReady=false;
+                            cout<<"recv UDP data:";
+                            print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                            parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                        }
+                        else  //读取数据出错
+                        {
+                            closesocket(m_udpSocket);
+                            m_udpSocket=INVALID_SOCKET;
+                        }
+                    }
+                    if(FD_ISSET(m_tcpSocket, &rxfd))
+                    {
+                        int bytesRecved=recv(m_tcpSocket,tcpRecvBuffer.data(),tcpRecvBuffer.size(),0);
+                        if(bytesRecved>0)
+                        {
+                            parseReceivedData(ByteArray(tcpRecvBuffer.begin(),tcpRecvBuffer.begin()+bytesRecved));
+
+                        }
+                        else
+                        {
+                            if(errno!=EINTR)
+                            {
+                                closesocket(m_tcpSocket);
+                                m_tcpSocket=INVALID_SOCKET;
+                                isTcpConnect=false;
+                                isDiagnosticReady=false;
+                            }
                         }
                     }
                 }
-         }
+        }
+        else{
+            fd_set rxfd;
+            FD_ZERO(&rxfd);
+            if(m_udpSocket!=INVALID_SOCKET)
+                FD_SET(m_udpSocket,&rxfd);
+            int nRet = select(0, &rxfd, NULL, NULL, &timeout);// 检测是否有套接口是否可读
+            if(nRet<0)
+            {
+                if(errno!=EINTR)
+                {
+                    cout<<errno<<endl;
+                    break;
+                }
+            }
+            else
+                if(nRet==0)
+                {
+                    //没有数据到来
+                }
+                else
+                {
+                    if (FD_ISSET(m_udpSocket, &rxfd))	// udp可读
+                    {
+                        int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
+                        if(bytesRecved>0)
+                        {
+                            cout<<"recv UDP data:";
+                            print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                            parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                        }
+                        else  //读取数据出错
+                        {
+                            closesocket(m_udpSocket);
+                            m_udpSocket=INVALID_SOCKET;
+                        }
+                    }
+                }
+        }
     }
 }
 
@@ -301,13 +319,6 @@ void DoIPClient::setSourceAddress(UINT16 sa)
 {
     m_sourceAddress = sa;
 }
-
-void DoIPClient::setMaxWaitTime(uint32_t ms)
-{
-    maxWaitTimeMs=chrono::milliseconds(ms);
-}
-
-
 
 ByteArray DoIPClient::buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 msgLen)
 {
@@ -343,7 +354,10 @@ void DoIPClient::sendVehicleIdentificationRequest()
     }
 }
 
-
+void DoIPClient::setMaxWaitTime(uint32_t ms)
+{
+    maxWaitTimeMs=chrono::milliseconds(ms);
+}
 
 void DoIPClient::parseReceivedData(const ByteArray &data)
 {
@@ -426,7 +440,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         acknowledgeType.ackCode = NCONFIRM;
         acknowledgeType.N_Code = N_ACK_Code(udsData.at(0));
         acknowledgeType.ackData = udsData;
-        break;
+
     }
     break;
 
@@ -512,6 +526,81 @@ int DoIPClient::writeUdpData(const ByteArray &data)
      addr.sin_addr.S_un.S_addr=inet_addr("255.255.255.255");
      int ret=sendto(m_udpSocket,data.data(),data.size(),0,(SOCKADDR*)&addr,sizeof(addr));
      return ret;
+    }
+}
+
+bool DoIPClient::connectToDevice(SOCKET m_tcpSocket, SOCKADDR* serverAddr, size_t addrSize)
+{
+    bool ret = false;
+    unsigned long ul = 1;
+    int op=ioctlsocket(m_tcpSocket, FIONBIO, &ul); //设置为非阻塞模式
+    if(SOCKET_ERROR==op)
+    {
+        SPDLOG_ERROR("set unblocked fail!");
+        return false;
+    }
+    timeval tm;
+    fd_set set;
+    int error = -1;
+    int len = sizeof(error);
+    if (connect(m_tcpSocket, serverAddr, addrSize) == SOCKET_ERROR)
+    {
+        SPDLOG_DEBUG("is connecting!");
+        if(errno==EINPROGRESS)//正在连接
+        {
+            tm.tv_sec  = 1;
+            tm.tv_usec = 0;
+            FD_ZERO(&set);
+            FD_SET(m_tcpSocket, &set);
+            if( select(0, NULL, &set, NULL, &tm) > 0)
+            {
+                SPDLOG_DEBUG("select success!");
+                getsockopt(m_tcpSocket, SOL_SOCKET, SO_ERROR, (char *)&error, /*(socklen_t *)*/&len);
+                SPDLOG_DEBUG("get socketopt result:{}",error);
+                if(error == 0)
+                {
+                    ret = true;
+                }
+                else
+                    ret = false;
+            }
+            else
+            {
+                SPDLOG_DEBUG("select fail!");
+                ret = false;
+            }
+        }
+        else
+        {
+            SPDLOG_DEBUG("connect error!");
+            ret=false;
+        }
+    }
+    else
+    {
+        SPDLOG_DEBUG("connect success!");
+        ret=true;
+    }
+    ul=0;
+    op=ioctlsocket(m_tcpSocket, FIONBIO, &ul); //设置为阻塞模式
+    if(SOCKET_ERROR==op)
+    {
+        SPDLOG_ERROR("set socket blocked fail!");
+        return false;
+    }
+
+    if(!ret)
+    {
+        SPDLOG_DEBUG("connect device fail!");
+        closesocket(m_tcpSocket);
+        m_tcpSocket=INVALID_SOCKET;
+        return false;
+    }
+    else
+    {
+        SPDLOG_DEBUG("connect device success!");
+        isTcpConnect=true;
+        return true;
     }
 }
 
@@ -632,10 +721,7 @@ int DoIPClient::sendTcpData(const ByteArray &data)
     streamArrayBigEndian(header,m_targetAddress);
     header.insert(header.end(),data.begin(),data.end());
 
-  if(writeTcpData(header)==SUCCESS)
-      return 0;
-
-  return -2;
+    return writeTcpData(header);
 }
 
 int DoIPClient::sendUdpData(const ByteArray &data)

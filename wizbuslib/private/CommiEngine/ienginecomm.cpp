@@ -163,7 +163,7 @@ void IEngineConnect::readTask()
 {
     int	len, ret;
     fd_set fdread;
-    struct timeval tv = {0, 1000*1}; //监视时间5ms
+    struct timeval tv = {0, 1000*1}; //监视时间1ms
     while(true) {
         if(!readEnable)
         {
@@ -204,7 +204,9 @@ void IEngineConnect::readTask()
 
         } else {
                 //暂时没有数据
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            /// @date: 2024.10.30 change by mahg
+            /// @brief:测试，为提高数据实时性，由10ms改为100us
+                std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
     }
     return;

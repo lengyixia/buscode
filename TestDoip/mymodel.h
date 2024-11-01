@@ -2,8 +2,9 @@
 #define MYMODEL_H
 
 #include <QAbstractTableModel>
-typedef std::tuple<QString,QString,QString> ModelData;
-Q_DECLARE_METATYPE(ModelData)
+#include "instancewidget.h"
+#include <QTimer>
+
 class MyModel : public QAbstractTableModel
 {
     Q_OBJECT
@@ -19,13 +20,15 @@ public:
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
 
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-
     void clear();
 public slots:
-    void appendData(const ModelData& data);
+    void appendData(const DiagnoseInfo& data);
+    void frushTable();
 private:
-    QList<ModelData> modelData;
+    QList<DiagnoseInfo> modelData;
     QStringList headerList;
+    QList<DiagnoseInfo> dataBuffer;
+    QTimer* timer;
 };
 
 #endif // MYMODEL_H

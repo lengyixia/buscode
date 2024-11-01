@@ -16,15 +16,18 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    instancewidget.cpp \
     main.cpp \
     mainwindow.cpp \
     mymodel.cpp
 
 HEADERS += \
+    instancewidget.h \
     mainwindow.h \
     mymodel.h
 
 FORMS += \
+    instancewidget.ui \
     mainwindow.ui
 
 # Default rules for deployment.

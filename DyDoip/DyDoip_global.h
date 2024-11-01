@@ -19,6 +19,7 @@ enum DoipAckType{
     NeedMoreSpace =-3,
     WriteDataFail = -4,
     RoutingActiveFail=-5,
+    BuildSocketError=-6,
     InstanceInvalid = -100
 };
 

@@ -12,9 +12,10 @@
 #include <chrono>
 #include <QtEndian>
 
-
+/// @date: 2024.10.30 change by mahg
+/// @brief:测试：为提高数据时效性，延迟时间由2改为0
 XilinxUsbBackend::XilinxUsbBackend(const ConnectKey &key, libusb_device *dev, QObject *parent):
-    CANConnection(key,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,2,0),deviceptr(dev),commEnable(0),
+    CANConnection(key,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,0,0),deviceptr(dev),commEnable(0),
     rxBufferArray(RXBUFFERHEAD+USBRXBUFFERBODY+UNUSERESERVED,'\0')
 {
 
@@ -54,7 +55,9 @@ void XilinxUsbBackend::recvAndDealData()
 {
     int realRecieveNum = 0;
     //read time 为0时为杜塞读取
-    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,USBRXBUFFERBODY,&realRecieveNum,3);
+    /// @date: 2024.10.30 change by mahg
+    /// @brief:测试：为提高数据时效性，读取时长由3改为1
+    int ret=libusb_bulk_transfer(handle,endpoint_in,(uchar*)rxBufferArray.data()+RXBUFFERHEAD,USBRXBUFFERBODY,&realRecieveNum,1);
     switch(ret)
     {
     case LIBUSB_SUCCESS:

@@ -14,7 +14,12 @@ bool anlysDeviceRespFunction(const std::string& recvName, const SPData &data, wb
         return false;
     if(!beginWith(*data,head))
         return false;
-    answer.swap(const_cast<wbByteArray&>(*data));
+    /// @date: 2024.10.23 change by mahg
+    /// @brief:不再交换，因为可能收到端口数据
+//    answer.swap(const_cast<wbByteArray&>(*data));
+    //改为
+    answer=*data;
+    //---------------
     *ret=true;
     cv->notify_all();
     return true;

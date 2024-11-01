@@ -138,7 +138,7 @@ void createDoipInstance(bool ipv6, Instance * ins)
 {
    PCliet instance(new DoIPClient(ipv6));
    *ins=Instance(instance.get());
-   DoipInstanceMap.emplace(std::make_pair(*ins,std::move(instance)));
+   DoipInstanceMap.emplace(*ins,std::move(instance));
 }
 
 int requestVehicleId(Instance ins)

@@ -66,7 +66,6 @@ public:
     ~DoIPClient();
 
     void setSourceAddress(UINT16 sa);
-    void setMaxWaitTime(uint32_t ms);
     UINT16 getSourceAddress() const;
     void setTargetAddress(UINT16 targetAddress);
     UINT16 getTargetAddress() const;
@@ -88,7 +87,7 @@ public:
 
     int RoutingActivationRequest();
     void sendVehicleIdentificationRequest();
-
+    void setMaxWaitTime(uint32_t ms);
 
 private:
     void destructUDPSocket();
@@ -148,8 +147,9 @@ private:
     RepsonseData responseData;  //诊断回复数据
 
     bool recvEnable=true;
-
     chrono::milliseconds maxWaitTimeMs{1000};
+
+    bool connectToDevice(SOCKET m_tcpSocket, SOCKADDR *serverAddr, size_t addrSize);
 
 };
 

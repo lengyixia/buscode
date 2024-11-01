@@ -129,6 +129,7 @@ void CanPort::clearDoCanRecvFunc()
 
 void CanPort::recvDiagnoseMessage(const SPData &data)
 {
+    std::cout << "毫秒:" << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count()<<std::endl;
     bool isReqReturn=data->at(1)&0x40; //发送请求下位机的反馈
     wbByteArray arr(data->end()-8-2,data->end());
     if(isReqReturn) //
