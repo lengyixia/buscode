@@ -1,8 +1,12 @@
 #include "mymodel.h"
 
 MyModel::MyModel(QObject *parent)
-    : QAbstractTableModel(parent),headerList{"Time","Type","Data"}
+    : QAbstractTableModel(parent),headerList{"Channel","TxTime","Service","ServiceData","EndTime","Result","ResponseData"}
 {
+    timer=new QTimer(this);
+    timer->setInterval(100);
+    timer->callOnTimeout(this,&MyModel::frushTable);
+    timer->start();
 }
 
 QVariant MyModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -47,13 +51,25 @@ QVariant MyModel::data(const QModelIndex &index, int role) const
         int colm=index.column();
         switch (colm) {
         case 0:
-            return std::get<0>(modelData.at(row));
+            return QString::number(modelData.at(row).channel);
             break;
         case 1:
-            return std::get<1>(modelData.at(row));
+            return modelData.at(row).txTime;
             break;
         case 2:
-            return std::get<2>(modelData.at(row));
+            return modelData.at(row).service.toHex();
+            break;
+        case 3:
+            return modelData.at(row).serviceData.toHex(' ');
+            break;
+        case 4:
+            return modelData.at(row).endTime;
+            break;
+        case 5:
+            return modelData.at(row).ret;
+            break;
+        case 6:
+            return modelData.at(row).rxData.toHex(' ');
             break;
         default:
             break;
@@ -64,10 +80,20 @@ QVariant MyModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
-void MyModel::appendData(const ModelData &data)
+void MyModel::appendData(const DiagnoseInfo &data)
 {
+    dataBuffer.append(data);
+}
+
+void MyModel::frushTable()
+{
+    if(dataBuffer.isEmpty())
+        return;
     beginResetModel();
-    modelData.append(data);
+    modelData.append(dataBuffer);
+    dataBuffer.clear();
+    if(modelData.size()>10000)
+       modelData.erase(modelData.begin(),modelData.end()-10000);
     endResetModel();
 }
 

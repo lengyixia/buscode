@@ -134,8 +134,11 @@ private:
     std::shared_mutex funcmutex;
     std::atomic_int32_t funcnumber=0;
     std::unordered_map<int,GlobalResponseFunction> m_GlobalResponseFunc;
+    /// @date: 2024.10.23 change by mahg
+    /// @brief:修改，增加一个参数
+//    void recvDeviceResponse(const std::string&,SPData& data);
+    void recvDeviceResponse(const std::string&,SPData& data,bool isdevname);
 
-    void recvGlobalCommandResponse(const std::string&,SPData& data);
 
     std::shared_mutex devDataCbMutex;
     std::unordered_map<std::string,DevRawDataRecvCallBackObj> devRawDataCallBackMap;

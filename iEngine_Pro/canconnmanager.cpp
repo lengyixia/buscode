@@ -321,7 +321,9 @@ void CANConnManager::sendUdpDetectCommand()
     Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
     for (auto& entry : m_interface) {
         QHostAddress hostAddr = entry.broadcast();
-        m_UdpDetectSocket->writeDatagram(arr, hostAddr, m_UdpDetectPort);
+     qint64 ret= m_UdpDetectSocket->writeDatagram(arr, hostAddr, m_UdpDetectPort);
+        QLOG_DEBUG()<<QString("Send %3 to address:%1,byte:%2")
+                      .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
     }
 }
 

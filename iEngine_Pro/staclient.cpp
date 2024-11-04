@@ -126,7 +126,9 @@ StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
     d_ptr->init(socketDescriptor);
 
     sendToUserDlay=new QTimer(this);
-    sendToUserDlay->start(10);
+    /// @date: 2024.10.30 change by mahg
+    /// @brief:测试实时性，由10改为0
+    sendToUserDlay->start(0);
     sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
 }
 

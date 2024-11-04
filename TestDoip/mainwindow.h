@@ -19,19 +19,21 @@ public:
 private slots:
     void on_pushButton_clicked();
 
-    void on_pushButton_2_clicked();
-
     void on_pushButton_3_clicked();
 
     void on_pushButton_4_clicked();
 
-    void on_pushButton_5_clicked();
+    void on_pushButton_6_clicked();
+
+    void on_pushButton_7_clicked();
+
+    void on_pushButton_2_clicked();
 
 private:
     Ui::MainWindow *ui;
     MyModel * dataModel;
-    void runTest();
     bool running=false;
     int erroNum=0;
+    QList<quint64>insList;
 };
 #endif // MAINWINDOW_H

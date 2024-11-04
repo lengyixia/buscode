@@ -177,11 +177,83 @@ void UserManager::messageFromDev(SMessage mess)
             func(mess->data(),mess->size());
     }
     //--------------------------------
+    /// @date: 2024.10.23 change by mahg
+    /// @brief:修改逻辑，解决使用设备名发送 端口配置或数据，接收不到回复问题
+    if(func==ToDevice)
+        recvDeviceResponse(name,mess,true);
+    else
+    {
+        if(mess->empty())
+            return;
+        recvDeviceResponse(name,mess,false);
+        switch ((uint8_t)mess->at(0)) {
+        case WizbusProtocol::WizbusISO15765:
+        case WizbusProtocol::WizbusDOLIN:
+        {
+            ListenAndSendPort p=nullptr;
+            {
+                std::shared_lock<std::shared_mutex> lock(portMutex);
+                if(userPortMap.find(name)==userPortMap.end())
+                    break;
+                p=userPortMap[name].second;
+            }
+            if(mess->at(1)&0x80)  //端口配置数据
+                p->recieveCommanAnswer(mess);
+            else
+                p->recvDiagnoseMessage(mess);
+        }
+            break;
+        default:
+            if(mess->at(1)&0x80)  //端口配置数据
+            {
+                ListenAndSendPort p=nullptr;
+                {
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    if(userPortMap.find(name)==userPortMap.end())
+                        break;
+                    p=userPortMap[name].second;
+                }
+                p->recieveCommanAnswer(mess);
+            }
+            else
+            {
+                if(mess->at(2)&0x01)//负载率数据
+                {
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    if(userPortMap.find(name)!=userPortMap.end())
+                        userPortMap[name].second->recvBusLoadMessage(mess,name);
+                }
+                else  if(mess->at(2)&0x02)//CAN错误数据
+                {
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    if(userPortMap.find(name)!=userPortMap.end())
+                        userPortMap[name].second->recvBusErrorMessage(mess,name);
+                }
+                else
+                {
+                    PortBasic::RecvResult result{PortBasic::RecvSuccess};
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    if(userPortMap.find(name)!=userPortMap.end())
+                        result=userPortMap[name].second->recvDataMessage(mess,name);
+                    //当端口设置了filter时，不符合filter的，handle也收不到
+                    if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
+                    {
+                        for(auto& handle:RecvHandleMap)
+                            handle.first->recvDataMessage(mess,name);
+                    }
+                }
+            }
+
+            break;
+        }
+    }
+    //=======================
+    /*
     switch (func)
     {
     case ToDevice:
     {
-        recvGlobalCommandResponse(name,mess);
+        recvDeviceResponse(name,mess);
     }
         break;
     case ToPort:
@@ -257,6 +329,7 @@ void UserManager::messageFromDev(SMessage mess)
     default:
         break;
     }
+    */
     /// @date: 2024.07.09 change by mahg
     /// @brief:移动到数据处理之前
     //注册了设备消息回调函数
@@ -746,7 +819,7 @@ void* UserManager::getFibexFuncAddr(const char *name)
         }
         //设置动态库搜索路径
         SetDllDirectoryW(wizbusLibDllPath.c_str());
-        std::wstring frfibexLibPath=wizbusLibDllPath+L"\\\wizbus_frfibex_lib.dll";
+        std::wstring frfibexLibPath=wizbusLibDllPath+L"\\wizbus_frfibex_lib.dll";
         std::wcout<<"dll path:"<<frfibexLibPath<<std::endl;
 
         WizbusFibexHandle=gdl_Open(frfibexLibPath);
@@ -947,7 +1020,7 @@ int UserManager::sendDevSettingCommandWaitAnswer(const string &nm, const wbByteA
   std::mutex mutex;
   auto func=FactoryGlobal::makeResponseFunction(nm,answer,head,&ret,&cv);
   int myNum=++funcnumber;
-  m_GlobalResponseFunc.emplace(myNum,func); //添加回调函数
+  m_GlobalResponseFunc.emplace(std::make_pair(myNum,func)); //添加回调函数
   std::unique_lock <std::mutex> lck(mutex);
   cv.wait_for(lck,std::chrono::milliseconds(maxwaittime));
   std::unique_lock<std::shared_mutex> lock(funcmutex);
@@ -961,19 +1034,35 @@ UserManager::UserManager()
   std::cout<<"user manager started!"<<std::endl;
 }
 
-void UserManager::recvGlobalCommandResponse(const string &name, SPData &data)
+void UserManager::recvDeviceResponse(const string &name, SPData &data, bool isdevname)
 {
-  std::shared_lock<std::shared_mutex> lock(funcmutex);
-  for(auto& func :m_GlobalResponseFunc)
-        if(func.second(name,data))
-            /// @date: 2024.07.09 change by mahg
-            /// @brief:添加IO数据读取功能，当为IO时返回false
-        //break;
-            //改为
-         return;
-  //===============
-  analysisUnexpectedData(name,data);
+  if(isdevname)
+  {
+      std::shared_lock<std::shared_mutex> lock(funcmutex);
+      for(auto& func :m_GlobalResponseFunc)
+          if(func.second(name,data))
+              /// @date: 2024.07.09 change by mahg
+              /// @brief:添加IO数据读取功能，当为IO时返回false
+              //break;
+              //改为
+              return;
+      analysisUnexpectedData(name,data);
+  }
+  else
+  {
+    if(m_GlobalResponseFunc.empty())
+        return;
+        //从端口找所属的设备
+        PortOption option;
+        if(!CommInstance->getPortOption(name,option))
+            return;
+        string devnm=std::get<2>(option).first;
+        std::shared_lock<std::shared_mutex> lock(funcmutex);
+        for(auto& func :m_GlobalResponseFunc)
+            if(func.second(devnm,data))
+                return;
 
+  }
 }
 
 void UserManager::packSendDeviceCmd(const string &key, const wbByteArray &data, wbByteArray &ret)

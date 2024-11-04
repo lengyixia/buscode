@@ -154,3 +154,12 @@ void destroyDoipInstance(Instance ins)
 {
    DoipInstanceMap.erase(ins);
 }
+
+int setMaxRespTime(Instance ins, int ms)
+{
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
+   client->setMaxWaitTime(ms);
+   return SUCCESS;
+}

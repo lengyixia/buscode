@@ -87,7 +87,7 @@ public:
 
     int RoutingActivationRequest();
     void sendVehicleIdentificationRequest();
-
+    void setMaxWaitTime(uint32_t ms);
 
 private:
     void destructUDPSocket();
@@ -147,6 +147,9 @@ private:
     RepsonseData responseData;  //诊断回复数据
 
     bool recvEnable=true;
+    chrono::milliseconds maxWaitTimeMs{1000};
+
+    bool connectToDevice(SOCKET m_tcpSocket, SOCKADDR *serverAddr, size_t addrSize);
 
 };
 
