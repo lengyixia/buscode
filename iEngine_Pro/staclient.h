@@ -64,8 +64,7 @@ private:
 
     QMap<QString,bool> highSpedState;
 
-    bool isHighSped=false;
-    void setHighSped(const QString& str,bool);
+    void setHighSped(const QString& str, bool enable);
 
 
 #ifdef TEST_USB_PERFERMENCE

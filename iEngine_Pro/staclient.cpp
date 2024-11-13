@@ -101,14 +101,14 @@ void StaClientPrivate::_q_dataRecived()
             {
                 by->remove(0,2);
                 QString name(*by);
-                emit q->signalSetHighSpeedMode(name,true);
+                q->setHighSped(name,true);
             }
                 break;
             case DisableHighSpeedMode:
             {
                 by->remove(0,2);
                 QString name(*by);
-                emit q->signalSetHighSpeedMode(name,false);
+                q->setHighSped(name,false);
             }
                 break;
             default:
@@ -153,11 +153,6 @@ StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
     /// @brief:发现改为0，无数据时占用CPU过高，改为动态调整时钟，SDK中添加一个接口，由用户来启用高性能模式
     sendToUserDlay->start(20);
     sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
-
-    connect(this,&StaClient::signalSetHighSpeedMode,this,[&](const QString& name,bool enable){
-        sendToUserDlay->setInterval(enable?0:20);
-        highSpedState[name]=enable;
-    });
 }
 
 StaClient::~StaClient()
@@ -215,9 +210,21 @@ void StaClient::checkTxBufferSize()
     }
 }
 
-void StaClient::setHighSped(const QString &str, bool)
+void StaClient::setHighSped(const QString &str, bool enable)
 {
-
+    sendToUserDlay->setInterval(enable?0:20);
+    bool lastState=highSpedState.value(str,false);
+    if(lastState)
+    {
+        if(!enable)
+            emit signalSetHighSpeedMode(str,false);
+    }
+    if(!lastState)
+    {
+        if(enable)
+            emit signalSetHighSpeedMode(str,true);
+    }
+    highSpedState[str]=enable;
 }
 
 void StaClient::quit()

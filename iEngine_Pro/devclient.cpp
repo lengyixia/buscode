@@ -158,8 +158,7 @@ void DevClient::setHighSpeedEnable(bool enable)
    if(enable)
        highSpeedEnableNum++;
    else
-       if(highSpeedEnableNum)
-            highSpeedEnableNum--;
+       highSpeedEnableNum--;
    qDebug()<<"highSpeedEnableNum:"<<highSpeedEnableNum;
    QMetaObject::invokeMethod(connection.data(),"setHighSpeedEnable",Q_ARG(bool,highSpeedEnableNum!=0));
 }
