@@ -7,7 +7,6 @@ const QString WizBusProjectRoot("WizbusProject");
 using namespace WizbusPorject;
 PModule ProjectManager::creatModule(const QString &p, ModuleType t)
 {
-    qDebug()<<"tp:"<<t<<p;
     if(m_AllModule[t].contains(p))
         return nullptr;
     PModule m=nullptr;
