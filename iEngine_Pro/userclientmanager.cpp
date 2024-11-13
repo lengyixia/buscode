@@ -57,6 +57,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     connect(clinet,&StaClient::portAdded,this,&UserClientManager::addLinkPort);
     connect(clinet,&StaClient::portRemoved,this,&UserClientManager::removeLinkPort);
     connect(clinet,&StaClient::SendMessageToDev,CANConnManager::instance(),&CANConnManager::UserSendMessageToDev);
+    connect(clinet,&StaClient::signalSetHighSpeedMode,CANConnManager::instance(),&CANConnManager::setDeviceHighSpeedEnable);
 
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
 

@@ -451,6 +451,13 @@ void ICommunication::getDevChnInfo(const std::string &devName, std::vector<Chann
     }
 }
 
+int ICommunication::setiEngineDeviceHighSpeedEnable(const string &devName, bool b)
+{
+    TxDataArray txarr(new wbByteArray());
+    makeIengineFuncData(b?EnableHighSpeedMode:DisableHighSpeedMode,txarr,devName);
+    return addDataToTxList(txarr);
+}
+
 
 ICommunication::ICommunication(UserManager * mna):dataToTxDev(1000),m_usermanager(mna)
 {

@@ -96,24 +96,45 @@ void StaClientPrivate::_q_dataRecived()
                 QString name(*by);
                 q->removeConnectAlias(name);
             }
-            break;
+                break;
+            case EnableHighSpeedMode:
+            {
+                by->remove(0,2);
+                QString name(*by);
+                emit q->signalSetHighSpeedMode(name,true);
+            }
+                break;
+            case DisableHighSpeedMode:
+            {
+                by->remove(0,2);
+                QString name(*by);
+                emit q->signalSetHighSpeedMode(name,false);
+            }
+                break;
             default:
                 break;
             }
         }
-
             break;
         default:
             break;
         }
     }
-    if(!msgList->isEmpty())
+    if(!msgList->isEmpty()){
         emit q->SendMessageToDev(msgList);
+    }
 }
 
 void StaClientPrivate::_q_disconnected()
 {
     Q_Q(StaClient);
+    for(auto nm:q->highSpedState.keys())
+    {
+        if(q->highSpedState.value(nm))
+        {
+            emit q->signalSetHighSpeedMode(nm,false);
+        }
+    }
     emit q->clientDisconnect(m_descriptor);
 }
 
@@ -128,8 +149,15 @@ StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
     sendToUserDlay=new QTimer(this);
     /// @date: 2024.10.30 change by mahg
     /// @brief:测试实时性，由10改为0
-    sendToUserDlay->start(0);
+    /// @date: 2024.11.12 change by mahg
+    /// @brief:发现改为0，无数据时占用CPU过高，改为动态调整时钟，SDK中添加一个接口，由用户来启用高性能模式
+    sendToUserDlay->start(20);
     sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
+
+    connect(this,&StaClient::signalSetHighSpeedMode,this,[&](const QString& name,bool enable){
+        sendToUserDlay->setInterval(enable?0:20);
+        highSpedState[name]=enable;
+    });
 }
 
 StaClient::~StaClient()
@@ -187,6 +215,11 @@ void StaClient::checkTxBufferSize()
     }
 }
 
+void StaClient::setHighSped(const QString &str, bool)
+{
+
+}
+
 void StaClient::quit()
 {
     sendBufferToUser();
@@ -215,7 +248,7 @@ void StaClient::sendDeviceListToUser(const QByteArray &arr)
 }
 
 void StaClient::sendFrameToUser(PChMessage msg)
-{
+{   
     TxBuffer.enqueue(std::move(msg));
     checkTxBufferSize();
 }
@@ -229,12 +262,12 @@ void StaClient::sendBufferToUser()
         allWillTxSize+=num;
         qDebug()<<"tx to user frames:"<<allWillTxSize;
 #endif
-     for(int i=0;i<num;i++)
-     {
-        UserCommProtocol::packedDataToUser(vecTx[i],txToUserArr);
-     }
-     writeFrame(txToUserArr);
-     txToUserArr.clear();
+        for(int i=0;i<num;i++)
+        {
+            UserCommProtocol::packedDataToUser(vecTx[i],txToUserArr);
+        }
+        writeFrame(txToUserArr);
+        txToUserArr.clear();
     }
 }
 

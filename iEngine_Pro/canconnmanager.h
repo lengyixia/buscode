@@ -61,6 +61,7 @@ public slots:
     void changeAliasName(const QString &keyNameStr,BusType ptype,quint16 channel,const QString& toAlias);//修改别名
     void stopManager();
     void UserSendMessageToDev(PLPChMessage);
+    void setDeviceHighSpeedEnable(const QString& devName,bool enable);
     void getAllAvailblePorts(QByteArray &arr);
     void getAllDevice(QByteArray &arr);
     void setUpdateDialogPointer(const QString& devName,CANCon::Connect_Type,QPointer<UpdateDevDialog>);

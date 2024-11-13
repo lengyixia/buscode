@@ -3,6 +3,8 @@
 #include "dydoip.h"
 #include <QDateTime>
 #include <QThread>
+#include <QTimer>
+#include <QDebug>
 
 InstanceWidget::InstanceWidget(QWidget *parent) :
     QWidget(parent),
@@ -10,6 +12,16 @@ InstanceWidget::InstanceWidget(QWidget *parent) :
 {
     ui->setupUi(this);
     createDoipInstance(true,&instance);
+    testpresnetTimer=new QTimer(this);
+    testpresnetTimer->setInterval(1000);
+    testpresnetTimer->callOnTimeout(this,[this](){
+        qDebug()<<"send tester presnet";
+        QByteArray req;
+        req.append((char)0x00);
+        sendDiag(0x3e,req);
+    });
+
+    connect(this,&InstanceWidget::singalEnableTeseterprenset,this,&InstanceWidget::setEnalbleTeseterprenset);
 }
 
 InstanceWidget::~InstanceWidget()
@@ -31,7 +43,8 @@ void InstanceWidget::stop()
 
 void InstanceWidget::on_pushButton_2_clicked()
 {
-    setConnectECUDirectly(instance,true,ui->lineEdit->text().toLatin1().data());
+    setConnectECUDirectly(instance,true,ui->lineEdit->text().toLatin1().data(),ui->spinBox_4->value());
+    setConnectTcpType(instance,ui->radioButton->isChecked());
 }
 
 void InstanceWidget::on_pushButton_4_clicked()
@@ -57,7 +70,12 @@ void InstanceWidget::runTest()
     {
         QByteArray req;
         req.append(0x03);
-        sendDiag(0x10,req);
+       int ret= sendDiag(0x10,req);
+       if(ret!=0)
+       {
+          QThread::msleep(1000);
+          continue;
+       }
         for(int i=0;i<digNm;++i)
         {
             req.clear();
@@ -67,12 +85,16 @@ void InstanceWidget::runTest()
                 break;
         }
         if(al<num)
+        {
+            emit singalEnableTeseterprenset(true);
             QThread::msleep(delay);
+            emit singalEnableTeseterprenset(false);
+        }
     }
     running=false;
 }
 
-void InstanceWidget::sendDiag(int service, const QByteArray &sdata)
+int InstanceWidget::sendDiag(int service, const QByteArray &sdata)
 {
     int ackType,ackCode;
     char resp[4096];
@@ -114,6 +136,7 @@ void InstanceWidget::sendDiag(int service, const QByteArray &sdata)
        info.endTime=QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
        info.channel=instance;
        emit diagnoseResult(info);
+       return ret;
 }
 
 void InstanceWidget::on_pushButton_5_clicked()
@@ -121,4 +144,17 @@ void InstanceWidget::on_pushButton_5_clicked()
     running=false;
     if(thread)
         thread->wait();
+}
+
+void InstanceWidget::on_pushButton_clicked()
+{
+    setUserSrcIp(instance,ui->checkBox->isChecked(),ui->lineEdit_2->text().toLatin1().data(),ui->spinBox_5->value());
+}
+
+void InstanceWidget::setEnalbleTeseterprenset(bool b)
+{
+    if(b)
+        testpresnetTimer->start();
+    else
+        testpresnetTimer->stop();
 }

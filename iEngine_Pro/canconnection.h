@@ -35,6 +35,7 @@ public:
     const ConnectKey& getConnectKey()const{return connectKey;}
     void enquequeDataToSend(QByteArray &data);
 
+
 signals:
     void readyToRead();
     void recievedFrameData(PBList);
@@ -52,6 +53,7 @@ public slots:
     virtual void requestDeviceFirmWare(); //请求下位机软件版本
     virtual void requestDeviceFunction();//请求下位机功能版本（高配版或低配版）
     virtual void setDeviceTime();
+    void setHighSpeedEnable(bool b);
 
 protected:
     const ConnectKey connectKey; //下位机建立链接时的名字和类型，重要字段，在构造函数中赋值，之后不再变更，作为标识下位机身份的手段

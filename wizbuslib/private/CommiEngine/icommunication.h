@@ -26,7 +26,9 @@ public:
         RequestPort = 0,
         RequestDevice ,
         AddListenPort,
-        RmListenPort
+        RmListenPort,
+        EnableHighSpeedMode,
+        DisableHighSpeedMode
     };
     ICommunication(UserManager*);
     ~ICommunication();
@@ -58,6 +60,7 @@ public:
     void noticefyCommStateChange(bool b);
 
     void getDevChnInfo(const std::string& devName,std::vector<ChannelInfo>& info);
+    int setiEngineDeviceHighSpeedEnable(const std::string& devName,bool b);
 
 private:
     IEngineConnect* m_EngConnect=nullptr;

@@ -19,6 +19,8 @@ void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
 int DYDOIP_EXPORT setMaxRespTime(Instance ins,int ms);
 int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);
 int DYDOIP_EXPORT setDoipAddress(Instance ins,int srcAddr,int targetAddr);
+int DYDOIP_EXPORT setConnectTcpType(Instance ins,bool isBlocked);
+int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port);
 
 /**
  * @brief setUdpWorkMode  设置UDP的工作方式，UDP主要用来发现车辆信息

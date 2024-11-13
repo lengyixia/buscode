@@ -311,6 +311,7 @@ WB_SHARED_EXPORT int  wbGetCustomName(const wb_int8_t *devName, wb_uint8_t* cust
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t* function);
+WB_SHARED_EXPORT int  wbGetDeviceFunctionFromDevice(const wb_int8_t *devName, wb_uint32_t* function);
 
 /*!
  *  Tell the device to save config.
@@ -415,6 +416,16 @@ WB_SHARED_EXPORT int  wbSetLocalTimeToDevice(const wb_int8_t *devName
  * */
 WB_SHARED_EXPORT int  wbSetUserTimeToDevice(const wb_int8_t *devName,
                                            wb_int8_t* time
+                                           );
+
+/*!
+ *  Set iEngine high speed for this device
+ * \param@in devName: the device's name to be operate
+ * \param@in enable: open/close
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbSetiEngineHighSpeedEnable(const wb_int8_t *devName,
+                                           bool enable
                                            );
 
 

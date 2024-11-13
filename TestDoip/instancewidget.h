@@ -30,19 +30,24 @@ public:
     void stop();
 signals:
     void diagnoseResult(const DiagnoseInfo& info);
+    void singalEnableTeseterprenset(bool);
 private slots:
     void on_pushButton_2_clicked();
     void on_pushButton_4_clicked();
 
     void on_pushButton_5_clicked();
 
+    void on_pushButton_clicked();
+    void setEnalbleTeseterprenset(bool);
+
 private:
     Ui::InstanceWidget *ui;
     qint64 instance;
     void runTest();
     bool running=false;
-    void sendDiag(int service,const QByteArray& sdata);
+    int sendDiag(int service,const QByteArray& sdata);
     QThread* thread=nullptr;
+    QTimer* testpresnetTimer=nullptr;
 
 };
 

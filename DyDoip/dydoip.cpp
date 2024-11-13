@@ -163,3 +163,21 @@ int setMaxRespTime(Instance ins, int ms)
    client->setMaxWaitTime(ms);
    return SUCCESS;
 }
+
+int setConnectTcpType(Instance ins,bool isBlocked)
+{
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
+   client->setConnectTcpType(isBlocked);
+   return SUCCESS;
+}
+
+int setUserSrcIp(Instance ins,bool enable, const char *ip, int port)
+{
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return InstanceInvalid;
+   client->setSrcIpUsed(enable,ip,port);
+   return SUCCESS;
+}

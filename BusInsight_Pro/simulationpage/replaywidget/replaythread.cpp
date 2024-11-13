@@ -272,7 +272,7 @@ bool ReplayParseThread::needParse(const VBLCANMessage1 &canMsg, QString &usedchn
 {
     bool isTx = CAN_MSG_DIR(canMsg.mFlags);
     QString vName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    quint32 id = canMsg.mID;
+    quint32 id = canMsg.mID&0x1fffffff;
     return needParse(PROTOCOL::BusCAN,isTx,vName,id,usedchn);
 }
 
@@ -280,7 +280,7 @@ bool ReplayParseThread::needParse(const VBLCANFDMessage64_1 &canFdMsg,QString& u
 {
     bool isTx = canFdMsg.mDir;
     QString vName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
-    quint32 id = canFdMsg.mID;
+    quint32 id = canFdMsg.mID&0x1fffffff;
     return needParse(PROTOCOL::BusCAN,isTx,vName,id,usedchn);
 }
 
@@ -364,8 +364,6 @@ bool ReplayParseThread::needParse(PROTOCOL p, bool isTx, const QString &name, qu
     if(isTx && m_replayInfo.dir==2) return false;
 
     //处理filter
-    //if(m_replayInfo.isInclude && !m_replayInfo.filterIdSet.contains(id)) return false;
-    //if(!m_replayInfo.isInclude && m_replayInfo.filterIdSet.contains(id)) return false;
     if(m_replayInfo.isInclude != m_replayInfo.filterIdSet.contains(id)) return false;
 
     return true;

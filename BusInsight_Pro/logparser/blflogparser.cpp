@@ -14,7 +14,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFrame(const VBLCANMe
 
     auto frame = std::make_shared<BusDataFrame>();
     frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
-    frame->rxMsg->m_Id.canId = canMsg.mID;
+    frame->rxMsg->m_Id.canId = canMsg.mID&0x1fffffff;
     frame->rxMsg->protocol = BusCAN;
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
     frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
@@ -32,7 +32,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
 
     auto frame = std::make_shared<BusDataFrame>();
     frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
-    frame->rxMsg->m_Id.canId = canFdMsg.mID;
+    frame->rxMsg->m_Id.canId = canFdMsg.mID&0x1fffffff;
     frame->rxMsg->protocol = BusCAN;
     frame->rxMsg->option.CanOption.option |= 0x80;
     if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;

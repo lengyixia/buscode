@@ -4,9 +4,17 @@
 #include <chrono>
 #include <iostream>
 #include <fstream>
+#include <sstream>
+#include <iomanip>
 
 #include "log.h"
-
+void coutVectorData(const std::vector<char>& data,const std::string& head )
+{
+    std::stringstream ss;
+    for(size_t i=0;i<data.size();i++)
+          ss<<' '<<std::hex<<std::setfill('0')<<std::setw(2)<<(unsigned int)(unsigned char)data.at(i);
+    std::cout<<head<<ss.str()<<std::endl;
+}
 template <typename T>
 T changeEndian(T& t){
     T t1(t);
@@ -154,20 +162,43 @@ bool DoIPClient::buildTcpSocket()
         serverAddr.sin6_family=AF_INET6;
         if(m_UseUserIp)
         {
-            std::cout<<"user ip:"<<m_remoteIp<<"port:"<<m_remotePort<<std::endl;
             inet_pton(AF_INET6, m_remoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
             serverAddr.sin6_port = htons(m_remotePort);
         }
         else
         {
-            std::cout<<"find ip:"<<m_remoteIp<<"port:"<<m_remotePort<<std::endl;
             serverAddr.sin6_port = htons(detectRemotePort);
             inet_pton(AF_INET6, detectRemoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
         }
-        return connectToDevice(m_tcpSocket,reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr));
+
+        //绑定源地止和端口
+        if(ifUseUserSrcAddress)
+        {
+            SOCKADDR_IN6  srcAddr;
+            ZeroMemory(&srcAddr,sizeof(SOCKADDR_IN6));
+            srcAddr.sin6_family=AF_INET6;
+            inet_pton(AF_INET6, userSrcAddress.c_str(), &srcAddr.sin6_addr);//绑定指定地址， ipv6
+            srcAddr.sin6_port = htons(userPort);
+            bind(m_tcpSocket,reinterpret_cast<SOCKADDR *>(&srcAddr),sizeof(srcAddr));
+        }
+        //设置keepavlie
+
+        int keepalive = 1; // 开启keepalive属性
+        setsockopt(m_tcpSocket, SOL_SOCKET, SO_KEEPALIVE, (char *)&keepalive , sizeof(keepalive ));
+
+        //linux
+//        int keepidle = 3; // 如该连接在60秒内没有任何数据往来,则进行探测
+//        int keepinterval = 1; // 探测时发包的时间间隔为5 秒
+//        int keepcount = 3; // 探测尝试的次数。如果第1次探测包就收到响应了,则后2次的不再发。
+//        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPIDLE, (void*)&keepidle , sizeof(keepidle ));
+//        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPINTVL, (void *)&keepinterval , sizeof(keepinterval ));
+//        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPCNT, (void *)&keepcount , sizeof(keepcount ));
+        return connectToDevice(reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr),isBlockConnect);
     }
     else
     {
+        std::cout<<"build v4 socket"<<endl;
+
         if (m_tcpSocket == INVALID_SOCKET) {
             m_tcpSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
             if (m_tcpSocket == INVALID_SOCKET) {
@@ -188,7 +219,30 @@ bool DoIPClient::buildTcpSocket()
             serverAddr.sin_port = htons(detectRemotePort);
             serverAddr.sin_addr.s_addr = inet_addr(detectRemoteIp.c_str());
         }
-        return connectToDevice(m_tcpSocket,reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr));
+        //绑定源地止和端口
+        if(ifUseUserSrcAddress)
+        {
+            SOCKADDR_IN  srcAddr;
+            ZeroMemory(&srcAddr,sizeof(SOCKADDR_IN));
+            srcAddr.sin_family=AF_INET;
+            srcAddr.sin_port = htons(userPort);
+            srcAddr.sin_addr.s_addr = inet_addr(userSrcAddress.c_str());
+            bind(m_tcpSocket,reinterpret_cast<SOCKADDR *>(&srcAddr),sizeof(srcAddr));
+        }
+
+        //设置keepavlie
+
+        int keepalive = 1; // 开启keepalive属性
+        setsockopt(m_tcpSocket, SOL_SOCKET, SO_KEEPALIVE, (char *)&keepalive , sizeof(keepalive ));
+
+        //linux
+//        int keepidle = 3; // 如该连接在60秒内没有任何数据往来,则进行探测
+//        int keepinterval = 1; // 探测时发包的时间间隔为5 秒
+//        int keepcount = 3; // 探测尝试的次数。如果第1次探测包就收到响应了,则后2次的不再发。
+//        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPIDLE, (void*)&keepidle , sizeof(keepidle ));
+//        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPINTVL, (void *)&keepinterval , sizeof(keepinterval ));
+//        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPCNT, (void *)&keepcount , sizeof(keepcount ));
+        return connectToDevice(reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr),isBlockConnect);
     }
 }
 
@@ -246,7 +300,16 @@ void DoIPClient::recvData()
 
                         }
                         else
+                            if(bytesRecved==0) //对方关闭了连接
+                            {
+                                closesocket(m_tcpSocket);
+                                m_tcpSocket=INVALID_SOCKET;
+                                isTcpConnect=false;
+                                isDiagnosticReady=false;
+                            }
+                        else
                         {
+                            cout<<"read fail err:"<<WSAGetLastError()<<endl;
                             if(errno!=EINTR)
                             {
                                 closesocket(m_tcpSocket);
@@ -315,6 +378,13 @@ void DoIPClient::setIpVersionV6(bool b)
     m_isIpv6=b;
 }
 
+void DoIPClient::setSrcIpUsed(bool enable, const char *ip, int port)
+{
+    ifUseUserSrcAddress=enable;
+    userSrcAddress=string(ip);
+    userPort=port;
+}
+
 void DoIPClient::setSourceAddress(UINT16 sa)
 {
     m_sourceAddress = sa;
@@ -361,6 +431,7 @@ void DoIPClient::setMaxWaitTime(uint32_t ms)
 
 void DoIPClient::parseReceivedData(const ByteArray &data)
 {
+    coutVectorData(data,"recv data:");
     UINT8 doipVersion;
     UINT8 doipInverseVersion;
     UINT16 payLoadType;
@@ -418,7 +489,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 
         DOIP_PT_DIAG_MESSAGE is doip ack, with uds payload
     */
-    case DOIPAdu::DOIP_PT_DIAG_MESSAGE_PACK: //肯定响应
+    case DOIPAdu::DOIP_PT_DIAG_MESSAGE_PACK: //肯定响应 8002
     {
         ByteArray sourceAddress = ByteArray(payloadData.begin(), payloadData.begin()+2);
         ByteArray targetAddress = ByteArray(payloadData.begin()+2, payloadData.begin()+4);
@@ -427,7 +498,6 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         acknowledgeType.ackCode = CONFIRM;
         acknowledgeType.N_Code = N_ACK_Code(udsData.at(0));
         acknowledgeType.ackData = udsData;
-
         break;
     }
 
@@ -445,11 +515,11 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
     break;
 
 
-    case DOIPAdu::DOIP_PT_DIAG_MESSAGE:
+    case DOIPAdu::DOIP_PT_DIAG_MESSAGE: //诊断数据响应 8001
     {
         ByteArray sourceAddress = ByteArray(payloadData.begin(), payloadData.begin()+2);
         ByteArray targetAddress = ByteArray(payloadData.begin()+2, payloadData.begin()+4);
-        ByteArray udsData = ByteArray(payloadData.begin()+6, payloadData.end()); // this is a uds response msg
+        ByteArray udsData = ByteArray(payloadData.begin()+4, payloadData.end()); // this is a uds response msg
 
         if ((udsData.at(0) == 0x50 && udsData.at(1) == 0x02) || udsData.at(0) == 0x51) {
             destructTCPSocket();
@@ -457,7 +527,6 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         responseData.data = udsData;
         state=RespRecvieved;
         waitResponseCv.notify_all();
-
         break;
     }        
     case DOIPAdu::DOIP_PT_RA_RSP:
@@ -503,6 +572,7 @@ int DoIPClient::writeTcpData(const ByteArray &data)
     int ret=send(m_tcpSocket,data.data(),data.size(),0);
     if(ret==SOCKET_ERROR)
         return WriteDataFail;
+    coutVectorData(data,"write data success:");
     return SUCCESS;
 }
 
@@ -529,9 +599,26 @@ int DoIPClient::writeUdpData(const ByteArray &data)
     }
 }
 
-bool DoIPClient::connectToDevice(SOCKET m_tcpSocket, SOCKADDR* serverAddr, size_t addrSize)
+bool DoIPClient::connectToDevice(SOCKADDR* serverAddr, size_t addrSize, bool blockConnect)
 {
     bool ret = false;
+    if(blockConnect)
+    {
+        if (connect(m_tcpSocket, serverAddr, addrSize) == SOCKET_ERROR)
+        {
+            SPDLOG_DEBUG("connect device fail!");
+            closesocket(m_tcpSocket);
+            m_tcpSocket=INVALID_SOCKET;
+            isTcpConnect=false;
+            return false;
+        }
+        else
+        {
+            SPDLOG_DEBUG("connect device success!");
+            isTcpConnect=true;
+            return true;
+        }
+    }
     unsigned long ul = 1;
     int op=ioctlsocket(m_tcpSocket, FIONBIO, &ul); //设置为非阻塞模式
     if(SOCKET_ERROR==op)
@@ -543,22 +630,26 @@ bool DoIPClient::connectToDevice(SOCKET m_tcpSocket, SOCKADDR* serverAddr, size_
     fd_set set;
     int error = -1;
     int len = sizeof(error);
+    WSASetLastError(0);
     if (connect(m_tcpSocket, serverAddr, addrSize) == SOCKET_ERROR)
     {
-        SPDLOG_DEBUG("is connecting!");
-        if(errno==EINPROGRESS)//正在连接
+        std::cout<<"isconnecting:"<<WSAGetLastError()<<","<<errno<<endl;;
+        if(errno==EINPROGRESS||errno==0)//正在连接
         {
             tm.tv_sec  = 1;
             tm.tv_usec = 0;
             FD_ZERO(&set);
             FD_SET(m_tcpSocket, &set);
-            if( select(0, NULL, &set, NULL, &tm) > 0)
+            int rt=select(0, NULL, &set, NULL, &tm);
+            if( rt > 0)
             {
+                cout<<"select success!"<<endl;
                 SPDLOG_DEBUG("select success!");
                 getsockopt(m_tcpSocket, SOL_SOCKET, SO_ERROR, (char *)&error, /*(socklen_t *)*/&len);
                 SPDLOG_DEBUG("get socketopt result:{}",error);
                 if(error == 0)
                 {
+                    cout<<"opt no error!"<<endl;
                     ret = true;
                 }
                 else
@@ -674,14 +765,15 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
             return ret;
     }
     SPDLOG_DEBUG("Routing active success!");
+    unique_lock<mutex> writelock(writeMutex);
+
     state=SendReqWaitResp;
     int ret=sendTcpData(req);
     if(ret!=SUCCESS)
         return ret;
     SPDLOG_DEBUG("Send request {:n} success!",spdlog::to_hex(req.begin(),req.end()));
-    mutex waitmutex;
-    unique_lock<mutex> lock(waitmutex);
-    waitResponseCv.wait_for(lock,maxWaitTimeMs);
+    unique_lock<mutex> lock(diagnoseMutex);
+    auto waitret=waitResponseCv.wait_for(lock,maxWaitTimeMs);
     if(state==SendReqWaitResp)
         return ResonseTimeout;
 
@@ -696,11 +788,11 @@ int DoIPClient::RoutingActivationRequest()
 {
     ByteArray data;
     buildRoutingActivationRequest(data);
+    unique_lock<mutex> lock(diagnoseMutex);
     bool ret=writeTcpData(data);
     if(ret==SUCCESS)
     {
-        mutex mx;
-        unique_lock<mutex> lock(mx);
+
         waitResponseCv.wait_for(lock,maxWaitTimeMs);
         return isDiagnosticReady?SUCCESS:RoutingActiveFail;
     }

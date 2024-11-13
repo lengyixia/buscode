@@ -68,6 +68,7 @@ public:
     bool getDevFunctionResult=false;
 
 
+
 signals:
     void feedDogOverTime();
     void recievedChannelMessage(PLPChMessage channelMessage);
@@ -91,6 +92,7 @@ public slots:
     void feedDog();
     void updateValidPort(QStringList& list);
     void setEnable(bool b);
+    void setHighSpeedEnable(bool enable);
 
 private:
     //重要字段，下位机名称，默认为连接的名称
@@ -125,6 +127,12 @@ private:
 
     TagDeviceType devType=UNKNOWN;
     DeviceRunState appState;
+
+    /// @date: 2024.11.12 change by mahg
+    /// @brief:funciton 采用加密算法，解密funciton
+    int decryptyFunciton(const QByteArray& arr);
+
+    int highSpeedEnableNum=0;
 
 private slots:
     //下位机发送的数据

@@ -38,6 +38,11 @@ void CANConnection::enquequeDataToSend(QByteArray &data)
     }
 }
 
+void CANConnection::setHighSpeedEnable(bool b)
+{
+    m_WriteTimer->setInterval(b?0:10);
+}
+
 void CANConnection::requestDeviceInfo()
 {
     requestDeviceName();

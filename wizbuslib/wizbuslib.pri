@@ -15,6 +15,7 @@ SOURCES += \
     $$PWD/private/PortToUserManager/multilistenport.cpp \
     $$PWD/private/PortToUserManager/portbasic.cpp \
     $$PWD/private/PortToUserManager/usermanager.cpp \
+    $$PWD/private/encrypt/md5/md5.c \
     $$PWD/private/global/factoryglobal.cpp \
     $$PWD/private/processmanager.cpp \
     $$PWD/private/CommiEngine/icommunication.cpp \
@@ -38,6 +39,7 @@ HEADERS += \
     $$PWD/private/PortToUserManager/multilistenport.h \
     $$PWD/private/PortToUserManager/portbasic.h \
     $$PWD/private/PortToUserManager/usermanager.h \
+    $$PWD/private/encrypt/md5/md5.h \
     $$PWD/private/global/GlobalDefine.h \
     $$PWD/private/global/factoryglobal.h \
     $$PWD/private/processmanager.h \

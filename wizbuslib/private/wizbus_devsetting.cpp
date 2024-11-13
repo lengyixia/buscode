@@ -5,6 +5,17 @@
 #include "usermanager.h"
 #include "icommunication.h"
 
+//包含C文件
+#ifdef __cplusplus
+extern "C"{
+#endif
+
+#include "encrypt/md5/md5.h"
+
+#ifdef __cplusplus
+}
+#endif
+
 
 //发送命令并验证执行结果
 static int sendSetCommandCheckResult(const wb_int8_t *devname,const wbByteArray& command)
@@ -791,5 +802,59 @@ int wbGetPwmTrgCanMsg(const wb_int8_t *devName, wb_uint8_t index, wb_uint8_t *op
         return SUCCESS;
 
     }
+    return ret;
+}
+
+int wbGetDeviceFunctionFromDevice(const wb_int8_t *devName, wb_uint32_t *function)
+{
+    std::string ports(devName);
+    if(!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0xb8};
+
+    wbByteArray response;
+    int ret= Usermanager->sendDevSettingCommandWaitAnswer(ports,arr,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<25)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+        wbByteArray fucntion(response.begin()+4,response.begin()+6);
+        fucntion.insert(fucntion.end(),response.begin()+10,response.end());
+
+        wbByteArray entryData;
+        wbByteArray entryCode(response.begin()+6,response.begin()+6+4);
+        entryData.reserve(512);
+        wbByteArray dyauto{'D','Y','A','U','T','O'};
+        entryData.insert(entryData.end(),dyauto.begin(),dyauto.end());
+        entryData.insert(entryData.end(),ports.c_str(),ports.c_str()+ports.size());
+        entryData.insert(entryData.end(),fucntion.begin(),fucntion.end());
+        entryData.insert(entryData.end(),response.begin(),response.begin()+4);
+        std::reverse(ports.begin(),ports.end());
+        entryData.insert(entryData.end(),ports.c_str(),ports.c_str()+ports.size());
+        entryData.insert(entryData.end(),dyauto.begin(),dyauto.end());
+        bool ok=md5_check_pos((uint8_t*)entryData.data(),entryData.size(),6,(uint8_t*)entryCode.data(),entryCode.size());
+
+        if(!ok)
+        {
+            *function=0;
+            return ERR_DATA_DETRYPT_ERROR;
+        }
+        else
+        {
+            *function=*(wb_uint32_t*)fucntion.data();
+            return SUCCESS;
+        }
+
+    }
+    return ret;
+}
+
+int wbSetiEngineHighSpeedEnable(const wb_int8_t *devName, bool enable)
+{
+    string dev(devName);
+    auto key=CommInstance->getDeviceKey(dev);
+    int ret=CommInstance->setiEngineDeviceHighSpeedEnable(key,enable);
     return ret;
 }

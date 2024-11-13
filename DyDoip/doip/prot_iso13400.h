@@ -72,6 +72,8 @@ public:
 
     void setUserConnectInfo(bool enable,char* ip,int port);
     void setIpVersionV6(bool b);
+    void setConnectTcpType(bool isBlock){isBlockConnect=isBlock;}
+    void setSrcIpUsed(bool enable, const char *ip, int port);
     int sendTcpData(const ByteArray &data);
     int sendUdpData(const ByteArray &data);
 
@@ -148,8 +150,17 @@ private:
 
     bool recvEnable=true;
     chrono::milliseconds maxWaitTimeMs{1000};
+    bool isBlockConnect=true;
 
-    bool connectToDevice(SOCKET m_tcpSocket, SOCKADDR *serverAddr, size_t addrSize);
+    //是否指定源地址和端口
+    bool ifUseUserSrcAddress=true;
+    string userSrcAddress="FD53:7CB8:383:4::107";
+    int userPort=0xECA7;
+
+    bool connectToDevice(SOCKADDR *serverAddr, size_t addrSize, bool blockConnect);
+    mutex diagnoseMutex;
+
+    mutex writeMutex;
 
 };
 

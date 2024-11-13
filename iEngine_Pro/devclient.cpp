@@ -5,6 +5,8 @@
 #include "QsLog.h"
 #include "userclientmanager.h"
 
+#include <QCryptographicHash>
+
 DevClient::DevClient(const ConnectKey &key, QObject* parent)
     : QObject(parent),m_DeviceName(key.getConnectName()),
     dogTimer(nullptr),is_Valid(false),appState(App)
@@ -151,6 +153,17 @@ void DevClient::setEnable(bool b)
     connection->setEnable(m_isEnable);
 }
 
+void DevClient::setHighSpeedEnable(bool enable)
+{
+   if(enable)
+       highSpeedEnableNum++;
+   else
+       if(highSpeedEnableNum)
+            highSpeedEnableNum--;
+   qDebug()<<"highSpeedEnableNum:"<<highSpeedEnableNum;
+   QMetaObject::invokeMethod(connection.data(),"setHighSpeedEnable",Q_ARG(bool,highSpeedEnableNum!=0));
+}
+
 std::pair<BusType, int> DevClient::getAliasInfo(const QString & alais)
 {
     QMutexLocker lock(&chanelMutex);
@@ -231,6 +244,31 @@ QString DevClient::getChannelNameByRec(const QByteArray &arr) const
         return "";
     }
     return  ProtocolChannel_AliasList[type][ch];
+}
+
+int DevClient::decryptyFunciton(const QByteArray &arr)
+{
+    if(arr.size()<12)
+        return 0;
+    QString name{"DYAUTO"};
+    QByteArray entry(name.toLatin1());
+    QByteArray function(arr.mid(4,2));
+    function.append(arr.mid(10,2));
+    entry.append(m_DeviceName.toLatin1());
+    entry.append(function);
+    entry.append(arr.left(4));
+    QString devNm(m_DeviceName);
+    std::reverse(devNm.begin(),devNm.end());
+    entry.append(devNm.toLatin1());
+    entry.append(name.toLatin1());
+    QCryptographicHash hash(QCryptographicHash::Md5);
+    hash.addData(entry);
+    QByteArray md5=hash.result();
+    if(md5.mid(6,4)==arr.mid(6,4))
+    {
+      return  *reinterpret_cast<int*>(function.data());
+    }
+    return 0;
 }
 
 int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime,QString& name, PByteArr &rec)
@@ -440,7 +478,7 @@ void DevClient::recDevData(PBList list)
                   if(arr.size()<10)
                       continue;
                   arr.remove(arr.size()-10,10);
-                  devFunction=*(int*)arr.data();
+                  devFunction=decryptyFunciton(arr);
                   getDevFunctionResult=true;
                   //上位机可能发送  AF 80 B8命令
                   QString dname="";

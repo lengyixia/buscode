@@ -14,8 +14,10 @@
 
 /// @date: 2024.10.30 change by mahg
 /// @brief:测试：为提高数据时效性，延迟时间由2改为0
+/// @date: 2024.11.12 change by mahg
+/// @brief:发现占用内存过高，延迟时间动态调整，无数据时为20，有数据时为0
 XilinxUsbBackend::XilinxUsbBackend(const ConnectKey &key, libusb_device *dev, QObject *parent):
-    CANConnection(key,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,0,0),deviceptr(dev),commEnable(0),
+    CANConnection(key,parent,XINLIX_MAX_PACK_SIZE_WRITE_TO_DEV,10,0),deviceptr(dev),commEnable(0),
     rxBufferArray(RXBUFFERHEAD+USBRXBUFFERBODY+UNUSERESERVED,'\0')
 {
 

@@ -44,6 +44,7 @@ signals:
     void portAdded(const QString& str,int);
     void portRemoved(const QList<PortClient>&);
     void SendMessageToDev(PLPChMessage msg);
+    void signalSetHighSpeedMode(const QString&,bool enable);
 protected:
 
 private:
@@ -60,6 +61,11 @@ private:
     void checkTxBufferSize();
     std::vector<PChMessage> vecTx;
     QByteArray txToUserArr;
+
+    QMap<QString,bool> highSpedState;
+
+    bool isHighSped=false;
+    void setHighSped(const QString& str,bool);
 
 
 #ifdef TEST_USB_PERFERMENCE

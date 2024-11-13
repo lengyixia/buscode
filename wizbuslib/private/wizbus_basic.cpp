@@ -814,7 +814,7 @@ int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, wb_uint32_t id, wb_uint8_t *data
     return wbWriteBlfLog(fileHandle,&msg,chnIndex);
 }
 
-int wbGetDeviceNameByChn(wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_t devNameLen)
+int wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_t devNameLen)
 {
     std::string port(ChnName);
 

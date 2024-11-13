@@ -33,7 +33,9 @@ enum IEngFunction{
     RequestPort = 0,
     RequestDevice ,
     AddListenPort,
-    RmListenPort
+    RmListenPort,
+    EnableHighSpeedMode,
+    DisableHighSpeedMode
 };
 namespace CANCon {
 

@@ -442,10 +442,17 @@ void CANConnManager::UserSendMessageToDev(PLPChMessage list)
     {
         auto dev=m_AllDevMap.value(msg->name,nullptr);
         if(dev)
-            dev->sendUserDataToDev(msg->userid,msg->data);;
+            dev->sendUserDataToDev(msg->userid,msg->data);
     }
     //把已经申请的内存放队列里，留着重复使用
     USERMANAGER->tryPushMsgs(*list);
+}
+
+void CANConnManager::setDeviceHighSpeedEnable(const QString &devName, bool enable)
+{
+    auto dev=m_AllDevMap.value(devName,nullptr);
+    if(dev)
+        dev->setHighSpeedEnable(enable);
 }
 
 void CANConnManager::getAllAvailblePorts(QByteArray &arr)
