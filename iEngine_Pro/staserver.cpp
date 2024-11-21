@@ -1,4 +1,5 @@
 #include "staserver.h"
+#include <QDebug>
 
 StaServer::StaServer(QObject *parent)
     : QTcpServer(parent)
