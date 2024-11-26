@@ -15,11 +15,11 @@ WB_SHARED_EXPORT int wbOpenEthChannel(const char* chnName,wb_uint16_t bufferSize
 WB_SHARED_EXPORT int wbCloseEthChn(const wb_int8_t *chnName);
 
 // ip is a string like "192.168.1.1"
-WB_SHARED_EXPORT int wbSetEthChnLanIpv4(const wb_int8_t *chnName,char* ip1,char* ip2);
+WB_SHARED_EXPORT int wbSetEthChnLanIpv4(const wb_int8_t *chnName,char* ip1,char* ip2,char* ip3);
 // out ip1、ip2 is a string like "192.168.1.1;192.168.1.2"
 WB_SHARED_EXPORT int wbGetEthChnLanIpv4(const wb_int8_t *chnName,char* ip,wb_uint16_t len);
 
-WB_SHARED_EXPORT int wbSetEthChnLanIpv6(const wb_int8_t *chnName,char* ip);
+WB_SHARED_EXPORT int wbSetEthChnLanIpv6(const wb_int8_t *chnName,char* ip,char* ip2);
 
 WB_SHARED_EXPORT int wbGetEthChnLanIpv6(const wb_int8_t *chnName,char* ip,wb_uint16_t len);
 
