@@ -102,9 +102,12 @@ public slots:
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
     int sendDoipData(const QByteArray& data);
+    void runInThread(ModelItem* modelItem);
+    void stopGrpService();
 
 signals:
     void showDiagnoseError(const QString& error);
+    void flushGrpSerice();
 
 
 private slots:
@@ -243,7 +246,10 @@ private:
     /// @brief:添加，解决当正在显示一个item的信息时删除这个item，右边的信息不更新，
     /// 此时编辑右边信息会导致崩溃问题。
     void showItemInfo(ModelItem *item);
+    void runServiceGroup(ModelItem* modelItem);
     ModelItem* currentShowitem=nullptr;
+    QThread* thread=nullptr;
+    bool threadWork=false;
 };
 
 #endif // DIAGNOSEWINDOW_H

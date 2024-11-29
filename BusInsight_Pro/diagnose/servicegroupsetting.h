@@ -17,6 +17,8 @@ class ServiceGroupSetting : public QWidget
 public:
     explicit ServiceGroupSetting(ModelItem* GroupItem,DiagnoseWindow* window,QWidget *parent = nullptr);
     ~ServiceGroupSetting();
+public slots:
+    void flushBtnStatus();
 
 private slots:
     void on_pbLaunchGroupServices_clicked();
@@ -25,13 +27,15 @@ private slots:
 
     void on_leGroupServicesDelay_editingFinished();
 
+signals:
+    void onRunInThread(ModelItem* modelItem);
+    void onStopService();
+
 private:
     Ui::ServiceGroupSetting *ui;
     ModelItem* groupItem;
     DiagnoseWindow* mWndow;
-    QThread* thread=nullptr;
 
-    void runServiceGroup();
 };
 
 #endif // SERVICEGROUPSETTING_H

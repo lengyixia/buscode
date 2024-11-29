@@ -856,6 +856,11 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
               QMessageBox::warning(this,tr("Warning"),"You can not delete the last Service Group!");
               return;
             }
+            if(!item->state)
+            {
+                QMessageBox::warning(this,tr("Warning"),"You can not delete a running Service Group!");
+                return;
+            }
             auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this task,continue?");
             if(bt!=QMessageBox::Yes)
                 return;
@@ -1129,6 +1134,9 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
     case   ModelItem::ServiceGroup:
     {
         auto serviceGroupSet=new ServiceGroupSetting(item,this,ui->infoDisWidget);
+        connect(serviceGroupSet,SIGNAL(onRunInThread(ModelItem*)),this,SLOT(runInThread(ModelItem*)));
+        connect(serviceGroupSet,&ServiceGroupSetting::onStopService,this,&DiagnoseWindow::stopGrpService);
+        connect(this,&DiagnoseWindow::flushGrpSerice,serviceGroupSet,&ServiceGroupSetting::flushBtnStatus,Qt::DirectConnection);
         ui->infoDisWidget->setDisplayWidget(serviceGroupSet);
         serviceGroupSet->show();
         return;
@@ -1338,3 +1346,52 @@ void DiagnoseWindow::on_pushButton_clicked()
 {
   traceModel->clearData();
 }
+
+void DiagnoseWindow::runInThread(ModelItem* modelItem)
+{
+    if(thread)
+    {
+        QMessageBox::warning(this,tr("Warning"),"It is already one service is running!");
+        modelItem->setServiceState(STOPPED);
+        emit flushGrpSerice();
+        return;
+    }
+    thread=QThread::create(&DiagnoseWindow::runServiceGroup,this,modelItem);
+        connect(thread,&QThread::finished,this,[&,modelItem](){
+        thread->deleteLater();
+        thread=nullptr;
+        modelItem->setServiceState(STOPPED);
+        emit flushGrpSerice();
+    });
+
+    thread->start();
+    threadWork=true;
+}
+
+void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
+{
+    QString name;
+    int pro,op;
+    if(this->getneededInfo(name,pro,op))
+    {
+        foreach(auto item,modelItem->child)
+        {
+            if(!threadWork)
+            {
+                return;
+            }
+            item->startDiagnose(pro,name,op);
+            QThread::msleep(modelItem->userDefineData.toInt());
+        }
+    }
+    modelItem->state=STOPPED;
+}
+
+void DiagnoseWindow::stopGrpService()
+{
+    if(!thread)
+        return;
+    threadWork=false;
+    thread->wait();
+}
+

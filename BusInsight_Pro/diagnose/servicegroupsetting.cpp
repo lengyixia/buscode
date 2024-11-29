@@ -10,39 +10,42 @@ ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *w
 
     ui->leGroupServiceName->setText(GroupItem->Name);
     ui->leGroupServicesDelay->setText(GroupItem->userDefineData);
+    flushBtnStatus();
 }
 
 ServiceGroupSetting::~ServiceGroupSetting()
 {
+    this->disconnect(SIGNAL(DiagnoseWindow::flushGrpSerice()));
     delete ui;
 }
 
 void ServiceGroupSetting::on_pbLaunchGroupServices_clicked()
 {
-    if(thread)
-        return;
+//    if(thread)
+//        return;
     if(groupItem->child.isEmpty())
         return;
-    thread=QThread::create(&ServiceGroupSetting::runServiceGroup,this);
-    connect(thread,&QThread::finished,this,[&](){
-       thread->deleteLater();
-        thread=nullptr;
-    });
-    thread->start();
-}
-
-void ServiceGroupSetting::runServiceGroup()
-{
-    QString name;
-    int pro,op;
-    if(mWndow->getneededInfo(name,pro,op))
+    if(groupItem->state)
     {
-        foreach(auto item,groupItem->child)
-        {
-            item->startDiagnose(pro,name,op);
-            QThread::msleep(groupItem->userDefineData.toInt());
-        }
+        qDebug() << "RUNNING";
+        groupItem->state=RUNNING;
+        emit onRunInThread(groupItem);
+        ui->pbLaunchGroupServices->setText("Stop Task");
     }
+    else
+    {
+        qDebug() << "STOPPED";
+        groupItem->state=STOPPED;
+        emit onStopService();
+        ui->pbLaunchGroupServices->setText("Launch Task");
+    }
+
+//    thread=QThread::create(&ServiceGroupSetting::runServiceGroup,this);
+//    connect(thread,&QThread::finished,this,[&](){
+//       thread->deleteLater();
+//        thread=nullptr;
+//    });
+//    thread->start();
 }
 
 
@@ -63,5 +66,19 @@ void ServiceGroupSetting::on_leGroupServicesDelay_editingFinished()
    if(!ok)
        return;
    groupItem->userDefineData=text.toLatin1();
+}
+
+void ServiceGroupSetting::flushBtnStatus()
+{
+    qDebug()<<"flushBtnStatus";
+    qDebug()<<groupItem->state;
+    if(groupItem->state)
+    {
+        ui->pbLaunchGroupServices->setText("Launch Task");
+    }
+    else
+    {
+        ui->pbLaunchGroupServices->setText("Stop Task");
+    }
 }
 
