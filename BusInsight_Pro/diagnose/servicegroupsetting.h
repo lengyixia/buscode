@@ -33,8 +33,8 @@ signals:
 
 private:
     Ui::ServiceGroupSetting *ui;
-    ModelItem* groupItem;
     DiagnoseWindow* mWndow;
+    ModelItem* groupItem;
 
 };
 

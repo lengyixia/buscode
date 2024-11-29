@@ -104,6 +104,7 @@ public slots:
     int sendDoipData(const QByteArray& data);
     void runInThread(ModelItem* modelItem);
     void stopGrpService();
+    bool getIsDignosing()const;
 
 signals:
     void showDiagnoseError(const QString& error);

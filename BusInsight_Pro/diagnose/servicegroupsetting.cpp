@@ -1,5 +1,6 @@
 #include "servicegroupsetting.h"
 #include "ui_servicegroupsetting.h"
+#include <QMessageBox>
 
 
 ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *window, QWidget *parent)
@@ -25,6 +26,11 @@ void ServiceGroupSetting::on_pbLaunchGroupServices_clicked()
 //        return;
     if(groupItem->child.isEmpty())
         return;
+    if(mWndow->getIsDignosing())
+    {
+        QMessageBox::warning(this,tr("Warning"),"It is already one service is running!");
+        return;
+    }
     if(groupItem->state)
     {
         qDebug() << "RUNNING";
@@ -36,7 +42,6 @@ void ServiceGroupSetting::on_pbLaunchGroupServices_clicked()
     {
         qDebug() << "STOPPED";
         groupItem->state=STOPPED;
-        emit onStopService();
         ui->pbLaunchGroupServices->setText("Launch Task");
     }
 

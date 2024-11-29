@@ -1349,13 +1349,6 @@ void DiagnoseWindow::on_pushButton_clicked()
 
 void DiagnoseWindow::runInThread(ModelItem* modelItem)
 {
-    if(thread)
-    {
-        QMessageBox::warning(this,tr("Warning"),"It is already one service is running!");
-        modelItem->setServiceState(STOPPED);
-        emit flushGrpSerice();
-        return;
-    }
     thread=QThread::create(&DiagnoseWindow::runServiceGroup,this,modelItem);
         connect(thread,&QThread::finished,this,[&,modelItem](){
         thread->deleteLater();
@@ -1376,7 +1369,7 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
     {
         foreach(auto item,modelItem->child)
         {
-            if(!threadWork)
+            if(modelItem->state==STOPPED)
             {
                 return;
             }
@@ -1393,5 +1386,10 @@ void DiagnoseWindow::stopGrpService()
         return;
     threadWork=false;
     thread->wait();
+}
+
+bool DiagnoseWindow::getIsDignosing() const
+{
+    return thread!=nullptr;
 }
 
