@@ -64,6 +64,7 @@ WB_SHARED_EXPORT int  wbSetTargetEcuIpv6(const wb_int8_t *chnName,
                                                 wb_int8_t* ip2,
                                                 wb_int8_t mask2
                                               );
+
 WB_SHARED_EXPORT int  wbGetTargetEcuIpv6(const wb_int8_t *chnName,
                                                 wb_int8_t* ip,
                                                 wb_uint16_t len,
@@ -98,6 +99,14 @@ WB_SHARED_EXPORT int wbGetTesterIpv6(const wb_int8_t *chnName,
                                            wb_uint16_t len
                                         );
 
+WB_SHARED_EXPORT int wbSetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t *ipstr1,wb_int8_t* ipstr2,wb_int8_t* ipstr3);
+WB_SHARED_EXPORT int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int32_t *ip1,
+                                                                      wb_int32_t* ip2,
+                                                                      wb_int32_t* ip3);
+
+WB_SHARED_EXPORT int wbSetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t *ipstr1,wb_int8_t* ipstr2);
+WB_SHARED_EXPORT int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t *ipstr1,wb_uint16_t ip1Len,
+                                                                      wb_int8_t* ipstr2,wb_uint16_t ip2Len);
 
 
 #ifdef __cplusplus

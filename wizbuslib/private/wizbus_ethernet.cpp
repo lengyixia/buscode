@@ -6,6 +6,9 @@
 #include "wizbus_ethernet.h"
 #include "utils.h"
 
+
+#define DEVICE_DOUBLE_IPV6
+
 static wbByteArray unCompressIpv6(wb_int8_t *ipstr)
 {
     wbByteArray ipv6Addr;
@@ -586,11 +589,12 @@ int wbSetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t *ipstr,wb_int8_t mask
     arr.emplace_back(mask2);
 #endif
 
-    int ret = sendEthSetCommandCheckOk(devName, arr,false);
+    int ret = sendEthSetCommandCheckOk(name, arr,false);
     return ret;
 }
 
-int wbGetTargetEcuIpv6(const wb_int8_t *devName,wb_int8_t* ip1,wb_uint16_t len, wb_int8_t* mask,wb_int8_t* ip2,
+int wbGetTargetEcuIpv6(const wb_int8_t *devName,wb_int8_t* ip1,wb_uint16_t len, wb_int8_t* mask,
+                       wb_int8_t* ip2,
                        wb_uint16_t len2,
                        wb_int8_t* mask2)
 {
@@ -636,7 +640,7 @@ int wbGetTargetEcuIpv6(const wb_int8_t *devName,wb_int8_t* ip1,wb_uint16_t len, 
         if (simplifiedIp2.size() >= len2)
             return ERR_NO_ENOUGH_SPACE;
 
-        strcpy(ip12, simplifiedIp2.c_str());
+        strcpy(ip2, simplifiedIp2.c_str());
         *mask2 = response[16];
 
 #endif
@@ -685,13 +689,26 @@ int wbGetEcuVlanId(const wb_int8_t *devName, wb_uint16_t *id,wb_uint16_t* id2,wb
 
 
 
-int wbSetTesterIpToDevice(const wb_int8_t *chnName, wb_int8_t *ipstr)
+int wbSetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t *ipstr1,wb_int8_t* ipstr2,wb_int8_t* ipstr3)
 {
     std::string name(chnName);
     wbByteArray arr{0x08};
     int ipArray[4];
     //"192.168.1.1"
-    sscanf(ipstr,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    sscanf(ipstr1,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+
+    sscanf(ipstr2,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+
+
+    sscanf(ipstr3,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
     arr.emplace_back(ipArray[0]);
     arr.emplace_back(ipArray[1]);
     arr.emplace_back(ipArray[2]);
@@ -771,6 +788,93 @@ int wbGetTesterIpv6(const wb_int8_t *chnName, wb_int8_t *ip,wb_uint16_t len)
 
         strcpy(ip, simplifiedIp.c_str());
 
+    }
+    return ret;
+}
+
+int wbSetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t *ipstr1, wb_int8_t *ipstr2)
+{
+    std::string devName(chnName);
+    // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
+    std::vector<uint8_t> ipv6Addr=unCompressIpv6(ipstr1);
+    // 将解析后的IPv6地址放入到wbByteArray数组中
+    wbByteArray arr{0x09};
+    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
+
+    ipv6Addr=unCompressIpv6(ipstr2);
+    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
+
+    int ret = sendEthSetCommandCheckOk(devName, arr,false);
+    return ret;
+}
+
+int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t *ipstr1, wb_uint16_t ip1Len,
+                           wb_int8_t *ipstr2, wb_uint16_t ip2Len)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x09};
+    wbByteArray response;
+    int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
+    if (!ret)
+    {
+#ifdef DEVICE_DOUBLE_IPV6
+        if (response.size() < 32)
+#else
+        if (response.size() < 16)
+#endif
+            return ERR_DEVICE_RESPONSE_INVALID;
+
+        std::stringstream ipStream;
+        for (size_t i = 0; i < 16; i += 2) {
+            if (i > 0) ipStream << ":";
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i];
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i + 1];
+        }
+
+        std::string ipstr = ipStream.str();
+        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        if (simplifiedIp.size() >= ip1Len)
+            return ERR_NO_ENOUGH_SPACE;
+
+        strcpy(ipstr1, simplifiedIp.c_str());
+
+#ifdef DEVICE_DOUBLE_IPV6
+        response.erase(response.begin(),response.begin()+16);
+        std::stringstream ipStream2;
+        for (size_t i = 0; i < 16; i += 2) {
+            if (i > 0) ipStream2 << ":";
+            ipStream2 << std::setfill('0') << std::setw(2) << std::hex << (int)response[i];
+            ipStream2 << std::setfill('0') << std::setw(2) << std::hex << (int)response[i + 1];
+        }
+
+        std::string ip2 = ipStream2.str();
+        std::string simplifiedIp2 = wizbus::utils::simplifyIPv6(ip2);
+        if (simplifiedIp2.size() >= ip2Len)
+            return ERR_NO_ENOUGH_SPACE;
+
+        strcpy(ipstr2, simplifiedIp2.c_str());
+#endif
+
+    }
+    return ret;
+}
+
+int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int32_t *ip1, wb_int32_t *ip2, wb_int32_t *ip3)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x08};
+
+    wbByteArray response;
+    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<25)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        response.erase(response.end()-10,response.end());
+        *ip1=*(wb_int32_t*)response.data();
+        *ip2=*(wb_int32_t*)(response.data()+4);
+        *ip3=*(wb_int32_t*)(response.data()+8);
     }
     return ret;
 }

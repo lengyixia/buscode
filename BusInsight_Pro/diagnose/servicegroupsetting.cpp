@@ -22,8 +22,6 @@ ServiceGroupSetting::~ServiceGroupSetting()
 
 void ServiceGroupSetting::on_pbLaunchGroupServices_clicked()
 {
-//    if(thread)
-//        return;
     if(groupItem->child.isEmpty())
         return;
     if(mWndow->getIsDignosing())
