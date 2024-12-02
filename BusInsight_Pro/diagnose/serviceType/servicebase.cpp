@@ -1,6 +1,7 @@
 #include "servicebase.h"
 #include "QLineEdit"
 #include <QPlainTextEdit>
+#include <QMessageBox>
 
 ServiceBase::ServiceBase(ModelItem * p, QWidget *parent):QWidget(parent),item(p)
 {
@@ -114,6 +115,25 @@ void ServiceBase::setIsFunctional(bool b)
 
 void ServiceBase::launch()
 {
+    if(item->serviceId==0xfc)
+    {
+        if(item->isManual)
+        {
+            if(item->key_0XFC.isEmpty())
+            {
+                QMessageBox::warning(this,tr("Warning"),"please input key!");
+                return;
+            }
+        }
+        else
+        {
+            if(item->DllPath.isEmpty())
+            {
+                QMessageBox::warning(this,tr("Warning"),"please load dll file!");
+                return;
+            }
+        }
+    }
     emit requestDiagnose();
 }
 

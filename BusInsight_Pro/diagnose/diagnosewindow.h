@@ -7,6 +7,8 @@
 #include "udstracemodel.h"
 #include "xmodule.h"
 #include "prot_iso13400.h"
+#include <QMutex>
+#include <QWaitCondition>
 
 struct BasicSetting{
     int protocol=0;
@@ -105,6 +107,7 @@ public slots:
     void runInThread(ModelItem* modelItem);
     void stopGrpService();
     bool getIsDignosing()const;
+    ModelItem* getCurrRunItem()const;
 
 signals:
     void showDiagnoseError(const QString& error);
@@ -249,8 +252,8 @@ private:
     void showItemInfo(ModelItem *item);
     void runServiceGroup(ModelItem* modelItem);
     ModelItem* currentShowitem=nullptr;
+    ModelItem* currentRunitem=nullptr;
     QThread* thread=nullptr;
-    bool threadWork=false;
 };
 
 #endif // DIAGNOSEWINDOW_H

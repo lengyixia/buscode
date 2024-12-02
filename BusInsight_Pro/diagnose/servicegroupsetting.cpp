@@ -17,6 +17,7 @@ ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *w
 ServiceGroupSetting::~ServiceGroupSetting()
 {
     this->disconnect(SIGNAL(DiagnoseWindow::flushGrpSerice()));
+    this->disconnect(SIGNAL(ServiceGroupSetting::onRunInThread(ModelItem*)()));
     delete ui;
 }
 
@@ -24,31 +25,23 @@ void ServiceGroupSetting::on_pbLaunchGroupServices_clicked()
 {
     if(groupItem->child.isEmpty())
         return;
-    if(mWndow->getIsDignosing())
+    if(mWndow->getIsDignosing()&&mWndow->getCurrRunItem()!=groupItem)
     {
         QMessageBox::warning(this,tr("Warning"),"It is already one service is running!");
         return;
     }
     if(groupItem->state)
     {
-        qDebug() << "RUNNING";
         groupItem->state=RUNNING;
         emit onRunInThread(groupItem);
         ui->pbLaunchGroupServices->setText("Stop Task");
     }
     else
     {
-        qDebug() << "STOPPED";
         groupItem->state=STOPPED;
+        emit onStopService();
         ui->pbLaunchGroupServices->setText("Launch Task");
     }
-
-//    thread=QThread::create(&ServiceGroupSetting::runServiceGroup,this);
-//    connect(thread,&QThread::finished,this,[&](){
-//       thread->deleteLater();
-//        thread=nullptr;
-//    });
-//    thread->start();
 }
 
 
@@ -73,8 +66,6 @@ void ServiceGroupSetting::on_leGroupServicesDelay_editingFinished()
 
 void ServiceGroupSetting::flushBtnStatus()
 {
-    qDebug()<<"flushBtnStatus";
-    qDebug()<<groupItem->state;
     if(groupItem->state)
     {
         ui->pbLaunchGroupServices->setText("Launch Task");

@@ -141,6 +141,7 @@ HEADERS += \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
     diagnose/ServiceInfo.h \
+    diagnose/dealDllFile/std_dllapi.h \
     diagnose/diagnosewindow.h \
     diagnose/doip/doipadu.h \
     diagnose/doip/prot_iso13400.h \

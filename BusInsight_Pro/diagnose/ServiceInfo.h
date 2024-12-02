@@ -4,6 +4,7 @@
 #include <QList>
 #include <QByteArray>
 #include <QTextBlock>
+#include "dealDllFile/std_dllapi.h"
 
 
 #define UDS_NEGATIVE_RESPONSE_SID       0x7F
@@ -56,6 +57,33 @@ public:
 
     //0xfd
     int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret);
+    enum VKeyGenResultEx
+        {
+          KGRE_Ok = 0,
+          KGRE_BufferToSmall = 1,
+          KGRE_SecurityLevelInvalid = 2,
+          KGRE_VariantInvalid = 3,
+          KGRE_UnspecifiedError = 4
+        };
+
+
+        typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
+        const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
+
+        VKeyGenResultEx getKeyByDLL(QString seed)
+        {
+            QString funName("calculateKey");
+            dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
+            func.resolveFunction();
+            const char actVar[11]={1};
+            unsigned char keyArray[1024]={0};
+            unsigned int len=0;
+            VKeyGenResultEx ret = func(reinterpret_cast<unsigned char*>(seed.toLatin1().data()),sizeof(seed),1,actVar,keyArray,1024,len);
+            serviceData=(QByteArray::fromRawData(reinterpret_cast<const char*>(keyArray),len));
+            return ret;
+        }
+
+        void updateUserData(bool isRequestSeed);
 
     //basic
     QString Name;
@@ -95,5 +123,14 @@ public:
 
     //fb数据
     QList<DIDData> m_didList;
+
+    //fc数据
+    //fc数据
+    QByteArray seed_OxFC;
+    QByteArray key_0XFC;
+    bool isManual=true;
+    quint8 accessType;
+    QByteArray dataRecord;
+
 };
 #endif // SERVICEINFO_H

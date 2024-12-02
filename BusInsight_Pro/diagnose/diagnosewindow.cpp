@@ -1136,7 +1136,6 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
         auto serviceGroupSet=new ServiceGroupSetting(item,this,ui->infoDisWidget);
         connect(serviceGroupSet,SIGNAL(onRunInThread(ModelItem*)),this,SLOT(runInThread(ModelItem*)));
         connect(serviceGroupSet,&ServiceGroupSetting::onStopService,this,&DiagnoseWindow::stopGrpService);
-        connect(this,&DiagnoseWindow::flushGrpSerice,serviceGroupSet,&ServiceGroupSetting::flushBtnStatus,Qt::DirectConnection);
         ui->infoDisWidget->setDisplayWidget(serviceGroupSet);
         serviceGroupSet->show();
         return;
@@ -1354,11 +1353,11 @@ void DiagnoseWindow::runInThread(ModelItem* modelItem)
         thread->deleteLater();
         thread=nullptr;
         modelItem->setServiceState(STOPPED);
+        currentRunitem=nullptr;
         emit flushGrpSerice();
     });
-
+    currentRunitem=modelItem;
     thread->start();
-    threadWork=true;
 }
 
 void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
@@ -1384,7 +1383,8 @@ void DiagnoseWindow::stopGrpService()
 {
     if(!thread)
         return;
-    threadWork=false;
+    thread->quit();
+
     thread->wait();
 }
 
@@ -1392,4 +1392,10 @@ bool DiagnoseWindow::getIsDignosing() const
 {
     return thread!=nullptr;
 }
+
+ModelItem* DiagnoseWindow::getCurrRunItem()const
+{
+    return currentRunitem;
+}
+
 

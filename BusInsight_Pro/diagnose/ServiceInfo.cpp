@@ -106,6 +106,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             break;
         case 0xFB:
         case 0xFC:
+            useServiceId=false;
         case 0xFD://此4个可能不需要发id，只发用户数据
             serviceData=QByteArrayLiteral("");
             useServiceId=false;
@@ -573,6 +574,155 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         return;
     }
 
+    if(serviceId==0xfc)
+    {
+        setServiceState(RUNNING);
+        updateUserData(true);
+        qDebug()<<"updateUserDefineData()"<<userDefineData;
+        switch(protocol)
+        {
+        case 0:
+        {
+            wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+            QByteArray data=getTxData();
+            qDebug() << "data" << QString::fromLatin1(data);
+            int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
+            QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
+                                      Q_ARG(bool,false),
+                                      Q_ARG(int,ret));
+            if(ret)
+                return;
+            QThread::msleep(100);
+            wb_uint8_t response[4096];
+            wb_uint16_t sz=sizeof(response);
+            ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                      Q_ARG(bool,true),
+                                      Q_ARG(int,ret));
+            if(ret)
+                return;
+            QString seed=QString::fromUtf8(reinterpret_cast<const char*>(response),sz);
+            qDebug()<<seed;
+            if(!isManual)
+            {
+                ret = getKeyByDLL(seed);
+                    return;
+            }
+
+            accessType++;
+            updateUserData(false);
+            data=getTxData();
+            qDebug() << "data" << QString::fromLatin1(data);
+            ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
+            serviceId=0xfc;
+            accessType--;
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,data),
+                                          Q_ARG(bool,false),
+                                          Q_ARG(int,ret));
+            if(ret)
+                return;
+            if(noResponse)
+                return;
+            QThread::msleep(100);
+            ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                      Q_ARG(bool,true),
+                                      Q_ARG(int,ret));
+            return ;
+        }
+
+        case 1:
+        {
+            QByteArray data=getTxData();
+            int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+            QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
+                                      Q_ARG(bool,false),
+                                      Q_ARG(int,ret));
+            if(ret)
+                return;
+
+            QThread::msleep(option);
+            qDebug()<<"option:"<<option;
+            wbSendDoLinData(name.data(),nullptr,0);
+            wb_uint8_t id ,nad;
+            wb_uint8_t response[4096];
+            wb_uint16_t respSz=sizeof(response);
+            ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                      Q_ARG(bool,true),
+                                      Q_ARG(int,ret));
+            QString seed=QString::fromUtf8(reinterpret_cast<const char*>(response),respSz);
+            qDebug()<<seed;
+            if(!isManual)
+            {
+                ret = getKeyByDLL(seed);
+                if(!ret)
+                    return;
+            }
+
+            accessType++;
+            updateUserData(false);
+            data=getTxData();
+            ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
+                                      Q_ARG(bool,false),
+                                      Q_ARG(int,ret));
+            if(ret)
+                return;
+            if(noResponse)
+                return;
+            ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                      Q_ARG(bool,true),
+                                      Q_ARG(int,ret));
+            return ;
+        }
+            break;
+        case 2: //DOIP
+        {
+            QByteArray data=getTxData();
+            int ret;
+            QMetaObject::invokeMethod(m_window,"sendDoipData",
+                                      Q_RETURN_ARG(int,ret),
+                                      Q_ARG(const QByteArray&,data));
+
+            QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
+                                      Q_ARG(bool,false),
+                                      Q_ARG(int,ret));
+
+            return ;
+        }
+        }
+        return;
+    }
     switch(protocol)
     {
     case 0:
@@ -664,6 +814,8 @@ void ModelItem::setServiceState(ServiceState s)
 QByteArray ModelItem::getTxData() const
 {
     QByteArray ret;
+    if(serviceId==0xfc)
+        ret.append(0x27);
     if(useServiceId)
         ret.append(serviceId);
     switch(serviceId)
@@ -699,6 +851,27 @@ QByteArray ModelItem::getTxData() const
         break;
     }
     return ret;
+}
+void ModelItem::updateUserData(bool isRequestSeed)
+{
+    serviceData.clear();
+    quint8 accessType1;
+    if(!isRequestSeed)
+    {
+        accessType1=noResponse==true ? (accessType | (1 << 7)) : (accessType & ~(1 << 7));
+    }
+    else
+    {
+        accessType1=accessType;
+    }
+
+    serviceData.append(accessType1);
+    userDefineData.clear();
+    if ((accessType % 2) == 0) {
+        userDefineData.append(QByteArray::fromHex(key_0XFC));
+    } else {
+        userDefineData.append(QByteArray::fromHex(dataRecord));
+    }
 }
 
 
