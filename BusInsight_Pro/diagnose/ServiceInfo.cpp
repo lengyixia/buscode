@@ -576,7 +576,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
 
     if(serviceId==0xfc)
     {
-        setServiceState(RUNNING);
         updateUserData(true);
         switch(protocol)
         {
@@ -592,7 +591,9 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret));
             if(ret)
+            {
                 return;
+            }
             QThread::msleep(100);
             wb_uint8_t response[4096];
             wb_uint16_t sz=sizeof(response);
@@ -604,12 +605,14 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
             if(ret)
+            {
                 return;
-            QString seed=QString::fromUtf8(reinterpret_cast<const char*>(response),sz);
+            }
+            QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),sz);
+            seed=std::move(seed.right(seed.size() - 2));
             if(!isManual)
             {
                 ret = getKeyByDLL(seed);
-                    return;
             }
 
             accessType++;
@@ -625,10 +628,10 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                           Q_ARG(int,ret));
             if(ret)
                 return;
-            if(noResponse)
-                return;
             QThread::msleep(100);
             ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
+            if(sz==0)
+                return;
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
@@ -640,6 +643,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
 
         case 1:
         {
+
             QByteArray data=getTxData();
             int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
@@ -658,24 +662,25 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
             wb_uint8_t response[4096];
             wb_uint16_t respSz=sizeof(response);
             ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
+            if(ret)
+            {
+                qDebug()<<__LINE__;
+            }
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
-            QString seed=QString::fromUtf8(reinterpret_cast<const char*>(response),respSz);
-            qDebug()<<seed;
+            QByteArray seed=QByteArray::fromRawData(reinterpret_cast<const char*>(response),respSz);
             if(!isManual)
             {
                 ret = getKeyByDLL(seed);
-                if(!ret)
-                    return;
             }
-
             accessType++;
             updateUserData(false);
             data=getTxData();
+            accessType--;
             ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -685,9 +690,15 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                       Q_ARG(int,ret));
             if(ret)
                 return;
-            if(noResponse)
-                return;
+
+            QThread::msleep(option);
+            qDebug()<<"option:"<<option;
+            wbSendDoLinData(name.data(),nullptr,0);
+            memset(response,0,sizeof (response));
+            respSz=sizeof(response);
             ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
+            if(respSz==0)
+                return;
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
@@ -863,7 +874,7 @@ void ModelItem::updateUserData(bool isRequestSeed)
     serviceData.append(accessType1);
     userDefineData.clear();
     if ((accessType % 2) == 0) {
-        userDefineData.append(QByteArray::fromHex(key_0XFC));
+        userDefineData.append(key_0XFC);
     } else {
         userDefineData.append(QByteArray::fromHex(dataRecord));
     }

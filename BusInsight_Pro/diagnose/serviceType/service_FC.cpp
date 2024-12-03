@@ -49,6 +49,10 @@ Service_FC::Service_FC(ModelItem *item, QWidget *parent)
     }
     QByteArray arr;
     char ch=ui->cmbAccessTypeReqSeed0xFC->currentIndex()+1;
+    item->key_0XFC.clear();
+    ui->leDataRecord0xFC->setText(item->dataRecord);
+    ui->cmbAccessTypeReqSeed0xFC->setCurrentIndex(item->accessType-1);
+    ui->cmbLoadKeyBy0xFC->setCurrentIndex(item->isManual==true?0:1);
     arr.append(ch);
     setServiceData(arr);
     ui->cmbLoadKeyBy0xFC->setCurrentIndex(0);
@@ -104,11 +108,19 @@ void Service_FC::on_cmbLoadKeyBy0xFC_currentIndexChanged(int index)
 {
     item->isManual=index==0?true:false;
     ui->stkWidget0xFC->setCurrentIndex(index);
+    if(index==0)
+    {
+        item->key_0XFC=QByteArray::fromHex(ui->leKey0xFC->text().toLatin1());
+    }
+    else
+    {
+        item->key_0XFC.clear();
+    }
 }
 
 void Service_FC::on_leKey0xFC_editingFinished()
 {
-    item->key_0XFC=ui->leKey0xFC->text().toLatin1();
+    item->key_0XFC=QByteArray::fromHex(ui->leKey0xFC->text().toLatin1());
 }
 
 
