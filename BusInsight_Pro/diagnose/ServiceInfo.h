@@ -6,6 +6,7 @@
 #include <QTextBlock>
 #include "dealDllFile/std_dllapi.h"
 #include <QDebug>
+#include <windows.h>
 
 
 #define UDS_NEGATIVE_RESPONSE_SID       0x7F
@@ -28,6 +29,20 @@ struct DownloadContent {
 struct DIDData {
       quint16 id;
       QByteArray data;
+};
+
+
+struct tagCalKeyInfo
+{
+    uint32_t iSeedArrSize;
+    uint8_t seed[1024];
+    uint32_t iSecurityLevel;
+    char ipVariant[2048];
+    char dllPath[512];
+
+    bool calRet;
+    uint32_t realkeySize;
+    uint8_t key[1024];
 };
 
 typedef QSharedPointer<DownloadContent> PDownloadContent;
@@ -64,25 +79,17 @@ public:
           KGRE_BufferToSmall = 1,
           KGRE_SecurityLevelInvalid = 2,
           KGRE_VariantInvalid = 3,
-          KGRE_UnspecifiedError = 4
+          KGRE_UnspecifiedError = 4,
+        //mahg dingyi
+          KGRE_CalKeyByteExe32Fail = 5,
+          KGRE_OPEN_32EXEFAIL = 6
         };
 
 
         typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
         const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
 
-        VKeyGenResultEx getKeyByDLL(QByteArray seed)
-        {
-            QString funName("GenerateKeyEx");
-            dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
-            func.resolveFunction();
-            QByteArray keyData(seed.size(), 0); //assume the size of the key equals size of seed
-            unsigned int oActualKeyArraySize = 0;
-            VKeyGenResultEx ret = func(reinterpret_cast<unsigned char*>(seed.data()),seed.size(),accessType,nullptr, (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
-            key_0XFC.clear();
-            key_0XFC.append(keyData);
-            return ret;
-        }
+        VKeyGenResultEx getKeyByDLL(const QByteArray &seed);
 
         void updateUserData(bool isRequestSeed);
 
