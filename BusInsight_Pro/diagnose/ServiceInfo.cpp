@@ -609,10 +609,12 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                 return;
             }
             QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),sz);
-            seed=std::move(seed.right(seed.size() - 2));
+            seed=seed.right(seed.size() - 2);
             if(!isManual)
             {
                 ret = getKeyByDLL(seed);
+                if(ret)
+                    return;
             }
 
             accessType++;
@@ -676,6 +678,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
             if(!isManual)
             {
                 ret = getKeyByDLL(seed);
+                if(ret)
+                    return;
             }
             accessType++;
             updateUserData(false);

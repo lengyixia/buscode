@@ -6,6 +6,7 @@
 #include <QTextBlock>
 #include "dealDllFile/std_dllapi.h"
 #include <QDebug>
+#include <QMessageBox>
 
 
 #define UDS_NEGATIVE_RESPONSE_SID       0x7F
@@ -59,32 +60,40 @@ public:
     //0xfd
     int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret);
     enum VKeyGenResultEx
+    {
+      KGRE_Ok = 0,
+      KGRE_BufferToSmall = 1,
+      KGRE_SecurityLevelInvalid = 2,
+      KGRE_VariantInvalid = 3,
+      KGRE_UnspecifiedError = 4
+    };
+
+
+    typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
+    const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
+
+    VKeyGenResultEx getKeyByDLL(QByteArray seed)
+    {
+        QString funName("GenerateKeyEx");
+        dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
+        func.resolveFunction();
+        qDebug()<<"func.adress()"<<func.adress();
+        if(func.adress()==nullptr)
         {
-          KGRE_Ok = 0,
-          KGRE_BufferToSmall = 1,
-          KGRE_SecurityLevelInvalid = 2,
-          KGRE_VariantInvalid = 3,
-          KGRE_UnspecifiedError = 4
-        };
-
-
-        typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
-        const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
-
-        VKeyGenResultEx getKeyByDLL(QByteArray seed)
-        {
-            QString funName("GenerateKeyEx");
-            dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
-            func.resolveFunction();
-            QByteArray keyData(seed.size(), 0); //assume the size of the key equals size of seed
-            unsigned int oActualKeyArraySize = 0;
-            VKeyGenResultEx ret = func(reinterpret_cast<unsigned char*>(seed.data()),seed.size(),accessType,nullptr, (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
-            key_0XFC.clear();
-            key_0XFC.append(keyData);
-            return ret;
+            QString str("warning");
+            QMessageBox::warning(nullptr,str,"can not find func");
+            return KGRE_UnspecifiedError;
         }
 
-        void updateUserData(bool isRequestSeed);
+        QByteArray keyData(seed.size(), 0); //assume the size of the key equals size of seed
+        unsigned int oActualKeyArraySize = 0;
+        VKeyGenResultEx ret = func(reinterpret_cast<unsigned char*>(seed.data()),seed.size(),accessType,nullptr, (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+        key_0XFC.clear();
+        key_0XFC.append(keyData);
+        return ret;
+    }
+
+    void updateUserData(bool isRequestSeed);
 
     //basic
     QString Name;
