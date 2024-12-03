@@ -5,6 +5,7 @@
 #include <QByteArray>
 #include <QTextBlock>
 #include "dealDllFile/std_dllapi.h"
+#include <QDebug>
 
 
 #define UDS_NEGATIVE_RESPONSE_SID       0x7F
@@ -70,16 +71,16 @@ public:
         typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
         const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
 
-        VKeyGenResultEx getKeyByDLL(QString seed)
+        VKeyGenResultEx getKeyByDLL(QByteArray seed)
         {
-            QString funName("calculateKey");
+            QString funName("GenerateKeyEx");
             dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
             func.resolveFunction();
-            const char actVar[11]={1};
-            unsigned char keyArray[1024]={0};
-            unsigned int len=0;
-            VKeyGenResultEx ret = func(reinterpret_cast<unsigned char*>(seed.toLatin1().data()),sizeof(seed),1,actVar,keyArray,1024,len);
-            serviceData=(QByteArray::fromRawData(reinterpret_cast<const char*>(keyArray),len));
+            QByteArray keyData(seed.size(), 0); //assume the size of the key equals size of seed
+            unsigned int oActualKeyArraySize = 0;
+            VKeyGenResultEx ret = func(reinterpret_cast<unsigned char*>(seed.data()),seed.size(),accessType,nullptr, (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+            key_0XFC.clear();
+            key_0XFC.append(keyData);
             return ret;
         }
 
