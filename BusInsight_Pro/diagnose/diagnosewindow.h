@@ -254,8 +254,9 @@ private:
     ModelItem* currentShowitem=nullptr;
     ModelItem* currentRunitem=nullptr;
     QThread* thread=nullptr;
-    QWaitCondition condition;
+    QWaitCondition diagcondition;
     QMutex mutex;
+    bool isDiagnosing=false;
 };
 
 #endif // DIAGNOSEWINDOW_H

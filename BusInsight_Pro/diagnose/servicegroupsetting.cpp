@@ -32,13 +32,11 @@ void ServiceGroupSetting::on_pbLaunchGroupServices_clicked()
     }
     if(groupItem->state)
     {
-        groupItem->state=RUNNING;
         emit onRunInThread(groupItem);
         ui->pbLaunchGroupServices->setText("Stop Task");
     }
     else
     {
-        groupItem->state=STOPPED;
         emit onStopService();
         ui->pbLaunchGroupServices->setText("Launch Task");
     }

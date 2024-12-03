@@ -1349,12 +1349,17 @@ void DiagnoseWindow::on_pushButton_clicked()
 
 void DiagnoseWindow::runInThread(ModelItem* modelItem)
 {
+    if(isDiagnosing)
+        return;
+    isDiagnosing=true;
+    modelItem->state=RUNNING;
     thread=QThread::create(&DiagnoseWindow::runServiceGroup,this,modelItem);
         connect(thread,&QThread::finished,this,[&,modelItem](){
         thread->deleteLater();
         thread=nullptr;
         modelItem->setServiceState(STOPPED);
         currentRunitem=nullptr;
+        isDiagnosing=false;
         emit flushGrpSerice();
     });
     currentRunitem=modelItem;
@@ -1365,29 +1370,26 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
 {
     QString name;
     int pro,op;
+
     if(this->getneededInfo(name,pro,op))
     {
         foreach(auto item,modelItem->child)
         {
-            if(modelItem->state==STOPPED)
+            if(!isDiagnosing)
             {
                 return;
             }
-            mutex.lock();
+            QMutexLocker lock(&mutex);
             item->startDiagnose(pro,name,op);
-            condition.wait(&mutex,modelItem->userDefineData.toInt());
-            mutex.unlock();
+            diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
     }
-    modelItem->state=STOPPED;
 }
 
 void DiagnoseWindow::stopGrpService()
 {
-    if(!thread)
-        return;
-    condition.wakeOne();
-    thread->wait();
+    isDiagnosing=false;
+    diagcondition.wakeOne();
 }
 
 bool DiagnoseWindow::getIsDignosing() const
