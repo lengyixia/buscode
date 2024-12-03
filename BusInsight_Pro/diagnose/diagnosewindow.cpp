@@ -1135,7 +1135,8 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
     {
         auto serviceGroupSet=new ServiceGroupSetting(item,this,ui->infoDisWidget);
         connect(serviceGroupSet,SIGNAL(onRunInThread(ModelItem*)),this,SLOT(runInThread(ModelItem*)));
-        connect(serviceGroupSet,&ServiceGroupSetting::onStopService,this,&DiagnoseWindow::stopGrpService);
+        connect(serviceGroupSet,&ServiceGroupSetting::onStopService,this,&DiagnoseWindow::stopGrpService,Qt::DirectConnection);
+        connect(this,&DiagnoseWindow::flushGrpSerice,serviceGroupSet,&ServiceGroupSetting::flushBtnStatus);
         ui->infoDisWidget->setDisplayWidget(serviceGroupSet);
         serviceGroupSet->show();
         return;
@@ -1372,8 +1373,10 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             {
                 return;
             }
+            mutex.lock();
             item->startDiagnose(pro,name,op);
-            QThread::msleep(modelItem->userDefineData.toInt());
+            condition.wait(&mutex,modelItem->userDefineData.toInt());
+            mutex.unlock();
         }
     }
     modelItem->state=STOPPED;
@@ -1383,8 +1386,7 @@ void DiagnoseWindow::stopGrpService()
 {
     if(!thread)
         return;
-    thread->quit();
-
+    condition.wakeOne();
     thread->wait();
 }
 

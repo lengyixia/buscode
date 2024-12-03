@@ -12,7 +12,7 @@
 #include "qprocess.h"
 
 const int maxRecvTime =2000;
-ModelItem::ModelItem(DiagnoseWindow *window):m_window(window)
+ModelItem:: ModelItem(DiagnoseWindow *window):m_window(window)
 {
 
 }
@@ -578,14 +578,12 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
     {
         setServiceState(RUNNING);
         updateUserData(true);
-        qDebug()<<"updateUserDefineData()"<<userDefineData;
         switch(protocol)
         {
         case 0:
         {
             wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
             QByteArray data=getTxData();
-            qDebug() << "data" << QString::fromLatin1(data);
             int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -608,7 +606,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
             if(ret)
                 return;
             QString seed=QString::fromUtf8(reinterpret_cast<const char*>(response),sz);
-            qDebug()<<seed;
             if(!isManual)
             {
                 ret = getKeyByDLL(seed);
@@ -618,9 +615,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
             accessType++;
             updateUserData(false);
             data=getTxData();
-            qDebug() << "data" << QString::fromLatin1(data);
             ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
-            serviceId=0xfc;
             accessType--;
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",

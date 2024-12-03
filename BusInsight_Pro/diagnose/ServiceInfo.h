@@ -113,7 +113,7 @@ public:
     int useDataKind=0;//0:使用所有数据，1：使用用户数据，2：使用servicedata
 
     QString DllPath;
-    ServiceState state;
+    ServiceState state=STOPPED;
     QList<ModelItem*> child;
     ModelItem* m_parent;
 

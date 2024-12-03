@@ -2738,7 +2738,6 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     ui->lineMask_7->setText(QString::number((wb_uint8_t)iparr[2]));
     ui->lineMask_8->setText(QString::number((wb_uint8_t)iparr[3]));
 
-    qDebug()  << "get2mask" << QString::number((wb_uint8_t)iparr[0]) + "." + QString::number((wb_uint8_t)iparr[1]) + "." + QString::number((wb_uint8_t)iparr[2]) + "."  + QString::number((wb_uint8_t)iparr[3]);
     memcpy(iparr.data(),&ip3,4);
     ui->le_TestIp1_9->setText(QString::number((wb_uint8_t)iparr[0]));
     ui->le_TestIp1_10->setText(QString::number((wb_uint8_t)iparr[1]));
@@ -2750,7 +2749,6 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     ui->lineMask_10->setText(QString::number((wb_uint8_t)iparr[1]));
     ui->lineMask_11->setText(QString::number((wb_uint8_t)iparr[2]));
     ui->lineMask_12->setText(QString::number((wb_uint8_t)iparr[3]));
-    qDebug() << "get3mask" << QString::number((wb_uint8_t)iparr[0]) + "." + QString::number((wb_uint8_t)iparr[1]) + "." + QString::number((wb_uint8_t)iparr[2]) + "."  + QString::number((wb_uint8_t)iparr[3]);
 
 
     //获取SpecifyIp,IpV4
@@ -2818,7 +2816,6 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     QStringList ips=QString(ipv6_1).split(";");
     assert(ips.size()==3);
     QStringList ipParts = ips.at(0).split(".");
-    qDebug() << "getip3Interface" << ips.at(2);
     if (ipParts.size() == 4) {
         // 填充到 4 个 label 中
         ui->lineIp->setText(ipParts[0]);
@@ -2960,8 +2957,6 @@ void DeviceConfig::configureEthSettings()
             + ui->lineMask_10->text() + "."
             + ui->lineMask_11->text() + "."
             + ui->lineMask_12->text();
-    qDebug() << "maskString2" << maskString2;
-    qDebug() << "maskString3" << maskString3;
 
     int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(),
                                  ipString.toLatin1().data(),
@@ -3008,7 +3003,6 @@ void DeviceConfig::configureEthSettings()
             + ui->lineIp_10->text() + "."
             + ui->lineIp_11->text() + "."
             + ui->lineIp_12->text();
-    qDebug() << "ip3Inter" << ipString3;
     ret=wbSetEthChnLanIpv4(rChnName.toLatin1().data(),
                            ipString.toLatin1().data(),
                            ipString2.toLatin1().data(),
@@ -3059,7 +3053,6 @@ void DeviceConfig::onFxrNumChange(int num)
 
 void DeviceConfig::onEthNumChange(int num)
 {
-    qDebug() << "eth num: "<<num;
     setRowItemCount(ui->treeWidget->topLevelItem(kEthSettings),num,"Ethernet");
 }
 
