@@ -578,15 +578,13 @@ void EcuWidget::initDevice()
 }
 
 
-//void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen)
 
 void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen,int err)
 
 {
     QByteArray byteArray{(char*)data,dataLen};
-    //sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
+    sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
     QString str(byteArray.toHex());
-    sabug<<"str:"<<str;
     emit sigGetCanData(str);
 }
 
@@ -793,7 +791,6 @@ void EcuWidget::on_comboBox_curLinPort_currentIndexChange(const QString &portNam
 
 void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portName)
 {
-
     int openCanChRet{wbOpenCanChn(portName.toLatin1().data(),1000)};
     sainfo<<"wbOpenCanChn:"<<openCanChRet;
     if(openCanChRet==SUCCESS)

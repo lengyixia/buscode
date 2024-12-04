@@ -115,8 +115,6 @@ private:
     void loadSetting();
     void saveSetting();
     void initDevice();//注册端口变化回调函数
-//   void recvDoCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen);
-//    void recvDoLinDataCallBack(wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen);
 
     void recvDoCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err);
     void recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t* data, wb_uint16_t dataLen, int error);
@@ -148,7 +146,7 @@ private:
     void on_comboBox_canFdDataLen_currentIndexChange(const QString &arg1);//设置CAN FD帧数据长度
     void setDoLinPadding(const char* chnName);//LIN数据填充
     void setDoLinStMin(const char* chnName);
-     void setSlaveNad(const char* chnName);
+    void setSlaveNad(const char* chnName);
      //ip
      QUdpSocket m_udpSocket;
      QPointer<QTcpSocket> m_tcpSocket{nullptr};

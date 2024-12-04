@@ -71,6 +71,22 @@ struct TestPresentSetting{
     bool isPositive=false;
 };
 
+struct tagCalSeedInfo
+{
+    uint32_t iSeedArrSize;
+    uint8_t seed[64];
+    uint32_t iSecurityLevel;
+    char ipVariant[128];
+    char dllPath[512];
+};
+
+struct tagCalKeyResult
+{
+    VKeyGenResultEx calRet;
+    uint32_t realkeySize;
+    uint8_t key[64];
+};
+
 namespace Ui {
 class DiagnoseWindow;
 }
@@ -108,6 +124,8 @@ public slots:
     void stopGrpService();
     bool getIsDignosing()const;
     ModelItem* getCurrRunItem()const;
+
+    bool sendSeedCakKey32(const tagCalSeedInfo& seed,tagCalKeyResult& key);
 
 signals:
     void showDiagnoseError(const QString& error);
@@ -233,6 +251,9 @@ private slots:
 
     void on_pushButton_clicked();
 
+    void buildSharedComm();
+    bool readShmKey(tagCalKeyResult& key);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -257,6 +278,8 @@ private:
     QWaitCondition diagcondition;
     QMutex mutex;
     bool isDiagnosing=false;
+
+    void * pSendSeedBuffer=nullptr;
 };
 
 #endif // DIAGNOSEWINDOW_H

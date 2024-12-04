@@ -17,6 +17,18 @@ enum ServiceState {
     STOPPED
 };
 
+enum VKeyGenResultEx
+    {
+      KGRE_Ok = 0,
+      KGRE_BufferToSmall = 1,
+      KGRE_SecurityLevelInvalid = 2,
+      KGRE_VariantInvalid = 3,
+      KGRE_UnspecifiedError = 4,
+    //mahg dingyi
+      KGRE_CalKeyByteExe32Fail = 5,
+      KGRE_OPEN_32EXEFAIL = 6
+    };
+
 struct DownloadContent {
     quint8 dataFormatIdentifier;
     quint8 addressIdentifier;
@@ -32,18 +44,6 @@ struct DIDData {
 };
 
 
-struct tagCalKeyInfo
-{
-    uint32_t iSeedArrSize;
-    uint8_t seed[1024];
-    uint32_t iSecurityLevel;
-    char ipVariant[2048];
-    char dllPath[512];
-
-    bool calRet;
-    uint32_t realkeySize;
-    uint8_t key[1024];
-};
 
 typedef QSharedPointer<DownloadContent> PDownloadContent;
 
@@ -73,17 +73,7 @@ public:
 
     //0xfd
     int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret);
-    enum VKeyGenResultEx
-        {
-          KGRE_Ok = 0,
-          KGRE_BufferToSmall = 1,
-          KGRE_SecurityLevelInvalid = 2,
-          KGRE_VariantInvalid = 3,
-          KGRE_UnspecifiedError = 4,
-        //mahg dingyi
-          KGRE_CalKeyByteExe32Fail = 5,
-          KGRE_OPEN_32EXEFAIL = 6
-        };
+
 
 
         typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,

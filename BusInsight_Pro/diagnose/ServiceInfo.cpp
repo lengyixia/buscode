@@ -12,7 +12,8 @@
 #include "qprocess.h"
 
 const int maxRecvTime =2000;
-static std::wstring CALKEY_SHARED_MEMERY_NAME(L"CalKeySharedMemory");
+
+
 ModelItem:: ModelItem(DiagnoseWindow *window):m_window(window)
 {
 
@@ -209,51 +210,7 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
 }
 
 
-bool creatHandleAndCalKey32(tagCalKeyInfo& info){
-
-    tagCalKeyInfo* mem=nullptr;
-
-    HANDLE hMap = ::OpenFileMapping(FILE_MAP_ALL_ACCESS, 0, (LPCWSTR)CALKEY_SHARED_MEMERY_NAME.c_str());
-    if(hMap==nullptr)
-    {
-        hMap = ::CreateFileMapping(INVALID_HANDLE_VALUE,
-                                   NULL,
-                                   PAGE_READWRITE,
-                                   0,
-                                   sizeof(tagCalKeyInfo),
-                                   CALKEY_SHARED_MEMERY_NAME.c_str());
-    }
-    if(hMap==nullptr)
-    {
-       return false;
-    }
-    //将该内存空间映射到进程的地址空间中
-    void* pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, 0, 0, 0);
-
-    if(pMemBuffer)
-    {
-        //向共享内存中写入数据
-        mem=static_cast<tagCalKeyInfo*>(pMemBuffer);
-        memcpy(mem,&info,sizeof(info));
-    }
-    else
-        return false;
-
-    QProcess proces;
-    proces.setProgram(qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe");
-    QStringList list;
-    proces.setArguments(list);
-    proces.start();
-    proces.waitForFinished(3000);
-
-    memcpy(&info,mem,sizeof(tagCalKeyInfo));
-
-    UnmapViewOfFile(pMemBuffer);
-    CloseHandle(hMap);
-    return true;
-}
-
-ModelItem::VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
+VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
 {
     QString funName("GenerateKeyEx");
     dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
@@ -261,18 +218,23 @@ ModelItem::VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
 
     if(!func.adress())
     {
-        tagCalKeyInfo info;
-        memset(&info,0,sizeof(tagCalKeyInfo));
+        tagCalSeedInfo info;
+        memset(&info,0,sizeof(tagCalSeedInfo));
         info.iSeedArrSize=seed.size();
         memcpy(info.seed,seed.data(),seed.size());
         info.iSecurityLevel=accessType;
         strcpy(info.dllPath,DllPath.toLatin1().data());
-        if(creatHandleAndCalKey32(info))
+
+        tagCalKeyResult key;
+        if(m_window->sendSeedCakKey32(info,key))
         {
-            if(info.calRet)
+            qDebug()<<"cal ret:"<<key.calRet;
+            qDebug()<<"key:"<<QByteArray((char*)key.key,10).toHex(' ');
+            if(key.calRet==KGRE_Ok)
             {
+
                 key_0XFC.clear();
-                key_0XFC.append((char*)info.key,info.realkeySize);
+                key_0XFC.append((char*)key.key,key.realkeySize);
                 return KGRE_Ok;
             }
             else
