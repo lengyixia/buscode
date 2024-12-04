@@ -12,6 +12,7 @@
 #include "qprocess.h"
 
 const int maxRecvTime =2000;
+static std::wstring CALKEY_SHARED_MEMERY_NAME(L"CalKeySharedMemory");
 ModelItem:: ModelItem(DiagnoseWindow *window):m_window(window)
 {
 
@@ -205,6 +206,97 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
         }
     }
     return 0;
+}
+
+
+bool creatHandleAndCalKey32(tagCalKeyInfo& info){
+
+    tagCalKeyInfo* mem=nullptr;
+
+    HANDLE hMap = ::OpenFileMapping(FILE_MAP_ALL_ACCESS, 0, (LPCWSTR)CALKEY_SHARED_MEMERY_NAME.c_str());
+    if(hMap==nullptr)
+    {
+        hMap = ::CreateFileMapping(INVALID_HANDLE_VALUE,
+                                   NULL,
+                                   PAGE_READWRITE,
+                                   0,
+                                   sizeof(tagCalKeyInfo),
+                                   CALKEY_SHARED_MEMERY_NAME.c_str());
+    }
+    qDebug()<<"CreateFileMapping"<<hMap;
+    if(hMap==nullptr)
+    {
+       return false;
+    }
+    //将该内存空间映射到进程的地址空间中
+    void* pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+
+    qDebug()<<"pMemBuffer"<<pMemBuffer;
+    if(pMemBuffer)
+    {
+        //向共享内存中写入数据
+        mem=static_cast<tagCalKeyInfo*>(pMemBuffer);
+        memcpy(mem,&info,sizeof(info));
+        qDebug()<<"memcpy(mem,&info,sizeof(info));"<<mem->key;
+    }
+    else
+        return false;
+
+    QProcess proces;
+    proces.setProgram(qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe");
+    qDebug()<<qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe";
+    QStringList list;
+    proces.setArguments(list);
+    proces.start();
+    proces.waitForFinished(3000);
+
+    memcpy(&info,mem,sizeof(tagCalKeyInfo));
+
+    qDebug()<<"mem->seed"<<mem->seed;
+    qDebug()<<"mem->key"<<mem->key;
+    UnmapViewOfFile(pMemBuffer);
+    CloseHandle(hMap);
+    return true;
+}
+
+ModelItem::VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
+{
+    QString funName("GenerateKeyEx");
+    dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
+    func.resolveFunction();
+
+    if(!func.adress())
+    {
+        qDebug()<<"unc.adress()";
+        tagCalKeyInfo info;
+        memset(&info,0,sizeof(tagCalKeyInfo));
+        info.iSeedArrSize=seed.size();
+        memcpy(info.seed,seed.data(),seed.size());
+        info.iSecurityLevel=accessType;
+        strcpy(info.dllPath,DllPath.toLatin1().data());
+        qDebug()<<"info.key1"<<info.key;
+        if(creatHandleAndCalKey32(info))
+        {
+            qDebug()<<"info.key"<<info.key;
+            qDebug()<<"info.seed"<<info.seed;
+            if(info.calRet)
+            {
+                key_0XFC.clear();
+                key_0XFC.append((char*)info.key,info.realkeySize);
+                return KGRE_Ok;
+            }
+            else
+                return KGRE_CalKeyByteExe32Fail;
+        }
+        return KGRE_OPEN_32EXEFAIL;
+    }
+
+    QByteArray keyData(seed.size(), 0); //assume the size of the key equals size of seed
+    unsigned int oActualKeyArraySize = 0;
+    VKeyGenResultEx ret = func(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),accessType,nullptr, (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+    key_0XFC.clear();
+    key_0XFC.append(keyData);
+    return ret;
 }
 
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
