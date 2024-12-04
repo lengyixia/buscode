@@ -49,14 +49,23 @@ Service_FC::Service_FC(ModelItem *item, QWidget *parent)
     }
     QByteArray arr;
     char ch=ui->cmbAccessTypeReqSeed0xFC->currentIndex()+1;
-    item->key_0XFC.clear();
+
     ui->leDataRecord0xFC->setText(item->dataRecord);
-    ui->cmbAccessTypeReqSeed0xFC->setCurrentIndex(item->accessType-1);
-    ui->cmbLoadKeyBy0xFC->setCurrentIndex(item->isManual==true?0:1);
+    if(item->isManual)
+    {
+        ui->cmbLoadKeyBy0xFC->setCurrentIndex(0);
+        ui->stkWidget0xFC->setCurrentIndex(0);
+        ui->leKey0xFC->setText(QString::fromLatin1(item->key_0XFC.toHex(), item->key_0XFC.toHex().size()));
+    }
+    else
+    {
+        ui->cmbLoadKeyBy0xFC->setCurrentIndex(1);
+        ui->stkWidget0xFC->setCurrentIndex(1);
+        ui->leScriptFileName0xFC->setText(item->DllPath);
+    }
+    ui->ckSuppressPosRes0xFC->setChecked(item->noResponse);
     arr.append(ch);
     setServiceData(arr);
-    ui->cmbLoadKeyBy0xFC->setCurrentIndex(0);
-    ui->stkWidget0xFC->setCurrentIndex(0);
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);
     connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
@@ -115,6 +124,7 @@ void Service_FC::on_cmbLoadKeyBy0xFC_currentIndexChanged(int index)
     else
     {
         item->key_0XFC.clear();
+        ui->leScriptFileName0xFC->setText(item->DllPath);
     }
 }
 

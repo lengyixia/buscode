@@ -6,6 +6,7 @@
 #include <QTextBlock>
 #include "dealDllFile/std_dllapi.h"
 #include <QDebug>
+#include <QMessageBox>
 #include <windows.h>
 
 
@@ -74,14 +75,12 @@ public:
     //0xfd
     int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret);
 
+    typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
+    const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
 
+    VKeyGenResultEx getKeyByDLL(const QByteArray& seed);
 
-        typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
-        const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
-
-        VKeyGenResultEx getKeyByDLL(const QByteArray &seed);
-
-        void updateUserData(bool isRequestSeed);
+    void updateUserData(bool isRequestSeed);
 
     //basic
     QString Name;
