@@ -1485,8 +1485,10 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
          break;
        }
       }
+      qDebug()<<"key.calRet"<<key.calRet;
+      qDebug()<<"key.realkeySize"<<key.realkeySize;
       qDebug()<<"read key ret:"<<ret;
-      qDebug()<<key.realkeySize<<key.calRet;
+      qDebug()<<key.realkeySize<<key.calRet<<QByteArray((char*)key.key,64).toHex(' ');
       tagCalSeedInfo* info=static_cast<tagCalSeedInfo*>(pSendSeedBuffer);
 
       info->iSeedArrSize=0xffff;//通知子进程已经获取到key了，可以结束了

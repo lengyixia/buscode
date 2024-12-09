@@ -216,20 +216,25 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
     dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
     func.resolveFunction();
 
+    QByteArray variant=QByteArray::fromHex("3C8FECA1B9C69ABB2D6D778FCBF1F679");
     if(!func.adress())
     {
         tagCalSeedInfo info;
+
         memset(&info,0,sizeof(tagCalSeedInfo));
         info.iSeedArrSize=seed.size();
         memcpy(info.seed,seed.data(),seed.size());
+        memcpy(info.ipVariant,variant.data(),variant.size());
+        qDebug()<<"seed.size()"<<seed.size();
         info.iSecurityLevel=accessType;
+        qDebug()<<"accessType"<<accessType;
         strcpy(info.dllPath,DllPath.toLatin1().data());
 
         tagCalKeyResult key;
         if(m_window->sendSeedCakKey32(info,key))
         {
             qDebug()<<"cal ret:"<<key.calRet;
-            qDebug()<<"key:"<<QByteArray((char*)key.key,10).toHex(' ');
+            qDebug()<<"key:"<<QByteArray((char*)key.key,key.realkeySize).toHex(' ');
             if(key.calRet==KGRE_Ok)
             {
 
@@ -243,9 +248,10 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
         return KGRE_OPEN_32EXEFAIL;
     }
 
-    QByteArray keyData(seed.size(), 0); //assume the size of the key equals size of seed
+    QByteArray keyData(64, 0); //assume the size of the key equals size of seed
     unsigned int oActualKeyArraySize = 0;
-    VKeyGenResultEx ret = func(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),accessType,nullptr, (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+    VKeyGenResultEx ret = func(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),accessType,variant.data(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+    keyData=keyData.left(oActualKeyArraySize);
     key_0XFC.clear();
     key_0XFC.append(keyData);
     return ret;
@@ -710,7 +716,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
             ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
             if(ret)
             {
-                qDebug()<<__LINE__;
+                return;
             }
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -719,6 +725,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
             QByteArray seed=QByteArray::fromRawData(reinterpret_cast<const char*>(response),respSz);
+            seed=seed.right(seed.size() - 2);
+            qDebug()<<"seed.size()"<<seed.size();
             if(!isManual)
             {
                 ret = getKeyByDLL(seed);

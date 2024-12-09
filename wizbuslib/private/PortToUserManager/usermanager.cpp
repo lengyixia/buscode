@@ -752,6 +752,8 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, s
     {
         std::shared_lock<std::shared_mutex> lock(portMutex);
         p=userPortMap[port].second;
+        if(!p)
+            return PORT_NOT_OPEN;
     }
     p->packDataFrame(msg,ret);
     return SUCCESS;
