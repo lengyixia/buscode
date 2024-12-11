@@ -6,13 +6,18 @@
 #include <log.h>
 #include <string.h>
 #include <tchar.h>
+#include <locale>
+#include <codecvt>
+#include "utils.h"
+#include <sstream>
+#include <iostream>
+#include <cstdlib>
+#include <iomanip>
 
 using namespace std;
 
 #define LOG_FILE_SIZE       (64*1024*1024)
 #define LOG_FILE_NUMBER     16
-std::wstring CALKEY_SHARED_MEMERY_Seed(L"Local\\CalKeySharedMemorySeed");
-std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
 
 enum VKeyGenResultEx
     {
@@ -69,7 +74,7 @@ void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
         dllFunc func(info->dllPath,funcName);
         func.resolveFunction();
         if(func.adress()){
-            uint8_t result = func(info->seed,(const uint8_t*)info->ipVariant,
+            func(info->seed,(const uint8_t*)info->ipVariant,
                                        key.key,(uint8_t)info->iSeedArrSize);
             key.calRet=KGRE_Ok;
             key.realkeySize=info->iSeedArrSize;
@@ -85,38 +90,50 @@ void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
                  spdlog::to_hex(key.key,key.key+key.realkeySize));
 }
 
-bool readFromShm(tagCalSeedInfo& seed)
+string WCharToMByte(LPCWSTR lpcwszStr)
 {
-    HANDLE hMap = ::OpenFileMapping(FILE_MAP_ALL_ACCESS, 0, CALKEY_SHARED_MEMERY_Seed.c_str());
-    if(nullptr==hMap)
+    string str;
+    DWORD dwMinSize = 0;
+    LPSTR lpszStr = NULL;
+    dwMinSize = WideCharToMultiByte(CP_OEMCP, NULL, lpcwszStr, -1, NULL, 0, NULL, FALSE);
+    if (0 == dwMinSize)
     {
-        std::cout<<"last 1 error:"<<GetLastError();
-        SPDLOG_DEBUG("Cal key fail,Open seed mapping fail!");
-        return false;
+        return FALSE;
     }
-    void* pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
+    lpszStr = new char[dwMinSize];
+    WideCharToMultiByte(CP_OEMCP, NULL, lpcwszStr, -1, lpszStr, dwMinSize, NULL, FALSE);
+    str = lpszStr;
+    delete[] lpszStr;
+    return str;
+}
 
-    if(pMemBuffer)
+
+bool readFromArgv(tagCalSeedInfo& seed)
+{
+    LPWSTR *szArgList;
+    int argCount;
+
+    szArgList = CommandLineToArgvW(GetCommandLine(), &argCount);
+    if (szArgList == NULL)
     {
-        //从共享内存中读数据
-        tagCalSeedInfo *mem=(tagCalSeedInfo*)pMemBuffer;
-        memcpy(&seed,mem,sizeof(tagCalSeedInfo));
-        UnmapViewOfFile(pMemBuffer);
-        CloseHandle(hMap);
-        return true;
-    }
-    else
-    {
-        std::cout<<"map 1 error:"<<GetLastError();
-        SPDLOG_DEBUG("Cal key fail,mapping file fail!");
-        CloseHandle(hMap);
+        SPDLOG_DEBUG("Read data from command line error");
         return false;
     }
+    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+    for(int i = 0; i < argCount; i++)
+    {
+        SPDLOG_DEBUG("Command Line{} Data:{}",i,converter.to_bytes(std::wstring(szArgList[i])));
+    }
+    auto str=converter.to_bytes(std::wstring(szArgList[0]));
+    std::vector<uint8_t> vec=sapa::utils::hexString2Vector(str);
+    memcpy(&seed,vec.data(),sizeof(tagCalSeedInfo));
+    LocalFree(szArgList);
+    return true;
 }
 bool readInfoFromShanmAndCalKey(tagCalKeyResult& key)
 {
     tagCalSeedInfo seed;
-    if(!readFromShm(seed))
+    if(!readFromArgv(seed))
     {
         key.calRet=KGRE_GET_SEED_FROM_MAP_FAIL;
         return false;
@@ -127,38 +144,11 @@ bool readInfoFromShanmAndCalKey(tagCalKeyResult& key)
 
 void sendKey(const tagCalKeyResult& key)
 {
-    HANDLE hMap = ::OpenFileMapping(PAGE_READWRITE, 0, (LPCWSTR)CALKEY_SHARED_MEMERY_Key.c_str());
-    if(hMap==nullptr)
-    {
-        hMap = ::CreateFileMapping(INVALID_HANDLE_VALUE,
-                                   NULL,
-                                   PAGE_READWRITE,
-                                   false,
-                                   sizeof(tagCalKeyResult),
-                                   CALKEY_SHARED_MEMERY_Key.c_str());
-    }
-    void* pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_WRITE, 0, 0, 0);
-    if(pMemBuffer)
-    {
-        memcpy(pMemBuffer,&key,sizeof(key));
-
-        tagCalSeedInfo seed;
-        bool ret=false;
-
-        do{
-           ret=readFromShm(seed);
-        }while(ret&&(seed.iSeedArrSize!=0xffff));
-
-        UnmapViewOfFile(pMemBuffer);
-        CloseHandle(hMap);
-        return;
-    }
-    else
-    {
-      std::cout<<"map 2 error:"<<GetLastError();
-      CloseHandle(hMap);
-      return;
-    }
+  std::vector<uint8_t> data((uint8_t*)&key,(uint8_t*)&key+sizeof(tagCalKeyResult));
+  std::stringstream ss;
+  for(size_t i=0;i<data.size();i++)
+        ss<<std::hex<<std::setfill('0')<<std::setw(2)<<(unsigned int)(unsigned char)data.at(i);
+  std::cout<<ss.str()<<std::endl;
 }
 
 static std::wstring getLogFilePath()

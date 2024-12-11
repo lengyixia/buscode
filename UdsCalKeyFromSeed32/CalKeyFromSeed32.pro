@@ -4,11 +4,13 @@ CONFIG -= app_bundle
 CONFIG -= qt
 
 SOURCES += \
-        main.cpp
+        main.cpp \
+        utils.cpp
 
 HEADERS += \
     std_dllapi.h \
-    log.h
+    log.h \
+    utils.h
 
 include($$PWD/../common.pri)
 

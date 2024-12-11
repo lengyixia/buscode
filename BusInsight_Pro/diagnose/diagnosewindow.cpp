@@ -45,11 +45,9 @@
 #include "mainwindow.h"
 
 #include "utils.h"
-#include <QElapsedTimer>
+#include <QEventLoop>
 
-std::wstring CALKEY_SHARED_MEMERY_Seed(L"Local\\CalKeySharedMemorySeed");
 std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
-
 
 template<typename T>
 ServiceBase* makeServiceWidget(ModelItem* item,QWidget* parent)
@@ -172,7 +170,6 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->cmbSubFunction0x3E_Cyclic->setCurrentIndex(presentSetting.subFunction);
     ui->ckSuppressPosRes0x3E_Cyclic->setChecked(presentSetting.isPositive);
 
-    buildSharedComm();
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg,DiagnoseWindow* window){
@@ -396,7 +393,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->cmbSubFunction0x3E_Cyclic->setCurrentIndex(presentSetting.subFunction);
     ui->ckSuppressPosRes0x3E_Cyclic->setChecked(presentSetting.isPositive);
 
-    buildSharedComm();
 }
 
 DiagnoseWindow::~DiagnoseWindow()
@@ -1356,60 +1352,6 @@ void DiagnoseWindow::on_pushButton_clicked()
     traceModel->clearData();
 }
 
-void DiagnoseWindow::buildSharedComm()
-{
-    //seed
-    HANDLE hMap = ::OpenFileMapping(PAGE_READWRITE, 0, (LPCWSTR)CALKEY_SHARED_MEMERY_Seed.c_str());
-    if(hMap==nullptr)
-    {
-        hMap = ::CreateFileMapping(INVALID_HANDLE_VALUE,
-                                   NULL,
-                                   PAGE_READWRITE,
-                                   false,
-                                   sizeof(tagCalSeedInfo),
-                                   CALKEY_SHARED_MEMERY_Seed.c_str());
-    }
-    if(!hMap)
-    {
-        qDebug()<<"Open Map 1 error";
-        return;
-    }
-    //将该内存空间映射到进程的地址空间中
-    pSendSeedBuffer = ::MapViewOfFile(hMap, FILE_MAP_WRITE, 0, 0, 0);
-    if(!pSendSeedBuffer)
-    {
-
-        qDebug()<<"Mapview File 1 Error!";
-        return;
-    }
-    qDebug()<<"Creat Map1 success!";
-}
-
-bool DiagnoseWindow::readShmKey(tagCalKeyResult &key)
-{
-    HANDLE hMap = ::OpenFileMapping(FILE_MAP_ALL_ACCESS, 0, CALKEY_SHARED_MEMERY_Key.c_str());
-    if(nullptr==hMap)
-    {
-        return false;
-    }
-    void* pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
-
-    if(pMemBuffer)
-    {
-        //从共享内存中读数据
-        tagCalKeyResult *mem=(tagCalKeyResult*)pMemBuffer;
-        memcpy(&key,mem,sizeof(tagCalKeyResult));
-        UnmapViewOfFile(pMemBuffer);
-        CloseHandle(hMap);
-        return true;
-    }
-    else
-    {
-      CloseHandle(hMap);
-      return false;
-    }
-}
-
 void DiagnoseWindow::runInThread(ModelItem* modelItem)
 {
     if(isDiagnosing)
@@ -1467,31 +1409,31 @@ ModelItem* DiagnoseWindow::getCurrRunItem()const
 
 bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &key)
 {
-    if(!pSendSeedBuffer)
-        return false;
-      memcpy(pSendSeedBuffer,&seed,sizeof(tagCalSeedInfo));
       QProcess process;
       QString exePath=qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe";
-      qDebug()<<"exepath:"<<exePath;
-      process.start(exePath, QStringList()<<"");
-      QElapsedTimer time;
-      time.start();
-      bool ret=true;
-      while(!readShmKey(key))
-      {
-       if(time.elapsed()>3000)
-       {
-         ret=false;
-         break;
-       }
-      }
+      QByteArray arr=QByteArray::fromRawData((char*)&seed,sizeof(tagCalSeedInfo));
+      QString hexArr=arr.toHex();      
+      QEventLoop loop;
+      QTimer checkTime;
+      checkTime.setInterval(3000);
+      bool ret=false;
+      connect(&checkTime,&QTimer::timeout,&loop,&QEventLoop::quit);
+      connect(&process,&QProcess::started,&checkTime,QOverload<>::of(&QTimer::start));
+      connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
+         QByteArray keyarr= process.readAllStandardOutput();
+         QByteArray keydata=QByteArray::fromHex(keyarr);
+         memcpy(&key,keydata,sizeof(tagCalKeyResult));
+         checkTime.stop();
+         ret=true;
+         loop.quit();
+      });
+      connect(&process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),&loop,&QEventLoop::quit);
+      process.start(exePath, QStringList()<<hexArr);
+      loop.exec();
       qDebug()<<"key.calRet"<<key.calRet;
       qDebug()<<"key.realkeySize"<<key.realkeySize;
       qDebug()<<"read key ret:"<<ret;
       qDebug()<<key.realkeySize<<key.calRet<<QByteArray((char*)key.key,64).toHex(' ');
-      tagCalSeedInfo* info=static_cast<tagCalSeedInfo*>(pSendSeedBuffer);
-
-      info->iSeedArrSize=0xffff;//通知子进程已经获取到key了，可以结束了
       process.waitForFinished(500);
       return ret;
 }

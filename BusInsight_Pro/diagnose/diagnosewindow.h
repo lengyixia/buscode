@@ -251,9 +251,6 @@ private slots:
 
     void on_pushButton_clicked();
 
-    void buildSharedComm();
-    bool readShmKey(tagCalKeyResult& key);
-
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -279,7 +276,6 @@ private:
     QMutex mutex;
     bool isDiagnosing=false;
 
-    void * pSendSeedBuffer=nullptr;
 };
 
 #endif // DIAGNOSEWINDOW_H

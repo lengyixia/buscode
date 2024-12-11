@@ -10,6 +10,7 @@
 #include "icommunication.h"
 #include "factoryglobal.h"
 #include "binlog.h"
+#include "processmanager.h"
 
 //#define API_DEBUG
 using namespace wizbus;
@@ -101,13 +102,20 @@ int wbClearRecvQueue(const wb_int8_t *portname)
     return Usermanager->clearRxMessageBuffer(port,NOT_CERTAIN);
 }
 
-int wbLibInit()
+int wbLibInit(const char* ienginePath)
 {
+  int reslut=SUCCESS;
+  if(ienginePath)
+  {
+      bool ret=launch_iEngine(ienginePath);
+      if(!ret)
+         reslut=LAUCH_IENGINE_FAIL;
+  }
   if(!Usermanager)
         Usermanager=std::make_shared<UserManager>();
   if(!CommInstance)
     CommInstance=std::make_shared<ICommunication>(Usermanager.get());
-  return SUCCESS;
+  return reslut;
 }
 
 int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint16_t *realReadNum, wb_uint32_t maxWaitTime)
