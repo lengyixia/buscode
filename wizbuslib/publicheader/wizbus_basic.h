@@ -22,7 +22,7 @@ extern "C" {
  * \param none.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbLibInit();
+WB_SHARED_EXPORT int    wbLibInit(const char* ienginePath=nullptr);
 
 /*!
  *  Call this function before the end of the program running to clear the connection and end the background thread.

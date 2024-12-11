@@ -215,6 +215,7 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
 VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey)
 {
     QByteArrayList infoList=userDefineData2.split(';');
+    qDebug()<<"infoList"<<infoList;
     uint accType=infoList[0].toUInt();
     QString funName("GenerateKeyEx");
     dllFunc func(infoList[4].data(),funName.toLatin1().data());
@@ -237,10 +238,12 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
         strcpy(info.dllPath,infoList[4].data());
 
         tagCalKeyResult key;
+        qDebug()<<"info.iSecurityLevel"<<info.iSecurityLevel;
         if(m_window->sendSeedCakKey32(info,key))
         {
             if(key.calRet==KGRE_Ok)
             {
+                qDebug()<<"key"<<key.key;
                 retKey.clear();
                 retKey.append((char*)key.key,key.realkeySize);
                 return KGRE_Ok;

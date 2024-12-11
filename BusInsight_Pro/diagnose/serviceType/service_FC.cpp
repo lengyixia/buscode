@@ -50,7 +50,6 @@ Service_FC::Service_FC(ModelItem *item, QWidget *parent)
         }
     }
 
-
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);
     connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
