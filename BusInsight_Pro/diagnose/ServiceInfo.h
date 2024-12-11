@@ -78,9 +78,9 @@ public:
     typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
     const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
 
-    VKeyGenResultEx getKeyByDLL(const QByteArray& seed);
+    VKeyGenResultEx getKeyByDLL(const QByteArray& seed,QByteArray& key);
 
-    void updateUserData(bool isRequestSeed);
+    void updateUserData(bool isRequestSeed,QByteArray key=QByteArray());
 
     //basic
     QString Name;
@@ -120,14 +120,6 @@ public:
 
     //fb数据
     QList<DIDData> m_didList;
-
-    //fc数据
-    //fc数据
-    QByteArray seed_OxFC;
-    QByteArray key_0XFC;
-    bool isManual=true;
-    quint8 accessType;
-    QByteArray dataRecord;
 
 };
 #endif // SERVICEINFO_H

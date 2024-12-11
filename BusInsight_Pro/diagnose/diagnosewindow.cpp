@@ -405,6 +405,11 @@ DiagnoseWindow::~DiagnoseWindow()
     /// @brief:在m_doip 的析构函数中有发送信号让更新界面，所以这里不能用deleteLater
     /// 会导致更新界面在ui被删除后调用
 //    m_doip->deleteLater();
+    if(pSendSeedBuffer)
+    {
+        UnmapViewOfFile(pSendSeedBuffer);
+        CloseHandle(seedMap);
+    }
     //改为
     delete m_doip;
     delete ui;
@@ -1359,23 +1364,23 @@ void DiagnoseWindow::on_pushButton_clicked()
 void DiagnoseWindow::buildSharedComm()
 {
     //seed
-    HANDLE hMap = ::OpenFileMapping(PAGE_READWRITE, 0, (LPCWSTR)CALKEY_SHARED_MEMERY_Seed.c_str());
-    if(hMap==nullptr)
+    seedMap = ::OpenFileMapping(PAGE_READWRITE, 0, (LPCWSTR)CALKEY_SHARED_MEMERY_Seed.c_str());
+    if(seedMap==nullptr)
     {
-        hMap = ::CreateFileMapping(INVALID_HANDLE_VALUE,
+        seedMap = ::CreateFileMapping(INVALID_HANDLE_VALUE,
                                    NULL,
                                    PAGE_READWRITE,
                                    false,
                                    sizeof(tagCalSeedInfo),
                                    CALKEY_SHARED_MEMERY_Seed.c_str());
     }
-    if(!hMap)
+    if(!seedMap)
     {
         qDebug()<<"Open Map 1 error";
         return;
     }
     //将该内存空间映射到进程的地址空间中
-    pSendSeedBuffer = ::MapViewOfFile(hMap, FILE_MAP_WRITE, 0, 0, 0);
+    pSendSeedBuffer = ::MapViewOfFile(seedMap, FILE_MAP_WRITE, 0, 0, 0);
     if(!pSendSeedBuffer)
     {
 
@@ -1485,8 +1490,6 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
          break;
        }
       }
-      qDebug()<<"read key ret:"<<ret;
-      qDebug()<<key.realkeySize<<key.calRet;
       tagCalSeedInfo* info=static_cast<tagCalSeedInfo*>(pSendSeedBuffer);
 
       info->iSeedArrSize=0xffff;//通知子进程已经获取到key了，可以结束了
