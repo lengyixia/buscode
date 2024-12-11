@@ -7,6 +7,7 @@
 #include "udstracemodel.h"
 #include "xmodule.h"
 #include "prot_iso13400.h"
+#include "dydoip.h"
 #include <QMutex>
 #include <QWaitCondition>
 
@@ -239,7 +240,7 @@ private slots:
 
     void on_multicast_toggled(bool checked);
 
-    void recvDoipData(NetworkNotification_t msg);
+    void recvDoipData(AckNolegeType msg);
 
     void on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked);
 
@@ -281,6 +282,7 @@ private:
 
     void * pSendSeedBuffer=nullptr;
     HANDLE seedMap=nullptr;
+    Instance* ins;
 };
 
 #endif // DIAGNOSEWINDOW_H

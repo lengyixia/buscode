@@ -91,15 +91,15 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             break;
         case 0x3e:
         case 0x85:
-        case 0x19:  
+        case 0x19:
             serviceData=QByteArrayLiteral("\x00");
             break;
         case 0x14:
             serviceData=QByteArrayLiteral("\x00\x00\x00");
             useDataKind=2;
-            break;       
+            break;
         case 0x22:
-        case 0x3d: 
+        case 0x3d:
             serviceData=QByteArrayLiteral("");
             break;
         case 0xFF: //此4个可能不需要发id，只发用户数据
@@ -858,11 +858,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
     case 2: //DOIP
     {
         QByteArray data=getTxData();
-        int ret=m_window->sendDoipData(data);
-        if(ret)
-            return;
-        if(noResponse)
-            return;
+        int ret;
         QMetaObject::invokeMethod(m_window,"sendDoipData",
                                   Q_RETURN_ARG(int,ret),
                                   Q_ARG(const QByteArray&,data));
