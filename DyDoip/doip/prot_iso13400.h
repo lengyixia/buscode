@@ -57,6 +57,19 @@ typedef struct
   ByteArray data;
 }RepsonseData;
 
+struct VihecleInfo
+{
+    string vehicleName;
+    ByteArray m_VIN;
+    ByteArray m_EID;
+    ByteArray m_GID;
+    ByteArray m_logicAddress;
+    ByteArray furtherInfo;
+    string udpdetectedAddr;
+    int udpDetectedPort=13400;
+    UINT16 m_sourceAddress = 0x0e80;
+    UINT16 m_targetAddress = 0x104f;
+};
 
 
 class DoIPClient
@@ -77,14 +90,11 @@ public:
     int sendTcpData(const ByteArray &data);
     int sendUdpData(const ByteArray &data);
 
-    ByteArray getVIN() const;
-    ByteArray getEID() const;
-    ByteArray getGID() const;
     ByteArray getLogicAddress() const;
 
     void closeConnection();
     void setUdpWorkMode(int mode,const std::string& addr,int port);
-    int getVehicleInfo(VehicleInfo* info);
+    int getVehicleInfo(VehicleInfo* info,int number,int* realNumber);
     int sendDoipdataWaitResp(const ByteArray& req, int& ackType, int& ackCode, ByteArray& response);
 
     int RoutingActivationRequest();
@@ -108,17 +118,12 @@ private:
     SOCKET m_udpSocket = INVALID_SOCKET;
     SOCKET m_tcpSocket = INVALID_SOCKET;
 
-
+    std::vector<VihecleInfo> vihecleInfos;
     std::thread ReadDataThread;
     UINT16 m_sourceAddress = 0x0e80;
     UINT16 m_targetAddress = 0x104f;
     UINT16 m_payLoadType = 0;
     UINT32 m_payLoadLen = 0;
-
-    ByteArray m_VIN;
-    ByteArray m_logicAddress;
-    ByteArray m_EID;
-    ByteArray m_GID;
 
     /// @date: 2022.11.30 change by mahg
     /// @brief:add manuset Remote Ip addr
@@ -136,7 +141,6 @@ private:
     string udpdetectAddr;
     int udpDetectPort=13400;
 
-    bool isVehicleDetectd=false;
     ByteArray udpRecvBuffer;
     ByteArray tcpRecvBuffer;
     bool m_isIpv6=false;
@@ -159,7 +163,6 @@ private:
 
     bool connectToDevice(SOCKADDR *serverAddr, size_t addrSize, bool blockConnect);
     mutex diagnoseMutex;
-
     mutex writeMutex;
 
 };

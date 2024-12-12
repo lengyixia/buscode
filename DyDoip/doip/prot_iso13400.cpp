@@ -464,23 +464,24 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         // further action required: No further action required 0x00
         // Length CHECK TODO
         if (payloadData.size() < VINLength) return;
-        m_VIN = ByteArray(payloadData.begin()+VINIndex, payloadData.begin()+VINIndex+VINLength);
+        VihecleInfo vihecle;
+       vihecle.m_VIN = ByteArray(payloadData.begin()+VINIndex, payloadData.begin()+VINIndex+VINLength);
 
         if (payloadData.size() < LOGICAddressIndex + LOGICAddressLength) return;
-        m_logicAddress = ByteArray(payloadData.begin()+LOGICAddressIndex, payloadData.begin()+LOGICAddressIndex+LOGICAddressLength);
+        vihecle.m_logicAddress = ByteArray(payloadData.begin()+LOGICAddressIndex, payloadData.begin()+LOGICAddressIndex+LOGICAddressLength);
 
         m_targetAddress = 0;
-        m_targetAddress |= m_logicAddress.at(1) << 0;
-        m_targetAddress |= m_logicAddress.at(0) << 8;
+        vihecle.m_targetAddress |= vihecle.m_logicAddress.at(1) << 0;
+        vihecle.m_targetAddress |= vihecle.m_logicAddress.at(0) << 8;
 
         if (payloadData.size() < EIDIndex + EIDLength) return;
-        m_EID = ByteArray(payloadData.begin()+EIDIndex, payloadData.begin()+EIDIndex+EIDLength);
+        vihecle.m_EID = ByteArray(payloadData.begin()+EIDIndex, payloadData.begin()+EIDIndex+EIDLength);
 
         if (payloadData.size() < GIDIndex + GIDLength) return;
-        m_GID = ByteArray(payloadData.begin()+GIDIndex, payloadData.begin()+GIDIndex+GIDLength);
+        vihecle.m_GID = ByteArray(payloadData.begin()+GIDIndex, payloadData.begin()+GIDIndex+GIDLength);
 
         if (payloadData.size() < FutureActionIndex + FutureActionLength) return;
-        ByteArray furthureAction = ByteArray(payloadData.begin()+FutureActionIndex, payloadData.begin()+FutureActionIndex+FutureActionLength);
+        vihecle.furtherInfo = ByteArray(payloadData.begin()+FutureActionIndex, payloadData.begin()+FutureActionIndex+FutureActionLength);
 
     }
         break;
@@ -558,7 +559,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 int DoIPClient::tryReadyForDiagnose()
 {
     if(isDiagnosticReady)
-        return SUCCESS;
+        return DOIP_SUCCESS;
     if(!isTcpConnect)
     {
         if(!buildTcpSocket())
@@ -573,7 +574,7 @@ int DoIPClient::writeTcpData(const ByteArray &data)
     if(ret==SOCKET_ERROR)
         return WriteDataFail;
     coutVectorData(data,"write data success:");
-    return SUCCESS;
+    return DOIP_SUCCESS;
 }
 
 int DoIPClient::writeUdpData(const ByteArray &data)
@@ -710,25 +711,6 @@ UINT16 DoIPClient::getSourceAddress() const
     return m_sourceAddress;
 }
 
-ByteArray DoIPClient::getGID() const
-{
-    return m_GID;
-}
-
-ByteArray DoIPClient::getEID() const
-{
-    return m_EID;
-}
-
-ByteArray DoIPClient::getLogicAddress() const
-{
-    return m_logicAddress;
-}
-
-ByteArray DoIPClient::getVIN() const
-{
-    return m_VIN;
-}
 
 void DoIPClient::closeConnection()
 {
@@ -744,16 +726,39 @@ void DoIPClient::setUdpWorkMode(int mode, const std::string &addr, int port)
     udpDetectPort=port;
 }
 
-int DoIPClient::getVehicleInfo(VehicleInfo *info)
+int DoIPClient::getVehicleInfo(VehicleInfo *info,int number,int* realNumber)
 {
-    if(!isVehicleDetectd)
-        return -1;
-    strcpy(info->VIN,m_VIN.data());
-    strcpy(info->EID,m_EID.data());
-    strcpy(info->GID,m_GID.data());
-    strcpy(info->ecuIpAddr,udpdetectAddr.c_str());
-    info->ecuPort=udpDetectPort;
-    return 0;
+    if(vihecleInfos.empty())
+    {
+        *realNumber=0;
+        return 0;
+    }
+    if(vihecleInfos.size()>number)
+    {
+      *realNumber= vihecleInfos.size();
+      for(int i=0;i<number;i++)
+      {
+          strcpy(info[i].VIN,vihecleInfos.at(i).m_VIN.data());
+          strcpy(info[i].EID,vihecleInfos.at(i).m_EID.data());
+          strcpy(info[i].GID,vihecleInfos.at(i).m_GID.data());
+          strcpy(info[i].ecuIpAddr,vihecleInfos.at(i).udpdetectedAddr.c_str());
+          info[i].ecuPort=vihecleInfos.at(i).udpDetectedPort;
+      }
+      return NeedMoreSpace;
+    }else
+    {
+        *realNumber= vihecleInfos.size();
+        for(int i=0;i<vihecleInfos.size();i++)
+        {
+            strcpy(info[i].VIN,vihecleInfos.at(i).m_VIN.data());
+            strcpy(info[i].EID,vihecleInfos.at(i).m_EID.data());
+            strcpy(info[i].GID,vihecleInfos.at(i).m_GID.data());
+            strcpy(info[i].ecuIpAddr,vihecleInfos.at(i).udpdetectedAddr.c_str());
+            info[i].ecuPort=vihecleInfos.at(i).udpDetectedPort;
+        }
+
+        return DOIP_SUCCESS;
+    }
 }
 
 int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ackCode, ByteArray &response)
@@ -761,7 +766,7 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
     if(!isDiagnosticReady)
     {
         auto ret=tryReadyForDiagnose();
-        if(ret!=SUCCESS)
+        if(ret!=DOIP_SUCCESS)
             return ret;
     }
     SPDLOG_DEBUG("Routing active success!");
@@ -769,7 +774,7 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
 
     state=SendReqWaitResp;
     int ret=sendTcpData(req);
-    if(ret!=SUCCESS)
+    if(ret!=DOIP_SUCCESS)
         return ret;
     SPDLOG_DEBUG("Send request {:n} success!",spdlog::to_hex(req.begin(),req.end()));
     unique_lock<mutex> lock(diagnoseMutex);
@@ -781,7 +786,7 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
     ackCode=acknowledgeType.N_Code;
     response=std::move(responseData.data);
     SPDLOG_DEBUG("Recv response {:n} success!",spdlog::to_hex(response.begin(),response.end()));
-    return SUCCESS;
+    return DOIP_SUCCESS;
 }
 
 int DoIPClient::RoutingActivationRequest()
@@ -790,11 +795,11 @@ int DoIPClient::RoutingActivationRequest()
     buildRoutingActivationRequest(data);
     unique_lock<mutex> lock(diagnoseMutex);
     bool ret=writeTcpData(data);
-    if(ret==SUCCESS)
+    if(ret==DOIP_SUCCESS)
     {
 
         waitResponseCv.wait_for(lock,maxWaitTimeMs);
-        return isDiagnosticReady?SUCCESS:RoutingActiveFail;
+        return isDiagnosticReady?DOIP_SUCCESS:RoutingActiveFail;
     }
     else
         return ret;

@@ -37,7 +37,7 @@ int setDoipAddress(Instance ins,int srcAddr, int targetAddr)
         return InstanceInvalid;
     client->setSourceAddress(srcAddr);
     client->setTargetAddress(targetAddr);
-    return SUCCESS;
+    return DOIP_SUCCESS;
 }
 
 int setConnectECUDirectly(Instance ins,bool enable, char *ip, int port)
@@ -46,15 +46,15 @@ int setConnectECUDirectly(Instance ins,bool enable, char *ip, int port)
   if(!client)
       return InstanceInvalid;
   client->setUserConnectInfo(enable,ip,port);
-  return SUCCESS;
+  return DOIP_SUCCESS;
 }
 
-int getDeviceInfo(Instance ins,VehicleInfo *info)
+int getDeviceInfo(Instance ins,VehicleInfo *info,int number,int* realNumber)
 {
     auto client=DoipInstanceMap[ins];
     if(!client)
         return InstanceInvalid;
-    return   client->getVehicleInfo(info);
+    return   client->getVehicleInfo(info,number,realNumber);
 }
 
 int setUdpWorkMode(Instance ins,int type, char *address, int port)
@@ -63,7 +63,7 @@ int setUdpWorkMode(Instance ins,int type, char *address, int port)
     if(!client)
         return InstanceInvalid;
    client->setUdpWorkMode(type,string(address),port);
-   return SUCCESS;
+   return DOIP_SUCCESS;
 }
 
 int sendRequestWaitResponse(Instance ins,int serviceId, char *requestData, int requestDataLen,
@@ -88,7 +88,7 @@ int sendRequestWaitResponse(Instance ins,int serviceId, char *requestData, int r
           return NeedMoreSpace;
       memcpy(response,responseArray.data(),responseArray.size());
       *realResponseLen=responseArray.size();
-      return SUCCESS;
+      return DOIP_SUCCESS;
   }
   return ret;
 }
@@ -147,7 +147,7 @@ int requestVehicleId(Instance ins)
     if(!client)
         return InstanceInvalid;
     client->sendVehicleIdentificationRequest();
-    return SUCCESS;
+    return DOIP_SUCCESS;
 }
 
 void destroyDoipInstance(Instance ins)
@@ -161,7 +161,7 @@ int setMaxRespTime(Instance ins, int ms)
     if(!client)
         return InstanceInvalid;
    client->setMaxWaitTime(ms);
-   return SUCCESS;
+   return DOIP_SUCCESS;
 }
 
 int setConnectTcpType(Instance ins,bool isBlocked)
@@ -170,7 +170,7 @@ int setConnectTcpType(Instance ins,bool isBlocked)
     if(!client)
         return InstanceInvalid;
    client->setConnectTcpType(isBlocked);
-   return SUCCESS;
+   return DOIP_SUCCESS;
 }
 
 int setUserSrcIp(Instance ins,bool enable, const char *ip, int port)
@@ -179,5 +179,5 @@ int setUserSrcIp(Instance ins,bool enable, const char *ip, int port)
     if(!client)
         return InstanceInvalid;
    client->setSrcIpUsed(enable,ip,port);
-   return SUCCESS;
+   return DOIP_SUCCESS;
 }

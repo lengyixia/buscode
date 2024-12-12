@@ -13,7 +13,7 @@
 #endif
 
 enum DoipAckType{
-    SUCCESS = 0,
+    DOIP_SUCCESS = 0,
     ConnectFail=-1,
     ResonseTimeout = -2,
     NeedMoreSpace =-3,
@@ -21,6 +21,7 @@ enum DoipAckType{
     RoutingActiveFail=-5,
     BuildSocketError=-6,
     InstanceInvalid = -100
+
 };
 
 //肯定响应/否定响应
