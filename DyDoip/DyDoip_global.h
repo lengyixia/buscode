@@ -13,7 +13,7 @@
 #endif
 
 enum DoipAckType{
-    SUCCESS = 0,
+    DOIP_SUCCESS = 0,
     ConnectFail=-1,
     ResonseTimeout = -2,
     NeedMoreSpace =-3,

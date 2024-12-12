@@ -143,8 +143,8 @@ HEADERS += \
     diagnose/ServiceInfo.h \
     diagnose/dealDllFile/std_dllapi.h \
     diagnose/diagnosewindow.h \
-    diagnose/doip/doipadu.h \
-    diagnose/doip/prot_iso13400.h \
+#    diagnose/doip/doipadu.h \
+#    diagnose/doip/prot_iso13400.h \
     diagnose/myservicedisplaywidget.h \
     diagnose/serviceType/customsevice.h \
     diagnose/serviceType/service_14.h \
@@ -359,8 +359,8 @@ SOURCES += \
     devicesetting/msgsenderdialog.cpp \
     diagnose/ServiceInfo.cpp \
     diagnose/diagnosewindow.cpp \
-    diagnose/doip/doipadu.cpp \
-    diagnose/doip/prot_iso13400.cpp \
+#    diagnose/doip/doipadu.cpp \
+#    diagnose/doip/prot_iso13400.cpp \
     diagnose/myservicedisplaywidget.cpp \
     diagnose/serviceType/customsevice.cpp \
     diagnose/serviceType/service_14.cpp \
@@ -580,7 +580,7 @@ INCLUDEPATH += $$PWD/include/binlog
 INCLUDEPATH += $$PWD/libqcustomplot
 INCLUDEPATH += $$PWD/diagnose
 INCLUDEPATH += $$PWD/diagnose/serviceType
-INCLUDEPATH += $$PWD/diagnose/doip
+#INCLUDEPATH += $$PWD/diagnose/doip
 INCLUDEPATH += $$PWD/panel
 INCLUDEPATH += $$PWD/panel/panelWidget
 INCLUDEPATH += $$PWD/panel/panelWidget/MediaPlayer
@@ -602,6 +602,7 @@ INCLUDEPATH += $$PWD/../libqtldf/inc
 INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
+INCLUDEPATH += $$PWD/../DyDoip
 
 include($$PWD/../common.pri)
 
@@ -613,6 +614,7 @@ LIBS += -L$$lib_out_dir \
         -llibqScintilla \
         -lqtcsv         \
         -lwizbus_lib    \
+        -lDyDoip        \
 
 
 PLAT= x86

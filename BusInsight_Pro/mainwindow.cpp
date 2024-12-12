@@ -1098,9 +1098,11 @@ void MainWindow::newFxrPanelWindow()
 void MainWindow::newDefaultDiagsession()
 {
     QString windowName = tr("Diagnostic Window %1").arg(m_diagNum);
+    qDebug()<<"AAAAA";
     DiagnoseWindow *d = new DiagnoseWindow(windowName,cannums,linnums);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
     createWorkWidnow(m_diagMenu,d,windowName,m_diagNum,QSize(750,590));
+    qDebug()<<"AAAAA";
 }
 
 void MainWindow::getLineNumbers(int &m_cannum, int &m_linnum)

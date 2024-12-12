@@ -62,6 +62,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
       canNum(canm),linNum(linm)
 {
     ui->setupUi(this);
+    qDebug()<<"aaaaaaaa";
     ui->rootSstackWidget->setCurrentIndex(0);
     ui->settingTabWidget->setCurrentIndex(0);
     setWindowTitle(titile);
@@ -97,9 +98,9 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Result, 60);
     ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Data, 500);
 
-    connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
-        QMessageBox::warning(this,"Warning",err);
-    });
+//    connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
+//        QMessageBox::warning(this,"Warning",err);
+//    });
 
 
     //初始化页面
@@ -136,31 +137,37 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->nad->setText(dolinSetting.nad);
 
     //DOIP
-    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
-    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
-    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
-    ui->port->setText(QString::number(doipSetting.unicastPort));
+//    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
+//    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
+//    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
+//    ui->port->setText(QString::number(doipSetting.unicastPort));
 
-    ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
-    ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
-    ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
-    ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
+//    ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
+//    ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
+//    ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
+//    ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
 
-    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
-    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
-    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
-    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
+//    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
+//    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
+//    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
+//    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
 
     //doip
-    m_doip=new DoIPClient(this);
-    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
-    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+    udpWorkAddress<<0<<0<<0<<0;
+//    createDoipInstance(false,&ins);
+//    setUdpWorkMode(ins,0);
+//    requestVehicleId(ins);
 
-    doipEntityRoutineActivationChanged(false);
-    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
-    for (auto& address : addresses) {
-        ui->cmbNetWorkInterfaces->addItem(address.toString());
-    }
+
+//    m_doip=new DoIPClient(this);
+//    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
+//    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+
+    //doipEntityRoutineActivationChanged(false);
+//    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
+//    for (auto& address : addresses) {
+//        ui->cmbNetWorkInterfaces->addItem(address.toString());
+//    }
 
     //present
     ui->gbTestPresentCyclic->setChecked(presentSetting.testPresentEnable);
@@ -276,7 +283,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
 
     //创建model
     item=  config->getChild("ServiceTree") ;
-    model = new ServiceGroupModel(this,true);
+//    model = new ServiceGroupModel(this,true);
     if(item)
     {
         auto rootitem=item->getChild("Root");
@@ -310,7 +317,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->udsServiceManageTreeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
 
-    traceModel=new UdsTraceModel(this);
+//    traceModel=new UdsTraceModel(this);
     ui->udsTraceTblView->setModel(traceModel);
     ui->udsTraceTblView->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->udsTraceTblView->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -320,9 +327,9 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Result, 60);
     ui->udsTraceTblView->setColumnWidth(UdsTraceModel::Data, 500);
 
-    connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
-        QMessageBox::warning(this,"Warning",err);
-    });
+//    connect(this,&DiagnoseWindow::showDiagnoseError,this,[&](const QString& err){
+//        QMessageBox::warning(this,"Warning",err);
+//    });
     //初始化页面
     ui->protocalBox->setCurrentIndex(basicSetting.protocol);
     ui->busCanChannel->setCurrentIndex(basicSetting.chanel);
@@ -357,33 +364,33 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->nad->setText(dolinSetting.nad);
 
     //DOIP
-    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
-    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
-    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
-    ui->spinBox->setValue(doipSetting.sourceAddress);
-    ui->spinBox_2->setValue(doipSetting.targetAddress);
-    ui->port->setText(QString::number(doipSetting.unicastPort));
+//    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
+//    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
+//    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
+//    ui->spinBox->setValue(doipSetting.sourceAddress);
+//    ui->spinBox_2->setValue(doipSetting.targetAddress);
+//    ui->port->setText(QString::number(doipSetting.unicastPort));
 
-    ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
-    ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
-    ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
-    ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
+//    ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
+//    ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
+//    ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
+//    ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
 
-    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
-    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
-    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
-    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
+//    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
+//    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
+//    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
+//    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
 
-    //doip
-    m_doip=new DoIPClient(this);
-    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
-    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+//    //doip
+//    m_doip=new DoIPClient(this);
+//    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
+//    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
 
-    doipEntityRoutineActivationChanged(false);
-    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
-    for (auto& address : addresses) {
-        ui->cmbNetWorkInterfaces->addItem(address.toString());
-    }
+//    doipEntityRoutineActivationChanged(false);
+//    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
+//    for (auto& address : addresses) {
+//        ui->cmbNetWorkInterfaces->addItem(address.toString());
+//    }
 
     //testpresent
     ui->gbTestPresentCyclic->setChecked(presentSetting.testPresentEnable);
@@ -407,7 +414,7 @@ DiagnoseWindow::~DiagnoseWindow()
         CloseHandle(seedMap);
     }
     //改为
-    delete m_doip;
+//    delete m_doip;
     delete ui;
 }
 
@@ -510,7 +517,7 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
 
 int DiagnoseWindow::sendDoipData(const QByteArray &data)
 {
-    return m_doip->send(data);
+//    return m_doip->send(data);
 }
 
 
@@ -564,7 +571,7 @@ void DiagnoseWindow::on_applySettings_clicked()
         auto ret{wbEnableDoCanByChn(name.data(),true)};
         if(ret==DEVICE_NOT_SUPORT)
         {
-            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
+//            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
             return;
         }
         wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
@@ -612,9 +619,9 @@ void DiagnoseWindow::on_applySettings_clicked()
         break;
     case 2: //DOIP
     {
-        m_doip->setSourceAddress(doipSetting.sourceAddress);
-        m_doip->setTargetAddress(doipSetting.targetAddress);
-        m_doip->setInterfaceIndex(ui->cmbNetWorkInterfaces->currentIndex());
+//        m_doip->setSourceAddress(doipSetting.sourceAddress);
+//        m_doip->setTargetAddress(doipSetting.targetAddress);
+//        m_doip->setInterfaceIndex(ui->cmbNetWorkInterfaces->currentIndex());
 
     }
     }
@@ -779,75 +786,6 @@ void DiagnoseWindow::on_multicast_clicked()
 }
 
 
-void DiagnoseWindow::on_port_editingFinished()
-{
-    doipSetting.unicastPort=ui->port->text().toInt();
-}
-
-
-void DiagnoseWindow::on_muip1_editingFinished()
-{
-    char c=ui->muip1->text().toInt();
-    doipSetting.unicastIp&=0x00ffffff;
-    doipSetting.unicastIp|=(c<<24);
-}
-
-
-void DiagnoseWindow::on_muip2_editingFinished()
-{
-    char c=ui->muip2->text().toInt();
-    doipSetting.unicastIp&=0xff00ffff;
-    doipSetting.unicastIp|=(c<<16);
-}
-
-
-void DiagnoseWindow::on_muip3_editingFinished()
-{
-    char c=ui->muip3->text().toInt();
-    doipSetting.unicastIp&=0xffff00ff;
-    doipSetting.unicastIp|=(c<<8);
-}
-
-
-void DiagnoseWindow::on_muip4_editingFinished()
-{
-    char c=ui->muip4->text().toInt();
-    doipSetting.unicastIp&=0xffffff00;
-    doipSetting.unicastIp|=(c);
-}
-
-
-void DiagnoseWindow::on_tcpip1_editingFinished()
-{
-    char c=ui->tcpip1->text().toInt();
-    doipSetting.directConnectIp&=0x00ffffff;
-    doipSetting.directConnectIp|=(c<<24);
-}
-
-
-void DiagnoseWindow::on_tcpip2_editingFinished()
-{
-    char c=ui->tcpip2->text().toInt();
-    doipSetting.directConnectIp&=0xff00ffff;
-    doipSetting.directConnectIp|=(c<<16);
-}
-
-
-void DiagnoseWindow::on_tcpip3_editingFinished()
-{
-    char c=ui->tcpip3->text().toInt();
-    doipSetting.directConnectIp&=0xffff00ff;
-    doipSetting.directConnectIp|=(c<<8);
-}
-
-
-void DiagnoseWindow::on_tcpip4_editingFinished()
-{
-    char c=ui->tcpip4->text().toInt();
-    doipSetting.directConnectIp&=0xffffff00;
-    doipSetting.directConnectIp|=(c);
-}
-
 
 void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(const QPoint &pos)
 {
@@ -859,55 +797,55 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
         return;
     if(item->kind==ModelItem::ServiceGroup)
     {
-        QMenu menu;
-        menu.addAction(tr("Delete Diagnostic Task"),this,[=]() {
-            if(item->m_parent->child.size()==2)
-            {
-              QMessageBox::warning(this,tr("Warning"),"You can not delete the last Service Group!");
-              return;
-            }
-            if(!item->state)
-            {
-                QMessageBox::warning(this,tr("Warning"),"You can not delete a running Service Group!");
-                return;
-            }
-            auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this task,continue?");
-            if(bt!=QMessageBox::Yes)
-                return;
-            if(currentShowitem==item){
-            auto nextItem=model->getItemSiblin(item);
-            showItemInfo(nextItem);
-            }
-            model->deleteItem(item);          
-            delete item;
-            expandTreeView();
-        });
-        menu.exec(QCursor::pos());  //显示菜单
+//        QMenu menu;
+//        menu.addAction(tr("Delete Diagnostic Task"),this,[=]() {
+//            if(item->m_parent->child.size()==2)
+//            {
+//              QMessageBox::warning(this,tr("Warning"),"You can not delete the last Service Group!");
+//              return;
+//            }
+//            if(!item->state)
+//            {
+//                QMessageBox::warning(this,tr("Warning"),"You can not delete a running Service Group!");
+//                return;
+//            }
+//            auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this task,continue?");
+//            if(bt!=QMessageBox::Yes)
+//                return;
+//            if(currentShowitem==item){
+//            auto nextItem=model->getItemSiblin(item);
+//            showItemInfo(nextItem);
+//            }
+//            model->deleteItem(item);
+//            delete item;
+//            expandTreeView();
+//        });
+//        menu.exec(QCursor::pos());  //显示菜单
     }
     else
     {
         QMenu menu;
-        menu.addAction(tr("Delete"),this,[=]() {
-            auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this service,continue?");
-            if(bt!=QMessageBox::Yes)
-                return;
-            if(currentShowitem==item){
-            auto nextItem=model->getItemSiblin(item);
-            showItemInfo(nextItem);
-            }
-            model->deleteItem(item);                        
-            expandTreeView();
-            delete item;
-        });
-        menu.addAction(tr("Move up"),this,[=](){
-            model->moveUpItem(item);
-            expandTreeView();
-        });
-        menu.addAction(tr("Move down"),this,[=](){
-            model->moveDownItem(item);
-            expandTreeView();
-        });
-        menu.exec(QCursor::pos());  //显示菜单
+//        menu.addAction(tr("Delete"),this,[=]() {
+//            auto bt=QMessageBox::question(this,tr("Ensure"),"you will delete this service,continue?");
+//            if(bt!=QMessageBox::Yes)
+//                return;
+//            if(currentShowitem==item){
+//            auto nextItem=model->getItemSiblin(item);
+//            showItemInfo(nextItem);
+//            }
+//            model->deleteItem(item);
+//            expandTreeView();
+//            delete item;
+//        });
+//        menu.addAction(tr("Move up"),this,[=](){
+//            model->moveUpItem(item);
+//            expandTreeView();
+//        });
+//        menu.addAction(tr("Move down"),this,[=](){
+//            model->moveDownItem(item);
+//            expandTreeView();
+//        });
+//        menu.exec(QCursor::pos());  //显示菜单
     }
 }
 
@@ -924,10 +862,10 @@ void DiagnoseWindow::on_udsTraceTblView_customContextMenuRequested(const QPoint 
     }
     else
     {
-        menu.addAction(tr("Clear"),this,[&]() {
-            traceModel->clearData();});
-        menu.addAction(tr("Copy"),this,[&]() {
-            QApplication::clipboard()->setText(curIndex.data().toString());});
+//        menu.addAction(tr("Clear"),this,[&]() {
+//            traceModel->clearData();});
+//        menu.addAction(tr("Copy"),this,[&]() {
+//            QApplication::clipboard()->setText(curIndex.data().toString());});
         menu.exec(QCursor::pos());
     }
 }
@@ -1016,6 +954,11 @@ bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
     return true;
 }
 
+Instance DiagnoseWindow::getInstance() const
+{
+    return ins;
+}
+
 void DiagnoseWindow::on_linp2time_textChanged(const QString &arg1)
 {
     int value=arg1.toInt();
@@ -1050,14 +993,14 @@ void DiagnoseWindow::on_Stmminvalue_textChanged(const QString &arg1)
 
 void DiagnoseWindow::on_pbRefreshBtn_clicked()
 {
-    ui->cmbNetWorkInterfaces->blockSignals(true);
-    m_doip->scanNetWorkInterfaces();
-    QList<QHostAddress> l = m_doip->getAllIPv4Addresses();
-    ui->cmbNetWorkInterfaces->clear();
-    for (int i = 0; i < l.size(); i++) {
-        ui->cmbNetWorkInterfaces->addItem(l.at(i).toString());
-    }
-    ui->cmbNetWorkInterfaces->blockSignals(false);
+//    ui->cmbNetWorkInterfaces->blockSignals(true);
+//    m_doip->scanNetWorkInterfaces();
+//    QList<QHostAddress> l = m_doip->getAllIPv4Addresses();
+//    ui->cmbNetWorkInterfaces->clear();
+//    for (int i = 0; i < l.size(); i++) {
+//        ui->cmbNetWorkInterfaces->addItem(l.at(i).toString());
+//    }
+//    ui->cmbNetWorkInterfaces->blockSignals(false);
 }
 
 
@@ -1079,57 +1022,57 @@ void DiagnoseWindow::on_spinBox_2_textChanged(const QString &arg1)
 
 void DiagnoseWindow::on_pbReqVehicleId_clicked()
 {
-    if(ui->manuset->isChecked())
-    {
-        QHostAddress addr;
-        QString str=getIp();
-        if(!addr.setAddress(str))
-        {
-            QMessageBox::critical(this,"Error","Invalid IP address!");
-            return;
-        }
-        if(ui->port->text().isEmpty())
-        {
-            QMessageBox::critical(this,"Error","Port ss not set!");
-            return;
-        }
-        m_doip->setRemoteIp(str);
-        m_doip->setRemotePort(ui->port->text().toUInt());
-        m_doip->setUseManuset(true);
-    }
-    else
-        if(ui->multicast->isChecked())
-        {
-            QHostAddress addr;
-            QString str=getIp();
-            if(!addr.setAddress(str))
-            {
-                QMessageBox::critical(this,"Error","Invalid IP address!");
-                return;
-            }
-            if(ui->port->text().isEmpty())
-            {
-                QMessageBox::critical(this,"Error","Port ss not set!");
-                return;
-            }
-            m_doip->setRemoteIp(str);
-            m_doip->setRemotePort(ui->port->text().toUInt());
-            m_doip->setUseManuset(true);
-        }
+//    if(ui->manuset->isChecked())
+//    {
+////        QHostAddress addr;
+////        QString str=getIp();
+////        if(!addr.setAddress(str))
+////        {
+////            QMessageBox::critical(this,"Error","Invalid IP address!");
+////            return;
+////        }
+////        if(ui->port->text().isEmpty())
+////        {
+////            QMessageBox::critical(this,"Error","Port ss not set!");
+////            return;
+////        }
+////        m_doip->setRemoteIp(str);
+////        m_doip->setRemotePort(ui->port->text().toUInt());
+////        m_doip->setUseManuset(true);
+//    }
+//    else
+//        if(ui->multicast->isChecked())
+//        {
+////            QHostAddress addr;
+////            QString str=getIp();
+////            if(!addr.setAddress(str))
+////            {
+////                QMessageBox::critical(this,"Error","Invalid IP address!");
+////                return;
+////            }
+////            if(ui->port->text().isEmpty())
+////            {
+////                QMessageBox::critical(this,"Error","Port ss not set!");
+////                return;
+////            }
+////            m_doip->setRemoteIp(str);
+////            m_doip->setRemotePort(ui->port->text().toUInt());
+////            m_doip->setUseManuset(true);
+//        }
 
-    QMetaObject::invokeMethod(m_doip,"sendVehicleIdentificationRequest");
+////    QMetaObject::invokeMethod(m_doip,"sendVehicleIdentificationRequest");
 }
 
 QString DiagnoseWindow::getIp() const
 {
-    QString str=ui->muip1->text()+"."+ui->muip2->text()+"."+ui->muip3->text()+"."+ui->muip4->text();
-    return str;
+//    QString str=ui->muip1->text()+"."+ui->muip2->text()+"."+ui->muip3->text()+"."+ui->muip4->text();
+    return QString();
 }
 
 QString DiagnoseWindow::getDirectConnectIp() const
 {
-    QString str=ui->tcpip1->text()+"."+ui->tcpip2->text()+"."+ui->tcpip3->text()+"."+ui->tcpip4->text();
-    return str;
+//    QString str=ui->tcpip1->text()+"."+ui->tcpip2->text()+"."+ui->tcpip3->text()+"."+ui->tcpip4->text();
+    return QString();
 }
 
 void DiagnoseWindow::showItemInfo(ModelItem *item)
@@ -1144,7 +1087,7 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
     case   ModelItem::ServiceGroup:
     {
         auto serviceGroupSet=new ServiceGroupSetting(item,this,ui->infoDisWidget);
-        connect(serviceGroupSet,SIGNAL(onRunInThread(ModelItem*)),this,SLOT(runInThread(ModelItem*)));
+//        connect(serviceGroupSet,SIGNAL(onRunInThread(ModelItem*)),this,SLOT(runInThread(ModelItem*)));
         connect(serviceGroupSet,&ServiceGroupSetting::onStopService,this,&DiagnoseWindow::stopGrpService,Qt::DirectConnection);
         connect(this,&DiagnoseWindow::flushGrpSerice,serviceGroupSet,&ServiceGroupSetting::flushBtnStatus);
         ui->infoDisWidget->setDisplayWidget(serviceGroupSet);
@@ -1158,14 +1101,14 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
         auto serviceMenu=new ServiceMnu(ui->infoDisWidget);
         ui->infoDisWidget->setDisplayWidget(serviceMenu);
         serviceMenu->show();
-        connect(serviceMenu,&ServiceMnu::newSevcieAdd,this,[=](int id,const QString& name){
-            ModelItem* serviceItem=new  ModelItem(name,id,QByteArray(),QByteArray(),this);
-            serviceItem->serviceId=id;
-            serviceItem->internalRequestId=ui->leTxReqId->text().toInt(nullptr,16);
-            serviceItem->intermalResponseId=ui->leRxId->text().toInt(nullptr,16);
-            model->AddNewService(item->m_parent,serviceItem);
-            expandTreeView();
-        });
+//        connect(serviceMenu,&ServiceMnu::newSevcieAdd,this,[=](int id,const QString& name){
+//            ModelItem* serviceItem=new  ModelItem(name,id,QByteArray(),QByteArray(),this);
+//            serviceItem->serviceId=id;
+//            serviceItem->internalRequestId=ui->leTxReqId->text().toInt(nullptr,16);
+//            serviceItem->intermalResponseId=ui->leRxId->text().toInt(nullptr,16);
+//            model->AddNewService(item->m_parent,serviceItem);
+//            expandTreeView();
+//        });
     }
         break;
     case ModelItem::NewGroup:
@@ -1284,29 +1227,29 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
 
 void DiagnoseWindow::updateDoippage()
 {
-    QByteArray m_vin = m_doip->getVIN();
-    QByteArray m_logicAddress = m_doip->getLogicAddress();
-    QByteArray m_eid = m_doip->getEID();
-    QByteArray m_gid = m_doip->getGID();
+//    QByteArray m_vin = m_doip->getVIN();
+//    QByteArray m_logicAddress = m_doip->getLogicAddress();
+//    QByteArray m_eid = m_doip->getEID();
+//    QByteArray m_gid = m_doip->getGID();
 
-    ui->lbDoIPVIN->setText(QString::fromLatin1(m_vin.data()));
-    ui->lbDoIPGID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_gid));
-    ui->lbDoIPEID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_eid));
-    ui->lbDoIPLogicAddress->setText(Utils::Base::formatByteArrayWithNoSpace(&m_logicAddress));
-    ui->leTxReqId->setText("0x" + QString::number(m_doip->getTargetAddress(), 16).toUpper());
+//    ui->lbDoIPVIN->setText(QString::fromLatin1(m_vin.data()));
+//    ui->lbDoIPGID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_gid));
+//    ui->lbDoIPEID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_eid));
+//    ui->lbDoIPLogicAddress->setText(Utils::Base::formatByteArrayWithNoSpace(&m_logicAddress));
+//    ui->leTxReqId->setText("0x" + QString::number(m_doip->getTargetAddress(), 16).toUpper());
 }
 
 void DiagnoseWindow::doipEntityRoutineActivationChanged(bool b)
 {
     if (ui->protocalBox->currentIndex() == 2) {
-        if (b) {
-            ui->lbDoIPRoutineActtiveStatus->setText("Available");
-            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(85, 255, 127);");
+//        if (b) {
+//            ui->lbDoIPRoutineActtiveStatus->setText("Available");
+//            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(85, 255, 127);");
 
-        } else {
-            ui->lbDoIPRoutineActtiveStatus->setText("Not Available");
-            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(255, 0, 0);");
-        }
+//        } else {
+//            ui->lbDoIPRoutineActtiveStatus->setText("Not Available");
+//            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(255, 0, 0);");
+//        }
     }
 }
 
@@ -1314,22 +1257,22 @@ void DiagnoseWindow::doipEntityRoutineActivationChanged(bool b)
 void DiagnoseWindow::on_connectDirect_clicked()
 {
     QString ip=getDirectConnectIp();
-    m_doip->directConnectHost(ip);
+//    m_doip->directConnectHost(ip);
 }
 
 
 void DiagnoseWindow::on_multicast_toggled(bool checked)
 {
-    m_doip->setIsMuticast(checked);
+//    m_doip->setIsMuticast(checked);
 }
 
-void DiagnoseWindow::recvDoipData(NetworkNotification_t msg)
-{
-    pUTD dt;
-    QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-    dt.reset(new UdsTraceData{time,true,msg.N_Resut,msg.MessageData});
-    traceModel->appendData(std::move(dt));
-}
+//void DiagnoseWindow::recvDoipData(NetworkNotification_t msg)
+//{
+//    pUTD dt;
+//    QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+//    dt.reset(new UdsTraceData{time,true,msg.N_Resut,msg.MessageData});
+//    traceModel->appendData(std::move(dt));
+//}
 
 
 void DiagnoseWindow::on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked)
@@ -1365,14 +1308,14 @@ void DiagnoseWindow::runInThread(ModelItem* modelItem)
     isDiagnosing=true;
     modelItem->state=RUNNING;
     thread=QThread::create(&DiagnoseWindow::runServiceGroup,this,modelItem);
-        connect(thread,&QThread::finished,this,[&,modelItem](){
-        thread->deleteLater();
-        thread=nullptr;
-        modelItem->setServiceState(STOPPED);
-        currentRunitem=nullptr;
-        isDiagnosing=false;
-        emit flushGrpSerice();
-    });
+//        connect(thread,&QThread::finished,this,[&,modelItem](){
+//        thread->deleteLater();
+//        thread=nullptr;
+//        modelItem->setServiceState(STOPPED);
+//        currentRunitem=nullptr;
+//        isDiagnosing=false;
+//        emit flushGrpSerice();
+//    });
     currentRunitem=modelItem;
     thread->start();
 }
@@ -1395,6 +1338,21 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
     }
+}
+
+void DiagnoseWindow::updateReqIpAddress()
+{
+    QString udpAddress=udpWorkAddress.join("");
+    setUdpWorkMode(ins,udpWorkType,udpAddress.toLatin1().data(),udpPort);
+}
+
+void DiagnoseWindow::directTcpConnectInfo()
+{
+    QString ipv4Addr=tcpDirectAddressIpv4.join("");
+    if(!ipv4Addr.isEmpty())
+        setConnectECUDirectly(ins,true,ipv4Addr.toLatin1().data(),tcpDirectPort);
+    else
+        setConnectECUDirectly(ins,true,ipv4Addr.toLatin1().data());
 }
 
 void DiagnoseWindow::stopGrpService()
@@ -1425,15 +1383,15 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
       bool ret=false;
       connect(&checkTime,&QTimer::timeout,&loop,&QEventLoop::quit);
       connect(&process,&QProcess::started,&checkTime,QOverload<>::of(&QTimer::start));
-      connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
-         QByteArray keyarr= process.readAllStandardOutput();
-         QByteArray keydata=QByteArray::fromHex(keyarr);
-         qDebug()<<"keyarr1"<<keyarr;
-         memcpy(&key,keydata,sizeof(tagCalKeyResult));
-         checkTime.stop();
-         ret=true;
-         loop.quit();
-      });
+//      connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
+//         QByteArray keyarr= process.readAllStandardOutput();
+//         QByteArray keydata=QByteArray::fromHex(keyarr);
+//         qDebug()<<"keyarr1"<<keyarr;
+//         memcpy(&key,keydata,sizeof(tagCalKeyResult));
+//         checkTime.stop();
+//         ret=true;
+//         loop.quit();
+//      });
       connect(&process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),&loop,&QEventLoop::quit);
       process.start(exePath, QStringList()<<hexArr);
       loop.exec();
@@ -1446,3 +1404,132 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
 }
 
 
+
+void DiagnoseWindow::on_pb_requestVid_clicked()
+{
+    requestVehicleId(ins);
+}
+
+void DiagnoseWindow::on_le_ReqIp1_editingFinished()
+{
+    udpWorkAddress[0].clear();
+    udpWorkAddress[0].append(ui->le_ReqIp1->text());
+    updateReqIpAddress();
+}
+
+void DiagnoseWindow::on_le_ReqIp2_editingFinished()
+{
+    udpWorkAddress[1].clear();
+    udpWorkAddress[1].append(ui->le_ReqIp1->text());
+    updateReqIpAddress();
+}
+
+void DiagnoseWindow::on_le_ReqIp3_editingFinished()
+{
+    udpWorkAddress[2].clear();
+    udpWorkAddress[2].append(ui->le_ReqIp1->text());
+    updateReqIpAddress();
+}
+
+void DiagnoseWindow::on_le_ReqIp4_editingFinished()
+{
+    udpWorkAddress[3].clear();
+    udpWorkAddress[3].append(ui->le_ReqIp1->text());
+    updateReqIpAddress();
+}
+
+void DiagnoseWindow::on_rb_BroadCast_toggled(bool checked)
+{
+    if(checked)
+    {
+        udpWorkType=0;
+        updateReqIpAddress();
+    }
+
+}
+
+void DiagnoseWindow::on_rb_UniCast_toggled(bool checked)
+{
+    if(checked)
+    {
+        udpWorkType=1;
+        updateReqIpAddress();
+    }
+
+}
+
+void DiagnoseWindow::on_rb_MultiCast_toggled(bool checked)
+{
+    if(checked)
+    {
+        udpWorkType=2;
+        updateReqIpAddress();
+    }
+
+}
+
+void DiagnoseWindow::on_rb_useVehicleInfo_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+}
+
+void DiagnoseWindow::on_rb_DirectTcpConn_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_3->setCurrentIndex(1);
+    }
+}
+
+void DiagnoseWindow::on_radioButton_15_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_4->setCurrentIndex(0);
+    }
+}
+
+void DiagnoseWindow::on_radioButton_16_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_4->setCurrentIndex(1);
+    }
+}
+
+void DiagnoseWindow::on_lineEdit_editingFinished()
+{
+    tcpDirectPort=ui->lineEdit->text().toUInt();
+}
+
+void DiagnoseWindow::on_le_Ipv41_editingFinished()
+{
+    tcpDirectAddressIpv4[0].clear();
+    tcpDirectAddressIpv4[0].append(ui->le_Ipv41->text());
+}
+
+void DiagnoseWindow::on_le_Ipv42_editingFinished()
+{
+    tcpDirectAddressIpv4[1].clear();
+    tcpDirectAddressIpv4[1].append(ui->le_Ipv42->text());
+}
+
+void DiagnoseWindow::on_le_Ipv43_editingFinished()
+{
+    tcpDirectAddressIpv4[2].clear();
+    tcpDirectAddressIpv4[2].append(ui->le_Ipv43->text());
+}
+
+void DiagnoseWindow::on_le_Ipv44_editingFinished()
+{
+    tcpDirectAddressIpv4[3].clear();
+    tcpDirectAddressIpv4[3].append(ui->le_Ipv44->text());
+}
+
+void DiagnoseWindow::on_pb_tcpDirectConn_clicked()
+{
+
+}
