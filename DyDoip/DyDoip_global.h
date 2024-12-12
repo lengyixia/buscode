@@ -21,6 +21,7 @@ enum DoipAckType{
     RoutingActiveFail=-5,
     BuildSocketError=-6,
     InstanceInvalid = -100
+
 };
 
 //肯定响应/否定响应

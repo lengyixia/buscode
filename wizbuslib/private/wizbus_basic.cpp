@@ -102,15 +102,16 @@ int wbClearRecvQueue(const wb_int8_t *portname)
     return Usermanager->clearRxMessageBuffer(port,NOT_CERTAIN);
 }
 
-int wbLibInit(const char* ienginePath)
+int wbLibInit(const char* ienginePath,bool asWindService)
 {
   int reslut=SUCCESS;
   if(ienginePath)
   {
-      bool ret=launch_iEngine(ienginePath);
+      bool ret=launch_iEngine(ienginePath,asWindService);
       if(!ret)
          reslut=LAUCH_IENGINE_FAIL;
   }
+
   if(!Usermanager)
         Usermanager=std::make_shared<UserManager>();
   if(!CommInstance)
@@ -835,5 +836,14 @@ int wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_
     if(devNameLen<name.size()+1)
         return ERR_NO_ENOUGH_SPACE;
     strcpy(DevName,name.c_str());
+    return SUCCESS;
+}
+
+int getDllPath(char *path, wb_uint16_t len)
+{
+    string apath=GetDynamicLibraryPathA();
+    if(apath.size()+1>=len)
+        return ERR_NO_ENOUGH_SPACE;
+    strcpy(path,apath.c_str());
     return SUCCESS;
 }

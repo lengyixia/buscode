@@ -31,7 +31,7 @@ int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port)
 int DYDOIP_EXPORT setUdpWorkMode(Instance ins,int type,char* address=nullptr,int port=13400);
 int DYDOIP_EXPORT requestVehicleId(Instance ins);
 
-int DYDOIP_EXPORT getDeviceInfo(Instance ins,VehicleInfo* info);
+int DYDOIP_EXPORT getDeviceInfo(Instance ins,VehicleInfo* info,int number,int* realNumber);
 
 int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int serviceId,//服务id

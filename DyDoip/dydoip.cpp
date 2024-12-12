@@ -49,12 +49,12 @@ int setConnectECUDirectly(Instance ins,bool enable, char *ip, int port)
   return DOIP_SUCCESS;
 }
 
-int getDeviceInfo(Instance ins,VehicleInfo *info)
+int getDeviceInfo(Instance ins,VehicleInfo *info,int number,int* realNumber)
 {
     auto client=DoipInstanceMap[ins];
     if(!client)
         return InstanceInvalid;
-    return   client->getVehicleInfo(info);
+    return   client->getVehicleInfo(info,number,realNumber);
 }
 
 int setUdpWorkMode(Instance ins,int type, char *address, int port)
