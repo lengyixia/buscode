@@ -124,7 +124,7 @@ bool readFromArgv(tagCalSeedInfo& seed)
     {
         SPDLOG_DEBUG("Command Line{} Data:{}",i,converter.to_bytes(std::wstring(szArgList[i])));
     }
-    auto str=converter.to_bytes(std::wstring(szArgList[0]));
+    auto str=converter.to_bytes(std::wstring(szArgList[1]));
     std::vector<uint8_t> vec=sapa::utils::hexString2Vector(str);
     memcpy(&seed,vec.data(),sizeof(tagCalSeedInfo));
     LocalFree(szArgList);

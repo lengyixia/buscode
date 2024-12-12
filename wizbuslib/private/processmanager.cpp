@@ -3,8 +3,9 @@
 #include <windows.h>
 #include <tlhelp32.h>
 #include <stdio.h>
+#include <thread>
 
-bool launch_iEngine(const char *iEnginePath) {
+bool launch_iEngine(const char *iEnginePath,bool asService) {
     bool res = false;
     std::string processName(iEnginePath);
     HANDLE hToolHelp32Snapshot;
@@ -33,19 +34,41 @@ bool launch_iEngine(const char *iEnginePath) {
 
         si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
         si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
-        std::wstring wstr(processName.begin(),processName.end());
-        bool ret=::CreateProcess(wstr.c_str(),
-                                   NULL,
-                                   NULL,
-                                   NULL,
-                                   false,
-                                   DETACHED_PROCESS,
-                                   NULL,
-                                   NULL,
-                                   &si,
-                                   &pi
-                                   );
-        return ret;
+        std::wstring wstr(processName.begin(),processName.end());       
+        if(!asService)
+        {
+            bool ret=::CreateProcess(wstr.c_str(),
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     false,
+                                     DETACHED_PROCESS,
+                                     NULL,
+                                     NULL,
+                                     &si,
+                                     &pi
+                                     );
+            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            return ret;
+        }
+        else{
+            std::wstring argv=L"-hide";
+            wstr=wstr+L" "+argv;
+            bool ret=::CreateProcess(NULL,
+                                     const_cast<LPWSTR>(wstr.c_str()),
+                                     NULL,
+                                     NULL,
+                                     false,
+                                     DETACHED_PROCESS,
+                                     NULL,
+                                     NULL,
+                                     &si,
+                                     &pi
+                                     );
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            return ret;
+        }
     }
     return res;
 }

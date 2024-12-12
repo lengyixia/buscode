@@ -17,12 +17,15 @@ using namespace wizbus;
 extern "C" {
 #endif
 
+
+WB_SHARED_EXPORT int    getDllPath(char* path,wb_uint16_t len);
 /*!
  *  Initialize the library, which must be called before starting to use the library function, otherwise the program will report an error.
- * \param none.
+ * \param ienginePath the iEngine_Pro programe path,the SDK will open iEngine_pro if the ienginePath is valid.
+ * \param asWindService if true,start iengine as a windows service and did not show iengine window.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbLibInit(const char* ienginePath=nullptr);
+WB_SHARED_EXPORT int    wbLibInit(const char* ienginePath=nullptr,bool asWindService=false);
 
 /*!
  *  Call this function before the end of the program running to clear the connection and end the background thread.
@@ -30,6 +33,8 @@ WB_SHARED_EXPORT int    wbLibInit(const char* ienginePath=nullptr);
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbLibExit();
+
+
 
 /*!
  *  Query SDK communication port and connection status with IEngine

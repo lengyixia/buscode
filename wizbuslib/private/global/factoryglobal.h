@@ -107,4 +107,23 @@ void Stringsplit(const std::string& str, const std::string& split, std::vector<s
 void coutVectorData(const std::vector<uint8_t>& data,const std::string& head );
 
 ListenSendPort* CreatPort(const std::string &portname, PortOption option, wb_uint16_t maxbuffer);
+
+//获取动态库模块的路径
+#ifdef _WIN32  // Windows平台
+#include <Windows.h>
+std::wstring GetDynamicLibraryPath();
+std::string  GetDynamicLibraryPathA();
+#elif __linux__  // Linux平台
+
+#include <dlfcn.h>
+#include <unistd.h>
+
+std::string GetDynamicLibraryPath();
+
+#else
+
+#error Unsupported platform
+
+#endif
+
 #endif // FACTORYGLOBAL_H

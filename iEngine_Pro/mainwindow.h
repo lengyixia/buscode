@@ -77,8 +77,8 @@ private:
     void registerWinEvent();
 
     Ui::MainWindow *ui;
-	QSystemTrayIcon *m_trayIcon;
-    QMenu *m_trayIconMenu;
+    QSystemTrayIcon *m_trayIcon=nullptr; //管理右下角系统托盘小图标
+    QMenu *m_trayIconMenu=nullptr;   //右下角图标的菜单
     QMenu *m_devMenu;
     QMenu *m_contexMenu;
     QAction *m_multiFuncAction; //多功能动作

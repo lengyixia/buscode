@@ -59,6 +59,8 @@ struct ITEMDATA{
 
 Q_DECLARE_METATYPE(ITEMDATA)
 
+extern bool showWindow;
+
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindow),
@@ -124,7 +126,8 @@ MainWindow::MainWindow(QWidget *parent) :
     //客户端断开连接时，刷新port连接状态
     connect(m_userManager,&UserClientManager::reFreshPortConnectState,this,&MainWindow::refreshDisplay);
 
-    initializeTrayIcon();
+    if(showWindow)
+        initializeTrayIcon();
     registerWinEvent();
 
     QObject::connect(m_connMgr, &CANConnManager::errorChangeAliasToExsitNanme, this, &MainWindow::errorSetAlias);
@@ -262,7 +265,8 @@ void MainWindow::changeEvent(QEvent *event)
     switch (event->type()) {
     case QEvent::WindowStateChange: {
         if (isMinimized() == true) {
-            m_trayIcon->show();
+            if(m_trayIcon)
+                m_trayIcon->show();
             this->hide();
             return;
         }
@@ -283,26 +287,29 @@ void MainWindow::closeEvent(QCloseEvent *event)
             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Yes);
 
     switch (ret) {
-        case QMessageBox::Yes:
+    case QMessageBox::Yes:
+        if(m_trayIcon)
+        {
             m_trayIcon->setVisible(false);
-            //不再接受新连接
-            disconnect(m_staServer,&StaServer::newComingConnection,m_userManager,&UserClientManager::newClientConnect);
-            /// @date: 2023.12.01 change by mahg
-            /// @brief:关闭服务器，防止SDK 瞬间又链接，导致回调函数调用2次
-            m_staServer->close();
+        }
+        //不再接受新连接
+        disconnect(m_staServer,&StaServer::newComingConnection,m_userManager,&UserClientManager::newClientConnect);
+        /// @date: 2023.12.01 change by mahg
+        /// @brief:关闭服务器，防止SDK 瞬间又链接，导致回调函数调用2次
+        m_staServer->close();
 
-            QMetaObject::invokeMethod(m_connMgr,"stopDetectUdp");
-            QMetaObject::invokeMethod(m_connMgr,"stopManager",Qt::BlockingQueuedConnection);
-            QMetaObject::invokeMethod(m_userManager,"finishWork");
-            QMainWindow::closeEvent(event);
-            break;
+        QMetaObject::invokeMethod(m_connMgr,"stopDetectUdp");
+        QMetaObject::invokeMethod(m_connMgr,"stopManager",Qt::BlockingQueuedConnection);
+        QMetaObject::invokeMethod(m_userManager,"finishWork");
+        QMainWindow::closeEvent(event);
+        break;
 
-        case QMessageBox::Cancel:
-            event->ignore();
-            break;
+    case QMessageBox::Cancel:
+        event->ignore();
+        break;
 
-        default:
-            break;
+    default:
+        break;
     }
 }
 
@@ -528,6 +535,8 @@ void MainWindow::errorSetAlias(const QString &)
 
 void MainWindow::qsaMessageReceived(const QString &msg)
 {
+    if(!showWindow)
+        return;
     Qt::WindowFlags flags = windowFlags();
     flags |= Qt::WindowStaysOnTopHint;
     setWindowFlags(flags);
@@ -550,7 +559,8 @@ void MainWindow::on_actionQuit_triggered()
 
     switch (ret) {
     case QMessageBox::Yes:
-        m_trayIcon->setVisible(false);
+        if(m_trayIcon)
+            m_trayIcon->setVisible(false);
         //不再接受新连接
         disconnect(m_staServer,&StaServer::newComingConnection,m_userManager,&UserClientManager::newClientConnect);
         /// @date: 2023.12.01 change by mahg
