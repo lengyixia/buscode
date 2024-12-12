@@ -163,7 +163,6 @@ static std::wstring getLogFilePath()
     if(ret<0)
         CreateDirectoryW(path.c_str(),nullptr);
     path.append(L"\\CalKey.log");
-    std::wcout<<"path:"<<path<<std::endl;
     return path;
 
 }
@@ -188,7 +187,7 @@ void shutDownSpd(){
     spdlog::shutdown();
 }
 
-int main()
+int main(int argc, char *argv[])
 {
     initSpdLog(0);
     SPDLOG_DEBUG("Cal key start");

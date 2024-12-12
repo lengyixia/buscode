@@ -276,6 +276,8 @@ private:
     QMutex mutex;
     bool isDiagnosing=false;
 
+    void * pSendSeedBuffer=nullptr;
+    HANDLE seedMap=nullptr;
 };
 
 #endif // DIAGNOSEWINDOW_H

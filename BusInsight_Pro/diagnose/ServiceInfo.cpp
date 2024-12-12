@@ -91,15 +91,15 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             break;
         case 0x3e:
         case 0x85:
-        case 0x19:  
+        case 0x19:
             serviceData=QByteArrayLiteral("\x00");
             break;
         case 0x14:
             serviceData=QByteArrayLiteral("\x00\x00\x00");
             useDataKind=2;
-            break;       
+            break;
         case 0x22:
-        case 0x3d: 
+        case 0x3d:
             serviceData=QByteArrayLiteral("");
             break;
         case 0xFF: //此4个可能不需要发id，只发用户数据
@@ -109,6 +109,8 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
         case 0xFB:
         case 0xFC:
             useServiceId=false;
+            userDefineData2.clear();
+            userDefineData2.append("1;1;;;;0;");
         case 0xFD://此4个可能不需要发id，只发用户数据
             serviceData=QByteArrayLiteral("");
             useServiceId=false;
@@ -210,13 +212,20 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
 }
 
 
-VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
+VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey)
 {
+    QByteArrayList infoList=userDefineData2.split(';');
+    qDebug()<<"infoList"<<infoList;
+    uint accType=infoList[0].toUInt();
     QString funName("GenerateKeyEx");
-    dllFunc func(this->DllPath.toLatin1().data(),funName.toLatin1().data());
+    dllFunc func(infoList[4].data(),funName.toLatin1().data());
     func.resolveFunction();
 
-    QByteArray variant=QByteArray::fromHex("3C8FECA1B9C69ABB2D6D778FCBF1F679");
+    QByteArray variant=QByteArray::fromHex(infoList[6]);
+    if(variant.isEmpty())
+    {
+        variant=QByteArray::fromHex("3C8FECA1B9C69ABB2D6D778FCBF1F679");
+    }
     if(!func.adress())
     {
         tagCalSeedInfo info;
@@ -225,21 +234,18 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
         info.iSeedArrSize=seed.size();
         memcpy(info.seed,seed.data(),seed.size());
         memcpy(info.ipVariant,variant.data(),variant.size());
-        qDebug()<<"seed.size()"<<seed.size();
-        info.iSecurityLevel=accessType;
-        qDebug()<<"accessType"<<accessType;
-        strcpy(info.dllPath,DllPath.toLatin1().data());
+        info.iSecurityLevel=accType;
+        strcpy(info.dllPath,infoList[4].data());
 
         tagCalKeyResult key;
+        qDebug()<<"info.iSecurityLevel"<<info.iSecurityLevel;
         if(m_window->sendSeedCakKey32(info,key))
         {
-            qDebug()<<"cal ret:"<<key.calRet;
-            qDebug()<<"key:"<<QByteArray((char*)key.key,key.realkeySize).toHex(' ');
             if(key.calRet==KGRE_Ok)
             {
-
-                key_0XFC.clear();
-                key_0XFC.append((char*)key.key,key.realkeySize);
+                qDebug()<<"key"<<key.key;
+                retKey.clear();
+                retKey.append((char*)key.key,key.realkeySize);
                 return KGRE_Ok;
             }
             else
@@ -250,15 +256,17 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed)
 
     QByteArray keyData(64, 0); //assume the size of the key equals size of seed
     unsigned int oActualKeyArraySize = 0;
-    VKeyGenResultEx ret = func(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),accessType,variant.data(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+    VKeyGenResultEx ret = func(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),accType,variant.data(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
     keyData=keyData.left(oActualKeyArraySize);
-    key_0XFC.clear();
-    key_0XFC.append(keyData);
+    retKey.clear();
+    retKey.append(keyData);
     return ret;
 }
 
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
+    qDebug()<<"userDefineData2"<<userDefineData2;
+
     if(kind!=ModelItem::ServiceItem)
         return;
     if(serviceId==0xfe)
@@ -627,12 +635,14 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
     if(serviceId==0xfc)
     {
         updateUserData(true);
+        QByteArrayList infoList=userDefineData2.split(';');
         switch(protocol)
         {
         case 0:
         {
             wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
             QByteArray data=getTxData();
+            qDebug()<<data;
             int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -660,18 +670,20 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
             }
             QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),sz);
             seed=seed.right(seed.size() - 2);
-            if(!isManual)
+            qDebug()<<"seed"<<seed;
+            QByteArray key=infoList[3];
+            if(infoList[1].isEmpty())
+                return;
+            if(!infoList[1].toInt())
             {
-                ret = getKeyByDLL(seed);
+                ret = getKeyByDLL(seed,key);
+                qDebug()<<"ret"<<ret;
                 if(ret)
                     return;
             }
-
-            accessType++;
-            updateUserData(false);
+            updateUserData(false,key);
             data=getTxData();
             ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
-            accessType--;
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
@@ -679,7 +691,9 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
             if(ret)
+            {
                 return;
+            }
             QThread::msleep(100);
             ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
             if(sz==0)
@@ -708,7 +722,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                 return;
 
             QThread::msleep(option);
-            qDebug()<<"option:"<<option;
             wbSendDoLinData(name.data(),nullptr,0);
             wb_uint8_t id ,nad;
             wb_uint8_t response[4096];
@@ -726,17 +739,17 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(int,ret));
             QByteArray seed=QByteArray::fromRawData(reinterpret_cast<const char*>(response),respSz);
             seed=seed.right(seed.size() - 2);
-            qDebug()<<"seed.size()"<<seed.size();
-            if(!isManual)
+            QByteArray key=infoList[3];
+            if(!infoList[1].toInt())
             {
-                ret = getKeyByDLL(seed);
+                ret = getKeyByDLL(seed,key);
+                qDebug()<<"ret"<<ret;
                 if(ret)
                     return;
             }
-            accessType++;
-            updateUserData(false);
+            qDebug()<<"bbb";
+            updateUserData(false,key);
             data=getTxData();
-            accessType--;
             ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -748,7 +761,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                 return;
 
             QThread::msleep(option);
-            qDebug()<<"option:"<<option;
             wbSendDoLinData(name.data(),nullptr,0);
             memset(response,0,sizeof (response));
             respSz=sizeof(response);
@@ -897,6 +909,7 @@ QByteArray ModelItem::getTxData() const
     default:
         switch (useDataKind) {
         case 0:
+            qDebug()<<"aaabbb";
             ret.append(serviceData).append(userDefineData);
             break;
         case 1:
@@ -914,25 +927,32 @@ QByteArray ModelItem::getTxData() const
     }
     return ret;
 }
-void ModelItem::updateUserData(bool isRequestSeed)
+void ModelItem::updateUserData(bool isRequestSeed,QByteArray key)
 {
+    QByteArrayList infoList=userDefineData2.split(';');
+    qDebug()<<"infoList"<<infoList[0];
+    if(infoList[5].isEmpty())
+        return;
+    bool isSupressed=infoList[5].toInt()==0?false:true;
     serviceData.clear();
-    quint8 accessType1;
+    if(infoList[0].isEmpty())
+        return;
+    quint8 accessType=infoList[0].toUInt();
+    qDebug()<<"accesssType"<<accessType;
     if(!isRequestSeed)
     {
-        accessType1=noResponse==true ? (accessType | (1 << 7)) : (accessType & ~(1 << 7));
+        accessType++;
+        accessType=isSupressed==true ? (accessType | (1 << 7)) : (accessType & ~(1 << 7));
     }
-    else
-    {
-        accessType1=accessType;
-    }
-
-    serviceData.append(accessType1);
+    serviceData.append(accessType);
+    qDebug()<<serviceData;
     userDefineData.clear();
     if ((accessType % 2) == 0) {
-        userDefineData.append(key_0XFC);
+        userDefineData.append(key);
     } else {
-        userDefineData.append(QByteArray::fromHex(dataRecord));
+        if(infoList[2].isEmpty())
+            return;
+        userDefineData.append(infoList[2]);
     }
 }
 

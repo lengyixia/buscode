@@ -117,9 +117,13 @@ void ServiceBase::launch()
 {
     if(item->serviceId==0xfc)
     {
-        if(item->isManual)
+        QByteArrayList infoList=item->userDefineData2.split(';');
+        bool isManual=infoList[1].toUInt();
+        QByteArray key=infoList[3].toHex();
+        QByteArray fileName=infoList[4];
+        if(isManual)
         {
-            if(item->key_0XFC.isEmpty())
+            if(key.isEmpty())
             {
                 QMessageBox::warning(this,tr("Warning"),"please input key!");
                 return;
@@ -127,7 +131,7 @@ void ServiceBase::launch()
         }
         else
         {
-            if(item->DllPath.isEmpty())
+            if(fileName.isEmpty())
             {
                 QMessageBox::warning(this,tr("Warning"),"please load dll file!");
                 return;

@@ -401,6 +401,11 @@ DiagnoseWindow::~DiagnoseWindow()
     /// @brief:在m_doip 的析构函数中有发送信号让更新界面，所以这里不能用deleteLater
     /// 会导致更新界面在ui被删除后调用
 //    m_doip->deleteLater();
+    if(pSendSeedBuffer)
+    {
+        UnmapViewOfFile(pSendSeedBuffer);
+        CloseHandle(seedMap);
+    }
     //改为
     delete m_doip;
     delete ui;
@@ -1352,6 +1357,7 @@ void DiagnoseWindow::on_pushButton_clicked()
     traceModel->clearData();
 }
 
+
 void DiagnoseWindow::runInThread(ModelItem* modelItem)
 {
     if(isDiagnosing)
@@ -1412,7 +1418,7 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
       QProcess process;
       QString exePath=qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe";
       QByteArray arr=QByteArray::fromRawData((char*)&seed,sizeof(tagCalSeedInfo));
-      QString hexArr=arr.toHex();      
+      QString hexArr=arr.toHex();
       QEventLoop loop;
       QTimer checkTime;
       checkTime.setInterval(3000);
@@ -1422,6 +1428,7 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
       connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
          QByteArray keyarr= process.readAllStandardOutput();
          QByteArray keydata=QByteArray::fromHex(keyarr);
+         qDebug()<<"keyarr1"<<keyarr;
          memcpy(&key,keydata,sizeof(tagCalKeyResult));
          checkTime.stop();
          ret=true;
