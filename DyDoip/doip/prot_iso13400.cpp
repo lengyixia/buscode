@@ -464,8 +464,8 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         // further action required: No further action required 0x00
         // Length CHECK TODO
         if (payloadData.size() < VINLength) return;
-        VihecleInfo vihecle;
-       vihecle.m_VIN = ByteArray(payloadData.begin()+VINIndex, payloadData.begin()+VINIndex+VINLength);
+        VehicleParamiter vihecle;
+        vihecle.m_VIN = ByteArray(payloadData.begin()+VINIndex, payloadData.begin()+VINIndex+VINLength);
 
         if (payloadData.size() < LOGICAddressIndex + LOGICAddressLength) return;
         vihecle.m_logicAddress = ByteArray(payloadData.begin()+LOGICAddressIndex, payloadData.begin()+LOGICAddressIndex+LOGICAddressLength);
