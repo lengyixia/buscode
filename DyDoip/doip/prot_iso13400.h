@@ -57,7 +57,7 @@ typedef struct
   ByteArray data;
 }RepsonseData;
 
-struct VihecleInfo
+struct VehicleParamiter
 {
     string vehicleName;
     ByteArray m_VIN;
@@ -118,7 +118,7 @@ private:
     SOCKET m_udpSocket = INVALID_SOCKET;
     SOCKET m_tcpSocket = INVALID_SOCKET;
 
-    std::vector<VihecleInfo> vihecleInfos;
+    std::vector<VehicleParamiter> vihecleInfos;
     std::thread ReadDataThread;
     UINT16 m_sourceAddress = 0x0e80;
     UINT16 m_targetAddress = 0x104f;
