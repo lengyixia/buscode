@@ -847,3 +847,9 @@ int getDllPath(char *path, wb_uint16_t len)
     strcpy(path,apath.c_str());
     return SUCCESS;
 }
+
+bool wbGetChnOpenState(const wb_int8_t *chnName)
+{
+    std::string port(chnName);
+    return Usermanager->portIsOpen(port);
+}

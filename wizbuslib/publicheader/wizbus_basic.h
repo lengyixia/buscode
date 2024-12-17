@@ -130,6 +130,14 @@ WB_SHARED_EXPORT int    wbOpenChn(const wb_int8_t *chnName,
                                          wb_uint16_t rxQueueSize
                                     );
 /*!
+ *  Get if a channel is open
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return true: is open,false: no open.
+ * */
+
+WB_SHARED_EXPORT bool    wbGetChnOpenState(const wb_int8_t *chnName
+                                    );
+/*!
  *  Set whether data can be received through chn's name
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
