@@ -2,6 +2,7 @@
 #include "factoryglobal.h"
 #include "wizbus_error.h"
 #include "icommunication.h"
+#include "log.h"
 LinPort::LinPort(const std::string &portname, const PortOption &opt, uint16_t maxbuffer):
     ListenSendPort(portname,opt,maxbuffer)
 {
@@ -63,6 +64,7 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
 
+    SPDLOG_DEBUG("send do lin data,maxWaitTime={}", maxWaitTime);
     int ret=CommInstance->addDataToTxList(tx);
     /// @date: 2024.08.26 change by mahg
     /// @brief:每次发送时把接收区删除，防止数据错位
@@ -79,6 +81,7 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
         std::unique_lock <std::mutex> lck(diagnoseMutex);
         diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxWaitTime));
+        SPDLOG_DEBUG("send do lin data ack={}",sendDiagnoseRet.load());
         return sendDiagnoseRet.load(std::memory_order_acquire);
     }
 

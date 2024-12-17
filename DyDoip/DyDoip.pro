@@ -19,12 +19,14 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += \
     doip/doipadu.cpp \
+    doip/doipmanager.cpp \
     doip/prot_iso13400.cpp \
     dydoip.cpp
 
 HEADERS += \
     DyDoip_global.h \
     doip/doipadu.h \
+    doip/doipmanager.h \
     doip/prot_iso13400.h \
     dydoip.h \
     log.h

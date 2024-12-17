@@ -7,14 +7,15 @@
 #include <iostream>
 #include <io.h>
 #include <windows.h>
-#include <map>
+#include <doip/doipmanager.h>
 
 #define LOG_FILE_SIZE       (64*1024*1024)
 #define LOG_FILE_NUMBER     16
 static bool isSpdLogUsed=false;
-std::map<Instance,PCliet> DoipInstanceMap;
+
 void doIpInit()
 {
+  doipManager.reset(new DoipManager);
   return;
 }
 
@@ -27,12 +28,12 @@ void dopIpExit()
     spdlog::shutdown();
     isSpdLogUsed=false;
   }
-  DoipInstanceMap.clear();
+    doipManager.reset();
 }
 
 int setDoipAddress(Instance ins,int srcAddr, int targetAddr)
 {
-    auto client=DoipInstanceMap[ins];
+    auto client=doipManager->getClient(ins);
     if(!client)
         return InstanceInvalid;
     client->setSourceAddress(srcAddr);
@@ -42,35 +43,25 @@ int setDoipAddress(Instance ins,int srcAddr, int targetAddr)
 
 int setConnectECUDirectly(Instance ins,bool enable, char *ip, int port)
 {
-  auto client=DoipInstanceMap[ins];
-  if(!client)
-      return InstanceInvalid;
+    auto client=doipManager->getClient(ins);
+    if(!client)
+        return InstanceInvalid;
   client->setUserConnectInfo(enable,ip,port);
   return DOIP_SUCCESS;
 }
 
-int getDeviceInfo(Instance ins,VehicleInfo *info,int number,int* realNumber)
+int getDeviceInfo(VehicleInfo *info,int number,int* realNumber)
 {
-    auto client=DoipInstanceMap[ins];
-    if(!client)
-        return InstanceInvalid;
-    return   client->getVehicleInfo(info,number,realNumber);
+    return  doipManager->getVehicleInfo(info,number,realNumber);
 }
 
-int setUdpWorkMode(Instance ins,int type, char *address, int port)
-{
-    auto client=DoipInstanceMap[ins];
-    if(!client)
-        return InstanceInvalid;
-   client->setUdpWorkMode(type,string(address),port);
-   return DOIP_SUCCESS;
-}
+
 
 int sendRequestWaitResponse(Instance ins,int serviceId, char *requestData, int requestDataLen,
                             int *ackType,int* nackcode,
                             char *response, int responseLen, int *realResponseLen)
 {
-    auto client=DoipInstanceMap[ins];
+    auto client=doipManager->getClient(ins);
     if(!client)
         return InstanceInvalid;
   ByteArray  requestDataArr;
@@ -107,7 +98,6 @@ static std::wstring getLogFilePath()
     path.append(L"\\DoipLog.log");
     std::wcout<<"path:"<<path<<std::endl;
     return path;
-
 }
 
 void doIpSetLogLevel(int level)
@@ -136,28 +126,19 @@ void doIpSetLogLevel(int level)
 
 void createDoipInstance(bool ipv6, Instance * ins)
 {
-   PCliet instance(new DoIPClient(ipv6));
-   *ins=Instance(instance.get());
-   DoipInstanceMap.emplace(*ins,std::move(instance));
+  *ins=doipManager->creatDoipIns(ipv6);
 }
 
-int requestVehicleId(Instance ins)
-{
-    auto client=DoipInstanceMap[ins];
-    if(!client)
-        return InstanceInvalid;
-    client->sendVehicleIdentificationRequest();
-    return DOIP_SUCCESS;
-}
+
 
 void destroyDoipInstance(Instance ins)
 {
-   DoipInstanceMap.erase(ins);
+    doipManager->destroyInstance(ins);
 }
 
 int setMaxRespTime(Instance ins, int ms)
 {
-    auto client=DoipInstanceMap[ins];
+    auto client=doipManager->getClient(ins);
     if(!client)
         return InstanceInvalid;
    client->setMaxWaitTime(ms);
@@ -166,7 +147,7 @@ int setMaxRespTime(Instance ins, int ms)
 
 int setConnectTcpType(Instance ins,bool isBlocked)
 {
-    auto client=DoipInstanceMap[ins];
+    auto client=doipManager->getClient(ins);
     if(!client)
         return InstanceInvalid;
    client->setConnectTcpType(isBlocked);
@@ -175,17 +156,30 @@ int setConnectTcpType(Instance ins,bool isBlocked)
 
 int setUserSrcIp(Instance ins,bool enable, const char *ip, int port)
 {
-    auto client=DoipInstanceMap[ins];
+    auto client=doipManager->getClient(ins);
     if(!client)
         return InstanceInvalid;
    client->setSrcIpUsed(enable,ip,port);
    return DOIP_SUCCESS;
 }
 
-void setInternetProtocolversion(Instance ins, bool ipv6)
+int setRoatingActiveType(Instance ins, UINT8 type)
 {
-    auto client=DoipInstanceMap[ins];
+    auto client=doipManager->getClient(ins);
     if(!client)
-        return;
-    client->setIpVersionV6(ipv6);
+        return InstanceInvalid;
+    client->setRoatingActiveType(type);
+    return DOIP_SUCCESS;
+}
+
+int requestVehicleIdInBroadCast(bool inIpv6Interface, int port)
+{
+    doipManager->requestVehicleIdInBroadCast(inIpv6Interface,port);
+    return DOIP_SUCCESS;
+}
+
+int requestVehicleIdInUniqueAddr(char *addr, int port)
+{
+   doipManager->requestVehicleIdInUniqueAddr(addr,port);
+   return DOIP_SUCCESS;
 }

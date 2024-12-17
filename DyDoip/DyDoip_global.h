@@ -58,4 +58,6 @@ typedef unsigned char UINT8;
 typedef unsigned int UINT32;
 typedef unsigned short UINT16;
 
+typedef long long Instance;
+
 #endif // DYDOIP_GLOBAL_H

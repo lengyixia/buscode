@@ -12,8 +12,6 @@ void DYDOIP_EXPORT doIpSetLogLevel(int level);
 //程序结束时调用
 void DYDOIP_EXPORT dopIpExit();
 
-typedef long long Instance;
-
 void DYDOIP_EXPORT createDoipInstance(bool ipv6, Instance* ins);
 void DYDOIP_EXPORT setInternetProtocolversion(Instance ins, bool ipv6);
 void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
@@ -22,17 +20,16 @@ int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int po
 int DYDOIP_EXPORT setDoipAddress(Instance ins,int srcAddr,int targetAddr);
 int DYDOIP_EXPORT setConnectTcpType(Instance ins,bool isBlocked);
 int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port);
+int DYDOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
+int DYDOIP_EXPORT setECUForConnected(Instance ins,const VehicleInfo* info);
 
-/**
- * @brief setUdpWorkMode  设置UDP的工作方式，UDP主要用来发现车辆信息
- * @param type   type:0;广播，1：单播，2：组播; 当为单播和组播时，需提供ip地址
- * @param address
- * @param port
- */
-int DYDOIP_EXPORT setUdpWorkMode(Instance ins,int type,char* address=nullptr,int port=13400);
-int DYDOIP_EXPORT requestVehicleId(Instance ins);
+//在广播/上请求车辆信息
+int DYDOIP_EXPORT requestVehicleIdInBroadCast(bool inIpv6Interface,int port=13400);
 
-int DYDOIP_EXPORT getDeviceInfo(Instance ins,VehicleInfo* info,int number,int* realNumber);
+//在单播地址上请求车辆信息
+int DYDOIP_EXPORT requestVehicleIdInUniqueAddr(char* addr,int port=13400);
+
+int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info, int number, int* realNumber);
 
 int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int serviceId,//服务id
