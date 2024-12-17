@@ -52,3 +52,8 @@ win32-msvc*: {
 }
 include($$PWD/../common.pri)
 
+HEADERS += \
+    third-party/log.h
+
+INCLUDEPATH += $$PWD/third-party/
+

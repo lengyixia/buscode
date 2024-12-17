@@ -39,7 +39,7 @@ typedef enum {
   MultiCast
 }UdpCastType;
 
-typedef std::vector<char> ByteArray;
+
 
 typedef enum{
   SendReqWaitResp =0,
@@ -88,37 +88,33 @@ public:
     void setConnectTcpType(bool isBlock){isBlockConnect=isBlock;}
     void setSrcIpUsed(bool enable, const char *ip, int port);
     int sendTcpData(const ByteArray &data);
-    int sendUdpData(const ByteArray &data);
+
 
     ByteArray getLogicAddress() const;
 
     void closeConnection();
-    void setUdpWorkMode(int mode,const std::string& addr,int port);
-    int getVehicleInfo(VehicleInfo* info,int number,int* realNumber);
+
     int sendDoipdataWaitResp(const ByteArray& req, int& ackType, int& ackCode, ByteArray& response);
 
     int RoutingActivationRequest();
     void sendVehicleIdentificationRequest();
     void setMaxWaitTime(uint32_t ms);
+    void setRoatingActiveType(UINT8 tp);
 
 private:
-    void destructUDPSocket();
+
     void destructTCPSocket();
-    void buildUdpSocket();
     bool buildTcpSocket();
+
     void recvData();
     void buildRoutingActivationRequest(ByteArray &data);
     void buildDoipAliveCheck(ByteArray &data);
-    ByteArray buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 payLoadLen);
+
     void parseReceivedData(const ByteArray &data);
     int tryReadyForDiagnose();
     int writeTcpData(const ByteArray& data);
-    int writeUdpData(const ByteArray& data);
 
-    SOCKET m_udpSocket = INVALID_SOCKET;
     SOCKET m_tcpSocket = INVALID_SOCKET;
-
-    std::vector<VehicleParamiter> vihecleInfos;
     std::thread ReadDataThread;
     UINT16 m_sourceAddress = 0x0e80;
     UINT16 m_targetAddress = 0x104f;
@@ -137,15 +133,10 @@ private:
     bool isTcpConnect=false;
     bool isDiagnosticReady=false; //当建立tcp连接并进行路由激活后为真
 
-    UdpCastType udpMode=Broadcast;
-    string udpdetectAddr;
-    int udpDetectPort=13400;
-
-    ByteArray udpRecvBuffer;
     ByteArray tcpRecvBuffer;
     bool m_isIpv6=false;
 
-    string ipv6broadecastip="ff02::1";
+
     condition_variable waitResponseCv;
 
     UdsState state;
@@ -164,6 +155,8 @@ private:
     bool connectToDevice(SOCKADDR *serverAddr, size_t addrSize, bool blockConnect);
     mutex diagnoseMutex;
     mutex writeMutex;
+
+    UINT8 roatingActiveType=0;
 
 };
 

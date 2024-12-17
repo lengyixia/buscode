@@ -12,6 +12,54 @@
 #define DOIP_EID_LENGTH                        6
 #define DOIP_GID_LENGTH                        6
 #include <cstdint>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <iostream>
+#include "DyDoip_global.h"
+
+typedef std::vector<char> ByteArray;
+
+using namespace std;
+void coutVectorData(const std::vector<char>& data,const std::string& head );
+
+template <typename T>
+T changeEndian(T& t){
+    T t1(t);
+    std::reverse((char*)&t1,(char*)&t1+sizeof(T));
+    return t1;
+}
+
+template<typename T>
+void streamArrayBigEndian(ByteArray& arr,T t)
+{
+   T t1= changeEndian(t);
+   arr.insert(arr.end(),(char*)&t1,(char*)&t1+sizeof(T));
+}
+
+template<typename T>
+void streamArrayLittleEndian(ByteArray& arr,T t)
+{
+    arr.insert(arr.end(),(char*)&t,(char*)&t+sizeof(T));
+}
+
+template <typename T>
+void print_vec(const vector<T> &vec)
+{
+    cout << "printf vector:" << endl;
+    typename vector<T>::const_iterator iter = vec.cbegin();
+    while (iter != vec.cend()) {
+        cout << *iter++ << "\x20";
+    }
+    cout << endl;
+}
+
+enum IpAddressType{
+    IpIsV4,
+    IpIsV6,
+    Neither
+};
+
 
 class DOIPAdu
 {
@@ -171,6 +219,9 @@ public:
 
     void doip_header_set_version();
     bool doip_header_is_version_invalid();
+
+    static  ByteArray buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 msgType, UINT32 payLoadLen);
+    static IpAddressType validIPAddress(const string& queryIP);
 
 private:
     struct doip_header *header;

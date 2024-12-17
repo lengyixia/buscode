@@ -11,10 +11,65 @@
 #include "factoryglobal.h"
 #include "binlog.h"
 #include "processmanager.h"
+#include <shlobj.h>
+#include <tchar.h>
+
+//#define SPDLOG_WCHAR_FILENAMES
+#include "log.h"
 
 //#define API_DEBUG
 using namespace wizbus;
 
+
+#define LOG_FILE_SIZE       (64*1024*1024)
+#define LOG_FILE_NUMBER     16
+static bool isSpdLogUsed=false;
+
+namespace Constants {
+    const char CONFIG_FILESUBDIR[]          = "log";
+    const char APP_SETTINGSVARIANT_STR[]    = "SapaProject";
+    const char LOG_FILE_NAME[]              = "wizbuslib_log.txt";
+    const char LOG_FILE_PREFIX[]            = "wizbuslib_log";
+    const char LOG_FILE_EXT[]               = "txt";
+}
+static std::string getLogFilePath()
+{
+    int csidl = CSIDL_LOCAL_APPDATA;
+    char path[MAX_PATH];
+    if (!SHGetSpecialFolderPathA(0, path, csidl, false)) {
+        return Constants::LOG_FILE_NAME;
+    }
+
+    std::stringstream ss;
+    ss << path
+       << "/"
+       << Constants::APP_SETTINGSVARIANT_STR
+       << "/"
+       << Constants::CONFIG_FILESUBDIR
+       << "/"
+       << Constants::LOG_FILE_PREFIX
+       << "_" << _getpid()
+       << "_" << static_cast<size_t>(::GetCurrentThreadId())
+       << "."
+       << Constants::LOG_FILE_EXT;
+    return ss.str();
+}
+
+static std::wstring getLogFilePathW()
+{
+    TCHAR szFilePath[MAX_PATH + 1]={0};
+    GetModuleFileName(NULL, szFilePath, MAX_PATH);
+    (_tcsrchr(szFilePath, _T('\\')))[1] = 0; // 删除文件名，只获得路径字串
+
+    std::wstring path(szFilePath);
+    path.append(L"Log");
+    int ret=_waccess(path.c_str(),6);
+    if(ret<0)
+        CreateDirectoryW(path.c_str(),nullptr);
+    path.append(L"\\DoipLog.log");
+    std::wcout<<"path:"<<path<<std::endl;
+    return path;
+}
 
 int wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t length)
 {
@@ -102,21 +157,13 @@ int wbClearRecvQueue(const wb_int8_t *portname)
     return Usermanager->clearRxMessageBuffer(port,NOT_CERTAIN);
 }
 
-int wbLibInit(const char* ienginePath,bool asWindService)
+int wbLibInit()
 {
-  int reslut=SUCCESS;
-  if(ienginePath)
-  {
-      bool ret=launch_iEngine(ienginePath,asWindService);
-      if(!ret)
-         reslut=LAUCH_IENGINE_FAIL;
-  }
-
   if(!Usermanager)
         Usermanager=std::make_shared<UserManager>();
   if(!CommInstance)
     CommInstance=std::make_shared<ICommunication>(Usermanager.get());
-  return reslut;
+  return SUCCESS;
 }
 
 int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint16_t *realReadNum, wb_uint32_t maxWaitTime)
@@ -127,7 +174,26 @@ int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint16_t *re
 
 int wbSetLogLevel(wb_uint8_t level)
 {
-  return  SUCCESS;
+    if (isSpdLogUsed) {
+        return SUCCESS;
+    }
+    isSpdLogUsed=true;
+    auto file_sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(getLogFilePath(), LOG_FILE_SIZE, LOG_FILE_NUMBER);
+    file_sink->set_pattern("[%Y-%m-%d %H:%M:%S:%e] [%n] [%t] [%l] %v");
+    file_sink->set_level(spdlog::level::debug);
+
+    std::vector<spdlog::sink_ptr> sinks;
+    sinks.push_back(file_sink);
+
+    auto logger = std::make_shared<spdlog::logger>("multi_sink", begin( sinks ), end( sinks ));
+    logger->set_level(spdlog::level::level_enum(level));
+    spdlog::register_logger(logger);
+    spdlog::set_default_logger(logger);
+    spdlog::flush_every(std::chrono::seconds(3));
+
+    SPDLOG_INFO("wbSetLogLevel called");
+
+    return SUCCESS;
 }
 
 int wbSetRecvFilter(const wb_int8_t *portname, const wbMessageFilter *filter)
@@ -852,4 +918,21 @@ bool wbGetChnOpenState(const wb_int8_t *chnName)
 {
     std::string port(chnName);
     return Usermanager->portIsOpen(port);
+}
+
+int wbLibInitAndStartIengine(const char *ienginePath, bool asWindService)
+{
+    int reslut=SUCCESS;
+    if(ienginePath)
+    {
+        bool ret=launch_iEngine(ienginePath,asWindService);
+        if(!ret)
+           reslut=LAUCH_IENGINE_FAIL;
+    }
+
+    if(!Usermanager)
+          Usermanager=std::make_shared<UserManager>();
+    if(!CommInstance)
+      CommInstance=std::make_shared<ICommunication>(Usermanager.get());
+    return reslut;
 }
