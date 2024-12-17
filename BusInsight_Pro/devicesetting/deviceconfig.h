@@ -6,6 +6,8 @@
 #include <QDialog>
 #include<QTableWidget>
 #include <QWheelEvent>
+#include <QSet>
+#include <QRegExp>
 class QTableWidgetItem;
 class QTreeWidgetItem;
 
@@ -78,6 +80,8 @@ private:
 
     std::vector<wizbus::SamplePoint_T> aSamplePoint;
     std::vector<wizbus::SamplePoint_T> dSamplePoint;
+    QSet<QString> interfaceConflictSet;
+    QSet<QString> interfaceConflictSetIpv6;
 
 protected:
     void showEvent(QShowEvent *) override;
@@ -145,6 +149,11 @@ private:
     //EthSettings页面
     void queryEthSettings(int chnIdx);
     void configureEthSettings();
+
+    //避免ip冲突
+    bool hasInterfaceConflict(QString &conflictInterface);
+    //去除ip地址的前导0
+    QString removeLeadingZeros(const QString& ipAddress);
 
 private slots:
     void onCanNumChange(int num);

@@ -208,6 +208,7 @@ static QRegExp ipRegex("^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25
                 "([0-9A-Fa-f]{1,4}:){1,4}:"
                 "((25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9])\\."
                 "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9]))$", Qt::CaseInsensitive);
+static QRegExp ipv4Regex("^(0|[1-9]\\d*)$");
 
 DeviceConfig::DeviceConfig( QWidget *parent) :
     QDialog(parent),
@@ -269,6 +270,21 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui->lineEdit_2->setValidator(ipValidator);
     ui->lineEdit->setValidator(ipValidator);
     ui->lineEdit_7->setValidator(ipValidator);
+
+    QRegExpValidator *ipv4Validator = new QRegExpValidator(ipv4Regex,this);
+    ui->lineIp->setValidator(ipv4Validator);
+    ui->lineIp_2->setValidator(ipv4Validator);
+    ui->lineIp_3->setValidator(ipv4Validator);
+    ui->lineIp_4->setValidator(ipv4Validator);
+    ui->lineIp_5->setValidator(ipv4Validator);
+    ui->lineIp_6->setValidator(ipv4Validator);
+    ui->lineIp_7->setValidator(ipv4Validator);
+    ui->lineIp_8->setValidator(ipv4Validator);
+    ui->lineIp_9->setValidator(ipv4Validator);
+    ui->lineIp_10->setValidator(ipv4Validator);
+    ui->lineIp_11->setValidator(ipv4Validator);
+    ui->lineIp_12->setValidator(ipv4Validator);
+
 
 //    ui->ioCtrBox->setVisible(false);
     ui->gateWayIpWidget->setVisible(false);
@@ -2921,6 +2937,12 @@ void DeviceConfig::queryEthSettings(int chnIdx)
 
 void DeviceConfig::configureEthSettings()
 {
+    QString conflictInterface;
+    if(hasInterfaceConflict(conflictInterface))
+    {
+        QMessageBox::warning(this,tr("Apply Warning"),QString("Interface Conflict: [%1]").arg(conflictInterface));
+        return;
+    }
     if(!ui->ethnetSet->isEnabled()) return;
     const QString vChnName = ui->ethnetSet->title();
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
@@ -2929,34 +2951,41 @@ void DeviceConfig::configureEthSettings()
     /// @brief:下位机取消此参数
 //    if(!ui->testerIp->text().isEmpty())
 //        wbSetTesterIpToDevice(rChnName.toLatin1().data(),ui->testerIp->text().toLatin1().data());
-    QString ipString = ui->le_TestIp1->text() + "."
-            + ui->le_TestIp1_2->text() + "."
-            + ui->le_TestIp1_3->text() + "."
-            + ui->le_TestIp1_4->text();
+    QString ipString = (ui->le_TestIp1->text()==""?"0":ui->le_TestIp1->text()) + "."
+            + (ui->le_TestIp1_2->text()==""?"0":ui->le_TestIp1_2->text()) + "."
+            + (ui->le_TestIp1_3->text()==""?"0":ui->le_TestIp1_3->text()) + "."
+            + (ui->le_TestIp1_4->text()==""?"0":ui->le_TestIp1_4->text());
+    qDebug()<<"ipString"<<ipString;
     QString maskString=
-            ui->lineMask->text() + "."
-            + ui->lineMask_2->text() + "."
-            + ui->lineMask_3->text() + "."
-            + ui->lineMask_4->text();
-    QString ipString2 = ui->le_TestIp1_5->text() + "."
-            + ui->le_TestIp1_6->text() + "."
-            + ui->le_TestIp1_7->text() + "."
-            + ui->le_TestIp1_8->text();
+            (ui->lineMask->text()==""?"0":ui->lineMask->text()) + "."
+            + (ui->lineMask_2->text()==""?"0":ui->lineMask_2->text()) + "."
+            + (ui->lineMask_3->text()==""?"0":ui->lineMask_3->text()) + "."
+            + (ui->lineMask_4->text()==""?"0":ui->lineMask_4->text());
+    qDebug()<<"maskString"<<maskString;
+    QString ipString2=
+            (ui->le_TestIp1_5->text()==""?"0":ui->le_TestIp1_5->text()) + "."
+            + (ui->le_TestIp1_6->text()==""?"0":ui->le_TestIp1_6->text()) + "."
+            + (ui->le_TestIp1_7->text()==""?"0":ui->le_TestIp1_7->text()) + "."
+            + (ui->le_TestIp1_8->text()==""?"0":ui->le_TestIp1_8->text());
+    qDebug()<<"ipString2"<<ipString2;
     QString maskString2=
-            ui->lineMask_5->text() + "."
-            + ui->lineMask_6->text() + "."
-            + ui->lineMask_7->text() + "."
-            + ui->lineMask_8->text();
+            (ui->lineMask_5->text()==""?"0":ui->lineMask_5->text()) + "."
+            + (ui->lineMask_6->text()==""?"0":ui->lineMask_6->text()) + "."
+            + (ui->lineMask_7->text()==""?"0":ui->lineMask_7->text()) + "."
+            + (ui->lineMask_8->text()==""?"0":ui->lineMask_8->text());
+    qDebug()<<"maskString2"<<maskString2;
 
-    QString ipString3 = ui->le_TestIp1_9->text() + "."
-            + ui->le_TestIp1_10->text() + "."
-            + ui->le_TestIp1_11->text() + "."
-            + ui->le_TestIp1_12->text();
+    QString ipString3 = (ui->le_TestIp1_9->text()==""?"0":ui->le_TestIp1_9->text()) + "."
+            + (ui->le_TestIp1_10->text()==""?"0":ui->le_TestIp1_10->text()) + "."
+            + (ui->le_TestIp1_11->text()==""?"0":ui->le_TestIp1_11->text()) + "."
+            + (ui->le_TestIp1_12->text()==""?"0":ui->le_TestIp1_12->text());
+    qDebug()<<"ipString3"<<ipString3;
     QString maskString3=
-            ui->lineMask_9->text() + "."
-            + ui->lineMask_10->text() + "."
-            + ui->lineMask_11->text() + "."
-            + ui->lineMask_12->text();
+            (ui->lineMask_9->text()==""?"0":ui->lineMask_9->text()) + "."
+            + (ui->lineMask_10->text()==""?"0":ui->lineMask_10->text()) + "."
+            + (ui->lineMask_11->text()==""?"0":ui->lineMask_11->text()) + "."
+            + (ui->lineMask_12->text()==""?"0":ui->lineMask_12->text());
+    qDebug()<<"maskString3"<<maskString3;
 
     int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(),
                                  ipString.toLatin1().data(),
@@ -2968,20 +2997,23 @@ void DeviceConfig::configureEthSettings()
                                  );
     //设置IPv4SpecifyIp
     QString ipv4SpecIp1=
-            ui->lineSpeciIp_1->text() + "."
-            + ui->lineSpeciIp_2->text() + "."
-            + ui->lineSpeciIp_3->text() + "."
-            + ui->lineSpeciIp_4->text();
+            (ui->lineSpeciIp_1->text()==""?"0":ui->lineSpeciIp_1->text()) + "."
+            + (ui->lineSpeciIp_2->text()==""?"0":ui->lineSpeciIp_2->text()) + "."
+            + (ui->lineSpeciIp_3->text()==""?"0":ui->lineSpeciIp_3->text()) + "."
+            + (ui->lineSpeciIp_4->text()==""?"0":ui->lineSpeciIp_4->text());
+    qDebug()<<"ipv4SpecIp1"<<ipv4SpecIp1;
     QString ipv4SpecIp2=
-            ui->lineSpeciIp_5->text() + "."
-            + ui->lineSpeciIp_6->text() + "."
-            + ui->lineSpeciIp_7->text() + "."
-            + ui->lineSpeciIp_8->text();
+            (ui->lineSpeciIp_5->text()==""?"0":ui->lineSpeciIp_5->text()) + "."
+            + (ui->lineSpeciIp_6->text()==""?"0":ui->lineSpeciIp_6->text()) + "."
+            + (ui->lineSpeciIp_7->text()==""?"0":ui->lineSpeciIp_7->text()) + "."
+            + (ui->lineSpeciIp_8->text()==""?"0":ui->lineSpeciIp_8->text());
+    qDebug()<<"ipv4SpecIp2"<<ipv4SpecIp2;
     QString ipv4SpecIp3=
-            ui->lineSpeciIp_9->text() + "."
-            + ui->lineSpeciIp_10->text() + "."
-            + ui->lineSpeciIp_11->text() + "."
-            + ui->lineSpeciIp_12->text();
+            (ui->lineSpeciIp_9->text()==""?"0":ui->lineSpeciIp_9->text()) + "."
+            + (ui->lineSpeciIp_10->text()==""?"0":ui->lineSpeciIp_10->text()) + "."
+            + (ui->lineSpeciIp_11->text()==""?"0":ui->lineSpeciIp_11->text()) + "."
+            + (ui->lineSpeciIp_12->text()==""?"0":ui->lineSpeciIp_12->text());
+    qDebug()<<"ipv4SpecIp3"<<ipv4SpecIp3;
     ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(),ipv4SpecIp1.toLatin1().data(),ipv4SpecIp2.toLatin1().data(),ipv4SpecIp3.toLatin1().data());
 
     //设置IPv6地址
@@ -2991,18 +3023,21 @@ void DeviceConfig::configureEthSettings()
     wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(),ui->lineIpV6Specfy_1->text().toLatin1().data(),
                            ui->lineIpV6Specfy_2->text().toLatin1().data());
     //设置Interface
-    ipString = ui->lineIp->text() + "."
-            + ui->lineIp_2->text() + "."
-            + ui->lineIp_3->text() + "."
-            + ui->lineIp_4->text();
-    ipString2 = ui->lineIp_5->text() + "."
-            + ui->lineIp_6->text() + "."
-            + ui->lineIp_7->text() + "."
-            + ui->lineIp_8->text();
-    ipString3 = ui->lineIp_9->text() + "."
-            + ui->lineIp_10->text() + "."
-            + ui->lineIp_11->text() + "."
-            + ui->lineIp_12->text();
+    ipString = (ui->lineIp->text()==""?"0":ui->lineIp->text()) + "."
+            + (ui->lineIp_2->text()==""?"0":ui->lineIp_2->text()) + "."
+            + (ui->lineIp_3->text()==""?"0":ui->lineIp_3->text()) + "."
+            + (ui->lineIp_4->text()==""?"0":ui->lineIp_4->text());
+    qDebug()<<"ipString"<<ipString;
+    ipString2 = (ui->lineIp_5->text()==""?"0":ui->lineIp_5->text()) + "."
+            + (ui->lineIp_6->text()==""?"0":ui->lineIp_6->text()) + "."
+            + (ui->lineIp_7->text()==""?"0":ui->lineIp_7->text()) + "."
+            + (ui->lineIp_8->text()==""?"0":ui->lineIp_8->text());
+    qDebug()<<"ipString2"<<ipString2;
+    ipString3 = (ui->lineIp_9->text()==""?"0":ui->lineIp_9->text()) + "."
+            + (ui->lineIp_10->text()==""?"0":ui->lineIp_10->text()) + "."
+            + (ui->lineIp_11->text()==""?"0":ui->lineIp_11->text()) + "."
+            + (ui->lineIp_12->text()==""?"0":ui->lineIp_12->text());
+    qDebug()<<"ipString3"<<ipString3;
     ret=wbSetEthChnLanIpv4(rChnName.toLatin1().data(),
                            ipString.toLatin1().data(),
                            ipString2.toLatin1().data(),
@@ -3024,14 +3059,97 @@ void DeviceConfig::configureEthSettings()
 
     //设置specified Ipv4,Ipv6地址
     //wbSetSpecifiedIpv4,wbSetSpecifiedIpv6
-    QString specifedIpString = ui->lineEdit_6->text() + "."
-            + ui->lineEdit_8->text() + "."
-            + ui->lineEdit_9->text() + "."
-            + ui->lineEdit_10->text();
+    QString specifedIpString = (ui->lineEdit_6->text()==""?"0":ui->lineEdit_6->text()) + "."
+            + (ui->lineEdit_8->text()==""?"0":ui->lineEdit_8->text()) + "."
+            + (ui->lineEdit_9->text()==""?"0":ui->lineEdit_9->text()) + "."
+            + (ui->lineEdit_10->text()==""?"0":ui->lineEdit_10->text());
     ret = wbSetTesterIpv4(rChnName.toLatin1().data(),specifedIpString.toLatin1().data());
 
     ret = wbSetTesterIpv6(rChnName.toLatin1().data(),ui->lineEdit_7->text().toLatin1().data());
 
+}
+
+
+
+bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
+{
+    interfaceConflictSet.clear();
+    interfaceConflictSetIpv6.clear();
+    QString interface1 = (ui->lineIp->text()==""?"0":ui->lineIp->text()) + "."
+            + (ui->lineIp_2->text()==""?"0":ui->lineIp_2->text()) + "."
+            + (ui->lineIp_3->text()==""?"0":ui->lineIp_3->text()) + "."
+            + (ui->lineIp_4->text()==""?"0":ui->lineIp_4->text());
+    if(interface1!=QString("0.0.0.0"))
+    {
+        if(interfaceConflictSet.contains(interface1))
+        {
+            conflictInterface=interface1;
+            return true;
+        }
+        interfaceConflictSet.insert(interface1);
+    }
+    QString interface2 = (ui->lineIp_5->text()==""?"0":ui->lineIp_5->text()) + "."
+            + (ui->lineIp_6->text()==""?"0":ui->lineIp_6->text()) + "."
+            + (ui->lineIp_7->text()==""?"0":ui->lineIp_7->text()) + "."
+            + (ui->lineIp_8->text()==""?"0":ui->lineIp_8->text());
+    if(interface2!=QString("0.0.0.0"))
+    {
+        if(interfaceConflictSet.contains(interface2))
+        {
+            conflictInterface=interface2;
+            return true;
+        }
+        interfaceConflictSet.insert(interface2);
+    }
+    QString interface3 = (ui->lineIp_9->text()==""?0:ui->lineIp_9->text()) + "."
+            + (ui->lineIp_10->text()==""?"0":ui->lineIp_10->text()) + "."
+            + (ui->lineIp_11->text()==""?"0":ui->lineIp_11->text()) + "."
+            + (ui->lineIp_12->text()==""?"0":ui->lineIp_12->text());
+    if(interface3!=QString("0.0.0.0"))
+    {
+        if(interfaceConflictSet.contains(interface3))
+        {
+            conflictInterface=interface3;
+            return true;
+        }
+        interfaceConflictSet.insert(interface3);
+    }
+    QString interface1_Ipv6=ui->lineEdit->text()==""?"0":ui->lineEdit->text();
+    if(interface1_Ipv6!="0")
+    {
+        if(interfaceConflictSetIpv6.contains(interface1_Ipv6))
+        {
+            conflictInterface=interface1_Ipv6;
+            return true;
+        }
+        interfaceConflictSetIpv6.insert(interface1_Ipv6);
+    }
+
+    QString interface2_Ipv6=ui->lineEdit_3->text()==""?"0":ui->lineEdit_3->text();
+    if(interface2_Ipv6!="0")
+    {
+        if(interfaceConflictSetIpv6.contains(interface2_Ipv6))
+        {
+            conflictInterface=interface2_Ipv6;
+            return true;
+        }
+        interfaceConflictSetIpv6.insert(interface2_Ipv6);
+    }
+
+    return false;
+}
+
+QString DeviceConfig::removeLeadingZeros(const QString& ipAddress) {
+    QRegExp pattern("(\\d+)");
+    QString result = ipAddress;
+    int pos = 0;
+    while ((pos = pattern.indexIn(result, pos))!= -1) {
+        QString match = pattern.cap(1);
+        QString replaced = match.remove(QRegExp("^0+(?=\\d)"));
+        result.replace(pos, match.length(), replaced);
+        pos += replaced.length();
+    }
+    return result;
 }
 
 void DeviceConfig::onCanNumChange(int num)
