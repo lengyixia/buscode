@@ -10,6 +10,8 @@
 #include <QWaitCondition>
 #include "dydoip.h"
 #include <QStringList>
+#include <QMap>
+#include <QTimer>
 
 struct BasicSetting{
     int protocol=0;
@@ -60,8 +62,14 @@ struct DoIpSetting{
     int unicastIp=0xC0A80101;
     int directConnectIp=0x0;
 
+
     int sourceAddress=0;
     int targetAddress=0;
+    QString detectUdpIp;
+    int detectUdpPort;
+    QString directIpv6;
+    int directPort;
+
 };
 
 struct TestPresentSetting{
@@ -121,7 +129,6 @@ public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
-    int sendDoipData(const QByteArray& data);
     void runInThread(ModelItem* modelItem);
     void stopGrpService();
     bool getIsDignosing()const;
@@ -208,22 +215,9 @@ private slots:
 
     void on_Stmminvalue_textChanged(const QString &arg1);
 
-    void on_pbRefreshBtn_clicked();
-
     void on_spinBox_textChanged(const QString &arg1);
 
     void on_spinBox_2_textChanged(const QString &arg1);
-
-    void on_pbReqVehicleId_clicked();
-
-    void updateDoippage();
-    void doipEntityRoutineActivationChanged(bool b);
-
-    void on_connectDirect_clicked();
-
-    void on_multicast_toggled(bool checked);
-
-//    void recvDoipData(NetworkNotification_t msg);
 
     void on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked);
 
@@ -271,6 +265,18 @@ private slots:
 
     void on_pb_tcpDirectConn_clicked();
 
+    void on_rootSstackWidget_currentChanged(int index);
+
+    void on_cb_VehicleInfo_currentIndexChanged(const QString &arg1);
+
+    void on_spinBox_editingFinished();
+
+    void on_le_Ipv6_editingFinished();
+    
+    void on_le_Port_editingFinished();
+
+    void on_spinBox_2_valueChanged(const QString &arg1);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -302,12 +308,17 @@ private:
 
     void updateReqIpAddress();
     void directTcpConnectInfo();
-    int udpWorkType;
+    void updateVehicleInfo();
+    int udpWorkType=0;
     QStringList udpWorkAddress;
     int udpPort;
     int tcpDirectPort;
     QStringList tcpDirectAddressIpv4;
-    QStringList tcpDirectAddressIpv6;
+    QString tcpDirectAddressIpv6;
+    QMap<QByteArray,VehicleInfo> activeVehicleInfoMap;
+    bool isDirectConnect;
+    bool isIpv4;
+    QTimer timer;
 
 };
 

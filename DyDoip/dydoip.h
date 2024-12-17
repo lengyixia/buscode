@@ -15,6 +15,7 @@ void DYDOIP_EXPORT dopIpExit();
 typedef long long Instance;
 
 void DYDOIP_EXPORT createDoipInstance(bool ipv6, Instance* ins);
+void DYDOIP_EXPORT setInternetProtocolversion(Instance ins, bool ipv6);
 void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
 int DYDOIP_EXPORT setMaxRespTime(Instance ins,int ms);
 int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);

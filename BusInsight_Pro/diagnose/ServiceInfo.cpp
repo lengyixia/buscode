@@ -861,17 +861,26 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
     case 2: //DOIP
     {
         QByteArray data=getTxData();
-        int ret;
-        QMetaObject::invokeMethod(m_window,"sendDoipData",
-                                  Q_RETURN_ARG(int,ret),
-                                  Q_ARG(const QByteArray&,data));
-
+        int ackType=1,nackCode=1;
+        char response[4096];
+        int respSz=sizeof(response);
+        int realRetSize;
+        int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,data.data(),data.size()
+                                        ,&ackType,&nackCode,response,respSz,&realRetSize);
+        int isOk=ackType==0?0:1;
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
+                                  Q_ARG(int,isOk));
+
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                  Q_ARG(bool,true),
                                   Q_ARG(int,ret));
 
         return ;

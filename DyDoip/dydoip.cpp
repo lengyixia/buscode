@@ -181,3 +181,11 @@ int setUserSrcIp(Instance ins,bool enable, const char *ip, int port)
    client->setSrcIpUsed(enable,ip,port);
    return DOIP_SUCCESS;
 }
+
+void setInternetProtocolversion(Instance ins, bool ipv6)
+{
+    auto client=DoipInstanceMap[ins];
+    if(!client)
+        return;
+    client->setIpVersionV6(ipv6);
+}

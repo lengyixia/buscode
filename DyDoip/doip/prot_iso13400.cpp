@@ -283,7 +283,7 @@ void DoIPClient::recvData()
                         {
                             cout<<"recv UDP data:";
                             print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
-                            parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                            parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved),ByteArray(),0);
                         }
                         else  //读取数据出错
                         {
@@ -296,7 +296,7 @@ void DoIPClient::recvData()
                         int bytesRecved=recv(m_tcpSocket,tcpRecvBuffer.data(),tcpRecvBuffer.size(),0);
                         if(bytesRecved>0)
                         {
-                            parseReceivedData(ByteArray(tcpRecvBuffer.begin(),tcpRecvBuffer.begin()+bytesRecved));
+                            parseReceivedData(ByteArray(tcpRecvBuffer.begin(),tcpRecvBuffer.begin()+bytesRecved),ByteArray(),0);
 
                         }
                         else
@@ -344,12 +344,20 @@ void DoIPClient::recvData()
                 {
                     if (FD_ISSET(m_udpSocket, &rxfd))	// udp可读
                     {
-                        int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
+                        sockaddr_in senderAddr;
+                        memset(&senderAddr, 0, sizeof(senderAddr));
+                        int sendIpLen=sizeof(senderAddr),port;
+                        int bytesRecved=recvfrom(m_udpSocket,udpRecvBuffer.data(),udpRecvBuffer.size(),0,(struct sockaddr*)&senderAddr,&sendIpLen);
+                        ByteArray sender_ip;
+                        sender_ip.resize(INET_ADDRSTRLEN);
+                        inet_ntop(AF_INET, &senderAddr.sin_addr, sender_ip.data(), INET_ADDRSTRLEN);
+                        port=senderAddr.sin_port;
                         if(bytesRecved>0)
                         {
-                            cout<<"recv UDP data:";
-                            print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
-                            parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+//                            cout<<"recv UDP data:";
+//                            print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                            coutVectorData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved),"recv UDP data:");
+                            parseReceivedData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved),sender_ip,port);
                         }
                         else  //读取数据出错
                         {
@@ -429,9 +437,10 @@ void DoIPClient::setMaxWaitTime(uint32_t ms)
     maxWaitTimeMs=chrono::milliseconds(ms);
 }
 
-void DoIPClient::parseReceivedData(const ByteArray &data)
+void DoIPClient::parseReceivedData(const ByteArray &data,const ByteArray &addr,int port)
 {
     coutVectorData(data,"recv data:");
+    coutVectorData(addr,"recv addr:");
     UINT8 doipVersion;
     UINT8 doipInverseVersion;
     UINT16 payLoadType;
@@ -483,6 +492,11 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         if (payloadData.size() < FutureActionIndex + FutureActionLength) return;
         vihecle.furtherInfo = ByteArray(payloadData.begin()+FutureActionIndex, payloadData.begin()+FutureActionIndex+FutureActionLength);
 
+        vihecle.ecuAddress = addr;
+
+        vihecle.ecuPort = port;
+
+        vihecleInfos.push_back(vihecle);
     }
         break;
     /*
@@ -552,7 +566,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 
     size_t parselen = headLen + payLoadLength;
     if (parselen < data.size()) {
-        parseReceivedData(ByteArray(data.begin()+parselen,data.end()));
+        parseReceivedData(ByteArray(data.begin()+parselen,data.end()),addr,port);
     }
 }
 
@@ -730,8 +744,9 @@ int DoIPClient::getVehicleInfo(VehicleInfo *info,int number,int* realNumber)
 {
     if(vihecleInfos.empty())
     {
+        printf("vihecleInfos.empty()");
         *realNumber=0;
-        return 0;
+        return -111;
     }
     if(vihecleInfos.size()>number)
     {
