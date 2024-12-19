@@ -179,8 +179,8 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                   info.commType=atoi(paraList.at(1).c_str());
                   info.devKey=paraList.at(0)+paraList.at(1);
                   info.fmversion=paraList.at(2);
-                  info.funciton=atoi(paraList[3].c_str());
-                  info.tp=TagDeviceType(atoi(paraList[4].c_str()));
+                  info.funciton=std::stoi(paraList[3]);
+                  info.tp=TagDeviceType(std::stoi(paraList[4]));
                   nameList[devIfo[0]]=info;
 
                   if(!devs.empty())

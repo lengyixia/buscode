@@ -440,7 +440,7 @@ int wbGetChnsByDev(const wb_int8_t *devName, ChannelInfo *info, wb_uint16_t *len
     return SUCCESS;
 }
 
-int wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t *function)
+int wbGetDeviceFunction(const wb_int8_t *devName, wb_uint32_t *function)
 {
    *function= CommInstance->getDevFunction(devName);
     return SUCCESS;
@@ -822,6 +822,7 @@ int wbGetDeviceFunctionFromDevice(const wb_int8_t *devName, wb_uint32_t *functio
         response.erase(response.end()-10,response.end());
         wbByteArray fucntion(response.begin()+4,response.begin()+6);
         fucntion.insert(fucntion.end(),response.begin()+10,response.end());
+
 
         wbByteArray entryData;
         wbByteArray entryCode(response.begin()+6,response.begin()+6+4);
