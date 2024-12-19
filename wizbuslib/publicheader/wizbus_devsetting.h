@@ -310,7 +310,7 @@ WB_SHARED_EXPORT int  wbGetCustomName(const wb_int8_t *devName, wb_uint8_t* cust
  * \param@in/out function: a pointer of wb_uint32_t and function will put the result in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbGetDeviceFunciton(const wb_int8_t *devName, wb_uint32_t* function);
+WB_SHARED_EXPORT int  wbGetDeviceFunction(const wb_int8_t *devName, wb_uint32_t* function);
 WB_SHARED_EXPORT int  wbGetDeviceFunctionFromDevice(const wb_int8_t *devName, wb_uint32_t* function);
 
 /*!

@@ -9,10 +9,11 @@
 #include "usermanager.h"
 #include "icommunication.h"
 #include "factoryglobal.h"
-#include "binlog.h"
+#include "binlog_objects.h"
 #include "processmanager.h"
 #include <shlobj.h>
 #include <tchar.h>
+#include "std_dllapi.h"
 
 //#define SPDLOG_WCHAR_FILENAMES
 #include "log.h"
@@ -624,22 +625,47 @@ enum FR_ASC_FRAME_FLAG {
     FLAG_PDU_WITH_UPDATE_BIT    = 0x400000
 };
 
+typedef StlDllLoad::Function<BLF_FILE_HANDLE,LPCSTR,DWORD > BLCreateFileObject;
+typedef StlDllLoad::Function<bool,HANDLE, BYTE, BYTE, BYTE, BYTE> BLSetApplicationObject;
+typedef StlDllLoad::Function<bool,HANDLE , DWORD , DWORD > BLSetWriteOptionsObject;
+typedef StlDllLoad::Function<bool,HANDLE> ClseBlHandleObject;
+typedef StlDllLoad::Function<bool,HANDLE , const LPSYSTEMTIME > BlSetMeasurementStartTimeObject;
+typedef StlDllLoad::Function<bool,HANDLE, VBLObjectHeaderBase* > BLWriteObjectObject;
+
 int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 {
     int m_bSuccess;
     isfirstTime = true;
     firstTime = 0;
 
-    *fileHandle = BLCreateFile(filePath, GENERIC_WRITE);
+    auto handle=Usermanager->getBinLogHandle();
+    if(!handle)
+        return LOAD_DLL_ERROR;
+
+    BLCreateFileObject blCreatObj(handle,"BLCreateFile");
+    blCreatObj.resolveFunction();
+    if(!blCreatObj.adress())
+        return GET_DLL_FUNC_ERROR;
+    *fileHandle = blCreatObj(filePath, GENERIC_WRITE);
     if (INVALID_HANDLE_VALUE == fileHandle){
         return ERR_BLF_CREATE_FAIL;
     }
 
-    m_bSuccess = BLSetApplication(*fileHandle, BL_APPID_UNKNOWN, 1, 0, 0);
-    m_bSuccess = m_bSuccess && BLSetWriteOptions(*fileHandle, 6, 0);
+    BLSetApplicationObject setAppObj(handle,"BLSetApplication");
+    setAppObj.resolveFunction();
+    if(!setAppObj.adress())
+        return GET_DLL_FUNC_ERROR;
+    m_bSuccess = setAppObj(*fileHandle, BL_APPID_UNKNOWN, 1, 0, 0);
 
-    if (m_bSuccess == 0) {
-        BLCloseHandle(*fileHandle);
+    BLSetWriteOptionsObject setWriteOptionObj(handle,"BLSetWriteOptions");
+    setWriteOptionObj.resolveFunction();
+    if(!setWriteOptionObj.adress())
+        return GET_DLL_FUNC_ERROR;
+
+    m_bSuccess = m_bSuccess && setWriteOptionObj(*fileHandle, 6, 0);
+
+    if (m_bSuccess == 0) {       
+        wbCloseBlfLog(*fileHandle);
         return ERR_BLF_CREATE_FAIL;
     }
 
@@ -721,7 +747,15 @@ bool setCurrentTime(BLF_FILE_HANDLE m_blfFile,long long startTime)
     sysTime.wSecond = time_info.tm_sec;
     sysTime.wMilliseconds = static_cast<WORD>(startTime % 1000);
 
-    bool succ = BLSetMeasurementStartTime(m_blfFile, &sysTime);
+    auto handle=Usermanager->getBinLogHandle();
+    if(!handle)
+        return false;
+    BlSetMeasurementStartTimeObject obj(handle,"BLSetMeasurementStartTime");
+    obj.resolveFunction();
+    if(!obj.adress())
+        return false;
+
+    bool succ = obj(m_blfFile, &sysTime);
 
     return succ;
 }
@@ -734,7 +768,14 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
         setCurrentTime(fileHandle,firstTime/1000);
         isfirstTime = false;
     }
-    bool m_bSuccess = true;
+    auto handle=Usermanager->getBinLogHandle();
+    if(!handle)
+        return LOAD_DLL_ERROR;
+    BLWriteObjectObject obj(handle,"BLWriteObject");
+    obj.resolveFunction();
+    if(!obj.adress())
+        return GET_DLL_FUNC_ERROR;
+    bool m_bSuccess = true;   
     if(frame->option.CanOption.option & 0x80)//canfd
     {
         //写入blf日志进行存储的时间单位为纳秒，BusDataFrame中存储的项目时间为微秒，需要转换
@@ -746,7 +787,9 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
         memcpy(m_canFdFrm.mData, frame->data, frame->dataLeng);
         m_canFdFrm.mDir = frame->isTx ? 1 : 0;
         m_canFdFrm.mBtrCfgArb = (frame->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
-        m_bSuccess = m_bSuccess && BLWriteObject(fileHandle, &m_canFdFrm.mHeader.mBase);
+
+
+        m_bSuccess = m_bSuccess && obj(fileHandle, &m_canFdFrm.mHeader.mBase);
     }
     else//canstd
     {
@@ -757,7 +800,7 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
         m_canFrm.mID = frame->m_Id.canId;
         unsigned char dir = frame->isTx ? 1 : 0;
         m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
-        m_bSuccess = m_bSuccess && BLWriteObject(fileHandle, &m_canFrm.mHeader.mBase);
+        m_bSuccess = m_bSuccess && obj(fileHandle, &m_canFrm.mHeader.mBase);
     }
 
     if(!m_bSuccess)
@@ -777,6 +820,15 @@ int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
         setCurrentTime(fileHandle,firstTime/1000);
         isfirstTime = false;
     }
+
+    auto handle=Usermanager->getBinLogHandle();
+    if(!handle)
+        return LOAD_DLL_ERROR;
+    BLWriteObjectObject obj(handle,"BLWriteObject");
+    obj.resolveFunction();
+    if(!obj.adress())
+        return GET_DLL_FUNC_ERROR;
+
     bool m_bSuccess = true;
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mID = frame->m_Id.linId.linId;
     m_linFrm.mHeader.mObjectTimeStamp = (getTimestampFromTSP(frame->m_timestamp.stamp)) >= firstTime ?  (getTimestampFromTSP(frame->m_timestamp.stamp) - firstTime)*1000 : 0;
@@ -785,7 +837,7 @@ int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->dataLeng;
     memcpy(m_linFrm.mData,frame->data,frame->dataLeng);
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel = chnIndex;
-    m_bSuccess = m_bSuccess && BLWriteObject(fileHandle, &m_linFrm.mHeader.mBase);
+    m_bSuccess = m_bSuccess && obj(fileHandle, &m_linFrm.mHeader.mBase);
 
     if(! m_bSuccess)
     {
@@ -804,6 +856,15 @@ int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
         setCurrentTime(fileHandle,firstTime/1000);
         isfirstTime = false;
     }
+
+    auto handle=Usermanager->getBinLogHandle();
+    if(!handle)
+        return LOAD_DLL_ERROR;
+    BLWriteObjectObject obj(handle,"BLWriteObject");
+    obj.resolveFunction();
+    if(!obj.adress())
+        return GET_DLL_FUNC_ERROR;
+
     bool m_bSuccess = true;
 
     m_fxrFrm.mHeader.mObjectTimeStamp = (getTimestampFromTSP(frame->m_timestamp.stamp)) >= firstTime ?  (getTimestampFromTSP(frame->m_timestamp.stamp) - firstTime)*1000 : 0;
@@ -834,10 +895,10 @@ int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
     m_fxrFrm.mFrameFlags = pduFlag;
     m_fxrFrm.mFrameId1 = frame->m_Id.flexrayId.slotId;
     m_fxrFrm.mPDUOffset = 0;
-    m_bSuccess = m_bSuccess && BLWriteObject(fileHandle,&m_fxrFrm.mHeader.mBase);
+    m_bSuccess = m_bSuccess && obj(fileHandle,&m_fxrFrm.mHeader.mBase);
 
     m_fxrFrm.mFrameFlags = flag;
-    m_bSuccess = m_bSuccess && BLWriteObject(fileHandle,&m_fxrFrm.mHeader.mBase);
+    m_bSuccess = m_bSuccess && obj(fileHandle,&m_fxrFrm.mHeader.mBase);
 
     if(! m_bSuccess)
     {
@@ -867,7 +928,16 @@ int wbWriteBlfLog(BLF_FILE_HANDLE fileHandle, const RxDataMessage* msg, int chnI
 int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
 {
     if (INVALID_HANDLE_VALUE != fileHandle) {
-        BLCloseHandle(fileHandle);
+
+        auto handle=Usermanager->getBinLogHandle();
+        if(!handle)
+            return LOAD_DLL_ERROR;
+        ClseBlHandleObject closeBlHandleObj(handle,"BLCloseHandle");
+        closeBlHandleObj.resolveFunction();
+        if(!closeBlHandleObj.adress())
+            return GET_DLL_FUNC_ERROR;
+
+        closeBlHandleObj(fileHandle);
         isfirstTime = false;
         firstTime = SUCCESS;
     }

@@ -119,6 +119,8 @@ public:
    int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
 
    void* getFibexFuncAddr(const char *name);
+
+   MODULE_HANDLE getBinLogHandle();
 private:
 
     //接收到的所有消息列表
@@ -149,6 +151,7 @@ private:
     void packSendDeviceCmd(const string& devNmae,const wbByteArray& data,wbByteArray& ret);
 
     MODULE_HANDLE WizbusFibexHandle=nullptr;
+    MODULE_HANDLE binLogHandle=nullptr;
 //动态加载dll
     MODULE_HANDLE gdl_Open(const std::string &dllName);//接受dll名字
     MODULE_HANDLE gdl_Open(const std::wstring &gdPath);//接受dll 完整路径
