@@ -747,12 +747,16 @@ void ProjectSaveHelper::saveDiagnoseWindow()
         child->setAttribute("ismaster",wind->dolinSetting.ismaster);
 
         child=countArray->addChild("DoipSetting");
-        child->setAttribute("ecuAddrType",wind->doipSetting.ecuAddrType);
-        child->setAttribute("unicastPort",wind->doipSetting.unicastPort);
-        child->setAttribute("unicastIp",wind->doipSetting.unicastIp);
-        child->setAttribute("directConnectIp",wind->doipSetting.directConnectIp);
-        child->setAttribute("sourceAddress",wind->doipSetting.sourceAddress);
-        child->setAttribute("targetAddress",wind->doipSetting.targetAddress);
+        child->setAttribute("isIpv4",wind->dydoipSetting.isIpv4);
+        child->setAttribute("unicastIp",wind->dydoipSetting.unicastIp);
+        child->setAttribute("directIpv4",wind->dydoipSetting.directIpv4);
+        child->setAttribute("directIpv6",wind->dydoipSetting.directIpv6);
+        child->setAttribute("directPort",wind->dydoipSetting.directPort);
+        child->setAttribute("ecuAddrType",wind->dydoipSetting.ecuAddrType);
+        child->setAttribute("unicastPort",wind->dydoipSetting.unicastPort);
+        child->setAttribute("sourceAddress",wind->dydoipSetting.sourceAddress);
+        child->setAttribute("targetAddress",wind->dydoipSetting.targetAddress);
+        child->setAttribute("isDirectConnect",wind->dydoipSetting.isDirectConnect);
 
         child=countArray->addChild("TesterPresentSetting");
         child->setAttribute("testPresentEnable",wind->presentSetting.testPresentEnable);

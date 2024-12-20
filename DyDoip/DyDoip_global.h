@@ -48,6 +48,7 @@ typedef struct tagVehicleInfo{
     char EID[128];
     char GID[128];
     char ecuIpAddr[128];
+    short logicAddress;
     int ecuPort;   
     int targetAddress;
     int srcAddress;

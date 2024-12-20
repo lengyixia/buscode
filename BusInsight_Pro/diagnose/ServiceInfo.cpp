@@ -779,18 +779,69 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         case 2: //DOIP
         {
             QByteArray data=getTxData();
-            int ret;
-            QMetaObject::invokeMethod(m_window,"sendDoipData",
-                                      Q_RETURN_ARG(int,ret),
-                                      Q_ARG(const QByteArray&,data));
-
+            int ackType=-1,nackCode=-1;
+            char response[4096];
+            int respSz=sizeof(response);
+            int realRetSize;
+            //发送seed request
+            int ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
+                                            ,&ackType,&nackCode,response,respSz,&realRetSize);
+            int responseRet;
+            responseRet=ackType==-1?nackCode:ackType;
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
+                                      Q_ARG(int,responseRet));
+            //ret不为0，没有成功接收到种子
+            if(ret)
+            {
+                return;
+            }
+
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                      Q_ARG(bool,true),
                                       Q_ARG(int,ret));
+            QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),realRetSize);
+            seed=seed.right(seed.size() - 2);
+            qDebug()<<"seed"<<seed;
+            QByteArray key=infoList[3];
+            if(infoList[1].isEmpty())
+                return;
+            if(!infoList[1].toInt())
+            {
+                ret = getKeyByDLL(seed,key);
+                qDebug()<<"ret"<<ret;
+                if(ret)
+                    return;
+            }
+            updateUserData(false,key);
+            data=getTxData();
+            ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
+                                                        ,&ackType,&nackCode,response,respSz,&realRetSize);
+            responseRet=ackType==-1?nackCode:ackType;
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
+                                      Q_ARG(bool,false),
+                                      Q_ARG(int,responseRet));
+            //ret不为0，没有成功接收到种子
+            if(ret)
+            {
+                return;
+            }
+            time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                      Q_ARG(bool,true),
+                                      Q_ARG(int,ret));
+
 
             return ;
         }
@@ -861,19 +912,20 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
     case 2: //DOIP
     {
         QByteArray data=getTxData();
-        int ackType=1,nackCode=1;
+        int ackType=-1,nackCode=-1;
         char response[4096];
         int respSz=sizeof(response);
         int realRetSize;
-        int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,data.data(),data.size()
+        int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,data.data()+1,data.size()-1
                                         ,&ackType,&nackCode,response,respSz,&realRetSize);
-        int isOk=ackType==0?0:1;
+        int responseRet;
+        responseRet=ackType==-1?nackCode:ackType;
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
-                                  Q_ARG(int,isOk));
+                                  Q_ARG(int,responseRet));
 
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
 

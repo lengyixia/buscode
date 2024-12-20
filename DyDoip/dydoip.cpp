@@ -15,7 +15,8 @@ static bool isSpdLogUsed=false;
 
 void doIpInit()
 {
-  doipManager.reset(new DoipManager);
+  if(!doipManager)
+    doipManager.reset(new DoipManager);
   return;
 }
 
@@ -180,6 +181,7 @@ int requestVehicleIdInBroadCast(bool inIpv6Interface, int port)
 
 int requestVehicleIdInUniqueAddr(char *addr, int port)
 {
+   printf("requestVehicleIdInUniqueAddr");
    doipManager->requestVehicleIdInUniqueAddr(addr,port);
    return DOIP_SUCCESS;
 }

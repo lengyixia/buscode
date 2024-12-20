@@ -171,6 +171,7 @@ private:
 
 
      QHash<QString,QString> m_ipResponseDataHash;
+     QSet<QString> activeSourceId;
      bool isHeaderRight(const QByteArray& data);
      bool isAvailableFrameType( const quint16& frameType);
      QStringList getAvailableIP();

@@ -71,6 +71,26 @@ struct DoIpSetting{
     int directPort;
 
 };
+struct DyDoipSetting{
+    //请求车辆信息
+    int ecuAddrType=0;
+    QString unicastIp="192.168.1.1";
+    QString unicastIpv6="0";
+    QString broadcastIp="255.255.255.255";
+    QString multiIp="224.0.0.0";
+    QString multiIpv6;
+    int unicastPort=13400;
+    bool isfindVecIpv4=true;
+
+    //tcp直连
+    int sourceAddress=0;
+    int targetAddress=0;
+    bool isIpv4=true;
+    QString directIpv4="0.0.0.0";
+    QString directIpv6="0";
+    int directPort=0;
+    bool isDirectConnect=false;
+};
 
 struct TestPresentSetting{
     bool testPresentEnable=false;
@@ -94,6 +114,12 @@ struct tagCalKeyResult
     VKeyGenResultEx calRet;
     uint32_t realkeySize;
     uint8_t key[64];
+};
+
+enum IpVersion {
+    IPv4,
+    IPv6,
+    Invalid
 };
 
 namespace Ui {
@@ -120,6 +146,7 @@ public:
     DocanSetting docanSetting;
     DoLinSetting dolinSetting;
     DoIpSetting doipSetting;
+    DyDoipSetting dydoipSetting;
     TestPresentSetting presentSetting;
 
     ModelItem* getRootItem()const{return model->getRootItem();}
@@ -269,13 +296,17 @@ private slots:
 
     void on_cb_VehicleInfo_currentIndexChanged(const QString &arg1);
 
-    void on_spinBox_editingFinished();
-
     void on_le_Ipv6_editingFinished();
     
     void on_le_Port_editingFinished();
 
-    void on_spinBox_2_valueChanged(const QString &arg1);
+    void on_spinBox_valueChanged(int arg1);
+
+    void on_spinBox_2_valueChanged(int arg1);
+
+    void on_rb_FindVecIpv4_toggled(bool checked);
+
+    void on_rb_findVecIpv6_toggled(bool checked);
 
 private:
     Ui::DiagnoseWindow *ui;
@@ -309,8 +340,11 @@ private:
     void updateReqIpAddress();
     void directTcpConnectInfo();
     void updateVehicleInfo();
+    IpVersion checkIpv4(const char* ipAddress);
     int udpWorkType=0;
     QStringList udpWorkAddress;
+    QStringList udpWorkAddress_multi;
+    QStringList udpWorkAddress_broadcast;
     int udpPort;
     int tcpDirectPort;
     QStringList tcpDirectAddressIpv4;
@@ -319,6 +353,7 @@ private:
     bool isDirectConnect;
     bool isIpv4;
     QTimer timer;
+
 
 };
 

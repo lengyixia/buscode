@@ -291,7 +291,6 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 
         if (payloadData.size() < LOGICAddressIndex + LOGICAddressLength) return;
         vihecle.m_logicAddress = ByteArray(payloadData.begin()+LOGICAddressIndex, payloadData.begin()+LOGICAddressIndex+LOGICAddressLength);
-
         m_targetAddress = 0;
         vihecle.m_targetAddress |= vihecle.m_logicAddress.at(1) << 0;
         vihecle.m_targetAddress |= vihecle.m_logicAddress.at(0) << 8;
