@@ -25,6 +25,11 @@ UserManager::~UserManager()
     {
         gdl_Close(WizbusFibexHandle);
     }
+
+    if(binLogHandle)
+    {
+        gdl_Close(binLogHandle);
+    }
     std::cout<<"user manager end!"<<std::endl;
 }
 
@@ -797,6 +802,29 @@ void* UserManager::getFibexFuncAddr(const char *name)
     }
 
     return gdl_GetProc(WizbusFibexHandle,name);
+}
+
+MODULE_HANDLE UserManager::getBinLogHandle()
+{
+    if(!binLogHandle)
+    {
+        if(wizbusLibDllPath.empty())
+        {
+          wizbusLibDllPath=GetDynamicLibraryPath();
+        }
+        //设置动态库搜索路径
+        SetDllDirectoryW(wizbusLibDllPath.c_str());
+        std::wstring binLogFilepath=wizbusLibDllPath+L"\\binlog.dll";
+        std::wcout<<"binlog dll path:"<<binLogFilepath<<std::endl;
+
+        binLogHandle=gdl_Open(binLogFilepath);
+        if(!binLogHandle)
+        {
+            return nullptr;
+        }
+        return binLogHandle;
+    }
+    return binLogHandle;
 }
 
 int UserManager::ClosePort(const std::string &port)

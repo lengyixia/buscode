@@ -38,6 +38,7 @@ HEADERS += \
     $$PWD/private/PortToUserManager/listensendport.h \
     $$PWD/private/PortToUserManager/multilistenport.h \
     $$PWD/private/PortToUserManager/portbasic.h \
+    $$PWD/private/PortToUserManager/std_dllapi.h \
     $$PWD/private/PortToUserManager/usermanager.h \
     $$PWD/private/encrypt/md5/md5.h \
     $$PWD/private/global/GlobalDefine.h \
@@ -71,10 +72,6 @@ contains(QT_ARCH, i386){
         message("64-bit")
         PLAT= x64
     }
-
-LIBS += -L$$PWD/shared/lib/$${PLAT} \
-        -lbinlog
-
 
 INCLUDEPATH += $$PWD/private
 INCLUDEPATH += $$PWD/private/CommiEngine
