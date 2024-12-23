@@ -16,7 +16,10 @@ public:
     Instance creatDoipIns(bool isIpv6);
     void destroyInstance(Instance ins);
 
+    //not used
     void requestVehicleIdInBroadCast(bool inIpv6Interface,int port=13400);
+
+
     int  requestVehicleIdInUniqueAddr(char* addr,int port=13400);
     int  getVehicleInfo(VehicleInfo* info,int number,int* realNumber);
 private:

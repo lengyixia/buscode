@@ -22,11 +22,8 @@ int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port)
 int DYDOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
 int DYDOIP_EXPORT setECUForConnected(Instance ins,const VehicleInfo* info);
 
-//在广播/上请求车辆信息
-int DYDOIP_EXPORT requestVehicleIdInBroadCast(bool inIpv6Interface,int port=13400);
 
-//在单播地址上请求车辆信息
-int DYDOIP_EXPORT requestVehicleIdInUniqueAddr(char* addr,int port=13400);
+int DYDOIP_EXPORT requestVehicle(char* addr,int port=13400);
 
 int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info, int number, int* realNumber);
 
