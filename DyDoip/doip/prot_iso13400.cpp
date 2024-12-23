@@ -232,6 +232,12 @@ void DoIPClient::buildDoipAliveCheck(ByteArray &data)
     streamArrayBigEndian(data,m_sourceAddress);
 }
 
+void DoIPClient::buildDoipAliveResponse(ByteArray &data)
+{
+    data = DOIPAdu::buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP, 2);
+    streamArrayBigEndian(data,m_sourceAddress);
+}
+
 void DoIPClient::buildRoutingActivationRequest(ByteArray &data)
 {
     data = DOIPAdu::buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_RA_REQ, 11);
@@ -250,6 +256,14 @@ void DoIPClient::setMaxWaitTime(uint32_t ms)
 void DoIPClient::setRoatingActiveType(UINT8 tp)
 {
     roatingActiveType=tp;
+}
+
+int DoIPClient::sendKeepCheckResponse()
+{
+    ByteArray data;
+    buildDoipAliveResponse(data);
+    int ret=writeTcpData(data);
+    return ret;
 }
 
 void DoIPClient::parseReceivedData(const ByteArray &data)
@@ -364,6 +378,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
     }
     case DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP:
     {
+
         break;
     }
     default:

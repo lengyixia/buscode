@@ -185,3 +185,12 @@ int requestVehicleIdInUniqueAddr(char *addr, int port)
    doipManager->requestVehicleIdInUniqueAddr(addr,port);
    return DOIP_SUCCESS;
 }
+
+int sendKeepAliveResponse(Instance ins)
+{
+    auto client=doipManager->getClient(ins);
+    if(!client)
+        return InstanceInvalid;
+    return client->sendKeepCheckResponse();
+
+}

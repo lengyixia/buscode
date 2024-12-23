@@ -41,6 +41,7 @@ int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int responseLen,//数组长度
                                           int* realResponseLen//实际回复的长度
                                           );
+int DYDOIP_EXPORT sendKeepAliveResponse(Instance ins);
 
 #ifdef __cplusplus
 } // extern "C"

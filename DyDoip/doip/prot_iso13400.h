@@ -102,6 +102,7 @@ public:
     void sendVehicleIdentificationRequest();
     void setMaxWaitTime(uint32_t ms);
     void setRoatingActiveType(UINT8 tp);
+    int sendKeepCheckResponse();
 
 private:
 
@@ -111,6 +112,7 @@ private:
     void recvData();
     void buildRoutingActivationRequest(ByteArray &data);
     void buildDoipAliveCheck(ByteArray &data);
+    void buildDoipAliveResponse(ByteArray &data);
 
     void parseReceivedData(const ByteArray &data);
     int tryReadyForDiagnose();

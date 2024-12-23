@@ -73,7 +73,7 @@ struct DoIpSetting{
 };
 struct DyDoipSetting{
     //请求车辆信息
-    int ecuAddrType=0;
+    int ecuAddrType=1;
     QString unicastIp="192.168.1.1";
     QString unicastIpv6="0";
     QString broadcastIp="255.255.255.255";
@@ -90,6 +90,7 @@ struct DyDoipSetting{
     QString directIpv6="0";
     int directPort=0;
     bool isDirectConnect=false;
+    int activeType=0x00;
 };
 
 struct TestPresentSetting{
@@ -308,6 +309,26 @@ private slots:
 
     void on_rb_findVecIpv6_toggled(bool checked);
 
+    void on_lineEditSingleCastIpv6_editingFinished();
+
+    void on_lineEditIpv6MultiCast2_editingFinished();
+
+    void on_le_ReqIp2_4_editingFinished();
+
+    void on_le_ReqIp3_4_editingFinished();
+
+    void on_le_ReqIp4_4_editingFinished();
+
+    void on_le_ReqIp1_5_editingFinished();
+
+    void on_le_ReqIp2_5_editingFinished();
+
+    void on_le_ReqIp3_5_editingFinished();
+
+    void on_cb_activeType_currentIndexChanged(int index);
+
+    void on_cb_multicastip1_currentIndexChanged(const QString &arg1);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -340,6 +361,7 @@ private:
     void updateReqIpAddress();
     void directTcpConnectInfo();
     void updateVehicleInfo();
+    void initCmbActiveType();
     IpVersion checkIpv4(const char* ipAddress);
     int udpWorkType=0;
     QStringList udpWorkAddress;
