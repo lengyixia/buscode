@@ -69,6 +69,8 @@ struct VehicleParamiter
     int udpDetectedPort=13400;
     UINT16 m_sourceAddress = 0x0e80;
     UINT16 m_targetAddress = 0x104f;
+    ByteArray ecuAddress;
+    int ecuPort=13400;
 };
 
 
@@ -100,6 +102,7 @@ public:
     void sendVehicleIdentificationRequest();
     void setMaxWaitTime(uint32_t ms);
     void setRoatingActiveType(UINT8 tp);
+    int sendKeepCheckResponse();
 
 private:
 
@@ -109,6 +112,7 @@ private:
     void recvData();
     void buildRoutingActivationRequest(ByteArray &data);
     void buildDoipAliveCheck(ByteArray &data);
+    void buildDoipAliveResponse(ByteArray &data);
 
     void parseReceivedData(const ByteArray &data);
     int tryReadyForDiagnose();

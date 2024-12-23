@@ -13,6 +13,7 @@ void DYDOIP_EXPORT doIpSetLogLevel(int level);
 void DYDOIP_EXPORT dopIpExit();
 
 void DYDOIP_EXPORT createDoipInstance(bool ipv6, Instance* ins);
+void DYDOIP_EXPORT setInternetProtocolversion(Instance ins, bool ipv6);
 void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
 int DYDOIP_EXPORT setMaxRespTime(Instance ins,int ms);
 int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);
@@ -37,6 +38,7 @@ int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int responseLen,//数组长度
                                           int* realResponseLen//实际回复的长度
                                           );
+int DYDOIP_EXPORT sendKeepAliveResponse(Instance ins);
 
 #ifdef __cplusplus
 } // extern "C"

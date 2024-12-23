@@ -163,7 +163,6 @@ void DoIPClient::recvData()
                 }
                 else
                 {
-
                     if(FD_ISSET(m_tcpSocket, &rxfd))
                     {
                         int bytesRecved=recv(m_tcpSocket,tcpRecvBuffer.data(),tcpRecvBuffer.size(),0);
@@ -233,6 +232,12 @@ void DoIPClient::buildDoipAliveCheck(ByteArray &data)
     streamArrayBigEndian(data,m_sourceAddress);
 }
 
+void DoIPClient::buildDoipAliveResponse(ByteArray &data)
+{
+    data = DOIPAdu::buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP, 2);
+    streamArrayBigEndian(data,m_sourceAddress);
+}
+
 void DoIPClient::buildRoutingActivationRequest(ByteArray &data)
 {
     data = DOIPAdu::buildDoIPHeader(DOIP_GENERIC_HEADER_VERSION, DOIP_GENERIC_HEADER_VERSION^0xFF, DOIPAdu::DOIP_PT_RA_REQ, 11);
@@ -253,9 +258,16 @@ void DoIPClient::setRoatingActiveType(UINT8 tp)
     roatingActiveType=tp;
 }
 
+int DoIPClient::sendKeepCheckResponse()
+{
+    ByteArray data;
+    buildDoipAliveResponse(data);
+    int ret=writeTcpData(data);
+    return ret;
+}
+
 void DoIPClient::parseReceivedData(const ByteArray &data)
 {
-    coutVectorData(data,"recv data:");
     UINT8 doipVersion;
     UINT8 doipInverseVersion;
     UINT16 payLoadType;
@@ -293,7 +305,6 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 
         if (payloadData.size() < LOGICAddressIndex + LOGICAddressLength) return;
         vihecle.m_logicAddress = ByteArray(payloadData.begin()+LOGICAddressIndex, payloadData.begin()+LOGICAddressIndex+LOGICAddressLength);
-
         m_targetAddress = 0;
         vihecle.m_targetAddress |= vihecle.m_logicAddress.at(1) << 0;
         vihecle.m_targetAddress |= vihecle.m_logicAddress.at(0) << 8;
@@ -306,7 +317,6 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 
         if (payloadData.size() < FutureActionIndex + FutureActionLength) return;
         vihecle.furtherInfo = ByteArray(payloadData.begin()+FutureActionIndex, payloadData.begin()+FutureActionIndex+FutureActionLength);
-
     }
         break;
     /*
@@ -368,6 +378,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
     }
     case DOIPAdu::DOIP_PT_ALIVE_CHECK_RSP:
     {
+
         break;
     }
     default:

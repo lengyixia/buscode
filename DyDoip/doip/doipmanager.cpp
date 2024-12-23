@@ -58,6 +58,7 @@ void DoipManager::requestVehicleIdInBroadCast(bool inIpv6Interface, int port)
 
 int DoipManager::requestVehicleIdInUniqueAddr(char *addr, int port)
 {
+    printf("addr:%s, port:%d\n",addr,port);
     auto type=DOIPAdu::validIPAddress(string(addr));
     if(type==Neither)
         return WriteDataFail;
@@ -85,17 +86,20 @@ int DoipManager::getVehicleInfo(VehicleInfo *info, int number, int *realNumber)
     if(vihecleInfos.empty())
     {
         *realNumber=0;
-        return 0;
+        return -1;
     }
     if(vihecleInfos.size()>number)
     {
       *realNumber= vihecleInfos.size();
       for(int i=0;i<number;i++)
       {
-          strcpy(info[i].VIN,vihecleInfos.at(i).m_VIN.data());
-          strcpy(info[i].EID,vihecleInfos.at(i).m_EID.data());
-          strcpy(info[i].GID,vihecleInfos.at(i).m_GID.data());
-          strcpy(info[i].ecuIpAddr,vihecleInfos.at(i).udpdetectedAddr.c_str());
+          auto& ref=vihecleInfos.at(i);
+          memset(&info[i],0,sizeof(VehicleInfo));
+          memcpy(info[i].VIN,ref.m_VIN.data(),ref.m_VIN.size());
+          memcpy(info[i].EID,ref.m_EID.data(),ref.m_EID.size());
+          memcpy(info[i].GID,ref.m_GID.data(),ref.m_GID.size());
+          strcpy(info[i].ecuIpAddr,ref.udpdetectedAddr.c_str());
+          memcpy(&info[i].logicAddress,ref.m_logicAddress.data(),ref.m_logicAddress.size());
           info[i].ecuPort=vihecleInfos.at(i).udpDetectedPort;
       }
       return NeedMoreSpace;
@@ -104,10 +108,13 @@ int DoipManager::getVehicleInfo(VehicleInfo *info, int number, int *realNumber)
         *realNumber= vihecleInfos.size();
         for(int i=0;i<vihecleInfos.size();i++)
         {
-            strcpy(info[i].VIN,vihecleInfos.at(i).m_VIN.data());
-            strcpy(info[i].EID,vihecleInfos.at(i).m_EID.data());
-            strcpy(info[i].GID,vihecleInfos.at(i).m_GID.data());
-            strcpy(info[i].ecuIpAddr,vihecleInfos.at(i).udpdetectedAddr.c_str());
+            auto& ref=vihecleInfos.at(i);
+            memset(&info[i],0,sizeof(VehicleInfo));
+            memcpy(info[i].VIN,ref.m_VIN.data(),ref.m_VIN.size());
+            memcpy(info[i].EID,ref.m_EID.data(),ref.m_EID.size());
+            memcpy(info[i].GID,ref.m_GID.data(),ref.m_GID.size());
+            strcpy(info[i].ecuIpAddr,ref.udpdetectedAddr.c_str());
+            memcpy(&info[i].logicAddress,ref.m_logicAddress.data(),ref.m_logicAddress.size());
             info[i].ecuPort=vihecleInfos.at(i).udpDetectedPort;
         }
 
@@ -120,6 +127,7 @@ void DoipManager::buildUdpSocket()
         m_udpSocket_ipv6 = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
         if (m_udpSocket_ipv6 ==INVALID_SOCKET) {
             fprintf(stderr, "create ipv6 udp socket failed: %s\n", strerror(errno));
+            flush(cerr);
             return;
         }
         SOCKADDR_IN6 addrIn6;
@@ -129,8 +137,7 @@ void DoipManager::buildUdpSocket()
         addrIn6.sin6_port=htons(13400);
         if(bind(m_udpSocket_ipv6,(SOCKADDR*)&addrIn6,sizeof(addrIn6))==0)
         {
-            printf("open ipv6 udp socket success! \n");
-            return;
+            cout<<"open ipv6 udp socket success!"<<endl;
         }
 
         m_udpSocket_ipv4 = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -138,6 +145,7 @@ void DoipManager::buildUdpSocket()
         if (m_udpSocket_ipv4 == INVALID_SOCKET)
         {
             fprintf(stderr, "create ipv4 socket failed: %s\n", strerror(errno));
+            flush(cerr);
             return ;
         }
         //    //设置超时
@@ -148,10 +156,12 @@ void DoipManager::buildUdpSocket()
         addr_Server.sin_family = AF_INET;
         addr_Server.sin_port = htons(13400);
         addr_Server.sin_addr.S_un.S_addr = INADDR_ANY;
+        int timeout=1;
+        setsockopt(m_udpSocket_ipv4,SOL_SOCKET,SO_BROADCAST,(char*)&timeout,sizeof(timeout));
 
         if (bind(m_udpSocket_ipv4, (SOCKADDR*)&addr_Server, sizeof(addr_Server)) == 0)
         {//服务器与本地地址绑定
-            printf("open udp socket success! \n\r");
+            cout<<"open ipv4 udp socket success!"<<endl;
             return;
         }
 
@@ -184,6 +194,7 @@ int DoipManager::writeUdpData(bool isIpv6, const ByteArray &data, sockaddr *addr
   {
       if(m_udpSocket_ipv4!=INVALID_SOCKET)
         ret=sendto(m_udpSocket_ipv4,data.data(),data.size(),0,addr,addrLen);
+      cout<<"ret"<<ret<<endl;
   }
   return ret;
 }
@@ -207,7 +218,12 @@ void DoipManager::readUdpData()
         {
             if (FD_ISSET(m_udpSocket_ipv6, &rxfd))	// udp可读
             {
-                int bytesRecved=recvfrom(m_udpSocket_ipv6,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
+                struct sockaddr_in remoteAddr;
+                socklen_t remoteAddrLen = sizeof(remoteAddr);
+                int bytesRecved=recvfrom(m_udpSocket_ipv6,udpRecvBuffer.data(),udpRecvBuffer.size(),0,(struct sockaddr*)&remoteAddr,&remoteAddrLen);
+                inet_ntop(AF_INET, &(remoteAddr.sin_addr), remoteIp, INET_ADDRSTRLEN);
+                remotePort=ntohs(remoteAddr.sin_port);
+
                 if(bytesRecved>0)
                 {
                     cout<<"recv UDP data:";
@@ -222,7 +238,11 @@ void DoipManager::readUdpData()
             }
             if (FD_ISSET(m_udpSocket_ipv4, &rxfd))	// udp可读
             {
-                int bytesRecved=recvfrom(m_udpSocket_ipv4,udpRecvBuffer.data(),udpRecvBuffer.size(),0,nullptr,nullptr);
+                struct sockaddr_in remoteAddr;
+                socklen_t remoteAddrLen = sizeof(remoteAddr);
+                int bytesRecved=recvfrom(m_udpSocket_ipv4,udpRecvBuffer.data(),udpRecvBuffer.size(),0,(struct sockaddr*)&remoteAddr,&remoteAddrLen);
+                inet_ntop(AF_INET, &(remoteAddr.sin_addr), remoteIp, INET_ADDRSTRLEN);
+                remotePort=ntohs(remoteAddr.sin_port);
                 if(bytesRecved>0)
                 {
                     cout<<"recv UDP data:";
@@ -304,6 +324,11 @@ void DoipManager::parseRecvUdpData(const ByteArray &data)
         if (payloadData.size() < FutureActionIndex + FutureActionLength) return;
         vihecle.furtherInfo = ByteArray(payloadData.begin()+FutureActionIndex, payloadData.begin()+FutureActionIndex+FutureActionLength);
 
+        vihecle.udpdetectedAddr.clear();
+        vihecle.udpdetectedAddr=string(remoteIp);
+        vihecle.udpDetectedPort=remotePort;
+
+        vihecleInfos.push_back(vihecle);
         }
         break;
 

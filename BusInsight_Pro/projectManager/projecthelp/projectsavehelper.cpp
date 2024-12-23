@@ -747,12 +747,23 @@ void ProjectSaveHelper::saveDiagnoseWindow()
         child->setAttribute("ismaster",wind->dolinSetting.ismaster);
 
         child=countArray->addChild("DoipSetting");
-        child->setAttribute("ecuAddrType",wind->doipSetting.ecuAddrType);
-        child->setAttribute("unicastPort",wind->doipSetting.unicastPort);
-        child->setAttribute("unicastIp",wind->doipSetting.unicastIp);
-        child->setAttribute("directConnectIp",wind->doipSetting.directConnectIp);
-        child->setAttribute("sourceAddress",wind->doipSetting.sourceAddress);
-        child->setAttribute("targetAddress",wind->doipSetting.targetAddress);
+        child->setAttribute("isIpv4",wind->dydoipSetting.isIpv4);
+        child->setAttribute("unicastIp",wind->dydoipSetting.unicastIp);
+        child->setAttribute("directIpv4",wind->dydoipSetting.directIpv4);
+        child->setAttribute("directIpv6",wind->dydoipSetting.directIpv6);
+        child->setAttribute("directPort",wind->dydoipSetting.directPort);
+        child->setAttribute("ecuAddrType",wind->dydoipSetting.ecuAddrType);
+        child->setAttribute("unicastPort",wind->dydoipSetting.unicastPort);
+        child->setAttribute("sourceAddress",wind->dydoipSetting.sourceAddress);
+        child->setAttribute("targetAddress",wind->dydoipSetting.targetAddress);
+        child->setAttribute("isDirectConnect",wind->dydoipSetting.isDirectConnect);
+
+        child->setAttribute("multiIp",wind->dydoipSetting.multiIp);
+        child->setAttribute("broadcastIp",wind->dydoipSetting.broadcastIp);
+        child->setAttribute("unicastIpv6",wind->dydoipSetting.unicastIpv6);
+        child->setAttribute("multiIpv6",wind->dydoipSetting.multiIpv6);
+        child->setAttribute("isfindVecIpv4",wind->dydoipSetting.isfindVecIpv4);
+        child->setAttribute("activeType",wind->dydoipSetting.activeType);
 
         child=countArray->addChild("TesterPresentSetting");
         child->setAttribute("testPresentEnable",wind->presentSetting.testPresentEnable);

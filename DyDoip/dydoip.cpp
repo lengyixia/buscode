@@ -15,7 +15,8 @@ static bool isSpdLogUsed=false;
 
 void doIpInit()
 {
-  doipManager.reset(new DoipManager);
+  if(!doipManager)
+    doipManager.reset(new DoipManager);
   return;
 }
 
@@ -175,6 +176,16 @@ int setRoatingActiveType(Instance ins, UINT8 type)
 
 int requestVehicle(char *addr, int port)
 {
+   printf("requestVehicleIdInUniqueAddr");
    doipManager->requestVehicleIdInUniqueAddr(addr,port);
    return DOIP_SUCCESS;
+}
+
+int sendKeepAliveResponse(Instance ins)
+{
+    auto client=doipManager->getClient(ins);
+    if(!client)
+        return InstanceInvalid;
+    return client->sendKeepCheckResponse();
+
 }

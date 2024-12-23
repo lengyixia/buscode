@@ -39,6 +39,8 @@ private:
     thread ReadUdpDataThread;
 
     bool recvEnable=true;
+    char remoteIp[INET_ADDRSTRLEN];
+    int remotePort;
 };
 
 typedef std::shared_ptr<DoipManager> PDoipMng;

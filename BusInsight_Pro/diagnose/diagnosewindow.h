@@ -6,9 +6,12 @@
 #include "servicegroupmodel.h"
 #include "udstracemodel.h"
 #include "xmodule.h"
-#include "prot_iso13400.h"
 #include <QMutex>
 #include <QWaitCondition>
+#include "dydoip.h"
+#include <QStringList>
+#include <QMap>
+#include <QTimer>
 
 struct BasicSetting{
     int protocol=0;
@@ -59,8 +62,35 @@ struct DoIpSetting{
     int unicastIp=0xC0A80101;
     int directConnectIp=0x0;
 
+
     int sourceAddress=0;
     int targetAddress=0;
+    QString detectUdpIp;
+    int detectUdpPort;
+    QString directIpv6;
+    int directPort;
+
+};
+struct DyDoipSetting{
+    //请求车辆信息
+    int ecuAddrType=1;
+    QString unicastIp="192.168.1.1";
+    QString unicastIpv6="0";
+    QString broadcastIp="255.255.255.255";
+    QString multiIp="224.0.0.0";
+    QString multiIpv6;
+    int unicastPort=13400;
+    bool isfindVecIpv4=true;
+
+    //tcp直连
+    int sourceAddress=0;
+    int targetAddress=0;
+    bool isIpv4=true;
+    QString directIpv4="0.0.0.0";
+    QString directIpv6="0";
+    int directPort=0;
+    bool isDirectConnect=false;
+    int activeType=0x00;
 };
 
 struct TestPresentSetting{
@@ -87,6 +117,12 @@ struct tagCalKeyResult
     uint8_t key[64];
 };
 
+enum IpVersion {
+    IPv4,
+    IPv6,
+    Invalid
+};
+
 namespace Ui {
 class DiagnoseWindow;
 }
@@ -111,15 +147,16 @@ public:
     DocanSetting docanSetting;
     DoLinSetting dolinSetting;
     DoIpSetting doipSetting;
+    DyDoipSetting dydoipSetting;
     TestPresentSetting presentSetting;
 
     ModelItem* getRootItem()const{return model->getRootItem();}
     bool getneededInfo(QString& name,int&,int&);
+    Instance getInstance()const;
 public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
-    int sendDoipData(const QByteArray& data);
     void runInThread(ModelItem* modelItem);
     void stopGrpService();
     bool getIsDignosing()const;
@@ -182,24 +219,6 @@ private slots:
 
     void on_multicast_clicked();
 
-    void on_port_editingFinished();
-
-    void on_muip1_editingFinished();
-
-    void on_muip2_editingFinished();
-
-    void on_muip3_editingFinished();
-
-    void on_muip4_editingFinished();
-
-    void on_tcpip1_editingFinished();
-
-    void on_tcpip2_editingFinished();
-
-    void on_tcpip3_editingFinished();
-
-    void on_tcpip4_editingFinished();
-
     void on_udsServiceManageTreeView_customContextMenuRequested(const QPoint &pos);
 
     void on_udsTraceTblView_customContextMenuRequested(const QPoint &pos);
@@ -224,22 +243,9 @@ private slots:
 
     void on_Stmminvalue_textChanged(const QString &arg1);
 
-    void on_pbRefreshBtn_clicked();
-
     void on_spinBox_textChanged(const QString &arg1);
 
     void on_spinBox_2_textChanged(const QString &arg1);
-
-    void on_pbReqVehicleId_clicked();
-
-    void updateDoippage();
-    void doipEntityRoutineActivationChanged(bool b);
-
-    void on_connectDirect_clicked();
-
-    void on_multicast_toggled(bool checked);
-
-    void recvDoipData(NetworkNotification_t msg);
 
     void on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked);
 
@@ -251,6 +257,78 @@ private slots:
 
     void on_pushButton_clicked();
 
+    void on_pb_requestVid_clicked();
+
+    void on_le_ReqIp1_editingFinished();
+
+    void on_le_ReqIp2_editingFinished();
+
+    void on_le_ReqIp3_editingFinished();
+
+    void on_le_ReqIp4_editingFinished();
+
+    void on_rb_useVehicleInfo_toggled(bool checked);
+
+    void on_rb_BroadCast_toggled(bool checked);
+
+    void on_rb_UniCast_toggled(bool checked);
+
+    void on_rb_MultiCast_toggled(bool checked);
+
+    void on_rb_DirectTcpConn_toggled(bool checked);
+
+    void on_radioButton_15_toggled(bool checked);
+
+    void on_radioButton_16_toggled(bool checked);
+
+    void on_lineEdit_editingFinished();
+
+    void on_le_Ipv41_editingFinished();
+
+    void on_le_Ipv42_editingFinished();
+
+    void on_le_Ipv43_editingFinished();
+
+    void on_le_Ipv44_editingFinished();
+
+    void on_pb_tcpDirectConn_clicked();
+
+    void on_rootSstackWidget_currentChanged(int index);
+
+    void on_cb_VehicleInfo_currentIndexChanged(const QString &arg1);
+
+    void on_le_Ipv6_editingFinished();
+    
+    void on_le_Port_editingFinished();
+
+    void on_spinBox_valueChanged(int arg1);
+
+    void on_spinBox_2_valueChanged(int arg1);
+
+    void on_rb_FindVecIpv4_toggled(bool checked);
+
+    void on_rb_findVecIpv6_toggled(bool checked);
+
+    void on_lineEditSingleCastIpv6_editingFinished();
+
+    void on_lineEditIpv6MultiCast2_editingFinished();
+
+    void on_le_ReqIp2_4_editingFinished();
+
+    void on_le_ReqIp3_4_editingFinished();
+
+    void on_le_ReqIp4_4_editingFinished();
+
+    void on_le_ReqIp1_5_editingFinished();
+
+    void on_le_ReqIp2_5_editingFinished();
+
+    void on_le_ReqIp3_5_editingFinished();
+
+    void on_cb_activeType_currentIndexChanged(int index);
+
+    void on_cb_multicastip1_currentIndexChanged(const QString &arg1);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -260,7 +338,7 @@ private:
     ServiceGroupModel* model=nullptr;
     UdsTraceModel* traceModel=nullptr;
     QMap<int,QString> protocolLayerMap;
-    DoIPClient* m_doip=nullptr;
+//    DoIPClient* m_doip=nullptr;
 
     QString getIp()const;
     QString getDirectConnectIp()const;
@@ -278,6 +356,27 @@ private:
 
     void * pSendSeedBuffer=nullptr;
     HANDLE seedMap=nullptr;
+    Instance ins;
+
+    void updateReqIpAddress();
+    void directTcpConnectInfo();
+    void updateVehicleInfo();
+    void initCmbActiveType();
+    IpVersion checkIpv4(const char* ipAddress);
+    int udpWorkType=0;
+    QStringList udpWorkAddress;
+    QStringList udpWorkAddress_multi;
+    QStringList udpWorkAddress_broadcast;
+    int udpPort;
+    int tcpDirectPort;
+    QStringList tcpDirectAddressIpv4;
+    QString tcpDirectAddressIpv6;
+    QMap<QByteArray,VehicleInfo> activeVehicleInfoMap;
+    bool isDirectConnect;
+    bool isIpv4;
+    QTimer timer;
+
+
 };
 
 #endif // DIAGNOSEWINDOW_H
