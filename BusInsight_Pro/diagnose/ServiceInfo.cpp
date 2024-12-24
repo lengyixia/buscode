@@ -549,8 +549,124 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                         return;
                 }
             }
+
+            case 2:
+            {
+                int ackType=-1,nackCode=-1;
+                char response[4096];
+                int respSz=sizeof(response);
+                int realRetSize;
+                int responseRet;
+
+                int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
+                                                ,&ackType,&nackCode,response,respSz,&realRetSize);
+                responseRet=ackType==-1?nackCode:ackType;
+                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(bool,false),
+                                          Q_ARG(int,responseRet));
+                if(ret)
+                    return;
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                          Q_ARG(bool,true),
+                                          Q_ARG(int,ret));
+
+                QByteArray m_data;
+                QByteArray byteArray(reinterpret_cast<char*>(response), realRetSize);
+                if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
+                    // e.g. 71(0x31+0x40) 01 02 03
+                    if (byteArray.size() > 1) {
+                        m_data = byteArray.mid(1);
+                    }
+                } else {
+                    if (byteArray.size() < 3) {  //负响应
+                        return;
+                    }
+                }
+
+                if (m_data.size() <= 2) {
+                    return;
+                }
+
+                QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
+                quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
+                if (maxNumberOfBlockLength == 0) {
+                    return;
+                }
+
+                //发送"$36 - Transfer Data"服务
+                item.serviceId = 0x36;
+                item.useDataKind=0;
+                item.serviceData.clear();
+                int pos = 0;
+                quint8 blockSequence = 1;
+                while (pos < data->data.size()) {
+                    QByteArray rawData = data->data.mid(pos, maxNumberOfBlockLength - 2);
+                    pos += (maxNumberOfBlockLength - 2);
+
+                    item.serviceData.append(blockSequence);
+                    item.serviceData.append(rawData);
+                    QByteArray arr=item.getTxData();
+                    nackCode=-1,ackType=-1;
+
+                    int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
+                                                    ,&ackType,&nackCode,response,respSz,&realRetSize);
+                    QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,name),
+                                              Q_ARG(bool,false),
+                                              Q_ARG(int,responseRet));
+                    if(ret)
+                        return;
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret));
+                    blockSequence++;
+                    if (blockSequence % 0xFF == 0) {
+                        QCoreApplication::processEvents();
+                    }
+                }
+
+                //发送$37 - Request Transfer Exit服务
+                item.serviceId = 0x37;
+                item.useDataKind=0;
+                item.serviceData.clear();
+                QByteArray arr=item.getTxData();
+                {
+                    ackType=-1,nackCode=-1;
+                    int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
+                                                    ,&ackType,&nackCode,response,respSz,&realRetSize);
+                    responseRet=ackType==-1?nackCode:ackType;
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,name),
+                                              Q_ARG(bool,false),
+                                              Q_ARG(int,responseRet));
+                    if(ret)
+                        return;
+                    QThread::msleep(option);
+                    time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                    QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret));
+
+                    //判断是否是正反馈
+                    if(ret != 0)
+                        return;
+
+               }
             }
-        }
         return;
     }
 
@@ -626,10 +742,41 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                 return ;
             }
             break;
+            case 2:
+            {
+                int ackType=-1,nackCode=-1;
+                char response[4096];
+                int respSz=sizeof(response);
+                int realRetSize;
+                int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
+                                                ,&ackType,&nackCode,response,respSz,&realRetSize);
+                int responseRet;
+                responseRet=ackType==-1?nackCode:ackType;
+                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,arr),
+                                          Q_ARG(bool,false),
+                                          Q_ARG(int,responseRet));
+                if(nackCode==-1)
+                    return;
+
+                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+
+                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                          Q_ARG(bool,true),
+                                          Q_ARG(int,ret));
+
+                return ;
+            }
 
             }
         }
+    }
         return;
+    }
     }
 
     if(serviceId==0xfc)
@@ -799,7 +946,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
             {
                 return;
             }
-
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
@@ -926,6 +1072,10 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,responseRet));
+        if(ret)
+        {
+            return;
+        }
 
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
 

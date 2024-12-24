@@ -78,7 +78,7 @@ struct DyDoipSetting{
     QString unicastIpv6="0";
     QString broadcastIp="255.255.255.255";
     QString multiIp="224.0.0.0";
-    QString multiIpv6;
+    QString multiIpv6="ff00::0";
     int unicastPort=13400;
     bool isfindVecIpv4=true;
 
@@ -91,6 +91,9 @@ struct DyDoipSetting{
     int directPort=0;
     bool isDirectConnect=false;
     int activeType=0x00;
+
+    //
+    bool enaVecInfo=false;
 };
 
 struct TestPresentSetting{
@@ -329,6 +332,10 @@ private slots:
 
     void on_cb_multicastip1_currentIndexChanged(const QString &arg1);
 
+    void on_groupBox_8_toggled(bool arg1);
+
+    void on_cb_Ipv6Multi_currentIndexChanged(const QString &arg1);
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -362,6 +369,7 @@ private:
     void directTcpConnectInfo();
     void updateVehicleInfo();
     void initCmbActiveType();
+    void initCmbIpv6Multi();
     IpVersion checkIpv4(const char* ipAddress);
     int udpWorkType=0;
     QStringList udpWorkAddress;
@@ -371,6 +379,7 @@ private:
     int tcpDirectPort;
     QStringList tcpDirectAddressIpv4;
     QString tcpDirectAddressIpv6;
+    QStringList muliIpv6;
     QMap<QByteArray,VehicleInfo> activeVehicleInfoMap;
     bool isDirectConnect;
     bool isIpv4;

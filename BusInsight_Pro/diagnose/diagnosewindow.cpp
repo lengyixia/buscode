@@ -142,7 +142,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 
 
     //doip
-    ui->lineEditIpv6MultiCast1->setEnabled(false);
+    initCmbIpv6Multi();
     ui->le_ReqIp4_5->setEnabled(false);
     initCmbActiveType();
     ui->spinBox->setValue(dydoipSetting.sourceAddress);
@@ -245,8 +245,10 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->le_Ipv6->setText(dydoipSetting.directIpv6);
     ui->lineEdit->setText(QString::number(dydoipSetting.directPort));
     //初始化udpIpv6
+    muliIpv6=dydoipSetting.multiIpv6.split("::");
+    ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);
     ui->lineEditSingleCastIpv6->setText(dydoipSetting.unicastIpv6);
-    ui->lineEditIpv6MultiCast2->setText(dydoipSetting.multiIpv6+5);
+    ui->lineEditIpv6MultiCast2->setText(muliIpv6[1]);
     if(dydoipSetting.isDirectConnect)
     {
         ui->rb_DirectTcpConn->setChecked(true);
@@ -374,7 +376,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         dydoipSetting.multiIpv6=item->getAttriMap().value("multiIpv6").toString();
         dydoipSetting.isfindVecIpv4=item->getAttriMap().value("isfindVecIpv4").toBool();
         dydoipSetting.activeType=item->getAttriMap().value("activeType").toUInt();
-
+        dydoipSetting.enaVecInfo=item->getAttriMap().value("enaVecInfo").toBool();
     }
 
     item = config->getChild("TesterPresentSetting");
@@ -470,7 +472,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->nad->setText(dolinSetting.nad);
 
     //doip
-    ui->lineEditIpv6MultiCast1->setEnabled(false);
+    initCmbIpv6Multi();
     ui->le_ReqIp4_5->setEnabled(false);
     initCmbActiveType();
     ui->spinBox->setValue(dydoipSetting.sourceAddress);
@@ -586,8 +588,31 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->lineEdit->setText(QString::number(dydoipSetting.directPort));
     ui->cb_activeType->setCurrentIndex(dydoipSetting.activeType);
     //初始化udpIpv6
+    muliIpv6=dydoipSetting.multiIpv6.split("::");
+    ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);
     ui->lineEditSingleCastIpv6->setText(dydoipSetting.unicastIpv6);
-    ui->lineEditIpv6MultiCast2->setText(dydoipSetting.multiIpv6+5);
+    ui->lineEditIpv6MultiCast2->setText(muliIpv6[1]);
+
+    if(dydoipSetting.enaVecInfo)
+    {
+        ui->groupBox_8->setChecked(true);
+        on_groupBox_8_toggled(true);
+    }
+    else
+    {
+        ui->groupBox_8->setChecked(false);
+        on_groupBox_8_toggled(false);
+    }
+    if(dydoipSetting.isDirectConnect)
+    {
+        ui->rb_DirectTcpConn->setChecked(true);
+        on_rb_DirectTcpConn_toggled(true);
+    }
+    else
+    {
+        ui->rb_useVehicleInfo->setChecked(true);
+        on_rb_useVehicleInfo_toggled(true);
+    }
     updateVehicleInfo();
 
     //testpresent
@@ -1509,6 +1534,18 @@ void DiagnoseWindow::initCmbActiveType()
     ui->cb_activeType->blockSignals(false);
 }
 
+void DiagnoseWindow::initCmbIpv6Multi()
+{
+    ui->cb_Ipv6Multi->blockSignals(true);
+    ui->cb_Ipv6Multi->clear();
+    ui->cb_Ipv6Multi->setMaxVisibleItems(6);
+    for(int i=0xff00;i<=0xffff;i++)
+    {
+        ui->cb_Ipv6Multi->addItem(QString::number(i,16));
+    }
+    ui->cb_Ipv6Multi->blockSignals(false);
+}
+
 IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
 {
     QHostAddress address(ipAddress);
@@ -1549,15 +1586,15 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
       bool ret=false;
       connect(&checkTime,&QTimer::timeout,&loop,&QEventLoop::quit);
       connect(&process,&QProcess::started,&checkTime,QOverload<>::of(&QTimer::start));
-//      connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
-//         QByteArray keyarr= process.readAllStandardOutput();
-//         QByteArray keydata=QByteArray::fromHex(keyarr);
-//         qDebug()<<"keyarr1"<<keyarr;
-//         memcpy(&key,keydata,sizeof(tagCalKeyResult));
-//         checkTime.stop();
-//         ret=true;
-//         loop.quit();
-//      });
+      connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
+         QByteArray keyarr= process.readAllStandardOutput();
+         QByteArray keydata=QByteArray::fromHex(keyarr);
+         qDebug()<<"keyarr1"<<keyarr;
+         memcpy(&key,keydata,sizeof(tagCalKeyResult));
+         checkTime.stop();
+         ret=true;
+         loop.quit();
+      });
       connect(&process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),&loop,&QEventLoop::quit);
       process.start(exePath, QStringList()<<hexArr);
       loop.exec();
@@ -1869,9 +1906,10 @@ void DiagnoseWindow::on_lineEditSingleCastIpv6_editingFinished()
 
 void DiagnoseWindow::on_lineEditIpv6MultiCast2_editingFinished()
 {
+    muliIpv6[1].clear();
+    muliIpv6[1].append(ui->lineEditIpv6MultiCast2->text());
     dydoipSetting.multiIpv6.clear();
-    dydoipSetting.multiIpv6.append(ui->lineEditIpv6MultiCast1->text());
-    dydoipSetting.multiIpv6.append(ui->lineEditIpv6MultiCast2->text());
+    dydoipSetting.multiIpv6.append(muliIpv6.join("::"));
 }
 
 void DiagnoseWindow::on_le_ReqIp2_4_editingFinished()
@@ -1933,4 +1971,26 @@ void DiagnoseWindow::on_cb_multicastip1_currentIndexChanged(const QString &arg1)
     udpWorkAddress_multi[0].append(arg1);
     dydoipSetting.multiIp.clear();
     dydoipSetting.multiIp.append(udpWorkAddress_multi.join('.'));
+}
+
+void DiagnoseWindow::on_groupBox_8_toggled(bool arg1)
+{
+    if(arg1)
+    {
+        ui->widget_6->setEnabled(true);
+        dydoipSetting.enaVecInfo=true;
+    }
+    else
+    {
+        ui->widget_6->setEnabled(false);
+        dydoipSetting.enaVecInfo=false;
+    }
+}
+
+void DiagnoseWindow::on_cb_Ipv6Multi_currentIndexChanged(const QString &arg1)
+{
+    muliIpv6[0].clear();
+    muliIpv6[0].append(arg1);
+    dydoipSetting.multiIpv6.clear();
+    dydoipSetting.multiIpv6.append(muliIpv6.join(""));
 }
