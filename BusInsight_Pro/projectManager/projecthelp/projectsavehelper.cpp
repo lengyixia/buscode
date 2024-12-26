@@ -764,6 +764,7 @@ void ProjectSaveHelper::saveDiagnoseWindow()
         child->setAttribute("multiIpv6",wind->dydoipSetting.multiIpv6);
         child->setAttribute("isfindVecIpv4",wind->dydoipSetting.isfindVecIpv4);
         child->setAttribute("activeType",wind->dydoipSetting.activeType);
+        child->setAttribute("enaVecInfo",wind->dydoipSetting.enaVecInfo);
 
         child=countArray->addChild("TesterPresentSetting");
         child->setAttribute("testPresentEnable",wind->presentSetting.testPresentEnable);
