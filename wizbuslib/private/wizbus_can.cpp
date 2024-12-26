@@ -727,7 +727,7 @@ int    wbRecvCanMsg(const wb_int8_t *portname,
     * readDataLen=rxMess.dataLeng;
 
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
-    *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
+    *errcode=rxMess.m_errCode.errCodeRaw;
     return SUCCESS;
 }
 
@@ -742,7 +742,7 @@ static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
     wb_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
-    uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
+    uint16_t ecode=messag->m_errCode.errCodeRaw;
     callback(ff,messag->m_Id.canId,messag->dataLeng,messag->data
              ,messag->m_timestamp.alltime,ecode,messag->chnName);
 }
@@ -879,7 +879,7 @@ int    wbRecvMsgByCanHandle(const WB_HANDLE h,
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
-    *errcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
+    *errcode=rxMess.m_errCode.errCodeRaw;
     strncpy(portname,rxMess.chnName,MAX_PORTNAME_LEN);
     return SUCCESS;
 }

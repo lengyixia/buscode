@@ -544,10 +544,12 @@ void MainWindow::qsaMessageReceived(const QString &msg)
     flags &= ~Qt::WindowStaysOnTopHint;
     setWindowFlags(flags);
     showNormal();
-    if(msg != qApp->applicationFilePath()) {
-        const QString& warnStr(tr("Only one instance is allowed. Close running application first."));
-        QMessageBox::warning(this, tr("Warning"), warnStr, QMessageBox::Ok);
-    }
+    /// @date: 2024.12.24 change by mahg
+    /// @brief:解决有弹窗时，不点击弹窗，会导致多开的问题
+    // if(msg != qApp->applicationFilePath()) {
+    //     const QString& warnStr(tr("Only one instance is allowed. Close running application first."));
+    //     QMessageBox::warning(this, tr("Warning"), warnStr, QMessageBox::Ok);
+    // }
 }
 
 void MainWindow::on_actionQuit_triggered()

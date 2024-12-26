@@ -262,7 +262,7 @@ int wbRecvLinMsg(const wb_int8_t *chnName, wb_uint8_t *flag, wb_uint8_t *id, wb_
     if(ret)
       return ret;
     memcpy(timestamp,&rxMess.m_timestamp,sizeof(wb_uint64_t));
-    *errorcode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
+    *errorcode=rxMess.m_errCode.errCodeRaw;
     /// @date: 2023.11.30 change by mahg
     /// @brief:正常情况都有校验码，错误时无校验码
     // if(rxMess.option.LinOption.needAddChecksum&0x01)
@@ -275,7 +275,7 @@ int wbRecvLinMsg(const wb_int8_t *chnName, wb_uint8_t *flag, wb_uint8_t *id, wb_
       return SUCCESS;
     }
     auto dlc=rxMess.dataLeng;
-    if(rxMess.m_errCode.errCode==0)
+    if(rxMess.m_errCode.errCode.codeNumber==0)
     {
       dlc-=1;
       //校验和
@@ -295,7 +295,7 @@ static void analysisLindata(LinRecvCallBack callback,PRxMsg&& messag)
 {
     wb_uint8_t ff=0;
     messag->isTx?SET_BIT(ff,0):ff;
-    uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
+    uint16_t ecode=messag->m_errCode.errCodeRaw;
     callback(ff,messag->m_Id.linId.linId,(uint8_t)messag->dataLeng-1,messag->data
              ,messag->data[messag->dataLeng-1],messag->m_timestamp.alltime,ecode,messag->chnName);
 }
@@ -390,7 +390,7 @@ int wbRecvMsgByLinHandle(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t *i
       return ret;
   memcpy(timeInfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
   strncpy(portName,rxMess.chnName,MAX_PORTNAME_LEN);
-  *errCode=rxMess.m_errCode.moduleName<<8|rxMess.m_errCode.errCode;
+  *errCode=rxMess.m_errCode.errCodeRaw;
 
   *flag=rxMess.isTx?1:0;
   *id=rxMess.m_Id.linId.linId;
@@ -400,7 +400,7 @@ int wbRecvMsgByLinHandle(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t *i
       return SUCCESS;
   }
   auto dlc=rxMess.dataLeng;
-  if(rxMess.m_errCode.errCode==0)
+  if(rxMess.m_errCode.errCode.codeNumber==0)
   {
       dlc-=1;
       //校验和

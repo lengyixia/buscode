@@ -4,10 +4,13 @@
 #include <tlhelp32.h>
 #include <stdio.h>
 #include <thread>
+#include <iostream>
+
+using namespace std;
+const char* iEngineName="iEngine_Pro.exe";
 
 bool launch_iEngine(const char *iEnginePath,bool asService) {
     bool res = false;
-    std::string processName(iEnginePath);
     HANDLE hToolHelp32Snapshot;
     hToolHelp32Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     PROCESSENTRY32 pe = { sizeof(PROCESSENTRY32) };
@@ -18,7 +21,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
         char *des = (char *)malloc(sizeof(char) * (len + 1));
         WideCharToMultiByte(CP_ACP, 0, pe.szExeFile, wcslen(pe.szExeFile), des, len, NULL, NULL);
         des[len] = '\0';
-        if (!strcmp(des, processName.c_str()))
+        if (!strcmp(des, iEngineName))
         {
             res = true;
             free(des);
@@ -31,7 +34,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
     if (!res) {
         STARTUPINFO si = { sizeof(si) };
         PROCESS_INFORMATION pi;
-
+        std::string processName(iEnginePath);
         si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
         si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
         std::wstring wstr(processName.begin(),processName.end());       

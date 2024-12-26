@@ -1576,13 +1576,13 @@ void DiagnoseWindow::on_pb_requestVid_clicked()
         switch(dydoipSetting.ecuAddrType)
         {
         case 0:
-            requestVehicleIdInUniqueAddr(dydoipSetting.broadcastIp.toLatin1().data(),dydoipSetting.unicastPort);
+            requestVehicle(dydoipSetting.broadcastIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         case 1:
-            requestVehicleIdInUniqueAddr(dydoipSetting.unicastIp.toLatin1().data(),dydoipSetting.unicastPort);
+            requestVehicle(dydoipSetting.unicastIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         case 2:
-            requestVehicleIdInUniqueAddr(dydoipSetting.multiIp.toLatin1().data(),dydoipSetting.unicastPort);
+            requestVehicle(dydoipSetting.multiIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         }
     }
@@ -1593,10 +1593,10 @@ void DiagnoseWindow::on_pb_requestVid_clicked()
         case 0:
             break;
         case 1:
-            requestVehicleIdInUniqueAddr(dydoipSetting.unicastIpv6.toLatin1().data(),dydoipSetting.unicastPort);
+            requestVehicle(dydoipSetting.unicastIpv6.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         case 2:
-            requestVehicleIdInUniqueAddr(dydoipSetting.multiIpv6.toLatin1().data(),dydoipSetting.unicastPort);
+            requestVehicle(dydoipSetting.multiIpv6.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         }
     }

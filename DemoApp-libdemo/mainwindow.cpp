@@ -1949,3 +1949,47 @@ void MainWindow::on_pushButton_127_clicked()
         qDebug()<<QString(info[i].name)<<info[i].protocol;
     }
 }
+
+void MainWindow::on_pushButton_128_clicked()
+{
+    for(int i=0;i<10;i++)
+    {
+        TxDataMessage msg;
+        msg.m_Id.linId.linId=i;
+        QByteArray arr(8,i);
+        msg.data=(wb_uint8_t*)arr.data();
+        msg.dataLen=arr.size();
+        msg.option.LinOption.needAddChecksum=1;
+        wbSetCycleMsgInHw(LINMASTERCHN,i,140,20*i,&msg);
+    }
+}
+
+
+void MainWindow::on_pushButton_129_clicked()
+{
+    for(int i=0;i<10;i++)
+    {
+        wbEnableCycleMsgInHw(LINMASTERCHN,true,i);
+    }
+}
+
+
+void MainWindow::on_pushButton_130_clicked()
+{
+    for(int i=0;i<10;i++)
+    {
+        wbEnableCycleMsgInHw(LINMASTERCHN,false,i);
+    }
+}
+
+
+void MainWindow::on_pushButton_131_clicked()
+{
+    QByteArray data=QByteArray::fromHex(ui->lineEdit_5->text().toLatin1());
+    QByteArray resp(1024,0);
+    uint32_t len=resp.size();
+    int ret= wbSendCommandWaitResponse(DEVNAME,(uchar*)data.data(),data.size(),(wb_uint8_t*)resp.data(),&len,500);
+    resp.resize(len);
+    qDebug()<<"ret:"<<ret<<resp.toHex(' ');
+}
+

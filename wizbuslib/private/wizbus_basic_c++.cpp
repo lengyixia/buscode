@@ -9,7 +9,7 @@ static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
     wb_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
-    uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
+    uint16_t ecode=messag->m_errCode.errCodeRaw;
     obj(ff,messag->m_Id.canId,messag->dataLeng,messag->data
         ,messag->m_timestamp.alltime,ecode,messag->chnName);
 }
@@ -19,7 +19,7 @@ static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
     wb_uint8_t ff=0;
     ff=messag->option.LinOption.needAddChecksum;
     messag->isTx?SET_BIT(ff,0):ff;
-    uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
+    uint16_t ecode=messag->m_errCode.errCodeRaw;
     char ustLen;
     char checkSum;
     if(messag->dataLeng==0)
@@ -41,7 +41,7 @@ static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
     wb_uint8_t ff=0;
     ff=messag->option.FrOption.frOption;
     messag->isTx?SET_BIT(ff,0):ff;
-    uint16_t ecode=messag->m_errCode.moduleName<<8|messag->m_errCode.errCode;
+    uint16_t ecode=messag->m_errCode.errCodeRaw;
     obj(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition
         ,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
         ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
