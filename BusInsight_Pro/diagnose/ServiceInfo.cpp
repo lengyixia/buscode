@@ -1120,7 +1120,6 @@ QByteArray ModelItem::getTxData() const
     default:
         switch (useDataKind) {
         case 0:
-            qDebug()<<"aaabbb";
             ret.append(serviceData).append(userDefineData);
             break;
         case 1:

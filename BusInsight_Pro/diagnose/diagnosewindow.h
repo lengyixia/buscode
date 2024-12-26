@@ -216,12 +216,6 @@ private slots:
 
     void on_nad_editingFinished();
 
-    void on_autoDetect_clicked();
-
-    void on_manuset_clicked();
-
-    void on_multicast_clicked();
-
     void on_udsServiceManageTreeView_customContextMenuRequested(const QPoint &pos);
 
     void on_udsTraceTblView_customContextMenuRequested(const QPoint &pos);
@@ -293,8 +287,6 @@ private slots:
     void on_le_Ipv43_editingFinished();
 
     void on_le_Ipv44_editingFinished();
-
-    void on_pb_tcpDirectConn_clicked();
 
     void on_rootSstackWidget_currentChanged(int index);
 

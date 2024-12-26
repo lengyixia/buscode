@@ -203,6 +203,23 @@
           <string>Send Key:</string>
          </property>
          <layout class="QGridLayout" name="gridLayout_65">
+          <item row="0" column="2">
+           <widget class="QComboBox" name="cmbAccessTypeSendKey0xFC"/>
+          </item>
+          <item row="1" column="2">
+           <widget class="QComboBox" name="cmbLoadKeyBy0xFC">
+            <item>
+             <property name="text">
+              <string>Manual</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Script</string>
+             </property>
+            </item>
+           </widget>
+          </item>
           <item row="0" column="3">
            <spacer name="horizontalSpacer_132">
             <property name="orientation">
@@ -229,23 +246,6 @@
              <string>Access Type:</string>
             </property>
            </widget>
-          </item>
-          <item row="1" column="2">
-           <widget class="QComboBox" name="cmbLoadKeyBy0xFC">
-            <item>
-             <property name="text">
-              <string>Manual</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Script</string>
-             </property>
-            </item>
-           </widget>
-          </item>
-          <item row="0" column="2">
-           <widget class="QComboBox" name="cmbAccessTypeSendKey0xFC"/>
           </item>
           <item row="2" column="2" colspan="2">
            <widget class="QStackedWidget" name="stkWidget0xFC">
@@ -308,6 +308,19 @@
                  </spacer>
                 </item>
                </layout>
+              </item>
+              <item>
+               <spacer name="verticalSpacer">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>20</width>
+                  <height>40</height>
+                 </size>
+                </property>
+               </spacer>
               </item>
              </layout>
             </widget>
@@ -439,19 +452,6 @@
              <string>Suppress positive response</string>
             </property>
            </widget>
-          </item>
-          <item row="7" column="2">
-           <spacer name="verticalSpacer_59">
-            <property name="orientation">
-             <enum>Qt::Vertical</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>20</width>
-              <height>40</height>
-             </size>
-            </property>
-           </spacer>
           </item>
          </layout>
         </widget>

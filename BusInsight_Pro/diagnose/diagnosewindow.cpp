@@ -1024,25 +1024,6 @@ void DiagnoseWindow::on_nad_editingFinished()
 }
 
 
-void DiagnoseWindow::on_autoDetect_clicked()
-{
-    doipSetting.ecuAddrType=0;
-}
-
-
-void DiagnoseWindow::on_manuset_clicked()
-{
-    doipSetting.ecuAddrType=1;
-}
-
-
-void DiagnoseWindow::on_multicast_clicked()
-{
-    doipSetting.ecuAddrType=2;
-}
-
-
-
 void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(const QPoint &pos)
 {
     QModelIndex curIndex = ui->udsServiceManageTreeView->indexAt(pos);      //当前点击的元素的index
@@ -1789,18 +1770,6 @@ void DiagnoseWindow::on_le_Ipv44_editingFinished()
     tcpDirectAddressIpv4[3].append(ui->le_Ipv44->text());
     dydoipSetting.directIpv4.clear();
     dydoipSetting.directIpv4.append(tcpDirectAddressIpv4.join("."));
-}
-
-void DiagnoseWindow::on_pb_tcpDirectConn_clicked()
-{
-    //用于保持tcp连接状态
-    int ret=sendKeepAliveResponse(ins);
-    if(ret)
-    {
-        QMessageBox::warning(this, tr("error"), tr("connect is not exist!"));
-        return;
-    }
-
 }
 
 

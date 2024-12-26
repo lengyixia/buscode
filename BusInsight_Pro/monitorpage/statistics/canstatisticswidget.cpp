@@ -378,7 +378,7 @@ void CanStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr
             if(!frame->rxMsg->isTx) ++d.allRecvCount;
             frame->rxMsg->option.CanOption.option & 0x80 ? ++d.fdFrmaeCount : ++d.stdFrameCount;
             (frame->rxMsg->m_Id.canId & 0x1FFFF800U) ? ++d.extendedFrameCount : ++d.standardFrameCount;
-            if(frame->rxMsg->m_errCode.errCode != WB_SUCCESS) ++d.errorFrameCount;
+            if(frame->rxMsg->m_errCode.errCode.codeNumber != WB_SUCCESS) ++d.errorFrameCount;
         }
     }
 }
