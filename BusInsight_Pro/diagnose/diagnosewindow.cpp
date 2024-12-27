@@ -145,8 +145,8 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     initCmbIpv6Multi();
     ui->le_ReqIp4_5->setEnabled(false);
     initCmbActiveType();
-    ui->spinBox->setValue(dydoipSetting.sourceAddress);
-    ui->spinBox_2->setValue(dydoipSetting.targetAddress);
+    ui->sourceAddess->setText(dydoipSetting.sourceAddress);
+    ui->targetAddess->setText(dydoipSetting.targetAddress);
     //初始化单播ipv4地址
     udpWorkAddress=dydoipSetting.unicastIp.split('.');
     if(udpWorkAddress.size()==4)
@@ -367,8 +367,8 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         dydoipSetting.directPort=item->getAttriMap().value("directPort").toUInt();
         dydoipSetting.ecuAddrType=item->getAttriMap().value("ecuAddrType").toUInt();
         dydoipSetting.unicastPort=item->getAttriMap().value("unicastPort").toUInt();
-        dydoipSetting.sourceAddress=item->getAttriMap().value("sourceAddress").toUInt();
-        dydoipSetting.targetAddress=item->getAttriMap().value("targetAddress").toUInt();
+        dydoipSetting.sourceAddress=item->getAttriMap().value("sourceAddress").toString();
+        dydoipSetting.targetAddress=item->getAttriMap().value("targetAddress").toString();
         dydoipSetting.isDirectConnect=item->getAttriMap().value("isDirectConnect").toBool();
         dydoipSetting.multiIp=item->getAttriMap().value("multiIp").toString();
         dydoipSetting.broadcastIp=item->getAttriMap().value("broadcastIp").toString();
@@ -475,8 +475,8 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     initCmbIpv6Multi();
     ui->le_ReqIp4_5->setEnabled(false);
     initCmbActiveType();
-    ui->spinBox->setValue(dydoipSetting.sourceAddress);
-    ui->spinBox_2->setValue(dydoipSetting.targetAddress);
+    ui->sourceAddess->setText(dydoipSetting.sourceAddress);
+    ui->targetAddess->setText(dydoipSetting.targetAddress);
     //初始化单播ipv4地址
     udpWorkAddress=dydoipSetting.unicastIp.split('.');
     if(udpWorkAddress.size()==4)
@@ -849,11 +849,13 @@ void DiagnoseWindow::on_applySettings_clicked()
             if(dydoipSetting.isIpv4)
             {
                 createDoipInstance(false,&ins);
+                setConnectTcpType(ins,false);
                 setConnectECUDirectly(ins,true,dydoipSetting.directIpv4.toLatin1().data(),dydoipSetting.directPort);
             }
             else
             {
                 createDoipInstance(true,&ins);
+                setConnectTcpType(ins,false);
                 setConnectECUDirectly(ins,true,dydoipSetting.directIpv6.toLatin1().data(),dydoipSetting.directPort);
             }
         }
@@ -864,11 +866,13 @@ void DiagnoseWindow::on_applySettings_clicked()
             if(ipType==IPv4)
             {
                 createDoipInstance(false,&ins);
+                setConnectTcpType(ins,false);
                 setConnectECUDirectly(ins,true,vecInfo.ecuIpAddr,vecInfo.ecuPort);
             }
             else if(ipType==IPv6)
             {
                 createDoipInstance(true,&ins);
+                setConnectTcpType(ins,false);
                 setConnectECUDirectly(ins,true,vecInfo.ecuIpAddr,vecInfo.ecuPort);
             }
             else
@@ -878,7 +882,7 @@ void DiagnoseWindow::on_applySettings_clicked()
             }
         }
         setRoatingActiveType(ins,dydoipSetting.activeType);
-        setDoipAddress(ins,dydoipSetting.sourceAddress,dydoipSetting.targetAddress);
+        setDoipAddress(ins,dydoipSetting.sourceAddress.toUInt(nullptr,16),dydoipSetting.targetAddress.toUInt(nullptr,16));
     }
     }
 }
@@ -1222,21 +1226,6 @@ void DiagnoseWindow::on_Stmminvalue_textChanged(const QString &arg1)
     int value=arg1.toInt();
     docanSetting.stMin=value;
     ui->Stmminvalue->setValue(value);
-}
-
-void DiagnoseWindow::on_spinBox_textChanged(const QString &arg1)
-{
-    int sourceAddress=arg1.toInt();
-    doipSetting.sourceAddress=sourceAddress;
-    ui->spinBox->setValue(sourceAddress);
-
-}
-
-void DiagnoseWindow::on_spinBox_2_textChanged(const QString &arg1)
-{
-    int value=arg1.toInt();
-    doipSetting.targetAddress=value;
-    ui->spinBox_2->setValue(value);
 }
 
 void DiagnoseWindow::showItemInfo(ModelItem *item)
@@ -1793,7 +1782,7 @@ void DiagnoseWindow::on_cb_VehicleInfo_currentIndexChanged(const QString &arg1)
     unsigned char temp = bytes[0];
     bytes[0] = bytes[1];
     bytes[1] = temp;
-    ui->label_logicAddress->setText(QString::number(vecInfo.logicAddress));
+    ui->label_logicAddress->setText(tr("0x")+QString::number(vecInfo.logicAddress,16));
 }
 
 void DiagnoseWindow::on_le_Ipv6_editingFinished()
@@ -1805,16 +1794,6 @@ void DiagnoseWindow::on_le_Ipv6_editingFinished()
 void DiagnoseWindow::on_le_Port_editingFinished()
 {
     dydoipSetting.unicastPort=ui->le_Port->text().toUInt();
-}
-
-void DiagnoseWindow::on_spinBox_valueChanged(int arg1)
-{
-    dydoipSetting.sourceAddress=arg1;
-}
-
-void DiagnoseWindow::on_spinBox_2_valueChanged(int arg1)
-{
-    dydoipSetting.targetAddress=arg1;
 }
 
 void DiagnoseWindow::on_rb_FindVecIpv4_toggled(bool checked)
@@ -1962,4 +1941,28 @@ void DiagnoseWindow::on_cb_Ipv6Multi_currentIndexChanged(const QString &arg1)
     muliIpv6[0].append(arg1);
     dydoipSetting.multiIpv6.clear();
     dydoipSetting.multiIpv6.append(muliIpv6.join(""));
+}
+
+void DiagnoseWindow::on_sourceAddess_editingFinished()
+{
+    if(ui->sourceAddess->text().isEmpty())
+    {
+        dydoipSetting.sourceAddress="0";
+    }
+    else
+    {
+        dydoipSetting.sourceAddress=ui->sourceAddess->text();
+    }
+}
+
+void DiagnoseWindow::on_targetAddess_editingFinished()
+{
+    if(ui->targetAddess->text().isEmpty())
+    {
+        dydoipSetting.targetAddress="0";
+    }
+    else
+    {
+        dydoipSetting.targetAddress=ui->targetAddess->text();
+    }
 }
