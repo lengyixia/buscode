@@ -11,6 +11,7 @@
 *.dylib
 *.pyc
 
+
 # Qt-es
 /.qmake.cache
 /.qmake.stash
@@ -25,6 +26,7 @@ Makefile*
 build-*
 build*
 __pycache*
+
 
 # QtCreator
 *.autosave
