@@ -594,6 +594,26 @@ int wbSendDoLinData(const wb_int8_t *chnName,
     return ret;
 }
 
+int wbSendDoLinDataExt(const wb_int8_t *chnName,
+                       wb_uint8_t*  data,
+                       wb_uint16_t  dataLen,
+                       wb_uint32_t  maxTimeBeforeSend3D,
+                       wb_uint8_t   alsoSend3D,
+                       wb_uint16_t  send3DDelay,
+                       wb_uint32_t  maxTimeSend3D
+                       )
+{
+    int ret=wbSendDoLinData(chnName,data,dataLen,maxTimeBeforeSend3D);
+    if(ret)
+        return ret;
+    if(alsoSend3D)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(send3DDelay));
+        return wbSendDoLinData(chnName,nullptr,0,maxTimeSend3D);
+    }
+    return ret;
+}
+
 int wbRecvDoLinData(const wb_int8_t *chnName,
                     wb_uint8_t* linId,
                     wb_uint8_t* nad,

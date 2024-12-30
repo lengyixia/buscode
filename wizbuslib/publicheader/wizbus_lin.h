@@ -358,6 +358,7 @@ WB_SHARED_EXPORT int  wbRecvMsgByLinHandle(const WB_HANDLE handle,
                                               wb_uint32_t maxWaitTime , //最长读取时间 ms
                                               wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
                                               );
+
 #ifdef __cplusplus
 }
 #endif
