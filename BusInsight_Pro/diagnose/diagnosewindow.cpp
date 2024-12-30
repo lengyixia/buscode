@@ -1607,7 +1607,7 @@ void DiagnoseWindow::on_pb_requestVid_clicked()
             break;
         }
     }
-    timer.start(100);
+    timer.start(500);
 
 }
 
