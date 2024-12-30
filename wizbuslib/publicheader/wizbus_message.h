@@ -118,8 +118,8 @@ enum emErrorCode:wb_uint8_t{
 typedef union ErrCode{
     struct
     {
-        emModuleName moduleName;
         emErrorCode  codeNumber;
+        emModuleName moduleName;
     }errCode;
     wb_uint16_t errCodeRaw;
 }tagErrCode;

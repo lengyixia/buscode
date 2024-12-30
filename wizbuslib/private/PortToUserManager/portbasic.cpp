@@ -69,7 +69,10 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
             // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
             // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             //改为
-            msg->m_errCode.errCodeRaw=*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            /// @date: 2024.12.30 change by mahg
+            /// @brief:高低字节序和过去反掉了,添加 changendian
+            msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+
             //---------------------------------------------------
             msg->isTx=data->at(1)&0x40;
             msg->m_Id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
@@ -124,8 +127,16 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
         msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
         msg->m_timestamp.stamp.microsecond=time_Us%1000;
         msg->protocol=getBusFromProtocol((WizbusProtocol)data->at(0));
-        msg->m_errCode.errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-        msg->m_errCode.errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+
+        /// @date: 2024.12.25 change by mahg
+        /// @brief:Errcode改为一个联合体，提升效率
+        // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+        // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+        /// @date: 2024.12.30 change by mahg
+        /// @brief:高低字节序和过去反掉了
+        msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+
+
         msg->isTx=data->at(1)&0x40;
         msg->option.CanOption.option=data->at(2);
         int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
@@ -252,7 +263,10 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             // msg[i].m_errCode.errCodeRaw=(emModuleName)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
             // msg[i].m_errCode.errCode=(emErrorCode)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             //改为
-            msg[i].m_errCode.errCodeRaw=*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            /// @date: 2024.12.30 change by mahg
+            /// @brief:高低字节序和过去反掉了,添加changeEndian
+            msg[i].m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg[i].dataLeng=dataleng;
@@ -338,7 +352,9 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             // msg->m_errCode.errCodeRaw=(emModuleName)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
             // msg->m_errCode.errCode=(emErrorCode)pdt->at(pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             //改为
-            msg->m_errCode.errCodeRaw=*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            /// @date: 2024.12.30 change by mahg
+            /// @brief:高低字节序和过去反掉了
+            msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;

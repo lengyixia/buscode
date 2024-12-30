@@ -338,6 +338,14 @@ void CANConnManager::recvUdpDetectData()
         QString addr=addres.toString();
         int index=addr.lastIndexOf(":");
         addr.remove(0,index+1);
+        /// @date: 2024.12.30 change by mahg
+        /// @brief:当主机和下位机配置为 169.254网段时，接受到的地址 后面会有 %9 字样，给删除
+        /// 如 169.254.19.254%9,
+        /// 根据debug 查询，当 QHostAddress 的 scopeId 不为空时，会有这个标志
+        index=addr.lastIndexOf("%");
+        if(index>0)
+            addr.resize(index);
+        //-------------------------
         int port=datagram.senderPort();
         QList<QByteArray>arrList;
         QByteArray arr(datagram.data());

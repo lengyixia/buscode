@@ -77,7 +77,6 @@
              </property>
              <property name="font">
               <font>
-               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -119,7 +118,6 @@
                   <property name="font">
                    <font>
                     <family>等线</family>
-                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -150,7 +148,6 @@
                   </property>
                   <property name="font">
                    <font>
-                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -234,7 +231,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -255,7 +251,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -296,7 +291,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -323,7 +317,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -369,7 +362,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -399,7 +391,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -465,7 +456,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -486,7 +476,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -527,7 +516,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -542,7 +530,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -560,7 +547,6 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -602,7 +588,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -622,7 +607,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -679,12 +663,11 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
                       <property name="text">
-                       <string>SourceAddress:</string>
+                       <string>Source Address:</string>
                       </property>
                      </widget>
                     </item>
@@ -728,12 +711,11 @@
                        <font>
                         <family>等线</family>
                         <pointsize>9</pointsize>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
                       <property name="text">
-                       <string>TargetAddress:</string>
+                       <string>Target Address:</string>
                       </property>
                      </widget>
                     </item>
@@ -783,12 +765,11 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
                       <property name="text">
-                       <string>Active Type:</string>
+                       <string>Routing Active Type:</string>
                       </property>
                      </widget>
                     </item>
@@ -808,7 +789,6 @@
             <widget class="QGroupBox" name="groupBox_2">
              <property name="font">
               <font>
-               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -880,7 +860,6 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
-                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -900,7 +879,6 @@
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
-                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1048,7 +1026,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1078,7 +1055,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1128,7 +1104,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1164,7 +1139,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1211,7 +1185,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1241,7 +1214,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1282,7 +1254,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1312,7 +1283,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1356,7 +1326,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1383,7 +1352,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1430,7 +1398,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1457,7 +1424,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1478,7 +1444,6 @@
                           <font>
                            <family>等线</family>
                            <pointsize>9</pointsize>
-                           <weight>50</weight>
                            <bold>false</bold>
                           </font>
                          </property>
@@ -1541,7 +1506,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1567,7 +1531,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1587,7 +1550,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1630,7 +1592,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1650,7 +1611,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1670,7 +1630,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1713,7 +1672,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1739,7 +1697,6 @@
                       <property name="font">
                        <font>
                         <family>等线</family>
-                        <weight>50</weight>
                         <bold>false</bold>
                        </font>
                       </property>
@@ -1798,7 +1755,6 @@
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
-                      <weight>75</weight>
                       <bold>true</bold>
                      </font>
                     </property>
@@ -1899,7 +1855,7 @@
                           <x>0</x>
                           <y>0</y>
                           <width>670</width>
-                          <height>337</height>
+                          <height>324</height>
                          </rect>
                         </property>
                         <layout class="QGridLayout" name="gridLayout_9">
@@ -1957,8 +1913,8 @@ QGroupBox::title { margin-left: 0px; }</string>
                                  <rect>
                                   <x>0</x>
                                   <y>0</y>
-                                  <width>650</width>
-                                  <height>326</height>
+                                  <width>633</width>
+                                  <height>337</height>
                                  </rect>
                                 </property>
                                 <layout class="QGridLayout" name="gridLayout_4">
@@ -1969,7 +1925,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                   <widget class="QGroupBox" name="groupBox_8">
                                    <property name="font">
                                     <font>
-                                     <weight>75</weight>
                                      <bold>true</bold>
                                     </font>
                                    </property>
@@ -1977,7 +1932,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                     <string notr="true"/>
                                    </property>
                                    <property name="title">
-                                    <string>Find Vehicles</string>
+                                    <string>Manual Find Vehicles</string>
                                    </property>
                                    <property name="alignment">
                                     <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
@@ -2268,7 +2223,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2318,7 +2272,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2368,7 +2321,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2563,7 +2515,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2607,7 +2558,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2651,7 +2601,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2772,7 +2721,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2822,7 +2770,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -2866,7 +2813,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                    </property>
                                                    <property name="font">
                                                     <font>
-                                                     <weight>75</weight>
                                                      <bold>true</bold>
                                                     </font>
                                                    </property>
@@ -3064,7 +3010,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                                   </size>
                                                  </property>
                                                  <property name="text">
-                                                  <string>Ipv6 Address: </string>
+                                                  <string>IPv6 Address: </string>
                                                  </property>
                                                 </widget>
                                                </item>
@@ -3202,7 +3148,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                   <widget class="QGroupBox" name="groupBox_3">
                                    <property name="font">
                                     <font>
-                                     <weight>75</weight>
                                      <bold>true</bold>
                                     </font>
                                    </property>
@@ -3524,7 +3469,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                   <x>0</x>
                                   <y>0</y>
                                   <width>365</width>
-                                  <height>50</height>
+                                  <height>52</height>
                                  </rect>
                                 </property>
                                 <property name="sizePolicy">
@@ -3713,7 +3658,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                             </property>
                                             <property name="font">
                                              <font>
-                                              <weight>75</weight>
                                               <bold>true</bold>
                                              </font>
                                             </property>
@@ -3769,7 +3713,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                             </property>
                                             <property name="font">
                                              <font>
-                                              <weight>75</weight>
                                               <bold>true</bold>
                                              </font>
                                             </property>
@@ -3825,7 +3768,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                                             </property>
                                             <property name="font">
                                              <font>
-                                              <weight>75</weight>
                                               <bold>true</bold>
                                              </font>
                                             </property>
@@ -4254,7 +4196,6 @@ QGroupBox::title { margin-left: 0px; }</string>
               <font>
                <family>等线</family>
                <pointsize>9</pointsize>
-               <weight>75</weight>
                <bold>true</bold>
               </font>
              </property>
@@ -4274,7 +4215,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
-                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -4324,7 +4264,6 @@ QGroupBox::title { margin-left: 0px; }</string>
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
-                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
