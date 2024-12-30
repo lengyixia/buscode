@@ -262,24 +262,15 @@ bool ConfigWidget::getFunctions()
     cmd.append(0x80);
     cmd.append(0xb8);
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    wb_uint32_t arrayLen{ARRAY_LEN};
-    auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
-                                       (wb_uint8_t*)cmd.data(),
-                                       cmd.size(),
-                                       callbackArray,
-                                       &arrayLen,
-                                       1000)};
+    auto ret{wbGetDeviceFunctionFromDevice(ui->comboBox_name->currentText().toLatin1().data(),(wb_uint32_t*)callbackArray)};
     if(ret!=SUCCESS)
     {
         sawarn<<"getFunctions:"<<ret;
         ui->radioButton_failed->setChecked(true);
-        //QMessageBox::information(this,tr("Refresh information"),tr("Get functions failed.\nReturn code %1").arg(ret));
         return false;
     }
-    QByteArray resp{(char*)callbackArray,(int)arrayLen};
-    resp.chop(10);
-    resp.remove(0,3);
-    sabug<<"resp:"<<resp;
+    QByteArray resp{(char*)callbackArray,4};
+    sabug<<"resp:"<<resp.toHex();
     if(resp.isEmpty())
     {
         ui->radioButton_failed->setChecked(true);
@@ -289,9 +280,13 @@ bool ConfigWidget::getFunctions()
     {
         ui->radioButton_ar->setChecked(true);
     }
-    else
+    else if(resp=="0001")
     {
         ui->radioButton_pro->setChecked(true);
+    }
+    else if(resp=="0002")
+    {
+        ui->radioButton_calibration->setChecked(true);
     }
     return true;
 }
@@ -368,7 +363,7 @@ bool ConfigWidget::setSerialNumb()
         QMessageBox::information(this,tr("Apply information"),tr("Set serial number failed.\nReturn code %1").arg(ret));
         return false;
     }
-    QByteArray resp{(char*)callbackArray,arrayLen};
+    QByteArray resp{(char*)callbackArray,(int)arrayLen};
     resp.chop(10);
     resp.remove(0,3);
     sainfo<<"resp:"<<resp;
@@ -445,14 +440,15 @@ bool ConfigWidget::setCustom()
     cmd.append(0xaf);
     cmd.append(0x80);
     cmd.append(0xb5);
-    if(!m_customHash.keys().contains(ui->comboBox_custom->currentText()))
-        return false;
+//    if(!m_customHash.keys().contains(ui->comboBox_custom->currentText()))
+//        return false;
     foreach(auto const& item,m_customHash.value(ui->comboBox_custom->currentText()).toString())
     {
         cmd.append(item.toLatin1());
     }
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
     wb_uint32_t arrayLen{ARRAY_LEN};
+    sabug;
     auto ret{wbSendCommandWaitResponse(ui->comboBox_name->currentText().toLatin1().data(),
                                        (wb_uint8_t*)cmd.data(),
                                        cmd.size(),
@@ -483,9 +479,13 @@ bool ConfigWidget::setFunctions()
     {
         funcStr="ffff";
     }
-    else
+    else if(ui->radioButton_pro->isChecked())
     {
         funcStr="0001";
+    }
+    else if(ui->radioButton_calibration->isChecked())
+    {
+        funcStr="0002";
     }
     foreach(auto const& item,funcStr)
     {
@@ -543,41 +543,44 @@ QString ConfigWidget::getMacFromUI()
 
 void ConfigWidget::on_pushButton_apply_clicked()
 {
-    ui->pushButton_apply->setEnabled(false);
+    //ui->pushButton_apply->setEnabled(false);
     bool isSuccess=false;
     isSuccess=setName();
     if(!isSuccess)
     {
-        ui->pushButton_refresh->setEnabled(true);
+        //ui->pushButton_refresh->setEnabled(true);
         return;
     }
 
     isSuccess=setSerialNumb();
     if(!isSuccess)
     {
-        ui->pushButton_refresh->setEnabled(true);
+        //ui->pushButton_refresh->setEnabled(true);
         return;
     }
     isSuccess=setMac();
     if(!isSuccess)
     {
-        ui->pushButton_refresh->setEnabled(true);
+        //ui->pushButton_refresh->setEnabled(true);
         return;
     }
     isSuccess=setModel();
     if(!isSuccess)
     {
-        ui->pushButton_refresh->setEnabled(true);
+        sabug;
+        //ui->pushButton_refresh->setEnabled(true);
         return;
     }
+    sabug;
     isSuccess=setCustom();
     if(!isSuccess)
     {
-        ui->pushButton_refresh->setEnabled(true);
+        //ui->pushButton_refresh->setEnabled(true);
         return;
     }
     setFunctions();
-    ui->pushButton_apply->setEnabled(true);
+    QMessageBox::information(this,tr("提示！"),tr("设备配置成功！！！"));
+    //ui->pushButton_apply->setEnabled(true);
 }
 
 void ConfigWidget::on_pushButton_editModel_clicked()
@@ -752,7 +755,7 @@ void ConfigWidget::on_pushButton_gatewayApply_clicked()
         auto mac=QByteArray::fromHex(macItem->getMac().remove('.').toLatin1());
         cmd.append(mac);
         wb_uint8_t callbackArray[ARRAY_LEN]{0};
-        wb_uint16_t arrayLen{ARRAY_LEN};
+        wb_uint32_t arrayLen{ARRAY_LEN};
         auto ret{wbSendChnSetCmdWaitResponse(macItem->getChName().toLatin1().data(),
                                            (wb_uint8_t*)cmd.data(),
                                            cmd.size(),
