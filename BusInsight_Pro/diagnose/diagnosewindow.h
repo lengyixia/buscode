@@ -83,8 +83,8 @@ struct DyDoipSetting{
     bool isfindVecIpv4=true;
 
     //tcp直连
-    int sourceAddress=0;
-    int targetAddress=0;
+    QString sourceAddress="0x0";
+    QString targetAddress="0x0";
     bool isIpv4=true;
     QString directIpv4="0.0.0.0";
     QString directIpv6="0";
@@ -240,10 +240,6 @@ private slots:
 
     void on_Stmminvalue_textChanged(const QString &arg1);
 
-    void on_spinBox_textChanged(const QString &arg1);
-
-    void on_spinBox_2_textChanged(const QString &arg1);
-
     void on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked);
 
     void on_spinBox_3_valueChanged(int arg1);
@@ -296,10 +292,6 @@ private slots:
     
     void on_le_Port_editingFinished();
 
-    void on_spinBox_valueChanged(int arg1);
-
-    void on_spinBox_2_valueChanged(int arg1);
-
     void on_rb_FindVecIpv4_toggled(bool checked);
 
     void on_rb_findVecIpv6_toggled(bool checked);
@@ -327,6 +319,10 @@ private slots:
     void on_groupBox_8_toggled(bool arg1);
 
     void on_cb_Ipv6Multi_currentIndexChanged(const QString &arg1);
+
+    void on_sourceAddess_editingFinished();
+
+    void on_targetAddess_editingFinished();
 
 private:
     Ui::DiagnoseWindow *ui;
