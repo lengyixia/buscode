@@ -1,6 +1,7 @@
 #include "doipadu.h"
 #include <sstream>
 #include <iomanip>
+#include <cstring>
 
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -31,46 +32,94 @@ ByteArray DOIPAdu::buildDoIPHeader(UINT8 version, UINT8 inverseVersion, UINT16 m
     return header;
 }
 
+bool checkV6(const string &s){
+    auto sz=s.size();
+    if(sz<2)
+        return false;
+    if(s[sz-1]==':'&&s[sz-2]!=':') //以一个冒号结尾
+        return false;
+    int ch_cnt = 0;
+    bool hasDouble=false;
+    int numberof=0;
+    for(size_t i=0; i<sz; ++i){
+        if(s[i]==':'){
+            if(ch_cnt>4) return false;
+            else
+                if(ch_cnt>0) //数字后面的第一个冒号
+                {
+                    numberof++;
+                    ch_cnt=0;
+                }else //冒号后面紧跟冒号
+                {
+                    if(i==0)//字符串以冒号开始
+                    {
+                        ch_cnt = 0;
+                        continue;
+                    }
+                    if(!hasDouble)
+                    {
+                        hasDouble=true;
+                        ch_cnt = 0;
+                    }
+                    else
+                        return false;
+                }
+            //出现非法字符
+        } else if(!(  s[i]<='9' && s[i]>='0'
+                     ||s[i]<='F' && s[i]>='A'
+                     ||s[i]<='f' && s[i]>='a'
+                     )){
+            return false;
+        }
+        else
+        {
+            if(0==ch_cnt)
+                numberof++;
+            ch_cnt++;
+        }
+    }
+
+    if(ch_cnt==8||hasDouble)
+        return true;
+    return false;
+}
+
+bool checkV4(string &s){
+    int k=0;        //记录每个segment起始位置
+    int pCnt=0;     //记录'.'的个数
+    s.push_back('.');   //方便atoi使用
+    for(int i=0; i<s.size(); ++i){
+        if(s[i] == '.'){
+            s[i] = '\0';    //方便atoi使用
+            if( s[k]=='\0'                                //连续..或第一个为.的情况
+                || (s[k]=='0' && strlen(&s[k])>1)         //以0开头的情况
+                || !(atoi(&s[k])<=255 && atoi(&s[k])>=0)) //不符合区间范围
+            {
+                return false;
+            }
+            k = i+1;
+            ++pCnt;
+        } else if(!(s[i]>='0' && s[i]<='9')) {            //包含非 0-9或'.' 的情况
+            return false;
+        }
+    }
+
+    if(pCnt != 3+1) return false;     //'.'不是3段,最后一个1是自己加的
+
+    return true;
+}
+
 IpAddressType DOIPAdu::validIPAddress(const string &queryIP) {
     int n = queryIP.size();
     int index = 0;
     while (index < n && queryIP[index] != '.' && queryIP[index] != ':') index++;
     if (index == n) return Neither;
-    int cnt = 0;
     if (queryIP[index] == '.') {
-        // check IPv4
-        index = 0;
-        int left = index;
-        while (index < n) {
-            while (index < n && queryIP[index] != '.') index++;
-            string t = queryIP.substr(left, index - left);
-            if (cnt > 4 || t.empty() || (t.size() > 1 && t[0] == '0') || t.size() > 3) return Neither;
-            for (char c: t) {
-                if (c < '0' || c > '9') return Neither;
-            }
-            int val = stoi(t);
-            if (val < 0 || val > 255) return Neither;
-            cnt++;
-            left = index + 1;
-            index++;
-        }
-        if (cnt == 4 && index == n + 1) return IpIsV4;
+        auto testip(queryIP);
+        return checkV4(testip)?IpIsV4:Neither;
     } else {
         // check IPv6
-        index = 0;
-        int left = index;
-        while (index < n) {
-            while (index < n && queryIP[index] != ':') index++;
-            string t = queryIP.substr(left, index - left);
-            if (cnt > 8 || t.empty() || t.size() > 4) return Neither;
-            for (char c: t) {
-                if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f') && !(c >= 'A' && c <= 'F')) return Neither;
-            }
-            cnt++;
-            left = index + 1;
-            index++;
-        }
-        if (cnt == 8 && index == n + 1) return IpIsV6;
+        return checkV6(queryIP)?IpIsV6:Neither;
     }
     return Neither;
 }
