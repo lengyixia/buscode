@@ -2,6 +2,7 @@
     "files": [
         "../main.py",
         "../Wizbus.py",
-        "WizbusCAN.py"
+        "WizbusCAN.py",
+        "../WizbusBasic.py"
     ]
 }
