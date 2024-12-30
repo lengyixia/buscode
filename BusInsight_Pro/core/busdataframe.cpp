@@ -173,11 +173,11 @@ QString BusDataFrame::getCycleStr()
 
 QString BusDataFrame::getInfo()
 {
-    if(errorMap.contains(rxMsg->m_errCode.errCode))
+    if(errorMap.contains(rxMsg->m_errCode.errCode.codeNumber))
     {
-        return errorMap[rxMsg->m_errCode.errCode];
+        return errorMap[rxMsg->m_errCode.errCode.codeNumber];
     }
-    qDebug()<<"rxMsg->m_errCode.errCode:"<<Qt::hex<<rxMsg->m_errCode.errCode;
+    qDebug()<<"rxMsg->m_errCode.errCode:"<<Qt::hex<<rxMsg->m_errCode.errCode.codeNumber;
     return "Other Error";
 }
 

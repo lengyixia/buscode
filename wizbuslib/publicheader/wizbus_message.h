@@ -115,9 +115,13 @@ enum emErrorCode:wb_uint8_t{
 
 };
 
-typedef struct ErrCode{
-   emModuleName moduleName;
-   emErrorCode  errCode;
+typedef union ErrCode{
+    struct
+    {
+        emErrorCode  codeNumber;
+        emModuleName moduleName;
+    }errCode;
+    wb_uint16_t errCodeRaw;
 }tagErrCode;
 
 #define MAX_PORTNAME_LEN 20  //端口名最长长度
@@ -206,6 +210,11 @@ typedef struct{
     PROTOCOL_T protocol;
     wb_uint8_t index;
 }ChannelInfo;
+
+enum LinVersion{
+    VERSION1_3 = 0,
+    VERSION2_0 =1
+};
 
 
 #endif // MESSAGE_H

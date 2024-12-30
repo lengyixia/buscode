@@ -78,7 +78,7 @@ WB_SHARED_EXPORT int  wbGetLinBaudrate(const wb_int8_t *chnName,wb_uint16_t *rat
 /*!
  *  Set/Get the LIN VERSION for this channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in/out version: 0：lin1.3 1:lin2.0
+ * \param@in/out version: 0：lin1.3 1:lin2.0,see at LinVersion.
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbSetLinVersion(const wb_int8_t *chnName,wb_uint8_t version);
@@ -358,6 +358,7 @@ WB_SHARED_EXPORT int  wbRecvMsgByLinHandle(const WB_HANDLE handle,
                                               wb_uint32_t maxWaitTime , //最长读取时间 ms
                                               wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
                                               );
+
 #ifdef __cplusplus
 }
 #endif

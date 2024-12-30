@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
     getDllPath(dllpath,512);
     QString path=QString(dllpath)+QString("\\iEngine_Pro.exe");
     qDebug()<<"path:"<<path;
-    qDebug()<<"ret:"<<wbLibInit(path.toLatin1().data(),true);
+    qDebug()<<"ret:"<<wbLibInitAndStartIengine(path.toLatin1().data(),false);
     MainWindow w;   
     w.show();
     int ret=a.exec();

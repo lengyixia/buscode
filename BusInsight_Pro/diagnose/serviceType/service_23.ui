@@ -192,15 +192,18 @@
             </property>
            </widget>
           </item>
-          <item row="2" column="4">
-           <widget class="QLineEdit" name="leMemorySize0x23"/>
-          </item>
-          <item row="2" column="0">
-           <widget class="QLabel" name="label_243">
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_19">
             <property name="text">
-             <string>Data Size Length:</string>
+             <string>Memory Address Length:</string>
             </property>
            </widget>
+          </item>
+          <item row="0" column="4">
+           <widget class="QLineEdit" name="memoryAddr"/>
+          </item>
+          <item row="2" column="4">
+           <widget class="QLineEdit" name="leMemorySize0x23"/>
           </item>
           <item row="2" column="1">
            <widget class="QComboBox" name="cmbMemorySizeLength0x23">
@@ -226,8 +229,43 @@
             </item>
            </widget>
           </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="label_243">
+            <property name="text">
+             <string>Data Size Length:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="2">
+           <spacer name="horizontalSpacer_49">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeType">
+             <enum>QSizePolicy::Fixed</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
           <item row="0" column="1" rowspan="2">
            <widget class="QComboBox" name="cmbMemoryAddrLength0x23">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>50</width>
+              <height>0</height>
+             </size>
+            </property>
             <item>
              <property name="text">
               <string>1</string>
@@ -250,29 +288,6 @@
             </item>
            </widget>
           </item>
-          <item row="0" column="0">
-           <widget class="QLabel" name="label_19">
-            <property name="text">
-             <string>Memory Address Length:</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="2">
-           <spacer name="horizontalSpacer_49">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <property name="sizeType">
-             <enum>QSizePolicy::Fixed</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
           <item row="0" column="5">
            <spacer name="horizontalSpacer_28">
             <property name="orientation">
@@ -285,9 +300,6 @@
              </size>
             </property>
            </spacer>
-          </item>
-          <item row="0" column="4">
-           <widget class="QLineEdit" name="memoryAddr"/>
           </item>
          </layout>
         </widget>

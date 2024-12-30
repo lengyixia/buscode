@@ -238,7 +238,7 @@ void LinStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr
         {
             LinStatisticsData &d = m_linDataVec[pair.second];
             frame->rxMsg->isTx ? ++d.allSendCount : ++d.allRecvCount;
-            if(frame->rxMsg->m_errCode.errCode != WB_SUCCESS) ++d.errorFrameCount;
+            if(frame->rxMsg->m_errCode.errCode.codeNumber != WB_SUCCESS) ++d.errorFrameCount;
         }
     }
 }

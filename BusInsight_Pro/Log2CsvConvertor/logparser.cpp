@@ -62,7 +62,7 @@ bool BLFLogParser::parseObjectToCanFrame(BusDataFrame *frame,const VBLCANMessage
     frame->rxMsg->m_Id.canId = canMsg.mID;
     frame->rxMsg->protocol = BusCAN;
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
     memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
     return true;
@@ -81,7 +81,7 @@ bool BLFLogParser::parseObjectToCanFdFrame(BusDataFrame *frame,const VBLCANFDMes
     frame->rxMsg->option.CanOption.option |= 0x80;
     if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
     frame->rxMsg->isTx = canFdMsg.mDir;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
     memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
     return true;
@@ -97,7 +97,7 @@ bool BLFLogParser::parseObjectToFlexRayFrame(BusDataFrame *frame, const VBLFLEXR
     frame->rxMsg->option.FrOption.cycleCount = flexRayMsg.mCycle;
     frame->rxMsg->protocol = BusFLEXRAY;
     frame->rxMsg->isTx = (flexRayMsg.mDir != 0);
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = flexRayMsg.mDataCount;
     memcpy(frame->rxMsg->data,flexRayMsg.mDataBytes,frame->rxMsg->dataLeng);
     return frame;
@@ -113,7 +113,7 @@ bool BLFLogParser::parseObjectToLinFrame(BusDataFrame *frame, const VBLLINMessag
     frame->rxMsg->protocol = BusLIN;
     frame->rxMsg->option.LinOption.needAddChecksum = 1;
     frame->rxMsg->isTx = linMsg.mDir;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(linMsg.mDLC);
     memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
     return true;

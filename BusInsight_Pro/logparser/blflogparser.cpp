@@ -17,7 +17,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFrame(const VBLCANMe
     frame->rxMsg->m_Id.canId = canMsg.mID&0x1fffffff;
     frame->rxMsg->protocol = BusCAN;
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
     memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
@@ -37,7 +37,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
     frame->rxMsg->option.CanOption.option |= 0x80;
     if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
     frame->rxMsg->isTx = canFdMsg.mDir;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
     memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
@@ -54,7 +54,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToLinFrame(const VBLLINMe
     frame->rxMsg->protocol = BusLIN;
     frame->rxMsg->option.CanOption.option |= 0x80;
     frame->rxMsg->isTx = linMsg.mDir;
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mDLC;
     memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000;
@@ -71,7 +71,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToFxrFrame(const VBLFLEXR
     frame->rxMsg->option.FrOption.cycleCount = fxrMsg.mCycle;
     frame->rxMsg->protocol = BusFLEXRAY;
     frame->rxMsg->isTx = (fxrMsg.mDir != 0);
-    frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
     frame->rxMsg->dataLeng = fxrMsg.mDataCount;
     memcpy(frame->rxMsg->data,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
     frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000;
@@ -309,7 +309,7 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
         frame->rxMsg->m_Id.canId = msgId;
         frame->rxMsg->protocol = BusCAN;
         frame->rxMsg->isTx = dirStr == "Tx" ? 1:0;
-        frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+        frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
         frame->rxMsg->dataLeng = data.size();
         memcpy(frame->rxMsg->data,data,frame->rxMsg->dataLeng);
         frame->absolutTime =  tsStr.toDouble() * 1000000;
@@ -364,7 +364,7 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
         frame->rxMsg->option.FrOption.cycleCount = cycleNoStr.toUInt();
         frame->rxMsg->protocol = BusFLEXRAY;
         frame->rxMsg->isTx = dirStr == "Tx" ? 1:0;
-        frame->rxMsg->m_errCode.errCode = WB_SUCCESS;
+        frame->rxMsg->m_errCode.errCode.codeNumber= WB_SUCCESS;
         frame->rxMsg->dataLeng = data.size();
         memcpy(frame->rxMsg->data,data,frame->rxMsg->dataLeng);
         frame->absolutTime =  tsStr.toDouble() * 1000000;

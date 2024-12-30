@@ -13,6 +13,7 @@ void DYDOIP_EXPORT doIpSetLogLevel(int level);
 void DYDOIP_EXPORT dopIpExit();
 
 void DYDOIP_EXPORT createDoipInstance(bool ipv6, Instance* ins);
+void DYDOIP_EXPORT setInternetProtocolversion(Instance ins, bool ipv6);
 void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
 int DYDOIP_EXPORT setMaxRespTime(Instance ins,int ms);
 int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);
@@ -22,11 +23,8 @@ int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port)
 int DYDOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
 int DYDOIP_EXPORT setECUForConnected(Instance ins,const VehicleInfo* info);
 
-//在广播/上请求车辆信息
-int DYDOIP_EXPORT requestVehicleIdInBroadCast(bool inIpv6Interface,int port=13400);
 
-//在单播地址上请求车辆信息
-int DYDOIP_EXPORT requestVehicleIdInUniqueAddr(char* addr,int port=13400);
+int DYDOIP_EXPORT requestVehicle(char* addr,int port=13400);
 
 int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info, int number, int* realNumber);
 
@@ -40,6 +38,7 @@ int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int responseLen,//数组长度
                                           int* realResponseLen//实际回复的长度
                                           );
+int DYDOIP_EXPORT sendKeepAliveResponse(Instance ins);
 
 #ifdef __cplusplus
 } // extern "C"

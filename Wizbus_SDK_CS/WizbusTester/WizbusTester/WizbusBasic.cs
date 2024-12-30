@@ -1,0 +1,688 @@
+﻿/*@author:
+ *This file contains interfaces for CAN data transmission and CAN bus settings.
+ */
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+
+namespace WizbusBasic
+{
+    using CANID = UInt32;
+    enum BusType : byte
+    {
+        BusCAN = 0,
+        BusLIN = 1,
+        BusFLEXRAY = 2,
+        BusETHERNET = 3,
+        BusOTHER = 0xff
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    struct LINID
+    {
+        [FieldOffset(0)]
+        public byte linId;
+        [FieldOffset(1)]
+        public byte reserved1;
+        [FieldOffset(2)]
+        public short reserved2;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    struct MsgID
+    {
+        [FieldOffset(0)]
+        public CANID canId;
+        [FieldOffset(0)]
+        public LINID linId;
+        [FieldOffset(0)]
+        public UInt32 msgId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct TimeStamp
+    {
+        public UInt32 utcTime;
+        public ushort ms;
+        public ushort us;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    struct TSP
+    {
+        [FieldOffset(0)]
+        public TimeStamp timeStamp;
+        [FieldOffset(0)]
+        public UInt64 time;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct CanMsgOption
+    {
+        public byte option;    //bit7=0：canstd;=1:CANFD,bit6=1:brs;=0:no brs
+        public byte frameType;//keep 0，not used
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct LinMsgOption
+    {
+        public byte option; //bit0: 1:auto cal checksum
+        public byte reserved;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    struct MsgOption
+    {
+        [FieldOffset(0)]
+        public CanMsgOption canMsgOption;
+        [FieldOffset(0)]
+        public LinMsgOption linMsgOption;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct ErrorCode
+    {
+        public byte module;
+        public byte code;
+    }
+    [StructLayout(LayoutKind.Explicit)]
+
+    struct tagErrorCode
+    {
+        [FieldOffset(0)]
+        public ErrorCode code;
+        [FieldOffset(0)]
+        public short codeRaw;
+    }
+
+
+
+    [StructLayout(LayoutKind.Sequential)]
+     struct RxMsg
+    {
+        public MsgID msgId;
+        public ushort dataLen;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
+        public byte[] data;
+        public ErrorCode errCode;
+        public TSP timeStamp;
+        public MsgOption msgOption;
+        public byte isTx;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 20)]
+        public byte[] chnName;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 120)]
+        public byte[] frameName;
+        public BusType protocol;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    unsafe struct TxMsg
+    {
+        public MsgID msgId;
+        public ushort dataLen;
+        public byte* data;
+        public MsgOption msgOption;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct SamplePoint
+    {
+        public UInt64 baudrate;
+        public float sample;
+        public byte  pro_seg;
+        public byte phase_seg1;
+        public byte phase_seg2;
+        public byte preDivider;
+        public byte rJumpwidth;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    unsafe struct MsgFilter
+    {
+        public byte direction;//0:only recv,1:only tx,2:both
+        public byte filterType;//0:filter by id range,1:filter by id mask,2:filter by id list
+        public byte filterMode;//0:while ,1:black
+        public byte protocol; //0:both can and canfd,1:can,2:canfd
+        public MsgID* msgIdList; //at least 2 elements
+        UInt32 msgIdLen; //element number
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
+        public UInt32[] reserved; //reserved,not used
+    }
+
+    enum RESULT
+    {
+        SUCCESS = 0,
+        NO_PORT_FOUND = -1,
+        PORT_NOT_OPEN = -2,
+        NO_DEVICE_FOUND = -3,
+        IENGINE_CONNECT_FAIL = -4,
+        NO_MESSAGE_RECIEVED = -5,
+        DEVICE_NOT_SUPORT = -6,
+
+        ERR_OPERATE_NOT_MATCH_PROTOCOL = -100,
+        ERR_FUNCTION_WRONG_PARAMIT = -101,
+        ERR_NO_ENOUGH_SPACE = -102,
+        ERR_NO_ENOUGH_MEMORY = -103,
+        ERR_DEVICE_RESPONSE_TIMEOUT = -104,
+        ERR_DEVICE_EXEC_COMMAND_FAIL = -105,
+        ERR_DEVICE_RESPONSE_INVALID = -106,
+    }
+
+    enum ProtocolType
+    {
+        CAN,
+        LIN
+    }
+
+
+    class WizbusGlobal
+    {
+        public WizbusGlobal() { }
+
+        public static bool startIengineAsSevice = true;
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        /**
+        * Initialize the library, which must be called before starting to use the library function, otherwise the programe will report an error.
+        * \paramit none.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe extern static int wbLibInitAndStartIengine(byte* iEgninePath, bool asService);
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        /**
+        * Initialize the library, which must be called before starting to use the library function, otherwise the programe will report an error.
+        * \paramit none.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe extern static int getDllPath(byte* dllPath, ushort len);
+        unsafe public static RESULT LibInit()
+        {
+            byte[] dllpath = new byte[512];
+            fixed (byte* pCSArray = &dllpath[0])
+            {
+                getDllPath(pCSArray, 512);
+            }
+            string dllpathstr = System.Text.Encoding.UTF8.GetString(dllpath).Trim('\0');
+
+            string iEnginePath = dllpathstr + "\\iEngine_Pro.exe";
+            RESULT ret;
+            byte[] bytes = Encoding.UTF8.GetBytes(iEnginePath);
+            fixed (byte* pCSArray = &bytes[0])
+            {
+                ret = (RESULT)wbLibInitAndStartIengine(pCSArray, startIengineAsSevice);
+            }
+            return ret;
+        }
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+
+        /**
+        * Exit the library, which will release the resource used,call this function before the programme closed.
+        * \paramit none.
+        * \return Function execution result，see RESULT defined.
+        * */
+        public extern static int wbLibExit();
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+
+
+        unsafe extern static int wbGetLibVersion(byte* version, short len);
+
+        /**
+       * \brief check the lib version.
+       * \paramit none.
+       * \return a string which contain the version.
+       * */
+        unsafe public static string getLibVersion()
+        {
+            byte[] version = new byte[128];
+            fixed (byte* pCSArray = &version[0])
+            {
+                wbGetLibVersion(pCSArray, 128);
+            }
+            string str = System.Text.Encoding.UTF8.GetString(version);
+            return str;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetAvaliableCanChns(byte* chn, short len);
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetAvaliableLinChns(byte* chn, short len);
+
+        /**
+      * \brief Get the channels by the ProtocolType.
+      * \paramit type: protocol type,which is defined in enum ProtocolType.
+      * \paramit chns: a ref string[] which will output the founded channels.
+      * \return Function execution result，see RESULT defined.
+      * */
+        unsafe public static RESULT getAvaliableChannel(ProtocolType type, ref string[] chns)
+        {
+            short len = 2048;
+            byte[] arr = new byte[len];
+            RESULT ret;
+            fixed (byte* pCSArray = &arr[0])
+            {
+                if (type == ProtocolType.CAN)
+                    ret = (RESULT)wbGetAvaliableCanChns(pCSArray, len);
+                else
+                    ret = (RESULT)wbGetAvaliableLinChns(pCSArray, len);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+                string str = System.Text.Encoding.UTF8.GetString(arr);
+                chns = str.Split(',');
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetDevNames(byte* devName, short len);
+
+        //Get all devices's names connected.
+        unsafe public static RESULT getDeviceNames(ref string[] deviceList)
+        {
+            short len = 2048;
+            byte[] arr = new byte[len];
+            RESULT ret;
+            fixed (byte* pCSArray = &arr[0])
+            {
+                ret = (RESULT)wbGetDevNames(pCSArray, len);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+                string str = System.Text.Encoding.UTF8.GetString(arr);
+                deviceList = str.Split(',');
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetDeviceNameByChn(byte* chnName,byte* devName, short len);
+
+        //Get the device name which the channel belongs to.
+        unsafe public static RESULT getDeviceName(ref string devcieName,ref WizbusChannel channel)
+        {
+            string str = channel.getChannelName();
+            byte[] nm = Encoding.UTF8.GetBytes(str);
+            short len = 20;
+            byte[] devName = new byte[len];
+            RESULT ret;
+            fixed (byte* pCSArray = &nm[0],pdev=&devName[0])
+            {
+                ret = (RESULT)wbGetDeviceNameByChn(pCSArray, pdev, len);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+                devcieName = System.Text.Encoding.UTF8.GetString(devName);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbRebootDevice(byte* chnName);
+
+        //Reboot the device by device name.
+        unsafe public static RESULT rebootDevice(ref string name)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(name);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbRebootDevice(pCSArray);
+            }
+
+            return ret;
+        }
+    }
+
+    class WizbusChannel
+    {
+        protected string channelName;
+        readonly short bufferSize;
+
+        //construct function
+        public WizbusChannel(ref string chnName,short buffer)
+        {
+            channelName = chnName;
+            bufferSize = buffer;
+        }
+
+        public string getChannelName()
+        {
+            return channelName;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbOpenChn(byte* chnName, short bufferNumber);
+
+        /**
+        * \brief Open a channel by name and set the max rx msg buffer.
+        * \paramit name: the channel's name which will be open.
+        * \paramit bufferLen: set the max buffer len ,recommend 5000.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe private RESULT openChannel(ref string name, short bufferLen)
+        {
+            Console.WriteLine("open channel:{0}", name);
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(name);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbOpenChn(pCSArray, bufferLen);
+            }
+            return ret;
+        }
+
+        /**
+        * \brief Open the channel and start recieve.
+        * \return Function execution result，see RESULT defined.
+        * */
+        public RESULT open()
+        {
+            RESULT ret;
+            ret=openChannel(ref channelName, bufferSize);
+            setRecieveEanble(true);
+            return ret;
+        }
+
+        /**
+        * \brief Close the channel.
+        * \return Function execution result，see RESULT defined.
+        * */
+        public RESULT close()
+        {
+            return closeChannel(ref channelName);
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbEnableRecvByChn(byte* chnName, bool enable);
+
+        /**
+        * \brief enable/disable recieve msg by this channel,when false msgs recieved by this channel will be ignored.
+        * \paramit enable: true :recieve,false:ignore.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT setRecieveEanble(bool enable)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbEnableRecvByChn(pCSArray, enable);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbCloseChn(byte* chnName);
+
+        /**
+        * \brief close the channel named name.
+        * \paramit name: the channel's name which will be closed.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe private RESULT closeChannel(ref string name)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(name);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbCloseChn(pCSArray);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbSetRecvFilterParamit(byte* chnName, byte direction, byte filterType, byte filterMode, MsgID* idList, UInt32 idLen, byte protocol);
+
+        /**
+        * \brief set the channel's filter for recieving msg,the last setting will be used.
+        * \paramit direction: 0:only recv,1:only tx,2:both
+        * \paramit filterType: 0:filter by id range,1:filter by id mask,2:filter by id list
+        * \paramit filterMode: 0:while ,1:black
+        * \paramit idList: the ids.When filterType==0,the first is start id,the second is end id.
+        * When filterType==1,the first id id plate,the second is id mask.When filterType==2,ids to be checked.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT setFilter(byte direction, byte filterType, byte filterMode, MsgID[] idList, byte protocol)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            UInt32 idLen = (UInt32)idList.Length;
+            fixed (byte* pCSArray = &nm[0])
+            {
+                if(idLen==0)
+                    ret= (RESULT)wbSetRecvFilterParamit(pCSArray, direction, filterType, filterMode, null, idLen, protocol);
+                else
+                {
+                    fixed (MsgID* id = &idList[0])
+                    {
+                        ret = (RESULT)wbSetRecvFilterParamit(pCSArray, direction, filterType, filterMode, id, idLen, protocol);
+                    }
+                }
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbClearRecvFilter(byte* chnName);
+
+        /**
+        * \brief Clear the filter used by the channel.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT clearFilter()
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbClearRecvFilter(pCSArray);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbClearRecvQueue(byte* chnName);
+
+        /**
+        * \brief Clear the msgs in recieve buffer.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT clearRecvQueue()
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbClearRecvQueue(pCSArray);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetMsgNumInRecvQueue(byte* chnName, UInt32* number);
+
+        /**
+        * \brief Get the msgs's number to be read in recieve buffer.
+        * \paramit number: output the msg's count.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT getMsgNumberInRxQueue(ref UInt32 number)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                fixed (UInt32* num = &number)
+                {
+                    ret = (RESULT)wbGetMsgNumInRecvQueue(pCSArray, num);
+                }
+                    
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbSendMsg(byte* chnName, TxMsg* msg);
+
+        /**
+        * \brief Send one frame .
+        * \paramit msg: msg to send,which defined the msg's id and msg's data and option. the msg can be CAN msg or LIN msg,which determined by the channel type.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT sendMsg(ref TxMsg msg)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+               fixed(TxMsg* txMsg=&msg)
+                {
+                    ret = (RESULT)wbSendMsg(pCSArray, txMsg);
+                }
+               
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", EntryPoint = "wbRecvMsg", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbRecvMsg(byte* chnName, IntPtr msg,short* msgNum, UInt32 maxWaitTime);
+
+
+        /**
+        * \brief Try to read N frame from line.N is element number in the array msgs.
+        * \paramit msgs: buffer to output the msgs read from the line.
+        * \paramit maxWaitTime: max wait time(ms) before the buffer is full.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT recvMsg(ref RxMsg[] msgs, UInt32 maxWaitTime)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            short len = (short)msgs.Length;
+            if (len == 0)
+                return RESULT.ERR_NO_ENOUGH_SPACE;
+
+            IntPtr pt = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(RxMsg)) * len);
+
+            fixed (byte* pCSArray = &nm[0])
+            {
+                 ret = (RESULT)wbRecvMsg(pCSArray, pt, &len, maxWaitTime);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+
+                for (int i = 0; i < len; i++)
+                {
+                    IntPtr ptr = (IntPtr)((IntPtr)pt + i * Marshal.SizeOf(typeof(RxMsg)));
+                    msgs[i] = (RxMsg)Marshal.PtrToStructure(ptr, typeof(RxMsg));
+                }
+                Array.Resize<RxMsg>(ref msgs, len);
+
+
+            }
+            Marshal.FreeHGlobal(pt);
+            return ret;
+        }
+
+
+        //rxmsg by callback
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        public delegate void CallbackDelegate(ref RxMsg msg);
+
+        [DllImport("wizbus_lib.dll", EntryPoint = "wbSetMsgRecvCallBack", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbSetMsgRecvCallBack(byte* chnName,CallbackDelegate callback);
+
+        /**
+        * \brief Register a callback function to read msgs .
+        * \paramit cb: A callback function which defined by the user.
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT setMsgRecvCallback(CallbackDelegate cb)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbSetMsgRecvCallBack(pCSArray, cb);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbClearMsgRecvCallBack(byte* chnName);
+
+        /**
+        * \brief Clear the callback for reading msgs .
+        * \return Function execution result，see RESULT defined.
+        * */
+        unsafe public RESULT clearMsgRecvCallback()
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbClearMsgRecvCallBack(pCSArray);
+            }
+            return ret;
+        }
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbSetCycleMsgInHw(byte* chnName,short index,ushort cycle,ushort delay, TxMsg* msg);
+
+        //Set cycle msg in hardware,the msg can be saved in hardware.
+        unsafe public RESULT setCycleMsgInHw(short index,ushort cycle,ushort delay,ref TxMsg msg)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                fixed (TxMsg* txMsg = &msg)
+                {
+                    ret = (RESULT)wbSetCycleMsgInHw(pCSArray, index, cycle, delay, txMsg);
+                }                   
+            }
+            return ret;
+        }
+
+ 
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbEnableCycleMsgInHw(byte* chnName, short index);
+
+        //Set cycle msg in hardware enable or not.
+        //When index<0,enable/disable all
+        unsafe public RESULT setCycleMsgIfEnable(short index)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+               ret = (RESULT)wbEnableCycleMsgInHw(pCSArray, index);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbDelCycleMsgInHw(byte* chnName, short index);
+
+        //Delete a cycle msg in hardware by index.
+        //When index<0, delete all.
+        unsafe public RESULT delCycleMsgInHw(short index)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbDelCycleMsgInHw(pCSArray, index);
+            }
+            return ret;
+        }
+
+    }
+}

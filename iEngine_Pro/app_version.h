@@ -7,7 +7,7 @@ namespace Constants {
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
 
-#define APP_VERSION 1.1.5
+#define APP_VERSION 1.1.6
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

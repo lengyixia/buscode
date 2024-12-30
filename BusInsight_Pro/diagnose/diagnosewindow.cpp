@@ -43,6 +43,8 @@
 #include "service_scrtyaccess.h"
 #include "customsevice.h"
 #include "mainwindow.h"
+#include <QHostAddress>
+#include <QAbstractSocket>
 
 #include "utils.h"
 #include <QEventLoop>
@@ -62,6 +64,9 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
       canNum(canm),linNum(linm)
 {
     ui->setupUi(this);
+    update();
+    qDebug()<<"aaaaaaaa";
+    doIpInit();
     ui->rootSstackWidget->setCurrentIndex(0);
     ui->settingTabWidget->setCurrentIndex(0);
     setWindowTitle(titile);
@@ -135,32 +140,126 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->linstmin->setValue(dolinSetting.stMin);
     ui->nad->setText(dolinSetting.nad);
 
-    //DOIP
-    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
-    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
-    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
-    ui->port->setText(QString::number(doipSetting.unicastPort));
-
-    ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
-    ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
-    ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
-    ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
-
-    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
-    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
-    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
-    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
 
     //doip
-    m_doip=new DoIPClient(this);
-    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
-    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+    initCmbIpv6Multi();
+    ui->le_ReqIp4_5->setEnabled(false);
+    initCmbActiveType();
+    ui->sourceAddess->setText(dydoipSetting.sourceAddress);
+    ui->targetAddess->setText(dydoipSetting.targetAddress);
+    //初始化单播ipv4地址
+    udpWorkAddress=dydoipSetting.unicastIp.split('.');
+    if(udpWorkAddress.size()==4)
+    {
 
-    doipEntityRoutineActivationChanged(false);
-    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
-    for (auto& address : addresses) {
-        ui->cmbNetWorkInterfaces->addItem(address.toString());
+        ui->le_ReqIp1->setText(udpWorkAddress[0]);
+        ui->le_ReqIp2->setText(udpWorkAddress[1]);
+        ui->le_ReqIp3->setText(udpWorkAddress[2]);
+        ui->le_ReqIp4->setText(udpWorkAddress[3]);
     }
+    else
+    {
+        udpWorkAddress.clear();
+        udpWorkAddress<<"0"<<"0"<<"0"<<"0";
+        dydoipSetting.unicastIp="0.0.0.0";
+        ui->le_ReqIp1->setText(tr("0"));
+        ui->le_ReqIp2->setText(tr("0"));
+        ui->le_ReqIp3->setText(tr("0"));
+        ui->le_ReqIp4->setText(tr("0"));
+    }
+
+    //初始化组播ipv4地址
+    udpWorkAddress_multi=dydoipSetting.multiIp.split('.');
+    if(udpWorkAddress.size()==4)
+    {
+
+        ui->cb_multicastip1->setCurrentIndex(udpWorkAddress_multi[0].toInt()-224);
+        ui->le_ReqIp2_4->setText(udpWorkAddress_multi[1]);
+        ui->le_ReqIp3_4->setText(udpWorkAddress_multi[2]);
+        ui->le_ReqIp4_4->setText(udpWorkAddress_multi[3]);
+    }
+    else
+    {
+        udpWorkAddress.clear();
+        udpWorkAddress<<"224"<<"0"<<"0"<<"0";
+        dydoipSetting.multiIp="224.0.0.0";
+        ui->cb_multicastip1->setCurrentIndex(0);
+        ui->le_ReqIp2_4->setText(tr("0"));
+        ui->le_ReqIp3_4->setText(tr("0"));
+        ui->le_ReqIp4_4->setText(tr("0"));
+    }
+
+    //初始化广播ipv4地址
+    udpWorkAddress_broadcast=dydoipSetting.broadcastIp.split('.');
+    if(udpWorkAddress_broadcast.size()==4)
+    {
+        ui->le_ReqIp1_5->setText(udpWorkAddress_broadcast[0]);
+        ui->le_ReqIp2_5->setText(udpWorkAddress_broadcast[1]);
+        ui->le_ReqIp3_5->setText(udpWorkAddress_broadcast[2]);
+    }
+    else
+    {
+        udpWorkAddress_broadcast.clear();
+        udpWorkAddress_broadcast<<"255"<<"255"<<"255"<<"255";
+        dydoipSetting.broadcastIp="255.255.255.255";
+        ui->le_ReqIp1_5->setText(tr("255"));
+        ui->le_ReqIp2_5->setText(tr("255"));
+        ui->le_ReqIp3_5->setText(tr("255"));
+    }
+    //初始化端口
+    ui->le_Port->setText(QString::number(dydoipSetting.unicastPort));
+
+    if(dydoipSetting.isfindVecIpv4)
+    {
+        ui->rb_FindVecIpv4->setChecked(true);
+        on_rb_FindVecIpv4_toggled(true);
+    }
+    else
+    {
+        ui->rb_findVecIpv6->setChecked(true);
+        on_rb_findVecIpv6_toggled(true);
+    }
+
+    if(dydoipSetting.isIpv4)
+    {
+        ui->radioButton_15->setChecked(true);
+    }
+    else
+    {
+        ui->radioButton_16->setChecked(true);
+    }
+
+    tcpDirectAddressIpv4=dydoipSetting.directIpv4.split('.');
+    if(tcpDirectAddressIpv4.size()==4)
+    {
+        ui->le_Ipv41->setText(tcpDirectAddressIpv4[0]);
+        ui->le_Ipv42->setText(tcpDirectAddressIpv4[1]);
+        ui->le_Ipv43->setText(tcpDirectAddressIpv4[2]);
+        ui->le_Ipv44->setText(tcpDirectAddressIpv4[3]);
+    }
+    else
+    {
+        tcpDirectAddressIpv4<<"0"<<"0"<<"0"<<"0";
+        dydoipSetting.directIpv4="0.0.0.0";
+    }
+    ui->le_Ipv6->setText(dydoipSetting.directIpv6);
+    ui->lineEdit->setText(QString::number(dydoipSetting.directPort));
+    //初始化udpIpv6
+    muliIpv6=dydoipSetting.multiIpv6.split("::");
+    ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);
+    ui->lineEditSingleCastIpv6->setText(dydoipSetting.unicastIpv6);
+    ui->lineEditIpv6MultiCast2->setText(muliIpv6[1]);
+    if(dydoipSetting.isDirectConnect)
+    {
+        ui->rb_DirectTcpConn->setChecked(true);
+        on_rb_DirectTcpConn_toggled(true);
+    }
+    else
+    {
+        ui->rb_useVehicleInfo->setChecked(true);
+        on_rb_useVehicleInfo_toggled(true);
+    }
+    updateVehicleInfo();
 
     //present
     ui->gbTestPresentCyclic->setChecked(presentSetting.testPresentEnable);
@@ -169,6 +268,11 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->spinBox_3->setValue(presentSetting.interval);
     ui->cmbSubFunction0x3E_Cyclic->setCurrentIndex(presentSetting.subFunction);
     ui->ckSuppressPosRes0x3E_Cyclic->setChecked(presentSetting.isPositive);
+
+    connect(&timer,&QTimer::timeout,[this](){
+        timer.stop();
+        updateVehicleInfo();
+    });
 
 }
 
@@ -199,6 +303,8 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
   , ui(new Ui::DiagnoseWindow)
 {
     ui->setupUi(this);
+    update();
+    doIpInit();
     ui->settingTabWidget->setCurrentIndex(0);
     setWindowTitle(config->getName());
     windowName=config->getName();
@@ -254,14 +360,23 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     item=  config->getChild("DoipSetting") ;
     if(item)
     {
-        doipSetting.ecuAddrType=item->getAttriMap().value("ecuAddrType").toInt();
-        doipSetting.unicastPort=item->getAttriMap().value("unicastPort").toInt();
-        doipSetting.unicastIp=item->getAttriMap().value("unicastIp").toInt();
-        doipSetting.directConnectIp=item->getAttriMap().value("directConnectIp").toInt();
-        doipSetting.sourceAddress=item->getAttriMap().value("sourceAddress").toInt();
-        doipSetting.targetAddress=item->getAttriMap().value("targetAddress").toInt();
-
-
+        dydoipSetting.isIpv4=item->getAttriMap().value("isIpv4").toBool();
+        dydoipSetting.unicastIp=item->getAttriMap().value("unicastIp").toString();
+        dydoipSetting.directIpv4=item->getAttriMap().value("directIpv4").toString();
+        dydoipSetting.directIpv6=item->getAttriMap().value("directIpv6").toString();
+        dydoipSetting.directPort=item->getAttriMap().value("directPort").toUInt();
+        dydoipSetting.ecuAddrType=item->getAttriMap().value("ecuAddrType").toUInt();
+        dydoipSetting.unicastPort=item->getAttriMap().value("unicastPort").toUInt();
+        dydoipSetting.sourceAddress=item->getAttriMap().value("sourceAddress").toString();
+        dydoipSetting.targetAddress=item->getAttriMap().value("targetAddress").toString();
+        dydoipSetting.isDirectConnect=item->getAttriMap().value("isDirectConnect").toBool();
+        dydoipSetting.multiIp=item->getAttriMap().value("multiIp").toString();
+        dydoipSetting.broadcastIp=item->getAttriMap().value("broadcastIp").toString();
+        dydoipSetting.unicastIpv6=item->getAttriMap().value("unicastIpv6").toString();
+        dydoipSetting.multiIpv6=item->getAttriMap().value("multiIpv6").toString();
+        dydoipSetting.isfindVecIpv4=item->getAttriMap().value("isfindVecIpv4").toBool();
+        dydoipSetting.activeType=item->getAttriMap().value("activeType").toUInt();
+        dydoipSetting.enaVecInfo=item->getAttriMap().value("enaVecInfo").toBool();
     }
 
     item = config->getChild("TesterPresentSetting");
@@ -356,34 +471,149 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->linstmin->setValue(dolinSetting.stMin);
     ui->nad->setText(dolinSetting.nad);
 
-    //DOIP
-    ui->autoDetect->setChecked(doipSetting.ecuAddrType==0);
-    ui->manuset->setChecked(doipSetting.ecuAddrType==1);
-    ui->multicast->setChecked(doipSetting.ecuAddrType==2);
-    ui->spinBox->setValue(doipSetting.sourceAddress);
-    ui->spinBox_2->setValue(doipSetting.targetAddress);
-    ui->port->setText(QString::number(doipSetting.unicastPort));
-
-    ui->muip1->setText(QString::number(doipSetting.unicastIp>>24&0xff));
-    ui->muip2->setText(QString::number(doipSetting.unicastIp>>16&0xff));
-    ui->muip3->setText(QString::number(doipSetting.unicastIp>>8&0xff));
-    ui->muip4->setText(QString::number(doipSetting.unicastIp&0xff));
-
-    ui->tcpip1->setText(QString::number(doipSetting.directConnectIp>>24&0xff));
-    ui->tcpip2->setText(QString::number(doipSetting.directConnectIp>>16&0xff));
-    ui->tcpip3->setText(QString::number(doipSetting.directConnectIp>>8&0xff));
-    ui->tcpip4->setText(QString::number(doipSetting.directConnectIp&0xff));
-
     //doip
-    m_doip=new DoIPClient(this);
-    connect(m_doip, &DoIPClient::sigGotUdpAnnounceMents, this, &DiagnoseWindow::updateDoippage);
-    connect(m_doip, &DoIPClient::sigEntityIsReady, this, &DiagnoseWindow::doipEntityRoutineActivationChanged);
+    initCmbIpv6Multi();
+    ui->le_ReqIp4_5->setEnabled(false);
+    initCmbActiveType();
+    ui->sourceAddess->setText(dydoipSetting.sourceAddress);
+    ui->targetAddess->setText(dydoipSetting.targetAddress);
+    //初始化单播ipv4地址
+    udpWorkAddress=dydoipSetting.unicastIp.split('.');
+    if(udpWorkAddress.size()==4)
+    {
 
-    doipEntityRoutineActivationChanged(false);
-    QList<QHostAddress> addresses = m_doip->getAllIPv4Addresses();
-    for (auto& address : addresses) {
-        ui->cmbNetWorkInterfaces->addItem(address.toString());
+        ui->le_ReqIp1->setText(udpWorkAddress[0]);
+        ui->le_ReqIp2->setText(udpWorkAddress[1]);
+        ui->le_ReqIp3->setText(udpWorkAddress[2]);
+        ui->le_ReqIp4->setText(udpWorkAddress[3]);
     }
+    else
+    {
+        udpWorkAddress.clear();
+        udpWorkAddress<<"0"<<"0"<<"0"<<"0";
+        dydoipSetting.unicastIp="0.0.0.0";
+        ui->le_ReqIp1->setText(tr("0"));
+        ui->le_ReqIp2->setText(tr("0"));
+        ui->le_ReqIp3->setText(tr("0"));
+        ui->le_ReqIp4->setText(tr("0"));
+    }
+
+    //初始化组播ipv4地址
+    udpWorkAddress_multi=dydoipSetting.multiIp.split('.');
+    if(udpWorkAddress.size()==4)
+    {
+
+        ui->cb_multicastip1->setCurrentIndex(udpWorkAddress_multi[0].toInt()-224);
+        ui->le_ReqIp2_4->setText(udpWorkAddress_multi[1]);
+        ui->le_ReqIp3_4->setText(udpWorkAddress_multi[2]);
+        ui->le_ReqIp4_4->setText(udpWorkAddress_multi[3]);
+    }
+    else
+    {
+        udpWorkAddress.clear();
+        udpWorkAddress<<"224"<<"0"<<"0"<<"0";
+        dydoipSetting.multiIp="224.0.0.0";
+        ui->cb_multicastip1->setCurrentIndex(0);
+        ui->le_ReqIp2_4->setText(tr("0"));
+        ui->le_ReqIp3_4->setText(tr("0"));
+        ui->le_ReqIp4_4->setText(tr("0"));
+    }
+
+    //初始化广播ipv4地址
+    udpWorkAddress_broadcast=dydoipSetting.broadcastIp.split('.');
+    if(udpWorkAddress_broadcast.size()==4)
+    {
+        ui->le_ReqIp1_5->setText(udpWorkAddress_broadcast[0]);
+        ui->le_ReqIp2_5->setText(udpWorkAddress_broadcast[1]);
+        ui->le_ReqIp3_5->setText(udpWorkAddress_broadcast[2]);
+    }
+    else
+    {
+        udpWorkAddress_broadcast.clear();
+        udpWorkAddress_broadcast<<"255"<<"255"<<"255"<<"255";
+        dydoipSetting.broadcastIp="255.255.255.255";
+        ui->le_ReqIp1_5->setText(tr("255"));
+        ui->le_ReqIp2_5->setText(tr("255"));
+        ui->le_ReqIp3_5->setText(tr("255"));
+    }
+    //初始化端口
+    ui->le_Port->setText(QString::number(dydoipSetting.unicastPort));
+    if(dydoipSetting.isDirectConnect)
+    {
+        ui->rb_DirectTcpConn->setChecked(true);
+        on_rb_DirectTcpConn_toggled(true);
+    }
+    else
+    {
+        ui->rb_useVehicleInfo->setChecked(true);
+        on_rb_useVehicleInfo_toggled(true);
+    }
+
+    if(dydoipSetting.isfindVecIpv4)
+    {
+        ui->rb_FindVecIpv4->setChecked(true);
+        on_rb_FindVecIpv4_toggled(true);
+    }
+    else
+    {
+        ui->rb_findVecIpv6->setChecked(true);
+        on_rb_findVecIpv6_toggled(true);
+    }
+
+    if(dydoipSetting.isIpv4)
+    {
+        ui->radioButton_15->setChecked(true);
+        on_radioButton_15_toggled(true);
+    }
+    else
+    {
+        ui->radioButton_16->setChecked(true);
+        on_radioButton_16_toggled(true);
+    }
+
+    tcpDirectAddressIpv4=dydoipSetting.directIpv4.split('.');
+    if(tcpDirectAddressIpv4.size()==4)
+    {
+        ui->le_Ipv41->setText(tcpDirectAddressIpv4[0]);
+        ui->le_Ipv42->setText(tcpDirectAddressIpv4[1]);
+        ui->le_Ipv43->setText(tcpDirectAddressIpv4[2]);
+        ui->le_Ipv44->setText(tcpDirectAddressIpv4[3]);
+    }
+    else
+    {
+        tcpDirectAddressIpv4<<"0"<<"0"<<"0"<<"0";
+        dydoipSetting.directIpv4="0.0.0.0";
+    }
+    ui->le_Ipv6->setText(dydoipSetting.directIpv6);
+    ui->lineEdit->setText(QString::number(dydoipSetting.directPort));
+    ui->cb_activeType->setCurrentIndex(dydoipSetting.activeType);
+    //初始化udpIpv6
+    muliIpv6=dydoipSetting.multiIpv6.split("::");
+    ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);
+    ui->lineEditSingleCastIpv6->setText(dydoipSetting.unicastIpv6);
+    ui->lineEditIpv6MultiCast2->setText(muliIpv6[1]);
+
+    if(dydoipSetting.enaVecInfo)
+    {
+        ui->groupBox_8->setChecked(true);
+        on_groupBox_8_toggled(true);
+    }
+    else
+    {
+        ui->groupBox_8->setChecked(false);
+        on_groupBox_8_toggled(false);
+    }
+    if(dydoipSetting.isDirectConnect)
+    {
+        ui->rb_DirectTcpConn->setChecked(true);
+        on_rb_DirectTcpConn_toggled(true);
+    }
+    else
+    {
+        ui->rb_useVehicleInfo->setChecked(true);
+        on_rb_useVehicleInfo_toggled(true);
+    }
+    updateVehicleInfo();
 
     //testpresent
     ui->gbTestPresentCyclic->setChecked(presentSetting.testPresentEnable);
@@ -393,6 +623,11 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->cmbSubFunction0x3E_Cyclic->setCurrentIndex(presentSetting.subFunction);
     ui->ckSuppressPosRes0x3E_Cyclic->setChecked(presentSetting.isPositive);
 
+    connect(&timer,&QTimer::timeout,[this](){
+        timer.stop();
+        updateVehicleInfo();
+    });
+
 }
 
 DiagnoseWindow::~DiagnoseWindow()
@@ -400,14 +635,13 @@ DiagnoseWindow::~DiagnoseWindow()
     /// @date: 2024.07.12 change by mahg
     /// @brief:在m_doip 的析构函数中有发送信号让更新界面，所以这里不能用deleteLater
     /// 会导致更新界面在ui被删除后调用
-//    m_doip->deleteLater();
     if(pSendSeedBuffer)
     {
         UnmapViewOfFile(pSendSeedBuffer);
         CloseHandle(seedMap);
     }
-    //改为
-    delete m_doip;
+    destroyDoipInstance(ins);
+    dopIpExit();
     delete ui;
 }
 
@@ -495,6 +729,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
     case 2: //DOIP
     {
 
+        sendKeepAliveResponse(ins);
         return ;
     }
     }
@@ -508,10 +743,6 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
     traceModel->appendData(std::move(dt));
 }
 
-int DiagnoseWindow::sendDoipData(const QByteArray &data)
-{
-    return m_doip->send(data);
-}
 
 
 void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
@@ -564,7 +795,7 @@ void DiagnoseWindow::on_applySettings_clicked()
         auto ret{wbEnableDoCanByChn(name.data(),true)};
         if(ret==DEVICE_NOT_SUPORT)
         {
-            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
+//            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
             return;
         }
         wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
@@ -612,10 +843,46 @@ void DiagnoseWindow::on_applySettings_clicked()
         break;
     case 2: //DOIP
     {
-        m_doip->setSourceAddress(doipSetting.sourceAddress);
-        m_doip->setTargetAddress(doipSetting.targetAddress);
-        m_doip->setInterfaceIndex(ui->cmbNetWorkInterfaces->currentIndex());
-
+        destroyDoipInstance(ins);
+        if(dydoipSetting.isDirectConnect)
+        {
+            if(dydoipSetting.isIpv4)
+            {
+                createDoipInstance(false,&ins);
+                setConnectTcpType(ins,false);
+                setConnectECUDirectly(ins,true,dydoipSetting.directIpv4.toLatin1().data(),dydoipSetting.directPort);
+            }
+            else
+            {
+                createDoipInstance(true,&ins);
+                setConnectTcpType(ins,false);
+                setConnectECUDirectly(ins,true,dydoipSetting.directIpv6.toLatin1().data(),dydoipSetting.directPort);
+            }
+        }
+        else
+        {
+            VehicleInfo vecInfo=activeVehicleInfoMap[ui->cb_VehicleInfo->currentText().toLatin1()];
+            IpVersion ipType=checkIpv4(vecInfo.ecuIpAddr);
+            if(ipType==IPv4)
+            {
+                createDoipInstance(false,&ins);
+                setConnectTcpType(ins,false);
+                setConnectECUDirectly(ins,true,vecInfo.ecuIpAddr,vecInfo.ecuPort);
+            }
+            else if(ipType==IPv6)
+            {
+                createDoipInstance(true,&ins);
+                setConnectTcpType(ins,false);
+                setConnectECUDirectly(ins,true,vecInfo.ecuIpAddr,vecInfo.ecuPort);
+            }
+            else
+            {
+                qDebug()<<__LINE__<<"IPTYPE_UNKNOW";
+                return;
+            }
+        }
+        setRoatingActiveType(ins,dydoipSetting.activeType);
+        setDoipAddress(ins,dydoipSetting.sourceAddress.toUInt(nullptr,16),dydoipSetting.targetAddress.toUInt(nullptr,16));
     }
     }
 }
@@ -761,94 +1028,6 @@ void DiagnoseWindow::on_nad_editingFinished()
 }
 
 
-void DiagnoseWindow::on_autoDetect_clicked()
-{
-    doipSetting.ecuAddrType=0;
-}
-
-
-void DiagnoseWindow::on_manuset_clicked()
-{
-    doipSetting.ecuAddrType=1;
-}
-
-
-void DiagnoseWindow::on_multicast_clicked()
-{
-    doipSetting.ecuAddrType=2;
-}
-
-
-void DiagnoseWindow::on_port_editingFinished()
-{
-    doipSetting.unicastPort=ui->port->text().toInt();
-}
-
-
-void DiagnoseWindow::on_muip1_editingFinished()
-{
-    char c=ui->muip1->text().toInt();
-    doipSetting.unicastIp&=0x00ffffff;
-    doipSetting.unicastIp|=(c<<24);
-}
-
-
-void DiagnoseWindow::on_muip2_editingFinished()
-{
-    char c=ui->muip2->text().toInt();
-    doipSetting.unicastIp&=0xff00ffff;
-    doipSetting.unicastIp|=(c<<16);
-}
-
-
-void DiagnoseWindow::on_muip3_editingFinished()
-{
-    char c=ui->muip3->text().toInt();
-    doipSetting.unicastIp&=0xffff00ff;
-    doipSetting.unicastIp|=(c<<8);
-}
-
-
-void DiagnoseWindow::on_muip4_editingFinished()
-{
-    char c=ui->muip4->text().toInt();
-    doipSetting.unicastIp&=0xffffff00;
-    doipSetting.unicastIp|=(c);
-}
-
-
-void DiagnoseWindow::on_tcpip1_editingFinished()
-{
-    char c=ui->tcpip1->text().toInt();
-    doipSetting.directConnectIp&=0x00ffffff;
-    doipSetting.directConnectIp|=(c<<24);
-}
-
-
-void DiagnoseWindow::on_tcpip2_editingFinished()
-{
-    char c=ui->tcpip2->text().toInt();
-    doipSetting.directConnectIp&=0xff00ffff;
-    doipSetting.directConnectIp|=(c<<16);
-}
-
-
-void DiagnoseWindow::on_tcpip3_editingFinished()
-{
-    char c=ui->tcpip3->text().toInt();
-    doipSetting.directConnectIp&=0xffff00ff;
-    doipSetting.directConnectIp|=(c<<8);
-}
-
-
-void DiagnoseWindow::on_tcpip4_editingFinished()
-{
-    char c=ui->tcpip4->text().toInt();
-    doipSetting.directConnectIp&=0xffffff00;
-    doipSetting.directConnectIp|=(c);
-}
-
-
 void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(const QPoint &pos)
 {
     QModelIndex curIndex = ui->udsServiceManageTreeView->indexAt(pos);      //当前点击的元素的index
@@ -878,7 +1057,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             auto nextItem=model->getItemSiblin(item);
             showItemInfo(nextItem);
             }
-            model->deleteItem(item);          
+            model->deleteItem(item);
             delete item;
             expandTreeView();
         });
@@ -895,7 +1074,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             auto nextItem=model->getItemSiblin(item);
             showItemInfo(nextItem);
             }
-            model->deleteItem(item);                        
+            model->deleteItem(item);
             expandTreeView();
             delete item;
         });
@@ -1016,13 +1195,17 @@ bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
     return true;
 }
 
+Instance DiagnoseWindow::getInstance() const
+{
+    return ins;
+}
+
 void DiagnoseWindow::on_linp2time_textChanged(const QString &arg1)
 {
     int value=arg1.toInt();
     dolinSetting.P2Time=value;
     ui->linp2time->setValue(value);
 }
-
 
 void DiagnoseWindow::on_linstmin_textChanged(const QString &arg1)
 {
@@ -1031,7 +1214,6 @@ void DiagnoseWindow::on_linstmin_textChanged(const QString &arg1)
     ui->linstmin->setValue(value);
 }
 
-
 void DiagnoseWindow::on_blocSize_textChanged(const QString &arg1)
 {
     int value=arg1.toInt();
@@ -1039,97 +1221,11 @@ void DiagnoseWindow::on_blocSize_textChanged(const QString &arg1)
     ui->blocSize->setValue(value);
 }
 
-
 void DiagnoseWindow::on_Stmminvalue_textChanged(const QString &arg1)
 {
     int value=arg1.toInt();
     docanSetting.stMin=value;
     ui->Stmminvalue->setValue(value);
-}
-
-
-void DiagnoseWindow::on_pbRefreshBtn_clicked()
-{
-    ui->cmbNetWorkInterfaces->blockSignals(true);
-    m_doip->scanNetWorkInterfaces();
-    QList<QHostAddress> l = m_doip->getAllIPv4Addresses();
-    ui->cmbNetWorkInterfaces->clear();
-    for (int i = 0; i < l.size(); i++) {
-        ui->cmbNetWorkInterfaces->addItem(l.at(i).toString());
-    }
-    ui->cmbNetWorkInterfaces->blockSignals(false);
-}
-
-
-void DiagnoseWindow::on_spinBox_textChanged(const QString &arg1)
-{
-    int value=arg1.toInt();
-    doipSetting.sourceAddress=value;
-    ui->spinBox->setValue(value);
-}
-
-
-void DiagnoseWindow::on_spinBox_2_textChanged(const QString &arg1)
-{
-    int value=arg1.toInt();
-    doipSetting.targetAddress=value;
-    ui->spinBox_2->setValue(value);
-}
-
-
-void DiagnoseWindow::on_pbReqVehicleId_clicked()
-{
-    if(ui->manuset->isChecked())
-    {
-        QHostAddress addr;
-        QString str=getIp();
-        if(!addr.setAddress(str))
-        {
-            QMessageBox::critical(this,"Error","Invalid IP address!");
-            return;
-        }
-        if(ui->port->text().isEmpty())
-        {
-            QMessageBox::critical(this,"Error","Port ss not set!");
-            return;
-        }
-        m_doip->setRemoteIp(str);
-        m_doip->setRemotePort(ui->port->text().toUInt());
-        m_doip->setUseManuset(true);
-    }
-    else
-        if(ui->multicast->isChecked())
-        {
-            QHostAddress addr;
-            QString str=getIp();
-            if(!addr.setAddress(str))
-            {
-                QMessageBox::critical(this,"Error","Invalid IP address!");
-                return;
-            }
-            if(ui->port->text().isEmpty())
-            {
-                QMessageBox::critical(this,"Error","Port ss not set!");
-                return;
-            }
-            m_doip->setRemoteIp(str);
-            m_doip->setRemotePort(ui->port->text().toUInt());
-            m_doip->setUseManuset(true);
-        }
-
-    QMetaObject::invokeMethod(m_doip,"sendVehicleIdentificationRequest");
-}
-
-QString DiagnoseWindow::getIp() const
-{
-    QString str=ui->muip1->text()+"."+ui->muip2->text()+"."+ui->muip3->text()+"."+ui->muip4->text();
-    return str;
-}
-
-QString DiagnoseWindow::getDirectConnectIp() const
-{
-    QString str=ui->tcpip1->text()+"."+ui->tcpip2->text()+"."+ui->tcpip3->text()+"."+ui->tcpip4->text();
-    return str;
 }
 
 void DiagnoseWindow::showItemInfo(ModelItem *item)
@@ -1282,56 +1378,6 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
     }
 }
 
-void DiagnoseWindow::updateDoippage()
-{
-    QByteArray m_vin = m_doip->getVIN();
-    QByteArray m_logicAddress = m_doip->getLogicAddress();
-    QByteArray m_eid = m_doip->getEID();
-    QByteArray m_gid = m_doip->getGID();
-
-    ui->lbDoIPVIN->setText(QString::fromLatin1(m_vin.data()));
-    ui->lbDoIPGID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_gid));
-    ui->lbDoIPEID->setText(Utils::Base::formatByteArrayWithNoSpace(&m_eid));
-    ui->lbDoIPLogicAddress->setText(Utils::Base::formatByteArrayWithNoSpace(&m_logicAddress));
-    ui->leTxReqId->setText("0x" + QString::number(m_doip->getTargetAddress(), 16).toUpper());
-}
-
-void DiagnoseWindow::doipEntityRoutineActivationChanged(bool b)
-{
-    if (ui->protocalBox->currentIndex() == 2) {
-        if (b) {
-            ui->lbDoIPRoutineActtiveStatus->setText("Available");
-            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(85, 255, 127);");
-
-        } else {
-            ui->lbDoIPRoutineActtiveStatus->setText("Not Available");
-            ui->lbDoIPRoutineActtiveStatus->setStyleSheet("color: rgb(255, 0, 0);");
-        }
-    }
-}
-
-
-void DiagnoseWindow::on_connectDirect_clicked()
-{
-    QString ip=getDirectConnectIp();
-    m_doip->directConnectHost(ip);
-}
-
-
-void DiagnoseWindow::on_multicast_toggled(bool checked)
-{
-    m_doip->setIsMuticast(checked);
-}
-
-void DiagnoseWindow::recvDoipData(NetworkNotification_t msg)
-{
-    pUTD dt;
-    QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-    dt.reset(new UdsTraceData{time,true,msg.N_Resut,msg.MessageData});
-    traceModel->appendData(std::move(dt));
-}
-
-
 void DiagnoseWindow::on_rbFunctionalRequest0x3E_Cyclic_toggled(bool checked)
 {
     presentSetting.isFunctionAddr=checked;
@@ -1356,7 +1402,6 @@ void DiagnoseWindow::on_pushButton_clicked()
 {
     traceModel->clearData();
 }
-
 
 void DiagnoseWindow::runInThread(ModelItem* modelItem)
 {
@@ -1394,6 +1439,92 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             item->startDiagnose(pro,name,op);
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
+    }
+}
+
+void DiagnoseWindow::updateReqIpAddress()
+{
+    QString udpAddress=udpWorkAddress.join(".");
+    dydoipSetting.unicastIp=udpAddress.toUInt(nullptr,16);
+    qDebug()<<"dydoipSetting.unicastIp"<<dydoipSetting.unicastIp;
+}
+
+void DiagnoseWindow::directTcpConnectInfo()
+{
+    QString ipv4Addr=tcpDirectAddressIpv4.join("");
+    if(!ipv4Addr.isEmpty())
+        setConnectECUDirectly(ins,true,ipv4Addr.toLatin1().data(),tcpDirectPort);
+    else
+        setConnectECUDirectly(ins,true,ipv4Addr.toLatin1().data());
+}
+
+void DiagnoseWindow::updateVehicleInfo()
+{
+    activeVehicleInfoMap.clear();
+    ui->cb_VehicleInfo->clear();
+    int realNumber=-1;
+    VehicleInfo vecInfo[1024];
+    int ret=getDeviceInfo(vecInfo,sizeof(vecInfo)/sizeof(VehicleInfo),&realNumber);
+    if(ret!=0)
+    {
+        qDebug()<<__LINE__<<"getDeviceInfo(vecInfo,sizeof(vecInfo)/sizeof(VehicleInfo),&realNumber)";
+        return;
+    }
+    for(int i=0;i<realNumber;i++)
+    {
+        activeVehicleInfoMap.insert(vecInfo[i].VIN,vecInfo[i]);
+        ui->cb_VehicleInfo->addItem(vecInfo[i].VIN);
+    }
+    on_cb_VehicleInfo_currentIndexChanged(vecInfo[0].VIN);
+}
+
+void DiagnoseWindow::initCmbActiveType()
+{
+    ui->cb_activeType->blockSignals(true);
+    ui->cb_activeType->clear();
+    ui->cb_activeType->addItem("0x00(Deafult)");
+    ui->cb_activeType->addItem("0x01(WWH-OBD)");
+    QString str("(reserved)");
+    for(int i=0x02;i<=0xdf;i++)
+    {
+        if(i<0x10)
+        {
+            ui->cb_activeType->addItem("0x0"+QString::number(i,16)+str);
+        }
+        else
+        {
+            ui->cb_activeType->addItem("0x"+QString::number(i,16)+str);
+        }
+    }
+    ui->cb_activeType->addItem("0xe0(Central security)");
+    for(int i=0xe1;i<=0xff;i++)
+    {
+        ui->cb_activeType->addItem("0x"+QString::number(i,16));
+    }
+    ui->cb_activeType->blockSignals(false);
+}
+
+void DiagnoseWindow::initCmbIpv6Multi()
+{
+    ui->cb_Ipv6Multi->blockSignals(true);
+    ui->cb_Ipv6Multi->clear();
+    ui->cb_Ipv6Multi->setMaxVisibleItems(6);
+    for(int i=0xff00;i<=0xffff;i++)
+    {
+        ui->cb_Ipv6Multi->addItem(QString::number(i,16));
+    }
+    ui->cb_Ipv6Multi->blockSignals(false);
+}
+
+IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
+{
+    QHostAddress address(ipAddress);
+    if (address.protocol() == QAbstractSocket::IPv4Protocol) {
+        return IPv4;
+    } else if (address.protocol() == QAbstractSocket::IPv6Protocol) {
+        return IPv6;
+    } else {
+        return Invalid;
     }
 }
 
@@ -1445,4 +1576,393 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
       return ret;
 }
 
+void DiagnoseWindow::on_pb_requestVid_clicked()
+{
+    if(dydoipSetting.isfindVecIpv4)
+    {
+        switch(dydoipSetting.ecuAddrType)
+        {
+        case 0:
+            requestVehicle(dydoipSetting.broadcastIp.toLatin1().data(),dydoipSetting.unicastPort);
+            break;
+        case 1:
+            requestVehicle(dydoipSetting.unicastIp.toLatin1().data(),dydoipSetting.unicastPort);
+            break;
+        case 2:
+            requestVehicle(dydoipSetting.multiIp.toLatin1().data(),dydoipSetting.unicastPort);
+            break;
+        }
+    }
+    else
+    {
+        switch(dydoipSetting.ecuAddrType)
+        {
+        case 0:
+            break;
+        case 1:
+            requestVehicle(dydoipSetting.unicastIpv6.toLatin1().data(),dydoipSetting.unicastPort);
+            break;
+        case 2:
+            requestVehicle(dydoipSetting.multiIpv6.toLatin1().data(),dydoipSetting.unicastPort);
+            break;
+        }
+    }
+    timer.start(500);
 
+}
+
+void DiagnoseWindow::on_le_ReqIp1_editingFinished()
+{
+    udpWorkAddress[0].clear();
+    udpWorkAddress[0].append(ui->le_ReqIp1->text());
+    dydoipSetting.unicastIp.clear();
+    dydoipSetting.unicastIp.append(udpWorkAddress.join("."));
+}
+
+void DiagnoseWindow::on_le_ReqIp2_editingFinished()
+{
+    udpWorkAddress[1].clear();
+    udpWorkAddress[1].append(ui->le_ReqIp2->text());
+    dydoipSetting.unicastIp.clear();
+    dydoipSetting.unicastIp.append(udpWorkAddress.join("."));
+}
+
+void DiagnoseWindow::on_le_ReqIp3_editingFinished()
+{
+    udpWorkAddress[2].clear();
+    udpWorkAddress[2].append(ui->le_ReqIp3->text());
+    dydoipSetting.unicastIp.clear();
+    dydoipSetting.unicastIp.append(udpWorkAddress.join("."));
+}
+
+void DiagnoseWindow::on_le_ReqIp4_editingFinished()
+{
+    udpWorkAddress[3].clear();
+    udpWorkAddress[3].append(ui->le_ReqIp4->text());
+    dydoipSetting.unicastIp.clear();
+    dydoipSetting.unicastIp.append(udpWorkAddress.join("."));
+}
+
+void DiagnoseWindow::on_rb_BroadCast_toggled(bool checked)
+{
+    if(checked)
+    {
+        //广播
+        dydoipSetting.ecuAddrType=0;
+        ui->stackedWidget_6->setCurrentIndex(2);
+    }
+
+}
+
+void DiagnoseWindow::on_rb_UniCast_toggled(bool checked)
+{
+    if(checked)
+    {
+        //单播
+        dydoipSetting.ecuAddrType=1;
+        if(dydoipSetting.isfindVecIpv4)
+        {
+            ui->stackedWidget_6->setCurrentIndex(0);
+        }
+        else
+        {
+            ui->stackedWidget_7->setCurrentIndex(0);
+        }
+    }
+
+}
+
+void DiagnoseWindow::on_rb_MultiCast_toggled(bool checked)
+{
+    if(checked)
+    {
+        dydoipSetting.ecuAddrType=2;
+        if(dydoipSetting.isfindVecIpv4)
+        {
+            ui->stackedWidget_6->setCurrentIndex(1);
+        }
+        else
+        {
+            ui->stackedWidget_7->setCurrentIndex(1);
+        }
+    }
+}
+
+void DiagnoseWindow::on_rb_useVehicleInfo_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_3->setCurrentIndex(0);
+        dydoipSetting.isDirectConnect=false;
+    }
+}
+
+void DiagnoseWindow::on_rb_DirectTcpConn_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_3->setCurrentIndex(1);
+        dydoipSetting.isDirectConnect=true;
+    }
+}
+
+void DiagnoseWindow::on_radioButton_15_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_4->setCurrentIndex(0);
+        dydoipSetting.isIpv4=true;
+    }
+}
+
+void DiagnoseWindow::on_radioButton_16_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_4->setCurrentIndex(1);
+        dydoipSetting.isIpv4=false;
+    }
+}
+
+void DiagnoseWindow::on_lineEdit_editingFinished()
+{
+    dydoipSetting.directPort=ui->lineEdit->text().toUInt();
+}
+
+void DiagnoseWindow::on_le_Ipv41_editingFinished()
+{
+    tcpDirectAddressIpv4[0].clear();
+    tcpDirectAddressIpv4[0].append(ui->le_Ipv41->text());
+    dydoipSetting.directIpv4.clear();
+    dydoipSetting.directIpv4.append(tcpDirectAddressIpv4.join("."));
+}
+
+void DiagnoseWindow::on_le_Ipv42_editingFinished()
+{
+    tcpDirectAddressIpv4[1].clear();
+    tcpDirectAddressIpv4[1].append(ui->le_Ipv42->text());
+    dydoipSetting.directIpv4.clear();
+    dydoipSetting.directIpv4.append(tcpDirectAddressIpv4.join("."));
+}
+
+void DiagnoseWindow::on_le_Ipv43_editingFinished()
+{
+    tcpDirectAddressIpv4[2].clear();
+    tcpDirectAddressIpv4[2].append(ui->le_Ipv43->text());
+    dydoipSetting.directIpv4.clear();
+    dydoipSetting.directIpv4.append(tcpDirectAddressIpv4.join("."));
+}
+
+void DiagnoseWindow::on_le_Ipv44_editingFinished()
+{
+    tcpDirectAddressIpv4[3].clear();
+    tcpDirectAddressIpv4[3].append(ui->le_Ipv44->text());
+    dydoipSetting.directIpv4.clear();
+    dydoipSetting.directIpv4.append(tcpDirectAddressIpv4.join("."));
+}
+
+
+void DiagnoseWindow::on_rootSstackWidget_currentChanged(int index)
+{
+    if(index==0)
+    {
+        updateVehicleInfo();
+    }
+}
+
+//更新车辆状态信息
+void DiagnoseWindow::on_cb_VehicleInfo_currentIndexChanged(const QString &arg1)
+{
+    QByteArray vinNum=arg1.toLatin1();
+    VehicleInfo vecInfo=activeVehicleInfoMap[vinNum];
+    ui->label_Vin->setText(vecInfo.VIN);
+    ui->label_Gid->setText(QByteArray(vecInfo.GID).toHex());
+    ui->label_Eid->setText(QByteArray(vecInfo.EID).toHex());
+    unsigned char* bytes = reinterpret_cast<unsigned char*>(&vecInfo.logicAddress);
+    unsigned char temp = bytes[0];
+    bytes[0] = bytes[1];
+    bytes[1] = temp;
+    ui->label_logicAddress->setText(tr("0x")+QString::number(vecInfo.logicAddress,16));
+}
+
+void DiagnoseWindow::on_le_Ipv6_editingFinished()
+{
+    dydoipSetting.directIpv6.clear();
+    dydoipSetting.directIpv6.append(ui->le_Ipv6->text());
+}
+
+void DiagnoseWindow::on_le_Port_editingFinished()
+{
+    dydoipSetting.unicastPort=ui->le_Port->text().toUInt();
+}
+
+void DiagnoseWindow::on_rb_FindVecIpv4_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_5->setCurrentIndex(0);
+        dydoipSetting.isfindVecIpv4=true;
+        ui->rb_BroadCast->setHidden(false);
+        if(dydoipSetting.ecuAddrType==0)
+        {
+            ui->rb_BroadCast->setChecked(true);
+            on_rb_BroadCast_toggled(true);
+        }
+        else if(dydoipSetting.ecuAddrType==1)
+        {
+            ui->rb_UniCast->setChecked(true);
+            on_rb_UniCast_toggled(true);
+        }
+        else if(dydoipSetting.ecuAddrType==2)
+        {
+            ui->rb_MultiCast->setChecked(true);
+            on_rb_MultiCast_toggled(true);
+        }
+    }
+}
+
+void DiagnoseWindow::on_rb_findVecIpv6_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget_5->setCurrentIndex(1);
+        dydoipSetting.isfindVecIpv4=false;
+        ui->rb_BroadCast->setHidden(true);
+        if(dydoipSetting.ecuAddrType==0)
+        {
+            ui->rb_UniCast->setChecked(true);
+            on_rb_UniCast_toggled(true);
+        }
+        else if(dydoipSetting.ecuAddrType==1)
+        {
+            ui->rb_UniCast->setChecked(true);
+            on_rb_UniCast_toggled(true);
+        }
+        else if(dydoipSetting.ecuAddrType==2)
+        {
+            ui->rb_MultiCast->setChecked(true);
+            on_rb_MultiCast_toggled(true);
+        }
+    }
+}
+
+void DiagnoseWindow::on_lineEditSingleCastIpv6_editingFinished()
+{
+    dydoipSetting.unicastIpv6.clear();
+    dydoipSetting.unicastIpv6.append(ui->lineEditSingleCastIpv6->text());
+}
+
+void DiagnoseWindow::on_lineEditIpv6MultiCast2_editingFinished()
+{
+    muliIpv6[1].clear();
+    muliIpv6[1].append(ui->lineEditIpv6MultiCast2->text());
+    dydoipSetting.multiIpv6.clear();
+    dydoipSetting.multiIpv6.append(muliIpv6.join("::"));
+}
+
+void DiagnoseWindow::on_le_ReqIp2_4_editingFinished()
+{
+    udpWorkAddress_multi[1].clear();
+    udpWorkAddress_multi[1].append(ui->le_ReqIp2_4->text());
+    dydoipSetting.multiIp.clear();
+    dydoipSetting.multiIp.append(udpWorkAddress_multi.join('.'));
+}
+
+void DiagnoseWindow::on_le_ReqIp3_4_editingFinished()
+{
+    udpWorkAddress_multi[2].clear();
+    udpWorkAddress_multi[2].append(ui->le_ReqIp3_4->text());
+    dydoipSetting.multiIp.clear();
+    dydoipSetting.multiIp.append(udpWorkAddress_multi.join('.'));
+}
+
+void DiagnoseWindow::on_le_ReqIp4_4_editingFinished()
+{
+    udpWorkAddress_multi[3].clear();
+    udpWorkAddress_multi[3].append(ui->le_ReqIp4_4->text());
+    dydoipSetting.multiIp.clear();
+    dydoipSetting.multiIp.append(udpWorkAddress_multi.join('.'));
+}
+
+void DiagnoseWindow::on_le_ReqIp1_5_editingFinished()
+{
+    udpWorkAddress_broadcast[0].clear();
+    udpWorkAddress_broadcast[0].append(ui->le_ReqIp1_5->text());
+    dydoipSetting.broadcastIp.clear();
+    dydoipSetting.broadcastIp.append(udpWorkAddress_broadcast.join('.'));
+}
+
+void DiagnoseWindow::on_le_ReqIp2_5_editingFinished()
+{
+    udpWorkAddress_broadcast[1].clear();
+    udpWorkAddress_broadcast[1].append(ui->le_ReqIp2_5->text());
+    dydoipSetting.broadcastIp.clear();
+    dydoipSetting.broadcastIp.append(udpWorkAddress_broadcast.join('.'));
+}
+
+void DiagnoseWindow::on_le_ReqIp3_5_editingFinished()
+{
+    udpWorkAddress_broadcast[2].clear();
+    udpWorkAddress_broadcast[2].append(ui->le_ReqIp3_5->text());
+    dydoipSetting.broadcastIp.clear();
+    dydoipSetting.broadcastIp.append(udpWorkAddress_broadcast.join('.'));
+}
+
+void DiagnoseWindow::on_cb_activeType_currentIndexChanged(int index)
+{
+    dydoipSetting.activeType=index;
+}
+
+void DiagnoseWindow::on_cb_multicastip1_currentIndexChanged(const QString &arg1)
+{
+    udpWorkAddress_multi[0].clear();
+    udpWorkAddress_multi[0].append(arg1);
+    dydoipSetting.multiIp.clear();
+    dydoipSetting.multiIp.append(udpWorkAddress_multi.join('.'));
+}
+
+void DiagnoseWindow::on_groupBox_8_toggled(bool arg1)
+{
+    if(arg1)
+    {
+        ui->widget_6->setEnabled(true);
+        dydoipSetting.enaVecInfo=true;
+    }
+    else
+    {
+        ui->widget_6->setEnabled(false);
+        dydoipSetting.enaVecInfo=false;
+    }
+}
+
+void DiagnoseWindow::on_cb_Ipv6Multi_currentIndexChanged(const QString &arg1)
+{
+    muliIpv6[0].clear();
+    muliIpv6[0].append(arg1);
+    dydoipSetting.multiIpv6.clear();
+    dydoipSetting.multiIpv6.append(muliIpv6.join(""));
+}
+
+void DiagnoseWindow::on_sourceAddess_editingFinished()
+{
+    if(ui->sourceAddess->text().isEmpty())
+    {
+        dydoipSetting.sourceAddress="0";
+    }
+    else
+    {
+        dydoipSetting.sourceAddress=ui->sourceAddess->text();
+    }
+}
+
+void DiagnoseWindow::on_targetAddess_editingFinished()
+{
+    if(ui->targetAddess->text().isEmpty())
+    {
+        dydoipSetting.targetAddress="0";
+    }
+    else
+    {
+        dydoipSetting.targetAddress=ui->targetAddess->text();
+    }
+}

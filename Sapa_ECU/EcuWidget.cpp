@@ -1939,6 +1939,7 @@ void EcuWidget::activateResponse(const QByteArray& frame)
             ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
         }
         m_tcpSocket->disconnectFromHost();
+        activeSourceId.erase(activeSourceId.find(externalSA));
     }
     else if(externalSaInt==ui->lineEdit_targetAddress->text().toUInt(nullptr,16))
     {
@@ -1947,6 +1948,7 @@ void EcuWidget::activateResponse(const QByteArray& frame)
         if(sendNum==response.length())
         {
             ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+            activeSourceId.insert(externalSA);
         }
     }
 }
@@ -2005,22 +2007,26 @@ void EcuWidget::onlineResponse(const QByteArray& frame)
 
 void EcuWidget::diagnosticResponse(const QByteArray &frame)
 {
+    //数据类型
     auto &&frameType{frame.mid(2,2)};
     QString diagnosticID{frame.mid(12).toHex()};
     QDataStream in{frameType};
     quint16 frameTypeUint{256};
     in>>frameTypeUint;
 
+    //源逻辑地址
     auto &&externalSA{frame.mid(8,2)};
     QDataStream in0{externalSA};
     quint16 externalSAInt{256};
     in0>>externalSAInt;
 
+    //目标逻辑地址
     auto &&externalTA{frame.mid(10,2)};
     QDataStream in1{externalTA};
     quint16 externalTAInt{256};
     in1>>externalTAInt;
     QString ackCode;
+    //doip层的回复，检查报头和数据长度
     if(externalSAInt!=ui->lineEdit_targetAddress->text().toUInt(nullptr,16))
     {
         ackCode="02";
@@ -2029,7 +2035,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
     {
         ackCode="03";
     }
-    else if(m_ipResponseDataHash.keys().contains(diagnosticID))
+    else if(activeSourceId.contains(externalSA))
     {
         ackCode="00";
     }
@@ -2037,8 +2043,9 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
     {
         ackCode="06";
     }
-    if(m_ipResponseDataHash.keys().contains(diagnosticID)&&ackCode=="00")
+    if(activeSourceId.contains(externalSA)&&ackCode=="00")
     {
+        //回复doip层的肯定响应
         auto response{QByteArray::fromHex("02fd8002")};
         auto userDataStr{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+ackCode};
         auto userData{QByteArray::fromHex(userDataStr.toLatin1())};
@@ -2051,18 +2058,29 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         {
             ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' '));
         }
-        auto response0{QByteArray::fromHex("02fd8002")};
-        auto userDataStr0{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+m_ipResponseDataHash[diagnosticID]};
-        auto userData0{QByteArray::fromHex(userDataStr0.toLatin1())};
-        QDataStream out0{&response0,QIODevice::Append};//***
-        out0<<userData0;
-        //sabug<<"response0:"<<response0;
-        auto sendNum0{m_tcpSocket->write(response0)};
-        m_tcpSocket->flush();
-        if(sendNum0==response0.length())
+        //对诊断报文进行响应
+        auto response0{QByteArray::fromHex("02fd8001")};
+        for(auto data:ResponseDataList)
         {
-            ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response0.toHex(' ')+'\n');
+            if(!data->isEnable)
+                continue;
+            if(data->request==diagnosticID)
+            {
+                sabug<<"linrequestData进来了:"<<diagnosticID;
+                auto userDataStr0{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+data->Resonse};
+                auto userData0{QByteArray::fromHex(userDataStr0.toLatin1())};
+                QDataStream out0{&response0,QIODevice::Append};//***
+                out0<<userData0;
+                //sabug<<"response0:"<<response0;
+                auto sendNum0{m_tcpSocket->write(response0)};
+                m_tcpSocket->flush();
+                if(sendNum0==response0.length())
+                {
+                    ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response0.toHex(' ')+'\n');
+                }
+            }
         }
+
     }
     else
     {

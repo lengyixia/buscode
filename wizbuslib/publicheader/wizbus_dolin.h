@@ -78,6 +78,15 @@ WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
                                         wb_uint32_t  maxTime=1000
                                         );
 
+WB_SHARED_EXPORT int wbSendDoLinDataExt(const wb_int8_t *chnName,
+                                     wb_uint8_t*  data,
+                                     wb_uint16_t  dataLen,
+                                     wb_uint32_t  maxTimeBeforeSend3D, //ms
+                                     wb_uint8_t   alsoSend3D,
+                                     wb_uint16_t  send3DDelay, //ms
+                                     wb_uint32_t  maxTimeSend3D //ms
+                                     );
+
 /*!
  *  when in master mode,use this function to recv the slave's response data.
  *  when in slave mode,use this fucntion to recv the master's request
