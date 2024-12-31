@@ -375,5 +375,6 @@ class WizbusGlobal:
             chns = chns.split(b'\x00')[0]
             chns = chns.decode('utf-8')
             chns = chns.split(',')
+            chns = chns.rstrip('\x00')
         return ret
     
