@@ -6,11 +6,12 @@ class WizbusGlobal:
     def __init__(self):
         pass
     startIengineAsSevice = True
-    dll = ctypes.CDLL(r".\wizbus_lib.dll")
+    dll = None
     # 设置dll路径
     @staticmethod
     def setDllPath(path):
-        WizbusGlobal.dll = path
+        WizbusGlobal.dll = ctypes.CDLL(path)
+
     # 
     @staticmethod
     def LibInit():
@@ -50,9 +51,9 @@ class WizbusGlobal:
         chns.extend(decoded_channels.split(','))
         return ret
     
+WizbusGlobal.setDllPath(r".\dll\wizbus_lib.dll")
 WizbusGlobal.LibInit()
 channel = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,channel)
 print(channel)
 
-    

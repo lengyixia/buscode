@@ -8,7 +8,8 @@ import binascii
 import ctypes
 import struct
 
-from WizbusGlobal import *
+from WizbusGlobal import WizbusGlobal
+
 class WizbusChannel:
     def __init__(self,chnname,maxBuffer:int):
         self.dll=WizbusGlobal.dll
@@ -21,8 +22,8 @@ class WizbusChannel:
     #打开端口
     #参数:chnname:端口名，queueSize:缓冲区大小
     #返回值:successful:0，fail:见RespError.py
-    def openChn(self,chnname,maxBuffer:int):
-        resp = self.dll.wbOpenChn(bytes(chnname,encoding ="utf-8" ),c_uint16(maxBuffer))
+    def openChn(self):
+        resp = self.dll.wbOpenChn(bytes(self.channelName,encoding ="utf-8" ),c_uint16(self.maxBuffer))
         if resp == 0:
             return resp
         else:
@@ -34,8 +35,8 @@ class WizbusChannel:
     # 设定是否可以通过端口名接收数据
     # 参数:chnname:通道名，value:是否接收
     # 返回值:successful:0，fail:见RespError.py
-    def enableRecvByChn(self,chnname,value):
-        resp = self.dll.wbEnableRecvByChn(bytes(chnname,encoding = "utf-8"),c_uint8(value))
+    def enableRecvByChn(self):
+        resp = self.dll.wbEnableRecvByChn(bytes(self.channelName,encoding = "utf-8"),True)
         if resp == 0:
             return resp
         else:
@@ -65,8 +66,8 @@ class WizbusChannel:
     # 设置端口的过滤方式
     # 端口:pchnname:端口名字，filter:结构体
     # 返回值: successful:0 ,fail:见RespError.py
-    def setRecvFilter(self,chnname,filter):
-        resp = self.dll.wbSetRecvFilter(bytes(chnname,encoding = "utf-8"),byref(filter))
+    def setRecvFilter(self,filter):
+        resp = self.dll.wbSetRecvFilter(bytes(self.channelName,encoding = "utf-8"),byref(filter))
         if resp == 0:
             return resp
         else:
@@ -78,7 +79,7 @@ class WizbusChannel:
     # 获取端口的过滤方式
     # 参数:chnname:端口名
     # 返回值: successful:0 ,fail:见RespError.py
-    def getRecvFilter(self,chnname):
+    def getRecvFilter(self,chnname):#xxx
         filter = MessageFilter()
         resp  = self.dll.wbGetRecvFilter(bytes(chnname,encoding = "utf-8"),byref(filter))
         if resp == 0:
@@ -144,9 +145,8 @@ class WizbusChannel:
     #端口发送和接收消息
     #参数: chnname:端口名字,message:消息
     #返回值: successful:0 ,fail:见RespError.py
-    def sendMsg(self,chnname,message):
-        resp= self.dll.wbSendMsg(bytes(chnname,encoding = "utf-8"),
-                                   byref(message))
+    def sendMsg(self,message):
+        resp= self.dll.wbSendMsg(bytes(self.channelName,encoding = "utf-8"),byref(message))
         if resp == 0:
             return resp
 
@@ -159,11 +159,11 @@ class WizbusChannel:
     #接收消息
     #参数:chnname:端口,message:接收消息的数组,bufferlen:期望接收消息的个数，值为数组元素的个数,realReadNum:实际读到的数据的个数,maxWaitTime:最长等待时间，为0时读取10ms
     #返回值: successful:0 ,fail:见RespError.py
-    def recvMsg(self,chnname,maxWaitTime):
+    def recvMsg(self,maxWaitTime):
         message = RxDataMessage * 10
         array = message()
         bufferlen =bytes('', 'utf-8').zfill(10)
-        resp = self.dll.wbRecvMsg(bytes(chnname,encoding = "utf-8"),
+        resp = self.dll.wbRecvMsg(bytes(self.channelName,encoding = "utf-8"),
                                     array,
                                     c_char_p(bufferlen),
                                     c_uint32(maxWaitTime))

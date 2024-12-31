@@ -185,7 +185,6 @@ def OpenChn(chnname,maxBuffer:int):
         return respErrorName
 
 
-
 #关闭端口
 #参数:chnname:端口名
 #返回值:successful:0，fail:见RespError.py
