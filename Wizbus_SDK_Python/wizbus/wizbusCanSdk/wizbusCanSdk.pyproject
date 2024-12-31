@@ -3,6 +3,7 @@
         "../main.py",
         "../Wizbus.py",
         "WizbusCAN.py",
-        "../WizbusBasic.py"
+        "../WizbusBasic.py",
+        "../MyBasic.py"
     ]
 }
