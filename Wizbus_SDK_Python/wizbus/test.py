@@ -6,11 +6,11 @@ import ctypes
 import struct
 import time
 
-WizbusGlobal.setDllPath(".\dll\wizbus_lib.dll")
+WizbusGlobal.setDllPath(r".\dll\wizbus_lib.dll")
 print(WizbusGlobal.LibInit())
 channel = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,channel)
-print(channel)
+# print(channel)
 
 channel1=WizbusChannel("CAN1",1000)
 print(channel1.openChn())
@@ -30,7 +30,7 @@ filter.idList =int_p_obj
 filter.idLeng =2
 #4.在“CAN1”上设置filter结构体
 print(channel1.setRecvFilter(filter))
-# print(channel1.getRecvFilter("CAN1"))
+print(channel1.getRecvFilter("CAN1"))
 #设置发送的id和data的起始数值
 
 bytearray = [0x11, 0x22, 0x33, 0x44, 0x00, 0x66, 0x77, 0x88]

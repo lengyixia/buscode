@@ -40,6 +40,7 @@ class WizbusGlobal:
             ret = WizbusGlobal.dll.wbGetAvaliableCanChns(ctypes.c_char_p(channels), channel_length)
         else:
             ret = WizbusGlobal.dll.wbGetAvaliableLinChns(ctypes.c_char_p(channels), channel_length)
+        print(channels)
         # 尝试解码并处理可能的异常
         try:
             decoded_channels = channels.decode('utf-8').rstrip('\x00')
@@ -51,9 +52,9 @@ class WizbusGlobal:
         chns.extend(decoded_channels.split(','))
         return ret
     
-WizbusGlobal.setDllPath(r".\dll\wizbus_lib.dll")
-WizbusGlobal.LibInit()
-channel = []
-WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,channel)
-print(channel)
+# WizbusGlobal.setDllPath(r'.\dll\wizbus_lib.dll')
+# WizbusGlobal.LibInit()
+# channel = []
+# WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,channel)
+
 
