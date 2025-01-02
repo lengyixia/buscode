@@ -11,9 +11,9 @@ import struct
 from WizbusGlobal import WizbusGlobal
 
 class WizbusChannel:
-    def __init__(self,chnname,maxBuffer:int):
+    def __init__(self,channelName,maxBuffer:int):
         self.dll=WizbusGlobal.dll
-        self.channelName=chnname
+        self.channelName=channelName
         self.maxBuffer=maxBuffer
 
     def getChannelName(self):
@@ -46,7 +46,7 @@ class WizbusChannel:
             return respErrorName
 
     def open(self):
-        ret=self.openChn(self.channelName,self.maxBuffer)
+        ret=self.openChn()
         self.enableRecvByChn(self.channelName,True)
         return ret
 
