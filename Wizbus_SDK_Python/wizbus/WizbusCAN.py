@@ -113,8 +113,10 @@ class WizbusCAN(WizbusChannel):
             return resp
         else:
             returnResp = resp
+            print(returnResp)
             respErrorName = RespError.Error(resp).name
-            print("functionerrer:wbSetCanSamplePoint,renturn:%d" %returnResp, respErrorName)
+            print("functionerrer:wbSetCanSamplePoint,renturn:%d" %
+                  returnResp, respErrorName)
             return respErrorName
 
     # 发送CAN数据帧
