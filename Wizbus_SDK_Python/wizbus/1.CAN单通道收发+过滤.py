@@ -7,7 +7,7 @@ import time
 
 
 #1.导入dll，初始化库
-load_dll(r'.\wizbus_lib.dll')
+load_dll(r'.\dll\wizbus_lib.dll')
 LibInit()
 time.sleep(1)
 
@@ -34,10 +34,10 @@ filter.protocol = 0#can+canfd都过滤
 filter.idList =int_p_obj
 filter.idLeng =2
 #4.在“CAN1”上设置filter结构体
-SetCanRecvFilter("CAN1",filter)
+print(SetCanRecvFilter("CAN1",filter))
 
 
-GetCanRecvFilter("CAN1")
+print(GetCanRecvFilter("CAN1"))
 
 #设置发送的id和data的起始数值
 id = 0x01
