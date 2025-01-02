@@ -10,8 +10,8 @@ class WizbusGlobal:
     # 设置dll路径
     @staticmethod
     def setDllPath(path):
+        print('path',path)
         WizbusGlobal.dll = ctypes.CDLL(path)
-
     # 
     @staticmethod
     def LibInit():
@@ -40,21 +40,58 @@ class WizbusGlobal:
             ret = WizbusGlobal.dll.wbGetAvaliableCanChns(ctypes.c_char_p(channels), channel_length)
         else:
             ret = WizbusGlobal.dll.wbGetAvaliableLinChns(ctypes.c_char_p(channels), channel_length)
-        print(channels)
-        # 尝试解码并处理可能的异常
-        try:
-            decoded_channels = channels.decode('utf-8').rstrip('\x00')
-        except UnicodeDecodeError:
-            print("Error decoding channels as UTF-8")
-            decoded_channels = ""
-        # 将处理后的结果存储到 chns 列表中
-        chns.clear()
-        chns.extend(decoded_channels.split(','))
+        if ret == Error.SUCCESS.value:
+            # 尝试解码并处理可能的异常
+            try:
+                decoded_channels = channels.decode('utf-8').rstrip('\x00')
+            except UnicodeDecodeError:
+                print("Error decoding channels as UTF-8")
+                decoded_channels = ""
+            # 将处理后的结果存储到 chns 列表中
+            chns.clear()
+            chns.extend(decoded_channels.split(','))
+        return ret
+    @staticmethod
+    def getDeviceNames(deviceList):
+        length = 2048
+        deviceNames = b'0' * 2048
+        ret = WizbusGlobal.dll.wbGetDevNames(ctypes.c_char_p(deviceNames), length)
+        print ('ret', ret)
+        if ret == Error.SUCCESS.value:
+            # 尝试解码并处理可能的异常
+            try:
+                decoded_deviceNames = deviceNames.decode('utf-8').rstrip('\x00')
+            except UnicodeDecodeError:
+                print("Error decoding channels as UTF-8")
+                decoded_deviceNames = ""
+            # 将处理后的结果存储到 deviceList 列表中
+            deviceList.clear()
+            deviceList.extend(decoded_deviceNames.split(','))
+            
         return ret
     
-# WizbusGlobal.setDllPath(r'.\dll\wizbus_lib.dll')
-# WizbusGlobal.LibInit()
-# channel = []
-# WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,channel)
+    @staticmethod
+    def getDeviceName(devcieName, channel):
+        str = channel.getChannelName()
+        nm = bytes(str, 'utf-8')
+        length = 20
+        devName = b'0' * len
+        ret = WizbusGlobal.dll.wbGetDeviceNameByChn(ctypes.c_char_p(nm), ctypes.c_char_p(devName.encode('utf-8')), length)
+        if ret == Error.SUCCESS.value:
+            devcieName = devName.decode('utf-8')
+        
+        return ret
+    
+    @staticmethod
+    def rebootDevice(name):
+        nm = bytes(name, 'utf-8')
+        ret = WizbusGlobal.dll.wbRebootDevice(ctypes.c_char_p(nm))
+        return ret
+    
+    @staticmethod
+    def LibExit():
+        WizbusGlobal.dll.wbLibExit()
 
+
+    
 
