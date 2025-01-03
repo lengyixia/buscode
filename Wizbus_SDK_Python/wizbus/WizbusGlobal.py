@@ -1,4 +1,4 @@
-from RespError import *
+from RespResult import *
 from WizbusMessage import*
 import time
 
