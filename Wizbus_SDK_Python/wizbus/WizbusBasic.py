@@ -1,5 +1,7 @@
 import ctypes
 import enum
+import time
+
 
 class CANID(ctypes.Structure):
     _fields_ = [
@@ -226,3 +228,42 @@ class RESULT(enum.Enum):
 class ProtocolType(enum.Enum):
     CAN = 0,
     LIN = 1
+
+
+class WizbusGlobal:
+    def __init__(self):
+        pass
+    startIengineAsSevice = True
+    dll = ctypes.CDLL(r".\wizbus_lib.dll")
+    @staticmethod
+    def LibInit():
+        dllpath = (ctypes.c_char * 512)()
+        WizbusGlobal.dll.getDllPath(ctypes.cast(dllpath, ctypes.c_char_p))
+        dllpathstr = bytes(dllpath).decode('utf-8')
+        iEnginePath = dllpathstr + "\\iEngine_Pro.exe"
+        enginePath = iEnginePath.encode('utf-8')
+        ret = WizbusGlobal.dll.wbLibInitAndStartIengine(ctypes.c_char_p(enginePath),ctypes.c_bool(WizbusGlobal.startIengineAsSevice))
+        return ret
+    @staticmethod
+    def getLibVersion():
+        version = (ctypes.c_char * 128)()
+        resp = WizbusGlobal.dll.wbGetLibVersion(ctypes.cast(version, ctypes.c_char_p),128)
+        if resp == 0:
+            str = 'wizbus版本号：' + bytes(version).decode('utf-8')
+        return str
+    @staticmethod
+    def getAvaliableChannel(type,chs):
+        time.sleep(1)
+        len = 2048
+        chns = b'0' * 2048
+        if type == ProtocolType.CAN:
+            ret = WizbusGlobal.dll.wbGetAvaliableCanChns(ctypes.c_char_p(chns),ctypes.c_uint16(len))
+        else:
+            ret = WizbusGlobal.dll.wbGetAvaliableLinChns(ctypes.c_char_p(chns),ctypes.c_uint16(len))
+        if(ret == RESULT.SUCCESS):
+            chns = chns.split(b'\x00')[0]
+            chns = chns.decode('utf-8')
+            chns = chns.split(',')
+            chns = chns.rstrip('\x00')
+        return ret
+    

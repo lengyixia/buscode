@@ -9,6 +9,8 @@
 *.so.*
 #*.dll
 *.dylib
+*.pyc
+
 
 # Qt-es
 /.qmake.cache
@@ -22,6 +24,9 @@ ui_*.h
 Makefile*
 *-build-*
 build-*
+build*
+__pycache*
+
 
 # QtCreator
 *.autosave
