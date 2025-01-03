@@ -22,7 +22,7 @@ class WizbusGlobal:
         iEnginePath = dllpathstr + "\\iEngine_Pro.exe"
         enginePath = iEnginePath.encode('utf-8')
         ret = WizbusGlobal.dll.wbLibInitAndStartIengine(ctypes.c_char_p(enginePath),ctypes.c_bool(WizbusGlobal.startIengineAsSevice))
-        return Error(ret)
+        return RESULT(ret)
     # 获取dll的版本
     # 参数:无
     # 返回值1: int:successful:0，fail:见RespError.py
@@ -41,7 +41,7 @@ class WizbusGlobal:
         else:
             # 清空 libVersion 指向的内容
             ctypes.memset(libVersion, 0, 1)
-        return Error(resp)
+        return RESULT(resp)
     # 根据接口类型获取可用接口
     # 参数1:Protocol代表基于何种协议
     # 参数2:传入传出参数,list类型
@@ -60,7 +60,7 @@ class WizbusGlobal:
             ret = WizbusGlobal.dll.wbGetAvaliableCanChns(ctypes.c_char_p(channels), channel_length)
         else:
             ret = WizbusGlobal.dll.wbGetAvaliableLinChns(ctypes.c_char_p(channels), channel_length)
-        if ret == Error.SUCCESS.value:
+        if ret == RESULT.SUCCESS.value:
             # 尝试解码并处理可能的异常
             try:
                 decoded_channels = channels.decode('utf-8').rstrip('\x00')
@@ -70,7 +70,7 @@ class WizbusGlobal:
             # 将处理后的结果存储到 chns 列表中
             chns.clear()
             chns.extend(decoded_channels.split(','))
-        return Error(ret)
+        return RESULT(ret)
     # 获取当前在线的设备名称
     # 参数:传入传出参数,list类型
     # 返回值:int:successful:0，fail:见RespError.py
@@ -82,7 +82,7 @@ class WizbusGlobal:
         length = 2048
         deviceNames = b'0' * length
         ret = WizbusGlobal.dll.wbGetDevNames(ctypes.c_char_p(deviceNames), length)
-        if ret == Error.SUCCESS.value:
+        if ret == RESULT.SUCCESS.value:
             # 尝试解码并处理可能的异常
             try:
                 decoded_deviceNames = deviceNames.decode('utf-8').rstrip('\x00')
@@ -93,7 +93,7 @@ class WizbusGlobal:
             deviceList.clear()
             deviceList.extend(decoded_deviceNames.split(','))
             
-        return Error(ret)
+        return RESULT(ret)
     # 设备重启
     # 参数:str 设备名称
     # 返回值:int:successful:0，fail:见RespError.py
@@ -104,13 +104,13 @@ class WizbusGlobal:
         
         nm = bytes(name, 'utf-8')
         ret = WizbusGlobal.dll.wbRebootDevice(ctypes.c_char_p(nm))
-        return Error(ret)
+        return RESULT(ret)
     # 退出
     # 返回值:successful:0，fail:-1
     @staticmethod
     def LibExit():
         ret = WizbusGlobal.dll.wbLibExit()
-        return Error(ret)
+        return RESULT(ret)
 
 
     
