@@ -152,10 +152,10 @@ class WizbusDoCAN:
             #print(docandata,datalen)
             return resp
         else:
-            returnResp = resp
-            respErrorName = RespError.Error(resp).name
-            print("functionerrer:wbSendDoCanData,renturn:%d" % returnResp, respErrorName)
-            return respErrorName
+            # returnResp = resp
+            #  respErrorName = RespError.Error(resp).name
+            # print("functionerrer:wbSendDoCanData,renturn:%d" % returnResp, respErrorName)
+            return resp
         
     # isotp接收请求
     # 参数：chnname:端口名,requestdata:请求数据,requestLen:请求长度,maxWaitTime:最长等待时间

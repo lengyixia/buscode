@@ -89,12 +89,13 @@ class WizbusCAN(WizbusChannel):
             return respErrorName
 
     # 按速率获取当前采样点列表。
-    # 参数：chnname：通道名称，rate:速率，sampleList：采样点列表。sampleListLen：采样点列表长度,isDataField:指示符，是否设置了仲裁参数或数据字段参数（CANFD）
+    # 参数：chnname：通道名称，rate:波特率，sampleList：采样点列表。sampleListLen：采样点列表长度,isDataField:指示符，是否设置了仲裁参数或数据字段参数（CANFD）
     # 返回值:successful:0 ,fail:见RespError.py
-    def getCanSamplePointList(self, rate, isDataField):
+    # sampleList从参数传入
+    def getCanSamplePointList(self, baudrate, isDataField):
         sampleList = SamplePoint()
         sampleListLen = bytes('', 'utf-8').zfill(1)
-        resp = self.dll.wbGetCanSamplePointList(bytes(self.channelName, encoding="utf-8"),c_uint64(rate), byref(sampleList), c_char_p(sampleListLen),c_uint8(isDataField))
+        resp = self.dll.wbGetCanSamplePointList(bytes(self.channelName, encoding="utf-8"),c_uint64(baudrate), byref(sampleList), c_char_p(sampleListLen),c_uint8(isDataField))
         if resp == 0:
             print(sampleListLen, sampleList)
             return sampleListLen, sampleList
@@ -122,9 +123,10 @@ class WizbusCAN(WizbusChannel):
     # 发送CAN数据帧
     # 参数:chnname:端口,id:can消息Id,data:data,dataLen:数据长度,useCanFd:是否使用canFd 0x80,0xc0
     # 返回值:successful:0,fail:见RespError.py
+    # 参考C#
     def sendCanDataMsg(self, id, data):
         datalen = len(data)
-        resp = self.dll.wbSendCanDataMsg(bytes(self.channelName, encoding="utf-8"), c_uint32(id),c_char_p(data),c_uint8(datalen),c_uint8(0xc0))
+        resp = self.dll.wbSendCanDataMsg(bytes(self.channelName, encoding="utf-8"), c_uint32(id),c_char_p(data),c_uint8(datalen),c_uint8(0xc0))#现在只能发CANFD，改
         if resp == 0:
             return resp
         else:

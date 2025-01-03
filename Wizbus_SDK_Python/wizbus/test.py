@@ -1,4 +1,4 @@
-from WizbusCAN import *
+from WizbusDoCAN import *
 from WizbusGlobal import *
 # from WizbusMessage import *
 import binascii
@@ -18,44 +18,34 @@ print(can1.enableRecvByChn())
 print("setCanBaudrate")
 print(can1.setCanBaudrate(800000))
 
-print("setCanfdOption")
-print(can1.setCanfdOption(True,True))
-
-print("setCanDataBaudrate")
-print(can1.setCanDataBaudrate(800000))
-
-print("setCanTxQueueType")
-print(can1.setCanTxQueueType(0x01))
-
-print("setCanWorkMode")
-print(can1.setCanWorkMode(0x01))
-
-print("setCanTxQueueType")
-print(can1.setCanTxQueueType(0x01))
-
-print("enableCanResistor")
-print(can1.enableCanResistor(True))
-
-print("getCanSamplePointList")
-rate=c_uint64()
-rate=800000
-print(can1.getCanSamplePointList(rate,True))
-
-print("setCanSamplePoint")
-sample = SamplePoint()
-sample.baudrate = 5000
-sample.sample = 3.1
-sample.pro_seg = 0
-sample.phase_seg1 = 0
-sample.phase_seg2 = 0
-sample.preDivider = 0
-sample.rJumpwidth = 0
-# print(can1.setCanSamplePoint(sample,0,0))
-print("sendCanDataMsg")
-print(can1.sendCanDataMsg(0x12, b'\x11\x22\x22\x22\x22\x22\x22\x22'))
-
-print("recvCanMsg")
-print(can1.recvCanMsg(1000))
-
+doCan1=WizbusDoCAN(can1,False)
+print("setUseBrsDiagnostic")
+doCan1.setUseBrsDiagnostic(False)
+print("enableDoCanByChn")
+doCan1.enableDoCanByChn(True)
+print("enableDoCanCanfd")
+doCan1.enableDoCanCanfd(False,16)
+print("setDoCanIds")
+doCan1.setDoCanIds(0x01,0x02)
+print("setDoCanReqExtId")
+doCan1.setDoCanReqExtId(0x03)
+print("setDoCanReqPaddingData")
+doCan1.setDoCanReqPaddingData(0xFF,True)
+print("setDoCanRespExtId")
+doCan1.setDoCanRespExtId(0xFF,True)
+print("setDoCanFlowControlSTmin")
+doCan1.setDoCanFlowControlSTmin(100)
+print("setDoCanFlowControlBlockSize")
+doCan1.setDoCanFlowControlBlockSize(0)
+print("setDoCanFlowControlPaddingData")
+doCan1.setDoCanFlowControlPaddingData(0xff,True)
+print("sendDoCanData")
+data=bytes([0x11,0x01])
+doCan1.sendDoCanData(data,0x00)
+print("recvDoCanData")
+doCan1.recvDoCanData(3000)
+print("clearDoCanConfig")
+doCan1.clearDoCanConfig()
+print("closeChn")
 print(can1.closeChn())
 print(WizbusGlobal.LibExit())

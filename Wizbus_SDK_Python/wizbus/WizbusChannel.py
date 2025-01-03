@@ -22,7 +22,7 @@ class WizbusChannel:
     #打开端口
     #参数:chnname:端口名，queueSize:缓冲区大小
     #返回值:successful:0，fail:见RespError.py
-    def openChn(self):
+    def __openChn(self):
         resp = self.dll.wbOpenChn(bytes(self.channelName,encoding ="utf-8" ),c_uint16(self.maxBuffer))
         if resp == 0:
             return resp
@@ -46,7 +46,7 @@ class WizbusChannel:
             return respErrorName
 
     def open(self):
-        ret=self.openChn()
+        ret=self.__openChn()
         self.enableRecvByChn(self.channelName,True)
         return ret
 
@@ -66,7 +66,7 @@ class WizbusChannel:
     # 设置端口的过滤方式
     # 端口:pchnname:端口名字，filter:结构体
     # 返回值: successful:0 ,fail:见RespError.py
-    def setRecvFilter(self,filter):
+    def setRecvFilter(self,filter:MessageFilter):
         resp = self.dll.wbSetRecvFilter(bytes(self.channelName,encoding = "utf-8"),byref(filter))
         if resp == 0:
             return resp
@@ -101,7 +101,7 @@ class WizbusChannel:
           respErrorName = RespError.Error(resp).name
           print("functionerrer:wbClearRecvQueue,renturn:%d" % returnResp, respErrorName)
           return respErrorName
-    def getMsgNumberInRxQueue(self,number:POINTER(c_uint32)):
+    def getMsgNumberInRxQueue(self,number:POINTER):
             resp = self.dll.wbGetMsgNumInRecvQueue(bytes(self.channelName,encoding = "utf-8"),number)
             if resp == 0:
                 return resp
@@ -127,7 +127,7 @@ class WizbusChannel:
     #接收消息
     #参数:chnname:端口,message:接收消息的数组,bufferlen:期望接收消息的个数，值为数组元素的个数,realReadNum:实际读到的数据的个数,maxWaitTime:最长等待时间，为0时读取10ms
     #返回值: successful:0 ,fail:见RespError.py
-    def recvMsg(self,maxWaitTime):
+    def recvMsg(self,maxWaitTime):#接收值从参数传出
      message = RxDataMessage * 10
      array = message()
      bufferlen =bytes('', 'utf-8').zfill(10)
@@ -183,6 +183,7 @@ class WizbusChannel:
     #设定/修改周期性消息
     #参数：chnname：设备号，msg：消息，index：索引，cycle：消息周期，delay：消息延迟
     #返回值:successful:0 ,fail:见RespError.py
+    # 注意参数顺序
     def setCycleMsgInHw(self,index,cycle,delay,msg):
      resp = self.dll.wbSetCycleMsgInHw(bytes(self.channelName,encoding = "utf-8"),
                                     c_uint16(index), c_uint16(cycle),
@@ -199,6 +200,7 @@ class WizbusChannel:
     #保存下位机周期性消息
     #参数：chnname：设备号,enable:使能，index：索引
     #返回值:successful:0 ,fail:见RespError.py
+    # 注意enable和index顺序
     def enableCycleMsgInHw(self,enable,index):
      resp = self.dll.wbEnableCycleMsgInHw(bytes(self.channelName,encoding = "utf-8"),
                                        c_uint8(enable),
