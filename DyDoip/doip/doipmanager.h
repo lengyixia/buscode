@@ -3,6 +3,9 @@
 #include <map>
 #include "DyDoip_global.h"
 #include "prot_iso13400.h"
+#include <mutex>
+#include <map>
+
 
 class DoipManager
 {
@@ -13,19 +16,23 @@ public:
 
     PCliet getClient(Instance ins){return DoipInstanceMap[ins];}
 
-    Instance creatDoipIns(bool isIpv6);
+    Instance creatDoipIns();
     void destroyInstance(Instance ins);
-
     //not used
     void requestVehicleIdInBroadCast(bool inIpv6Interface,int port=13400);
-
-
     int  requestVehicleIdInUniqueAddr(char* addr,int port=13400);
     int  getVehicleInfo(VehicleInfo* info,int number,int* realNumber);
+
+    void setVehicleCallback(uint64_t,VehicleInfoCallbakObj obj);
+
+    int setTartgetECUForDgn(Instance ins, const char* VIN);
+
 private:
     std::map<Instance,PCliet> DoipInstanceMap;
     void buildUdpSocket();
     void destructUDPSocket();
+    void reBuildUdpIpv4();
+    void reBuildUdpIpv6();
     ByteArray udpRecvBuffer;
     string ipv6broadecastip="ff02::1";
     int writeUdpData(bool isIpv6,const ByteArray& data,sockaddr* addr,int addrLen);
@@ -41,6 +48,9 @@ private:
     bool recvEnable=true;
     char remoteIp[INET_ADDRSTRLEN];
     int remotePort;
+
+    std::mutex socketMutex;
+    std::map<uint64_t /*Thread id or window id*/,VehicleInfoCallbakObj> callbackMap;
 };
 
 typedef std::shared_ptr<DoipManager> PDoipMng;

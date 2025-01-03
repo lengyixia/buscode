@@ -7,9 +7,10 @@
 #include <sstream>
 #include <iomanip>
 #include "log.h"
+#include <iostream>
 
 
-DoIPClient::DoIPClient(bool isIpv6):m_isIpv6(isIpv6)
+DoIPClient::DoIPClient()
 {
     tcpRecvBuffer.resize(4096);
     ReadDataThread=std::thread(&DoIPClient::recvData,this);
@@ -38,7 +39,7 @@ void DoIPClient::destructTCPSocket()
 
 bool DoIPClient::buildTcpSocket()
 {
-    if(m_isIpv6)
+    if(ipType==IpIsV6)
     {
         if (m_tcpSocket == INVALID_SOCKET) {
             m_tcpSocket = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
@@ -84,7 +85,7 @@ bool DoIPClient::buildTcpSocket()
 //        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPCNT, (void *)&keepcount , sizeof(keepcount ));
         return connectToDevice(reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr),isBlockConnect);
     }
-    else
+    else if(ipType=IpIsV4)
     {
         std::cout<<"build v4 socket"<<endl;
 
@@ -133,6 +134,8 @@ bool DoIPClient::buildTcpSocket()
 //        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPCNT, (void *)&keepcount , sizeof(keepcount ));
         return connectToDevice(reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr),isBlockConnect);
     }
+
+    return false;
 }
 
 void DoIPClient::recvData()
@@ -179,20 +182,22 @@ void DoIPClient::recvData()
                                 isTcpConnect=false;
                                 isDiagnosticReady=false;
                             }
-                        else
-                        {
-                            cout<<"read fail err:"<<WSAGetLastError()<<endl;
-                            if(errno!=EINTR)
+                            else
                             {
-                                closesocket(m_tcpSocket);
-                                m_tcpSocket=INVALID_SOCKET;
-                                isTcpConnect=false;
-                                isDiagnosticReady=false;
+                                cout<<"read fail err:"<<WSAGetLastError()<<endl;
+                                if(errno!=EINTR)
+                                {
+                                    closesocket(m_tcpSocket);
+                                    m_tcpSocket=INVALID_SOCKET;
+                                    isTcpConnect=false;
+                                    isDiagnosticReady=false;
+                                }
                             }
-                        }
                     }
                 }
         }
+        else
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 }
 
@@ -203,13 +208,17 @@ void DoIPClient::setUserConnectInfo(bool enable, char *ip, int port)
     m_UseUserIp=enable;
     m_remoteIp=string(ip);
     m_remotePort=port;
+    ipType=DOIPAdu::validIPAddress(m_remoteIp);
 
     SPDLOG_DEBUG("enable = {},ip={},port={}", enable,m_remoteIp,port);
 }
 
-void DoIPClient::setIpVersionV6(bool b)
+void DoIPClient::setTargetECUAddr(const string &addr, int port)
 {
-    m_isIpv6=b;
+    m_UseUserIp=false;
+    detectRemoteIp=addr;
+    detectRemotePort=port;
+    ipType=DOIPAdu::validIPAddress(detectRemoteIp);
 }
 
 void DoIPClient::setSrcIpUsed(bool enable, const char *ip, int port)

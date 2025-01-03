@@ -88,7 +88,7 @@ struct DyDoipSetting{
     bool isIpv4=true;
     QString directIpv4="0.0.0.0";
     QString directIpv6="0";
-    int directPort=0;
+    int directPort=13400;
     bool isDirectConnect=false;
     int activeType=0x00;
 
@@ -324,6 +324,9 @@ private slots:
 
     void on_targetAddess_editingFinished();
 
+    void updateVehicleInfo(tagVehicleInfo info);
+
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -351,10 +354,9 @@ private:
 
     void * pSendSeedBuffer=nullptr;
     HANDLE seedMap=nullptr;
-    Instance ins;
+    Instance doipInstance;
 
     void updateReqIpAddress();
-    void directTcpConnectInfo();
     void updateVehicleInfo();
     void initCmbActiveType();
     void initCmbIpv6Multi();
@@ -372,6 +374,9 @@ private:
     bool isDirectConnect;
     bool isIpv4;
     QTimer timer;
+
+    void vehicleInfoCb(const tagVehicleInfo *info);
+    static int windowNumbers;
 
 
 };

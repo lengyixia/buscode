@@ -20,6 +20,7 @@ enum DoipAckType{
     WriteDataFail = -4,
     RoutingActiveFail=-5,
     BuildSocketError=-6,
+    VehicleNotFounde=-7,
     InstanceInvalid = -100
 
 };
@@ -54,6 +55,12 @@ typedef struct tagVehicleInfo{
     int srcAddress;
 
 }VehicleInfo;
+
+typedef void (*foundVehicleCallback)(const VehicleInfo*);
+
+#include <functional>
+
+typedef std::function<void(const tagVehicleInfo* info)> VehicleInfoCallbakObj;
 
 typedef unsigned char UINT8;
 typedef unsigned int UINT32;

@@ -50,7 +50,7 @@
 #include <QEventLoop>
 
 std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
-
+int DiagnoseWindow::windowNumbers=0;
 template<typename T>
 ServiceBase* makeServiceWidget(ModelItem* item,QWidget* parent)
 {
@@ -63,10 +63,18 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     , ui(new Ui::DiagnoseWindow),
       canNum(canm),linNum(linm)
 {
+
+    qRegisterMetaType<tagVehicleInfo>("tagVehicleInfo");
     ui->setupUi(this);
     update();
-    qDebug()<<"aaaaaaaa";
     doIpInit();
+
+    createDoipInstance(&doipInstance);
+    windowNumbers++;
+    auto funciton=std::bind(&DiagnoseWindow::vehicleInfoCb,this,std::placeholders::_1);
+    auto id=winId();
+    setFoundVehicleCallbackObj(id,funciton);
+
     ui->rootSstackWidget->setCurrentIndex(0);
     ui->settingTabWidget->setCurrentIndex(0);
     setWindowTitle(titile);
@@ -305,6 +313,13 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->setupUi(this);
     update();
     doIpInit();
+
+    createDoipInstance(&doipInstance);
+    windowNumbers++;
+    auto funciton=std::bind(&DiagnoseWindow::vehicleInfoCb,this,std::placeholders::_1);
+    auto id=winId();
+    setFoundVehicleCallbackObj(id,funciton);
+
     ui->settingTabWidget->setCurrentIndex(0);
     setWindowTitle(config->getName());
     windowName=config->getName();
@@ -500,7 +515,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
 
     //初始化组播ipv4地址
     udpWorkAddress_multi=dydoipSetting.multiIp.split('.');
-    if(udpWorkAddress.size()==4)
+    if(udpWorkAddress_multi.size()==4)
     {
 
         ui->cb_multicastip1->setCurrentIndex(udpWorkAddress_multi[0].toInt()-224);
@@ -588,10 +603,19 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->lineEdit->setText(QString::number(dydoipSetting.directPort));
     ui->cb_activeType->setCurrentIndex(dydoipSetting.activeType);
     //初始化udpIpv6
-    muliIpv6=dydoipSetting.multiIpv6.split("::");
-    ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);
     ui->lineEditSingleCastIpv6->setText(dydoipSetting.unicastIpv6);
+    muliIpv6=dydoipSetting.multiIpv6.split("::");
+    if(muliIpv6.size()>=2){
+    ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);   
     ui->lineEditIpv6MultiCast2->setText(muliIpv6[1]);
+    }
+    else
+    {
+        ui->cb_Ipv6Multi->setCurrentText("ff00");
+        ui->lineEditIpv6MultiCast2->setText("0");
+        dydoipSetting.multiIpv6.clear();
+        dydoipSetting.multiIpv6.append("ff00::0");
+    }
 
     if(dydoipSetting.enaVecInfo)
     {
@@ -640,8 +664,11 @@ DiagnoseWindow::~DiagnoseWindow()
         UnmapViewOfFile(pSendSeedBuffer);
         CloseHandle(seedMap);
     }
-    destroyDoipInstance(ins);
-    dopIpExit();
+    auto id=winId();
+    setFoundVehicleCallbackObj(id,nullptr);
+    destroyDoipInstance(doipInstance);
+    if(--windowNumbers ==0)
+        dopIpExit();
     delete ui;
 }
 
@@ -728,8 +755,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         break;
     case 2: //DOIP
     {
-
-        sendKeepAliveResponse(ins);
+        sendKeepAliveResponse(doipInstance);
         return ;
     }
     }
@@ -843,46 +869,26 @@ void DiagnoseWindow::on_applySettings_clicked()
         break;
     case 2: //DOIP
     {
-        destroyDoipInstance(ins);
         if(dydoipSetting.isDirectConnect)
         {
             if(dydoipSetting.isIpv4)
             {
-                createDoipInstance(false,&ins);
-                setConnectTcpType(ins,false);
-                setConnectECUDirectly(ins,true,dydoipSetting.directIpv4.toLatin1().data(),dydoipSetting.directPort);
+                setConnectTcpType(doipInstance,false);
+                setConnectECUDirectly(doipInstance,true,dydoipSetting.directIpv4.toLatin1().data(),dydoipSetting.directPort);
             }
             else
             {
-                createDoipInstance(true,&ins);
-                setConnectTcpType(ins,false);
-                setConnectECUDirectly(ins,true,dydoipSetting.directIpv6.toLatin1().data(),dydoipSetting.directPort);
+                setConnectTcpType(doipInstance,false);
+                setConnectECUDirectly(doipInstance,true,dydoipSetting.directIpv6.toLatin1().data(),dydoipSetting.directPort);
             }
         }
         else
         {
-            VehicleInfo vecInfo=activeVehicleInfoMap[ui->cb_VehicleInfo->currentText().toLatin1()];
-            IpVersion ipType=checkIpv4(vecInfo.ecuIpAddr);
-            if(ipType==IPv4)
-            {
-                createDoipInstance(false,&ins);
-                setConnectTcpType(ins,false);
-                setConnectECUDirectly(ins,true,vecInfo.ecuIpAddr,vecInfo.ecuPort);
-            }
-            else if(ipType==IPv6)
-            {
-                createDoipInstance(true,&ins);
-                setConnectTcpType(ins,false);
-                setConnectECUDirectly(ins,true,vecInfo.ecuIpAddr,vecInfo.ecuPort);
-            }
-            else
-            {
-                qDebug()<<__LINE__<<"IPTYPE_UNKNOW";
-                return;
-            }
+            setECUForDiagnostic(doipInstance,ui->cb_VehicleInfo->currentText().toLatin1());
+            setConnectTcpType(doipInstance,false);
         }
-        setRoatingActiveType(ins,dydoipSetting.activeType);
-        setDoipAddress(ins,dydoipSetting.sourceAddress.toUInt(nullptr,16),dydoipSetting.targetAddress.toUInt(nullptr,16));
+        setRoatingActiveType(doipInstance,dydoipSetting.activeType);
+        setDoipAddress(doipInstance,dydoipSetting.sourceAddress.toUInt(nullptr,16),dydoipSetting.targetAddress.toUInt(nullptr,16));
     }
     }
 }
@@ -1197,7 +1203,7 @@ bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
 
 Instance DiagnoseWindow::getInstance() const
 {
-    return ins;
+    return doipInstance;
 }
 
 void DiagnoseWindow::on_linp2time_textChanged(const QString &arg1)
@@ -1449,14 +1455,6 @@ void DiagnoseWindow::updateReqIpAddress()
     qDebug()<<"dydoipSetting.unicastIp"<<dydoipSetting.unicastIp;
 }
 
-void DiagnoseWindow::directTcpConnectInfo()
-{
-    QString ipv4Addr=tcpDirectAddressIpv4.join("");
-    if(!ipv4Addr.isEmpty())
-        setConnectECUDirectly(ins,true,ipv4Addr.toLatin1().data(),tcpDirectPort);
-    else
-        setConnectECUDirectly(ins,true,ipv4Addr.toLatin1().data());
-}
 
 void DiagnoseWindow::updateVehicleInfo()
 {
@@ -1526,6 +1524,11 @@ IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
     } else {
         return Invalid;
     }
+}
+
+void DiagnoseWindow::vehicleInfoCb(const tagVehicleInfo *info)
+{
+    QMetaObject::invokeMethod(this,"updateVehicleInfo",Q_ARG(tagVehicleInfo,*info));
 }
 
 void DiagnoseWindow::stopGrpService()
@@ -1965,4 +1968,12 @@ void DiagnoseWindow::on_targetAddess_editingFinished()
     {
         dydoipSetting.targetAddress=ui->targetAddess->text();
     }
+}
+
+void DiagnoseWindow::updateVehicleInfo(tagVehicleInfo info)
+{
+    if(activeVehicleInfoMap.contains(info.VIN))
+        return;
+    activeVehicleInfoMap.insert(info.VIN,info);
+    ui->cb_VehicleInfo->addItem(info.VIN);
 }

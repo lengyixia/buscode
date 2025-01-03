@@ -59,7 +59,6 @@ typedef struct
 
 struct VehicleParamiter
 {
-    string vehicleName;
     ByteArray m_VIN;
     ByteArray m_EID;
     ByteArray m_GID;
@@ -77,7 +76,7 @@ struct VehicleParamiter
 class DoIPClient
 {
 public:
-    explicit DoIPClient(bool isIpv6=false);
+    explicit DoIPClient();
     ~DoIPClient();
 
     void setSourceAddress(UINT16 sa);
@@ -86,7 +85,7 @@ public:
     UINT16 getTargetAddress() const;
 
     void setUserConnectInfo(bool enable,char* ip,int port);
-    void setIpVersionV6(bool b);
+    void setTargetECUAddr(const string& addr,int port);
     void setConnectTcpType(bool isBlock){isBlockConnect=isBlock;}
     void setSrcIpUsed(bool enable, const char *ip, int port);
     int sendTcpData(const ByteArray &data);
@@ -131,16 +130,14 @@ private:
     string m_remoteIp;
     UINT16 m_remotePort=DOIP_PORT_TCP_DATA;
 
-    string detectRemoteIp; //自动监测到的ip
-    UINT16 detectRemotePort;//自动监测到的port
+
 
     bool isTcpConnect=false;
     bool isDiagnosticReady=false; //当建立tcp连接并进行路由激活后为真
 
     ByteArray tcpRecvBuffer;
-    bool m_isIpv6=false;
 
-
+    IpAddressType ipType=Neither;
     condition_variable waitResponseCv;
 
     UdsState state;
@@ -152,9 +149,12 @@ private:
     bool isBlockConnect=true;
 
     //是否指定源地址和端口
-    bool ifUseUserSrcAddress=true;
+    bool ifUseUserSrcAddress=false;
     string userSrcAddress="FD53:7CB8:383:4::107";
     int userPort=0xECA7;
+
+    string detectRemoteIp; //自动监测到的ip
+    UINT16 detectRemotePort;//自动监测到的port
 
     bool connectToDevice(SOCKADDR *serverAddr, size_t addrSize, bool blockConnect);
     mutex diagnoseMutex;
