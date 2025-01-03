@@ -53,6 +53,7 @@
     <Compile Include="WizbusBasic.cs" />
     <Compile Include="WizbusDoCAN.cs" />
     <Compile Include="WizbusDoLIN.cs" />
+    <Compile Include="WizbusFlexray.cs" />
     <Compile Include="WizbusLIN.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -174,7 +174,8 @@ namespace WizbusBasic
     enum ProtocolType
     {
         CAN,
-        LIN
+        LIN,
+        FLEXRAY
     }
 
 
@@ -299,30 +300,10 @@ namespace WizbusBasic
             return ret;
         }
 
-        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
-        unsafe extern static int wbGetDeviceNameByChn(byte* chnName,byte* devName, short len);
-
-        //Get the device name which the channel belongs to.
-        unsafe public static RESULT getDeviceName(ref string devcieName,ref WizbusChannel channel)
-        {
-            string str = channel.getChannelName();
-            byte[] nm = Encoding.UTF8.GetBytes(str);
-            short len = 20;
-            byte[] devName = new byte[len];
-            RESULT ret;
-            fixed (byte* pCSArray = &nm[0],pdev=&devName[0])
-            {
-                ret = (RESULT)wbGetDeviceNameByChn(pCSArray, pdev, len);
-            }
-            if (ret == RESULT.SUCCESS)
-            {
-                devcieName = System.Text.Encoding.UTF8.GetString(devName);
-            }
-            return ret;
-        }
+      
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
-        unsafe extern static int wbRebootDevice(byte* chnName);
+        unsafe extern static int wbRebootDevice(byte* devName);
 
         //Reboot the device by device name.
         unsafe public static RESULT rebootDevice(ref string name)
@@ -412,6 +393,27 @@ namespace WizbusBasic
             fixed (byte* pCSArray = &nm[0])
             {
                 ret = (RESULT)wbEnableRecvByChn(pCSArray, enable);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetDeviceNameByChn(byte* chnName, byte* devName, short len);
+
+        //Get the device name which the channel belongs to.
+        unsafe public  RESULT getDeviceName(ref string devcieName)
+        {
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            short len = 20;
+            byte[] devName = new byte[len];
+            RESULT ret;
+            fixed (byte* pCSArray = &nm[0], pdev = &devName[0])
+            {
+                ret = (RESULT)wbGetDeviceNameByChn(pCSArray, pdev, len);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+                devcieName = System.Text.Encoding.UTF8.GetString(devName);
             }
             return ret;
         }
