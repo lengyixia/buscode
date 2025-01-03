@@ -7,4 +7,5 @@ channel = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,channel)
 print(WizbusGlobal.getLibVersion)
 
-if(len(channel)>0)
+if len(channel)>0:
+    curChannel=channel[0]

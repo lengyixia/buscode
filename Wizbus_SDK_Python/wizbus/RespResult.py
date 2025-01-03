@@ -1,7 +1,7 @@
 from ctypes import *
 from enum import Enum
 
-class Error(Enum):
+class RESULT(Enum):
     SUCCESS                                  =   0              #没有错误，返回值成功
     NO_PORT_FOUND                            =  -1              #打开（或操作）端口时，端口和协议不匹配
     PORT_NOT_OPEN                            =  -2              #端口未打开
