@@ -406,7 +406,10 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         dydoipSetting.multiIp=item->getAttriMap().value("multiIp").toString();
         dydoipSetting.broadcastIp=item->getAttriMap().value("broadcastIp").toString();
         dydoipSetting.unicastIpv6=item->getAttriMap().value("unicastIpv6").toString();
-        dydoipSetting.muliIpv6=item->getAttriMap().value("muliIpv6").toStringList();
+        dydoipSetting.muliIpv6.clear();
+        QString muliIpv6_1 = item->getAttriMap().value("muliIpv6_1").toString();
+        QString muliIpv6_2 = item->getAttriMap().value("muliIpv6_2").toString();
+        dydoipSetting.muliIpv6<<muliIpv6_1<<muliIpv6_2;
         if(item->getAttriMap().value("isfindVecIpv4").isNull())
             dydoipSetting.isfindVecIpv4=true;
         else
