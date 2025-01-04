@@ -1550,31 +1550,6 @@ void DiagnoseWindow::initCmbIpv6Multi()
     ui->cb_Ipv6Multi->blockSignals(false);
 }
 
-bool DiagnoseWindow::checkV4(QString s){
-    int k=0;        //记录每个segment起始位置
-    int pCnt=0;     //记录'.'的个数
-    s.push_back('.');   //方便atoi使用
-    for(int i=0; i<s.size(); ++i){
-        if(s[i] == '.'){
-            s[i] = '\0';    //方便atoi使用
-            if( s[k]=='\0'                                //连续..或第一个为.的情况
-                || (s[k]=='0' && (s + k).length()>1)         //以0开头的情况
-                || !(atoi((s + k).toLatin1().constData())<=255 && (atoi((s + k).toLatin1().constData())>=0))) //不符合区间范围
-            {
-                return false;
-            }
-            k = i+1;
-            ++pCnt;
-        } else if(!(s[i]>='0' && s[i]<='9')) {            //包含非 0-9或'.' 的情况
-            return false;
-        }
-    }
-
-    if(pCnt != 3+1) return false;     //'.'不是3段,最后一个1是自己加的
-
-    return true;
-}
-
 bool DiagnoseWindow::checkV6(QString s){
     auto sz=s.size();
     if(sz<2)
@@ -1584,9 +1559,10 @@ bool DiagnoseWindow::checkV6(QString s){
     int ch_cnt = 0;
     bool hasDouble=false;
     int numberof=0;
+    int segmengOfNumber=0; //字符段出现的次数
     for(size_t i=0; i<sz; ++i){
         if(s.at(i)==':'){
-            if(ch_cnt>4) return false;
+            if(ch_cnt>4) return false; //连续出现5个非冒号字符
             else
                 if(ch_cnt>0) //数字后面的第一个冒号
                 {
@@ -1617,14 +1593,43 @@ bool DiagnoseWindow::checkV6(QString s){
         else
         {
             if(0==ch_cnt)
+            {
+                segmengOfNumber++;
                 numberof++;
+            }
             ch_cnt++;
         }
     }
 
-    if(ch_cnt==8||hasDouble)
+    //字符段出现8次或者出现了双冒号
+    if(segmengOfNumber==8||hasDouble)
         return true;
     return false;
+}
+
+bool DiagnoseWindow::checkV4(QString s){
+    int k=0;        //记录每个segment起始位置
+    int pCnt=0;     //记录'.'的个数
+    s.push_back('.');   //方便atoi使用
+    for(int i=0; i<s.size(); ++i){
+        if(s[i] == '.'){
+            s[i] = '\0';    //方便atoi使用
+            if( s[k]=='\0'                                //连续..或第一个为.的情况
+                || (s[k]=='0' && ((s+k).length())>1)         //以0开头的情况
+                || !(atoi((s+k).toLatin1().constData())<=255 && atoi((s+k).toLatin1().constData())>=0)) //不符合区间范围
+            {
+                return false;
+            }
+            k = i+1;
+            ++pCnt;
+        } else if(!(s[i]>='0' && s[i]<='9')) {            //包含非 0-9或'.' 的情况
+            return false;
+        }
+    }
+
+    if(pCnt != 3+1) return false;     //'.'不是3段,最后一个1是自己加的
+
+    return true;
 }
 IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
 {
