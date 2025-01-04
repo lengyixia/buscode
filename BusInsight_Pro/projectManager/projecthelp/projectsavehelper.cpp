@@ -761,7 +761,7 @@ void ProjectSaveHelper::saveDiagnoseWindow()
         child->setAttribute("multiIp",wind->dydoipSetting.multiIp);
         child->setAttribute("broadcastIp",wind->dydoipSetting.broadcastIp);
         child->setAttribute("unicastIpv6",wind->dydoipSetting.unicastIpv6);
-        child->setAttribute("multiIpv6",wind->dydoipSetting.multiIpv6);
+        child->setAttribute("muliIpv6",wind->dydoipSetting.muliIpv6);
         child->setAttribute("isfindVecIpv4",wind->dydoipSetting.isfindVecIpv4);
         child->setAttribute("activeType",wind->dydoipSetting.activeType);
         child->setAttribute("enaVecInfo",wind->dydoipSetting.enaVecInfo);
