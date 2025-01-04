@@ -125,9 +125,9 @@ void doIpSetLogLevel(int level)
     return;
 }
 
-void createDoipInstance(bool ipv6, Instance * ins)
+void createDoipInstance(Instance * ins)
 {
-  *ins=doipManager->creatDoipIns(ipv6);
+  *ins=doipManager->creatDoipIns();
 }
 
 
@@ -188,4 +188,23 @@ int sendKeepAliveResponse(Instance ins)
         return InstanceInvalid;
     return client->sendKeepCheckResponse();
 
+}
+
+int setFoundVehicleCallback(uint64_t id,foundVehicleCallback cb)
+{
+    if(!cb)
+        doipManager->setVehicleCallback(id,nullptr);
+
+    auto func=std::bind(cb,std::placeholders::_1);
+    doipManager->setVehicleCallback(id,func);
+}
+
+int setFoundVehicleCallbackObj(uint64_t id,VehicleInfoCallbakObj cb)
+{
+  doipManager->setVehicleCallback(id,cb);
+}
+
+int setECUForDiagnostic(Instance ins, const char *VIN)
+{
+    return doipManager->setTartgetECUForDgn(ins,VIN);
 }

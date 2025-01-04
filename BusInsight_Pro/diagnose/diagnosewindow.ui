@@ -25,8 +25,8 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QGridLayout" name="gridLayout">
-   <item row="0" column="0">
+  <layout class="QVBoxLayout" name="verticalLayout_17">
+   <item>
     <widget class="QTabWidget" name="rootSstackWidget">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
@@ -630,17 +630,11 @@
                  </layout>
                 </widget>
                 <widget class="QWidget" name="page_8">
-                 <layout class="QVBoxLayout" name="verticalLayout_17">
+                 <layout class="QVBoxLayout" name="verticalLayout_19">
                   <property name="leftMargin">
                    <number>0</number>
                   </property>
                   <property name="topMargin">
-                   <number>0</number>
-                  </property>
-                  <property name="rightMargin">
-                   <number>0</number>
-                  </property>
-                  <property name="bottomMargin">
                    <number>0</number>
                   </property>
                   <item>
@@ -691,6 +685,11 @@
                         <height>16777215</height>
                        </size>
                       </property>
+                      <property name="font">
+                       <font>
+                        <bold>false</bold>
+                       </font>
+                      </property>
                      </widget>
                     </item>
                     <item>
@@ -739,6 +738,11 @@
                         <height>16777215</height>
                        </size>
                       </property>
+                      <property name="font">
+                       <font>
+                        <bold>false</bold>
+                       </font>
+                      </property>
                      </widget>
                     </item>
                     <item>
@@ -754,6 +758,10 @@
                       </property>
                      </spacer>
                     </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_28">
                     <item>
                      <widget class="QLabel" name="label_18">
                       <property name="minimumSize">
@@ -774,7 +782,26 @@
                      </widget>
                     </item>
                     <item>
-                     <widget class="QComboBox" name="cb_activeType"/>
+                     <widget class="QComboBox" name="cb_activeType">
+                      <property name="font">
+                       <font>
+                        <bold>false</bold>
+                       </font>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <spacer name="horizontalSpacer_35">
+                      <property name="orientation">
+                       <enum>Qt::Horizontal</enum>
+                      </property>
+                      <property name="sizeHint" stdset="0">
+                       <size>
+                        <width>40</width>
+                        <height>20</height>
+                       </size>
+                      </property>
+                     </spacer>
                     </item>
                    </layout>
                   </item>
@@ -1855,7 +1882,7 @@
                           <x>0</x>
                           <y>0</y>
                           <width>670</width>
-                          <height>324</height>
+                          <height>311</height>
                          </rect>
                         </property>
                         <layout class="QGridLayout" name="gridLayout_9">
@@ -1880,7 +1907,7 @@
                             <string notr="true"/>
                            </property>
                            <property name="currentIndex">
-                            <number>0</number>
+                            <number>1</number>
                            </property>
                            <widget class="QWidget" name="page">
                             <layout class="QGridLayout" name="gridLayout_11">
@@ -3388,7 +3415,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                      <widget class="QComboBox" name="cb_VehicleInfo">
                                       <property name="minimumSize">
                                        <size>
-                                        <width>120</width>
+                                        <width>150</width>
                                         <height>20</height>
                                        </size>
                                       </property>
@@ -3468,7 +3495,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                  <rect>
                                   <x>0</x>
                                   <y>0</y>
-                                  <width>365</width>
+                                  <width>650</width>
                                   <height>52</height>
                                  </rect>
                                 </property>
@@ -4040,6 +4067,9 @@ QGroupBox::title { margin-left: 0px; }</string>
                                        <horstretch>0</horstretch>
                                        <verstretch>0</verstretch>
                                       </sizepolicy>
+                                     </property>
+                                     <property name="text">
+                                      <string>13400</string>
                                      </property>
                                     </widget>
                                    </item>

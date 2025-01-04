@@ -9,6 +9,7 @@ using WizbusBasic;
 using Resolver;
 using WizbusLin;
 using WizbusForUds;
+using WizbusFlexray;
 
 namespace WizbusTest
 {
@@ -205,6 +206,20 @@ namespace WizbusTest
 
                 //close LIN channel
                 linChannel.close();
+            }
+
+
+            //Flexray Demo
+            string[] FrChannels = { };
+
+            ret = WizbusGlobal.getAvaliableChannel(ProtocolType.FLEXRAY, ref FrChannels);
+            foreach (var chn in FrChannels)
+                Console.WriteLine(chn);
+            if (FrChannels.Length > 0)
+            {
+                string chnFr = FrChannels[0];
+                WizbusFR frChannel = new WizbusFR(ref chnFr, 2000);
+                frChannel.open();
             }
 
             //=============================================

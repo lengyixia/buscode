@@ -169,12 +169,25 @@ namespace WizbusBasic
         ERR_DEVICE_RESPONSE_TIMEOUT = -104,
         ERR_DEVICE_EXEC_COMMAND_FAIL = -105,
         ERR_DEVICE_RESPONSE_INVALID = -106,
+
+        ERR_TOO_MANY_FR_MSG =       -110,
+        NAME_NOT_FOUND_IN_FIBEX     =        -120  ,           //在FIBEX数据库中没找帧/信号名
+        LOAD_DLL_ERROR              =        -121,             //加载DLL动态库错误
+        GET_DLL_FUNC_ERROR          =        -122,             //查找DLL中函数错误
+        OPEN_FIBEX_FILE_FAIL        =        -123,             //打开FIBEX数据库失败
+        FIBEX_NOT_LOADED            =        -124,             //未加载FIBEX数据库
+        WRITE_FILE_FAIL             =        -125,             //写入文件错误
+        FIBEX_PARSE_FAIL            =        -126,             //FIBEX文件解析失败
+        VALUE_OVER_RANGE            =        -127,             //值超出范围
+        FIBEX_ALREADY_LOADED        =        -128,             //端口已经加载数据库
     }
 
     enum ProtocolType
     {
         CAN,
-        LIN
+        LIN,
+        FLEXRAY,
+        ETHERNET
     }
 
 
@@ -251,7 +264,10 @@ namespace WizbusBasic
         unsafe extern static int wbGetAvaliableCanChns(byte* chn, short len);
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetAvaliableLinChns(byte* chn, short len);
-
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetAvaliableFrChns(byte* chn, short len);
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetAvaliableEthChns(byte* chn, short len);
         /**
       * \brief Get the channels by the ProtocolType.
       * \paramit type: protocol type,which is defined in enum ProtocolType.
@@ -265,10 +281,25 @@ namespace WizbusBasic
             RESULT ret;
             fixed (byte* pCSArray = &arr[0])
             {
-                if (type == ProtocolType.CAN)
-                    ret = (RESULT)wbGetAvaliableCanChns(pCSArray, len);
-                else
-                    ret = (RESULT)wbGetAvaliableLinChns(pCSArray, len);
+                switch(type)
+                {
+                    case ProtocolType.CAN:
+                        ret = (RESULT)wbGetAvaliableCanChns(pCSArray, len);
+                        break;
+                    case ProtocolType.LIN:
+                        ret = (RESULT)wbGetAvaliableLinChns(pCSArray, len);
+                        break;
+                    case ProtocolType.FLEXRAY:
+                        ret = (RESULT)wbGetAvaliableFrChns(pCSArray, len);
+                        break;
+                    case ProtocolType.ETHERNET:
+                        ret = (RESULT)wbGetAvaliableFrChns(pCSArray, len);
+                        break;
+
+                    default:
+                        ret = RESULT.NO_PORT_FOUND;
+                        break;
+                }
             }
             if (ret == RESULT.SUCCESS)
             {
@@ -299,30 +330,10 @@ namespace WizbusBasic
             return ret;
         }
 
-        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
-        unsafe extern static int wbGetDeviceNameByChn(byte* chnName,byte* devName, short len);
-
-        //Get the device name which the channel belongs to.
-        unsafe public static RESULT getDeviceName(ref string devcieName,ref WizbusChannel channel)
-        {
-            string str = channel.getChannelName();
-            byte[] nm = Encoding.UTF8.GetBytes(str);
-            short len = 20;
-            byte[] devName = new byte[len];
-            RESULT ret;
-            fixed (byte* pCSArray = &nm[0],pdev=&devName[0])
-            {
-                ret = (RESULT)wbGetDeviceNameByChn(pCSArray, pdev, len);
-            }
-            if (ret == RESULT.SUCCESS)
-            {
-                devcieName = System.Text.Encoding.UTF8.GetString(devName);
-            }
-            return ret;
-        }
+      
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
-        unsafe extern static int wbRebootDevice(byte* chnName);
+        unsafe extern static int wbRebootDevice(byte* devName);
 
         //Reboot the device by device name.
         unsafe public static RESULT rebootDevice(ref string name)
@@ -384,7 +395,7 @@ namespace WizbusBasic
         {
             RESULT ret;
             ret=openChannel(ref channelName, bufferSize);
-            setRecieveEanble(true);
+            setRecieveEnabled(true);
             return ret;
         }
 
@@ -405,13 +416,34 @@ namespace WizbusBasic
         * \paramit enable: true :recieve,false:ignore.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setRecieveEanble(bool enable)
+        unsafe public RESULT setRecieveEnabled(bool enable)
         {
             RESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
                 ret = (RESULT)wbEnableRecvByChn(pCSArray, enable);
+            }
+            return ret;
+        }
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetDeviceNameByChn(byte* chnName, byte* devName, short len);
+
+        //Get the device name which the channel belongs to.
+        unsafe public  RESULT getDeviceName(ref string devcieName)
+        {
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            short len = 20;
+            byte[] devName = new byte[len];
+            RESULT ret;
+            fixed (byte* pCSArray = &nm[0], pdev = &devName[0])
+            {
+                ret = (RESULT)wbGetDeviceNameByChn(pCSArray, pdev, len);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+                devcieName = System.Text.Encoding.UTF8.GetString(devName);
             }
             return ret;
         }
@@ -657,7 +689,7 @@ namespace WizbusBasic
 
         //Set cycle msg in hardware enable or not.
         //When index<0,enable/disable all
-        unsafe public RESULT setCycleMsgIfEnable(short index)
+        unsafe public RESULT setCycleMsgEnabled(short index)
         {
             RESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);

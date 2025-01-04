@@ -21,9 +21,9 @@ DoipManager::~DoipManager()
     WSACleanup();
 }
 
-Instance DoipManager::creatDoipIns(bool isIpv6)
+Instance DoipManager::creatDoipIns()
 {
-    PCliet instance(new DoIPClient(isIpv6));
+    PCliet instance(new DoIPClient());
     Instance ins=Instance(instance.get());
     DoipInstanceMap.emplace(ins,std::move(instance));
     return ins;
@@ -122,49 +122,32 @@ int DoipManager::getVehicleInfo(VehicleInfo *info, int number, int *realNumber)
     }
 }
 
+void DoipManager::setVehicleCallback(uint64_t id, VehicleInfoCallbakObj obj)
+{
+    callbackMap.insert(std::make_pair(id,obj));
+}
+
+int DoipManager::setTartgetECUForDgn(Instance ins, const char *VIN)
+{
+    auto client=getClient(ins);
+    if(!client)
+        return InstanceInvalid;
+    string name(VIN);
+    for(auto & info:vihecleInfos)
+    {
+        string ViName(info.m_VIN.data());
+        if(ViName==name){
+            client->setTargetECUAddr(info.udpdetectedAddr,info.udpDetectedPort);
+            return DOIP_SUCCESS;
+        }
+    }
+    return VehicleNotFounde;
+}
+
 void DoipManager::buildUdpSocket()
 {
-        m_udpSocket_ipv6 = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
-        if (m_udpSocket_ipv6 ==INVALID_SOCKET) {
-            fprintf(stderr, "create ipv6 udp socket failed: %s\n", strerror(errno));
-            flush(cerr);
-            return;
-        }
-        SOCKADDR_IN6 addrIn6;
-        memset(&addrIn6,0,sizeof(SOCKADDR_IN6));
-        addrIn6.sin6_family=AF_INET6;
-        addrIn6.sin6_addr=in6addr_any;
-        addrIn6.sin6_port=htons(13400);
-        if(bind(m_udpSocket_ipv6,(SOCKADDR*)&addrIn6,sizeof(addrIn6))==0)
-        {
-            cout<<"open ipv6 udp socket success!"<<endl;
-        }
-
-        m_udpSocket_ipv4 = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-
-        if (m_udpSocket_ipv4 == INVALID_SOCKET)
-        {
-            fprintf(stderr, "create ipv4 socket failed: %s\n", strerror(errno));
-            flush(cerr);
-            return ;
-        }
-        //    //设置超时
-        //    int timeout=1;
-        //    setsockopt(sockServer, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout));
-        SOCKADDR_IN addr_Server;
-        memset(&addr_Server,0,sizeof(SOCKADDR_IN));
-        addr_Server.sin_family = AF_INET;
-        addr_Server.sin_port = htons(13400);
-        addr_Server.sin_addr.S_un.S_addr = INADDR_ANY;
-        int timeout=1;
-        setsockopt(m_udpSocket_ipv4,SOL_SOCKET,SO_BROADCAST,(char*)&timeout,sizeof(timeout));
-
-        if (bind(m_udpSocket_ipv4, (SOCKADDR*)&addr_Server, sizeof(addr_Server)) == 0)
-        {//服务器与本地地址绑定
-            cout<<"open ipv4 udp socket success!"<<endl;
-            return;
-        }
-
+    reBuildUdpIpv4();
+    reBuildUdpIpv6();
 }
 
 void DoipManager::destructUDPSocket()
@@ -181,21 +164,79 @@ void DoipManager::destructUDPSocket()
     }
 }
 
+void DoipManager::reBuildUdpIpv4()
+{
+    std::unique_lock<mutex> lock(socketMutex);
+    if(m_udpSocket_ipv4!=INVALID_SOCKET)
+        closesocket(m_udpSocket_ipv4);
+    m_udpSocket_ipv4 = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+
+    if (m_udpSocket_ipv4 == INVALID_SOCKET)
+    {
+        fprintf(stderr, "create ipv4 socket failed: %s\n", strerror(errno));
+        flush(cerr);
+        return ;
+    }
+    //    //设置超时
+    //    int timeout=1;
+    //    setsockopt(sockServer, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout));
+    SOCKADDR_IN addr_Server;
+    memset(&addr_Server,0,sizeof(SOCKADDR_IN));
+    addr_Server.sin_family = AF_INET;
+    addr_Server.sin_port = htons(13400);
+    addr_Server.sin_addr.S_un.S_addr = INADDR_ANY;
+    int timeout=1;
+    setsockopt(m_udpSocket_ipv4,SOL_SOCKET,SO_BROADCAST,(char*)&timeout,sizeof(timeout));
+
+    if (bind(m_udpSocket_ipv4, (SOCKADDR*)&addr_Server, sizeof(addr_Server)) == 0)
+    {//服务器与本地地址绑定
+        cout<<"open ipv4 udp socket success!"<<endl;
+        return;
+    }
+}
+
+void DoipManager::reBuildUdpIpv6()
+{
+    std::unique_lock<mutex> lock(socketMutex);
+    if(m_udpSocket_ipv6!=INVALID_SOCKET)
+        closesocket(m_udpSocket_ipv6);
+    m_udpSocket_ipv6 = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+    if (m_udpSocket_ipv6 ==INVALID_SOCKET) {
+        fprintf(stderr, "create ipv6 udp socket failed: %s\n", strerror(errno));
+        flush(cerr);
+        return;
+    }
+    SOCKADDR_IN6 addrIn6;
+    memset(&addrIn6,0,sizeof(SOCKADDR_IN6));
+    addrIn6.sin6_family=AF_INET6;
+    addrIn6.sin6_addr=in6addr_any;
+    addrIn6.sin6_port=htons(13400);
+    if(bind(m_udpSocket_ipv6,(SOCKADDR*)&addrIn6,sizeof(addrIn6))==0)
+    {
+        cout<<"open ipv6 udp socket success!"<<endl;
+    }
+}
+
 
 int DoipManager::writeUdpData(bool isIpv6, const ByteArray &data, sockaddr *addr, int addrLen)
 {
   int ret=WriteDataFail;
   if(isIpv6)
   {
+      unique_lock<mutex> lock(socketMutex);
       if(m_udpSocket_ipv6!=INVALID_SOCKET)
+      {
         ret=sendto(m_udpSocket_ipv6,data.data(),data.size(),0,addr,addrLen);
+
+      }
   }
   else
   {
+      unique_lock<mutex> lock(socketMutex);
       if(m_udpSocket_ipv4!=INVALID_SOCKET)
         ret=sendto(m_udpSocket_ipv4,data.data(),data.size(),0,addr,addrLen);
-      cout<<"ret"<<ret<<endl;
   }
+  cout<<"errno:"<<errno<<"last error:"<<GetLastError()<<endl;
   return ret;
 }
 
@@ -218,11 +259,11 @@ void DoipManager::readUdpData()
         {
             if (FD_ISSET(m_udpSocket_ipv6, &rxfd))	// udp可读
             {
-                struct sockaddr_in remoteAddr;
+                SOCKADDR_IN6 remoteAddr;
                 socklen_t remoteAddrLen = sizeof(remoteAddr);
                 int bytesRecved=recvfrom(m_udpSocket_ipv6,udpRecvBuffer.data(),udpRecvBuffer.size(),0,(struct sockaddr*)&remoteAddr,&remoteAddrLen);
-                inet_ntop(AF_INET, &(remoteAddr.sin_addr), remoteIp, INET_ADDRSTRLEN);
-                remotePort=ntohs(remoteAddr.sin_port);
+                inet_ntop(AF_INET6, &(remoteAddr.sin6_addr), remoteIp, INET_ADDRSTRLEN);
+                remotePort=ntohs(remoteAddr.sin6_port);
 
                 if(bytesRecved>0)
                 {
@@ -232,13 +273,14 @@ void DoipManager::readUdpData()
                 }
                 else  //读取数据出错
                 {
-                    closesocket(m_udpSocket_ipv6);
-                    m_udpSocket_ipv6=INVALID_SOCKET;
+                    cout<<"read udp last error:"<<GetLastError();
+
+                    reBuildUdpIpv6();
                 }
             }
             if (FD_ISSET(m_udpSocket_ipv4, &rxfd))	// udp可读
             {
-                struct sockaddr_in remoteAddr;
+                SOCKADDR_IN remoteAddr;
                 socklen_t remoteAddrLen = sizeof(remoteAddr);
                 int bytesRecved=recvfrom(m_udpSocket_ipv4,udpRecvBuffer.data(),udpRecvBuffer.size(),0,(struct sockaddr*)&remoteAddr,&remoteAddrLen);
                 inet_ntop(AF_INET, &(remoteAddr.sin_addr), remoteIp, INET_ADDRSTRLEN);
@@ -250,9 +292,8 @@ void DoipManager::readUdpData()
                     parseRecvUdpData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
                 }
                 else  //读取数据出错
-                {
-                    closesocket(m_udpSocket_ipv4);
-                    m_udpSocket_ipv4=INVALID_SOCKET;
+                {                   
+                    reBuildUdpIpv4();
                 }
             }
         }
@@ -329,7 +370,24 @@ void DoipManager::parseRecvUdpData(const ByteArray &data)
         vihecle.udpDetectedPort=remotePort;
 
         vihecleInfos.push_back(vihecle);
+
+        for(auto func:callbackMap)
+        {
+            if(func.second)
+            {
+                VehicleInfo info;
+                memset(&info,0,sizeof(VehicleInfo));
+                memcpy(info.VIN,vihecle.m_VIN.data(),vihecle.m_VIN.size());
+                memcpy(info.EID,vihecle.m_EID.data(),vihecle.m_EID.size());
+                memcpy(info.GID,vihecle.m_GID.data(),vihecle.m_GID.size());
+                strcpy(info.ecuIpAddr,vihecle.udpdetectedAddr.c_str());
+                memcpy(&info.logicAddress,vihecle.m_logicAddress.data(),vihecle.m_logicAddress.size());
+                info.ecuPort=vihecle.udpDetectedPort;
+
+                func.second(&info);
+            }
         }
+    }
         break;
 
     default:

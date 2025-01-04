@@ -78,7 +78,7 @@ struct DyDoipSetting{
     QString unicastIpv6="0";
     QString broadcastIp="255.255.255.255";
     QString multiIp="224.0.0.0";
-    QString multiIpv6="ff00::0";
+    QStringList muliIpv6={"ff00",""};
     int unicastPort=13400;
     bool isfindVecIpv4=true;
 
@@ -88,7 +88,7 @@ struct DyDoipSetting{
     bool isIpv4=true;
     QString directIpv4="0.0.0.0";
     QString directIpv6="0";
-    int directPort=0;
+    int directPort=13400;
     bool isDirectConnect=false;
     int activeType=0x00;
 
@@ -324,6 +324,9 @@ private slots:
 
     void on_targetAddess_editingFinished();
 
+    void updateVehicleInfo(tagVehicleInfo info);
+
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -351,27 +354,24 @@ private:
 
     void * pSendSeedBuffer=nullptr;
     HANDLE seedMap=nullptr;
-    Instance ins;
+    Instance doipInstance;
 
     void updateReqIpAddress();
-    void directTcpConnectInfo();
     void updateVehicleInfo();
     void initCmbActiveType();
     void initCmbIpv6Multi();
+    bool checkV4(QString s);
+    bool checkV6(QString s);
     IpVersion checkIpv4(const char* ipAddress);
-    int udpWorkType=0;
     QStringList udpWorkAddress;
     QStringList udpWorkAddress_multi;
     QStringList udpWorkAddress_broadcast;
-    int udpPort;
-    int tcpDirectPort;
     QStringList tcpDirectAddressIpv4;
-    QString tcpDirectAddressIpv6;
-    QStringList muliIpv6;
     QMap<QByteArray,VehicleInfo> activeVehicleInfoMap;
-    bool isDirectConnect;
-    bool isIpv4;
     QTimer timer;
+
+    void vehicleInfoCb(const tagVehicleInfo *info);
+    static int windowNumbers;
 
 
 };
