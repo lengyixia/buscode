@@ -50,14 +50,15 @@ class WizbusCAN(WizbusChannel):
         resp = self.dll.wbEnableCanResistor(bytes(self.channelName, encoding="utf-8"),c_uint8(enable))
         return RespResult.RESULT(resp)
 
-    # 按速率获取当前采样点列表。
+    # 按波特率获取支持的采样点列表。
     # 参数：rate:波特率，sampleList：采样点列表。sampleListLen：采样点列表长度,isDataField:指示符，是否设置了仲裁参数或数据字段参数（CANFD）
     # 返回值:RespResult.py见
-    # sampleList从参数传入
-    def getCanSamplePoint(self, baudrate, sample,sampleListLen,isDataField):
-        sampleList=(SamplePoint*128)()
-        resp = self.dll.wbGetCanSamplePointList(bytes(self.channelName, encoding="utf-8"),c_uint64(baudrate), sampleList, c_char_p(sampleListLen),c_uint8(isDataField))
-        print(sampleList)
+    def getCanSamplePoint(self, baudrate, sampleList,sampleListLen:c_uint16,isDataField):
+        sampleArray=(SamplePoint*sampleListLen.value)()
+        resp = self.dll.wbGetCanSamplePointList(bytes(self.channelName, encoding="utf-8"),c_uint64(baudrate), sampleArray, byref(sampleListLen),c_uint8(isDataField))
+        if resp==0:
+            for i in range(sampleListLen.value):
+                sampleList.append(sampleArray[i])
         return RespResult.RESULT(resp)
 
     # 为CAN通道设置用户定义的采样点
@@ -92,44 +93,5 @@ class WizbusCAN(WizbusChannel):
                                        byref(timeinfo),
                                        byref(errcode),
                                        c_uint32(maxWaitTime))
-        if resp == 0:
-            return RespResult.RESULT(resp)
-        else:
-            return RespResult.RESULT(resp)
+        return RespResult.RESULT(resp)
         
-    # #读取一条CAN消息
-    # #参数:chnname:端口,flag:(bit0:canfd,bit1:remote frame,bit2:txframe),
-    # #id:can消息Id,dataptr:接收数据的数组,readDataLen:本帧接收到的数据长度,timeinfo:消息时间,errcode:错误码,maxWaitTime:最长读取时间
-    # #返回值:RespResult.py见
-    # def recvCanMsg(self,maxWaitTime):
-    #     time.sleep(0.01)
-    #     flag = bytes('', 'utf-8').zfill(8)  #tx:bit0 rx；bit0   0：rx,1:tx   can:0,canfd1,brs:0,nobrs:1
-    #     id = bytes('', 'utf-8').zfill(4)
-    #     dataptr = bytes('', 'utf-8').zfill(64)
-    #     readDataLen = c_uint8(64)
-    #     timeinfo = bytes('', 'utf-8').zfill(8)
-    #     errcode = bytes('', 'utf-8').zfill(2)
-    #     resp = self.dll.wbRecvCanMsg(bytes(self.channelName, encoding="utf-8"),
-    #                                    c_char_p(flag),
-    #                                    c_char_p(id),
-    #                                    c_char_p(dataptr),
-    #                                    byref(readDataLen),
-    #                                    c_char_p(timeinfo),
-    #                                    c_char_p(errcode),
-    #                                    c_uint32(maxWaitTime))
-    #     if resp == 0:
-    #         print(resp)
-    #         flag = hex(int.from_bytes(flag.split(b'00')[0],byteorder='little', signed=False))
-    #         print("Recsuccess")
-    #         id = hex(int.from_bytes(id.split(b'\x00')[0],byteorder='little', signed=True))
-    #         print("Recsuccess")
-    #         readDataLen = int.from_bytes(readDataLen,byteorder='little', signed=True)
-    #         print("Recsuccess")
-    #         dataptr = binascii.hexlify(dataptr[0:readDataLen])
-    #         timeinfo = timeinfo.split(b'00')[0]
-    #         Reclist = [flag,id,dataptr,readDataLen,timeinfo,errcode]
-    #         print("Recsuccess")
-    #         print(Reclist)
-    #         return RespResult.RESULT(resp)
-    #     else:
-    #         return RespResult.RESULT(resp)

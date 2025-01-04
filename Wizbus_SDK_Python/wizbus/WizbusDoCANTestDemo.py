@@ -1,6 +1,5 @@
 from WizbusDoCAN import *
 from WizbusGlobal import *
-# from WizbusMessage import *
 import binascii
 import ctypes
 import struct
@@ -9,42 +8,67 @@ import time
 print(WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll"))
 channel = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,channel)
-# print(channel)
+print(channel)
 
-can1=WizbusCAN("CAN1",1000)
-print(can1.openChn())
-print(can1.enableRecvByChn())
+can1=WizbusCAN("CAN2",1000)
+print(can1.open())
+print(can1.setRecieveEanbled())
 print("setCanBaudrate")
-print(can1.setCanBaudrate(800000))
+print(can1.setCanBaudrate(CanBaudrate.BAUDRATE_800000.value))
 
 doCan1=WizbusDoCAN(can1,False)
 print("setUseBrsDiagnostic")
 doCan1.setUseBrsDiagnostic(False)
-print("enableDoCanByChn")
-doCan1.enableDoCanByChn(True)
-print("enableDoCanCanfd")
-doCan1.enableDoCanCanfd(False,16)
+
+print("enableCanfdForDoCAN")
+print(doCan1.enableCanfdForDoCAN(False,16))
+
 print("setDoCanIds")
-doCan1.setDoCanIds(0x01,0x02)
+print(doCan1.setDoCanIds(0x01,0x02))
+
 print("setDoCanReqExtId")
-doCan1.setDoCanReqExtId(0x03)
-print("setDoCanReqPaddingData")
-doCan1.setDoCanReqPaddingData(0xFF,True)
+print(doCan1.setDoCanReqExtId(0x03))
+
 print("setDoCanRespExtId")
-doCan1.setDoCanRespExtId(0xFF,True)
+print(doCan1.setDoCanRespExtId(0x04,True))
+
+print("setDoCanReqPaddingData")
+print(doCan1.setDoCanReqPaddingData(0xFF,True))
+
 print("setDoCanFlowControlSTmin")
-doCan1.setDoCanFlowControlSTmin(100)
+print(doCan1.setDoCanFlowControlSTmin(111))
+
 print("setDoCanFlowControlBlockSize")
-doCan1.setDoCanFlowControlBlockSize(0)
+print(doCan1.setDoCanFlowControlBlockSize(32))
+
 print("setDoCanFlowControlPaddingData")
-doCan1.setDoCanFlowControlPaddingData(0xff,True)
+print(doCan1.setDoCanFlowControlPaddingData(0xee,True))
+
 print("sendDoCanData")
 data=bytes([0x11,0x01])
-doCan1.sendDoCanData(data,0x00)
-print("recvDoCanData")
-doCan1.recvDoCanData(3000)
-print("clearDoCanConfig")
-doCan1.clearDoCanConfig()
-print("closeChn")
-print(can1.closeChn())
+print(doCan1.sendDoCanData(data,0x00))
+
+# print("recvDoCanData")
+# print(doCan1.recvDoCanData(6000))
+
+# def receiveDoCanMsg(data:POINTER(c_uint8),dataLen:c_uint16):
+#     print(dataLen.value)
+#     buffer = bytearray(dataLen.value)
+#     for i in range(dataLen.value):
+#         buffer[i] = pointer[i]
+
+# Rxmes  = CFUNCTYPE(None,POINTER(c_uint8),c_uint16)
+# callback_rx = Rxmes(receiveDoCanMsg)
+# print("setRecvDoCanDataCallBack")
+# print(doCan1.setRecvDoCanDataCallBack(callback_rx))
+
+# print("clearRecvDoCanDataCallBack")
+# print(doCan1.clearRecvDoCanDataCallBack())
+
+# print("clearDoCanConfig")
+# print(doCan1.clearDoCanConfig())
+
+print("closeChannel")
+print(can1.closeChannel())
+
 print(WizbusGlobal.LibExit())

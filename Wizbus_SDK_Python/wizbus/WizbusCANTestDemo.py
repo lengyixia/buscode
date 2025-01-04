@@ -36,18 +36,17 @@ print(can1.setCanTxQueueType(0x01))
 print("setCanResistorState")
 print(can1.setCanResistorState(True))
 
-
 print("getCanSamplePoint")
-sample = SamplePoint()
-sampleListLen = bytes('', 'utf-8').zfill(1)
-print(sampleListLen.hex())
-print(sample.sample)
-print(can1.getCanSamplePoint(CanBaudrate.BAUDRATE_800000.value,sample,sampleListLen,False))
-print(sample.sample)
-print(sampleListLen.hex())
+
+sampleListLen = c_uint16(128)
+sampleList=[]
+print(can1.getCanSamplePoint(CanBaudrate.BAUDRATE_500000.value,sampleList,sampleListLen,False))
+print(sampleListLen.value)
+for i in sampleList:
+    print(i.sample)
 
 print("setCanSamplePoint")
-
+sample = SamplePoint()
 sample.baudrate =CanBaudrate.BAUDRATE_500000.value #500k
 sample.sample = 87.5
 sample.pro_seg = 12
