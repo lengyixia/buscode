@@ -112,7 +112,6 @@ def LibExit():
 #返回值:successful:0，fail:-1
 def LibInit():
     resp = wizbus.wbLibInit()
-    wizbus.wbSetLogLevel(1)
     return resp
 
 #设置log的等级
@@ -183,6 +182,7 @@ def OpenChn(chnname,maxBuffer:int):
         respErrorName = RespError.Error(resp).name
         print("functionerrer:wbOpenChn,renturn:%d" % returnResp, respErrorName)
         return respErrorName
+
 
 
 #关闭端口
@@ -2933,7 +2933,7 @@ def SetDoLinSlaveNad(chnname,nadValue):
 # 参数:chnname:通道名，data：数据，datalen:数据长度
 # 返回值：successful：0，fail:见RespError.py
 def SendDoLinData(chnname,data,dataleng):
-    resp = wizbus.wbSendDoLinData(bytes(chnname,encoding = "utf-8"),c_char_p(data),c_uint16(dataleng),1000)
+    resp = wizbus.wbSendDoLinData(bytes(chnname,encoding = "utf-8"),c_char_p(data),c_uint16(dataleng))
     if resp == 0:
         return resp
     else:
