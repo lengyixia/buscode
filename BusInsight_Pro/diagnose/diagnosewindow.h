@@ -361,18 +361,12 @@ private:
     void initCmbActiveType();
     void initCmbIpv6Multi();
     IpVersion checkIpv4(const char* ipAddress);
-    int udpWorkType=0;
     QStringList udpWorkAddress;
     QStringList udpWorkAddress_multi;
     QStringList udpWorkAddress_broadcast;
-    int udpPort;
-    int tcpDirectPort;
     QStringList tcpDirectAddressIpv4;
-    QString tcpDirectAddressIpv6;
     QStringList muliIpv6;
     QMap<QByteArray,VehicleInfo> activeVehicleInfoMap;
-    bool isDirectConnect;
-    bool isIpv4;
     QTimer timer;
 
     void vehicleInfoCb(const tagVehicleInfo *info);
