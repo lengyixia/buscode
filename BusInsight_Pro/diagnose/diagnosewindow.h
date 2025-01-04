@@ -78,7 +78,7 @@ struct DyDoipSetting{
     QString unicastIpv6="0";
     QString broadcastIp="255.255.255.255";
     QString multiIp="224.0.0.0";
-    QString multiIpv6="ff00::0";
+    QStringList muliIpv6={"ff00",""};
     int unicastPort=13400;
     bool isfindVecIpv4=true;
 
@@ -360,12 +360,13 @@ private:
     void updateVehicleInfo();
     void initCmbActiveType();
     void initCmbIpv6Multi();
+    bool checkV4(QString s);
+    bool checkV6(QString s);
     IpVersion checkIpv4(const char* ipAddress);
     QStringList udpWorkAddress;
     QStringList udpWorkAddress_multi;
     QStringList udpWorkAddress_broadcast;
     QStringList tcpDirectAddressIpv4;
-    QStringList muliIpv6;
     QMap<QByteArray,VehicleInfo> activeVehicleInfoMap;
     QTimer timer;
 

@@ -45,6 +45,7 @@
 #include "mainwindow.h"
 #include <QHostAddress>
 #include <QAbstractSocket>
+#include <cstdlib>
 
 #include "utils.h"
 #include <QEventLoop>
@@ -258,16 +259,15 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->lineEdit->setText(QString::number(dydoipSetting.directPort));
     //初始化udpIpv6
     ui->lineEditSingleCastIpv6->setText(dydoipSetting.unicastIpv6);
-    muliIpv6=dydoipSetting.multiIpv6.split("::");
-    if(muliIpv6.size() == 2)
+    if(dydoipSetting.muliIpv6.size() == 2)
     {
-        ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);
-        ui->lineEditIpv6MultiCast2->setText(muliIpv6[1]);
+        ui->cb_Ipv6Multi->setCurrentText(dydoipSetting.muliIpv6[0]);
+        ui->lineEditIpv6MultiCast2->setText(dydoipSetting.muliIpv6[1]);
     }
     else
     {
-        dydoipSetting.unicastIpv6.clear();
-        dydoipSetting.unicastIpv6.append("ff00::0");
+        dydoipSetting.muliIpv6.clear();
+        dydoipSetting.muliIpv6<<"ff00"<<"";
         ui->cb_Ipv6Multi->setCurrentIndex(0);
         ui->lineEditIpv6MultiCast2->setText(tr("0"));
     }
@@ -406,7 +406,10 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         dydoipSetting.multiIp=item->getAttriMap().value("multiIp").toString();
         dydoipSetting.broadcastIp=item->getAttriMap().value("broadcastIp").toString();
         dydoipSetting.unicastIpv6=item->getAttriMap().value("unicastIpv6").toString();
-        dydoipSetting.multiIpv6=item->getAttriMap().value("multiIpv6").toString();
+        dydoipSetting.muliIpv6.clear();
+        QString muliIpv6_1 = item->getAttriMap().value("muliIpv6_1").toString();
+        QString muliIpv6_2 = item->getAttriMap().value("muliIpv6_2").toString();
+        dydoipSetting.muliIpv6<<muliIpv6_1<<muliIpv6_2;
         if(item->getAttriMap().value("isfindVecIpv4").isNull())
             dydoipSetting.isfindVecIpv4=true;
         else
@@ -640,18 +643,16 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
         dydoipSetting.unicastIpv6.append("0");
     }
     ui->lineEditSingleCastIpv6->setText(dydoipSetting.unicastIpv6);
-    muliIpv6=dydoipSetting.multiIpv6.split("::");
-    if(muliIpv6.size()==2){
-        ui->cb_Ipv6Multi->setCurrentText(muliIpv6[0]);
-        ui->lineEditIpv6MultiCast2->setText(muliIpv6[1]);
+    if(dydoipSetting.muliIpv6.size()==2){
+        ui->cb_Ipv6Multi->setCurrentText(dydoipSetting.muliIpv6[0]);
+        ui->lineEditIpv6MultiCast2->setText(dydoipSetting.muliIpv6[1]);
     }
     else
     {
         ui->cb_Ipv6Multi->setCurrentText("ff00");
-        ui->lineEditIpv6MultiCast2->setText("0");
-        dydoipSetting.multiIpv6.clear();
-        dydoipSetting.multiIpv6.append("ff00::0");
-        muliIpv6=dydoipSetting.multiIpv6.split("::");
+        ui->lineEditIpv6MultiCast2->setText("");
+        dydoipSetting.muliIpv6.clear();
+        dydoipSetting.muliIpv6<<"ff00"<<"";
     }
 
     if(dydoipSetting.enaVecInfo)
@@ -1552,6 +1553,87 @@ void DiagnoseWindow::initCmbIpv6Multi()
     ui->cb_Ipv6Multi->blockSignals(false);
 }
 
+bool DiagnoseWindow::checkV6(QString s){
+    auto sz=s.size();
+    if(sz<2)
+        return false;
+    if(s[sz-1]==':'&&s[sz-2]!=':') //以一个冒号结尾
+        return false;
+    int ch_cnt = 0;
+    bool hasDouble=false;
+    int numberof=0;
+    int segmengOfNumber=0; //字符段出现的次数
+    for(size_t i=0; i<sz; ++i){
+        if(s.at(i)==':'){
+            if(ch_cnt>4) return false; //连续出现5个非冒号字符
+            else
+                if(ch_cnt>0) //数字后面的第一个冒号
+                {
+                    numberof++;
+                    ch_cnt=0;
+                }else //冒号后面紧跟冒号
+                {
+                    if(i==0)//字符串以冒号开始
+                    {
+                        ch_cnt = 0;
+                        continue;
+                    }
+                    if(!hasDouble)
+                    {
+                        hasDouble=true;
+                        ch_cnt = 0;
+                    }
+                    else
+                        return false;
+                }
+            //出现非法字符
+        } else if(!(  (s.at(i)<='9' && s.at(i)>='0')
+                     ||(s.at(i)<='F' && s.at(i)>='A')
+                     ||(s.at(i)<='f' && s.at(i)>='a')
+                     )){
+            return false;
+        }
+        else
+        {
+            if(0==ch_cnt)
+            {
+                segmengOfNumber++;
+                numberof++;
+            }
+            ch_cnt++;
+        }
+    }
+
+    //字符段出现8次或者出现了双冒号
+    if(segmengOfNumber==8||hasDouble)
+        return true;
+    return false;
+}
+
+bool DiagnoseWindow::checkV4(QString s){
+    int k=0;        //记录每个segment起始位置
+    int pCnt=0;     //记录'.'的个数
+    s.push_back('.');   //方便atoi使用
+    for(int i=0; i<s.size(); ++i){
+        if(s[i] == '.'){
+            s[i] = '\0';    //方便atoi使用
+            if( s[k]=='\0'                                //连续..或第一个为.的情况
+                || (s[k]=='0' && ((s+k).length())>1)         //以0开头的情况
+                || !(atoi((s+k).toLatin1().constData())<=255 && atoi((s+k).toLatin1().constData())>=0)) //不符合区间范围
+            {
+                return false;
+            }
+            k = i+1;
+            ++pCnt;
+        } else if(!(s[i]>='0' && s[i]<='9')) {            //包含非 0-9或'.' 的情况
+            return false;
+        }
+    }
+
+    if(pCnt != 3+1) return false;     //'.'不是3段,最后一个1是自己加的
+
+    return true;
+}
 IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
 {
     QHostAddress address(ipAddress);
@@ -1624,28 +1706,71 @@ void DiagnoseWindow::on_pb_requestVid_clicked()
         switch(dydoipSetting.ecuAddrType)
         {
         case 0:
+        {
+            bool ckIsIpv4 = checkV4(dydoipSetting.broadcastIp);
+            if(!ckIsIpv4)
+            {
+                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
+                return;
+            }
             requestVehicle(dydoipSetting.broadcastIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
+        }
         case 1:
+        {
+            bool ckIsIpv4 = checkV4(dydoipSetting.unicastIp);
+            if(!ckIsIpv4)
+            {
+                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
+                return;
+            }
             requestVehicle(dydoipSetting.unicastIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
+        }
         case 2:
+        {
+            bool ckIsIpv4 = checkV4(dydoipSetting.multiIp);
+            if(!ckIsIpv4)
+            {
+                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
+                return;
+            }
             requestVehicle(dydoipSetting.multiIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
+        }
         }
     }
     else
     {
+
         switch(dydoipSetting.ecuAddrType)
         {
         case 0:
             break;
         case 1:
+        {
+            bool ckIsIpv6 = checkV6(dydoipSetting.unicastIpv6);
+            if(!ckIsIpv6)
+            {
+                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv6 address is incorrect."));
+                return;
+            }
             requestVehicle(dydoipSetting.unicastIpv6.toLatin1().data(),dydoipSetting.unicastPort);
             break;
+        }
         case 2:
-            requestVehicle(dydoipSetting.multiIpv6.toLatin1().data(),dydoipSetting.unicastPort);
+        {
+            QString ipv6Multi = dydoipSetting.muliIpv6.join("");
+            bool ckIsIpv6 = checkV6(ipv6Multi);
+            if(!ckIsIpv6)
+            {
+                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv6 address is incorrect."));
+                return;
+            }
+            qDebug() << ipv6Multi;
+            requestVehicle(ipv6Multi.toLatin1().data(),dydoipSetting.unicastPort);
             break;
+        }
         }
     }
     timer.start(500);
@@ -1972,17 +2097,8 @@ void DiagnoseWindow::on_lineEditSingleCastIpv6_editingFinished()
 
 void DiagnoseWindow::on_lineEditIpv6MultiCast2_editingFinished()
 {
-    muliIpv6[1].clear();
-    if(ui->lineEditIpv6MultiCast2->text().isEmpty())
-    {
-        muliIpv6[1].append("0");
-    }
-    else
-    {
-        muliIpv6[1].append(ui->lineEditIpv6MultiCast2->text());
-    }
-    dydoipSetting.multiIpv6.clear();
-    dydoipSetting.multiIpv6.append(muliIpv6.join("::"));
+    dydoipSetting.muliIpv6[1].clear();
+    dydoipSetting.muliIpv6[1].append(ui->lineEditIpv6MultiCast2->text());
 }
 
 void DiagnoseWindow::on_le_ReqIp2_4_editingFinished()
@@ -2104,10 +2220,8 @@ void DiagnoseWindow::on_groupBox_8_toggled(bool arg1)
 
 void DiagnoseWindow::on_cb_Ipv6Multi_currentIndexChanged(const QString &arg1)
 {
-    muliIpv6[0].clear();
-    muliIpv6[0].append(arg1);
-    dydoipSetting.multiIpv6.clear();
-    dydoipSetting.multiIpv6.append(muliIpv6.join("::"));
+    dydoipSetting.muliIpv6[0].clear();
+    dydoipSetting.muliIpv6[0].append(arg1);
 }
 
 void DiagnoseWindow::on_sourceAddess_editingFinished()
