@@ -5,89 +5,86 @@ class WizbusDoCAN:
         self.channel=channel
         self.useBrsDiagnostic=useBrsDiagnostic
         self.dll=channel.dll
-        self.enableDoCan(True)
+        self.__enableDoCan(True)
 
+    #启用CANFD BRS
+    #参数：enable:是否开启
+    #返回值:RespResult.py见
     def setUseBrsDiagnostic(self,useBrsDiagnostic:bool):
         self.useBrsDiagnostic=useBrsDiagnostic
 
     #启用诊断功能
-    #参数：chnname:端口号,enable:是否开启
+    #参数：enable:是否开启
     #返回值:RespResult.py见
-    # 私有
-    def enableDoCan(self,enable):
+    def __enableDoCan(self,enable):
         resp = self.dll.wbEnableDoCanByChn(bytes(self.channel.channelName, encoding="utf-8"),c_uint8(enable))
         return RespResult.RESULT(resp)
         
     # 清除之前DoCan设定
-    #参数：chnname:端口号,enable:是否开启
+    #参数：enable:是否开启
     #返回值:RespResult.py见
     def clearDoCanConfig(self):
         resp = self.dll.wbClearDoCanConfig(bytes(self.channel.channelName, encoding="utf-8"))
         return RespResult.RESULT(resp)
         
     #是否使用canfd功能
-    #参数：chnname:端口号,enable:是否开启0:不启用，1 ：启用,dlc:长度，设定诊断时canfd一帧的数据长度：有效值为8、12、16、20、24、32、48、64
+    #参数：enable:是否开启0:不启用，1 ：启用,dlc:长度，设定诊断时canfd一帧的数据长度：有效值为8、12、16、20、24、32、48、64
     #返回值:RespResult.py见
     def enableCanfdForDoCAN(self,enable,dlc):
         resp = self.dll.wbEnableDoCanCanfd(bytes(self.channel.channelName, encoding="utf-8"),c_uint8(enable),c_uint8(dlc))
         return RespResult.RESULT(resp)
         
     # 设定发送请求和回复的ID
-    # 参数：chnname:端口号,requestId:请求id,responseId:回复id
+    # 参数：requestId:请求id,responseId:回复id
     # 返回值:RespResult.py见
     def setDoCanIds(self,requestId,responseId):
         resp = self.dll.wbSetDoCanIds(bytes(self.channel.channelName, encoding="utf-8"),c_uint32(requestId),c_uint32(responseId))
-        if resp == 0:
-            print(requestId, responseId)
-            return RespResult.RESULT(resp)
-    
-        else:
-            return RespResult.RESULT(resp)
+        return RespResult.RESULT(resp)
         
     # 设置发送给前端的Flow Control ID 扩展ID，不设定时使用和request 相同的ID
-    # 参数:chnname:端口号,fcid:Flow Control ID
+    # 参数:fcid:Flow Control ID
     # 返回值:RespResult.py见
     def setDoCanReqExtId(self,fcid):
         resp = self.dll.wbSetDoCanReqExtId(bytes(self.channel.channelName, encoding="utf-8"),c_uint32(fcid))
         return RespResult.RESULT(resp)
         
     # 设定发送请求时，每帧不足 8字节部分填充的值
-    # 参数:chnname:端口号,padding:填充,enable:是否填充，True：填充，False：不填充
+    # 参数:padding:填充,enable:是否填充，True：填充，False：不填充
     # 返回值:RespResult.py见
     def setDoCanReqPaddingData(self,padding,enable):
         resp = self.dll.wbSetDoCanReqPaddingData(bytes(self.channel.channelName, encoding="utf-8"),c_uint8(padding),bool(enable))
         return RespResult.RESULT(resp)
         
     # 回复时是否添加 external id
-    # 参数:chnname:端口号,respon_externId:回复填充id,enable:是否开启0:不启用,1:启用
+    # 参数:respon_externId:回复填充id,enable:是否开启0:不启用,1:启用
     # 返回值:RespResult.py见
     def setDoCanRespExtId(self,respon_externId,enable):
         resp = self.dll.wbSetDoCanRespExtId(bytes(self.channel.channelName, encoding="utf-8"), c_uint16(respon_externId), c_uint8(enable))
         return RespResult.RESULT(resp)
         
     # 设置发送Flow control时最小间隔时间字段填充的值
-    # 参数：chnname:端口号，stmin：发送方发送连续帧的最小时间间隔
+    # 参数：stmin：发送方发送连续帧的最小时间间隔
     # 返回值：RespResult.py见
     def setDoCanFlowControlSTmin(self,stmin):
         resp = self.dll.wbSetDoCanFlowControlSTmin(bytes(self.channel.channelName, encoding="utf-8"),c_uint8(stmin))
         return RespResult.RESULT(resp)
         
     # 设置发送Flow control时，blocksize值，当 blocksize为0时，告诉对方没有流控帧了，可以无限制发送，当 blocksize为n时：（不为0） 告诉接下来发n针后再发留空帧
-    # 参数:chnname:端口号，blocksize：留空帧
+    # 参数:blocksize：留空帧
     # 返回值：RespResult.py见
     def setDoCanFlowControlBlockSize(self,blocksize):
         resp = self.dll.wbSetDoCanFlowControlBlockSize(bytes(self.channel.channelName, encoding="utf-8"), c_uint8(blocksize))
         return RespResult.RESULT(resp)
         
     # 设置发送Flow control时，不足8字节部分填充的数据
-    # 参数:chnname:端口号,padding:填充的数据,enable:是否添加
+    # 参数:padding:填充的数据,enable:是否添加
     # 返回值：RespResult.py见
     def setDoCanFlowControlPaddingData(self,padding,enable):
         resp = self.dll.wbSetDoCanFlowControlPaddingData(bytes(self.channel.channelName, encoding="utf-8"), c_char_p(padding),c_uint8(enable))
         return RespResult.RESULT(resp)
         
     # isotp发送回复
-    # 参数：chnname:端口名respone:回复,responseLen:回复长度，bit0：当使用canfd时是否使用brs
+    # 参数：respone:回复,responseLen:回复长度，bit0：当使用canfd时是否使用brs
     # 返回值：RespResult.py见
     def sendDoCanData(self,docandata,option):
         datalen=len(docandata)
@@ -95,7 +92,7 @@ class WizbusDoCAN:
         return RespResult.RESULT(resp)
         
     # isotp接收请求
-    # 参数：chnname:端口名,requestdata:请求数据,requestLen:请求长度,maxWaitTime:最长等待时间
+    # 参数：requestdata:请求数据,requestLen:请求长度,maxWaitTime:最长等待时间
     # 返回值：RespResult.py见
     def recvDoCanData(self,maxWaitTime):
         recdata = bytes('', 'utf-8').zfill(128)
@@ -106,22 +103,17 @@ class WizbusDoCAN:
             data = binascii.hexlify(data.split(b'000000')[0])
             recdataLen = int.from_bytes(recdataLen, byteorder='little', signed=True)
             print(data,recdataLen,"rec")
-            return RespResult.RESULT(resp)
-        else:
-            return RespResult.RESULT(resp)
+        return RespResult.RESULT(resp)
         
     #通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
-    #参数:chnname:端口
+    #参数:callback_rx:ctypes包装好的回调函数，具体见demo 
     #返回值:RespResult.py见
-    def setRecvDoCanDataCallBack(self,pyFunction):
-         Rxmes  = CFUNCTYPE(None,POINTER(c_uint8),c_uint16)
-         callback_rx = Rxmes(pyFunction)
-         resp= self.dll.wbSetRecvDoCanDataCallBack(bytes(self.channelName,encoding = "utf-8"),callback_rx)
+    def setRecvDoCanDataCallBack(self,callback_rx):#DOCANRECVFUNC
+         resp= self.dll.wbSetRecvDoCanDataCallBack(bytes(self.channel.channelName,encoding = "utf-8"),callback_rx)
          return RespResult.RESULT(resp)
          
     #通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
-    #参数:chnname:端口
     #返回值:RespResult.py见
     def clearRecvDoCanDataCallBack(self):
-         resp= self.dll.wbClearRecvDoCanDataCallBack(bytes(self.channelName,encoding = "utf-8"))
+         resp= self.dll.wbClearRecvDoCanDataCallBack(bytes(self.channel.channelName,encoding = "utf-8"))
          return RespResult.RESULT(resp)

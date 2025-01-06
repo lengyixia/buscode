@@ -100,7 +100,7 @@ class WizbusChannel:
         return RespResult.RESULT(resp)
         
     #通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
-    #参数:chnname:端口
+    #参数:callback_rx:ctypes包装好的回调函数，具体见demo
     #返回值:RespResult.py见
     def setMsgRecvCallBack(self,callback_rx):
          resp= self.dll.wbSetMsgRecvCallBack(bytes(self.channelName,encoding = "utf-8"),callback_rx)
