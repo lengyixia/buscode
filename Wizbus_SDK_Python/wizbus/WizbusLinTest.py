@@ -1,6 +1,6 @@
 from WizbusGlobal import *
 from WizbusLin import *
-WizbusGlobal.LibInit('.\wizbus_lib.dll')
+WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
 ret1 = WizbusGlobal.getAvaliableChannel(Protocol.BusLIN ,chnList)
 print('getAvaliableChannel', ret1)
@@ -22,3 +22,5 @@ ret7 = linChannel.EnableSlaveData(0x1, True, True)
 print('EnableSlaveData', ret7)
 ret8 = linChannel.clearSlaveData(0x1, True)
 print('clearSlaveData', ret8)
+
+WizbusGlobal.LibExit()

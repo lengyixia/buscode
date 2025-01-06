@@ -22,10 +22,10 @@ ret5 = linChannel.linMasterSendData(0x10, data1)
 print('linMasterSendData', ret5)
 data2 = b'\x33\x44\x55\x66\x77\x88\x99\x11'
 # 设置从机消息
-ret6 = linChannel.setLinSlaveData(0x1, data2, True)
+ret6 = linChannel.setLinSlaveData(0x1, data2, False)
 print('setLinSlaveData', ret6)
 # 使能从机消息
-ret7 = linChannel.EnableSlaveData(0x1, True, True)
+ret7 = linChannel.EnableSlaveData(0x1, True, False)
 print('EnableSlaveData', ret7)
 # 获取从机消息id
 idList = []
@@ -34,8 +34,10 @@ for id in idList:
     print(hex(id))
 # 清除从机消息
 ret8 = linChannel.clearSlaveData(0x1, True)
+time.sleep(1)
 print('clearSlaveData', ret8)
-ret8 = linChannel.getSlaveIds(idList, False)
+ret8 = linChannel.getSlaveIds(idList, True)
+print('getSlaveIds', ret8)
 for id in idList:
     print(hex(id))
 # 主机发送lin消息头
@@ -48,3 +50,4 @@ times = TIMESTAMP()
 errcode = tagErrorCode()
 linChannel.recvLinMsg(flag, linid, data, checksum, times, errcode, 10000)
 print(f"Recieve lin data:id:{hex(linid.value)},flag:{flag.value},time:{times.alltime},errcode:{errcode.errCode}, errmudle:{errcode.moduleName},data:{binascii.hexlify(data).decode('utf-8')}")
+WizbusGlobal.LibExit()

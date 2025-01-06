@@ -51,6 +51,7 @@ class WizbusGlobal:
     # 返回值:int:successful:0，fail:见RespError.py
     @staticmethod
     def getAvaliableChannel(type:Protocol,chns:list):
+        chns.clear()
         if not isinstance(type, Protocol):
             raise TypeError("type must be a Protocol")
         if not isinstance(chns, list):
@@ -79,6 +80,7 @@ class WizbusGlobal:
     # 返回值:int:successful:0，fail:见RespError.py
     @staticmethod
     def getDeviceNames(deviceList:list):
+        deviceList.clear()
         if not isinstance(deviceList, list):
             raise TypeError("deviceList must be a list")
         
