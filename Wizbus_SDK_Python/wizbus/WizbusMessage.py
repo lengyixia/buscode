@@ -305,3 +305,72 @@ class ChannelInfo(Structure):
         ("protocol",c_uint8),
         ("index",c_uint8)
     ]
+
+
+class fr_ClusterParameters(Structure):
+    _fields_ = [
+        ("gColdstartAttempts",c_uint8),
+        ("gdActionPointOffset",c_uint8),
+        ("gdCASRxLowMax",c_uint8),
+        ("gdDynamicSlotIdlePhase",c_uint8),
+        ("gdMinislot",c_uint8),
+        ("gdMinislotActionPointOffset",c_uint8),
+        ("gdStaticSlot",c_uint16),
+        ("gdSymbolWindow",c_uint8),
+        ("gdTSSTransmitter",c_uint8),
+        ("gdWakeupSymbolRxIdle",c_uint8),
+        ("gdWakeupSymbolRxLow",c_uint8),
+        ("gdWakeupSymbolRxWindow",c_uint16),
+        ("gdWakeupSymbolTxIdle",c_uint8),
+        ("gdWakeupSymbolTxLow",c_uint8),
+        ("gListenNoise",c_uint8),
+        ("gMaxWithoutClockCorrectionFatal",c_uint8),
+        ("gMaxWithoutClockCorrectionPassive",c_uint8),
+        ("gPayloadLengthStatic",c_uint8),
+        ("gSyncNodeMax",c_uint8),
+        ("gNetworkManagementVectorLength",c_uint8),
+        ("gMacroPerCycle",c_uint16),
+        ("gNumberOfMinislots",c_uint16),
+        ("gNumberOfStaticSlots",c_uint16),
+        ("gOffsetCorrectionStart",c_uint16),
+        ("_Reserved", c_ubyte * 2),
+    ]
+
+
+class fr_NodeParameters(Structure):
+    _fields_ = [
+        ("pAllowHaltDueToClock",c_uint8),
+        ("pAllowPassiveToActive",c_uint8),
+        ("pdAcceptedStartupRange",c_uint16),
+        ("pClusterDriftDamping",c_uint8),
+        ("pDecodingCorrection",c_uint8),
+        ("pDelayCompensation_A",c_uint8),
+        ("pDelayCompensation_B",c_uint8),
+        ("pdListenTimeout",c_uint32),
+        ("pExternOffsetCorrection",c_uint8),
+        ("pExternRateCorrection",c_uint8),
+        ("pKeySlotId",c_uint16),
+        ("pKeySlotUsedForStartup",c_uint8),
+        ("pKeySlotUsedForSync",c_uint8),
+        ("pLatestTx",c_uint16),
+        ("pMacroInitialOffset_A",c_uint8),
+        ("pMacroInitialOffset_B",c_uint8),
+        ("pMicroInitialOffset_A",c_uint8),
+        ("pMicroInitialOffset_B",c_uint8),
+        ("pMicroPerCycle",c_uint32),
+        ("pOffsetCorrectionOut",c_uint16),
+        ("pRateCorrectionOut",c_uint16),
+        ("pSingleSlotEnabled",c_uint8),
+        ("pWakeupChannel",c_uint8),
+        ("pWakeupPattern",c_uint8),
+        ("pPayloadLengthDynMax",c_uint8),
+        ("_HeaderCrcForKeySlot",c_uint16),
+        ("_Reserved", c_ubyte * 2),
+    ]
+
+
+class Fr_ControllerParamit(Structure):
+    _fields_ = [
+        ("frClusterPara",fr_ClusterParameters),
+        ("frNodePara",fr_NodeParameters)
+    ]
