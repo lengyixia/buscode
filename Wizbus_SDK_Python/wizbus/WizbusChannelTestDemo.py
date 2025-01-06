@@ -1,6 +1,5 @@
 from WizbusChannel import *
 from WizbusGlobal import *
-from Wizbus import *
 import binascii
 import ctypes
 import struct
