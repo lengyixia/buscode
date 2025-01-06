@@ -75,6 +75,9 @@ callback_rx = Rxmes(rxmessage)
 
 print("setMsgRecvCallBack")
 print(channel2.setMsgRecvCallBack(callback_rx))
+deviceName = bytearray(b"")
+print(channel2.getDeviceName(deviceName))
+print('deviceName', deviceName.decode('utf-8'))
 
 bytearray = [0x11, 0x22, 0x33, 0x44, 0x00, 0x66, 0x77, 0x88]
 txId=TXMessageID()

@@ -2,6 +2,7 @@ from WizbusGlobal import *
 from WizbusLin import *
 from WizbusDoLIN import *
 from time import *
+import binascii
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 channList = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusLIN, channList)
@@ -17,10 +18,10 @@ channelDolin1.sendDoLinData(b'\x10\x01', 1000, 1, 10, 1000)
 sleep(5)
 linid = c_uint64(0)
 nad = c_uint8(0)
-dolinResp = ctypes.c_char_p(b'')
+dolinResp = bytearray(b'')
 channelDolin1.recvDoLinData(linid, nad, dolinResp, 1000)
 print()
-print (f"linId: {hex(linid.value)} Nad: {nad.value} dolinResp: {binascii.hexlify(dolinResp.value).decode('utf-8')}")
+print (f"linId: {hex(linid.value)} Nad: {nad.value} dolinResp: {binascii.hexlify(dolinResp).decode('utf-8')}")
 def dolinCallBack(linId: c_uint8, Nad: c_uint8, data: bytes, datalen: c_uint16, error: int):
         extracted_data = []
         for i in range(datalen):
@@ -42,3 +43,5 @@ sleep(1)
 channelDolin1.ClearRecvDoLinDataCallBack()
 channelDolin1.sendDoLinData(b'\x10\x01', 1000, 1, 10, 1000)
 sleep(1)
+print('setDoLinPadding', channelDolin1.setDoLinPadding(True, 0x77))
+print('setDoLinStMin', channelDolin1.setDoLinStMin(0xdd))

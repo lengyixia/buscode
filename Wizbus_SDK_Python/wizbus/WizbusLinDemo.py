@@ -1,5 +1,6 @@
 from WizbusGlobal import *
 from WizbusLin import *
+import binascii
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
 # 获取可用通道
@@ -45,7 +46,7 @@ ret = linChannel.linMasterSendData(0x33, b'')
 flag = c_uint8(0)
 linid = c_uint8(0)
 checksum = c_uint8(0)
-data= bytes('', 'utf-8').zfill(8)
+data= bytearray(b'')
 times = TIMESTAMP()
 errcode = tagErrorCode()
 linChannel.recvLinMsg(flag, linid, data, checksum, times, errcode, 10000)

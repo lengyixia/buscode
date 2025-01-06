@@ -31,6 +31,7 @@ if(len(canChannelList)>0):
 
 
 chnList = []
+WizbusGlobal.getAvaliableChannel(Protocol.BusLIN,chnList)
 if(len(chnList) > 0):
     chnLin = chnList[0]
     linChannel = WizbusLIN(chnLin, 1000)
@@ -52,7 +53,7 @@ if(len(chnList) > 0):
     time.sleep(5)
     flag = ctypes.c_uint8(0)
     linid = ctypes.c_uint8(0)
-    data= bytes('', 'utf-8').zfill(8)
+    data= bytearray(b'')
     checkSum = ctypes.c_uint8(0)
     times = TIMESTAMP()
     errcode = tagErrorCode()
@@ -78,7 +79,7 @@ if(len(chnList) > 0):
     ret = wizbusDoLin.sendDoLinData(diagnosticData, 1000, 1, 10, 1000)
     print ('sendDoLinData ret:', ret)
     flag = c_uint8()
-    data= bytes('', 'utf-8').zfill(64)
+    data= bytearray(b'')
     timeinfo = c_uint64()
     errcode = c_uint16()
     id = c_uint64(0x3c)
