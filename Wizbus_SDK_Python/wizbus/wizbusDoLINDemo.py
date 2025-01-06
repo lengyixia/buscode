@@ -2,7 +2,7 @@ from WizbusGlobal import *
 from WizbusLin import *
 from WizbusDoLIN import *
 from time import *
-WizbusGlobal.LibInit('.\wizbus_lib.dll')
+WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 channList = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusLIN, channList)
 print(channList)
