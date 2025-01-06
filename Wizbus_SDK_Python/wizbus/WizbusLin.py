@@ -15,6 +15,8 @@ class WizbusLIN(WizbusChannel):
         super().__init__(chnname, maxBuffer)
         self.__autoCalcChecksum = True
 
+    # 设置是否自动计算checksum
+    # 返回值: RespResult.py见
     def setAutoCalcChecksum(self, calcCheckSum: bool):
         self.__autoCalcChecksum = calcCheckSum
 

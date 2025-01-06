@@ -92,10 +92,16 @@ for i in range(0,4):
     time.sleep(0.1)
     channel1.sendMsg(txData)
     channel1.sendMsg(txData)
+    time.sleep(1)
     DataArray = []
-    IdArray = []
-    channel1.recvMsg(DataArray,IdArray,500)
-    print(IdArray,DataArray)
+    wantedRecvNumber=c_uint16(100)
+    channel1.recvMsg(DataArray,wantedRecvNumber,500)
+    print("len(DataArray)")
+    print(len(DataArray))
+    print("DataArray[0].m_timestamp.alltime")
+    print(DataArray[0].m_timestamp.alltime)
+    print("recvMsg")
+    print(wantedRecvNumber,DataArray)
 
 print("clearMsgRecvCallBack")
 print(channel1.clearMsgRecvCallBack())
@@ -110,7 +116,7 @@ print("delCycleMsgInHw")
 print(channel1.delCycleMsgInHw(1))
 
 print("closeChannel")
-print(channel1.closeChannel())
+print(channel1.close())
 
 print(WizbusGlobal.LibExit())
 

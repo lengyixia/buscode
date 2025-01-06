@@ -5,6 +5,7 @@ from WizbusCAN import *
 from WizbusDoCAN import *
 import time
 from struct import *
+
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 canChannelList=[]
 WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,canChannelList)

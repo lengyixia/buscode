@@ -205,4 +205,3 @@ class WizbusFR(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         number = c_uint16(1024)
         doubleArr = b'0' * number
-        ret = self.dll.wbGetAllFrFrameNames(c_char_p(nm), c_char_p(ff))
