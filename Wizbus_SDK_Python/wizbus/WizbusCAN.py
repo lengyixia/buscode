@@ -19,7 +19,7 @@ class WizbusCAN(WizbusChannel):
     # 参数:enable:是否开启canfd
     # 返回值:RespResult.py见
     def setCanfdEnable(self, enable):
-        resp = self.dll.wbSetCanfdOption(bytes(self.channelName, encoding="utf-8"),c_uint8(enable),c_uint8(0))
+        resp = self.dll.wbSetCanfdOption(bytes(self.channelName, encoding="utf-8"),c_uint8(enable),c_uint8(0x00))
         return RespResult.RESULT(resp)
 
     # 使用CANFD功能和采用 brs时，设定数据段波特率
@@ -62,14 +62,14 @@ class WizbusCAN(WizbusChannel):
         return RespResult.RESULT(resp)
 
     # 为CAN通道设置用户定义的采样点
-    # 参数：chnname：通道名， sample:采样点结构体，option：指示符，是否参数是用户定义的（0），isDataField:指示符，0:仲裁段，1:数据段 是否设置了仲裁参数或数据字段参数（CANFD）。
+    # 参数： sample:采样点结构体，isDataField:指示符，0:仲裁段，1:数据段 是否设置了仲裁参数或数据字段参数（CANFD）。
     # 返回值:RespResult.py见
     def setCanSamplePoint(self, sample:SamplePoint,isDataField):
         resp = self.dll.wbSetCanSamplePoint(bytes(self.channelName, encoding="utf-8"),byref(sample), c_uint8(1), c_uint8(isDataField))
         return RespResult.RESULT(resp)
 
     # 发送CAN数据帧
-    # 参数:chnname:端口,id:can消息Id,data:data,dataLen:数据长度,useCanFd:是否使用canFd 0x80,0xc0
+    # 参数:id:can消息Id,data:发送的数据,dataLen:数据长度,option:是否使用(canFd=0x80,can=0x00)
     # 返回值:RespResult.py见
     # 参考C#
     def sendCanMsg(self, id, data,option):
@@ -78,17 +78,15 @@ class WizbusCAN(WizbusChannel):
         return RespResult.RESULT(resp)
         
     #读取一条CAN消息
-    #参数:chnname:端口,flag:(bit0:canfd,bit1:remote frame,bit2:txframe),
+    #参数:flag:(bit0:canfd,bit1:remote frame,bit2:txframe),id:收到的帧id，dataPtr:指向收到的数据的指针，readDataLen：收到的字节数，errcode：发生错误时的错误码，timeinfo:用户定义的用于接收时间的数据地址,maxWaitTime:最长等待时间
     #id:can消息Id,dataptr:接收数据的数组,readDataLen:本帧接收到的数据长度,timeinfo:消息时间,errcode:错误码,maxWaitTime:最长读取时间
     #返回值:RespResult.py见
-    def recvCanMsg(self,flag:c_uint8,id:c_uint32,dataptr:bytes,readDataLen:c_uint8,errcode:c_uint16,timeinfo:c_uint64,maxWaitTime):
+    def recvCanMsg(self,flag:c_uint8,id:c_uint32,dataPtr:bytes,readDataLen:c_uint8,errcode:c_uint16,timeinfo:c_uint64,maxWaitTime):
         time.sleep(0.01)
-        
-        print(dataptr)
         resp = self.dll.wbRecvCanMsg(bytes(self.channelName, encoding="utf-8"),
                                        byref(flag),
                                        byref(id),
-                                       c_char_p(dataptr),
+                                       c_char_p(dataPtr),
                                        byref(readDataLen),
                                        byref(timeinfo),
                                        byref(errcode),

@@ -1,11 +1,36 @@
 from WizbusGlobal import *
 from WizbusLin import *
 from WizbusDoLIN import *
+from WizbusCAN import *
+from WizbusDoCAN import *
 import time
 from struct import *
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
+canChannelList=[]
+WizbusGlobal.getAvaliableChannel(Protocol.BusCAN,canChannelList)
+print(canChannelList)
+
+if(len(canChannelList)>0):
+    can1=WizbusCAN(canChannelList[0],1000)
+    can1.open()
+    id=0x01
+    data=b'\x12\x21\x22\x22\x22\x22\x22\x22'
+    for i in range(0,100):
+        can1.sendCanMsg(id, data,0x00)
+
+    doCanOnCan1=WizbusDoCAN(can1,True)
+    doCanOnCan1.setDoCanIds(0x01,0x02)
+    data=bytes([0x11,0x01])
+    doCanOnCan1.sendDoCanData(data,0x00)
+
+    data=bytes('', 'utf-8').zfill(128)
+    recdataLen=c_uint16(128)
+    doCanOnCan1.recvDoCanData(data,recdataLen,6000)
+    print(data.hex(),recdataLen)
+    can1.closeChannel()
+
+
 chnList = []
-WizbusGlobal.getAvaliableChannel(Protocol.BusLIN,chnList)
 if(len(chnList) > 0):
     chnLin = chnList[0]
     linChannel = WizbusLIN(chnLin, 1000)
