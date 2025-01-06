@@ -85,6 +85,7 @@ class WizbusLIN(WizbusChannel):
     # 参数:ids列表类型，所有的从机消息id存储到list当中传出 saveFlag:是否要在下位机中进行保存
     # 返回值:RespResult.py见
     def getSlaveIds(self, ids: list,saveFlag: bool):
+        ids.clear()
         nm = bytes(self.channelName, 'utf-8')
         fg = 1 if saveFlag else 0
         midIds = bytes("","utf-8").zfill(16)
