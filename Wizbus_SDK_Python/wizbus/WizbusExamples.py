@@ -3,7 +3,7 @@ from WizbusLin import *
 from WizbusDoLIN import *
 import time
 from struct import *
-WizbusGlobal.LibInit('.\wizbus_lib.dll')
+WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusLIN,chnList)
 if(len(chnList) > 0):
@@ -36,7 +36,7 @@ if(len(chnList) > 0):
         recvTimes = recvTimes + 1
         err = tagErrorCode()
         ret = linChannel.recvLinMsg(flag, linid, data, checkSum, times, errcode, 500)
-        if(ret != Error.SUCCESS):
+        if(ret != RESULT.SUCCESS):
             break
         print(f"Recieve lin data:id:{hex(linid.value)},flag:{flag.value},time:{times.alltime},errcode:{errcode.errCode}, errmudle:{errcode.moduleName},data:{binascii.hexlify(data).decode('utf-8')}")
         print (ret)
@@ -54,13 +54,12 @@ if(len(chnList) > 0):
     print ('sendDoLinData ret:', ret)
     flag = c_uint8()
     data= bytes('', 'utf-8').zfill(64)
-    readDataLen = c_uint8(64)
     timeinfo = c_uint64()
     errcode = c_uint16()
     id = c_uint64(0x3c)
     nad = c_uint8(0)
     time.sleep(5)
-    ret = wizbusDoLin.recvDoLinData(id, nad, data, readDataLen, 1000)
+    ret = wizbusDoLin.recvDoLinData(id, nad, data, 1000)
     if(ret.value == 0):
         print (f"Recv diagnostic data:{data}")
     else:
