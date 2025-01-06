@@ -1,6 +1,6 @@
 from WizbusGlobal import *
 from WizbusLin import *
-WizbusGlobal.LibInit('.\wizbus_lib.dll')
+WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
 # 获取可用通道
 ret1 = WizbusGlobal.getAvaliableChannel(Protocol.BusLIN ,chnList)
