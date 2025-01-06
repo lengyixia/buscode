@@ -38,10 +38,9 @@ print(can1.setCanResistorState(True))
 
 print("getCanSamplePoint")
 
-sampleListLen = c_uint16(128)
 sampleList=[]
-print(can1.getCanSamplePoint(CanBaudrate.BAUDRATE_500000.value,sampleList,sampleListLen,False))
-print(sampleListLen.value)
+print(can1.getCanSamplePoint(CanBaudrate.BAUDRATE_500000.value,sampleList,False))
+
 for i in sampleList:
     print(i.sample)
 
@@ -90,16 +89,15 @@ print(can1.sendCanMsg(0x4, b'\x12\x21\x22\x22\x22\x22\x22\x22',0x80))
 print("recvCanMsg")
 flag = c_uint8()
 id = c_uint32(33)
-dataptr= bytes('', 'utf-8').zfill(64)
+dataptr= bytearray(b'')
 readDataLen = c_uint8(64)
 timeinfo = c_uint64()
 errcode = c_uint16()
-print(id.value)
-print(can2.recvCanMsg(flag,id,dataptr,readDataLen,timeinfo,errcode,3000))
+print(can2.recvCanMsg(flag,id,dataptr,timeinfo,errcode,3000))
 print(dataptr.hex())
 print(readDataLen.value)
 print(id.value)
 
-print(can1.closeChannel())
-print(can2.closeChannel())
+print(can1.close())
+print(can2.close())
 print(WizbusGlobal.LibExit())

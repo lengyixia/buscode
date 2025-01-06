@@ -46,13 +46,12 @@ print(doCan1.setDoCanFlowControlPaddingData(0xee,True))
 
 print("sendDoCanData")
 data=bytes([0x11,0x01])
-print(doCan1.sendDoCanData(data,0x00))
+print(doCan1.sendDoCanData(data,1000))
 
 print("recvDoCanData")
-data=bytes('', 'utf-8').zfill(128)
-recdataLen=c_uint16(128)
-print(doCan1.recvDoCanData(data,recdataLen,6000))
-print(data.hex(),recdataLen,"rec")
+data=bytearray(b'')
+print(doCan1.recvDoCanData(data,6000))
+print(data.hex())
 
 def receiveDoCanMsg(data:POINTER(c_uint8),dataLen:c_uint16):
     print(dataLen)
@@ -73,6 +72,6 @@ print("clearDoCanConfig")
 print(doCan1.clearDoCanConfig())
 time.sleep(1)
 print("closeChannel")
-print(can1.closeChannel())
+print(can1.close())
 
 print(WizbusGlobal.LibExit())
