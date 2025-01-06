@@ -22,6 +22,9 @@ class WizbusGlobal:
         iEnginePath = dllpathstr + "\\iEngine_Pro.exe"
         enginePath = iEnginePath.encode('utf-8')
         ret = WizbusGlobal.dll.wbLibInitAndStartIengine(ctypes.c_char_p(enginePath),ctypes.c_bool(WizbusGlobal.startIengineAsSevice))
+        if(ret == -7):
+            print('No iengine running')
+            return ret
         return RESULT(ret)
     # 获取dll的版本
     # 参数:无
