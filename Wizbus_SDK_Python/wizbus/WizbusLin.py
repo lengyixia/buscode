@@ -25,7 +25,6 @@ class WizbusLIN(WizbusChannel):
     # 返回值: RespResult.py见
     def setLinBaudRate(self, baudrate: int):
         nm = bytes(self.channelName, 'utf-8')
-        print ('baudrate', baudrate)
         ret = self.dll.wbSetLinBaudrate(c_char_p(nm), c_short(baudrate))
         return RESULT(ret)
     # 设置LIN协议的版本(1.3 or 2.0)
@@ -33,7 +32,6 @@ class WizbusLIN(WizbusChannel):
     # 返回值:RespResult.py见
     def setLinVersion(self, linVersion: LinVersion):
         nm = bytes(self.channelName, 'utf-8')
-        print(linVersion.value)
         ret = self.dll.wbSetLinVersion(c_char_p(nm), c_uint8(linVersion.value))
         return RESULT(ret)
     
@@ -58,7 +56,6 @@ class WizbusLIN(WizbusChannel):
         length = len(data)
         option = 1 if self.__autoCalcChecksum else 0
         fg = 1 if saveFlag else 0
-        print(fg, option)
         if length == 0:
             ret = self.dll.wbSetLinSlaveData(c_char_p(nm), c_uint8(linId), None, c_uint8(length), c_uint8(option), c_uint8(fg))
         else:
@@ -72,7 +69,6 @@ class WizbusLIN(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         en = 1 if enable else 0
         fg = 1 if saveFlag else 0
-        print(en, fg)
         ret = self.dll.wbEnableLinSlaveData(c_char_p(nm), c_uint8(linId), c_uint8(en), c_uint8(fg))
         return RESULT(ret)
     
@@ -80,7 +76,6 @@ class WizbusLIN(WizbusChannel):
     # 参数:linId:lin报文头的消息id saveFLag:是否要在下位机中进行保存
     # 返回值:RespResult.py见
     def clearSlaveData(self, linId: int, saveFlag: bool):
-        print()
         nm = bytes(self.channelName, 'utf-8')
         fg = 1 if saveFlag else 0
         ret = self.dll.wbClearLinSlaveData(c_char_p(nm), c_uint8(linId), c_uint8(fg))
@@ -91,7 +86,6 @@ class WizbusLIN(WizbusChannel):
     # 返回值:RespResult.py见
     def getSlaveIds(self, ids: list,saveFlag: bool):
         nm = bytes(self.channelName, 'utf-8')
-        print('saveFlag', saveFlag)
         fg = 1 if saveFlag else 0
         midIds = bytes("","utf-8").zfill(16)
         length = c_uint64(len(midIds))

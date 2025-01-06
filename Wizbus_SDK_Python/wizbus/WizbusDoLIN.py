@@ -14,9 +14,7 @@ class WizbusDoLIN:
         self.__useBrsDiagnostic = False
         self.__LINChannel = wizbusLin
         ret = self.enableDoLin(True)
-        print ('enableDoLin', ret)
-        ret = self.setDolinMode(mode, c_uint8(Nad))
-        print ('setDolinMode', ret)
+        self.setDolinMode(mode, c_uint8(Nad))
 
     # 使能Dolin
     # 参数:enable (True:使能, False:不使能)
@@ -31,11 +29,9 @@ class WizbusDoLIN:
     # 参数:mode:见DoLINWorkMode(Master:0, Slave:1)  nad:诊断设备与Ecu要有相同的Nad
     # 返回值:RespResult.py见
     def setDolinMode(self, mode: DoLINWorkMode, nad:c_uint8):
-        print('workMode',mode.value)
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
         ret = self.__LINChannel.dll.wbSetDoLinMode(c_char_p(nm), c_uint8(mode.value))
-        print ('wbSetDoLinMode', ret)
         if (ret != RESULT.SUCCESS.value):
             return RESULT(ret)
         if (mode.value == 0):
