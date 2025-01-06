@@ -27,7 +27,7 @@ print("setDoCanIds")
 print(doCan1.setDoCanIds(0x01,0x02))
 
 print("setDoCanReqExtId")
-print(doCan1.setDoCanReqExtId(0x03))
+print(doCan1.setDoCanReqExtId(0x03,True))
 
 print("setDoCanRespExtId")
 print(doCan1.setDoCanRespExtId(0x04,True))
@@ -48,26 +48,30 @@ print("sendDoCanData")
 data=bytes([0x11,0x01])
 print(doCan1.sendDoCanData(data,0x00))
 
-# print("recvDoCanData")
-# print(doCan1.recvDoCanData(6000))
+print("recvDoCanData")
+data=bytes('', 'utf-8').zfill(128)
+recdataLen=c_uint16(128)
+print(doCan1.recvDoCanData(data,recdataLen,6000))
+print(data.hex(),recdataLen,"rec")
 
-# def receiveDoCanMsg(data:POINTER(c_uint8),dataLen:c_uint16):
-#     print(dataLen.value)
-#     buffer = bytearray(dataLen.value)
-#     for i in range(dataLen.value):
-#         buffer[i] = pointer[i]
+def receiveDoCanMsg(data:POINTER(c_uint8),dataLen:c_uint16):
+    print(dataLen)
+    buffer = bytearray(dataLen)
+    for i in range(dataLen):
+        buffer[i] = data[i]
+    print(buffer.hex())
 
-# Rxmes  = CFUNCTYPE(None,POINTER(c_uint8),c_uint16)
-# callback_rx = Rxmes(receiveDoCanMsg)
-# print("setRecvDoCanDataCallBack")
-# print(doCan1.setRecvDoCanDataCallBack(callback_rx))
+Rxmes  = CFUNCTYPE(None,POINTER(c_uint8),c_uint16)
+callback_rx = Rxmes(receiveDoCanMsg)
+print("setRecvDoCanDataCallBack")
+print(doCan1.setRecvDoCanDataCallBack(callback_rx))
 
-# print("clearRecvDoCanDataCallBack")
-# print(doCan1.clearRecvDoCanDataCallBack())
+print("clearRecvDoCanDataCallBack")
+print(doCan1.clearRecvDoCanDataCallBack())
 
-# print("clearDoCanConfig")
-# print(doCan1.clearDoCanConfig())
-
+print("clearDoCanConfig")
+print(doCan1.clearDoCanConfig())
+time.sleep(1)
 print("closeChannel")
 print(can1.closeChannel())
 

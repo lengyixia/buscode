@@ -44,8 +44,8 @@ class WizbusDoCAN:
     # 设置发送给前端的Flow Control ID 扩展ID，不设定时使用和request 相同的ID
     # 参数:fcid:Flow Control ID
     # 返回值:RespResult.py见
-    def setDoCanReqExtId(self,fcid):
-        resp = self.dll.wbSetDoCanReqExtId(bytes(self.channel.channelName, encoding="utf-8"),c_uint32(fcid))
+    def setDoCanReqExtId(self,fcid,enable):
+        resp = self.dll.wbSetDoCanReqExtId(bytes(self.channel.channelName, encoding="utf-8"),c_uint32(fcid),c_uint8(enable))
         return RespResult.RESULT(resp)
         
     # 设定发送请求时，每帧不足 8字节部分填充的值
@@ -94,15 +94,8 @@ class WizbusDoCAN:
     # isotp接收请求
     # 参数：requestdata:请求数据,requestLen:请求长度,maxWaitTime:最长等待时间
     # 返回值：RespResult.py见
-    def recvDoCanData(self,maxWaitTime):
-        recdata = bytes('', 'utf-8').zfill(128)
-        recdataLen = bytes('', 'utf-8').zfill(1)
-        resp = self.dll.wbRecvDoCanData(bytes(self.channel.channelName, encoding="utf-8"),c_char_p(recdata),c_char_p(recdataLen),c_uint16(maxWaitTime))
-        if resp == 0:
-            data = recdata
-            data = binascii.hexlify(data.split(b'000000')[0])
-            recdataLen = int.from_bytes(recdataLen, byteorder='little', signed=True)
-            print(data,recdataLen,"rec")
+    def recvDoCanData(self,data,recdataLen:c_uint16,maxWaitTime):
+        resp = self.dll.wbRecvDoCanData(bytes(self.channel.channelName, encoding="utf-8"),c_char_p(data),byref(recdataLen),c_uint16(maxWaitTime))
         return RespResult.RESULT(resp)
         
     #通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
