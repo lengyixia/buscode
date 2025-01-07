@@ -4,8 +4,6 @@ from RespResult import *
 import enum
 from ctypes import *
 from typing import List
-import time
-import binascii
 
 
 class LinVersion(enum.Enum):
@@ -29,6 +27,7 @@ class WizbusLIN(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbSetLinBaudrate(c_char_p(nm), c_short(baudrate))
         return RESULT(ret)
+    
     # 设置LIN协议的版本(1.3 or 2.0)
     # 参数:linVersion:lin的版本，见本模块LinVersion
     # 返回值:RespResult.py见
@@ -103,13 +102,15 @@ class WizbusLIN(WizbusChannel):
     # linid:消息id data:lin消息的数据部分，当只接受到消息头时，data为空
     # checkSum:消息的校验和 time:接收到这条消息的时间
     # 当消息接收到时，总线的errorcode waitTime:最大的等待时间
-    def recvLinMsg(self, flag:c_uint8, linid: c_uint8, data: bytes, checkSum: c_uint8, time: c_uint64, errcode: c_uint16, waitTime: c_uint32):
+    def recvLinMsg(self, flag:c_uint8, linid: c_uint8, data: bytearray, checkSum: c_uint8, time: c_uint64, errcode: c_uint16, waitTime: c_uint32):
         nm = bytes(self.channelName, 'utf-8')
+        data.clear()
         # 创建一个长度为 8 的可修改的字节缓冲区
         rxData = bytes("","utf-8").zfill(8)
-        length = len(rxData)
+        length = c_uint16(8)
         # 调用 wbRecvLinMsg 函数
-        resp = self.dll.wbRecvLinMsg(nm, byref(flag), byref(linid), c_char_p(data), byref(c_uint8(length)), byref(checkSum), byref(time), byref(errcode), waitTime)
+        resp = self.dll.wbRecvLinMsg(nm, byref(flag), byref(linid), c_char_p(rxData), byref(length), byref(checkSum), byref(time), byref(errcode), waitTime)
+        data.extend(rxData[: length.value].rstrip(b'\x00'))
         return RESULT(resp)
 
 

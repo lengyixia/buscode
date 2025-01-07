@@ -20,6 +20,14 @@ class WizbusChannel:
     #返回值:字符串，比如"CAN1"
     def getChannelName(self):
         return self.channelName
+    
+    def getDeviceName(self, devcieName: bytearray):
+        tmpName = (ctypes.c_byte * 20)()
+        tmpNameLen = c_uint8(20)
+        ret = self.dll.wbGetDeviceNameByChn(bytes(self.channelName,encoding = "utf-8"), cast(tmpName, c_char_p), tmpNameLen)
+        print('tmpName', tmpNameLen.value)
+        devcieName.extend(bytes(tmpName).rstrip(b'\x00'))
+        return RESULT(ret)
 
     #打开端口
     #返回值:RespResult.py见

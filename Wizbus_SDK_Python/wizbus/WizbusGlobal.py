@@ -7,14 +7,18 @@ class WizbusGlobal:
         pass
     startIengineAsSevice = True
     dll = None
+    dllPath = '.\dll\wizbus_lib.dll'
     # Lib初始化
-    # 参数:无
+    # 参数:path:填入时按传入路径加载 为空时按'当前项目位置\dll\wizbus_lib.dll'加载
     # 返回值:successful:0，fail:见RespError.py
     @staticmethod
-    def LibInit(path: str):
+    def LibInit(path = ""):
         if not isinstance(path, str):
             raise TypeError("path must be a str")
-        WizbusGlobal.dll = ctypes.CDLL(path)
+        if path:
+            WizbusGlobal.dll = ctypes.CDLL(path)
+        else:
+            WizbusGlobal.dll = ctypes.CDLL(WizbusGlobal.dllPath)
         dllpath = (ctypes.c_char * 512)()
         length = ctypes.c_uint16(512)
         WizbusGlobal.dll.getDllPath(ctypes.byref(dllpath), length)
@@ -31,20 +35,20 @@ class WizbusGlobal:
     # 返回值1: int:successful:0，fail:见RespError.py
     # 返回值2: str:'wizbus版本号：xxxx'
     @staticmethod
-    def getLibVersion(libVersion:ctypes.c_char_p):
-        if not isinstance(libVersion, ctypes.c_char_p):
-            raise TypeError("libVersion must be a ctypes.c_char_p, ch = ctypes.c_char_p(b'')")
+    def getLibVersion(libVersion: bytearray):
+        if not isinstance(libVersion, bytearray):
+            raise TypeError("libVersion must be a bytearray, ch = bytearray(b'')")
+        libVersion.clear()
         version = (ctypes.c_char * 128)()
         length = ctypes.c_uint16(128)
         resp = WizbusGlobal.dll.wbGetLibVersion(ctypes.cast(version, ctypes.c_char_p), length)
         if resp == 0:
             result_str = 'wizbus版本号：' + bytes(version).decode('utf-8')
             # 使用 ctypes.memmove 修改 libVersion 指向的内容
-            ctypes.memmove(libVersion, result_str.encode('utf-8'), len(result_str) + 1)
-        else:
-            # 清空 libVersion 指向的内容
-            ctypes.memset(libVersion, 0, 1)
+            result_str = result_str.encode('utf-8')
+            libVersion.extend(result_str[: length.value].rstrip(b'\x00'))
         return RESULT(resp)
+    
     # 根据接口类型获取可用接口
     # 参数1:Protocol代表基于何种协议
     # 参数2:传入传出参数,list类型
@@ -75,6 +79,7 @@ class WizbusGlobal:
             chns.clear()
             chns.extend(decoded_channels.split(','))
         return RESULT(ret)
+    
     # 获取当前在线的设备名称
     # 参数:传入传出参数,list类型
     # 返回值:int:successful:0，fail:见RespError.py
@@ -103,7 +108,7 @@ class WizbusGlobal:
     # 参数:str 设备名称
     # 返回值:int:successful:0，fail:见RespError.py
     @staticmethod
-    def rebootDevice(name):
+    def rebootDevice(name: str):
         if not isinstance(name, str):
             raise TypeError("name must be a string")
         

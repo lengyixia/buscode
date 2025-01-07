@@ -25,6 +25,7 @@ class WizbusDoLIN:
         v = 1 if enable else 0
         resp = self.__LINChannel.dll.wbEnableDoLin(c_char_p(nm), c_uint8(v))
         return RESULT(resp)
+    
     # 设置Dolin的工作参数
     # 参数:mode:见DoLINWorkMode(Master:0, Slave:1)  nad:诊断设备与Ecu要有相同的Nad
     # 返回值:RespResult.py见
@@ -43,7 +44,7 @@ class WizbusDoLIN:
     # 设置Dolin的帧填充
     # 参数:enable:True:启用帧填充, False:禁用帧填充 padding:填充的字节
     # 返回值:RespResult.py见
-    def setDoLinPadding(self, enable: bool,padding: c_uint8):
+    def setDoLinPadding(self, enable: bool, padding: c_uint8):
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
         resp = self.__LINChannel.dll.wbSetDoLinPadding(c_char_p(nm), c_uint8(enable), c_uint8(padding))
@@ -52,7 +53,7 @@ class WizbusDoLIN:
     # 设置帧间隔
     # stMin:帧间隔
     # 返回值:RespResult.py见
-    def setDoLinStMin(self ,stMin:c_uint8):
+    def setDoLinStMin(self ,stMin: c_uint8):
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
         resp = self.__LINChannel.dll.wbSetDoLinStMin(c_char_p(nm),c_uint8(stMin))
@@ -74,15 +75,15 @@ class WizbusDoLIN:
     # 接收Lin诊断的响应
     # linId:响应报文的Id Nad:响应设备的nad data:响应的数据 recvDtLen:接收到的实际字节数 maxWaitTime:最长等待时间
     # 返回值:RespResult.py见
-    def recvDoLinData(self, linId: c_uint64, Nad: c_uint8, data: c_char_p, maxWaitTime: c_uint16):
+    def recvDoLinData(self, linId: c_uint64, Nad: c_uint8, data: bytearray, maxWaitTime: c_uint16):
+        data.clear()
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
         data_ptr = (c_char * 128)()
         length = c_uint16(128)
         # 调用 C 函数
         result = self.__LINChannel.dll.wbRecvDoLinData(c_char_p(nm), byref(linId), byref(Nad), cast(data_ptr, c_char_p), byref(length), maxWaitTime)
-        data_ptr = bytes(data_ptr).decode('utf-8')
-        memmove(data, data_ptr.encode('utf-8'), len(data_ptr) + 1)
+        data.extend(data_ptr[:length.value])
         return RESULT(result)
     
     # 设置接收诊断数据的回调函数
