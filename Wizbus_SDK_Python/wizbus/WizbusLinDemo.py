@@ -4,41 +4,47 @@ import binascii
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
 # 获取可用通道
-ret1 = WizbusGlobal.getAvaliableChannel(Protocol.BusLIN ,chnList)
-print('getAvaliableChannel', ret1)
+ret = WizbusGlobal.getAvaliableChannel(Protocol.BusLIN ,chnList)
+print('getAvaliableChannel', ret)
 print(chnList)
 linChannel = WizbusLIN(chnList[0], 1000)
 # 打开通道
-ret2= linChannel.open()
-print('open', ret2)
+ret= linChannel.open()
+print('open', ret)
 # 设置lin版本
-ret3 = linChannel.setLinVersion(LinVersion.Version1_3)
-print('setLinVersion', ret3)
+ret = linChannel.setLinVersion(LinVersion.Version1_3)
+print('setLinVersion', ret)
 # 设置波特率
-ret4 = linChannel.setLinBaudRate(19200)
-print('setLinBaudRate', ret4)
+ret = linChannel.setLinBaudRate(19200)
+print('setLinBaudRate', ret)
 data1 = b'\x11\x22\x33\x44\x55\x66\x77\x88'
 # 发送主机消息
-ret5 = linChannel.linMasterSendData(0x10, data1)
-print('linMasterSendData', ret5)
+ret = linChannel.linMasterSendData(0x10, data1)
+# 使能校验和
+linChannel.setAutoCalcChecksum(True)
+ret = linChannel.linMasterSendData(0x11, data1)
+print('linMasterSendData', ret)
+print('linMasterSendData', ret)
 data2 = b'\x33\x44\x55\x66\x77\x88\x99\x11'
 # 设置从机消息
-ret6 = linChannel.setLinSlaveData(0x1, data2, False)
-print('setLinSlaveData', ret6)
+ret = linChannel.setLinSlaveData(0x1, data2, False)
+print('setLinSlaveData', ret)
 # 使能从机消息
-ret7 = linChannel.EnableSlaveData(0x1, True, False)
-print('EnableSlaveData', ret7)
+ret = linChannel.EnableSlaveData(0x1, True, False)
+print('EnableSlaveData', ret)
 # 获取从机消息id
+ret = linChannel.setLinSlaveData(0x3c, data2, True)
+print('setLinSlaveData', ret)
 idList = []
-ret8 = linChannel.getSlaveIds(idList, False)
+ret = linChannel.getSlaveIds(idList, False)
 for id in idList:
     print(hex(id))
 # 清除从机消息
-ret8 = linChannel.clearSlaveData(0x1, True)
+ret = linChannel.clearSlaveData(0x1, True)
 time.sleep(1)
-print('clearSlaveData', ret8)
-ret8 = linChannel.getSlaveIds(idList, True)
-print('getSlaveIds', ret8)
+print('clearSlaveData', ret)
+ret = linChannel.getSlaveIds(idList, True)
+print('getSlaveIds', ret)
 for id in idList:
     print(hex(id))
 # 主机发送lin消息头

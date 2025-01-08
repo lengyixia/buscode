@@ -2,6 +2,7 @@ from WizbusChannel import *
 from RespResult import *
 class WizbusFR(WizbusChannel):
     def __init__(self, channelName, maxBuffer):
+        self.__option = 0
         super().__init__(channelName, maxBuffer)
 
     def setFrMsgOption(self, option: c_uint8):
@@ -11,9 +12,9 @@ class WizbusFR(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         length = len(data)
         if length == 0:
-            ret = self.dll.wbSendFrMsg(nm, self.__option, slotId, offset, repetition, None, 0)
+            ret = self.dll.wbSendFrMsg(c_char_p(nm), c_uint8(self.__option), c_uint16(slotId), c_uint8(offset), c_uint8(repetition), None, c_uint8(0))
         else:
-            ret = self.dll.wbSendFrMsg(nm, self.__option, slotId, offset, repetition, c_char_p(data), length)
+            ret = self.dll.wbSendFrMsg(c_char_p(nm), c_uint8(self.__option), c_uint16(slotId), c_uint8(offset), c_uint8(repetition), c_char_p(data), c_uint8(length))
 
         return RESULT(ret)
     
@@ -21,46 +22,46 @@ class WizbusFR(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         length = len(data)
         if length == 0:
-            ret = self.dll.wbSetFrTimeTriggerMsg(nm, self.__option, slotId, offset, repetition, None, 0)
+            ret = self.dll.wbSetFrTimeTriggerMsg(c_char_p(nm), c_uint8(self.__option), c_uint16(slotId), c_uint8(offset), c_uint8(repetition), None, c_uint8(0))
         else:
-            ret = self.dll.wbSetFrTimeTriggerMsg(nm, self.__option, slotId, offset, repetition, c_char_p(data), length)
+            ret = self.dll.wbSetFrTimeTriggerMsg(c_char_p(nm), c_uint8(self.__option), c_uint16(slotId),  c_uint8(offset), c_uint8(repetition), c_char_p(data), c_uint8(length))
+
+        return RESULT(ret)
 
     def enableFrTimeTriggerMsg(self, slotId: c_uint16, offset: c_uint8, repetition:c_uint8, enable: bool):
         nm = bytes(self.channelName, 'utf-8')
-        ret = self.dll.wbEnableFrTimeTriggerMsg(nm, slotId, offset, repetition, enable)
+        ret = self.dll.wbEnableFrTimeTriggerMsg(c_char_p(nm), c_uint16(slotId), c_uint8(offset), c_uint8(repetition), c_uint8(enable))
 
         return RESULT(ret)
     
     def saveFrTimeTriggerMsg(self, slotId: c_uint16, offset: c_uint8, repetition: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
-        ret = self.dll.wbSaveFrTimeTriggerMsg(nm, slotId, slotId, offset, repetition)
+        ret = self.dll.wbSaveFrTimeTriggerMsg(c_char_p(nm), c_uint16(slotId), c_uint8(offset), c_uint8(repetition))
 
         return RESULT(ret)
     
     def delFrTimeTriggerMsg(self, slotId: c_uint16, offset: c_uint8, repetition: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
-        ret = self.dll.wbSaveFrTimeTriggerMsg(nm, slotId, offset, repetition)
+        ret = self.dll.wbDelFrTimeTriggerMsg(c_char_p(nm), c_uint16(slotId), c_uint8(offset), c_uint8(repetition))
 
         return RESULT(ret)
     
     def delAllFrTimeTriggerMsg(self):
         nm = bytes(self.channelName, 'utf-8')
-        ret = self.dll.wbDelAllFrTimeTriggerMsg(nm)
+        ret = self.dll.wbDelAllFrTimeTriggerMsg(c_char_p(nm))
 
         return RESULT(ret)
 
-    def recvFrMsg(self, flag: c_uint8, id: c_uint16, offset: c_int8, repetition: c_uint8, cyclecount: c_uint8, data: bytes, time: c_uint64,
-                  errcode: c_uint16, msgName: bytes, maxWaitTime: int):
+    def recvFrMsg(self, flag: c_uint8, id: c_uint16, offset: c_int8, repetition: c_uint8, cyclecount: c_uint8, data: bytearray, time: c_uint64,
+                  errcode: c_uint16, msgName: bytearray, maxWaitTime: int):
         nm = bytes(self.channelName, 'utf-8')
-        data_ptr = (c_char * 255)()
+        rxdata = (c_char * 255)()
         length = c_uint16(255)
-        msgnm_ptr = (c_char * 120)()
-        ret = self.dll.wbRecvFrMsg(c_char_p(nm), byref(flag), byref(id), byref(offset), byref(length), byref(cyclecount), byref(errcode), c_char_p(msgnm_ptr), maxWaitTime)
+        msgnm = (c_char * 120)()
+        ret = self.dll.wbRecvFrMsg(c_char_p(nm), byref(flag), byref(id), byref(offset), byref(repetition), byref(cyclecount), cast(rxdata, c_char_p), byref(length), byref(time), byref(errcode), cast(msgnm, c_char_p), c_uint32(maxWaitTime))
         if(ret == RESULT.SUCCESS.value):
-            data_ptr = bytes(data_ptr).decode('utf-8')
-            memmove(data, data_ptr.encode('utf-8'), len(data_ptr) + 1)
-            msgnm_ptr = bytes(msgnm_ptr).decode('utf-8')
-            memmove(msgName, msgnm_ptr.encode('utf-8'), len(msgnm_ptr) + 1)
+            data.extend(rxdata[: length.value])
+            msgName.extend(bytes(msgnm).rstrip(b'\x00'))
         
         return RESULT(ret)
     
@@ -86,7 +87,7 @@ class WizbusFR(WizbusChannel):
         if(ret == RESULT.SUCCESS.value):
             # 尝试解码并处理可能的异常
             try:
-                decoded_ecuNms = ecuNms.decode('utf-8').rstrip('\x00')
+                decoded_ecuNms = ecuNms.decode('utf-8').rstrip(r'0').rstrip('\x00')
             except UnicodeDecodeError:
                 print("Error decoding channels as UTF-8")
                 decoded_ecuNms = ""
@@ -100,14 +101,14 @@ class WizbusFR(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         fn = bytes(fileName, 'utf-8')
-        ret = self.dll.wbGetFibexEcuList(c_char_p(nm), c_char_p(fe), c_char_p(fn))
+        ret = self.dll.wbExportEcuParaToFile(c_char_p(nm), c_char_p(fe), c_char_p(fn))
 
         return RESULT(ret)
     
     def getFrProtocolParaInFibex(self, ecuName: str, para: Fr_ControllerParamit):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
-        ret = self.dll.wbGetFibexEcuList(c_char_p(nm), c_char_p(fe), byref(para))
+        ret = self.dll.wbGetFrProtocolParaInFibex(c_char_p(nm), c_char_p(fe), byref(para))
 
         return RESULT(ret)
     
@@ -132,14 +133,15 @@ class WizbusFR(WizbusChannel):
         fe = bytes(ecuName, 'utf-8')
         fSlave = 1 if toSlave else 0
 
-        ret = self.dll.wbSetFrProtocolParaExt(c_char_p(nm), para, c_char_p(fe), c_uint8(fSlave))
+        ret = self.dll.wbSetFrProtocolParaExt(c_char_p(nm), byref(para), c_char_p(fe), c_uint8(fSlave))
 
         return RESULT(ret)
     
-    def getFrSignalRawValue(self, frameName: bytes, signalName: bytes, value: c_int64):
+    def getFrSignalRawValue(self, frameName: str, signalName: str, value: c_int64):
         nm = bytes(self.channelName, 'utf-8')
-
-        ret = self.dll.wbSetFrProtocolParaExt(c_char_p(nm), c_char_p(frameName), c_char_p(signalName), byref(value))
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+        ret = self.dll.wbGetFrSignalRawValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), byref(value))
 
         return RESULT(ret)
     
@@ -148,13 +150,15 @@ class WizbusFR(WizbusChannel):
         ff = bytes(frameName, 'utf-8')
         fs = bytes(signalName, 'utf-8')
 
-        ret = self.dll.wbSetFrProtocolParaExt(c_char_p(nm), c_char_p(ff), c_char_p(fs), value)
+        ret = self.dll.wbChangeFrSignalRawValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), value)
 
         return RESULT(ret)
     
-    def getFrSignalPhyValue(self, frameName: bytes, signalName: bytes, value: c_double):
+    def getFrSignalPhyValue(self, frameName: str, signalName: str, value: c_double):
         nm = bytes(self.channelName, 'utf-8')
-        ret = self.dll.wbSetFrProtocolParaExt(c_char_p(nm), c_char_p(frameName), c_char_p(signalName), byref(value))
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+        ret = self.dll.wbGetFrSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), byref(value))
 
         return RESULT(ret)
     
@@ -162,28 +166,28 @@ class WizbusFR(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
         fs = bytes(signalName, 'utf-8')
-        ret = self.dll.wbChangeFrSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), byref(value))
+        ret = self.dll.wbChangeFrSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_double(value))
 
         return RESULT(ret)
     
     def sendFrFrameOnce(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
-        ret = self.dll.wbSendFrFrameOnce(c_char_p(nm), c_char_p(ff), self.__option)
+        ret = self.dll.wbSendFrFrameOnce(c_char_p(nm), c_char_p(ff), c_uint8(self.__option))
 
         return RESULT(ret)
     
     def startSendFrFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
-        ret = self.dll.wbStartSendFrFrame(c_char_p(nm), c_char_p(ff), self.__option)
+        ret = self.dll.wbStartSendFrFrame(c_char_p(nm), c_char_p(ff), c_uint8(self.__option))
 
         return RESULT(ret)
 
     def stopSendFrFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
-        ret = self.dll.wbStartSendFrFrame(c_char_p(nm), c_char_p(ff), self.__option)
+        ret = self.dll.wbStopSendFrFrame(c_char_p(nm), c_char_p(ff))
 
         return RESULT(ret)
     
@@ -202,6 +206,60 @@ class WizbusFR(WizbusChannel):
         return RESULT(ret)
     
     def getAllFrFrameNames(self, frameName: list):
+        frameName.clear()
         nm = bytes(self.channelName, 'utf-8')
-        number = c_uint16(1024)
-        doubleArr = b'0' * number
+        number = c_int(1024)
+        doubleArr = b'0' * number.value * 120
+        ret = self.dll.wbGetAllFrFrameNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
+        if ret == RESULT.SUCCESS.value:
+            frameName.clear()
+            for i in range(number.value):
+                frameName.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+        return RESULT(ret)
+    
+    def getAllFrFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
+        nm = bytes(self.channelName, 'utf-8')
+        ecu = bytes(ecuName, 'utf-8')
+        number = c_int(1024)
+        doubleArr = b'0' * number.value * 120
+        ret = self.dll.wbGetAllFrFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number), c_uint8(getOutputFrame))
+
+        if ret == RESULT.SUCCESS.value:
+            frameNames.clear()
+            for i in range(number):
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+
+        return RESULT(ret)
+    
+    def getAllFrSignalNames(self, signalNames: list):
+        nm = bytes(self.channelName, 'utf-8')
+        number = c_int(2048)
+        doubleArr = b'0' * number * 120
+        ret = self.dll.wbGetAllFrSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
+
+        if ret == RESULT.SUCCESS.value:
+            signalNames.clear()
+            for i in range(number):
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+
+        return RESULT(ret)
+    
+    def getFrSignalsInFrame(self, frameName: str, signalNames: list):
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        number = c_int(512)
+        doubleArr = b'0' * number.value * 120
+        ret = self.dll.wbGetFrSignalsInFrame(c_char_p(nm), c_char_p(fm), c_char_p(doubleArr), byref(number))
+        if ret == RESULT.SUCCESS.value:
+            signalNames.clear()
+            for i in range(number.value):
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+        return RESULT(ret)
+    
+
+
+
