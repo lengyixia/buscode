@@ -22,10 +22,11 @@ class WizbusGlobal:
         dllpath = (ctypes.c_char * 512)()
         length = ctypes.c_uint16(512)
         WizbusGlobal.dll.getDllPath(ctypes.byref(dllpath), length)
-        dllpathstr = bytes(dllpath).decode('utf-8')
-        iEnginePath = dllpathstr + "\\iEngine_Pro.exe"
+        dllpathstr = bytes(dllpath).decode('utf-8').rstrip('\x00')
+        iEnginePath = dllpathstr + "\\iEngine_Pro\\iEngine_Pro.exe"
         enginePath = iEnginePath.encode('utf-8')
         ret = WizbusGlobal.dll.wbLibInitAndStartIengine(ctypes.c_char_p(enginePath),ctypes.c_bool(WizbusGlobal.startIengineAsSevice))
+        print(enginePath, WizbusGlobal.startIengineAsSevice)
         if(ret == -7):
             print('No iengine running')
             return ret
@@ -66,8 +67,11 @@ class WizbusGlobal:
         channels = b'0' * channel_length
         if type == Protocol.BusCAN:
             ret = WizbusGlobal.dll.wbGetAvaliableCanChns(ctypes.c_char_p(channels), channel_length)
-        else:
+        elif type == Protocol.BusLIN:
             ret = WizbusGlobal.dll.wbGetAvaliableLinChns(ctypes.c_char_p(channels), channel_length)
+        elif type == Protocol.BusFLEXRAY:
+            ret = WizbusGlobal.dll.wbGetAvaliableFrChns(ctypes.c_char_p(channels), channel_length)
+
         if ret == RESULT.SUCCESS.value:
             # 尝试解码并处理可能的异常
             try:
@@ -104,6 +108,7 @@ class WizbusGlobal:
             deviceList.extend(decoded_deviceNames.split(','))
             
         return RESULT(ret)
+    
     # 设备重启
     # 参数:str 设备名称
     # 返回值:int:successful:0，fail:见RespError.py
@@ -115,6 +120,7 @@ class WizbusGlobal:
         nm = bytes(name, 'utf-8')
         ret = WizbusGlobal.dll.wbRebootDevice(ctypes.c_char_p(nm))
         return RESULT(ret)
+    
     # 退出
     # 返回值:successful:0，fail:-1
     @staticmethod
