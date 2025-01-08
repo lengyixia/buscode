@@ -15,6 +15,11 @@ channel1=WizbusChannel("CAN1",1000)
 print("getChannelName")
 print(channel1.getChannelName())
 
+print("getDeviceName")
+deviceName = bytearray(b'')
+print(channel1.getDeviceName(deviceName))
+print(deviceName)
+
 print("open")
 print(channel1.open())
 

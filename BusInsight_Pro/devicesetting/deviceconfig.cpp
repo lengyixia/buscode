@@ -2352,6 +2352,7 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
     bool isMaster = (ui->comboBox_2->currentIndex()==0);
     //加载下位机49个参数
     auto parameterVec = queryFxrCfHelper(rChnName,isMaster);
+    sabug<<"parameterVec:"<<parameterVec.size();
     if(parameterVec.size() == 49)
     {
         for(int i =0;i<parameterVec.size();++i)
@@ -2466,8 +2467,8 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
     QByteArray cmd2;
     if(!isMaster)
     {
-        cmd1.append(0xEE);
-        cmd1.append(0xE4);
+        cmd2.append(0xEE);
+        cmd2.append(0xE4);
     }
     cmd2.append(0x03);
     cmd2.append(0x01);
