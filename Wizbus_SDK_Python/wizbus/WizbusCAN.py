@@ -79,7 +79,7 @@ class WizbusCAN(WizbusChannel):
     #参数:flag:(bit0:canfd,bit1:remote frame,bit2:txframe),id:收到的帧id，dataPtr:指向收到的数据可变数组，readDataLen：收到的字节数，errcode：发生错误时的错误码，timeinfo:用户定义的用于接收时间的数据地址,maxWaitTime:最长等待时间
     #id:can消息Id,dataptr:接收数据的数组,readDataLen:本帧接收到的数据长度,timeinfo:消息时间,errcode:错误码,maxWaitTime:最长读取时间
     #返回值:RespResult.py见
-    def recvCanMsg(self,flag:c_uint8,id:c_uint32,dataPtr:bytearray,errcode:c_uint16,timeinfo:c_uint64,maxWaitTime):
+    def recvCanMsg(self,flag:c_uint8,id:c_uint32,dataArray:bytearray,errCode:c_uint16,timeStamp:c_uint64,maxWaitTime):
         time.sleep(0.01)
         data = (c_char * 255)()
         readDataLen=c_uint8(255)
@@ -88,9 +88,9 @@ class WizbusCAN(WizbusChannel):
                                        byref(id),
                                        cast(data, c_char_p),
                                        byref(readDataLen),
-                                       byref(timeinfo),
-                                       byref(errcode),
+                                       byref(timeStamp),
+                                       byref(errCode),
                                        c_uint32(maxWaitTime))
-        dataPtr.extend(data[:readDataLen.value])
+        dataArray.extend(data[:readDataLen.value])
         return RESULT(resp)
         
