@@ -10,10 +10,10 @@ class Protocol(Enum):
 
 class MessageFilter(Structure):
     _fields_=[
-        ("directionfilter",c_uint8),
-        ("filtertype",c_uint8),
-        ("filtermode",c_uint8),
-        ("protocol", c_uint8),
+        ("directionfilter",c_uint8),#0 : 只接收rx  1 : 只接收tx  2 : 都接收(tx+rx)
+        ("filtertype",c_uint8),#0 : id段过滤work  1 : mask段过滤 2 : id列表过滤
+        ("filtermode",c_uint8),#0 : white名单 1 : black名单
+        ("protocol", c_uint8),#0: can/canfd都接收 1: 只接收can  2: 只接受canfd
         ("idList",POINTER(c_uint32)),
         ("idLeng",c_uint32),
         ("reserve",c_uint32 * 4)

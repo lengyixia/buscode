@@ -61,7 +61,7 @@ def rxmessage(para):
        Len = obj.dataLeng
        rec_data = obj.data
        data = []
-       data.append([rec_data[i] for i in range(0, Len)])
+       data.append([hex(rec_data[i]) for i in range(0, Len)])
        if obj.messageID.linid.linid == 0:
           if obj.messageID.canid.canid == 0:
             if obj.messageID.flexrayid.slotid == 0:
