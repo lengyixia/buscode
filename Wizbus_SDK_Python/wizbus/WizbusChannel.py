@@ -10,23 +10,28 @@ import struct
 
 from WizbusGlobal import WizbusGlobal
 
+    # 端口构造函数，可对应CAN LIN FlexRay
+    # 参数:chnName:端口名，对应iEngine上列出的端口名，buffer:允许缓冲的最多帧数
+    # 返回值:RespResult.py见
 class WizbusChannel:
-    def __init__(self,channelName,maxBuffer:int):
+    def __init__(self,chnName,buffer:int):
         self.dll=WizbusGlobal.dll
-        self.channelName=channelName
-        self.maxBuffer=maxBuffer
+        self.channelName=chnName
+        self.maxBuffer=buffer
 
     #获取端口名
     #返回值:字符串，比如"CAN1"
     def getChannelName(self):
         return self.channelName
     
-    def getDeviceName(self, devcieName: bytearray):
+    #获取当前端口对应的Wizbus名
+    #返回值:devcieName：可变数组，比如"WB200006"
+    def getDeviceName(self, deviceName: bytearray):
         tmpName = (ctypes.c_byte * 20)()
         tmpNameLen = c_uint8(20)
         ret = self.dll.wbGetDeviceNameByChn(bytes(self.channelName,encoding = "utf-8"), cast(tmpName, c_char_p), tmpNameLen)
         print('tmpName', tmpNameLen.value)
-        devcieName.extend(bytes(tmpName).rstrip(b'\x00'))
+        deviceName.extend(bytes(tmpName).rstrip(b'\x00'))
         return RESULT(ret)
 
     #打开端口
@@ -77,36 +82,36 @@ class WizbusChannel:
     #参数: number:队列中的msg数目
     #返回值:RespResult.py见
     def getMsgNumberInRxQueue(self,number:c_uint32):
-            resp = self.dll.wbGetMsgNumInRecvQueue(bytes(self.channelName,encoding = "utf-8"),byref(number))
-            return RESULT(resp)
+        resp = self.dll.wbGetMsgNumInRecvQueue(bytes(self.channelName,encoding = "utf-8"),byref(number))
+        return RESULT(resp)
         
     #发送can lin flexray信息
-    #参数: message:消息
+    #参数: msg:要发送的消息
     #返回值:RespResult.py见
-    def sendMsg(self,message:TxDataMessage):
-        resp= self.dll.wbSendMsg(bytes(self.channelName,encoding = "utf-8"),byref(message))
+    def sendMsg(self,msg:TxDataMessage):
+        resp= self.dll.wbSendMsg(bytes(self.channelName,encoding = "utf-8"),byref(msg))
         return RESULT(resp)
         
 
     #接收can lin flexray信息
-    #参数:dataList:接收消息的列表,wantedRecvNumber:期望接收消息的个数,maxWaitTime:最长等待时间，为0时读取10ms
+    #参数:msgs:接收消息的列表,wantedRecvNumber:期望接收消息的个数,maxWaitTime:最长等待时间，为0时读取10ms
     #返回值:RespResult.py见
-    def recvMsg(self,dataList,wantedRecvNumber,maxWaitTime):
-       message = RxDataMessage * wantedRecvNumber.value
-       array = message()
-       bufferlen =wantedRecvNumber
-       resp = self.dll.wbRecvMsg(bytes(self.channelName,encoding = "utf-8"),array,byref(bufferlen),c_uint32(maxWaitTime))
-       if resp == 0:
-          for i in range(0,bufferlen.value):
-              dataList.append(array[i])
-       return RESULT(resp)
+    def recvMsg(self,msgs,wantedRecvNumber,maxWaitTime):
+        message = RxDataMessage * wantedRecvNumber.value
+        array = message()
+        bufferlen =wantedRecvNumber
+        resp = self.dll.wbRecvMsg(bytes(self.channelName,encoding = "utf-8"),array,byref(bufferlen),c_uint32(maxWaitTime))
+        if resp == 0:
+           for i in range(0,bufferlen.value):
+               msgs.append(array[i])
+        return RESULT(resp)
         
     #通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
-    #参数:callback_rx:ctypes包装好的回调函数，具体见demo
+    #参数:cb:ctypes包装好的回调函数，具体见demo
     #返回值:RespResult.py见
-    def setMsgRecvCallBack(self,callback_rx):
-         resp= self.dll.wbSetMsgRecvCallBack(bytes(self.channelName,encoding = "utf-8"),callback_rx)
-         return RESULT(resp)
+    def setMsgRecvCallBack(self,cb):
+        resp= self.dll.wbSetMsgRecvCallBack(bytes(self.channelName,encoding = "utf-8"),cb)
+        return RESULT(resp)
         
     #清除回调函数
     #返回值:RespResult.py见

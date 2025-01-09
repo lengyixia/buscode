@@ -16,9 +16,10 @@ print(can1.setRecieveEanbled())
 print("setCanBaudrate")
 print(can1.setCanBaudrate(CanBaudrate.BAUDRATE_800000.value))
 
-doCan1=WizbusDoCAN(can1,False)
+doCan1=WizbusDoCAN(can1)
 print("setUseBrsDiagnostic")
 doCan1.setUseBrsDiagnostic(False)
+
 
 print("enableCanfdForDoCAN")
 print(doCan1.enableCanfdForDoCAN(False,16))
