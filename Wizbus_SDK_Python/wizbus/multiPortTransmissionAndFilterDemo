@@ -1,3 +1,4 @@
+#运行条件：有两个能正常通信的Wizbus4 CAN口，端口名分别为CAN1 CAN2，可在iEngine里修改端口名
 from WizbusCAN import *
 from WizbusGlobal import *
 import time
