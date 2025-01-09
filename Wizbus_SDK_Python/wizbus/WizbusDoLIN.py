@@ -100,7 +100,7 @@ class WizbusDoLIN:
     # callback_rx = Rxmes(dolinCallBack)
     # 最后将callback_rx传入SetRecvDoLinDataCallBack即可
     # 返回值:RespResult.py见
-    def SetRecvDoLinDataCallBack(self, func):
+    def setRecvDoLinDataCallBack(self, func):
         nm = bytes(self.__LINChannel.channelName, 'utf-8')
         resp = self.__LINChannel.dll.wbSetRecvDoLinDataCallBack(c_char_p(nm),func)
         return RESULT(resp)
@@ -108,7 +108,7 @@ class WizbusDoLIN:
     # 清除注册的回调函数
     # 参数:无
     # 返回值:RespResult.py见
-    def ClearRecvDoLinDataCallBack(self):
+    def clearRecvDoLinDataCallBack(self):
         nm = bytes(self.__LINChannel.channelName, 'utf-8')
         resp = self.__LINChannel.dll.wbClearRecvDoLinDataCallBack(c_char_p(nm))
         return RESULT(resp)

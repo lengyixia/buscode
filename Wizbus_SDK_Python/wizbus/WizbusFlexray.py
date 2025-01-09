@@ -105,7 +105,8 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
-    def getFrProtocolParaInFibex(self, ecuName: str, para: Fr_ControllerParamit):
+    # 该功能待完善
+    def __getFrProtocolParaInFibex(self, ecuName: str, para: Fr_ControllerParamit):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         ret = self.dll.wbGetFrProtocolParaInFibex(c_char_p(nm), c_char_p(fe), byref(para))
@@ -119,16 +120,22 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
-    def setFrProtocolPara(self, ecuName: str, toSlave: bool):
+    # 设定 Fibex 数据库中选中的 ecuName 节点的参数到下位机 FLEXRAY 控制器中
+    # 下位机有 2 个 FLEXRAY 控制器，配置到哪个由 toSlave 参数决定
+    # 参数: ecuName: Ecu名 toSlave: 0：配置到主机，1：配置到从机
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
+    def setFrProtocolPara(self, ecuName: str, toSlave: int):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         fSlave = 1 if toSlave else 0
+        print('fSlave', fSlave)
 
         ret = self.dll.wbSetFrProtocolPara(c_char_p(nm), c_char_p(fe), c_uint8(fSlave))
 
         return RESULT(ret)
     
-    def setFrProtocolParaExt(self, para: Fr_ControllerParamit, ecuName: str, toSlave: bool):
+    # 该功能待完善
+    def __setFrProtocolParaExt(self, para: Fr_ControllerParamit, ecuName: str, toSlave: bool):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         fSlave = 1 if toSlave else 0
@@ -137,6 +144,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 读取数据库中一条消息的 RawValue
+    # 参数: frameName: 帧名  signalName: 信号名  value:原始值(调用成功后，可通过.value方法读取出原始值)
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def getFrSignalRawValue(self, frameName: str, signalName: str, value: c_int64):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -145,7 +155,10 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
-    def changeFrSignalRawValue(self, frameName: str, signalName: str, value: c_int64):
+    # 修改数据库中一个信号的 rawvalue。如果此帧已经配置到下位机，同步更新下位机的数据
+    # 参数: frameName: 帧名  signalName: 信号名  value: 修改的目标值
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
+    def changeFrSignalRawValue(self, frameName: str, signalName: str, value: int):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
         fs = bytes(signalName, 'utf-8')
@@ -154,6 +167,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 读取数据库中一条消息的 PhyValue
+    # 参数: frameName: 帧名  signalName: 信号名  value: 用户定义的存消息值的c_double变量
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def getFrSignalPhyValue(self, frameName: str, signalName: str, value: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -162,6 +178,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 修改数据库中一个信号的 phyValue。如果此帧已经配置到下位机，同步更新下位机的数据
+    # 参数: frameName: 帧名  signalName: 信号名  value: 修改的目标值
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def changeFrSignalPhyValue(self, frameName: str, signalName: str, value: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -170,6 +189,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 发送一次数据库中的一帧消息
+    # 参数: frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def sendFrFrameOnce(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -177,6 +199,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 把数据库中一帧信号的信息配置到下位机，并开始周期性发送
+    # 参数: frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def startSendFrFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -184,6 +209,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
 
+    # 停止发送一帧消息
+    # 参数: frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def stopSendFrFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -191,6 +219,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 保存一帧数据库中的消息到下位机
+    # 参数: frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def saveFrFrameToDevice(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -198,6 +229,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 从下位机中删除一帧已经配置的消息
+    # 参数: frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def delFrFrameFromDevice(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -205,6 +239,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 读取数据库中所有消息列表，消息名称存在一个列表中
+    # 参数: frameName: 帧名列表，调用函数成功所有的帧的名字将存入其中
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def getAllFrFrameNames(self, frameName: list):
         frameName.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -218,6 +255,7 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 待完善
     def getAllFrFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
@@ -233,20 +271,27 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 读取数据库中所有信号列表，消息名称存在一个list中
+    # 参数: signalNames: 信号名列表，调用函数成功所有的信号的名字将存入其中
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def getAllFrSignalNames(self, signalNames: list):
         nm = bytes(self.channelName, 'utf-8')
-        number = c_int(2048)
-        doubleArr = b'0' * number * 120
+        number = c_int(8192)
+        doubleArr = b'0' * number.value * 120
         ret = self.dll.wbGetAllFrSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
 
+        print('doubleArr size', len(doubleArr))
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
-            for i in range(number):
+            for i in range(number.value):
                 signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
 
 
         return RESULT(ret)
     
+    # 读取数据库指定帧中的所有信号列表，消息名称存在一个列表中
+    # 参数: frameName：帧名  signalNames: 信号名列表，调用函数成功所有的信号的名字将存入其中
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def getFrSignalsInFrame(self, frameName: str, signalNames: list):
         nm = bytes(self.channelName, 'utf-8')
         fm = bytes(frameName, 'utf-8')

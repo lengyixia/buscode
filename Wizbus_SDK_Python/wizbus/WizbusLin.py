@@ -15,30 +15,31 @@ class WizbusLIN(WizbusChannel):
         super().__init__(chnname, maxBuffer)
         self.__autoCalcChecksum = True
 
-    # 设置是否自动计算checksum
-    # 返回值: RespResult.py见
+    # 使能/禁用下位机计算校验和
+    # 参数: True: 使能  False: 禁用
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def setAutoCalcChecksum(self, calcCheckSum: bool):
         self.__autoCalcChecksum = calcCheckSum
 
-    # 设置LIN的波特率
-    # 参数:baudrate:波特率,范围(10k, 20k)
-    # 返回值: RespResult.py见
+    # 设定LIN通道通信的波特率
+    # 参数:baudrate:波特率,范围(1k, 20k)
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def setLinBaudRate(self, baudrate: int):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbSetLinBaudrate(c_char_p(nm), c_short(baudrate))
         return RESULT(ret)
     
-    # 设置LIN协议的版本(1.3 or 2.0)
-    # 参数:linVersion:lin的版本，见本模块LinVersion
-    # 返回值:RespResult.py见
+    # 设定此端口 LIN 通信所用的 LIN 协议版本，LinVersion.Version1_3：LIN1.3; LinVersion.Version2_0：LIN2.0
+    # 参数: linVersion: lin的版本, 见本模块LinVersion
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def setLinVersion(self, linVersion: LinVersion):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbSetLinVersion(c_char_p(nm), c_uint8(linVersion.value))
         return RESULT(ret)
     
-    # 作为lin主节点发送消息
-    # 参数:linId:消息id data:要发送的数据，当传入的数据是空时，只发送消息头，由从机响应后面的数据部分
-    # 返回值:RespResult.py见
+    # 驱动wizbus从此端口发送LIN数据ID和数据
+    # 参数: linId: 消息id  data: 要发送的数据, 当传入的数据是空时, 只发送帧头, 由从机响应后面的数据部分
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def linMasterSendData(self, linId: int, data: bytes):
         nm = bytes(self.channelName, 'utf-8')
         length = len(data)
@@ -49,9 +50,9 @@ class WizbusLIN(WizbusChannel):
             ret = self.dll.wbLinMasterSendHeadWithData(c_char_p(nm), c_uint8(linId), None, c_uint8(length), c_uint8(option))
         return RESULT(ret)
     
-    # 设置lin的从机消息
-    # 参数:linId:要相应的lin报文头的消息id data:从机要发送的数据 saveFlag:是否保存到下位机当中
-    # 返回值:RespResult.py见
+    # 驱动wizbus从此端口发送LIN数据ID和数据
+    # 参数: linId: lin报文头的消息id  data: 需要发送的数据  saveFlag: 标识消息是否可保存在下位机 flash，为True时可通过保存配置函数保存消息
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def setLinSlaveData(self, linId: int, data: bytes, saveFlag: bool):
         nm = bytes(self.channelName, 'utf-8')
         length = len(data)
@@ -63,9 +64,9 @@ class WizbusLIN(WizbusChannel):
             ret = self.dll.wbSetLinSlaveData(c_char_p(nm), c_uint8(linId), c_char_p(data), c_uint8(length), c_uint8(option), c_uint8(fg))
         return RESULT(ret)
     
-    # 使能lin的从机消息，只有使能从机才能对lin报文头部分进行响应
-    # 参数:linId:lin报文头的消息id enable:True使能 False不使能 saveFlag:是否要将从机消息存储到下位机当中
-    # 返回值:RespResult.py见
+    # 使能/禁用下位机的slave消息
+    # 参数: linId: lin报文头的消息id  enable: True使能 False禁用  saveFlag: 标识消息是否操作保存在 flash 中的消息，为True时可通过保存配置函数保存消息
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def EnableSlaveData(self, linId: int, enable: bool, saveFlag: bool):
         nm = bytes(self.channelName, 'utf-8')
         en = 1 if enable else 0
@@ -73,18 +74,18 @@ class WizbusLIN(WizbusChannel):
         ret = self.dll.wbEnableLinSlaveData(c_char_p(nm), c_uint8(linId), c_uint8(en), c_uint8(fg))
         return RESULT(ret)
     
-    # 清除linId对应的从机消息
-    # 参数:linId:lin报文头的消息id saveFLag:是否要在下位机中进行保存
-    # 返回值:RespResult.py见
+    # 根据linid删除下位机的lin消息
+    # 参数: linId: lin报文头的消息id  saveFLag: 标识消息是否操作保存在 flash 中的消息，为True时可通过保存配置函数保存消息息
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def clearSlaveData(self, linId: int, saveFlag: bool):
         nm = bytes(self.channelName, 'utf-8')
         fg = 1 if saveFlag else 0
         ret = self.dll.wbClearLinSlaveData(c_char_p(nm), c_uint8(linId), c_uint8(fg))
         return RESULT(ret)
 
-    # 获取所有的从机消息的消息Id
-    # 参数:ids列表类型，所有的从机消息id存储到list当中传出 saveFlag:是否要在下位机中进行保存
-    # 返回值:RespResult.py见
+    # 查询下位机当前配置的 slave 消息的所有 id 信息
+    # 参数: ids列表类型，所有的 slave 消息id存储到list当中传出  saveFlag: 标识消息是否操作保存在 flash 中的消息，为True时为是
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getSlaveIds(self, ids: list,saveFlag: bool):
         ids.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -97,11 +98,13 @@ class WizbusLIN(WizbusChannel):
             ids.append(byte)
         return RESULT(ret)
     
-    # 读取一条Lin消息
+    # 从一个 LIN 通道的接口缓冲区中读取一条消息
     # 参数：flag: bit0:tx/rx indicator(1:tx).bit1:checksum indicator(1:has checksum)
-    # linid:消息id data:lin消息的数据部分，当只接受到消息头时，data为空
-    # checkSum:消息的校验和 time:接收到这条消息的时间
-    # 当消息接收到时，总线的errorcode waitTime:最大的等待时间
+    # linid: 消息id  data: 用户定义的bytearray，用于接收数据，当只接受到消息头时，data为空
+    # checkSum: 消息的校验和  time: 用于接收 timestamp 值的变量，转化成 TSP 解析时间
+    # errcode: 用户定义的用于接收 errorcode 值的变量
+    # maxWaitTime: 最长读取时间（ms）, 为 0 时无限等待读取，一直到有数据可读
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def recvLinMsg(self, flag:c_uint8, linid: c_uint8, data: bytearray, checkSum: c_uint8, time: c_uint64, errcode: c_uint16, waitTime: c_uint32):
         nm = bytes(self.channelName, 'utf-8')
         data.clear()
