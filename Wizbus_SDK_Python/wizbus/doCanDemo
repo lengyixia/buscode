@@ -4,27 +4,25 @@ import time
 from threading import Thread
 
 #"CAN1"发送诊数据
-def send(doCan1,data):
-        o=doCan1.sendDoCanData(b"\x11\x01",100)
-        print(o,"SendDoCanData111111")
+def send1(doCan1,data):
+    ret=doCan1.sendDoCanData(data,100)
+    print("send1:",ret)
+
+def receive1(doCan1,maxwaittime):
+    time.sleep(0.2)
+    data=bytearray(b'')
+    doCan1.recvDoCanData(data,maxwaittime)
+    print("receive1:",data.hex())
 
 def send2(doCan2, data):
-    o = doCan2.sendDoCanData(b"\x10\x01",100)
-    print(o, "SendDoCanData222222")
-
+    ret = doCan2.sendDoCanData(data,100)
+    print("send2:",ret)
 
 def receive2(doCan2,maxwaittime):
     time.sleep(0.1)
     data=bytearray(b'')
-    resp=doCan2.recvDoCanData(data,maxwaittime)
-    print(resp, data.hex())
-
-def receive(doCan1,maxwaittime):
-    time.sleep(0.2)
-    data=bytearray(b'')
-    resp=doCan1.recvDoCanData(data,maxwaittime)
-    print(resp, data.hex())
-
+    doCan2.recvDoCanData(data,maxwaittime)
+    print("receive2:",data.hex())
 
 print(WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll"))
 channel = []
@@ -59,10 +57,9 @@ doCan2.setDoCanFlowControlSTmin(111)
 doCan2.setDoCanFlowControlBlockSize(32)
 doCan2.setDoCanFlowControlPaddingData(0xDD,True)
 
-data = b'\x11\x22'
-doCan1SendThread = Thread(target=send, kwargs={"doCan1":doCan1,"data": data})
-doCan1ReceiveThread= Thread(target=receive, kwargs={"doCan1":doCan1,"maxwaittime": 300})
-doCan2SendThread = Thread(target=send2, kwargs={"doCan2": doCan2, "data": data})
+doCan1SendThread = Thread(target=send1, kwargs={"doCan1":doCan1,"data": b"\x11\x01"})
+doCan1ReceiveThread= Thread(target=receive1, kwargs={"doCan1":doCan1,"maxwaittime": 300})
+doCan2SendThread = Thread(target=send2, kwargs={"doCan2": doCan2, "data": b"\x10\x01"})
 doCan2ReceiveThread = Thread(target=receive2, kwargs={"doCan2": doCan2, "maxwaittime": 300})
 doCan1SendThread.start()
 time.sleep(0.1)
