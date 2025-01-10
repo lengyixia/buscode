@@ -13,6 +13,13 @@ class PanelWindow;
 
 class PanelWidgetBase;
 class PanelView;
+class PanelViewInfo
+{
+public:
+    bool operator==(const PanelViewInfo& other) const;
+    QString m_viewName;
+    PanelView *mp_panelView{nullptr};
+};
 
 class PanelWindow : public QMainWindow
 {
@@ -40,6 +47,20 @@ private:
     void startFunc();
     void stopFunc();
 
+    //main tabwidget related
+    void initTabwidget();
+    void addTabWidgetPage(int idx,const QString &name);
+    bool isTheWorkNameExist(const QString &name);
+    void renameTab();
+    void deleteTab();
+    void deleteTabWidgetPage(int index,const QString &toBeDeletedViewName);
+    int m_tabSeriaNumber{0};
+    QList<PanelViewInfo> m_viewInfoList;
+    PanelViewInfo *mp_currentViewInfo{nullptr};
+    msgType m_msgType;
+    QMenu *m_tabMenu{nullptr};
+    int m_tabPressedIndex{-1};
+
 private slots:
     void onRunActTriggered();
     void onLoadActTriggered();
@@ -56,6 +77,6 @@ private slots:
     /// @brief:是否显示penel中消息界面类
     void on_actiontest_triggered();
 
-
+    void onTabCustomContextMenuRequested(const QPoint &pos);
 };
 

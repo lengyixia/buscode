@@ -3,6 +3,7 @@
 #include"ui_PanelWindow.h"
 #include"lasaLog.h"
 #include"PanelView.h"
+#include"appinputdialog.h"
 #include<QToolBar>
 
 PanelWindow::PanelWindow(msgType type,QWidget *parent):QMainWindow(parent),
@@ -12,9 +13,9 @@ PanelWindow::PanelWindow(msgType type,QWidget *parent):QMainWindow(parent),
 
     initToolBar();
     initDockWidget();
-    //ui->widget_view->hide();
-    ui->widget_view->setMsgtype(type);
-    connect(ui->widget_view,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
+    initTabwidget();
+    m_msgType=type;
+
 }
 
 PanelWindow::~PanelWindow()
@@ -25,12 +26,12 @@ PanelWindow::~PanelWindow()
 
 const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
 {
-    return ui->widget_view->getAllModule();
+    //return ui->widget_view->getAllModule();
 }
 
 PanelView *PanelWindow::getPanelView() const
 {
-    return ui->widget_view;
+    //return ui->widget_view;
 }
 
 void PanelWindow::initToolBar()
@@ -134,12 +135,177 @@ void PanelWindow::initDockWidget()
 
 void PanelWindow::startFunc()
 {
-    ui->widget_view->startTimer(true);
+    for(auto &viewInfo:m_viewInfoList)
+    {
+        viewInfo.mp_panelView->startTimer(true);
+    }
+    //ui->widget_view->startTimer(true);
 }
 
 void PanelWindow::stopFunc()
 {
-    ui->widget_view->startTimer(false);
+    for(auto &viewInfo:m_viewInfoList)
+    {
+        viewInfo.mp_panelView->startTimer(false);
+    }
+    //ui->widget_view->startTimer(false);
+}
+
+void PanelWindow::initTabwidget()
+{
+    ui->tabWidget_main->setTabsClosable(true);
+    connect(ui->tabWidget_main,&QTabWidget::tabCloseRequested,this,[&](int pressedIndex){
+        m_tabPressedIndex=pressedIndex;
+        deleteTab();
+    });
+    ui->tabWidget_main->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+    m_tabMenu = new QMenu(this);
+    QAction *m_actionRename = m_tabMenu->addAction(tr("Rename"));
+    connect(m_actionRename,&QAction::triggered,this,&PanelWindow::renameTab);
+    connect(ui->tabWidget_main->tabBar(),&QTabBar::customContextMenuRequested,this,&PanelWindow::onTabCustomContextMenuRequested);
+
+    auto addTabButton{new QToolButton{ui->tabWidget_main->tabBar()}};
+    addTabButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
+    addTabButton->setStyleSheet("border:none;");
+    addTabButton->setToolTip(tr("Add New Workspace"));
+    connect(addTabButton,&QToolButton::clicked,this,[&]()
+            {
+                auto count{ui->tabWidget_main->count()};
+                addTabWidgetPage(count,tr("Workspace %1").arg(m_tabSeriaNumber));
+            });
+    ui->tabWidget_main->setCornerWidget(addTabButton,Qt::TopLeftCorner);
+    addTabWidgetPage(ui->tabWidget_main->count(),tr("Workspace %1").arg(m_tabSeriaNumber));
+}
+
+void PanelWindow::addTabWidgetPage(int idx, const QString &name)
+{
+    auto workSpaceName{name};
+    while(isTheWorkNameExist(workSpaceName))
+    {
+        ++m_tabSeriaNumber;
+        workSpaceName=tr("Workspace %1").arg(m_tabSeriaNumber);
+    }
+    if(workSpaceName==name)
+    {
+        ++m_tabSeriaNumber;
+    }
+    auto newView{new PanelView{ui->tabWidget_main}};
+    newView->setWindowTitle(workSpaceName);
+    newView->setMsgtype(m_msgType);
+    connect(newView,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
+    PanelViewInfo info;
+    info.mp_panelView=newView;
+    info.m_viewName=workSpaceName;
+    m_viewInfoList.append(info);
+    mp_currentViewInfo=&m_viewInfoList.back();
+    connect(newView,&PanelView::destroyed,[=]()
+            {
+                sabug<<newView->windowTitle()<<" destroyed.";
+            });
+    ui->tabWidget_main->insertTab(idx,newView,workSpaceName);
+    ui->tabWidget_main->blockSignals(true);
+    ui->tabWidget_main->setCurrentIndex(idx);
+    ui->tabWidget_main->blockSignals(false);
+}
+
+bool PanelWindow::isTheWorkNameExist(const QString &name)
+{
+    for(auto workName:m_viewInfoList)
+    {
+        if(workName.m_viewName==name)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void PanelWindow::renameTab()
+{
+    bool ok = false;
+    PanelViewInfo *pressedViewInfo{nullptr};
+    auto pressedTabText{ui->tabWidget_main->tabText(m_tabPressedIndex)};
+    for(auto &viewInfo:m_viewInfoList)
+    {
+        if(pressedTabText==viewInfo.mp_panelView->windowTitle())
+        {
+            pressedViewInfo=&viewInfo;
+            break;
+        }
+    }
+    bool isTheNameExist{false};
+    QString name;
+    do{
+        isTheNameExist=false;
+        name = AppInputDialog::getText(this,
+                                       tr("Rename Workspace"),
+                                       tr("Please enter a new name of the workspace."),
+                                       ui->tabWidget_main->tabText(m_tabPressedIndex),
+                                       &ok);
+        if(!ok||name==ui->tabWidget_main->tabText(m_tabPressedIndex))
+        {
+            return;
+        }
+
+        for(auto const &item:m_viewInfoList)
+        {
+            if(item.m_viewName==name)
+            {
+                isTheNameExist=true;
+                QMessageBox::information(this,tr("Information"),tr("There are already a same name exists."));
+                break;
+            }
+        }
+    }while (isTheNameExist) ;
+    ui->tabWidget_main->setTabText(m_tabPressedIndex,name);
+    pressedViewInfo->mp_panelView->setWindowTitle(name);
+    pressedViewInfo->m_viewName=name;
+}
+
+void PanelWindow::deleteTab()
+{
+
+    if(ui->tabWidget_main->count() == 1)
+    {
+        QMessageBox::information(this,tr("Delete Failed"),tr("The last page cannot be deleted."));
+        return;
+    }
+    auto toBeDeletedViewName{ui->tabWidget_main->widget(m_tabPressedIndex)->windowTitle()};
+    if(QMessageBox::No==QMessageBox::question(nullptr,tr("Question"),tr("Are you sure delete %1?").arg(toBeDeletedViewName)))
+    {
+        return;
+    }
+    deleteTabWidgetPage(m_tabPressedIndex,toBeDeletedViewName);
+}
+
+void PanelWindow::deleteTabWidgetPage(int index, const QString &toBeDeletedViewName)
+{
+    sabug<<"index:"<<index;
+    PanelViewInfo *tobeDeleted{nullptr};
+    for(auto &item:m_viewInfoList)
+    {
+        if(item.m_viewName==toBeDeletedViewName)
+        {
+            tobeDeleted=&item;
+            break;
+        }
+    }
+    if(nullptr==tobeDeleted)
+    {
+        sawarn<<tr("View %1 not exist.").arg(toBeDeletedViewName);
+        return;
+    }
+    if(1==ui->tabWidget_main->count())
+    {
+        ui->tabWidget_main->clear();
+    }
+    else
+    {
+        ui->tabWidget_main->removeTab(index);
+    }
+    sabug<<"toBeDeletedMdiAreaName:"<<toBeDeletedViewName;
+    tobeDeleted->mp_panelView->deleteLater();
+    m_viewInfoList.removeAll(*tobeDeleted);
 }
 
 void PanelWindow::onRunActTriggered()
@@ -204,11 +370,14 @@ void PanelWindow::StopchangePicture()
 
 void PanelWindow::setRunningMode(const bool mode)
 {
-    for(auto item:ui->widget_view->getAllModule())
+    for(auto &viewInfo:m_viewInfoList)
     {
-        item->setRunningMode(mode);
+        for(auto item:viewInfo.mp_panelView->getAllModule())
+        {
+            item->setRunningMode(mode);
+        }
+        viewInfo.mp_panelView->setAcceptDrops(!mode);
     }
-    ui->widget_view->setAcceptDrops(!mode);
 }
 
 void PanelWindow::on_actiontest_triggered()
@@ -216,12 +385,21 @@ void PanelWindow::on_actiontest_triggered()
     if(m_sendingShowing)
     {
         ui->actiontest->setToolTip("Hide Messages");
-        ui->widget_view->showDataSending(true);
+        mp_currentViewInfo->mp_panelView->showDataSending(true);
     }else{
         ui->actiontest->setToolTip("Show Messages");
-        ui->widget_view->showDataSending(false);
+        mp_currentViewInfo->mp_panelView->showDataSending(false);
     }
     m_sendingShowing = !m_sendingShowing;
 }
 
+void PanelWindow::onTabCustomContextMenuRequested(const QPoint &pos)
+{
+    m_tabPressedIndex = ui->tabWidget_main->tabBar()->tabAt(pos);
+    m_tabMenu->exec(QCursor::pos());
+}
 
+bool PanelViewInfo::operator==(const PanelViewInfo &other) const
+{
+    return this->m_viewName==other.m_viewName;
+}
