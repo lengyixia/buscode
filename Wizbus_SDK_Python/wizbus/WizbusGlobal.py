@@ -5,20 +5,18 @@ import time
 class WizbusGlobal:
     def __init__(self):
         pass
-    startIengineAsSevice = True
+    startIengineAsSevice = False
     dll = None
-    dllPath = '.\dll\wizbus_lib.dll'
-    # Lib初始化
+
+    # Lib初始化并启动iEngine_Pro
     # 参数:path:填入时按传入路径加载 为空时按'当前项目位置\dll\wizbus_lib.dll'加载
-    # 返回值:successful:0，fail:见RespError.py
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
-    def LibInit(path = ""):
+    def LibInit(path = ".\dll\wizbus_lib.dll"):
         if not isinstance(path, str):
             raise TypeError("path must be a str")
-        if path:
-            WizbusGlobal.dll = ctypes.CDLL(path)
-        else:
-            WizbusGlobal.dll = ctypes.CDLL(WizbusGlobal.dllPath)
+
+        WizbusGlobal.dll = ctypes.CDLL(path)
         dllpath = (ctypes.c_char * 512)()
         length = ctypes.c_uint16(512)
         WizbusGlobal.dll.getDllPath(ctypes.byref(dllpath), length)
@@ -31,10 +29,10 @@ class WizbusGlobal:
             print('No iengine running')
             return ret
         return RESULT(ret)
+    
     # 获取dll的版本
-    # 参数:无
-    # 返回值1: int:successful:0，fail:见RespError.py
-    # 返回值2: str:'wizbus版本号：xxxx'
+    # 参数: bytearray(传出参数): 传出返回的DLL版本, 'wizbus版本号：xxxx'
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
     def getLibVersion(libVersion: bytearray):
         if not isinstance(libVersion, bytearray):
@@ -51,11 +49,10 @@ class WizbusGlobal:
         return RESULT(resp)
     
     # 根据接口类型获取可用接口
-    # 参数1:Protocol代表基于何种协议
-    # 参数2:传入传出参数,list类型
-    # 返回值:int:successful:0，fail:见RespError.py
+    # 参数: type: 接口类型  chns: 传出指定类型的所有可用接口
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
-    def getAvaliableChannel(type:Protocol,chns:list):
+    def getAvaliableChannel(type: Protocol, chns: list):
         chns.clear()
         if not isinstance(type, Protocol):
             raise TypeError("type must be a Protocol")
@@ -86,9 +83,9 @@ class WizbusGlobal:
     
     # 获取当前在线的设备名称
     # 参数:传入传出参数,list类型
-    # 返回值:int:successful:0，fail:见RespError.py
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
-    def getDeviceNames(deviceList:list):
+    def getDeviceNames(deviceList: list):
         deviceList.clear()
         if not isinstance(deviceList, list):
             raise TypeError("deviceList must be a list")
@@ -111,7 +108,7 @@ class WizbusGlobal:
     
     # 设备重启
     # 参数:str 设备名称
-    # 返回值:int:successful:0，fail:见RespError.py
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
     def rebootDevice(name: str):
         if not isinstance(name, str):
@@ -121,8 +118,8 @@ class WizbusGlobal:
         ret = WizbusGlobal.dll.wbRebootDevice(ctypes.c_char_p(nm))
         return RESULT(ret)
     
-    # 退出
-    # 返回值:successful:0，fail:-1
+    # 在程序结束时调用，释放 SDK 中申请的资源
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
     def LibExit():
         ret = WizbusGlobal.dll.wbLibExit()
