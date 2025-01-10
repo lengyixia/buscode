@@ -43,7 +43,7 @@ def rec_LIN1(LIN1_salveid1,LIN1_salvedata1, LIN1_salveid2,LIN1_salvedata2,):
             channelLin1.recvLinMsg(flag, linid, data, checksum, times, errcode, 1000)
             print(f"Recieve lin data:id:{hex(linid.value)},flag:{flag.value},time:{times.alltime},errcode:{errcode.errCode}, errmudle:{errcode.moduleName},data:{binascii.hexlify(data).decode('utf-8')}")
 
-def rec_LIN2(LIN2_salveid1,LIN2_salvedata1, LIN2_salveid2,LIN2_salvedata2):
+def recv(LIN2_salveid1,LIN2_salvedata1, LIN2_salveid2,LIN2_salvedata2):
     time.sleep(1)
     ret1 = channelLin2.setLinSlaveData(LIN2_salveid1, LIN2_salvedata1, False)
     ret2 = channelLin2.EnableSlaveData(LIN2_salveid1, True, False)
@@ -103,7 +103,7 @@ if __name__ == '__main__':
     # 线程的传参设置
     sendLIN1 = Thread(target = send_LIN1,kwargs = {"lin1_sendid1":LIN1_sendid1, "lin1_sendid2":LIN1_sendid2})
 
-    recLIN2 = Thread(target=rec_LIN2,
+    recLIN2 = Thread(target=recv,
                      kwargs={"LIN2_salveid1": LIN2_slaveid1, "LIN2_salvedata1": LIN2_salvedata1, "LIN2_salveid2": LIN2_slaveid2, "LIN2_salvedata2": LIN2_salvedata2})
     # 8.开启4个线程
     sendLIN1.start()

@@ -86,7 +86,7 @@ class WizbusLIN(WizbusChannel):
     # 查询下位机当前配置的 slave 消息的所有 id 信息
     # 参数: ids列表类型，所有的 slave 消息id存储到list当中传出  saveFlag: 标识消息是否操作保存在 flash 中的消息，为True时为是
     # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
-    def getSlaveIds(self, ids: list,saveFlag: bool):
+    def getSlaveIds(self, ids: list, saveFlag: bool):
         ids.clear()
         nm = bytes(self.channelName, 'utf-8')
         fg = 1 if saveFlag else 0
@@ -105,7 +105,7 @@ class WizbusLIN(WizbusChannel):
     # errcode: 用户定义的用于接收 errorcode 值的变量
     # maxWaitTime: 最长读取时间（ms）, 为 0 时无限等待读取，一直到有数据可读
     # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
-    def recvLinMsg(self, flag:c_uint8, linid: c_uint8, data: bytearray, checkSum: c_uint8, time: c_uint64, errcode: c_uint16, waitTime: c_uint32):
+    def recvLinMsg(self, flag: c_uint8, linid: c_uint8, data: bytearray, checkSum: c_uint8, time: c_uint64, errcode: c_uint16, waitTime: c_uint32):
         nm = bytes(self.channelName, 'utf-8')
         data.clear()
         # 创建一个长度为 8 的可修改的字节缓冲区

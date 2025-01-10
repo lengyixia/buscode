@@ -1,13 +1,22 @@
 from WizbusChannel import *
 from RespResult import *
 class WizbusFR(WizbusChannel):
+    # 继承自WizbusChannel构造一个FlexRay端口
+    # 参数: channelName: 通道名  maxBuffer: 缓冲大小 
+    # 返回值: 无
     def __init__(self, channelName, maxBuffer):
         self.__option = 0
         super().__init__(channelName, maxBuffer)
 
+    # 设置其他项
+    # 参数: option: 消息的其他选项，为0即可
+    # 返回值: 无
     def setFrMsgOption(self, option: c_uint8):
         self.__option = option
 
+    # 发送自定义消息
+    # slotId: Flexray id  offset: 周期  repetition: 重复  data: Flexray数据
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def sendFrMsg(self, slotId: c_uint16, offset: c_uint8, repetition: c_uint8, data: bytes):
         nm = bytes(self.channelName, 'utf-8')
         length = len(data)
@@ -18,6 +27,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 设置flexray周期性消息
+    # 参数: slotId: Flexray id  offset: 周期  repetition: 重复  data: Flexray数据
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def setFrTimeTriggerMsg(self, slotId: c_uint16, offset: c_uint8, repetition:c_uint8, data: bytes):
         nm = bytes(self.channelName, 'utf-8')
         length = len(data)
@@ -28,30 +40,46 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
 
+    # 使能/禁用flexray周期性消息
+    # 参数: slotId: Flexray id  offset: 周期  repetition: 重复  enable: 是否使能flexray消息, False：不使能 True：使能
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def enableFrTimeTriggerMsg(self, slotId: c_uint16, offset: c_uint8, repetition:c_uint8, enable: bool):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbEnableFrTimeTriggerMsg(c_char_p(nm), c_uint16(slotId), c_uint8(offset), c_uint8(repetition), c_uint8(enable))
 
         return RESULT(ret)
     
+    # 保存一帧数据到下位机，下位机会在上电时自动发送
+    # 参数: slotId: Flexray id  offset: 周期  repetition: 重复  
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def saveFrTimeTriggerMsg(self, slotId: c_uint16, offset: c_uint8, repetition: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbSaveFrTimeTriggerMsg(c_char_p(nm), c_uint16(slotId), c_uint8(offset), c_uint8(repetition))
 
         return RESULT(ret)
     
+    # 删除flexray周期性消息
+    # 参数: slotId: Flexray id  offset: 周期  repetition: 重复  
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def delFrTimeTriggerMsg(self, slotId: c_uint16, offset: c_uint8, repetition: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbDelFrTimeTriggerMsg(c_char_p(nm), c_uint16(slotId), c_uint8(offset), c_uint8(repetition))
 
         return RESULT(ret)
     
+    # 删除所有的flexray周期性消息
+    # 参数: 无
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def delAllFrTimeTriggerMsg(self):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbDelAllFrTimeTriggerMsg(c_char_p(nm))
 
         return RESULT(ret)
 
+    # 读取一条flexray消息
+    # 参数: id: 收到的fr消息的id  offset: 收到的fr消息的周期参数  repetition: 收到的fr消息的重复参数
+    # cyclecount: 收到的fr消息的循环计数  data: 收到的fr消息的data数据  time: 时间戳  errorcode: 错误码  msgName: 消息名称  maxWaitTime: 最长等待时间
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def recvFrMsg(self, flag: c_uint8, id: c_uint16, offset: c_int8, repetition: c_uint8, cyclecount: c_uint8, data: bytearray, time: c_uint64,
                   errcode: c_uint16, msgName: bytearray, maxWaitTime: int):
         nm = bytes(self.channelName, 'utf-8')
@@ -65,6 +93,10 @@ class WizbusFR(WizbusChannel):
         
         return RESULT(ret)
     
+
+    # 导入fibex
+    # 参数: fileName: fibex文件路径
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def loadFibexFile(self, fileName: str):
         nm = bytes(self.channelName, 'utf-8')
         fn = bytes(fileName, 'utf-8')
@@ -72,12 +104,18 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 卸载fibex
+    # 参数: 无
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def unloadFibexFile(self):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbUnloadFibexFile(c_char_p(nm))
 
         return RESULT(ret)
     
+    # 获取fibex数据库中ecu节点的信息
+    # 参数: ecuList: 存储ecu节点信息的列表
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def getFibexEcuList(self, ecuList: list):
         nm = bytes(self.channelName, 'utf-8')
         length = 4096
@@ -97,6 +135,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 把数据库中节点配置信息导出到文件
+    # 参数: ecuName: Ecu名字  fileName: 文件路径
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def exportEcuParaToFile(self, ecuName: str, fileName: str):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
@@ -113,6 +154,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    # 从文件中导入节点配置信息
+    # fileName: 文件路径
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def importEcuParaFromFile(self, fileName: str):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(fileName, 'utf-8')
@@ -135,7 +179,7 @@ class WizbusFR(WizbusChannel):
         return RESULT(ret)
     
     # 该功能待完善
-    def __setFrProtocolParaExt(self, para: Fr_ControllerParamit, ecuName: str, toSlave: bool):
+    def __setFrProtocolParaExt(self, para: Fr_ControllerParamit, ecuName: str, toSlave: int):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         fSlave = 1 if toSlave else 0
@@ -256,7 +300,7 @@ class WizbusFR(WizbusChannel):
         return RESULT(ret)
     
     # 待完善
-    def getAllFrFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
+    def __getAllFrFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
         number = c_int(1024)

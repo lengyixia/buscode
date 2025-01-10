@@ -8,7 +8,7 @@ class WizbusGlobal:
     startIengineAsSevice = False
     dll = None
 
-    # Lib初始化
+    # Lib初始化并启动iEngine_Pro
     # 参数:path:填入时按传入路径加载 为空时按'当前项目位置\dll\wizbus_lib.dll'加载
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
@@ -52,7 +52,7 @@ class WizbusGlobal:
     # 参数: type: 接口类型  chns: 传出指定类型的所有可用接口
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
-    def getAvaliableChannel(type:Protocol,chns:list):
+    def getAvaliableChannel(type: Protocol, chns: list):
         chns.clear()
         if not isinstance(type, Protocol):
             raise TypeError("type must be a Protocol")
