@@ -146,8 +146,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
-    # 该功能待完善
-    def __getFrProtocolParaInFibex(self, ecuName: str, para: Fr_ControllerParamit):
+    # 查询flexray 总线参数
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
+    def getFrProtocolParaInFibex(self, ecuName: str, para: Fr_ControllerParamit):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         ret = self.dll.wbGetFrProtocolParaInFibex(c_char_p(nm), c_char_p(fe), byref(para))
@@ -178,8 +179,9 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
-    # 该功能待完善
-    def __setFrProtocolParaExt(self, para: Fr_ControllerParamit, ecuName: str, toSlave: int):
+    # 设定总线参数
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
+    def setFrProtocolParaExt(self, para: Fr_ControllerParamit, ecuName: str, toSlave: int):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         fSlave = 1 if toSlave else 0
@@ -299,8 +301,10 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
-    # 待完善
-    def __getAllFrFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
+    # 读取数据库中指定Ecu的所有消息列表，消息名称存在一个列表中
+    # 参数: ecuName: Ecu名  frameName: 帧名列表，调用函数成功所有的帧的名字将存入其中
+    # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
+    def getAllFrFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
         number = c_int(1024)

@@ -24,25 +24,8 @@ def send_LIN1(lin1_sendid1, lin1_sendid2):
         if ret == RESULT.SUCCESS:
             print("send LIN head with data success")
 
-def rec_LIN1(LIN1_salveid1,LIN1_salvedata1, LIN1_salveid2,LIN1_salvedata2,):
-    ret1 = channelLin1.setLinSlaveData(LIN1_salveid1, LIN1_salvedata1, False)
-    ret2 = channelLin1.EnableSlaveData(LIN1_salveid1, True, False)
-    ret3 = channelLin1.setLinSlaveData(LIN1_salveid2, LIN1_salvedata2, False)
-    ret4 = channelLin1.EnableSlaveData(LIN1_salveid2, True, False)
-    time.sleep(4)
-    print(ret1, ret2, 'slaveset')
-    if(ret1 == RESULT.SUCCESS and ret2 == RESULT.SUCCESS and ret3 == RESULT.SUCCESS and ret4 == RESULT.SUCCESS):
-        while True:
-            time.sleep(5)
-            flag = c_uint8(0)
-            linid = c_uint8(0)
-            checksum = c_uint8(0)
-            data= bytearray(b'')
-            times = TIMESTAMP()
-            errcode = tagErrorCode()
-            channelLin1.recvLinMsg(flag, linid, data, checksum, times, errcode, 1000)
-            print(f"Recieve lin data:id:{hex(linid.value)},flag:{flag.value},time:{times.alltime},errcode:{errcode.errCode}, errmudle:{errcode.moduleName},data:{binascii.hexlify(data).decode('utf-8')}")
-
+# 设置通道2的从机任务消息
+# 使用channel1接收Lin总线上的消息
 def recv(LIN2_salveid1,LIN2_salvedata1, LIN2_salveid2,LIN2_salvedata2):
     time.sleep(1)
     ret1 = channelLin2.setLinSlaveData(LIN2_salveid1, LIN2_salvedata1, False)
@@ -103,8 +86,8 @@ if __name__ == '__main__':
     # 线程的传参设置
     sendLIN1 = Thread(target = send_LIN1,kwargs = {"lin1_sendid1":LIN1_sendid1, "lin1_sendid2":LIN1_sendid2})
 
-    recLIN2 = Thread(target=recv,
+    recLIN = Thread(target=recv,
                      kwargs={"LIN2_salveid1": LIN2_slaveid1, "LIN2_salvedata1": LIN2_salvedata1, "LIN2_salveid2": LIN2_slaveid2, "LIN2_salvedata2": LIN2_salvedata2})
     # 8.开启4个线程
     sendLIN1.start()
-    recLIN2.start()
+    recLIN.start()
