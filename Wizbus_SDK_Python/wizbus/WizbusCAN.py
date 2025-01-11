@@ -1,114 +1,98 @@
 from WizbusChannel import *
 
-
+    # 端口构造函数，可对应CAN端口
+    # 参数:chnName:端口名，对应iEngine上列出的端口名，buffer:允许缓冲的最多帧数
+    # 返回值:RespResult.py见
 class WizbusCAN(WizbusChannel):
-    def __init__(self, channelName, maxBuffer: int):
-        super().__init__(channelName, maxBuffer)
+    def __init__(self, chnName, buffer: int):
+        super().__init__(chnName, buffer)
 
     # 设置CAN的波特率
-    # 参数:chnname:端口,baudrate:波特率
-    # 返回值:successful:0 ,fail:见RespError.py
+    # 参数:baudrate:波特率
+    # 返回值:RespResult.py见
     def setCanBaudrate(self, baudrate):
         if CanBaudrate(baudrate).value:
             resp = self.dll.wbSetCanBaudrate(bytes(self.channelName, encoding="utf-8"), c_uint64(baudrate))
-            return RespResult.RESULT(resp)
-        else:
-            raise ValueError[("CanBaudrate value wrong")]
+            return RESULT(resp)
 
-    # 设置canfd设置，是否启用CAN-FD功能，和是否使用可变波特率
-    # 参数:chnname:端口,enable:是否开启canfd,brsenable:可变波特率
-    # 返回值:successful:0 ,fail:见RespError.py
-    def setCanfdEnable(self, enable):
-        resp = self.dll.wbSetCanfdOption(bytes(self.channelName, encoding="utf-8"),c_uint8(enable),c_uint8(0))
-        return RespResult.RESULT(resp)
+    # 设置canfd设置，是否启用CAN-FD功能
+    # 参数:enable:是否开启canfd
+    # 返回值:RespResult.py见
+    def setCanfdEnable(self, fdEnable):
+        resp = self.dll.wbSetCanfdOption(bytes(self.channelName, encoding="utf-8"),c_uint8(fdEnable),c_uint8(0x00))
+        return RESULT(resp)
 
     # 使用CANFD功能和采用 brs时，设定数据段波特率
-    # 参数:chnname:端口，baudrate:波特率
-    # 返回值:successful:0 ,fail:见RespError.py
+    # 参数:baudrate:波特率
+    # 返回值:RespResult.py见
     def setCanDataBaudrate(self, baudrate):
         resp = self.dll.wbSetCanDataBaudrate(bytes(self.channelName, encoding="utf-8"),c_uint64(baudrate))
-        return RespResult.RESULT(resp)
+        return RESULT(resp)
 
     # 设置CAN的模式
-    # 参数:chnname:端口，mode:模式(0：normal mode，1：listen only mode)
-    # 返回值：successful:0 ,fail:见RespError.py
+    # 参数:mode:模式(0：normal mode，1：listen only mode)
+    # 返回值：RespResult.py见
     def setCanWorkMode(self, mode):
         resp = self.dll.wbSetCanWorkMode(bytes(self.channelName, encoding="utf-8"), c_uint8(mode))
-        return RespResult.RESULT(resp)
+        return RESULT(resp)
 
     # 设定CAN端口的收发器的发送模式
-    # 参数: chnName:已经打开的端口,mode:0 turbo mode高速模式,1:fifo mode队列模式
-    # 返回值：successful:0 ,fail:见RespError.py
-    def setCanTxQueueType(self, mode):
-        resp = self.dll.wbSetCanTxQueueType(bytes(self.channelName, encoding="utf-8"), c_uint8(mode))
-        return RespResult.RESULT(resp)
+    # 参数:type:0 turbo mode高速模式,1:fifo mode队列模式
+    # 返回值：RespResult.py见
+    def setCanTxQueueType(self, type):
+        resp = self.dll.wbSetCanTxQueueType(bytes(self.channelName, encoding="utf-8"), c_uint8(type))
+        return RESULT(resp)
 
     # 是否启用120Ω终端电阻
-    # 参数:chnname:端口,enable:是否开启
-    # 返回值:successful:0 ,fail:见RespError.py
+    # 参数:enable:是否开启
+    # 返回值:RespResult.py见
     def setCanResistorState(self, enable):
         resp = self.dll.wbEnableCanResistor(bytes(self.channelName, encoding="utf-8"),c_uint8(enable))
-        return RespResult.RESULT(resp)
+        return RESULT(resp)
 
-    # 按速率获取当前采样点列表。
-    # 参数：chnname：通道名称，rate:波特率，sampleList：采样点列表。sampleListLen：采样点列表长度,isDataField:指示符，是否设置了仲裁参数或数据字段参数（CANFD）
-    # 返回值:successful:0 ,fail:见RespError.py
-    # sampleList从参数传入
-    def getCanSamplePoint(self, baudrate, isDataField):
-        sampleList = SamplePoint()
-        sampleListLen = bytes('', 'utf-8').zfill(1)
-        resp = self.dll.wbGetCanSamplePointList(bytes(self.channelName, encoding="utf-8"),c_uint64(baudrate), byref(sampleList), c_char_p(sampleListLen),c_uint8(isDataField))
-        if resp == 0:
-            print(sampleListLen, sampleList)
-            return sampleListLen, sampleList
-        else:
-            return RespResult.RESULT(resp)
+    # 按波特率获取支持的采样点列表。
+    # 参数：rate:波特率，sampleList：采样点列表,isDataField:指示符,0:仲裁段，1:数据段
+    # 返回值:RespResult.py见
+    def getCanSamplePoint(self, baudrate, sampleList,isDataField):
+        sampleListLen=c_uint16(128)
+        sampleArray=(SamplePoint*sampleListLen.value)()
+        resp = self.dll.wbGetCanSamplePointList(bytes(self.channelName, encoding="utf-8"),c_uint64(baudrate), sampleArray, byref(sampleListLen),c_uint8(isDataField))
+        if resp==0:
+            for i in range(sampleListLen.value):
+                sampleList.append(sampleArray[i])
+        return RESULT(resp)
 
     # 为CAN通道设置用户定义的采样点
-    # 参数：chnname：通道名， sample:采样点结构体，option：指示符，是否参数是用户定义的（0），isDataField:指示符，0:仲裁段，1:数据段 是否设置了仲裁参数或数据字段参数（CANFD）。
-    # 返回值:successful:0 ,fail:见RespError.py
+    # 参数： sample:采样点结构体，isDataField:指示符，0:仲裁段，1:数据段
+    # 返回值:RespResult.py见
     def setCanSamplePoint(self, sample:SamplePoint,isDataField):
         resp = self.dll.wbSetCanSamplePoint(bytes(self.channelName, encoding="utf-8"),byref(sample), c_uint8(1), c_uint8(isDataField))
-        return RespResult.RESULT(resp)
+        return RESULT(resp)
 
     # 发送CAN数据帧
-    # 参数:chnname:端口,id:can消息Id,data:data,dataLen:数据长度,useCanFd:是否使用canFd 0x80,0xc0
-    # 返回值:successful:0,fail:见RespError.py
-    # 参考C#
-    def sendCanMsg(self, id, data,option):
+    # 参数:canid:can消息Id,data:发送的数据,option:发送can或者can fd帧(canFd=0x80,can=0x00)
+    # 返回值:RespResult.py见
+    def sendCanMsg(self, canid, data,option):
         datalen = len(data)
-        resp = self.dll.wbSendCanDataMsg(bytes(self.channelName, encoding="utf-8"), c_uint32(id),c_char_p(data),c_uint8(datalen),c_uint8(option))#现在只能发CANFD，改
-        return RespResult.RESULT(resp)
+        resp = self.dll.wbSendCanDataMsg(bytes(self.channelName, encoding="utf-8"), c_uint32(canid),c_char_p(data),c_uint8(datalen),c_uint8(option))
+        return RESULT(resp)
         
     #读取一条CAN消息
-    #参数:chnname:端口,flag:(bit0:canfd,bit1:remote frame,bit2:txframe),
-    #id:can消息Id,dataptr:接收数据的数组,readDataLen:本帧接收到的数据长度,timeinfo:消息时间,errcode:错误码,maxWaitTime:最长读取时间
-    #返回值:successful:0,fail:见RespError.py
-    def recvCanMsg(self,maxWaitTime):
+    #参数:flag:(bit0:canfd,bit1:remote frame,bit2:txframe),id:收到的帧id，dataPtr:指向收到的数据可变数组，readDataLen：收到的字节数，errcode：发生错误时的错误码，timeinfo:用户定义的用于接收时间的数据地址,maxWaitTime:最长等待时间
+    #canid:can消息Id,data:接收数据的数组,timeStamp:消息时间,errcode:错误码,maxWaitTime:最长读取时间
+    #返回值:RespResult.py见
+    def recvCanMsg(self,flag:c_uint8,canid:c_uint32,data:bytearray,errCode:c_uint16,timeStamp:c_uint64,maxWaitTime):
         time.sleep(0.01)
-        flag = bytes('', 'utf-8').zfill(8)  #tx:bit0 rx；bit0   0：rx,1:tx   can:0,canfd1,brs:0,nobrs:1
-        id = bytes('', 'utf-8').zfill(4)
-        dataptr = bytes('', 'utf-8').zfill(64)
-        readDataLen = c_uint8(64)
-        timeinfo = bytes('', 'utf-8').zfill(8)
-        errcode = bytes('', 'utf-8').zfill(2)
+        buffer = (c_char * 255)()
+        readDataLen=c_uint8(255)
         resp = self.dll.wbRecvCanMsg(bytes(self.channelName, encoding="utf-8"),
-                                       c_char_p(flag),
-                                       c_char_p(id),
-                                       c_char_p(dataptr),
+                                       byref(flag),
+                                       byref(canid),
+                                       cast(buffer, c_char_p),
                                        byref(readDataLen),
-                                       c_char_p(timeinfo),
-                                       c_char_p(errcode),
+                                       byref(timeStamp),
+                                       byref(errCode),
                                        c_uint32(maxWaitTime))
-        if resp == 0:
-            flag = hex(int.from_bytes(flag.split(b'00')[0],byteorder='little', signed=False))
-            id = hex(int.from_bytes(id.split(b'\x00')[0],byteorder='little', signed=True))
-            readDataLen = int.from_bytes(readDataLen,byteorder='little', signed=True)
-            dataptr = binascii.hexlify(dataptr[0:readDataLen])
-            timeinfo = timeinfo.split(b'00')[0]
-            Reclist = [flag,id,dataptr,readDataLen,timeinfo,errcode]
-            print("Recsuccess")
-            print(Reclist)
-            return RespResult.RESULT(resp)
-        else:
-            return RespResult.RESULT(resp)
+        data.extend(buffer[:readDataLen.value])
+        return RESULT(resp)
+        

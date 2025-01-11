@@ -1,8 +1,0 @@
-{
-    "files": [
-        "../Wizbus.py",
-        "../WizbusChannel.py",
-        "../WizbusGlobal.py",
-        "../test.py"
-    ]
-}

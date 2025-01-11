@@ -2352,6 +2352,7 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
     bool isMaster = (ui->comboBox_2->currentIndex()==0);
     //加载下位机49个参数
     auto parameterVec = queryFxrCfHelper(rChnName,isMaster);
+    sabug<<"parameterVec:"<<parameterVec.size();
     if(parameterVec.size() == 49)
     {
         for(int i =0;i<parameterVec.size();++i)
