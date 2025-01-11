@@ -223,6 +223,18 @@ namespace WizbusTest
                 byte[] data = { 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88,
                         0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88,0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88};
                 frChannel.sendFrMsg(0x2a, 0x0, 0x1, ref data);
+
+                byte flag=0, offset=0, repetition=0, cyclecount=0;
+                byte[] rxdata= { };
+                ushort id=0,errCode=0;
+                UInt64 time=0;
+                string name="";
+                ret=frChannel.recvFrMsg(ref flag, ref id, ref offset, ref repetition, ref cyclecount, ref rxdata, ref time, ref errCode, ref name, 1000);
+                if (ret == RESULT.SUCCESS)
+                {
+                    Console.WriteLine("Recv fr data:id:{0},offset:{1},repetition:{2},cycleCount:{3}", BitConverter.ToString(diagnosticData));
+                }
+
             }
 
             //=============================================

@@ -359,6 +359,94 @@ WB_SHARED_EXPORT int  wbRecvMsgByLinHandle(const WB_HANDLE handle,
                                               wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
                                               );
 
+
+typedef void* PLdf;
+
+WB_SHARED_EXPORT int wbLoadLdfFile(const char* chnName,const char* ldfPath);
+WB_SHARED_EXPORT int wbUnloadLdfFile(const char* chnName);
+WB_SHARED_EXPORT int wbGetLdfEcuList(const char* chnName,
+                                     char* ecuName,
+                                     wb_uint16_t length);
+WB_SHARED_EXPORT int wbSetLdfHandle(const char* chnName,PLdf handle);
+WB_SHARED_EXPORT int wbGetLdfHandle(const char* chnName,PLdf* handle);
+
+WB_SHARED_EXPORT int wbChangeLinSignalRawValue(const char* chnName,
+                                               const char *frameName,
+                                               const char *signalName,
+                                               wb_int64_t rawValue);
+
+/*!
+ * Modify the phy value of a signal.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the LDF
+ * \param@in signal_name: signal name in the frame.
+ * \param@in phyNalue: the dest value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int   wbChangeLinSignalPhyValue(const char* chnName,
+                                               const char *frameName,
+                                               const char *signalName,
+                                               double phyNalue);
+WB_SHARED_EXPORT int  wbLinMasterSendFrameId(const char* chnName,
+                                          const char *frameName
+                                          );
+WB_SHARED_EXPORT int  wbLinMasterSendFrame(const char* chnName,
+                                    const char *frameName,
+                                    wb_uint8_t  autoCheckSum);
+WB_SHARED_EXPORT int  wbLinSlaveSetFrame(const char* chnName,
+                                          const char *frameName,
+                                          wb_uint8_t  autoCheckSum);
+
+WB_SHARED_EXPORT int  wbGetLinSignalRawValue(const char* chnName,
+                                            const char *frameName,
+                                            const char *signalName,
+                                            wb_uint64_t* rawValue);
+/*!
+ * Get the phy value of a signal.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the fibex
+ * \param@in signal_name: signal name in the frame.
+ * \param@in/out rawValue: a pionter to a double for putting phy value in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbGetLinSignalPhyValue(const char* chnName,
+                                            const char *frameName,
+                                            const char *signalName,
+                                            double* phyValue);
+
+WB_SHARED_EXPORT int  wbGetLinSignalPhyValueFromRaw(const char* chnName,
+                                                   const char *frameName,
+                                                   const char *signalName,
+                                                   const char* rawData,
+                                                   const char* rawDataLen,
+                                                   double* phyValue);
+WB_SHARED_EXPORT int wbGetAllLinFrameNames(const char* chnName,
+                                           char msgsName[][120],
+                                           int *number);
+
+WB_SHARED_EXPORT int wbGetAllLinFrameNamesInEcu(const char* chnName,
+                                                const char* ecuName,
+                                                char msgsName[][120],
+                                                int *number,
+                                                bool getOutputFrame
+                                                );
+WB_SHARED_EXPORT int wbGetAllLinSignalNames(const char* chnName,
+                                            char signalNames[][120],
+                                            int *number);
+
+/*!
+ * Get the all signals in a frame in the fibex.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName: the frame name to be check.
+ * \param@in/out signalNames: a Two-dimensional array's pionter,funciton will put msges' names in it.
+ * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int wbGetLinSignalsInFrame(const char* chnName,
+                                            const char* frameName,
+                                            char signalNames[][120],
+                                            int *length);
+
 #ifdef __cplusplus
 }
 #endif

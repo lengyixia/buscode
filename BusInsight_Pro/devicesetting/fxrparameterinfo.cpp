@@ -101,64 +101,66 @@ QByteArray buildFxrCmdSetParam(bool isCluster, quint8 id, quint64 value,bool isM
 QVector<QString> parseFxrClusterRspParam(const QByteArray &rsp)
 {
     QVector<QString> res;
-    if(rsp.size()!=33) return res;//预留2
+    if(rsp.size()!=32) //总共用30字节，保留2字节
+        return res;
+    res.push_back(QString::number((quint8)rsp[0]));
     res.push_back(QString::number((quint8)rsp[1]));
     res.push_back(QString::number((quint8)rsp[2]));
     res.push_back(QString::number((quint8)rsp[3]));
     res.push_back(QString::number((quint8)rsp[4]));
     res.push_back(QString::number((quint8)rsp[5]));
-    res.push_back(QString::number((quint8)rsp[6]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(7, 2), 2)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(6, 2), 2)));
+    res.push_back(QString::number((quint8)rsp[8]));
     res.push_back(QString::number((quint8)rsp[9]));
     res.push_back(QString::number((quint8)rsp[10]));
     res.push_back(QString::number((quint8)rsp[11]));
-    res.push_back(QString::number((quint8)rsp[12]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(13, 2), 2)));
-    res.push_back(QString::number((quint8)rsp[15]));//不强制转换成quint8会显示-76
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(12, 2), 2)));
+    res.push_back(QString::number((quint8)rsp[14]));//不强制转换成quint8会显示-76
+    res.push_back(QString::number((quint8)rsp[15]));
     res.push_back(QString::number((quint8)rsp[16]));
-    res.push_back(QString::number((quint8)rsp[17]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(23, 2), 2))); //gMacroPerCycle
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(22, 2), 2))); //gMacroPerCycle
 
-    res.push_back(QString::number((quint8)rsp[18])); //gMaxWithoutClockCorrectionFatal
-    res.push_back(QString::number((quint8)rsp[19])); //gMaxWithoutClockCorrectionPassive
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(25, 2), 2))); //gNumberOfMinislots
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(27, 2), 2))); //gNumberOfStaticSlots
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(29, 2), 2))); //gOffsetCorrectionStart
-    res.push_back(QString::number((quint8)rsp[20])); //gPayloadLengthStatic
-    res.push_back(QString::number((quint8)rsp[21])); //gSyncNodeMax
-    res.push_back(QString::number((quint8)rsp[22])); //gNetworkManagementVectorLength
+    res.push_back(QString::number((quint8)rsp[17])); //gMaxWithoutClockCorrectionFatal
+    res.push_back(QString::number((quint8)rsp[18])); //gMaxWithoutClockCorrectionPassive
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(24, 2), 2))); //gNumberOfMinislots
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(26, 2), 2))); //gNumberOfStaticSlots
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(28, 2), 2))); //gOffsetCorrectionStart
+    res.push_back(QString::number((quint8)rsp[19])); //gPayloadLengthStatic
+    res.push_back(QString::number((quint8)rsp[20])); //gSyncNodeMax
+    res.push_back(QString::number((quint8)rsp[21])); //gNetworkManagementVectorLength
     return res;
 }
 
 QVector<QString> parseFxrNodeRspParam(const QByteArray &rsp)
 {
-    QVector<QString> res;
-    if(rsp.size()!=41) return res;//预留4
 
+    QVector<QString> res;
+    if(rsp.size()!=40) return res;
+
+    res.push_back(QString::number((quint8)rsp[0]));
     res.push_back(QString::number((quint8)rsp[1]));
-    res.push_back(QString::number((quint8)rsp[2]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(3, 2), 2)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(2, 2), 2)));
+    res.push_back(QString::number((quint8)rsp[4]));
     res.push_back(QString::number((quint8)rsp[5]));
     res.push_back(QString::number((quint8)rsp[6]));
     res.push_back(QString::number((quint8)rsp[7]));
-    res.push_back(QString::number((quint8)rsp[8]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(9, 4), 4)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(8, 4), 4)));
+    res.push_back(QString::number((quint8)rsp[12]));
     res.push_back(QString::number((quint8)rsp[13]));
-    res.push_back(QString::number((quint8)rsp[14]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(15, 2), 2)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(14, 2), 2)));
+    res.push_back(QString::number((quint8)rsp[16]));
     res.push_back(QString::number((quint8)rsp[17]));
-    res.push_back(QString::number((quint8)rsp[18]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(19, 2), 2)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(18, 2), 2)));
+    res.push_back(QString::number((quint8)rsp[20]));
     res.push_back(QString::number((quint8)rsp[21]));
     res.push_back(QString::number((quint8)rsp[22]));
     res.push_back(QString::number((quint8)rsp[23]));
-    res.push_back(QString::number((quint8)rsp[24]));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(25, 4), 4)));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(29, 2), 2)));
-    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(31, 2), 2)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(24, 4), 4)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(28, 2), 2)));
+    res.push_back(QString::number(Utils::Base::byteArray2Ux(rsp.mid(30, 2), 2)));
+    res.push_back(QString::number((quint8)rsp[32]));
     res.push_back(QString::number((quint8)rsp[33]));
     res.push_back(QString::number((quint8)rsp[34]));
     res.push_back(QString::number((quint8)rsp[35]));
-    res.push_back(QString::number((quint8)rsp[36]));
     return res;
 }

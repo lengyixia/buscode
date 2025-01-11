@@ -246,7 +246,7 @@ int XilinxUsbBackend::write(const QByteArray &arr)
          {
              if(trywritetimes++<10)
              {
-               QThread::msleep(1);
+               QThread::msleep(5);
                continue;
              }
              else

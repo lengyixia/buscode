@@ -445,6 +445,10 @@ bool Fibex::createSigByUpdatebit()
         if (pdu.value() == nullptr) continue;
         if (pdu.value()->m_fxPdu == nullptr) continue;
 
+        /// @date: 2025.01.08 change by mahg
+        /// @brief:有的xml中解析到这里会崩溃，原因是m_fbFrame 为 0
+        if(pdu.value()->m_fbFrame==nullptr) continue;
+
         FXSignalInstances *sigInstances = pdu.value()->m_fxPdu->m_sigInstances;
         if (sigInstances == nullptr) continue;
         auto end = sigInstances->m_sigInstances.end();

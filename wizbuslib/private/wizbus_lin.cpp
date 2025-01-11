@@ -671,3 +671,88 @@ int wbEnableRecvByLinChn(const wb_int8_t *chnName, wb_int8_t enable)
     std::string port(chnName);
     return Usermanager->setEnablePolling(port,WizbusLIN,enable);
 }
+
+int wbLoadLdfFile(const char *chnName, const char *ldfPath)
+{
+
+}
+
+int wbUnloadLdfFile(const char *chnName)
+{
+
+}
+
+int wbGetLdfEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+{
+
+}
+
+int wbSetLdfHandle(const char *chnName, PLdf handle)
+{
+
+}
+
+int wbGetLdfHandle(const char *chnName, PLdf *handle)
+{
+
+}
+
+int wbChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+{
+
+}
+
+int wbChangeLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+{
+
+}
+
+int wbLinMasterSendFrameId(const char *chnName, const char *frameName)
+{
+
+}
+
+int wbLinMasterSendFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum)
+{
+
+}
+
+int wbLinSlaveSetFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum)
+{
+
+}
+
+int wbGetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
+{
+
+}
+
+int wbGetLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+{
+
+}
+
+int wbGetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, const char *rawDataLen, double *phyValue)
+{
+
+}
+
+int wbGetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
+{
+
+}
+
+int wbGetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number, bool getOutputFrame)
+{
+
+}
+
+int wbGetAllLinSignalNames(const char *chnName, char signalNames[][120], int *number)
+{
+
+}
+
+int wbGetLinSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
+{
+
+}

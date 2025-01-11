@@ -506,12 +506,11 @@ void ProjectLoadHelper::loadDiagnoseWindow()
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Diagnostic");
     for(auto &items:module->getAttriMap())
     {
-        qDebug()<<"make new window!";
         DiagnoseWindow* window=new DiagnoseWindow(items.second,nullptr);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_diagMenu,
                                                                   window,
                                                                   items.second->getName(),
-                                                                  m_mainWindow.m_diagNum);
+                                                                  m_mainWindow.m_diagNum,window->size());
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(window);
         auto amp=items.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);

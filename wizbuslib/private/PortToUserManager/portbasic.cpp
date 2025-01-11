@@ -520,7 +520,9 @@ void PortBasic::checkRxBufferSize()
     vectThowAway.resize(MAX_OVER_BUFFER);
     int ret=DeviceRawData.try_dequeue_bulk(vectThowAway.begin(),MAX_OVER_BUFFER);
 
+#if(0)
     std::cout<<"buffer is full,throw away: "<<ret<<" frames,all thow:"<<(allThrowAway+=ret)<<std::endl;
+#endif
 }
 
 

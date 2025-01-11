@@ -989,3 +989,78 @@ int wbGetCanSamplePointList(const wb_int8_t *chnName, wb_uint64_t rate, SamplePo
     }
     return ret;
 }
+
+int wbLoadDbcFile(const char *chnName, const char *dbcPath)
+{
+
+}
+
+int wbUnloadDbcFile(const char *chnName)
+{
+
+}
+
+int wbGetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+{
+
+}
+
+int wbSetDbcHandle(const char *chnName, PDbc handle)
+{
+
+}
+
+int wbGetDbcHandle(const char *chnName, PDbc *handle)
+{
+
+}
+
+int wbChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+{
+
+}
+
+int wbChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+{
+
+}
+
+int wbSendCanFrame(const char *chnName, const char *frameName, wb_uint8_t option)
+{
+
+}
+
+int wbGetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
+{
+
+}
+
+int wbGetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+{
+
+}
+
+int wbGetCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, const char *rawDataLen, double *phyValue)
+{
+
+}
+
+int wbGetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
+{
+
+}
+
+int wbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number, bool getOutputFrame)
+{
+
+}
+
+int wbGetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
+{
+
+}
+
+int wbGetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
+{
+
+}

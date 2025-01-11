@@ -1208,11 +1208,15 @@ void MainWindow::on_pushButton_77_clicked()
 
 void MainWindow::on_pushButton_81_clicked()
 {
-   QByteArray arr=QByteArray::fromHex(ui->lineEdit_23->text().toLatin1());
-   int ret=wbSendDoLinData(LINMASTERCHN,(wb_uint8_t*)arr.data(),arr.length());
+    QByteArray arr(4001,'\0');
+    for(int i=0;i<arr.size();i++){
+        arr[i]=i;
+    }
+   // QByteArray arr=QByteArray::fromHex(ui->lineEdit_23->text().toLatin1());
+   int ret=wbSendDoLinData(LINMASTERCHN,(wb_uint8_t*)arr.data(),arr.length(),3000);
    qDebug()<<__LINE__<<ret;
    QThread::msleep(50);
-   on_pushButton_74_clicked();
+   // on_pushButton_74_clicked();
 
 }
 

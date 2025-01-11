@@ -40,7 +40,6 @@ bool checkV6(const string &s){
         return false;
     int ch_cnt = 0;
     bool hasDouble=false;
-    int numberof=0;
     int segmengOfNumber=0; //字符段出现的次数
     for(size_t i=0; i<sz; ++i){
         if(s[i]==':'){
@@ -48,7 +47,6 @@ bool checkV6(const string &s){
             else
                 if(ch_cnt>0) //数字后面的第一个冒号
                 {
-                    numberof++;
                     ch_cnt=0;
                 }else //冒号后面紧跟冒号
                 {
@@ -77,14 +75,13 @@ bool checkV6(const string &s){
             if(0==ch_cnt)
             {
                 segmengOfNumber++;
-                numberof++;
             }
             ch_cnt++;
         }
     }
 
     //字符段出现8次或者出现了双冒号
-    if(segmengOfNumber==8||hasDouble)
+    if((segmengOfNumber==8&&!hasDouble)||(segmengOfNumber<8&&hasDouble))
         return true;
     return false;
 }

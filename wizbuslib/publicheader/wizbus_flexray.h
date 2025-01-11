@@ -555,6 +555,13 @@ WB_SHARED_EXPORT int  wbGetFrSignalPhyValue(const char* chnName,
                                            const char *signalName,
                                            double* phyValue);
 
+WB_SHARED_EXPORT int  wbGetFrSignalPhyValueFromRaw(const char* chnName,
+                                           const char *frameName,
+                                           const char *signalName,
+                                           const char* rawData,
+                                           const char* rawDataLen,
+                                           double* phyValue);
+
 /*!
  * Get the all msges in the fibex.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
