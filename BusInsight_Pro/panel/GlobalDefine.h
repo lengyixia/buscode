@@ -115,7 +115,7 @@ enum class TimingType{
 /// @date: 2024.08.23 change by jyq
 /// @brief:组件修改信号帧类型
 enum class msgType{
-    canMsg,
+    canMsg=0,
     FlexMsg
 };
 

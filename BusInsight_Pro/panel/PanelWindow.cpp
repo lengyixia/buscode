@@ -10,17 +10,14 @@ PanelWindow::PanelWindow(msgType type,QWidget *parent):QMainWindow(parent),
     ui(new Ui::PanelWindow)
 {
     ui->setupUi(this);
-
+    m_msgType=type;
     initToolBar();
     initDockWidget();
     initTabwidget();
-    m_msgType=type;
-
 }
 
 PanelWindow::~PanelWindow()
 {
-    //sabug<<"~PanelWindow()";
     delete ui;
 }
 
@@ -29,9 +26,30 @@ const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
     //return ui->widget_view->getAllModule();
 }
 
+const QList<PanelViewInfo> &PanelWindow::getPanelViewInfoList() const
+{
+    return m_viewInfoList;
+}
+
 PanelView *PanelWindow::getPanelView() const
 {
     //return ui->widget_view;
+}
+
+PanelView *PanelWindow::appendPanelView(const QString &viewName)
+{
+    addTabWidgetPage(ui->tabWidget_main->count(),viewName);
+    return mp_currentViewInfo->mp_panelView;
+}
+
+void PanelWindow::cleanContent()
+{
+    m_tabPressedIndex=ui->tabWidget_main->count()-1;
+    if(m_tabPressedIndex<0)
+    {
+        return;
+    }
+    deleteTab();
 }
 
 void PanelWindow::initToolBar()
@@ -156,6 +174,16 @@ void PanelWindow::initTabwidget()
     ui->tabWidget_main->setTabsClosable(true);
     connect(ui->tabWidget_main,&QTabWidget::tabCloseRequested,this,[&](int pressedIndex){
         m_tabPressedIndex=pressedIndex;
+        if(ui->tabWidget_main->count()<2)
+        {
+            QMessageBox::information(this,tr("Information"),tr("The last one can't be deleted."));
+            return;
+        }
+        auto toBeDeletedViewName{ui->tabWidget_main->widget(m_tabPressedIndex)->windowTitle()};
+        if(QMessageBox::No==QMessageBox::question(nullptr,tr("Question"),tr("Are you sure delete %1?").arg(toBeDeletedViewName)))
+        {
+            return;
+        }
         deleteTab();
     });
     ui->tabWidget_main->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -169,10 +197,10 @@ void PanelWindow::initTabwidget()
     addTabButton->setStyleSheet("border:none;");
     addTabButton->setToolTip(tr("Add New Workspace"));
     connect(addTabButton,&QToolButton::clicked,this,[&]()
-            {
-                auto count{ui->tabWidget_main->count()};
-                addTabWidgetPage(count,tr("Workspace %1").arg(m_tabSeriaNumber));
-            });
+    {
+        auto count{ui->tabWidget_main->count()};
+        addTabWidgetPage(count,tr("Workspace %1").arg(m_tabSeriaNumber));
+    });
     ui->tabWidget_main->setCornerWidget(addTabButton,Qt::TopLeftCorner);
     addTabWidgetPage(ui->tabWidget_main->count(),tr("Workspace %1").arg(m_tabSeriaNumber));
 }
@@ -198,10 +226,10 @@ void PanelWindow::addTabWidgetPage(int idx, const QString &name)
     info.m_viewName=workSpaceName;
     m_viewInfoList.append(info);
     mp_currentViewInfo=&m_viewInfoList.back();
-    connect(newView,&PanelView::destroyed,[=]()
-            {
-                sabug<<newView->windowTitle()<<" destroyed.";
-            });
+    //    connect(newView,&PanelView::destroyed,[=]()
+    //    {
+    //        sabug<<newView->windowTitle()<<" destroyed.";
+    //    });
     ui->tabWidget_main->insertTab(idx,newView,workSpaceName);
     ui->tabWidget_main->blockSignals(true);
     ui->tabWidget_main->setCurrentIndex(idx);
@@ -264,23 +292,12 @@ void PanelWindow::renameTab()
 
 void PanelWindow::deleteTab()
 {
-
-    if(ui->tabWidget_main->count() == 1)
-    {
-        QMessageBox::information(this,tr("Delete Failed"),tr("The last page cannot be deleted."));
-        return;
-    }
     auto toBeDeletedViewName{ui->tabWidget_main->widget(m_tabPressedIndex)->windowTitle()};
-    if(QMessageBox::No==QMessageBox::question(nullptr,tr("Question"),tr("Are you sure delete %1?").arg(toBeDeletedViewName)))
-    {
-        return;
-    }
     deleteTabWidgetPage(m_tabPressedIndex,toBeDeletedViewName);
 }
 
 void PanelWindow::deleteTabWidgetPage(int index, const QString &toBeDeletedViewName)
 {
-    sabug<<"index:"<<index;
     PanelViewInfo *tobeDeleted{nullptr};
     for(auto &item:m_viewInfoList)
     {
@@ -295,15 +312,7 @@ void PanelWindow::deleteTabWidgetPage(int index, const QString &toBeDeletedViewN
         sawarn<<tr("View %1 not exist.").arg(toBeDeletedViewName);
         return;
     }
-    if(1==ui->tabWidget_main->count())
-    {
-        ui->tabWidget_main->clear();
-    }
-    else
-    {
-        ui->tabWidget_main->removeTab(index);
-    }
-    sabug<<"toBeDeletedMdiAreaName:"<<toBeDeletedViewName;
+    ui->tabWidget_main->removeTab(index);
     tobeDeleted->mp_panelView->deleteLater();
     m_viewInfoList.removeAll(*tobeDeleted);
 }
@@ -382,15 +391,17 @@ void PanelWindow::setRunningMode(const bool mode)
 
 void PanelWindow::on_actiontest_triggered()
 {
-    if(m_sendingShowing)
+    auto visible{mp_currentViewInfo->mp_panelView->sendDataWidgetIsVisible()};
+    if(visible)
     {
-        ui->actiontest->setToolTip("Hide Messages");
-        mp_currentViewInfo->mp_panelView->showDataSending(true);
-    }else{
         ui->actiontest->setToolTip("Show Messages");
         mp_currentViewInfo->mp_panelView->showDataSending(false);
     }
-    m_sendingShowing = !m_sendingShowing;
+    else
+    {
+        ui->actiontest->setToolTip("Hide Messages");
+        mp_currentViewInfo->mp_panelView->showDataSending(true);
+    }
 }
 
 void PanelWindow::onTabCustomContextMenuRequested(const QPoint &pos)
@@ -402,4 +413,21 @@ void PanelWindow::onTabCustomContextMenuRequested(const QPoint &pos)
 bool PanelViewInfo::operator==(const PanelViewInfo &other) const
 {
     return this->m_viewName==other.m_viewName;
+}
+
+void PanelWindow::on_tabWidget_main_currentChanged(int index)
+{
+    if(index>=0&&index<m_viewInfoList.length())
+    {
+        mp_currentViewInfo=&m_viewInfoList[index];
+        auto visible{mp_currentViewInfo->mp_panelView->sendDataWidgetIsVisible()};
+        if(visible)
+        {
+            ui->actiontest->setToolTip("Hide Messages");
+        }
+        else
+        {
+            ui->actiontest->setToolTip("Show Messages");
+        }
+    }
 }

@@ -29,7 +29,10 @@ public:
     ~PanelWindow();
 
     const QList<PanelWidgetBase *> &getAllPanelItem()const;
+    const QList<PanelViewInfo> &getPanelViewInfoList()const;
     PanelView* getPanelView() const;
+    PanelView* appendPanelView(const QString &viewName);
+    void cleanContent();//for load project
 
 private:
     Ui::PanelWindow *ui;
@@ -78,5 +81,6 @@ private slots:
     void on_actiontest_triggered();
 
     void onTabCustomContextMenuRequested(const QPoint &pos);
+    void on_tabWidget_main_currentChanged(int index);
 };
 

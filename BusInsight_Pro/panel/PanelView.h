@@ -26,6 +26,7 @@ public:
     /// @date: 2024.08.22 change by jyq
     /// @brief:显示panel的内部包含的发送类
     void showDataSending(bool);
+    bool sendDataWidgetIsVisible();
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:处理接收到的消息，并进行相应信号值到绑定组件的下发
@@ -86,6 +87,9 @@ protected:
     /// @date: 2024.08.22 change by jyq
     /// @brief:画框事件
     void paintEvent(QPaintEvent *event) override;
+    // QWidget interface
+protected:
+    void resizeEvent(QResizeEvent *event);
 
 private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;
@@ -150,6 +154,7 @@ private:
     int currentFrameIndex;
 
 private:
+
 
 };
 extern PeriodicMsgReceiver* pMsgReciever;

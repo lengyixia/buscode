@@ -24,6 +24,7 @@
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "panelsignalform.h"
+#include "PanelView.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -790,20 +791,30 @@ void ProjectSaveHelper::savePanelWindow()
     for(int i =0;i<m_panelList.size();++i)
     {
         const QString pageName=m_panelList[i]->windowTitle();
-        PAttriArray pageArray = module->creatAttribudeArray(pageName);
+        PAttriArray pageArray = module->creatAttribudeArray(pageName);//Panel Designer节点
 
         saveWorkWindowGeometry(pageArray,m_panelList[i]);
-        //panel中所有模块
-        auto list = m_panelList[i]->getAllPanelItem();
-        if(list.isEmpty())
+        //一个panel中所有view模块
+        auto viewInfoList = m_panelList[i]->getPanelViewInfoList();
+        if(viewInfoList.isEmpty())
             return;
-        std::sort(list.begin(),list.end(),PanelWidgetBase::zValueLessThan);
-        for(int j =0;j<list.size();++j)
+        for(auto const &viewInfo:viewInfoList)
         {
-            qDebug()<<list.at(j)->objectName()<<list.at(j)->zValue();
-            auto &&sig=list.at(j);
-            auto child=pageArray->addChild(sig->getModuleName());
-            sig->saveCfg(child);
+            auto viewAttri{pageArray->addChild(viewInfo.m_viewName)};//PanelView节点
+            auto moduleList{viewInfo.mp_panelView->getAllModule()};
+            std::sort(moduleList.begin(),moduleList.end(),PanelWidgetBase::zValueLessThan);
+//            for(int j =0;j<moduleList.size();++j)
+//            {
+//                qDebug()<<moduleList.at(j)->objectName()<<moduleList.at(j)->zValue();
+//                auto &&sig=moduleList.at(j);
+//                auto child=pageArray->addChild(sig->getModuleName());
+//                sig->saveCfg(child);
+//            }
+            for(auto const &module:moduleList)
+            {
+                auto moduleAttri=viewAttri->addChild(module->getModuleName());
+                module->saveCfg(moduleAttri);
+            }
         }
     }
 }
