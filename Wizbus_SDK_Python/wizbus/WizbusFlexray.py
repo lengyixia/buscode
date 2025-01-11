@@ -323,10 +323,10 @@ class WizbusFR(WizbusChannel):
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def getAllFrSignalNames(self, signalNames: list):
         nm = bytes(self.channelName, 'utf-8')
-        number = c_int(8192)
+        number = c_int(20000)
         doubleArr = b'0' * number.value * 120
         ret = self.dll.wbGetAllFrSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
-
+        print('number', number.value)
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):

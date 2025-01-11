@@ -143,7 +143,7 @@ print('delFrFrameFromDevice', ret)
 signalList = []
 ret = frChannel1.getAllFrSignalNames(signalList)
 print('getAllFrSignalNames', ret)
-print(signalList)
+
 ret = frChannel1.unloadFibexFile()
 print('unloadFibexFile', ret)
 WizbusGlobal.LibExit()
