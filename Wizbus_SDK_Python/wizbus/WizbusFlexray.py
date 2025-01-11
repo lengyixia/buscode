@@ -11,7 +11,7 @@ class WizbusFR(WizbusChannel):
     # 设置其他项
     # 参数: option: 消息的其他选项，为0即可
     # 返回值: 无
-    def setFrMsgOption(self, option: c_uint8):
+    def setFrMsgOption(self, option: int):
         self.__option = option
 
     # 发送自定义消息
@@ -173,7 +173,6 @@ class WizbusFR(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         fe = bytes(ecuName, 'utf-8')
         fSlave = 1 if toSlave else 0
-        print('fSlave', fSlave)
 
         ret = self.dll.wbSetFrProtocolPara(c_char_p(nm), c_char_p(fe), c_uint8(fSlave))
 
@@ -313,7 +312,7 @@ class WizbusFR(WizbusChannel):
 
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
-            for i in range(number):
+            for i in range(number.value):
                 frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
 
 
@@ -328,7 +327,6 @@ class WizbusFR(WizbusChannel):
         doubleArr = b'0' * number.value * 120
         ret = self.dll.wbGetAllFrSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
 
-        print('doubleArr size', len(doubleArr))
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
