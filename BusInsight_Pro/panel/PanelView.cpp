@@ -370,6 +370,7 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
 void PanelView::dropEvent(QDropEvent *event)
 {
     m_isDragEnter=false;
+    clearAlignmentLine();
     event->acceptProposedAction();
     event->ignore();
     QWidget::dropEvent(event);
@@ -384,6 +385,61 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     m_lastNewItem->move(event->pos());
     event->acceptProposedAction();
     update();
+    auto allModules{this->getAllModule()};
+    if(allModules.length()>1)
+    {
+        this->clearAlignmentLine();
+        for(auto module:allModules)
+        {
+            if(module==m_lastNewItem)
+            {
+                continue;
+            }
+            auto x{module->x()};
+            auto y{module->y()};
+            int newX{m_lastNewItem->x()};
+            int newY{m_lastNewItem->y()};
+            if(qAbs(x-newX)<10)
+            {
+                newX=x;
+                m_lastNewItem->move(newX,newY);
+                if(y>newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                }
+                else if(y<newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                }
+                else if(y==newY)
+                {
+                    int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
+                    int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
+                    this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                }
+            }
+            if(qAbs(y-newY)<10)
+            {
+                newY=y;
+                m_lastNewItem->move(newX,newY);
+                if(x>newX)
+                {
+                    this->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                }
+                else if(x<newX)
+                {
+                    this->addAlignmentLine(QPoint{x-15,y},QPoint{newX+m_lastNewItem->width()+15,newY});
+                }
+                else if(y==newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
+                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                }
+            }
+
+        }
+    }
     QWidget::dragMoveEvent(event);
 }
 
@@ -866,10 +922,17 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
 
 void PanelView::paintEvent(QPaintEvent *event)
 {
+    QPainter painter(this);
+    QPen pen{QBrush{QColor{0, 128, 128}},1,Qt::DashLine};
+    painter.setPen(pen);
+
+    for(auto const &alignmentLine:m_alignmentLineList)
+    {
+        painter.drawLine(alignmentLine.first,alignmentLine.second);
+    }
     QWidget::paintEvent(event);
-    if (isSelecting || hasSelection) {
-        QPainter painter(this);
-        painter.setPen(Qt::DashLine);
+    if (isSelecting || hasSelection)
+    {
         painter.drawRect(dragRect);
     }
 }
@@ -887,6 +950,7 @@ void PanelView::resizeEvent(QResizeEvent *event)
     }
     QWidget::resizeEvent(event);
 }
+
 
 //设置panel是使用can收发消息还是使用flexray收发消息
 void PanelView::setMsgtype(msgType type)
@@ -938,6 +1002,18 @@ void PanelView::setModuleZValue(PanelWidgetBase *module)
         }
     }
     module->setZValue(maxZValue+1);
+}
+
+void PanelView::clearAlignmentLine()
+{
+    m_alignmentLineList.clear();
+    this->update();
+}
+
+void PanelView::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
+{
+    m_alignmentLineList.append(qMakePair(startPoint,endPoint));
+    this->update();
 }
 
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。

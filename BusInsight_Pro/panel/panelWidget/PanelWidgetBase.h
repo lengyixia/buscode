@@ -114,6 +114,7 @@ private:
     bool pressedRight{false};              //鼠标按下右侧
     bool pressedBottom{false};             //鼠标按下下侧
     bool m_isMousePress=false;
+
     QPoint m_mousePoint{0,0};//鼠标当前位置点
     int m_zValue{0};
     void setFrameWidth(int width);
@@ -155,5 +156,8 @@ signals:
 
     //clock组件使用的信号
     void StartSendData(bool);
+
+    // QWidget interface
+
 };
 

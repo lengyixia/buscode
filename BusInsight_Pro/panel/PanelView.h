@@ -38,6 +38,8 @@ public:
     void setMsgtype(msgType type);
     QList<PanelWidgetBase*> getModuleUnderCursor(const QPoint& p);
     void setModuleZValue(PanelWidgetBase *module);
+    void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
+    void clearAlignmentLine();
 
 public slots:
     /// @date: 2024.08.22 change by jyq
@@ -89,8 +91,7 @@ protected:
     /// @brief:画框事件
     void paintEvent(QPaintEvent *event) override;
     // QWidget interface
-protected:
-    void resizeEvent(QResizeEvent *event);
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;
@@ -154,6 +155,8 @@ private:
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
     int currentFrameIndex;
+
+    QList<QPair<QPoint,QPoint>> m_alignmentLineList;
 
 private:
 

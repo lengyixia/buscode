@@ -20,8 +20,8 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     /// @date: 2024.09.03 change by mahg
     /// @brief:此处要加上this指针，不然槽函数没绑定到对象上，如果时间到了之前对象被销毁，
     /// 会在函数中使用悬挂指针，打开项目时有可能会导致崩溃
-//    QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
-//    改为
+    //    QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
+    //    改为
     QTimer::singleShot(1,this,[&](){setFrameWidth(m_leaveBorderWidth);});
     //------------------------------------------------
     setContextMenuPolicy(Qt::DefaultContextMenu);
@@ -205,6 +205,7 @@ bool PanelWidgetBase::event(QEvent *event)
     return QFrame::event(event);
 }
 
+
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
@@ -346,6 +347,7 @@ bool PanelWidgetBase::zValueLessThan(const PanelWidgetBase *left, const PanelWid
     return left->zValue()<right->zValue();
 }
 
+
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag;
@@ -366,10 +368,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
 
         auto [ret,sig] = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
-        if(!ret)
+                if(!ret)
                 return;
-        m_sig=sig;
-        if(m_ItemType== ItemType::MediaPlayer)
+                m_sig=sig;
+                if(m_ItemType== ItemType::MediaPlayer)
         {
             return;
         }
@@ -389,11 +391,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
         {
             emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
         }
-       auto [ret,group] = AppSingleton<PanelSiganalDisplayDialog>::instance().getSignalGroupInfo(flag);
-       if(!ret)
-             return;
-       m_groupBox.swap(group);
-        if(!m_groupBox.isEmpty())
+        auto [ret,group] = AppSingleton<PanelSiganalDisplayDialog>::instance().getSignalGroupInfo(flag);
+                if(!ret)
+                return;
+                m_groupBox.swap(group);
+                if(!m_groupBox.isEmpty())
         {
             setText(m_groupBox.keys().first());
             addPropToEditor((PanelPropertyEditorDialog *)sender());
@@ -528,6 +530,122 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             this->move(this->pos().x(), this->parentWidget()->rect().height() - this->height());
         }
     }
+    auto view{dynamic_cast<PanelView*>(this->parentWidget())};
+    auto allModules{view->getAllModule()};
+    if(allModules.length()>1&&(pressedRightBottom||pressedRight||pressedBottom))
+    {
+        view->clearAlignmentLine();
+        for(auto module:allModules)
+        {
+            if(module==this)
+            {
+                continue;
+            }
+            auto x{module->geometry().bottomRight().x()};
+            auto y{module->geometry().bottomRight().y()};
+            int newX{this->geometry().bottomRight().x()};
+            int newY{this->geometry().bottomRight().y()};
+            if(qAbs(x-newX)<10)
+            {
+                newX=x;
+                this->setGeometry(this->x(), this->y(), newX-this->x(), newY-this->y());
+                QList yValueList{module->geometry().topRight().y(),module->geometry().bottomRight().y(),this->geometry().topRight().y(),this->geometry().bottomRight().y()};
+                std::sort(yValueList.begin(),yValueList.end());
+                auto maxY{yValueList.back()};
+                auto minY{yValueList.front()};
+
+                if(y==newY)
+                {
+                    int longesWidth=module->width()>this->width()?module->width():this->width();
+                    int longesHeight=module->height()>this->height()?module->height():this->height();
+                    view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                    view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                }
+                else
+                {
+                    view->addAlignmentLine(QPoint{x,minY-15},QPoint{x,maxY+15});
+                }
+            }
+            if(qAbs(y-newY)<10)
+            {
+                newY=y;
+                QList xValueList{module->geometry().bottomLeft().x(),module->geometry().bottomRight().x(),this->geometry().bottomLeft().x(),this->geometry().bottomRight().x()};
+                std::sort(xValueList.begin(),xValueList.end());
+                auto maxX{xValueList.back()};
+                auto minX{xValueList.front()};
+
+                this->setGeometry(this->x(), this->y(), newX-this->x(), newY-this->y());
+                if(x==newX)
+                {
+                    int longesWidth=module->width()>this->width()?module->width():this->width();
+                    int longesHeight=module->height()>this->height()?module->height():this->height();
+                    view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                    view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                }
+                else
+                {
+                    view->addAlignmentLine(QPoint{minX-15,y},QPoint{maxX+15,y});
+                }
+            }
+
+        }
+    }
+
+    if(allModules.length()>1&&m_isMousePress)
+    {
+        view->clearAlignmentLine();
+        for(auto module:allModules)
+        {
+            if(module==this)
+            {
+                continue;
+            }
+            auto x{module->x()};
+            auto y{module->y()};
+            int newX{this->x()};
+            int newY{this->y()};
+            if(qAbs(x-this->x())<10)
+            {
+                newX=x;
+                this->move(newX,newY);
+                if(y>newY)
+                {
+                    view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                }
+                else if(y<newY)
+                {
+                    view->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+this->height()+15});
+                }
+                else if(y==newY)
+                {
+                    int longesWidth=module->width()>this->width()?module->width():this->width();
+                    int longesHeight=module->height()>this->height()?module->height():this->height();
+                    view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                    view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                }
+            }
+            if(qAbs(y-this->y())<10)
+            {
+                newY=y;
+                this->move(newX,newY);
+                if(x>newX)
+                {
+                    view->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                }
+                else if(x<newX)
+                {
+                    view->addAlignmentLine(QPoint{x-15,y},QPoint{newX+this->width()+15,newY});
+                }
+                else if(y==newY)
+                {
+                    view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
+                    view->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                }
+            }
+
+        }
+    }
+
     parentWidget()->repaint();
     event->accept();
     //QFrame::mouseMoveEvent(event);
@@ -575,13 +693,13 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
     if (event->button() == Qt::LeftButton)
     {
         m_isMousePress = false;
-        m_isMousePress = false;
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
 
     }
-
+    auto view{dynamic_cast<PanelView*>(this->parentWidget())};
+    view->clearAlignmentLine();
     QFrame::mouseReleaseEvent(event);
 }
 
