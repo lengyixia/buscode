@@ -97,7 +97,6 @@ public:
         else return formatHexNum(value);
     }
 
-    //将字节以二进制格式进行格式化的函数。函数接受一个uint8_t类型的参数value，表示一个字节的值，返回一个QString类型的结果。
     static QString formatByteAsBinary(uint8_t value)
     {
         QString output;
@@ -131,7 +130,6 @@ public:
         return builder;
     }
 
-    //从输入字符串中提取首个操作符，并将其从输入字符串中删除
     static QString grabOperation(QString &input)
     {
         QString builder;
@@ -151,7 +149,6 @@ public:
         return (value1 * (1.0 - samplePoint)) + (value2 * samplePoint);
     }
 
-    //处理整数信号
     static int64_t processIntegerSignal(const uint8_t *data, int startBit, int sigSize, ByteOrder byteOrder, bool isSigned)
     {
 
@@ -218,7 +215,8 @@ s 5   47 46 45 44 43 42 41 40
                  * if so we need to also set every bit higher in the result int too.
                  * This leads to the below two lines that are nasty. Here's the theory behind that...
                  * If the value is signed and the highest bit is set then it is negative. To create
-                 * a negative value out of this even though the variable result is 64 bit we have to
+                 * a negative value
+                 * out of this even though the variable result is 64 bit we have to
                  * run 1's all of the way up to bit 63 in result. -1 is all ones for whatever size integer
                  * you have. So, it's 64 1's in this case.
                  * signedMask is done this way:
@@ -239,7 +237,6 @@ s 5   47 46 45 44 43 42 41 40
         return result;
     }
 
-    //将时间戳字符串转换为64位无符号整数
     static quint64 getTimeStampFromStr(QString tsStr)
     {
         quint64 ts = 0;

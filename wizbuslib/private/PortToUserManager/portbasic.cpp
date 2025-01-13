@@ -2,8 +2,8 @@
 #include "wizbus_error.h"
 #include "global/factoryglobal.h"
 #include <string.h>
-std::unordered_map<std::string,FrIdCalcFunc> PortBasic::FrIdCalcFuncMap;
-std::shared_mutex PortBasic::FrIdCalcFuncMapMutex;
+#include "usermanager.h"
+
 #define MAX_OVER_BUFFER 1000
 PortBasic::PortBasic(uint16_t maxbuffer, bool enablePolling):
     maxDataBufferLen(maxbuffer+MAX_OVER_BUFFER),m_enablePolling(enablePolling)
@@ -89,12 +89,12 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
                 msg->m_Id.flexrayId.offset=0;
                 msg->m_Id.flexrayId.repetition=0;
             }
-            std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-            if(FrIdCalcFuncMap[portName])
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
+            if(IdCalcFunction)
             {
 
                 std::string msgName;
-                FrIdCalcFuncMap[portName](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
                 strncpy(msg->frameName,msgName.c_str(),120);
             }
             int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
@@ -143,6 +143,16 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
         msg->dataLeng=dataleng;
         memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
         strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
+
+        auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
+        if(IdCalcFunction)
+        {
+
+            std::string msgName;
+            IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            strncpy(msg->frameName,msgName.c_str(),120);
+        }
+
         callBackFunction(std::move(msg));
         return RecvSuccess;
     }
@@ -221,6 +231,16 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             wb_uint64_t time_Us;
             time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
             msg[i].isTx=pdt->at(1)&0x40;
+
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
+            if(IdCalcFunction)
+            {
+
+                std::string msgName;
+                IdCalcFunction(msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
+                strncpy(msg[i].frameName,msgName.c_str(),120);
+            }
+
             if(pdt->at(0)==WizbusFLEXRAY)
             {
                 msg[i].protocol=getBusFromProtocol(WizbusFLEXRAY);
@@ -238,14 +258,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
                     msg[i].m_Id.flexrayId.offset=0;
                     msg[i].m_Id.flexrayId.repetition=0;
                 }
-                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-                if(FrIdCalcFuncMap[data[i]->first])
-                {
 
-                    std::string msgName;
-                    FrIdCalcFuncMap[data[i]->first](msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
-                    strncpy(msg[i].frameName,msgName.c_str(),120);
-                }
             }
             else
             {
@@ -310,6 +323,15 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
             msg->isTx=pdt->at(1)&0x40;
             msg->protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
+
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
+            if(IdCalcFunction)
+            {
+                std::string msgName;
+                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                strncpy(msg->frameName,msgName.c_str(),120);
+            }
+
             if(pdt->at(0)==WizbusFLEXRAY)
             {
                 msg->m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
@@ -328,13 +350,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
                     msg->m_Id.flexrayId.offset=0;
                     msg->m_Id.flexrayId.repetition=0;
                 }
-                std::shared_lock<std::shared_mutex> slock(FrIdCalcFuncMapMutex);
-                if(FrIdCalcFuncMap[data[i]->first])
-                {
-                    std::string msgName;
-                    FrIdCalcFuncMap[data[i]->first](msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                    strncpy(msg->frameName,msgName.c_str(),120);
-                }
+
             }
             else
             {
@@ -487,29 +503,6 @@ void PortBasic::addListenPort(const std::string &str)
 void PortBasic::removeListenPort(const std::string &str)
 {
     return;
-}
-
-void PortBasic::registerFrIdCalcFunc(const std::string & name, const FrIdCalcFunc & func)
-{
-    if(func==nullptr)
-        return;
-    using namespace std;
-    unique_lock<shared_mutex> lock(FrIdCalcFuncMapMutex);
-    FrIdCalcFuncMap[name]=func;
-}
-
-void PortBasic::delFrIdCalcFunc(const std::string & name)
-{
-    using namespace std;
-    unique_lock<shared_mutex> lock(FrIdCalcFuncMapMutex);
-    FrIdCalcFuncMap.erase(name);
-}
-
-void PortBasic::clearAllFrIdCalcFunc()
-{
-    using namespace std;
-    unique_lock<shared_mutex> lock(FrIdCalcFuncMapMutex);
-    FrIdCalcFuncMap.clear();
 }
 
 void PortBasic::checkRxBufferSize()
