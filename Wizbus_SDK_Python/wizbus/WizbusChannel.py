@@ -7,6 +7,7 @@ from WizbusMessage import *
 import binascii
 import ctypes
 import struct
+from typing import List
 
 from WizbusGlobal import WizbusGlobal
 

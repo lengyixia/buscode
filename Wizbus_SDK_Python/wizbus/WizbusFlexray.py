@@ -351,6 +351,16 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
+    def getFrSignalPhyValueFromRaw(self, frameName: str, signalName: str, rawData: bytes, phyValue: c_double):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+        length = len(rawData)
+
+        ret = self.dll.wbGetFrSignalPhyValueFromRaw(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_char_p(rawData),byref(c_uint8(length)), byref(phyValue))
+
+        return RESULT(ret)
+    
 
 
 
