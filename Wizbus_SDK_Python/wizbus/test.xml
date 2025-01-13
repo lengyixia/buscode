@@ -1,0 +1,31 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<WizbusFlexrayConfig>
+  <Node NodeName="ASDM">
+    <ClusterInfo>
+      <m_coldStartAttempts>10</m_coldStartAttempts>
+      <m_actionPointOffset>9</m_actionPointOffset>
+      <m_casRxLowMax>87</m_casRxLowMax>
+      <m_dynamicSlotIdlePhase>0</m_dynamicSlotIdlePhase>
+      <m_miniSlot>10</m_miniSlot>
+      <m_minislotActionPointOffset>3</m_minislotActionPointOffset>
+      <m_staticSlot>61</m_staticSlot>
+      <m_symbolWindow>0</m_symbolWindow>
+      <m_TSSTransmitter>9</m_TSSTransmitter>
+      <m_wakeUpSymbolRxIdle>59</m_wakeUpSymbolRxIdle>
+      <m_wakeUpSymbolRxLow>59</m_wakeUpSymbolRxLow>
+      <m_wakeUpSymbolRxWindow>301</m_wakeUpSymbolRxWindow>
+      <m_wakeUpSymbolTxIdle>180</m_wakeUpSymbolTxIdle>
+      <m_wakeUpSymbolTxLow>60</m_wakeUpSymbolTxLow>
+      <m_listenNoise>2</m_listenNoise>
+      <m_macroPerCycle>5000</m_macroPerCycle>
+      <m_maxWithoutClockCorrectionFatal>14</m_maxWithoutClockCorrectionFatal>
+      <m_maxWithoutClockCorrectionPassive>10</m_maxWithoutClockCorrectionPassive>
+      <m_numberOfMinislots>129</m_numberOfMinislots>
+      <m_numberOfStaticSlots>60</m_numberOfStaticSlots>
+      <m_offsetCorrectionStart>4981</m_offsetCorrectionStart>
+      <m_payloadLengthStatic>16</m_payloadLengthStatic>
+      <m_syncNodeMax>8</m_syncNodeMax>
+      <m_networkManagementVectorLength>8</m_networkManagementVectorLength>
+    </ClusterInfo>
+  </Node>
+</WizbusFlexrayConfig>
