@@ -37,6 +37,8 @@ public:
     QList<PanelWidgetBase*> getModuleUnderCursor(const QPoint& p);
     void setModuleZValue(PanelWidgetBase *module);
 
+    void setCurrentMovingWidget(PanelWidgetBase* widgetBase);
+
 public slots:
     /// @date: 2024.08.22 change by jyq
     /// @brief:接收组件的信号值修改信号，并进行相应值修改
@@ -148,6 +150,8 @@ private:
     QHash<QFrame *, QPoint> frameStartPos;
     QHash<QFrame *, QSize> frameStartSize;
     int currentFrameIndex;
+
+    PanelWidgetBase* p_CurrentMovingWidget;
 
 private:
 

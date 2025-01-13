@@ -12,6 +12,7 @@
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
+#include<QGridLayout>
 
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
@@ -145,6 +146,7 @@ protected:
     void contextMenuEvent(QContextMenuEvent *event) override;
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
+    void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号

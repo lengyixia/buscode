@@ -27,6 +27,7 @@
 #include"imageitem.h"
 #include"radiobutton.h"
 #include"lasaLog.h"
+#include"controlgroupbox.h"
 #include"canconfigurationwidget.h"
 #include"canperiodicmessage.h"
 #include<QKeyEvent>
@@ -105,6 +106,16 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     case (int)ItemType::GroupBox:
     {
         auto item=new GroupBox(this);
+        item->show();
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::ControlGroupBox:
+    {
+        auto item=new ControlGroupBox(this);
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
@@ -887,6 +898,11 @@ void PanelView::setModuleZValue(PanelWidgetBase *module)
         }
     }
     module->setZValue(maxZValue+1);
+}
+
+void PanelView::setCurrentMovingWidget(PanelWidgetBase *widgetBase)
+{
+    this->p_CurrentMovingWidget = widgetBase;
 }
 
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。

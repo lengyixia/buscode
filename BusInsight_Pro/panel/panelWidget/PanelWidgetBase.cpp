@@ -205,6 +205,13 @@ bool PanelWidgetBase::event(QEvent *event)
     return QFrame::event(event);
 }
 
+void PanelWidgetBase::getAllOverlappingControls(QList<PanelWidgetBase *>& overlappingControls)
+{
+    PanelView* view=qobject_cast<PanelView*>(parent());
+    QPoint globalPoint = QCursor::pos();
+    overlappingControls = view->getModuleUnderCursor(globalPoint);
+}
+
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
@@ -528,9 +535,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             this->move(this->pos().x(), this->parentWidget()->rect().height() - this->height());
         }
     }
+
     parentWidget()->repaint();
     event->accept();
-    //QFrame::mouseMoveEvent(event);
+    QFrame::mouseMoveEvent(event);
 }
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
@@ -606,7 +614,8 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         if(m_ItemType!= ItemType::TextEditor
                 &&m_ItemType!= ItemType::Picture
                 &&m_ItemType!= ItemType::MediaPlayer
-                &&m_ItemType!= ItemType::Clock)
+                &&m_ItemType!= ItemType::Clock
+                &&m_ItemType!= ItemType::ControlGroupBox)
         {
             editor->insertSplitLine(tr("Signal Setting"));
             editor->editStrByChoose("Signal",tr("Signal"),m_sig.m_sigName,true,false);
