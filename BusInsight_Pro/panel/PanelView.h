@@ -22,10 +22,12 @@ public:
     /// @brief:发送信号和停止发送信号，其中包含对clock组件的特殊处理
     void startTimer(bool enable);
     bool isRunning() { return m_running; }
+    void setDesignerModeEnabled(const bool &designerMode);
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:显示panel的内部包含的发送类
     void showDataSending(bool);
+    bool sendDataWidgetIsVisible();
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:处理接收到的消息，并进行相应信号值到绑定组件的下发
@@ -86,6 +88,9 @@ protected:
     /// @date: 2024.08.22 change by jyq
     /// @brief:画框事件
     void paintEvent(QPaintEvent *event) override;
+    // QWidget interface
+protected:
+    void resizeEvent(QResizeEvent *event);
 
 private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;
@@ -98,6 +103,7 @@ private:
     //通信
     msgType m_type = msgType::canMsg;
     bool m_running = false;
+    bool m_isDesignerMode{false};
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
     bool isStartClock = false;
@@ -150,6 +156,7 @@ private:
     int currentFrameIndex;
 
 private:
+
 
 };
 extern PeriodicMsgReceiver* pMsgReciever;
