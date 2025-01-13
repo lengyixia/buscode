@@ -605,6 +605,14 @@ void PanelView::deleRegisteredPanelFunc(const QString &fucName, const QString &p
     }
 }
 
+void PanelView::addControlToPanelView(PanelWidgetBase *panelWidgetBase)
+{
+    if(!this->m_moduleList.contains(panelWidgetBase))
+    {
+        this->m_moduleList.append(panelWidgetBase);
+    }
+}
+
 const QList<PanelWidgetBase *>& PanelView::getAllModule() const
 {
     return m_moduleList;
@@ -903,6 +911,17 @@ void PanelView::setModuleZValue(PanelWidgetBase *module)
 void PanelView::setCurrentMovingWidget(PanelWidgetBase *widgetBase)
 {
     this->p_CurrentMovingWidget = widgetBase;
+}
+
+void PanelView::removeSpecifiedControl(PanelWidgetBase* widgetBase)
+{
+    for(int i = 0; i < this->m_moduleList.size(); i++)
+    {
+        if(m_moduleList[i] == widgetBase)
+        {
+            this->m_moduleList.removeAt(i);
+        }
+    }
 }
 
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。

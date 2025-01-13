@@ -11,11 +11,13 @@
 #include<QScreen>
 #include<QApplication>
 #include<QDesktopWidget>
+#include<QtMath>
 
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
+    this->p_BelongPanelView = dynamic_cast<PanelView*>(parent);
     setMouseTracking(true);
     /// @date: 2024.09.03 change by mahg
     /// @brief:此处要加上this指针，不然槽函数没绑定到对象上，如果时间到了之前对象被销毁，
@@ -129,14 +131,14 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     });
     /// @date: 2024.07.25 change by mahg
     /// @brief:mahg添加多个组件重叠时选择组件
-    PanelView* view=qobject_cast<PanelView*>(parent());
+    // PanelView* view=qobject_cast<PanelView*>(parent());
     QPoint globalPoint = QCursor::pos();
-    auto list=view->getModuleUnderCursor(globalPoint);
+    auto list=this->p_BelongPanelView->getModuleUnderCursor(globalPoint);
     if(!list.isEmpty())
         menu.addSeparator();
     int maxZValue{m_zValue};
     int minZValue{0};
-    for(auto &moduleItem:view->getAllModule())
+    for(auto &moduleItem:this->p_BelongPanelView->getAllModule())
     {
         auto curItemZValue{moduleItem->zValue()};
         if(curItemZValue>maxZValue)
@@ -207,9 +209,26 @@ bool PanelWidgetBase::event(QEvent *event)
 
 void PanelWidgetBase::getAllOverlappingControls(QList<PanelWidgetBase *>& overlappingControls)
 {
-    PanelView* view=qobject_cast<PanelView*>(parent());
     QPoint globalPoint = QCursor::pos();
-    overlappingControls = view->getModuleUnderCursor(globalPoint);
+    overlappingControls = this->p_BelongPanelView->getModuleUnderCursor(globalPoint);
+}
+
+void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
+{
+    this->p_CenterWidgetLayout->addWidget(panelControl, m_CurrentRow, m_CurrentColumn);
+    this->p_BelongPanelView->removeSpecifiedControl(panelControl);
+    if(m_CurrentColumn == 0)
+    {
+        QList<PanelWidgetBase*> panelList;
+        panelList.append(panelControl);
+        this->m_GridContains.append(panelList);
+    }
+    else
+    {
+
+        this->m_GridContains[m_CurrentRow].append(panelControl);
+    }
+
 }
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
@@ -520,7 +539,26 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
+        QList<PanelWidgetBase*> overlappingControls;
+        getAllOverlappingControls(overlappingControls);
+        bool isHasControlGb = false;
+
+        if(overlappingControls.size() > 1)
+        {
+            for(auto overlappingControl:overlappingControls)
+            {
+                if(overlappingControl->getItemType() == ItemType::ControlGroupBox)
+                {
+                    isHasControlGb = true;
+                }
+            }
+        }
+        if(isHasControlGb)
+        {
+
+        }
         move(mapToParent(pos)-lastPos);
+        this->show();
         //防止按钮移出父窗口
         if(this->mapToParent(this->rect().topLeft()).x() <= 0){
             this->move(0, this->pos().y());
@@ -572,6 +610,9 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         else
         {
             m_isMousePress = true;
+            this->p_BelongPanelView->addControlToPanelView(this);
+            this->setParent(this->p_BelongPanelView);
+            this->show();
         }
     }
 
@@ -587,7 +628,24 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
-
+        if(this->getItemType() != ItemType::ControlGroupBox)
+        {
+            QList<PanelWidgetBase*> overlappingControls;
+            getAllOverlappingControls(overlappingControls);
+            if(overlappingControls.size() > 1)
+            {
+                for(auto overlappingControl:overlappingControls)
+                {
+                    if(overlappingControl->getItemType() == ItemType::ControlGroupBox)
+                    {
+                        if(overlappingControl->p_CenterWidgetLayout != nullptr)
+                        {
+                            overlappingControl->addGridContain(overlappingControl);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     QFrame::mouseReleaseEvent(event);
@@ -606,6 +664,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
+    editor->editInt("MaxColumn",tr("Max Column"),m_enterBorderWidth,1,0,10);
 
     //signal
     if(m_signalType != signalType::signalGroup)

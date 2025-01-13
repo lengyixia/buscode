@@ -39,6 +39,8 @@ public:
 
     void setCurrentMovingWidget(PanelWidgetBase* widgetBase);
 
+    void removeSpecifiedControl(PanelWidgetBase* widgetBase);
+
 public slots:
     /// @date: 2024.08.22 change by jyq
     /// @brief:接收组件的信号值修改信号，并进行相应值修改
@@ -65,6 +67,8 @@ public slots:
     /// @brief:注册py回调函数
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
+
+    void addControlToPanelView(PanelWidgetBase* panelWidgetBase);
 
 signals:
     /// @date: 2024.08.23 change by jyq

@@ -24,7 +24,6 @@ public:
     QColor getTextColor() const;
     QColor getBackGroundColor() const;
     QFont getTextFont() const;
-    QLayout* getControlLayout();
 
 public slots:
     void setText(const QString &text) override;
@@ -32,7 +31,6 @@ public slots:
     void setTextFont(const QFont& textFont);
     void setBackGroundColor(const QColor& bkgColor);
 
-    void addItemToGroupBox(PanelWidgetBase *prePanelWidBase, PanelWidgetBase *panelWidBase);
 
 
 private:
@@ -41,15 +39,13 @@ private:
     Ui::ControlGroupBox *ui;
 
     // 放置控件的区域
-    QWidget* p_CenterWidget;
-    QGridLayout* p_CenterWidgetLayout;
     // 默认为垂直布局
     // GroupBox编号
     static int m_GroupBoxNumber;
     QFont m_TitleFont;
     QColor m_BkgColor;
     // 存储区域内的所有控件
-    QList<PanelWidgetBase*> m_ControlList;
+    QList<QList<PanelWidgetBase*>> m_ControlList;
     // 默认GroupBox1列
     int m_Column = 1;
 };

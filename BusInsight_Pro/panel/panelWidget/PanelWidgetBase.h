@@ -16,6 +16,7 @@
 
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
+class PanelView;
 class PanelWidgetBase: public QFrame
 {
     Q_OBJECT
@@ -147,6 +148,15 @@ protected:
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
+    void addGridContain(PanelWidgetBase *panelControl);
+    QGridLayout* p_CenterWidgetLayout = nullptr;
+    QWidget* p_CenterWidget = nullptr;
+    PanelView* p_BelongPanelView;
+
+    QList<QList<PanelWidgetBase*>> m_GridContains;
+    int m_MaxColumn = 3;
+    int m_CurrentRow = 0;
+    int m_CurrentColumn = 0;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号

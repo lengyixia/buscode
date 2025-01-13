@@ -1,5 +1,6 @@
 #include "controlgroupbox.h"
 #include "ui_controlgroupbox.h"
+#include "PanelView.h"
 
 
 int ControlGroupBox::m_GroupBoxNumber = -1;
@@ -48,11 +49,6 @@ QFont ControlGroupBox::getTextFont() const
     return QFont();
 }
 
-QLayout* ControlGroupBox::getControlLayout()
-{
-    return this->p_CenterWidgetLayout;
-}
-
 void ControlGroupBox::setText(const QString &text)
 {
     ui->label->setText(text);
@@ -81,32 +77,6 @@ void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
                                         .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
 }
 
-void ControlGroupBox::addItemToGroupBox(PanelWidgetBase *prePanelWidBase, PanelWidgetBase *panelWidBase)
-{
-    if(!this->m_ControlList.isEmpty())
-    {
-        if(prePanelWidBase == nullptr)
-        {
-            this->p_CenterWidgetLayout->addWidget(panelWidBase);
-            m_ControlList.append(panelWidBase);
-            return;
-        }
-        for(auto it=this->m_ControlList.begin(); it!=this->m_ControlList.end(); it++)
-        {
-            this->p_CenterWidgetLayout->removeWidget(*it);
-            this->p_CenterWidgetLayout->addWidget(*it);
-            if(*it==prePanelWidBase)
-            {
-                m_ControlList.insert(it, panelWidBase);
-                this->p_CenterWidgetLayout->addWidget(panelWidBase);
-            }
-        }
-        return;
-    }
-    m_ControlList.append(panelWidBase);
-    this->p_CenterWidgetLayout->addWidget(panelWidBase);
-}
-
 void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -120,3 +90,4 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("VerticalSpacing", tr("VerticalSpacing"), 0, 1, 0);
 
 }
+
