@@ -790,26 +790,21 @@ void ProjectSaveHelper::savePanelWindow()
     PModule module = ProjectManager::instance()->creatModule("PanelWindow",NoTypeModule);
     for(int i =0;i<m_panelList.size();++i)
     {
-        const QString pageName=m_panelList[i]->windowTitle();
-        PAttriArray pageArray = module->creatAttribudeArray(pageName);//Panel Designer节点
+        auto designerName=m_panelList[i]->windowTitle();
+        PAttriArray panelDeisgnerAttri = module->creatAttribudeArray(designerName);//Panel Designer节点
+        panelDeisgnerAttri->setAttribute("isMultiWorkspace",true);
+        panelDeisgnerAttri->setAttribute("m_tabSeriaNumber",m_panelList[i]->getTabSeriaNumber());
 
-        saveWorkWindowGeometry(pageArray,m_panelList[i]);
+        saveWorkWindowGeometry(panelDeisgnerAttri,m_panelList[i]);
         //一个panel中所有view模块
         auto viewInfoList = m_panelList[i]->getPanelViewInfoList();
         if(viewInfoList.isEmpty())
             return;
         for(auto const &viewInfo:viewInfoList)
         {
-            auto viewAttri{pageArray->addChild(viewInfo.m_viewName)};//PanelView节点
+            auto viewAttri{panelDeisgnerAttri->addChild(viewInfo.m_viewName)};//PanelView节点
             auto moduleList{viewInfo.mp_panelView->getAllModule()};
             std::sort(moduleList.begin(),moduleList.end(),PanelWidgetBase::zValueLessThan);
-//            for(int j =0;j<moduleList.size();++j)
-//            {
-//                qDebug()<<moduleList.at(j)->objectName()<<moduleList.at(j)->zValue();
-//                auto &&sig=moduleList.at(j);
-//                auto child=pageArray->addChild(sig->getModuleName());
-//                sig->saveCfg(child);
-//            }
             for(auto const &module:moduleList)
             {
                 auto moduleAttri=viewAttri->addChild(module->getModuleName());

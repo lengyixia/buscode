@@ -45,7 +45,7 @@
      <x>0</x>
      <y>0</y>
      <width>1032</width>
-     <height>23</height>
+     <height>25</height>
     </rect>
    </property>
   </widget>
@@ -161,6 +161,7 @@
    <addaction name="action_Save"/>
    <addaction name="action_Start"/>
    <addaction name="actiontest"/>
+   <addaction name="action_designerMode"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -189,6 +190,9 @@
    </property>
   </action>
   <action name="action_hide">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../resource.qrc">
      <normaloff>:/resource/monitorpage/hide.png</normaloff>:/resource/monitorpage/hide.png</iconset>
@@ -222,6 +226,18 @@
    </property>
    <property name="toolTip">
     <string>Show Messages</string>
+   </property>
+  </action>
+  <action name="action_designerMode">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/panelIcon/designerMode.svg</normaloff>:/resource/panelIcon/designerMode.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Designer Mode</string>
    </property>
   </action>
  </widget>

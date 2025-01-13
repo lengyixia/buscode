@@ -13,6 +13,8 @@ class PanelWindow;
 
 class PanelWidgetBase;
 class PanelView;
+class QToolButton;
+
 class PanelViewInfo
 {
 public:
@@ -33,6 +35,9 @@ public:
     PanelView* getPanelView() const;
     PanelView* appendPanelView(const QString &viewName);
     void cleanContent();//for load project
+    int getTabSeriaNumber() const;
+    void setTabSerialNumber(const int &tabSerialNumber);
+    void setDesignerModeEnabled(const bool &designerMode);
 
 private:
     Ui::PanelWindow *ui;
@@ -63,13 +68,15 @@ private:
     msgType m_msgType;
     QMenu *m_tabMenu{nullptr};
     int m_tabPressedIndex{-1};
+    bool m_isDesignerMode{false};
+    QToolButton *mp_addTabButton{nullptr};
 
 private slots:
     void onRunActTriggered();
     void onLoadActTriggered();
     void on_action_Start_triggered();
     void on_action_Save_triggered();
-    void on_action_hide_triggered();
+    void on_action_hide_toggled(bool arg1);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:clock组件停止panel操作时，修改相应的panel界面开始结束图标
@@ -82,5 +89,6 @@ private slots:
 
     void onTabCustomContextMenuRequested(const QPoint &pos);
     void on_tabWidget_main_currentChanged(int index);
+    void on_action_designerMode_toggled(bool arg1);
 };
 

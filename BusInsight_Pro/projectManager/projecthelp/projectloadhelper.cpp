@@ -532,7 +532,6 @@ void ProjectLoadHelper::loadPanelWindow()
             canPanel = new PanelWindow(msgType::FlexMsg);
         else
             canPanel = new PanelWindow(msgType::canMsg);
-        canPanel->cleanContent();
 
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
                                                                   canPanel,
@@ -541,22 +540,44 @@ void ProjectLoadHelper::loadPanelWindow()
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(canPanel);
         auto amp=panelDesigner.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
-        /// @date: 2024.07.30 change by lasa
-        /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
-        auto viewList=panelDesigner.second.get()->getChildren();//PanelView
-        for(auto &view:viewList)
+
+        if(amp.contains("isMultiWorkspace"))
         {
-            auto viewName{view.first};
-            auto viewObject{canPanel->appendPanelView(viewName)};
-            auto moduleList{view.second->getChildren()};
-            for(auto &module:moduleList)
+            canPanel->cleanContent();
+            /// @date: 2024.07.30 change by lasa
+            /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
+            auto viewList=panelDesigner.second.get()->getChildren();//PanelView==Workspace
+            for(auto &view:viewList)
             {
-                auto& moduleAttri=module.second.get()->getAttriMap();
-                auto moduleObject=viewObject->addModuleToScene(moduleAttri.value("itemType").toInt());
-                viewObject->setModuleZValue(moduleObject);
-                moduleObject->loadCfg(module.second);
+                auto viewName{view.first};
+                auto viewObject{canPanel->appendPanelView(viewName)};
+                auto moduleList{view.second->getChildren()};
+                for(auto &module:moduleList)
+                {
+                    auto& moduleAttri=module.second.get()->getAttriMap();
+                    auto moduleObject=viewObject->addModuleToScene(moduleAttri.value("itemType").toInt());
+                    viewObject->setModuleZValue(moduleObject);
+                    moduleObject->loadCfg(module.second);
+                }
+            }
+            if(amp.contains("m_tabSeriaNumber"))
+            {
+                canPanel->setTabSerialNumber(amp["m_tabSeriaNumber"].toInt());
             }
         }
+        else
+        {
+                auto moduleList{panelDesigner.second.get()->getChildren()};
+                auto viewObject{canPanel->getPanelView()};
+                for(auto &module:moduleList)
+                {
+                    auto& moduleAttri=module.second.get()->getAttriMap();
+                    auto moduleObject=viewObject->addModuleToScene(moduleAttri.value("itemType").toInt());
+                    viewObject->setModuleZValue(moduleObject);
+                    moduleObject->loadCfg(module.second);
+                }
+        }
+       canPanel->setDesignerModeEnabled(true);
     }
 }
 

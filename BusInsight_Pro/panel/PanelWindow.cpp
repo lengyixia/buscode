@@ -33,7 +33,7 @@ const QList<PanelViewInfo> &PanelWindow::getPanelViewInfoList() const
 
 PanelView *PanelWindow::getPanelView() const
 {
-    //return ui->widget_view;
+    return mp_currentViewInfo->mp_panelView;
 }
 
 PanelView *PanelWindow::appendPanelView(const QString &viewName)
@@ -50,6 +50,21 @@ void PanelWindow::cleanContent()
         return;
     }
     deleteTab();
+}
+
+int PanelWindow::getTabSeriaNumber() const
+{
+    return m_tabSeriaNumber;
+}
+
+void PanelWindow::setTabSerialNumber(const int &tabSerialNumber)
+{
+    m_tabSeriaNumber=tabSerialNumber;
+}
+
+void PanelWindow::setDesignerModeEnabled(const bool &designerMode)
+{
+    on_action_designerMode_toggled(designerMode);
 }
 
 void PanelWindow::initToolBar()
@@ -180,7 +195,7 @@ void PanelWindow::initTabwidget()
             return;
         }
         auto toBeDeletedViewName{ui->tabWidget_main->widget(m_tabPressedIndex)->windowTitle()};
-        if(QMessageBox::No==QMessageBox::question(nullptr,tr("Question"),tr("Are you sure delete %1?").arg(toBeDeletedViewName)))
+        if(QMessageBox::No==QMessageBox::question(nullptr,tr("Confirm"),tr("Are you sure delete %1?").arg(toBeDeletedViewName)))
         {
             return;
         }
@@ -192,16 +207,20 @@ void PanelWindow::initTabwidget()
     connect(m_actionRename,&QAction::triggered,this,&PanelWindow::renameTab);
     connect(ui->tabWidget_main->tabBar(),&QTabBar::customContextMenuRequested,this,&PanelWindow::onTabCustomContextMenuRequested);
 
-    auto addTabButton{new QToolButton{ui->tabWidget_main->tabBar()}};
-    addTabButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
-    addTabButton->setStyleSheet("border:none;");
-    addTabButton->setToolTip(tr("Add New Workspace"));
-    connect(addTabButton,&QToolButton::clicked,this,[&]()
+    mp_addTabButton=new QToolButton{ui->tabWidget_main->tabBar()};
+    mp_addTabButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
+    mp_addTabButton->setStyleSheet("border:none;");
+    mp_addTabButton->setToolTip(tr("Add New Workspace"));
+    connect(mp_addTabButton,&QToolButton::clicked,this,[&]()
     {
+//        if(m_isDesignerMode||m_running)
+//        {
+//            return;
+//        }
         auto count{ui->tabWidget_main->count()};
         addTabWidgetPage(count,tr("Workspace %1").arg(m_tabSeriaNumber));
     });
-    ui->tabWidget_main->setCornerWidget(addTabButton,Qt::TopLeftCorner);
+    ui->tabWidget_main->setCornerWidget(mp_addTabButton,Qt::TopLeftCorner);
     addTabWidgetPage(ui->tabWidget_main->count(),tr("Workspace %1").arg(m_tabSeriaNumber));
 }
 
@@ -354,21 +373,22 @@ void PanelWindow::on_action_Save_triggered()
 
 }
 
-void PanelWindow::on_action_hide_triggered()
+void PanelWindow::on_action_hide_toggled(bool arg1)
 {
-    if(m_showing)
+    if(arg1)
     {
         ui->dockWidget->hide();
         ui->action_hide->setToolTip("Show Toolbox");
         ui->action_hide->setIcon(QIcon(":/resource/monitorpage/show.png"));
+        ui->action_hide->setChecked(arg1);
     }
     else
     {
         ui->dockWidget->show();
         ui->action_hide->setToolTip("Hide Toolbox");
         ui->action_hide->setIcon(QIcon(":/resource/monitorpage/hide.png"));
+        ui->action_hide->setChecked(arg1);
     }
-    m_showing = !m_showing;
 }
 
 void PanelWindow::StopchangePicture()
@@ -429,5 +449,19 @@ void PanelWindow::on_tabWidget_main_currentChanged(int index)
         {
             ui->actiontest->setToolTip("Show Messages");
         }
+    }
+}
+
+void PanelWindow::on_action_designerMode_toggled(bool arg1)
+{
+    ui->action_designerMode->setChecked(arg1);
+    m_isDesignerMode=arg1;
+    on_action_hide_toggled(arg1);
+    ui->tabWidget_main->setTabsClosable(!arg1);
+    setRunningMode(arg1);
+    mp_addTabButton->setEnabled(!arg1);
+    for(auto &view:m_viewInfoList)
+    {
+        view.mp_panelView->setDesignerModeEnabled(arg1);
     }
 }

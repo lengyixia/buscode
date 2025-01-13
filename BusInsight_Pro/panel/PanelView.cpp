@@ -680,6 +680,11 @@ void PanelView::startTimer(bool enable)
     }
 }
 
+void PanelView::setDesignerModeEnabled(const bool &designerMode)
+{
+    m_isDesignerMode=designerMode;
+}
+
 //penel收发数据可视化
 void PanelView::showDataSending(bool state)
 {
@@ -782,9 +787,10 @@ void PanelView::keyReleaseEvent(QKeyEvent *event)
 
 bool PanelView::eventFilter(QObject *obj, QEvent *event)
 {
-    if(!m_running)
+    if(!m_running&&!m_isDesignerMode)
     {
-        if (obj == this) {
+        if (obj == this)
+        {
             QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
 
             if (event->type() == QEvent::MouseButtonPress) {
