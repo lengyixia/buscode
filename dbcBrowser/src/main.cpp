@@ -104,7 +104,8 @@ int main(int argc, char *argv[])
     if (argc > 1)
     {
         qDebug()<<"argv:"<<argv[1];
-        QString fullFileName(argv[1]);
+        //QString fullFileName(argv[1]);
+        QString fullFileName=QString::fromLocal8Bit(argv[1]);
         w.openDbFile(fullFileName);
     }
 	
