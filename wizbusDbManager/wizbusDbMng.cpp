@@ -10,13 +10,16 @@
 #include "wizbus_error.h"
 #include "FibexKey.h"
 #include "dbcframes.h"
+#include "ldfframes.h"
 
 
 typedef QSharedPointer<ChnFibex> pFbFrames;
 typedef QSharedPointer<DbcFrames> pDbcFrames;
+typedef QSharedPointer<LdfFrames> pLdfFrames;
 
 QMap<QString,pFbFrames> ChnFibexMap;
 QMap<QString,pDbcFrames> ChnDbcMap;
+QMap<QString,pLdfFrames> ChnLdfMap;
 
 
 enum FlexRayParamCategory {
@@ -1385,4 +1388,228 @@ int MakeCanMsgByName(const char *chnName, const char *frameName,wizbus::MessageI
     if(!ChnDbcMap.contains(name))
         return DATABASE_NOT_LOADED;
     return  ChnDbcMap[name]->generateData(frameName,id.canId,data);
+}
+
+
+
+
+int LoadLdfFile(const char *chnName, const char *ldfPath)
+{
+    QString name(chnName);
+    if(ChnLdfMap.contains(name))
+        return DATABASE_ALREADY_LOADED;
+    pLdfFrames frame(new LdfFrames(chnName));
+    auto ret=frame->loadLdf(ldfPath);
+    if(ret)
+    {
+        ChnLdfMap[QString(chnName)]=frame;
+        return SUCCESS;
+    }
+    return DATABASE_PARSE_FAIL;
+}
+
+int UnloadLdfFile(const char *chnName)
+{
+    ChnLdfMap.remove(QString(chnName));
+    return SUCCESS;
+}
+
+int GetLdfEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+{
+    QString name(chnName);
+    if(!ChnLdfMap.contains(name))
+        return DATABASE_NOT_LOADED;
+    auto file =ChnLdfMap[name]->getLdf() ;
+    if(file->fileName().isEmpty())
+        return OPEN_DATABASE_FILE_FAIL;
+    auto list=file->network()->nodes().keys();
+    QString ecustr=list.join(",");
+    if(length<ecustr.size()+1)
+        return ERR_NO_ENOUGH_SPACE;
+    strcpy(ecuName,ecustr.toLatin1().data());
+    return SUCCESS;
+}
+
+int SetLdfHandle(const char *chnName, PLdf handle)
+{
+    QString name(chnName);
+    if(ChnLdfMap.contains(name))
+        return DATABASE_ALREADY_LOADED;
+    pLdfFrames frame(new LdfFrames(chnName));
+    frame->setLdf(static_cast<ASAM::LDF::File*>(handle));
+    ChnLdfMap[QString(chnName)]=frame;
+    return SUCCESS;
+}
+
+int GetLdfHandle(const char *chnName, PLdf *handle)
+{
+    if(!handle)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    if(!ChnLdfMap.contains(chnName))
+    {
+        *handle=nullptr;
+        return DATABASE_NOT_LOADED;
+    }
+    *handle= ChnLdfMap[chnName]->getLdf();
+    return SUCCESS;
+}
+
+int ChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->setSigRawValue(frameName,signalName,rawValue);
+}
+
+int ChangeLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->setSigPhyValue(frameName,signalName,phyNalue);
+}
+
+int GetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->getSignalRawValue(frameName,signalName,*rawValue);
+}
+
+int GetLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->getSignalPhyValue(frameName,signalName,*phyValue);
+}
+
+int GetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName,
+                                const uint8_t *rawData, uint16_t dataLen, double *phyValue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->calSignalPhyValue(frameName,signalName,rawData,dataLen,*phyValue);
+}
+
+int GetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    auto file =ChnLdfMap[chnName]->getLdf() ;
+    if(file->fileName().isEmpty())
+        return OPEN_DATABASE_FILE_FAIL;
+    if(file->network()->frames().size()>*number)
+    {
+        *number=  file->network()->frames().size();
+        return ERR_NO_ENOUGH_SPACE;
+    }
+    *number=  file->network()->frames().size();
+    int i=0;
+    for(auto& msg:file->network()->frames())
+    {
+        strcpy(msgsName[i],msg->name().toLatin1().data());
+        i++;
+    }
+    return SUCCESS;
+}
+
+int GetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    auto file =ChnLdfMap[chnName]->getLdf() ;
+    if(file->fileName().isEmpty())
+        return OPEN_DATABASE_FILE_FAIL;
+    if(!file->network()->nodes().contains(ecuName))
+        return NAME_NOT_FOUND_IN_DATABASE;
+    auto txList=file->network()->getTxFramesForNode(ecuName);
+    auto rxList=file->network()->getRxFramesForNode(ecuName);
+    txList.append(rxList);
+    if(txList.size()>*number)
+    {
+        *number=  txList.size();
+        return ERR_NO_ENOUGH_SPACE;
+    }
+    *number=  txList.size();
+    int i=0;
+    for(auto& msg:txList)
+    {
+        strcpy(msgsName[i],msg->name().toLatin1().data());
+        i++;
+    }
+    return SUCCESS;
+}
+
+int GetAllLinSignalNames(const char *chnName, char signalNames[][120], int *number)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    auto file =ChnLdfMap[chnName]->getLdf() ;
+    if(file->fileName().isEmpty())
+        return OPEN_DATABASE_FILE_FAIL;
+    auto&& ldfSignals=file->network()->ldfSignals();
+    if(ldfSignals.size()>*number)
+    {
+        *number=  ldfSignals.size();
+        return ERR_NO_ENOUGH_SPACE;
+    }
+    *number=  ldfSignals.size();
+    int i=0;
+    for(auto& sigName:ldfSignals)
+    {
+        strcpy(signalNames[i],sigName->name().toLatin1().data());
+        i++;
+    }
+    return SUCCESS;
+}
+
+int GetLinSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    auto file =ChnLdfMap[chnName]->getLdf() ;
+    if(file->fileName().isEmpty())
+        return OPEN_DATABASE_FILE_FAIL;
+    auto msg=file->network()->getFrameByName(frameName);
+    if(!msg)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    auto sigs=msg->mySignals().keys();
+    if(sigs.size()>*length)
+    {
+        *length=  sigs.size();
+        return ERR_NO_ENOUGH_SPACE;
+    }
+    *length=  sigs.size();
+    int i=0;
+    for(auto& sig:sigs)
+    {
+        strcpy(signalNames[i],sig.toLatin1().data());
+        i++;
+    }
+    return SUCCESS;
+}
+
+int getLinChnCalcIdFunc(const char *chnName, std::function<void (int, wizbus::MessageID &, std::string &)> &func)
+{
+    QString name(chnName);
+    if(!ChnLdfMap.contains(name))
+        return DATABASE_NOT_LOADED;
+    func= ChnLdfMap[name]->getCalcIdFunc();
+    return SUCCESS;
+}
+
+int MakeLinMsgByName(const char *chnName, const char *frameName, wizbus::MessageID &id, wbByteArray &data)
+{
+    QString name(chnName);
+    if(!ChnLdfMap.contains(name))
+        return DATABASE_NOT_LOADED;
+    return  ChnLdfMap[name]->generateData(frameName,id.canId,data);
 }

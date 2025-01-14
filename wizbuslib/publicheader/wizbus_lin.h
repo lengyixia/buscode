@@ -22,7 +22,8 @@ typedef void (*LinRecvCallBack)(
                             wb_uint8_t /*checksum*/,
                             wb_uint64_t,/*timestamp*/
                             wb_uint16_t,/*errorcode*/
-                            wb_int8_t*  /*channel name*/
+                            wb_int8_t* ,/*msg name*/
+                            wb_int8_t*/*channel name*/
                             );
 /*!
  *  Retrieve all LIN interfaces of the current bus,
@@ -247,6 +248,17 @@ WB_SHARED_EXPORT int  wbRecvLinMsg(const wb_int8_t *chnName,
                                          wb_uint16_t* errorcode,
                                          wb_uint32_t maxWaitTime
                                          );
+WB_SHARED_EXPORT int  wbRecvLinMsgExt(const wb_int8_t *chnName,
+                                  wb_uint8_t* flag,
+                                  wb_uint8_t* id,
+                                  wb_uint8_t* data,
+                                  wb_uint8_t* dataLen,
+                                  wb_uint8_t* checkSum,
+                                  wb_uint64_t* timestamp,
+                                  wb_uint16_t* errorcode,
+                                  wb_int8_t   msgName[120] ,   // 此消息的名称
+                                  wb_uint32_t maxWaitTime
+                                  );
 
 
 /*!
@@ -358,6 +370,18 @@ WB_SHARED_EXPORT int  wbRecvMsgByLinHandle(const WB_HANDLE handle,
                                               wb_uint32_t maxWaitTime , //最长读取时间 ms
                                               wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
                                               );
+WB_SHARED_EXPORT int  wbRecvMsgByLinHandleExt(const WB_HANDLE handle,
+                                          wb_uint8_t* flag, //bit0:1 tx
+                                          wb_uint8_t* id, //LIN消息Id
+                                          wb_uint8_t* data,//接收数据的数组
+                                          wb_uint8_t* dataLen, //本帧接收到的数据长度
+                                          wb_uint8_t* checkSum,
+                                          wb_uint64_t* timeStamp, //消息时间
+                                          wb_uint16_t* errCode , //错误码
+                                          wb_uint32_t maxWaitTime , //最长读取时间 ms
+                                          wb_int8_t   msgName[120] ,   // 此消息的名称
+                                          wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
+                                          );
 
 
 typedef void* PLdf;
@@ -418,7 +442,7 @@ WB_SHARED_EXPORT int  wbGetLinSignalPhyValueFromRaw(const char* chnName,
                                                    const char *frameName,
                                                    const char *signalName,
                                                    const char* rawData,
-                                                   const char* rawDataLen,
+                                                   wb_uint16_t rawDataLen,
                                                    double* phyValue);
 WB_SHARED_EXPORT int wbGetAllLinFrameNames(const char* chnName,
                                            char msgsName[][120],

@@ -11,7 +11,7 @@ static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
     obj(ff,messag->m_Id.canId,messag->dataLeng,messag->data
-        ,messag->m_timestamp.alltime,ecode,messag->chnName);
+        ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
 static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
@@ -33,7 +33,7 @@ static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
         ustLen=messag->dataLeng-1;
     }
     obj(ff,messag->m_Id.linId.linId,ustLen,messag->data
-        ,checkSum,messag->m_timestamp.alltime,ecode,messag->chnName);
+        ,checkSum,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
 static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)

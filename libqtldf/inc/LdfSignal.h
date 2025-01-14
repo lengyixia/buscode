@@ -13,7 +13,7 @@ namespace LDF {
 class VECTOR_LDF_EXPORT LdfSignal
 {
 public:
-    LdfSignal() {};
+    LdfSignal() {}
     LdfSignal(const QString &name,
               const quint8 &size,
               const LdfSignalValueType &valueType,
@@ -40,6 +40,10 @@ public:
     double minimumPhyValue() const;
     double maximumPhyValue() const;
 
+    void setPhyValue(double phy);
+    double getPhyValue()const;
+
+    uint64_t rawValue=0;
 private:
     QString m_name;
     quint8 m_size;

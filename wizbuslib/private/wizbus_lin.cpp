@@ -297,7 +297,7 @@ static void analysisLindata(LinRecvCallBack callback,PRxMsg&& messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
     callback(ff,messag->m_Id.linId.linId,(uint8_t)messag->dataLeng-1,messag->data
-             ,messag->data[messag->dataLeng-1],messag->m_timestamp.alltime,ecode,messag->chnName);
+             ,messag->data[messag->dataLeng-1],messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 int wbSetLinRecvCallBack(const wb_int8_t *chnName, LinRecvCallBack cb)
 {
@@ -383,7 +383,7 @@ int wbClearRecvCallBackFromLinHandle(const WB_HANDLE handle)
 
 int wbRecvMsgByLinHandle(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t *id, wb_uint8_t *dataptr, wb_uint8_t *readDataLen, wb_uint8_t *checkSum, wb_uint64_t *timeInfo, wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t portName[MAX_PORTNAME_LEN])
 {
-  RxDataMessage rxMess;
+  RxDataMessage rxMess{0};
   wb_uint16_t leng=1;
   int ret=wbRecvMsgByHandle(handle,&rxMess,&leng,maxWaitTime);
   if(ret)
@@ -674,85 +674,291 @@ int wbEnableRecvByLinChn(const wb_int8_t *chnName, wb_int8_t enable)
 
 int wbLoadLdfFile(const char *chnName, const char *ldfPath)
 {
+    if(!CommInstance->isPortNameValid(chnName))
+        return NO_PORT_FOUND;
+    typedef int(*FUNC)(const char*,const char*);
 
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("LoadLdfFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,ldfPath);
+    if(ret)
+        return ret;
+
+    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getLinChnCalcIdFunc");
+    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    ret=fun2(chnName,funccallback);
+    if(ret==SUCCESS)
+        Usermanager->registerIdCalcFunc(chnName,funccallback);
+    return ret;
 }
 
 int wbUnloadLdfFile(const char *chnName)
 {
-
+    typedef int(*FUNC)(const char*);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("UnloadLdfFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    Usermanager->delIdCalcFunc(chnName);
+    int ret=func(chnName);
+    return ret;
 }
 
 int wbGetLdfEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
 {
-
+    typedef int(*FUNC)(const char *, char *, wb_uint16_t );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLdfEcuList");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,ecuName,length);
+    return ret;
 }
 
 int wbSetLdfHandle(const char *chnName, PLdf handle)
 {
-
+    typedef int(*FUNC)(const char *,  PLdf );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetLdfHandle");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,handle);
+    if(ret)
+        return ret;
+    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getLinChnCalcIdFunc");
+    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    ret=fun2(chnName,funccallback);
+    if(ret==SUCCESS)
+        Usermanager->registerIdCalcFunc(chnName,funccallback);
+    return ret;
 }
 
 int wbGetLdfHandle(const char *chnName, PLdf *handle)
 {
-
+    typedef int(*FUNC)(const char *, PLdf* );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLdfHandle");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,handle);
+    return ret;
 }
 
 int wbChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char*,wb_int64_t );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeLinSignalRawValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawValue);
+    return ret;
 }
 
 int wbChangeLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char*,double phyNalue );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeLinSignalPhyValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,phyNalue);
+    return ret;
 }
 
 int wbLinMasterSendFrameId(const char *chnName, const char *frameName)
 {
-
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+        ret=wbLinMasterSendHead(chnName,id.linId.linId);
+    return ret;
 }
 
 int wbLinMasterSendFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum)
 {
-
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+        ret=wbLinMasterSendHeadWithData(chnName,id.linId.linId,data.data(),data.size(),autoCheckSum);
+    return ret;
 }
 
 int wbLinSlaveSetFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum)
 {
-
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+        ret=wbSetLinSlaveData(chnName,id.linId.linId,data.data(),data.size(),autoCheckSum,false);
+    return ret;
 }
 
 int wbGetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char *signalName, wb_uint64_t *rawValue );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalRawValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawValue);
+    return ret;
 }
 
 int wbGetLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char *signalName, double *phyValue );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalPhyValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,phyValue);
+    return ret;
 }
 
-int wbGetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, const char *rawDataLen, double *phyValue)
+int wbGetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t rawDataLen, double *phyValue)
 {
-
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t dataLen, double *phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalPhyValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawData,rawDataLen,phyValue);
+    return ret;
 }
 
 int wbGetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
 {
-
+    typedef int(*FUNC)(const char *chnName, char msgsName[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllLinFrameNames");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,msgsName,number);
+    return ret;
 }
 
 int wbGetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number, bool getOutputFrame)
 {
-
+    typedef int(*FUNC)(const char *chnName, const char *ecuName, char msgsName[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllLinFrameNamesInEcu");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,ecuName,msgsName,number);
+    return ret;
 }
 
 int wbGetAllLinSignalNames(const char *chnName, char signalNames[][120], int *number)
 {
-
+    typedef int(*FUNC)(const char *chnName, char signalNames[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllLinSignalNames");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,signalNames,number);
+    return ret;
 }
 
 int wbGetLinSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
 {
+    typedef int(*FUNC)(const char *chnName, const char *frameName, char signalNames[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalsInFrame");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalNames,length);
+    return ret;
+}
 
+int wbRecvMsgByLinHandleExt(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t *id, wb_uint8_t *dataptr,
+                            wb_uint8_t *readDataLen, wb_uint8_t *checkSum, wb_uint64_t *timeInfo,
+                            wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t msgName[], wb_int8_t portName[])
+{
+    RxDataMessage rxMess{0};
+    wb_uint16_t leng=1;
+    int ret=wbRecvMsgByHandle(handle,&rxMess,&leng,maxWaitTime);
+    if(ret)
+        return ret;
+    memcpy(timeInfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    strncpy(portName,rxMess.chnName,MAX_PORTNAME_LEN);
+    strcpy(msgName,rxMess.frameName);
+    *errCode=rxMess.m_errCode.errCodeRaw;
+
+    *flag=rxMess.isTx?1:0;
+    *id=rxMess.m_Id.linId.linId;
+    if(rxMess.dataLeng==0)
+    {
+        * readDataLen=0;
+        return SUCCESS;
+    }
+    auto dlc=rxMess.dataLeng;
+    if(rxMess.m_errCode.errCode.codeNumber==0)
+    {
+        dlc-=1;
+        //校验和
+        SET_BIT(*flag,1);
+        *checkSum=rxMess.data[dlc];
+    }
+    if(*readDataLen<dlc)
+        return ERR_NO_ENOUGH_SPACE;
+    *readDataLen=dlc;
+
+    //LIN最后一字节数据为校验和
+    memcpy(dataptr,rxMess.data,dlc);
+
+    return SUCCESS;
+}
+
+int wbRecvLinMsgExt(const wb_int8_t *chnName, wb_uint8_t *flag, wb_uint8_t *id,
+                    wb_uint8_t *data, wb_uint8_t *dataLen, wb_uint8_t *checkSum,
+                    wb_uint64_t *timestamp, wb_uint16_t *errorcode, wb_int8_t msgName[], wb_uint32_t maxWaitTime)
+{
+    std::string port(chnName);
+    RxDataMessage rxMess;
+    memset(&rxMess,0,sizeof(RxDataMessage));
+    wb_uint16_t leng=1;
+    int ret=Usermanager->readMessage(port,WizbusLIN,&rxMess,&leng,maxWaitTime);
+    if(ret)
+        return ret;
+    memcpy(timestamp,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    *errorcode=rxMess.m_errCode.errCodeRaw;
+    /// @date: 2023.11.30 change by mahg
+    /// @brief:正常情况都有校验码，错误时无校验码
+    // if(rxMess.option.LinOption.needAddChecksum&0x01)
+    //   SET_BIT(fg,1);  改为291行
+    *flag=rxMess.isTx?1:0;
+    *id=rxMess.m_Id.linId.linId;
+    if(rxMess.dataLeng==0)
+    {
+        * dataLen=0;
+        return SUCCESS;
+    }
+    auto dlc=rxMess.dataLeng;
+    if(rxMess.m_errCode.errCode.codeNumber==0)
+    {
+        dlc-=1;
+        //校验和
+        SET_BIT(*flag,1);
+        *checkSum=rxMess.data[dlc];
+    }
+    if(*dataLen<dlc)
+        return ERR_NO_ENOUGH_SPACE;
+    *dataLen=dlc;
+
+    //LIN最后一字节数据为校验和
+    memcpy(data,rxMess.data,dlc);
+    strcpy(msgName,rxMess.frameName);
+    return SUCCESS;
 }

@@ -35,7 +35,8 @@ typedef void (*CanRecvCallBack)(
                             wb_uint8_t* ,       /*data ptr*/
                             wb_uint64_t,        /*time stamp*/
                             wb_uint16_t,         /*error code */
-                            wb_int8_t*         /*channel name */
+                            wb_int8_t* ,         /*msg name*/
+                            wb_int8_t*         /*channel name */                          
                             );
 
 /*!
@@ -396,6 +397,18 @@ WB_SHARED_EXPORT int    wbRecvCanMsg(const wb_int8_t *chnName,
                                            wb_uint16_t* errCode ,
                                            wb_uint32_t maxWaitTime
                                        );
+/// @date: 2025.01.14 change by mahg
+/// @brief:Add a paramit msgName,when load dbc,CAN output the msgName.
+WB_SHARED_EXPORT int    wbRecvCanMsgExt(const wb_int8_t *chnName,
+                                              wb_uint8_t* flag,
+                                              wb_uint32_t* id,
+                                              wb_uint8_t* data,
+                                              wb_uint8_t* dataLen,
+                                              wb_uint64_t* timeStamp,
+                                              wb_uint16_t* errCode ,
+                                              wb_int8_t   msgName[120] ,
+                                              wb_uint32_t maxWaitTime
+                                  );
 
 
 /*!
@@ -523,6 +536,21 @@ WB_SHARED_EXPORT int    wbRecvMsgByCanHandle(const WB_HANDLE handle,
                                                 wb_uint32_t maxWaitTime,
                                                 wb_int8_t portName[20]
                                          );
+/// @date: 2025.01.14 change by mahg
+/// @brief:add msgName para
+WB_SHARED_EXPORT int    wbRecvMsgByCanHandleExt(const WB_HANDLE handle,
+                                          wb_uint8_t* flag,
+                                          wb_uint32_t* id,
+                                          wb_uint8_t* data,
+                                          wb_uint8_t* dataLen,
+                                          wb_uint64_t* timeStamp,
+                                          wb_uint16_t* errCode,
+                                          wb_uint32_t maxWaitTime,
+                                          /// @date: 2025.01.14 change by mahg
+                                          /// @brief:add msgName para
+                                          wb_int8_t   msgName[120] ,
+                                          wb_int8_t portName[20]
+                                          );
 
 
 //CAN DBC

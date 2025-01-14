@@ -3,7 +3,7 @@
 
 #include "channel.h"
 #include "appsingleton.h"
-#include "File.h"
+#include "DbcFile.h"
 #include "LdfFile.h"
 #include "FibexFile.h"
 #include <functional>

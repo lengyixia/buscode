@@ -170,6 +170,90 @@ extern "C" {
      int  WB_WIZBUSDATABASE_EXPORT getCanChnCalcIdFunc(const char* chnName, std::function<void (int,wizbus::MessageID &, std::string &)> &func);
 
 
+     //LIN
+     WB_WIZBUSDATABASE_EXPORT int LoadLdfFile(const char* chnName,const char* ldfPath);
+     WB_WIZBUSDATABASE_EXPORT int UnloadLdfFile(const char* chnName);
+     WB_WIZBUSDATABASE_EXPORT int GetLdfEcuList(const char* chnName,
+                                          char* ecuName,
+                                          wb_uint16_t length);
+     WB_WIZBUSDATABASE_EXPORT int SetLdfHandle(const char* chnName,PLdf handle);
+     WB_WIZBUSDATABASE_EXPORT int GetLdfHandle(const char* chnName,PLdf* handle);
+
+     WB_WIZBUSDATABASE_EXPORT int ChangeLinSignalRawValue(const char* chnName,
+                                                    const char *frameName,
+                                                    const char *signalName,
+                                                    wb_int64_t rawValue);
+
+     /*!
+ * Modify the phy value of a signal.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the LDF
+ * \param@in signal_name: signal name in the frame.
+ * \param@in phyNalue: the dest value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+     WB_WIZBUSDATABASE_EXPORT int   ChangeLinSignalPhyValue(const char* chnName,
+                                                    const char *frameName,
+                                                    const char *signalName,
+                                                    double phyNalue);
+
+
+     WB_WIZBUSDATABASE_EXPORT int  GetLinSignalRawValue(const char* chnName,
+                                                 const char *frameName,
+                                                 const char *signalName,
+                                                 wb_uint64_t* rawValue);
+     /*!
+ * Get the phy value of a signal.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frame_name: frame name in the fibex
+ * \param@in signal_name: signal name in the frame.
+ * \param@in/out rawValue: a pionter to a double for putting phy value in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+     WB_WIZBUSDATABASE_EXPORT int  GetLinSignalPhyValue(const char* chnName,
+                                                 const char *frameName,
+                                                 const char *signalName,
+                                                 double* phyValue);
+
+     WB_WIZBUSDATABASE_EXPORT int  GetLinSignalPhyValueFromRaw(const char* chnName,
+                                                              const char *frameName,
+                                                              const char *signalName,
+                                                              const uint8_t *rawData,
+                                                              uint16_t rawDataLen,
+                                                              double* phyValue);
+     WB_WIZBUSDATABASE_EXPORT int GetAllLinFrameNames(const char* chnName,
+                                                char msgsName[][120],
+                                                int *number);
+
+     WB_WIZBUSDATABASE_EXPORT int GetAllLinFrameNamesInEcu(const char* chnName,
+                                                     const char* ecuName,
+                                                     char msgsName[][120],
+                                                     int *number
+                                                     );
+     WB_WIZBUSDATABASE_EXPORT int GetAllLinSignalNames(const char* chnName,
+                                                 char signalNames[][120],
+                                                 int *number);
+
+     /*!
+ * Get the all signals in a frame in the fibex.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName: the frame name to be check.
+ * \param@in/out signalNames: a Two-dimensional array's pionter,funciton will put msges' names in it.
+ * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+     WB_WIZBUSDATABASE_EXPORT int GetLinSignalsInFrame(const char* chnName,
+                                                 const char* frameName,
+                                                 char signalNames[][120],
+                                                 int *length);
+
+    int  WB_WIZBUSDATABASE_EXPORT getLinChnCalcIdFunc(const char* chnName, std::function<void (int,wizbus::MessageID &, std::string &)> &func);
+
+    int  WB_WIZBUSDATABASE_EXPORT MakeLinMsgByName(const char* chnName,
+                                                   const char *frameName,
+                                                   wizbus::MessageID& id,
+                                                   wbByteArray &data
+                                                   );
 
 #ifdef __cplusplus
     } // extern "C"
