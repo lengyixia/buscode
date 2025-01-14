@@ -96,6 +96,86 @@ print(can2.recvCanMsg(flag,id,dataArray,timeStamp,errcode,3000))
 print(dataArray.hex())
 print(id.value)
 
+ret = can2.loadDbcFile("D:\workArea\DemoAPT-IPC.dbc")
+print('loadDbcFile', ret)
+ret = can1.loadDbcFile("D:\workArea\DemoAPT-IPC.dbc")
+print('loadDbcFile', ret)
+
+ecuNames = []
+ret = can1.getDbcEcuList(ecuNames)
+print('getDbcEcuList', ret)
+print('ecu列表:', ecuNames)
+
+frameNameList = []
+ret = can1.getAllCanFrameNamesInEcu('ICM_IB', frameNameList)
+print('getAllCanFrameNamesInEcu', ret)
+print('frameNameList', frameNameList)
+
+allFrameList = []
+ret = can1.getAllCanFrameNames(allFrameList)
+print('getAllCanFrameNames', ret)
+print('allFrameList', allFrameList)
+
+signalList = []
+ret = can1.getAllCanSignalNames(signalList)
+print('getAllCanSignalNames', ret)
+print('signalList', signalList)
+
+signalList2 = []
+ret = can1.getCanSignalsInFrame('Audio_Source_Status', signalList2)
+print('getCanSignalsInFrame', ret)
+print('signalList2', signalList2)
+rawValue = c_longlong(0)
+
+ret = can1.getCanSignalRawValue('Audio_Source_Status', 'ASSAudSrcChType', rawValue)
+print('getCanSignalRawValue', ret)
+print('rawValue', rawValue.value)
+ret = can1.changeCanSignalRawValue('Audio_Source_Status', 'ASSAudSrcChType', 5)
+print('changeCanSignalRawValue', ret)
+rawValue1 = c_longlong(0)
+ret = can1.getCanSignalRawValue('Audio_Source_Status', 'ASSAudSrcChType', rawValue1)
+print('getCanSignalRawValue', ret)
+print('rawValue', rawValue1.value)
+
+phyValue = c_double(0)
+ret = can1.getCanSignalPhyValue('Audio_Source_Status', 'ASSAudSrcChType', phyValue)
+print('getCanSignalPhyValue', ret)
+print('phyValue', phyValue.value)
+ret = can1.changeCanSignalPhyValue('Audio_Source_Status', 'ASSAudSrcChType', 1.0)
+print('changeCanSignalPhyValue', ret)
+phyValue1 = c_double(0)
+ret = can1.getCanSignalPhyValue('Audio_Source_Status', 'ASSAudSrcChType', phyValue1)
+print('getCanSignalPhyValue', ret)
+print('phyValue', phyValue1.value)
+
+def rxmessage(para):
+    print('rxmessage')
+    obj = para.__getitem__(0)
+    rec_data = obj.data
+    phyValue2 = c_double(0)
+    ret = can2.getCanSignalPhyValueFromRaw('Audio_Source_Status', 'ASSAudSrcChType', bytes(rec_data), phyValue2)
+    print('getCanSignalPhyValueFromRaw', ret)
+    print('phyValue2', phyValue2.value)
+    print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
+
+Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
+callback_rx = Rxmes(rxmessage)
+
+print(can2.setMsgRecvCallBack(callback_rx))
+
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+print('sendCanFrame', ret)
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+print('sendCanFrame', ret)
+time.sleep(3)
+
+ret = can1.unloadDbcFile()
+print('unloadDbcFile', ret)
+ret = can2.unloadDbcFile()
+print('unloadDbcFile', ret)
 print(can1.close())
+
 print(can2.close())
 print(WizbusGlobal.LibExit())

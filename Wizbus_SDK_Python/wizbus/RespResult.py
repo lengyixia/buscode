@@ -28,6 +28,7 @@ class RESULT(Enum):
     FIBEX_PARSE_FAIL                         =  -126            #FIBEX文件解析失败
     VALUE_OVER_RANGE                         =  -127            #值超出范围
     FIBEX_ALREADY_LOADED                     =  -128            #端口已经加载数据库
+    SIGNAL_NAME_NOT_FOUND                    =  -129            #信号名没找到
 
 
 

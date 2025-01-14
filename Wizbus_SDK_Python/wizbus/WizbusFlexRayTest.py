@@ -142,6 +142,7 @@ ret = frChannel1.delFrFrameFromDevice('AsdmBackBoneFr03')
 print('delFrFrameFromDevice', ret)
 signalList = []
 ret = frChannel1.getAllFrSignalNames(signalList)
+print('signalList', signalList)
 print('getAllFrSignalNames', ret)
 
 ret = frChannel1.unloadFibexFile()

@@ -96,6 +96,7 @@ class WizbusCAN(WizbusChannel):
         data.extend(buffer[:readDataLen.value])
         return RESULT(resp)
     
+    # 
     def loadDbcFile(self, ldfPath: str):
         nm = bytes(self.channelName, 'utf-8')
         filePath = bytes(ldfPath, 'utf-8')
@@ -109,6 +110,7 @@ class WizbusCAN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 
     def getDbcEcuList(self, ecuNameList: List):
         nm = bytes(self.channelName, 'utf-8')
         length = 2048
@@ -116,15 +118,16 @@ class WizbusCAN(WizbusChannel):
         ret = self.dll.wbGetDbcEcuList(c_char_p(nm), c_char_p(ecuNames), length)
         if ret == RESULT.SUCCESS.value:
             try:
-                decoded_ecuNames = ecuNames.decode('utf-8').rstrip('\x00')
+                decoded_ecuNames = ecuNames.decode('utf-8').rstrip(r'0').rstrip('\x00')
             except UnicodeDecodeError:
-                print("Error decoding channels as UTF-8")
+                print("Error decoding decoded_ecuNames as UTF-8")
                 decoded_ecuNames = ""
             ecuNameList.clear()
             ecuNameList.extend(decoded_ecuNames.split(','))
             
         return RESULT(ret)
     
+    #
     def changeCanSignalRawValue(self, frameName: str, signalName: str, rawValue: c_longlong):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -134,6 +137,7 @@ class WizbusCAN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 
     def changeCanSignalPhyValue(self, frameName: str, signalName: str, phyNalue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -143,6 +147,7 @@ class WizbusCAN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 
     def sendCanFrame(self, frameName: str, option: int):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -151,6 +156,7 @@ class WizbusCAN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 
     def getCanSignalRawValue(self, frameName: str, signalName: str, rawValue: c_ulonglong):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -160,6 +166,7 @@ class WizbusCAN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 
     def getCanSignalPhyValue(self, frameName: str, signalName: str, phyValue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -169,6 +176,7 @@ class WizbusCAN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getCanSignalPhyValueFromRaw(self, frameName: str, signalName: str, rawData: bytes, phyValue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -179,6 +187,7 @@ class WizbusCAN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getAllCanFrameNames(self, frameNames: list):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -188,25 +197,27 @@ class WizbusCAN(WizbusChannel):
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
             for i in range(number.value):
-                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
     
-    def getAllCanFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
+    #
+    def getAllCanFrameNamesInEcu(self, ecuName: str, frameNames: list):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
         number = c_int(4096)
         doubleArr = b'0' * number.value * 120
-        ret = self.dll.wbGetAllCanFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number), c_uint8(getOutputFrame))
+        ret = self.dll.wbGetAllCanFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number))
 
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
             for i in range(number.value):
-                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
     
+    #
     def getAllCanSignalNames(self, signalNames: list):
         signalNames.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -217,10 +228,11 @@ class WizbusCAN(WizbusChannel):
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
-                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
     
+    #
     def getCanSignalsInFrame(self, frameName: str, signalNames: list):
         signalNames.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -231,7 +243,7 @@ class WizbusCAN(WizbusChannel):
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
-                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
 
