@@ -1,10 +1,10 @@
 SOURCES += \
     ./src/DbcHandle.cpp \
-    ./src/File.cpp \
+    ./src/DbcFile.cpp \
     ./src/Network.cpp \
     ./src/Node.cpp \
     ./src/Message.cpp \
-    ./src/Signal.cpp \
+    ./src/SignalDbc.cpp \
     ./src/AttributeDefinition.cpp \
     ./src/Attribute.cpp \
     ./src/SignalGroup.cpp \
@@ -18,24 +18,27 @@ HEADERS += \
     ./Attribute.h \
     ./AttributeDefinition.h \
     ./AttributeValueType.h \
-    ./src/BitTiming.h \
-    ./src/ByteOrder.h \
-    ./src/DbcHandle.h \
-    ./src/EnvironmentVariable.h \
-    ./src/ExtendedMultiplexor.h \
-    ./src/File.h \
-    ./src/Message.h \
-    ./src/Network.h \
-    ./src/Node.h \
-    ./src/platform.h \
-    ./src/SignalDbc.h \
-    ./src/SignalGroup.h \
-    ./src/Status.h \
-    ./src/Utility.h \
-    ./src/ValueDescriptions.h \
-    ./src/ValueTable.h \
-    ./src/ValueType.h \
-    ./src/vector_dbc_export.h \
-    ./src/DBCHelper.h \
-    ./src/ArxmlParser.h \
-    ./src/pdu.h
+    ./inc/BitTiming.h \
+    ./inc/ByteOrder.h \
+    ./inc/DbcHandle.h \
+    ./inc/EnvironmentVariable.h \
+    ./inc/ExtendedMultiplexor.h \
+    ./inc/DbcFile.h \
+    ./inc/Message.h \
+    ./inc/Network.h \
+    ./inc/Node.h \
+    ./inc/platform.h \
+    ./inc/SignalDbc.h \
+    ./inc/SignalGroup.h \
+    ./inc/Status.h \
+    ./inc/Utility.h \
+    ./inc/ValueDescriptions.h \
+    ./inc/ValueTable.h \
+    ./inc/ValueType.h \
+    ./inc/vector_dbc_export.h \
+    ./inc/DBCHelper.h \
+    ./inc/ArxmlParser.h \
+    ./inc/pdu.h
+
+
+INCLUDEPATH += $$PWD/inc

@@ -579,18 +579,16 @@ WB_SHARED_EXPORT int  wbGetCanSignalPhyValueFromRaw(const char* chnName,
                                                   const char *frameName,
                                                   const char *signalName,
                                                   const char* rawData,
-                                                  const char* rawDataLen,
+                                                  wb_uint16_t dataLen,
                                                   double* phyValue);
 WB_SHARED_EXPORT int wbGetAllCanFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
 
 WB_SHARED_EXPORT int wbGetAllCanFrameNamesInEcu(const char* chnName,
-                                               const char* ecuName,
-                                               char msgsName[][120],
-                                               int *number,
-                                               bool getOutputFrame
-                                               );
+                                                const char* ecuName,
+                                                char msgsName[][120],
+                                                int *number);
 WB_SHARED_EXPORT int wbGetAllCanSignalNames(const char* chnName,
                                            char signalNames[][120],
                                            int *number);

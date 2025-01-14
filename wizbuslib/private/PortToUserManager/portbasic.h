@@ -28,9 +28,7 @@ typedef std::tuple<std::atomic_uint64_t,
                    std::atomic_uint8_t,
                    std::atomic_uint32_t
                    > BusError;
-
-typedef std::function<void(int/*cycylecount*/,MessageID&,std::string& msgName)> FrIdCalcFunc;
-
+typedef std::function<void(int/*Fr:cycylecount,Others:not used*/,MessageID&,std::string& msgName)> IdCalcFunc;
 class Filter
 {
 public:
@@ -106,10 +104,6 @@ public:
     virtual void addListenPort(const std::string& str);
     virtual void removeListenPort(const std::string& str);
 
-    static void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
-    static void delFrIdCalcFunc(const std::string&);
-    static void clearAllFrIdCalcFunc();
-
 protected:
     uint16_t maxDataBufferLen;
     DevData DeviceRawData;//原始数据
@@ -128,8 +122,7 @@ protected:
     int allThrowAway=0;
     bool m_enablePolling;
 
-    static std::unordered_map<std::string,FrIdCalcFunc> FrIdCalcFuncMap; //计算flexray id 的函数
-    static std::shared_mutex FrIdCalcFuncMapMutex;
+
 };
 
 #endif // USERTOPORT_H

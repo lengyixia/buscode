@@ -25,7 +25,7 @@ public:
     QMap<QString,QString> getDbFilePathMap();
     QString getDbFilePath(const QString &chnName);
 
-    Vector::DBC::File *getDbcHandle(const QString &chnName);
+    Vector::DBC::DbcFile *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
     /// @date: 2024.08.07 change by mahg
     /// @brief:按值返回改为按指针返回
