@@ -556,10 +556,11 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
                 if(y==newY)
                 {
+
                     int longesWidth=module->width()>this->width()?module->width():this->width();
                     int longesHeight=module->height()>this->height()?module->height():this->height();
-                    view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
-                    view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    view->addAlignmentLine(QPoint{x,y-longesHeight-15},QPoint{x,y+15});
+                    view->addAlignmentLine(QPoint{x+15,y},QPoint{x-longesWidth-15,y});
                 }
                 else
                 {
@@ -642,7 +643,6 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     view->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
                 }
             }
-
         }
     }
 

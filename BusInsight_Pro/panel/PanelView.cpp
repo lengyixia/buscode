@@ -926,9 +926,13 @@ void PanelView::paintEvent(QPaintEvent *event)
     QPen pen{QBrush{QColor{0, 128, 128}},1,Qt::DashLine};
     painter.setPen(pen);
 
-    for(auto const &alignmentLine:m_alignmentLineList)
+    if(m_drawVerticalAlignmentLine)
     {
-        painter.drawLine(alignmentLine.first,alignmentLine.second);
+        painter.drawLine(m_verticalAlignmentLine.first,m_verticalAlignmentLine.second);
+    }
+    if(m_drawHorizontalAlignmentLine)
+    {
+        painter.drawLine(m_horizontalAlignmentLine.first,m_horizontalAlignmentLine.second);
     }
     QWidget::paintEvent(event);
     if (isSelecting || hasSelection)
@@ -1006,13 +1010,23 @@ void PanelView::setModuleZValue(PanelWidgetBase *module)
 
 void PanelView::clearAlignmentLine()
 {
-    m_alignmentLineList.clear();
+    m_drawHorizontalAlignmentLine=false;
+    m_drawVerticalAlignmentLine=false;
     this->update();
 }
 
 void PanelView::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
 {
-    m_alignmentLineList.append(qMakePair(startPoint,endPoint));
+    if(startPoint.x()==endPoint.x())
+    {
+        m_verticalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_drawVerticalAlignmentLine=true;
+    }
+    else
+    {
+        m_horizontalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_drawHorizontalAlignmentLine=true;
+    }
     this->update();
 }
 

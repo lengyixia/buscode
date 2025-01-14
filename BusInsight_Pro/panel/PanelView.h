@@ -156,7 +156,10 @@ private:
     QHash<QFrame *, QSize> frameStartSize;
     int currentFrameIndex;
 
-    QList<QPair<QPoint,QPoint>> m_alignmentLineList;
+    QPair<QPoint,QPoint> m_horizontalAlignmentLine{{0,0},{0,0}};
+    QPair<QPoint,QPoint> m_verticalAlignmentLine{{0,0},{0,0}};
+    bool m_drawVerticalAlignmentLine{false};
+    bool m_drawHorizontalAlignmentLine{false};
 
 private:
 
