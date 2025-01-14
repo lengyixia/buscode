@@ -60,7 +60,7 @@ class WizbusGlobal:
             raise TypeError("chns must be a list")
         
         time.sleep(1)
-        channel_length = 1024
+        channel_length = 2048
         channels = b'0' * channel_length
         if type == Protocol.BusCAN:
             ret = WizbusGlobal.dll.wbGetAvaliableCanChns(ctypes.c_char_p(channels), channel_length)
@@ -68,6 +68,8 @@ class WizbusGlobal:
             ret = WizbusGlobal.dll.wbGetAvaliableLinChns(ctypes.c_char_p(channels), channel_length)
         elif type == Protocol.BusFLEXRAY:
             ret = WizbusGlobal.dll.wbGetAvaliableFrChns(ctypes.c_char_p(channels), channel_length)
+        else:
+            return RESULT(-1)
 
         if ret == RESULT.SUCCESS.value:
             # 尝试解码并处理可能的异常
