@@ -116,9 +116,9 @@ class WizbusCAN(WizbusChannel):
         ret = self.dll.wbGetDbcEcuList(c_char_p(nm), c_char_p(ecuNames), length)
         if ret == RESULT.SUCCESS.value:
             try:
-                decoded_ecuNames = ecuNames.decode('utf-8').rstrip('\x00')
+                decoded_ecuNames = ecuNames.decode('utf-8').rstrip(r'0').rstrip('\x00')
             except UnicodeDecodeError:
-                print("Error decoding channels as UTF-8")
+                print("Error decoding decoded_ecuNames as UTF-8")
                 decoded_ecuNames = ""
             ecuNameList.clear()
             ecuNameList.extend(decoded_ecuNames.split(','))
@@ -188,22 +188,22 @@ class WizbusCAN(WizbusChannel):
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
             for i in range(number.value):
-                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
     
-    def getAllCanFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
+    def getAllCanFrameNamesInEcu(self, ecuName: str, frameNames: list):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
         number = c_int(4096)
         doubleArr = b'0' * number.value * 120
-        ret = self.dll.wbGetAllCanFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number), c_uint8(getOutputFrame))
+        ret = self.dll.wbGetAllCanFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number))
 
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
             for i in range(number.value):
-                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
     
@@ -217,7 +217,7 @@ class WizbusCAN(WizbusChannel):
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
-                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
     
@@ -231,7 +231,7 @@ class WizbusCAN(WizbusChannel):
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
-                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
 
         return RESULT(ret)
 

@@ -281,5 +281,292 @@ namespace WizbusCan
             }
             return ret;
         }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static  int wbLoadDbcFile(byte* chnName,byte* dbcPath);
+
+        unsafe public RESULT loadDbcFile(ref string  dbcPath)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] pa = Encoding.UTF8.GetBytes(dbcPath);
+            fixed (byte* pCSArray = &nm[0] , path = &pa[0])
+            {
+                 ret = (RESULT)wbLoadDbcFile(pCSArray,path);
+            }
+            return ret;
+
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbUnloadDbcFile(byte* chnName, byte* dbcPath);
+
+        unsafe public RESULT unloadDbcFile()
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            fixed (byte* pCSArray = &nm[0])
+            {
+                ret = (RESULT)wbUnloadDbcFile(pCSArray, null);
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetDbcEcuList(byte* chnName,byte* ecuName, UInt16 listLen);
+
+        unsafe public RESULT getDbcEculist(ref string[] ecuName)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] ecu = new byte[4096];
+            fixed (byte* pCSArray = &nm[0],rx=&ecu[0])
+            {
+                ret = (RESULT)wbGetDbcEcuList(pCSArray, rx, 4096);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+                string str = System.Text.Encoding.UTF8.GetString(ecu);
+                ecuName = str.Split(',');
+            }
+            return ret;
+        }
+
+
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbChangeCanSignalRawValue(byte* chnName, byte* frameName, byte* signalName , Int64 rawValue);
+
+        unsafe public RESULT ChangeCanSignalRawValue(ref string frameName,ref string siganlName,Int64 rawValue)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] fr = Encoding.UTF8.GetBytes(frameName);
+            byte[] si = Encoding.UTF8.GetBytes(siganlName);
+            fixed (byte* pCSArray = &nm[0],cfr=&fr[0],csi=&si[0])
+            {
+                ret = (RESULT)wbChangeCanSignalRawValue(pCSArray, cfr, csi, rawValue);
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbChangeCanSignalPhyValue(byte* chnName, byte* frameName, byte* signalName, double phyNalue);
+
+        unsafe public RESULT changeCanSignalPhyValue(ref string frameName, ref string siganlName, double phyNalue)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] fr = Encoding.UTF8.GetBytes(frameName);
+            byte[] si = Encoding.UTF8.GetBytes(siganlName);
+            fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0])
+            {
+                ret = (RESULT)wbChangeCanSignalPhyValue(pCSArray, cfr, csi, phyNalue);
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbSendCanFrame(byte* chnName, byte* frameName, byte* signalName, byte option);
+
+        unsafe public RESULT sendCanFrame(ref string frameName, ref string siganlName, byte option)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] fr = Encoding.UTF8.GetBytes(frameName);
+            byte[] si = Encoding.UTF8.GetBytes(siganlName);
+            fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0])
+            {
+                ret = (RESULT)wbChangeCanSignalPhyValue(pCSArray, cfr, csi, option);
+            }
+            return ret;
+        }
+
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetCanSignalRawValue(byte* chnName, byte* frameName, byte* signalName, Int64* rawValue);
+
+        unsafe public RESULT getCanSignalRawValue(ref string frameName, ref string siganlName,  ref Int64 rawValue)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] fr = Encoding.UTF8.GetBytes(frameName);
+            byte[] si = Encoding.UTF8.GetBytes(siganlName);
+            fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0])
+            {
+                fixed (Int64* pi = &rawValue)
+                {
+                    ret = (RESULT)wbGetCanSignalRawValue(pCSArray, cfr, csi, pi);
+                }
+                   
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetCanSignalPhyValue(byte* chnName, byte* frameName, byte* signalName, double* phyValue);
+
+        unsafe public RESULT getCanSignalPhyValue(ref string frameName, ref string siganlName, ref double phyValue)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] fr = Encoding.UTF8.GetBytes(frameName);
+            byte[] si = Encoding.UTF8.GetBytes(siganlName);
+            fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0])
+            {
+                fixed (double* v = &phyValue)
+                {
+                    ret = (RESULT)wbGetCanSignalPhyValue(pCSArray, cfr, csi, v);
+                }
+
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetCanSignalPhyValueFromRaw(byte* chnName, byte* frameName, byte* signalName, byte* rawData,byte* rawDataLen,double* phyValue);
+
+        unsafe public RESULT getCanSignalPhyValueFromRaw(ref string frameName, ref string siganlName,  ref string rawData, ref double phyValue)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] fr = Encoding.UTF8.GetBytes(frameName);
+            byte[] si = Encoding.UTF8.GetBytes(siganlName);
+            byte[] ra = Encoding.UTF8.GetBytes(rawData);
+            byte len = (byte)ra.Length;
+            fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0], cra = &si[0])
+            {
+                fixed (double* v = &phyValue)
+                {
+                    ret = (RESULT)wbGetCanSignalPhyValueFromRaw(pCSArray, cfr, csi,cra,&len,v);
+                }
+
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetAllCanFrameNames(byte* chnName, byte* msgsName, int* number);
+
+        unsafe public RESULT getAllCanFrameNames(ref string[] msgsName)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            int number = 1024;
+            byte[] doubleArr = new byte[number * 120];
+            fixed (byte* pCSArray = &nm[0], pe = &doubleArr[0])
+            {
+                ret = (RESULT)wbGetAllCanFrameNames(pCSArray, pe, &number);
+            }
+
+            if (ret == RESULT.SUCCESS)
+            {
+                List<string> list = new List<string>();
+                for (int i = 0; i < number; i++)
+                {
+                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
+                }
+
+                msgsName = list.ToArray();
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetAllCanFrameNamesInEcu(byte* chnName, byte* ecuname, byte* msgsName, int* number, bool getOutputFrame);
+
+        unsafe public RESULT getAllCanFrameNamesInEcu(ref string ecuName, ref string[] msgsName, bool getOutputFrame)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] ecu = Encoding.UTF8.GetBytes(ecuName);
+            int number = 1024;
+            byte[] doubleArr = new byte[number * 120];
+            fixed (byte* pCSArray = &nm[0], pecu = &ecu[0], pe = &doubleArr[0])
+            {
+                ret = (RESULT)wbGetAllCanFrameNamesInEcu(pCSArray, pecu, pe, &number, getOutputFrame);
+            }
+            if (ret == RESULT.SUCCESS)
+            {
+                List<string> list = new List<string>();
+                for (int i = 0; i < number; i++)
+                {
+                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
+                }
+                msgsName = list.ToArray();
+            }
+            return ret;
+        }
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetAllCanSignalNames(byte* chnName, byte* signalName, int* number);
+
+        unsafe public RESULT getAllCanSignalNames(ref string[] signalNames)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            int number = 2048;
+            byte[] doubleArr = new byte[number * 120];
+            fixed (byte* pCSArray = &nm[0], pe = &doubleArr[0])
+            {
+                ret = (RESULT)wbGetAllCanSignalNames(pCSArray, pe, &number);
+            }
+
+            if (ret == RESULT.SUCCESS)
+            {
+                List<string> list = new List<string>();
+                for (int i = 0; i < number; i++)
+                {
+                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
+                }
+
+                signalNames = list.ToArray();
+            }
+            return ret;
+        }
+
+
+
+        [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
+        unsafe extern static int wbGetCanSignalsInFrame(byte* chnName, byte* frameName, byte* signalName, int* number);
+
+        unsafe public RESULT getCanSignalsInFrame(ref string frameName, ref string[] signalNames)
+        {
+            RESULT ret;
+            byte[] nm = Encoding.UTF8.GetBytes(channelName);
+            byte[] fm = Encoding.UTF8.GetBytes(frameName);
+            int number = 512;
+            byte[] doubleArr = new byte[number * 120];
+            fixed (byte* pCSArray = &nm[0], pf = &fm[0], pe = &doubleArr[0])
+            {
+                ret = (RESULT)wbGetCanSignalsInFrame(pCSArray, pf, pe, &number);
+            }
+
+            if (ret == RESULT.SUCCESS)
+            {
+                List<string> list = new List<string>();
+                for (int i = 0; i < number; i++)
+                {
+                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
+                }
+
+                signalNames = list.ToArray();
+            }
+            return ret;
+        }
+
+
     }
 }

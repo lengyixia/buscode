@@ -95,7 +95,41 @@ errcode = c_uint16()
 print(can2.recvCanMsg(flag,id,dataArray,timeStamp,errcode,3000))
 print(dataArray.hex())
 print(id.value)
-
+ret = can1.loadDbcFile("D:\workArea\DemoAPT-IPC.dbc")
+print('loadDbcFile', ret)
+ecuNames = []
+ret = can1.getDbcEcuList(ecuNames)
+print('getDbcEcuList', ret)
+print('ecu列表:', ecuNames)
+frameNameList = []
+ret = can1.getAllCanFrameNamesInEcu('ICM_IB', frameNameList)
+print('getAllCanFrameNamesInEcu', ret)
+print('frameNameList', frameNameList)
+allFrameList = []
+ret = can1.getAllCanFrameNames(allFrameList)
+print('getAllCanFrameNames', ret)
+print('allFrameList', allFrameList)
+signalList = []
+ret = can1.getAllCanSignalNames(signalList)
+print('getAllCanSignalNames', ret)
+print('signalList', signalList)
+signalList2 = []
+ret = can1.getCanSignalsInFrame('Audio_Source_Status', signalList2)
+print('getCanSignalsInFrame', ret)
+print('signalList2', signalList2)
+rawValue = c_longlong(0)
+ret = can1.getCanSignalRawValue('Audio_Source_Status', 'ASSAudSrcChType', rawValue)
+print('getCanSignalRawValue', ret)
+print('rawValue', rawValue)
 print(can1.close())
+
+ret = can1.changeCanSignalRawValue('Audio_Source_Status', 'ASSAudSrcChType', 5)
+print('changeCanSignalRawValue', ret)
+phyValue = c_double(0)
+ret = can1.getCanSignalPhyValue('Audio_Source_Status', 'ASSAudSrcChType', phyValue)
+print('getCanSignalPhyValue', ret)
+print('phyValue', phyValue)
+print(can1.close())
+
 print(can2.close())
 print(WizbusGlobal.LibExit())
