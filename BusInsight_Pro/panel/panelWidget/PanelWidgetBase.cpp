@@ -26,9 +26,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     //------------------------------------------------
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
-    //    auto font=this->font();
-    //    font.setPixelSize(40);
-    //    this->setFont(font);
+    m_textFont=this->font();
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -215,6 +213,12 @@ void PanelWidgetBase::setModuleName(const QString &moduleName)
 void PanelWidgetBase::setText(const QString &text)
 {
     m_text=text;
+}
+
+void PanelWidgetBase::setTextFont(const QFont &font)
+{
+    m_textFont=font;
+    sabug<<"m_textFont.pointSize():"<<m_textFont.pointSize();
 }
 
 void PanelWidgetBase::setEnterBorderWidth(int enterBorderWidth)
@@ -720,6 +724,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
+    editor->editFont("TextFont",tr("Text Font"),m_textFont);
 
     //signal
     if(m_signalType != signalType::signalGroup)

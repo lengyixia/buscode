@@ -44,6 +44,12 @@ void ProgressBar::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void ProgressBar::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 
 void ProgressBar::setValuePos(int alignment)
 {

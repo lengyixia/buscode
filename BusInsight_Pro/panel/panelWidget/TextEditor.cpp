@@ -43,6 +43,12 @@ void TextEditor::setTextColor(const QColor &color)
     update();
 }
 
+void TextEditor::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void TextEditor::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
@@ -91,7 +97,7 @@ void TextEditor::setBackgroundColor(const QColor &backgroundColor)
     //ui->label->setStyleSheet("#"+getModuleName()+"{background-color:"+color2rgb(backgroundColor)+";}");
 }
 
-void TextEditor::setTextFont(QFont textFont)
+void TextEditor::setContentTextFont(QFont textFont)
 {
     ui->textEdit->setFont(textFont);
     m_textFont = textFont;
@@ -104,7 +110,7 @@ void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Setting"));
     // editor->editColor(tr("Background Color"),m_backgroundColor);
     editor->editBool("WordWrap",tr("Word Wrap"),true,tr("Line Wrap"),tr("No Wrap"));
-    editor->editFont("TextFont",tr("Text Font"),ui->textEdit->font());
+    editor->editFont("ContentTextFont",tr("Content Text Font"),ui->textEdit->font());
     // editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
 }
 

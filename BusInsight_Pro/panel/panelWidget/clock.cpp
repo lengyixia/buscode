@@ -55,6 +55,12 @@ void Clock::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void Clock::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 Clock::~Clock()
 {
     delete ui;

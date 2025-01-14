@@ -579,6 +579,11 @@ void PanelPropertyEditorDialog::editColor(const QString &propName,
     }
 }
 
+//void PanelPropertyEditorDialog::editFont(const QString &propName, const QString &displayValue, const QFont &originalValue, const QString &colorName, bool displayOnly)
+//{
+
+//}
+
 void PanelPropertyEditorDialog::editEnum(const QString &propName,
                                          const QString &displayValue,
                                          const QString curValue,

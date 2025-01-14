@@ -31,6 +31,12 @@ void ImageItem::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void ImageItem::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 ImageItem::~ImageItem()
 {
     delete ui;

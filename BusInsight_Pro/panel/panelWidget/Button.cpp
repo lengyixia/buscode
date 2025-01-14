@@ -37,9 +37,12 @@ void Button::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
     ui->pushButton->setStyleSheet(tr("border:none;background-color:transparent;color:%1;").arg(color2rgb(color)));
-//    auto palette=ui->pushButton->palette();
-//    palette.setColor(QPalette::ButtonText,color);
-//    ui->pushButton->setPalette(palette);
+}
+
+void Button::setTextFont(const QFont &font)
+{
+    ui->pushButton->setFont(font);
+    PanelWidgetBase::setTextFont(font);
 }
 
 void Button::loadCfg(const PAttriArray &attri)
@@ -76,11 +79,6 @@ void Button::setRunningMode(bool mode)
     m_isRunningMode=mode;
 }
 
-void Button::setFont(const QFont &font)
-{
-    ui->pushButton->setFont(font);
-}
-
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
     auto qss=tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba"));
@@ -92,7 +90,7 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    editor->editFont("Font",tr("Font"),ui->pushButton->font());
+    //editor->editFont("Font",tr("Font"),ui->pushButton->font());
     editor->editColor("BackgroundColor",tr("Background Color"),m_buttonBackgroundColor);
     if(m_sig.type==signalType::signalDiscrete)
     {

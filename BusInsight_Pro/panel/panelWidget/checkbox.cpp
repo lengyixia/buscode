@@ -33,6 +33,12 @@ void CheckBox::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void CheckBox::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void CheckBox::setcheckedValue(const int &checkedValue)
 {
     m_checkedValue=checkedValue;
