@@ -96,14 +96,14 @@ class WizbusCAN(WizbusChannel):
         data.extend(buffer[:readDataLen.value])
         return RESULT(resp)
     
-    def loadLdfFile(self, ldfPath: str):
+    def loadDbcFile(self, ldfPath: str):
         nm = bytes(self.channelName, 'utf-8')
         filePath = bytes(ldfPath, 'utf-8')
         ret = self.dll.wbLoadLdfFile(c_char_p(nm), c_char_p(filePath))
 
         return RESULT(ret)
     
-    def unLoadLdfFile(self):
+    def unloadDbcFile(self):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbUnloadLdfFile(c_char_p(nm))
 
