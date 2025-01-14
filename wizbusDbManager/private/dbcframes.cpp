@@ -50,7 +50,7 @@ int DbcFrames::calSignalRawValue(const QString frameName, const QString sigName,
         return NAME_NOT_FOUND_IN_DATABASE;
     if(len<frm->size)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    if(frm->m_signals.contains(sigName))
+    if(!frm->m_signals.contains(sigName))
             return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
     ret=sig.decode(data);
@@ -64,7 +64,7 @@ int DbcFrames::calSignalPhyValue(const QString frameName, const QString sigName,
         return NAME_NOT_FOUND_IN_DATABASE;
     if(len<frm->size)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    if(frm->m_signals.contains(sigName))
+    if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
     ret=sig.decodePhy(data);
@@ -76,7 +76,7 @@ int DbcFrames::getSignalRawValue(const QString frameName, const QString sigName,
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(frm->m_signals.contains(sigName))
+    if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
     ret=sig.m_rawValue;
@@ -88,7 +88,7 @@ int DbcFrames::getSignalPhyValue(const QString frameName, const QString sigName,
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(frm->m_signals.contains(sigName))
+    if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
     ret=sig.rawToPhysicalValue(sig.m_rawValue);
@@ -117,7 +117,7 @@ int DbcFrames::setSigRawValue(const QString frameName, const QString sigName, ui
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(frm->m_signals.contains(sigName))
+    if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
     sig.m_rawValue= value;
@@ -129,7 +129,7 @@ int DbcFrames::setSigPhyValue(const QString frameName, const QString sigName, do
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(frm->m_signals.contains(sigName))
+    if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
     sig.setPhyValue(value);
