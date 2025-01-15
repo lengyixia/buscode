@@ -256,7 +256,6 @@ void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
         // 新添加的控件当前行不足以容纳
         if(total + panelControl->m_OccupiedColumn > this->m_MaxColumn)
         {
-            this->m_FrontFreeSpace.replace(this->m_CurrentRow, this->m_MaxColumn - total);
             this->m_CurrentRow++;
             this->m_CurrentColumn = 0;
             QList<PanelWidgetBase*> panelList;
@@ -265,7 +264,7 @@ void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
         }
         else
         {
-            this->m_FrontFreeSpace.replace(this->m_CurrentRow, this->m_MaxColumn - total);
+            this->m_FrontFreeSpace.replace(this->m_CurrentRow, this->m_MaxColumn - total - panelControl->m_OccupiedColumn);
         }
         this->m_GridContains[m_CurrentRow].append(panelControl);
         this->p_CenterWidgetLayout->addWidget(panelControl, m_CurrentRow, m_CurrentColumn, 1, this->m_OccupiedColumn);
@@ -314,14 +313,6 @@ void PanelWidgetBase::deleteGridContain(PanelWidgetBase *panelControl)
     // 删除后当前行没有控件，就从当前行开始直至最后重新排列
     if(this->m_GridContains[index].size() == 1)
     {
-        for(int row = index + 1; row < this->m_GridContains.size(); row++)
-        {
-            for(int column = 0; column < this->m_GridContains[index].size(); column++)
-            {
-                this->p_CenterWidgetLayout->removeWidget(this->m_GridContains[row][column]);
-                this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row - 1, column, 1, this->m_OccupiedColumn);
-            }
-        }
         this->m_GridContains.removeAt(index);
         this->m_FrontFreeSpace.removeAt(index);
         this->m_CurrentRow--;
@@ -329,14 +320,13 @@ void PanelWidgetBase::deleteGridContain(PanelWidgetBase *panelControl)
     else
     {
         int total = 0;
-        int tcolumn = 0;
+        int tColumn = 0;
         for(int column = 0; column < this->m_GridContains[index].size(); column++)
         {
-            this->p_CenterWidgetLayout->removeWidget(this->m_GridContains[index][column]);
             if(this->m_GridContains[index][column] != panelControl)
             {
                 total += this->m_GridContains[index][column]->m_OccupiedColumn;
-                this->p_CenterWidgetLayout->addWidget(this->m_GridContains[index][column], index, tcolumn++, 1, this->m_OccupiedColumn);
+                tColumn++;
             }
         }
         if(index == this->m_CurrentRow)
@@ -345,6 +335,25 @@ void PanelWidgetBase::deleteGridContain(PanelWidgetBase *panelControl)
         }
         this->m_GridContains[index].removeOne(panelControl);
         this->m_FrontFreeSpace.replace(index, this->m_MaxColumn - total);
+        this->m_CurrentColumn = tColumn;
+    }
+
+    this->clearGridLayout();
+    for(int row = 0; row < this->m_GridContains.size(); row++)
+    {
+        for(int column = 0; column < this->m_GridContains[row].size(); column++)
+        {
+            this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row, column, 1, this->m_GridContains[row][column]->m_OccupiedColumn);
+        }
+    }
+}
+
+void PanelWidgetBase::clearGridLayout()
+{
+    QLayoutItem *child;
+    while ((child = this->p_CenterWidgetLayout->takeAt(0))!= nullptr) {
+        // 从布局中移除并删除布局项关联的控件
+        this->p_CenterWidgetLayout->removeItem(child);
     }
 }
 
@@ -669,24 +678,6 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
-        QList<PanelWidgetBase*> overlappingControls;
-        getAllOverlappingControls(overlappingControls);
-        bool isHasControlGb = false;
-
-        if(overlappingControls.size() > 1)
-        {
-            for(auto overlappingControl:overlappingControls)
-            {
-                if(overlappingControl->getItemType() == ItemType::ControlGroupBox)
-                {
-                    isHasControlGb = true;
-                }
-            }
-        }
-        if(isHasControlGb)
-        {
-
-        }
         move(mapToParent(pos)-lastPos);
         this->show();
         //防止按钮移出父窗口

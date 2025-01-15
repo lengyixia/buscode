@@ -151,6 +151,7 @@ protected:
     void addGridContain(PanelWidgetBase *panelControl);
     void refreshGridContain(PanelWidgetBase *panelControl);
     void deleteGridContain(PanelWidgetBase *panelControl);
+    void clearGridLayout();
     PanelWidgetBase* getBelongingGb();
     void setBelongingGb(PanelWidgetBase* belongingGb);
     QGridLayout* p_CenterWidgetLayout = nullptr;
