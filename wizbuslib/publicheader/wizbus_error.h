@@ -42,4 +42,7 @@
 #define DATABASE_ALREADY_LOADED                -128             //端口已经加载数据库
 #define SIGNAL_NAME_NOT_FOUND   -129             //信号名没找到
 
+//LIN  Schedule
+#define SCHEDULE_NOT_FOUND       -201
+
 #endif // WIZBUS_ERROR_H

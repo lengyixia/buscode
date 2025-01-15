@@ -794,7 +794,8 @@ int wbLinMasterSendFrame(const char *chnName, const char *frameName, wb_uint8_t 
     int ret=func(chnName,frameName,id,data);
     if(ret==SUCCESS)
     {
-        data.push_back(userchecnsum);
+        if(!autoCheckSum)
+            data.push_back(userchecnsum);
         ret=wbLinMasterSendHeadWithData(chnName,id.linId.linId,data.data(),data.size(),autoCheckSum);
     }
     return ret;
@@ -812,7 +813,8 @@ int wbLinSlaveSetFrame(const char *chnName, const char *frameName, wb_uint8_t au
     int ret=func(chnName,frameName,id,data);
     if(ret==SUCCESS)
     {
-        data.push_back(userchecnsum);
+        if(!autoCheckSum)
+            data.push_back(userchecnsum);
         ret=wbSetLinSlaveData(chnName,id.linId.linId,data.data(),data.size(),autoCheckSum,false);
         if(ret==SUCCESS)
         {
