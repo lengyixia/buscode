@@ -1613,3 +1613,11 @@ int MakeLinMsgByName(const char *chnName, const char *frameName, wizbus::Message
         return DATABASE_NOT_LOADED;
     return  ChnLdfMap[name]->generateData(frameName,id.canId,data);
 }
+
+int CalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
+}

@@ -294,6 +294,7 @@ class WizbusLIN(WizbusChannel):
         msgnm = (c_char * 200)()
         ret = self.dll.wbRecvLinMsgExt(c_char_p(nm), byref(flag), byref(id), cast(rxdata, c_char_p), byref(length), byref(checkSum), byref(timestamp), byref(errorcode), 
                                        cast(msgnm, c_char_p), maxWaitTime)
+        print('msgnm', bytes(msgnm))
         if(ret == RESULT.SUCCESS.value):
             data.extend(rxdata[: length.value])
             msgName.extend(bytes(msgnm).rstrip(b'\x00'))

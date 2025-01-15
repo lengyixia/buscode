@@ -84,6 +84,12 @@ extern "C" {
                               const char *frameName,
                               const char *signalName,
                               double* phyValue);
+    int  WB_WIZBUSDATABASE_EXPORT CalcFrSignalPhyValueFromRaw(const char* chnName,
+                                                              const char *frameName,
+                                                              const char *signalName,
+                                                              const uint8_t *rawData,
+                                                              const uint16_t rawDataLen,
+                                                              double* phyValue);
 
     int WB_WIZBUSDATABASE_EXPORT GetAllFrFrameNames(const char* chnName,
                              char msgsName[][120],

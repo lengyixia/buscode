@@ -20,8 +20,8 @@ public:
      std::function<void (int, wizbus::MessageID &, std::string &)> getCalcIdFunc();
      QMap<QString, ASAM::FIBEX::FBFrame*> FBFramesInfoMap;
      QMap<QString, FramesInNode> FBFrmsInNodeMap;   //node name; FramesInNode
-     uint64_t calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data);
-     double calSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data);
+     int calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data,uint16_t dataLen,uint64_t& ret);
+     int calSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data,uint16_t dataLen,double& ret);
      ASAM::FIBEX::File *getFibex()const;
      void setFibex(ASAM::FIBEX::File * file);
      int  mkSendFrameCmd(const QString& frameName,int index,wb_uint8_t option,std::vector<wbByteArray>& cmdList);

@@ -34,7 +34,8 @@ public:
     UserManager();
     ~UserManager();
     void init();
-
+    typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
+    ProPortl getOpendPort(const std::string& portName);
     int sendMessage(const std::string& port, WizbusProtocol_T p, TxDataMessage* message, bool isDiagnose,uint32_t diagnoseWaitTime=1000);//向某个端口发送数据
     int readMessage(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint16_t* realread, int maxtime);
     int readMessage(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, wb_uint16_t* realread, int maxtime);
@@ -127,7 +128,7 @@ private:
     //接收到的所有消息列表
     mutable std::shared_mutex portMutex;
     typedef std::shared_ptr<PortBasic> ShPortBasic;
-    typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
+
     std::unordered_map<std::string,ProPortl> userPortMap;
     std::unordered_map<PortBasic*,ShPortBasic> RecvHandleMap;
     std::shared_mutex DIInputMutex;
@@ -170,6 +171,7 @@ private:
     std::map<string,IdCalcFunc> IdCalFuncMap;
 
 };
+using OpenedPort=UserManager::ProPortl;
 extern std::shared_ptr<UserManager> Usermanager;
 }
 
