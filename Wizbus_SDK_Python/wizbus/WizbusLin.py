@@ -284,7 +284,21 @@ class WizbusLIN(WizbusChannel):
                 signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
 
         return RESULT(ret)
+    
+    def recvLinMsgExt(self, flag: c_uint8, id: c_uint8, data: bytearray, checkSum: c_uint8, timestamp: c_uint64, errorcode: c_uint16, msgName: bytearray, maxWaitTime: int):
+        data.clear()
+        msgName.clear()
+        nm = bytes(self.channelName, 'utf-8')
+        rxdata = (c_char * 255)()
+        length = c_uint16(255)
+        msgnm = (c_char * 200)()
+        ret = self.dll.wbRecvLinMsgExt(c_char_p(nm), byref(flag), byref(id), cast(rxdata, c_char_p), byref(length), byref(checkSum), byref(timestamp), byref(errorcode), 
+                                       cast(msgnm, c_char_p), maxWaitTime)
+        if(ret == RESULT.SUCCESS.value):
+            data.extend(rxdata[: length.value])
+            msgName.extend(bytes(msgnm).rstrip(b'\x00'))
 
+        return RESULT(ret)
 
 
 

@@ -114,11 +114,11 @@ class WizbusCAN(WizbusChannel):
     def getDbcEcuList(self, ecuNameList: List):
         nm = bytes(self.channelName, 'utf-8')
         length = 2048
-        ecuNames = b'0' * length
+        ecuNames = b'\x00' * length
         ret = self.dll.wbGetDbcEcuList(c_char_p(nm), c_char_p(ecuNames), length)
         if ret == RESULT.SUCCESS.value:
             try:
-                decoded_ecuNames = ecuNames.decode('utf-8').rstrip(r'0').rstrip('\x00')
+                decoded_ecuNames = ecuNames.rstrip(b'\x00').decode('utf-8')
             except UnicodeDecodeError:
                 print("Error decoding decoded_ecuNames as UTF-8")
                 decoded_ecuNames = ""
@@ -192,12 +192,12 @@ class WizbusCAN(WizbusChannel):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         number = c_int(1024)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllCanFrameNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
             for i in range(number.value):
-                frameNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
 
         return RESULT(ret)
     
@@ -207,13 +207,13 @@ class WizbusCAN(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
         number = c_int(4096)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllCanFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number))
 
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
             for i in range(number.value):
-                frameNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
 
         return RESULT(ret)
     
@@ -222,13 +222,13 @@ class WizbusCAN(WizbusChannel):
         signalNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         number = c_int(20000)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllCanSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
         print('number', number.value)
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
-                signalNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
 
         return RESULT(ret)
     
@@ -238,12 +238,26 @@ class WizbusCAN(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         fm = bytes(frameName, 'utf-8')
         number = c_int(512)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetCanSignalsInFrame(c_char_p(nm), c_char_p(fm), c_char_p(doubleArr), byref(number))
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
-                signalNames.append(doubleArr[i * 120: (i + 1) * 120].decode('utf-8').rstrip(r'0').rstrip('\x00'))
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+        return RESULT(ret)
+    
+    def recvCanMsgExt(self, flag: c_uint8, id: c_uint32, data: bytearray, timeinfo: c_uint64, errCode: c_uint16, 
+                      msgName: bytearray, maxWaitTime: c_uint32):
+        nm = bytes(self.channelName, 'utf-8')
+        rxdata = (c_char * 255)()
+        length = c_uint16(255)
+        msgnm = (c_char * 200)()
+        ret = self.dll.wbRecvCanMsgExt(c_char_p(nm), byref(flag), byref(id), cast(rxdata, c_char_p), byref(length), byref(timeinfo), byref(errCode), cast(msgnm, c_char_p), maxWaitTime)
+        
+        if(ret == RESULT.SUCCESS.value):
+            data.extend(rxdata[: length.value])
+            msgName.extend(bytes(msgnm).rstrip(b'\x00'))
 
         return RESULT(ret)
 
