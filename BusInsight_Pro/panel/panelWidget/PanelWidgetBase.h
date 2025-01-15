@@ -149,14 +149,22 @@ protected:
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
     void addGridContain(PanelWidgetBase *panelControl);
+    void refreshGridContain(PanelWidgetBase *panelControl);
+    void deleteGridContain(PanelWidgetBase *panelControl);
+    PanelWidgetBase* getBelongingGb();
+    void setBelongingGb(PanelWidgetBase* belongingGb);
     QGridLayout* p_CenterWidgetLayout = nullptr;
     QWidget* p_CenterWidget = nullptr;
-    PanelView* p_BelongPanelView;
+    PanelView* p_BelongPanelView = nullptr;
+    PanelWidgetBase* p_BelongingGb = nullptr;
 
     QList<QList<PanelWidgetBase*>> m_GridContains;
     int m_MaxColumn = 3;
     int m_CurrentRow = 0;
     int m_CurrentColumn = 0;
+    // 默认占一列
+    int m_OccupiedColumn = 1;
+    QList<int> m_FrontFreeSpace;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
