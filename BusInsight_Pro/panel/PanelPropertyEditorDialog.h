@@ -46,6 +46,11 @@ public:
                    const QColor originalValue,
                    const QString &colorName="",
                    bool displayOnly=false);
+//    void editFont(const QString &propName,
+//                   const QString &displayValue,
+//                   const QFont &originalValue,
+//                   const QString &colorName="",
+//                   bool displayOnly=false);
     void editEnum(const QString &propName,
                   const QString &displayValue,
                   const QString curValue,
@@ -75,7 +80,7 @@ public:
                    const QStringList &map,
                    const QString &value);//checkbox专属
     void insertSplitLine(const QString &lineName);
-    void editFont(const QString &propName,const QString &displayValue,const QFont originalValue);
+    void editFont(const QString &propName,const QString &displayValue,const QFont &originalValue);
 
     void clearContent();
     void closeEvent(QCloseEvent *event) override;

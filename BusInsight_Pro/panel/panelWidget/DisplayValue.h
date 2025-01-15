@@ -12,7 +12,7 @@ class DisplayValue : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor)
     Q_PROPERTY(QColor UnitColor WRITE setUnitColor)
-    Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
+    //Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
     Q_PROPERTY(QFont UnitFont WRITE setUnitFont)
     Q_PROPERTY(int TextAlign READ getTextAlign WRITE setTextAlign)
     Q_PROPERTY(int RotationAngle READ getRotationAngle WRITE setRotationAngle)
@@ -36,7 +36,7 @@ public slots:
     void setBackgroundColor(QColor backgroundColor);
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-    void setTextFont(const QFont &textFont);
+    void setTextFont(const QFont &textFont) override;
     void setTextAlign(const int &textAlign);
     void setRotationAngle(const int &rotationAngle);
 

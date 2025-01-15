@@ -46,6 +46,7 @@ public:
     void setCustomAudioRole(const QString &role);
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    void setTextFont(const QFont &font) override;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     const signalInfo& getPlaySignal()const{return m_playSig;};

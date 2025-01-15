@@ -26,6 +26,7 @@ public:
     explicit Clock(QWidget *parent = nullptr);
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    void setTextFont(const QFont &font) override;
     ~Clock();
 
     /// @date: 2024.08.23 change by jyq

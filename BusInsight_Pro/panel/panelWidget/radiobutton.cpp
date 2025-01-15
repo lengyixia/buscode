@@ -60,6 +60,12 @@ void RadioButton::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void RadioButton::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 
 void RadioButton::loadCfg(const PAttriArray &attri)
 {

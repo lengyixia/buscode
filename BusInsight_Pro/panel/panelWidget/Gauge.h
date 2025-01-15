@@ -106,6 +106,7 @@ private:
     QColor titleColor;              //标题颜色
 
     QString title="";                  //仪表盘标题
+    QFont m_titleFont;
 
     bool showOverlay;               //显示遮罩层
     QColor overlayColor;            //遮罩层颜色
@@ -208,6 +209,7 @@ public Q_SLOTS:
     void setTextColor(const QColor &textColor);
     //设置标题颜色
     void setTitleColor(const QColor &titleColor);
+    void setTitleFont(const QFont &titleFont);
 
     //设置标题
     void setTitle(const QString &title);

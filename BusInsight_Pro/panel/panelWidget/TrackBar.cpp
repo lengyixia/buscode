@@ -44,6 +44,12 @@ void TrackBar::setTextColor(const QColor &color)
     ui->doubleSpinBox->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
+void TrackBar::setTextFont(const QFont &font)
+{
+    ui->label_text->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void TrackBar::setOrientation(int orientation)
 {
     if(m_orientation==orientation)

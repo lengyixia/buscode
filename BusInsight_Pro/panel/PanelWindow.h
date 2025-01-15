@@ -86,7 +86,6 @@ private slots:
     /// @date: 2024.08.23 change by jyq
     /// @brief:是否显示penel中消息界面类
     void on_actiontest_triggered();
-
     void onTabCustomContextMenuRequested(const QPoint &pos);
     void on_tabWidget_main_currentChanged(int index);
     void on_action_designerMode_toggled(bool arg1);

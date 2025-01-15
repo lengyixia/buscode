@@ -51,6 +51,12 @@ QFont DoubleSpinBox::getTextFont() const
     return ui->label->font();
 }
 
+void DoubleSpinBox::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void DoubleSpinBox::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);

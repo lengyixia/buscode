@@ -46,9 +46,14 @@ void Thermometer::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void Thermometer::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void Thermometer::initForm()
 {
-
     ui->widget->setTickPosition(RulerTemp::TickPosition_Right);
     ui->widget->setBarPosition(RulerTemp::BarPosition_Left);
     ui->widget->setAnimation(true);
