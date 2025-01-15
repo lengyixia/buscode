@@ -139,7 +139,7 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
     ui->msgTableView->verticalHeader()->setMinimumSectionSize(16);
     ui->msgTableView->verticalHeader()->setMinimumWidth(25);
 
-    ui->msgTableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    ui->msgTableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> msgTableWidths = {

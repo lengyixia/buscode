@@ -19,7 +19,7 @@ int LinMsgModel::rowCount(const QModelIndex &) const
 
 int LinMsgModel::columnCount(const QModelIndex &) const
 {
-    return 16;
+    return 18;
 }
 
 QVariant LinMsgModel::data(const QModelIndex &index, int role) const
@@ -45,74 +45,82 @@ QVariant LinMsgModel::data(const QModelIndex &index, int role) const
     const LinMsgColumn enumCol = LinMsgColumn(curCol);
     switch(role)
     {
-        case Qt::TextAlignmentRole:
+    case Qt::TextAlignmentRole:
+    {
+        return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
+    }
+    case Qt::DisplayRole:
+    {
+        switch (enumCol)
         {
-            return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
-        }
-        case Qt::DisplayRole:
+        case LinMsgColumn::Name:
         {
-            switch (enumCol)
-            {
-                case LinMsgColumn::Name:
-                {
-                    quint8 id = linMsg->getId();
-                    auto message = AppSingleton<DataBaseManager>::instance().getLdfFrame(linMsg->getChnName(),id);
-                    if(message) return message->name();
-                    return Utils::Base::formatHexNum(id);
-                }
-                case LinMsgColumn::Id:
-                {
-                    return Utils::Base::formatHexNum(linMsg->getId());
-                }
-                case LinMsgColumn::Channel:
-                {
-                    return linMsg->getChnName();
-                }
-                case LinMsgColumn::DataLen:
-                {
-                    return linMsg->getMessageLen();
-                }
-                case LinMsgColumn::Delay:
-                {
-                    return linMsg->getDelay();
-                }
-                case LinMsgColumn::Times:
-                {
-                    return linMsg->getTimes();
-                }
-                case LinMsgColumn::Bit0:
-                case LinMsgColumn::Bit1:
-                case LinMsgColumn::Bit2:
-                case LinMsgColumn::Bit3:
-                case LinMsgColumn::Bit4:
-                case LinMsgColumn::Bit5:
-                case LinMsgColumn::Bit6:
-                case LinMsgColumn::Bit7:
-                {
-                    int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
-                    if(linMsg->getMessageLen() > idx) return Utils::Base::formatHexNumber(linMsg->getBitData(idx)&0xFF);
-                    return QVariant();
-                }
-                case LinMsgColumn::Comment:
-                    return linMsg->getComment();
-                default:
-                {
-                    break;
-                }
-            }
-            break;
+            quint8 id = linMsg->getId();
+            auto message = AppSingleton<DataBaseManager>::instance().getLdfFrame(linMsg->getChnName(),id);
+            if(message) return message->name();
+            return Utils::Base::formatHexNum(id);
         }
-        case Qt::CheckStateRole:
+        case LinMsgColumn::Id:
         {
-            if(enumCol == LinMsgColumn::Enable)
-            {
-                return linMsg->isEnable() ? Qt::Checked : Qt::Unchecked;
-            }
+            return Utils::Base::formatHexNum(linMsg->getId());
         }
+        case LinMsgColumn::Channel:
+        {
+            return linMsg->getChnName();
+        }
+        case LinMsgColumn::DataLen:
+        {
+            return linMsg->getMessageLen();
+        }
+        case LinMsgColumn::Delay:
+        {
+            return linMsg->getDelay();
+        }
+        case LinMsgColumn::Times:
+        {
+            return linMsg->getTimes();
+        }
+        case LinMsgColumn::Bit0:
+        case LinMsgColumn::Bit1:
+        case LinMsgColumn::Bit2:
+        case LinMsgColumn::Bit3:
+        case LinMsgColumn::Bit4:
+        case LinMsgColumn::Bit5:
+        case LinMsgColumn::Bit6:
+        case LinMsgColumn::Bit7:
+        {
+            int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
+            if(linMsg->getMessageLen() > idx) return Utils::Base::formatHexNumber(linMsg->getBitData(idx)&0xFF);
+            return QVariant();
+        }
+        case LinMsgColumn::Checksum:
+        {
+            return Utils::Base::formatHexNumber(linMsg->getChecksumData()&0xFF);
+        }
+        case LinMsgColumn::Comment:
+            return linMsg->getComment();
         default:
         {
             break;
         }
+        }
+        break;
+    }
+    case Qt::CheckStateRole:
+    {
+        if(enumCol == LinMsgColumn::Enable)
+        {
+            return linMsg->isEnable() ? Qt::Checked : Qt::Unchecked;
+        }
+        if(enumCol == LinMsgColumn::UseUserChecksum)
+        {
+            return linMsg->isUseUserChecksum() ? Qt::Checked : Qt::Unchecked;
+        }
+    }
+    default:
+    {
+        break;
+    }
     }
     return QVariant();
 }
@@ -133,15 +141,30 @@ Qt::ItemFlags LinMsgModel::flags(const QModelIndex &index) const
 
     switch (LinMsgColumn(curCol))
     {
-        case LinMsgColumn::Name:
-            flags &= (~Qt::ItemIsEditable);
-            break;
-        case LinMsgColumn::Enable:
-            flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
-            break;
-        default:
+    case LinMsgColumn::Name:
+        flags &= (~Qt::ItemIsEditable);
+        break;
+    case LinMsgColumn::Enable:
+        flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+        break;
+    case LinMsgColumn::UseUserChecksum:
+        flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+        break;
+    case LinMsgColumn::Checksum:
+    {
+        if(m_linPeriodicMsgs[index.row()]->isUseUserChecksum())
+        {
             flags |= (Qt::ItemIsEnabled | Qt::ItemIsEditable);
-            break;
+        }
+        else
+        {
+            flags &= (~Qt::ItemIsEditable);
+        }
+        break;
+    }
+    default:
+        flags |= (Qt::ItemIsEnabled | Qt::ItemIsEditable);
+        break;
     }
     return flags;
 }
@@ -158,82 +181,96 @@ bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
     const LinMsgColumn enumCol = LinMsgColumn(curCol);
     switch (role)
     {
-        case Qt::EditRole:
+    case Qt::EditRole:
+    {
+        switch (enumCol)
         {
-            switch (enumCol)
-            {
-                case LinMsgColumn::Id:
-                {
-                    quint8 id = (quint8)value.toString().toInt(nullptr,16);
-                    linMsg->setId(id);
-                    emit dataChanged(index,index);
-                    return true;
-                }
-                case LinMsgColumn::Channel:
-                {
-                    linMsg->setChnName(value.toString());
-                    emit dataChanged(index,index);
-                    return true;
-                }
-                case LinMsgColumn::DataLen:
-                {
-                    linMsg->setMessageLen(value.toInt());
-                    emit dataChanged(index,index);
-                    return true;
-                }
-                case LinMsgColumn::Delay:
-                {
-                    linMsg->setDelay(value.toInt());
-                    emit dataChanged(index,index);
-                    return true;
-                }
-                case LinMsgColumn::Times:
-                {
-                    linMsg->setTimes(value.toInt());
-                    emit dataChanged(index,index);
-                    return true;
-                }
-                case LinMsgColumn::Bit0:
-                case LinMsgColumn::Bit1:
-                case LinMsgColumn::Bit2:
-                case LinMsgColumn::Bit3:
-                case LinMsgColumn::Bit4:
-                case LinMsgColumn::Bit5:
-                case LinMsgColumn::Bit6:
-                case LinMsgColumn::Bit7:
-                {
-                    int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
-                    linMsg->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));
-                    emit dataChanged(index,index);
-                    return true;
-                }
-                case LinMsgColumn::Comment:
-                {
-                    linMsg->setComment(value.toString());
-                    emit dataChanged(index, index);
-                    return true;
-                }
-                default:
-                {
-                    break;
-                }
-            }
-            break;
+        case LinMsgColumn::Id:
+        {
+            quint8 id = (quint8)value.toString().toInt(nullptr,16);
+            linMsg->setId(id);
+            emit dataChanged(index,index);
+            return true;
         }
-        case Qt::CheckStateRole:
+        case LinMsgColumn::Channel:
         {
-            if(enumCol == LinMsgColumn::Enable)
-            {
-                bool enable = (value.toInt()==Qt::Checked);
-                linMsg->setEnable(enable);
-                emit dataChanged(index,index);
-                return true;
-            }
+            linMsg->setChnName(value.toString());
+            emit dataChanged(index,index);
+            return true;
+        }
+        case LinMsgColumn::DataLen:
+        {
+            linMsg->setMessageLen(value.toInt());
+            emit dataChanged(index,index);
+            return true;
+        }
+        case LinMsgColumn::Delay:
+        {
+            linMsg->setDelay(value.toInt());
+            emit dataChanged(index,index);
+            return true;
+        }
+        case LinMsgColumn::Times:
+        {
+            linMsg->setTimes(value.toInt());
+            emit dataChanged(index,index);
+            return true;
+        }
+        case LinMsgColumn::Bit0:
+        case LinMsgColumn::Bit1:
+        case LinMsgColumn::Bit2:
+        case LinMsgColumn::Bit3:
+        case LinMsgColumn::Bit4:
+        case LinMsgColumn::Bit5:
+        case LinMsgColumn::Bit6:
+        case LinMsgColumn::Bit7:
+        {
+            int idx = curCol - static_cast<int>(LinMsgColumn::Bit0);
+            linMsg->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));
+            emit dataChanged(index,index);
+            return true;
+        }
+        case LinMsgColumn::Checksum:
+        {
+            linMsg->setChecksumData((quint8)value.toString().toInt(nullptr,16));
+            emit dataChanged(index,index);
+            return true;
+        }
+        case LinMsgColumn::Comment:
+        {
+            linMsg->setComment(value.toString());
+            emit dataChanged(index, index);
+            return true;
         }
         default:
         {
             break;
         }
+        }
+        break;
+    }
+    case Qt::CheckStateRole:
+    {
+        if(enumCol == LinMsgColumn::Enable)
+        {
+            bool enable = (value.toInt()==Qt::Checked);
+            linMsg->setEnable(enable);
+            emit dataChanged(index,index);
+            return true;
+        }
+        if(enumCol == LinMsgColumn::UseUserChecksum)
+        {
+            bool enable = (value.toInt()==Qt::Checked);
+            linMsg->setUseUserChecksum(enable);
+
+            emit dataChanged(index,index);
+            return true;
+        }
+    }
+    default:
+    {
+        break;
+    }
     }
     return false;
 }
@@ -321,6 +358,15 @@ void LinMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     }
     headerModel.setItem(0,3,rootItem);
 
-    rootItem = new QStandardItem(tr("Comment"));
+    rootItem = new QStandardItem(tr("Checksum"));
     headerModel.setItem(0,4,rootItem);
+    l.clear();
+    l.push_back(new QStandardItem(tr("User Checksum")));
+    rootItem->appendColumn(l);
+    l.clear();
+    l.push_back(new QStandardItem(tr("Checksum")));
+    rootItem->appendColumn(l);
+
+    rootItem = new QStandardItem(tr("Comment"));
+    headerModel.setItem(0,5,rootItem);
 }
