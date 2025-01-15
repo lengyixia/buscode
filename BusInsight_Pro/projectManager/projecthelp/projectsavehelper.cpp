@@ -24,6 +24,7 @@
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "panelsignalform.h"
+#include "PanelView.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -789,21 +790,26 @@ void ProjectSaveHelper::savePanelWindow()
     PModule module = ProjectManager::instance()->creatModule("PanelWindow",NoTypeModule);
     for(int i =0;i<m_panelList.size();++i)
     {
-        const QString pageName=m_panelList[i]->windowTitle();
-        PAttriArray pageArray = module->creatAttribudeArray(pageName);
+        auto designerName=m_panelList[i]->windowTitle();
+        PAttriArray panelDeisgnerAttri = module->creatAttribudeArray(designerName);//Panel Designer节点
+        panelDeisgnerAttri->setAttribute("isMultiWorkspace",true);
+        panelDeisgnerAttri->setAttribute("m_tabSeriaNumber",m_panelList[i]->getTabSeriaNumber());
 
-        saveWorkWindowGeometry(pageArray,m_panelList[i]);
-        //panel中所有模块
-        auto list = m_panelList[i]->getAllPanelItem();
-        if(list.isEmpty())
+        saveWorkWindowGeometry(panelDeisgnerAttri,m_panelList[i]);
+        //一个panel中所有view模块
+        auto viewInfoList = m_panelList[i]->getPanelViewInfoList();
+        if(viewInfoList.isEmpty())
             return;
-        std::sort(list.begin(),list.end(),PanelWidgetBase::zValueLessThan);
-        for(int j =0;j<list.size();++j)
+        for(auto const &viewInfo:viewInfoList)
         {
-            qDebug()<<list.at(j)->objectName()<<list.at(j)->zValue();
-            auto &&sig=list.at(j);
-            auto child=pageArray->addChild(sig->getModuleName());
-            sig->saveCfg(child);
+            auto viewAttri{panelDeisgnerAttri->addChild(viewInfo.m_viewName)};//PanelView节点
+            auto moduleList{viewInfo.mp_panelView->getAllModule()};
+            std::sort(moduleList.begin(),moduleList.end(),PanelWidgetBase::zValueLessThan);
+            for(auto const &module:moduleList)
+            {
+                auto moduleAttri=viewAttri->addChild(module->getModuleName());
+                module->saveCfg(moduleAttri);
+            }
         }
     }
 }

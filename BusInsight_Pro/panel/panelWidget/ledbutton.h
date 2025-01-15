@@ -159,6 +159,7 @@ public:
     ~LEDButton();
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    void setTextFont(const QFont &font) override;
 
     int gettLightShape() const
     {

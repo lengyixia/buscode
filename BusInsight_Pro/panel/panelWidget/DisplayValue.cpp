@@ -163,7 +163,7 @@ void DisplayValue::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("ModuleSetting"));
-    editor->editFont("TextFont",tr("Text Font"),getTextFont());
+    //editor->editFont("TextFont",tr("Text Font"),getTextFont());
     editor->editFont("UnitFont",tr("Unit Font"),ui->label_unit->font());
     editor->editColor("UnitColor",tr("Unit Color"),m_unitColor);
     editor->editEnum("TextAlign",tr("Text Align"),alignmap[ui->label->alignment()],QMap<QString,int>{{tr("Left"),(int)Qt::AlignLeft|Qt::AlignVCenter},{tr("Right"),(int)Qt::AlignRight|Qt::AlignVCenter},{tr("Horizontal Center"),(int)Qt::AlignCenter}});

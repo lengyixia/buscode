@@ -115,6 +115,7 @@ class WizbusLIN(WizbusChannel):
         data.extend(rxData[: length.value].rstrip(b'\x00'))
         return RESULT(resp)
     
+    #
     def loadLdfFile(self, ldfPath: str):
         nm = bytes(self.channelName, 'utf-8')
         filePath = bytes(ldfPath, 'utf-8')
@@ -122,16 +123,18 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def unLoadLdfFile(self):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbUnloadLdfFile(c_char_p(nm))
 
         return RESULT(ret)
     
+    #
     def getLdfEcuList(self, ecuNameList: list):
         nm = bytes(self.channelName, 'utf-8')
         length = 2048
-        ecuNames = b'0' * length
+        ecuNames = b'\x00' * length
         ret = self.dll.wbGetLdfEcuList(c_char_p(nm), c_char_p(ecuNames), length)
         if ret == RESULT.SUCCESS.value:
             try:
@@ -144,6 +147,7 @@ class WizbusLIN(WizbusChannel):
             
         return RESULT(ret)
     
+    #
     def changeLinSignalRawValue(self, frameName: str, signalName: str, rawValue: c_longlong):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -153,6 +157,7 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def changeLinSignalPhyValue(self, frameName: str, signalName: str, phyNalue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -162,6 +167,7 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
 
+    #
     def linMasterSendFrameId(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -170,6 +176,7 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def linMasterSendFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -179,6 +186,7 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def linSlaveSetFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -188,6 +196,7 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getLinSignalRawValue(self, frameName: str, signalName: str, rawValue: c_ulonglong):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -197,6 +206,7 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getLinSignalPhyValue(self, frameName: str, signalName: str, phyValue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -216,11 +226,12 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getAllLinFrameNames(self, frameNames: list):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         number = c_int(1024)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllLinFrameNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
         if ret == RESULT.SUCCESS.value:
             frameNames.clear()
@@ -229,12 +240,13 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getAllLinFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
         number = c_int(4096)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllLinFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number), c_uint8(getOutputFrame))
 
         if ret == RESULT.SUCCESS.value:
@@ -244,13 +256,13 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getAllLinSignalNames(self, signalNames: list):
         signalNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         number = c_int(20000)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllLinSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
-        print('number', number.value)
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
@@ -258,12 +270,13 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    #
     def getLinSignalsInFrame(self, frameName: str, signalNames: list):
         signalNames.clear()
         nm = bytes(self.channelName, 'utf-8')
         fm = bytes(frameName, 'utf-8')
         number = c_int(512)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetLinSignalsInFrame(c_char_p(nm), c_char_p(fm), c_char_p(doubleArr), byref(number))
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()

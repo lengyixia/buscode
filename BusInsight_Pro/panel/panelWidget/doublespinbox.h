@@ -28,6 +28,7 @@ public:
     QColor getTextColor() const;
     QColor getBackgroundColor() const;
     QFont getTextFont() const;
+    void setTextFont(const QFont &font) override;
 
     double getSingleStep() const
     {

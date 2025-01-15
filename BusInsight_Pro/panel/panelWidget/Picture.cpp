@@ -41,6 +41,12 @@ void Picture::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void Picture::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void Picture::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);

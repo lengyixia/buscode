@@ -21,6 +21,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
     Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
+    Q_PROPERTY(QFont TextFont WRITE setTextFont MEMBER m_textFont)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
@@ -73,6 +74,7 @@ public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
+    virtual void setTextFont(const QFont &font);
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
@@ -114,6 +116,7 @@ private:
     bool pressedRight{false};              //鼠标按下右侧
     bool pressedBottom{false};             //鼠标按下下侧
     bool m_isMousePress=false;
+
     QPoint m_mousePoint{0,0};//鼠标当前位置点
     int m_zValue{0};
     void setFrameWidth(int width);
@@ -132,6 +135,7 @@ protected:
     int m_leaveBorderWidth=0;
     QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
     QString m_mediaSignalName;
+    QFont m_textFont;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
@@ -155,5 +159,8 @@ signals:
 
     //clock组件使用的信号
     void StartSendData(bool);
+
+    // QWidget interface
+
 };
 

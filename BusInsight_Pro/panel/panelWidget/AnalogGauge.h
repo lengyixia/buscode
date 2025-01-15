@@ -20,6 +20,7 @@ public:
     QColor getIndicatorColor() const;
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    void setTextFont(const QFont &font) override;
     QColor getTextColor() const;
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray& attri) override;

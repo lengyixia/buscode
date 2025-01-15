@@ -55,14 +55,27 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     //绑定bscore
     connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);  //注册bscore python脚本
     connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc); //删除bscore 中的python脚本
+    QTimer::singleShot(5,this,[&](){
+        if(m_type == msgType::canMsg)
+        {
+            //初始化can收发消息类
+            m_configWidget->setGeometry(this->geometry());
+        }else if(m_type == msgType::FlexMsg)
+        {
+            //初始化flexray收发消息类
+            m_FlexconfigWidget->setGeometry(this->geometry());
+        }
+    });
 }
 
 PanelView::~PanelView()
 {
     if(m_type == msgType::canMsg)
         m_configWidget->panelDisbale();
-    else
+    else if(m_type == msgType::FlexMsg)
         m_FlexconfigWidget->panelDisbale();
+    else
+        sawarn<<tr("Wrong message type");
 }
 
 PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
@@ -134,16 +147,16 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         break;
     }
 
-        case (int)ItemType::Thermometer:
-        {
-            auto item=new Thermometer(this);
-            item->show();
-            m_lastNewItem = item;
-            m_lastNewItem->move(QCursor::pos());
-            initConnect(item);
-            return item;
-            break;
-        }
+    case (int)ItemType::Thermometer:
+    {
+        auto item=new Thermometer(this);
+        item->show();
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
+        return item;
+        break;
+    }
     case (int)ItemType::LCD:
     {
         auto item=new Lcd(this);
@@ -344,19 +357,20 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
 {
     if(m_lastNewItem!=nullptr)
     {
-       emit m_lastNewItem->sigRemoveItem(m_lastNewItem);
+        emit m_lastNewItem->sigRemoveItem(m_lastNewItem);
         m_lastNewItem->deleteLater();
     }
     event->accept();
     m_isDragEnter=false;
     m_lastNewItem->decreaseModuleCount(1);
-   // QDrag::cancel();
+    // QDrag::cancel();
     QWidget::dragLeaveEvent(event);
 }
 
 void PanelView::dropEvent(QDropEvent *event)
 {
     m_isDragEnter=false;
+    clearAlignmentLine();
     event->acceptProposedAction();
     event->ignore();
     QWidget::dropEvent(event);
@@ -371,13 +385,68 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     m_lastNewItem->move(event->pos());
     event->acceptProposedAction();
     update();
+    auto allModules{this->getAllModule()};
+    if(allModules.length()>1)
+    {
+        this->clearAlignmentLine();
+        for(auto module:allModules)
+        {
+            if(module==m_lastNewItem)
+            {
+                continue;
+            }
+            auto x{module->x()};
+            auto y{module->y()};
+            int newX{m_lastNewItem->x()};
+            int newY{m_lastNewItem->y()};
+            if(qAbs(x-newX)<10)
+            {
+                newX=x;
+                m_lastNewItem->move(newX,newY);
+                if(y>newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                }
+                else if(y<newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                }
+                else if(y==newY)
+                {
+                    int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
+                    int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
+                    this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                }
+            }
+            if(qAbs(y-newY)<10)
+            {
+                newY=y;
+                m_lastNewItem->move(newX,newY);
+                if(x>newX)
+                {
+                    this->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                }
+                else if(x<newX)
+                {
+                    this->addAlignmentLine(QPoint{x-15,y},QPoint{newX+m_lastNewItem->width()+15,newY});
+                }
+                else if(y==newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
+                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                }
+            }
+
+        }
+    }
     QWidget::dragMoveEvent(event);
 }
 
 void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QString &sigName, const QString &sigValue)
 {
     //信号修改
-//    if(!isRunning()) return;
+    //    if(!isRunning()) return;
 
     if(m_type == msgType::canMsg)
     {
@@ -420,15 +489,15 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
         if(!network) return;
         auto [sig, frame] = network->findSignalAndFrameByName(sigName);
-        if(!sig)
-             return;
+                if(!sig)
+                return;
 
-        //由于参数sigvalue是string类型，建议保留此处的转化
-        //当sigvalue是[value]+description时也可以进行处理
-        bool ok;
-        double value = sigValue.toDouble(&ok);
-        double rawValue = 0;
-        if(ok) //滑动条
+                //由于参数sigvalue是string类型，建议保留此处的转化
+                //当sigvalue是[value]+description时也可以进行处理
+                bool ok;
+                double value = sigValue.toDouble(&ok);
+                double rawValue = 0;
+                if(ok) //滑动条
         {
             rawValue = sig->physicalToRawValue(value);
         }
@@ -503,8 +572,8 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
                 return;
 
             const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
-            const ASAM::FIBEX::FBFrame* framePtr = frame;
-            if (!sig) {
+                    const ASAM::FIBEX::FBFrame* framePtr = frame;
+                    if (!sig) {
                 framePtr = network->getFrameByName(signalName);
                 if (!framePtr)
                     return;
@@ -667,6 +736,11 @@ void PanelView::startTimer(bool enable)
     }
 }
 
+void PanelView::setDesignerModeEnabled(const bool &designerMode)
+{
+    m_isDesignerMode=designerMode;
+}
+
 //penel收发数据可视化
 void PanelView::showDataSending(bool state)
 {
@@ -692,6 +766,23 @@ void PanelView::showDataSending(bool state)
         {
             item->show();
         }
+    }
+}
+
+bool PanelView::sendDataWidgetIsVisible()
+{
+    if(m_type == msgType::canMsg)
+    {
+        return m_configWidget->isVisible();
+    }
+    else if(m_type == msgType::FlexMsg)
+    {
+        return  m_FlexconfigWidget->isVisible();
+    }
+    else
+    {
+        sawarn<<"Wrong messge type.";
+        return true;
     }
 }
 
@@ -752,9 +843,10 @@ void PanelView::keyReleaseEvent(QKeyEvent *event)
 
 bool PanelView::eventFilter(QObject *obj, QEvent *event)
 {
-    if(!m_running)
+    if(!m_running&&!m_isDesignerMode)
     {
-        if (obj == this) {
+        if (obj == this)
+        {
             QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
 
             if (event->type() == QEvent::MouseButtonPress) {
@@ -830,13 +922,39 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
 
 void PanelView::paintEvent(QPaintEvent *event)
 {
+    QPainter painter(this);
+    QPen pen{QBrush{QColor{0, 128, 128}},1,Qt::DashLine};
+    painter.setPen(pen);
+
+    if(m_drawVerticalAlignmentLine)
+    {
+        painter.drawLine(m_verticalAlignmentLine.first,m_verticalAlignmentLine.second);
+    }
+    if(m_drawHorizontalAlignmentLine)
+    {
+        painter.drawLine(m_horizontalAlignmentLine.first,m_horizontalAlignmentLine.second);
+    }
     QWidget::paintEvent(event);
-    if (isSelecting || hasSelection) {
-        QPainter painter(this);
-        painter.setPen(Qt::DashLine);
+    if (isSelecting || hasSelection)
+    {
         painter.drawRect(dragRect);
     }
 }
+
+void PanelView::resizeEvent(QResizeEvent *event)
+{
+    if(m_type == msgType::canMsg)
+    {
+        //初始化can收发消息类
+        m_configWidget->setGeometry(this->geometry());
+    }else if(m_type == msgType::FlexMsg)
+    {
+        //初始化flexray收发消息类
+        m_FlexconfigWidget->setGeometry(this->geometry());
+    }
+    QWidget::resizeEvent(event);
+}
+
 
 //设置panel是使用can收发消息还是使用flexray收发消息
 void PanelView::setMsgtype(msgType type)
@@ -853,6 +971,7 @@ void PanelView::setMsgtype(msgType type)
     {
         //初始化flexray收发消息类
         m_FlexconfigWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,"FlexRay-1"),m_flexPeriodicMessages,false,this);
+        m_FlexconfigWidget->setGeometry(0,0,this->width()-5,this->height()-5);
         m_FlexconfigWidget->hide();
         m_FlexconfigWidget->hideSomeAction();
         m_FlexconfigWidget->panelDisbale();
@@ -887,6 +1006,28 @@ void PanelView::setModuleZValue(PanelWidgetBase *module)
         }
     }
     module->setZValue(maxZValue+1);
+}
+
+void PanelView::clearAlignmentLine()
+{
+    m_drawHorizontalAlignmentLine=false;
+    m_drawVerticalAlignmentLine=false;
+    this->update();
+}
+
+void PanelView::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
+{
+    if(startPoint.x()==endPoint.x())
+    {
+        m_verticalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_drawVerticalAlignmentLine=true;
+    }
+    else
+    {
+        m_horizontalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_drawHorizontalAlignmentLine=true;
+    }
+    this->update();
 }
 
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。
@@ -1014,19 +1155,19 @@ PanelView::Corner PanelView::detectResizeCorner(const QPoint &pos)
 {
     const int cornerSize = 10;
     if (dragRect.topLeft().x() - cornerSize <= pos.x() && pos.x() <= dragRect.topLeft().x() + cornerSize &&
-        dragRect.topLeft().y() - cornerSize <= pos.y() && pos.y() <= dragRect.topLeft().y() + cornerSize) {
+            dragRect.topLeft().y() - cornerSize <= pos.y() && pos.y() <= dragRect.topLeft().y() + cornerSize) {
         return TopLeft;
     }
     if (dragRect.topRight().x() - cornerSize <= pos.x() && pos.x() <= dragRect.topRight().x() + cornerSize &&
-        dragRect.topRight().y() - cornerSize <= pos.y() && pos.y() <= dragRect.topRight().y() + cornerSize) {
+            dragRect.topRight().y() - cornerSize <= pos.y() && pos.y() <= dragRect.topRight().y() + cornerSize) {
         return TopRight;
     }
     if (dragRect.bottomLeft().x() - cornerSize <= pos.x() && pos.x() <= dragRect.bottomLeft().x() + cornerSize &&
-        dragRect.bottomLeft().y() - cornerSize <= pos.y() && pos.y() <= dragRect.bottomLeft().y() + cornerSize) {
+            dragRect.bottomLeft().y() - cornerSize <= pos.y() && pos.y() <= dragRect.bottomLeft().y() + cornerSize) {
         return BottomLeft;
     }
     if (dragRect.bottomRight().x() - cornerSize <= pos.x() && pos.x() <= dragRect.bottomRight().x() + cornerSize &&
-        dragRect.bottomRight().y() - cornerSize <= pos.y() && pos.y() <= dragRect.bottomRight().y() + cornerSize) {
+            dragRect.bottomRight().y() - cornerSize <= pos.y() && pos.y() <= dragRect.bottomRight().y() + cornerSize) {
         return BottomRight;
     }
     return None;

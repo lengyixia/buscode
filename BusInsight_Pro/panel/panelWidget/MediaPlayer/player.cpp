@@ -357,6 +357,12 @@ void Player::setTextColor(const QColor &color)
     m_labelText.setPalette(palette);
 }
 
+void Player::setTextFont(const QFont &font)
+{
+    m_labelText.setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void Player::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);

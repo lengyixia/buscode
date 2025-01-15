@@ -11,7 +11,6 @@ class Button : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(int PressedValue READ getPressedValue WRITE setPressedValue)
     Q_PROPERTY(int ReleasedValue READ getReleasedValue WRITE setReleasedValue)
-    Q_PROPERTY(QFont Font WRITE setFont)
     Q_PROPERTY(QColor BackgroundColor WRITE setBackgroundColor)
 
 public:
@@ -19,7 +18,7 @@ public:
     ~Button();
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-
+    void setTextFont(const QFont &font) override;
     int getPressedValue() const
     {
         return m_pressedValue;
@@ -32,7 +31,6 @@ public:
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     virtual void setRunningMode(bool mode) override;
-    void setFont(const QFont &font);
     void setBackgroundColor(const QColor &backgroundColor);
 
 
@@ -49,9 +47,9 @@ public slots:
         if(!m_sig.m_sigName.isEmpty())
         {
             auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                   if(!network) return;
-                   auto sig = network->findSignalByName(m_sig.m_sigName);
-                   if(!sig) return;
+            if(!network) return;
+            auto sig = network->findSignalByName(m_sig.m_sigName);
+            if(!sig) return;
             auto phyvalue =  sig->rawToPhysicalValue(m_releasedValue);
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
         }

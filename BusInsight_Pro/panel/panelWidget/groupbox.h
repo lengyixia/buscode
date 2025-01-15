@@ -15,7 +15,7 @@ class GroupBox : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor)
-    Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
+    //Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
 
 public:
     explicit GroupBox(QWidget *parent = nullptr);
@@ -24,6 +24,7 @@ public:
     QColor getTextColor() const;
     QColor getBackgroundColor() const;
     QFont getTextFont() const;
+    void setTextFont(const QFont &font) override;
 
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
 
@@ -43,10 +44,10 @@ public slots:
     }
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-    void setTextFont(QFont TextFont)
-    {
-        m_TextFont = TextFont;
-    }
+//    void setTextFont(QFont TextFont)
+//    {
+//        m_TextFont = TextFont;
+//    }
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:在groupbox中添加信号组每一个小组件
@@ -59,7 +60,7 @@ private:
     QColor m_backgroundColor=QColor(Qt::black);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     QColor m_BackgroundColor;
-    QFont m_TextFont;
+    //QFont m_TextFont;
     QList<signalInfo> m_signalGroup;
 
     virtual void customInstallFilter(bool install) override;
