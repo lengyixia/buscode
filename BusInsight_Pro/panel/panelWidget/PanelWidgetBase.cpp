@@ -806,7 +806,10 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
-    editor->editInt("MaxColumn",tr("Max Column"),m_enterBorderWidth,1,0,10);
+    if(this->getItemType() != ItemType::ControlGroupBox)
+    {
+        editor->editInt("MaxColumn",tr("Max Column"),m_enterBorderWidth,1,0,10);
+    }
 
     //signal
     if(m_signalType != signalType::signalGroup)
