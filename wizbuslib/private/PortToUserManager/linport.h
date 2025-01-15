@@ -1,9 +1,19 @@
 #ifndef LINPORT_H
 #define LINPORT_H
 
-
 #include "listensendport.h"
 #include "GlobalDefine.h"
+
+struct ScheduleData{
+    LINID id;
+    std::vector<uint8_t>data;
+    bool useUserChecksum;
+    uint8_t checkSum;
+    uint32_t delay;
+};
+
+typedef std::list<ScheduleData>ScheduleTable;
+
 
 enum LIN_VERSION{
     LIN1_3 =0,
@@ -27,6 +37,8 @@ private:
     void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
     DOLINDATA_FUNCTION_OBJ doLinRecvCallBack;
+
+    std::map<std::string,ScheduleTable> ScheduleMap;
 };
 
 #endif // LINPORT_H

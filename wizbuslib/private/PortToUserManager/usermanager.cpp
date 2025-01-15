@@ -40,6 +40,17 @@ void UserManager::init()
     //do nothing;
 }
 
+UserManager::ProPortl UserManager::getOpendPort(const string &portName)
+{
+    try{
+        return userPortMap.at(portName);
+    }
+    catch(std::out_of_range)
+    {
+        return  std::make_pair(WizbusUNKNOWN,nullptr);
+    }
+}
+
 int UserManager::sendMessage(const std::string &port,
                              WizbusProtocol_T prtc,
                              TxDataMessage *message,

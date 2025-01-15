@@ -559,7 +559,7 @@ WB_SHARED_EXPORT int  wbGetFrSignalPhyValueFromRaw(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            const char* rawData,
-                                           const char* rawDataLen,
+                                           wb_uint16_t rawDataLen,
                                            double* phyValue);
 
 /*!

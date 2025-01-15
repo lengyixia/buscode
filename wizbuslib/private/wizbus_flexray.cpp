@@ -834,3 +834,13 @@ int wbGetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msg
         return GET_DLL_FUNC_ERROR;
     return fun2(chnName,ecuName,msgsName,number,getOutputFrame);
 }
+
+int wbGetFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t rawDataLen, double *phyValue)
+{
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t dataLen, double *phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("CalcFrSignalPhyValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawData,rawDataLen,phyValue);
+    return ret;
+}
