@@ -2064,3 +2064,25 @@ void MainWindow::on_pushButton_134_clicked()
     qDebug()<<"ret:"<<ret;
 }
 
+
+void MainWindow::on_pushButton_135_clicked()
+{
+    wbChangeLinSignalPhyValue(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                              ,ui->comboBox_25->currentText().toLatin1().data(),ui->doubleSpinBox->value());
+    qDebug()<<"sned ret:"<< wbLinMasterSendFrame(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                         ,1,0);
+}
+
+
+void MainWindow::on_pushButton_136_clicked()
+{
+    RxDataMessage msg;
+    wb_uint16_t num=1;
+    wbRecvMsg(LINMASTERCHN,&msg,&num,1000);
+    double value;
+    wbGetLinSignalPhyValueFromRaw(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                                  ,ui->comboBox_25->currentText().toLatin1().data(),(const char*)msg.data,msg.dataLeng,&value);
+    qDebug()<<"value:"<<value;
+
+}
+

@@ -5,6 +5,7 @@
 #include "GlobalDefine.h"
 #include <memory>
 #include <condition_variable>
+#include <thread>
 
 struct ScheduleData{
     LINID id;
@@ -21,7 +22,7 @@ typedef std::list<ScheduleData>ScheduleTable;
 typedef std::unique_ptr<ScheduleTable> Pst;
 
 enum LIN_VERSION{
-    LIN1_3 =0,
+    LIN1_3 = 0,
     LIN2_0
 };
 
