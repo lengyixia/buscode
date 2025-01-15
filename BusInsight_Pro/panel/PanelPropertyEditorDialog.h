@@ -80,7 +80,7 @@ public:
                    const QStringList &map,
                    const QString &value);//checkbox专属
     void insertSplitLine(const QString &lineName);
-    void editFont(const QString &propName,const QString &displayValue,const QFont originalValue);
+    void editFont(const QString &propName,const QString &displayValue,const QFont &originalValue);
 
     void clearContent();
     void closeEvent(QCloseEvent *event) override;

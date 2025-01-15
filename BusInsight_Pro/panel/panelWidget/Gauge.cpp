@@ -25,6 +25,7 @@ Gauge::Gauge(QWidget *parent) : QWidget(parent)
     scaleColor = QColor(10, 10, 10);
     textColor = QColor(250, 250, 250);
     titleColor = QColor(50, 50, 50);
+    m_titleFont=this->font();
     showOverlay = true;
     overlayColor = QColor(255, 255, 255, 60);
 
@@ -333,9 +334,11 @@ void Gauge::drawTitle(QPainter *painter)
     painter->save();
     painter->setPen(titleColor);
 
-    QFont font;
-    font.setPixelSize(12);
-    painter->setFont(font);
+//    QFont font;
+//    font.setPixelSize(12);
+//    font.setPointSize(12);
+//    painter->setFont(font);
+    painter->setFont(m_titleFont);
 
     QRectF titleRect(-radius, 30, radius * 2, radius - 45);
     painter->drawText(titleRect, Qt::AlignHCenter|Qt::AlignBottom, title);
@@ -741,6 +744,11 @@ void Gauge::setTitleColor(const QColor &titleColor)
         m_unitColor=titleColor;
         this->update();
     }
+}
+
+void Gauge::setTitleFont(const QFont &titleFont)
+{
+    m_titleFont=titleFont;
 }
 
 void Gauge::setTitle(const QString &title)

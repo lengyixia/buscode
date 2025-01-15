@@ -245,9 +245,16 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setWidth(attri->getAttriValue("width").toInt());
     setHeight(attri->getAttriValue("height").toInt());
     setModuleName(attri->getName());
-
     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
     setTextColor(m_textColor);
+
+    if(attri->getAttriMap().contains("textFontPointSize"))
+    {
+        m_textFont.setPointSize(attri->getAttriValue("textFontPointSize").toInt());
+        m_textFont.setBold(attri->getAttriValue("textFontBold").toBool());
+        m_textFont.setFamily(attri->getAttriValue("textFontFamily").toString());
+    }
+    setTextFont(m_textFont);
     setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()),
                   component(attri->getAttriValue("comType").toInt()));
 
@@ -317,6 +324,9 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     }
     attri->setAttribute("enterBorderWidth",m_enterBorderWidth);
     attri->setAttribute("leaveBorderWidth",m_leaveBorderWidth);
+    attri->setAttribute("textFontPointSize",m_textFont.pointSize());
+    attri->setAttribute("textFontBold",m_textFont.bold());
+    attri->setAttribute("textFontFamily",m_textFont.family());
 }
 
 void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &signalName)

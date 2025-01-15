@@ -52,6 +52,8 @@ void AnalogGauge::setTextColor(const QColor &color)
 
 void AnalogGauge::setTextFont(const QFont &font)
 {
+    ui->widget->setTitleFont(font);
+    ui->widget->update();
     PanelWidgetBase::setTextFont(font);
 }
 
