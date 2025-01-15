@@ -3,7 +3,6 @@ from WizbusGlobal import WizbusGlobal
 from RespResult import *
 import enum
 from ctypes import *
-from typing import List
 
 
 class LinVersion(enum.Enum):
@@ -115,6 +114,177 @@ class WizbusLIN(WizbusChannel):
         resp = self.dll.wbRecvLinMsg(nm, byref(flag), byref(linid), c_char_p(rxData), byref(length), byref(checkSum), byref(time), byref(errcode), waitTime)
         data.extend(rxData[: length.value].rstrip(b'\x00'))
         return RESULT(resp)
+    
+    #
+    def loadLdfFile(self, ldfPath: str):
+        nm = bytes(self.channelName, 'utf-8')
+        filePath = bytes(ldfPath, 'utf-8')
+        ret = self.dll.wbLoadLdfFile(c_char_p(nm), c_char_p(filePath))
+
+        return RESULT(ret)
+    
+    #
+    def unLoadLdfFile(self):
+        nm = bytes(self.channelName, 'utf-8')
+        ret = self.dll.wbUnloadLdfFile(c_char_p(nm))
+
+        return RESULT(ret)
+    
+    #
+    def getLdfEcuList(self, ecuNameList: list):
+        nm = bytes(self.channelName, 'utf-8')
+        length = 2048
+        ecuNames = b'\x00' * length
+        ret = self.dll.wbGetLdfEcuList(c_char_p(nm), c_char_p(ecuNames), length)
+        if ret == RESULT.SUCCESS.value:
+            try:
+                decoded_ecuNames = ecuNames.decode('utf-8').rstrip('\x00')
+            except UnicodeDecodeError:
+                print("Error decoding channels as UTF-8")
+                decoded_ecuNames = ""
+            ecuNameList.clear()
+            ecuNameList.extend(decoded_ecuNames.split(','))
+            
+        return RESULT(ret)
+    
+    #
+    def changeLinSignalRawValue(self, frameName: str, signalName: str, rawValue: c_longlong):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+
+        ret = self.dll.wbChangeLinSignalRawValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_longlong(rawValue))
+
+        return RESULT(ret)
+    
+    #
+    def changeLinSignalPhyValue(self, frameName: str, signalName: str, phyNalue: c_double):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+
+        ret = self.dll.wbChangeLinSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_double(phyNalue))
+
+        return RESULT(ret)
+
+    #
+    def linMasterSendFrameId(self, frameName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+
+        ret = self.dll.wbLinMasterSendFrameId(c_char_p(nm), c_char_p(ff))
+
+        return RESULT(ret)
+    
+    #
+    def linMasterSendFrame(self, frameName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        option = 1 if self.__autoCalcChecksum else 0
+
+        ret = self.dll.wbLinMasterSendFrame(c_char_p(nm), c_char_p(ff), c_uint8(option))
+
+        return RESULT(ret)
+    
+    #
+    def linSlaveSetFrame(self, frameName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        option = 1 if self.__autoCalcChecksum else 0
+
+        ret = self.dll.wbLinSlaveSetFrame(c_char_p(nm), c_char_p(ff), c_uint8(option))
+
+        return RESULT(ret)
+    
+    #
+    def getLinSignalRawValue(self, frameName: str, signalName: str, rawValue: c_ulonglong):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+
+        ret = self.dll.wbGetLinSignalRawValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), byref(rawValue))
+
+        return RESULT(ret)
+    
+    #
+    def getLinSignalPhyValue(self, frameName: str, signalName: str, phyValue: c_double):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+
+        ret = self.dll.wbGetLinSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), byref(phyValue))
+
+        return RESULT(ret)
+    
+    def getLinSignalPhyValueFromRaw(self, frameName: str, signalName: str, rawData: bytes, phyValue: c_double):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        fs = bytes(signalName, 'utf-8')
+        length = len(rawData)
+
+        ret = self.dll.wbGetLinSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_char_p(rawData), byref(c_uint8(length)), byref(phyValue))
+
+        return RESULT(ret)
+    
+    #
+    def getAllLinFrameNames(self, frameNames: list):
+        frameNames.clear()
+        nm = bytes(self.channelName, 'utf-8')
+        number = c_int(1024)
+        doubleArr = b'\x00' * number.value * 120
+        ret = self.dll.wbGetAllLinFrameNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
+        if ret == RESULT.SUCCESS.value:
+            frameNames.clear()
+            for i in range(number.value):
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+        return RESULT(ret)
+    
+    #
+    def getAllLinFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
+        frameNames.clear()
+        nm = bytes(self.channelName, 'utf-8')
+        ecu = bytes(ecuName, 'utf-8')
+        number = c_int(4096)
+        doubleArr = b'\x00' * number.value * 120
+        ret = self.dll.wbGetAllLinFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number), c_uint8(getOutputFrame))
+
+        if ret == RESULT.SUCCESS.value:
+            frameNames.clear()
+            for i in range(number.value):
+                frameNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+        return RESULT(ret)
+    
+    #
+    def getAllLinSignalNames(self, signalNames: list):
+        signalNames.clear()
+        nm = bytes(self.channelName, 'utf-8')
+        number = c_int(20000)
+        doubleArr = b'\x00' * number.value * 120
+        ret = self.dll.wbGetAllLinSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
+        if ret == RESULT.SUCCESS.value:
+            signalNames.clear()
+            for i in range(number.value):
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+        return RESULT(ret)
+    
+    #
+    def getLinSignalsInFrame(self, frameName: str, signalNames: list):
+        signalNames.clear()
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        number = c_int(512)
+        doubleArr = b'\x00' * number.value * 120
+        ret = self.dll.wbGetLinSignalsInFrame(c_char_p(nm), c_char_p(fm), c_char_p(doubleArr), byref(number))
+        if ret == RESULT.SUCCESS.value:
+            signalNames.clear()
+            for i in range(number.value):
+                signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
+
+        return RESULT(ret)
+
 
 
 

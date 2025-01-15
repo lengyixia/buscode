@@ -3,6 +3,7 @@
 
 #include "vector_dbc_export.h"
 #include "Network.h"
+#include <QDebug>
 
 class DBCHelper
 {

@@ -744,7 +744,7 @@ static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
     callback(ff,messag->m_Id.canId,messag->dataLeng,messag->data
-             ,messag->m_timestamp.alltime,ecode,messag->chnName);
+             ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
 int   wbReadCanBusLoad(const wb_int8_t *chnName, wb_uint16_t* percent, wb_uint64_t *time)
@@ -992,75 +992,230 @@ int wbGetCanSamplePointList(const wb_int8_t *chnName, wb_uint64_t rate, SamplePo
 
 int wbLoadDbcFile(const char *chnName, const char *dbcPath)
 {
+    if(!CommInstance->isPortNameValid(chnName))
+        return NO_PORT_FOUND;
+    typedef int(*FUNC)(const char*,const char*);
 
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("LoadDbcFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,dbcPath);
+    if(ret)
+        return ret;
+
+    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getCanChnCalcIdFunc");
+    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    ret=fun2(chnName,funccallback);
+    if(ret==SUCCESS)
+        Usermanager->registerIdCalcFunc(chnName,funccallback);
+    return ret;
 }
 
 int wbUnloadDbcFile(const char *chnName)
 {
-
+    typedef int(*FUNC)(const char*);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("UnloadDbcFile");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    Usermanager->delIdCalcFunc(chnName);
+    int ret=func(chnName);
+    return ret;
 }
 
 int wbGetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
 {
-
+    typedef int(*FUNC)(const char *, char *, wb_uint16_t );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetDbcEcuList");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,ecuName,length);
+    return ret;
 }
 
 int wbSetDbcHandle(const char *chnName, PDbc handle)
 {
-
+    typedef int(*FUNC)(const char *, PDbc );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetDbcByChn");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,handle);
+    if(ret)
+        return ret;
+    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getCanChnCalcIdFunc");
+    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    ret=fun2(chnName,funccallback);
+    if(ret==SUCCESS)
+        Usermanager->registerIdCalcFunc(chnName,funccallback);
+    return ret;
 }
 
 int wbGetDbcHandle(const char *chnName, PDbc *handle)
 {
-
+    typedef int(*FUNC)(const char *, PDbc* );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetDbcByChn");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,handle);
+    return ret;
 }
 
 int wbChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char*,wb_int64_t );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeCanSignalRawValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawValue);
+    return ret;
 }
 
 int wbChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char*,double phyNalue );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeCanSignalPhyValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,phyNalue);
+    return ret;
 }
 
 int wbSendCanFrame(const char *chnName, const char *frameName, wb_uint8_t option)
 {
-
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+        ret=wbSendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
+    return ret;
 }
 
 int wbGetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char *signalName, wb_uint64_t *rawValue );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetCanSignalRawValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawValue);
+    return ret;
 }
 
 int wbGetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
-
+    typedef int(*FUNC)(const char *, const char*,const char *signalName, double *phyValue );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetCanSignalPhyValue");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,phyValue);
+    return ret;
 }
 
-int wbGetCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, const char *rawDataLen, double *phyValue)
+int wbGetCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t dataLen, double *phyValue)
 {
-
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t dataLen, double *phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("CalcCanSignalPhyValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawData,dataLen,phyValue);
+    return ret;
 }
 
 int wbGetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
 {
-
+    typedef int(*FUNC)(const char *chnName, char msgsName[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllCanFrameNames");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,msgsName,number);
+    return ret;
 }
 
-int wbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number, bool getOutputFrame)
+int wbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
 {
-
+    typedef int(*FUNC)(const char *chnName, const char *ecuName, char msgsName[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllCanFrameNamesInEcu");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,ecuName,msgsName,number);
+    return ret;
 }
 
 int wbGetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
 {
-
+    typedef int(*FUNC)(const char *chnName, char signalNames[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllCanSignalNames");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,signalNames,number);
+    return ret;
 }
 
 int wbGetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
 {
+    typedef int(*FUNC)(const char *chnName, const char *frameName, char signalNames[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetCanSignalsInFrame");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalNames,length);
+    return ret;
+}
 
+int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *dataptr, wb_uint8_t *readDataLen, wb_uint64_t *timeinfo, wb_uint16_t *errCode, wb_int8_t msgName[], wb_uint32_t maxWaitTime)
+{
+    std::string port(portname);
+    RxDataMessage rxMess;
+    memset(&rxMess,0,sizeof(RxDataMessage));
+    wb_uint16_t leng=1;
+    int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
+    if(ret)
+        return ret;
+    if((*readDataLen)<rxMess.dataLeng)
+    {
+        return ERR_NO_ENOUGH_SPACE;
+    }
+    wb_uint8_t ff=0;
+    ff=rxMess.option.CanOption.option;
+    rxMess.isTx?SET_BIT(ff,0):ff;
+    *flag=ff;
+    * id=rxMess.m_Id.canId;
+    memcpy(dataptr,rxMess.data,rxMess.dataLeng);
+    * readDataLen=rxMess.dataLeng;
+
+    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    *errCode=rxMess.m_errCode.errCodeRaw;
+    strcpy(msgName,rxMess.frameName);
+    return SUCCESS;
+}
+
+int wbRecvMsgByCanHandleExt(const WB_HANDLE h, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *data, wb_uint8_t *dataLen, wb_uint64_t *timeStamp, wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t msgName[], wb_int8_t portName[])
+{
+    RxDataMessage rxMess;
+    wb_uint16_t leng=1;
+    int ret=Usermanager->readMessage(h,&rxMess,&leng,maxWaitTime);
+    if(ret)
+        return ret;
+    if(*dataLen<rxMess.dataLeng)
+        return ERR_NO_ENOUGH_SPACE;
+    wb_uint8_t ff=0;
+    ff=rxMess.option.CanOption.option;
+    rxMess.isTx?SET_BIT(ff,0):ff;
+    *flag=ff;
+    * id=rxMess.m_Id.canId;
+    memcpy(data,rxMess.data,rxMess.dataLeng);
+    * dataLen=rxMess.dataLeng;
+    memcpy(timeStamp,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    *errCode=rxMess.m_errCode.errCodeRaw;
+    strncpy(portName,rxMess.chnName,MAX_PORTNAME_LEN);
+    strcpy(msgName,rxMess.frameName);
+    return SUCCESS;
 }

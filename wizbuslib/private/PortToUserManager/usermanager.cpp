@@ -19,11 +19,12 @@ UserManager::~UserManager()
     userPortMap.clear();
     devRawDataCallBackMap.clear();
     lastDeviceErrorCode.clear();
-    PortBasic::clearAllFrIdCalcFunc();
 
-    if(WizbusFibexHandle)
+    IdCalFuncMap.clear();
+
+    if(WizbusDbMngHandle)
     {
-        gdl_Close(WizbusFibexHandle);
+        gdl_Close(WizbusDbMngHandle);
     }
 
     if(binLogHandle)
@@ -739,14 +740,16 @@ void UserManager::packCanDataMsg(int chnNum, const TxDataMessage *msg, std::vect
   ret.insert(ret.end(),msg->data,msg->data+msg->dataLen);
 }
 
-void UserManager::registerFrIdCalcFunc(const std::string & name, const FrIdCalcFunc & func)
+void UserManager::registerIdCalcFunc(const std::string & port, const IdCalcFunc &func)
 {
-    PortBasic::registerFrIdCalcFunc(name,func);
+    std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
+    IdCalFuncMap[port]=func;
 }
 
-void UserManager::delFrIdCalcFunc(const std::string &name)
+void UserManager::delIdCalcFunc(const std::string &name)
 {
-    PortBasic::delFrIdCalcFunc(name);
+    std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
+    IdCalFuncMap[name]=nullptr;
 }
 
 int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id, int& index, bool willDel)
@@ -779,9 +782,9 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
 }
 
 
-void* UserManager::getFibexFuncAddr(const char *name)
+void* UserManager::getDatabaseFuncAddr(const char *name)
 {
-    if(!WizbusFibexHandle)
+    if(!WizbusDbMngHandle)
     {
         if(wizbusLibDllPath.empty())
         {
@@ -789,19 +792,19 @@ void* UserManager::getFibexFuncAddr(const char *name)
         }
         //设置动态库搜索路径
         SetDllDirectoryW(wizbusLibDllPath.c_str());
-        std::wstring frfibexLibPath=wizbusLibDllPath+L"\\wizbus_frfibex_lib.dll";
-        std::wcout<<"dll path:"<<frfibexLibPath<<std::endl;
+        std::wstring LibPath=wizbusLibDllPath+L"\\wizbus_database_manager.dll";
+        std::wcout<<"dll path:"<<LibPath<<std::endl;
 
-        WizbusFibexHandle=gdl_Open(frfibexLibPath);
-        if(!WizbusFibexHandle)
+        WizbusDbMngHandle=gdl_Open(LibPath);
+        if(!WizbusDbMngHandle)
         {
             return nullptr;
         }
 
-        return gdl_GetProc(WizbusFibexHandle,name);
+        return gdl_GetProc(WizbusDbMngHandle,name);
     }
 
-    return gdl_GetProc(WizbusFibexHandle,name);
+    return gdl_GetProc(WizbusDbMngHandle,name);
 }
 
 MODULE_HANDLE UserManager::getBinLogHandle()
@@ -825,6 +828,12 @@ MODULE_HANDLE UserManager::getBinLogHandle()
         return binLogHandle;
     }
     return binLogHandle;
+}
+
+IdCalcFunc UserManager::getCalIdFunc(const string &name)
+{
+    std::shared_lock<std::shared_mutex> lock(CalcIdMutex);
+    return IdCalFuncMap[name];
 }
 
 int UserManager::ClosePort(const std::string &port)

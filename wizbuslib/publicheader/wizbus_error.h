@@ -31,14 +31,15 @@
 #define ERR_DATA_DETRYPT_ERROR              -115            //数据加密校验失败
 
 //FR_FIBEX
-#define NAME_NOT_FOUND_IN_FIBEX             -120             //在FIBEX数据库中没找帧/信号名
+#define NAME_NOT_FOUND_IN_DATABASE          -120          //在数据库中没找帧/节点名
 #define LOAD_DLL_ERROR                      -121             //加载DLL动态库错误
 #define GET_DLL_FUNC_ERROR                  -122             //查找DLL中函数错误
-#define OPEN_FIBEX_FILE_FAIL                -123             //打开FIBEX数据库失败
-#define FIBEX_NOT_LOADED                    -124             //未加载FIBEX数据库
+#define OPEN_DATABASE_FILE_FAIL                -123          //打开数据库失败
+#define DATABASE_NOT_LOADED                    -124          //未加载数据库
 #define WRITE_FILE_FAIL                     -125             //写入文件错误
-#define FIBEX_PARSE_FAIL                    -126             //FIBEX文件解析失败
+#define DATABASE_PARSE_FAIL                    -126          //文件解析失败
 #define VALUE_OVER_RANGE                    -127             //值超出范围
-#define FIBEX_ALREADY_LOADED                -128             //端口已经加载数据库
+#define DATABASE_ALREADY_LOADED                -128             //端口已经加载数据库
+#define SIGNAL_NAME_NOT_FOUND   -129             //信号名没找到
 
 #endif // WIZBUS_ERROR_H

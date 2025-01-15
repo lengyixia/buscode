@@ -37,6 +37,7 @@ typedef std::function<void(wb_uint8_t ,        /*flag：bit7：canfd indicator�
                            wb_uint8_t* ,       /*data ptr*/
                            wb_uint64_t,        /*time stamp*/
                            wb_uint16_t,         /*error code */
+                           wb_int8_t* ,       /*msg name*/
                            wb_int8_t*         /*channel name */
                            )> CAN_RECV_FUNCITON_OBJECT;
 /*!
@@ -51,6 +52,7 @@ typedef std::function<void(wb_uint8_t, /*bit0：tx/rx indicator*/
                            wb_uint8_t, /*check sum*/
                            wb_uint64_t,/*time stamp*/
                            wb_uint16_t,/*errorcode */
+                           wb_int8_t* ,    /*msg name*/
                            wb_int8_t*  /*channel name*/
                            )> LIN_RECV_FUNCITON_OBJECT;
 /*!

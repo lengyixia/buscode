@@ -17,13 +17,14 @@
 #include "ValueDescriptions.h"
 #include "ValueTable.h"
 
+#define SUPPORT_NETWORK_SIGNAL
+
 namespace Vector {
 namespace DBC {
 
 /**
  * Network
  */
-//Network类用于表示DBC文件中的网络结构和各种信息。通过使用这个类，可以对网络中的节点、消息、环境变量、属性等进行操作和管理。
 class VECTOR_DBC_EXPORT Network
 {
 public:

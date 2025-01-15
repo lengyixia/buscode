@@ -112,15 +112,16 @@ public:
 
     int packDataMessage(const std::string&, TxDataMessage* msg, std::vector<wb_uint8_t>& ret);
     void packCanDataMsg(int chnNum,const TxDataMessage* msg,std::vector<wb_uint8_t>& ret);
-   void registerFrIdCalcFunc(const std::string&,const FrIdCalcFunc&);
-   void delFrIdCalcFunc(const std::string&);
+    void registerIdCalcFunc(const std::string&port, const IdCalcFunc&);
+   void delIdCalcFunc(const std::string&);
 
    int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);//申请一个index
    int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
 
-   void* getFibexFuncAddr(const char *name);
+   void* getDatabaseFuncAddr(const char *name);
 
    MODULE_HANDLE getBinLogHandle();
+   IdCalcFunc getCalIdFunc(const string& name);
 private:
 
     //接收到的所有消息列表
@@ -150,7 +151,7 @@ private:
 
     void packSendDeviceCmd(const string& devNmae,const wbByteArray& data,wbByteArray& ret);
 
-    MODULE_HANDLE WizbusFibexHandle=nullptr;
+    MODULE_HANDLE WizbusDbMngHandle=nullptr;
     MODULE_HANDLE binLogHandle=nullptr;
 //动态加载dll
     MODULE_HANDLE gdl_Open(const std::string &dllName);//接受dll名字
@@ -163,6 +164,10 @@ private:
 
     //处理下位机主动上传的数据，如DI端口采集的数据
     void analysisUnexpectedData(const std::string &name, SPData &data);
+
+    //数据库加载的管理
+    std::shared_mutex CalcIdMutex;
+    std::map<string,IdCalcFunc> IdCalFuncMap;
 
 };
 extern std::shared_ptr<UserManager> Usermanager;

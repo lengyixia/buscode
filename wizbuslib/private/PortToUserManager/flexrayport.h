@@ -5,6 +5,7 @@
 #include "GlobalDefine.h"
 
 #define MAXINDEX 128
+
 class FlexrayPort : public ListenSendPort
 {
 public:
@@ -16,6 +17,7 @@ public:
     int requestMsgIndex(const MessageID& id,bool willDelete); //申请一个 frmsg 的index,或者返回已有的index
     int getMsgIndex(const MessageID& id); //查询msg对应的index，没有时返回 -1]
 
+
 private:
     virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
@@ -24,6 +26,7 @@ private:
     //存储当前配置的index和id映射表
     bool indexUsed[MAXINDEX];
     std::map<int/*slotidoffsetrepe*/,int/*index*/> IdToIndex;
+
 
 };
 

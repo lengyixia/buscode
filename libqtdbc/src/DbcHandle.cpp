@@ -379,7 +379,6 @@ void NetworkHandle::dumpNetworkAttributes()
         tempString = buildAttributeString(ci.value());
         qDebug() << "\t" << tempString;
     }
-
 }
 
 void NetworkHandle::dumpRawBits(QByteArray &canData)

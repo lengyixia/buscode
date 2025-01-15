@@ -94,10 +94,6 @@ public:
 	
 	Pdu *parentPdu;
 
-    double m_rawValue = 0;
-
-    double m_phyValue = 0;
-
     //const ValueType *m_fxSignal = nullptr;
     /**
      * @brief Convert from Raw to Physical Value
@@ -117,12 +113,10 @@ public:
      */
     double physicalToRawValue(double physicalValue) const;
 
-    /// @date: 2024.05.29 change by mahg
-    /// @brief:获取在CANOE软件中显示的startbit
-    int getStartBitCanoe(int dbcStartBit,int bitLeng)const;
-    /// @date: 2024.05.29 change by mahg
-    /// @brief:我们软件显示的startbit和 canoe显示的不一致，通过算法，处理，显示一致
-    int getSignalRealStartBit()const;
+    int getSignalRealStartBit() const;
+
+    int getStartBitCanoe(int dbcStartBit,int bitLeng) const;
+
 
 #if 0
     /**
@@ -163,11 +157,12 @@ public:
      * @note Multiplexors are not taken into account.
      */
     void encode(uint8_t *msgData, uint64_t rawValue) const;
+    void encode(uint8_t *msgData)const;
 
     QStringList getValueDescriptionTextAll() const;
     QString getValueDescriptionText(double rawValue) const;
     bool getValueDescriptionValue(const QString &value, double &v) const;
-    //bool getDefaultValue(double &v) const;
+//    bool getDefaultValue(double &v) const;
 
     bool processAsText(const uint8_t *msgData, QString &outString) const;
     bool processAsInt(const uint8_t *msgData, int32_t &outValue) const;
@@ -180,7 +175,10 @@ public:
 	
     void encodePhy(uint8_t *msgData, double phyValue) const;
     double decodePhy(const uint8_t *msgData) const;
-};
+    void setPhyValue(double v);
 
+    uint64_t m_rawValue = 0;
+
+};
 }
 }

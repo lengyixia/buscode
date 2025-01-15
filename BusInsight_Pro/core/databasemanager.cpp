@@ -1,5 +1,5 @@
 #include "databasemanager.h"
-#include "File.h"
+#include "DbcFile.h"
 #include "LdfFile.h"
 #include "devicelinkmanager.h"
 
@@ -28,16 +28,16 @@ QString DataBaseManager::getDbFilePath(const QString &chnName)
     return m_dbFilePathMap[chnName];
 }
 
-Vector::DBC::File *DataBaseManager::getDbcHandle(const QString &chnName)
+Vector::DBC::DbcFile *DataBaseManager::getDbcHandle(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    return m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded ? static_cast<Vector::DBC::File*>(m_dbFileMap[chn].second) : nullptr;
+    return m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded ? static_cast<Vector::DBC::DbcFile*>(m_dbFileMap[chn].second) : nullptr;
 }
 
 Vector::DBC::Network *DataBaseManager::getDbcNetwork(const QString &chnName)
 {
     Channel chn(Channel::CanChannel,chnName);
-    if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<Vector::DBC::File*>(m_dbFileMap[chn].second)->network();
+    if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<Vector::DBC::DbcFile*>(m_dbFileMap[chn].second)->network();
     return nullptr;
 }
 
@@ -119,7 +119,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
     unLoadDatabase(chn);    //解绑当前的数据库
     if(chn.type == Channel::CanChannel)
     {
-        using DBCFile=Vector::DBC::File;
+        using DBCFile=Vector::DBC::DbcFile;
         /// @date: 2024.05.08 change by mahg
         /// @brief:放在单独线程加载数据库，防止数据库过大导致卡顿
         // Vector::DBC::File *file = new Vector::DBC::File;
@@ -282,7 +282,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded) return;
     if(chn.type==Channel::CanChannel)
     {
-        Vector::DBC::File *file = (Vector::DBC::File *)m_dbFileMap[chn].second;
+        Vector::DBC::DbcFile *file = (Vector::DBC::DbcFile *)m_dbFileMap[chn].second;
         delete file;
     }
     else if(chn.type==Channel::LinChannel)
