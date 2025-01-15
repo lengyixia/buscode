@@ -89,7 +89,10 @@ void LinPeriodicMessage::setEnable(bool enable)
     m_finishTimes = 0;
     m_elapsed = 0;
     if(m_isMaster) return;
-    if(m_enable) configureSlaveMessage();
+    if(m_enable)
+    {
+        configureSlaveMessage();
+    }
     else
     {
         removeSlaveMessage();
@@ -140,6 +143,26 @@ void LinPeriodicMessage::setActive(bool active)
     }
 }
 
+void LinPeriodicMessage::setUseUserChecksum(const bool &useUserChecksum)
+{
+    m_useUserChecksum=useUserChecksum;
+}
+
+void LinPeriodicMessage::setChecksumData(const quint8 &checksumData)
+{
+    m_checksumData=checksumData;
+}
+
+bool LinPeriodicMessage::isUseUserChecksum()
+{
+    return m_useUserChecksum;
+}
+
+quint8 LinPeriodicMessage::getChecksumData()
+{
+    return m_checksumData;
+}
+
 bool LinPeriodicMessage::isNeedSend()
 {
     return m_enable && m_active && (m_times == 0 || m_finishTimes<m_times);
@@ -162,19 +185,26 @@ void LinPeriodicMessage::sendMasterMessage()
     QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
-    const int size = m_message.size();
+    auto tmpMessage{m_message};
+    if(m_useUserChecksum)
+    {
+        tmpMessage.append(m_checksumData);
+    }
+
+    qDebug()<<"tmpMessage.size():"<<tmpMessage.size();
+    qDebug()<<"tmpMessage:"<<tmpMessage;
+    const int size = tmpMessage.size();
     if(size==0)
     {
-        wbLinMasterSendHead(realName.toLatin1().data(),
-                            m_id);
+        wbLinMasterSendHead(realName.toLatin1().data(),m_id);
     }
     else
     {
         wbLinMasterSendHeadWithData(realName.toLatin1().data(),
                                     m_id,
-                                    reinterpret_cast<wb_uint8_t*>(m_message.data()),
+                                    reinterpret_cast<wb_uint8_t*>(tmpMessage.data()),
                                     size,
-                                    1);
+                                    !m_useUserChecksum);
     }
     if(m_times != 0 && ++m_finishTimes >= m_times)
     {
@@ -198,11 +228,16 @@ void LinPeriodicMessage::configureSlaveMessage()
     if(realName.isEmpty()) return;
 
     int ret = 0;
+    auto tmpMessage{m_message};
+    if(m_useUserChecksum)
+    {
+        tmpMessage.append(m_checksumData);
+    }
     ret = wbSetLinSlaveData(realName.toLatin1().data(),
                             m_id,
-                            (wb_uint8_t*)(m_message.data()),
-                            m_message.size(),
-                            1);
+                            (wb_uint8_t*)(tmpMessage.data()),
+                            tmpMessage.size(),
+                            !m_useUserChecksum);
 
 
     ret = wbEnableLinSlaveData(realName.toLatin1().data(),
