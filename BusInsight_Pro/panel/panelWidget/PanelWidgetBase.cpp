@@ -215,61 +215,71 @@ void PanelWidgetBase::getAllOverlappingControls(QList<PanelWidgetBase *>& overla
 
 void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
 {
-    for(int i = 0; i < this->m_FrontFreeSpace.size() - 1; i++)
+    bool isHasControl = false;
+    for(int i = 0; i < this->m_GridContains.size(); i++)
     {
-        if(this->m_FrontFreeSpace[i] >= panelControl->m_OccupiedColumn)
+        if(this->m_GridContains[i].contains(panelControl))
         {
-            // 如果前面有空余位置可以容纳该控件，优先放在前面
-            int column = m_GridContains[i].size();
-            this->m_GridContains[i].append(panelControl);
-            this->p_CenterWidgetLayout->addWidget(panelControl, i, column);
+            isHasControl = true;
+        }
+    }
+    if(!isHasControl)
+    {
+        for(int i = 0; i < this->m_FrontFreeSpace.size() - 1; i++)
+        {
+            if(this->m_FrontFreeSpace[i] >= panelControl->m_OccupiedColumn)
+            {
+                // 如果前面有空余位置可以容纳该控件，优先放在前面
+                this->m_GridContains[i].append(panelControl);
+                panelControl->setBelongingGb(this);
+                this->p_BelongPanelView->removeSpecifiedControl(panelControl);
+                int remainingSize = this->m_FrontFreeSpace[i] - panelControl->m_OccupiedColumn;
+                this->m_FrontFreeSpace.replace(i, remainingSize);
+                return;
+            }
+        }
+        // 如果前面没有空余位置，则按照当前控件的行和列进行放置
+        if(this->m_CurrentColumn == 0)
+        {
+            QList<PanelWidgetBase*> panelList;
+            panelList.append(panelControl);
+            this->m_GridContains.append(panelList);
             panelControl->setBelongingGb(this);
             this->p_BelongPanelView->removeSpecifiedControl(panelControl);
-            int remainingSize = this->m_FrontFreeSpace[i] - panelControl->m_OccupiedColumn;
-            this->m_FrontFreeSpace.replace(i, remainingSize);
-            if(remainingSize == 0)
-            {
-                this->m_CurrentRow++;
-                this->m_CurrentColumn=0;
-            }
-            return;
-        }
-    }
-    // 如果前面没有空余位置，则按照当前控件的行和列进行放置
-    if(this->m_CurrentColumn == 0)
-    {
-        QList<PanelWidgetBase*> panelList;
-        panelList.append(panelControl);
-        this->m_GridContains.append(panelList);
-        this->p_CenterWidgetLayout->addWidget(panelControl, m_CurrentRow, m_CurrentColumn, 1, this->m_OccupiedColumn);
-        panelControl->setBelongingGb(this);
-        this->p_BelongPanelView->removeSpecifiedControl(panelControl);
-        this->m_FrontFreeSpace.append(this->m_MaxColumn - panelControl->m_OccupiedColumn);
-    }
-    else
-    {
-        int total = 0;
-        for(int column = 0; column < this->m_GridContains[this->m_CurrentRow].size(); column++)
-        {
-            total += this->m_GridContains[this->m_CurrentRow][column]->m_OccupiedColumn;
-        }
-        // 新添加的控件当前行不足以容纳
-        if(total + panelControl->m_OccupiedColumn > this->m_MaxColumn)
-        {
-            this->m_CurrentRow++;
-            this->m_CurrentColumn = 0;
-            QList<PanelWidgetBase*> panelList;
-            this->m_GridContains.append(panelList);
             this->m_FrontFreeSpace.append(this->m_MaxColumn - panelControl->m_OccupiedColumn);
         }
         else
         {
-            this->m_FrontFreeSpace.replace(this->m_CurrentRow, this->m_MaxColumn - total - panelControl->m_OccupiedColumn);
+            int total = 0;
+            for(int column = 0; column < this->m_GridContains[this->m_CurrentRow].size(); column++)
+            {
+                total += this->m_GridContains[this->m_CurrentRow][column]->m_OccupiedColumn;
+            }
+            // 新添加的控件当前行不足以容纳
+            if(total + panelControl->m_OccupiedColumn > this->m_MaxColumn)
+            {
+                this->m_CurrentRow++;
+                this->m_CurrentColumn = 0;
+                QList<PanelWidgetBase*> panelList;
+                this->m_GridContains.append(panelList);
+                this->m_FrontFreeSpace.append(this->m_MaxColumn - panelControl->m_OccupiedColumn);
+            }
+            else
+            {
+                this->m_FrontFreeSpace.replace(this->m_CurrentRow, this->m_MaxColumn - total - panelControl->m_OccupiedColumn);
+            }
+            this->m_GridContains[m_CurrentRow].append(panelControl);
+            panelControl->setBelongingGb(this);
+            this->p_BelongPanelView->removeSpecifiedControl(panelControl);
         }
-        this->m_GridContains[m_CurrentRow].append(panelControl);
-        this->p_CenterWidgetLayout->addWidget(panelControl, m_CurrentRow, m_CurrentColumn, 1, this->m_OccupiedColumn);
-        panelControl->setBelongingGb(this);
-        this->p_BelongPanelView->removeSpecifiedControl(panelControl);
+    }
+    this->clearGridLayout();
+    for(int row = 0; row < this->m_GridContains.size(); row++)
+    {
+        for(int column = 0; column < this->m_GridContains[row].size(); column++)
+        {
+            this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row, column, 1, this->m_GridContains[row][column]->m_OccupiedColumn);
+        }
     }
     this->m_CurrentColumn++;
     if(this->m_FrontFreeSpace[this->m_CurrentRow] == 0)
@@ -328,6 +338,10 @@ void PanelWidgetBase::deleteGridContain(PanelWidgetBase *panelControl)
                 total += this->m_GridContains[index][column]->m_OccupiedColumn;
                 tColumn++;
             }
+        }
+        if(this->m_CurrentColumn == 0)
+        {
+            this->m_CurrentRow--;
         }
         if(index == this->m_CurrentRow)
         {
@@ -753,11 +767,6 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         {
             QList<PanelWidgetBase*> overlappingControls;
             getAllOverlappingControls(overlappingControls);
-            // ControlGroupBox控件不允许拖入ControlGroupBox中
-            if(this->getItemType() == ItemType::ControlGroupBox)
-            {
-                return;
-            }
             for(auto overlappingControl:overlappingControls)
             {
                 // 如果光标附近有ControlGroupBox则默认执行插入ControlGroupBox动作
