@@ -200,5 +200,7 @@
         <file>resource/panelIcon/trackbar.png</file>
         <file>resource/panelIcon/music-list.png</file>
         <file>resource/panelIcon/openproject.png</file>
+        <file>resource/panelIcon/newWorkSpace.svg</file>
+        <file>resource/panelIcon/designerMode.svg</file>
     </qresource>
 </RCC>

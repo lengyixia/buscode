@@ -46,6 +46,12 @@ QFont GroupBox::getTextFont() const
     return ui->label->font();
 }
 
+void GroupBox::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void GroupBox::updateAppearanceBySignal(const signalInfo &)
 {
     addItemToGroupBox();

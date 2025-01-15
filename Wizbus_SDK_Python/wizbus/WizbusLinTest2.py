@@ -1,0 +1,107 @@
+from WizbusGlobal import *
+from WizbusLin import *
+
+WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
+chnList = []
+WizbusGlobal.getAvaliableChannel(Protocol.BusLIN, chnList)
+chanelLin1 = WizbusLIN('LIN1', 1000)
+chanelLin2 = WizbusLIN('LIN2', 1000)
+ret = chanelLin1.open()
+print('open', ret)
+ret = chanelLin2.open()
+print('open', ret)
+chanelLin1.setLinBaudRate(19200)
+chanelLin1.setLinVersion(LinVersion.Version2_0)
+chanelLin2.setLinBaudRate(19200)
+chanelLin2.setLinVersion(LinVersion.Version2_0)
+ret = chanelLin1.loadLdfFile("D:\devTool\ZSDB122403_BX1E_High_12V_DHU2Cfg_IHU_LIN2_230111.ldf")
+print('loadLdfFile', ret)
+ret = chanelLin2.loadLdfFile("D:\devTool\ZSDB122403_BX1E_High_12V_DHU2Cfg_IHU_LIN2_230111.ldf")
+print('loadLdfFile', ret)
+ecuList = []
+
+ret = chanelLin1.getLdfEcuList(ecuList)
+print('getLdfEcuList', ret)
+print('ecuList', ecuList)
+
+ecuFrameList = []
+ret = chanelLin1.getAllLinFrameNamesInEcu('CDSM_IHU_LIN2', ecuFrameList, True)
+print('getAllLinFrameNamesInEcu', ret)
+print('ecuFrameList', ecuFrameList)
+
+allLinFrameNames = []
+ret = chanelLin1.getAllLinFrameNames(allLinFrameNames)
+print('getAllLinFrameNames', ret)
+print('allLinFrameNames', allLinFrameNames)
+
+signalsInframe = []
+ret = chanelLin1.getLinSignalsInFrame('CdsmIhu_Lin2Fr01_IHU_LIN2', signalsInframe)
+print('getLinSignalsInFrame', ret)
+print('signalsInframe', signalsInframe)
+
+rawValue1 = c_longlong(0)
+ret = chanelLin1.getLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', rawValue1)
+print('getLinSignalRawValue', ret)
+print('rawValue1', rawValue1.value)
+
+ret = chanelLin1.changeLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 1)
+print('changeLinSignalRawValue', ret)
+
+rawValue2 = c_longlong(0)
+ret = chanelLin1.getLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', rawValue2)
+print('getLinSignalRawValue', ret)
+print('rawValue2', rawValue2.value)
+
+phyValue1 = c_double(0)
+ret = chanelLin1.getLinSignalPhyValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', phyValue1)
+print('getLinSignalPhyValue', ret)
+print('phyValue1', phyValue1.value)
+
+ret = chanelLin1.changeLinSignalPhyValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 2.0)
+print('changeLinSignalPhyValue', ret)
+
+phyValue2 = c_double(0)
+ret = chanelLin1.getLinSignalPhyValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', phyValue2)
+print('getLinSignalPhyValue', ret)
+print('phyValue2', phyValue2.value)
+
+signalNames = []
+ret = chanelLin1.getAllLinSignalNames(signalNames)
+print('getAllLinSignalNames', ret)
+print('signalNames', signalNames)
+
+
+# ret = chanelLin2.linSlaveSetFrame('CdsmIhu_Lin2Fr01_IHU_LIN2')
+# print('linSlaveSetFrame', ret)
+
+# ret = chanelLin2.EnableSlaveData(0x1c, True, False)
+# print('EnableSlaveData', ret)
+
+# ret = chanelLin1.linMasterSendFrameId('CdsmIhu_Lin2Fr01_IHU_LIN2')
+# print('linMasterSendFrameId', ret)
+
+ret = chanelLin1.linMasterSendFrame('CdsmIhu_Lin2Fr01_IHU_LIN2')
+print('linMasterSendFrame', ret)
+
+def rxmessage(para):
+    print('rxmessage')
+    obj = para.__getitem__(0)
+    rec_data = obj.data
+    phyValue2 = c_double(0)
+    ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(rec_data), phyValue2)
+    print('phyValue2', phyValue2.value)
+    print('getLinSignalPhyValueFromRaw', ret)
+    print(bytes(obj.frameName).decode('utf-8'))
+
+Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
+callback_rx = Rxmes(rxmessage)
+
+print(chanelLin2.setMsgRecvCallBack(callback_rx))
+
+time.sleep(3)
+
+ret = chanelLin1.unLoadLdfFile()
+print('unLoadLdfFile', ret)
+
+
+

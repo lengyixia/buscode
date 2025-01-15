@@ -18,18 +18,7 @@ public:
     explicit CheckBox(QWidget *parent = nullptr);
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-
-    //    int getdisplayValue() const
-    //    {
-    //        return m_displayValue;
-    //    }
-
-    //    void setdisplayValue(const int &displayValue)
-    //    {
-    //        m_displayValue=displayValue;
-    //        sabug<<displayValue;
-    //        DisPlay(!displayValue);
-    //    }
+    void setTextFont(const QFont &font) override;
 
 
     int getcheckedValue() const

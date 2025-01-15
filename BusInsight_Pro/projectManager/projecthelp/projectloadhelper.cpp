@@ -20,6 +20,7 @@
 #include "projectsavehelper.h"
 #include "PanelWindow.h"
 #include "PanelView.h"
+#include "lasaLog.h"
 #include <QFileInfo>
 
 using namespace WizbusPorject;
@@ -55,12 +56,10 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadFxrPanelWindow();
     loadReplayWindow();
     loadDiagnoseWindow();
+    loadPanelWindow();
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
-    loadPanelWindow();
-
     ProjectManager::instance()->clearAllModule();
-
     QString projectName = filePathToProjectName(path);
     m_mainWindow.setWindowTitle(QString("BusInsight_Pro: %1").arg(projectName));
     AppSingleton<ProjectObject>::instance().addHistoryPath(path);
@@ -523,33 +522,61 @@ void ProjectLoadHelper::loadPanelWindow()
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"PanelWindow");
     if(!module)
         return;
-    for(auto &item:module->getAttriMap())
+    for(auto &panelDesigner:module->getAttriMap())//Panel designer
     {
-        QString windowNm=item.first;
-        PanelWindow * canPanel;
+        QString windowNm=panelDesigner.first;
+        PanelWindow * canPanel{nullptr};
         //暂时根据panel名称确定panel msg类型，后期有问题再改（jyq）
         if(windowNm.contains("FlexRay"))
             canPanel = new PanelWindow(msgType::FlexMsg);
         else
             canPanel = new PanelWindow(msgType::canMsg);
 
-        auto children=item.second.get()->getChildren();
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
                                                                   canPanel,
                                                                   windowNm,
                                                                   m_mainWindow.m_panelNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(canPanel);
-        auto amp=item.second->getAttriMap();
+        auto amp=panelDesigner.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
-        /// @date: 2024.07.30 change by lasa
-        /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
-        for(auto &child:children)
+
+        if(amp.contains("isMultiWorkspace"))
         {
-            auto& atti=child.second.get()->getAttriMap();
-            auto module=canPanel->getPanelView()->addModuleToScene(atti.value("itemType").toInt());
-            canPanel->getPanelView()->setModuleZValue(module);
-            module->loadCfg(child.second);
+            canPanel->cleanContent();
+            /// @date: 2024.07.30 change by lasa
+            /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
+            auto viewList=panelDesigner.second.get()->getChildren();//PanelView==Workspace
+            for(auto &view:viewList)
+            {
+                auto viewName{view.first};
+                auto viewObject{canPanel->appendPanelView(viewName)};
+                auto moduleList{view.second->getChildren()};
+                for(auto &module:moduleList)
+                {
+                    auto& moduleAttri=module.second.get()->getAttriMap();
+                    auto moduleObject=viewObject->addModuleToScene(moduleAttri.value("itemType").toInt());
+                    viewObject->setModuleZValue(moduleObject);
+                    moduleObject->loadCfg(module.second);
+                }
+            }
+            if(amp.contains("m_tabSeriaNumber"))
+            {
+                canPanel->setTabSerialNumber(amp["m_tabSeriaNumber"].toInt());
+            }
         }
+        else
+        {
+                auto moduleList{panelDesigner.second.get()->getChildren()};
+                auto viewObject{canPanel->getPanelView()};
+                for(auto &module:moduleList)
+                {
+                    auto& moduleAttri=module.second.get()->getAttriMap();
+                    auto moduleObject=viewObject->addModuleToScene(moduleAttri.value("itemType").toInt());
+                    viewObject->setModuleZValue(moduleObject);
+                    moduleObject->loadCfg(module.second);
+                }
+        }
+       canPanel->setDesignerModeEnabled(true);
     }
 }
 

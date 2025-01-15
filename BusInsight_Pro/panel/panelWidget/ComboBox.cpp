@@ -38,6 +38,12 @@ void ComboBox::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void ComboBox::setTextFont(const QFont &font)
+{
+    ui->label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 //void ComboBox::loadCfg(const PAttriArray &attri)
 //{
 //  PanelWidgetBase::loadCfg(attri);

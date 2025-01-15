@@ -100,6 +100,12 @@ void LEDButton::setTextColor(const QColor &color)
 
 }
 
+void LEDButton::setTextFont(const QFont &font)
+{
+    m_label->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
 void LEDButton::setvalue(const SigValueInfo &sigvalue)
 {    
     QString key = "[" + sigvalue.valueString + "]" + sigvalue.valueDescription;

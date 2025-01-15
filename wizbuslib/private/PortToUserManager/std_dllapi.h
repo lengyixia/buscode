@@ -37,9 +37,9 @@ private:
             auto p = reinterpret_cast<void *>(GetProcAddress(m_moduleHandle, name));
             m_funcAdress = reinterpret_cast<Adress>(p);
         }
-    }
-    const char *m_funcName;
+    }    
     HMODULE m_moduleHandle{nullptr};
+    const char *m_funcName;
 };
 
 template<typename ReturnType, typename... Args>

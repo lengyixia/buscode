@@ -383,7 +383,7 @@ int wbClearRecvCallBackFromLinHandle(const WB_HANDLE handle)
 
 int wbRecvMsgByLinHandle(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t *id, wb_uint8_t *dataptr, wb_uint8_t *readDataLen, wb_uint8_t *checkSum, wb_uint64_t *timeInfo, wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t portName[MAX_PORTNAME_LEN])
 {
-  RxDataMessage rxMess{0};
+  RxDataMessage rxMess={};
   wb_uint16_t leng=1;
   int ret=wbRecvMsgByHandle(handle,&rxMess,&leng,maxWaitTime);
   if(ret)
@@ -886,7 +886,7 @@ int wbRecvMsgByLinHandleExt(const WB_HANDLE handle, wb_uint8_t *flag, wb_uint8_t
                             wb_uint8_t *readDataLen, wb_uint8_t *checkSum, wb_uint64_t *timeInfo,
                             wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t msgName[], wb_int8_t portName[])
 {
-    RxDataMessage rxMess{0};
+    RxDataMessage rxMess={};
     wb_uint16_t leng=1;
     int ret=wbRecvMsgByHandle(handle,&rxMess,&leng,maxWaitTime);
     if(ret)

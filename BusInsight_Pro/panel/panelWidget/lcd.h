@@ -15,6 +15,7 @@ public:
     explicit Lcd(QWidget *parent = nullptr);
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    void setTextFont(const QFont &font) override;
     ~Lcd();
     //    int getdigit() const
     //    {
