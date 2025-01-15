@@ -86,6 +86,7 @@ msgName = bytearray(b'')
 ret = frChannel1.recvFrMsg(flag, id, offset, repetition, cyclecount, data, times, errcode, msgName, 1000)
 print('recvFrMsg', ret)
 print(f'flag{hex(flag.value)}, id{hex(id.value)}, offset{offset.value}, repetition{repetition.value}, cyclecount{cyclecount.value}, data{binascii.hexlify(data).decode("utf-8")}, times{times.alltime}, errCode{errcode.errCode}, moduleName{errcode.moduleName}, msgName{msgName.decode("utf-8")}')
+time.sleep(5)
 ecuList = []
 ret = frChannel1.getFibexEcuList(ecuList)
 print('getFibexEcuList', ret)

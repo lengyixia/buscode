@@ -148,28 +148,45 @@ ret = can1.getCanSignalPhyValue('Audio_Source_Status', 'ASSAudSrcChType', phyVal
 print('getCanSignalPhyValue', ret)
 print('phyValue', phyValue1.value)
 
-def rxmessage(para):
-    print('rxmessage')
-    obj = para.__getitem__(0)
-    rec_data = obj.data
-    phyValue2 = c_double(0)
-    ret = can2.getCanSignalPhyValueFromRaw('Audio_Source_Status', 'ASSAudSrcChType', bytes(rec_data), phyValue2)
-    print('getCanSignalPhyValueFromRaw', ret)
-    print('phyValue2', phyValue2.value)
-    print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
+# def rxmessage(para):
+#     print('rxmessage')
+#     obj = para.__getitem__(0)
+#     rec_data = obj.data
+#     phyValue2 = c_double(0)
+#     ret = can2.getCanSignalPhyValueFromRaw('Audio_Source_Status', 'ASSAudSrcChType', bytes(rec_data), phyValue2)
+#     print('getCanSignalPhyValueFromRaw', ret)
+#     print('phyValue2', phyValue2.value)
+#     print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
 
-Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
-callback_rx = Rxmes(rxmessage)
+# Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
+# callback_rx = Rxmes(rxmessage)
 
-print(can2.setMsgRecvCallBack(callback_rx))
+# print(can2.setMsgRecvCallBack(callback_rx))
 
 ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
 print('sendCanFrame', ret)
 ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
 ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
-ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
-print('sendCanFrame', ret)
+
 time.sleep(3)
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+print('sendCanFrame', ret)
+
+
+flag = c_uint8(0)
+id = c_uint32(0)
+data = bytearray(b'')
+timeinfo = TIMESTAMP()
+errcode = tagErrorCode()
+msgName = bytearray(b'')
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+print('sendCanFrame', ret)
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+print('sendCanFrame', ret)
+ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
+print('sendCanFrame', ret)
+ret = can2.recvCanMsgExt(flag, id, data, timeinfo, errcode, msgName, 1000)
+print(f"Recieve can data:id:{hex(id.value)},flag:{flag.value},time:{timeinfo.alltime},errcode:{errcode.errCode}, errmudle:{errcode.moduleName},data:{binascii.hexlify(data).decode('utf-8')},msgName{msgName}")
 
 ret = can1.unloadDbcFile()
 print('unloadDbcFile', ret)

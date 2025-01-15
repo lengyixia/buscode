@@ -123,6 +123,12 @@ void LinMsgDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
         le->setText(value.toString());
         break;
     }
+    case LinMsgColumn::Checksum:
+    {
+        QLineEdit *le = static_cast<QLineEdit*>(editor);
+        le->setText(value.toString());
+        break;
+    }
     case LinMsgColumn::Channel:
     case LinMsgColumn::DataLen:
     {

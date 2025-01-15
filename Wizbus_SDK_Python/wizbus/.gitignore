@@ -44,6 +44,10 @@ CMakeLists.txt.user
 Testing
 Makefile
 dll
+.vscode
+__pycache__
+
+
 cmake_install.cmake
 install_manifest.txt
 compile_commands.json
