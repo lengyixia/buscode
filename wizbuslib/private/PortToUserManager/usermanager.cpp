@@ -1055,14 +1055,14 @@ void UserManager::recvDeviceResponse(const string &name, SPData &data, bool isde
     if(m_GlobalResponseFunc.empty())
         return;
         //从端口找所属的设备
-        PortOption option;
-        if(!CommInstance->getPortOption(name,option))
+    PortOption option;
+    if(!CommInstance->getPortOption(name,option))
+        return;
+    string devnm=std::get<2>(option).first;
+    std::shared_lock<std::shared_mutex> lock(funcmutex);
+    for(auto& func :m_GlobalResponseFunc)
+        if(func.second(devnm,data))
             return;
-        string devnm=std::get<2>(option).first;
-        std::shared_lock<std::shared_mutex> lock(funcmutex);
-        for(auto& func :m_GlobalResponseFunc)
-            if(func.second(devnm,data))
-                return;
 
   }
 }

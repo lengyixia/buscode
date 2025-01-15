@@ -318,6 +318,14 @@ private slots:
 
     void on_pushButton_131_clicked();
 
+    void on_pushButton_132_clicked();
+
+    void updateSignalList(const QString& name);
+
+    void on_comboBox_24_currentTextChanged(const QString &arg1);
+
+    void on_pushButton_133_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();

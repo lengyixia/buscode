@@ -90,6 +90,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->listView->setModel(&masterDataModel);
     ui->listView_2->setModel(&slaveDataModel);
 
+
+
 }
 
 MainWindow::~MainWindow()
@@ -1995,5 +1997,58 @@ void MainWindow::on_pushButton_131_clicked()
     int ret= wbSendCommandWaitResponse(DEVNAME,(uchar*)data.data(),data.size(),(wb_uint8_t*)resp.data(),&len,500);
     resp.resize(len);
     qDebug()<<"ret:"<<ret<<resp.toHex(' ');
+}
+
+
+void MainWindow::on_pushButton_132_clicked()
+{
+    QString path=QFileDialog::getOpenFileName(this,"Select Ldf","","LDF Files (*.LDF *.ldf)");
+    if(path.isEmpty())
+        return;
+    qDebug()<<"load ret:"<<wbLoadLdfFile(LINMASTERCHN,path.toLatin1().data());
+    char frames[100][120];
+    int sz=100;
+    memset(frames,0,sizeof(frames));
+
+    int ret=wbGetAllLinFrameNames(LINMASTERCHN,frames,&sz);
+    qDebug()<<"get frame ret:"<<ret;
+    if(ret==SUCCESS)
+    {
+        for(int i=0;i<sz;i++){
+            ui->comboBox_24->addItem(QString(frames[i]));
+        }
+    }
+
+}
+
+void MainWindow::updateSignalList(const QString &name)
+{
+   ui->comboBox_25->clear();
+   char sigs[100][120];
+   int sz=100;
+   int ret=wbGetLinSignalsInFrame(LINMASTERCHN,name.toLatin1().data(),sigs,&sz);
+   qDebug()<<"get signal ret:"<<ret;
+   if(ret==SUCCESS){
+       for(int i=0;i<sz;i++){
+           ui->comboBox_25->addItem(QString(sigs[i]));
+       }
+   }
+}
+
+
+void MainWindow::on_comboBox_24_currentTextChanged(const QString &arg1)
+{
+    updateSignalList(arg1);
+}
+
+
+void MainWindow::on_pushButton_133_clicked()
+{
+    double value=0;
+    int ret=wbGetLinSignalPhyValue(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                                     ,ui->comboBox_25->currentText().toLatin1().data(),&value);
+    qDebug()<<"get value ret:"<<ret;
+    if(ret==SUCCESS)
+        ui->doubleSpinBox->setValue(value);
 }
 
