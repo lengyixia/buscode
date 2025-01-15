@@ -233,7 +233,7 @@ class WizbusLIN(WizbusChannel):
         fs = bytes(signalName, 'utf-8')
         length = len(rawData)
 
-        ret = self.dll.wbGetLinSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_char_p(rawData), byref(c_uint8(length)), byref(phyValue))
+        ret = self.dll.wbGetLinSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_char_p(rawData), c_uint8(length), byref(phyValue))
 
         return RESULT(ret)
     
