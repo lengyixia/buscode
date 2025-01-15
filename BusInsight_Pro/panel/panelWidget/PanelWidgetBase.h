@@ -27,6 +27,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
+    Q_PROPERTY(int OccupiedColumn READ getOccupiedColumn WRITE setOccupiedColumn MEMBER m_OccupiedColumn)
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
@@ -42,6 +43,7 @@ public:
     QColor getTextColor() const{return m_textColor;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
+    int getOccupiedColumn() const{return m_OccupiedColumn;}
     const signalInfo& getSigInfo() const{return m_sig;}
     QString getSignalGroupName();
     QString getSignalGroupVname();
@@ -81,6 +83,7 @@ public slots:
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
+    void setOccupiedColumn(int occCol){m_OccupiedColumn = occCol;}
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:信号选择接口

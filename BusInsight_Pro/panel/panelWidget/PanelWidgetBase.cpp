@@ -808,7 +808,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
     if(this->getItemType() != ItemType::ControlGroupBox)
     {
-        editor->editInt("MaxColumn",tr("Max Column"),m_enterBorderWidth,1,0,10);
+        editor->editInt("OccupiedColumn",tr("Occupied Column"),m_OccupiedColumn,1,1,10);
     }
 
     //signal
