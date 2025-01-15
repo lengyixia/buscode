@@ -123,7 +123,7 @@ int LinPort::removeScheduleData(const std::string &name, LINID id)
     auto end=ScheduleMap.at(name)->end();
     for(;iter!=end;iter++)
     {
-        if(iter->id==id)
+        if(iter->id.linId==id.linId)
         {
             ScheduleMap.at(name)->erase(iter);
             break;
