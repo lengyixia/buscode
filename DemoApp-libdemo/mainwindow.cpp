@@ -2052,3 +2052,13 @@ void MainWindow::on_pushButton_133_clicked()
         ui->doubleSpinBox->setValue(value);
 }
 
+
+void MainWindow::on_pushButton_134_clicked()
+{
+    QString path=QFileDialog::getOpenFileName(this,"Open DBC","","DBC File (*.dbc *.DBC)");
+    if(path.isEmpty())
+        return;
+    int ret=wbLoadDbcFile(ui->comboBox_2->currentText().toLatin1().data(),path.toLatin1().data());
+    qDebug()<<"ret:"<<ret;
+}
+

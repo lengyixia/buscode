@@ -43,6 +43,7 @@ CMakeScripts
 CMakeLists.txt.user
 Testing
 Makefile
+dll
 cmake_install.cmake
 install_manifest.txt
 compile_commands.json

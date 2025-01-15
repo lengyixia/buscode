@@ -248,6 +248,7 @@ WB_SHARED_EXPORT int  wbRecvLinMsg(const wb_int8_t *chnName,
                                          wb_uint16_t* errorcode,
                                          wb_uint32_t maxWaitTime
                                          );
+
 WB_SHARED_EXPORT int  wbRecvLinMsgExt(const wb_int8_t *chnName,
                                   wb_uint8_t* flag,
                                   wb_uint8_t* id,

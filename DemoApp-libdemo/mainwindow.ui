@@ -24,7 +24,7 @@
      </rect>
     </property>
     <property name="currentIndex">
-     <number>4</number>
+     <number>1</number>
     </property>
     <widget class="QWidget" name="tab">
      <attribute name="title">
@@ -1474,8 +1474,8 @@ wait resp</string>
      <widget class="QPushButton" name="pushButton_43">
       <property name="geometry">
        <rect>
-        <x>1110</x>
-        <y>40</y>
+        <x>1100</x>
+        <y>20</y>
         <width>121</width>
         <height>51</height>
        </rect>
@@ -1754,6 +1754,19 @@ wait resp</string>
         <string/>
        </property>
       </widget>
+     </widget>
+     <widget class="QPushButton" name="pushButton_134">
+      <property name="geometry">
+       <rect>
+        <x>1104</x>
+        <y>90</y>
+        <width>121</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Load dbc</string>
+      </property>
      </widget>
     </widget>
     <widget class="QWidget" name="tab_4">
@@ -3973,7 +3986,7 @@ dolin nad</string>
  <resources/>
  <connections/>
  <buttongroups>
-  <buttongroup name="buttonGroup_2"/>
   <buttongroup name="buttonGroup"/>
+  <buttongroup name="buttonGroup_2"/>
  </buttongroups>
 </ui>

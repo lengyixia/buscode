@@ -62,12 +62,17 @@ int UserManager::sendMessage(const std::string &port,
 
   ListenAndSendPort p=nullptr;
   {
-      std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
-          return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-      p=userPortMap[port].second;
+      try{
+       std::shared_lock<std::shared_mutex> lock(portMutex);
+       OpenedPort openedPort= userPortMap.at(port);
+       if(prtc&&prtc!=openedPort.first)
+           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+       p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
+        return PORT_NOT_OPEN;
+      }
   }
   if(isDiagnose)
       return p->sendDiagnoseData(message,diagnoseWaitTime);
@@ -81,12 +86,17 @@ int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDa
         return ERR_FUNCTION_WRONG_PARAMIT;
   ListenAndSendPort p=nullptr;
   {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(prtc&&prtc!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[port].second;
+      }
   }
   return p->readDataMessages(message,realread,maxtime*1000);
 }
@@ -95,12 +105,17 @@ int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, PRxM
 {
   ListenAndSendPort p=nullptr;
   {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(prtc&&prtc!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[port].second;
+      }
   }
   return p->readDataMessages(vec,realread,maxtime*1000);
 }
@@ -109,10 +124,15 @@ int UserManager::readOneDiagnoseMessage(const std::string &port, wbByteArray &me
 {
   ListenAndSendPort p=nullptr;
   {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-        p=userPortMap[port].second;
+      }
   }
   return p->readOneDiagnoseMessages(message,maxtime);
 }
@@ -121,12 +141,17 @@ int UserManager::sendChnSetCommand(const std::string &port,WizbusProtocol_T prtc
 {
   ListenAndSendPort p=nullptr;
   {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(prtc&&prtc!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[port].second;
+      }
   }
   return p->sendCommand(command,isDiagnose);
 }
@@ -359,10 +384,15 @@ int UserManager::setRecvBusLoadCallback(const std::string & port, BUSLOAD_FUNCTI
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-    if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-    p=userPortMap[port].second;
+      }
   }
   p->regestBusLoadCallBack(func);
   return SUCCESS;
@@ -372,10 +402,15 @@ int UserManager::clearRecvBusLoadCallback(const std::string & port)
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-    p=userPortMap[port].second;
+      }
   }
   p->clearBusLoadCallBack();
   return SUCCESS;
@@ -385,10 +420,15 @@ int UserManager::readCurrentBusLoad(const std::string & port, wb_uint16_t *perce
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-    p=userPortMap[port].second;
+      }
   }
   p->readBusLoad(time,percent);
   return SUCCESS;
@@ -404,12 +444,17 @@ int UserManager::readCanErrors(const std::string& port,wb_uint8_t* rxnum,wb_uint
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(WizbusCAN!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(WizbusCAN!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      }
   }
   p->readBusError(time,rxnum,txnum,lost);
   return SUCCESS;
@@ -419,12 +464,17 @@ int UserManager::setRecvErrCallback(const std::string & port,WizbusProtocol_T pr
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
-        return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(prtc&&prtc!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
+          return PORT_NOT_OPEN;
+      }
   }
   p->regestBusEffCallBack(obj);
   return SUCCESS;
@@ -434,10 +484,15 @@ int UserManager::clearRecvErrCallback(const std::string & port)
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-    p=userPortMap[port].second;
+      }
   }
   p->clearBusEffCallBack();
   return SUCCESS;
@@ -648,14 +703,19 @@ int UserManager::setDoCanRecvCallBack(const std::string & port, DOCANDATA_FUNCTI
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
-        return PORT_NOT_OPEN;
-      if(userPortMap[port].first!=WizbusCAN)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(WizbusCAN!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
+          return PORT_NOT_OPEN;
+      }
   }
-  auto can=dynamic_pointer_cast<CanPort>(p);
+  auto can=static_pointer_cast<CanPort>(p);
   can->setDoCanRecvFunc(func);
   return SUCCESS;
 }
@@ -664,14 +724,19 @@ int UserManager::clearDoCanRecvCallBack(const std::string & port)
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(WizbusCAN!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(WizbusCAN!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      }
   }
-  auto can=dynamic_pointer_cast<CanPort>(p);
+  auto can=static_pointer_cast<CanPort>(p);
   can->clearDoCanRecvFunc();
   return SUCCESS;
 }
@@ -680,14 +745,19 @@ int UserManager::setDoLinRecvCallBack(const std::string & port, DOLINDATA_FUNCTI
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(WizbusLIN!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(WizbusLIN!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      }
   }
-  auto lin=dynamic_pointer_cast<LinPort>(p);
+  auto lin=static_pointer_cast<LinPort>(p);
   lin->setDoLinRecvFunction(func);
   return SUCCESS;
 }
@@ -696,14 +766,19 @@ int UserManager::clearDoLinRecvCallBack(const string & port)
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(WizbusLIN!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(WizbusLIN!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      }
   }
-  auto lin=dynamic_pointer_cast<LinPort>(p);
+  auto lin=static_pointer_cast<LinPort>(p);
   lin->clearDoLinRecvFunction();
   return SUCCESS;
 }
@@ -730,10 +805,15 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, s
 
     ListenAndSendPort p=nullptr;
     {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port].second;
-        if(!p)
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            p=openedPort.second;
+        }
+        catch(std::out_of_range)
+        {
             return PORT_NOT_OPEN;
+        }
     }
     p->packDataFrame(msg,ret);
     return SUCCESS;
@@ -767,14 +847,19 @@ int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id
 {
     ListenAndSendPort p=nullptr;
     {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        if(userPortMap.find(port)==userPortMap.end())
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            if(WizbusFLEXRAY!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range)
+        {
             return PORT_NOT_OPEN;
-        if(WizbusFLEXRAY!=userPortMap[port].first)
-            return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[port].second;
+        }
     }
-    auto fr=dynamic_pointer_cast<FlexrayPort>(p);
+    auto fr=static_pointer_cast<FlexrayPort>(p);
     index=fr->requestMsgIndex(id,willDel);
     return SUCCESS;
 }
@@ -783,10 +868,19 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
 {
     ListenAndSendPort p=nullptr;
     {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        p=userPortMap[port].second;
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            if(WizbusFLEXRAY!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range)
+        {
+            return PORT_NOT_OPEN;
+        }
     }
-    auto fr=dynamic_pointer_cast<FlexrayPort>(p);
+    auto fr=static_pointer_cast<FlexrayPort>(p);
     index=fr->getMsgIndex(id);
     return SUCCESS;
 
@@ -860,12 +954,17 @@ int UserManager::setEnablePolling(const std::string &port,WizbusProtocol_T prot 
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
-        return PORT_NOT_OPEN;
-      if(prot&&prot!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+           if(prot&&prot!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
+          return PORT_NOT_OPEN;
+      }
   }
   p->setEnalbePolling(enalbe);
   return SUCCESS;
@@ -882,38 +981,53 @@ bool UserManager::portIsOpen(const std::string &port)const
 WizbusProtocol_T UserManager::getPortProtol(const string &port)
 {
     {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        return  userPortMap[port].first;
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            return openedPort.first;
+        }
+        catch(std::out_of_range)
+        {
+            return WizbusUNKNOWN;
+        }
     }
 }
 
 int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot, const wbMessageFilter * filter)
 {
-  ListenAndSendPort p=nullptr;
+  OpenedPort openedPort;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(port);
+          if(prot&&prot!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(prot&&prot!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
+      }
   }
-  p->addMessageFilter(userPortMap[port].first,filter);
+  openedPort.second->addMessageFilter(openedPort.first,filter);
   return SUCCESS;
 }
 
 int UserManager::getmessageFilter(const std::string &port,WizbusProtocol_T prot, wbMessageFilter * filter)
 {
-  ListenAndSendPort p=nullptr;
-  {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(port)==userPortMap.end())
-          return PORT_NOT_OPEN;
-      if(prot&&prot!=userPortMap[port].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[port].second;
-  }
-  bool ret=p->getMessageFilter(userPortMap[port].first,filter);
+    OpenedPort openedPort;
+    {
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            if(prot&&prot!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+        }
+        catch(std::out_of_range)
+        {
+            return PORT_NOT_OPEN;
+        }
+    }
+  bool ret=openedPort.second->getMessageFilter(openedPort.first,filter);
   return ret?SUCCESS:ERR_PARA_NOT_CONFIGURED;
 }
 
@@ -921,12 +1035,17 @@ int UserManager::clearMessageFilter(const std::string &name,WizbusProtocol_T prt
 {
   ListenAndSendPort p=nullptr;
   {
-    std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(name)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(name);
+          if(prtc&&prtc!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[name].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    p=userPortMap[name].second;
+      }
   }
   p->clearFilter();
   return SUCCESS;
@@ -937,12 +1056,17 @@ int UserManager::setRxMessageCallBack(const std::string &name, WizbusProtocol_T 
 {
     ListenAndSendPort p=nullptr;
     {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        if(userPortMap.find(name)==userPortMap.end())
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(name);
+            if(prtc&&prtc!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range)
+        {
             return PORT_NOT_OPEN;
-        if(prtc&&prtc!=userPortMap[name].first)
-            return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[name].second;
+        }
     }
     p->regesterRecvCallBack(obj);
     return SUCCESS;
@@ -952,12 +1076,17 @@ int UserManager::clearRxMessageCallBack(const std::string &name,WizbusProtocol_T
 {
   ListenAndSendPort p=nullptr;
   {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(name)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(name);
+          if(prtc&&prtc!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[name].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[name].second;
+      }
   }
   p->clearRecvCallBack();
   return  SUCCESS;
@@ -967,12 +1096,17 @@ int UserManager::clearRxMessageBuffer(const std::string &name,WizbusProtocol_T p
 {
   ListenAndSendPort p=nullptr;
   {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-      if(userPortMap.find(name)==userPortMap.end())
+      try{
+          std::shared_lock<std::shared_mutex> lock(portMutex);
+          OpenedPort openedPort= userPortMap.at(name);
+          if(prtc&&prtc!=openedPort.first)
+              return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+          p=openedPort.second;
+      }
+      catch(std::out_of_range)
+      {
           return PORT_NOT_OPEN;
-      if(prtc&&prtc!=userPortMap[name].first)
-          return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[name].second;
+      }
   }
   p->clearRxBuffer();
   return SUCCESS;
@@ -982,10 +1116,15 @@ int UserManager::getRxMsgNum(const std::string &portname, wb_uint32_t *number)
 {
     ListenAndSendPort p=nullptr;
     {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        if(userPortMap.find(portname)==userPortMap.end())
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(portname);
+            p=openedPort.second;
+        }
+        catch(std::out_of_range)
+        {
             return PORT_NOT_OPEN;
-        p=userPortMap[portname].second;
+        }
     }
     *number=p->getMsgNum();
     return SUCCESS;
@@ -995,12 +1134,17 @@ int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, Wizbus
 {
     ListenAndSendPort p=nullptr;
     {
-        std::shared_lock<std::shared_mutex> lock(portMutex);
-        if(userPortMap.find(portname)==userPortMap.end())
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(portname);
+            if(prtc&&prtc!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range)
+        {
             return PORT_NOT_OPEN;
-        if(prtc&&prtc!=userPortMap[portname].first)
-            return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-        p=userPortMap[portname].second;
+        }
     }
     wbByteArray mans;
     int result=p->sendCommandWaitAnswer(command,isDiagnose,mans,maxwaittime);
@@ -1170,7 +1314,6 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
   }
 
 }
-
 
 
 }//namespace wizbus
