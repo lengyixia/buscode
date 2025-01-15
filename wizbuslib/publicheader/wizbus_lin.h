@@ -484,7 +484,7 @@ WB_SHARED_EXPORT int wbGetLinSignalsInFrame(const char* chnName,
 //LIN schedule table
 WB_SHARED_EXPORT int wbCreateScheduleTable(const char* chnName,const char* scheduleTableName);
 WB_SHARED_EXPORT int wbDestroyScheduleTable(const char* chnName,const char* scheduleTableName);
-WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,const char* scheduleTableName,LINID id,
+WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,const char* scheduleTableName,wb_uint8_t id,
                                                     wb_uint8_t* data=nullptr,
                                                     wb_uint8_t dataLen=0,
                                                     wb_uint8_t autoCheckSum=true,
@@ -497,10 +497,10 @@ WB_SHARED_EXPORT int wbAddScheduleLdfFrame(const char* chnName,
                                            wb_uint8_t useUserChecksum=0,
                                            wb_uint8_t userCheckSum=0,
                                            wb_uint32_t delayTime=30);
-WB_SHARED_EXPORT int wbRemoveScheduleData(const char* chnName,const char* scheduleTableName,LINID id);
+WB_SHARED_EXPORT int wbRemoveScheduleData(const char* chnName,const char* scheduleTableName,wb_uint8_t id);
 WB_SHARED_EXPORT int wbRemoveScheduleLdfFrame(const char* chnName,const char* scheduleTableName,const char* frameName);
 WB_SHARED_EXPORT int wbStartScheduleTable(const char* chnName,const char* scheduleTableName);
-WB_SHARED_EXPORT int wbStopScheduleTable(const char* chnName,const char* scheduleTableName);
+WB_SHARED_EXPORT int wbStopScheduleTable(const char* chnName);
 
 
 #ifdef __cplusplus

@@ -396,6 +396,7 @@ void MainWindow::runRead()
             PDataPoter ddd(new std::vector<PData>);
             for(int i=0;i<readnum;i++)
             {
+                qDebug()<<"msg name:"<<QString(vec[i]->frameName);
                 PData recdata(new MessageStruct);
 
                 recdata->time=QDateTime::fromSecsSinceEpoch(vec[i]->m_timestamp.stamp.time_t).toString("yyyy-MM-dd hh:mm:ss");
@@ -444,11 +445,12 @@ void MainWindow::runread2()
         wb_uint8_t len=sizeof(data);
         TIMESTAMP time;
         wb_uint16_t errocode;
-
-        int ret= wbRecvCanMsg(portName.toLatin1().data(),
-                         &flag,&id,data,&len,&time.alltime,&errocode,10);
+        char msgName[120];
+        int ret= wbRecvCanMsgExt(portName.toLatin1().data(),
+                         &flag,&id,data,&len,&time.alltime,&errocode,msgName,10);
         std::vector<PData> ddd;
         if(ret==SUCCESS){
+            qDebug()<<"msg Name:"<<QString(msgName);
             PData recdata(new MessageStruct);
           recdata->time=QDateTime::fromSecsSinceEpoch(time.stamp.time_t).toString("yyyy-MM-dd hh:mm:ss");
           recdata->time.append(".").append(QString::number(time.stamp.millisecond));

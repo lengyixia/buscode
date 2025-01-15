@@ -3,17 +3,22 @@
 
 #include "listensendport.h"
 #include "GlobalDefine.h"
+#include <memory>
+#include <condition_variable>
 
 struct ScheduleData{
     LINID id;
-    std::vector<uint8_t>data;
+    std::vector<uint8_t> txdata;
     bool useUserChecksum;
     uint8_t checkSum;
     uint32_t delay;
+    ScheduleData(LINID lid,uint8_t* data,uint8_t len,bool UserChecksum,uint8_t sum,uint32_t d):
+        id(lid),txdata(data,data+len),useUserChecksum(UserChecksum),checkSum(sum),delay(d){}
 };
 
 typedef std::list<ScheduleData>ScheduleTable;
 
+typedef std::unique_ptr<ScheduleTable> Pst;
 
 enum LIN_VERSION{
     LIN1_3 =0,
@@ -32,13 +37,25 @@ public:
     /// @date: 2024.09.12 change by mahg
     /// @brief:解决发3D时下位机不回复，提示超时问题
     virtual int sendDiagnoseData(TxDataMessage* message, uint32_t maxWaitTime);
+
+
+    void creatSchedule(const std::string& name);
+    void destroySchedule(const std::string& name);
+    int addScheduleData(const std::string& name,const ScheduleData& data);
+    int removeScheduleData(const std::string& name ,LINID id);
+
+    void startSchedule(const std::string& name);
+    void stopSchedule();
 private:
     virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
     virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
     DOLINDATA_FUNCTION_OBJ doLinRecvCallBack;
 
-    std::map<std::string,ScheduleTable> ScheduleMap;
+    std::map<std::string,Pst> ScheduleMap;
+    std::string currentRunningSchedule;
+    std::condition_variable runCondition;
+
 };
 
 #endif // LINPORT_H
