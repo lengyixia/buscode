@@ -16,12 +16,13 @@ DbcFrames::~DbcFrames()
 bool DbcFrames::loadDbc(const char *dbcPath)
 {
     if(!pDbcFile)
+    {
         pDbcFile=new Vector::DBC::DbcFile();
+        isUserDbc=false;
+    }
     auto ret=  pDbcFile->load(QString(dbcPath));
-    isUserDbc=false;
     if((int)ret<0)
         return false;
-
     return true;
 }
 
@@ -45,6 +46,8 @@ void DbcFrames::setDbc(Vector::DBC::DbcFile *file)
 
 int DbcFrames::calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, uint64_t &ret)
 {
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -59,6 +62,8 @@ int DbcFrames::calSignalRawValue(const QString frameName, const QString sigName,
 
 int DbcFrames::calSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, double &ret)
 {
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -73,6 +78,8 @@ int DbcFrames::calSignalPhyValue(const QString frameName, const QString sigName,
 
 int DbcFrames::getSignalRawValue(const QString frameName, const QString sigName, uint64_t &ret)
 {
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -85,6 +92,8 @@ int DbcFrames::getSignalRawValue(const QString frameName, const QString sigName,
 
 int DbcFrames::getSignalPhyValue(const QString frameName, const QString sigName, double &ret)
 {
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -97,6 +106,8 @@ int DbcFrames::getSignalPhyValue(const QString frameName, const QString sigName,
 
 int DbcFrames::generateData(const QString &frameName, uint32_t &id, std::vector<uint8_t> &data)
 {
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -114,6 +125,8 @@ int DbcFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
 
 int DbcFrames::setSigRawValue(const QString frameName, const QString sigName, uint64_t value)
 {
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -126,6 +139,8 @@ int DbcFrames::setSigRawValue(const QString frameName, const QString sigName, ui
 
 int DbcFrames::setSigPhyValue(const QString frameName, const QString sigName, double value)
 {
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -138,6 +153,8 @@ int DbcFrames::setSigPhyValue(const QString frameName, const QString sigName, do
 
 void DbcFrames::CalcCanMsgById(int,const wizbus::MessageID & id, std::string &msgName)
 {
+    if(!pDbcFile)
+        return;
     auto & frm=pDbcFile->network()->messages.value(id.canId);
     msgName=frm.name.toStdString();
 }

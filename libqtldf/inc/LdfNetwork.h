@@ -40,7 +40,7 @@ public:
     void addSigEncodingRule(const QString &ruleName, LdfSigEncodingRule *rule) { m_sigEncodingRules.insert(ruleName, rule); }
     void addEventTriggeredFrame(const quint8 &frameId, EventTriggeredFrame *frame) { m_eventTriggeredFrames.insert(frameId, frame); }
     void addScheduleTable(const QString &/*tableName*/, LdfScheduleTable *table) { m_scheduleTables.append(table); }
-    QMap<QString, LdfNode*> nodes() { return m_nodes; }
+    const QMap<QString, LdfNode*>& nodes() { return m_nodes; }
     LdfNode* getNodeByName(const QString &nodeName) { return ( m_nodes.contains(nodeName) ? m_nodes.value(nodeName) : nullptr); }
     LdfSignal* getSignalByName(const QString &signalName) { return (m_signals.contains(signalName) ? m_signals.value(signalName) : nullptr); }
     LdfFrame* getFrameById(const quint8 &frameId) {

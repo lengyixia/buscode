@@ -30,7 +30,7 @@ public:
     QString name() const { return m_name; }
     quint8 id() const { return m_id; }
     quint8 size() const { return m_size; }
-    QMap<QString, SignalOffset> mySignals() { return m_signals; }
+    const QMap<QString, SignalOffset>& mySignals() { return m_signals; }
     void encode(uint8_t *msgData, uint64_t rawValue, const QString &sigName) const;
     uint64_t decode(const uint8_t *raw, const QString &sigName) const;
     bool getTextValues(uint8_t *raw, const QString &sigName, QString &valueString, QString &valueDescription);

@@ -113,6 +113,16 @@ double LdfSignal::maximumPhyValue() const
     return m_encodingRule->maximumPhyValue();
 }
 
+void LdfSignal::setPhyValue(double phy)
+{
+    rawValue=physicalToRawValue(phy);
+}
+
+double LdfSignal::getPhyValue() const
+{
+    return rawToPhysicalValue(rawValue);
+}
+
 QStringList LdfSignal::getValueDescriptionTextAll() const
 {
     if (m_encodingRule == nullptr) {

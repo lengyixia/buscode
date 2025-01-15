@@ -3318,6 +3318,7 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
     if(text.isEmpty()) return;
 
     const int col = item->column();
+    int row=item->row();
     if(col==1) //id
     {
         bool ok = false;
@@ -3333,18 +3334,36 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
     }
     else if(col==3) //data
     {
-        QString dataStr = text.simplified();
-        dataStr.replace(" ","");
-        QRegExp rx("^[0-9A-Fa-f]{0,16}$");
-        QString showStr;
-        if(rx.exactMatch(dataStr))
+        if(getPackageCb(ui->tblLIN1SST->cellWidget(row,2))->isChecked())
         {
-            QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
-            showStr=QString(arr.toHex(' ').toUpper());//输入转大写
-        }else {
-            QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 16 characters!");
+            QString dataStr = text.simplified();
+            dataStr.replace(" ","");
+            QRegExp rx("^[0-9A-Fa-f]{0,16}$");
+            QString showStr;
+            if(rx.exactMatch(dataStr))
+            {
+                QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+                showStr=QString(arr.toHex(' ').toUpper());//输入转大写
+            }else {
+                QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 16 characters!");
+            }
+            item->setText(showStr);
         }
-        item->setText(showStr);
+        else
+        {
+            QString dataStr = text.simplified();
+            dataStr.replace(" ","");
+            QRegExp rx("^[0-9A-Fa-f]{0,18}$");
+            QString showStr;
+            if(rx.exactMatch(dataStr))
+            {
+                QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+                showStr=QString(arr.toHex(' ').toUpper());//输入转大写
+            }else {
+                QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 18 characters!");
+            }
+            item->setText(showStr);
+        }
     }
 }
 

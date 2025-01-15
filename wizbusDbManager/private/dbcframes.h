@@ -10,9 +10,7 @@ public:
     ~DbcFrames();
     bool loadDbc(const char* dbcPath);
     std::function<void (int,wizbus::MessageID &, std::string &)> getCalcIdFunc();
-    // QMap<int/*消息Id*/, Vector::DBC::Message> DbcFramesInfoMap;
-    // QMap<QString/*Name*/,int> dbcMsges;
-    // QMap<QString/*节点名*/,QString/*消息名*/> NodeMsgMap; //节点中信号列表
+
     Vector::DBC::DbcFile *getDbc()const;
     void setDbc(Vector::DBC::DbcFile * file);
 
