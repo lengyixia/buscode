@@ -119,13 +119,13 @@ class WizbusFR(WizbusChannel):
     def getFibexEcuList(self, ecuList: list):
         nm = bytes(self.channelName, 'utf-8')
         length = 4096
-        ecuNms = b'0' * length
+        ecuNms = b'\x00' * length
 
         ret = self.dll.wbGetFibexEcuList(c_char_p(nm), c_char_p(ecuNms), 4096)
         if(ret == RESULT.SUCCESS.value):
             # 尝试解码并处理可能的异常
             try:
-                decoded_ecuNms = ecuNms.decode('utf-8').rstrip(r'0').rstrip('\x00')
+                decoded_ecuNms = ecuNms.rstrip(b'\x00').decode('utf-8')
             except UnicodeDecodeError:
                 print("Error decoding channels as UTF-8")
                 decoded_ecuNms = ""
@@ -291,7 +291,7 @@ class WizbusFR(WizbusChannel):
         frameName.clear()
         nm = bytes(self.channelName, 'utf-8')
         number = c_int(1024)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllFrFrameNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
         if ret == RESULT.SUCCESS.value:
             frameName.clear()
@@ -307,7 +307,7 @@ class WizbusFR(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         ecu = bytes(ecuName, 'utf-8')
         number = c_int(1024)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllFrFrameNamesInEcu(c_char_p(nm), c_char_p(ecu), c_char_p(doubleArr), byref(number), c_uint8(getOutputFrame))
 
         if ret == RESULT.SUCCESS.value:
@@ -324,7 +324,7 @@ class WizbusFR(WizbusChannel):
     def getAllFrSignalNames(self, signalNames: list):
         nm = bytes(self.channelName, 'utf-8')
         number = c_int(20000)
-        doubleArr = b'0' * number.value * 120
+        doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllFrSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
         print('number', number.value)
         if ret == RESULT.SUCCESS.value:
