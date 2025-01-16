@@ -83,8 +83,7 @@ public slots:
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
-    void setOccupiedColumn(int occCol){m_OccupiedColumn = occCol;}
-
+    void setOccupiedColumn(int occCol);
     /// @date: 2024.08.23 change by jyq
     /// @brief:信号选择接口
     void openPanelSiganelSelect();

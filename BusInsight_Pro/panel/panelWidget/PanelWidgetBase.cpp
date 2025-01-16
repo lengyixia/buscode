@@ -291,7 +291,7 @@ void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
 
 void PanelWidgetBase::refreshGridContain(PanelWidgetBase *panelControl)
 {
-    // 设置控件占几列后调用该方法
+    // 找到控件位于哪一列
     int index = 0;
     for(; index < this->m_GridContains.size(); index++)
     {
@@ -405,6 +405,15 @@ void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
 {
     m_leaveBorderWidth = leaveBorderWidth;
     setFrameWidth(leaveBorderWidth);
+}
+
+void PanelWidgetBase::setOccupiedColumn(int occCol)
+{
+    this->m_OccupiedColumn = occCol;
+    if(this->p_BelongingGb != nullptr)
+    {
+        this->p_BelongingGb->refreshGridContain(this);
+    }
 }
 
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
