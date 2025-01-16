@@ -276,9 +276,11 @@ void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
     this->clearGridLayout();
     for(int row = 0; row < this->m_GridContains.size(); row++)
     {
+        int currColumn = 0;
         for(int column = 0; column < this->m_GridContains[row].size(); column++)
         {
-            this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row, column, 1, this->m_GridContains[row][column]->m_OccupiedColumn);
+            this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row, currColumn, 1, this->m_GridContains[row][column]->m_OccupiedColumn);
+            currColumn += this->m_GridContains[row][column]->m_OccupiedColumn;
         }
     }
     this->m_CurrentColumn++;
@@ -287,6 +289,7 @@ void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
         this->m_CurrentRow++;
         this->m_CurrentColumn = 0;
     }
+    this->p_CenterWidgetLayout->update();
 }
 
 void PanelWidgetBase::refreshGridContain(PanelWidgetBase *panelControl)
@@ -325,7 +328,14 @@ void PanelWidgetBase::deleteGridContain(PanelWidgetBase *panelControl)
     {
         this->m_GridContains.removeAt(index);
         this->m_FrontFreeSpace.removeAt(index);
-        this->m_CurrentRow--;
+        if(m_CurrentRow == 0)
+        {
+            m_CurrentColumn = 0;
+        }
+        else
+        {
+            this->m_CurrentRow--;
+        }
     }
     else
     {
@@ -355,11 +365,14 @@ void PanelWidgetBase::deleteGridContain(PanelWidgetBase *panelControl)
     this->clearGridLayout();
     for(int row = 0; row < this->m_GridContains.size(); row++)
     {
+        int currColumn = 0;
         for(int column = 0; column < this->m_GridContains[row].size(); column++)
         {
-            this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row, column, 1, this->m_GridContains[row][column]->m_OccupiedColumn);
+            this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row, currColumn, 1, this->m_GridContains[row][column]->m_OccupiedColumn);
+            currColumn += this->m_GridContains[row][column]->m_OccupiedColumn;
         }
     }
+    this->p_CenterWidgetLayout->update();
 }
 
 void PanelWidgetBase::clearGridLayout()
@@ -595,7 +608,16 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=0;
     }
-    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
+    QString originalStyleSheet = QFrame::styleSheet();
+    qDebug() << originalStyleSheet;
+    if(this->getItemType() == ItemType::ControlGroupBox)
+    {
+        QFrame::setStyleSheet(originalStyleSheet + QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";}");
+    }
+    else
+    {
+        QFrame::setStyleSheet(originalStyleSheet + QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
+    }
     setTextColor(m_textColor);
     update();
 }
@@ -717,6 +739,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             this->move(this->pos().x(), this->parentWidget()->rect().height() - this->height());
         }
     }
+
 
     parentWidget()->repaint();
     event->accept();

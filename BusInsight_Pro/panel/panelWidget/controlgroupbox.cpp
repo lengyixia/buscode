@@ -49,6 +49,36 @@ QFont ControlGroupBox::getTextFont() const
     return QFont();
 }
 
+int ControlGroupBox::getLeftMargin() const
+{
+    return 0;
+}
+
+int ControlGroupBox::getRightMargin() const
+{
+    return 0;
+}
+
+int ControlGroupBox::getTopMargin() const
+{
+    return 0;
+}
+
+int ControlGroupBox::getBottomMargin() const
+{
+    return 0;
+}
+
+int ControlGroupBox::getHorizontalSpacing() const
+{
+    return 0;
+}
+
+int ControlGroupBox::getVerticalSpacing() const
+{
+    return 0;
+}
+
 void ControlGroupBox::setText(const QString &text)
 {
     ui->label->setText(text);
@@ -73,8 +103,52 @@ void ControlGroupBox::setTextFont(const QFont& textFont)
 void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
 {
     this->m_BkgColor = bkgColor;
-    this->p_CenterWidget->setStyleSheet("#"+this->p_CenterWidget->objectName()+tr("{background-color:rgb(%1,%2,%3);}")
-                                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+    this->setStyleSheet("#"+this->objectName()+tr("{background-color:rgb(%1,%2,%3);}")
+                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+}
+
+void ControlGroupBox::setLeftMargin(int leftMargin)
+{
+    int l, t, r, b;
+    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
+    this->p_CenterWidgetLayout->setContentsMargins(leftMargin, t, r, b);
+    this->p_CenterWidgetLayout->update();
+}
+
+void ControlGroupBox::setRightMargin(int rightMargin)
+{
+    int l, t, r, b;
+    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
+    this->p_CenterWidgetLayout->setContentsMargins(l, t, rightMargin, b);
+    this->p_CenterWidgetLayout->update();
+}
+
+void ControlGroupBox::setTopMargin(int topMargin)
+{
+    int l, t, r, b;
+    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
+    this->p_CenterWidgetLayout->setContentsMargins(l, topMargin, r, b);
+    this->p_CenterWidgetLayout->update();
+}
+
+void ControlGroupBox::setBottomMargin(int bottomMargin)
+{
+    int l, t, r, b;
+    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
+    this->p_CenterWidgetLayout->setContentsMargins(l, t, r, bottomMargin);
+    this->p_CenterWidgetLayout->update();
+}
+
+void ControlGroupBox::setHorizontalSpacing(int horizonSpacing)
+{
+    this->p_CenterWidgetLayout->setHorizontalSpacing(horizonSpacing);
+    this->p_CenterWidgetLayout->update();
+}
+
+void ControlGroupBox::setVerticalSpacing(int verticalSpacing)
+{
+    this->p_CenterWidgetLayout->setVerticalSpacing(verticalSpacing);
+    this->p_CenterWidgetLayout->update();
 }
 
 void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -88,6 +162,7 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("BottomMargin", tr("BottomMargin"), 0, 1, 0);
     editor->editInt("HorizontalSpacing", tr("HorizontalSpacing"), 0, 1, 0);
     editor->editInt("VerticalSpacing", tr("VerticalSpacing"), 0, 1, 0);
+    editor->editColor("BackgroundColor", "Background Color", this->m_BkgColor);
 
 }
 
