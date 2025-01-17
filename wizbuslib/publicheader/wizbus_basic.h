@@ -536,6 +536,11 @@ WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
 //close blf log
 WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
 
+
+WB_SHARED_EXPORT int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,wb_uint64_t rawData);
+WB_SHARED_EXPORT int encodeDataByPhy(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,
+                                     double factor,double offset,double phy);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

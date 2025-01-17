@@ -3334,8 +3334,8 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
     }
     else if(col==3) //data
     {
-        if(getPackageCb(ui->tblLIN1SST->cellWidget(row,2))->isChecked())
-        {
+        // if(getPackageCb(ui->tblLIN1SST->cellWidget(row,2))->isChecked())
+        // {
             QString dataStr = text.simplified();
             dataStr.replace(" ","");
             QRegExp rx("^[0-9A-Fa-f]{0,16}$");
@@ -3348,22 +3348,22 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
                 QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 16 characters!");
             }
             item->setText(showStr);
-        }
-        else
-        {
-            QString dataStr = text.simplified();
-            dataStr.replace(" ","");
-            QRegExp rx("^[0-9A-Fa-f]{0,18}$");
-            QString showStr;
-            if(rx.exactMatch(dataStr))
-            {
-                QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
-                showStr=QString(arr.toHex(' ').toUpper());//输入转大写
-            }else {
-                QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 18 characters!");
-            }
-            item->setText(showStr);
-        }
+        // }
+        // else
+        // {
+        //     QString dataStr = text.simplified();
+        //     dataStr.replace(" ","");
+        //     QRegExp rx("^[0-9A-Fa-f]{0,18}$");
+        //     QString showStr;
+        //     if(rx.exactMatch(dataStr))
+        //     {
+        //         QByteArray arr=QByteArray::fromHex(dataStr.toLatin1());
+        //         showStr=QString(arr.toHex(' ').toUpper());//输入转大写
+        //     }else {
+        //         QMessageBox::warning(this, "Warning", "Input is not a valid hexadecimal string or Input exceeds 18 characters!");
+        //     }
+        //     item->setText(showStr);
+        // }
     }
 }
 

@@ -999,7 +999,7 @@ int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot,
   {
       try{
           std::shared_lock<std::shared_mutex> lock(portMutex);
-          OpenedPort openedPort= userPortMap.at(port);
+          openedPort= userPortMap.at(port);
           if(prot&&prot!=openedPort.first)
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       }
@@ -1018,7 +1018,7 @@ int UserManager::getmessageFilter(const std::string &port,WizbusProtocol_T prot,
     {
         try{
             std::shared_lock<std::shared_mutex> lock(portMutex);
-            OpenedPort openedPort= userPortMap.at(port);
+            openedPort= userPortMap.at(port);
             if(prot&&prot!=openedPort.first)
                 return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         }
