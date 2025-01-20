@@ -9,7 +9,7 @@ DisplayValue::DisplayValue(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    auto name=tr("Text Display")+QString::number(sm_widgetCount);
+    auto name=tr("TextDisplay")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText("Text Display");
     setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);

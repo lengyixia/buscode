@@ -38,6 +38,7 @@ public:
     void addSlaveInfo(QStandardItem *Item,QString nodeName);
     void addNodeMasterReq();
     void addNodeSlaveResp();
+    void openDbFile(const QString fileName = QString());
 //自定义
   //  QString getFile(){return m_filePath;}
     ~MainWindow();
@@ -58,6 +59,7 @@ private:
     QLabel *lbMaster = new QLabel;
     QLabel *lbJitter = new QLabel;
     QLabel *lbTimebase = new QLabel;
+    QString path;
 
 };
 
