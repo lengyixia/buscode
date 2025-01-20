@@ -48,7 +48,7 @@ private:
 #endif
     bool m_isUntitled;
     QString m_curFile;
-    Vector::DBC::File *m_dbcFile;
+    Vector::DBC::DbcFile *m_dbcFile;
     Vector::DBC::Network *m_network;
 
     QString strippedName(const QString &fullFileName);
