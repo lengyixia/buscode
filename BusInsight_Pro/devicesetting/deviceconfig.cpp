@@ -2419,6 +2419,21 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
 {
     const QString vChnName = QString("FlexRay-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    if(ui->comboBox_2->currentIndex()!=0)
+    {
+        wb_int8_t isEnableFlexRayChannel2{-1};
+        auto ret{wbGetInsideAssistNodeEnable(rChnName.toLatin1().data(),&isEnableFlexRayChannel2)};
+        if(ret!=0)
+        {
+            ui->checkBox_isEnableFlexRayChannel2->setChecked(false);
+            QMessageBox::information(this,tr("Information"),tr("Get FlexRay Channel-2 state failed!!!\nError code：%1").arg(ret));
+            return;
+        }
+        else
+        {
+            ui->checkBox_isEnableFlexRayChannel2->setChecked(isEnableFlexRayChannel2);
+        }
+    }
     ui->fxrGroupBox->setEnabled(false);
     ui->fxrGroupBox->setTitle(vChnName);
     ui->cbFR1DbName->clear();
@@ -3493,6 +3508,7 @@ void DeviceConfig::on_pbLIN1SSTDeleteAll_clicked()
 void DeviceConfig::on_comboBox_2_currentIndexChanged(int index)
 {
     int chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
+
     if(index==0)
     {
         ui->checkBox_isEnableFlexRayChannel2->hide();
@@ -3722,17 +3738,25 @@ void DeviceConfig::hideGateWaySettingItem()
     ui->gateWayIpWidget->hide();
 }
 
-
-
-
 void DeviceConfig::on_checkBox_isEnableFlexRayChannel2_clicked(bool checked)
 {
+    QString curFrVirtulName{ui->fxrGroupBox->title()};
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(curFrVirtulName);
+    if(rChnName.isEmpty())
+    {
+        sawarn<<"Real channel empty.";
+        return;
+    }
+    wb_int8_t enable{0};
     if(checked)
     {
-        //enable channel2
+        enable=1;
     }
-    else
+    auto ret{wbSetInsideAssistNodeEnable(rChnName.toLatin1().data(),enable)};
+    if(ret!=0)
     {
-        //dis able channel2
+        ui->checkBox_isEnableFlexRayChannel2->setChecked(!checked);
+        QMessageBox::information(this,tr("Information"),tr("Set FlexRay Channel-2 failed!!!\nError code：%1").arg(ret));
+        return;
     }
 }
