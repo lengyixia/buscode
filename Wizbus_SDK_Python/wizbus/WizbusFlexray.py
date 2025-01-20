@@ -361,6 +361,28 @@ class WizbusFR(WizbusChannel):
 
         return RESULT(ret)
     
-
+    def setFrSignalPhyValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, phyValue: c_double):
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        sm = bytes(signalName, 'utf-8')
+        rawBytes = bytes(rawData)
+        dataLen = len(rawBytes)
+        ret = self.dll.wbSetFrSignalPhyValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_double(phyValue))
+        if ret == RESULT.SUCCESS.value:
+            rawData.clear()
+            rawData.extend(rawBytes)
+        return RESULT(ret)
+    
+    def setFrSignalRawValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, rawValue: c_uint64):
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        sm = bytes(signalName, 'utf-8')
+        rawBytes = bytes(rawData)
+        dataLen = len(rawBytes)
+        ret = self.dll.wbSetFrSignalRawValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_uint64(rawValue))
+        if ret == RESULT.SUCCESS.value:
+            rawData.clear()
+            rawData.extend(rawBytes)
+        return RESULT(ret)
 
 

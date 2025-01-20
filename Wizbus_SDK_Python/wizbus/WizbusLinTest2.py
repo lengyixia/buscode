@@ -124,11 +124,13 @@ print('rawValue', data)
 def rxmessage(para):
     print('rxmessage')
     obj = para.__getitem__(0)
+    print('bytes(obj.data)', bytes(obj.data)[:obj.dataLeng])
     rec_data = obj.data
     phyValue2 = c_double(0)
     ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(rec_data), phyValue2)
     print('getLinSignalPhyValueFromRaw', ret)
     print('phyValue2', phyValue2.value)
+
     print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
 
 Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
@@ -137,6 +139,19 @@ callback_rx = Rxmes(rxmessage)
 print(chanelLin2.setMsgRecvCallBack(callback_rx))
 
 time.sleep(5)
+data = bytearray(bytes(b'\x04\x00\x00\x00\x00'))
+print("len(rawData)", len(data))
+ret = chanelLin1.setLinSignalPhyValueToFrameRaw(data, 'CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 0.0)
+print('setLinSignalPhyValueToFrameRaw', ret)
+print('rawData', data)
+phyValue3 = c_double(0)
+ret = chanelLin1.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(data), phyValue3)
+print('getLinSignalPhyValueFromRaw', ret)
+print('phyValue3', phyValue3.value)
+time.sleep(2)
+ret = chanelLin1.linMasterSendData(0x1c, bytes(data))
+print('linMasterSendData', ret)
+
 
 ret = chanelLin1.unLoadLdfFile()
 print('unLoadLdfFile', ret)

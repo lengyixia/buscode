@@ -374,6 +374,31 @@ class WizbusLIN(WizbusChannel):
         ret = self.dll.wbStopScheduleTable(c_char_p(nm), c_char_p(sn))
 
         return RESULT(ret)
+    
+    def setLinSignalPhyValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, phyValue: c_double):
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        sm = bytes(signalName, 'utf-8')
+        rawBytes = bytes(rawData)
+        dataLen = len(rawBytes)
+        ret = self.dll.wbSetLinSignalPhyValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_double(phyValue))
+        print('rawBytes', rawBytes)
+        if ret == RESULT.SUCCESS.value:
+            rawData.clear()
+            rawData.extend(rawBytes)
+        return RESULT(ret)
+    
+    def setLinSignalRawValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, rawValue: c_uint64):
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        sm = bytes(signalName, 'utf-8')
+        rawBytes = bytes(rawData)
+        dataLen = len(rawBytes)
+        ret = self.dll.wbSetLinSignalRawValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_uint64(rawValue))
+        if ret == RESULT.SUCCESS.value:
+            rawData.clear()
+            rawData.extend(rawBytes)
+        return RESULT(ret)
 
 
 

@@ -260,6 +260,30 @@ class WizbusCAN(WizbusChannel):
             msgName.extend(bytes(msgnm).rstrip(b'\x00'))
 
         return RESULT(ret)
+    
+    def setCanSignalPhyValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, phyValue: c_double):
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        sm = bytes(signalName, 'utf-8')
+        rawBytes = bytes(rawData)
+        dataLen = len(rawBytes)
+        ret = self.dll.wbSetCanSignalPhyValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_double(phyValue))
+        if ret == RESULT.SUCCESS.value:
+            rawData.clear()
+            rawData.extend(rawBytes)
+        return RESULT(ret)
+    
+    def setCanSignalRawValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, rawValue: c_uint64):
+        nm = bytes(self.channelName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        sm = bytes(signalName, 'utf-8')
+        rawBytes = bytes(rawData)
+        dataLen = len(rawBytes)
+        ret = self.dll.wbSetCanSignalRawValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_uint64(rawValue))
+        if ret == RESULT.SUCCESS.value:
+            rawData.clear()
+            rawData.extend(rawBytes)
+        return RESULT(ret)
 
 
 
