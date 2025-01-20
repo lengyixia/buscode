@@ -21,6 +21,8 @@ TrackBar::TrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::TrackB
     setOrientation((int)Qt::Horizontal);
     ui->doubleSpinBox->setValue(0.0);
     ui->horizontalSlider1->setValue(0);
+    ui->horizontalSlider1->setMaximum(100);
+    ui->horizontalSlider1->setMinimum(0);
 }
 
 TrackBar::~TrackBar()

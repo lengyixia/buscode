@@ -218,7 +218,6 @@ void PanelWidgetBase::setText(const QString &text)
 void PanelWidgetBase::setTextFont(const QFont &font)
 {
     m_textFont=font;
-    sabug<<"m_textFont.pointSize():"<<m_textFont.pointSize();
 }
 
 void PanelWidgetBase::setEnterBorderWidth(int enterBorderWidth)
