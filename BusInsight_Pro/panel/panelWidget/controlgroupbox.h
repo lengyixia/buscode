@@ -23,7 +23,8 @@ class ControlGroupBox : public PanelWidgetBase
     Q_PROPERTY(int TopMargin  READ getTopMargin WRITE setTopMargin)
     Q_PROPERTY(int HorizontalSpacing  READ getHorizontalSpacing WRITE setHorizontalSpacing)
     Q_PROPERTY(int VerticalSpacing  READ getVerticalSpacing WRITE setVerticalSpacing)
-
+    Q_PROPERTY(int OccupiedColumn READ getOccupiedColumn WRITE setOccupiedColumn MEMBER m_OccupiedColumn)
+    Q_PROPERTY(int MaxColumn READ getMaxColumn WRITE setMaxColumn MEMBER m_MaxColumn)
 
 public:
     explicit ControlGroupBox(QWidget *parent = nullptr);
@@ -38,6 +39,7 @@ public:
     int getBottomMargin() const;
     int getHorizontalSpacing() const;
     int getVerticalSpacing() const;
+    int getMaxColumn() const;
 
 public slots:
     void setText(const QString &text) override;
@@ -50,7 +52,7 @@ public slots:
     void setBottomMargin(int bottomMargin);
     void setHorizontalSpacing(int horizonSpacing);
     void setVerticalSpacing(int verticalSpacing);
-
+    void setMaxColumn(int column);
 
 
 private:
@@ -66,8 +68,8 @@ private:
     QColor m_BkgColor = QColor(Qt::white);
     // 存储区域内的所有控件
     QList<QList<PanelWidgetBase*>> m_ControlList;
-    // 默认GroupBox1列
-    int m_Column = 1;
+    // 默认GroupBox3列
+    int m_Column = 3;
 
 
 };

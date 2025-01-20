@@ -13,9 +13,10 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
     this->p_CenterWidget = new QWidget(this);
     this->p_CenterWidgetLayout = new QGridLayout(p_CenterWidget);
     this->p_CenterWidgetLayout->setContentsMargins(0, 0, 0, 0);
+    this->p_CenterWidgetLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
     this->p_CenterWidgetLayout->setSpacing(2);
     this->p_CenterWidget->setLayout(this->p_CenterWidgetLayout);
-
+    this->p_ScrollArea = ui->scrollArea->widget();
     ui->scrollArea->setWidget(this->p_CenterWidget);
     ui->scrollArea->setWidgetResizable(true);
 
@@ -155,14 +156,31 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Settings"));
-    editor->editInt("Column", tr("Column"), this->m_Column, 1, 1);
-    editor->editInt("LeftMargin", tr("LeftMargin"), 0, 1, 0);
-    editor->editInt("RightMargin", tr("RightMargin"), 0, 1, 0);
-    editor->editInt("TopMargin", tr("TopMargin"), 0, 1, 0);
-    editor->editInt("BottomMargin", tr("BottomMargin"), 0, 1, 0);
-    editor->editInt("HorizontalSpacing", tr("HorizontalSpacing"), 0, 1, 0);
-    editor->editInt("VerticalSpacing", tr("VerticalSpacing"), 0, 1, 0);
+    editor->editInt("MaxColumn", tr("Max Column"), this->m_MaxColumn, 1, 1);
+    editor->editInt("LeftMargin", tr("Left Margin"), 0, 1, 0);
+    editor->editInt("RightMargin", tr("Right Margin"), 0, 1, 0);
+    editor->editInt("TopMargin", tr("Top Margin"), 0, 1, 0);
+    editor->editInt("BottomMargin", tr("Bottom Margin"), 0, 1, 0);
+    editor->editInt("HorizontalSpacing", tr("Horizontal Spacing"), 0, 1, 0);
+    editor->editInt("VerticalSpacing", tr("Vertical Spacing"), 0, 1, 0);
     editor->editColor("BackgroundColor", "Background Color", this->m_BkgColor);
 
+}
+
+void ControlGroupBox::setMaxColumn(int column)
+{
+    this->m_MaxColumn = column;
+    int ret = refreshFrontFreeSpace();
+    if(ret == -1)
+    {
+        this->setProperty("Column", m_MaxControlColumn);
+        this->m_MaxColumn = m_MaxControlColumn;
+    }
+    qDebug() << "setMaxColumn" << column;
+}
+
+int ControlGroupBox::getMaxColumn() const
+{
+    return m_MaxColumn;
 }
 

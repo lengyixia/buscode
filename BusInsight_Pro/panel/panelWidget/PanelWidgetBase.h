@@ -27,7 +27,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
-    Q_PROPERTY(int OccupiedColumn READ getOccupiedColumn WRITE setOccupiedColumn MEMBER m_OccupiedColumn)
+    Q_PROPERTY(int OccupiedColumn READ getOccupiedColumn WRITE setOccupiedColumn MEMBER m_MaxColumn)
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
@@ -72,6 +72,12 @@ public:
     int zValue()const {return m_zValue;}
     void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
+    void addGridContain(PanelWidgetBase *panelControl);
+    PanelWidgetBase* getBelongingGb();
+    void refreshGridContain(PanelWidgetBase *panelControl);
+    void deleteGridContain(PanelWidgetBase *panelControl);
+    void destroyGridItems();
+    int refreshFrontFreeSpace();
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -127,6 +133,7 @@ private:
     QString SapyfuncName = "";
     QPoint m_contextMenuPos{0,0};
     inline void resizeEditor(PanelPropertyEditorDialog * editor);
+    void refreshGridLayout();
 
 protected:
     signalInfo m_sig;
@@ -150,11 +157,7 @@ protected:
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
-    void addGridContain(PanelWidgetBase *panelControl);
-    void refreshGridContain(PanelWidgetBase *panelControl);
-    void deleteGridContain(PanelWidgetBase *panelControl);
     void clearGridLayout();
-    PanelWidgetBase* getBelongingGb();
     void setBelongingGb(PanelWidgetBase* belongingGb);
     QGridLayout* p_CenterWidgetLayout = nullptr;
     QWidget* p_CenterWidget = nullptr;
@@ -168,6 +171,10 @@ protected:
     // 默认占一列
     int m_OccupiedColumn = 1;
     QList<int> m_FrontFreeSpace;
+    QPoint m_Locate = QPoint(0, 0);
+    QSet<PanelWidgetBase*> m_GirdContainsSet;
+    int m_MaxControlColumn = 0;
+    QWidget* p_ScrollArea;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
