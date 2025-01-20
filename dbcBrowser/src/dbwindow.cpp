@@ -45,7 +45,7 @@ DbWindow::DbWindow(QMainWindow *parent) :
     //ui->m_tblMain->horizontalHeader()->setStretchLastSection(false);
 
 
-    m_dbcFile       = new Vector::DBC::File();
+    m_dbcFile       = new Vector::DBC::DbcFile();
     m_modelTree     = new QStandardItemModel(ui->m_tvMain);
     m_modelTable    = new QStandardItemModel(ui->m_tblMain);
     m_sortModel     = new KRecursiveFilterProxyModel(this);

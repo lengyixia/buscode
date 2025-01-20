@@ -864,3 +864,28 @@ int wbSetFrSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb
     int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
     return ret;
 }
+
+int wbSetInsideAssistNodeEnable(const wb_int8_t *chnName, wb_int8_t enable)
+{
+    std::string port(chnName);
+    wbByteArray arr{0xee,0xe4,0x12};
+    arr.emplace_back(enable?0x01:0x00);
+
+    return sendFrSetCommandCheckOk(port,arr,false);
+}
+
+int wbGetInsideAssistNodeEnable(const wb_int8_t *chnName, wb_int8_t *enable)
+{
+    std::string port(chnName);
+    wbByteArray arr{0xee,0xe4,0x12};
+    wbByteArray response;
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(port,WizbusFLEXRAY,arr,false,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<16)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *enable=response.at(5);
+        return SUCCESS;
+    }
+    return ret;
+}

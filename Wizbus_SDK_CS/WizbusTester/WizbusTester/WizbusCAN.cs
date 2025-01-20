@@ -388,8 +388,6 @@ namespace WizbusCan
             return ret;
         }
 
-
-
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetCanSignalRawValue(byte* chnName, byte* frameName, byte* signalName, Int64* rawValue);
 
@@ -419,14 +417,13 @@ namespace WizbusCan
             RESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fr = Encoding.UTF8.GetBytes(frameName);
-            byte[] si = Encoding.UTF8.GetBytes(siganlName);
+            byte[] si = Encoding.UTF8.GetBytes(siganlName);   
             fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0])
             {
                 fixed (double* v = &phyValue)
                 {
-                    ret = (RESULT)wbGetCanSignalPhyValue(pCSArray, cfr, csi, v);
+                    ret = (RESULT)wbGetCanSignalPhyValue(pCSArray, cfr, csi,v);
                 }
-
             }
             return ret;
         }
@@ -472,11 +469,7 @@ namespace WizbusCan
             if (ret == RESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
-                for (int i = 0; i < number; i++)
-                {
-                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
-                }
-
+                list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));   
                 msgsName = list.ToArray();
             }
             return ret;
@@ -500,10 +493,7 @@ namespace WizbusCan
             if (ret == RESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
-                for (int i = 0; i < number; i++)
-                {
-                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
-                }
+                list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));
                 msgsName = list.ToArray();
             }
             return ret;
@@ -527,11 +517,7 @@ namespace WizbusCan
             if (ret == RESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
-                for (int i = 0; i < number; i++)
-                {
-                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
-                }
-
+                list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));
                 signalNames = list.ToArray();
             }
             return ret;
@@ -557,11 +543,7 @@ namespace WizbusCan
             if (ret == RESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
-                for (int i = 0; i < number; i++)
-                {
-                    list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(120).ToArray()));
-                }
-
+                list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));
                 signalNames = list.ToArray();
             }
             return ret;

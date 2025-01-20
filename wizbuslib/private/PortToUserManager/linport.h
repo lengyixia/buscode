@@ -11,10 +11,12 @@ struct ScheduleData{
     LINID id;
     std::vector<uint8_t> txdata;
     bool useUserChecksum;
-    uint8_t checkSum;
-    uint32_t delay;
-    ScheduleData(LINID lid,uint8_t* data,uint8_t len,bool UserChecksum,uint8_t sum,uint32_t d):
-        id(lid),txdata(data,data+len),useUserChecksum(UserChecksum),checkSum(sum),delay(d){}
+    uint32_t m_delay;
+    ScheduleData(LINID lid,uint8_t* data,uint8_t len,bool UserChecksum,uint8_t sum,uint32_t delay):
+        id(lid),txdata(data,data+len),useUserChecksum(UserChecksum),m_delay(delay){
+        if(useUserChecksum)
+          txdata.push_back(sum);
+    }
 };
 
 typedef std::list<ScheduleData>ScheduleTable;
@@ -45,7 +47,7 @@ public:
     int addScheduleData(const std::string& name,const ScheduleData& data);
     int removeScheduleData(const std::string& name ,LINID id);
 
-    void startSchedule(const std::string& name);
+    int startSchedule(const std::string& name);
     void stopSchedule();
 private:
     virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
@@ -56,6 +58,11 @@ private:
     std::map<std::string,Pst> ScheduleMap;
     std::string currentRunningSchedule;
     std::condition_variable runCondition;
+    std::thread ScheduleThread;
+    bool ScheduleRunningState=false;
+    std::mutex ScheduleMutex;
+
+    void runSchedule(const ScheduleTable& table);
 
 };
 

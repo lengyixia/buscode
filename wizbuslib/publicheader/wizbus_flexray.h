@@ -72,6 +72,15 @@ WB_SHARED_EXPORT int  wbEnableRecvByFrChn(const wb_int8_t *chnName,
                                        wb_int8_t enable);
 
 /*!
+ * set the flexray inside node enable or not.
+ */
+WB_SHARED_EXPORT int  wbSetInsideAssistNodeEnable(const wb_int8_t *chnName,
+                                         wb_int8_t enable);
+WB_SHARED_EXPORT int  wbGetInsideAssistNodeEnable(const wb_int8_t *chnName,
+                                                 wb_int8_t* enable);
+
+
+/*!
  *  Set FR Controller State
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in state：state to be set,see the FR_CONTROLLER_STATE.

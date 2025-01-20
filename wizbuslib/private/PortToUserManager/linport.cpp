@@ -11,8 +11,10 @@ LinPort::LinPort(const std::string &portname, const PortOption &opt, uint16_t ma
 
 LinPort::~LinPort()
 {
-
+    stopSchedule();
 }
+
+extern
 
 bool LinPort::protocolMatch(WizbusProtocol type)
 {
@@ -104,7 +106,10 @@ void LinPort::destroySchedule(const std::string &name)
 
 void LinPort::stopSchedule()
 {
-
+    ScheduleRunningState=false;
+    runCondition.notify_all();
+    if(ScheduleThread.joinable())
+        ScheduleThread.join();
 }
 
 int LinPort::addScheduleData(const std::string &name, const ScheduleData &data)
@@ -130,6 +135,23 @@ int LinPort::removeScheduleData(const std::string &name, LINID id)
         }
     }
     return  SUCCESS;
+}
+
+int LinPort::startSchedule(const std::string &name)
+{
+    try{
+        auto&& ptr=ScheduleMap.at(name);
+        if(ptr->empty())
+            return SCHEDULE_IS_EMPTY;
+        stopSchedule();
+        ScheduleRunningState=true;
+        ScheduleThread=std::thread(&LinPort::runSchedule,this,*ptr);
+        return SUCCESS;
+    }
+    catch(std::out_of_range)
+    {
+        return SCHEDULE_NOT_FOUND;
+    }
 }
 
 void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
@@ -177,6 +199,24 @@ wbByteArray LinPort::packSendCommand(const wbByteArray &command, bool isDiagnose
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
     return wbByteArray(dest.begin()+size,dest.begin()+size+3);
+}
+
+void LinPort::runSchedule(const ScheduleTable& table)
+{
+    auto iter=table.begin();
+    while(true)
+    {
+        std::unique_lock<std::mutex> lock(ScheduleMutex);
+        runCondition.wait_for(lock,std::chrono::milliseconds(iter->m_delay));
+        if(!ScheduleRunningState)
+            return;
+        TxDataMessage msg;
+        msg.m_Id.linId=iter->id;
+        msg.data=iter->txdata.data();
+        msg.dataLen=iter->txdata.size();
+        msg.option.LinOption.needAddChecksum=iter->useUserChecksum?0:1;
+        sendData(&msg);
+    }
 }
 
 
