@@ -182,7 +182,7 @@ Player::Player(QWidget *parent)
     layout->addLayout(hLayout);
     //layout->addLayout(histogramLayout);
     layout->setSpacing(0);
-    layout->setContentsMargins(2,2,2,2);
+    layout->setContentsMargins(4,4,4,4);
 
     setLayout(layout);
     m_labelText.setCursor(Qt::ArrowCursor);

@@ -202,5 +202,6 @@
         <file>resource/panelIcon/openproject.png</file>
         <file>resource/panelIcon/newWorkSpace.svg</file>
         <file>resource/panelIcon/designerMode.svg</file>
+        <file>resource/panelIcon/disableDesignerMode.svg</file>
     </qresource>
 </RCC>

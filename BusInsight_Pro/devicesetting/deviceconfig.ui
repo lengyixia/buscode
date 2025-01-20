@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1088</width>
+    <width>1100</width>
     <height>620</height>
    </rect>
   </property>
@@ -24,18 +24,19 @@
   </property>
   <property name="maximumSize">
    <size>
-    <width>1088</width>
+    <width>1100</width>
     <height>620</height>
    </size>
   </property>
   <property name="font">
    <font>
     <family>等线</family>
+    <weight>50</weight>
     <bold>false</bold>
    </font>
   </property>
   <property name="windowTitle">
-   <string>HardWare Setting</string>
+   <string>Hardware Setting</string>
   </property>
   <layout class="QGridLayout" name="gridLayout_13">
    <item row="1" column="1">
@@ -70,6 +71,7 @@
        <property name="font">
         <font>
          <family>等线</family>
+         <weight>50</weight>
          <bold>false</bold>
         </font>
        </property>
@@ -95,6 +97,7 @@
        <property name="font">
         <font>
          <family>等线</family>
+         <weight>50</weight>
          <bold>false</bold>
         </font>
        </property>
@@ -149,6 +152,7 @@
        <property name="font">
         <font>
          <family>等线</family>
+         <weight>50</weight>
          <bold>false</bold>
         </font>
        </property>
@@ -192,6 +196,7 @@
       <font>
        <family>等线</family>
        <pointsize>9</pointsize>
+       <weight>50</weight>
        <italic>false</italic>
        <bold>false</bold>
       </font>
@@ -280,6 +285,7 @@ QTreeWidget {
        <font>
         <family>等线</family>
         <pointsize>9</pointsize>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -301,6 +307,7 @@ QTreeWidget {
       <property name="font">
        <font>
         <family>等线</family>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -312,6 +319,7 @@ QTreeWidget {
       <property name="font">
        <font>
         <family>等线</family>
+        <weight>50</weight>
         <bold>false</bold>
        </font>
       </property>
@@ -368,6 +376,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -404,6 +413,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -436,6 +446,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -468,6 +479,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -500,6 +512,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -532,6 +545,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -564,6 +578,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -596,6 +611,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -628,6 +644,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -666,6 +683,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -698,6 +716,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -736,6 +755,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -775,6 +795,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -801,6 +822,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -847,6 +869,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -873,6 +896,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -918,6 +942,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -948,6 +973,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -974,6 +1000,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1019,6 +1046,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1064,6 +1092,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1109,6 +1138,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1152,6 +1182,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1178,6 +1209,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1223,6 +1255,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1268,6 +1301,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1313,6 +1347,7 @@ QTreeWidget {
                   <font>
                    <family>等线</family>
                    <pointsize>9</pointsize>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -1359,6 +1394,7 @@ QTreeWidget {
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1379,6 +1415,7 @@ QTreeWidget {
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1413,6 +1450,7 @@ QTreeWidget {
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1427,6 +1465,7 @@ QTreeWidget {
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1461,6 +1500,7 @@ QTreeWidget {
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1475,6 +1515,7 @@ QTreeWidget {
                      <font>
                       <family>等线</family>
                       <pointsize>9</pointsize>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1540,6 +1581,7 @@ QTreeWidget {
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -1565,6 +1607,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1604,6 +1647,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1618,6 +1662,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1644,6 +1689,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1658,6 +1704,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -1694,6 +1741,7 @@ QTreeWidget {
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1704,6 +1752,7 @@ QTreeWidget {
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1714,6 +1763,7 @@ QTreeWidget {
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1724,6 +1774,7 @@ QTreeWidget {
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1734,6 +1785,7 @@ QTreeWidget {
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1744,6 +1796,7 @@ QTreeWidget {
              </property>
              <property name="font">
               <font>
+               <weight>50</weight>
                <bold>false</bold>
               </font>
              </property>
@@ -1761,6 +1814,16 @@ QTreeWidget {
             <column>
              <property name="text">
               <string>Data</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>User Checksum</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Checksum</string>
              </property>
             </column>
            </widget>
@@ -1786,6 +1849,7 @@ QTreeWidget {
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -1827,8 +1891,8 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>641</width>
-               <height>957</height>
+               <width>649</width>
+               <height>1025</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -1841,6 +1905,7 @@ QTreeWidget {
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1870,6 +1935,7 @@ QTreeWidget {
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1892,6 +1958,7 @@ QTreeWidget {
                     <font>
                      <family>等线</family>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -1921,6 +1988,7 @@ QTreeWidget {
                     <font>
                      <family>等线</family>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -1966,6 +2034,7 @@ QTreeWidget {
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -2020,6 +2089,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2052,6 +2122,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2084,6 +2155,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2113,6 +2185,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2150,6 +2223,7 @@ QTreeWidget {
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2182,6 +2256,7 @@ QTreeWidget {
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2207,6 +2282,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2242,6 +2318,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2268,6 +2345,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2297,6 +2375,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2329,6 +2408,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2361,6 +2441,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2395,6 +2476,7 @@ QTreeWidget {
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2421,6 +2503,7 @@ QTreeWidget {
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2452,6 +2535,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2484,6 +2568,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -2528,6 +2613,7 @@ QTreeWidget {
                         <font>
                          <family>等线</family>
                          <pointsize>9</pointsize>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -2592,6 +2678,7 @@ QTreeWidget {
                 <property name="font">
                  <font>
                   <family>等线</family>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -2621,6 +2708,7 @@ QTreeWidget {
                     <font>
                      <family>等线</family>
                      <pointsize>9</pointsize>
+                     <weight>75</weight>
                      <bold>true</bold>
                     </font>
                    </property>
@@ -2678,6 +2766,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2710,6 +2799,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2745,6 +2835,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2765,6 +2856,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2794,6 +2886,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2829,6 +2922,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2864,6 +2958,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2896,6 +2991,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2928,6 +3024,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2960,6 +3057,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -2989,6 +3087,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -3026,6 +3125,7 @@ QTreeWidget {
                            <font>
                             <family>等线</family>
                             <pointsize>9</pointsize>
+                            <weight>50</weight>
                             <bold>false</bold>
                            </font>
                           </property>
@@ -3058,6 +3158,7 @@ QTreeWidget {
                            <font>
                             <family>等线</family>
                             <pointsize>9</pointsize>
+                            <weight>50</weight>
                             <bold>false</bold>
                            </font>
                           </property>
@@ -3089,6 +3190,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -3123,6 +3225,7 @@ QTreeWidget {
                            <font>
                             <family>等线</family>
                             <pointsize>9</pointsize>
+                            <weight>50</weight>
                             <bold>false</bold>
                            </font>
                           </property>
@@ -3155,6 +3258,7 @@ QTreeWidget {
                            <font>
                             <family>等线</family>
                             <pointsize>9</pointsize>
+                            <weight>50</weight>
                             <bold>false</bold>
                            </font>
                           </property>
@@ -3204,6 +3308,7 @@ QTreeWidget {
                            <font>
                             <family>等线</family>
                             <pointsize>9</pointsize>
+                            <weight>50</weight>
                             <bold>false</bold>
                            </font>
                           </property>
@@ -3252,6 +3357,7 @@ QTreeWidget {
                 <property name="font">
                  <font>
                   <family>等线</family>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -3281,6 +3387,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -3306,6 +3413,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -3336,6 +3444,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -3355,6 +3464,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -3389,6 +3499,7 @@ QTreeWidget {
                        <property name="font">
                         <font>
                          <family>等线</family>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -3405,6 +3516,7 @@ QTreeWidget {
                        <property name="font">
                         <font>
                          <family>等线</family>
+                         <weight>50</weight>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -3448,6 +3560,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -3464,6 +3577,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -3526,6 +3640,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3548,6 +3663,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3581,6 +3697,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3603,6 +3720,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3659,6 +3777,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3681,6 +3800,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3708,6 +3828,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3730,6 +3851,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3790,6 +3912,7 @@ QTreeWidget {
                           <property name="font">
                            <font>
                             <family>等线</family>
+                            <weight>50</weight>
                             <bold>false</bold>
                            </font>
                           </property>
@@ -3831,6 +3954,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3844,6 +3968,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -3895,6 +4020,7 @@ QTreeWidget {
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -3921,8 +4047,8 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>845</width>
-               <height>1072</height>
+               <width>856</width>
+               <height>1110</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -3935,6 +4061,7 @@ QTreeWidget {
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -3962,6 +4089,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -3982,6 +4110,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -4024,6 +4153,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -4047,6 +4177,7 @@ QTreeWidget {
                       <font>
                        <family>等线</family>
                        <pointsize>9</pointsize>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -4098,6 +4229,7 @@ QTreeWidget {
                  <font>
                   <family>等线</family>
                   <pointsize>9</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -4123,6 +4255,7 @@ QTreeWidget {
                     <font>
                      <family>等线</family>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4143,6 +4276,7 @@ QTreeWidget {
                     <font>
                      <family>等线</family>
                      <pointsize>9</pointsize>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -4170,6 +4304,7 @@ QTreeWidget {
                     </property>
                     <property name="font">
                      <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -4180,16 +4315,7 @@ QTreeWidget {
                     </property>
                     <property name="font">
                      <font>
-                      <bold>false</bold>
-                     </font>
-                    </property>
-                   </column>
-                   <column>
-                    <property name="text">
-                     <string>Checksum</string>
-                    </property>
-                    <property name="font">
-                     <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -4200,8 +4326,19 @@ QTreeWidget {
                     </property>
                     <property name="font">
                      <font>
+                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
+                    </property>
+                   </column>
+                   <column>
+                    <property name="text">
+                     <string>User Checksum</string>
+                    </property>
+                   </column>
+                   <column>
+                    <property name="text">
+                     <string>Checksum</string>
                     </property>
                    </column>
                   </widget>
@@ -4235,6 +4372,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -4265,6 +4403,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -4304,6 +4443,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -4320,6 +4460,7 @@ QTreeWidget {
                      <property name="font">
                       <font>
                        <family>等线</family>
+                       <weight>50</weight>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -4361,6 +4502,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -4377,6 +4519,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -4433,6 +4576,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4455,6 +4599,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4482,6 +4627,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4504,6 +4650,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4560,6 +4707,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4582,6 +4730,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4609,6 +4758,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4631,6 +4781,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4720,6 +4871,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4733,6 +4885,7 @@ QTreeWidget {
                             <property name="font">
                              <font>
                               <family>等线</family>
+                              <weight>50</weight>
                               <bold>false</bold>
                              </font>
                             </property>
@@ -4773,6 +4926,7 @@ QTreeWidget {
           <font>
            <family>等线</family>
            <pointsize>9</pointsize>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -4792,6 +4946,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -4803,6 +4958,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -4823,6 +4979,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -4843,6 +5000,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -4870,6 +5028,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -4915,6 +5074,7 @@ QTreeWidget {
              <font>
               <family>等线</family>
               <pointsize>9</pointsize>
+              <weight>50</weight>
               <bold>false</bold>
              </font>
             </property>
@@ -4946,6 +5106,7 @@ QTreeWidget {
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -4978,6 +5139,7 @@ QTreeWidget {
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -4994,6 +5156,7 @@ QTreeWidget {
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5024,6 +5187,7 @@ QTreeWidget {
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5037,6 +5201,7 @@ QTreeWidget {
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5067,6 +5232,7 @@ QTreeWidget {
               <property name="font">
                <font>
                 <family>等线</family>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5081,6 +5247,7 @@ QTreeWidget {
                <font>
                 <family>等线</family>
                 <pointsize>10</pointsize>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -5124,6 +5291,7 @@ QTreeWidget {
             <property name="font">
              <font>
               <family>等线</family>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -5152,6 +5320,7 @@ QTreeWidget {
                    <property name="font">
                     <font>
                      <family>等线</family>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -5172,6 +5341,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5191,6 +5361,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5226,6 +5397,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5261,6 +5433,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5296,6 +5469,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5380,6 +5554,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5406,6 +5581,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5448,6 +5624,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5490,6 +5667,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5532,6 +5710,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5560,6 +5739,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5586,6 +5766,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5628,6 +5809,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5670,6 +5852,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5712,6 +5895,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5740,6 +5924,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5766,6 +5951,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5808,6 +5994,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5850,6 +6037,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5892,6 +6080,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5933,6 +6122,7 @@ QTreeWidget {
                    <property name="font">
                     <font>
                      <family>等线</family>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -5953,6 +6143,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -5972,6 +6163,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6007,6 +6199,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6042,6 +6235,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6077,6 +6271,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6105,6 +6300,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6131,6 +6327,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6173,6 +6370,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6215,6 +6413,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6257,6 +6456,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6285,6 +6485,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6311,6 +6512,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6353,6 +6555,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6395,6 +6598,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6437,6 +6641,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6465,6 +6670,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6491,6 +6697,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6533,6 +6740,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6575,6 +6783,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6617,6 +6826,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6714,6 +6924,7 @@ QTreeWidget {
                    <property name="font">
                     <font>
                      <family>等线</family>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -6734,6 +6945,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6753,6 +6965,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6788,6 +7001,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6823,6 +7037,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6858,6 +7073,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6886,6 +7102,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6912,6 +7129,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6954,6 +7172,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -6996,6 +7215,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7038,6 +7258,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7066,6 +7287,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7092,6 +7314,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7134,6 +7357,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7176,6 +7400,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7218,6 +7443,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7246,6 +7472,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7272,6 +7499,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7314,6 +7542,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7356,6 +7585,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7398,6 +7628,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7502,6 +7733,7 @@ QTreeWidget {
                    <property name="font">
                     <font>
                      <family>等线</family>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -7531,6 +7763,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7572,6 +7805,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7600,6 +7834,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7657,6 +7892,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7720,6 +7956,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7799,6 +8036,7 @@ QTreeWidget {
                    <property name="font">
                     <font>
                      <family>等线</family>
+                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -7828,6 +8066,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7869,6 +8108,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7897,6 +8137,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -7954,6 +8195,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -8017,6 +8259,7 @@ QTreeWidget {
                          <font>
                           <family>等线</family>
                           <pointsize>9</pointsize>
+                          <weight>50</weight>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -8090,6 +8333,7 @@ QTreeWidget {
             <property name="font">
              <font>
               <family>等线</family>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -8110,6 +8354,7 @@ QTreeWidget {
                  <property name="font">
                   <font>
                    <family>等线</family>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -8129,6 +8374,7 @@ QTreeWidget {
                  <property name="font">
                   <font>
                    <family>等线</family>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -8164,6 +8410,7 @@ QTreeWidget {
                  <property name="font">
                   <font>
                    <family>等线</family>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -8199,6 +8446,7 @@ QTreeWidget {
                  <property name="font">
                   <font>
                    <family>等线</family>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -8234,6 +8482,7 @@ QTreeWidget {
                  <property name="font">
                   <font>
                    <family>等线</family>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -8267,6 +8516,7 @@ QTreeWidget {
                  <property name="font">
                   <font>
                    <family>等线</family>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -8280,6 +8530,7 @@ QTreeWidget {
                  <property name="font">
                   <font>
                    <family>等线</family>
+                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
