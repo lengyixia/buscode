@@ -9,9 +9,9 @@ DisplayValue::DisplayValue(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    auto name=tr("InfoDisplayPanel")+QString::number(sm_widgetCount);
+    auto name=tr("Text Display")+QString::number(sm_widgetCount);
     setModuleName(name);
-    setText("SignalName");
+    setText("Text Display");
     setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->label->setWordWrap(true);
