@@ -148,7 +148,7 @@ class WizbusCAN(WizbusChannel):
         return RESULT(ret)
     
     # 
-    def sendCanFrame(self, frameName: str, option: int):
+    def sendCanFrame(self, frameName: str, option: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
 

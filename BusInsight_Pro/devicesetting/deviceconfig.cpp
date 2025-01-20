@@ -3448,6 +3448,7 @@ void DeviceConfig::on_tblLIN1SST_itemChanged(QTableWidgetItem *item)
         //            }
         //            item->setText(showStr);
         //        }
+
     }
 }
 

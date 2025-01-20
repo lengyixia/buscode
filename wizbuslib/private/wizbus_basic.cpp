@@ -1006,3 +1006,64 @@ int wbLibInitAndStartIengine(const char *ienginePath, bool asWindService)
       CommInstance=std::make_shared<ICommunication>(Usermanager.get());
     return reslut;
 }
+
+int encodeDataByRaw(wb_uint8_t *dest,
+                    wb_uint32_t startBit,
+                    wb_uint8_t bitSize,
+                    wb_uint8_t isBigEndian,
+                    wb_uint64_t rawValue)
+{
+    unsigned int size = bitSize;
+
+    /* copy bits */
+    if (isBigEndian) {
+        /* start with MSB */
+        unsigned int srcBit = startBit;
+        unsigned int dstBit = size - 1;
+        while(size > 0) {
+            /* copy bit */
+            if (rawValue & (1ULL<<dstBit)) {
+                dest[srcBit/8] |= (1<<(srcBit%8));
+            } else {
+                dest[srcBit/8] &= ~(1<<(srcBit%8));
+            }
+
+            /* calculate next position */
+            if ((srcBit % 8) == 0) {
+                srcBit += 15;
+            } else {
+                --srcBit;
+            }
+            --dstBit;
+            --size;
+        }
+    } else {
+        /* start with LSB */
+        unsigned int srcBit = startBit;
+        unsigned int dstBit = 0;
+        while(size > 0) {
+            /* copy bit */
+            if (rawValue & (1ULL<<dstBit)) {
+                msgData[srcBit/8] |= (1<<(srcBit%8));
+            } else {
+                msgData[srcBit/8] &= ~(1<<(srcBit%8));
+            }
+
+            /* calculate next position */
+            ++srcBit;
+            ++dstBit;
+            --size;
+        }
+    }
+
+    return SUCCESS;
+}
+
+int encodeDataByPhy(wb_uint8_t *dest, wb_uint32_t startBit, wb_uint8_t bitSize, wb_uint8_t isBigEndian, double factor, double offset, double phy)
+{
+    if(factor<0.000000001&&factor>-0.000000001)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    wb_uint64_t raw=(phy-offset)/factor;
+    return encodeDataByRaw(dest,startBit,bitSize,isBigEndian,raw);
+
+}
