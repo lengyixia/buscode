@@ -452,6 +452,20 @@ WB_SHARED_EXPORT int  wbGetLinSignalPhyValueFromRaw(const char* chnName,
                                                    const char* rawData,
                                                    wb_uint16_t rawDataLen,
                                                    double* phyValue);
+
+WB_SHARED_EXPORT int  wbSetLinSignalPhyValueToFrameRaw(const char* chnName,
+                                                      wb_uint8_t* rawData,
+                                                      wb_uint16_t dataLen,
+                                                      const char *frameName,
+                                                      const char *signalName,
+                                                      double phyValue);
+WB_SHARED_EXPORT int  wbSetLinSignalRawValueToFrameRaw(const char* chnName,
+                                                      wb_uint8_t* rawData,
+                                                      wb_uint16_t dataLen,
+                                                      const char *frameName,
+                                                      const char *signalName,
+                                                      wb_uint64_t rawValue);
+
 WB_SHARED_EXPORT int wbGetAllLinFrameNames(const char* chnName,
                                            char msgsName[][120],
                                            int *number);
