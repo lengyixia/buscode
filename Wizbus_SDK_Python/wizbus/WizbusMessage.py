@@ -54,20 +54,20 @@ class TIMESTAMP(Union):
 
 class CanMsgOption(Structure):
     _fields_ = [
-        ("isCanFd", c_uint8),
-        ("frameType", c_uint8),
+        ("isCanFd", c_uint8), # bit7:0:std,1:canfd    bit6:是否使用brs
+        ("frameType", c_uint8), # 0:数据帧，1：远程帧，2：错误帧，3：过载帧
     ]
 
 class LinMsgOption(Structure):
     _fields_ = [
-        ("needAddChecksum", c_uint8),
+        ("needAddChecksum", c_uint8), # 需要添加校验码,bit0为1需要计算checksum
         ("reserved2", c_uint8),
     ]
 
 class FlexrayMsgOption(Structure):
     _fields_ = [
         ("frOption", c_uint8),
-        ("cycleCount", c_uint8),
+        ("cycleCount", c_uint8), # 在接收flexray数据时用来存储 cyclecount
     ]
 
 class OPTION(Union):
@@ -144,9 +144,21 @@ class emErrorCode(Enum):
 
 class tagErrorCode(Structure):
     _fields_ = [
-        ("moduleName",c_uint8),
-        ("errCode",c_uint8)
+        ("errCode", c_uint8),
+        ("moduleName", c_uint8)
     ]
+
+# class errCode(Structure):
+#     _fields_ = [
+#         ("codeNumber", c_uint8),
+#         ("moduleName", c_uint8)
+#     ]
+
+# class tagErrCode(Union):
+#     _fields_ = [
+#         ("errCode", errCode),
+#         ("errCodeRaw", c_uint16)
+#     ]
 
 
 class RxDataMessage(Structure):
@@ -157,10 +169,10 @@ class RxDataMessage(Structure):
         ("m_errCode", tagErrorCode),
         ("m_timestamp", TIMESTAMP),
         ("option", OPTION),
-        ("isTx", c_uint8),
-        ("chnname",c_int8 * 20),
-        ("frameName",c_int8 * 120),
-        ("pototcol",c_uint8)
+        ("isTx", c_uint8), # bit7:1:发送的消息，0：接收的消息
+        ("chnname", c_int8 * 20), # 接收到这条消息的端口名
+        ("frameName", c_int8 * 120),
+        ("pototcol", c_uint8)
     ]
 
 
@@ -190,11 +202,11 @@ class CanBaudrate(Enum):
     BAUDRATE_100000 = 100000 #100k
     BAUDRATE_125000 = 125000 #125k
     BAUDRATE_160000 = 160000 #160k
-    BAUDRATE_200000 = 200000#200k
-    BAUDRATE_250000 = 250000#250k
+    BAUDRATE_200000 = 200000 #200k
+    BAUDRATE_250000 = 250000 #250k
     BAUDRATE_400000 = 400000 #400k
     BAUDRATE_500000 = 500000 #500k
-    BAUDRATE_800000 = 800000#800k
+    BAUDRATE_800000 = 800000 #800k
     BAUDRATE_1000000 = 1000000 #1M
 
 
@@ -203,18 +215,18 @@ class CanFdBaudrate(Enum):
     BAUDRATE_100000 = 100000 #100k
     BAUDRATE_125000 = 125000 #125k
     BAUDRATE_160000 = 160000 #160k
-    BAUDRATE_200000 = 200000#200k
-    BAUDRATE_250000 = 250000#250k
+    BAUDRATE_200000 = 200000 #200k
+    BAUDRATE_250000 = 250000 #250k
     BAUDRATE_400000 = 400000 #400k
     BAUDRATE_500000 = 500000 #500k
-    BAUDRATE_800000 = 800000#800k
+    BAUDRATE_800000 = 800000 #800k
     BAUDRATE_1000000 = 1000000 #1M
-    BAUDRATE_1250000=1250000#1.25M
-    BAUDRATE_1600000=1600000#1.6M
-    BAUDRATE_2000000=2000000#2M
-    BAUDRATE_2500000=2500000#2.5M
-    BAUDRATE_4000000=4000000#4M
-    BAUDRATE_5000000=5000000#5M
+    BAUDRATE_1250000=1250000 #1.25M
+    BAUDRATE_1600000=1600000 #1.6M
+    BAUDRATE_2000000=2000000 #2M
+    BAUDRATE_2500000=2500000 #2.5M
+    BAUDRATE_4000000=4000000 #4M
+    BAUDRATE_5000000=5000000 #5M
 
 
 

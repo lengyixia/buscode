@@ -126,6 +126,22 @@ class WizbusGlobal:
     def LibExit():
         ret = WizbusGlobal.dll.wbLibExit()
         return RESULT(ret)
+    
+    @staticmethod
+    def encodeDataByRaw(dest: bytearray, startBit: c_uint32, bitSize: c_uint8, isBigEndian: bool, rawValue: c_uint64):
+        destBytes = b'\x00' * 255
+        ret = WizbusGlobal.dll.encodeDataByRaw(c_char_p(destBytes), startBit, bitSize, c_uint8(isBigEndian), rawValue)
+        if(ret == RESULT.SUCCESS.value):
+            dest.extend(destBytes.strip(b'\x00').decode('utf-8'))
+        return RESULT(ret)
+    
+    @staticmethod
+    def encodeDataByPhy(dest: bytearray, startBit: c_uint32, bitSize: c_uint8, isBigEndian: bool, factor: c_double, offset: c_double, phyValue: c_double):
+        destBytes = b'\x00' * 255
+        ret = WizbusGlobal.dll.encodeDataByPhy(c_char_p(dest), startBit, bitSize, c_uint8(isBigEndian), factor, offset, phyValue)
+        if(ret == RESULT.SUCCESS.value):
+            dest.extend(destBytes.strip(b'\x00').decode('utf-8'))
+        return RESULT(ret)
 
 
     
