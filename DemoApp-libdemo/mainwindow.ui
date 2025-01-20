@@ -2451,7 +2451,7 @@ wait resp</string>
        </rect>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="tab_6">
        <attribute name="title">
@@ -2640,67 +2640,16 @@ wait resp</string>
          <string>get lin slave ids</string>
         </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_132">
-        <property name="geometry">
-         <rect>
-          <x>160</x>
-          <y>130</y>
-          <width>141</width>
-          <height>61</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>Load Ldf</string>
-        </property>
-       </widget>
-       <widget class="QComboBox" name="comboBox_24">
-        <property name="geometry">
-         <rect>
-          <x>330</x>
-          <y>140</y>
-          <width>181</width>
-          <height>41</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QComboBox" name="comboBox_25">
-        <property name="geometry">
-         <rect>
-          <x>520</x>
-          <y>140</y>
-          <width>191</width>
-          <height>41</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="pushButton_133">
-        <property name="geometry">
-         <rect>
-          <x>730</x>
-          <y>140</y>
-          <width>121</width>
-          <height>41</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>Get Phy Value</string>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>870</x>
-          <y>140</y>
-          <width>81</width>
-          <height>41</height>
-         </rect>
-        </property>
-       </widget>
+      </widget>
+      <widget class="QWidget" name="tab_11">
+       <attribute name="title">
+        <string>LIN data base</string>
+       </attribute>
        <widget class="QPushButton" name="pushButton_135">
         <property name="geometry">
          <rect>
-          <x>970</x>
-          <y>140</y>
+          <x>830</x>
+          <y>20</y>
           <width>131</width>
           <height>41</height>
          </rect>
@@ -2709,17 +2658,83 @@ wait resp</string>
          <string>Send Frame</string>
         </property>
        </widget>
+       <widget class="QComboBox" name="comboBox_24">
+        <property name="geometry">
+         <rect>
+          <x>190</x>
+          <y>20</y>
+          <width>181</width>
+          <height>41</height>
+         </rect>
+        </property>
+       </widget>
        <widget class="QPushButton" name="pushButton_136">
         <property name="geometry">
          <rect>
-          <x>1120</x>
-          <y>140</y>
+          <x>980</x>
+          <y>20</y>
           <width>121</width>
           <height>41</height>
          </rect>
         </property>
         <property name="text">
-         <string>Recv</string>
+         <string>Recv And Send</string>
+        </property>
+       </widget>
+       <widget class="QPushButton" name="pushButton_132">
+        <property name="geometry">
+         <rect>
+          <x>20</x>
+          <y>10</y>
+          <width>141</width>
+          <height>61</height>
+         </rect>
+        </property>
+        <property name="text">
+         <string>Load Ldf</string>
+        </property>
+       </widget>
+       <widget class="QComboBox" name="comboBox_25">
+        <property name="geometry">
+         <rect>
+          <x>380</x>
+          <y>20</y>
+          <width>191</width>
+          <height>41</height>
+         </rect>
+        </property>
+       </widget>
+       <widget class="QDoubleSpinBox" name="doubleSpinBox">
+        <property name="geometry">
+         <rect>
+          <x>730</x>
+          <y>20</y>
+          <width>81</width>
+          <height>41</height>
+         </rect>
+        </property>
+       </widget>
+       <widget class="QPushButton" name="pushButton_133">
+        <property name="geometry">
+         <rect>
+          <x>590</x>
+          <y>20</y>
+          <width>121</width>
+          <height>41</height>
+         </rect>
+        </property>
+        <property name="text">
+         <string>Get Phy Value</string>
+        </property>
+       </widget>
+       <widget class="QDoubleSpinBox" name="doubleSpinBox_2">
+        <property name="geometry">
+         <rect>
+          <x>1120</x>
+          <y>20</y>
+          <width>111</width>
+          <height>41</height>
+         </rect>
         </property>
        </widget>
       </widget>

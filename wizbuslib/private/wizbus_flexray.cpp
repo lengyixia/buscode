@@ -857,7 +857,7 @@ int wbSetFrSignalPhyValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb
 
 int wbSetFrSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t phyValue);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetFrSignalRawValueToFrameRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
