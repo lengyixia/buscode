@@ -572,3 +572,31 @@ std::vector<uint8_t> ChnFibex::generateData(ASAM::FIBEX::FBFrame *fbFrame)
     }
     return data;
 }
+
+int ChnFibex::setSigPhyValueToFrameRaw(const QString frameName, const QString sigName, double value, uint8_t *data, const uint16_t len)
+{
+    auto ptr=FBFramesInfoMap[frameName];
+    if (!ptr)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(len<ptr->byteLength())
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    ASAM::FIBEX::FBSignal *pSig = getSignalFromFrame(FBFramesInfoMap[frameName], sigName.toStdString());
+    if (pSig == nullptr)
+        return SIGNAL_NAME_NOT_FOUND;
+    pSig->encodePhy(data,value);
+    return SUCCESS;
+}
+
+int ChnFibex::setSigRawValueToFrameRaw(const QString frameName, const QString sigName, uint64_t value, uint8_t *data, const uint16_t len)
+{
+    auto ptr=FBFramesInfoMap[frameName];
+    if (!ptr)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(len<ptr->byteLength())
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    ASAM::FIBEX::FBSignal *pSig = getSignalFromFrame(FBFramesInfoMap[frameName], sigName.toStdString());
+    if (pSig == nullptr)
+        return SIGNAL_NAME_NOT_FOUND;
+    pSig->encode(data,value);
+    return SUCCESS;
+}

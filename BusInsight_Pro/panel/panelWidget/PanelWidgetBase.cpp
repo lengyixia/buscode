@@ -420,7 +420,7 @@ void PanelWidgetBase::setFrameWidth(int width)
 {
     if(m_isRunningMode)
     {
-        width=0;
+        width=m_leaveBorderWidth;
     }
     QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
     setTextColor(m_textColor);
