@@ -422,6 +422,8 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=0;
     }
+    sabug<<"m_moduleName:"<<m_moduleName;
+    sabug<<"width:"<<width;
     QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
     setTextColor(m_textColor);
     update();
