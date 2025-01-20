@@ -1219,3 +1219,24 @@ int wbRecvMsgByCanHandleExt(const WB_HANDLE h, wb_uint8_t *flag, wb_uint32_t *id
     strcpy(msgName,rxMess.frameName);
     return SUCCESS;
 }
+
+
+int wbSetCanSignalPhyValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+{
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetCanSignalPhyValueToFrameRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,rawData,dataLen,frameName,signalName,phyValue);
+    return ret;
+}
+
+int wbSetCanSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+{
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetCanSignalRawValueToFrameRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
+    return ret;
+}

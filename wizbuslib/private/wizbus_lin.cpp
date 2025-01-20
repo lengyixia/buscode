@@ -6,6 +6,7 @@
 #include "icommunication.h"
 #include "wizbus_dolin.h"
 #include <list>
+#include "linport.h"
 
 int wbGetAvaliableLinChns(wb_int8_t *chns, wb_uint16_t length)
 {
@@ -1001,4 +1002,27 @@ int wbCreateScheduleTable(const char *chnName, const char *scheduleTableName)
     if(openPort.first!=WizbusLIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
 
+    std::static_pointer_cast<LinPort>(openPort.second)->creatSchedule(std::string(scheduleTableName));
+    return SUCCESS;
+
+}
+
+int wbSetLinSignalPhyValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+{
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetLinSignalPhyValueToFrameRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,rawData,dataLen,frameName,signalName,phyValue);
+    return ret;
+}
+
+int wbSetLinSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+{
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetLinSignalRawValueToFrameRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
+    return ret;
 }

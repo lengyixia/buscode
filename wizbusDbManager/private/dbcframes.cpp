@@ -151,6 +151,38 @@ int DbcFrames::setSigPhyValue(const QString frameName, const QString sigName, do
     return SUCCESS;
 }
 
+int DbcFrames::setSigPhyValueToFrameRaw(const QString frameName, const QString sigName, double value, uint8_t *data, const uint16_t len)
+{
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
+    auto frm=pDbcFile->network()->findMsgByName(frameName);
+    if(!frm)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(len<frm->size)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    if(!frm->m_signals.contains(sigName))
+        return SIGNAL_NAME_NOT_FOUND;
+    auto& sig=frm->m_signals[sigName];
+    sig.encodePhy(data,value);
+    return SUCCESS;
+}
+
+int DbcFrames::setSigRawValueToFrameRaw(const QString frameName, const QString sigName, uint64_t value, uint8_t *data, const uint16_t len)
+{
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
+    auto frm=pDbcFile->network()->findMsgByName(frameName);
+    if(!frm)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(len<frm->size)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    if(!frm->m_signals.contains(sigName))
+        return SIGNAL_NAME_NOT_FOUND;
+    auto& sig=frm->m_signals[sigName];
+    sig.encode(data,value);
+    return SUCCESS;
+}
+
 void DbcFrames::CalcCanMsgById(int,const wizbus::MessageID & id, std::string &msgName)
 {
     if(!pDbcFile)

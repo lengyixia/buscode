@@ -1622,3 +1622,53 @@ int CalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, cons
         return DATABASE_NOT_LOADED;
     return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
 }
+
+int SetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+{
+    auto pf=ChnDbcMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
+}
+
+int SetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t phyValue)
+{
+    auto pf=ChnDbcMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->setSigRawValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
+}
+
+int SetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
+}
+
+int SetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
+}
+
+int SetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    int ret= pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
+    return ret;
+}
+
+int SetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    int ret= pf->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
+    return ret;
+}
