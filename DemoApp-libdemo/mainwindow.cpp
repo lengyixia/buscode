@@ -2084,5 +2084,11 @@ void MainWindow::on_pushButton_136_clicked()
                                   ,ui->comboBox_25->currentText().toLatin1().data(),(const char*)msg.data,msg.dataLeng,&value);
     qDebug()<<"value:"<<value;
 
+    uint64_t raw=ui->doubleSpinBox_2->value();
+    qDebug()<<"ret:"<<wbSetLinSignalRawValueToFrameRaw(LINMASTERCHN,msg.data,msg.dataLeng,ui->comboBox_24->currentText().toLatin1().data(),ui->comboBox_25->currentText().toLatin1().data(),
+                                     raw);
+
+    wbLinMasterSendHeadWithData(LINMASTERCHN,msg.m_Id.linId.linId,msg.data,msg.dataLeng-1,1);
+
 }
 
