@@ -157,7 +157,7 @@ msgName = bytearray(b'')
 
 ret = frChannel1.recvFrMsg(flag, id, offset, repetition, cyclecount, data, times, errcode, msgName, 1000)
 print('recvFrMsg', ret)
-print(f'flag{hex(flag.value)}, id{hex(id.value)}, offset{offset.value}, repetition{repetition.value}, cyclecount{cyclecount.value}, data{binascii.hexlify(data).decode("utf-8")}, times{times.alltime}, errCode{errcode.errCode}, moduleName{errcode.moduleName}, msgName{msgName.decode("utf-8")}')
+print(f'flag{hex(flag.value)}, id{hex(id.value)}, offset{offset.value}, repetition{repetition.value}, cyclecount{cyclecount.value}, data{binascii.hexlify(data).decode("utf-8")}, times{times.alltime}, errCode{emErrorCode(errcode.errCode)}, moduleName{emModuleName(errcode.moduleName)}, msgName{msgName.decode("utf-8")}')
 phyValue = c_double(0)
 ret = frChannel1.getFrSignalPhyValueFromRaw('AsdmBackBoneFr02', 'AccrOvrdnAllwdForAutDrvChks', bytes(data), phyValue)
 print('getFrSignalPhyValueFromRaw', phyValue)

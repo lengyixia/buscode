@@ -329,7 +329,7 @@ class WizbusLIN(WizbusChannel):
         sn = bytes(scheduleTableName, 'utf-8')
         autoCheck = 1 if self.__autoCalcChecksum else 0
         length = len(data)
-        ret = self.dll.wbAddScheduleData(c_char_p(nm), c_char_p(sn), c_uint32(id), c_char_p(data), c_uint8(length), c_uint8(autoCheck), c_uint8(self.__userCheckSum), delayTime)
+        ret = self.dll.wbAddScheduleData(c_char_p(nm), c_char_p(sn), id, c_char_p(data), c_uint8(length), c_uint8(autoCheck), c_uint8(self.__userCheckSum), delayTime)
 
         return RESULT(ret)
     
@@ -381,8 +381,7 @@ class WizbusLIN(WizbusChannel):
         sm = bytes(signalName, 'utf-8')
         rawBytes = bytes(rawData)
         dataLen = len(rawBytes)
-        ret = self.dll.wbSetLinSignalPhyValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_double(phyValue))
-        print('rawBytes', rawBytes)
+        ret = self.dll.wbSetLinSignalPhyValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, c_char_p(fm), c_char_p(sm), c_double(phyValue))
         if ret == RESULT.SUCCESS.value:
             rawData.clear()
             rawData.extend(rawBytes)
@@ -394,7 +393,7 @@ class WizbusLIN(WizbusChannel):
         sm = bytes(signalName, 'utf-8')
         rawBytes = bytes(rawData)
         dataLen = len(rawBytes)
-        ret = self.dll.wbSetLinSignalRawValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, fm, sm, c_uint64(rawValue))
+        ret = self.dll.wbSetLinSignalRawValueToFrameRaw(c_char_p(nm), c_char_p(rawBytes), dataLen, c_char_p(fm), c_char_p(sm), c_uint64(rawValue))
         if ret == RESULT.SUCCESS.value:
             rawData.clear()
             rawData.extend(rawBytes)

@@ -150,6 +150,11 @@ print('getLinSignalPhyValueFromRaw', ret)
 print('phyValue3', phyValue3.value)
 time.sleep(2)
 ret = chanelLin1.linMasterSendData(0x1c, bytes(data))
+
+ret = chanelLin1.setLinSignalRawValueToFrameRaw(data, 'CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 5)
+print('setLinSignalRawValueToFrameRaw', ret)
+ret = chanelLin1.linMasterSendData(0x1c, bytes(data))
+
 print('linMasterSendData', ret)
 
 
