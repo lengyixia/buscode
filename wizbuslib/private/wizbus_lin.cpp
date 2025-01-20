@@ -1026,3 +1026,123 @@ int wbSetLinSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, w
     int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
     return ret;
 }
+
+int wbDestroyScheduleTable(const char *chnName, const char *scheduleTableName)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
+    std::static_pointer_cast<LinPort>(openPort.second)->destroySchedule(std::string(scheduleTableName));
+    return SUCCESS;
+}
+
+int wbAddScheduleData(const char *chnName, const char *scheduleTableName, wb_uint8_t id, wb_uint8_t *data, wb_uint8_t dataLen, wb_uint8_t autoCheckSum, wb_uint8_t checkSumData, wb_uint32_t delayTime)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    LINID linId;
+    linId.linId=id;
+    ScheduleData shdata(linId,data,dataLen,autoCheckSum,checkSumData,delayTime);
+    std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
+    return SUCCESS;
+}
+
+int wbAddScheduleLdfFrame(const char *chnName, const char *scheduleTableName, const char *frameName, wb_uint8_t sendData, wb_uint8_t useUserChecksum, wb_uint8_t userCheckSum, wb_uint32_t delayTime)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+    {
+        if(!sendData)
+            data.clear();
+        ScheduleData shdata(id.linId,data.data(),data.size(),bool(useUserChecksum),userCheckSum,delayTime);
+        shdata.id.linId=id.linId.linId;
+        std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
+        return SUCCESS;
+    }
+    return ret;
+}
+
+int wbRemoveScheduleData(const char *chnName, const char *scheduleTableName, wb_uint8_t id)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    LINID linId;
+    linId.linId=id;
+    std::static_pointer_cast<LinPort>(openPort.second)->removeScheduleData(std::string(scheduleTableName),linId);
+    return SUCCESS;
+}
+
+int wbRemoveScheduleLdfFrame(const char *chnName, const char *scheduleTableName, const char *frameName)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+    {
+        std::static_pointer_cast<LinPort>(openPort.second)->removeScheduleData(std::string(scheduleTableName),id.linId);
+        return SUCCESS;
+    }
+    return ret;
+}
+
+int wbStartScheduleTable(const char *chnName, const char *scheduleTableName)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    std::static_pointer_cast<LinPort>(openPort.second)->startSchedule(std::string(scheduleTableName));
+    return SUCCESS;
+}
+
+int wbStopScheduleTable(const char *chnName)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    std::static_pointer_cast<LinPort>(openPort.second)->stopSchedule();
+    return SUCCESS;
+}

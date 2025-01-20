@@ -44,5 +44,6 @@
 
 //LIN  Schedule
 #define SCHEDULE_NOT_FOUND       -201
+#define SCHEDULE_IS_EMPTY       -202
 
 #endif // WIZBUS_ERROR_H

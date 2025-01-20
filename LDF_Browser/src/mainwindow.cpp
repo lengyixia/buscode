@@ -43,8 +43,12 @@ MainWindow::MainWindow(QWidget *parent) :
 void MainWindow::openFileTrigger()
 {
    qDebug()<<this->size();
-   QString filePath = QFileDialog::getOpenFileName(this,"open file","C:/Users/wangjian/Desktop","(*.ldf)");
-
+   QString filePath;
+   filePath=path;
+   path="";
+   if (filePath.isEmpty() || (!QFile::exists(filePath))) {
+        filePath = QFileDialog::getOpenFileName(this,"open file","C:/Users/wangjian/Desktop","(*.ldf)");
+   }
    if(!this->newfile.load(filePath)){
        return;
    }
@@ -1402,8 +1406,17 @@ void MainWindow::clearContent(){
     tableModel->clear();
     ui->groupBox->setTitle("");
     FrmattriTableModel->clear();
-
 }
+
+void MainWindow::openDbFile(const QString fileName)
+{
+    qDebug()<<"filename:"<<fileName;
+    QString fullFileName = fileName;
+    path=fileName;
+    openFileTrigger();
+}
+
+
 
 MainWindow::~MainWindow()
 {
