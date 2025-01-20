@@ -128,7 +128,7 @@ void PanelWindow::initDockWidget()
     analogGauge->setIcon(0,QIcon(":/resource/panelIcon/dashboard.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
-    auto displayValue=new QTreeWidgetItem(QStringList()<<tr("InfoDisplayPanel"),(int)ItemType::DisplayValue);
+    auto displayValue=new QTreeWidgetItem(QStringList()<<tr("Text Display"),(int)ItemType::DisplayValue);
     displayValue->setIcon(0,QIcon(":/resource/panelIcon/statictext.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,displayValue);
 
@@ -141,7 +141,7 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
 
 
-    auto imageItem=new QTreeWidgetItem(QStringList()<<tr("ImageItem"),(int)ItemType::ImageItem);
+    auto imageItem=new QTreeWidgetItem(QStringList()<<tr("Image Item"),(int)ItemType::ImageItem);
     imageItem->setIcon(0,QIcon(":/resource/panelIcon/picturecut.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,imageItem);
 
@@ -353,7 +353,10 @@ void PanelWindow::on_action_Start_triggered()
     if(m_running)
     {
         startFunc();
-        setRunningMode(true);
+        if(!m_isDesignerMode)
+        {
+            setRunningMode(true);
+        }
         //ui->widget_view->setInteractive(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
@@ -361,7 +364,10 @@ void PanelWindow::on_action_Start_triggered()
     else
     {
         stopFunc();
-        setRunningMode(false);
+        if(!m_isDesignerMode)
+        {
+            setRunningMode(false);
+        }
         //ui->widget_view->setInteractive(true);
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
@@ -454,11 +460,24 @@ void PanelWindow::on_tabWidget_main_currentChanged(int index)
 
 void PanelWindow::on_action_designerMode_toggled(bool arg1)
 {
+    if(arg1)
+    {
+        ui->action_designerMode->setIcon(QIcon{":/resource/panelIcon/disableDesignerMode.svg"});
+        ui->action_designerMode->setToolTip("Designer Mode");
+    }
+    else
+    {
+        ui->action_designerMode->setIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
+        ui->action_designerMode->setToolTip("User Mode");
+    }
     ui->action_designerMode->setChecked(arg1);
     m_isDesignerMode=arg1;
     on_action_hide_toggled(arg1);
     ui->tabWidget_main->setTabsClosable(!arg1);
-    setRunningMode(arg1);
+    if(!m_running)
+    {
+        setRunningMode(arg1);
+    }
     mp_addTabButton->setEnabled(!arg1);
     for(auto &view:m_viewInfoList)
     {

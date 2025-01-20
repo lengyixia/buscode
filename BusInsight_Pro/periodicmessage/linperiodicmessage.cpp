@@ -287,11 +287,14 @@ QString LinPeriodicMessage::toString() const
          << QString::number(m_enable)
          << QString::number(m_delay)
          << QString::number(m_times)
-         << m_comment;
+         << m_comment
+         <<QString::number(m_useUserChecksum)
+         <<QString::number((unsigned char)m_checksumData);
     for(int i =0;i<m_message.size();++i)
     {
         list << QString::number((unsigned char)m_message[i]);
     }
+
     return list.join(",");
 }
 
@@ -300,7 +303,8 @@ void LinPeriodicMessage::setFromString(const QString &dataStr)
     QStringList rawDataList = dataStr.split(",");
     Q_ASSERT(rawDataList.size()>=3);
     int dataLen = rawDataList[2].toInt();
-    Q_ASSERT(dataLen+7==rawDataList.size());
+    //+9：检验增加user checksum和checksum data两段后的长度，+7：保持对老工程的兼容
+    Q_ASSERT((dataLen+9==rawDataList.size())||(dataLen+7==rawDataList.size()));
 
     quint8 id = rawDataList[0].toInt();
     QString chnName = rawDataList[1];
@@ -309,9 +313,21 @@ void LinPeriodicMessage::setFromString(const QString &dataStr)
     int times = rawDataList[5].toInt();
     QString comment = rawDataList[6];
     QByteArray ba;
-    for(int i =7;i<rawDataList.size();++i)
+    if(dataLen+7==rawDataList.size())
     {
-        ba.push_back(rawDataList[i].toInt());
+        for(int i =7;i<rawDataList.size();++i)
+        {
+            ba.push_back(rawDataList[i].toInt());
+        }
+    }
+    else
+    {
+        m_useUserChecksum=rawDataList[7].toInt();
+        m_checksumData=rawDataList[8].toInt();
+        for(int i =9;i<rawDataList.size();++i)
+        {
+            ba.push_back(rawDataList[i].toInt());
+        }
     }
 
     m_id = id;
