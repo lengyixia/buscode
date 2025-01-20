@@ -139,6 +139,38 @@ int LdfFrames::setSigPhyValue(const QString frameName, const QString sigName, do
     return SUCCESS;
 }
 
+int LdfFrames::setSigPhyValueToFrameRaw(const QString frameName, const QString sigName, double value, uint8_t *data, const uint16_t len)
+{
+    if(!ldfFile)
+        return DATABASE_NOT_LOADED;
+    auto frm=ldfFile->network()->getFrameByName(frameName);
+    if(!frm)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(len<frm->size())
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    if(!frm->mySignals().contains(sigName))
+        return SIGNAL_NAME_NOT_FOUND;
+    auto raw=frm->mySignals()[sigName].signal->physicalToRawValue(value);
+    frm->encode(data,raw,QString(sigName));
+    return SUCCESS;
+}
+
+int LdfFrames::setSigRawValueToFrameRaw(const QString frameName, const QString sigName, uint64_t value, uint8_t *data, const uint16_t len)
+{
+
+    if(!ldfFile)
+        return DATABASE_NOT_LOADED;
+    auto frm=ldfFile->network()->getFrameByName(frameName);
+    if(!frm)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(len<frm->size())
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    if(!frm->mySignals().contains(sigName))
+        return SIGNAL_NAME_NOT_FOUND;
+    frm->encode(data,value,QString(sigName));
+    return SUCCESS;
+}
+
 void LdfFrames::CalcLinMsgById(int, const wizbus::MessageID & id, std::string &msgName)
 {
     if(!ldfFile)

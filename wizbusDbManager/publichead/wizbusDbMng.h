@@ -91,6 +91,20 @@ extern "C" {
                                                               const uint16_t rawDataLen,
                                                               double* phyValue);
 
+    int  WB_WIZBUSDATABASE_EXPORT  SetFrSignalPhyValueToFrameRaw(const char* chnName,
+                                                                   uint8_t* rawData,
+                                                                   wb_uint16_t dataLen,
+                                                                   const char *frameName,
+                                                                   const char *signalName,
+                                                                   double phyValue);
+
+    int  WB_WIZBUSDATABASE_EXPORT  SetFrSignalRawValueToFrameRaw(const char* chnName,
+                                                                   uint8_t* rawData,
+                                                                   wb_uint16_t dataLen,
+                                                                   const char *frameName,
+                                                                   const char *signalName,
+                                                                   wb_uint64_t rawValue);
+
     int WB_WIZBUSDATABASE_EXPORT GetAllFrFrameNames(const char* chnName,
                              char msgsName[][120],
                              int *number);
@@ -173,8 +187,21 @@ extern "C" {
                                                         char signalNames[][120],
                                                         int *length);
 
-     int  WB_WIZBUSDATABASE_EXPORT getCanChnCalcIdFunc(const char* chnName, std::function<void (int,wizbus::MessageID &, std::string &)> &func);
+    int  WB_WIZBUSDATABASE_EXPORT getCanChnCalcIdFunc(const char* chnName, std::function<void (int,wizbus::MessageID &, std::string &)> &func);
 
+    int  WB_WIZBUSDATABASE_EXPORT  SetCanSignalPhyValueToFrameRaw(const char* chnName,
+                                                        uint8_t* rawData,
+                                                        wb_uint16_t dataLen,
+                                                        const char *frameName,
+                                                        const char *signalName,
+                                                        double phyValue);
+
+    int  WB_WIZBUSDATABASE_EXPORT  SetCanSignalRawValueToFrameRaw(const char* chnName,
+                                                                   uint8_t* rawData,
+                                                                   wb_uint16_t dataLen,
+                                                                   const char *frameName,
+                                                                   const char *signalName,
+                                                                   wb_uint64_t phyValue);
 
      //LIN
      WB_WIZBUSDATABASE_EXPORT int LoadLdfFile(const char* chnName,const char* ldfPath);
@@ -227,6 +254,19 @@ extern "C" {
                                                               const uint8_t *rawData,
                                                               uint16_t rawDataLen,
                                                               double* phyValue);
+     int  WB_WIZBUSDATABASE_EXPORT  SetLinSignalPhyValueToFrameRaw(const char* chnName,
+                                                                uint8_t* rawData,
+                                                                wb_uint16_t dataLen,
+                                                                const char *frameName,
+                                                                const char *signalName,
+                                                                double phyValue);
+
+     int  WB_WIZBUSDATABASE_EXPORT  SetLinSignalRawValueToFrameRaw(const char* chnName,
+                                                                uint8_t* rawData,
+                                                                wb_uint16_t dataLen,
+                                                                const char *frameName,
+                                                                const char *signalName,
+                                                                wb_uint64_t rawValue);
      WB_WIZBUSDATABASE_EXPORT int GetAllLinFrameNames(const char* chnName,
                                                 char msgsName[][120],
                                                 int *number);
@@ -260,6 +300,8 @@ extern "C" {
                                                    wizbus::MessageID& id,
                                                    wbByteArray &data
                                                    );
+
+
 
 #ifdef __cplusplus
     } // extern "C"

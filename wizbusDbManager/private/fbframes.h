@@ -29,6 +29,9 @@ public:
      int  mkSendFrameCmd(const FibexFrameKey& key,int index,wb_uint8_t option,std::vector<wbByteArray>& cmdList);
      std::vector<uint8_t> generateData(ASAM::FIBEX::FBFrame *fbFrame);
 
+     int setSigPhyValueToFrameRaw(const QString frameName, const QString sigName, double value,uint8_t *data,const uint16_t len);
+     int setSigRawValueToFrameRaw(const QString frameName, const QString sigName, uint64_t value,uint8_t *data,const uint16_t len);
+
  private:
      void CalcFrMesageId(int,wizbus::MessageID& id,std::string& framename);
      ASAM::FIBEX::File* fibexFile;
