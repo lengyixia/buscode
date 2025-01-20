@@ -2428,7 +2428,6 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
     bool isMaster = (ui->comboBox_2->currentIndex()==0);
     //加载下位机49个参数
     auto parameterVec = queryFxrCfHelper(rChnName,isMaster);
-    sabug<<"parameterVec:"<<parameterVec.size();
     if(parameterVec.size() == 49)
     {
         for(int i =0;i<parameterVec.size();++i)
@@ -2499,6 +2498,7 @@ void DeviceConfig::configureFxrSettings()
 
 void DeviceConfig::initFxrPage()
 {
+    ui->checkBox_isEnableFlexRayChannel2->hide();
     QVector<int> colWidths = {180,70,70,125};
     for(int i =0;i<colWidths.size();++i)
     {
@@ -3490,9 +3490,17 @@ void DeviceConfig::on_pbLIN1SSTDeleteAll_clicked()
     }
 }
 
-void DeviceConfig::on_comboBox_2_currentIndexChanged(int)
+void DeviceConfig::on_comboBox_2_currentIndexChanged(int index)
 {
     int chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
+    if(index==0)
+    {
+        ui->checkBox_isEnableFlexRayChannel2->hide();
+    }
+    else
+    {
+        ui->checkBox_isEnableFlexRayChannel2->show();
+    }
     queryFxrSettings(chnIdx);
 }
 
@@ -3716,3 +3724,15 @@ void DeviceConfig::hideGateWaySettingItem()
 
 
 
+
+void DeviceConfig::on_checkBox_isEnableFlexRayChannel2_clicked(bool checked)
+{
+    if(checked)
+    {
+        //enable channel2
+    }
+    else
+    {
+        //dis able channel2
+    }
+}

@@ -189,6 +189,8 @@ private slots:
     void showGateWaySettingItem();
     void hideGateWaySettingItem();
 
+    void on_checkBox_isEnableFlexRayChannel2_clicked(bool checked);
+
 signals:
     void deviceNumChanged(const QString  names);
 private:
