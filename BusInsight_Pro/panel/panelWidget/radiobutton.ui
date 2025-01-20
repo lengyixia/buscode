@@ -26,6 +26,18 @@
    <string>Form</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
+   <property name="leftMargin">
+    <number>4</number>
+   </property>
+   <property name="topMargin">
+    <number>4</number>
+   </property>
+   <property name="rightMargin">
+    <number>4</number>
+   </property>
+   <property name="bottomMargin">
+    <number>4</number>
+   </property>
    <item>
     <widget class="QLabel" name="label">
      <property name="sizePolicy">
@@ -72,8 +84,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>149</width>
-        <height>43</height>
+        <width>176</width>
+        <height>49</height>
        </rect>
       </property>
       <property name="sizePolicy">
