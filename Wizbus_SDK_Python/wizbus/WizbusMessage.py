@@ -22,10 +22,10 @@ class MessageFilter(Structure):
 
 class FLEXRAYID(Structure):
     _fields_ = [
-        ("reserved", c_uint32,11),
-        ("slotid", c_uint32,5),
-        ("repetition", c_uint32,8),
-        ("offset", c_uint32,8)
+        ("slotid", c_uint32,11),
+        ("reserve", c_uint32,5),
+        ("offset", c_uint32,8),
+        ("repetition", c_uint32,8)
     ]
 
 class LINID(Structure):

@@ -1,5 +1,6 @@
 from WizbusGlobal import *
 from WizbusLin import *
+import binascii
 
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
@@ -39,18 +40,18 @@ ret = chanelLin1.getLinSignalsInFrame('CdsmIhu_Lin2Fr01_IHU_LIN2', signalsInfram
 print('getLinSignalsInFrame', ret)
 print('signalsInframe', signalsInframe)
 
-rawValue1 = c_longlong(0)
-ret = chanelLin1.getLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', rawValue1)
-print('getLinSignalRawValue', ret)
-print('rawValue1', rawValue1.value)
+# rawValue1 = c_longlong(0)
+# ret = chanelLin1.getLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', rawValue1)
+# print('getLinSignalRawValue', ret)
+# print('rawValue1', rawValue1.value)
 
-ret = chanelLin1.changeLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 1)
-print('changeLinSignalRawValue', ret)
+# ret = chanelLin1.changeLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 1)
+# print('changeLinSignalRawValue', ret)
 
-rawValue2 = c_longlong(0)
-ret = chanelLin1.getLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', rawValue2)
-print('getLinSignalRawValue', ret)
-print('rawValue2', rawValue2.value)
+# rawValue2 = c_longlong(0)
+# ret = chanelLin1.getLinSignalRawValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', rawValue2)
+# print('getLinSignalRawValue', ret)
+# print('rawValue2', rawValue2.value)
 
 phyValue1 = c_double(0)
 ret = chanelLin1.getLinSignalPhyValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', phyValue1)
@@ -83,22 +84,59 @@ print('signalNames', signalNames)
 ret = chanelLin1.linMasterSendFrame('CdsmIhu_Lin2Fr01_IHU_LIN2')
 print('linMasterSendFrame', ret)
 
+# def rxmessage(para):
+#     print('rxmessage')
+#     obj = para.__getitem__(0)
+#     rec_data = obj.data
+#     phyValue2 = c_double(0)
+#     ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(rec_data), phyValue2)
+#     print('phyValue2', phyValue2.value)
+#     print('getLinSignalPhyValueFromRaw', ret)
+#     print(bytes(obj.frameName).decode('utf-8'))
+
+# Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
+# callback_rx = Rxmes(rxmessage)
+
+# print(chanelLin2.setMsgRecvCallBack(callback_rx))
+flag = c_uint8(0)
+id = c_uint8(0)
+data = bytearray(b'')
+checkSum = c_uint8(0)
+timeStamp = TIMESTAMP()
+errCode = tagErrorCode()
+msgName = bytearray(b'')
+ret = chanelLin1.linMasterSendFrame('CdsmIhu_Lin2Fr01_IHU_LIN2')
+print('linMasterSendFrame', ret)
+ret = chanelLin1.linMasterSendFrame('CdsmIhu_Lin2Fr01_IHU_LIN2')
+print('linMasterSendFrame', ret)
+ret = chanelLin1.linMasterSendFrame('CdsmIhu_Lin2Fr01_IHU_LIN2')
+print('linMasterSendFrame', ret)
+
+ret = chanelLin2.recvLinMsgExt(flag, id, data, checkSum, timeStamp, errCode, msgName, 1000)
+print('recvLinMsgExt', ret)
+print(f"Recieve lin data:id:{hex(id.value)},flag:{flag.value},time:{timeStamp.alltime},errcode:{errCode.errCode}, errmudle:{errCode.moduleName},data:{binascii.hexlify(data).decode('utf-8')},msgName{msgName}")
+phyValue = c_double(0)
+ret = chanelLin2.changeLinSignalPhyValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 2.0)
+ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(data), phyValue)
+print('111111getLinSignalPhyValueFromRaw', ret)
+print("phyValue.value", phyValue.value)
+print('rawValue', data)
 def rxmessage(para):
     print('rxmessage')
     obj = para.__getitem__(0)
     rec_data = obj.data
     phyValue2 = c_double(0)
     ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(rec_data), phyValue2)
-    print('phyValue2', phyValue2.value)
     print('getLinSignalPhyValueFromRaw', ret)
-    print(bytes(obj.frameName).decode('utf-8'))
+    print('phyValue2', phyValue2.value)
+    print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
 
 Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
 callback_rx = Rxmes(rxmessage)
 
 print(chanelLin2.setMsgRecvCallBack(callback_rx))
 
-time.sleep(3)
+time.sleep(5)
 
 ret = chanelLin1.unLoadLdfFile()
 print('unLoadLdfFile', ret)

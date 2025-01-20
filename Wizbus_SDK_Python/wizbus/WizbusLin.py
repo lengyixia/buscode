@@ -1,4 +1,4 @@
-from WizbusChannel import WizbusChannel
+from WizbusChannel import *
 from WizbusGlobal import WizbusGlobal
 from RespResult import *
 import enum
@@ -13,12 +13,16 @@ class WizbusLIN(WizbusChannel):
     def __init__(self, chnname: str, maxBuffer: int):
         super().__init__(chnname, maxBuffer)
         self.__autoCalcChecksum = True
+        self.__userCheckSum = 0
 
     # 使能/禁用下位机计算校验和
     # 参数: True: 使能  False: 禁用
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     def setAutoCalcChecksum(self, calcCheckSum: bool):
         self.__autoCalcChecksum = calcCheckSum
+
+    def setUserCheckSum(self, userCheckSum: int):
+        self.__userCheckSum = userCheckSum
 
     # 设定LIN通道通信的波特率
     # 参数:baudrate:波特率,范围(1k, 20k)
@@ -182,7 +186,7 @@ class WizbusLIN(WizbusChannel):
         ff = bytes(frameName, 'utf-8')
         option = 1 if self.__autoCalcChecksum else 0
 
-        ret = self.dll.wbLinMasterSendFrame(c_char_p(nm), c_char_p(ff), c_uint8(option))
+        ret = self.dll.wbLinMasterSendFrame(c_char_p(nm), c_char_p(ff), c_uint8(option), c_uint8(self.__userCheckSum))
 
         return RESULT(ret)
     
@@ -192,7 +196,14 @@ class WizbusLIN(WizbusChannel):
         ff = bytes(frameName, 'utf-8')
         option = 1 if self.__autoCalcChecksum else 0
 
-        ret = self.dll.wbLinSlaveSetFrame(c_char_p(nm), c_char_p(ff), c_uint8(option))
+        ret = self.dll.wbLinSlaveSetFrame(c_char_p(nm), c_char_p(ff), c_uint8(option), c_uint8(self.__userCheckSum))
+
+        return RESULT(ret)
+    
+    def linSlaveDelFrame(self, frameName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        ff = bytes(frameName, 'utf-8')
+        ret = self.dll.wbLinSlaveDelFrame(c_char_p(nm), c_char_p(ff))
 
         return RESULT(ret)
     
@@ -221,8 +232,7 @@ class WizbusLIN(WizbusChannel):
         ff = bytes(frameName, 'utf-8')
         fs = bytes(signalName, 'utf-8')
         length = len(rawData)
-
-        ret = self.dll.wbGetLinSignalPhyValue(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_char_p(rawData), byref(c_uint8(length)), byref(phyValue))
+        ret = self.dll.wbGetLinSignalPhyValueFromRaw(c_char_p(nm), c_char_p(ff), c_char_p(fs), c_char_p(rawData), c_uint16(length), byref(phyValue))
 
         return RESULT(ret)
     
@@ -284,8 +294,86 @@ class WizbusLIN(WizbusChannel):
                 signalNames.append(doubleArr[i * 120: (i + 1) * 120].rstrip(b'\x00').decode('utf-8'))
 
         return RESULT(ret)
+    
+    def recvLinMsgExt(self, flag: c_uint8, id: c_uint8, data: bytearray, checkSum: c_uint8, timestamp: c_uint64, errorcode: c_uint16, msgName: bytearray, maxWaitTime: int):
+        data.clear()
+        msgName.clear()
+        nm = bytes(self.channelName, 'utf-8')
+        rxdata = (c_char * 255)()
+        length = c_uint16(255)
+        msgnm = (c_char * 200)()
+        ret = self.dll.wbRecvLinMsgExt(c_char_p(nm), byref(flag), byref(id), cast(rxdata, c_char_p), byref(length), byref(checkSum), byref(timestamp), byref(errorcode), 
+                                       cast(msgnm, c_char_p), maxWaitTime)
+        if(ret == RESULT.SUCCESS.value):
+            data.extend(rxdata[: length.value])
+            msgName.extend(bytes(msgnm).rstrip(b'\x00'))
 
+        return RESULT(ret)
+    
+    def createScheduleTable(self, scheduleTableName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+        ret = self.dll.wbCreateScheduleTable(c_char_p(nm), c_char_p(sn))
 
+        return RESULT(ret)
+    
+    def destroyScheduleTable(self, scheduleTableName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+        ret = self.dll.wbDestroyScheduleTable(c_char_p(nm), c_char_p(sn))
+
+        return RESULT(ret)
+    
+    def addScheduleData(self, scheduleTableName: str, id: LINID, data: bytes, delayTime: int):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+        autoCheck = 1 if self.__autoCalcChecksum else 0
+        length = len(data)
+        ret = self.dll.wbAddScheduleData(c_char_p(nm), c_char_p(sn), c_uint32(id), c_char_p(data), c_uint8(length), c_uint8(autoCheck), c_uint8(self.__userCheckSum), delayTime)
+
+        return RESULT(ret)
+    
+    def addScheduleLdfFrame(self, scheduleTableName: str, frameName: str, sendData: int, useUserChecksum: bool, delayTime: int):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+        useUserCheck = 1 if useUserChecksum else 0
+        ret = self.dll.wbAddScheduleLdfFrame(c_char_p(nm), c_char_p(sn), c_char_p(fm), c_uint8(sendData), c_uint8(useUserCheck), c_uint8(self.__userCheckSum),  delayTime)
+
+        return RESULT(ret)
+    
+    def removeScheduleData(self, scheduleTableName: str, id: LINID):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+
+        ret = self.dll.wbRemoveScheduleData(c_char_p(nm), c_char_p(sn), c_uint32(id))
+        
+        return RESULT(ret)
+    
+    def removeScheduleLdfFrame(self, scheduleTableName: str, frameName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+        fm = bytes(frameName, 'utf-8')
+
+        ret = self.dll.wbRemoveScheduleLdfFrame(c_char_p(nm), c_char_p(sn), c_char_p(fm))
+
+        return RESULT(ret)
+    
+    def startScheduleTable(self, scheduleTableName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+
+        ret = self.dll.wbStartScheduleTable(c_char_p(nm), c_char_p(sn))
+
+        return RESULT(ret)
+    
+    def stopScheduleTable(self, scheduleTableName: str):
+        nm = bytes(self.channelName, 'utf-8')
+        sn = bytes(scheduleTableName, 'utf-8')
+
+        ret = self.dll.wbStopScheduleTable(c_char_p(nm), c_char_p(sn))
+
+        return RESULT(ret)
 
 
 

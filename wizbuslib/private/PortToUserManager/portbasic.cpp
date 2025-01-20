@@ -232,15 +232,6 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
             time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
             msg[i].isTx=pdt->at(1)&0x40;
 
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
-            if(IdCalcFunction)
-            {
-
-                std::string msgName;
-                IdCalcFunction(msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
-                strncpy(msg[i].frameName,msgName.c_str(),120);
-            }
-
             if(pdt->at(0)==WizbusFLEXRAY)
             {
                 msg[i].protocol=getBusFromProtocol(WizbusFLEXRAY);
@@ -267,6 +258,17 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
              msg[i].option.CanOption.option=pdt->at(2);
              msg[i].protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
             }
+
+
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
+            if(IdCalcFunction)
+            {
+
+                std::string msgName;
+                IdCalcFunction(msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
+                strncpy(msg[i].frameName,msgName.c_str(),120);
+            }
+
             strncpy((char*)msg[i].chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
             msg[i].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg[i].m_timestamp.stamp.time_t=time_Us/1000000;
@@ -324,13 +326,6 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             msg->isTx=pdt->at(1)&0x40;
             msg->protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
 
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
-            if(IdCalcFunction)
-            {
-                std::string msgName;
-                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                strncpy(msg->frameName,msgName.c_str(),120);
-            }
 
             if(pdt->at(0)==WizbusFLEXRAY)
             {
@@ -358,6 +353,15 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
                 msg->m_Id.canId=changeEndian(msg->m_Id.canId);
                 msg->option.CanOption.option=pdt->at(2);
             }
+
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
+            if(IdCalcFunction)
+            {
+                std::string msgName;
+                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                strncpy(msg->frameName,msgName.c_str(),120);
+            }
+
             strncpy(msg->chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
 
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;

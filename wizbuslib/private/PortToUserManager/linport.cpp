@@ -88,6 +88,50 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
     return ret;
 }
 
+void LinPort::creatSchedule(const std::string &name)
+{
+    if(ScheduleMap.find(name)!=ScheduleMap.end())
+        return;
+    ScheduleMap.insert(std::make_pair(name,std::make_unique<ScheduleTable>()));
+}
+
+void LinPort::destroySchedule(const std::string &name)
+{
+    if(name==currentRunningSchedule)
+        stopSchedule();
+    ScheduleMap.erase(name);
+}
+
+void LinPort::stopSchedule()
+{
+
+}
+
+int LinPort::addScheduleData(const std::string &name, const ScheduleData &data)
+{
+    if(ScheduleMap.find(name)==ScheduleMap.end())
+        return SCHEDULE_NOT_FOUND;
+    ScheduleMap.at(name)->push_back(data);
+    return SUCCESS;
+}
+
+int LinPort::removeScheduleData(const std::string &name, LINID id)
+{
+    if(ScheduleMap.find(name)==ScheduleMap.end())
+        return SCHEDULE_NOT_FOUND;
+    auto iter=ScheduleMap.at(name)->begin();
+    auto end=ScheduleMap.at(name)->end();
+    for(;iter!=end;iter++)
+    {
+        if(iter->id.linId==id.linId)
+        {
+            ScheduleMap.at(name)->erase(iter);
+            break;
+        }
+    }
+    return  SUCCESS;
+}
+
 void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
 {
     dest.emplace_back(WizbusLIN);

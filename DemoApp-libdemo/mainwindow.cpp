@@ -396,6 +396,7 @@ void MainWindow::runRead()
             PDataPoter ddd(new std::vector<PData>);
             for(int i=0;i<readnum;i++)
             {
+                qDebug()<<"msg name:"<<QString(vec[i]->frameName);
                 PData recdata(new MessageStruct);
 
                 recdata->time=QDateTime::fromSecsSinceEpoch(vec[i]->m_timestamp.stamp.time_t).toString("yyyy-MM-dd hh:mm:ss");
@@ -444,11 +445,12 @@ void MainWindow::runread2()
         wb_uint8_t len=sizeof(data);
         TIMESTAMP time;
         wb_uint16_t errocode;
-
-        int ret= wbRecvCanMsg(portName.toLatin1().data(),
-                         &flag,&id,data,&len,&time.alltime,&errocode,10);
+        char msgName[120];
+        int ret= wbRecvCanMsgExt(portName.toLatin1().data(),
+                         &flag,&id,data,&len,&time.alltime,&errocode,msgName,10);
         std::vector<PData> ddd;
         if(ret==SUCCESS){
+            qDebug()<<"msg Name:"<<QString(msgName);
             PData recdata(new MessageStruct);
           recdata->time=QDateTime::fromSecsSinceEpoch(time.stamp.time_t).toString("yyyy-MM-dd hh:mm:ss");
           recdata->time.append(".").append(QString::number(time.stamp.millisecond));
@@ -2050,5 +2052,37 @@ void MainWindow::on_pushButton_133_clicked()
     qDebug()<<"get value ret:"<<ret;
     if(ret==SUCCESS)
         ui->doubleSpinBox->setValue(value);
+}
+
+
+void MainWindow::on_pushButton_134_clicked()
+{
+    QString path=QFileDialog::getOpenFileName(this,"Open DBC","","DBC File (*.dbc *.DBC)");
+    if(path.isEmpty())
+        return;
+    int ret=wbLoadDbcFile(ui->comboBox_2->currentText().toLatin1().data(),path.toLatin1().data());
+    qDebug()<<"ret:"<<ret;
+}
+
+
+void MainWindow::on_pushButton_135_clicked()
+{
+    wbChangeLinSignalPhyValue(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                              ,ui->comboBox_25->currentText().toLatin1().data(),ui->doubleSpinBox->value());
+    qDebug()<<"sned ret:"<< wbLinMasterSendFrame(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                         ,1,0);
+}
+
+
+void MainWindow::on_pushButton_136_clicked()
+{
+    RxDataMessage msg;
+    wb_uint16_t num=1;
+    wbRecvMsg(LINMASTERCHN,&msg,&num,1000);
+    double value;
+    wbGetLinSignalPhyValueFromRaw(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                                  ,ui->comboBox_25->currentText().toLatin1().data(),(const char*)msg.data,msg.dataLeng,&value);
+    qDebug()<<"value:"<<value;
+
 }
 

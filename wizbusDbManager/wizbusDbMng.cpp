@@ -1492,7 +1492,8 @@ int GetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, cons
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    return pf->calSignalPhyValue(frameName,signalName,rawData,dataLen,*phyValue);
+    int ret= pf->calSignalPhyValue(frameName,signalName,rawData,dataLen,*phyValue);
+    return ret;
 }
 
 int GetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
@@ -1612,4 +1613,12 @@ int MakeLinMsgByName(const char *chnName, const char *frameName, wizbus::Message
     if(!ChnLdfMap.contains(name))
         return DATABASE_NOT_LOADED;
     return  ChnLdfMap[name]->generateData(frameName,id.canId,data);
+}
+
+int CalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
 }

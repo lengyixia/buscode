@@ -8,7 +8,7 @@ enum class LinMsgColumn
 {
     Name,Id,Channel,DataLen,Enable,Delay,Times,
     Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
-    Comment,
+    UseUserChecksum,Checksum,Comment,
 };
 
 enum class LinSigColumn
@@ -26,7 +26,6 @@ public:
 
     void setId(quint8 id);
     void setChnName(const QString &chnName);
-
     void setDelay(int delay) { m_delay = delay; }
     void setTimes(int times) { m_times = times; }
     void setMessage(const QByteArray &msg);
@@ -34,6 +33,8 @@ public:
     void setBitData(int column,quint8 data);
     void setComment(const QString &comment) { m_comment = comment; }
     void setActive(bool active);
+    void setUseUserChecksum(const bool &useUserChecksum);
+    void setChecksumData(const quint8 &checksumData);
 
     bool isMaster() const { return m_isMaster; }
     quint8 getId() const { return m_id; }
@@ -46,6 +47,8 @@ public:
     quint8 getBitData(int column) const { return m_message[column]; }
     QString getComment() const { return m_comment; }
     bool isActive() const { return m_active; }
+    bool isUseUserChecksum();
+    quint8 getChecksumData();
 
     void setDataFromDb(const QString &chnName,quint8 id);
     QString toString() const;
@@ -55,7 +58,6 @@ public:
     bool isNeedSend();
     bool addElapsed(int elapsed);
     void sendMasterMessage();
-
     void setEnable(bool enable);
 
 private:
@@ -64,7 +66,6 @@ private:
     void removeSlaveMessage();
 
     bool m_isMaster;
-
     quint8 m_id;
     QString m_chnName;
     bool m_enable;
@@ -73,9 +74,11 @@ private:
     QByteArray m_message;
     QString m_comment;
     int m_elapsed;
-
     bool m_active;
     int m_finishTimes;
+    //checksum related
+    bool m_useUserChecksum{false};
+    quint8 m_checksumData{0};
 };
 
 #endif // LINPERIODICMESSAGE_H

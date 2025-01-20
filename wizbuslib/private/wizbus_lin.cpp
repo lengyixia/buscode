@@ -782,7 +782,7 @@ int wbLinMasterSendFrameId(const char *chnName, const char *frameName)
     return ret;
 }
 
-int wbLinMasterSendFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum)
+int wbLinMasterSendFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum,wb_uint8_t userchecnsum)
 {
     typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
                         wbByteArray &data );
@@ -793,11 +793,15 @@ int wbLinMasterSendFrame(const char *chnName, const char *frameName, wb_uint8_t 
     wbByteArray data;
     int ret=func(chnName,frameName,id,data);
     if(ret==SUCCESS)
+    {
+        if(!autoCheckSum)
+            data.push_back(userchecnsum);
         ret=wbLinMasterSendHeadWithData(chnName,id.linId.linId,data.data(),data.size(),autoCheckSum);
+    }
     return ret;
 }
 
-int wbLinSlaveSetFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum)
+int wbLinSlaveSetFrame(const char *chnName, const char *frameName, wb_uint8_t autoCheckSum,wb_uint8_t userchecnsum)
 {
     typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
                         wbByteArray &data );
@@ -808,7 +812,15 @@ int wbLinSlaveSetFrame(const char *chnName, const char *frameName, wb_uint8_t au
     wbByteArray data;
     int ret=func(chnName,frameName,id,data);
     if(ret==SUCCESS)
+    {
+        if(!autoCheckSum)
+            data.push_back(userchecnsum);
         ret=wbSetLinSlaveData(chnName,id.linId.linId,data.data(),data.size(),autoCheckSum,false);
+        if(ret==SUCCESS)
+        {
+            ret=wbEnableLinSlaveData(chnName,id.linId.linId,true,false);
+        }
+    }
     return ret;
 }
 
@@ -961,4 +973,32 @@ int wbRecvLinMsgExt(const wb_int8_t *chnName, wb_uint8_t *flag, wb_uint8_t *id,
     memcpy(data,rxMess.data,dlc);
     strcpy(msgName,rxMess.frameName);
     return SUCCESS;
+}
+
+int wbLinSlaveDelFrame(const char *chnName, const char *frameName)
+{
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+    {
+        ret=wbClearLinSlaveData(chnName,id.linId.linId);
+    }
+    return ret;
+}
+
+int wbCreateScheduleTable(const char *chnName, const char *scheduleTableName)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
 }

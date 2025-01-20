@@ -634,6 +634,8 @@ WB_SHARED_EXPORT int wbGetCanSignalsInFrame(const char* chnName,
                                            char signalNames[][120],
                                            int *length);
 
+
+
 #ifdef __cplusplus
 }
 #endif

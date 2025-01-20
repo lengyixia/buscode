@@ -86,20 +86,32 @@ std::function<void (int,wizbus::MessageID &, std::string &)> ChnFibex::getCalcId
     return std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
 
-uint64_t ChnFibex::calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data)
+int ChnFibex::calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data,uint16_t dataLen,uint64_t& ret)
 {
-    if (!FBFramesInfoMap.contains(frameName)) return -1;
+    auto ptr=FBFramesInfoMap[frameName];
+    if (!ptr)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(dataLen<ptr->byteLength())
+        return ERR_FUNCTION_WRONG_PARAMIT;
     ASAM::FIBEX::FBSignal *pSig = getSignalFromFrame(FBFramesInfoMap[frameName], sigName.toStdString());
-    if (pSig == nullptr) return LLONG_MAX;
-    return pSig->decode(data);
+    if (pSig == nullptr)
+        return SIGNAL_NAME_NOT_FOUND;
+    ret=pSig->decode(data);
+    return SUCCESS;
 }
 
-double ChnFibex::calSignalPhyValue(const QString frameName, const QString sigName,const uint8_t *data)
+int ChnFibex::calSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data, uint16_t dataLen, double &ret)
 {
-    if (!FBFramesInfoMap.contains(frameName)) return -1;
+    auto ptr=FBFramesInfoMap[frameName];
+    if (!ptr)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    if(dataLen<ptr->byteLength())
+        return ERR_FUNCTION_WRONG_PARAMIT;
     ASAM::FIBEX::FBSignal *pSig = getSignalFromFrame(FBFramesInfoMap[frameName], sigName.toStdString());
-    if (pSig == nullptr) return LLONG_MAX;
-    return pSig->decodePhy(data);
+    if (pSig == nullptr)
+        return SIGNAL_NAME_NOT_FOUND;
+    ret=pSig->decodePhy(data);
+    return SUCCESS;
 }
 
 ASAM::FIBEX::File* ChnFibex::getFibex() const
