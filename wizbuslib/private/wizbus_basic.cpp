@@ -1044,9 +1044,9 @@ int encodeDataByRaw(wb_uint8_t *dest,
         while(size > 0) {
             /* copy bit */
             if (rawValue & (1ULL<<dstBit)) {
-                msgData[srcBit/8] |= (1<<(srcBit%8));
+                dest[srcBit/8] |= (1<<(srcBit%8));
             } else {
-                msgData[srcBit/8] &= ~(1<<(srcBit%8));
+                dest[srcBit/8] &= ~(1<<(srcBit%8));
             }
 
             /* calculate next position */
