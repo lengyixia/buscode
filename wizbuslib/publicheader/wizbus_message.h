@@ -148,7 +148,7 @@ typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);
 struct TxDataMessage{
     MessageID m_Id;
     wb_uint16_t dataLen;
-    wb_uint8_t* data;
+    const wb_uint8_t* data;
     OPTION option;
 };
 
