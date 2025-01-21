@@ -326,7 +326,6 @@ class WizbusFR(WizbusChannel):
         number = c_int(20000)
         doubleArr = b'\x00' * number.value * 120
         ret = self.dll.wbGetAllFrSignalNames(c_char_p(nm), c_char_p(doubleArr), byref(number))
-        print('number', number.value)
         if ret == RESULT.SUCCESS.value:
             signalNames.clear()
             for i in range(number.value):
