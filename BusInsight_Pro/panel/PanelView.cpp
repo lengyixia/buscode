@@ -371,29 +371,6 @@ void PanelView::dropEvent(QDropEvent *event)
     m_isDragEnter=false;
     event->acceptProposedAction();
     event->ignore();
-    QPoint globalPoint = QCursor::pos();
-    auto list=this->getModuleUnderCursor(globalPoint);
-    PanelWidgetBase* p1 = nullptr;
-    PanelWidgetBase* p2 = nullptr;
-    if(list.size() == 2)
-    {
-        for(auto l : list)
-        {
-            if(l->getItemType() != ItemType::ControlGroupBox)
-            {
-                p1 = l;
-            }
-            else
-            {
-                p2 = l;
-            }
-        }
-
-        if(p1!=nullptr && p2!=nullptr)
-        {
-            p2->addGridContain(p1);
-        }
-    }
     QWidget::dropEvent(event);
 
 }
@@ -997,18 +974,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
                 }
             }
         }
-        if(item->getItemType() == ItemType::ControlGroupBox)
-        {
-            item->destroyGridItems();
-        }
-        else
-        {
-            PanelWidgetBase* itemBelongGb = item->getBelongingGb();
-            if(itemBelongGb != nullptr)
-            {
-                itemBelongGb->deleteGridContain(item);
-            }
-        }
+
         m_moduleList.removeAll(item);
         //mp_scene->removeItem(mp_scene->focusItem());
     });

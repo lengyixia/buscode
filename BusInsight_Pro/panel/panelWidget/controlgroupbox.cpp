@@ -10,15 +10,7 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
     ui(new Ui::ControlGroupBox)
 {
     ui->setupUi(this);
-    this->p_CenterWidget = new QWidget(this);
-    this->p_CenterWidgetLayout = new QGridLayout(p_CenterWidget);
-    this->p_CenterWidgetLayout->setContentsMargins(0, 0, 0, 0);
-    this->p_CenterWidgetLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
-    this->p_CenterWidgetLayout->setSpacing(2);
-    this->p_CenterWidget->setLayout(this->p_CenterWidgetLayout);
-    this->p_ScrollArea = ui->scrollArea->widget();
-    ui->scrollArea->setWidget(this->p_CenterWidget);
-    ui->scrollArea->setWidgetResizable(true);
+    this->p_CenterWidget = ui->widget;
 
     m_GroupBoxNumber++;
 
@@ -27,7 +19,7 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
     this->setText(name);
     this->setModuleType(ItemType::ControlGroupBox,signalType::noSiganl,component::nothing);
     ui->label->setCursor(Qt::ArrowCursor);
-    ui->scrollArea->setCursor(Qt::ArrowCursor);
+    ui->widget->setCursor(Qt::ArrowCursor);
 }
 
 ControlGroupBox::~ControlGroupBox()
@@ -48,36 +40,6 @@ QColor ControlGroupBox::getBackGroundColor() const
 QFont ControlGroupBox::getTextFont() const
 {
     return QFont();
-}
-
-int ControlGroupBox::getLeftMargin() const
-{
-    return 0;
-}
-
-int ControlGroupBox::getRightMargin() const
-{
-    return 0;
-}
-
-int ControlGroupBox::getTopMargin() const
-{
-    return 0;
-}
-
-int ControlGroupBox::getBottomMargin() const
-{
-    return 0;
-}
-
-int ControlGroupBox::getHorizontalSpacing() const
-{
-    return 0;
-}
-
-int ControlGroupBox::getVerticalSpacing() const
-{
-    return 0;
 }
 
 void ControlGroupBox::setText(const QString &text)
@@ -108,55 +70,10 @@ void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
                         .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
 }
 
-void ControlGroupBox::setLeftMargin(int leftMargin)
-{
-    int l, t, r, b;
-    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
-    this->p_CenterWidgetLayout->setContentsMargins(leftMargin, t, r, b);
-    this->p_CenterWidgetLayout->update();
-}
-
-void ControlGroupBox::setRightMargin(int rightMargin)
-{
-    int l, t, r, b;
-    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
-    this->p_CenterWidgetLayout->setContentsMargins(l, t, rightMargin, b);
-    this->p_CenterWidgetLayout->update();
-}
-
-void ControlGroupBox::setTopMargin(int topMargin)
-{
-    int l, t, r, b;
-    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
-    this->p_CenterWidgetLayout->setContentsMargins(l, topMargin, r, b);
-    this->p_CenterWidgetLayout->update();
-}
-
-void ControlGroupBox::setBottomMargin(int bottomMargin)
-{
-    int l, t, r, b;
-    this->p_CenterWidgetLayout->getContentsMargins(&l, &t, &r, &b);
-    this->p_CenterWidgetLayout->setContentsMargins(l, t, r, bottomMargin);
-    this->p_CenterWidgetLayout->update();
-}
-
-void ControlGroupBox::setHorizontalSpacing(int horizonSpacing)
-{
-    this->p_CenterWidgetLayout->setHorizontalSpacing(horizonSpacing);
-    this->p_CenterWidgetLayout->update();
-}
-
-void ControlGroupBox::setVerticalSpacing(int verticalSpacing)
-{
-    this->p_CenterWidgetLayout->setVerticalSpacing(verticalSpacing);
-    this->p_CenterWidgetLayout->update();
-}
-
 void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Settings"));
-    editor->editInt("MaxColumn", tr("Max Column"), this->m_MaxColumn, 1, 1);
     editor->editInt("LeftMargin", tr("Left Margin"), 0, 1, 0);
     editor->editInt("RightMargin", tr("Right Margin"), 0, 1, 0);
     editor->editInt("TopMargin", tr("Top Margin"), 0, 1, 0);
@@ -167,20 +84,4 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 }
 
-void ControlGroupBox::setMaxColumn(int column)
-{
-    this->m_MaxColumn = column;
-    int ret = refreshFrontFreeSpace();
-    if(ret == -1)
-    {
-        this->setProperty("Column", m_MaxControlColumn);
-        this->m_MaxColumn = m_MaxControlColumn;
-    }
-    qDebug() << "setMaxColumn" << column;
-}
-
-int ControlGroupBox::getMaxColumn() const
-{
-    return m_MaxColumn;
-}
 

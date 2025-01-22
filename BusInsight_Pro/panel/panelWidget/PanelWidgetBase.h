@@ -27,7 +27,6 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
-    Q_PROPERTY(int OccupiedColumn READ getOccupiedColumn WRITE setOccupiedColumn MEMBER m_MaxColumn)
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
@@ -43,7 +42,6 @@ public:
     QColor getTextColor() const{return m_textColor;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
-    int getOccupiedColumn() const{return m_OccupiedColumn;}
     const signalInfo& getSigInfo() const{return m_sig;}
     QString getSignalGroupName();
     QString getSignalGroupVname();
@@ -72,11 +70,7 @@ public:
     int zValue()const {return m_zValue;}
     void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
-    void addGridContain(PanelWidgetBase *panelControl);
     PanelWidgetBase* getBelongingGb();
-    void refreshGridContain(PanelWidgetBase *panelControl);
-    void deleteGridContain(PanelWidgetBase *panelControl);
-    void destroyGridItems();
     int refreshFrontFreeSpace();
 
 public slots:
@@ -89,7 +83,6 @@ public slots:
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
-    void setOccupiedColumn(int occCol);
     /// @date: 2024.08.23 change by jyq
     /// @brief:信号选择接口
     void openPanelSiganelSelect();
@@ -141,6 +134,8 @@ protected:
     bool m_isRunningMode=false;
     int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
+    int m_MiniHeight = 70;
+    int m_MiniWidth = 200;
     QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
     QString m_mediaSignalName;
     virtual void mouseMoveEvent(QMouseEvent *event) override;
@@ -157,24 +152,11 @@ protected:
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
-    void clearGridLayout();
     void setBelongingGb(PanelWidgetBase* belongingGb);
-    QGridLayout* p_CenterWidgetLayout = nullptr;
     QWidget* p_CenterWidget = nullptr;
     PanelView* p_BelongPanelView = nullptr;
     PanelWidgetBase* p_BelongingGb = nullptr;
 
-    QList<QList<PanelWidgetBase*>> m_GridContains;
-    int m_MaxColumn = 3;
-    int m_CurrentRow = 0;
-    int m_CurrentColumn = 0;
-    // 默认占一列
-    int m_OccupiedColumn = 1;
-    QList<int> m_FrontFreeSpace;
-    QPoint m_Locate = QPoint(0, 0);
-    QSet<PanelWidgetBase*> m_GirdContainsSet;
-    int m_MaxControlColumn = 0;
-    QWidget* p_ScrollArea;
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号

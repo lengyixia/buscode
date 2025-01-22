@@ -213,251 +213,6 @@ void PanelWidgetBase::getAllOverlappingControls(QList<PanelWidgetBase *>& overla
     overlappingControls = this->p_BelongPanelView->getModuleUnderCursor(globalPoint);
 }
 
-void PanelWidgetBase::addGridContain(PanelWidgetBase *panelControl)
-{
-    // 首先判断该控件是否已经被添加到GroupBox当中
-    for(auto controlList : this->m_GridContains)
-    {
-        if(controlList.contains(panelControl))
-        {
-            refreshGridLayout();
-            return;
-        }
-    }
-
-    for(int i = 0; i < this->m_FrontFreeSpace.size(); i++)
-    {
-        if(this->m_FrontFreeSpace[i] >= panelControl->m_OccupiedColumn)
-        {
-            this->m_GridContains[i].append(panelControl);
-            this->m_FrontFreeSpace.replace(i, this->m_FrontFreeSpace[i] - panelControl->m_OccupiedColumn);
-            panelControl->setBelongingGb(this);
-            refreshGridLayout();
-            return;
-        }
-    }
-
-    this->m_FrontFreeSpace.append(this->m_MaxColumn - panelControl->m_OccupiedColumn);
-    QList<PanelWidgetBase*> panelList;
-    panelList.append(panelControl);
-    this->m_GridContains.append(panelList);
-    panelControl->setBelongingGb(this);
-    refreshGridLayout();
-
-
-//    for(int i = 0; i < this->m_FrontFreeSpace; i++)
-//    bool isHasControl = false;
-//    for(int i = 0; i < this->m_GridContains.size(); i++)
-//    {
-//        if(this->m_GridContains[i].contains(panelControl))
-//        {
-//            isHasControl = true;
-//        }
-//    }
-//    bool flag = false;
-//    if(!isHasControl)
-//    {
-//        for(int i = 0; i < this->m_FrontFreeSpace.size() - 1; i++)
-//        {
-//            if(this->m_FrontFreeSpace[i] >= panelControl->m_OccupiedColumn)
-//            {
-//                // 如果前面有空余位置可以容纳该控件，优先放在前面
-//                this->m_GridContains[i].append(panelControl);
-//                panelControl->setBelongingGb(this);
-//                this->p_BelongPanelView->removeSpecifiedControl(panelControl);
-//                int remainingSize = this->m_FrontFreeSpace[i] - panelControl->m_OccupiedColumn;
-//                this->m_FrontFreeSpace.replace(i, remainingSize);
-//                flag = true;
-//            }
-//        }
-//        if(!flag)
-//        {
-//            // 如果前面没有空余位置，则按照当前控件的行和列进行放置
-//            if(this->m_CurrentColumn == 0)
-//            {
-//                QList<PanelWidgetBase*> panelList;
-//                panelList.append(panelControl);
-//                this->m_GridContains.append(panelList);
-//                panelControl->setBelongingGb(this);
-//                this->p_BelongPanelView->removeSpecifiedControl(panelControl);
-//                this->m_FrontFreeSpace.append(this->m_MaxColumn - panelControl->m_OccupiedColumn);
-//            }
-//            else
-//            {
-//                int total = 0;
-//                for(int column = 0; column < this->m_GridContains[this->m_CurrentRow].size(); column++)
-//                {
-//                    total += this->m_GridContains[this->m_CurrentRow][column]->m_OccupiedColumn;
-//                }
-//                // 新添加的控件当前行不足以容纳
-//                if(total + panelControl->m_OccupiedColumn > this->m_MaxColumn)
-//                {
-//                    this->m_CurrentRow++;
-//                    this->m_CurrentColumn = 0;
-//                    QList<PanelWidgetBase*> panelList;
-//                    this->m_GridContains.append(panelList);
-//                    this->m_FrontFreeSpace.append(this->m_MaxColumn - panelControl->m_OccupiedColumn);
-//                }
-//                else
-//                {
-//                    this->m_FrontFreeSpace.replace(this->m_CurrentRow, this->m_MaxColumn - total - panelControl->m_OccupiedColumn);
-//                }
-//                this->m_GridContains[m_CurrentRow].append(panelControl);
-//                panelControl->setBelongingGb(this);
-//                this->p_BelongPanelView->removeSpecifiedControl(panelControl);
-//            }
-//        }
-
-//    }
-//    refreshGridLayout();
-//    if(flag)
-//    {
-//        return;
-//    }
-//    this->m_CurrentColumn++;
-//    if(this->m_FrontFreeSpace[this->m_CurrentRow] == 0)
-//    {
-//        this->m_CurrentRow++;
-//        this->m_CurrentColumn = 0;
-//    }
-}
-
-void PanelWidgetBase::refreshGridContain(PanelWidgetBase *panelControl)
-{
-    // 找到控件位于哪一列
-    int index = 0;
-    for(; index < this->m_GridContains.size(); index++)
-    {
-        if(this->m_GridContains[index].contains(panelControl))
-            break;
-    }
-    int total = 0;
-    for(int i = 0; i < this->m_GridContains[index].size(); i++)
-    {
-        total += this->m_GridContains[index][i]->m_OccupiedColumn;
-    }
-    if(total > this->m_MaxColumn)
-    {
-        QMessageBox::warning(this,tr("Warning"),QString("Insufficient Column Space![Column Number: %1]").arg(index + 1));
-        return;
-    }
-    else
-    {
-        this->m_FrontFreeSpace.replace(index, this->m_MaxColumn - total);
-        if(m_CurrentRow == index && (this->m_MaxColumn - total) == 0)
-        {
-            m_CurrentRow ++;
-            m_CurrentColumn = 0;
-        }
-    }
-    refreshGridLayout();
-
-}
-
-void PanelWidgetBase::deleteGridContain(PanelWidgetBase *panelControl)
-{
-    bool isInGrid = false;
-    // 找到控件位于GroupBox哪一行
-    int index = 0;
-    for(; index < this->m_GridContains.size(); index++)
-    {
-        if(this->m_GridContains[index].contains(panelControl))
-        {
-            isInGrid = true;
-            break;
-        }
-    }
-    if(!isInGrid)
-    {
-        return;
-    }
-    // 删除后当前行没有控件，就从当前行开始直至最后重新排列
-    if(this->m_GridContains[index].size() == 1)
-    {
-        this->m_GridContains.removeAt(index);
-        this->m_FrontFreeSpace.removeAt(index);
-        if(m_CurrentRow == 0)
-        {
-            m_CurrentColumn = 0;
-        }
-        else
-        {
-            this->m_CurrentRow--;
-        }
-    }
-    else
-    {
-        int total = 0;
-        int tColumn = 0;
-        for(int column = 0; column < this->m_GridContains[index].size(); column++)
-        {
-            if(this->m_GridContains[index][column] != panelControl)
-            {
-                total += this->m_GridContains[index][column]->m_OccupiedColumn;
-                tColumn++;
-            }
-        }
-        if(this->m_CurrentColumn == 0)
-        {
-            this->m_CurrentRow--;
-        }
-        if(index == this->m_CurrentRow)
-        {
-            this->m_CurrentColumn = this->m_GridContains[index].size();
-        }
-        this->m_GridContains[index].removeOne(panelControl);
-        this->m_FrontFreeSpace.replace(index, this->m_MaxColumn - total);
-        this->m_CurrentColumn = tColumn;
-    }
-
-    refreshGridLayout();
-}
-
-void PanelWidgetBase::destroyGridItems()
-{
-    auto tmpList = this->m_GridContains;
-    for(int i = 0; i < tmpList.size(); i++)
-    {
-        for(int j = 0; j < tmpList[i].size(); j++)
-        {
-            emit sigRemoveItem(tmpList[i][j]);
-        }
-    }
-}
-
-int PanelWidgetBase::refreshFrontFreeSpace()
-{
-    qDebug() << "m_MaxControlColumn" << m_MaxControlColumn;
-    if(m_MaxControlColumn > m_MaxColumn)
-    {
-        QMessageBox::information(this, tr("Warning"), tr("The maximum width of the control within the layout is greater than the maximum width that the layout can accommodate."));
-        return -1;
-    }
-    auto tmplist = m_GridContains;
-    m_GridContains.clear();
-    m_FrontFreeSpace.clear();
-    this->m_CurrentRow = 0;
-    this->m_CurrentColumn = 0;
-    clearGridLayout();
-    for(int i = 0; i < tmplist.size(); i++)
-    {
-        for(int j = 0; j < tmplist[i].size(); j++)
-        {
-            addGridContain(tmplist[i][j]);
-        }
-    }
-    return 0;
-}
-
-void PanelWidgetBase::clearGridLayout()
-{
-    QLayoutItem *child;
-    while ((child = this->p_CenterWidgetLayout->takeAt(0))!= nullptr) {
-        // 从布局中移除并删除布局项关联的控件
-        this->p_CenterWidgetLayout->removeItem(child);
-    }
-}
-
 PanelWidgetBase *PanelWidgetBase::getBelongingGb()
 {
     PanelWidgetBase* tmpPanelWidgetBase = this->p_BelongingGb;
@@ -493,16 +248,6 @@ void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
     m_leaveBorderWidth = leaveBorderWidth;
     setFrameWidth(leaveBorderWidth);
 }
-
-void PanelWidgetBase::setOccupiedColumn(int occCol)
-{
-    this->m_OccupiedColumn = occCol;
-    if(this->p_BelongingGb != nullptr)
-    {
-        this->p_BelongingGb->refreshGridContain(this);
-    }
-}
-
 
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 {
@@ -731,52 +476,6 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     editor->move(editorPos);
 }
 
-void PanelWidgetBase::refreshGridLayout()
-{
-    this->clearGridLayout();
-    for(int row = 0; row < this->m_GridContains.size(); row++)
-    {
-        int currColumn = 0;
-        m_MaxControlColumn = 0;
-        for(int column = 0; column < this->m_GridContains[row].size(); column++)
-        {
-            if(this->m_GridContains[row][column]->m_OccupiedColumn > m_MaxControlColumn)
-            {
-                qDebug() << this->m_GridContains[row][column]->objectName() << this->m_GridContains[row][column]->m_OccupiedColumn;
-                m_MaxControlColumn = this->m_GridContains[row][column]->m_OccupiedColumn;
-            }
-            this->p_CenterWidgetLayout->addWidget(this->m_GridContains[row][column], row, currColumn, 1, this->m_GridContains[row][column]->m_OccupiedColumn);
-            this->p_CenterWidgetLayout->setColumnStretch(currColumn, this->m_GridContains[row][column]->m_OccupiedColumn);
-            currColumn += this->m_GridContains[row][column]->m_OccupiedColumn;
-            this->m_GridContains[row][column]->setMinimumHeight(70);
-            if(row == this->m_GridContains.size() - 1)
-            {
-                QSpacerItem *verticalSpacer = new QSpacerItem(20, 70, QSizePolicy::Expanding, QSizePolicy::Expanding);
-                this->p_CenterWidgetLayout->addItem(verticalSpacer, row + 1, currColumn);
-            }
-
-
-        }
-        if(currColumn < this->m_MaxColumn)
-        {
-            for(int i = currColumn + 1; i <= this->m_MaxColumn; i++)
-            {
-                this->p_CenterWidgetLayout->addWidget(new QWidget(), row, i);
-                this->p_CenterWidgetLayout->setColumnStretch(i, 1);
-                if(row == this->m_GridContains.size() - 1)
-                {
-                    QSpacerItem *verticalSpacer = new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding);
-                    this->p_CenterWidgetLayout->addItem(verticalSpacer, row + 1, i);
-                }
-            }
-        }
-
-    }
-    this->p_CenterWidgetLayout->update();
-    this->p_CenterWidget->adjustSize();
-}
-
-
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
     if(!m_isFilterInstalled)
@@ -919,32 +618,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
-        if(this->getItemType() != ItemType::ControlGroupBox)
-        {
-            QList<PanelWidgetBase*> overlappingControls;
-            getAllOverlappingControls(overlappingControls);
-            for(auto overlappingControl:overlappingControls)
-            {
-                // 如果光标附近有ControlGroupBox则默认执行插入ControlGroupBox动作
-                if(overlappingControl->getItemType() == ItemType::ControlGroupBox)
-                {
 
-                    if(overlappingControl->p_CenterWidgetLayout != nullptr)
-                    {
-                        overlappingControl->addGridContain(this);
-                    }
-                    QFrame::mouseReleaseEvent(event);
-                    return;
-                }
-            }
-            // 如果光标附近没有ControlGroupBox则有两种可能，一种是控件一直都没有移入ControlGroupBox，一种是控件从ControlGroupBox移除
-            PanelWidgetBase* parentWidget = this->getBelongingGb();
-            // parentWidget不为空则证明其父组件也是一个PanelWidgetBase类型，且只能是ControlGroupBox
-            if (parentWidget != nullptr)
-            {
-                parentWidget->deleteGridContain(this);
-            }
-        }
     }
 
     QFrame::mouseReleaseEvent(event);
@@ -963,10 +637,9 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
-    if(this->getItemType() != ItemType::ControlGroupBox)
-    {
-        editor->editInt("OccupiedColumn",tr("Occupied Column"),m_OccupiedColumn,1,1,10);
-    }
+    editor->editInt("MiniHeight",tr("Mini Height"),m_MiniHeight,1,0,500);
+    editor->editInt("MiniWidth",tr("Mini Width"),m_MiniWidth,1,0,500);
+    editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
 
     //signal
     if(m_signalType != signalType::signalGroup)
