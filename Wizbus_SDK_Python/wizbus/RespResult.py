@@ -5,9 +5,11 @@ class RESULT(Enum):
     SUCCESS                                  =   0              #没有错误，返回值成功
     NO_PORT_FOUND                            =  -1              #打开（或操作）端口时，端口和协议不匹配
     PORT_NOT_OPEN                            =  -2              #端口未打开
-    NO_DEVICE_FOUND                          =  -3              #函数参数输入错误
-    IENGINE_NOT_CONNECT                      =  -4              #接收数据数组空间不足
-    NO_MESSAGE_RECIEVED                      =  -5              #端口不存在
+    NO_DEVICE_FOUND                          =  -3              #未找到设备
+    IENGINE_CONNECT_FAIL                     =  -4              #连接IENGINE失败
+    NO_MESSAGE_RECIEVED                      =  -5              #在读取消息时，在waittime时间内未收到任何消息
+    DEVICE_NOT_SUPORT                        =  -6              #下位机不支持此功能
+    LAUCH_IENGINE_FAIL                       =  -7              #下位机不支持此功能
     ERR_OPERATE_NOT_MATCH_PROTOCOL           =  -100            #打开（或操作）端口时，端口和协议不匹配
     ERR_FUNCTION_WRONG_PARAMIT               =  -101            #函数参数输入错误,如数据超范围，野指针等
     ERR_NO_ENOUGH_SPACE                      =  -102            #函数需要传出数据时，用户预分配空间不足
@@ -19,16 +21,23 @@ class RESULT(Enum):
     ERR_INVALID_HANDLE                       =  -108            #无效的HANDEL
     ERR_TOO_MANY_HANDLE_CREATED              =  -109            #HANDLE 数量过多,最多允许同时创建16个handle
     ERR_TOO_MANY_FR_MSG                      =  -110            #当一个Flexray端口fr消息数量超过最大时，返回此错误
-    NAME_NOT_FOUND_IN_FIBEX                  =  -120            #在FIBEX数据库中没找帧/信号名
+    ERR_BLF_CREATE_FAIL                      =  -111            #创建blf handle失败
+    ERR_BLF_FRAME_TYPE                       =  -112            #传入错误的帧类型
+    ERR_BLF_WRITE_FRAME                      =  -113            #写入blf文件失败
+    ERR_COMPRESSION_FAILED                   =  -114            #压缩ipv6地址失败
+    ERR_DATA_DETRYPT_ERROR                   =  -115            #数据加密校验失败
+    NAME_NOT_FOUND_IN_DATABASE               =  -120            #在数据库中没找帧/节点名
     LOAD_DLL_ERROR                           =  -121            #加载DLL动态库错误
     GET_DLL_FUNC_ERROR                       =  -122            #查找DLL中函数错误
-    OPEN_FIBEX_FILE_FAIL                     =  -123            #打开FIBEX数据库失败
-    FIBEX_NOT_LOADED                         =  -124            #未加载FIBEX数据库
+    OPEN_DATABASE_FILE_FAIL                  =  -123            #打开数据库失败
+    DATABASE_NOT_LOADED                      =  -124            #未加载数据库
     WRITE_FILE_FAIL                          =  -125            #写入文件错误
-    FIBEX_PARSE_FAIL                         =  -126            #FIBEX文件解析失败
+    DATABASE_PARSE_FAIL                      =  -126            #文件解析失败
     VALUE_OVER_RANGE                         =  -127            #值超出范围
-    FIBEX_ALREADY_LOADED                     =  -128            #端口已经加载数据库
+    DATABASE_ALREADY_LOADED                  =  -128            #端口已经加载数据库
     SIGNAL_NAME_NOT_FOUND                    =  -129            #信号名没找到
+    SCHEDULE_NOT_FOUND                       =  -201             
+    SCHEDULE_IS_EMPTY                        =  -202
 
 
 
