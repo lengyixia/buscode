@@ -12,7 +12,7 @@ class LinVersion(enum.Enum):
 class WizbusLIN(WizbusChannel):
     def __init__(self, chnname: str, maxBuffer: int):
         super().__init__(chnname, maxBuffer)
-        self.__autoCalcChecksum = True
+        self.__autoCalcChecksum = False
         self.__userCheckSum = 0
 
     # 使能/禁用下位机计算校验和
@@ -346,7 +346,7 @@ class WizbusLIN(WizbusChannel):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
 
-        ret = self.dll.wbRemoveScheduleData(c_char_p(nm), c_char_p(sn), c_uint32(id))
+        ret = self.dll.wbRemoveScheduleData(c_char_p(nm), c_char_p(sn), id)
         
         return RESULT(ret)
     
