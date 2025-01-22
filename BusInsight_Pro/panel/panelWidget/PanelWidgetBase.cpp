@@ -62,6 +62,7 @@ void PanelWidgetBase::setModuleType(ItemType type,signalType sigType,component c
 
 void PanelWidgetBase::enterEvent(QEvent *event)
 {
+    qDebug() << "PanelWidgetBase::enterEvent(QEvent *event)";
     setFrameWidth(m_enterBorderWidth);
     if(!m_isFilterInstalled)
     {
@@ -73,6 +74,7 @@ void PanelWidgetBase::enterEvent(QEvent *event)
 
 void PanelWidgetBase::leaveEvent(QEvent *event)
 {
+    qDebug() << "void PanelWidgetBase::leaveEvent(QEvent *event)";
     setFrameWidth(m_leaveBorderWidth);
     if(m_isFilterInstalled)
     {
