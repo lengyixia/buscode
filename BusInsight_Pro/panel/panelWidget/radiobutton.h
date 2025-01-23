@@ -14,6 +14,7 @@ class RadioButton : public PanelWidgetBase
     Q_OBJECT
 //    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
     Q_PROPERTY(int NumberSetting READ getnumber WRITE setnumber MEMBER m_number)
+    Q_PROPERTY(int value READ getButtonValue WRITE setButtonValue MEMBER m_value)
 //    Q_PROPERTY(QStringList RadioButtonValue READ getvalue WRITE setvalue MEMBER m_value)
 public:
     explicit RadioButton(QWidget *parent = nullptr);
@@ -43,6 +44,16 @@ public:
         numChange=number-m_number;
         m_number=number;
     }
+
+    int getButtonValue() const
+    {
+        return m_value;
+    }
+
+    void setButtonValue(const int& value)
+    {
+        m_value = value;
+    }
     QList<QRadioButton*> getAddedBt()const{return btAdded;}
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
@@ -62,7 +73,7 @@ private:
     int m_type;
     QStringList number;
     QStringList m_analog;
-    QStringList m_value;
+    int m_value = 0;
     QButtonGroup *m_buttonGroup;
     QList<QRadioButton*> btAdded;
     QMap<QString,QString> RadioMap;
