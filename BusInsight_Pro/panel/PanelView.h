@@ -40,6 +40,7 @@ public:
     void setCurrentMovingWidget(PanelWidgetBase* widgetBase);
 
     void removeSpecifiedControl(PanelWidgetBase* widgetBase);
+    QList<PanelWidgetBase*> getModuleList();
 
 public slots:
     /// @date: 2024.08.22 change by jyq
@@ -92,6 +93,7 @@ protected:
     /// @date: 2024.08.22 change by jyq
     /// @brief:画框事件
     void paintEvent(QPaintEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
 
 private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;

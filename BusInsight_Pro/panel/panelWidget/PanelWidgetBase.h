@@ -71,7 +71,7 @@ public:
     void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
     PanelWidgetBase* getBelongingGb();
-    int refreshFrontFreeSpace();
+    void addControlToGroupBox(const QList<QFrame*>& list);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -127,6 +127,7 @@ private:
     QPoint m_contextMenuPos{0,0};
     inline void resizeEditor(PanelPropertyEditorDialog * editor);
     void refreshGridLayout();
+    void getFollowersInsideGroupBox();
 
 protected:
     signalInfo m_sig;
@@ -156,6 +157,8 @@ protected:
     QWidget* p_CenterWidget = nullptr;
     PanelView* p_BelongPanelView = nullptr;
     PanelWidgetBase* p_BelongingGb = nullptr;
+    QList<QFrame*> m_PanelList;
+    QList<QPoint> m_PanelLoc;
 
 
 signals:

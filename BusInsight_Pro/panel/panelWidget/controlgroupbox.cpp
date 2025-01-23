@@ -42,6 +42,12 @@ QFont ControlGroupBox::getTextFont() const
     return QFont();
 }
 
+void ControlGroupBox::setCenterWidgetSize(const QSize& sz)
+{
+    ui->widget->resize(sz);
+    ui->widget->updateGeometry();
+}
+
 void ControlGroupBox::setText(const QString &text)
 {
     ui->label->setText(text);
@@ -66,7 +72,7 @@ void ControlGroupBox::setTextFont(const QFont& textFont)
 void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
 {
     this->m_BkgColor = bkgColor;
-    this->setStyleSheet("#"+this->objectName()+tr("{background-color:rgb(%1,%2,%3);}")
+    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
                         .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
 }
 

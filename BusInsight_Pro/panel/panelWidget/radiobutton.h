@@ -42,7 +42,6 @@ public:
     {
         numChange=number-m_number;
         m_number=number;
-        btAdded=SetRadio(number);
     }
     QList<QRadioButton*> getAddedBt()const{return btAdded;}
     virtual void loadCfg(const PAttriArray &attri) override;
@@ -68,11 +67,8 @@ private:
     QList<QRadioButton*> btAdded;
     QMap<QString,QString> RadioMap;
     QMap<QString,QString> reRadioMap;
-    virtual void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
 private slots:
-//    void DisPlay(const int &displayValue);
-    QList<QRadioButton *> SetRadio(const int &number);
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;
 };

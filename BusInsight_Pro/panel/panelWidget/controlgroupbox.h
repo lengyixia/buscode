@@ -24,6 +24,7 @@ public:
     QColor getTextColor() const;
     QColor getBackGroundColor() const;
     QFont getTextFont() const;
+    void setCenterWidgetSize(const QSize& sz);
 
 public slots:
     void setText(const QString &text) override;
@@ -43,8 +44,6 @@ private:
     static int m_GroupBoxNumber;
     QFont m_TitleFont;
     QColor m_BkgColor = QColor(Qt::white);
-    // 存储区域内的所有控件
-    QList<QList<PanelWidgetBase*>> m_ControlList;
     // 默认GroupBox3列
     int m_Column = 3;
 

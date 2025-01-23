@@ -10,11 +10,11 @@ RadioButton::RadioButton(QWidget *parent) :
 {
     ui->setupUi(this);
     ++sm_widgetCount;
-    auto name=tr("ButtonGroup")+QString::number(sm_widgetCount);
+    auto name=tr("RadioButton")+QString::number(sm_widgetCount);
     setText(name);
 
     ui->radioButton->setCursor(Qt::ArrowCursor);
-    ui->scrollArea->setCursor(Qt::ArrowCursor);
+    ui->widget->setCursor(Qt::ArrowCursor);
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
 
@@ -39,7 +39,7 @@ RadioButton::RadioButton(QWidget *parent) :
 }
 void RadioButton::setText(const QString &text)
 {
-    ui->label->setText(text);
+    ui->radioButton->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -55,9 +55,9 @@ void RadioButton::setTextColor(const QColor &color)
 //            }
 //    }
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->label->palette();
+    auto palette=ui->radioButton->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
+    ui->radioButton->setPalette(palette);
 }
 
 
@@ -65,7 +65,6 @@ void RadioButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("numberset").toInt();
-    SetRadio(m_number);
     auto children=attri->getChildren();
     int m=0;
     foreach(auto child,children)
@@ -120,13 +119,12 @@ void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
     }
     else
     {
-
-       editor->editInt("Number Setting",tr("Number Setting"),m_number,1,1,10);
-    for(auto item:m_radioButtons)
-    {
-        editor->editLineEdit(item->text(),item->text(),item->property("value").toInt());
+        editor->editInt("Number Setting",tr("Number Setting"),m_number,1,1,10);
+        for(auto item:m_radioButtons)
+        {
+            editor->editLineEdit(item->text(),item->text(),item->property("value").toInt());
+        }
     }
-}
 }
 
 void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
@@ -134,111 +132,14 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
     RadioMap.clear();
     number.clear();
     m_type=signal.type;
-    sabug<<signal.type;
     m_analog=signal.m_valueList;
-    if(signal.type==1)
-    {
-        SetRadio(m_analog.size());
-        for(int i=1;i<=m_analog.size();i++)
-        {
-            if(i==1)
-            {
-                m_radioButtons[i-1]->setText(QString("RadioButton"));
-            }
-            else
-            m_radioButtons[i-1]->setText(QString("RadioButton %1").arg(i));
-        }
-     for(int i=0;i<m_analog.size();i++)
-     {
-         RadioMap[m_radioButtons[i]->text()]=m_analog.at(i);//radiobutton ->信号中值
-         reRadioMap[m_analog.at(i)]=m_radioButtons[i]->text();//双向映射
-         m_radioButtons[i]->setText(m_analog.at(i));
-     }
-     sabug<<"RAdiomap:"<<RadioMap;
-     sabug<<"reradiomap:"<<reRadioMap;
-        for (int i=0;i<m_analog.size();++i)
-        {
-            QString item=m_analog.at(i);
-            int endIndex = item.indexOf(']');
-            if (endIndex != -1) {
-                // 提取数字部分（包括'['但不包括']'）
-                QString numberPart = item.mid(1, endIndex - 1);
-                // 将结果添加到列表中
-                number.append(numberPart);
-            }
-        }
-        m_number=m_analog.size();
-        for(int i=0;i<m_analog.size();i++)
-        {
-            m_radioButtons[i]->setProperty("value",number.at(i));
-        }
-    }
-else
-       {
-        SetRadio(1);
-        m_radioButtons[0]->setText(QString("RadioButton"));
-        m_radioButtons[0]->setProperty("value",0);
-        m_number=0;
-        }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-}
-
-void RadioButton::customInstallFilter(bool install)
-{
-
-
 }
 
 void RadioButton::decreaseModuleCount(const int &subtrahend)
 {
     sm_widgetCount-=subtrahend;
-}
-
-
-QList<QRadioButton*> RadioButton::SetRadio(const int &number)
-{
-    QList<QRadioButton*> madd;
-    int sz=m_radioButtons.size();
-    QWidget *internalWidget = ui->scrollArea->widget();
-    QLayout *layout= ui->scrollArea->layout();
-
-    while(sz>number)
-    {
-        auto p=m_radioButtons.takeLast();
-        auto layout = internalWidget->layout();
-        layout->removeWidget(p);
-        p->deleteLater();
-        sz=m_radioButtons.size();
-    }
-
-    while(sz<number)
-    {
-       auto *button = new QRadioButton(QString("RadioButton %1").arg(sz+1)/*, ui->scrollAreaWidgetContents_2*/); // 设置
-       auto layout = internalWidget->layout();
-       layout->addWidget(button); // 将按钮添加到布局中
-       button->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
-       m_buttonGroup->addButton(button, sz+1); // 将按钮添加到按钮组中
-       m_radioButtons.append(button);
-       sz=m_radioButtons.size();
-       connect(button,&QRadioButton::clicked,[=]()
-       {
-              auto value=button->property("value").toInt();
-              if(!m_sig.m_sigName.isEmpty())
-              {
-
-                  auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                         if(!network) return;
-                         auto sig = network->findSignalByName(m_sig.m_sigName);
-                         if(!sig) return;
-                  auto phyvalue =  sig->rawToPhysicalValue(value);
-                  emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
-                  sabug<<value;
-              }
-       });
-       madd<<button;
-   }
-    return madd;
 }
 
 bool RadioButton::eventFilter(QObject *watched, QEvent *event)

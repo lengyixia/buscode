@@ -119,7 +119,7 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
-        initConnect(item);
+        // initConnect(item);
         return item;
         break;
     }
@@ -337,13 +337,16 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
     }
     m_isDragEnter=true;
     auto item=addModuleToScene(moduleType);
-    setModuleZValue(item);
+    if(item->getItemType() != ItemType::ControlGroupBox)
+    {
+        setModuleZValue(item);
+    }
     if(item->getItemType()==ItemType::MediaPlayer)
     {
         QTimer::singleShot(50,[&](){lower();});//创建就是最上层
         QTimer::singleShot(100,[&](){raise();});//创建就是最上层
     }
-    if(item)
+    if(item && item->getItemType() != ItemType::ControlGroupBox)
     {
         item->installEventFilter(this);
         event->acceptProposedAction();
@@ -858,6 +861,41 @@ void PanelView::paintEvent(QPaintEvent *event)
     }
 }
 
+void PanelView::contextMenuEvent(QContextMenuEvent *event)
+{
+    QPoint pos = event->pos();
+    if(!dragRect.contains(pos))
+    {
+        return;
+    }
+
+    QPoint globalPos = this->mapToGlobal(pos);
+    QMenu menu;
+    QAction* act = menu.addAction("Add to ControlBox");
+    connect(act, &QAction::triggered, [=](){
+        ControlGroupBox* gb = new ControlGroupBox(this);
+        gb->addControlToGroupBox(selectedFrames);
+        gb->resize(dragRect.size());
+        int minZValue{0};
+        for(auto &moduleItem:this->getAllModule())
+        {
+            auto curItemZValue{moduleItem->zValue()};
+            if(curItemZValue<minZValue)
+            {
+                minZValue=curItemZValue;
+            }
+        }
+        gb->setZValue(minZValue - 1);
+        gb->lower();
+        gb->move(dragRect.topLeft());
+        gb->show();
+        isSelecting = false;
+        hasSelection = false;
+        update();
+    });
+    menu.exec(globalPos);
+}
+
 //设置panel是使用can收发消息还是使用flexray收发消息
 void PanelView::setMsgtype(msgType type)
 {
@@ -923,6 +961,11 @@ void PanelView::removeSpecifiedControl(PanelWidgetBase* widgetBase)
             this->m_moduleList.removeAt(i);
         }
     }
+}
+
+QList<PanelWidgetBase*> PanelView::getModuleList()
+{
+    return this->m_moduleList;
 }
 
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。
@@ -1008,6 +1051,7 @@ void PanelView::handleSelection()
 
 void PanelView::moveSelectedFrames(const QPoint &delta)
 {
+    qDebug()<<"moveSelectedFrames(delta);";
     for (QFrame *frame : selectedFrames) {
         frame->move(frameStartPos[frame] + delta);
         frameStartPos[frame] += delta;
