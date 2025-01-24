@@ -25,12 +25,15 @@ public:
     QColor getBackGroundColor() const;
     QFont getTextFont() const;
     void setCenterWidgetSize(const QSize& sz);
+    void loadCfg(const PAttriArray &attri);
+    void saveCfg(PAttriArray &attri);
 
 public slots:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont& textFont);
     void setBackGroundColor(const QColor& bkgColor);
+
 
 
 private:

@@ -875,6 +875,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
     connect(act, &QAction::triggered, [=](){
         ControlGroupBox* gb = new ControlGroupBox(this);
         gb->addControlToGroupBox(selectedFrames);
+        addControlToPanelView(gb);
         gb->resize(dragRect.size());
         int minZValue{0};
         for(auto &moduleItem:this->getAllModule())
@@ -966,6 +967,21 @@ void PanelView::removeSpecifiedControl(PanelWidgetBase* widgetBase)
 QList<PanelWidgetBase*> PanelView::getModuleList()
 {
     return this->m_moduleList;
+}
+
+void PanelView::establishSignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
+{
+    this->m_ControlAssociatedWithSignal[sigName].append(panelWidget);
+}
+
+void PanelView::destroySignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
+{
+    this->m_ControlAssociatedWithSignal[sigName].removeAll(panelWidget);
+}
+
+QList<PanelWidgetBase *> PanelView::getSignalControlAssociation(QString sigName)
+{
+    return this->m_ControlAssociatedWithSignal[sigName];
 }
 
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。

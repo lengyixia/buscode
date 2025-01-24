@@ -42,12 +42,6 @@ QFont ControlGroupBox::getTextFont() const
     return QFont();
 }
 
-void ControlGroupBox::setCenterWidgetSize(const QSize& sz)
-{
-    ui->widget->resize(sz);
-    ui->widget->updateGeometry();
-}
-
 void ControlGroupBox::setText(const QString &text)
 {
     ui->label->setText(text);
@@ -80,14 +74,18 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Settings"));
-    editor->editInt("LeftMargin", tr("Left Margin"), 0, 1, 0);
-    editor->editInt("RightMargin", tr("Right Margin"), 0, 1, 0);
-    editor->editInt("TopMargin", tr("Top Margin"), 0, 1, 0);
-    editor->editInt("BottomMargin", tr("Bottom Margin"), 0, 1, 0);
-    editor->editInt("HorizontalSpacing", tr("Horizontal Spacing"), 0, 1, 0);
-    editor->editInt("VerticalSpacing", tr("Vertical Spacing"), 0, 1, 0);
     editor->editColor("BackgroundColor", "Background Color", this->m_BkgColor);
 
+}
+
+void ControlGroupBox::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+}
+
+void ControlGroupBox::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
 }
 
 

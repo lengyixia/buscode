@@ -41,6 +41,9 @@ public:
 
     void removeSpecifiedControl(PanelWidgetBase* widgetBase);
     QList<PanelWidgetBase*> getModuleList();
+    void establishSignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
+    void destroySignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
+    QList<PanelWidgetBase*> getSignalControlAssociation(QString sigName);
 
 public slots:
     /// @date: 2024.08.22 change by jyq
@@ -158,6 +161,7 @@ private:
     int currentFrameIndex;
 
     PanelWidgetBase* p_CurrentMovingWidget;
+    QMap<QString, QList<PanelWidgetBase*>> m_ControlAssociatedWithSignal;
 
 private:
 

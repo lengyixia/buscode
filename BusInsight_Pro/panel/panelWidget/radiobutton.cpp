@@ -3,6 +3,7 @@
 #include<QMouseEvent>
 #include<QMenu>
 #include <QScrollArea>
+#include"PanelView.h"
 int RadioButton::sm_widgetCount=-1;
 RadioButton::RadioButton(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -12,18 +13,23 @@ RadioButton::RadioButton(QWidget *parent) :
     ++sm_widgetCount;
     auto name=tr("RadioButton")+QString::number(sm_widgetCount);
     setText(name);
-
+    ui->radioButton->setAutoExclusive(false);
     ui->radioButton->setCursor(Qt::ArrowCursor);
     ui->widget->setCursor(Qt::ArrowCursor);
+    ui->widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
     ui->label->setText(name);
-    m_buttonGroup=new QButtonGroup(this);
-    m_buttonGroup->addButton(ui->radioButton, 0);
-    m_radioButtons<<ui->radioButton;
-
 
     connect(ui->radioButton,&QRadioButton::clicked,[=](){
+        auto panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_sigName);
+        for(auto panel:panelList)
+        {
+            if(panel != this)
+            {
+                dynamic_cast<RadioButton*>(panel)->resetButtonStatus();
+            }
+        }
         auto value=this->m_value;
         if(!m_sig.m_sigName.isEmpty())
         {
@@ -45,46 +51,30 @@ void RadioButton::setText(const QString &text)
 
 void RadioButton::setTextColor(const QColor &color)
 {
-//    for (QRadioButton* radioButton : m_radioButtons)
-//    {
-//            if (radioButton) {
-//                PanelWidgetBase::setTextColor(color);
-//                auto palette = radioButton->palette();
-//                palette.setColor(QPalette::WindowText, color);
-//                radioButton->setPalette(palette);
-//            }
-//    }
     PanelWidgetBase::setTextColor(color);
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText,color);
     ui->label->setPalette(palette);
 }
 
+void RadioButton::resetButtonStatus()
+{
+    ui->radioButton->setChecked(false);
+}
+
 void RadioButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-    m_number=attri->getAttriValue("numberset").toInt();
-    auto children=attri->getChildren();
-    int m=0;
-    foreach(auto child,children)
-    {
-        QString name=child.second->getName();
-        QString value=child.second->getAttriValue("value").toString();
-        m_radioButtons[m]->setText(name);
-        m_radioButtons[m]->setProperty("value",value);
-        m++;
-    }
+    QString name=attri->getAttriValue("name").toString();
+    m_value=attri->getAttriValue("value").toInt();
+    ui->label->setText("name");
 }
 
 void RadioButton::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
-    attri->setAttribute("numberset",m_number);
-        for(auto item:m_radioButtons)
-        {
-            auto child=attri->addChild(item->text());
-            child->setAttribute("value",item->property("value"));
-        }
+    attri->setAttribute("value",m_value);
+    attri->setAttribute("name",ui->label->text());
 }
 
 RadioButton::~RadioButton()
@@ -107,6 +97,7 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
     m_analog=signal.m_valueList;
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    p_BelongPanelView->establishSignalControlAssociation(m_sig.m_sigName, this);
 }
 
 void RadioButton::decreaseModuleCount(const int &subtrahend)

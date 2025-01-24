@@ -12,38 +12,13 @@ class RadioButton;
 class RadioButton : public PanelWidgetBase
 {
     Q_OBJECT
-//    Q_PROPERTY(int DisplayOnly READ getdisplayValue WRITE setdisplayValue MEMBER m_displayValue)
-    Q_PROPERTY(int NumberSetting READ getnumber WRITE setnumber MEMBER m_number)
     Q_PROPERTY(int value READ getButtonValue WRITE setButtonValue MEMBER m_value)
-//    Q_PROPERTY(QStringList RadioButtonValue READ getvalue WRITE setvalue MEMBER m_value)
 public:
     explicit RadioButton(QWidget *parent = nullptr);
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-
-//    int getdisplayValue() const
-//    {
-//        return m_displayValue;
-//    }
+    void resetButtonStatus();
     int getNumChange()const{return numChange;}
-
-//    void setdisplayValue(const int &displayValue)
-//    {
-//        m_displayValue=displayValue;
-//        sabug<<displayValue;
-//        DisPlay(!displayValue);
-//    }
-
-    int getnumber() const
-    {
-        return m_number;
-    }
-
-    void setnumber(const int &number)
-    {
-        numChange=number-m_number;
-        m_number=number;
-    }
 
     int getButtonValue() const
     {
@@ -67,14 +42,11 @@ private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     static int sm_widgetCount;
-//    int m_displayValue;
-    int m_number=1;
     int numChange=0;
     int m_type;
     QStringList number;
     QStringList m_analog;
     int m_value = 0;
-    QButtonGroup *m_buttonGroup;
     QList<QRadioButton*> btAdded;
     QMap<QString,QString> RadioMap;
     QMap<QString,QString> reRadioMap;
