@@ -10,4 +10,14 @@ devList = []
 WizbusGlobal.getDeviceNames(devList)
 WizbusGlobal.rebootDevice('WBMHG1234')
 print(devList)
+
+dest = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+dest3 = bytearray(dest)
+ret = WizbusGlobal.encodeDataByRaw(dest3, 4, 2, False  , 1)
+print('encodeDataByRaw', ret)
+print(list(dest3))
+dest2 = bytearray(b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
+ret = WizbusGlobal.encodeDataByPhy(dest2, 1, 4, True , 1, 0, 4)
+print('encodeDataByPhy', ret)
+print(dest2)
 print(WizbusGlobal.LibExit())
