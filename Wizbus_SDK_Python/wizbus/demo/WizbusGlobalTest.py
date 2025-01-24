@@ -1,3 +1,9 @@
+import sys
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.append(parent_dir)
+
 from WizbusGlobal import *
 # 不传入任何参数，默认以(当前项目路径\dll\wizbus_lib.dll)进行加载
 ret = WizbusGlobal.LibInit('.\dll\wizbus_lib.dll')
