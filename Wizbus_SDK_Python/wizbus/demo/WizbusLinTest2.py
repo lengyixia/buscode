@@ -11,8 +11,8 @@ import binascii
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusLIN, chnList)
-chanelLin1 = WizbusLIN('LIN1', 1000)
-chanelLin2 = WizbusLIN('LIN2', 1000)
+chanelLin1 = WizbusLIN('LIN21', 1000)
+chanelLin2 = WizbusLIN('LIN22', 1000)
 ret = chanelLin1.open()
 print('open', ret)
 ret = chanelLin2.open()

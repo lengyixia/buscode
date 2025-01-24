@@ -11,12 +11,12 @@ WizbusGlobal.LibInit()
 time.sleep(5)
 # chnList = []
 # WizbusGlobal.getAvaliableChannel(Protocol.BusLIN, chnList)
-channelLin1 = WizbusLIN('LIN1', 1000)
+channelLin1 = WizbusLIN('LIN21', 1000)
 channelLin1.open()
 channelLin1.setLinBaudRate(19200)
 channelLin1.setLinVersion(LinVersion.Version2_0)
 
-channelLin2 = WizbusLIN('LIN2', 1000)
+channelLin2 = WizbusLIN('LIN22', 1000)
 channelLin2.open()
 channelLin2.setLinBaudRate(19200)
 channelLin2.setLinVersion(LinVersion.Version2_0)
@@ -40,7 +40,7 @@ print("addScheduleData2", ret)
 
 ret = channelLin1.addScheduleLdfFrame('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 1, False, 100)
 
-ret = channelLin1.startScheduleTable("Lin1ScheduleTable")
+ret = channelLin2.startScheduleTable("Lin1ScheduleTable")
 
 print("startScheduleTable", ret)
 
