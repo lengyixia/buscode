@@ -129,7 +129,6 @@ class WizbusGlobal:
     
     @staticmethod
     def encodeDataByRaw(dest: bytearray, startBit: c_uint32, bitSize: c_uint8, isBigEndian: bool, rawValue: c_uint64):
-        length = len(dest)
         destBytes = bytes(dest)
         ret = WizbusGlobal.dll.encodeDataByRaw(c_char_p(destBytes), startBit, bitSize, c_uint8(isBigEndian), rawValue)
         if(ret == RESULT.SUCCESS.value):
@@ -139,7 +138,6 @@ class WizbusGlobal:
     
     @staticmethod
     def encodeDataByPhy(dest: bytearray, startBit: c_uint32, bitSize: c_uint8, isBigEndian: bool, factor: c_double, offset: c_double, phyValue: c_double):
-        length = len(dest)
         destBytes = bytes(dest)
         ret = WizbusGlobal.dll.encodeDataByPhy(c_char_p(destBytes), startBit, bitSize, c_uint8(isBigEndian), c_double(factor), c_double(offset), c_double(phyValue))
         if(ret == RESULT.SUCCESS.value):
