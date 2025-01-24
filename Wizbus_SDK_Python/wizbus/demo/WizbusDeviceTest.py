@@ -28,6 +28,7 @@ print('readTriggerInState', ret)
 print(state1.value)
 
 
+
 def deviceCallBack(state: int):
         print('state', state)
 Rxmes  = CFUNCTYPE(None, c_int)
@@ -38,5 +39,5 @@ print('setTriggerInStateChangeCallback', ret)
 time.sleep(20)
 ret = device1.clearTriggerInStateChangeCallback()
 print('clearTriggerInStateChangeCallback', ret)
-time.sleep(20)
+# time.sleep(20)
 ret = device1.triggerOut(1, 2)
