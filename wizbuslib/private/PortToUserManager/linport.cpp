@@ -216,6 +216,9 @@ void LinPort::runSchedule(const ScheduleTable& table)
         msg.dataLen=iter->txdata.size();
         msg.option.LinOption.needAddChecksum=iter->useUserChecksum?0:1;
         sendData(&msg);
+
+        if(++iter==table.end())
+            iter=table.begin();
     }
 }
 

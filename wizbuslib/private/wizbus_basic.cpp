@@ -1,6 +1,5 @@
 #include "wizbus_basic.h"
 #include "app_version.h"
-#include <process.h>
 #include <string>
 #include <vector>
 #include <memory>
@@ -9,10 +8,16 @@
 #include "usermanager.h"
 #include "icommunication.h"
 #include "factoryglobal.h"
+
+#if defined(__WIN32__)
 #include "binlog_objects.h"
-#include "processmanager.h"
+#include <process.h>
 #include <shlobj.h>
 #include <tchar.h>
+#endif
+
+#include "processmanager.h"
+
 #include "std_dllapi.h"
 
 //#define SPDLOG_WCHAR_FILENAMES
@@ -596,6 +601,7 @@ int wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_ui
     return ret;
 }
 
+#if defined(__WIN32__)
 //................................
 //write blf
 //can
@@ -958,6 +964,8 @@ int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, wb_uint32_t id, wb_uint8_t *data
 
     return wbWriteBlfLog(fileHandle,&msg,chnIndex);
 }
+
+#endif
 
 int wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_t devNameLen)
 {

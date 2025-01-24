@@ -1,3 +1,4 @@
+from ast import Bytes
 from RespResult import *
 from WizbusMessage import*
 import time
@@ -125,6 +126,24 @@ class WizbusGlobal:
     @staticmethod
     def LibExit():
         ret = WizbusGlobal.dll.wbLibExit()
+        return RESULT(ret)
+    
+    @staticmethod
+    def encodeDataByRaw(dest: bytearray, startBit: c_uint32, bitSize: c_uint8, isBigEndian: bool, rawValue: c_uint64):
+        destBytes = bytes(dest)
+        ret = WizbusGlobal.dll.encodeDataByRaw(c_char_p(destBytes), startBit, bitSize, c_uint8(isBigEndian), rawValue)
+        if(ret == RESULT.SUCCESS.value):
+            dest.clear()
+            dest.extend(destBytes)
+        return RESULT(ret)
+    
+    @staticmethod
+    def encodeDataByPhy(dest: bytearray, startBit: c_uint32, bitSize: c_uint8, isBigEndian: bool, factor: c_double, offset: c_double, phyValue: c_double):
+        destBytes = bytes(dest)
+        ret = WizbusGlobal.dll.encodeDataByPhy(c_char_p(destBytes), startBit, bitSize, c_uint8(isBigEndian), c_double(factor), c_double(offset), c_double(phyValue))
+        if(ret == RESULT.SUCCESS.value):
+            dest.clear()
+            dest.extend(destBytes)
         return RESULT(ret)
 
 

@@ -2,8 +2,13 @@
 #define WIZBUS_TYPES_H
 #include <vector>
 #ifndef Q_DECL_EXPORT
+#if defined(__WIN32__)
 #  define Q_DECL_EXPORT     __declspec(dllexport)
 #  define Q_DECL_IMPORT     __declspec(dllimport)
+#elif defined(__linux__)
+#    define Q_DECL_EXPORT     __attribute__((visibility("default")))
+#    define Q_DECL_IMPORT     __attribute__((visibility("default")))
+#endif
 #endif
 
 #if defined(WIZBUS_LIBRARY)

@@ -5,9 +5,14 @@
 #include <string>
 #include <thread>
 #include <atomic>
+#include <GlobalDefine.h>
+
+#if defined(__WIN32__)
 #include <WinSock2.h>
 #include <Windows.h>
-#include <GlobalDefine.h>
+#elif defined(__linux__)
+#include <sys/socket.h>
+#endif
 
 #define  RXHEADERSIZE 1024*256
 #define  RXBODYSIZE   1024*32
