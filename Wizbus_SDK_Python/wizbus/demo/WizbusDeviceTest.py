@@ -20,6 +20,13 @@ state1 = c_uint32(0)
 ret = device1.readTriggerInState(state1)
 print('readTriggerInState', ret)
 print(state1.value)
+ret = device1.setTriggerInEnable(True)
+print('setTrggerInEnable', ret)
+state1 = c_uint32(0)
+ret = device1.readTriggerInState(state1)
+print('readTriggerInState', ret)
+print(state1.value)
+
 
 def deviceCallBack(state: int):
         print('state', state)

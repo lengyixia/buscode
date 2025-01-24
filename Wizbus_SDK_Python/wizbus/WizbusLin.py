@@ -12,7 +12,7 @@ class LinVersion(enum.Enum):
 class WizbusLIN(WizbusChannel):
     def __init__(self, chnname: str, maxBuffer: int):
         super().__init__(chnname, maxBuffer)
-        self.__autoCalcChecksum = False
+        self.__autoCalcChecksum = True
         self.__userCheckSum = 0
 
     # 使能/禁用下位机计算校验和
@@ -119,7 +119,9 @@ class WizbusLIN(WizbusChannel):
         data.extend(rxData[: length.value].rstrip(b'\x00'))
         return RESULT(resp)
     
-    #
+    # 加载LDF文件
+    # ldfPath: Ldf文件的路径
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def loadLdfFile(self, ldfPath: str):
         nm = bytes(self.channelName, 'utf-8')
         filePath = bytes(ldfPath, 'utf-8')
@@ -127,14 +129,17 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 卸载LDF文件
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def unLoadLdfFile(self):
         nm = bytes(self.channelName, 'utf-8')
         ret = self.dll.wbUnloadLdfFile(c_char_p(nm))
 
         return RESULT(ret)
     
-    #
+    # 获取LDF文件中的所有ECU
+    # ecuNameList: 用户传入用于存储ECU名字的列表
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getLdfEcuList(self, ecuNameList: list):
         nm = bytes(self.channelName, 'utf-8')
         length = 2048
@@ -151,7 +156,9 @@ class WizbusLIN(WizbusChannel):
             
         return RESULT(ret)
     
-    #
+    # 更改指定信号的rawValue
+    # frameName: 帧名  signalName: 信号名  rawValue: 目标rawValue值
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def changeLinSignalRawValue(self, frameName: str, signalName: str, rawValue: c_longlong):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -161,7 +168,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 更改指定信号的phyValue
+    # frameName: 帧名  signalName: 信号名  phyNalue: phyValue的目标值
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def changeLinSignalPhyValue(self, frameName: str, signalName: str, phyNalue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -171,7 +180,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
 
-    #
+    # 主机发送帧头
+    # frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def linMasterSendFrameId(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -180,7 +191,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 主机发送帧报文
+    # frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def linMasterSendFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -190,7 +203,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 设置从机任务要响应的帧
+    # frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def linSlaveSetFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -200,6 +215,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 删除从机任务要响应的帧
+    # frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def linSlaveDelFrame(self, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -207,7 +225,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 获取指定信号的rawValue
+    # frameName: 帧名  signalName: 信号名  rawValue: 用户传入用于存储rawValue的变量
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getLinSignalRawValue(self, frameName: str, signalName: str, rawValue: c_ulonglong):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -217,7 +237,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 获取指定信号的phyValue
+    # frameName: 帧名  signalName: 信号名  phyValue: 用户传入用于存储phyValue的变量
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getLinSignalPhyValue(self, frameName: str, signalName: str, phyValue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -227,6 +249,10 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+
+    # 从一帧报文中获取指定Signal的phyValue数据
+    # frameName: 帧名  signalName: 信号名  rawData: 数据  phyValue: 用户传入用于获取phyValue的变量
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getLinSignalPhyValueFromRaw(self, frameName: str, signalName: str, rawData: bytes, phyValue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frameName, 'utf-8')
@@ -236,7 +262,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 获取数据库中的所有帧名
+    # frameNames: 用户传入用于存储帧名的列表
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getAllLinFrameNames(self, frameNames: list):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -250,7 +278,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 获取指定Ecu的所有帧名
+    # ecuName: Ecu名  frameNames: 用户传入存储帧名的列表  getOutputFrame: True：包含输出帧 False：不包含输出帧
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getAllLinFrameNamesInEcu(self, ecuName: str, frameNames: list, getOutputFrame: bool):
         frameNames.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -266,7 +296,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 获取数据库中所有信号名
+    # signalNames: 用户传入用于存储信号的列表
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getAllLinSignalNames(self, signalNames: list):
         signalNames.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -280,7 +312,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
-    #
+    # 获取指定帧中的所有信号
+    # frameName: 帧名  signalNames: 用户传入用于存储获取的信号名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getLinSignalsInFrame(self, frameName: str, signalNames: list):
         signalNames.clear()
         nm = bytes(self.channelName, 'utf-8')
@@ -295,6 +329,8 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 接收一条Lin消息
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def recvLinMsgExt(self, flag: c_uint8, id: c_uint8, data: bytearray, checkSum: c_uint8, timestamp: c_uint64, errorcode: c_uint16, msgName: bytearray, maxWaitTime: int):
         data.clear()
         msgName.clear()
@@ -310,6 +346,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 创建调度表
+    # scheduleTableName: 调度表名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def createScheduleTable(self, scheduleTableName: str):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -317,6 +356,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 销毁调度表
+    # scheduleTableName: 调度表名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def destroyScheduleTable(self, scheduleTableName: str):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -324,6 +366,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 向调度表添加一条自定义消息
+    # scheduleTableName: 调度表名  id: 存储linID的结构体  data: 要发送的数据  delayTime: 每条调度表消息发送间隔时间
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def addScheduleData(self, scheduleTableName: str, id: LINID, data: bytes, delayTime: int):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -333,6 +378,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 向调度表添加一条数据库中的帧
+    # scheduleTableName: 调度表名  frameName: 帧名  sendData: 标志位 0:只发送帧头,1:发送帧头+数据  useUserChecksum: True:使用用户自定义校验和
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def addScheduleLdfFrame(self, scheduleTableName: str, frameName: str, sendData: int, useUserChecksum: bool, delayTime: int):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -342,6 +390,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 从调度表中删除一条消息
+    # scheduleTableName: 调度表名  id: LINID类型变量
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def removeScheduleData(self, scheduleTableName: str, id: LINID):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -350,6 +401,9 @@ class WizbusLIN(WizbusChannel):
         
         return RESULT(ret)
     
+    # 从调度表中删除一帧数据
+    # scheduleTableName: 调度表名  frameName: 帧名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def removeScheduleLdfFrame(self, scheduleTableName: str, frameName: str):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -359,6 +413,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 启动调度表
+    # scheduleTableName: 调度表名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def startScheduleTable(self, scheduleTableName: str):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -367,6 +424,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 暂停调度表
+    # scheduleTableName: 调度表名
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def stopScheduleTable(self, scheduleTableName: str):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(scheduleTableName, 'utf-8')
@@ -375,6 +435,9 @@ class WizbusLIN(WizbusChannel):
 
         return RESULT(ret)
     
+    # 在rawData中改变指定信号的phyValue
+    # rawData: 数据  frameName: 帧名  signalName: 信号名  phyValue: 要设置的PhyValue的目标值
+    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def setLinSignalPhyValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, phyValue: c_double):
         nm = bytes(self.channelName, 'utf-8')
         fm = bytes(frameName, 'utf-8')
@@ -387,6 +450,9 @@ class WizbusLIN(WizbusChannel):
             rawData.extend(rawBytes)
         return RESULT(ret)
     
+    # 在rawData中改变指定信号的rawValue
+    # rawData: 数据  frameName: 帧名  signalName: 信号名  rawValue: 要设置的rawValue的目标值
+    # 成功返回RESULT.SUCCESS，失败返回见RespResult模块的RESULT
     def setLinSignalRawValueToFrameRaw(self, rawData: bytearray, frameName: str, signalName: str, rawValue: c_uint64):
         nm = bytes(self.channelName, 'utf-8')
         fm = bytes(frameName, 'utf-8')
