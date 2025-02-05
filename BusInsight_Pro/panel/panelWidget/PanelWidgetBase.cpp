@@ -711,9 +711,6 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
-    editor->editInt("MiniHeight",tr("Mini Height"),m_MiniHeight,1,0,500);
-    editor->editInt("MiniWidth",tr("Mini Width"),m_MiniWidth,1,0,500);
-    editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
 
     //signal
     if(m_signalType != signalType::signalGroup)

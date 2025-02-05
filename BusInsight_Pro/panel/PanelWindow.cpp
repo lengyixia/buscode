@@ -56,10 +56,6 @@ void PanelWindow::initDockWidget()
     groupBoxItem->setIcon(0,QIcon(":/resource/panelIcon/groupbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
 
-    auto controlGroupBoxItem = new QTreeWidgetItem(QStringList() << tr("Group Box"),(int)ItemType::ControlGroupBox);
-    controlGroupBoxItem->setIcon(0,QIcon(":/resource/panelIcon/groupbox.png"));
-    ui->treeWidget->topLevelItem(0)->insertChild(0,controlGroupBoxItem);
-
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     button->setIcon(0,QIcon(":/resource/panelIcon/button.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);

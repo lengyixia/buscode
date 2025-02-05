@@ -81,11 +81,15 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 void ControlGroupBox::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
+    m_BkgColor.setRgb(attri->getAttriValue("bkgColor").toInt());
+    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
+                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
 }
 
 void ControlGroupBox::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("bkgColor",this->m_BkgColor.rgb());
 }
 
 

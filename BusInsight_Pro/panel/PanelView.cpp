@@ -113,17 +113,6 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-    case (int)ItemType::ControlGroupBox:
-    {
-        auto item=new ControlGroupBox(this);
-        item->show();
-        m_lastNewItem = item;
-        m_lastNewItem->move(QCursor::pos());
-        // initConnect(item);
-        return item;
-        break;
-    }
-
     case (int)ItemType::Picture:
     {
         auto item=new Picture(this);

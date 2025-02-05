@@ -20,6 +20,7 @@ RadioButton::RadioButton(QWidget *parent) :
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
     ui->label->setText(name);
+    ui->label->setAlignment(Qt::AlignLeft);
 
     connect(ui->radioButton,&QRadioButton::clicked,[=](){
         auto panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_sigName);
@@ -46,6 +47,10 @@ RadioButton::RadioButton(QWidget *parent) :
 void RadioButton::setText(const QString &text)
 {
     ui->label->setText(text);
+    ui->label->adjustSize();
+    setWidth(ui->label->width());
+    qDebug() << ui->label->width();
+    ui->label->update();
     PanelWidgetBase::setText(text);
 }
 
@@ -67,7 +72,8 @@ void RadioButton::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     QString name=attri->getAttriValue("name").toString();
     m_value=attri->getAttriValue("value").toInt();
-    ui->label->setText("name");
+    ui->label->setText(name);
+    ui->radioButton->setChecked(attri->getAttriValue("btnStatus").toBool());
 }
 
 void RadioButton::saveCfg(PAttriArray &attri)
@@ -75,6 +81,7 @@ void RadioButton::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("value",m_value);
     attri->setAttribute("name",ui->label->text());
+    attri->setAttribute("btnStatus",ui->radioButton->isChecked());
 }
 
 RadioButton::~RadioButton()
