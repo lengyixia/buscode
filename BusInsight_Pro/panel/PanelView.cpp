@@ -863,8 +863,8 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
     connect(act, &QAction::triggered, [=](){
         ControlGroupBox* gb = new ControlGroupBox(this);
         gb->addControlToGroupBox(selectedFrames);
-        addControlToPanelView(gb);
         gb->resize(dragRect.size());
+        initConnect(gb);
         int minZValue{0};
         for(auto &moduleItem:this->getAllModule())
         {
@@ -879,6 +879,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
         gb->move(dragRect.topLeft());
         gb->show();
         isSelecting = false;
+        selectedFrames.clear();
         hasSelection = false;
         update();
     });
