@@ -131,7 +131,7 @@ protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
     bool m_isRunningMode=false;
-    int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
+    int m_enterBorderWidth=0;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
     QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
     QString m_mediaSignalName;

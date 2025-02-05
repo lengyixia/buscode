@@ -24,6 +24,8 @@ Picture::Picture(QWidget *parent) :
 
     ui->label->setScaledContents(true);//保证比例
     ui->label->setCursor(Qt::ArrowCursor);
+    m_enterBorderWidth=1;
+    m_leaveBorderWidth=1;
 
 }
 

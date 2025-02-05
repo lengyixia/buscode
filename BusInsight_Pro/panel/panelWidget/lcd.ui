@@ -52,6 +52,9 @@
      <property name="digitCount">
       <number>9</number>
      </property>
+     <property name="mode">
+      <enum>QLCDNumber::Dec</enum>
+     </property>
      <property name="value" stdset="0">
       <double>0.000000000000000</double>
      </property>

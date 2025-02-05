@@ -27,6 +27,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
     m_textFont=this->font();
+
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -422,7 +423,7 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
+    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:rgb(200, 200, 200);}");
     setTextColor(m_textColor);
     update();
 }

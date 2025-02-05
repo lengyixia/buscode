@@ -42,7 +42,7 @@ private:
     Ui::ProgressBar *ui;
     static int sm_widgetCount;
     int m_decimalPlace=0;
-    QColor m_indicatorColor=Qt::green;
+    QColor m_indicatorColor{QColor{0,150,0}};
     QPoint m_mousePoint;     // 鼠标当前位置点
     bool m_isMousePress;     // 鼠标是否按下
     int m_orientation=0;

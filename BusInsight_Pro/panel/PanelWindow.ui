@@ -97,6 +97,19 @@
          <bold>false</bold>
         </font>
        </property>
+       <property name="styleSheet">
+        <string notr="true">QTreeWidget::item {
+   border: 1px solid white; /* 设置边框的颜色和宽度 */
+background-color: rgb(200, 200, 200);
+}
+
+/* 当鼠标悬停在项上时改变边框颜色为黑色 */
+QTreeWidget::item:hover {
+    border: 1px solid rgb(0, 120, 215); /* 悬停时边框颜色变黑 */
+    background-color: rgb(200, 200, 200);
+}
+</string>
+       </property>
        <property name="lineWidth">
         <number>1</number>
        </property>
