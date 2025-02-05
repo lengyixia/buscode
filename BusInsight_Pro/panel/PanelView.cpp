@@ -571,7 +571,6 @@ void PanelView::StartSendData(bool mode)
             m_configWidget->penelEnable();
         else if(m_type == msgType::FlexMsg)
             m_FlexconfigWidget->panelEnable();
-
     }
     else
     {
@@ -1057,7 +1056,6 @@ void PanelView::handleSelection()
         if (dragRect.contains(itemGeometry)) {
             // 如果完全覆盖，将该项目添加到选中帧列表中
             selectedFrames.append(item);
-
             // 记录该项目的起始位置和起始大小
             frameStartPos[item] = item->pos();
             frameStartSize[item] = item->size();

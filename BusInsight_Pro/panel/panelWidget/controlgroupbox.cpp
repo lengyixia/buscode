@@ -29,17 +29,17 @@ ControlGroupBox::~ControlGroupBox()
 
 QColor ControlGroupBox::getTextColor() const
 {
-    return QColor();
+    return PanelWidgetBase::getTextColor();
 }
 
 QColor ControlGroupBox::getBackGroundColor() const
 {
-    return QColor();
+    return this->m_BkgColor;
 }
 
 QFont ControlGroupBox::getTextFont() const
 {
-    return QFont();
+    return ui->label->font();
 }
 
 void ControlGroupBox::setText(const QString &text)
