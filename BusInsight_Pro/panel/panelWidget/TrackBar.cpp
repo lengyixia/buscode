@@ -23,6 +23,7 @@ TrackBar::TrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::TrackB
     ui->horizontalSlider1->setValue(0);
     ui->horizontalSlider1->setMaximum(100);
     ui->horizontalSlider1->setMinimum(0);
+    setStyleSheet("background-color:rgb(148,148,148);");
 }
 
 TrackBar::~TrackBar()

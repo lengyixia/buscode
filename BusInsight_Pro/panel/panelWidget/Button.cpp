@@ -18,7 +18,7 @@ Button::Button(QWidget *parent):PanelWidgetBase(parent),
     m_enterBorderWidth=0;
     m_leaveBorderWidth=0;
     //ui->frame->setFrameStyle(QFrame::Box|QFrame::Raised);
-    ui->frame->setStyleSheet("background-color:rgb(255,255,255);");
+    ui->frame->setStyleSheet("background-color: rgb(200, 200, 200);");
     ui->pushButton->setStyleSheet("border:none;background-color:transparent;");
 }
 
