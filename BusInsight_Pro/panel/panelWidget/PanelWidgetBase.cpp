@@ -673,7 +673,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     }
                 }
 
-                //右上角对齐
+                //右对齐
                 x=module->x()+module->width();
                 y=module->y();
                 newX=this->x()+this->width();
@@ -694,8 +694,8 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     {
                         int longesWidth=module->width()>this->width()?module->width():this->width();
                         int longesHeight=module->height()>this->height()?module->height():this->height();
-                        view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
-                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                        view->addAlignmentLine(QPoint{x,y-15},QPoint{x,y+longesHeight+15});
+                        view->addAlignmentLine(QPoint{x-longesWidth-15,y},QPoint{x+15,y});
                     }
                 }
                 //右下角对齐
