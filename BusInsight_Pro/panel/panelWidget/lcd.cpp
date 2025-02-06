@@ -26,6 +26,7 @@ Lcd::Lcd(QWidget *parent) :
     ui->lcdNumber->setDigitCount(9);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->lcdNumber->setCursor(Qt::ArrowCursor);
+    ui->lcdNumber->setStyleSheet("QLCDNumber { padding: 12px; }");
 }
 
 void Lcd::setText(const QString &text)
