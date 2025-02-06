@@ -36,11 +36,6 @@ QColor GroupBox::getTextColor() const
     return PanelWidgetBase::getTextColor();
 }
 
-QColor GroupBox::getBackgroundColor() const
-{
-    return m_backgroundColor;
-}
-
 QFont GroupBox::getTextFont() const
 {
     return ui->label->font();
@@ -139,8 +134,6 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
             editor->showStrList(item.m_sigName,item.m_sigName,item.m_valueList.at(0),item.m_valueList);
         }
     }
-
-//    removeAllItems();
     addItemToGroupBox();
 }
 

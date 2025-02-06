@@ -11,13 +11,13 @@ class Button : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(int PressedValue READ getPressedValue WRITE setPressedValue)
     Q_PROPERTY(int ReleasedValue READ getReleasedValue WRITE setReleasedValue)
-    Q_PROPERTY(QColor BackgroundColor WRITE setBackgroundColor)
 
 public:
     explicit Button(QWidget *parent = nullptr);
     ~Button();
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+     void setBackgroundColor(const QColor &backgroundColor) override;
     void setTextFont(const QFont &font) override;
     int getPressedValue() const
     {
@@ -31,8 +31,6 @@ public:
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     virtual void setRunningMode(bool mode) override;
-    void setBackgroundColor(const QColor &backgroundColor);
-
 
 public slots:
     void setPressedValue(const int &pressedValue)
@@ -71,6 +69,7 @@ private:
     virtual void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
     QMap<int, QString> ButtonMap;
+
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;
 };

@@ -12,14 +12,13 @@ Button::Button(QWidget *parent):PanelWidgetBase(parent),
     setText(name);
     setModuleType(ItemType::Button,signalType::signalAll,component::SendData);
     ui->pushButton->installEventFilter(this);
+    ui->frame->installEventFilter(this);
     ui->pushButton->setMouseTracking(true);
-    //ui->pushButton->setCursor(Qt::ArrowCursor);
+    ui->frame->setMouseTracking(true);
     setMouseTracking(true);
     m_enterBorderWidth=0;
     m_leaveBorderWidth=0;
-    //ui->frame->setFrameStyle(QFrame::Box|QFrame::Raised);
-    ui->frame->setStyleSheet("background-color: rgb(200, 200, 200);");
-    ui->pushButton->setStyleSheet("border:none;background-color:transparent;");
+    ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(m_backgroundColor)));
 }
 
 Button::~Button()
@@ -36,7 +35,13 @@ void Button::setText(const QString &text)
 void Button::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    ui->pushButton->setStyleSheet(tr("border:none;background-color:transparent;color:%1;").arg(color2rgb(color)));
+    ui->pushButton->setStyleSheet(tr("border:none;color:%1;").arg(color2rgb(color)));
+}
+
+void Button::setBackgroundColor(const QColor &backgroundColor)
+{
+    PanelWidgetBase::setBackgroundColor(backgroundColor);
+    ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor)));
 }
 
 void Button::setTextFont(const QFont &font)
@@ -79,19 +84,10 @@ void Button::setRunningMode(bool mode)
     m_isRunningMode=mode;
 }
 
-void Button::setBackgroundColor(const QColor &backgroundColor)
-{
-    auto qss=tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba"));
-    ui->frame->setStyleSheet(qss);
-    m_buttonBackgroundColor=backgroundColor;
-}
-
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    //editor->editFont("Font",tr("Font"),ui->pushButton->font());
-    editor->editColor("BackgroundColor",tr("Background Color"),m_buttonBackgroundColor);
     if(m_sig.type==signalType::signalDiscrete)
     {
         if(!m_sig.m_valueList.isEmpty())
@@ -143,7 +139,6 @@ void Button::decreaseModuleCount(const int &subtrahend)
 
 bool Button::eventFilter(QObject *watched, QEvent *event)
 {
-    //sabug<<"event->type():"<<event->type();
     if(event->type()==QEvent::MouseButtonPress)
     {
         PanelWidgetBase::mousePressEvent((QMouseEvent*)event);
@@ -212,11 +207,7 @@ void Button::updateAppearanceBySignal(const signalInfo &signal)
                 ButtonMap[numberPart.toInt()]=item;
             }
         }
-        sabug<<"我的Button:"<<ButtonMap;
     }
-
-
-
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }

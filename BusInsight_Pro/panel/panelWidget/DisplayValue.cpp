@@ -29,10 +29,10 @@ QColor DisplayValue::getTextColor() const
     return PanelWidgetBase::getTextColor();
 }
 
-QColor DisplayValue::getBackgroundColor() const
-{
-    return m_backgroundColor;
-}
+//QColor DisplayValue::getBackgroundColor() const
+//{
+//    return m_backgroundColor;
+//}
 
 QFont DisplayValue::getTextFont() const
 {
@@ -81,10 +81,10 @@ void DisplayValue::saveCfg(PAttriArray &attri)
     attri->setAttribute("rotationAngle",m_rotationAngle);
 }
 
-void DisplayValue::setBackgroundColor(QColor backgroundColor)
-{
-    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
-}
+//void DisplayValue::setBackgroundColor(QColor backgroundColor)
+//{
+//    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
+//}
 
 void DisplayValue::setText(const QString &text)
 {

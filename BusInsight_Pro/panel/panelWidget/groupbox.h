@@ -1,12 +1,11 @@
 #ifndef GROUPBOX_H
 #define GROUPBOX_H
-
-#include "panelsignalform.h"
-#include "PanelWidgetBase.h"
-
 #include <QWidget>
 #include <QVBoxLayout>
+#include "panelsignalform.h"
+#include "PanelWidgetBase.h"
 #include "lasaLog.h"
+
 namespace Ui {
 class GroupBox;
 }
@@ -14,15 +13,12 @@ class GroupBox;
 class GroupBox : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor)
-    //Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
 
 public:
     explicit GroupBox(QWidget *parent = nullptr);
     ~GroupBox();
 
     QColor getTextColor() const;
-    QColor getBackgroundColor() const;
     QFont getTextFont() const;
     void setTextFont(const QFont &font) override;
 
@@ -38,16 +34,8 @@ public:
     void removeAllItems();
 
 public slots:
-    void setBackgroundColor(QColor BackgroundColor)
-    {
-        m_BackgroundColor = BackgroundColor;
-    }
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-//    void setTextFont(QFont TextFont)
-//    {
-//        m_TextFont = TextFont;
-//    }
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:在groupbox中添加信号组每一个小组件
@@ -60,7 +48,6 @@ private:
     QColor m_backgroundColor=QColor(Qt::black);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     QColor m_BackgroundColor;
-    //QFont m_TextFont;
     QList<signalInfo> m_signalGroup;
 
     virtual void customInstallFilter(bool install) override;

@@ -17,16 +17,14 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
     setMouseTracking(true);
-    /// @date: 2024.09.03 change by mahg
-    /// @brief:此处要加上this指针，不然槽函数没绑定到对象上，如果时间到了之前对象被销毁，
-    /// 会在函数中使用悬挂指针，打开项目时有可能会导致崩溃
-    //    QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
-    //    改为
-    QTimer::singleShot(1,this,[&](){setFrameWidth(m_leaveBorderWidth);});
-    //------------------------------------------------
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
     m_textFont=this->font();
+
+    QTimer::singleShot(5,this,[&](){
+        setFrameWidth(m_leaveBorderWidth);
+        //QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(m_enterBorderWidth)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:rgb(218, 218, 218);}");
+    });
 
 }
 
@@ -216,6 +214,12 @@ void PanelWidgetBase::setText(const QString &text)
     m_text=text;
 }
 
+void PanelWidgetBase::setBackgroundColor(const QColor &backgroundColor)
+{
+    m_backgroundColor=backgroundColor;
+    setFrameWidth(m_leaveBorderWidth);
+}
+
 void PanelWidgetBase::setTextFont(const QFont &font)
 {
     m_textFont=font;
@@ -247,6 +251,11 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setModuleName(attri->getName());
     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
     setTextColor(m_textColor);
+    if(attri->getAttriMap().contains("backgroundColor"))
+    {
+        m_backgroundColor.setRgb(attri->getAttriValue("backgroundColor").toInt());
+        setBackgroundColor(m_backgroundColor);
+    }
 
     if(attri->getAttriMap().contains("textFontPointSize"))
     {
@@ -296,6 +305,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setText(attri->getAttriValue("text").toString());
     setEnterBorderWidth(attri->getAttriValue("enterBorderWidth").toInt());
     setLeaveBorderWidth(attri->getAttriValue("leaveBorderWidth").toInt());
+    repaint();
 }
 
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
@@ -308,6 +318,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setName(m_moduleName);
     attri->setAttribute("text",m_text);
     attri->setAttribute("textColor",m_textColor.rgb());
+    attri->setAttribute("backgroundColor",m_backgroundColor.rgb());
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
     attri->setAttribute("comType",(int)m_type);
@@ -423,7 +434,8 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:rgb(200, 200, 200);}");
+
+    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
     setTextColor(m_textColor);
     update();
 }
@@ -732,6 +744,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("Height",tr("Height"),height(),10,20);
     editor->editInt("LeaveBorderWidth",tr("Default Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
+    editor->editColor("BackgroundColor",tr("Background Color"),m_backgroundColor);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
     editor->editFont("TextFont",tr("Text Font"),m_textFont);
