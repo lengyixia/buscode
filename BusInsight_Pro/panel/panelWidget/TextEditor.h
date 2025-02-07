@@ -9,7 +9,7 @@ class TextEditor;
 class TextEditor : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(QColor BackgroundColor WRITE setBackgroundColor)
+    //Q_PROPERTY(QColor BackgroundColor WRITE setBackgroundColor)
     Q_PROPERTY(bool WordWrap READ getWordWrap WRITE setWordWrap)
     Q_PROPERTY(bool AddMode WRITE setAddMode)
     Q_PROPERTY(QFont ContentTextFont  WRITE setContentTextFont)
@@ -29,7 +29,7 @@ public:
 public slots:
     void setWordWrap(const bool displayMode);
     void setAddMode(const bool addMode);
-    void setBackgroundColor(const QColor &backgroundColor);
+    //void setBackgroundColor(const QColor &backgroundColor);
     void setContentTextFont(QFont textFont);
 
 private:

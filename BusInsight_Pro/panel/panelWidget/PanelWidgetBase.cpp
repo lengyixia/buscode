@@ -17,16 +17,15 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
     setMouseTracking(true);
-    /// @date: 2024.09.03 change by mahg
-    /// @brief:此处要加上this指针，不然槽函数没绑定到对象上，如果时间到了之前对象被销毁，
-    /// 会在函数中使用悬挂指针，打开项目时有可能会导致崩溃
-    //    QTimer::singleShot(1,[&](){setFrameWidth(m_leaveBorderWidth);});
-    //    改为
-    QTimer::singleShot(1,this,[&](){setFrameWidth(m_leaveBorderWidth);});
-    //------------------------------------------------
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
     m_textFont=this->font();
+
+    QTimer::singleShot(5,this,[&](){
+        setFrameWidth(m_leaveBorderWidth);
+        //QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(m_enterBorderWidth)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:rgb(218, 218, 218);}");
+    });
+
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -215,6 +214,12 @@ void PanelWidgetBase::setText(const QString &text)
     m_text=text;
 }
 
+void PanelWidgetBase::setBackgroundColor(const QColor &backgroundColor)
+{
+    m_backgroundColor=backgroundColor;
+    setFrameWidth(m_leaveBorderWidth);
+}
+
 void PanelWidgetBase::setTextFont(const QFont &font)
 {
     m_textFont=font;
@@ -246,6 +251,11 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setModuleName(attri->getName());
     m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
     setTextColor(m_textColor);
+    if(attri->getAttriMap().contains("backgroundColor"))
+    {
+        m_backgroundColor.setRgb(attri->getAttriValue("backgroundColor").toInt());
+        setBackgroundColor(m_backgroundColor);
+    }
 
     if(attri->getAttriMap().contains("textFontPointSize"))
     {
@@ -295,6 +305,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setText(attri->getAttriValue("text").toString());
     setEnterBorderWidth(attri->getAttriValue("enterBorderWidth").toInt());
     setLeaveBorderWidth(attri->getAttriValue("leaveBorderWidth").toInt());
+    repaint();
 }
 
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
@@ -307,6 +318,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setName(m_moduleName);
     attri->setAttribute("text",m_text);
     attri->setAttribute("textColor",m_textColor.rgb());
+    attri->setAttribute("backgroundColor",m_backgroundColor.rgb());
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
     attri->setAttribute("comType",(int)m_type);
@@ -422,7 +434,8 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:transparent;}");
+
+    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
     setTextColor(m_textColor);
     update();
 }
@@ -616,11 +629,12 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 {
                     continue;
                 }
+                //左上角对齐
                 auto x{module->x()};
                 auto y{module->y()};
                 int newX{this->x()};
                 int newY{this->y()};
-                if(qAbs(x-this->x())<10)
+                if(qAbs(x-this->x())<6)
                 {
                     newX=x;
                     this->move(newX,newY);
@@ -640,7 +654,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                         view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
                     }
                 }
-                if(qAbs(y-this->y())<10)
+                if(qAbs(y-this->y())<6)
                 {
                     newY=y;
                     this->move(newX,newY);
@@ -658,11 +672,76 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                         view->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
                     }
                 }
+
+                //右对齐
+                x=module->x()+module->width();
+                y=module->y();
+                newX=this->x()+this->width();
+                newY=this->y();
+                if(qAbs(x-newX)<6)
+                {
+                    newX=x;
+                    this->move(newX-this->width(),newY);
+                    if(y>newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    }
+                    else if(y<newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+this->height()+15});
+                    }
+                    else if(y==newY)
+                    {
+                        int longesWidth=module->width()>this->width()?module->width():this->width();
+                        int longesHeight=module->height()>this->height()?module->height():this->height();
+                        view->addAlignmentLine(QPoint{x,y-15},QPoint{x,y+longesHeight+15});
+                        view->addAlignmentLine(QPoint{x-longesWidth-15,y},QPoint{x+15,y});
+                    }
+                }
+                //右下角对齐
+                x=module->x()+module->width();
+                y=module->y()+module->height();
+                newX=this->x()+this->width();
+                newY=this->y()+this->height();
+                if(qAbs(y-newY)<6)
+                {
+                    newY=y;
+                    this->move(newX-this->width(),newY-this->height());
+                    if(x>newX)
+                    {
+                        view->addAlignmentLine(QPoint{x+15,y},QPoint{newX-15-this->width(),newY});
+                    }
+                    else if(x<newX)
+                    {
+                        view->addAlignmentLine(QPoint{x-15-module->width(),y},QPoint{newX+15,newY});
+                    }
+                    else if(y==newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y-module->height()-15},QPoint{x,y+15});
+                        view->addAlignmentLine(QPoint{x+15,y},QPoint{x-module->width()-15,y});
+                    }
+                }
+
+                //中间对齐
+                x=module->x()+module->width()/2;
+                y=module->y()+module->height()/2;
+                newX=this->x()+this->width()/2;
+                newY=this->y()+this->height()/2;
+                if(qAbs(x-newX)<5)
+                {
+                    newX=x;
+                    this->move(newX-this->width()/2,newY-this->height()/2);
+                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                }
+                if(qAbs(y-newY)<5)
+                {
+                    newY=y;
+                    this->move(newX-this->width()/2,newY-this->height()/2);
+                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                }
             }
         }
     }
-
-
     parentWidget()->repaint();
     event->accept();
     //QFrame::mouseMoveEvent(event);
@@ -731,6 +810,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editInt("Height",tr("Height"),height(),10,20);
     editor->editInt("LeaveBorderWidth",tr("Default Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
+    editor->editColor("BackgroundColor",tr("Background Color"),m_backgroundColor);
     editor->editStr("Text",tr("Text"),m_text);
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
     editor->editFont("TextFont",tr("Text Font"),m_textFont);

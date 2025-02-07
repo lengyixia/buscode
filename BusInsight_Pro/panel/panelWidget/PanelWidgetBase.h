@@ -21,6 +21,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(QString ModuleName READ getModuleName WRITE setModuleName MEMBER m_moduleName)
     Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
+    Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor MEMBER m_backgroundColor)
     Q_PROPERTY(QFont TextFont WRITE setTextFont MEMBER m_textFont)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
@@ -39,6 +40,8 @@ public:
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
+    QColor getBackgroundColor() const{return m_backgroundColor;}
+
     int getWidth() const{return width();}
     int getHeight() const{return height();}
     const signalInfo& getSigInfo() const{return m_sig;}
@@ -74,6 +77,7 @@ public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
+    virtual void setBackgroundColor(const QColor &backgroundColor);
     virtual void setTextFont(const QFont &font);
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
@@ -99,6 +103,7 @@ private:
     QString m_moduleName;
     QString m_text;
     QColor m_textColor=QColor(Qt::black);
+
     ItemType m_ItemType;
     signalType m_signalType;
     component m_type;
@@ -131,11 +136,12 @@ protected:
     signalInfo m_sig;
     QMap<QString,QList<signalInfo>> m_groupBox;
     bool m_isRunningMode=false;
-    int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
+    int m_enterBorderWidth=0;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
     QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
     QString m_mediaSignalName;
     QFont m_textFont;
+    QColor m_backgroundColor{218,218,218};
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;

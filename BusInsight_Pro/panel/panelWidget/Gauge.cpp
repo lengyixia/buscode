@@ -121,7 +121,7 @@ void Gauge::drawArc(QPainter *painter)
     painter->setPen(pen);
     painter->drawArc(rect, -startAngle* 16, -angleAll * 16);
     //lower
-    pen.setColor(Qt::green);
+    pen.setColor(QColor{0,150,0});
     painter->setPen(pen);
     painter->drawArc( rect, (-startAngle) * 16, -angleLower * 16);
     //upper

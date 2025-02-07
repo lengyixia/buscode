@@ -12,9 +12,6 @@ TextEditor::TextEditor(QWidget *parent) :
     setModuleName(name);
     ui->textEdit->setObjectName(name);
     setText(name);
-    setBackgroundColor(DYColor);
-    m_enterBorderWidth=2;
-    m_leaveBorderWidth=1;
     ui->label->setStyleSheet("border:none;");
     ui->label->setWordWrap(true);
     setModuleType(ItemType::TextEditor,signalType::noSiganl,component::Display);
@@ -91,11 +88,11 @@ void TextEditor::setAddMode(const bool addMode)
 
 }
 
-void TextEditor::setBackgroundColor(const QColor &backgroundColor)
-{
-    m_backgroundColor = backgroundColor;
-    //ui->label->setStyleSheet("#"+getModuleName()+"{background-color:"+color2rgb(backgroundColor)+";}");
-}
+//void TextEditor::setBackgroundColor(const QColor &backgroundColor)
+//{
+//    m_backgroundColor = backgroundColor;
+//    //ui->label->setStyleSheet("#"+getModuleName()+"{background-color:"+color2rgb(backgroundColor)+";}");
+//}
 
 void TextEditor::setContentTextFont(QFont textFont)
 {

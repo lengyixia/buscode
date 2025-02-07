@@ -19,15 +19,10 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
 
     ui->widget->setCursor(Qt::ArrowCursor);
     ui->widget->setAnimation(false);
-    m_enterBorderWidth=1;
-    m_leaveBorderWidth=0;
-    //connect(&m_testTimer,&QTimer::timeout,[&](){sabug<<objectName()<<pos();});
-    //m_testTimer.start(1000);
 }
 
 AnalogGauge::~AnalogGauge()
 {
-    sabug;
     delete ui;
 }
 

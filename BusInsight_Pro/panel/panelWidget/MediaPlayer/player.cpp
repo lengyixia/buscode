@@ -125,7 +125,7 @@ Player::Player(QWidget *parent)
     connect(m_audioProbe, &QAudioProbe::audioBufferProbed, m_audioHistogram, &HistogramWidget::processBuffer);
     m_audioProbe->setSource(m_player);
 
-    QPushButton *openButton = new QPushButton(tr("Source Path"), this);
+    QPushButton *openButton = new QPushButton(tr("Media File"), this);
 
     connect(openButton, &QPushButton::clicked, this, &Player::open);
 
@@ -159,13 +159,16 @@ Player::Player(QWidget *parent)
 
     QBoxLayout *displayLayout = new QHBoxLayout;
     displayLayout->addWidget(m_videoWidget,3);
-    displayLayout->addWidget(m_playlistView,1);
+    QBoxLayout *listLayout = new QVBoxLayout;
+    listLayout->addWidget(openButton);
+    listLayout->addWidget(m_playlistView);
+    displayLayout->addLayout(listLayout, 1);
 
     QBoxLayout *controlLayout = new QHBoxLayout;
     controlLayout->setContentsMargins(2, 2, 2, 2);
 
     controlLayout->addWidget(controls,1);
-    controlLayout->addWidget(openButton,0);
+//    controlLayout->addWidget(openButton,0);
     controlLayout->setSpacing(3);
     // controlLayout->addWidget(m_fullScreenButton);
     //controlLayout->addWidget(m_colorButton);
@@ -178,8 +181,8 @@ Player::Player(QWidget *parent)
     hLayout->addWidget(m_slider,1);
     hLayout->addWidget(m_labelDuration,0);
     hLayout->setSpacing(3);
-    layout->addLayout(controlLayout);
     layout->addLayout(hLayout);
+    layout->addLayout(controlLayout);
     //layout->addLayout(histogramLayout);
     layout->setSpacing(0);
     layout->setContentsMargins(4,4,4,4);
@@ -212,6 +215,7 @@ Player::Player(QWidget *parent)
     auto name=tr("MediaPlayer")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
+    setTextFont(QFont("等线", 12));
 
     setModuleType(ItemType::MediaPlayer,signalType::signalAll,component::Display);
     m_enterBorderWidth=1;

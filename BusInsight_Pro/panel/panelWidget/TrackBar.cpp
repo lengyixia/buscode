@@ -190,7 +190,6 @@ void TrackBar::initForm()
     font.setPixelSize(20);
     ui->horizontalSlider1->setValue(20);
     ui->horizontalSlider1->setFont(font);
-    setHeight(40);
 }
 
 void TrackBar::on_horizontalSlider1_valueChanged(int value)

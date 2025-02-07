@@ -6,13 +6,13 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>100</width>
-    <height>78</height>
+    <width>40</width>
+    <height>60</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
-    <width>49</width>
+    <width>40</width>
     <height>48</height>
    </size>
   </property>
