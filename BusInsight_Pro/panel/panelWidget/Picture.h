@@ -34,6 +34,17 @@ public:
     }
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+//    double getDegree() const
+//    {
+//        return m_degree;
+//    }
+
+//    void setDegree(double degree)
+//    {
+//        m_degree=degree;
+//        transparencyshow(degree);
+//    }
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 private slots:
     void pictureshow(const QString &path);

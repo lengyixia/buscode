@@ -115,6 +115,19 @@ void Clock::saveCfg(PAttriArray &attri)
     attri->setAttribute("timingTime",(int)m_DelayTimeStart);
 }
 
+void Clock::copyControl(PanelWidgetBase *control)
+{
+    this->setTimingMode(dynamic_cast<Clock*>(control)->getTimingMode());
+    this->setTimeFormat(dynamic_cast<Clock*>(control)->getTimeFormat());
+    this->setTimeFormat2(dynamic_cast<Clock*>(control)->getTimeFormat2());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+}
+
 int Clock::getTimeFormat2() const
 {
     return m_AppearanceFormat;

@@ -19,6 +19,7 @@ public:
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
     ~ComboBox();
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 
 private:

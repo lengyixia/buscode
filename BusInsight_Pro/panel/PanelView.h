@@ -41,6 +41,14 @@ public:
     void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
     void clearAlignmentLine();
 
+    void setCurrentMovingWidget(PanelWidgetBase* widgetBase);
+
+    void removeSpecifiedControl(PanelWidgetBase* widgetBase);
+    QList<PanelWidgetBase*> getModuleList();
+    void establishSignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
+    void destroySignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
+    QList<PanelWidgetBase*> getSignalControlAssociation(QString sigName);
+
 public slots:
     /// @date: 2024.08.22 change by jyq
     /// @brief:接收组件的信号值修改信号，并进行相应值修改
@@ -68,6 +76,12 @@ public slots:
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 
+    void addControlToPanelView(PanelWidgetBase* panelWidgetBase);
+    void addNewControlGroupBox();
+    void copyControls();
+    void addCopyControls(PanelWidgetBase* control);
+    void setLastClickControl(PanelWidgetBase* control);
+
 signals:
     /// @date: 2024.08.23 change by jyq
     /// @brief:clock组件控制信号发送停止，相应按钮状态也随之变更
@@ -92,6 +106,7 @@ protected:
     void paintEvent(QPaintEvent *event) override;
     // QWidget interface
     void resizeEvent(QResizeEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
 
 private:
     QPointer<PanelWidgetBase> m_lastNewItem=nullptr;
@@ -160,8 +175,22 @@ private:
     QPair<QPoint,QPoint> m_verticalAlignmentLine{{0,0},{0,0}};
     bool m_drawVerticalAlignmentLine{false};
     bool m_drawHorizontalAlignmentLine{false};
+    PanelWidgetBase* p_CurrentMovingWidget;
+    QMap<QString, QList<PanelWidgetBase*>> m_ControlAssociatedWithSignal;
+    QList<PanelWidgetBase*> m_LastCopyControls;
+    QList<QPoint> m_LastCopyControlsdPos;
+    QAction* p_ActCopy;
+    QAction* p_ActPaste;
+    QMenu m_Menu1;
+    QMenu m_Menu2;
+    QPoint pastePos;
+    PanelWidgetBase* p_LastClickControl = nullptr;
+    void getControlGroupBoxdxdy(PanelWidgetBase* controlGpBox, const QList<PanelWidgetBase*>& controls, QList<QPoint>& dxdyPos);
 
 private:
+    void initShortCut();
+    void convertControlType(PanelWidgetBase* control, ItemType type);
+    void setControlLayBottom(PanelWidgetBase* control);
 
 
 };

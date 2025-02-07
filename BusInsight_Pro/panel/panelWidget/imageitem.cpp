@@ -137,6 +137,12 @@ void ImageItem::setMap(QString name, const QString &path)
 
 }
 
+void ImageItem::copyControl(PanelWidgetBase *control)
+{
+
+    PanelWidgetBase::copyControl(control);
+}
+
 
 
 void ImageItem::imageshow(const int &value)

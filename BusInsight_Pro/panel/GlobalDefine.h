@@ -25,7 +25,8 @@ enum class ItemType
     TextEditor,
     SpinBox,
     TrackBar,
-    MediaPlayer
+    MediaPlayer,
+    ControlGroupBox
 };
 
 /// @date: 2024.08.23 change by jyq

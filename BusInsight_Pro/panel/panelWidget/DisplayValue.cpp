@@ -39,6 +39,16 @@ QFont DisplayValue::getTextFont() const
     return ui->label->font();
 }
 
+QFont DisplayValue::getUnitFont() const
+{
+    return ui->label_unit->font();
+}
+
+QColor DisplayValue::getUnitColor() const
+{
+    return m_unitColor;
+}
+
 int DisplayValue::getTextAlign() const
 {
     return ui->label->alignment();
@@ -85,6 +95,26 @@ void DisplayValue::saveCfg(PAttriArray &attri)
 //{
 //    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
 //}
+
+void DisplayValue::copyControl(PanelWidgetBase *control)
+{
+    this->setTextFont(dynamic_cast<DisplayValue*>(control)->getTextFont());
+    this->setUnitFont(dynamic_cast<DisplayValue*>(control)->getUnitFont());
+    this->setUnitColor(dynamic_cast<DisplayValue*>(control)->getUnitColor());
+    this->setTextAlign(dynamic_cast<DisplayValue*>(control)->getTextAlign());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+}
+
+void DisplayValue::setBackgroundColor(QColor backgroundColor)
+{
+    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
+}
+>>>>>>> tf
 
 void DisplayValue::setText(const QString &text)
 {

@@ -85,12 +85,15 @@ void PanelWindow::initDockWidget()
     auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("Combo Box"),(int)ItemType::ComboBox);
     comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/combobox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
+
     auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("Signal Group"),(int)ItemType::GroupBox);
     groupBoxItem->setIcon(0,QIcon(":/resource/panelIcon/groupbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
+
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     button->setIcon(0,QIcon(":/resource/panelIcon/button.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
+
     auto spinbox=new QTreeWidgetItem(QStringList()<<tr("Spin Box"),(int)ItemType::SpinBox);
     spinbox->setIcon(0,QIcon(":/resource/panelIcon/spinbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
@@ -98,6 +101,7 @@ void PanelWindow::initDockWidget()
     auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
     checkbox->setIcon(0,QIcon(":/resource/panelIcon/checkbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
+
     auto radiobutton=new QTreeWidgetItem(QStringList()<<tr("Radio Button"),(int)ItemType::RadioButton);
     radiobutton->setIcon(0,QIcon(":/resource/panelIcon/radiobt.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,radiobutton);

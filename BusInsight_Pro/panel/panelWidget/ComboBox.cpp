@@ -60,6 +60,16 @@ ComboBox::~ComboBox()
     delete ui;
 }
 
+void ComboBox::copyControl(PanelWidgetBase *control)
+{
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+}
+
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);

@@ -19,9 +19,11 @@ public:
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
     void setOrientation(int orientation);
+    int getOrientation() const;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     void displayRealValue(double trueValue);
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 private:
     Ui::TrackBar *ui;

@@ -107,6 +107,11 @@ void Picture::saveCfg(PAttriArray &attri)
 
     AppSingleton<ProjectObject>::instance().addPanelPicturePath(pictmap[m_picturename]);
 }
+
+void Picture::copyControl(PanelWidgetBase *control)
+{
+    PanelWidgetBase::copyControl(control);
+}
 Picture::~Picture()
 {
     delete ui;

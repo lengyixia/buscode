@@ -182,6 +182,19 @@ void ProgressBar::saveCfg(PAttriArray &attri)
     attri->setAttribute("curValue",ui->progressBar->value());
 }
 
+void ProgressBar::copyControl(PanelWidgetBase *control)
+{
+    this->setOrientation(dynamic_cast<ProgressBar*>(control)->getOrientation());
+    this->setFormat(dynamic_cast<ProgressBar*>(control)->getFormat());
+    this->setIndicatorColor(dynamic_cast<ProgressBar*>(control)->getIndicatorColor());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+}
+
 void ProgressBar::setCurrentValue(const int &currentValue)
 {
     ui->progressBar->setValue(currentValue);

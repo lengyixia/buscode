@@ -1,0 +1,125 @@
+#include "controlgroupbox.h"
+#include "ui_controlgroupbox.h"
+#include "PanelView.h"
+
+
+int ControlGroupBox::m_GroupBoxNumber = -1;
+
+ControlGroupBox::ControlGroupBox(QWidget *parent) :
+    PanelWidgetBase(parent),
+    ui(new Ui::ControlGroupBox)
+{
+    ui->setupUi(this);
+    this->p_CenterWidget = ui->widget;
+
+    m_GroupBoxNumber++;
+    m_BkgColor = ui->widget->palette().color(QPalette::Window);
+    auto name=tr("GroupBox")+QString::number(m_GroupBoxNumber);
+    this->setModuleName(name);
+    this->setText(name);
+    this->setModuleType(ItemType::ControlGroupBox,signalType::noSiganl,component::nothing);
+    ui->label->setCursor(Qt::ArrowCursor);
+    ui->widget->setCursor(Qt::ArrowCursor);
+}
+
+ControlGroupBox::~ControlGroupBox()
+{
+    delete ui;
+}
+
+QColor ControlGroupBox::getTextColor() const
+{
+    return PanelWidgetBase::getTextColor();
+}
+
+QColor ControlGroupBox::getBackGroundColor() const
+{
+    return this->m_BkgColor;
+}
+
+QFont ControlGroupBox::getTextFont() const
+{
+    return ui->label->font();
+}
+
+void ControlGroupBox::setText(const QString &text)
+{
+    ui->label->setText(text);
+    PanelWidgetBase::setText(text);
+}
+
+void ControlGroupBox::setTextColor(const QColor &color)
+{
+    QPalette palette = ui->label->palette();
+    palette.setColor(QPalette::WindowText, color);
+    ui->label->setPalette(palette);
+    PanelWidgetBase::setTextColor(color);
+
+}
+
+void ControlGroupBox::setTextFont(const QFont& textFont)
+{
+    this->m_TitleFont = textFont;
+    ui->label->setFont(this->m_TitleFont);
+}
+
+void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
+{
+    this->m_BkgColor = bkgColor;
+    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
+                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+}
+
+void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
+{
+    PanelWidgetBase::addPropToEditor(editor);
+    editor->insertSplitLine(tr("Module Settings"));
+    editor->editColor("BackgroundColor", "Background Color", this->m_BkgColor);
+
+}
+
+void ControlGroupBox::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    m_BkgColor.setRgb(attri->getAttriValue("bkgColor").toInt());
+    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
+                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+}
+
+void ControlGroupBox::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("bkgColor",this->m_BkgColor.rgb());
+}
+
+void ControlGroupBox::getPanelList(QList<PanelWidgetBase *>& list)
+{
+    list.clear();
+    for(auto panel : this->m_PanelList)
+    {
+        list.append(dynamic_cast<PanelWidgetBase*>(panel));
+    }
+}
+
+void ControlGroupBox::getPanelLoc(QList<QPoint>& list)
+{
+    list = m_PanelLoc;
+}
+
+void ControlGroupBox::setControlPanelList(QList<QFrame*> panelList)
+{
+    this->m_PanelList = panelList;
+}
+
+void ControlGroupBox::setControlPanelLoc(QList<QPoint> locList)
+{
+    this->m_PanelLoc = locList;
+}
+
+void ControlGroupBox::copyControl(PanelWidgetBase *control)
+{
+    this->setBackGroundColor(dynamic_cast<ControlGroupBox*>(control)->getBackGroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
+

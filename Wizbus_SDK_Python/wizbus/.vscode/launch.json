@@ -8,8 +8,13 @@
       "args": [],
       "stopAtEntry": false,
       "externalConsole": true,
+<<<<<<< HEAD
       "cwd": "d:/WtfDev/businsight4/wizbuslib/private",
       "program": "d:/WtfDev/businsight4/wizbuslib/private/build/Debug/outDebug",
+=======
+      "cwd": "d:/WtfDev/make-out/x64/mid/BusInsight_Pro/debug",
+      "program": "d:/WtfDev/make-out/x64/mid/BusInsight_Pro/debug/build/Debug/outDebug",
+>>>>>>> tf
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [

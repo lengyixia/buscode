@@ -75,11 +75,13 @@ void AnalogGauge::saveCfg(PAttriArray &attri)
 void AnalogGauge::setLowerRange(const int lowerRange)
 {
     ui->widget->setLowerRange(lowerRange);
+    this->m_LowerRange = lowerRange;
 }
 
 void AnalogGauge::setUpperRange(const int upperRange)
 {   
     ui->widget->setUpperRange(upperRange);
+    this->m_UpperRange = upperRange;
 }
 
 void AnalogGauge::setScaleAngle(const int scaleAngle)
@@ -88,11 +90,13 @@ void AnalogGauge::setScaleAngle(const int scaleAngle)
     ui->widget->setStartAngle(sideAngle);
     ui->widget->setEndAngle(sideAngle);
     ui->widget->repaint();
+    this->m_scaleAngle = scaleAngle;
 }
 
 void AnalogGauge::setIndicatorColor(const QColor &indicatorColor)
 {
     ui->widget->setPointerColor(indicatorColor);
+    this->m_iniColor = indicatorColor;
 }
 
 int AnalogGauge::getScaleAngle() const
@@ -154,6 +158,20 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
 {
     ui->widget->setValue(value.phyValue);
     ui->widget->setUnit(value.unit);
+}
+
+void AnalogGauge::copyControl(PanelWidgetBase *control)
+{
+    this->setLowerRange(dynamic_cast<AnalogGauge*>(control)->getLowerRange());
+    this->setUpperRange(dynamic_cast<AnalogGauge*>(control)->getUpperRange());
+    this->setScaleAngle(dynamic_cast<AnalogGauge*>(control)->getScaleAngle());
+    this->setIndicatorColor(dynamic_cast<AnalogGauge*>(control)->getIndicatorColor());
+    this->m_sig = dynamic_cast<AnalogGauge*>(control)->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
 }
 
 void AnalogGauge::customInstallFilter(bool install)

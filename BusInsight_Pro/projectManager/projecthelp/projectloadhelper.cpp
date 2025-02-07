@@ -542,6 +542,7 @@ void ProjectLoadHelper::loadPanelWindow()
 
         if(amp.contains("isMultiWorkspace"))
         {
+<<<<<<< HEAD
             canPanel->cleanContent();
             /// @date: 2024.07.30 change by lasa
             /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
@@ -563,6 +564,13 @@ void ProjectLoadHelper::loadPanelWindow()
             {
                 canPanel->setTabSerialNumber(amp["m_tabSeriaNumber"].toInt());
             }
+=======
+            auto& atti=child.second.get()->getAttriMap();
+            if(atti.isEmpty()) continue;
+            auto module=canPanel->getPanelView()->addModuleToScene(atti.value("itemType").toInt());
+            canPanel->getPanelView()->setModuleZValue(module);
+            module->loadCfg(child.second);
+>>>>>>> tf
         }
         else
         {
