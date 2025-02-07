@@ -1,3 +1,9 @@
+import sys
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.append(parent_dir)
+
 from WizbusCAN import *
 from WizbusGlobal import *
 # from WizbusMessage import *
@@ -188,6 +194,14 @@ print('sendCanFrame', ret)
 ret = can2.recvCanMsgExt(flag, id, data, timeinfo, errcode, msgName, 1000)
 print(f"Recieve can data:id:{hex(id.value)},flag:{flag.value},time:{timeinfo.alltime},errcode:{errcode.errCode}, errmudle:{errcode.moduleName},data:{binascii.hexlify(data).decode('utf-8')},msgName{msgName}")
 
+rawData = bytearray(b'\x00\x10')
+ret = can1.setCanSignalPhyValueToFrameRaw(rawData, 'Audio_Source_Status', 'ASSAudSrcChType', 2)
+can1.sendCanMsg(0x1c, bytes(rawData), 0)
+phyValue = c_double(0)
+ret = can1.getCanSignalPhyValueFromRaw('Audio_Source_Status', 'ASSAudSrcChType', bytes(rawData), phyValue)
+print('pohyValue', phyValue)
+ret = can1.setCanSignalRawValueToFrameRaw(rawData, 'Audio_Source_Status', 'ASSAudSrcChType', 1)
+can1.sendCanMsg(0x1c, bytes(rawData), 0)
 ret = can1.unloadDbcFile()
 print('unloadDbcFile', ret)
 ret = can2.unloadDbcFile()

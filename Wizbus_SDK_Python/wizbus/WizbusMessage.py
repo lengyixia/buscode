@@ -54,20 +54,20 @@ class TIMESTAMP(Union):
 
 class CanMsgOption(Structure):
     _fields_ = [
-        ("isCanFd", c_uint8),
-        ("frameType", c_uint8),
+        ("isCanFd", c_uint8), # bit7:0:std,1:canfd    bit6:是否使用brs
+        ("frameType", c_uint8), # 0:数据帧，1：远程帧，2：错误帧，3：过载帧
     ]
 
 class LinMsgOption(Structure):
     _fields_ = [
-        ("needAddChecksum", c_uint8),
+        ("needAddChecksum", c_uint8), # 需要添加校验码,bit0为1需要计算checksum
         ("reserved2", c_uint8),
     ]
 
 class FlexrayMsgOption(Structure):
     _fields_ = [
         ("frOption", c_uint8),
-        ("cycleCount", c_uint8),
+        ("cycleCount", c_uint8), # 在接收flexray数据时用来存储 cyclecount
     ]
 
 class OPTION(Union):
@@ -88,65 +88,77 @@ class RxMessageID(Union):
                     ]
 
 class emModuleName(Enum):
-        CAN_ERR_ID = 0,
-        CANFD_ERR_ID = 1,
-        ISO15765_ERR_ID = 2,
-        LIN_ERR_ID = 3,
-        ETH_ERR_ID = 4,
-        FR_ERR_ID = 5,
-        UPGRADE_ERR_ID = 6,
-        CONFIG_ERR_ID = 7,
-        HOST_RX_ERR_ID = 8,
-        HOST_TX_ERR_ID = 9,
+        CAN_ERR_ID = 0
+        CANFD_ERR_ID = 1
+        ISO15765_ERR_ID = 2
+        LIN_ERR_ID = 3
+        ETH_ERR_ID = 4
+        FR_ERR_ID = 5
+        UPGRADE_ERR_ID = 6
+        CONFIG_ERR_ID = 7
+        HOST_RX_ERR_ID = 8
+        HOST_TX_ERR_ID = 9
         APP_MEM_ERR_ID = 10
 
 class emErrorCode(Enum):
-        WB_SUCCESS = 0x00,
-        WB_FAIL = 0x01,
-        WB_FRAME_LEN_TOO_LONG = 0x02,
-        WB_FRAME_LEN_TOO_SMALL = 0x03,
-        WB_FRAME_WRONG_FORMAT = 0x05,
-        WB_FRAME_WRONG_SEQ_NUM = 0x06,
-        WB_FRAME_WRONG_PRO_VER = 0x07,
-        WB_FRAME_WRONG_PRO_ID = 0x08,
-        GET_MSG_128_NULL = 0x09,
-        GET_MSG_512_NULL = 0x0A,
-        GET_MSG_4096_NULL = 0x0B,
-        GET_MSG_CFG_NULL = 0x0C,
-        WB_QUEUE_FULL = 0x0D,
-        HOST_TX_QUEUE_FULL = 0x0E,
-        HOST_RX_QUEUE_FULL = 0x0F,
-        WB_HOST_TX_SW_BUF_FULL = 0x10,
-        MSG_WRONG_BUF_TYPE = 0x11,
-        MSG_WRONG_OFFSET = 0x12,
-        APP_MEM_PUT_PTR_NULL = 0x13,
-        APP_MEM_PUT_WRONG_SIZE = 0x14,
-        CHANNEL_USB_IS_DISABLE = 0x15,
-        CHANNEL_LWIP_IS_DISABLE = 0x16,
-        PARAM_PTR_NULL = 0x17,
-        USER_CONFIG_SIZE_TOO_BIG = 0x18,
-        CAN_TX_FIFO_NO_ROOM = 0x19,
-        CAN_TX_AFTER_QUEUE_FULL = 0x1A,
-        CAN_SEND_FIFO_FAIL = 0x1B,
-        CAN_WRONG_LEN = 0x1C,
-        CAN_WRONG_CAN_ID = 0x1D,
-        CAN_TX_AFTER_QUEUE_GET_MSG_NULL = 0x1E,
-        CAN_SEND_HOST_TX_DATA_QUEUE_ERR = 0x1F,
-        CAN_WRONG_BAUDRATE_ERROR = 0x20,
-        CAN_WRONG_SAMPLEPOINT_ERROR = 0x21,
-        CAN_ACK_ERR = 0x22,
-        CAN_BIT0_ERR = 0x23,
-        CAN_STUFF_ERR = 0x24,
-        CAN_FORM_ERR = 0x25,
+        WB_SUCCESS = 0x00
+        WB_FAIL = 0x01
+        WB_FRAME_LEN_TOO_LONG = 0x02
+        WB_FRAME_LEN_TOO_SMALL = 0x03
+        WB_FRAME_WRONG_FORMAT = 0x05
+        WB_FRAME_WRONG_SEQ_NUM = 0x06
+        WB_FRAME_WRONG_PRO_VER = 0x07
+        WB_FRAME_WRONG_PRO_ID = 0x08
+        GET_MSG_128_NULL = 0x09
+        GET_MSG_512_NULL = 0x0A
+        GET_MSG_4096_NULL = 0x0B
+        GET_MSG_CFG_NULL = 0x0C
+        WB_QUEUE_FULL = 0x0D
+        HOST_TX_QUEUE_FULL = 0x0E
+        HOST_RX_QUEUE_FULL = 0x0F
+        WB_HOST_TX_SW_BUF_FULL = 0x10
+        MSG_WRONG_BUF_TYPE = 0x11
+        MSG_WRONG_OFFSET = 0x12
+        APP_MEM_PUT_PTR_NULL = 0x13
+        APP_MEM_PUT_WRONG_SIZE = 0x14
+        CHANNEL_USB_IS_DISABLE = 0x15
+        CHANNEL_LWIP_IS_DISABLE = 0x16
+        PARAM_PTR_NULL = 0x17
+        USER_CONFIG_SIZE_TOO_BIG = 0x18
+        CAN_TX_FIFO_NO_ROOM = 0x19
+        CAN_TX_AFTER_QUEUE_FULL = 0x1A
+        CAN_SEND_FIFO_FAIL = 0x1B
+        CAN_WRONG_LEN = 0x1C
+        CAN_WRONG_CAN_ID = 0x1D
+        CAN_TX_AFTER_QUEUE_GET_MSG_NULL = 0x1E
+        CAN_SEND_HOST_TX_DATA_QUEUE_ERR = 0x1F
+        CAN_WRONG_BAUDRATE_ERROR = 0x20
+        CAN_WRONG_SAMPLEPOINT_ERROR = 0x21
+        CAN_ACK_ERR = 0x22
+        CAN_BIT0_ERR = 0x23
+        CAN_STUFF_ERR = 0x24
+        CAN_FORM_ERR = 0x25
         CAN_CRC_ERR = 0x26
 
 
 
 class tagErrorCode(Structure):
     _fields_ = [
-        ("moduleName",c_uint8),
-        ("errCode",c_uint8)
+        ("errCode", c_uint8),
+        ("moduleName", c_uint8)
     ]
+
+# class errCode(Structure):
+#     _fields_ = [
+#         ("codeNumber", c_uint8),
+#         ("moduleName", c_uint8)
+#     ]
+
+# class tagErrCode(Union):
+#     _fields_ = [
+#         ("errCode", errCode),
+#         ("errCodeRaw", c_uint16)
+#     ]
 
 
 class RxDataMessage(Structure):
@@ -157,10 +169,10 @@ class RxDataMessage(Structure):
         ("m_errCode", tagErrorCode),
         ("m_timestamp", TIMESTAMP),
         ("option", OPTION),
-        ("isTx", c_uint8),
-        ("chnname",c_int8 * 20),
-        ("frameName",c_int8 * 120),
-        ("pototcol",c_uint8)
+        ("isTx", c_uint8), # bit7:1:发送的消息，0：接收的消息
+        ("chnname", c_int8 * 20), # 接收到这条消息的端口名
+        ("frameName", c_int8 * 120),
+        ("pototcol", c_uint8)
     ]
 
 
@@ -190,11 +202,11 @@ class CanBaudrate(Enum):
     BAUDRATE_100000 = 100000 #100k
     BAUDRATE_125000 = 125000 #125k
     BAUDRATE_160000 = 160000 #160k
-    BAUDRATE_200000 = 200000#200k
-    BAUDRATE_250000 = 250000#250k
+    BAUDRATE_200000 = 200000 #200k
+    BAUDRATE_250000 = 250000 #250k
     BAUDRATE_400000 = 400000 #400k
     BAUDRATE_500000 = 500000 #500k
-    BAUDRATE_800000 = 800000#800k
+    BAUDRATE_800000 = 800000 #800k
     BAUDRATE_1000000 = 1000000 #1M
 
 
@@ -203,18 +215,18 @@ class CanFdBaudrate(Enum):
     BAUDRATE_100000 = 100000 #100k
     BAUDRATE_125000 = 125000 #125k
     BAUDRATE_160000 = 160000 #160k
-    BAUDRATE_200000 = 200000#200k
-    BAUDRATE_250000 = 250000#250k
+    BAUDRATE_200000 = 200000 #200k
+    BAUDRATE_250000 = 250000 #250k
     BAUDRATE_400000 = 400000 #400k
     BAUDRATE_500000 = 500000 #500k
-    BAUDRATE_800000 = 800000#800k
+    BAUDRATE_800000 = 800000 #800k
     BAUDRATE_1000000 = 1000000 #1M
-    BAUDRATE_1250000=1250000#1.25M
-    BAUDRATE_1600000=1600000#1.6M
-    BAUDRATE_2000000=2000000#2M
-    BAUDRATE_2500000=2500000#2.5M
-    BAUDRATE_4000000=4000000#4M
-    BAUDRATE_5000000=5000000#5M
+    BAUDRATE_1250000=1250000 #1.25M
+    BAUDRATE_1600000=1600000 #1.6M
+    BAUDRATE_2000000=2000000 #2M
+    BAUDRATE_2500000=2500000 #2.5M
+    BAUDRATE_4000000=4000000 #4M
+    BAUDRATE_5000000=5000000 #5M
 
 
 

@@ -1,3 +1,9 @@
+import sys
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.append(parent_dir)
+
 from WizbusFlexray import *
 from WizbusGlobal import *
 from WizbusMessage import *
@@ -157,10 +163,17 @@ msgName = bytearray(b'')
 
 ret = frChannel1.recvFrMsg(flag, id, offset, repetition, cyclecount, data, times, errcode, msgName, 1000)
 print('recvFrMsg', ret)
-print(f'flag{hex(flag.value)}, id{hex(id.value)}, offset{offset.value}, repetition{repetition.value}, cyclecount{cyclecount.value}, data{binascii.hexlify(data).decode("utf-8")}, times{times.alltime}, errCode{errcode.errCode}, moduleName{errcode.moduleName}, msgName{msgName.decode("utf-8")}')
+print(f'flag{hex(flag.value)}, id{hex(id.value)}, offset{offset.value}, repetition{repetition.value}, cyclecount{cyclecount.value}, data{binascii.hexlify(data).decode("utf-8")}, times{times.alltime}, errCode{emErrorCode(errcode.errCode)}, moduleName{emModuleName(errcode.moduleName)}, msgName{msgName.decode("utf-8")}')
 phyValue = c_double(0)
 ret = frChannel1.getFrSignalPhyValueFromRaw('AsdmBackBoneFr02', 'AccrOvrdnAllwdForAutDrvChks', bytes(data), phyValue)
 print('getFrSignalPhyValueFromRaw', phyValue)
+rawData = bytearray(b'\xb0\x00\x13\x30\x00\x00\x80\x80\x80\xf8\x07\x00\x02\x20\xe9\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
+ret = frChannel1.setFrSignalPhyValueToFrameRaw(rawData, 'AsdmBackBoneFr02', 'AccrOvrdnAllwdForAutDrvChks', 2)
+frChannel1.sendFrMsg(0x1f, 0, 3, bytes(rawData))
+frChannel1.sendFrMsg(0x1f, 0, 3, bytes(rawData))
+ret = frChannel1.setFrSignalRawValueToFrameRaw(rawData, 'AsdmBackBoneFr02', 'AccrOvrdnAllwdForAutDrvChks', 30)
+print('setFrSignalRawValueToFrameRaw', ret)
+frChannel1.sendFrMsg(0x1f, 0, 3, bytes(rawData))
 ret = frChannel1.unloadFibexFile()
 print('unloadFibexFile', ret)
 WizbusGlobal.LibExit()

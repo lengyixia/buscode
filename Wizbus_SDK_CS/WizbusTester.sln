@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 15
 VisualStudioVersion = 15.0.35431.46
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WizbusCsSDK", "WizbusTester\WizbusCsSDK.csproj", "{10CAFD2C-4BE6-47C5-83C9-4AFCD963C36C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WizbusCsSDK", "Wizbus\WizbusCsSDK.csproj", "{10CAFD2C-4BE6-47C5-83C9-4AFCD963C36C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

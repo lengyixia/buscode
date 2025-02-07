@@ -1,4 +1,10 @@
 #运行条件：有两个能正常通信的Wizbus4 CAN口，端口名分别为CAN1 CAN2，可在iEngine里修改端口名
+import sys
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.append(parent_dir)
+
 from WizbusCAN import *
 from WizbusGlobal import *
 import time

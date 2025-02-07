@@ -1,3 +1,9 @@
+import sys
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.append(parent_dir)
+
 from WizbusGlobal import *
 from WizbusLin import *
 import binascii
@@ -5,8 +11,8 @@ import binascii
 WizbusGlobal.LibInit(r".\dll\wizbus_lib.dll")
 chnList = []
 WizbusGlobal.getAvaliableChannel(Protocol.BusLIN, chnList)
-chanelLin1 = WizbusLIN('LIN1', 1000)
-chanelLin2 = WizbusLIN('LIN2', 1000)
+chanelLin1 = WizbusLIN('LIN21', 1000)
+chanelLin2 = WizbusLIN('LIN22', 1000)
 ret = chanelLin1.open()
 print('open', ret)
 ret = chanelLin2.open()
@@ -124,11 +130,13 @@ print('rawValue', data)
 def rxmessage(para):
     print('rxmessage')
     obj = para.__getitem__(0)
+    print('bytes(obj.data)', bytes(obj.data)[:obj.dataLeng])
     rec_data = obj.data
     phyValue2 = c_double(0)
     ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(rec_data), phyValue2)
     print('getLinSignalPhyValueFromRaw', ret)
     print('phyValue2', phyValue2.value)
+
     print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
 
 Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
@@ -137,6 +145,24 @@ callback_rx = Rxmes(rxmessage)
 print(chanelLin2.setMsgRecvCallBack(callback_rx))
 
 time.sleep(5)
+data = bytearray(bytes(b'\x04\x00\x00\x00\x00'))
+print("len(rawData)", len(data))
+ret = chanelLin1.setLinSignalPhyValueToFrameRaw(data, 'CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 0.0)
+print('setLinSignalPhyValueToFrameRaw', ret)
+print('rawData', data)
+phyValue3 = c_double(0)
+ret = chanelLin1.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(data), phyValue3)
+print('getLinSignalPhyValueFromRaw', ret)
+print('phyValue3', phyValue3.value)
+time.sleep(2)
+ret = chanelLin1.linMasterSendData(0x1c, bytes(data))
+
+ret = chanelLin1.setLinSignalRawValueToFrameRaw(data, 'CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 5)
+print('setLinSignalRawValueToFrameRaw', ret)
+ret = chanelLin1.linMasterSendData(0x1c, bytes(data))
+
+print('linMasterSendData', ret)
+
 
 ret = chanelLin1.unLoadLdfFile()
 print('unLoadLdfFile', ret)
