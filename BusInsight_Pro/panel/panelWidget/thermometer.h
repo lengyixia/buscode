@@ -20,6 +20,7 @@ public:
 
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 
 private slots:

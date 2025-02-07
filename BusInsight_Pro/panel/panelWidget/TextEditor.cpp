@@ -65,6 +65,23 @@ void TextEditor::saveCfg(PAttriArray &attri)
     attri->setAttribute("textFontFamily",ui->textEdit->font().family());
 }
 
+void TextEditor::copyControl(PanelWidgetBase *control)
+{
+    this->setWordWrap(dynamic_cast<TextEditor*>(control)->getWordWrap());
+    this->setTextFont(dynamic_cast<TextEditor*>(control)->getTextFont());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+}
+
+QFont TextEditor::getTextFont() const
+{
+    return m_textFont;
+}
+
 void TextEditor::setWordWrap(const bool displayMode)
 {
     if(displayMode)

@@ -48,6 +48,17 @@ Lcd::~Lcd()
     delete ui;
 }
 
+void Lcd::copyControl(PanelWidgetBase *control)
+{
+    this->setDecimal(dynamic_cast<Lcd*>(control)->getDecimal());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+}
+
 
 void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
 {

@@ -20,6 +20,7 @@ public:
 //    virtual void loadCfg(const PAttriArray &attri) override;
 //    virtual void saveCfg(PAttriArray& attri) override;
     ~ComboBox();
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 
 private:

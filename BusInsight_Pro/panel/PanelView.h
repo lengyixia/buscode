@@ -73,6 +73,10 @@ public slots:
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 
     void addControlToPanelView(PanelWidgetBase* panelWidgetBase);
+    void addNewControlGroupBox();
+    void copyControls();
+    void addCopyControls(PanelWidgetBase* control);
+    void setLastClickControl(PanelWidgetBase* control);
 
 signals:
     /// @date: 2024.08.23 change by jyq
@@ -162,8 +166,20 @@ private:
 
     PanelWidgetBase* p_CurrentMovingWidget;
     QMap<QString, QList<PanelWidgetBase*>> m_ControlAssociatedWithSignal;
+    QList<PanelWidgetBase*> m_LastCopyControls;
+    QList<QPoint> m_LastCopyControlsdPos;
+    QAction* p_ActCopy;
+    QAction* p_ActPaste;
+    QMenu m_Menu1;
+    QMenu m_Menu2;
+    QPoint pastePos;
+    PanelWidgetBase* p_LastClickControl = nullptr;
+    void getControlGroupBoxdxdy(PanelWidgetBase* controlGpBox, const QList<PanelWidgetBase*>& controls, QList<QPoint>& dxdyPos);
 
 private:
+    void initShortCut();
+    void convertControlType(PanelWidgetBase* control, ItemType type);
+    void setControlLayBottom(PanelWidgetBase* control);
 
 };
 extern PeriodicMsgReceiver* pMsgReciever;

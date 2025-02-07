@@ -50,6 +50,7 @@ public:
     virtual void saveCfg(PAttriArray& attri) override;
 
     ~CheckBox();
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 
 private:

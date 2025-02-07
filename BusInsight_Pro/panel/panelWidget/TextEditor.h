@@ -12,7 +12,7 @@ class TextEditor : public PanelWidgetBase
     Q_PROPERTY(QColor BackgroundColor WRITE setBackgroundColor)
     Q_PROPERTY(bool WordWrap READ getWordWrap WRITE setWordWrap)
     Q_PROPERTY(bool AddMode WRITE setAddMode)
-    Q_PROPERTY(QFont TextFont  WRITE setTextFont)
+    Q_PROPERTY(QFont TextFont  WRITE setTextFont READ getTextFont)
 
 public:
     explicit TextEditor(QWidget *parent = nullptr);
@@ -24,6 +24,8 @@ public:
     virtual void saveCfg(PAttriArray& attri) override;
 //    virtual void setvalue(const SigValueInfo &signal)override{}
 //    virtual void setRunningMode(bool mode)override{};
+    virtual void copyControl(PanelWidgetBase* control) override;
+    QFont getTextFont() const;
 
 public slots:
     void setWordWrap(const bool displayMode);

@@ -52,6 +52,7 @@ public:
     int getDecimalPlaces(double factor) const;
 
     void displayRealValue(double trueValue);
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 public slots:
     void setSingleStep(double SingleStep);

@@ -13,7 +13,7 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
     this->p_CenterWidget = ui->widget;
 
     m_GroupBoxNumber++;
-
+    m_BkgColor = ui->widget->palette().color(QPalette::Window);
     auto name=tr("GroupBox")+QString::number(m_GroupBoxNumber);
     this->setModuleName(name);
     this->setText(name);
@@ -90,6 +90,36 @@ void ControlGroupBox::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("bkgColor",this->m_BkgColor.rgb());
+}
+
+void ControlGroupBox::getPanelList(QList<PanelWidgetBase *>& list)
+{
+    list.clear();
+    for(auto panel : this->m_PanelList)
+    {
+        list.append(dynamic_cast<PanelWidgetBase*>(panel));
+    }
+}
+
+void ControlGroupBox::getPanelLoc(QList<QPoint>& list)
+{
+    list = m_PanelLoc;
+}
+
+void ControlGroupBox::setControlPanelList(QList<QFrame*> panelList)
+{
+    this->m_PanelList = panelList;
+}
+
+void ControlGroupBox::setControlPanelLoc(QList<QPoint> locList)
+{
+    this->m_PanelLoc = locList;
+}
+
+void ControlGroupBox::copyControl(PanelWidgetBase *control)
+{
+    this->setBackGroundColor(dynamic_cast<ControlGroupBox*>(control)->getBackGroundColor());
+    PanelWidgetBase::copyControl(control);
 }
 
 

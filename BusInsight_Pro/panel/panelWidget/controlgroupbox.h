@@ -25,8 +25,13 @@ public:
     QColor getBackGroundColor() const;
     QFont getTextFont() const;
     void setCenterWidgetSize(const QSize& sz);
-    void loadCfg(const PAttriArray &attri);
-    void saveCfg(PAttriArray &attri);
+    void loadCfg(const PAttriArray &attri) override;
+    void saveCfg(PAttriArray &attri) override;
+    void getPanelList(QList<PanelWidgetBase*>& list);
+    void getPanelLoc(QList<QPoint>& list);
+    void setControlPanelList(QList<QFrame*> panelList);
+    void setControlPanelLoc(QList<QPoint> locList);
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 public slots:
     void setText(const QString &text) override;

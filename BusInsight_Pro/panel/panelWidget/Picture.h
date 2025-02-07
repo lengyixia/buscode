@@ -44,6 +44,7 @@ public:
 //        m_degree=degree;
 //        transparencyshow(degree);
 //    }
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 private slots:
     void pictureshow(const QString &path);

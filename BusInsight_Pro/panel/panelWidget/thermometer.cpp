@@ -46,6 +46,16 @@ void Thermometer::setTextColor(const QColor &color)
     ui->label->setPalette(palette);
 }
 
+void Thermometer::copyControl(PanelWidgetBase *control)
+{
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+}
+
 void Thermometer::initForm()
 {
 

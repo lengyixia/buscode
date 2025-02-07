@@ -39,7 +39,12 @@ void Button::setTextColor(const QColor &color)
     ui->pushButton->setStyleSheet(tr("border:none;background-color:transparent;color:%1;").arg(color2rgb(color)));
 //    auto palette=ui->pushButton->palette();
 //    palette.setColor(QPalette::ButtonText,color);
-//    ui->pushButton->setPalette(palette);
+    //    ui->pushButton->setPalette(palette);
+}
+
+QFont Button::getFont()
+{
+    return ui->pushButton->font();
 }
 
 void Button::loadCfg(const PAttriArray &attri)
@@ -86,6 +91,21 @@ void Button::setBackgroundColor(const QColor &backgroundColor)
     auto qss=tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba"));
     ui->frame->setStyleSheet(qss);
     m_buttonBackgroundColor=backgroundColor;
+}
+
+void Button::copyControl(PanelWidgetBase *control)
+{
+    this->setPressedValue(dynamic_cast<Button*>(control)->getPressedValue());
+    this->setReleasedValue(dynamic_cast<Button*>(control)->getReleasedValue());
+    this->setBackgroundColor(dynamic_cast<Button*>(control)->getBackgroundColor());
+    this->setFont(dynamic_cast<Button*>(control)->getFont());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)

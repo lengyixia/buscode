@@ -47,19 +47,18 @@ RadioButton::RadioButton(QWidget *parent) :
 void RadioButton::setText(const QString &text)
 {
     ui->label->setText(text);
-    ui->label->adjustSize();
-    setWidth(ui->label->width());
-    qDebug() << ui->label->width();
-    ui->label->update();
+    QFontMetrics fm(ui->label->font());
+    int textWidth = fm.horizontalAdvance(ui->label->text());
+    setWidth(20 + textWidth);
     PanelWidgetBase::setText(text);
 }
 
 void RadioButton::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->label->palette();
+    auto palette=ui->radioButton->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
+    ui->radioButton->setPalette(palette);
 }
 
 void RadioButton::resetButtonStatus()
@@ -72,7 +71,7 @@ void RadioButton::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     QString name=attri->getAttriValue("name").toString();
     m_value=attri->getAttriValue("value").toInt();
-    ui->label->setText(name);
+    ui->radioButton->setText(name);
     ui->radioButton->setChecked(attri->getAttriValue("btnStatus").toBool());
 }
 
@@ -80,13 +79,24 @@ void RadioButton::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("value",m_value);
-    attri->setAttribute("name",ui->label->text());
+    attri->setAttribute("name",ui->radioButton->text());
     attri->setAttribute("btnStatus",ui->radioButton->isChecked());
 }
 
 RadioButton::~RadioButton()
 {
     delete ui;
+}
+
+void RadioButton::copyControl(PanelWidgetBase *control)
+{
+    this->setButtonValue(dynamic_cast<RadioButton*>(control)->getButtonValue());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
 }
 
 void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)

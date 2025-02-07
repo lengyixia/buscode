@@ -71,7 +71,11 @@ public:
     void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
     PanelWidgetBase* getBelongingGb();
+    void setBelongingGb(PanelWidgetBase* belongingGb);
     void addControlToGroupBox(const QList<QFrame*>& list);
+    virtual void copyControl(PanelWidgetBase* control);
+    void extendPanelList(PanelWidgetBase* panel);
+    void deletePanelList(PanelWidgetBase* panel);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -153,7 +157,6 @@ protected:
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
-    void setBelongingGb(PanelWidgetBase* belongingGb);
     QWidget* p_CenterWidget = nullptr;
     PanelView* p_BelongPanelView = nullptr;
     PanelWidgetBase* p_BelongingGb = nullptr;

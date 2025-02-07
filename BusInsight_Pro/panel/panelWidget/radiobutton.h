@@ -36,6 +36,7 @@ public:
     QList<QRadioButton*> m_radioButtons; // 存储所有创建的QRadioButton指针
     void setRValue(int index,const QString& value);
     ~RadioButton();
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 private:
     Ui::RadioButton *ui;
