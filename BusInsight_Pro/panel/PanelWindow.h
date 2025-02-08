@@ -37,6 +37,7 @@ public:
     int getTabSeriaNumber() const;
     void setTabSerialNumber(const int &tabSerialNumber);
     void setDesignerModeEnabled(const bool &designerMode);
+    static QStringList sm_componentNameList;
 
 private:
     Ui::PanelWindow *ui;
@@ -47,7 +48,9 @@ private:
     bool m_showing = true;
     bool m_sendingShowing = true;
     void initToolBar();
+    //dockwidget related
     void initDockWidget();
+    void addCustomComponent(const QString &name,const ItemType &type);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:控制panel界面中数据开始或结束发送
@@ -70,6 +73,9 @@ private:
     bool m_isDesignerMode{false};
     QToolButton *mp_addTabButton{nullptr};
 
+public slots:
+    void onLoadCustomComponent();
+
 private slots:
     void onRunActTriggered();
     void onLoadActTriggered();
@@ -88,5 +94,6 @@ private slots:
     void onTabCustomContextMenuRequested(const QPoint &pos);
     void on_tabWidget_main_currentChanged(int index);
     void on_action_designerMode_toggled(bool arg1);
+    void on_treeWidget_customContextMenuRequested(const QPoint &pos);
 };
 

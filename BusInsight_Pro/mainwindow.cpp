@@ -55,6 +55,8 @@
 #include <QMessageBox>
 //panel
 #include"PanelWindow.h"
+#include"globalconstants.h"
+
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
@@ -97,7 +99,7 @@ WorkMdiSubWindow *MainWindow::createWorkWidnow(QMenu *menu,QWidget *widget,const
             if(msw->widget() == widget) //存在
             {
                 msw->showNormal();
-//                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
+                //                msw->setWindowState(Qt::WindowActive); //使得该窗口置于最前（jyq）
                 curArea->setActiveSubWindow(msw);
                 return;
             }
@@ -491,7 +493,7 @@ MainWindow::MainWindow(QWidget *parent)
         QMdiArea *gotoMdiArea = static_cast<QMdiArea*>(ui->tabWidget->widget(index));
         /// @date: 2024.07.25 change by mahg
         /// @brief:注释，解决删掉一个TAB时，切换到新页面，不显示建立的窗口问题
-//        if(m_curMdiArea==nullptr) m_curMdiArea = gotoMdiArea;
+        //        if(m_curMdiArea==nullptr) m_curMdiArea = gotoMdiArea;
         if(m_curMdiArea == gotoMdiArea) return;
 
         AppSingleton<ProjectSaveHelper>::instance().switchTabPage(m_curMdiArea,gotoMdiArea);
@@ -617,14 +619,14 @@ MainWindow::MainWindow(QWidget *parent)
     }
 
     mappingpage->autoBind();
-//    //=================================================
-//    initProjectHelper();
-//    ui->stackedWidget->setCurrentIndex(0);
-//    ui->configureBtn->setFocus();
-//    //创建数据库加载窗口(项目加载要用)
-//    databasepage = new DatabasePage(this);
-//    databasepage->setModal(false);
-//    databasepage->resize(630,395);
+    //    //=================================================
+    //    initProjectHelper();
+    //    ui->stackedWidget->setCurrentIndex(0);
+    //    ui->configureBtn->setFocus();
+    //    //创建数据库加载窗口(项目加载要用)
+    //    databasepage = new DatabasePage(this);
+    //    databasepage->setModal(false);
+    //    databasepage->resize(630,395);
 
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     //设定导入的python库的搜索路径
@@ -638,7 +640,7 @@ MainWindow::MainWindow(QWidget *parent)
     /// @date: 2024.07.25 change by
     /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题
     m_curMdiArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
-   //=======
+    //=======
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -1195,42 +1197,27 @@ void MainWindow::setRecentProjectAction()
 
 void MainWindow::loadRecentOpenProject()
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/historyProject";
-    QFile file(fileName);
-    QStringList pathList;
-    if(file.open(QIODevice::ReadOnly))
-    {
-        for(int i =0;i<5;++i)
-        {
-            QString path = file.readLine().trimmed();
-            if(path.isEmpty()) break;
-            pathList.push_front(path);//
-        }
-        file.close();
-    }
-
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    QStringList pathList{settings.value("historyProject","").toStringList()};
     const int size = pathList.size();
     for(int i =0;i<size;++i)
     {
         QFileInfo info(pathList[i]);
-        if(info.isFile()) AppSingleton<ProjectObject>::instance().addHistoryPath(pathList[i]);
+        if(info.exists()&&info.isFile())
+        {
+            AppSingleton<ProjectObject>::instance().addHistoryPath(pathList[i]);
+        }
     }
     setRecentProjectAction();
 }
 
 void MainWindow::saveRecentOpenProject()
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/historyProject";
-    QFile file(fileName);
-    if(file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-    {
-        QStringList list = AppSingleton<ProjectObject>::instance().getHistoryPath();
-        for(int i =0;i<list.size();++i)
-        {
-            file.write(list[i].toUtf8() + "\n");
-        }
-        file.close();
-    }
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    QStringList list = AppSingleton<ProjectObject>::instance().getHistoryPath();
+    settings.setValue("historyProject",list);
 }
 
 /// @date: 2023.08.30 change by ly
@@ -1501,10 +1488,10 @@ void MainWindow::on_actionExport_Project_triggered()
             QMessageBox::warning(this,isChinese ? "错误" : "Error",isChinese ? "项目名称不能为空！" : "The project name cannot be empty!");
             // 这里询问用户是否要重新输入或退出
             QMessageBox::StandardButton button = QMessageBox::question(this,
-                                                   isChinese ? "重新输入" : "Retry Input",
-                                                   isChinese ? "您是否希望重新输入项目名称？" : "Do you want to re-enter the project name?",
-                                                   QMessageBox::Yes | QMessageBox::No,
-                                                   QMessageBox::Yes);
+                                                                       isChinese ? "重新输入" : "Retry Input",
+                                                                       isChinese ? "您是否希望重新输入项目名称？" : "Do you want to re-enter the project name?",
+                                                                       QMessageBox::Yes | QMessageBox::No,
+                                                                       QMessageBox::Yes);
             if (button == QMessageBox::Yes) {
                 continue; // 继续循环，让用户重新输入
             } else {
@@ -1521,8 +1508,8 @@ void MainWindow::on_actionExport_Project_triggered()
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     obj.saveProject(savePath);
     //使用到的数据库也都移动过去
-//    QString dataBaseDir=dir+"/database";
-//    QDir().mkpath(dataBaseDir);
+    //    QString dataBaseDir=dir+"/database";
+    //    QDir().mkpath(dataBaseDir);
 
     auto pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
     for(auto it = pathMap.begin();it!=pathMap.end();++it)
@@ -1552,7 +1539,7 @@ void MainWindow::on_actionExport_Project_triggered()
 
 void MainWindow::on_actionImport_Project_triggered()
 {
-     if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
+    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     QString exeDir = QCoreApplication::applicationDirPath();
     QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
@@ -1566,8 +1553,8 @@ void MainWindow::on_actionImport_Project_triggered()
     // 列出目录下所有的XML文件
     QStringList xmlFiles = directory.entryList();
 
-//    QString projectName = QDir(dir).dirName();
-//    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+    //    QString projectName = QDir(dir).dirName();
+    //    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
     if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
     {
         if (isChinese)
@@ -1586,7 +1573,7 @@ void MainWindow::on_actionImport_Project_triggered()
     if (xmlFiles.size() > 1)
     {
         selectedFile = QFileDialog::getOpenFileName(
-            this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
+                    this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
     } else
     {
         // 如果只有一个XML文件，直接使用这个文件

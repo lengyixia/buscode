@@ -27,6 +27,7 @@
 #include"imageitem.h"
 #include"radiobutton.h"
 #include"lasaLog.h"
+#include"controlgroupbox.h"
 #include"canconfigurationwidget.h"
 #include"canperiodicmessage.h"
 #include<QKeyEvent>
@@ -66,6 +67,8 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
             m_FlexconfigWidget->setGeometry(this->geometry());
         }
     });
+
+    initShortCut();
 }
 
 PanelView::~PanelView()
@@ -85,6 +88,16 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     case (int)ItemType::ProgressBar:
     {
         auto item=new ProgressBar(this);
+        item->show();
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::ControlGroupBox:
+    {
+        auto item=new ControlGroupBox(this);
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());
@@ -125,7 +138,6 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
         return item;
         break;
     }
-
     case (int)ItemType::Picture:
     {
         auto item=new Picture(this);
@@ -330,8 +342,14 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         event->ignore();
         return;
     }
+    auto dataList{event->mimeData()->text().split(';')};
+    if(dataList.length()<2)
+    {
+        event->ignore();
+        return;
+    }
 
-    auto moduleType=event->mimeData()->text().toInt();
+    auto moduleType=dataList[0].toInt();
     if (moduleType==0)
     {
         event->ignore();
@@ -339,13 +357,18 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
     }
     m_isDragEnter=true;
     auto item=addModuleToScene(moduleType);
+    if(item->getItemType() != ItemType::ControlGroupBox)
+    {
+        setModuleZValue(item);
+    }
+    m_lastNewItem->loadCustomComponentPara(dataList[1]);
     setModuleZValue(item);
     if(item->getItemType()==ItemType::MediaPlayer)
     {
         QTimer::singleShot(50,[&](){lower();});//创建就是最上层
         QTimer::singleShot(100,[&](){raise();});//创建就是最上层
     }
-    if(item)
+    if(item && item->getItemType() != ItemType::ControlGroupBox)
     {
         item->installEventFilter(this);
         event->acceptProposedAction();
@@ -369,11 +392,13 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
 
 void PanelView::dropEvent(QDropEvent *event)
 {
+
     m_isDragEnter=false;
     clearAlignmentLine();
     event->acceptProposedAction();
     event->ignore();
     QWidget::dropEvent(event);
+
 }
 
 void PanelView::dragMoveEvent(QDragMoveEvent *event)
@@ -395,11 +420,80 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
             {
                 continue;
             }
+
+            //中间对齐
+            auto x{module->x()+module->width()/2};
+            auto y{module->y()+module->height()/2};
+            auto newX{m_lastNewItem->x()+m_lastNewItem->width()/2};
+            auto newY{m_lastNewItem->y()+m_lastNewItem->height()/2};
+            if(qAbs(x-newX)<5)
+            {
+                newX=x;
+                m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
+                this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+            }
+            if(qAbs(y-newY)<5)
+            {
+                newY=y;
+                m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
+                this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+            }
+
+            //右上角对齐
+            x=module->x()+module->width();
+            y=module->y();
+            newX=m_lastNewItem->x()+m_lastNewItem->width();
+            newY=m_lastNewItem->y();
+            if(qAbs(x-newX)<6)
+            {
+                newX=x;
+                m_lastNewItem->move(newX-m_lastNewItem->width(),newY);
+                if(y>newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                }
+                else if(y<newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                }
+                else if(y==newY)
+                {
+                    int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
+                    int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
+                    this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                }
+            }
+
+            //右下角对齐
+            x=module->x()+module->width();
+            y=module->y()+module->height();
+            newX=m_lastNewItem->x()+m_lastNewItem->width();
+            newY=m_lastNewItem->y()+m_lastNewItem->height();
+            if(qAbs(y-newY)<6)
+            {
+                newY=y;
+                m_lastNewItem->move(newX-m_lastNewItem->width(),newY-m_lastNewItem->height());
+                if(x>newX)
+                {
+                    this->addAlignmentLine(QPoint{x+15,y},QPoint{newX-15-m_lastNewItem->width(),newY});
+                }
+                else if(x<newX)
+                {
+                    this->addAlignmentLine(QPoint{x-15-module->width(),y},QPoint{newX+15,newY});
+                }
+                else if(y==newY)
+                {
+                    this->addAlignmentLine(QPoint{x,y-module->height()-15},QPoint{x,y+15});
+                    this->addAlignmentLine(QPoint{x+15,y},QPoint{x-module->width()-15,y});
+                }
+            }
+
             //左上角对齐
-            auto x{module->x()};
-            auto y{module->y()};
-            int newX{m_lastNewItem->x()};
-            int newY{m_lastNewItem->y()};
+            x=module->x();
+            y=module->y();
+            newX=m_lastNewItem->x();
+            newY=m_lastNewItem->y();
             if(qAbs(x-newX)<6)
             {
                 newX=x;
@@ -437,72 +531,6 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
                     this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
                     this->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
                 }
-            }
-
-            //右上角对齐
-            x=module->x()+module->width();
-            y=module->y();
-            newX=m_lastNewItem->x()+m_lastNewItem->width();
-            newY=m_lastNewItem->y();
-            if(qAbs(x-newX)<6)
-            {
-                newX=x;
-                m_lastNewItem->move(newX-m_lastNewItem->width(),newY);
-                if(y>newY)
-                {
-                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
-                }
-                else if(y<newY)
-                {
-                    this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
-                }
-                else if(y==newY)
-                {
-                    int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
-                    int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
-                    this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
-                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
-                }
-            }
-            //右下角对齐
-            x=module->x()+module->width();
-            y=module->y()+module->height();
-            newX=m_lastNewItem->x()+m_lastNewItem->width();
-            newY=m_lastNewItem->y()+m_lastNewItem->height();
-            if(qAbs(y-newY)<6)
-            {
-                newY=y;
-                m_lastNewItem->move(newX-m_lastNewItem->width(),newY-m_lastNewItem->height());
-                if(x>newX)
-                {
-                    this->addAlignmentLine(QPoint{x+15,y},QPoint{newX-15-m_lastNewItem->width(),newY});
-                }
-                else if(x<newX)
-                {
-                    this->addAlignmentLine(QPoint{x-15-module->width(),y},QPoint{newX+15,newY});
-                }
-                else if(y==newY)
-                {
-                    this->addAlignmentLine(QPoint{x,y-module->height()-15},QPoint{x,y+15});
-                    this->addAlignmentLine(QPoint{x+15,y},QPoint{x-module->width()-15,y});
-                }
-            }
-            //中间对齐
-            x=module->x()+module->width()/2;
-            y=module->y()+module->height()/2;
-            newX=m_lastNewItem->x()+m_lastNewItem->width()/2;
-            newY=m_lastNewItem->y()+m_lastNewItem->height()/2;
-            if(qAbs(x-newX)<5)
-            {
-                newX=x;
-                m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
-                this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
-            }
-            if(qAbs(y-newY)<5)
-            {
-                newY=y;
-                m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
-                this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
             }
         }
     }
@@ -690,7 +718,6 @@ void PanelView::StartSendData(bool mode)
             m_configWidget->penelEnable();
         else if(m_type == msgType::FlexMsg)
             m_FlexconfigWidget->panelEnable();
-
     }
     else
     {
@@ -726,6 +753,14 @@ void PanelView::deleRegisteredPanelFunc(const QString &fucName, const QString &p
         {
             item->deleteSapyFuc();
         }
+    }
+}
+
+void PanelView::addControlToPanelView(PanelWidgetBase *panelWidgetBase)
+{
+    if(!this->m_moduleList.contains(panelWidgetBase))
+    {
+        this->m_moduleList.append(panelWidgetBase);
     }
 }
 
@@ -963,7 +998,6 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
                     setResizeCursor(corner);
                 }
             } else if (event->type() == QEvent::MouseButtonRelease) {
-
                 if (isDragging) {
                     isDragging = false;
                     unsetCursor();
@@ -1021,6 +1055,72 @@ void PanelView::resizeEvent(QResizeEvent *event)
     QWidget::resizeEvent(event);
 }
 
+void PanelView::contextMenuEvent(QContextMenuEvent *event)
+{
+    // 如果鼠标右键在dragRect区域内，创建groupBox或者复制一组组件
+    QPoint pos = event->pos();
+    QPoint globalPos = this->mapToGlobal(pos);
+    if(dragRect.contains(pos))
+    {
+        m_Menu1.exec(globalPos);
+        return;
+    }
+    if(!isClickOnChildWidget(pos))
+    {
+        QMenu menu;
+        QAction* act = menu.addAction("Paste");
+        if(m_LastCopyControls.isEmpty())
+        {
+            act->setEnabled(false);
+        }
+        connect(act, &QAction::triggered, this, [=](){
+            int index = 0;
+            for(auto ele : m_LastCopyControls)
+            {
+                ItemType type = ele->getItemType();
+                PanelWidgetBase* control = addModuleToScene(int(type));
+                convertControlType(control, type);
+                control->copyControl(ele);
+                if(!m_LastCopyControlsdPos.isEmpty())
+                {
+                    control->move(pos + m_LastCopyControlsdPos[index++]);
+                }
+                else
+                {
+                    control->move(pos);
+                    control->show();
+                    if(ele->getItemType() == ItemType::ControlGroupBox)
+                    {
+                        setControlLayBottom(ele);
+                        QList<PanelWidgetBase*> panelList;
+                        QList<QPoint> dxdyPos;
+                        QList<QFrame*> frameList;
+                        QList<QPoint> panelLoc;
+                        dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
+                        dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
+                        getControlGroupBoxdxdy(ele, panelList, dxdyPos);
+                        int index = 0;
+                        for(auto panel : panelList)
+                        {
+                            ItemType type = panel->getItemType();
+                            PanelWidgetBase* childControl = addModuleToScene(int(type));
+                            childControl->setBelongingGb(control);
+                            frameList.append(dynamic_cast<QFrame*>(childControl));
+                            convertControlType(childControl, type);
+                            childControl->copyControl(panel);
+                            childControl->move(control->pos() + dxdyPos[index++]);
+                            childControl->show();
+                        }
+                        dynamic_cast<ControlGroupBox*>(control)->setControlPanelList(frameList);
+                        dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
+                    }
+                }
+            }
+        });
+        menu.exec(globalPos);
+        return;
+    }
+}
 
 //设置panel是使用can收发消息还是使用flexray收发消息
 void PanelView::setMsgtype(msgType type)
@@ -1096,6 +1196,42 @@ void PanelView::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoin
     this->update();
 }
 
+void PanelView::setCurrentMovingWidget(PanelWidgetBase *widgetBase)
+{
+    this->p_CurrentMovingWidget = widgetBase;
+}
+
+void PanelView::removeSpecifiedControl(PanelWidgetBase* widgetBase)
+{
+    for(int i = 0; i < this->m_moduleList.size(); i++)
+    {
+        if(m_moduleList[i] == widgetBase)
+        {
+            this->m_moduleList.removeAt(i);
+        }
+    }
+}
+
+QList<PanelWidgetBase*> PanelView::getModuleList()
+{
+    return this->m_moduleList;
+}
+
+void PanelView::establishSignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
+{
+    this->m_ControlAssociatedWithSignal[sigName].append(panelWidget);
+}
+
+void PanelView::destroySignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
+{
+    this->m_ControlAssociatedWithSignal[sigName].removeAll(panelWidget);
+}
+
+QList<PanelWidgetBase *> PanelView::getSignalControlAssociation(QString sigName)
+{
+    return this->m_ControlAssociatedWithSignal[sigName];
+}
+
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。
 void PanelView::initConnect(PanelWidgetBase *widget)
 {
@@ -1145,18 +1281,46 @@ void PanelView::initConnect(PanelWidgetBase *widget)
                 }
             }
         }
+
         m_moduleList.removeAll(item);
+        if(item->getItemType() == ItemType::ControlGroupBox)
+        {
+            QList<PanelWidgetBase*> panelList;
+            dynamic_cast<ControlGroupBox*>(item)->getPanelList(panelList);
+            for(auto panel : panelList)
+            {
+                panel->setBelongingGb(nullptr);
+            }
+        }
+        if(item == p_LastClickControl)
+        {
+            p_LastClickControl = nullptr;
+        }
+        for(int i = 0; i < m_LastCopyControls.size(); i++)
+        {
+            if(m_LastCopyControls[i] == item)
+            {
+                m_LastCopyControls.removeAt(i);
+                m_LastCopyControlsdPos.removeAt(i);
+            }
+        }
+        if(item->getItemType() == ItemType::RadioButton)
+        {
+            destroySignalControlAssociation(item->getSigInfo().m_sigName, item);
+        }
         //mp_scene->removeItem(mp_scene->focusItem());
     });
 
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
     connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+    connect(widget, &PanelWidgetBase::sigReloadCustomComponent,this, &PanelView::sigReloadCustomComponent);
     widget->raise();
 }
 
 void PanelView::handleSelection()
 {
+    qDebug() << "handleSelection()";
     selectedFrames.clear();
 
     for(auto item : m_moduleList)
@@ -1167,7 +1331,6 @@ void PanelView::handleSelection()
         if (dragRect.contains(itemGeometry)) {
             // 如果完全覆盖，将该项目添加到选中帧列表中
             selectedFrames.append(item);
-
             // 记录该项目的起始位置和起始大小
             frameStartPos[item] = item->pos();
             frameStartSize[item] = item->size();
@@ -1177,6 +1340,7 @@ void PanelView::handleSelection()
 
 void PanelView::moveSelectedFrames(const QPoint &delta)
 {
+    qDebug()<<"moveSelectedFrames(delta);";
     for (QFrame *frame : selectedFrames) {
         frame->move(frameStartPos[frame] + delta);
         frameStartPos[frame] += delta;
@@ -1262,4 +1426,292 @@ bool PanelView::isClickOnChildWidget(const QPoint &pos) const
     QWidget *childWidget = this->childAt(pos);
     return (childWidget != nullptr && childWidget != this);
 }
+
+void PanelView::getControlGroupBoxdxdy(PanelWidgetBase* controlGpBox, const QList<PanelWidgetBase *> &controls, QList<QPoint> &dxdyPos)
+{
+    dxdyPos.clear();
+    for(auto ele : controls)
+    {
+        dxdyPos.append(ele->pos() - controlGpBox->pos());
+    }
+}
+
+void PanelView::initShortCut()
+{
+    QAction* act = m_Menu1.addAction("Add to ControlBox");
+    connect(act, &QAction::triggered, [=](){
+        ControlGroupBox* gb = new ControlGroupBox(this);
+        QList<QPoint> panelLoc;
+        gb->addControlToGroupBox(selectedFrames);
+        gb->resize(dragRect.size());
+        initConnect(gb);
+        int minZValue{0};
+        for(auto &moduleItem:this->getAllModule())
+        {
+            auto curItemZValue{moduleItem->zValue()};
+            if(curItemZValue<minZValue)
+            {
+                minZValue=curItemZValue;
+            }
+        }
+        gb->setZValue(minZValue - 1);
+        gb->lower();
+        gb->move(dragRect.topLeft());
+        for(auto frame : selectedFrames)
+        {
+            dynamic_cast<PanelWidgetBase*>(frame)->setBelongingGb(gb);
+            panelLoc.append(frame->pos() - gb->pos());
+        }
+        gb->setControlPanelLoc(panelLoc);
+        gb->show();
+        isSelecting = false;
+        selectedFrames.clear();
+        hasSelection = false;
+        dragRect = QRect();
+        update();
+    });
+
+    p_ActCopy = m_Menu1.addAction("Copy");
+    p_ActCopy->setShortcut(Qt::CTRL + Qt::Key_C);
+    addAction(p_ActCopy);
+    connect(p_ActCopy, &QAction::triggered, [=](){
+        m_LastCopyControls.clear();
+        m_LastCopyControlsdPos.clear();
+        if(selectedFrames.isEmpty())
+        {
+            if(p_LastClickControl != nullptr)
+            {
+                m_LastCopyControls.append(p_LastClickControl);
+            }
+        }
+        else
+        {
+            for(auto ele : selectedFrames)
+            {
+                if(dynamic_cast<PanelWidgetBase*>(ele)->getItemType() == ItemType::ControlGroupBox)
+                {
+                    m_LastCopyControlsdPos.clear();
+                    m_LastCopyControls.clear();
+                    m_LastCopyControls.append(dynamic_cast<PanelWidgetBase*>(ele));
+                    break;
+                }
+                if(m_LastCopyControls.isEmpty())
+                {
+                    m_LastCopyControlsdPos.append(QPoint(0, 0));
+                }
+                else
+                {
+                    m_LastCopyControlsdPos.append(ele->pos() - m_LastCopyControls.back()->pos());
+                }
+                m_LastCopyControls.append(dynamic_cast<PanelWidgetBase*>(ele));
+            }
+        }
+        isSelecting = false;
+        selectedFrames.clear();
+        hasSelection = false;
+        dragRect = QRect();
+        update();
+    });
+    p_ActPaste = m_Menu2.addAction("Paste");
+    p_ActPaste->setShortcut(Qt::CTRL + Qt::Key_V);
+    addAction(p_ActPaste);
+    connect(p_ActPaste, &QAction::triggered, this, [=](){
+        if(m_LastCopyControls.size() == 0)
+        {
+            m_LastCopyControlsdPos.clear();
+            return;
+        }
+        QList<PanelWidgetBase*> tmpCopyControls = m_LastCopyControls;
+        m_LastCopyControls.clear();
+        for(auto ele : tmpCopyControls)
+        {
+            ItemType type = ele->getItemType();
+            PanelWidgetBase* control = addModuleToScene(int(type));
+            convertControlType(control, type);
+            control->copyControl(ele);
+            control->move(ele->pos() + QPoint(20, 20));
+            m_LastCopyControls.append(control);
+            control->show();
+            if(ele->getItemType() == ItemType::ControlGroupBox)
+            {
+                setControlLayBottom(ele);
+                QList<PanelWidgetBase*> panelList;
+                QList<QPoint> dxdyPos;
+                QList<QFrame*> frameList;
+                QList<QPoint> panelLoc;
+                dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
+                dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
+                getControlGroupBoxdxdy(ele, panelList, dxdyPos);
+                int index = 0;
+                for(auto panel : panelList)
+                {
+                    ItemType type = panel->getItemType();
+                    PanelWidgetBase* childControl = addModuleToScene(int(type));
+                    childControl->setBelongingGb(control);
+                    frameList.append(dynamic_cast<QFrame*>(childControl));
+                    convertControlType(childControl, type);
+                    childControl->copyControl(panel);
+                    childControl->move(control->pos() + dxdyPos[index++]);
+                    childControl->show();
+                }
+                dynamic_cast<ControlGroupBox*>(control)->setControlPanelList(frameList);
+                dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
+            }
+        }
+    });
+}
+
+void PanelView::convertControlType(PanelWidgetBase *control, ItemType type)
+{
+    switch(type)
+    {
+    case ItemType::AnalogGauge:
+    {
+        control = dynamic_cast<AnalogGauge*>(control);
+        break;
+    }
+    case ItemType::TrackBar:
+    {
+        control = dynamic_cast<TrackBar*>(control);
+        break;
+    }
+    case ItemType::RadioButton:
+    {
+        control = dynamic_cast<RadioButton*>(control);
+        break;
+    }
+    case ItemType::CheckBox:
+    {
+        control = dynamic_cast<CheckBox*>(control);
+        break;
+    }
+    case ItemType::SpinBox:
+    {
+        control = dynamic_cast<DoubleSpinBox*>(control);
+        break;
+    }
+    case ItemType::Button:
+    {
+        control = dynamic_cast<Button*>(control);
+        break;
+    }
+    case ItemType::GroupBox:
+    {
+        control = dynamic_cast<GroupBox*>(control);
+        break;
+    }
+    case ItemType::ComboBox:
+    {
+        control = dynamic_cast<ComboBox*>(control);
+        break;
+    }
+    case ItemType::Thermometer:
+    {
+        control = dynamic_cast<Thermometer*>(control);
+        break;
+    }
+    case ItemType::ImageItem:
+    {
+        control = dynamic_cast<ImageItem*>(control);
+        break;
+    }
+    case ItemType::TextEditor:
+    {
+        control = dynamic_cast<TextEditor*>(control);
+        break;
+    }
+    case ItemType::Clock:
+    {
+        control = dynamic_cast<Clock*>(control);
+        break;
+    }
+    case ItemType::LCD:
+    {
+        control = dynamic_cast<Lcd*>(control);
+        break;
+    }
+    case ItemType::Picture:
+    {
+        control = dynamic_cast<Picture*>(control);
+        break;
+    }
+    case ItemType::LED:
+    {
+        control = dynamic_cast<LEDButton*>(control);
+    }
+    case ItemType::ProgressBar:
+    {
+        control = dynamic_cast<ProgressBar*>(control);
+        break;
+    }
+    case ItemType::ControlGroupBox:
+    {
+        control = dynamic_cast<ControlGroupBox*>(control);
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+void PanelView::setControlLayBottom(PanelWidgetBase *control)
+{
+    int minZValue{0};
+    for(auto &moduleItem:this->getAllModule())
+    {
+        auto curItemZValue{moduleItem->zValue()};
+        if(curItemZValue<minZValue)
+        {
+            minZValue=curItemZValue;
+        }
+    }
+    control->setZValue(minZValue - 1);
+    control->lower();
+}
+
+void PanelView::addNewControlGroupBox()
+{
+    ControlGroupBox* gb = new ControlGroupBox(this);
+    gb->addControlToGroupBox(selectedFrames);
+    gb->resize(dragRect.size());
+    initConnect(gb);
+    int minZValue{0};
+    for(auto &moduleItem:this->getAllModule())
+    {
+        auto curItemZValue{moduleItem->zValue()};
+        if(curItemZValue<minZValue)
+        {
+            minZValue=curItemZValue;
+        }
+    }
+    gb->setZValue(minZValue - 1);
+    gb->lower();
+    gb->move(dragRect.topLeft());
+    gb->show();
+    isSelecting = false;
+    selectedFrames.clear();
+    hasSelection = false;
+    update();
+}
+
+void PanelView::copyControls()
+{
+    m_LastCopyControls.clear();
+    for(auto ele : selectedFrames)
+    {
+        m_LastCopyControls.append(dynamic_cast<PanelWidgetBase*>(ele));
+    }
+}
+
+void PanelView::addCopyControls(PanelWidgetBase *control)
+{
+    m_LastCopyControls.clear();
+    m_LastCopyControls.append(control);
+}
+
+void PanelView::setLastClickControl(PanelWidgetBase *control)
+{
+    p_LastClickControl = control;
+}
+
 

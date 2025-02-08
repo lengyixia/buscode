@@ -2,12 +2,12 @@
 *.slo
 *.lo
 *.o
-#*.a
+*.a
 *.la
 *.lai
 *.so
 *.so.*
-#*.dll
+*.dll
 *.dylib
 *.pyc
 
@@ -34,7 +34,7 @@ __pycache*
 # QtCtreator Qml
 *.qmlproject.user
 *.qmlproject.user.*
-
+WizbusCsSDK.csproj
 # CMake
 /build
 CMakeCache.txt
@@ -46,6 +46,9 @@ Makefile
 dll
 .vscode
 __pycache__
+bin
+obj
+Properties
 
 
 cmake_install.cmake

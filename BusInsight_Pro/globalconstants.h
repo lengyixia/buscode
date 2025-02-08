@@ -5,7 +5,7 @@
 /// @brief:
 namespace Constants {
 
-extern const char CONFIG_FILENAME[];
+extern QString CONFIG_FILENAME;
 extern const char CONFIG_LICENSEFILENAME[];
 extern const char CONFIG_FILESUBDIR[];
 extern const char STR_CANFORMAT_STD[];

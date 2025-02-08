@@ -3,7 +3,7 @@
 /// @brief:
 namespace Constants {
 
-const char CONFIG_FILENAME[]          = "config_bi.ini";
+QString CONFIG_FILENAME               = "BusInsight_Pro_ini.ini";
 const char CONFIG_LICENSEFILENAME[]   = "license.lic";
 const char CONFIG_FILESUBDIR[]        = "log";
 const char STR_CANFORMAT_STD[]        = "CAN STD";

@@ -107,6 +107,15 @@ void Picture::saveCfg(PAttriArray &attri)
 
     AppSingleton<ProjectObject>::instance().addPanelPicturePath(pictmap[m_picturename]);
 }
+
+void Picture::copyControl(PanelWidgetBase *control)
+{
+    this->setText(dynamic_cast<Picture*>(control)->getText());
+    this->setTextColor(dynamic_cast<Picture*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Picture*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Picture*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
 Picture::~Picture()
 {
     delete ui;

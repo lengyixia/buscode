@@ -150,8 +150,8 @@ class LEDButton;
 class LEDButton : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(int ShapeStyle WRITE gettLightShape WRITE setLightShape)
-    Q_PROPERTY(int BorderShape WRITE getBorderShape WRITE setBorderShape)
+    Q_PROPERTY(int ShapeStyle READ gettLightShape WRITE setLightShape)
+    Q_PROPERTY(int BorderShape READ getBorderShape WRITE setBorderShape)
     Q_PROPERTY(QColor LEDColor READ getLedColor WRITE setEDColor)
 
 public:
@@ -165,15 +165,18 @@ public:
     {
         return ShapeStyle;
     }
-
+    int getBorderShape() const;
     void setvalue(const SigValueInfo&sigvalue) override;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+    void saveCustomComponentPara(const QString &customComponentName) override;
+    void loadCustomComponentPara(const QString &customComponentName) override;
 
     QColor getLedColor() const
     {
         return m_LEDColor;
     }
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 public slots:
     void setLightShape(int Style);

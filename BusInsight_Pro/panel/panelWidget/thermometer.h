@@ -9,8 +9,8 @@ class Thermometer;
 class Thermometer : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(int MinValue WRITE setminValue)
-    Q_PROPERTY(int MaxValue WRITE setmaxValue)
+    Q_PROPERTY(int MinValue WRITE setminValue READ getminValue)
+    Q_PROPERTY(int MaxValue WRITE setmaxValue READ getmaxValue)
 
 
 
@@ -21,6 +21,10 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
+    virtual void copyControl(PanelWidgetBase* control) override;
+    int getminValue()const;
+    int getmaxValue()const;
+
 
 private slots:
     void initForm();

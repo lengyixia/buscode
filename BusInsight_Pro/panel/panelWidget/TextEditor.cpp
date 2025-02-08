@@ -1,6 +1,8 @@
 #include "TextEditor.h"
 #include "ui_TextEditor.h"
 #include"lasaLog.h"
+#include"globalconstants.h"
+
 int TextEditor::sm_widgetCount=-1;
 TextEditor::TextEditor(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -68,6 +70,60 @@ void TextEditor::saveCfg(PAttriArray &attri)
     attri->setAttribute("textFontFamily",ui->textEdit->font().family());
 }
 
+void TextEditor::copyControl(PanelWidgetBase *control)
+{
+    this->setWordWrap(dynamic_cast<TextEditor*>(control)->getWordWrap());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<TextEditor*>(control)->getText());
+    this->setTextColor(dynamic_cast<TextEditor*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<TextEditor*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<TextEditor*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
+QFont TextEditor::getTextFont() const
+{
+    return m_textFont;
+}
+
+void TextEditor::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("displayMode",m_displayMode);
+    settings.setValue("textFontPointSize",ui->textEdit->font().pointSize());
+    settings.setValue("textFontBold",ui->textEdit->font().bold());
+    settings.setValue("textFontFamily",ui->textEdit->font().family());
+    settings.endGroup();
+}
+
+void TextEditor::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    setWordWrap(settings.value("displayMode").toBool());
+    auto font=ui->textEdit->font();
+    font.setPointSize(settings.value("textFontPointSize").toInt());
+    font.setBold(settings.value("textFontBold").toBool());
+    font.setFamily(settings.value("textFontFamily").toString());
+    ui->textEdit->setFont(font);
+    settings.endGroup();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+}
+
 void TextEditor::setWordWrap(const bool displayMode)
 {
     if(displayMode)
@@ -79,7 +135,6 @@ void TextEditor::setWordWrap(const bool displayMode)
         ui->textEdit->setLineWrapMode(QTextEdit::NoWrap);
     }
     m_displayMode = displayMode;
-    //qDebug()<<"displayMode:"<<displayMode;
 }
 
 void TextEditor::setAddMode(const bool addMode)
@@ -88,40 +143,23 @@ void TextEditor::setAddMode(const bool addMode)
 
 }
 
-//void TextEditor::setBackgroundColor(const QColor &backgroundColor)
-//{
-//    m_backgroundColor = backgroundColor;
-//    //ui->label->setStyleSheet("#"+getModuleName()+"{background-color:"+color2rgb(backgroundColor)+";}");
-//}
-
 void TextEditor::setContentTextFont(QFont textFont)
 {
     ui->textEdit->setFont(textFont);
     m_textFont = textFont;
-    sabug<<m_textFont;
 }
 
 void TextEditor::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    // editor->editColor(tr("Background Color"),m_backgroundColor);
-    editor->editBool("WordWrap",tr("Word Wrap"),true,tr("Line Wrap"),tr("No Wrap"));
+    editor->editBool("WordWrap",tr("Word Wrap"),m_displayMode,tr("Line Wrap"),tr("No Wrap"));
     editor->editFont("ContentTextFont",tr("Content Text Font"),ui->textEdit->font());
-    // editor->editBool(tr("Add Mode"),true,tr("Append"),tr("Truncate"));
 }
 
 void TextEditor::customInstallFilter(bool install)
 {
     Q_UNUSED(install);
-    //    if(install)
-    //    {
-    //        ui->textEdit->installEventFilter(this);
-    //    }
-    //    else
-    //    {
-    //        ui->textEdit->removeEventFilter(this);
-    //    }
 }
 
 void TextEditor::decreaseModuleCount(const int &subtrahend)

@@ -34,7 +34,8 @@ __pycache*
 # QtCtreator Qml
 *.qmlproject.user
 *.qmlproject.user.*
-
+WizbusCsSDK.csproj
+WizbusCsSDK.csproj.user
 # CMake
 /build
 CMakeCache.txt

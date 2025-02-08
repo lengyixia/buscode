@@ -17,11 +17,7 @@ Lcd::Lcd(QWidget *parent) :
     auto name=tr("LCD")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-
-//    setModuleType(ItemType::LCD,signalType::signalAll);
-
     setModuleType(ItemType::LCD,signalType::signalAll,component::Display);
-    //ui->groupBox->setTitle(getText());
 
     ui->lcdNumber->setDigitCount(9);
     ui->label->setCursor(Qt::ArrowCursor);
@@ -53,6 +49,21 @@ Lcd::~Lcd()
 {
     sabug<<"~Lcd()";
     delete ui;
+}
+
+void Lcd::copyControl(PanelWidgetBase *control)
+{
+    this->setDecimal(dynamic_cast<Lcd*>(control)->getDecimal());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<Lcd*>(control)->getText());
+    this->setTextColor(dynamic_cast<Lcd*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Lcd*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Lcd*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
 }
 
 

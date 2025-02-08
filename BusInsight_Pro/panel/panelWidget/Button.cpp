@@ -40,6 +40,7 @@ void Button::setTextColor(const QColor &color)
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
+    sabug<<backgroundColor;
     PanelWidgetBase::setBackgroundColor(backgroundColor);
     ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor)));
 }
@@ -48,6 +49,14 @@ void Button::setTextFont(const QFont &font)
 {
     ui->pushButton->setFont(font);
     PanelWidgetBase::setTextFont(font);
+//    auto palette=ui->pushButton->palette();
+//    palette.setColor(QPalette::ButtonText,color);
+    //    ui->pushButton->setPalette(palette);
+}
+
+QFont Button::getFont()
+{
+    return ui->pushButton->font();
 }
 
 void Button::loadCfg(const PAttriArray &attri)
@@ -73,7 +82,6 @@ void Button::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("pressedValue",m_pressedValue);
     attri->setAttribute("releasedValue",m_releasedValue);
-    attri->setAttribute("backgroundColor",m_buttonBackgroundColor.rgb());
     attri->setAttribute("buttonFontPointSize",ui->pushButton->font().pointSize());
     attri->setAttribute("buttonFontBold",ui->pushButton->font().bold());
     attri->setAttribute("buttonFontFamily",ui->pushButton->font().family());
@@ -82,6 +90,29 @@ void Button::saveCfg(PAttriArray &attri)
 void Button::setRunningMode(bool mode)
 {
     m_isRunningMode=mode;
+}
+
+void Button::setFont(const QFont &font)
+{
+    ui->pushButton->setFont(font);
+}
+
+void Button::copyControl(PanelWidgetBase *control)
+{
+    this->setPressedValue(dynamic_cast<Button*>(control)->getPressedValue());
+    this->setReleasedValue(dynamic_cast<Button*>(control)->getReleasedValue());
+    this->setText(dynamic_cast<Button*>(control)->getText());
+    this->setTextColor(dynamic_cast<Button*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Button*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Button*>(control)->getBackgroundColor());
+
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    PanelWidgetBase::copyControl(control);
+
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)

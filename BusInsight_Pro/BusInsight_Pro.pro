@@ -87,6 +87,7 @@ FORMS += \
     panel/panelWidget/TrackBar.ui \
     panel/panelWidget/checkbox.ui \
     panel/panelWidget/clock.ui \
+    panel/panelWidget/controlgroupbox.ui \
     panel/panelWidget/doublespinbox.ui \
     panel/panelWidget/groupbox.ui \
     panel/panelWidget/imageitem.ui \
@@ -257,6 +258,7 @@ HEADERS += \
     panel/panelWidget/TrackBarSliderTip.h \
     panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
+    panel/panelWidget/controlgroupbox.h \
     panel/panelWidget/doublespinbox.h \
     panel/panelWidget/groupbox.h \
     panel/panelWidget/imageitem.h \
@@ -471,6 +473,7 @@ SOURCES += \
     panel/panelWidget/TrackBarSliderTip.cpp \
     panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
+    panel/panelWidget/controlgroupbox.cpp \
     panel/panelWidget/doublespinbox.cpp \
     panel/panelWidget/groupbox.cpp \
     panel/panelWidget/imageitem.cpp \

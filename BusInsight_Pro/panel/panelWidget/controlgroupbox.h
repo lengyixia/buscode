@@ -1,0 +1,60 @@
+#ifndef CONTROLGROUPBOX_H
+#define CONTROLGROUPBOX_H
+
+#include "PanelWidgetBase.h"
+
+#include <QWidget>
+#include <QGridLayout>
+#include <QList>
+
+namespace Ui {
+class ControlGroupBox;
+}
+
+class ControlGroupBox : public PanelWidgetBase
+{
+    Q_OBJECT
+    Q_PROPERTY(QColor InnerBackgroundColor READ getBackGroundColor WRITE setBackGroundColor)
+
+public:
+    explicit ControlGroupBox(QWidget *parent = nullptr);
+    ~ControlGroupBox();
+
+    QColor getTextColor() const;
+    QColor getBackGroundColor() const;
+    void setCenterWidgetSize(const QSize& sz);
+    void loadCfg(const PAttriArray &attri) override;
+    void saveCfg(PAttriArray &attri) override;
+    void getPanelList(QList<PanelWidgetBase*>& list);
+    void getPanelLoc(QList<QPoint>& list);
+    void setControlPanelList(QList<QFrame*> panelList);
+    void setControlPanelLoc(QList<QPoint> locList);
+    virtual void copyControl(PanelWidgetBase* control) override;
+    void initControlGroupBox();
+
+public slots:
+    void setText(const QString &text) override;
+    void setTextColor(const QColor &color) override;
+    void setTextFont(const QFont& textFont) override;
+    void setBackGroundColor(const QColor& bkgColor);
+
+
+
+private:
+    void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+private:
+    Ui::ControlGroupBox *ui;
+
+    // 放置控件的区域
+    // 默认为垂直布局
+    // GroupBox编号
+    static int m_GroupBoxNumber;
+    QFont m_TitleFont;
+    QColor m_BkgColor{218,218,218};
+    // 默认GroupBox3列
+    int m_Column = 3;
+
+
+};
+
+#endif // CONTROLGROUPBOX_H

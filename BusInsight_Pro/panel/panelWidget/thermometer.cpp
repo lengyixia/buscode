@@ -52,6 +52,32 @@ void Thermometer::setTextFont(const QFont &font)
     PanelWidgetBase::setTextFont(font);
 }
 
+void Thermometer::copyControl(PanelWidgetBase *control)
+{
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setminValue(dynamic_cast<Thermometer*>(control)->getminValue());
+    this->setmaxValue(dynamic_cast<Thermometer*>(control)->getmaxValue());
+    this->setText(dynamic_cast<Thermometer*>(control)->getText());
+    this->setTextColor(dynamic_cast<Thermometer*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Thermometer*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Thermometer*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
+int Thermometer::getminValue() const
+{
+    return ui->widget->getMinValue();
+}
+
+int Thermometer::getmaxValue() const
+{
+    return ui->widget->getMaxValue();
+}
+
 void Thermometer::initForm()
 {
     ui->widget->setTickPosition(RulerTemp::TickPosition_Right);
@@ -83,7 +109,6 @@ void Thermometer::setmaxValue(const int maxValue)
 void Thermometer::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Module Setting"));
     if(!m_sig.m_sigName.isEmpty())
     {
         editor->editInt("MinValue",tr("Min Value"),ui->widget->getMinValue(),1);

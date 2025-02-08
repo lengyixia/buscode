@@ -4,6 +4,8 @@
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
 #include "PanelView.h"
+#include"appinputdialog.h"
+#include"globalconstants.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
@@ -11,21 +13,20 @@
 #include<QScreen>
 #include<QApplication>
 #include<QDesktopWidget>
+#include<QtMath>
+#include<QRegularExpression>
 
 
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
+    this->p_BelongPanelView = dynamic_cast<PanelView*>(parent);
     setMouseTracking(true);
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
     m_textFont=this->font();
 
-    QTimer::singleShot(5,this,[&](){
-        setFrameWidth(m_leaveBorderWidth);
-        //QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(m_enterBorderWidth)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:rgb(218, 218, 218);}");
-    });
-
+    QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);});
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -56,7 +57,7 @@ void PanelWidgetBase::setModuleType(ItemType type,signalType sigType,component c
 }
 
 void PanelWidgetBase::enterEvent(QEvent *event)
-{ 
+{
     setFrameWidth(m_enterBorderWidth);
     if(!m_isFilterInstalled)
     {
@@ -124,16 +125,29 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             this->deleteLater();
         }
     });
+    if(this->getItemType() == ItemType::ControlGroupBox)
+    {
+        QAction *act = menu.addAction("Delete All");
+        connect(act, &QAction::triggered, [=](){
+            for(auto panel : this->m_PanelList)
+            {
+                emit sigRemoveItem(dynamic_cast<PanelWidgetBase*>(panel));
+                panel->deleteLater();
+            }
+            emit sigRemoveItem(this);
+            this->deleteLater();
+        });
+    }
     /// @date: 2024.07.25 change by mahg
     /// @brief:mahg添加多个组件重叠时选择组件
-    PanelView* view=qobject_cast<PanelView*>(parent());
+    // PanelView* view=qobject_cast<PanelView*>(parent());
     QPoint globalPoint = QCursor::pos();
-    auto list=view->getModuleUnderCursor(globalPoint);
+    auto list=this->p_BelongPanelView->getModuleUnderCursor(globalPoint);
     if(!list.isEmpty())
         menu.addSeparator();
     int maxZValue{m_zValue};
     int minZValue{0};
-    for(auto &moduleItem:view->getAllModule())
+    for(auto &moduleItem:this->p_BelongPanelView->getAllModule())
     {
         auto curItemZValue{moduleItem->zValue()};
         if(curItemZValue>maxZValue)
@@ -175,6 +189,42 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         });
     }
     //=========================
+    QAction* act = new QAction("Copy");
+    menu.addAction(act);
+    connect(act, &QAction::triggered, [=](){
+        p_BelongPanelView->addCopyControls(this);
+    });
+    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Save To Custom"),[&]()
+    {
+        QString name;
+        bool isTheNameExist{false};
+        do{
+            isTheNameExist=false;
+            bool ok{false};
+            name = AppInputDialog::getText(this,
+                                           tr("Custom Component Name"),
+                                           tr("Please enter a name of the component."),
+                                           tr("Component%1").arg(PanelWindow::sm_componentNameList.length()),
+                                           &ok);
+            if(!ok)
+            {
+                return;
+            }
+
+            if(PanelWindow::sm_componentNameList.contains(name))
+            {
+                isTheNameExist=true;
+                QMessageBox::information(this,tr("Information"),tr("There are already a same name exists."));
+                break;
+            }
+            else
+            {
+                saveCustomComponentPara(name);
+                emit sigReloadCustomComponent();
+            }
+        }while (isTheNameExist);
+
+    });
     menu.exec(globalPoint);
 }
 
@@ -200,6 +250,58 @@ bool PanelWidgetBase::event(QEvent *event)
         }
     }
     return QFrame::event(event);
+}
+
+void PanelWidgetBase::addControlToGroupBox(const QList<QFrame*>& list)
+{
+    this->m_PanelList = list;
+}
+
+void PanelWidgetBase::copyControl(PanelWidgetBase *control)
+{
+    this->setWidth(control->getWidth());
+    this->setHeight(control->getHeight());
+//    this->setModuleName(control->getModuleName());
+    this->setEnterBorderWidth(control->m_enterBorderWidth);
+    this->setLeaveBorderWidth(control->m_leaveBorderWidth);
+}
+
+void PanelWidgetBase::extendPanelList(PanelWidgetBase *panel)
+{
+    this->m_PanelList.append(panel);
+    this->m_PanelLoc.append(panel->pos() - this->pos());
+}
+
+void PanelWidgetBase::deletePanelList(PanelWidgetBase *panel)
+{
+    for(int i = 0; i < m_PanelList.size(); i++)
+    {
+        if(m_PanelList[i] == panel)
+        {
+            m_PanelList.removeAt(i);
+            m_PanelLoc.removeAt(i);
+            return;
+        }
+    }
+}
+
+void PanelWidgetBase::getAllOverlappingControls(QList<PanelWidgetBase *>& overlappingControls)
+{
+    QPoint globalPoint = QCursor::pos();
+    overlappingControls = this->p_BelongPanelView->getModuleUnderCursor(globalPoint);
+}
+
+PanelWidgetBase *PanelWidgetBase::getBelongingGb()
+{
+//    PanelWidgetBase* tmpPanelWidgetBase = this->p_BelongingGb;
+//    this->p_BelongingGb = nullptr;
+//    return tmpPanelWidgetBase;
+    return this->p_BelongingGb;
+}
+
+void PanelWidgetBase::setBelongingGb(PanelWidgetBase *belongingGb)
+{
+    this->p_BelongingGb = belongingGb;
 }
 
 
@@ -372,6 +474,55 @@ bool PanelWidgetBase::zValueLessThan(const PanelWidgetBase *left, const PanelWid
     return left->zValue()<right->zValue();
 }
 
+void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWindow::sm_componentNameList.append(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.setValue("panelComponentList",PanelWindow::sm_componentNameList);
+    settings.beginGroup(customComponentName);
+    settings.setValue("width",this->width());
+    settings.setValue("height",height());
+    settings.setValue("text",m_text);
+    settings.setValue("textColor",m_textColor.rgb());
+    settings.setValue("backgroundColor",m_backgroundColor.rgb());
+    settings.setValue("itemType",(int)m_ItemType);
+    settings.setValue("enterBorderWidth",m_enterBorderWidth);
+    settings.setValue("leaveBorderWidth",m_leaveBorderWidth);
+    settings.setValue("textFontPointSize",m_textFont.pointSize());
+    settings.setValue("textFontBold",m_textFont.bold());
+    settings.setValue("textFontFamily",m_textFont.family());
+    settings.endGroup();
+}
+
+void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    setWidth(settings.value("width").toInt());
+    setHeight(settings.value("height").toInt());
+    m_textColor.setRgb(settings.value("textColor").toInt());
+    setTextColor(m_textColor);
+    m_backgroundColor.setRgb(settings.value("backgroundColor").toInt());
+    setBackgroundColor(m_backgroundColor);
+    m_textFont.setPointSize(settings.value("textFontPointSize").toInt());
+    m_textFont.setBold(settings.value("textFontBold").toBool());
+    m_textFont.setFamily(settings.value("textFontFamily").toString());
+    setTextFont(m_textFont);
+    setText(settings.value("text").toString());
+    setEnterBorderWidth(settings.value("enterBorderWidth").toInt());
+    setLeaveBorderWidth(settings.value("leaveBorderWidth").toInt());
+    settings.endGroup();
+    repaint();
+}
+
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
@@ -434,7 +585,6 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-
     QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
     setTextColor(m_textColor);
     update();
@@ -474,7 +624,6 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
 
     editor->move(editorPos);
 }
-
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
@@ -541,18 +690,69 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
+        if(this->getItemType() == ItemType::ControlGroupBox)
+        {
+            if(m_PanelList.size() != 0)
+            {
+                for(int i = 0; i < m_PanelList.size(); i++)
+                {
+                    m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
+                }
+            }
+        }
         move(mapToParent(pos)-lastPos);
+        this->show();
         //防止按钮移出父窗口
         if(this->mapToParent(this->rect().topLeft()).x() <= 0){
+            if(this->getItemType() == ItemType::ControlGroupBox)
+            {
+                if(m_PanelList.size() != 0)
+                {
+                    for(int i = 0; i < m_PanelList.size(); i++)
+                    {
+                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(0, this->pos().y()));
+                    }
+                }
+            }
             this->move(0, this->pos().y());
         }
         if(this->mapToParent(this->rect().bottomRight()).x() >= this->parentWidget()->rect().width()){
+            if(this->getItemType() == ItemType::ControlGroupBox)
+            {
+                if(m_PanelList.size() != 0)
+                {
+                    for(int i = 0; i < m_PanelList.size(); i++)
+                    {
+                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->parentWidget()->rect().width() - this->width(), this->pos().y()));
+                    }
+                }
+            }
             this->move(this->parentWidget()->rect().width() - this->width(), this->pos().y());
         }
         if(this->mapToParent(this->rect().topLeft()).y() <= 0){
+            if(this->getItemType() == ItemType::ControlGroupBox)
+            {
+                if(m_PanelList.size() != 0)
+                {
+                    for(int i = 0; i < m_PanelList.size(); i++)
+                    {
+                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->pos().x(), 0));
+                    }
+                }
+            }
             this->move(this->pos().x(), 0);
         }
         if(this->mapToParent(this->rect().bottomRight()).y() >= this->parentWidget()->rect().height()){
+            if(this->getItemType() == ItemType::ControlGroupBox)
+            {
+                if(m_PanelList.size() != 0)
+                {
+                    for(int i = 0; i < m_PanelList.size(); i++)
+                    {
+                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->pos().x(), this->parentWidget()->rect().height() - this->height()));
+                    }
+                }
+            }
             this->move(this->pos().x(), this->parentWidget()->rect().height() - this->height());
         }
     }
@@ -629,48 +829,22 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 {
                     continue;
                 }
-                //左上角对齐
-                auto x{module->x()};
-                auto y{module->y()};
-                int newX{this->x()};
-                int newY{this->y()};
-                if(qAbs(x-this->x())<6)
+                //中间对齐
+                auto x{module->x()+module->width()/2};
+                auto y{module->y()+module->height()/2};
+                auto newX{this->x()+this->width()/2};
+                auto newY{this->y()+this->height()/2};
+                if(qAbs(x-newX)<5)
                 {
                     newX=x;
-                    this->move(newX,newY);
-                    if(y>newY)
-                    {
-                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
-                    }
-                    else if(y<newY)
-                    {
-                        view->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+this->height()+15});
-                    }
-                    else if(y==newY)
-                    {
-                        int longesWidth=module->width()>this->width()?module->width():this->width();
-                        int longesHeight=module->height()>this->height()?module->height():this->height();
-                        view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
-                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
-                    }
+                    this->move(newX-this->width()/2,newY-this->height()/2);
+                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
                 }
-                if(qAbs(y-this->y())<6)
+                if(qAbs(y-newY)<5)
                 {
                     newY=y;
-                    this->move(newX,newY);
-                    if(x>newX)
-                    {
-                        view->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
-                    }
-                    else if(x<newX)
-                    {
-                        view->addAlignmentLine(QPoint{x-15,y},QPoint{newX+this->width()+15,newY});
-                    }
-                    else if(y==newY)
-                    {
-                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
-                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
-                    }
+                    this->move(newX-this->width()/2,newY-this->height()/2);
+                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
                 }
 
                 //右对齐
@@ -722,29 +896,55 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     }
                 }
 
-                //中间对齐
-                x=module->x()+module->width()/2;
-                y=module->y()+module->height()/2;
-                newX=this->x()+this->width()/2;
-                newY=this->y()+this->height()/2;
-                if(qAbs(x-newX)<5)
+                //左上角对齐
+                x=module->x();
+                y=module->y();
+                newX=this->x();
+                newY=this->y();
+                if(qAbs(x-this->x())<6)
                 {
                     newX=x;
-                    this->move(newX-this->width()/2,newY-this->height()/2);
-                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                    this->move(newX,newY);
+                    if(y>newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    }
+                    else if(y<newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+this->height()+15});
+                    }
+                    else if(y==newY)
+                    {
+                        int longesWidth=module->width()>this->width()?module->width():this->width();
+                        int longesHeight=module->height()>this->height()?module->height():this->height();
+                        view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    }
                 }
-                if(qAbs(y-newY)<5)
+                if(qAbs(y-this->y())<6)
                 {
                     newY=y;
-                    this->move(newX-this->width()/2,newY-this->height()/2);
-                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                    this->move(newX,newY);
+                    if(x>newX)
+                    {
+                        view->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                    }
+                    else if(x<newX)
+                    {
+                        view->addAlignmentLine(QPoint{x-15,y},QPoint{newX+this->width()+15,newY});
+                    }
+                    else if(y==newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
+                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                    }
                 }
             }
         }
     }
     parentWidget()->repaint();
     event->accept();
-    //QFrame::mouseMoveEvent(event);
+    QFrame::mouseMoveEvent(event);
 }
 
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
@@ -755,6 +955,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
     //raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
+        p_BelongPanelView->setLastClickControl(this);
         //记住当前控件坐标和宽高以及鼠标按下的坐标
         rectX = this->x();
         rectY = this->y();
@@ -778,6 +979,14 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
         else
         {
             m_isMousePress = true;
+            if(this->getItemType() == ItemType::ControlGroupBox)
+            {
+                m_PanelLoc.clear();
+                for(auto panel:this->m_PanelList)
+                {
+                    m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+                }
+            }
         }
     }
 
@@ -792,11 +1001,86 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
-
+        if(this->getItemType() == ItemType::ControlGroupBox)
+        {
+            m_PanelLoc.clear();
+            getFollowersInsideGroupBox();
+            if(this->m_PanelList.size() == 0)
+            {
+                return;
+            }
+            for(auto panel:this->m_PanelList)
+            {
+                m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+            }
+            int minZValue{0};
+            for(auto &moduleItem:this->m_PanelList)
+            {
+                auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
+                if(curItemZValue<minZValue)
+                {
+                    minZValue=curItemZValue;
+                }
+            }
+            this->setZValue(minZValue - 1);
+            this->lower();
+        }
+        else
+        {
+            QList<PanelWidgetBase*> panelList;
+            getAllOverlappingControls(panelList);
+            for(auto panel : panelList)
+            {
+                if(panel->getItemType() == ItemType::ControlGroupBox)
+                {
+                    if(this->getBelongingGb() != nullptr)
+                    {
+                        this->getBelongingGb()->deletePanelList(this);
+                    }
+                    this->setBelongingGb(panel);
+                    panel->extendPanelList(this);
+                    int minZValue{0};
+                    for(auto &moduleItem:panel->m_PanelList)
+                    {
+                        auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
+                        if(curItemZValue<minZValue)
+                        {
+                            minZValue=curItemZValue;
+                        }
+                    }
+                    panel->setZValue(minZValue - 1);
+                    panel->lower();
+                    return;
+                }
+            }
+            if(this->getBelongingGb() != nullptr)
+            {
+                this->getBelongingGb()->deletePanelList(this);
+            }
+            this->setBelongingGb(nullptr);
+        }
     }
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     view->clearAlignmentLine();
     QFrame::mouseReleaseEvent(event);
+}
+
+void PanelWidgetBase::getFollowersInsideGroupBox()
+{
+    this->m_PanelList.clear();
+    QRect mainRect = this->geometry();
+    for(auto panel:p_BelongPanelView->getModuleList())
+    {
+        QRect followerRect = panel->geometry();
+        if(mainRect.contains(followerRect) && panel->getItemType() != ItemType::ControlGroupBox && ((panel->getBelongingGb() == dynamic_cast<PanelWidgetBase*>(this)) || (panel->getBelongingGb() == nullptr)))
+        {
+            if(panel->getBelongingGb() == nullptr)
+            {
+                panel->setBelongingGb(this);
+            }
+            this->m_PanelList.append(panel);
+        }
+    }
 }
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -822,7 +1106,8 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         if(m_ItemType!= ItemType::TextEditor
                 &&m_ItemType!= ItemType::Picture
                 &&m_ItemType!= ItemType::MediaPlayer
-                &&m_ItemType!= ItemType::Clock)
+                &&m_ItemType!= ItemType::Clock
+                &&m_ItemType!= ItemType::ControlGroupBox)
         {
             editor->insertSplitLine(tr("Signal Setting"));
             editor->editStrByChoose("Signal",tr("Signal"),m_sig.m_sigName,true,false);

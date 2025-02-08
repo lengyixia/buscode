@@ -3,6 +3,7 @@
 #include "ui_TrackBar.h"
 #include "TrackBarFlatUI.h"
 #include"lasaLog.h"
+#include"globalconstants.h"
 #include<QSizePolicy>
 
 int TrackBar::sm_widgetCount=-1;
@@ -93,6 +94,11 @@ void TrackBar::setOrientation(int orientation)
     }
 }
 
+int TrackBar::getOrientation() const
+{
+    return m_orientation;
+}
+
 void TrackBar::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
@@ -118,6 +124,44 @@ void TrackBar::saveCfg(PAttriArray &attri)
     attri->setAttribute("curValue",ui->horizontalSlider1->value());
 }
 
+void TrackBar::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("orientation",m_orientation);
+    settings.setValue("curValue",ui->horizontalSlider1->value());
+    settings.endGroup();
+}
+
+void TrackBar::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    auto orientation{settings.value("orientation",1).toInt()};
+    if(orientation==2)
+    {
+        ui->horizontalSlider1->setOrientation(Qt::Vertical);
+        ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Left);
+        ui->horizontalSlider1->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Expanding);
+        ui->verticalLayout_2->setStretch(0,1);
+        ui->verticalLayout_2->setStretch(1,0);
+        m_orientation=orientation;
+    }
+    ui->horizontalSlider1->setValue(settings.value("curValue").toInt());
+    settings.endGroup();
+    repaint();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+}
+
 void TrackBar::displayRealValue(double trueValue)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
@@ -134,6 +178,21 @@ void TrackBar::displayRealValue(double trueValue)
     ui->horizontalSlider1->setCurValue(phyvalue);
     ui->horizontalSlider1->blockSignals(false);
 
+}
+
+void TrackBar::copyControl(PanelWidgetBase *control)
+{
+    this->setOrientation(dynamic_cast<TrackBar*>(control)->getOrientation());
+    this->m_sig = dynamic_cast<TrackBar*>(control)->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<TrackBar*>(control)->getText());
+    this->setTextColor(dynamic_cast<TrackBar*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<TrackBar*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<TrackBar*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
 }
 
 void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)

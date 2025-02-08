@@ -120,6 +120,23 @@ void DoubleSpinBox::displayRealValue(double trueValue)
     m_currentValue = phyvalue;
 }
 
+void DoubleSpinBox::copyControl(PanelWidgetBase *control)
+{
+    this->setSingleStep(dynamic_cast<DoubleSpinBox*>(control)->getSingleStep());
+    this->setMaximumValue(dynamic_cast<DoubleSpinBox*>(control)->getMaximumValue());
+    this->setMininumValue(dynamic_cast<DoubleSpinBox*>(control)->getMininumValue());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<DoubleSpinBox*>(control)->getText());
+    this->setTextColor(dynamic_cast<DoubleSpinBox*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<DoubleSpinBox*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<DoubleSpinBox*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
 void DoubleSpinBox::setSingleStep(double SingleStep)
 {
     m_SingleStep = SingleStep;

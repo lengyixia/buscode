@@ -19,8 +19,8 @@ ImageItem::ImageItem(QWidget *parent) :
 
 void ImageItem::setText(const QString &text)
 {
-    ui->label->setText(text);
     PanelWidgetBase::setText(text);
+    ui->label->setText(text);
 }
 
 void ImageItem::setTextColor(const QColor &color)
@@ -47,46 +47,48 @@ void ImageItem::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_number=attri->getAttriValue("number").toInt();
     auto children=attri->getChildren();
+    if(children.isEmpty())
+    {
+        return;
+    }
     QString projectPath=ProjectManager::instance()->getLoadPath();
     QFileInfo info(projectPath);
     QDir loadDir=info.absoluteDir();
     QPixmap pixmap;
-            foreach(auto child,children)
-            {
+    foreach(auto child,children)
+    {
 
-                QString name=child.second->getName();
-                QString path=child.second->getAttriValue("path").toString();
-                QString filepath=loadDir.absoluteFilePath(path);
-                    qDebug()<<"path11111::"<<filepath;
-                if (!QFile::exists(filepath))
-                {
-                        // 如果图片不存在，尝试在项目路径的 images 文件夹下查找
-                        // 获取项目路径并去除 .xml 文件名
-                        QString projectPath = AppSingleton<ProjectObject>::instance().getProjectPath();
-                        QFileInfo projectFileInfo(projectPath);
+        QString name=child.second->getName();
+        QString path=child.second->getAttriValue("path").toString();
+        QString filepath=loadDir.absoluteFilePath(path);
+        if (!QFile::exists(filepath))
+        {
+            // 如果图片不存在，尝试在项目路径的 images 文件夹下查找
+            // 获取项目路径并去除 .xml 文件名
+            QString projectPath = AppSingleton<ProjectObject>::instance().getProjectPath();
+            QFileInfo projectFileInfo(projectPath);
 
-                        // 去除文件名，保留目录路径
-                        QString projectDir = projectFileInfo.absolutePath();
-                        QString imagesPath = projectDir + "/images/" + QFileInfo(filepath).fileName();
+            // 去除文件名，保留目录路径
+            QString projectDir = projectFileInfo.absolutePath();
+            QString imagesPath = projectDir + "/images/" + QFileInfo(filepath).fileName();
 
-                        if (QFile::exists(imagesPath)) {
-                            pixmap.load(imagesPath);
-                            filepath = imagesPath;  // 更新 path 为找到的图片路径
-                        } else {
-                            qWarning() << "Image file not found:" << path << "and in images folder:" << imagesPath;
-                        }
-                    }
-                ComboMap.insert(name,filepath);
-                QFileInfo fileInfo(filepath);
-                QString fileName = fileInfo.fileName();
-                PictureMap.insert(name,fileName);
-                int startIndex = name.indexOf('[');
-                int endIndex = name.indexOf(']');
-                QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
-                int number = numberStr.toInt();
-                PathMap.insert(number,filepath);
+            if (QFile::exists(imagesPath)) {
+                pixmap.load(imagesPath);
+                filepath = imagesPath;  // 更新 path 为找到的图片路径
+            } else {
+                qWarning() << "Image file not found:" << path << "and in images folder:" << imagesPath;
             }
-            sabug<<"ComboMap:"<<ComboMap;
+        }
+        ComboMap.insert(name,filepath);
+        QFileInfo fileInfo(filepath);
+        QString fileName = fileInfo.fileName();
+        PictureMap.insert(name,fileName);
+        int startIndex = name.indexOf('[');
+        int endIndex = name.indexOf(']');
+        QString numberStr = name.mid(startIndex + 1, endIndex - startIndex - 1);
+        int number = numberStr.toInt();
+        PathMap.insert(number,filepath);
+    }
     QPixmap qixmap(PathMap[m_number]);
     ui->label->setPixmap(qixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
@@ -137,6 +139,15 @@ void ImageItem::setMap(QString name, const QString &path)
 
 }
 
+void ImageItem::copyControl(PanelWidgetBase *control)
+{
+    this->setText(dynamic_cast<ImageItem*>(control)->getText());
+    this->setTextColor(dynamic_cast<ImageItem*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<ImageItem*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<ImageItem*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
 
 
 void ImageItem::imageshow(const int &value)
@@ -152,8 +163,7 @@ void ImageItem::addPropToEditor(PanelPropertyEditorDialog *editor)
     {
         QPixmap pixmap(PathMap[m_number]);
         ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
-     }
-    editor->insertSplitLine(tr("Module Setting"));
+    }
     for(int i=0;i<m_list.size();i++)
     {
         editor->editPath(m_list.at(i),m_list.at(i),PictureMap[m_list.at(i)]);

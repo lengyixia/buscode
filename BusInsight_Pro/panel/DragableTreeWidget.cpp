@@ -11,6 +11,7 @@ DragableTreeWidget::DragableTreeWidget(QWidget* parent)
 {
     setAcceptDrops(true);
     setMouseTracking(true);
+    setContextMenuPolicy(Qt::CustomContextMenu);
 }
 
 
@@ -44,7 +45,7 @@ void DragableTreeWidget::performDrag()
     if(item!=nullptr )
     {
         auto mineData = new QMimeData();
-        mineData->setText(QString::number((int)item->type()));
+        mineData->setText(QString::number((int)item->type())+";"+item->text(0));
         auto drag = new QDrag(this);
         drag->setMimeData(mineData);
         drag->exec(Qt::MoveAction);

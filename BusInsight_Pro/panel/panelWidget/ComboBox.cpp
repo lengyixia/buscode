@@ -4,8 +4,9 @@
 #include<QMouseEvent>
 #include<QMenu>
 #include<QComboBox>
+
 int ComboBox::cm_widgetCount=-1;
-//QString currentindex;
+
 ComboBox::ComboBox(QWidget *parent) :
     PanelWidgetBase(parent),
     ui(new Ui::ComboBox)
@@ -30,9 +31,6 @@ void ComboBox::setText(const QString &text)
 void ComboBox::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    //    auto palette=ui->comboBox->palette();
-    //    palette.setColor(QPalette::Text,color);
-    //    ui->comboBox->setPalette(palette);
     auto palette=ui->label->palette();
     palette.setColor(QPalette::WindowText ,color);
     ui->label->setPalette(palette);
@@ -44,32 +42,32 @@ void ComboBox::setTextFont(const QFont &font)
     PanelWidgetBase::setTextFont(font);
 }
 
-//void ComboBox::loadCfg(const PAttriArray &attri)
-//{
-//  PanelWidgetBase::loadCfg(attri);
-//}
-
-//void ComboBox::saveCfg(PAttriArray &attri)
-//{
-//  PanelWidgetBase::saveCfg(attri);
-//}
-
 ComboBox::~ComboBox()
 {
-    sabug<<"~ComboBox()";
     delete ui;
+}
+
+void ComboBox::copyControl(PanelWidgetBase *control)
+{
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<ComboBox*>(control)->getText());
+    this->setTextColor(dynamic_cast<ComboBox*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<ComboBox*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<ComboBox*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
 }
 
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Module Setting"));
-
     for (int i = 0; i<number.size(); ++i)
     {
         editor->editStr(str.at(i),str.at(i), number.at(i),true);
     }
-    sabug<<gearMap;
 }
 
 void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
@@ -78,7 +76,6 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
     number.clear();
     str.clear();
     maplist=signal.m_valueList;
-    sabug<<maplist;
     for (int i=0;i<maplist.size();++i)
     {       QString item=maplist.at(i);
         int endIndex = item.indexOf(']');
