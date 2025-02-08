@@ -45,7 +45,7 @@ UserManager::ProPortl UserManager::getOpendPort(const string &portName)
     try{
         return userPortMap.at(portName);
     }
-    catch(std::out_of_range)
+    catch(std::out_of_range&)
     {
         return  std::make_pair(WizbusUNKNOWN,nullptr);
     }
@@ -69,7 +69,7 @@ int UserManager::sendMessage(const std::string &port,
            return ERR_OPERATE_NOT_MATCH_PROTOCOL;
        p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
         return PORT_NOT_OPEN;
       }
@@ -93,7 +93,7 @@ int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDa
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -112,7 +112,7 @@ int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, PRxM
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -129,7 +129,7 @@ int UserManager::readOneDiagnoseMessage(const std::string &port, wbByteArray &me
           OpenedPort openedPort= userPortMap.at(port);
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -148,7 +148,7 @@ int UserManager::sendChnSetCommand(const std::string &port,WizbusProtocol_T prtc
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -372,7 +372,7 @@ int UserManager::OpenPort(const std::string &port,uint16_t buffernum)
         std::unique_lock<std::shared_mutex> lock(portMutex);
         userPortMap[port]=std::make_pair(std::get<0>(portinfo),ptr);
   }
-  catch(std::bad_alloc)
+  catch(std::bad_alloc&)
   {
     return ERR_NO_ENOUGH_MEMORY;
   }
@@ -389,7 +389,7 @@ int UserManager::setRecvBusLoadCallback(const std::string & port, BUSLOAD_FUNCTI
           OpenedPort openedPort= userPortMap.at(port);
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -407,7 +407,7 @@ int UserManager::clearRecvBusLoadCallback(const std::string & port)
           OpenedPort openedPort= userPortMap.at(port);
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -425,7 +425,7 @@ int UserManager::readCurrentBusLoad(const std::string & port, wb_uint16_t *perce
           OpenedPort openedPort= userPortMap.at(port);
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -451,7 +451,7 @@ int UserManager::readCanErrors(const std::string& port,wb_uint8_t* rxnum,wb_uint
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -471,7 +471,7 @@ int UserManager::setRecvErrCallback(const std::string & port,WizbusProtocol_T pr
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -489,7 +489,7 @@ int UserManager::clearRecvErrCallback(const std::string & port)
           OpenedPort openedPort= userPortMap.at(port);
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -710,7 +710,7 @@ int UserManager::setDoCanRecvCallBack(const std::string & port, DOCANDATA_FUNCTI
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -731,7 +731,7 @@ int UserManager::clearDoCanRecvCallBack(const std::string & port)
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -752,7 +752,7 @@ int UserManager::setDoLinRecvCallBack(const std::string & port, DOLINDATA_FUNCTI
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -773,7 +773,7 @@ int UserManager::clearDoLinRecvCallBack(const string & port)
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -810,7 +810,7 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, s
             OpenedPort openedPort= userPortMap.at(port);
             p=openedPort.second;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return PORT_NOT_OPEN;
         }
@@ -854,7 +854,7 @@ int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id
                 return ERR_OPERATE_NOT_MATCH_PROTOCOL;
             p=openedPort.second;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return PORT_NOT_OPEN;
         }
@@ -875,7 +875,7 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
                 return ERR_OPERATE_NOT_MATCH_PROTOCOL;
             p=openedPort.second;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return PORT_NOT_OPEN;
         }
@@ -961,7 +961,7 @@ int UserManager::setEnablePolling(const std::string &port,WizbusProtocol_T prot 
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -986,7 +986,7 @@ WizbusProtocol_T UserManager::getPortProtol(const string &port)
             OpenedPort openedPort= userPortMap.at(port);
             return openedPort.first;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return WizbusUNKNOWN;
         }
@@ -1003,7 +1003,7 @@ int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot,
           if(prot&&prot!=openedPort.first)
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -1022,7 +1022,7 @@ int UserManager::getmessageFilter(const std::string &port,WizbusProtocol_T prot,
             if(prot&&prot!=openedPort.first)
                 return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return PORT_NOT_OPEN;
         }
@@ -1042,7 +1042,7 @@ int UserManager::clearMessageFilter(const std::string &name,WizbusProtocol_T prt
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -1063,7 +1063,7 @@ int UserManager::setRxMessageCallBack(const std::string &name, WizbusProtocol_T 
                 return ERR_OPERATE_NOT_MATCH_PROTOCOL;
             p=openedPort.second;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return PORT_NOT_OPEN;
         }
@@ -1083,7 +1083,7 @@ int UserManager::clearRxMessageCallBack(const std::string &name,WizbusProtocol_T
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -1103,7 +1103,7 @@ int UserManager::clearRxMessageBuffer(const std::string &name,WizbusProtocol_T p
               return ERR_OPERATE_NOT_MATCH_PROTOCOL;
           p=openedPort.second;
       }
-      catch(std::out_of_range)
+      catch(std::out_of_range&)
       {
           return PORT_NOT_OPEN;
       }
@@ -1121,7 +1121,7 @@ int UserManager::getRxMsgNum(const std::string &portname, wb_uint32_t *number)
             OpenedPort openedPort= userPortMap.at(portname);
             p=openedPort.second;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return PORT_NOT_OPEN;
         }
@@ -1141,7 +1141,7 @@ int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, Wizbus
                 return ERR_OPERATE_NOT_MATCH_PROTOCOL;
             p=openedPort.second;
         }
-        catch(std::out_of_range)
+        catch(std::out_of_range&)
         {
             return PORT_NOT_OPEN;
         }
@@ -1249,7 +1249,7 @@ MODULE_HANDLE UserManager::gdl_Open(const std::wstring &gdPath)
 #endif
 
 #if defined(__linux__)
-    return dlopen( dllName.c_str(), RTLD_NOW|RTLD_GLOBAL);
+    return dlopen( gdPath.c_str(), RTLD_NOW|RTLD_GLOBAL);
 #endif
 }
 
@@ -1281,7 +1281,7 @@ void *UserManager::gdl_GetProc(MODULE_HANDLE h, const string &funcName)
     return nullptr;
 }
 
-DWORD UserManager::gdl_GetLastError()
+LDERRCODE UserManager::gdl_GetLastError()
 {
 
 #if defined(WIN32)

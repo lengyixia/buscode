@@ -317,7 +317,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t w
             try{
                 msg.reset(new RxDataMessage{});
             }
-            catch(std::bad_alloc){
+            catch(std::bad_alloc&){
                 return  ERR_NO_ENOUGH_MEMORY;
             }
 

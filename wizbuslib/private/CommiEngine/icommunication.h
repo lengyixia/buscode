@@ -5,12 +5,10 @@
 #include "wizbus_types.h"
 #include "concurrentqueue.h"
 #include <list>
-#include <tuple>
 #include <condition_variable>
 #include <mutex>
 #include <map>
 #include "GlobalDefine.h"
-#include <functional>
 #include "wizbus_basic_c++.h"
 #include <shared_mutex>
 using namespace std;

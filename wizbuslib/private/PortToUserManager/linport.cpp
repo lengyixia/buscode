@@ -148,7 +148,7 @@ int LinPort::startSchedule(const std::string &name)
         ScheduleThread=std::thread(&LinPort::runSchedule,this,*ptr);
         return SUCCESS;
     }
-    catch(std::out_of_range)
+    catch(std::out_of_range&)
     {
         return SCHEDULE_NOT_FOUND;
     }

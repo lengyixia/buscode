@@ -12,6 +12,10 @@
 #include <Windows.h>
 #elif defined(__linux__)
 #include <sys/socket.h>
+#include <arpa/inet.h>
+typedef int SOCKET;
+#define INVALID_SOCKET -1
+
 #endif
 
 #define  RXHEADERSIZE 1024*256
@@ -56,7 +60,6 @@ private:
     bool readEnable=true;
     std::vector<uint8_t> rxVector;
     std::vector<uint8_t> lastTimeLeft; //上次处理剩下的数据
-    bool readPortFromFile(uint16_t& port); //从文件读取
     bool readPortFromShanm(uint16_t& port);//从共享内存读取
     std::thread connthreadWhenStart;
 };

@@ -11,10 +11,12 @@
 #if defined(WIN32)
 #include <windows.h>
 typedef HMODULE  MODULE_HANDLE;
+typedef DWORD LDERRCODE;
 #endif
 
 #if defined(__linux__)
 typedef void *  MODULE_HANDLE;
+typedef char* LDERRCODE;
 #endif
 
 #define MAX_HANDLE_NUM 16
@@ -159,7 +161,7 @@ private:
     MODULE_HANDLE gdl_Open(const std::wstring &gdPath);//接受dll 完整路径
     void gdl_Close(MODULE_HANDLE h);
     void *gdl_GetProc(MODULE_HANDLE h, const std::string &funcName);
-    DWORD gdl_GetLastError();
+    LDERRCODE gdl_GetLastError();
 
     std::wstring wizbusLibDllPath; //运行时dll所在的路径
 

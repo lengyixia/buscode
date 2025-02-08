@@ -20,7 +20,6 @@
 
 #include "std_dllapi.h"
 
-//#define SPDLOG_WCHAR_FILENAMES
 #include "log.h"
 
 //#define API_DEBUG

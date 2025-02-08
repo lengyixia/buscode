@@ -1,21 +1,35 @@
 #include "ienginecomm.h"
 #include "icommunication.h"
-#include <fstream>
 #include <codecvt>
 #include <locale>
-#include <regex>
-#include <shlobj.h>
 #include <string>
 #include <vector>
 #include <cstring>
 #include <cstdlib>
 #include <thread>
 
+#if defined(__WIN32__)
+#include <shlobj.h>
+std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
+#elif defined(__linux__)
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <sys/types.h>
+#include <unistd.h>
+// 和iengine共享内存通信的key
+std::string IENGINE_SHARED_MEMERY_NAME("iengine_pro_shm");
+#define IENGINE_SHARED_MEMERY_KEY 66
+#define SOCKET_ERROR -1
+typedef struct sockaddr_in SOCKADDR_IN;
+typedef struct sockaddr SOCKADDR;
+#endif
+
+
 using namespace wizbus;
 using namespace std;
 
-// 和iengine共享内存通信的key
-std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 //和iengine共享内存的结构体，需和iengine中定义保持一致,其他程序通过共享内存发现 iengine的监听端口
 struct IENGINE_SHARE_MEM{
     uint16_t port;
@@ -39,9 +53,10 @@ std::wstring String2Wstring(const std::string& src)
 IEngineConnect::IEngineConnect(ICommunication *parent):m_parent(parent),m_serverIp("127.0.0.1")
 {
     rxVector.resize(RXHEADERSIZE+RXBODYSIZE);
-
+#if defined(__WIN32__)
     WSADATA wsaData;
     WSAStartup(MAKEWORD(2, 2), &wsaData);
+#endif
     // connectEngineWhenStart();
     // 改为
     connthreadWhenStart=std::thread(&IEngineConnect::connectEngineWhenStart,this);
@@ -52,43 +67,14 @@ IEngineConnect::~IEngineConnect()
     if(connthreadWhenStart.joinable())
         connthreadWhenStart.join();
     disconnectToServer();
+#if defined(__WIN32__)
     WSACleanup();
+#endif
 }
 
-//不用了，现使用共享内存来传递端口
-bool IEngineConnect::readPortFromFile(uint16_t &port)
-{
-        wchar_t buffer[MAX_PATH];
-        SHGetSpecialFolderPath(0, buffer, CSIDL_LOCAL_APPDATA, false);
-        std::wstring path(buffer);
-        path.append(L"/SapaProject");
-        std::string name=WString2String(path);
-        name.append("/config_ie");
-        std::ifstream stream;
-        stream.open(name);
-        if(stream.is_open())
-        {
-            std::string str;
-            while(std::getline(stream,str))
-            {
-                if(str.find("serverPort")!=std::string::npos)
-                {
-                    std::regex reg("\\d+");
-                    std::smatch sm;
-                    if(std::regex_search(str,sm,reg))
-                    {
-                        port=std::atoi(sm.str().c_str()) ;
-                        break;
-                    }
-                }
-            }
-            stream.close();
-            return true;
-        }
-        return false;
-}
 bool IEngineConnect::readPortFromShanm(uint16_t &port)
 {
+    #if defined(__WIN32__)
       HANDLE hMap = ::OpenFileMapping(FILE_MAP_READ, 0, IENGINE_SHARED_MEMERY_NAME.c_str());
       if(nullptr==hMap)
       {
@@ -110,6 +96,33 @@ bool IEngineConnect::readPortFromShanm(uint16_t &port)
       }
       CloseHandle(hMap);
       return false;
+#elif defined(__linux__)
+    //使用共享内存读取
+    key_t key=ftok(IENGINE_SHARED_MEMERY_NAME.c_str(),IENGINE_SHARED_MEMERY_KEY);
+    if(key<0)
+        return false;
+    int shmid=shmget(key,sizeof(IENGINE_SHARE_MEM),0);
+    if(shmid<0)
+        return false;
+    const char* shm_ptr=(char*)shmat(shmid,NULL,SHM_RDONLY);
+    if (shm_ptr == (void *)-1)
+    {
+        return false;
+    }
+    IENGINE_SHARE_MEM *mem=(IENGINE_SHARE_MEM*)shm_ptr;
+    if(mem->isValid)
+    {
+        port=mem->port;
+        shmdt(shm_ptr);
+        shmctl(shmid,IPC_RMID,NULL);
+        return true;
+    }
+    //释放
+    shmdt(shm_ptr);
+    //删除
+    shmctl(shmid,IPC_RMID,NULL);
+    return false;
+#endif
 }
 
 
@@ -216,7 +229,11 @@ void IEngineConnect::closeIengineSocket()
 {
     if(INVALID_SOCKET!=m_socket)
     {
-        closesocket(m_socket);
+#if defined(__WIN32__)
+     closesocket(m_socket);
+#elif defined(__linux__)
+     close(m_socket);
+#endif
         m_socket = INVALID_SOCKET;
     }
     connectState.store(ConnectNotStart,std::memory_order_relaxed);
@@ -227,7 +244,11 @@ void IEngineConnect::closeSocketWhenQuit()
 {
     if(INVALID_SOCKET!=m_socket)
     {
+#if defined(__WIN32__)
         closesocket(m_socket);
+#elif defined(__linux__)
+        close(m_socket);
+#endif
         m_socket = INVALID_SOCKET;
     }
     connectState.store(ConnectNotStart,std::memory_order_relaxed);

@@ -1,5 +1,4 @@
 #include "wizbus_basic_c++.h"
-#include "wizbus_error.h"
 #include "icommunication.h"
 #include "usermanager.h"
 

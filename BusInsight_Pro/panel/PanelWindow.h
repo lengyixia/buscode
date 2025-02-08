@@ -30,7 +30,6 @@ public:
     explicit PanelWindow(msgType type,QWidget *parent = nullptr);
     ~PanelWindow();
 
-    const QList<PanelWidgetBase *> &getAllPanelItem()const;
     const QList<PanelViewInfo> &getPanelViewInfoList()const;
     PanelView* getPanelView() const;
     PanelView* appendPanelView(const QString &viewName);
