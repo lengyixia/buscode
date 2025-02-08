@@ -1,6 +1,7 @@
 #include "LdfFrame.h"
 #include "LdfSignal.h"
 #include "LdfScheduleTable.h"
+#include <QDebug>
 
 namespace ASAM {
 namespace LDF {

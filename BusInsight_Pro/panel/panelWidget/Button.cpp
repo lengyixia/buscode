@@ -40,7 +40,6 @@ void Button::setTextColor(const QColor &color)
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
-    sabug<<backgroundColor;
     PanelWidgetBase::setBackgroundColor(backgroundColor);
     ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor)));
 }
@@ -49,9 +48,6 @@ void Button::setTextFont(const QFont &font)
 {
     ui->pushButton->setFont(font);
     PanelWidgetBase::setTextFont(font);
-//    auto palette=ui->pushButton->palette();
-//    palette.setColor(QPalette::ButtonText,color);
-    //    ui->pushButton->setPalette(palette);
 }
 
 QFont Button::getFont()

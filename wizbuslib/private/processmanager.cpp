@@ -1,14 +1,15 @@
 #include "processmanager.h"
 #include <string>
-#include <windows.h>
-#include <tlhelp32.h>
+
 #include <stdio.h>
 #include <thread>
-#include <iostream>
 
 using namespace std;
 const char* iEngineName="iEngine_Pro.exe";
 
+#if defined(__WIN32__)
+#include <windows.h>
+#include <tlhelp32.h>
 bool launch_iEngine(const char *iEnginePath,bool asService) {
     bool res = false;
     HANDLE hToolHelp32Snapshot;
@@ -75,3 +76,10 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
     }
     return res;
 }
+
+#elif defined(__linux__)
+bool launch_iEngine(const char *iEnginePath,bool asService) {
+
+    return true;
+}
+#endif

@@ -2092,3 +2092,40 @@ void MainWindow::on_pushButton_136_clicked()
 
 }
 
+
+void MainWindow::on_pushButton_137_clicked()
+{
+    wbChangeLinSignalPhyValue(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                              ,ui->comboBox_25->currentText().toLatin1().data(),ui->doubleSpinBox->value());
+    qDebug()<<"sned ret:"<< wbLinSlaveSetFrame(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                                                    ,1,0);
+}
+
+QByteArray test(8,0);
+void MainWindow::on_pushButton_138_clicked()
+{
+    encodeDataByRaw((wb_uint8_t*)test.data(),ui->spinBox_24->value(),ui->spinBox_25->value(),false,ui->spinBox_26->value());
+    qDebug()<<"test:"<<test.toHex(' ');
+}
+
+
+
+
+void MainWindow::on_pushButton_139_clicked()
+{
+    double v;
+    wbGetLinSignalPhyValueFromRaw(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
+                           ,ui->comboBox_25->currentText().toLatin1().data(),test.data(),test.size(),&v);
+    qDebug()<<"value:"<<v;
+}
+
+
+void MainWindow::on_pushButton_140_clicked()
+{
+    QByteArray arr(8,0);
+    wbSetLinSignalRawValueToFrameRaw(LINMASTERCHN,(wb_uint8_t*)arr.data(),arr.size(),ui->comboBox_24->currentText().toLatin1().data()
+                                     ,ui->comboBox_25->currentText().toLatin1().data(),ui->spinBox_26->value());
+    qDebug()<<"ssssss:"<<arr.toHex(' ');
+
+}
+

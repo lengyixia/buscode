@@ -2,13 +2,15 @@
 *.slo
 *.lo
 *.o
-#*.a
+*.a
 *.la
 *.lai
 *.so
 *.so.*
-#*.dll
+*.dll
 *.dylib
+*.pyc
+
 
 # Qt-es
 /.qmake.cache
@@ -22,6 +24,9 @@ ui_*.h
 Makefile*
 *-build-*
 build-*
+build*
+__pycache*
+
 
 # QtCreator
 *.autosave
@@ -29,7 +34,8 @@ build-*
 # QtCtreator Qml
 *.qmlproject.user
 *.qmlproject.user.*
-
+WizbusCsSDK.csproj
+WizbusCsSDK.csproj.user
 # CMake
 /build
 CMakeCache.txt
@@ -38,6 +44,14 @@ CMakeScripts
 CMakeLists.txt.user
 Testing
 Makefile
+dll
+.vscode
+__pycache__
+bin
+obj
+Properties
+
+
 cmake_install.cmake
 install_manifest.txt
 compile_commands.json
@@ -46,9 +60,3 @@ CTestTestfile.cmake
 # Project
 *qtcsv_tests
 *worldcitiespop.txt
-
-#C#
-*.vs
-bin
-obj
-Properties

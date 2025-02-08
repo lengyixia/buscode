@@ -2737,6 +2737,98 @@ wait resp</string>
          </rect>
         </property>
        </widget>
+       <widget class="QPushButton" name="pushButton_137">
+        <property name="geometry">
+         <rect>
+          <x>830</x>
+          <y>70</y>
+          <width>131</width>
+          <height>51</height>
+         </rect>
+        </property>
+        <property name="text">
+         <string>change and set</string>
+        </property>
+       </widget>
+       <widget class="QPushButton" name="pushButton_138">
+        <property name="geometry">
+         <rect>
+          <x>30</x>
+          <y>150</y>
+          <width>131</width>
+          <height>51</height>
+         </rect>
+        </property>
+        <property name="text">
+         <string>change raw</string>
+        </property>
+       </widget>
+       <widget class="QSpinBox" name="spinBox_24">
+        <property name="geometry">
+         <rect>
+          <x>190</x>
+          <y>150</y>
+          <width>101</width>
+          <height>51</height>
+         </rect>
+        </property>
+       </widget>
+       <widget class="QSpinBox" name="spinBox_25">
+        <property name="geometry">
+         <rect>
+          <x>330</x>
+          <y>150</y>
+          <width>131</width>
+          <height>51</height>
+         </rect>
+        </property>
+       </widget>
+       <widget class="QSpinBox" name="spinBox_26">
+        <property name="geometry">
+         <rect>
+          <x>510</x>
+          <y>150</y>
+          <width>131</width>
+          <height>51</height>
+         </rect>
+        </property>
+       </widget>
+       <widget class="QPushButton" name="pushButton_139">
+        <property name="geometry">
+         <rect>
+          <x>860</x>
+          <y>150</y>
+          <width>151</width>
+          <height>51</height>
+         </rect>
+        </property>
+        <property name="text">
+         <string>getraw</string>
+        </property>
+       </widget>
+       <widget class="QPushButton" name="pushButton_140">
+        <property name="geometry">
+         <rect>
+          <x>40</x>
+          <y>230</y>
+          <width>121</width>
+          <height>51</height>
+         </rect>
+        </property>
+        <property name="text">
+         <string>setRaw</string>
+        </property>
+       </widget>
+       <widget class="QSpinBox" name="spinBox_27">
+        <property name="geometry">
+         <rect>
+          <x>660</x>
+          <y>150</y>
+          <width>111</width>
+          <height>51</height>
+         </rect>
+        </property>
+       </widget>
       </widget>
       <widget class="QWidget" name="tab_7">
        <attribute name="title">
