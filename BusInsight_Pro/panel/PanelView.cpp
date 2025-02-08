@@ -1281,6 +1281,22 @@ void PanelView::initConnect(PanelWidgetBase *widget)
                 panel->setBelongingGb(nullptr);
             }
         }
+        if(item == p_LastClickControl)
+        {
+            p_LastClickControl = nullptr;
+        }
+        for(int i = 0; i < m_LastCopyControls.size(); i++)
+        {
+            if(m_LastCopyControls[i] == item)
+            {
+                m_LastCopyControls.removeAt(i);
+                m_LastCopyControlsdPos.removeAt(i);
+            }
+        }
+        if(item->getItemType() == ItemType::RadioButton)
+        {
+            destroySignalControlAssociation(item->getSigInfo().m_sigName, item);
+        }
         //mp_scene->removeItem(mp_scene->focusItem());
     });
 
@@ -1439,6 +1455,7 @@ void PanelView::initShortCut()
         isSelecting = false;
         selectedFrames.clear();
         hasSelection = false;
+        dragRect = QRect();
         update();
     });
 
@@ -1450,7 +1467,10 @@ void PanelView::initShortCut()
         m_LastCopyControlsdPos.clear();
         if(selectedFrames.isEmpty())
         {
-            m_LastCopyControls.append(p_LastClickControl);
+            if(p_LastClickControl != nullptr)
+            {
+                m_LastCopyControls.append(p_LastClickControl);
+            }
         }
         else
         {
@@ -1474,11 +1494,21 @@ void PanelView::initShortCut()
                 m_LastCopyControls.append(dynamic_cast<PanelWidgetBase*>(ele));
             }
         }
+        isSelecting = false;
+        selectedFrames.clear();
+        hasSelection = false;
+        dragRect = QRect();
+        update();
     });
     p_ActPaste = m_Menu2.addAction("Paste");
     p_ActPaste->setShortcut(Qt::CTRL + Qt::Key_V);
     addAction(p_ActPaste);
     connect(p_ActPaste, &QAction::triggered, this, [=](){
+        if(m_LastCopyControls.size() == 0)
+        {
+            m_LastCopyControlsdPos.clear();
+            return;
+        }
         QList<PanelWidgetBase*> tmpCopyControls = m_LastCopyControls;
         m_LastCopyControls.clear();
         for(auto ele : tmpCopyControls)
@@ -1487,7 +1517,7 @@ void PanelView::initShortCut()
             PanelWidgetBase* control = addModuleToScene(int(type));
             convertControlType(control, type);
             control->copyControl(ele);
-            control->move(ele->pos() + QPoint(10, 10));
+            control->move(ele->pos() + QPoint(20, 20));
             m_LastCopyControls.append(control);
             control->show();
             if(ele->getItemType() == ItemType::ControlGroupBox)

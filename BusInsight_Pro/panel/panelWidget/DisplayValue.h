@@ -12,13 +12,10 @@ class DisplayValue : public PanelWidgetBase
     Q_OBJECT
     //Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor)
     Q_PROPERTY(QColor UnitColor WRITE setUnitColor)
-<<<<<<< HEAD
     //Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
     Q_PROPERTY(QFont UnitFont WRITE setUnitFont)
-=======
     Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
     Q_PROPERTY(QFont UnitFont WRITE setUnitFont READ getUnitFont)
->>>>>>> tf
     Q_PROPERTY(int TextAlign READ getTextAlign WRITE setTextAlign)
     Q_PROPERTY(int RotationAngle READ getRotationAngle WRITE setRotationAngle)
 

@@ -18,12 +18,14 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
+    void triggerSigValueChanged();
 
 //    int getdisplayValue() const
 //    {
 //        return m_displayValue;
 //    }
     void resetButtonStatus();
+    bool getButtonStatus();
     int getNumChange()const{return numChange;}
 
     int getButtonValue() const

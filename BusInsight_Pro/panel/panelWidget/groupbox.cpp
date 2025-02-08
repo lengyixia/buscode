@@ -1,5 +1,6 @@
 #include "groupbox.h"
 #include "ui_groupbox.h"
+#include "panelsiganaldisplaydialog.h"
 int GroupBox::sm_widgetCount=-1;
 GroupBox::GroupBox(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -66,6 +67,27 @@ void GroupBox::removeAllItems()
         delete item->widget();
         delete item;
     }
+}
+
+void GroupBox::copyControl(PanelWidgetBase *control)
+{
+    this->m_groupBox = dynamic_cast<GroupBox*>(control)->getGroupBox();
+    if(!m_groupBox.isEmpty())
+    {
+        setText(m_groupBox.keys().first());
+        addItemToGroupBox();
+    }
+    this->setText(dynamic_cast<GroupBox*>(control)->getText());
+    this->setTextColor(dynamic_cast<GroupBox*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<GroupBox*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<GroupBox*>(control)->getBackgroundColor());
+
+    PanelWidgetBase::copyControl(control);
+}
+
+QMap<QString,QList<signalInfo>> GroupBox::getGroupBox()
+{
+    return m_groupBox;
 }
 
 void GroupBox::setText(const QString &text)

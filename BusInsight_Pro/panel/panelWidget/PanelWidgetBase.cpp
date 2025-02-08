@@ -223,8 +223,6 @@ bool PanelWidgetBase::event(QEvent *event)
     return QFrame::event(event);
 }
 
-<<<<<<< HEAD
-=======
 void PanelWidgetBase::addControlToGroupBox(const QList<QFrame*>& list)
 {
     this->m_PanelList = list;
@@ -232,11 +230,9 @@ void PanelWidgetBase::addControlToGroupBox(const QList<QFrame*>& list)
 
 void PanelWidgetBase::copyControl(PanelWidgetBase *control)
 {
-    this->setText(control->getText());
     this->setWidth(control->getWidth());
     this->setHeight(control->getHeight());
-    this->setTextColor(control->getTextColor());
-    this->setModuleName(control->getModuleName());
+//    this->setModuleName(control->getModuleName());
     this->setEnterBorderWidth(control->m_enterBorderWidth);
     this->setLeaveBorderWidth(control->m_leaveBorderWidth);
 }
@@ -279,7 +275,6 @@ void PanelWidgetBase::setBelongingGb(PanelWidgetBase *belongingGb)
     this->p_BelongingGb = belongingGb;
 }
 
->>>>>>> tf
 
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
@@ -512,19 +507,7 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-<<<<<<< HEAD
-
     QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
-=======
-    QString styleSheet = QFrame::styleSheet();
-    QRegularExpression regex("background-color:\\s*([^;]+);");
-    QRegularExpressionMatch match = regex.match(styleSheet);
-    QString backgroundColor = "transparent";
-    if (match.hasMatch()) {
-        backgroundColor = match.captured(1);
-    }
-    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+QString(";background-color:%1;}").arg(backgroundColor));
->>>>>>> tf
     setTextColor(m_textColor);
     update();
 }
@@ -695,7 +678,6 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             this->move(this->pos().x(), this->parentWidget()->rect().height() - this->height());
         }
     }
-<<<<<<< HEAD
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     if(view!=nullptr)
     {
@@ -882,10 +864,6 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             }
         }
     }
-=======
-
-
->>>>>>> tf
     parentWidget()->repaint();
     event->accept();
     QFrame::mouseMoveEvent(event);

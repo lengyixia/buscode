@@ -121,7 +121,7 @@ void ProgressBar::setOrientation(int orientation)
 
 int ProgressBar::getOrientation() const
 {
-    return ui->progressBar->orientation();
+    return m_orientation;
 }
 
 void ProgressBar::setFormat(const int &place)
@@ -192,6 +192,10 @@ void ProgressBar::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<ProgressBar*>(control)->getText());
+    this->setTextColor(dynamic_cast<ProgressBar*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<ProgressBar*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<ProgressBar*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 

@@ -149,6 +149,10 @@ void TrackBar::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<TrackBar*>(control)->getText());
+    this->setTextColor(dynamic_cast<TrackBar*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<TrackBar*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<TrackBar*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 

@@ -125,6 +125,10 @@ void Clock::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<Clock*>(control)->getText());
+    this->setTextColor(dynamic_cast<Clock*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Clock*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Clock*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 

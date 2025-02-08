@@ -24,7 +24,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
     Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor MEMBER m_backgroundColor)
-    Q_PROPERTY(QFont TextFont WRITE setTextFont MEMBER m_textFont)
+    Q_PROPERTY(QFont TextFont WRITE setTextFont READ getTextFont MEMBER m_textFont)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
@@ -42,6 +42,7 @@ public:
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
+    QFont getTextFont() const{return m_textFont;}
     QColor getBackgroundColor() const{return m_backgroundColor;}
 
     int getWidth() const{return width();}
@@ -80,6 +81,7 @@ public:
     virtual void copyControl(PanelWidgetBase* control);
     void extendPanelList(PanelWidgetBase* panel);
     void deletePanelList(PanelWidgetBase* panel);
+    void getFollowersInsideGroupBox();
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -139,7 +141,6 @@ private:
     QPoint m_contextMenuPos{0,0};
     inline void resizeEditor(PanelPropertyEditorDialog * editor);
     void refreshGridLayout();
-    void getFollowersInsideGroupBox();
 
 protected:
     signalInfo m_sig;

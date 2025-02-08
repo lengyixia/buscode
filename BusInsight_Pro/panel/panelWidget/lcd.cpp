@@ -63,6 +63,10 @@ void Lcd::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<Lcd*>(control)->getText());
+    this->setTextColor(dynamic_cast<Lcd*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Lcd*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Lcd*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 

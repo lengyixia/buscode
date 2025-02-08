@@ -39,7 +39,7 @@ RadioButton::RadioButton(QWidget *parent) :
             auto sig = network->findSignalByName(m_sig.m_sigName);
             if(!sig) return;
             auto phyvalue =sig->rawToPhysicalValue(value);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
             sabug<<value;
         }
     });
@@ -58,7 +58,7 @@ void RadioButton::setTextColor(const QColor &color)
     PanelWidgetBase::setTextColor(color);
     auto palette=ui->radioButton->palette();
     palette.setColor(QPalette::WindowText,color);
-    ui->radioButton->setPalette(palette);
+    ui->label->setPalette(palette);
 }
 
 void RadioButton::setTextFont(const QFont &font)
@@ -67,9 +67,19 @@ void RadioButton::setTextFont(const QFont &font)
     PanelWidgetBase::setTextFont(font);
 }
 
+void RadioButton::triggerSigValueChanged()
+{
+    emit ui->radioButton->clicked(true);
+}
+
 void RadioButton::resetButtonStatus()
 {
     ui->radioButton->setChecked(false);
+}
+
+bool RadioButton::getButtonStatus()
+{
+    return ui->radioButton->isChecked();
 }
 
 void RadioButton::loadCfg(const PAttriArray &attri)
@@ -79,6 +89,10 @@ void RadioButton::loadCfg(const PAttriArray &attri)
     m_value=attri->getAttriValue("value").toInt();
     ui->radioButton->setText(name);
     ui->radioButton->setChecked(attri->getAttriValue("btnStatus").toBool());
+    if(ui->radioButton->isChecked())
+    {
+        emit ui->radioButton->clicked(true);
+    }
 }
 
 void RadioButton::saveCfg(PAttriArray &attri)
@@ -102,6 +116,11 @@ void RadioButton::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<RadioButton*>(control)->getText());
+    this->setTextColor(dynamic_cast<RadioButton*>(control)->getTextColor());
+    qDebug() << dynamic_cast<RadioButton*>(control)->getTextColor();
+    this->setTextFont(dynamic_cast<RadioButton*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<RadioButton*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 

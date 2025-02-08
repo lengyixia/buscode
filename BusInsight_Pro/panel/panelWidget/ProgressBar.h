@@ -22,7 +22,6 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
-    QColor getTextColor() const;
     void setValuePos(int alignment);
     int getValuePos() const;
     void setOrientation(int orientation);

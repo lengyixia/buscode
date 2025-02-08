@@ -67,6 +67,10 @@ void ComboBox::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<ComboBox*>(control)->getText());
+    this->setTextColor(dynamic_cast<ComboBox*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<ComboBox*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<ComboBox*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 

@@ -14,8 +14,7 @@ class ControlGroupBox;
 class ControlGroupBox : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(QColor BackgroundColor READ getBackGroundColor WRITE setBackGroundColor)
-    Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
+    Q_PROPERTY(QColor InnerBackgroundColor READ getBackGroundColor WRITE setBackGroundColor)
 
 public:
     explicit ControlGroupBox(QWidget *parent = nullptr);
@@ -23,7 +22,6 @@ public:
 
     QColor getTextColor() const;
     QColor getBackGroundColor() const;
-    QFont getTextFont() const;
     void setCenterWidgetSize(const QSize& sz);
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray &attri) override;
@@ -32,11 +30,12 @@ public:
     void setControlPanelList(QList<QFrame*> panelList);
     void setControlPanelLoc(QList<QPoint> locList);
     virtual void copyControl(PanelWidgetBase* control) override;
+    void initControlGroupBox();
 
 public slots:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-    void setTextFont(const QFont& textFont);
+    void setTextFont(const QFont& textFont) override;
     void setBackGroundColor(const QColor& bkgColor);
 
 
@@ -51,7 +50,7 @@ private:
     // GroupBox编号
     static int m_GroupBoxNumber;
     QFont m_TitleFont;
-    QColor m_BkgColor = QColor(Qt::white);
+    QColor m_BkgColor{218,218,218};
     // 默认GroupBox3列
     int m_Column = 3;
 

@@ -98,7 +98,6 @@ void DisplayValue::saveCfg(PAttriArray &attri)
 
 void DisplayValue::copyControl(PanelWidgetBase *control)
 {
-    this->setTextFont(dynamic_cast<DisplayValue*>(control)->getTextFont());
     this->setUnitFont(dynamic_cast<DisplayValue*>(control)->getUnitFont());
     this->setUnitColor(dynamic_cast<DisplayValue*>(control)->getUnitColor());
     this->setTextAlign(dynamic_cast<DisplayValue*>(control)->getTextAlign());
@@ -107,14 +106,17 @@ void DisplayValue::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<DisplayValue*>(control)->getText());
+    this->setTextColor(dynamic_cast<DisplayValue*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<DisplayValue*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<DisplayValue*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 
-void DisplayValue::setBackgroundColor(QColor backgroundColor)
-{
-    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
-}
->>>>>>> tf
+//void DisplayValue::setBackgroundColor(QColor backgroundColor)
+//{
+//    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
+//}
 
 void DisplayValue::setText(const QString &text)
 {

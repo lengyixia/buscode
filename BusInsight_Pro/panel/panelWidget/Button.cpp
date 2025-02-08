@@ -103,8 +103,11 @@ void Button::copyControl(PanelWidgetBase *control)
 {
     this->setPressedValue(dynamic_cast<Button*>(control)->getPressedValue());
     this->setReleasedValue(dynamic_cast<Button*>(control)->getReleasedValue());
+    this->setText(dynamic_cast<Button*>(control)->getText());
+    this->setTextColor(dynamic_cast<Button*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Button*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<Button*>(control)->getBackgroundColor());
-    this->setFont(dynamic_cast<Button*>(control)->getFont());
+
     this->m_sig = control->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty())
     {

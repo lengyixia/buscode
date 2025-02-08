@@ -130,6 +130,10 @@ void DoubleSpinBox::copyControl(PanelWidgetBase *control)
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setText(dynamic_cast<DoubleSpinBox*>(control)->getText());
+    this->setTextColor(dynamic_cast<DoubleSpinBox*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<DoubleSpinBox*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<DoubleSpinBox*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 

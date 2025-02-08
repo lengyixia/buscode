@@ -139,7 +139,10 @@ void ImageItem::setMap(QString name, const QString &path)
 
 void ImageItem::copyControl(PanelWidgetBase *control)
 {
-
+    this->setText(dynamic_cast<ImageItem*>(control)->getText());
+    this->setTextColor(dynamic_cast<ImageItem*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<ImageItem*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<ImageItem*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 
