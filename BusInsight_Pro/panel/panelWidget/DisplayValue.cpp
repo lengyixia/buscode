@@ -41,6 +41,16 @@ QFont DisplayValue::getTextFont() const
     return ui->label->font();
 }
 
+QFont DisplayValue::getUnitFont() const
+{
+    return ui->label_unit->font();
+}
+
+QColor DisplayValue::getUnitColor() const
+{
+    return m_unitColor;
+}
+
 int DisplayValue::getTextAlign() const
 {
     return ui->label->alignment();
@@ -111,6 +121,28 @@ void DisplayValue::loadCustomComponentPara(const QString &customComponentName)
     settings.endGroup();
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
+
+void DisplayValue::copyControl(PanelWidgetBase *control)
+{
+    this->setUnitFont(dynamic_cast<DisplayValue*>(control)->getUnitFont());
+    this->setUnitColor(dynamic_cast<DisplayValue*>(control)->getUnitColor());
+    this->setTextAlign(dynamic_cast<DisplayValue*>(control)->getTextAlign());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<DisplayValue*>(control)->getText());
+    this->setTextColor(dynamic_cast<DisplayValue*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<DisplayValue*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<DisplayValue*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
+//void DisplayValue::setBackgroundColor(QColor backgroundColor)
+//{
+//    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
+//}
 
 void DisplayValue::setText(const QString &text)
 {

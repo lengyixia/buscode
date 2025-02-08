@@ -94,6 +94,11 @@ void TrackBar::setOrientation(int orientation)
     }
 }
 
+int TrackBar::getOrientation() const
+{
+    return m_orientation;
+}
+
 void TrackBar::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
@@ -173,6 +178,21 @@ void TrackBar::displayRealValue(double trueValue)
     ui->horizontalSlider1->setCurValue(phyvalue);
     ui->horizontalSlider1->blockSignals(false);
 
+}
+
+void TrackBar::copyControl(PanelWidgetBase *control)
+{
+    this->setOrientation(dynamic_cast<TrackBar*>(control)->getOrientation());
+    this->m_sig = dynamic_cast<TrackBar*>(control)->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<TrackBar*>(control)->getText());
+    this->setTextColor(dynamic_cast<TrackBar*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<TrackBar*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<TrackBar*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
 }
 
 void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)

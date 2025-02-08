@@ -12,6 +12,7 @@ class TextEditor : public PanelWidgetBase
     Q_PROPERTY(bool WordWrap READ getWordWrap WRITE setWordWrap)
     Q_PROPERTY(bool AddMode WRITE setAddMode)
     Q_PROPERTY(QFont ContentTextFont  WRITE setContentTextFont)
+    Q_PROPERTY(QFont TextFont  WRITE setTextFont READ getTextFont)
 
 public:
     explicit TextEditor(QWidget *parent = nullptr);
@@ -22,6 +23,10 @@ public:
     bool getWordWrap() const{return m_displayMode;}
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+//    virtual void setvalue(const SigValueInfo &signal)override{}
+//    virtual void setRunningMode(bool mode)override{};
+    virtual void copyControl(PanelWidgetBase* control) override;
+    QFont getTextFont() const;
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
 

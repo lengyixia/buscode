@@ -109,6 +109,22 @@ CheckBox::~CheckBox()
     delete ui;
 }
 
+void CheckBox::copyControl(PanelWidgetBase *control)
+{
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setcheckedValue(dynamic_cast<CheckBox*>(control)->getcheckedValue());
+    this->setuncheckedValue(dynamic_cast<CheckBox*>(control)->getuncheckedValue());
+    this->setText(dynamic_cast<CheckBox*>(control)->getText());
+    this->setTextColor(dynamic_cast<CheckBox*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<CheckBox*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<CheckBox*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
 void CheckBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);

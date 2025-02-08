@@ -70,6 +70,26 @@ void TextEditor::saveCfg(PAttriArray &attri)
     attri->setAttribute("textFontFamily",ui->textEdit->font().family());
 }
 
+void TextEditor::copyControl(PanelWidgetBase *control)
+{
+    this->setWordWrap(dynamic_cast<TextEditor*>(control)->getWordWrap());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<TextEditor*>(control)->getText());
+    this->setTextColor(dynamic_cast<TextEditor*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<TextEditor*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<TextEditor*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
+QFont TextEditor::getTextFont() const
+{
+    return m_textFont;
+}
+
 void TextEditor::saveCustomComponentPara(const QString &customComponentName)
 {
     PanelWidgetBase::saveCustomComponentPara(customComponentName);

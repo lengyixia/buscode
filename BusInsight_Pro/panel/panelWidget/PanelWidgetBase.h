@@ -12,9 +12,11 @@
 #include<QPointer>
 #include<QMouseEvent>
 #include<QMenu>
+#include<QGridLayout>
 
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
+class PanelView;
 class PanelWidgetBase: public QFrame
 {
     Q_OBJECT
@@ -22,7 +24,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(QString Text READ getText WRITE setText MEMBER m_text)
     Q_PROPERTY(QColor TextColor READ getTextColor WRITE setTextColor MEMBER m_textColor)
     Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor MEMBER m_backgroundColor)
-    Q_PROPERTY(QFont TextFont WRITE setTextFont MEMBER m_textFont)
+    Q_PROPERTY(QFont TextFont WRITE setTextFont READ getTextFont MEMBER m_textFont)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
@@ -40,6 +42,7 @@ public:
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
     QColor getTextColor() const{return m_textColor;}
+    QFont getTextFont() const{return m_textFont;}
     QColor getBackgroundColor() const{return m_backgroundColor;}
 
     int getWidth() const{return width();}
@@ -72,6 +75,13 @@ public:
     int zValue()const {return m_zValue;}
     void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
+    PanelWidgetBase* getBelongingGb();
+    void setBelongingGb(PanelWidgetBase* belongingGb);
+    void addControlToGroupBox(const QList<QFrame*>& list);
+    virtual void copyControl(PanelWidgetBase* control);
+    void extendPanelList(PanelWidgetBase* panel);
+    void deletePanelList(PanelWidgetBase* panel);
+    void getFollowersInsideGroupBox();
     virtual void saveCustomComponentPara(const QString &customComponentName);
     virtual void loadCustomComponentPara(const QString &customComponentName);
 
@@ -87,7 +97,6 @@ public slots:
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
-
     /// @date: 2024.08.23 change by jyq
     /// @brief:信号选择接口
     void openPanelSiganelSelect();
@@ -133,6 +142,7 @@ private:
     QString SapyfuncName = "";
     QPoint m_contextMenuPos{0,0};
     inline void resizeEditor(PanelPropertyEditorDialog * editor);
+    void refreshGridLayout();
 
 protected:
     signalInfo m_sig;
@@ -140,6 +150,8 @@ protected:
     bool m_isRunningMode=false;
     int m_enterBorderWidth=0;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
+    int m_MiniHeight = 70;
+    int m_MiniWidth = 200;
     QPointer<PanelPropertyEditorDialog> m_editor=nullptr;
     QString m_mediaSignalName;
     QFont m_textFont;
@@ -157,6 +169,13 @@ protected:
     void contextMenuEvent(QContextMenuEvent *event) override;
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
+    void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
+    QWidget* p_CenterWidget = nullptr;
+    PanelView* p_BelongPanelView = nullptr;
+    PanelWidgetBase* p_BelongingGb = nullptr;
+    QList<QFrame*> m_PanelList;
+    QList<QPoint> m_PanelLoc;
+
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号

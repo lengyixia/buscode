@@ -22,6 +22,7 @@
 #include "PanelView.h"
 #include "lasaLog.h"
 #include <QFileInfo>
+#include "controlgroupbox.h"
 
 using namespace WizbusPorject;
 extern bool isChinese;
@@ -558,11 +559,24 @@ void ProjectLoadHelper::loadPanelWindow()
                     viewObject->setModuleZValue(moduleObject);
                     moduleObject->loadCfg(module.second);
                 }
+                auto list = viewObject->getModuleList();
+                for(auto panel : list)
+                {
+                    if(panel->getItemType() == ItemType::ControlGroupBox)
+                    {
+                        dynamic_cast<ControlGroupBox*>(panel)->initControlGroupBox();
+                    }
+                }
             }
             if(amp.contains("m_tabSeriaNumber"))
             {
                 canPanel->setTabSerialNumber(amp["m_tabSeriaNumber"].toInt());
             }
+//            auto& atti=child.second.get()->getAttriMap();
+//            if(atti.isEmpty()) continue;
+//            auto module=canPanel->getPanelView()->addModuleToScene(atti.value("itemType").toInt());
+//            canPanel->getPanelView()->setModuleZValue(module);
+//            module->loadCfg(child.second);
         }
         else
         {
@@ -574,6 +588,14 @@ void ProjectLoadHelper::loadPanelWindow()
                     auto moduleObject=viewObject->addModuleToScene(moduleAttri.value("itemType").toInt());
                     viewObject->setModuleZValue(moduleObject);
                     moduleObject->loadCfg(module.second);
+                }
+                auto list = viewObject->getModuleList();
+                for(auto panel : list)
+                {
+                    if(panel->getItemType() == ItemType::ControlGroupBox)
+                    {
+                        dynamic_cast<ControlGroupBox*>(panel)->initControlGroupBox();
+                    }
                 }
         }
        canPanel->setDesignerModeEnabled(true);

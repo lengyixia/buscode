@@ -12,6 +12,8 @@ class DisplayValue : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(QColor UnitColor WRITE setUnitColor)
     Q_PROPERTY(QFont UnitFont WRITE setUnitFont)
+    Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
+    Q_PROPERTY(QFont UnitFont WRITE setUnitFont READ getUnitFont)
     Q_PROPERTY(int TextAlign READ getTextAlign WRITE setTextAlign)
     Q_PROPERTY(int RotationAngle READ getRotationAngle WRITE setRotationAngle)
 
@@ -21,6 +23,8 @@ public:
 
     QColor getTextColor() const;
     QFont getTextFont() const;
+    QFont getUnitFont() const;
+    QColor getUnitColor() const;
     int getTextAlign() const;
     int getRotationAngle() const
     {
@@ -28,6 +32,7 @@ public:
     }
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+    virtual void copyControl(PanelWidgetBase* control) override;
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
 

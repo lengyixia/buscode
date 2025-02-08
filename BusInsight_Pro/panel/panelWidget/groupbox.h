@@ -32,6 +32,9 @@ public:
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择新的信号组时，删除原先所有的信号组件
     void removeAllItems();
+    virtual void copyControl(PanelWidgetBase* control) override;
+    QMap<QString,QList<signalInfo>> getGroupBox();
+
 
 public slots:
     void setText(const QString &text) override;

@@ -29,7 +29,7 @@ build-*
 # QtCtreator Qml
 *.qmlproject.user
 *.qmlproject.user.*
-
+WizbusCsSDK.csproj
 # CMake
 /build
 CMakeCache.txt

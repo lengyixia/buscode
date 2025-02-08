@@ -105,6 +105,10 @@ void LEDButton::setTextFont(const QFont &font)
     m_label->setFont(font);
     PanelWidgetBase::setTextFont(font);
 }
+int LEDButton::getBorderShape() const
+{
+    return m_BorderShape;
+}
 
 void LEDButton::setvalue(const SigValueInfo &sigvalue)
 {    
@@ -209,6 +213,23 @@ void LEDButton::loadCustomComponentPara(const QString &customComponentName)
     setBorderShape(m_BorderShape);
     settings.endGroup();
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
+}
+
+void LEDButton::copyControl(PanelWidgetBase *control)
+{
+    this->setEDColor(dynamic_cast<LEDButton*>(control)->getLedColor());
+    this->setBorderShape(dynamic_cast<LEDButton*>(control)->getBorderShape());
+    this->setLightShape(dynamic_cast<LEDButton*>(control)->gettLightShape());
+    this->m_sig = control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<LEDButton*>(control)->getText());
+    this->setTextColor(dynamic_cast<LEDButton*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<LEDButton*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<LEDButton*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
 }
 
 void LEDButton::setLightShape(int Style)

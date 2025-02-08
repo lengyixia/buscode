@@ -27,6 +27,7 @@ public:
         m_decimalPlace=place;
         numbershow(place);
     }
+    virtual void copyControl(PanelWidgetBase* control) override;
 
 private:
     Ui::Lcd *ui;

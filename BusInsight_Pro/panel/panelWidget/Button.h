@@ -11,6 +11,8 @@ class Button : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(int PressedValue READ getPressedValue WRITE setPressedValue)
     Q_PROPERTY(int ReleasedValue READ getReleasedValue WRITE setReleasedValue)
+    Q_PROPERTY(QFont Font WRITE setFont READ getFont)
+    Q_PROPERTY(QColor BackgroundColor WRITE setBackgroundColor READ getBackgroundColor)
 
 public:
     explicit Button(QWidget *parent = nullptr);
@@ -19,6 +21,7 @@ public:
     void setTextColor(const QColor &color) override;
      void setBackgroundColor(const QColor &backgroundColor) override;
     void setTextFont(const QFont &font) override;
+    QFont getFont();
     int getPressedValue() const
     {
         return m_pressedValue;
@@ -28,9 +31,13 @@ public:
     {
         return m_releasedValue;
     }
+    QColor getBackgroundColor(){return m_buttonBackgroundColor;}
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     virtual void setRunningMode(bool mode) override;
+    void setFont(const QFont &font);
+    virtual void copyControl(PanelWidgetBase* control) override;
+
 
 public slots:
     void setPressedValue(const int &pressedValue)

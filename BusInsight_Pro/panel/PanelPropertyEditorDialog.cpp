@@ -175,59 +175,59 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
 
 
 
-void PanelPropertyEditorDialog::editLineEdit(const QString &propName,const QString &displayValue, const int &value)
-{
-    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
-    //第一列
-    auto propItem=new QTableWidgetItem(displayValue);
-    propItem->setData(Qt::UserRole,propName);
-    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
-    propItem->setBackground(QBrush(QColor(230, 230, 230)));
-    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
-    //第二列
-    auto lineEdit = new QLineEdit(ui->tableWidget);
-    lineEdit->setText(QString::number(value));
-    QString namevalue=propName;
-    QStringList parts = namevalue.split(QRegExp("\\s+"), Qt::SkipEmptyParts);
-    int lastNumber=parts.last().toInt();
-    connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
-    {
-        RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
-        if (lastNumber==0)
-            bt->setRValue(1,text);
-        else
-            bt->setRValue(lastNumber,text);
-    });
-    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
-}
+//void PanelPropertyEditorDialog::editLineEdit(const QString &propName,const QString &displayValue, const int &value)
+//{
+//    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+//    //第一列
+//    auto propItem=new QTableWidgetItem(displayValue);
+//    propItem->setData(Qt::UserRole,propName);
+//    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+//    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+//    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+//    //第二列
+//    auto lineEdit = new QLineEdit(ui->tableWidget);
+//    lineEdit->setText(QString::number(value));
+//    QString namevalue=propName;
+//    QStringList parts = namevalue.split(QRegExp("\\s+"), Qt::SkipEmptyParts);
+//    int lastNumber=parts.last().toInt();
+//    connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
+//    {
+//        RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
+//        if (lastNumber==0)
+//            bt->setRValue(1,text);
+//        else
+//            bt->setRValue(lastNumber,text);
+//    });
+//    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
+//}
 
-void PanelPropertyEditorDialog::editLineEdit2(const QString &propName,
-                                              const QString &displayValue,
-                                              const QString &value)
-{
-    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
-    //第一列
-    auto propItem=new QTableWidgetItem(displayValue);
-    propItem->setData(Qt::UserRole,propName);
-    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
-    propItem->setBackground(QBrush(QColor(230, 230, 230)));
-    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
-    //第二列
-    auto lineEdit = new QLineEdit(ui->tableWidget);
-    lineEdit->setText(value);
-    QString namevalue=propName;
-    QStringList parts = namevalue.split(QRegExp("\\s+"), Qt::SkipEmptyParts);
-    int lastNumber=parts.last().toInt();
-    connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
-    {
-        RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
-        if (lastNumber==0)
-            bt->m_radioButtons[0]->setText(text);
-        else
-            bt->m_radioButtons[lastNumber-1]->setText(text);
-    });
-    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
-}
+//void PanelPropertyEditorDialog::editLineEdit2(const QString &propName,
+//                                              const QString &displayValue,
+//                                              const QString &value)
+//{
+//    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+//    //第一列
+//    auto propItem=new QTableWidgetItem(displayValue);
+//    propItem->setData(Qt::UserRole,propName);
+//    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+//    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+//    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+//    //第二列
+//    auto lineEdit = new QLineEdit(ui->tableWidget);
+//    lineEdit->setText(value);
+//    QString namevalue=propName;
+//    QStringList parts = namevalue.split(QRegExp("\\s+"), Qt::SkipEmptyParts);
+//    int lastNumber=parts.last().toInt();
+//    connect(lineEdit, &QLineEdit::textChanged, [=](const QString &text)
+//    {
+//        RadioButton* bt=qobject_cast<RadioButton*>(mp_module.data()) ;
+//        if (lastNumber==0)
+//            bt->m_radioButtons[0]->setText(text);
+//        else
+//            bt->m_radioButtons[lastNumber-1]->setText(text);
+//    });
+//    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,lineEdit);
+//}
 
 void PanelPropertyEditorDialog::editPath(const QString &propName, const QString &displayValue,const QString &value)
 {

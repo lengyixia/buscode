@@ -22,7 +22,6 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
-    QColor getTextColor() const;
     void setValuePos(int alignment);
     int getValuePos() const;
     void setOrientation(int orientation);
@@ -33,6 +32,7 @@ public:
     QColor getIndicatorColor() const;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+    virtual void copyControl(PanelWidgetBase* control) override;
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
 
