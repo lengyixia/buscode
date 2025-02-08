@@ -33,6 +33,8 @@ public:
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     virtual void copyControl(PanelWidgetBase* control) override;
+    void saveCustomComponentPara(const QString &customComponentName) override;
+    void loadCustomComponentPara(const QString &customComponentName) override;
 
 public slots:
     void setCurrentValue(const int &currentValue);

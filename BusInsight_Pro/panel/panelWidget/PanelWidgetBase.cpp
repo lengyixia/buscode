@@ -4,6 +4,8 @@
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
 #include "PanelView.h"
+#include"appinputdialog.h"
+#include"globalconstants.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
@@ -195,6 +197,37 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     menu.addAction(act);
     connect(act, &QAction::triggered, [=](){
         p_BelongPanelView->addCopyControls(this);
+    });
+    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Save To Custom"),[&]()
+    {
+        QString name;
+        bool isTheNameExist{false};
+        do{
+            isTheNameExist=false;
+            bool ok{false};
+            name = AppInputDialog::getText(this,
+                                           tr("Custom Component Name"),
+                                           tr("Please enter a name of the component."),
+                                           tr("Component%1").arg(PanelWindow::sm_componentNameList.length()),
+                                           &ok);
+            if(!ok)
+            {
+                return;
+            }
+
+            if(PanelWindow::sm_componentNameList.contains(name))
+            {
+                isTheNameExist=true;
+                QMessageBox::information(this,tr("Information"),tr("There are already a same name exists."));
+                break;
+            }
+            else
+            {
+                saveCustomComponentPara(name);
+                emit sigReloadCustomComponent();
+            }
+        }while (isTheNameExist);
+
     });
     menu.exec(globalPoint);
 }
@@ -443,6 +476,55 @@ void PanelWidgetBase::recvSignalValue(const SigValueInfo &signal,const QString &
 bool PanelWidgetBase::zValueLessThan(const PanelWidgetBase *left, const PanelWidgetBase *right)
 {
     return left->zValue()<right->zValue();
+}
+
+void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWindow::sm_componentNameList.append(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.setValue("panelComponentList",PanelWindow::sm_componentNameList);
+    settings.beginGroup(customComponentName);
+    settings.setValue("width",this->width());
+    settings.setValue("height",height());
+    settings.setValue("text",m_text);
+    settings.setValue("textColor",m_textColor.rgb());
+    settings.setValue("backgroundColor",m_backgroundColor.rgb());
+    settings.setValue("itemType",(int)m_ItemType);
+    settings.setValue("enterBorderWidth",m_enterBorderWidth);
+    settings.setValue("leaveBorderWidth",m_leaveBorderWidth);
+    settings.setValue("textFontPointSize",m_textFont.pointSize());
+    settings.setValue("textFontBold",m_textFont.bold());
+    settings.setValue("textFontFamily",m_textFont.family());
+    settings.endGroup();
+}
+
+void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    setWidth(settings.value("width").toInt());
+    setHeight(settings.value("height").toInt());
+    m_textColor.setRgb(settings.value("textColor").toInt());
+    setTextColor(m_textColor);
+    m_backgroundColor.setRgb(settings.value("backgroundColor").toInt());
+    setBackgroundColor(m_backgroundColor);
+    m_textFont.setPointSize(settings.value("textFontPointSize").toInt());
+    m_textFont.setBold(settings.value("textFontBold").toBool());
+    m_textFont.setFamily(settings.value("textFontFamily").toString());
+    setTextFont(m_textFont);
+    setText(settings.value("text").toString());
+    setEnterBorderWidth(settings.value("enterBorderWidth").toInt());
+    setLeaveBorderWidth(settings.value("leaveBorderWidth").toInt());
+    settings.endGroup();
+    repaint();
 }
 
 

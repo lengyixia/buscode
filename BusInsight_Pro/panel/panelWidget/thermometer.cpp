@@ -109,7 +109,6 @@ void Thermometer::setmaxValue(const int maxValue)
 void Thermometer::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Module Setting"));
     if(!m_sig.m_sigName.isEmpty())
     {
         editor->editInt("MinValue",tr("Min Value"),ui->widget->getMinValue(),1);

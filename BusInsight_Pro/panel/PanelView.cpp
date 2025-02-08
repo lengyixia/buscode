@@ -342,8 +342,14 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         event->ignore();
         return;
     }
+    auto dataList{event->mimeData()->text().split(';')};
+    if(dataList.length()<2)
+    {
+        event->ignore();
+        return;
+    }
 
-    auto moduleType=event->mimeData()->text().toInt();
+    auto moduleType=dataList[0].toInt();
     if (moduleType==0)
     {
         event->ignore();
@@ -351,10 +357,15 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
     }
     m_isDragEnter=true;
     auto item=addModuleToScene(moduleType);
+<<<<<<< HEAD
     if(item->getItemType() != ItemType::ControlGroupBox)
     {
         setModuleZValue(item);
     }
+=======
+    m_lastNewItem->loadCustomComponentPara(dataList[1]);
+    setModuleZValue(item);
+>>>>>>> a15500b13890c362bec7bb7a24f89e1a83a0e8ed
     if(item->getItemType()==ItemType::MediaPlayer)
     {
         QTimer::singleShot(50,[&](){lower();});//创建就是最上层
@@ -1303,6 +1314,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
     connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+    connect(widget, &PanelWidgetBase::sigReloadCustomComponent,this, &PanelView::sigReloadCustomComponent);
     widget->raise();
 }
 

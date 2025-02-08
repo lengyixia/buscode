@@ -193,6 +193,10 @@ private:
     void setControlLayBottom(PanelWidgetBase* control);
 
 
+signals:
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:clock组件控制信号发送停止，相应按钮状态也随之变更
+    void sigReloadCustomComponent();
 };
 extern PeriodicMsgReceiver* pMsgReciever;
 

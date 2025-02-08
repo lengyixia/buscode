@@ -38,6 +38,12 @@ void Button::setTextColor(const QColor &color)
     ui->pushButton->setStyleSheet(tr("border:none;color:%1;").arg(color2rgb(color)));
 }
 
+void Button::setBackgroundColor(const QColor &backgroundColor)
+{
+    sabug<<backgroundColor;
+    PanelWidgetBase::setBackgroundColor(backgroundColor);
+    ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor)));
+}
 
 void Button::setTextFont(const QFont &font)
 {
@@ -76,7 +82,6 @@ void Button::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("pressedValue",m_pressedValue);
     attri->setAttribute("releasedValue",m_releasedValue);
-    attri->setAttribute("backgroundColor",m_buttonBackgroundColor.rgb());
     attri->setAttribute("buttonFontPointSize",ui->pushButton->font().pointSize());
     attri->setAttribute("buttonFontBold",ui->pushButton->font().bold());
     attri->setAttribute("buttonFontFamily",ui->pushButton->font().family());
@@ -90,13 +95,6 @@ void Button::setRunningMode(bool mode)
 void Button::setFont(const QFont &font)
 {
     ui->pushButton->setFont(font);
-}
-
-void Button::setBackgroundColor(const QColor &backgroundColor)
-{
-    auto qss=tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba"));
-    ui->frame->setStyleSheet(qss);
-    m_buttonBackgroundColor=backgroundColor;
 }
 
 void Button::copyControl(PanelWidgetBase *control)

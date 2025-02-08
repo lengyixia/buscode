@@ -1,6 +1,8 @@
 #include "DisplayValue.h"
 #include "ui_DisplayValue.h"
 #include "lasaLog.h"
+#include"globalconstants.h"
+
 int DisplayValue::sm_widgetCount=-1;
 
 DisplayValue::DisplayValue(QWidget *parent) :
@@ -57,14 +59,8 @@ int DisplayValue::getTextAlign() const
 void DisplayValue::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-    m_backgroundColor.setRgb(attri->getAttriValue("backgroundColor").toInt());
-    setBackgroundColor(m_backgroundColor);
-    auto font=ui->label->font();
-    font.setPointSize(attri->getAttriValue("textFontPointSize").toInt());
-    font.setBold(attri->getAttriValue("textFontBold").toBool());
-    font.setFamily(attri->getAttriValue("textFontFamily").toString());
-    ui->label->setFont(font);
-    ui->label_text->setFont(font);
+    ui->label->setFont(m_textFont);
+    ui->label_text->setFont(m_textFont);
     auto unitFont=ui->label_unit->font();
     unitFont.setPointSize(attri->getAttriValue("unitFontPointSize").toInt());
     unitFont.setBold(attri->getAttriValue("unitFontBold").toBool());
@@ -79,10 +75,6 @@ void DisplayValue::loadCfg(const PAttriArray &attri)
 void DisplayValue::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
-    attri->setAttribute("backgroundColor",m_backgroundColor.rgb());
-    attri->setAttribute("textFontPointSize",ui->label->font().pointSize());
-    attri->setAttribute("textFontBold",ui->label->font().bold());
-    attri->setAttribute("textFontFamily",ui->label->font().family());
     attri->setAttribute("unitFontPointSize",ui->label_unit->font().pointSize());
     attri->setAttribute("unitFontBold",ui->label_unit->font().bold());
     attri->setAttribute("unitFontFamily",ui->label_unit->font().family());
@@ -91,10 +83,44 @@ void DisplayValue::saveCfg(PAttriArray &attri)
     attri->setAttribute("rotationAngle",m_rotationAngle);
 }
 
-//void DisplayValue::setBackgroundColor(QColor backgroundColor)
-//{
-//    ui->label->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor,"rgba")));
-//}
+void DisplayValue::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("unitFontPointSize",ui->label_unit->font().pointSize());
+    settings.setValue("unitFontBold",ui->label_unit->font().bold());
+    settings.setValue("unitFontFamily",ui->label_unit->font().family());
+    settings.setValue("unitColor",m_unitColor.rgb());
+    settings.setValue("textAlignment",(int)ui->label->alignment());
+    settings.endGroup();
+}
+
+void DisplayValue::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    ui->label->setFont(m_textFont);
+    ui->label_text->setFont(m_textFont);
+    auto unitFont=ui->label_unit->font();
+    unitFont.setPointSize(settings.value("unitFontPointSize").toInt());
+    unitFont.setBold(settings.value("unitFontBold").toBool());
+    unitFont.setFamily(settings.value("unitFontFamily").toString());
+    ui->label_unit->setFont(unitFont);
+    m_unitColor.setRgb(settings.value("unitColor").toInt());
+    setUnitColor(m_unitColor);
+    ui->label->setAlignment((Qt::Alignment)settings.value("textAlignment").toInt());
+    settings.endGroup();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+}
 
 void DisplayValue::copyControl(PanelWidgetBase *control)
 {
@@ -127,17 +153,13 @@ void DisplayValue::setText(const QString &text)
 void DisplayValue::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    //    auto palette=ui->label->palette();
-    //    palette.setColor(QPalette::Text,color);
-    //    ui->label->setPalette(palette);
-    //    ui->label->repaint();
     ui->label_text->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
     ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
-
 }
 
 void DisplayValue::setTextFont(const QFont &textFont)
 {
+    PanelWidgetBase::setTextFont(textFont);
     ui->label_text->setFont(textFont);
     ui->label->setFont(textFont);
 }
@@ -165,7 +187,6 @@ void DisplayValue::setUnitColor(const QColor &unitColor)
 
 void DisplayValue::updateLabel()
 {
-    //sabug<<"DisplayValue::updateLabel()";
     auto palette=ui->label->palette();
     palette.setColor(QPalette::Window,m_backgroundColor);
     ui->label->setPalette(palette);
