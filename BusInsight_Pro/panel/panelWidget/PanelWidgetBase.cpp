@@ -24,7 +24,10 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     setMouseTracking(true);
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
-    m_textFont=this->font();
+    m_textFont.setFamily("等线");
+    m_textFont.setPointSize(12);
+    setTextFont(m_textFont);
+
 
     QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);});
 }

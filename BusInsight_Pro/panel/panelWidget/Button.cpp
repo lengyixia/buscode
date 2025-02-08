@@ -48,9 +48,6 @@ void Button::setTextFont(const QFont &font)
 {
     ui->pushButton->setFont(font);
     PanelWidgetBase::setTextFont(font);
-//    auto palette=ui->pushButton->palette();
-//    palette.setColor(QPalette::ButtonText,color);
-    //    ui->pushButton->setPalette(palette);
 }
 
 QFont Button::getFont()
