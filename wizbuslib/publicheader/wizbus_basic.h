@@ -510,6 +510,7 @@ WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
                                    wb_uint32_t maxWaitTime
                                    );
 
+#if defined(WIN32)
 
 typedef void* BLF_FILE_HANDLE;
 
@@ -535,6 +536,7 @@ WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
 
 //close blf log
 WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
+#endif
 
 
 WB_SHARED_EXPORT int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,wb_uint64_t rawData);

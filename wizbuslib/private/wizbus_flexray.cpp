@@ -775,7 +775,12 @@ int wbSendFrFrameOnce(const char *chnName, const char *frameName, wb_uint8_t opt
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
-    ZeroMemory(&id,sizeof(id));
+    #if defined(__WIN32__)
+        ZeroMemory(&id,sizeof(id));
+    #elif defined(__linux__)
+        bzero(&id,sizeof(id));
+    #endif
+
     int ret=fun2(chnName,frameName,id);
     if(ret)
         return ret;

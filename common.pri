@@ -1,13 +1,7 @@
 
 install_dir =
 out_dir =
-unix{
-    contains(QT_ARCH,arm64) {
-        out_dir = /home/projects-out/businsight/rk3568
-    }else {
-        out_dir = /home/projects-out/businsight/x86
-        }
-}
+
 msvc*: {
     QMAKE_CFLAGS *= /utf-8
     QMAKE_CXXFLAGS *= /utf-8
@@ -26,6 +20,13 @@ win32{
         msvc*:{
             out_dir = $$PWD/../make-out/msvc_x64
         }
+        }
+}
+unix{
+    contains(QT_ARCH,arm64) {
+        out_dir = $$PWD/../make-out-linux/x64
+    }else {
+        out_dir = $$PWD/../make-out-linux/x86
         }
 }
 

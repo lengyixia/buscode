@@ -1,5 +1,6 @@
 #include "canport.h"
 #include "factoryglobal.h"
+
 CanPort::CanPort(const std::string &portname, const PortOption &op, wb_uint16_t maxbuffer):
     ListenSendPort(portname,op,maxbuffer)
 {

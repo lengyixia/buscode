@@ -7,6 +7,7 @@
 #include <map>
 #include <condition_variable>
 #include "wizbus_types.h"
+#include <string.h>
 
 typedef std::shared_ptr<wbByteArray> TxDataArray;
 

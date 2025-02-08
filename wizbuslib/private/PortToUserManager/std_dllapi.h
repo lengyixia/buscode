@@ -1,13 +1,22 @@
 #pragma once
 
+#if defined(WIN32)
 #include <windows.h>
+typedef HMODULE  MODULE_HANDLE;
+typedef DWORD LDERRCODE;
+#endif
+
+#if defined(__linux__)
+typedef void *  MODULE_HANDLE;
+typedef char* LDERRCODE;
+#endif
 
 namespace StlDllLoad {
 class AbstractFunction
 {
 public:
     using Adress = void(*)();
-    AbstractFunction(HMODULE moduleHandel, const char *funcName)
+    AbstractFunction(MODULE_HANDLE moduleHandel, const char *funcName)
         : m_moduleHandle(moduleHandel)
         , m_funcName{funcName}
     {}
@@ -39,7 +48,7 @@ private:
             m_funcAdress = reinterpret_cast<Adress>(p);
         }
     }    
-    HMODULE m_moduleHandle{nullptr};
+    MODULE_HANDLE m_moduleHandle{nullptr};
     const char *m_funcName;
 };
 
@@ -50,7 +59,7 @@ public:
 
     using FunctionPointer =  ReturnType(*)(Args...);
 
-    Function(HMODULE module, const char *funcName)
+    Function(MODULE_HANDLE module, const char *funcName)
         : AbstractFunction{module, funcName}
     {}
 

@@ -26,10 +26,7 @@ PanelWindow::~PanelWindow()
     delete ui;
 }
 
-const QList<PanelWidgetBase *> &PanelWindow::getAllPanelItem() const
-{
-    //return ui->widget_view->getAllModule();
-}
+
 
 const QList<PanelViewInfo> &PanelWindow::getPanelViewInfoList() const
 {
