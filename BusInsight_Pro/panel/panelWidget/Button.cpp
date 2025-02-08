@@ -35,12 +35,11 @@ void Button::setText(const QString &text)
 void Button::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    ui->pushButton->setStyleSheet(tr("border:none;color:%1;").arg(color2rgb(color)));
+    ui->pushButton->setStyleSheet(tr("color:%1;:pressed{background-color:red;};").arg(color2rgb(color)));
 }
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
-    sabug<<backgroundColor;
     PanelWidgetBase::setBackgroundColor(backgroundColor);
     ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor)));
 }
