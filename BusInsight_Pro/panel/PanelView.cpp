@@ -357,15 +357,12 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
     }
     m_isDragEnter=true;
     auto item=addModuleToScene(moduleType);
-<<<<<<< HEAD
     if(item->getItemType() != ItemType::ControlGroupBox)
     {
         setModuleZValue(item);
     }
-=======
     m_lastNewItem->loadCustomComponentPara(dataList[1]);
     setModuleZValue(item);
->>>>>>> a15500b13890c362bec7bb7a24f89e1a83a0e8ed
     if(item->getItemType()==ItemType::MediaPlayer)
     {
         QTimer::singleShot(50,[&](){lower();});//创建就是最上层
