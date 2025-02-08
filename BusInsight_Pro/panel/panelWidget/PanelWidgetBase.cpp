@@ -26,11 +26,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     resize(size());//手动启动resizeEvent
     m_textFont=this->font();
 
-    QTimer::singleShot(5,this,[&](){
-        setFrameWidth(m_leaveBorderWidth);
-        //QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(m_enterBorderWidth)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:rgb(218, 218, 218);}");
-    });
-
+    QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);});
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -833,48 +829,22 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 {
                     continue;
                 }
-                //左上角对齐
-                auto x{module->x()};
-                auto y{module->y()};
-                int newX{this->x()};
-                int newY{this->y()};
-                if(qAbs(x-this->x())<6)
+                //中间对齐
+                auto x{module->x()+module->width()/2};
+                auto y{module->y()+module->height()/2};
+                auto newX{this->x()+this->width()/2};
+                auto newY{this->y()+this->height()/2};
+                if(qAbs(x-newX)<5)
                 {
                     newX=x;
-                    this->move(newX,newY);
-                    if(y>newY)
-                    {
-                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
-                    }
-                    else if(y<newY)
-                    {
-                        view->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+this->height()+15});
-                    }
-                    else if(y==newY)
-                    {
-                        int longesWidth=module->width()>this->width()?module->width():this->width();
-                        int longesHeight=module->height()>this->height()?module->height():this->height();
-                        view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
-                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
-                    }
+                    this->move(newX-this->width()/2,newY-this->height()/2);
+                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
                 }
-                if(qAbs(y-this->y())<6)
+                if(qAbs(y-newY)<5)
                 {
                     newY=y;
-                    this->move(newX,newY);
-                    if(x>newX)
-                    {
-                        view->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
-                    }
-                    else if(x<newX)
-                    {
-                        view->addAlignmentLine(QPoint{x-15,y},QPoint{newX+this->width()+15,newY});
-                    }
-                    else if(y==newY)
-                    {
-                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
-                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
-                    }
+                    this->move(newX-this->width()/2,newY-this->height()/2);
+                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
                 }
 
                 //右对齐
@@ -926,22 +896,48 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     }
                 }
 
-                //中间对齐
-                x=module->x()+module->width()/2;
-                y=module->y()+module->height()/2;
-                newX=this->x()+this->width()/2;
-                newY=this->y()+this->height()/2;
-                if(qAbs(x-newX)<5)
+                //左上角对齐
+                x=module->x();
+                y=module->y();
+                newX=this->x();
+                newY=this->y();
+                if(qAbs(x-this->x())<6)
                 {
                     newX=x;
-                    this->move(newX-this->width()/2,newY-this->height()/2);
-                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                    this->move(newX,newY);
+                    if(y>newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    }
+                    else if(y<newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+this->height()+15});
+                    }
+                    else if(y==newY)
+                    {
+                        int longesWidth=module->width()>this->width()?module->width():this->width();
+                        int longesHeight=module->height()>this->height()?module->height():this->height();
+                        view->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    }
                 }
-                if(qAbs(y-newY)<5)
+                if(qAbs(y-this->y())<6)
                 {
                     newY=y;
-                    this->move(newX-this->width()/2,newY-this->height()/2);
-                    view->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                    this->move(newX,newY);
+                    if(x>newX)
+                    {
+                        view->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                    }
+                    else if(x<newX)
+                    {
+                        view->addAlignmentLine(QPoint{x-15,y},QPoint{newX+this->width()+15,newY});
+                    }
+                    else if(y==newY)
+                    {
+                        view->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
+                        view->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                    }
                 }
             }
         }
