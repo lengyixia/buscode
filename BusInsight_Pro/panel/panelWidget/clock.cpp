@@ -1,5 +1,6 @@
 #include "clock.h"
 #include "ui_clock.h"
+#include"globalconstants.h"
 #include<QMouseEvent>
 #include<QMenu>
 int Clock::sm_widgetCount=-1;
@@ -113,6 +114,34 @@ void Clock::saveCfg(PAttriArray &attri)
     attri->setAttribute("clockMode",(int)clockType);
     attri->setAttribute("timingMode",(int)tmType);
     attri->setAttribute("timingTime",(int)m_DelayTimeStart);
+}
+
+void Clock::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("clockMode",(int)clockType);
+    settings.endGroup();
+}
+
+void Clock::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    int clockModeValue = settings.value("clockMode",0).toInt();
+    clockType = static_cast<ClockType>(clockModeValue);
+    setmode((int)clockType);
+    settings.endGroup();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
 int Clock::getTimeFormat2() const

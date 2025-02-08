@@ -1,6 +1,7 @@
 #include "ProgressBar.h"
 #include "ui_ProgressBar.h"
 #include"lasaLog.h"
+#include"globalconstants.h"
 #include<QMenu>
 #include<QMouseEvent>
 int ProgressBar::sm_widgetCount=-1;
@@ -180,6 +181,39 @@ void ProgressBar::saveCfg(PAttriArray &attri)
     attri->setAttribute("decimalPlace",m_decimalPlace);
     attri->setAttribute("indicatorColor",m_indicatorColor.rgb());
     attri->setAttribute("curValue",ui->progressBar->value());
+}
+
+void ProgressBar::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("orientation",m_orientation);
+    settings.setValue("decimalPlace",m_decimalPlace);
+    settings.setValue("indicatorColor",m_indicatorColor.rgb());
+    settings.setValue("curValue",ui->progressBar->value());
+    settings.endGroup();
+}
+
+void ProgressBar::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    setOrientation( settings.value("orientation",0).toInt());
+    setFormat( settings.value("decimalPlace",0).toInt());
+    m_indicatorColor.setRgb(settings.value("indicatorColor",QColor{0,150,0}).toInt());
+    setIndicatorColor(m_indicatorColor);
+    ui->progressBar->setValue(settings.value("curValue",60).toInt());
+    settings.endGroup();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
 void ProgressBar::setCurrentValue(const int &currentValue)

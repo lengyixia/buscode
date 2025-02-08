@@ -758,7 +758,6 @@ void PanelPropertyEditorDialog::editStrByChoose(const QString &propName,const QS
     cellWidget->setLayout(layout);
     if(propName=="Signal Group" || propName=="Signal"/*|| propName=="Play Signal"|| propName=="Next Signal"|| propName=="Volume Signal"*/)
     {
-        sabug<<"绑定信号组";
         connect(colorButton,&QToolButton::clicked,[=]()
         {
             emit openPanelSiganelSelect();
@@ -778,7 +777,6 @@ void PanelPropertyEditorDialog::editStrByChoose(const QString &propName,const QS
 
 void PanelPropertyEditorDialog::clearContent()
 {
-    // ui->tableWidget->clear();
     while (ui->tableWidget->rowCount()>0)
     {
         ui->tableWidget->removeRow(ui->tableWidget->rowCount()-1);

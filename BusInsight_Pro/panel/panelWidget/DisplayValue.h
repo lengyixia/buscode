@@ -10,9 +10,7 @@ class DisplayValue;
 class DisplayValue : public PanelWidgetBase
 {
     Q_OBJECT
-    //Q_PROPERTY(QColor BackgroundColor READ getBackgroundColor WRITE setBackgroundColor)
     Q_PROPERTY(QColor UnitColor WRITE setUnitColor)
-    //Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
     Q_PROPERTY(QFont UnitFont WRITE setUnitFont)
     Q_PROPERTY(int TextAlign READ getTextAlign WRITE setTextAlign)
     Q_PROPERTY(int RotationAngle READ getRotationAngle WRITE setRotationAngle)
@@ -22,7 +20,6 @@ public:
     ~DisplayValue();
 
     QColor getTextColor() const;
-    //QColor getBackgroundColor() const;
     QFont getTextFont() const;
     int getTextAlign() const;
     int getRotationAngle() const
@@ -31,9 +28,10 @@ public:
     }
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+    void saveCustomComponentPara(const QString &customComponentName) override;
+    void loadCustomComponentPara(const QString &customComponentName) override;
 
 public slots:
-    //void setBackgroundColor(QColor backgroundColor);
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &textFont) override;
@@ -45,7 +43,6 @@ public slots:
 private:
     Ui::DisplayValue *ui;
     static int sm_widgetCount;
-    //QColor m_backgroundColor=QColor(Qt::black);
     int m_rotationAngle=0;
     int m_decimalPointNum=1;
     QSharedPointer<QMap<int,QString>> m_signalValueListMap{nullptr};

@@ -19,8 +19,8 @@ public:
     ~ImageItem();
 
 
-    virtual void loadCfg(const PAttriArray &attri) override;
-    virtual void saveCfg(PAttriArray& attri) override;
+    void loadCfg(const PAttriArray &attri) override;
+    void saveCfg(PAttriArray& attri) override;
     void setMap(QString name,const QString& path);
 private slots:
     void imageshow(const int &value);

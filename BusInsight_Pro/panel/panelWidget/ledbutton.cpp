@@ -1,7 +1,7 @@
 #include "ledbutton.h"
 #include "ui_ledbutton.h"
 #include "GlobalDefine.h"
-
+#include"globalconstants.h"
 #include <QMouseEvent>
 #include <QMenu>
 #include <QPainter>
@@ -42,13 +42,13 @@ LEDButton::~LEDButton()
 
 void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
-    PanelWidgetBase::addPropToEditor(editor);    
+    PanelWidgetBase::addPropToEditor(editor);
     if(!m_sig.m_sigName.isEmpty())
     {
         if(preSigName != m_sig.m_sigName || preSigName == "")
         {
             preSigName = m_sig.m_sigName;
-//            colorBand.clear(); //清空上一个信号绑定
+            //            colorBand.clear(); //清空上一个信号绑定
             itemColors.clear();
             editor->insertSplitLine(tr("Module Setting"));
 
@@ -60,7 +60,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
                 QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
                 editor->editColor(item,item, color);
                 itemColors.append(qMakePair(item, color));
-//                colorBand.insert(item,itemColors.last());
+                //                colorBand.insert(item,itemColors.last());
                 colorIndex++;
             }
         }else
@@ -111,11 +111,11 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
     QString key = "[" + sigvalue.valueString + "]" + sigvalue.valueDescription;
 
     for(auto &p:itemColors)
-       {
+    {
         if(p.first==key)
         {
-           m_light->setBgColor(p.second);
-           break;
+            m_light->setBgColor(p.second);
+            break;
         }
     }
 }
@@ -126,44 +126,20 @@ void LEDButton::loadCfg(const PAttriArray &attri)
     setLightShape(attri->getAttriValue("LEDshape").toInt());
     m_LEDColor = attri->getAttriValue("LEDColor").value<QColor>();
     m_light->setBgColor(m_LEDColor);
-
-    /// @date: 2024.09.14 change by mahg
-    /// @brief:存储时只按顺序存储颜色值
-//    for (auto it = attri->getAttriMap().constBegin(); it != attri->getAttriMap().constEnd(); ++it)
-//    {
-//        QString key = it.key();
-//        if (key.startsWith("colorBand_"))
-//        {
-//            // 还原关键字符
-//            QString colorKey = key.mid(strlen("colorBand_"))
-//                                  .replace("_LB", "[")
-//                                  .replace("_RB", "]")
-//                                  .replace("_LP", "(")
-//                                  .replace("_RP", ")")
-//                                  .replace("_CL", ":")
-//                                  .replace("_TL", "~")
-//                                  .replace("_DT", ".")
-//                                  .replace("_DS", "-")
-//                                  .replace("_SP", " ");
-
-//            QColor colorValue = it.value().value<QColor>();
-//            colorBand.insert(colorKey, colorValue);
-//        }
-//    }
-    //改为
     QString colors=attri->getAttriValue("ColorList").toString();
     QStringList colorList=colors.split(",");
     int i=0;
     for(auto& value: m_sig.m_valueList)
     {
-      if(i>=colorList.size())
-      {
-         itemColors.append(qMakePair(value,Qt::red));
-         continue;
-      }
-      itemColors.append(qMakePair(value,colorList.at(i++)));
+        if(i>=colorList.size())
+        {
+            itemColors.append(qMakePair(value,Qt::red));
+            continue;
+        }
+        itemColors.append(qMakePair(value,colorList.at(i++)));
     }
-
+    m_BorderShape=attri->getAttriValue("BorderShape").toInt();
+    setBorderShape(m_BorderShape);
     preSigName = m_sig.m_sigName;
 }
 
@@ -173,35 +149,66 @@ void LEDButton::saveCfg(PAttriArray &attri)
     attri->setAttribute("LEDshape",gettLightShape());
     QVariant LEDValue = m_LEDColor;
     attri->setAttribute("LEDColor",LEDValue);
-
-    /// @date: 2024.09.14 change by mahg
-    /// @brief:修改颜色列表存储方法
-    //存储不同的颜色
-//    for (auto it = colorBand.constBegin(); it != colorBand.constEnd(); ++it)
-//    {
-//        // 对关键字符进行替换
-//        QString Key = it.key();
-//        Key.replace(" ", "_SP")
-//           .replace("[", "_LB")
-//           .replace("]", "_RB")
-//           .replace("(", "_LP")
-//           .replace(")", "_RP")
-//           .replace(":", "_CL")
-//           .replace("~", "_TL")
-//           .replace(".", "_DT")
-//           .replace("-", "_DS");
-
-//        QString attributeKey = QString("colorBand_%1").arg(Key);
-//        QVariant attributeValue = it.value();
-//        attri->setAttribute(attributeKey, attributeValue);
-//    }
     QStringList list;
     for(auto& color:itemColors)
     {
-       list.append(color.second.name());
+        list.append(color.second.name());
     }
     QString colors=list.join(",");
     attri->setAttribute("ColorList", colors);
+    attri->setAttribute("BorderShape", m_BorderShape);
+}
+
+void LEDButton::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("LEDshape",gettLightShape());
+    QVariant LEDValue = m_LEDColor;
+    settings.setValue("LEDColor",LEDValue);
+    QStringList list;
+    for(auto& color:itemColors)
+    {
+        list.append(color.second.name());
+    }
+    QString colors=list.join(",");
+    settings.setValue("ColorList", colors);
+    settings.setValue("BorderShape", m_BorderShape);
+    settings.endGroup();
+}
+
+void LEDButton::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    setLightShape(settings.value("LEDshape").toInt());
+    m_LEDColor = settings.value("LEDColor").value<QColor>();
+    m_light->setBgColor(m_LEDColor);
+    QString colors=settings.value("ColorList").toString();
+    QStringList colorList=colors.split(",");
+    int i=0;
+    for(auto& value: m_sig.m_valueList)
+    {
+        if(i>=colorList.size())
+        {
+            itemColors.append(qMakePair(value,Qt::red));
+            continue;
+        }
+        itemColors.append(qMakePair(value,colorList.at(i++)));
+    }
+    m_BorderShape=settings.value("BorderShape").toInt();
+    setBorderShape(m_BorderShape);
+    settings.endGroup();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
 void LEDButton::setLightShape(int Style)
@@ -238,8 +245,8 @@ void LEDButton::setBorderShape(int BorderShape)
 
 void LEDButton::setEDColor(QColor LEDColor)
 {
-     m_LEDColor = LEDColor;
-     m_light->setBgColor(LEDColor);
+    m_LEDColor = LEDColor;
+    m_light->setBgColor(LEDColor);
 
 }
 
@@ -250,9 +257,9 @@ void LEDButton::colorChanged(const QString &propertyName, const QColor &newColor
     {
         if(iter->first==propertyName)
         {
-          iter->second=newColor;
-          m_LEDColor = newColor;
-          m_light->setBgColor(newColor);
+            iter->second=newColor;
+            m_LEDColor = newColor;
+            m_light->setBgColor(newColor);
         }
     }
 }

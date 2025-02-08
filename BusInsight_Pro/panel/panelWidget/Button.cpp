@@ -40,6 +40,7 @@ void Button::setTextColor(const QColor &color)
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
+    sabug<<backgroundColor;
     PanelWidgetBase::setBackgroundColor(backgroundColor);
     ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor)));
 }
@@ -73,7 +74,6 @@ void Button::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("pressedValue",m_pressedValue);
     attri->setAttribute("releasedValue",m_releasedValue);
-    attri->setAttribute("backgroundColor",m_buttonBackgroundColor.rgb());
     attri->setAttribute("buttonFontPointSize",ui->pushButton->font().pointSize());
     attri->setAttribute("buttonFontBold",ui->pushButton->font().bold());
     attri->setAttribute("buttonFontFamily",ui->pushButton->font().family());

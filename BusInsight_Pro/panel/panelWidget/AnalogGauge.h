@@ -13,7 +13,6 @@ class AnalogGauge : public PanelWidgetBase
     Q_PROPERTY(int UpperRange WRITE setUpperRange)
     Q_PROPERTY(int ScaleAngle WRITE setScaleAngle)
     Q_PROPERTY(QColor IndicatorColor READ getIndicatorColor WRITE setIndicatorColor)
-
 public:
     explicit AnalogGauge(QWidget *parent = nullptr);
     ~AnalogGauge();
@@ -25,7 +24,8 @@ public:
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray& attri) override;
     void setvalue(const SigValueInfo& value) override;
-    //voisetRunningModede(bool mode) override {Q_UNUSED(mode)};
+    void saveCustomComponentPara(const QString &customComponentName) override;
+    void loadCustomComponentPara(const QString &customComponentName) override;
 
 public slots:
     void setLowerRange(const int lowerRange);
@@ -33,7 +33,6 @@ public slots:
     void setScaleAngle(const int scaleAngle);
     int getScaleAngle() const;
     void setIndicatorColor(const QColor &indicatorColor);
-
 
 private:
     Ui::AnalogGauge *ui;

@@ -72,6 +72,8 @@ public:
     int zValue()const {return m_zValue;}
     void setZValue(const int &zValue){m_zValue=zValue;}
     static bool zValueLessThan(const PanelWidgetBase *left,const PanelWidgetBase *right);
+    virtual void saveCustomComponentPara(const QString &customComponentName);
+    virtual void loadCustomComponentPara(const QString &customComponentName);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -162,11 +164,9 @@ signals:
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item); //组件绑定信号
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName); //解除绑定信号
     void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName); //每当panelWidgetBase中绑定新的信号时，会将原来绑定的信号删除
-
     //clock组件使用的信号
     void StartSendData(bool);
-
-    // QWidget interface
+    void sigReloadCustomComponent();
 
 };
 

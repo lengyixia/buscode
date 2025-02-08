@@ -330,8 +330,14 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         event->ignore();
         return;
     }
+    auto dataList{event->mimeData()->text().split(';')};
+    if(dataList.length()<2)
+    {
+        event->ignore();
+        return;
+    }
 
-    auto moduleType=event->mimeData()->text().toInt();
+    auto moduleType=dataList[0].toInt();
     if (moduleType==0)
     {
         event->ignore();
@@ -339,6 +345,7 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
     }
     m_isDragEnter=true;
     auto item=addModuleToScene(moduleType);
+    m_lastNewItem->loadCustomComponentPara(dataList[1]);
     setModuleZValue(item);
     if(item->getItemType()==ItemType::MediaPlayer)
     {
@@ -1152,6 +1159,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
     connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
     connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
     connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+    connect(widget, &PanelWidgetBase::sigReloadCustomComponent,this, &PanelView::sigReloadCustomComponent);
     widget->raise();
 }
 

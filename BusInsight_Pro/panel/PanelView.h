@@ -68,11 +68,6 @@ public slots:
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 
-signals:
-    /// @date: 2024.08.23 change by jyq
-    /// @brief:clock组件控制信号发送停止，相应按钮状态也随之变更
-    void StopchangePicture();
-
 protected:
     //拖拽
     void dragEnterEvent(QDragEnterEvent *event) override;
@@ -161,9 +156,11 @@ private:
     bool m_drawVerticalAlignmentLine{false};
     bool m_drawHorizontalAlignmentLine{false};
 
-private:
-
-
+signals:
+    /// @date: 2024.08.23 change by jyq
+    /// @brief:clock组件控制信号发送停止，相应按钮状态也随之变更
+    void StopchangePicture();
+    void sigReloadCustomComponent();
 };
 extern PeriodicMsgReceiver* pMsgReciever;
 

@@ -1,6 +1,8 @@
 #include "AnalogGauge.h"
 #include "ui_AnalogGauge.h"
 #include"lasaLog.h"
+#include"globalconstants.h"
+
 int AnalogGauge::sm_widgetCount=-1;
 AnalogGauge::AnalogGauge(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -154,6 +156,40 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
 {
     ui->widget->setValue(value.phyValue);
     ui->widget->setUnit(value.unit);
+}
+
+void AnalogGauge::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("lowerRange",ui->widget->getLowerRange());
+    settings.setValue("upperRange",ui->widget->getUpperRange());
+    settings.setValue("scaleAngle",getScaleAngle());
+    settings.setValue("indicatorColor",ui->widget->getPointerColor().rgb());
+    settings.endGroup();
+}
+
+void AnalogGauge::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    setLowerRange(settings.value("lowerRange").toInt());
+    setUpperRange(settings.value("upperRange").toInt());
+    setScaleAngle(settings.value("scaleAngle").toInt());
+    QColor tmp;
+    tmp.setRgb(settings.value("indicatorColor").toInt());
+    setIndicatorColor(tmp);
+    settings.endGroup();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
 void AnalogGauge::customInstallFilter(bool install)

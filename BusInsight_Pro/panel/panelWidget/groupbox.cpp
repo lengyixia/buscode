@@ -123,7 +123,7 @@ void GroupBox::addItemToGroupBox()
 void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Module Setting"));
+    //editor->insertSplitLine(tr("Module Setting"));
     if(!m_groupBox.isEmpty())
     {
         const auto& itemList = m_groupBox.constBegin().value();

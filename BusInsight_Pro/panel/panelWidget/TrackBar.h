@@ -21,6 +21,8 @@ public:
     void setOrientation(int orientation);
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
+    void saveCustomComponentPara(const QString &customComponentName) override;
+    void loadCustomComponentPara(const QString &customComponentName) override;
     void displayRealValue(double trueValue);
 
 private:
