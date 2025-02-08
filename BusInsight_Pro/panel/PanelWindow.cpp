@@ -472,6 +472,7 @@ void PanelWindow::onLoadCustomComponent()
     const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     sm_componentNameList=settings.value("panelComponentList","").toStringList();
+    sm_componentNameList.removeAll("");//去掉空字符串
     if(sm_componentNameList.length()==0)
     {
         return;
