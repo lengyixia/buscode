@@ -38,8 +38,6 @@ public slots:
     void setTextFont(const QFont& textFont) override;
     void setBackGroundColor(const QColor& bkgColor);
 
-
-
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
 private:
@@ -50,9 +48,12 @@ private:
     // GroupBox编号
     static int m_GroupBoxNumber;
     QFont m_TitleFont;
-    QColor m_BkgColor{218,218,218};
+    QColor m_BkgColor{200,200,200};
     // 默认GroupBox3列
     int m_Column = 3;
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
 
 
 };
