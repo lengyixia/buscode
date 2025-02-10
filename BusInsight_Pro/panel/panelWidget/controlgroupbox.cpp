@@ -84,6 +84,17 @@ void ControlGroupBox::paintEvent(QPaintEvent *event)
     painter.setPen(pen);
     painter.setBrush(m_BkgColor);
     painter.drawRoundedRect(ui->widget->geometry(),3,3);
+
+    QPen pen0{QBrush{QColor{0, 128, 128}},1,Qt::DashLine};
+    painter.setPen(pen0);
+    if(m_drawVerticalAlignmentLine)
+    {
+        painter.drawLine(m_verticalAlignmentLine.first,m_verticalAlignmentLine.second);
+    }
+    if(m_drawHorizontalAlignmentLine)
+    {
+        painter.drawLine(m_horizontalAlignmentLine.first,m_horizontalAlignmentLine.second);
+    }
     PanelWidgetBase::paintEvent(event);
 }
 
@@ -149,6 +160,28 @@ void ControlGroupBox::initControlGroupBox()
         dynamic_cast<PanelWidgetBase*>(panel)->setBelongingGb(this);
         m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
     }
+}
+
+void ControlGroupBox::clearAlignmentLine()
+{
+    m_drawHorizontalAlignmentLine=false;
+    m_drawVerticalAlignmentLine=false;
+    this->update();
+}
+
+void ControlGroupBox::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
+{
+    if(startPoint.x()==endPoint.x())
+    {
+        m_verticalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_drawVerticalAlignmentLine=true;
+    }
+    else
+    {
+        m_horizontalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_drawHorizontalAlignmentLine=true;
+    }
+    this->update();
 }
 
 

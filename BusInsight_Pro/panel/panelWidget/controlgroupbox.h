@@ -31,6 +31,8 @@ public:
     void setControlPanelLoc(QList<QPoint> locList);
     virtual void copyControl(PanelWidgetBase* control) override;
     void initControlGroupBox();
+    void clearAlignmentLine();
+    void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
 
 public slots:
     void setText(const QString &text) override;
@@ -51,6 +53,11 @@ private:
     QColor m_BkgColor{200,200,200};
     // 默认GroupBox3列
     int m_Column = 3;
+    //alignment line related
+    bool m_drawVerticalAlignmentLine{false};
+    bool m_drawHorizontalAlignmentLine{false};
+    QPair<QPoint,QPoint> m_horizontalAlignmentLine{{0,0},{0,0}};
+    QPair<QPoint,QPoint> m_verticalAlignmentLine{{0,0},{0,0}};
 
 protected:
     void paintEvent(QPaintEvent *event) override;
