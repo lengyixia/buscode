@@ -30,6 +30,7 @@
 #include"controlgroupbox.h"
 #include"canconfigurationwidget.h"
 #include"canperiodicmessage.h"
+#include"VerticalTrackBar.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -264,6 +265,16 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
     case (int)ItemType::TrackBar:
     {
         auto item=new TrackBar(this);
+        item->show();
+        m_lastNewItem = item;
+        m_lastNewItem->move(QCursor::pos());
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::VerticalTrackBar:
+    {
+        auto item=new VerticalTrackBar(this);
         item->show();
         m_lastNewItem = item;
         m_lastNewItem->move(QCursor::pos());

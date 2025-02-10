@@ -56,6 +56,9 @@
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,0,0,0,0">
+     <property name="spacing">
+      <number>0</number>
+     </property>
      <item>
       <widget class="QLabel" name="label_text">
        <property name="sizePolicy">
@@ -110,6 +113,9 @@
       <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1">
        <property name="spacing">
         <number>0</number>
+       </property>
+       <property name="leftMargin">
+        <number>6</number>
        </property>
        <item>
         <widget class="QDoubleSpinBox" name="doubleSpinBox">

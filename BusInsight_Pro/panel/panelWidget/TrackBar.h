@@ -32,7 +32,7 @@ private:
     int m_orientation=1;
     QMap<QString,int> m_orientationMap={{tr("Horizontal"),(int)Qt::Horizontal},{tr("Vertical"),(int)Qt::Vertical}};
     static int sm_widgetCount;
-    void addPropToEditor( PanelPropertyEditorDialog *editor) override;
+    //void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
 

@@ -85,6 +85,7 @@ FORMS += \
     panel/panelWidget/ProgressBar.ui \
     panel/panelWidget/TextEditor.ui \
     panel/panelWidget/TrackBar.ui \
+    panel/panelWidget/VerticalTrackBar.ui \
     panel/panelWidget/checkbox.ui \
     panel/panelWidget/clock.ui \
     panel/panelWidget/controlgroupbox.ui \
@@ -256,6 +257,7 @@ HEADERS += \
     panel/panelWidget/TrackBarFlatUI.h \
     panel/panelWidget/TrackBarNavLabel.h \
     panel/panelWidget/TrackBarSliderTip.h \
+    panel/panelWidget/VerticalTrackBar.h \
     panel/panelWidget/checkbox.h \
     panel/panelWidget/clock.h \
     panel/panelWidget/controlgroupbox.h \
@@ -471,6 +473,7 @@ SOURCES += \
     panel/panelWidget/TrackBarFlatUI.cpp \
     panel/panelWidget/TrackBarNavLabel.cpp \
     panel/panelWidget/TrackBarSliderTip.cpp \
+    panel/panelWidget/VerticalTrackBar.cpp \
     panel/panelWidget/checkbox.cpp \
     panel/panelWidget/clock.cpp \
     panel/panelWidget/controlgroupbox.cpp \

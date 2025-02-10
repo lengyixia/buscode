@@ -202,19 +202,19 @@ void TrackBar::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
-{
-    PanelWidgetBase::addPropToEditor(editor);
-    editor->insertSplitLine(tr("Module Setting"));
-    if(ui->horizontalSlider1->orientation()==Qt::Horizontal)
-    {
-        editor->editEnum("Orientation",tr("Orientation"),tr("Horizontal"),m_orientationMap);
-    }
-    else
-    {
-        editor->editEnum("Orientation",tr("Orientation"),tr("Vertical"),m_orientationMap);
-    }
-}
+//void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
+//{
+//    PanelWidgetBase::addPropToEditor(editor);
+//    editor->insertSplitLine(tr("Module Setting"));
+//    if(ui->horizontalSlider1->orientation()==Qt::Horizontal)
+//    {
+//        editor->editEnum("Orientation",tr("Orientation"),tr("Horizontal"),m_orientationMap);
+//    }
+//    else
+//    {
+//        editor->editEnum("Orientation",tr("Orientation"),tr("Vertical"),m_orientationMap);
+//    }
+//}
 
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {

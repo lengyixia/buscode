@@ -84,7 +84,6 @@ void ControlGroupBox::paintEvent(QPaintEvent *event)
     painter.setPen(pen);
     painter.setBrush(m_BkgColor);
     painter.drawRoundedRect(ui->widget->geometry(),3,3);
-    painter.drawLine(QPoint(0,0),QPoint(width(),height()));
     PanelWidgetBase::paintEvent(event);
 }
 

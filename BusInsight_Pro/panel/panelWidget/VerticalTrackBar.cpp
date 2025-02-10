@@ -1,0 +1,227 @@
+﻿#include"lasaLog.h"
+#include "VerticalTrackBar.h"
+#include "ui_VerticalTrackBar.h"
+#include "TrackBarFlatUI.h"
+#include"lasaLog.h"
+#include"globalconstants.h"
+#include<QSizePolicy>
+
+int VerticalTrackBar::sm_widgetCount=-1;
+VerticalTrackBar::VerticalTrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::VerticalTrackBar)
+{
+    ui->setupUi(this);
+    this->initForm();
+    ++sm_widgetCount;
+    auto name=tr("VerticalTrackBar")+QString::number(sm_widgetCount);
+    setModuleName(name);
+    setText(name);
+    setModuleType(ItemType::VerticalTrackBar,signalType::signalContinuous,component::SendData);
+    ui->label->setCursor(Qt::ArrowCursor);
+    ui->label_text->setCursor(Qt::ArrowCursor);
+    ui->horizontalSlider1->setCursor(Qt::ArrowCursor);
+    ui->doubleSpinBox->setValue(0.0);
+    ui->horizontalSlider1->setValue(0);
+    ui->horizontalSlider1->setMaximum(100);
+    ui->horizontalSlider1->setMinimum(0);
+    ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Left);
+}
+
+VerticalTrackBar::~VerticalTrackBar()
+{
+    delete ui;
+}
+
+void VerticalTrackBar::setText(const QString &text)
+{
+    ui->label_text->setText(text);
+    PanelWidgetBase::setText(text);
+}
+
+void VerticalTrackBar::setTextColor(const QColor &color)
+{
+    /// @date: 2025.02.10 change by mahg
+    /// @brief:改进性能：只在构造时调用一次，防止鼠标一进一出颜色改变
+    // PanelWidgetBase::setTextColor(color);
+    // auto palette=ui->label->palette();
+    // palette.setColor(QPalette::WindowText,color);
+    // ui->label->setPalette(palette);
+    // ui->label_text->setPalette(palette);
+    // ui->doubleSpinBox->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    //改为
+    PanelWidgetBase::setTextColor(color);
+    ui->doubleSpinBox->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    ui->label_text->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+}
+
+void VerticalTrackBar::setTextFont(const QFont &font)
+{
+    ui->label_text->setFont(font);
+    PanelWidgetBase::setTextFont(font);
+}
+
+void VerticalTrackBar::loadCfg(const PAttriArray &attri)
+{
+    PanelWidgetBase::loadCfg(attri);
+    auto orientation{attri->getAttriValue("orientation").toInt()};
+    if(orientation==2)
+    {
+        ui->horizontalSlider1->setOrientation(Qt::Vertical);
+        ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Left);
+        ui->horizontalSlider1->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Expanding);
+
+    }
+    ui->horizontalSlider1->setValue(attri->getAttriValue("curValue").toInt());
+
+}
+
+void VerticalTrackBar::saveCfg(PAttriArray &attri)
+{
+    PanelWidgetBase::saveCfg(attri);
+    attri->setAttribute("curValue",ui->horizontalSlider1->value());
+}
+
+void VerticalTrackBar::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("curValue",ui->horizontalSlider1->value());
+    settings.endGroup();
+}
+
+void VerticalTrackBar::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    ui->horizontalSlider1->setValue(settings.value("curValue").toInt());
+    settings.endGroup();
+    repaint();
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+}
+
+void VerticalTrackBar::displayRealValue(double trueValue)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+    if(!network) return;
+    auto sig = network->findSignalByName(m_sig.m_sigName);
+    if(!sig) return;
+    auto rawvalue = sig->physicalToRawValue(trueValue);
+    auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(phyvalue);
+    ui->doubleSpinBox->blockSignals(false);
+
+    ui->horizontalSlider1->blockSignals(true);
+    ui->horizontalSlider1->setCurValue(phyvalue);
+    ui->horizontalSlider1->blockSignals(false);
+
+}
+
+void VerticalTrackBar::copyControl(PanelWidgetBase *control)
+{
+    //this->setOrientation(dynamic_cast<VerticalTrackBar*>(control)->getOrientation());
+    this->m_sig = dynamic_cast<VerticalTrackBar*>(control)->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
+    this->setText(dynamic_cast<VerticalTrackBar*>(control)->getText());
+    this->setTextColor(dynamic_cast<VerticalTrackBar*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<VerticalTrackBar*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<VerticalTrackBar*>(control)->getBackgroundColor());
+    PanelWidgetBase::copyControl(control);
+}
+
+//void VerticalTrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
+//{
+//    PanelWidgetBase::addPropToEditor(editor);
+//    editor->insertSplitLine(tr("Module Setting"));
+//    if(ui->horizontalSlider1->orientation()==Qt::Horizontal)
+//    {
+//        editor->editEnum("Orientation",tr("Orientation"),tr("Horizontal"),m_orientationMap);
+//    }
+//    else
+//    {
+//        editor->editEnum("Orientation",tr("Orientation"),tr("Vertical"),m_orientationMap);
+//    }
+//}
+
+void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
+{
+    Q_UNUSED(signal);
+    if(m_sig.m_maxPhyValue!=0)
+    {
+      /// @date: 2024.08.26 change by jyq
+      /// @brief:此处出现死循环，阻止其信号发射
+      auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
+      qDebug()<< "Line:" << __LINE__ << value;
+      ui->horizontalSlider1->blockSignals(true);
+      ui->horizontalSlider1->setValue(value);
+      ui->horizontalSlider1->blockSignals(false);
+
+      ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
+      ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
+    }
+    ui->horizontalSlider1->setUnit(m_sig.m_unit);
+    ui->doubleSpinBox->setValue(m_sig.defaultValue);
+    ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+    ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
+    ui->label->setText(m_sig.m_unit);
+    if(!m_sig.m_sigName.isEmpty())
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void VerticalTrackBar::decreaseModuleCount(const int &subtrahend)
+{
+    sm_widgetCount-=subtrahend;
+}
+
+void VerticalTrackBar::initForm()
+{
+    FlatUI::Instance()->setSliderQss(ui->horizontalSlider1, 8, "#505050", "#1ABC9C", "#1ABC9C");
+    ui->horizontalSlider1->setBackground("#1ABC9C");
+    ui->horizontalSlider1->setArrowStyle(TrackBarSliderTip::ArrowStyle_Bottom);
+
+    QFont font;
+    font.setPixelSize(20);
+    ui->horizontalSlider1->setValue(20);
+    ui->horizontalSlider1->setFont(font);
+}
+
+void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
+{
+    auto trueValue{(((double)value)/((double)ui->horizontalSlider1->maximum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue};
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(trueValue);
+    ui->doubleSpinBox->blockSignals(false);
+    ui->horizontalSlider1->setCurValue(trueValue);
+
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
+        displayRealValue(trueValue);
+    }
+}
+
+void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
+{
+    ui->horizontalSlider1->blockSignals(true);
+    ui->horizontalSlider1->setCurValue(trueValue);
+    ui->horizontalSlider1->setValue(qRound(((trueValue-ui->doubleSpinBox->minimum()))/(ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())*100));
+    ui->horizontalSlider1->blockSignals(false);
+
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
+        displayRealValue(trueValue);
+    }
+}
