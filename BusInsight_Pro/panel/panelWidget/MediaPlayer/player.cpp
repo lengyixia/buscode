@@ -355,10 +355,16 @@ void Player::setText(const QString &text)
 
 void Player::setTextColor(const QColor &color)
 {
+    /// @date: 2025.02.10 change by mahg
+    /// @brief:见trackbar
+    // PanelWidgetBase::setTextColor(color);
+    // auto palette=m_labelText.palette();
+    // palette.setColor(QPalette::WindowText,color);
+    // m_labelText.setPalette(palette);
+
+    //改为
     PanelWidgetBase::setTextColor(color);
-    auto palette=m_labelText.palette();
-    palette.setColor(QPalette::WindowText,color);
-    m_labelText.setPalette(palette);
+    m_labelText.setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
 void Player::setTextFont(const QFont &font)

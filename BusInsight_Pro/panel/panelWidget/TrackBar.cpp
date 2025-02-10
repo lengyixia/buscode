@@ -39,12 +39,19 @@ void TrackBar::setText(const QString &text)
 
 void TrackBar::setTextColor(const QColor &color)
 {
+    /// @date: 2025.02.10 change by mahg
+    /// @brief:改进性能：只在构造时调用一次，防止鼠标一进一出颜色改变
+    // PanelWidgetBase::setTextColor(color);
+    // auto palette=ui->label->palette();
+    // palette.setColor(QPalette::WindowText,color);
+    // ui->label->setPalette(palette);
+    // ui->label_text->setPalette(palette);
+    // ui->doubleSpinBox->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    //改为
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->label->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
-    ui->label_text->setPalette(palette);
     ui->doubleSpinBox->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    ui->label_text->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
 void TrackBar::setTextFont(const QFont &font)

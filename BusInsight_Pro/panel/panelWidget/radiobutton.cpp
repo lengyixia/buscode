@@ -55,10 +55,17 @@ void RadioButton::setText(const QString &text)
 
 void RadioButton::setTextColor(const QColor &color)
 {
+    /// @date: 2025.02.10 change by mahg
+    /// @brief:见trackbar
+    // PanelWidgetBase::setTextColor(color);
+    // auto palette=ui->radioButton->palette();
+    // palette.setColor(QPalette::WindowText,color);
+    // ui->label->setPalette(palette);
+
+    //改为
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->radioButton->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
+    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    ui->radioButton->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
 void RadioButton::setTextFont(const QFont &font)

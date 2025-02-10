@@ -46,10 +46,15 @@ void ControlGroupBox::setText(const QString &text)
 
 void ControlGroupBox::setTextColor(const QColor &color)
 {
-    QPalette palette = ui->label->palette();
-    palette.setColor(QPalette::WindowText, color);
-    ui->label->setPalette(palette);
+    /// @date: 2025.02.10 change by mahg
+    /// @brief:见trackbar
+    // PanelWidgetBase::setTextColor(color);
+    // QPalette palette = ui->label->palette();
+    // palette.setColor(QPalette::WindowText, color);
+    // ui->label->setPalette(palette);
+    //改为
     PanelWidgetBase::setTextColor(color);
+    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 
 }
 

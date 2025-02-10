@@ -37,10 +37,15 @@ void Picture::setText(const QString &text)
 
 void Picture::setTextColor(const QColor &color)
 {
+    /// @date: 2025.02.10 change by mahg
+    /// @brief:见trackbar
+    // PanelWidgetBase::setTextColor(color);
+    // auto palette=ui->label->palette();
+    // palette.setColor(QPalette::WindowText,color);
+    // ui->label->setPalette(palette);
+    //改为
     PanelWidgetBase::setTextColor(color);
-    auto palette=ui->label->palette();
-    palette.setColor(QPalette::WindowText,color);
-    ui->label->setPalette(palette);
+    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
 void Picture::setTextFont(const QFont &font)

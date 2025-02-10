@@ -26,7 +26,9 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     resize(size());//手动启动resizeEvent
     m_textFont=this->font();
 
-    QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);});
+    QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);
+            setTextColor(m_textColor);
+    });
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -562,7 +564,6 @@ void PanelWidgetBase::openPanelSiganelSelect()
     }
     else
     {
-        qDebug()<<"831信号组:";
         if(!m_groupBox.isEmpty())
         {
             emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
@@ -585,8 +586,7 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
-    setTextColor(m_textColor);
+    setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
     update();
 }
 

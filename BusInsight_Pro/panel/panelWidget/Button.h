@@ -19,7 +19,7 @@ public:
     ~Button();
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
-     void setBackgroundColor(const QColor &backgroundColor) override;
+    void setBackgroundColor(const QColor &backgroundColor) override;
     void setTextFont(const QFont &font) override;
     QFont getFont();
     int getPressedValue() const
