@@ -185,7 +185,6 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     return true;
 }
 
-
 void Button::on_pushButton_pressed()
 {
     if(!m_isRunningMode)

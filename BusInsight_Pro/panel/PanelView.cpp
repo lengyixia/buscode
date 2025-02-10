@@ -1637,6 +1637,7 @@ void PanelView::convertControlType(PanelWidgetBase *control, ItemType type)
     case ItemType::LED:
     {
         control = dynamic_cast<LEDButton*>(control);
+        break;
     }
     case ItemType::ProgressBar:
     {

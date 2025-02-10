@@ -66,7 +66,7 @@ void PanelWindow::setTabSerialNumber(const int &tabSerialNumber)
 
 void PanelWindow::setDesignerModeEnabled(const bool &designerMode)
 {
-    on_action_designerMode_toggled(designerMode);
+    on_action_userMode_toggled(designerMode);
 }
 
 void PanelWindow::initToolBar()
@@ -78,6 +78,8 @@ void PanelWindow::initToolBar()
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->toolBar->addWidget(spacer);
     ui->toolBar->addAction(ui->action_hide);
+    QTimer::singleShot(5,this,[&](){on_action_userMode_toggled(true);});
+
 }
 
 void PanelWindow::initDockWidget()
@@ -612,19 +614,17 @@ void PanelWindow::on_tabWidget_main_currentChanged(int index)
     }
 }
 
-void PanelWindow::on_action_designerMode_toggled(bool arg1)
+void PanelWindow::on_action_userMode_toggled(bool arg1)
 {
     if(arg1)
     {
-        ui->action_designerMode->setIcon(QIcon{":/resource/panelIcon/disableDesignerMode.svg"});
-        ui->action_designerMode->setToolTip("Designer Mode");
+        ui->action_userMode->setToolTip("Designer Mode");
     }
     else
     {
-        ui->action_designerMode->setIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
-        ui->action_designerMode->setToolTip("User Mode");
+        ui->action_userMode->setToolTip("User Mode");
     }
-    ui->action_designerMode->setChecked(arg1);
+    ui->action_userMode->setChecked(arg1);
     m_isDesignerMode=arg1;
     on_action_hide_toggled(arg1);
     ui->tabWidget_main->setTabsClosable(!arg1);
@@ -666,3 +666,4 @@ void PanelWindow::on_treeWidget_customContextMenuRequested(const QPoint &pos)
     });
     menu.exec(QCursor::pos());
 }
+
