@@ -81,7 +81,6 @@ public:
     virtual void copyControl(PanelWidgetBase* control);
     void extendPanelList(PanelWidgetBase* panel);
     void deletePanelList(PanelWidgetBase* panel);
-    void getFollowersInsideGroupBox();
     virtual void saveCustomComponentPara(const QString &customComponentName);
     virtual void loadCustomComponentPara(const QString &customComponentName);
 

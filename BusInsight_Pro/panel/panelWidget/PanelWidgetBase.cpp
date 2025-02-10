@@ -1006,7 +1006,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         if(this->getItemType() == ItemType::ControlGroupBox)
         {
             m_PanelLoc.clear();
-            getFollowersInsideGroupBox();
+            p_BelongPanelView->getFollowersInsideGroupBox(this);
             if(this->m_PanelList.size() == 0)
             {
                 return;
@@ -1039,19 +1039,23 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
                     {
                         this->getBelongingGb()->deletePanelList(this);
                     }
-                    this->setBelongingGb(panel);
-                    panel->extendPanelList(this);
-                    int minZValue{0};
-                    for(auto &moduleItem:panel->m_PanelList)
+                    QRect mainRect = p_BelongPanelView->getControlWidgetRect(panel);
+                    if(mainRect.contains(this->geometry()))
                     {
-                        auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
-                        if(curItemZValue<minZValue)
+                        this->setBelongingGb(panel);
+                        panel->extendPanelList(this);
+                        int minZValue{0};
+                        for(auto &moduleItem:panel->m_PanelList)
                         {
-                            minZValue=curItemZValue;
+                            auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
+                            if(curItemZValue<minZValue)
+                            {
+                                minZValue=curItemZValue;
+                            }
                         }
+                        panel->setZValue(minZValue - 1);
+                        panel->lower();
                     }
-                    panel->setZValue(minZValue - 1);
-                    panel->lower();
                     return;
                 }
             }
@@ -1065,24 +1069,6 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     view->clearAlignmentLine();
     QFrame::mouseReleaseEvent(event);
-}
-
-void PanelWidgetBase::getFollowersInsideGroupBox()
-{
-    this->m_PanelList.clear();
-    QRect mainRect = this->geometry();
-    for(auto panel:p_BelongPanelView->getModuleList())
-    {
-        QRect followerRect = panel->geometry();
-        if(mainRect.contains(followerRect) && panel->getItemType() != ItemType::ControlGroupBox && ((panel->getBelongingGb() == dynamic_cast<PanelWidgetBase*>(this)) || (panel->getBelongingGb() == nullptr)))
-        {
-            if(panel->getBelongingGb() == nullptr)
-            {
-                panel->setBelongingGb(this);
-            }
-            this->m_PanelList.append(panel);
-        }
-    }
 }
 
 void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)

@@ -31,10 +31,12 @@ Clock::Clock(QWidget *parent) :
     timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &Clock::startTimer);
 
+    m_TimeFormat = 0;
     //默认显示为当前时间模式
     startCurrentTime(1000);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->label_timer->setCursor(Qt::ArrowCursor);
+    ui->label->setFont(m_textFont);
 //    ui->label_timer->setScaledContents(true);//保证比例
 //    ui->label->setScaledContents(true);
 }
@@ -60,6 +62,11 @@ void Clock::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
     PanelWidgetBase::setTextFont(font);
+}
+
+void Clock::setTimingType(TimingType type)
+{
+    this->tmType = type;
 }
 
 Clock::~Clock()
@@ -118,14 +125,17 @@ void Clock::saveCfg(PAttriArray &attri)
 
 void Clock::copyControl(PanelWidgetBase *control)
 {
-    this->setTimingMode(dynamic_cast<Clock*>(control)->getTimingMode());
-    this->setTimeFormat(dynamic_cast<Clock*>(control)->getTimeFormat());
-    this->setTimeFormat2(dynamic_cast<Clock*>(control)->getTimeFormat2());
     this->m_sig = control->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+
+    this->setTimingType(dynamic_cast<Clock*>(control)->getTimingType());
+    this->setDelayStartTime(dynamic_cast<Clock*>(control)->getDelayStartTime());
+    this->setTimeFormat(dynamic_cast<Clock*>(control)->getTimeFormat());
+    this->setTimingMode(dynamic_cast<Clock*>(control)->getTimingMode());
+    this->setmode(dynamic_cast<Clock*>(control)->getmode());
     this->setText(dynamic_cast<Clock*>(control)->getText());
     this->setTextColor(dynamic_cast<Clock*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<Clock*>(control)->getTextFont());
@@ -159,6 +169,16 @@ void Clock::loadCustomComponentPara(const QString &customComponentName)
     setmode((int)clockType);
     settings.endGroup();
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
+}
+
+bool Clock::getisHide() const
+{
+    return dotHide;
+}
+
+void Clock::setisHide(bool hide)
+{
+    dotHide = hide;
 }
 
 int Clock::getTimeFormat2() const
@@ -302,9 +322,21 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
 
     if(clockType == ClockType::SystemTime)
     {
+        QString timerFormatStr;
+        switch (m_TimeFormat)
+        {
+        case 0:
+            timerFormatStr = "Full format time";
+            break;
+        case 1:
+            timerFormatStr = "Only Day";
+            break;
+        case 2:
+            timerFormatStr = "Only Time";
+            break;
+        }
         editor->editEnum("Timer Mode",tr("Timer Mode"),tr("CurrentTime"),m_TimeModeMap);
-        editor->editEnum("TimeFormat",tr("Time Format"),tr("Full format time"),m_TimeFormatMap);
-        editor->editEnum("AppearanceFormat",tr("Appearance Format"),tr("Show Dot"),m_TimeFormat2Map);
+        editor->editEnum("TimeFormat",tr("Time Format"),timerFormatStr,m_TimeFormatMap);
 //        ui->label->setText(tr("Current time"));
 
     }else if(clockType == ClockType::TimerNumber)
@@ -368,14 +400,6 @@ void Clock::setDateTime()
 {
     QDateTime now = QDateTime::currentDateTime();
     QString str = now.toString(format);
-
-    if (dotHide) {
-        if (!isHide) {
-            str = str.replace(":", " ");
-        }
-
-        isHide = !isHide;
-    }
 
 //    ui->lcdNumber->display(str);
     ui->label_timer->setText(str);

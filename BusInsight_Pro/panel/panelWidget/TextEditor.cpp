@@ -80,12 +80,13 @@ void TextEditor::copyControl(PanelWidgetBase *control)
     }
     this->setText(dynamic_cast<TextEditor*>(control)->getText());
     this->setTextColor(dynamic_cast<TextEditor*>(control)->getTextColor());
+    this->setContentTextFont(dynamic_cast<TextEditor*>(control)->getContentTextFont());
     this->setTextFont(dynamic_cast<TextEditor*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<TextEditor*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
 
-QFont TextEditor::getTextFont() const
+QFont TextEditor::getContentTextFont() const
 {
     return m_textFont;
 }

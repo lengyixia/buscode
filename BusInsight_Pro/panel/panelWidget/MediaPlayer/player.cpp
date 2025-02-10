@@ -453,6 +453,42 @@ void Player::saveCfg(PAttriArray &attri)
     attri->setAttribute("curVolume",m_volume);
 }
 
+void Player::copyControl(PanelWidgetBase *control)
+{
+    this->setText(dynamic_cast<Player*>(control)->getText());
+    this->setTextColor(dynamic_cast<Player*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Player*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Player*>(control)->getBackgroundColor());
+    this->setPlayValue(dynamic_cast<Player*>(control)->getPlayValue());
+    this->setPauseValue(dynamic_cast<Player*>(control)->getPauseValue());
+    this->setNextValue(dynamic_cast<Player*>(control)->getNextValue());
+    this->setCopyPlaySignal(dynamic_cast<Player*>(control)->getPlaySignal());
+    this->setCopyNextSignal(dynamic_cast<Player*>(control)->getNextSignal());
+    this->setCopyVolumeSignal(dynamic_cast<Player*>(control)->getVolumeSignal());
+    controls->setVolumeMaximum(m_volumeSig.m_maxPhyValue);
+    controls->setVolumeMinimum(m_volumeSig.m_minPhyValue);
+    PanelWidgetBase::copyControl(control);
+}
+
+void Player::setCopyPlaySignal(const signalInfo &sig)
+{
+    m_playSig = sig;
+}
+
+void Player::setCopyNextSignal(const signalInfo &sig)
+{
+    m_nextSig = sig;
+}
+
+void Player::setCopyVolumeSignal(const signalInfo &sig)
+{
+    m_volumeSig = sig;
+    setVolume(m_volumeSig.defaultValue);
+    updateAppearanceBySignal(this->getPlaySignal());
+    updateAppearanceBySignal(this->getNextSignal());
+    updateAppearanceBySignal(this->getVolumeSignal());
+}
+
 void Player::durationChanged(qint64 duration)
 {
     m_duration = duration / 1000;

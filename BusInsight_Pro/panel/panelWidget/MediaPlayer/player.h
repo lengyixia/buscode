@@ -52,7 +52,13 @@ public:
     const signalInfo& getPlaySignal()const{return m_playSig;};
     const signalInfo& getNextSignal()const{return m_nextSig;};
     const signalInfo& getVolumeSignal()const{return m_volumeSig;};
-
+    virtual void copyControl(PanelWidgetBase* control) override;
+    int getPlayValue() const{return m_playValue;}
+    int getPauseValue() const{return m_pauseValue;}
+    int getNextValue() const{return m_nextValue;}
+    void setCopyPlaySignal(const signalInfo& sig);
+    void setCopyNextSignal(const signalInfo& sig);
+    void setCopyVolumeSignal(const signalInfo& sig);
 signals:
     void fullScreenChanged(bool fullScreen);
 

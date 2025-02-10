@@ -31,6 +31,10 @@ public:
     void setControlPanelLoc(QList<QPoint> locList);
     virtual void copyControl(PanelWidgetBase* control) override;
     void initControlGroupBox();
+    QSize getSizeDifference();
+    QPoint getBorderDifference();
+    void setWidgetSize(QSize size);
+    QRect getWidgetRect();
 
 public slots:
     void setText(const QString &text) override;
@@ -50,7 +54,7 @@ private:
     // GroupBox编号
     static int m_GroupBoxNumber;
     QFont m_TitleFont;
-    QColor m_BkgColor{218,218,218};
+    QColor m_BkgColor{200,200,200};
     // 默认GroupBox3列
     int m_Column = 3;
 

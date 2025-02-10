@@ -126,7 +126,7 @@ void ControlGroupBox::copyControl(PanelWidgetBase *control)
 void ControlGroupBox::initControlGroupBox()
 {
     m_PanelLoc.clear();
-    getFollowersInsideGroupBox();
+    p_BelongPanelView->getFollowersInsideGroupBox(this);
     if(this->m_PanelList.size() == 0)
     {
         return;
@@ -136,6 +136,30 @@ void ControlGroupBox::initControlGroupBox()
         dynamic_cast<PanelWidgetBase*>(panel)->setBelongingGb(this);
         m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
     }
+}
+
+QSize ControlGroupBox::getSizeDifference()
+{
+    return this->rect().size() - ui->widget->size();
+}
+
+QPoint ControlGroupBox::getBorderDifference()
+{
+    return ui->widget->mapToParent(ui->widget->rect().topLeft());
+}
+
+void ControlGroupBox::setWidgetSize(QSize size)
+{
+    ui->widget->resize(size);
+}
+
+QRect ControlGroupBox::getWidgetRect()
+{
+    QRect localGeometry = ui->widget->geometry();
+    QPoint globalTopLeft = this->mapToParent(localGeometry.topLeft());
+        // 构建子控件相对于全局的几何信息
+    QRect globalGeometry(globalTopLeft, localGeometry.size());
+    return globalGeometry;
 }
 
 

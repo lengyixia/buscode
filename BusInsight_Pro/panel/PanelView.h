@@ -48,6 +48,9 @@ public:
     void establishSignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
     void destroySignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
     QList<PanelWidgetBase*> getSignalControlAssociation(QString sigName);
+    void getFollowersInsideGroupBox(PanelWidgetBase* control);
+    QRect getControlWidgetRect(PanelWidgetBase* control);
+
 
 public slots:
     /// @date: 2024.08.22 change by jyq
