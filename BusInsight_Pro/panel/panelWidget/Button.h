@@ -79,6 +79,5 @@ private:
 
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;
-    virtual void mouseMoveEvent(QMouseEvent *event) override;
 };
 
