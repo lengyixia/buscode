@@ -187,7 +187,7 @@ QTreeWidget::item:hover {
    <addaction name="action_Save"/>
    <addaction name="action_Start"/>
    <addaction name="actiontest"/>
-   <addaction name="action_designerMode"/>
+   <addaction name="action_userMode"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -254,16 +254,22 @@ QTreeWidget::item:hover {
     <string>Show Messages</string>
    </property>
   </action>
-  <action name="action_designerMode">
+  <action name="action_userMode">
    <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
     <bool>true</bool>
    </property>
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/panelIcon/designerMode.svg</normaloff>:/resource/panelIcon/designerMode.svg</iconset>
+     <normaloff>:/resource/panelIcon/userMode.svg</normaloff>:/resource/panelIcon/userMode.svg</iconset>
    </property>
    <property name="text">
-    <string>Designer Mode</string>
+    <string>User Mode</string>
+   </property>
+   <property name="toolTip">
+    <string>User Mode</string>
    </property>
   </action>
  </widget>

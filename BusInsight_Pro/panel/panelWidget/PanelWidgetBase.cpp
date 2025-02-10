@@ -24,12 +24,13 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     setMouseTracking(true);
     setContextMenuPolicy(Qt::DefaultContextMenu);
     resize(size());//手动启动resizeEvent
+
     m_textFont.setFamily("等线");
     m_textFont.setPointSize(12);
     setTextFont(m_textFont);
-
-
-    QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);});
+    QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);
+        setTextColor(m_textColor);
+    });
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -587,8 +588,7 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-    QFrame::setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
-    setTextColor(m_textColor);
+    setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
     update();
 }
 
@@ -702,7 +702,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 }
             }
         }
-        move(mapToParent(pos)-lastPos);
+        move(mapToParent(mapFromGlobal(QCursor::pos()))-lastPos);
         this->show();
         //防止按钮移出父窗口
         if(this->mapToParent(this->rect().topLeft()).x() <= 0){
@@ -775,7 +775,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 auto y{module->geometry().bottomRight().y()};
                 int newX{this->geometry().bottomRight().x()};
                 int newY{this->geometry().bottomRight().y()};
-                if(qAbs(x-newX)<10)
+                if(qAbs(x-newX)<5)
                 {
                     newX=x;
                     this->setGeometry(this->x(), this->y(), newX-this->x(), newY-this->y());
@@ -797,7 +797,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                         view->addAlignmentLine(QPoint{x,minY-15},QPoint{x,maxY+15});
                     }
                 }
-                if(qAbs(y-newY)<10)
+                if(qAbs(y-newY)<5)
                 {
                     newY=y;
                     QList xValueList{module->geometry().bottomLeft().x(),module->geometry().bottomRight().x(),this->geometry().bottomLeft().x(),this->geometry().bottomRight().x()};
@@ -854,7 +854,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 y=module->y();
                 newX=this->x()+this->width();
                 newY=this->y();
-                if(qAbs(x-newX)<6)
+                if(qAbs(x-newX)<5)
                 {
                     newX=x;
                     this->move(newX-this->width(),newY);
@@ -879,7 +879,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 y=module->y()+module->height();
                 newX=this->x()+this->width();
                 newY=this->y()+this->height();
-                if(qAbs(y-newY)<6)
+                if(qAbs(y-newY)<5)
                 {
                     newY=y;
                     this->move(newX-this->width(),newY-this->height());

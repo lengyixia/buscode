@@ -12,13 +12,13 @@ Button::Button(QWidget *parent):PanelWidgetBase(parent),
     setText(name);
     setModuleType(ItemType::Button,signalType::signalAll,component::SendData);
     ui->pushButton->installEventFilter(this);
-    ui->frame->installEventFilter(this);
     ui->pushButton->setMouseTracking(true);
+    ui->frame->installEventFilter(this);
     ui->frame->setMouseTracking(true);
     setMouseTracking(true);
     m_enterBorderWidth=0;
     m_leaveBorderWidth=0;
-    ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(m_backgroundColor)));
+    ui->frame->setStyleSheet(QString("background-color:%1;").arg(color2rgb(m_backgroundColor)));
 }
 
 Button::~Button()
@@ -35,13 +35,13 @@ void Button::setText(const QString &text)
 void Button::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    ui->pushButton->setStyleSheet(tr("border:none;color:%1;").arg(color2rgb(color)));
+    ui->pushButton->setStyleSheet(QString("border-width:0px;border-color:transparent;color:%1;").arg(color2rgb(color)));
 }
 
 void Button::setBackgroundColor(const QColor &backgroundColor)
 {
     PanelWidgetBase::setBackgroundColor(backgroundColor);
-    ui->frame->setStyleSheet(tr("background-color:%1;").arg(color2rgb(backgroundColor)));
+    ui->frame->setStyleSheet(QString("background-color:%1;").arg(color2rgb(backgroundColor)));
 }
 
 void Button::setTextFont(const QFont &font)
@@ -184,7 +184,6 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     }
     return true;
 }
-
 
 void Button::on_pushButton_pressed()
 {

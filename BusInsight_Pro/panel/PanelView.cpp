@@ -1440,7 +1440,6 @@ void PanelView::handleSelection()
 
 void PanelView::moveSelectedFrames(const QPoint &delta)
 {
-    qDebug()<<"moveSelectedFrames(delta);";
     for (QFrame *frame : selectedFrames) {
         frame->move(frameStartPos[frame] + delta);
         frameStartPos[frame] += delta;
@@ -1738,6 +1737,7 @@ void PanelView::convertControlType(PanelWidgetBase *control, ItemType type)
     case ItemType::LED:
     {
         control = dynamic_cast<LEDButton*>(control);
+        break;
     }
     case ItemType::ProgressBar:
     {

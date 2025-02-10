@@ -719,7 +719,7 @@ EventThread *BsCore::getEventThread(QString moduleName, QString funName)
 
 QVariantList BsCore::syncDiaRequest(const QString &serviceName, int timeout)
 {
-
+    return QVariantList();
 }
 
 int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData)
