@@ -1340,7 +1340,7 @@ void PanelView::handleSelection()
 
 void PanelView::moveSelectedFrames(const QPoint &delta)
 {
-    qDebug()<<"moveSelectedFrames(delta);";
+    //qDebug()<<"moveSelectedFrames(delta);";
     for (QFrame *frame : selectedFrames) {
         frame->move(frameStartPos[frame] + delta);
         frameStartPos[frame] += delta;

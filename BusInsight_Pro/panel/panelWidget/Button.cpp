@@ -185,6 +185,11 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
     return true;
 }
 
+void Button::mouseMoveEvent(QMouseEvent *event)
+{
+
+}
+
 
 void Button::on_pushButton_pressed()
 {

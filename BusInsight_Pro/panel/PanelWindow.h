@@ -93,7 +93,7 @@ private slots:
     void on_actiontest_triggered();
     void onTabCustomContextMenuRequested(const QPoint &pos);
     void on_tabWidget_main_currentChanged(int index);
-    void on_action_designerMode_toggled(bool arg1);
+    void on_action_userMode_toggled(bool arg1);
     void on_treeWidget_customContextMenuRequested(const QPoint &pos);
 };
 

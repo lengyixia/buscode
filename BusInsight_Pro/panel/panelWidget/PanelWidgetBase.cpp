@@ -27,8 +27,6 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     m_textFont.setFamily("等线");
     m_textFont.setPointSize(12);
     setTextFont(m_textFont);
-
-
     QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);});
 }
 
@@ -702,7 +700,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 }
             }
         }
-        move(mapToParent(pos)-lastPos);
+        sabug<<"QCursor::pos():"<<QCursor::pos();
+        sabug<<"mapTo(this->parentWidget(),QCursor::pos()):"<<mapTo(this->parentWidget(),QCursor::pos());
+        sabug<<"mapTo(this->nativeParentWidget(),QCursor::pos()):"<<mapTo(this->nativeParentWidget(),QCursor::pos());
+        sabug<<"mapFromGlobal(QCursor::pos()):"<<mapFromGlobal(QCursor::pos());
+        sabug<<"lastPos:"<<lastPos;
+        sabug<<"mapToParent(pos)-lastPos:"<<mapToParent(pos)-lastPos<<"\n";
+
+        move(mapToParent(mapFromGlobal(QCursor::pos()))-lastPos);
         this->show();
         //防止按钮移出父窗口
         if(this->mapToParent(this->rect().topLeft()).x() <= 0){
