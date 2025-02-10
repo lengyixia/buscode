@@ -1,6 +1,7 @@
 #include "controlgroupbox.h"
 #include "ui_controlgroupbox.h"
 #include "PanelView.h"
+#include<QPainter>
 
 
 int ControlGroupBox::m_GroupBoxNumber = -1;
@@ -13,8 +14,8 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
     this->p_CenterWidget = ui->widget;
 
     m_GroupBoxNumber++;
-    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
-                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+    //ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
+                        //.arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
     auto name=tr("GroupBox")+QString::number(m_GroupBoxNumber);
     this->setModuleName(name);
     this->setText(name);
@@ -46,15 +47,10 @@ void ControlGroupBox::setText(const QString &text)
 
 void ControlGroupBox::setTextColor(const QColor &color)
 {
-    /// @date: 2025.02.10 change by mahg
-    /// @brief:见trackbar
-    // PanelWidgetBase::setTextColor(color);
-    // QPalette palette = ui->label->palette();
-    // palette.setColor(QPalette::WindowText, color);
-    // ui->label->setPalette(palette);
-    //改为
+    QPalette palette = ui->label->palette();
+    palette.setColor(QPalette::WindowText, color);
+    ui->label->setPalette(palette);
     PanelWidgetBase::setTextColor(color);
-    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 
 }
 
@@ -67,8 +63,9 @@ void ControlGroupBox::setTextFont(const QFont& textFont)
 void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
 {
     this->m_BkgColor = bkgColor;
-    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
-                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+    update();
+    //ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
+                        //.arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
 }
 
 void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -77,6 +74,18 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->insertSplitLine(tr("Module Settings"));
     editor->editColor("InnerBackgroundColor", "Outter Background Color", this->m_BkgColor);
 
+}
+
+void ControlGroupBox::paintEvent(QPaintEvent *event)
+{
+    QPainter painter{this};
+    painter.setRenderHint(QPainter::Antialiasing);
+    QPen pen{Qt::darkGray,1};
+    painter.setPen(pen);
+    painter.setBrush(m_BkgColor);
+    painter.drawRoundedRect(ui->widget->geometry(),3,3);
+    //yangshipainter.drawLine(QPoint(0,0),QPoint(width(),height()));
+    PanelWidgetBase::paintEvent(event);
 }
 
 void ControlGroupBox::loadCfg(const PAttriArray &attri)
