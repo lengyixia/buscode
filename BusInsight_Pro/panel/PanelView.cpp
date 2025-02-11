@@ -393,6 +393,20 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
 void PanelView::dropEvent(QDropEvent *event)
 {
 
+    for(auto panel : this->m_moduleList)
+    {
+        if(panel->getItemType() == ItemType::ControlGroupBox)
+        {
+            QRect mainRect = getControlWidgetRect(panel);
+            QRect rect = m_lastNewItem->geometry();
+            if(mainRect.contains(rect))
+            {
+                m_lastNewItem->setBelongingGb(panel);
+                panel->extendPanelList(m_lastNewItem);
+                break;
+            }
+        }
+    }
     m_isDragEnter=false;
     clearAlignmentLine();
     event->acceptProposedAction();
@@ -1335,7 +1349,7 @@ void PanelView::getFollowersInsideGroupBox(PanelWidgetBase* control)
     for(auto panel:getModuleList())
     {
         QRect followerRect = panel->geometry();
-        if(mainRect.contains(followerRect) && panel->getItemType() != ItemType::ControlGroupBox && ((panel->getBelongingGb() == dynamic_cast<PanelWidgetBase*>(this)) || (panel->getBelongingGb() == nullptr)))
+        if(mainRect.contains(followerRect) && panel->getItemType() != ItemType::ControlGroupBox && ((panel->getBelongingGb() == dynamic_cast<PanelWidgetBase*>(control)) || (panel->getBelongingGb() == nullptr)))
         {
             if(panel->getBelongingGb() == nullptr)
             {
