@@ -407,6 +407,13 @@ void PanelView::dropEvent(QDropEvent *event)
     clearAlignmentLine();
     event->acceptProposedAction();
     event->ignore();
+    if(m_lastNewItem->getBelongingGb()!=nullptr)
+    {
+        QList<PanelWidgetBase*> childComponentList;
+        auto controlBox{dynamic_cast<ControlGroupBox*>(m_lastNewItem->getBelongingGb())};
+        controlBox->clearAlignmentLine();
+
+    }
     QWidget::dropEvent(event);
 
 }
@@ -447,126 +454,262 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     }
     event->acceptProposedAction();
     update();
-    auto allModules{this->getAllModule()};
-    if(allModules.length()>1)
+
+    //移动在ControlGroupBox内的组件
+    sabug<<(int)m_lastNewItem->getItemType();
+    if(m_lastNewItem->getBelongingGb()!=nullptr)
     {
-        this->clearAlignmentLine();
-        for(auto module:allModules)
+        sabug<<(int)m_lastNewItem->getItemType();
+        QList<PanelWidgetBase*> childComponentList;
+        auto controlBox{dynamic_cast<ControlGroupBox*>(m_lastNewItem->getBelongingGb())};
+        controlBox->getPanelList(childComponentList);
+
+        if(childComponentList.length()>1)
         {
-            if(module==m_lastNewItem)
+            controlBox->clearAlignmentLine();
+            for(auto module:childComponentList)
             {
-                continue;
-            }
+                if(module==m_lastNewItem)
+                {
+                    continue;
+                }
+                //中间对齐
+                auto x{module->x()+module->width()/2};
+                auto y{module->y()+module->height()/2};
+                auto newX{m_lastNewItem->x()+m_lastNewItem->width()/2};
+                auto newY{m_lastNewItem->y()+m_lastNewItem->height()/2};
+                if(qAbs(x-newX)<5)
+                {
+                    newX=x;
+                    m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
+                    controlBox->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                }
+                if(qAbs(y-newY)<5)
+                {
+                    newY=y;
+                    m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
+                    controlBox->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
+                }
 
-            //中间对齐
-            auto x{module->x()+module->width()/2};
-            auto y{module->y()+module->height()/2};
-            auto newX{m_lastNewItem->x()+m_lastNewItem->width()/2};
-            auto newY{m_lastNewItem->y()+m_lastNewItem->height()/2};
-            if(qAbs(x-newX)<5)
-            {
-                newX=x;
-                m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
-                this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
-            }
-            if(qAbs(y-newY)<5)
-            {
-                newY=y;
-                m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
-                this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
-            }
+                //右对齐
+                x=module->x()+module->width();
+                y=module->y();
+                newX=m_lastNewItem->x()+m_lastNewItem->width();
+                newY=m_lastNewItem->y();
+                if(qAbs(x-newX)<5)
+                {
+                    newX=x;
+                    m_lastNewItem->move(newX-m_lastNewItem->width(),newY);
+                    if(y>newY)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    }
+                    else if(y<newY)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                    }
+                    else if(y==newY)
+                    {
+                        int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
+                        int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
+                        controlBox->addAlignmentLine(QPoint{x,y-15},QPoint{x,y+longesHeight+15});
+                        controlBox->addAlignmentLine(QPoint{x-longesWidth-15,y},QPoint{x+15,y});
+                    }
+                }
+                //右下角对齐
+                x=module->x()+module->width();
+                y=module->y()+module->height();
+                newX=m_lastNewItem->x()+m_lastNewItem->width();
+                newY=m_lastNewItem->y()+m_lastNewItem->height();
+                if(qAbs(y-newY)<5)
+                {
+                    newY=y;
+                    m_lastNewItem->move(newX-m_lastNewItem->width(),newY-m_lastNewItem->height());
+                    if(x>newX)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x+15,y},QPoint{newX-15-m_lastNewItem->width(),newY});
+                    }
+                    else if(x<newX)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x-15-module->width(),y},QPoint{newX+15,newY});
+                    }
+                    else if(y==newY)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x,y-module->height()-15},QPoint{x,y+15});
+                        controlBox->addAlignmentLine(QPoint{x+15,y},QPoint{x-module->width()-15,y});
+                    }
+                }
 
-            //右上角对齐
-            x=module->x()+module->width();
-            y=module->y();
-            newX=m_lastNewItem->x()+m_lastNewItem->width();
-            newY=m_lastNewItem->y();
-            if(qAbs(x-newX)<6)
-            {
-                newX=x;
-                m_lastNewItem->move(newX-m_lastNewItem->width(),newY);
-                if(y>newY)
+                //左上角对齐
+                x=module->x();
+                y=module->y();
+                newX=m_lastNewItem->x();
+                newY=m_lastNewItem->y();
+                if(qAbs(x-m_lastNewItem->x())<6)
                 {
-                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    newX=x;
+                    m_lastNewItem->move(newX,newY);
+                    if(y>newY)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    }
+                    else if(y<newY)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                    }
+                    else if(y==newY)
+                    {
+                        int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
+                        int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
+                        controlBox->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                        controlBox->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    }
                 }
-                else if(y<newY)
+                if(qAbs(y-m_lastNewItem->y())<6)
                 {
-                    this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
-                }
-                else if(y==newY)
-                {
-                    int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
-                    int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
-                    this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
-                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    newY=y;
+                    m_lastNewItem->move(newX,newY);
+                    if(x>newX)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                    }
+                    else if(x<newX)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x-15,y},QPoint{newX+m_lastNewItem->width()+15,newY});
+                    }
+                    else if(y==newY)
+                    {
+                        controlBox->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
+                        controlBox->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                    }
                 }
             }
+        }
 
-            //右下角对齐
-            x=module->x()+module->width();
-            y=module->y()+module->height();
-            newX=m_lastNewItem->x()+m_lastNewItem->width();
-            newY=m_lastNewItem->y()+m_lastNewItem->height();
-            if(qAbs(y-newY)<6)
+    }
+    else
+    {
+        auto allModules{this->getAllModule()};
+        if(allModules.length()>1)
+        {
+            this->clearAlignmentLine();
+            for(auto module:allModules)
             {
-                newY=y;
-                m_lastNewItem->move(newX-m_lastNewItem->width(),newY-m_lastNewItem->height());
-                if(x>newX)
+                if(module==m_lastNewItem)
                 {
-                    this->addAlignmentLine(QPoint{x+15,y},QPoint{newX-15-m_lastNewItem->width(),newY});
+                    continue;
                 }
-                else if(x<newX)
-                {
-                    this->addAlignmentLine(QPoint{x-15-module->width(),y},QPoint{newX+15,newY});
-                }
-                else if(y==newY)
-                {
-                    this->addAlignmentLine(QPoint{x,y-module->height()-15},QPoint{x,y+15});
-                    this->addAlignmentLine(QPoint{x+15,y},QPoint{x-module->width()-15,y});
-                }
-            }
 
-            //左上角对齐
-            x=module->x();
-            y=module->y();
-            newX=m_lastNewItem->x();
-            newY=m_lastNewItem->y();
-            if(qAbs(x-newX)<6)
-            {
-                newX=x;
-                m_lastNewItem->move(newX,newY);
-                if(y>newY)
+                //中间对齐
+                auto x{module->x()+module->width()/2};
+                auto y{module->y()+module->height()/2};
+                auto newX{m_lastNewItem->x()+m_lastNewItem->width()/2};
+                auto newY{m_lastNewItem->y()+m_lastNewItem->height()/2};
+                if(qAbs(x-newX)<5)
                 {
-                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    newX=x;
+                    m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
+                    this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
                 }
-                else if(y<newY)
+                if(qAbs(y-newY)<5)
                 {
-                    this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                    newY=y;
+                    m_lastNewItem->move(newX-m_lastNewItem->width()/2,newY-m_lastNewItem->height()/2);
+                    this->addAlignmentLine(QPoint{x,y},QPoint{newX,newY});
                 }
-                else if(y==newY)
+
+                //右上角对齐
+                x=module->x()+module->width();
+                y=module->y();
+                newX=m_lastNewItem->x()+m_lastNewItem->width();
+                newY=m_lastNewItem->y();
+                if(qAbs(x-newX)<6)
                 {
-                    int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
-                    int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
-                    this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
-                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    newX=x;
+                    m_lastNewItem->move(newX-m_lastNewItem->width(),newY);
+                    if(y>newY)
+                    {
+                        this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    }
+                    else if(y<newY)
+                    {
+                        this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                    }
+                    else if(y==newY)
+                    {
+                        int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
+                        int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
+                        this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                        this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    }
                 }
-            }
-            if(qAbs(y-newY)<6)
-            {
-                newY=y;
-                m_lastNewItem->move(newX,newY);
-                if(x>newX)
+
+                //右下角对齐
+                x=module->x()+module->width();
+                y=module->y()+module->height();
+                newX=m_lastNewItem->x()+m_lastNewItem->width();
+                newY=m_lastNewItem->y()+m_lastNewItem->height();
+                if(qAbs(y-newY)<6)
                 {
-                    this->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                    newY=y;
+                    m_lastNewItem->move(newX-m_lastNewItem->width(),newY-m_lastNewItem->height());
+                    if(x>newX)
+                    {
+                        this->addAlignmentLine(QPoint{x+15,y},QPoint{newX-15-m_lastNewItem->width(),newY});
+                    }
+                    else if(x<newX)
+                    {
+                        this->addAlignmentLine(QPoint{x-15-module->width(),y},QPoint{newX+15,newY});
+                    }
+                    else if(y==newY)
+                    {
+                        this->addAlignmentLine(QPoint{x,y-module->height()-15},QPoint{x,y+15});
+                        this->addAlignmentLine(QPoint{x+15,y},QPoint{x-module->width()-15,y});
+                    }
                 }
-                else if(x<newX)
+
+                //左上角对齐
+                x=module->x();
+                y=module->y();
+                newX=m_lastNewItem->x();
+                newY=m_lastNewItem->y();
+                if(qAbs(x-newX)<6)
                 {
-                    this->addAlignmentLine(QPoint{x-15,y},QPoint{newX+m_lastNewItem->width()+15,newY});
+                    newX=x;
+                    m_lastNewItem->move(newX,newY);
+                    if(y>newY)
+                    {
+                        this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{newX,newY-15});
+                    }
+                    else if(y<newY)
+                    {
+                        this->addAlignmentLine(QPoint{x,y-15},QPoint{newX,newY+m_lastNewItem->height()+15});
+                    }
+                    else if(y==newY)
+                    {
+                        int longesWidth=module->width()>m_lastNewItem->width()?module->width():m_lastNewItem->width();
+                        int longesHeight=module->height()>m_lastNewItem->height()?module->height():m_lastNewItem->height();
+                        this->addAlignmentLine(QPoint{x,y+longesHeight+15},QPoint{x,y-15});
+                        this->addAlignmentLine(QPoint{x-15,y},QPoint{x+longesWidth+15,y});
+                    }
                 }
-                else if(y==newY)
+                if(qAbs(y-newY)<6)
                 {
-                    this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
-                    this->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                    newY=y;
+                    m_lastNewItem->move(newX,newY);
+                    if(x>newX)
+                    {
+                        this->addAlignmentLine(QPoint{x+module->width()+15,y},QPoint{newX-15,newY});
+                    }
+                    else if(x<newX)
+                    {
+                        this->addAlignmentLine(QPoint{x-15,y},QPoint{newX+m_lastNewItem->width()+15,newY});
+                    }
+                    else if(y==newY)
+                    {
+                        this->addAlignmentLine(QPoint{x,y+module->height()+15},QPoint{x,y-15});
+                        this->addAlignmentLine(QPoint{x-15,y},QPoint{x+module->width()+15,y});
+                    }
                 }
             }
         }
@@ -1668,38 +1811,38 @@ void PanelView::getControlGroupBoxdxdy(PanelWidgetBase* controlGpBox, const QLis
 
 void PanelView::initShortCut()
 {
-//    QAction* act = m_Menu1.addAction("Add to ControlBox");
-//    connect(act, &QAction::triggered, [=](){
-//        ControlGroupBox* gb = new ControlGroupBox(this);
-//        QList<QPoint> panelLoc;
-//        gb->addControlToGroupBox(selectedFrames);
-//        gb->resize(dragRect.size());
-//        initConnect(gb);
-//        int minZValue{0};
-//        for(auto &moduleItem:this->getAllModule())
-//        {
-//            auto curItemZValue{moduleItem->zValue()};
-//            if(curItemZValue<minZValue)
-//            {
-//                minZValue=curItemZValue;
-//            }
-//        }
-//        gb->setZValue(minZValue - 1);
-//        gb->lower();
-//        gb->move(dragRect.topLeft());
-//        for(auto frame : selectedFrames)
-//        {
-//            dynamic_cast<PanelWidgetBase*>(frame)->setBelongingGb(gb);
-//            panelLoc.append(frame->pos() - gb->pos());
-//        }
-//        gb->setControlPanelLoc(panelLoc);
-//        gb->show();
-//        isSelecting = false;
-//        selectedFrames.clear();
-//        hasSelection = false;
-//        dragRect = QRect();
-//        update();
-//    });
+    //    QAction* act = m_Menu1.addAction("Add to ControlBox");
+    //    connect(act, &QAction::triggered, [=](){
+    //        ControlGroupBox* gb = new ControlGroupBox(this);
+    //        QList<QPoint> panelLoc;
+    //        gb->addControlToGroupBox(selectedFrames);
+    //        gb->resize(dragRect.size());
+    //        initConnect(gb);
+    //        int minZValue{0};
+    //        for(auto &moduleItem:this->getAllModule())
+    //        {
+    //            auto curItemZValue{moduleItem->zValue()};
+    //            if(curItemZValue<minZValue)
+    //            {
+    //                minZValue=curItemZValue;
+    //            }
+    //        }
+    //        gb->setZValue(minZValue - 1);
+    //        gb->lower();
+    //        gb->move(dragRect.topLeft());
+    //        for(auto frame : selectedFrames)
+    //        {
+    //            dynamic_cast<PanelWidgetBase*>(frame)->setBelongingGb(gb);
+    //            panelLoc.append(frame->pos() - gb->pos());
+    //        }
+    //        gb->setControlPanelLoc(panelLoc);
+    //        gb->show();
+    //        isSelecting = false;
+    //        selectedFrames.clear();
+    //        hasSelection = false;
+    //        dragRect = QRect();
+    //        update();
+    //    });
 
     p_ActCopy = m_Menu1.addAction("Copy");
     p_ActCopy->setShortcut(Qt::CTRL + Qt::Key_C);
