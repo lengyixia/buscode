@@ -126,7 +126,7 @@ void CheckBox::copyControl(PanelWidgetBase *control)
     this->setuncheckedValue(dynamic_cast<CheckBox*>(control)->getuncheckedValue());
     this->setText(dynamic_cast<CheckBox*>(control)->getText());
     this->setTextColor(dynamic_cast<CheckBox*>(control)->getTextColor());
-    this->setTextFont(dynamic_cast<CheckBox*>(control)->getTextFont());
+    this->setTextFont(control->getTextFont());
     this->setBackgroundColor(dynamic_cast<CheckBox*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }

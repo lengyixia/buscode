@@ -139,6 +139,7 @@ void DoubleSpinBox::copyControl(PanelWidgetBase *control)
     this->setTextColor(dynamic_cast<DoubleSpinBox*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<DoubleSpinBox*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<DoubleSpinBox*>(control)->getBackgroundColor());
+    qDebug() << dynamic_cast<DoubleSpinBox*>(control)->getBackgroundColor();
     PanelWidgetBase::copyControl(control);
 }
 

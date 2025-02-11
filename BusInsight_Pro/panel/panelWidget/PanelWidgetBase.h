@@ -81,9 +81,9 @@ public:
     virtual void copyControl(PanelWidgetBase* control);
     void extendPanelList(PanelWidgetBase* panel);
     void deletePanelList(PanelWidgetBase* panel);
-    void getFollowersInsideGroupBox();
     virtual void saveCustomComponentPara(const QString &customComponentName);
     virtual void loadCustomComponentPara(const QString &customComponentName);
+    void destroyPanelWidget();
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -187,5 +187,9 @@ signals:
     void StartSendData(bool);
     void sigReloadCustomComponent();
 
+
+    // QWidget interface
+//protected:
+//    void moveEvent(QMoveEvent *event) override;
 };
 

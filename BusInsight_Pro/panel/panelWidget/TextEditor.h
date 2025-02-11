@@ -26,7 +26,7 @@ public:
 //    virtual void setvalue(const SigValueInfo &signal)override{}
 //    virtual void setRunningMode(bool mode)override{};
     virtual void copyControl(PanelWidgetBase* control) override;
-    QFont getTextFont() const;
+    QFont getContentTextFont() const;
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
 

@@ -31,14 +31,18 @@ public:
     void setControlPanelLoc(QList<QPoint> locList);
     virtual void copyControl(PanelWidgetBase* control) override;
     void initControlGroupBox();
+    QSize getSizeDifference();
+    QPoint getBorderDifference();
+    void setWidgetSize(QSize size);
+    QRect getWidgetRect();
+    void clearAlignmentLine();
+    void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
 
 public slots:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont& textFont) override;
     void setBackGroundColor(const QColor& bkgColor);
-
-
 
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
@@ -50,9 +54,17 @@ private:
     // GroupBox编号
     static int m_GroupBoxNumber;
     QFont m_TitleFont;
-    QColor m_BkgColor{218,218,218};
+    QColor m_BkgColor{200,200,200};
     // 默认GroupBox3列
     int m_Column = 3;
+    //alignment line related
+    bool m_drawVerticalAlignmentLine{false};
+    bool m_drawHorizontalAlignmentLine{false};
+    QPair<QPoint,QPoint> m_horizontalAlignmentLine{{0,0},{0,0}};
+    QPair<QPoint,QPoint> m_verticalAlignmentLine{{0,0},{0,0}};
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
 
 
 };

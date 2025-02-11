@@ -27,6 +27,7 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
+    void setTimingType(TimingType type);
     ~Clock();
 
     /// @date: 2024.08.23 change by jyq
@@ -63,6 +64,8 @@ public:
    virtual void copyControl(PanelWidgetBase* control) override;
    void saveCustomComponentPara(const QString &customComponentName) override;
    void loadCustomComponentPara(const QString &customComponentName) override;
+   bool getisHide() const;
+   void setisHide(bool hide);
 
 private:
     Ui::Clock *ui;

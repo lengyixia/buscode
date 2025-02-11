@@ -72,7 +72,6 @@ private:
     virtual void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
 
-    QColor m_backgroundColor=QColor(Qt::black);
     double m_SingleStep = 0.5;
     double m_MaximumValue = 1.0;
     double m_MinimumValue = 0.0;

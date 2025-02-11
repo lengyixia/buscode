@@ -22,13 +22,13 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>17</height>
+       <height>0</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>17</height>
+       <height>16777215</height>
       </size>
      </property>
      <property name="font">
@@ -47,10 +47,18 @@
    </item>
    <item>
     <widget class="QWidget" name="widget" native="true">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
      <property name="styleSheet">
       <string notr="true">#widget {
-                   border: 1px solid gray;
-                   border-radius: 5px; ;
+                  /* border: 1px solid gray;
+                   border-radius: 5px;*/
+border:none;
+	background-color: transparent;
 		}</string>
      </property>
     </widget>

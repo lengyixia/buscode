@@ -10,7 +10,8 @@
 *.dll
 *.dylib
 *.pyc
-
+.vscode
+.vs
 
 # Qt-es
 /.qmake.cache
