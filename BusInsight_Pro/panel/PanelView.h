@@ -50,6 +50,7 @@ public:
     QList<PanelWidgetBase*> getSignalControlAssociation(QString sigName);
     void getFollowersInsideGroupBox(PanelWidgetBase* control);
     QRect getControlWidgetRect(PanelWidgetBase* control);
+    void limitControlPos(PanelWidgetBase* control);
 
 
 public slots:

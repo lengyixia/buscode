@@ -48,9 +48,7 @@ void ControlGroupBox::setText(const QString &text)
 
 void ControlGroupBox::setTextColor(const QColor &color)
 {
-    QPalette palette = ui->label->palette();
-    palette.setColor(QPalette::WindowText, color);
-    ui->label->setPalette(palette);
+    ui->label->setStyleSheet(QString("color:%1;").arg(color2rgb(color)));
     PanelWidgetBase::setTextColor(color);
 
 }

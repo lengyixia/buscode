@@ -1233,6 +1233,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                         dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
                         dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
                         getControlGroupBoxdxdy(ele, panelList, dxdyPos);
+
                         int index = 0;
                         for(auto panel : panelList)
                         {
@@ -1249,6 +1250,8 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                         dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
                     }
                 }
+                //防止按钮移出父窗口
+                limitControlPos(control);
             }
         });
         menu.exec(globalPos);
@@ -1386,6 +1389,78 @@ void PanelView::getFollowersInsideGroupBox(PanelWidgetBase* control)
 QRect PanelView::getControlWidgetRect(PanelWidgetBase *control)
 {
     return dynamic_cast<ControlGroupBox*>(control)->getWidgetRect();
+}
+
+void PanelView::limitControlPos(PanelWidgetBase *control)
+{
+    if(control->mapToParent(control->rect().topLeft()).x() <= 0){
+        if(control->getItemType() == ItemType::ControlGroupBox)
+        {
+            QList<PanelWidgetBase*> ppList;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
+            QList<QPoint> ppLoc;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelLoc(ppLoc);
+            if(ppList.size() != 0)
+            {
+                for(int i = 0; i < ppList.size(); i++)
+                {
+                    ppList[i]->move(ppLoc[i] + QPoint(0, this->pos().y()));
+                }
+            }
+        }
+        control->move(0, control->pos().y());
+    }
+    if(control->mapToParent(control->rect().bottomRight()).x() >= control->parentWidget()->rect().width()){
+        if(control->getItemType() == ItemType::ControlGroupBox)
+        {
+            QList<PanelWidgetBase*> ppList;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
+            QList<QPoint> ppLoc;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelLoc(ppLoc);
+            if(ppList.size() != 0)
+            {
+                for(int i = 0; i < ppList.size(); i++)
+                {
+                    ppList[i]->move(ppLoc[i] + QPoint(control->parentWidget()->rect().width() - control->width(), control->pos().y()));
+                }
+            }
+        }
+        control->move(control->parentWidget()->rect().width() - control->width(), control->pos().y());
+    }
+    if(control->mapToParent(control->rect().topLeft()).y() <= 0){
+        if(control->getItemType() == ItemType::ControlGroupBox)
+        {
+            QList<PanelWidgetBase*> ppList;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
+            QList<QPoint> ppLoc;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelLoc(ppLoc);
+            if(ppList.size() != 0)
+            {
+                for(int i = 0; i < ppList.size(); i++)
+                {
+                    ppList[i]->move(ppLoc[i] + QPoint(control->pos().x(), 0));
+                }
+            }
+        }
+        control->move(control->pos().x(), 0);
+    }
+    if(control->mapToParent(control->rect().bottomRight()).y() >= control->parentWidget()->rect().height()){
+        if(control->getItemType() == ItemType::ControlGroupBox)
+        {
+            QList<PanelWidgetBase*> ppList;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
+            QList<QPoint> ppLoc;
+            dynamic_cast<ControlGroupBox*>(control)->getPanelLoc(ppLoc);
+            if(ppList.size() != 0)
+            {
+                for(int i = 0; i < ppList.size(); i++)
+                {
+                    ppList[i]->move(ppLoc[i] + QPoint(control->pos().x(), control->parentWidget()->rect().height() - control->height()));
+                }
+            }
+        }
+        control->move(control->pos().x(), control->parentWidget()->rect().height() - control->height());
+    }
 }
 
 //在组件被删除时，清理掉与该组件相关联的信号绑定，更新信号列表，并从模块列表中移除该组件。
@@ -1712,6 +1787,7 @@ void PanelView::initShortCut()
                 dynamic_cast<ControlGroupBox*>(control)->setControlPanelList(frameList);
                 dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
             }
+            limitControlPos(control);
         }
     });
 }
