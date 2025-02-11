@@ -83,6 +83,7 @@ public:
     void deletePanelList(PanelWidgetBase* panel);
     virtual void saveCustomComponentPara(const QString &customComponentName);
     virtual void loadCustomComponentPara(const QString &customComponentName);
+    void destroyPanelWidget();
 
 public slots:
     void setModuleName(const QString &moduleName);

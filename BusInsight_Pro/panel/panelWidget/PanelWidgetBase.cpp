@@ -119,27 +119,48 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         m_editor->show();
         m_editor->activateWindow();
     });
-    menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Delete"),[&]()
+    if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        ButtonNames btnNames;
-        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
-        auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
-        if(ret == ButtonValue::Yes){
-            emit sigRemoveItem(this);
-            this->deleteLater();
-        }
-    });
+        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Break up the layout"),[&]()
+        {
+            ButtonNames btnNames;
+            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will Break up the groupbox. Please operate with caution."),btnNames);
+            if(ret == ButtonValue::Yes){
+                emit sigRemoveItem(this);
+                this->deleteLater();
+            }
+        });
+    }
+    else
+    {
+        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Delete"),[&]()
+        {
+            ButtonNames btnNames;
+            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
+            if(ret == ButtonValue::Yes){
+                emit sigRemoveItem(this);
+                this->deleteLater();
+            }
+        });
+    }
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
         QAction *act = menu.addAction("Delete All");
         connect(act, &QAction::triggered, [=](){
-            for(auto panel : this->m_PanelList)
-            {
-                emit sigRemoveItem(dynamic_cast<PanelWidgetBase*>(panel));
-                panel->deleteLater();
+            ButtonNames btnNames;
+            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the group box and all the controls it contains. Please operate with caution."),btnNames);
+            if(ret == ButtonValue::Yes){
+                for(auto panel : this->m_PanelList)
+                {
+                    emit sigRemoveItem(dynamic_cast<PanelWidgetBase*>(panel));
+                    panel->deleteLater();
+                }
+                emit sigRemoveItem(this);
+                this->deleteLater();
             }
-            emit sigRemoveItem(this);
-            this->deleteLater();
         });
     }
     /// @date: 2024.07.25 change by mahg
@@ -525,6 +546,12 @@ void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName
     setLeaveBorderWidth(settings.value("leaveBorderWidth").toInt());
     settings.endGroup();
     repaint();
+}
+
+void PanelWidgetBase::destroyPanelWidget()
+{
+    emit sigRemoveItem(this);
+    this->deleteLater();
 }
 
 
@@ -1006,6 +1033,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         if(this->getItemType() == ItemType::ControlGroupBox)
         {
             m_PanelLoc.clear();
+            m_PanelList.clear();
             p_BelongPanelView->getFollowersInsideGroupBox(this);
             if(this->m_PanelList.size() == 0)
             {

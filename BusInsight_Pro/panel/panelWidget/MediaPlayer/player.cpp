@@ -471,6 +471,9 @@ void Player::copyControl(PanelWidgetBase *control)
     this->setCopyPlaySignal(dynamic_cast<Player*>(control)->getPlaySignal());
     this->setCopyNextSignal(dynamic_cast<Player*>(control)->getNextSignal());
     this->setCopyVolumeSignal(dynamic_cast<Player*>(control)->getVolumeSignal());
+    updateAppearanceBySignal(this->getPlaySignal());
+    updateAppearanceBySignal(this->getNextSignal());
+    updateAppearanceBySignal(this->getVolumeSignal());
     controls->setVolumeMaximum(m_volumeSig.m_maxPhyValue);
     controls->setVolumeMinimum(m_volumeSig.m_minPhyValue);
     PanelWidgetBase::copyControl(control);
@@ -490,9 +493,6 @@ void Player::setCopyVolumeSignal(const signalInfo &sig)
 {
     m_volumeSig = sig;
     setVolume(m_volumeSig.defaultValue);
-    updateAppearanceBySignal(this->getPlaySignal());
-    updateAppearanceBySignal(this->getNextSignal());
-    updateAppearanceBySignal(this->getVolumeSignal());
 }
 
 void Player::durationChanged(qint64 duration)

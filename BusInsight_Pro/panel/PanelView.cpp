@@ -949,8 +949,8 @@ bool PanelView::eventFilter(QObject *obj, QEvent *event)
         if (obj == this)
         {
             QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
-
             if (event->type() == QEvent::MouseButtonPress) {
+                this->setFocus();
                 if (mouseEvent->button() == Qt::LeftButton) {
                     resizeCorner = detectResizeCorner(mouseEvent->pos());
                     if (resizeCorner != None) {
@@ -1078,6 +1078,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             QPoint borderDpos = gb->getBorderDifference();
             gb->resize(dragRect.size() + borderDsize);
             initConnect(gb);
+            // 获取最小Z值，为了能够让其他控件不被GroupBox覆盖
             int minZValue{0};
             for(auto &moduleItem:this->getAllModule())
             {
@@ -1092,7 +1093,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             gb->move(dragRect.topLeft() - borderDpos);
             for(auto frame : selectedFrames)
             {
-                dynamic_cast<PanelWidgetBase*>(frame)->setBelongingGb(gb);
+                static_cast<PanelWidgetBase*>(frame)->setBelongingGb(gb);
                 panelLoc.append(frame->pos() - gb->pos());
             }
             gb->setControlPanelLoc(panelLoc);
@@ -1102,6 +1103,24 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             hasSelection = false;
             dragRect = QRect();
             update();
+        });
+        QAction* act1 = menu.addAction("Delete All");
+        connect(act1, &QAction::triggered, [=](){
+            ButtonNames btnNames;
+            btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
+            auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete all the controls in the selected area. Please operate with caution."),btnNames);
+            if(ret == ButtonValue::Yes){
+                for(auto ele : selectedFrames)
+                {
+                    static_cast<PanelWidgetBase*>(ele)->destroyPanelWidget();
+                    isSelecting = false;
+                    selectedFrames.clear();
+                    hasSelection = false;
+                    dragRect = QRect();
+                    update();
+                }
+            }
+
         });
 
         QAction* act2 = menu.addAction("Copy");
@@ -1183,7 +1202,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                             ItemType type = panel->getItemType();
                             PanelWidgetBase* childControl = addModuleToScene(int(type));
                             childControl->setBelongingGb(control);
-                            frameList.append(dynamic_cast<QFrame*>(childControl));
+                            frameList.append(static_cast<QFrame*>(childControl));
                             convertControlType(childControl, type);
                             childControl->copyControl(panel);
                             childControl->move(control->pos() + dxdyPos[index++]);
