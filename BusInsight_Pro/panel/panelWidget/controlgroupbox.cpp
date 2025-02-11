@@ -1,6 +1,7 @@
 #include "controlgroupbox.h"
 #include "ui_controlgroupbox.h"
 #include "PanelView.h"
+#include"lasaLog.h"
 #include<QPainter>
 
 
@@ -79,13 +80,15 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 void ControlGroupBox::paintEvent(QPaintEvent *event)
 {
     QPainter painter{this};
+    painter.save();
     painter.setRenderHint(QPainter::Antialiasing);
     QPen pen{Qt::darkGray,1};
     painter.setPen(pen);
     painter.setBrush(m_BkgColor);
     painter.drawRoundedRect(ui->widget->geometry(),3,3);
-
+    painter.restore();
     QPen pen0{QBrush{QColor{0, 128, 128}},1,Qt::DashLine};
+    pen0.setWidth(1);
     painter.setPen(pen0);
     if(m_drawVerticalAlignmentLine)
     {
@@ -171,14 +174,20 @@ void ControlGroupBox::clearAlignmentLine()
 
 void ControlGroupBox::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
 {
-    if(startPoint.x()==endPoint.x())
+//    sabug<<"startPoint:"<<startPoint;
+//    sabug<<"mapFromParent(startPoint):"<<mapFromParent(startPoint);
+//    sabug<<"endPoint:"<<endPoint;
+//    sabug<<"mapFromParent(endPoint):"<<mapFromParent(endPoint);
+    auto trueStartPoint{mapFromParent(startPoint)};
+    auto trueEndPoint{mapFromParent(endPoint)};
+    if(trueStartPoint.x()==trueEndPoint.x())
     {
-        m_verticalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_verticalAlignmentLine=qMakePair(trueStartPoint,trueEndPoint);
         m_drawVerticalAlignmentLine=true;
     }
     else
     {
-        m_horizontalAlignmentLine=qMakePair(startPoint,endPoint);
+        m_horizontalAlignmentLine=qMakePair(trueStartPoint,trueEndPoint);
         m_drawHorizontalAlignmentLine=true;
     }
     this->update();

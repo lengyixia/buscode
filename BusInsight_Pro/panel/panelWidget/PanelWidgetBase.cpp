@@ -639,7 +639,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         return;
     QPoint pos = event->pos();
     //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
-    if (rectRight.contains(pos))
+    if(rectRight.contains(pos))
     {
         if(cursor()!=Qt::SizeHorCursor)
         {
@@ -762,7 +762,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     if(view!=nullptr)
     {
-
+        //移动在ControlGroupBox内的组件
         if(p_BelongingGb!=nullptr)
         {
             QList<PanelWidgetBase*> childComponentList;
@@ -1226,6 +1226,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         {
             QList<PanelWidgetBase*> panelList;
             getAllOverlappingControls(panelList);
+            bool flag = false;
             for(auto panel : panelList)
             {
                 if(panel->getItemType() == ItemType::ControlGroupBox)
@@ -1247,18 +1248,26 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
                     }
                     panel->setZValue(minZValue - 1);
                     panel->lower();
-                    return;
+                    flag = true;
                 }
             }
-            if(this->getBelongingGb() != nullptr)
+            if(!flag)
             {
-                this->getBelongingGb()->deletePanelList(this);
+                if(this->getBelongingGb() != nullptr)
+                {
+                    this->getBelongingGb()->deletePanelList(this);
+                }
+                this->setBelongingGb(nullptr);
             }
-            this->setBelongingGb(nullptr);
         }
     }
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     view->clearAlignmentLine();
+    if(p_BelongingGb!=nullptr)
+    {
+        auto controlBox{dynamic_cast<ControlGroupBox*>(p_BelongingGb)};
+        controlBox->clearAlignmentLine();
+    }
     QFrame::mouseReleaseEvent(event);
 }
 
