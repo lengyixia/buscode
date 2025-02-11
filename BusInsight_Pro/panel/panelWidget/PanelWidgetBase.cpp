@@ -317,6 +317,21 @@ void PanelWidgetBase::getAllOverlappingControls(QList<PanelWidgetBase *>& overla
     overlappingControls = this->p_BelongPanelView->getModuleUnderCursor(globalPoint);
 }
 
+void PanelWidgetBase::moveEvent(QMoveEvent *event)
+{
+    if(this->getItemType() == ItemType::ControlGroupBox)
+    {
+        if(m_PanelList.size() != 0)
+        {
+            for(int i = 0; i < m_PanelList.size(); i++)
+            {
+                m_PanelList[i]->move(m_PanelList[i]->pos() + (event->pos()-event->oldPos()));
+            }
+        }
+    }
+    QFrame::moveEvent(event);
+}
+
 PanelWidgetBase *PanelWidgetBase::getBelongingGb()
 {
     //    PanelWidgetBase* tmpPanelWidgetBase = this->p_BelongingGb;
@@ -720,16 +735,16 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
-        if(this->getItemType() == ItemType::ControlGroupBox)
-        {
-            if(m_PanelList.size() != 0)
-            {
-                for(int i = 0; i < m_PanelList.size(); i++)
-                {
-                    m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
-                }
-            }
-        }
+//        if(this->getItemType() == ItemType::ControlGroupBox)
+//        {
+//            if(m_PanelList.size() != 0)
+//            {
+//                for(int i = 0; i < m_PanelList.size(); i++)
+//                {
+//                    m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
+//                }
+//            }
+//        }
         move(mapToParent(mapFromGlobal(QCursor::pos()))-lastPos);
         this->show();
         //防止按钮移出父窗口
@@ -790,8 +805,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     if(view!=nullptr)
     {
         //移动在ControlGroupBox内的组件
+        sabug<<(int)m_ItemType;
         if(p_BelongingGb!=nullptr)
         {
+            sabug<<(int)m_ItemType;
             QList<PanelWidgetBase*> childComponentList;
             auto controlBox{dynamic_cast<ControlGroupBox*>(p_BelongingGb)};
             controlBox->getPanelList(childComponentList);

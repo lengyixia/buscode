@@ -187,5 +187,9 @@ signals:
     void StartSendData(bool);
     void sigReloadCustomComponent();
 
+
+    // QWidget interface
+protected:
+    void moveEvent(QMoveEvent *event) override;
 };
 
