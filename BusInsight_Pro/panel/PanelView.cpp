@@ -403,23 +403,6 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
 
 void PanelView::dropEvent(QDropEvent *event)
 {
-    if(m_lastNewItem != nullptr)
-    {
-        for(auto panel : this->m_moduleList)
-        {
-            if(panel->getItemType() == ItemType::ControlGroupBox)
-            {
-                QRect mainRect = getControlWidgetRect(panel);
-                QRect rect = m_lastNewItem->geometry();
-                if(mainRect.contains(rect))
-                {
-                    m_lastNewItem->setBelongingGb(panel);
-                    panel->extendPanelList(m_lastNewItem);
-                    break;
-                }
-            }
-        }
-    }
     m_isDragEnter=false;
     clearAlignmentLine();
     event->acceptProposedAction();
@@ -435,6 +418,33 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
         return event->ignore();
     }
     m_lastNewItem->move(event->pos());
+    bool locFlag = false;
+    if(m_lastNewItem != nullptr)
+    {
+        for(auto panel : this->m_moduleList)
+        {
+            if(panel->getItemType() == ItemType::ControlGroupBox)
+            {
+                QRect mainRect = getControlWidgetRect(panel);
+                QRect rect = m_lastNewItem->geometry();
+                if(mainRect.contains(rect))
+                {
+                    m_lastNewItem->setBelongingGb(panel);
+                    panel->extendPanelList(m_lastNewItem);
+                    locFlag = true;
+                    break;
+                }
+            }
+        }
+        if(!locFlag)
+        {
+            if(m_lastNewItem->getBelongingGb() != nullptr)
+            {
+                m_lastNewItem->getBelongingGb()->deletePanelList(m_lastNewItem);
+            }
+            m_lastNewItem->setBelongingGb(nullptr);
+        }
+    }
     event->acceptProposedAction();
     update();
     auto allModules{this->getAllModule()};

@@ -317,20 +317,20 @@ void PanelWidgetBase::getAllOverlappingControls(QList<PanelWidgetBase *>& overla
     overlappingControls = this->p_BelongPanelView->getModuleUnderCursor(globalPoint);
 }
 
-void PanelWidgetBase::moveEvent(QMoveEvent *event)
-{
-    if(this->getItemType() == ItemType::ControlGroupBox)
-    {
-        if(m_PanelList.size() != 0)
-        {
-            for(int i = 0; i < m_PanelList.size(); i++)
-            {
-                m_PanelList[i]->move(m_PanelList[i]->pos() + (event->pos()-event->oldPos()));
-            }
-        }
-    }
-    QFrame::moveEvent(event);
-}
+//void PanelWidgetBase::moveEvent(QMoveEvent *event)
+//{
+//    if(this->getItemType() == ItemType::ControlGroupBox)
+//    {
+//        if(m_PanelList.size() != 0)
+//        {
+//            for(int i = 0; i < m_PanelList.size(); i++)
+//            {
+//                m_PanelList[i]->move(m_PanelList[i]->pos() + (event->pos()-event->oldPos()));
+//            }
+//        }
+//    }
+//    QFrame::moveEvent(event);
+//}
 
 PanelWidgetBase *PanelWidgetBase::getBelongingGb()
 {
@@ -735,16 +735,62 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     }
     else if(m_isMousePress)
     {
-//        if(this->getItemType() == ItemType::ControlGroupBox)
-//        {
-//            if(m_PanelList.size() != 0)
-//            {
-//                for(int i = 0; i < m_PanelList.size(); i++)
-//                {
-//                    m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
-//                }
-//            }
-//        }
+        if(this->getItemType() != ItemType::ControlGroupBox)
+        {
+            QList<PanelWidgetBase*> panelList;
+            getAllOverlappingControls(panelList);
+            bool flag = false;
+            for(auto panel : panelList)
+            {
+                if(panel->getItemType() == ItemType::ControlGroupBox)
+                {
+                    if(this->getBelongingGb() != nullptr)
+                    {
+                        this->getBelongingGb()->deletePanelList(this);
+                    }
+                    QRect mainRect = p_BelongPanelView->getControlWidgetRect(panel);
+                    if(mainRect.contains(this->geometry()))
+                    {
+                        this->setBelongingGb(panel);
+                        panel->extendPanelList(this);
+                        int minZValue{0};
+                        for(auto &moduleItem:panel->m_PanelList)
+                        {
+                            auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
+                            if(curItemZValue<minZValue)
+                            {
+                                minZValue=curItemZValue;
+                            }
+                        }
+                        panel->setZValue(minZValue - 1);
+                        panel->lower();
+                        flag = true;
+                        break;
+                    }
+//                    panel->setZValue(minZValue - 1);
+//                    panel->lower();
+//                    flag = true;
+                }
+            }
+            if(!flag)
+            {
+                if(this->getBelongingGb() != nullptr)
+                {
+                    this->getBelongingGb()->deletePanelList(this);
+                }
+                this->setBelongingGb(nullptr);
+            }
+        }
+        if(this->getItemType() == ItemType::ControlGroupBox)
+        {
+            if(m_PanelList.size() != 0)
+            {
+                for(int i = 0; i < m_PanelList.size(); i++)
+                {
+                    m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
+                }
+            }
+        }
         move(mapToParent(mapFromGlobal(QCursor::pos()))-lastPos);
         this->show();
         //防止按钮移出父窗口
@@ -1267,52 +1313,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
             this->setZValue(minZValue - 1);
             this->lower();
         }
-        else
-        {
-            QList<PanelWidgetBase*> panelList;
-            getAllOverlappingControls(panelList);
-            bool flag = false;
-            for(auto panel : panelList)
-            {
-                if(panel->getItemType() == ItemType::ControlGroupBox)
-                {
-                    if(this->getBelongingGb() != nullptr)
-                    {
-                        this->getBelongingGb()->deletePanelList(this);
-                    }
-                    QRect mainRect = p_BelongPanelView->getControlWidgetRect(panel);
-                    if(mainRect.contains(this->geometry()))
-                    {
-                        this->setBelongingGb(panel);
-                        panel->extendPanelList(this);
-                        int minZValue{0};
-                        for(auto &moduleItem:panel->m_PanelList)
-                        {
-                            auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
-                            if(curItemZValue<minZValue)
-                            {
-                                minZValue=curItemZValue;
-                            }
-                        }
-                        panel->setZValue(minZValue - 1);
-                        panel->lower();
-                        flag = true;
-                        break;
-                    }
-//                    panel->setZValue(minZValue - 1);
-//                    panel->lower();
-//                    flag = true;
-                }
-            }
-            if(!flag)
-            {
-                if(this->getBelongingGb() != nullptr)
-                {
-                    this->getBelongingGb()->deletePanelList(this);
-                }
-                this->setBelongingGb(nullptr);
-            }
-        }
+
     }
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     view->clearAlignmentLine();
