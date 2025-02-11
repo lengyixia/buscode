@@ -144,6 +144,7 @@ void LogViewThread::readOneTextPageBlfFramesToList()
 
     bool bSuccess = true;
     VBLCANMessage1 canFrm1;
+    VBLCANMessage2_t canFrmV2_1;
     VBLCANFDMessage64_1 canFdFrm1;
     VBLLINMessage2 linFrm;
     VBLFLEXRAYVFrReceiveMsgEx fxrFrm;
@@ -163,7 +164,12 @@ void LogViewThread::readOneTextPageBlfFramesToList()
         switch (base.mObjectType)
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:
+            /// @date: 2025.02.11 change by MAHG
+            /// @brief:添加：CAN扩展帧标识
+            case BL_OBJ_TYPE_CAN_MESSAGE2:
             {
+            /// @date: 2025.02.11 change by name
+            /// @brief:此处可能应当判断 mHeaderVersion，根据版本来选择结构体，目前只用了1
                 canFrm1.mHeader.mBase = base;
                 bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
                 dataframe = blp.parseObjectToCanFrame(canFrm1);
@@ -171,6 +177,9 @@ void LogViewThread::readOneTextPageBlfFramesToList()
                 break;
             }
             case BL_OBJ_TYPE_CAN_FD_MESSAGE_64:
+                /// @date: 2025.02.11 change by mahg
+                /// @brief:添加另一个CANFD标识
+            case BL_OBJ_TYPE_CAN_FD_MESSAGE:
             {
                 canFdFrm1.mHeader.mBase = base;
                 bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
@@ -179,6 +188,7 @@ void LogViewThread::readOneTextPageBlfFramesToList()
                 break;
             }
             case BL_OBJ_TYPE_LIN_MESSAGE2:
+            case BL_OBJ_TYPE_LIN_MESSAGE:
             {
                 linFrm.mHeader.mBase = base;
                 bSuccess = bSuccess && BLReadObjectSecure(blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
