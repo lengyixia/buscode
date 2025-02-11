@@ -107,6 +107,17 @@ void ControlGroupBox::loadCfg(const PAttriArray &attri)
     m_BkgColor.setRgb(attri->getAttriValue("InnerbkgColor").toInt());
     ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
                         .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+    QStringList childList = attri->getAttriValue("childList").toStringList();
+    auto ppanelList = this->p_BelongPanelView->getModuleList();
+    m_PanelList.clear();
+    for(auto panel : ppanelList)
+    {
+        int index = childList.indexOf(panel->getModuleName());
+        if(index != -1)
+        {
+            m_PanelList.append(panel);
+        }
+    }
 }
 
 void ControlGroupBox::saveCfg(PAttriArray &attri)
@@ -114,6 +125,11 @@ void ControlGroupBox::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("InnerbkgColor",this->m_BkgColor.rgb());
     QStringList childList;
+    for(auto panel : this->m_PanelList)
+    {
+        childList.append(static_cast<PanelWidgetBase*>(panel)->getModuleName());
+    }
+    attri->setAttribute("childList",childList);
 }
 
 void ControlGroupBox::getPanelList(QList<PanelWidgetBase *>& list)
