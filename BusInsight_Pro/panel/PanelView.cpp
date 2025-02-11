@@ -403,18 +403,20 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
 
 void PanelView::dropEvent(QDropEvent *event)
 {
-
-    for(auto panel : this->m_moduleList)
+    if(m_lastNewItem != nullptr)
     {
-        if(panel->getItemType() == ItemType::ControlGroupBox)
+        for(auto panel : this->m_moduleList)
         {
-            QRect mainRect = getControlWidgetRect(panel);
-            QRect rect = m_lastNewItem->geometry();
-            if(mainRect.contains(rect))
+            if(panel->getItemType() == ItemType::ControlGroupBox)
             {
-                m_lastNewItem->setBelongingGb(panel);
-                panel->extendPanelList(m_lastNewItem);
-                break;
+                QRect mainRect = getControlWidgetRect(panel);
+                QRect rect = m_lastNewItem->geometry();
+                if(mainRect.contains(rect))
+                {
+                    m_lastNewItem->setBelongingGb(panel);
+                    panel->extendPanelList(m_lastNewItem);
+                    break;
+                }
             }
         }
     }

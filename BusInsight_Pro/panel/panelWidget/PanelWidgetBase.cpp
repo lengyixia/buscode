@@ -1279,6 +1279,8 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
                         }
                         panel->setZValue(minZValue - 1);
                         panel->lower();
+                        flag = true;
+                        break;
                     }
 //                    panel->setZValue(minZValue - 1);
 //                    panel->lower();
