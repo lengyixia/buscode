@@ -26,7 +26,8 @@ enum class ItemType
     SpinBox,
     TrackBar,
     MediaPlayer,
-    ControlGroupBox
+    ControlGroupBox,
+    VerticalTrackBar
 };
 
 /// @date: 2024.08.23 change by jyq

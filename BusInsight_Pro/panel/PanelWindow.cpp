@@ -120,7 +120,11 @@ void PanelWindow::initDockWidget()
     auto trackBar = new QTreeWidgetItem(QStringList()<<tr("Track Bar"),(int)ItemType::TrackBar);
     trackBar->setIcon(0,QIcon(":/resource/panelIcon/trackbar.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,trackBar);
-    //sm_componentNameList.insert("Track Bar");
+
+    auto verticakTrackBar = new QTreeWidgetItem(QStringList()<<tr("Vertical Track Bar"),(int)ItemType::VerticalTrackBar);
+    trackBar->setIcon(0,QIcon(":/resource/panelIcon/trackbar.png"));
+    ui->treeWidget->topLevelItem(0)->insertChild(0,verticakTrackBar);
+
 
     //display only module
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);

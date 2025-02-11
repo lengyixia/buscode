@@ -1,6 +1,7 @@
 #include "controlgroupbox.h"
 #include "ui_controlgroupbox.h"
 #include "PanelView.h"
+#include"lasaLog.h"
 #include<QPainter>
 
 
@@ -79,12 +80,24 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 void ControlGroupBox::paintEvent(QPaintEvent *event)
 {
     QPainter painter{this};
+    painter.save();
     painter.setRenderHint(QPainter::Antialiasing);
     QPen pen{Qt::darkGray,1};
     painter.setPen(pen);
     painter.setBrush(m_BkgColor);
     painter.drawRoundedRect(ui->widget->geometry(),3,3);
-    painter.drawLine(QPoint(0,0),QPoint(width(),height()));
+    painter.restore();
+    QPen pen0{QBrush{QColor{0, 128, 128}},1,Qt::DashLine};
+    pen0.setWidth(1);
+    painter.setPen(pen0);
+    if(m_drawVerticalAlignmentLine)
+    {
+        painter.drawLine(m_verticalAlignmentLine.first,m_verticalAlignmentLine.second);
+    }
+    if(m_drawHorizontalAlignmentLine)
+    {
+        painter.drawLine(m_horizontalAlignmentLine.first,m_horizontalAlignmentLine.second);
+    }
     PanelWidgetBase::paintEvent(event);
 }
 
@@ -174,6 +187,34 @@ QRect ControlGroupBox::getWidgetRect()
         // 构建子控件相对于全局的几何信息
     QRect globalGeometry(globalTopLeft, localGeometry.size());
     return globalGeometry;
+}
+
+void ControlGroupBox::clearAlignmentLine()
+{
+    m_drawHorizontalAlignmentLine=false;
+    m_drawVerticalAlignmentLine=false;
+    this->update();
+}
+
+void ControlGroupBox::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
+{
+//    sabug<<"startPoint:"<<startPoint;
+//    sabug<<"mapFromParent(startPoint):"<<mapFromParent(startPoint);
+//    sabug<<"endPoint:"<<endPoint;
+//    sabug<<"mapFromParent(endPoint):"<<mapFromParent(endPoint);
+    auto trueStartPoint{mapFromParent(startPoint)};
+    auto trueEndPoint{mapFromParent(endPoint)};
+    if(trueStartPoint.x()==trueEndPoint.x())
+    {
+        m_verticalAlignmentLine=qMakePair(trueStartPoint,trueEndPoint);
+        m_drawVerticalAlignmentLine=true;
+    }
+    else
+    {
+        m_horizontalAlignmentLine=qMakePair(trueStartPoint,trueEndPoint);
+        m_drawHorizontalAlignmentLine=true;
+    }
+    this->update();
 }
 
 
