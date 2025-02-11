@@ -893,12 +893,17 @@ void* UserManager::getDatabaseFuncAddr(const char *name)
     {
         if(wizbusLibDllPath.empty())
         {
-          wizbusLibDllPath=GetDynamicLibraryPath();
+          wizbusLibDllPath=GetDynamicLibraryPathW();
         }
         //设置动态库搜索路径
+#ifdef _WIN32  // Windows平台
         SetDllDirectoryW(wizbusLibDllPath.c_str());
         std::wstring LibPath=wizbusLibDllPath+L"\\wizbus_database_manager.dll";
         std::wcout<<"dll path:"<<LibPath<<std::endl;
+#elif __linux__
+        std::string LibPath=wizbusLibDllPath+"/wizbus_database_manager.so";
+        std::cout<<"dll path:"<<LibPath<<std::endl;
+#endif
 
         WizbusDbMngHandle=gdl_Open(LibPath);
         if(!WizbusDbMngHandle)
@@ -918,12 +923,17 @@ MODULE_HANDLE UserManager::getBinLogHandle()
     {
         if(wizbusLibDllPath.empty())
         {
-          wizbusLibDllPath=GetDynamicLibraryPath();
+          wizbusLibDllPath=GetDynamicLibraryPathW();
         }
         //设置动态库搜索路径
+#ifdef _WIN32  // Windows平台
         SetDllDirectoryW(wizbusLibDllPath.c_str());
         std::wstring binLogFilepath=wizbusLibDllPath+L"\\binlog.dll";
-        std::wcout<<"binlog dll path:"<<binLogFilepath<<std::endl;
+        std::wcout<<"dll path:"<<binLogFilepath<<std::endl;
+#elif __linux__
+        std::string binLogFilepath=wizbusLibDllPath+"/binlog.so";
+        std::cout<<"dll path:"<<binLogFilepath<<std::endl;
+#endif
 
         binLogHandle=gdl_Open(binLogFilepath);
         if(!binLogHandle)
@@ -1242,16 +1252,12 @@ MODULE_HANDLE UserManager::gdl_Open(const string &dllName)
 
 }
 
+#ifdef __WIN32__
 MODULE_HANDLE UserManager::gdl_Open(const std::wstring &gdPath)
 {
-#if defined(WIN32)
     return LoadLibraryW (gdPath.c_str());
-#endif
-
-#if defined(__linux__)
-    return dlopen( gdPath.c_str(), RTLD_NOW|RTLD_GLOBAL);
-#endif
 }
+#endif
 
 void UserManager::gdl_Close(MODULE_HANDLE h)
 {

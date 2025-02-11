@@ -62,8 +62,9 @@ HEADERS += \
     $$PWD/publicheader/wizbus_message.h \
     $$PWD/publicheader/wizbus_types.h \
 
-
-LIBS += -lws2_32 -lshell32
+win32{
+    LIBS += -lws2_32 -lshell32
+}
 
 contains(QT_ARCH, i386){
         message("32-bit")

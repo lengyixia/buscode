@@ -157,13 +157,19 @@ private:
     MODULE_HANDLE WizbusDbMngHandle=nullptr;
     MODULE_HANDLE binLogHandle=nullptr;
 //动态加载dll
-    MODULE_HANDLE gdl_Open(const std::string &dllName);//接受dll名字
+    MODULE_HANDLE gdl_Open(const std::string &dllName);//接受dll 完整路径
+#ifdef __WIN32
     MODULE_HANDLE gdl_Open(const std::wstring &gdPath);//接受dll 完整路径
+#endif
     void gdl_Close(MODULE_HANDLE h);
     void *gdl_GetProc(MODULE_HANDLE h, const std::string &funcName);
     LDERRCODE gdl_GetLastError();
 
+#ifdef _WIN32  // Windows平台
     std::wstring wizbusLibDllPath; //运行时dll所在的路径
+#elif __linux__
+    std::string wizbusLibDllPath; //运行时dll所在的路径
+#endif
 
     //处理下位机主动上传的数据，如DI端口采集的数据
     void analysisUnexpectedData(const std::string &name, SPData &data);

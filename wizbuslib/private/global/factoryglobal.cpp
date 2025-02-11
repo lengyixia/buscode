@@ -138,7 +138,7 @@ ListenSendPort *CreatPort(const std::string &portname, PortOption option, wb_uin
 
 #ifdef _WIN32  // Windows平台
 #include <codecvt>
-std::wstring GetDynamicLibraryPath()
+std::wstring GetDynamicLibraryPathW()
 {
     HMODULE hModule = GetModuleHandle(L"wizbus_lib.dll");
     WCHAR path[MAX_PATH];
@@ -149,10 +149,10 @@ std::wstring GetDynamicLibraryPath()
     return fullPath.substr(0, pos);
 }
 
-std::string GetDynamicLibraryPathA()
+std::string GetDynamicLibraryPath()
 {
    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
-   auto wstr=GetDynamicLibraryPath();
+   auto wstr=GetDynamicLibraryPathW();
    return converter.to_bytes(wstr);
 }
 
