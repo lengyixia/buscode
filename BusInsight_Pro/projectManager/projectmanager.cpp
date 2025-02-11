@@ -116,10 +116,14 @@ bool ProjectManager::loadConfigFromFile(const QString &path)
 void ProjectManager::saveConfgiToFile(const QString &path)
 {
     QString mpath;
-    if(path.endsWith(".xml"))
-        mpath=path;
+    if(path.endsWith(".bip")||path.endsWith(".xml"))
+    {
+       mpath=path;
+    }
     else
-        mpath=path+".xml";
+    {
+        mpath=path+".bip";
+    }
 
     QFile file(mpath);
     if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate))

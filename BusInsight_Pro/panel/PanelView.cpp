@@ -456,10 +456,8 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     update();
 
     //移动在ControlGroupBox内的组件
-    sabug<<(int)m_lastNewItem->getItemType();
     if(m_lastNewItem->getBelongingGb()!=nullptr)
     {
-        sabug<<(int)m_lastNewItem->getItemType();
         QList<PanelWidgetBase*> childComponentList;
         auto controlBox{dynamic_cast<ControlGroupBox*>(m_lastNewItem->getBelongingGb())};
         controlBox->getPanelList(childComponentList);

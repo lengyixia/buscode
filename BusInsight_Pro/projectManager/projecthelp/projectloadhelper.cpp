@@ -75,6 +75,10 @@ QString ProjectLoadHelper::filePathToProjectName(const QString &path)
     {
         proName = proName.left(proName.size()-4);
     }
+    if(proName.endsWith(".bip"))
+    {
+        proName.chop(4);
+    }
     return proName;
 }
 
