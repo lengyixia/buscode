@@ -851,10 +851,8 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     if(view!=nullptr)
     {
         //移动在ControlGroupBox内的组件
-        sabug<<(int)m_ItemType;
         if(p_BelongingGb!=nullptr)
         {
-            sabug<<(int)m_ItemType;
             QList<PanelWidgetBase*> childComponentList;
             auto controlBox{dynamic_cast<ControlGroupBox*>(p_BelongingGb)};
             controlBox->getPanelList(childComponentList);
@@ -1229,6 +1227,19 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
         }
     }
+    if(m_isMousePress)
+    {
+        if(this->getItemType() == ItemType::ControlGroupBox)
+        {
+            if(m_PanelList.size() != 0)
+            {
+                for(int i = 0; i < m_PanelList.size(); i++)
+                {
+                    m_PanelList[i]->move(m_PanelLoc[i] + this->pos());
+                }
+            }
+        }
+    }
     parentWidget()->repaint();
     event->accept();
     QFrame::mouseMoveEvent(event);
@@ -1313,7 +1324,6 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
             this->setZValue(minZValue - 1);
             this->lower();
         }
-
     }
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     view->clearAlignmentLine();

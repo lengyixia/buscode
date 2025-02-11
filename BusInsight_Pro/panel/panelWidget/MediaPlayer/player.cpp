@@ -55,6 +55,7 @@
 #include "videowidget.h"
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
+#include"globalconstants.h"
 #include <QMediaService>
 #include <QMediaPlaylist>
 #include <QVideoProbe>
@@ -67,10 +68,9 @@ int Player::sm_widgetCount=-1;
 Player::Player(QWidget *parent)
     : PanelWidgetBase(parent)
 {
-
-    m_set = new QSettings{"init.ini", QSettings::IniFormat};
-    m_path = m_set->value("path",QDir::currentPath()).toString();
-
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    m_path=settings.value("mediaPath",QDir::currentPath()).toString();
     m_player = new QMediaPlayer(this);
     m_player->setAudioRole(QAudio::VideoRole);
 
@@ -229,8 +229,9 @@ Player::Player(QWidget *parent)
 
 Player::~Player()
 {
-    m_set->setValue("path",m_path);
-    delete m_set;
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.setValue("mediaPath",m_path);
 }
 
 bool Player::isPlayerAvailable() const
@@ -240,18 +241,6 @@ bool Player::isPlayerAvailable() const
 
 void Player::open()
 {
-    //    QFileDialog fileDialog(this);
-    //    fileDialog.setAcceptMode(QFileDialog::AcceptOpen);
-    //    fileDialog.setWindowTitle(tr("Open Files"));
-    //    QStringList supportedMimeTypes = m_player->supportedMimeTypes();
-    //    if (!supportedMimeTypes.isEmpty()) {
-    //        supportedMimeTypes.append("audio/x-m3u"); // MP3 playlists
-    //        fileDialog.setMimeTypeFilters(supportedMimeTypes);
-    //    }
-    //    fileDialog.setDirectory(QStandardPaths::standardLocations(QStandardPaths::MoviesLocation).value(0, QDir::homePath()));
-    //fileDialog.getOpenFileUrls(QStandardPaths::standardLocations(QStandardPaths::MoviesLocation).value(0, QDir::homePath()))
-    //    if (fileDialog.exec() == QDialog::Accepted)
-    //        addToPlaylist(fileDialog.selectedUrls());
     auto mediaDir=QFileDialog::getExistingDirectory(this, tr("Select Media Source Folder."), m_path);
     if(mediaDir.isEmpty())
     {

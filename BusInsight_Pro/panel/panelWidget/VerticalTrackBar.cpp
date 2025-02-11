@@ -128,7 +128,6 @@ void VerticalTrackBar::displayRealValue(double trueValue)
 
 void VerticalTrackBar::copyControl(PanelWidgetBase *control)
 {
-    //this->setOrientation(dynamic_cast<VerticalTrackBar*>(control)->getOrientation());
     this->m_sig = dynamic_cast<VerticalTrackBar*>(control)->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty())
     {
