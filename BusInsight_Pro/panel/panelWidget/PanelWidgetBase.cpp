@@ -1344,8 +1344,8 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     //basic
     editor->insertSplitLine(tr("Basic Settings"));
     editor->editStr("ModuleName",tr("Module Name"),m_moduleName,true);
-    editor->editInt("Width",tr("Width"),width(),10,20);
-    editor->editInt("Height",tr("Height"),height(),10,20);
+    editor->editInt("Width",tr("Width"),width(),10,20,p_BelongPanelView->width() - this->pos().x());
+    editor->editInt("Height",tr("Height"),height(),10,20,p_BelongPanelView->height() - this->pos().y());
     editor->editInt("LeaveBorderWidth",tr("Default Border Width"),m_leaveBorderWidth,1,0,10);
     editor->editInt("EnterBorderWidth",tr("Hover Border Width"),m_enterBorderWidth,1,0,10);
     editor->editColor("BackgroundColor",tr("Background Color"),m_backgroundColor);

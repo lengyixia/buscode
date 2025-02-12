@@ -19,16 +19,16 @@ enum ServiceState {
 };
 
 enum VKeyGenResultEx
-    {
-      KGRE_Ok = 0,
-      KGRE_BufferToSmall = 1,
-      KGRE_SecurityLevelInvalid = 2,
-      KGRE_VariantInvalid = 3,
-      KGRE_UnspecifiedError = 4,
-    //mahg dingyi
-      KGRE_CalKeyByteExe32Fail = 5,
-      KGRE_OPEN_32EXEFAIL = 6
-    };
+{
+  KGRE_Ok = 0,
+  KGRE_BufferToSmall = 1,
+  KGRE_SecurityLevelInvalid = 2,
+  KGRE_VariantInvalid = 3,
+  KGRE_UnspecifiedError = 4,
+//mahg dingyi
+  KGRE_CalKeyByteExe32Fail = 5,
+  KGRE_OPEN_32EXEFAIL = 6
+};
 
 struct DownloadContent {
     quint8 dataFormatIdentifier;
@@ -120,6 +120,7 @@ public:
 
     //fb数据
     QList<DIDData> m_didList;
+    void assertRet(int retVal);
 
 };
 #endif // SERVICEINFO_H
