@@ -25,6 +25,7 @@
 #include "appmessagebox.h"
 #include "panelsignalform.h"
 #include "PanelView.h"
+#include "tracepage.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -462,6 +463,16 @@ void ProjectSaveHelper::saveHardwareWindow()
 
 void ProjectSaveHelper::saveTraceWinow()
 {
+    PModule module = ProjectManager::instance()->creatModule("Trace",NoTypeModule);
+
+    for(int i =0;i<m_traceList.size();++i)
+    {
+        PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
+        auto traceWindow{m_traceList[i]};
+        pageArray->setAttribute("Title",traceWindow->windowTitle());
+        saveWorkWindowGeometry(pageArray,traceWindow);
+        traceWindow->saveConfig(pageArray);
+    }
 }
 
 void ProjectSaveHelper::saveGraphicWindow()

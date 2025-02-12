@@ -192,11 +192,11 @@ void CanMsgDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
             auto idStr= static_cast<QLineEdit *>(editor)->text();
             bool ok{false};
             auto idInt{idStr.toUInt(&ok,16)};
-            if(ok&&(idInt>=0&&idInt<=0x1fffffff))
+            if(ok&&idInt<=0x1fffffff)
             {
                 value=idStr;
             }
-            else if(idInt<0||idInt>0x1fffffff)
+            else if(idInt>0x1fffffff)
             {
                 QMessageBox::information(nullptr,tr("Out of Range"),tr("Valid CAN ID Range:0x0~0x1FFFFFFF"));
                 if(idStr.left(2).toLower()=="0x")

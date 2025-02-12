@@ -167,13 +167,11 @@ void FilterTreeWidget::addDataToFilter(const QString &data, FilterColumns col)
         break;
     case ID:
         m_filterData.addId(data);
-        qDebug() << "id :" << data;
         break;
     default:
         Q_ASSERT(false);
         break;
     }
-
     emit filterDataChange();
 }
 
