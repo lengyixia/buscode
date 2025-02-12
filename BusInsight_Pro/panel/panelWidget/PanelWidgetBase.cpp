@@ -851,10 +851,8 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     if(view!=nullptr)
     {
         //移动在ControlGroupBox内的组件
-        sabug<<(int)m_ItemType;
         if(p_BelongingGb!=nullptr)
         {
-            sabug<<(int)m_ItemType;
             QList<PanelWidgetBase*> childComponentList;
             auto controlBox{dynamic_cast<ControlGroupBox*>(p_BelongingGb)};
             controlBox->getPanelList(childComponentList);

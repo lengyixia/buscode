@@ -157,7 +157,6 @@ private:
     int m_volume{50};
     static int sm_widgetCount;
     QString m_path{"C:/Users/lai/Desktop/media/"};
-    QPointer<QSettings> m_set{nullptr};
     QLabel m_labelText;
 };
 

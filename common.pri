@@ -23,10 +23,16 @@ win32{
         }
 }
 unix{
-    contains(QT_ARCH,arm64) {
-        out_dir = $$PWD/../make-out-linux/x64
+    CONFIG += plugin
+    # contains(QT_ARCH,x86_64) {
+    #     out_dir = $$PWD/../make-out-linux/x64
+    # }else {
+    #     out_dir = $$PWD/../make-out-linux/x86
+    #     }
+    contains(QT_ARCH,x86_64) {
+        out_dir = /home/guang/make-out/x64
     }else {
-        out_dir = $$PWD/../make-out-linux/x86
+        out_dir = /home/guang/make-out/x86
         }
 }
 
