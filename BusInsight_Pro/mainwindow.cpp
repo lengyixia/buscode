@@ -1437,25 +1437,9 @@ void MainWindow::on_actionOpen_Project_triggered()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     isOpenPro = true;
-    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./","(*.xml)");
-    if(fileName.isEmpty()) return;
-    if(!m_projectLoadHelper->loadProject(fileName))
-    {
-        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
-                                                             " Please make sure the file is saved by BusInsight_Pro!"));
-        return;
-    }
+    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./",tr("Project File(*.xml *.bip)"));
+    openPorject(fileName);
 
-    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
-    // 计算居中位置
-    int xPos = (this->width() - indicator->width()) / 2;
-    int yPos = (this->height() - indicator->height()) / 2;
-
-    // 移动Widget到居中位置
-    indicator->move(xPos, yPos);
-    indicator->show();
-    m_projectLoadHelper->makeModuleFromConfig(fileName);
-    isOpenPro = false;
 }
 
 void MainWindow::on_actionSave_triggered()
@@ -1473,7 +1457,6 @@ void MainWindow::on_actionExport_Project_triggered()
     QString exeDir = QCoreApplication::applicationDirPath();
     QString name = isChinese ? "导出项目" : "Export Project";
     QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
-    qDebug()<<"dir:"<<dir;
     QString projectName;
     bool shouldContinue = true;
     if(dir.isEmpty()) return;
@@ -1504,7 +1487,7 @@ void MainWindow::on_actionExport_Project_triggered()
     }
 
 
-    QString savePath = QString("%1/%2.xml").arg(dir, projectName);
+    QString savePath = QString("%1/%2.bip").arg(dir, projectName);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     obj.saveProject(savePath);
     //使用到的数据库也都移动过去
@@ -1539,71 +1522,72 @@ void MainWindow::on_actionExport_Project_triggered()
 
 void MainWindow::on_actionImport_Project_triggered()
 {
-    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
-    QString exeDir = QCoreApplication::applicationDirPath();
-    QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
-    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
-    if(dir.isEmpty()) return;
+    on_actionOpen_Project_triggered();
+//    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
+//    QString exeDir = QCoreApplication::applicationDirPath();
+//    QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
+//    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+//    if(dir.isEmpty()) return;
 
-    QDir directory(dir);
+//    QDir directory(dir);
 
-    // 使用过滤器只获取XML文件
-    directory.setNameFilters({"*.xml"});
+//    // 使用过滤器只获取XML文件
+//    directory.setNameFilters({"*.xml"});
 
-    // 列出目录下所有的XML文件
-    QStringList xmlFiles = directory.entryList();
+//    // 列出目录下所有的XML文件
+//    QStringList xmlFiles = directory.entryList();
 
-    //    QString projectName = QDir(dir).dirName();
-    //    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
-    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
-    {
-        if (isChinese)
-        {
-            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{{"确定",ButtonValue::Yes}});
-        }
-        else
-        {
-            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{{"Yes",ButtonValue::Yes}});
-        }
+//    //    QString projectName = QDir(dir).dirName();
+//    //    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+//    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
+//    {
+//        if (isChinese)
+//        {
+//            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{{"确定",ButtonValue::Yes}});
+//        }
+//        else
+//        {
+//            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{{"Yes",ButtonValue::Yes}});
+//        }
 
-        return;
-    }
-    // 如果有多个XML文件，可以选择让用户选择一个
-    QString selectedFile;
-    if (xmlFiles.size() > 1)
-    {
-        selectedFile = QFileDialog::getOpenFileName(
-                    this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
-    } else
-    {
-        // 如果只有一个XML文件，直接使用这个文件
-        selectedFile = dir + "/" + xmlFiles.first();
-    }
+//        return;
+//    }
+//    // 如果有多个XML文件，可以选择让用户选择一个
+//    QString selectedFile;
+//    if (xmlFiles.size() > 1)
+//    {
+//        selectedFile = QFileDialog::getOpenFileName(
+//                    this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
+//    } else
+//    {
+//        // 如果只有一个XML文件，直接使用这个文件
+//        selectedFile = dir + "/" + xmlFiles.first();
+//    }
 
-    // 检查用户是否取消了选择
-    if (selectedFile.isEmpty()) {
-        return;
-    }
+//    // 检查用户是否取消了选择
+//    if (selectedFile.isEmpty()) {
+//        return;
+//    }
 
-    // 使用选择的XML文件路径
-    QString loadPath = selectedFile;
+//    // 使用选择的XML文件路径
+//    QString loadPath = selectedFile;
 
-    if(!m_projectLoadHelper->loadProject(loadPath))
-    {
-        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
-                                                             " Please make sure the file is saved by BusInsight_Pro!"));
-        return;
-    }
+//    if(!m_projectLoadHelper->loadProject(loadPath))
+//    {
+//        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
+//                                                             " Please make sure the file is saved by BusInsight_Pro!"));
+//        return;
+//    }
 
-    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
-    // 计算居中位置
-    int xPos = (this->width() - indicator->width()) / 2;
-    int yPos = (this->height() - indicator->height()) / 2;
+//    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
+//    // 计算居中位置
+//    int xPos = (this->width() - indicator->width()) / 2;
+//    int yPos = (this->height() - indicator->height()) / 2;
 
-    // 移动Widget到居中位置
-    indicator->move(xPos, yPos);
-    indicator->show();
-    m_projectLoadHelper->makeModuleFromConfig(loadPath);
+//    // 移动Widget到居中位置
+//    indicator->move(xPos, yPos);
+//    indicator->show();
+//    m_projectLoadHelper->makeModuleFromConfig(loadPath);
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -1733,7 +1717,9 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 bool MainWindow::saveProject()
 {
     curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
-    if(curProPath.isEmpty()) return saveAsProject();
+
+    if(curProPath.isEmpty())
+        return saveAsProject();
     AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
     return true;
 }
@@ -1741,20 +1727,49 @@ bool MainWindow::saveProject()
 bool MainWindow::saveAsProject()
 {
     QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
-    if(dir.isEmpty()) dir = QString("%1/New Project.xml").arg(QCoreApplication::applicationDirPath());
-    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.xml)");
+qDebug()<<dir;
+    if(dir.right(4)==".xml")
+    {
+        dir.chop(4);
+    }
+    qDebug()<<dir;
+    if(dir.isEmpty()) dir = QString("%1/New Project.bip").arg(QCoreApplication::applicationDirPath());
+
+    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.bip)");
     if(fileName.isEmpty()) return false;
     AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
 
     QFileInfo info(fileName);
     QString proName = info.fileName();
-    if(proName.right(4)==".xml")
+    if(proName.right(4)==".bip")
     {
         proName = proName.left(proName.size()-4);
     }
     this->setWindowTitle("BusInsight_Pro: "+proName);
 
     return true;
+}
+
+void MainWindow::openPorject(const QString &projectFileFullName)
+{
+    if(projectFileFullName.isEmpty()) return;
+    if(!m_projectLoadHelper->loadProject(projectFileFullName))
+    {
+        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
+                                                             " Please make sure the file is saved by BusInsight_Pro!"));
+        return;
+    }
+
+    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
+    // 计算居中位置
+    int xPos = (this->width() - indicator->width()) / 2;
+    int yPos = (this->height() - indicator->height()) / 2;
+
+    // 移动Widget到居中位置
+    indicator->move(xPos, yPos);
+    indicator->show();
+    m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
+    isOpenPro = false;
 }
 
 pythonIDE *MainWindow::mgetSapyIDE() const

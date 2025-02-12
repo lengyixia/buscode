@@ -50,6 +50,7 @@ public:
     void initbutton();
     pythonIDE *mgetSapyIDE() const;
     pythonConsoleWindow *mconsoleWindow() const;
+    void openPorject(const QString &projectFileFullName);
 
 protected:
     void closeEvent(QCloseEvent *event);
@@ -82,6 +83,7 @@ private:
     bool saveProject();
     bool saveAsProject();
 
+
 public slots:
     void newDefaultDiagsession();
     static void getLineNumbers(int& cannum,int& linnum);
@@ -90,7 +92,6 @@ public slots:
 private slots:
     void onLeftBtnsClicked(int idx);
     void openRecentProject(QAction *action);
-
     void newTraceWindow();
     void newGraphicWindow();
     void newDataWindow();
@@ -108,27 +109,19 @@ private slots:
     void newCanPanelWindow();
     void newFxrPanelDesigner();
     void newFxrPanelWindow();
-
     void on_interfaceBtn_clicked();
     void on_mappingBtn_clicked();
     void on_loadDatabaseBtn_clicked();
     void on_hardwareBtn_clicked();
-
     void setCANnum(int num);
     void setLINnum(int num);
     void setFRnum(int num);
     void onAddPagebtnClicked();
-
     void closeTab(const int& index);
-
-
     void on_actionMessage_Sender_triggered();
-
     void slotDel();
     void reName();
-
     void showCustomMenu();
-
     void on_projectStartBtn_clicked();
     void on_actionNew_Project_triggered();
     void on_actionOpen_Project_triggered();
@@ -137,28 +130,17 @@ private slots:
     void on_actionExport_Project_triggered();
     void on_actionImport_Project_triggered();
     void on_actionExit_triggered();
-
     void on_actionLog2Csv_triggered();
-
     void on_actionabout_triggered();
-
     void on_actionLIN_LDF_Browser_triggered();
-
     void on_actionCAN_Db_Browser_triggered();
-
     void creatUpgradeWindow();
-
     void noticefyNewVersion();
-
-
     void on_actionchinese_triggered();
     void on_actionEnglish_triggered();
-
     void on_actionNew_Version_triggered();
-
     void on_sapyide_clicked();
     void on_pythonWBtn_clicked();
-
     void on_diagnoseTask_clicked();
     void on_traceWBtn_clicked();
     void on_graphicWBtn_clicked();
@@ -169,20 +151,10 @@ private slots:
     void on_sendMsgWBtn_clicked();
     void on_replayWBtn_clicked();
     void on_panelWBtn_clicked();
-
     void on_tileSubWindow_clicked(bool checked);
     void on_actionCarConfigure_triggered();
-
     void on_actionCAN_E2E_Settings_triggered();
-
     void on_ioController_triggered();
-
-
-
-
-
-
-
 
 private:
     Ui::MainWindow *ui;

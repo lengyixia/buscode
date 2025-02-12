@@ -124,8 +124,12 @@ int main(int argc, char *argv[])
     int ret = 0;
     {
         MainWindow w;
-
         w.showMaximized();
+        if (a.arguments().size() > 1)
+        {
+            QString projectFilePath = a.arguments().at(1); // 第一个参数是文件路径
+            w.openPorject(projectFilePath);
+        }
         ret = a.exec();
     }
     delete pMsgReciever;

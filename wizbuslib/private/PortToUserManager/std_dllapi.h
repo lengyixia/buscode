@@ -9,6 +9,7 @@ typedef DWORD LDERRCODE;
 #if defined(__linux__)
 typedef void *  MODULE_HANDLE;
 typedef char* LDERRCODE;
+#include <dlfcn.h>
 #endif
 
 namespace StlDllLoad {
@@ -44,7 +45,11 @@ private:
     void getProcAdress(const char *name)
     {
         if (m_moduleHandle != nullptr) {
+#ifdef __WIN32__
             auto p = reinterpret_cast<void *>(GetProcAddress(m_moduleHandle, name));
+#elif __linux__
+            auto p = reinterpret_cast<void *>(dlsym(m_moduleHandle, name));
+#endif
             m_funcAdress = reinterpret_cast<Adress>(p);
         }
     }    

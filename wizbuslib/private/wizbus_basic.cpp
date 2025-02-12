@@ -28,17 +28,35 @@ using namespace wizbus;
 
 #define LOG_FILE_SIZE       (64*1024*1024)
 #define LOG_FILE_NUMBER     16
-static bool isSpdLogUsed=false;
-
+bool isSpdLogUsed=false;
 namespace Constants {
-    const char CONFIG_FILESUBDIR[]          = "log";
-    const char APP_SETTINGSVARIANT_STR[]    = "SapaProject";
-    const char LOG_FILE_NAME[]              = "wizbuslib_log.txt";
-    const char LOG_FILE_PREFIX[]            = "wizbuslib_log";
-    const char LOG_FILE_EXT[]               = "txt";
+const char CONFIG_FILESUBDIR[]          = "log";
+const char APP_SETTINGSVARIANT_STR[]    = "SapaProject";
+const char LOG_FILE_NAME[]              = "wizbusliblog.txt";
+const char LOG_FILE_PREFIX[]            = "wizbusliblog";
+const char LOG_FILE_EXT[]               = "txt";
 }
+
 static std::string getLogFilePath()
 {
+    // 获取当前时间的时间戳
+    std::time_t currentTime = std::time(nullptr);
+    if (currentTime == static_cast<std::time_t>(-1)) {
+        std::cerr << "无法获取系统时间" << std::endl;
+    }
+
+    // 将时间戳转换为本地时间的 tm 结构体
+    std::tm* localTime = std::localtime(&currentTime);
+    if (localTime == nullptr) {
+        std::cerr << "无法转换为本地时间" << std::endl;
+    }
+
+    // 格式化输出本地时间
+    char buffer[80];
+    std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", localTime);
+    std::cout << "当前本地时间是: " << buffer << std::endl;
+
+#if defined(__WIN32__)
     int csidl = CSIDL_LOCAL_APPDATA;
     char path[MAX_PATH];
     if (!SHGetSpecialFolderPathA(0, path, csidl, false)) {
@@ -53,13 +71,28 @@ static std::string getLogFilePath()
        << Constants::CONFIG_FILESUBDIR
        << "/"
        << Constants::LOG_FILE_PREFIX
-       << "_" << _getpid()
-       << "_" << static_cast<size_t>(::GetCurrentThreadId())
+       << "_" << std::string(buffer)
        << "."
        << Constants::LOG_FILE_EXT;
     return ss.str();
+#elif defined(__linux__)
+    std::string path("/tmp");
+    std::stringstream ss;
+    ss << path
+       << "/"
+       << Constants::APP_SETTINGSVARIANT_STR
+       << "/"
+       << Constants::CONFIG_FILESUBDIR
+       << "/"
+       << Constants::LOG_FILE_PREFIX
+       << "_" << std::string(buffer)
+       << "."
+       << Constants::LOG_FILE_EXT;
+    return ss.str();
+#endif
 }
 
+#ifdef __WIN32__
 static std::wstring getLogFilePathW()
 {
     TCHAR szFilePath[MAX_PATH + 1]={0};
@@ -75,6 +108,7 @@ static std::wstring getLogFilePathW()
     std::wcout<<"path:"<<path<<std::endl;
     return path;
 }
+#endif
 
 int wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t length)
 {
@@ -984,7 +1018,7 @@ int wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_
 
 int getDllPath(char *path, wb_uint16_t len)
 {
-    string apath=GetDynamicLibraryPathA();
+    string apath=GetDynamicLibraryPath();
     if(apath.size()+1>=len)
         return ERR_NO_ENOUGH_SPACE;
     strcpy(path,apath.c_str());

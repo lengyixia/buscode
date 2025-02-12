@@ -189,7 +189,7 @@ signals:
 
 
     // QWidget interface
-protected:
-    void moveEvent(QMoveEvent *event) override;
+//protected:
+//    void moveEvent(QMoveEvent *event) override;
 };
 

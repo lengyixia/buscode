@@ -111,8 +111,8 @@ ListenSendPort* CreatPort(const std::string &portname, PortOption option, wb_uin
 //获取动态库模块的路径
 #ifdef _WIN32  // Windows平台
 #include <Windows.h>
-std::wstring GetDynamicLibraryPath();
-std::string  GetDynamicLibraryPathA();
+std::wstring GetDynamicLibraryPathW();
+std::string  GetDynamicLibraryPath();
 #elif __linux__  // Linux平台
 
 #include <dlfcn.h>

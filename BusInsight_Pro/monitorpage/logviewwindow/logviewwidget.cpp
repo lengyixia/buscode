@@ -312,7 +312,7 @@ void LogViewWidget::onFilterDataChange()
 void LogViewWidget::onOpenActTriggered()
 {
     QString logfileName = QFileDialog::getOpenFileName(this, tr("Open Log File"), "./", tr("Log (*.asc *.bin *.blf)"));
-    QRegularExpression re("[\u4e00-\u9fa5]");
+    static QRegularExpression re("[\u4e00-\u9fa5]");
     QRegularExpressionMatch match = re.match(logfileName);
     if(match.hasMatch())
     {
@@ -320,6 +320,11 @@ void LogViewWidget::onOpenActTriggered()
         return;
     }
     if(logfileName.isEmpty()) return;
+    if(logfileName.contains(" "))
+    {
+        QMessageBox::information(this, tr("Warning"),tr("There should be no space characters in the path!"));
+        return;
+    }
     m_pathLineEdit->setText(logfileName);
 
     //清空
