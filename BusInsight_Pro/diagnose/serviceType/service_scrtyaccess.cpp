@@ -11,6 +11,7 @@ Service_ScrtyAccess::Service_ScrtyAccess(ModelItem *item, QWidget *parent)
     QString sendKey = "sendKey";
     QString requestSeed = "requestSeed";
     QString ISOSAEReserved = "ISOSAEReserved";
+    ui->cmbAccessType0x27->blockSignals(true);
     for(int i=1;i<=0x7f;i++)
     {
         QString str = "";
@@ -34,8 +35,10 @@ Service_ScrtyAccess::Service_ScrtyAccess(ModelItem *item, QWidget *parent)
         ui->cmbAccessType0x27->addItem(str);
     }
     ui->cmbAccessType0x27->setCurrentIndex(item->serviceData.at(0)&0x7f);
+    ui->cmbAccessType0x27->blockSignals(false);
     ui->ckSuppressPosRes0x27->setChecked(item->serviceData.at(0)&0x80);
     ui->leSeedAndKey0x27->setText(QString(item->userDefineData.toHex()));
+    qDebug() << item->userDefineData.size();
     ui->leSeedAndKey0x27->setEnabled(ui->cmbAccessType0x27->currentIndex()!=0);
 
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);

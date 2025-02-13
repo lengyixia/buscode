@@ -1727,12 +1727,10 @@ bool MainWindow::saveProject()
 bool MainWindow::saveAsProject()
 {
     QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
-qDebug()<<dir;
     if(dir.right(4)==".xml")
     {
         dir.chop(4);
     }
-    qDebug()<<dir;
     if(dir.isEmpty()) dir = QString("%1/New Project.bip").arg(QCoreApplication::applicationDirPath());
 
     QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.bip)");

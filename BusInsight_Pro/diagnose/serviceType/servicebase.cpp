@@ -2,6 +2,7 @@
 #include "QLineEdit"
 #include <QPlainTextEdit>
 #include <QMessageBox>
+#include "diagnosewindow.h"
 
 ServiceBase::ServiceBase(ModelItem * p, QWidget *parent):QWidget(parent),item(p)
 {
@@ -137,6 +138,10 @@ void ServiceBase::launch()
                 return;
             }
         }
+    }
+    if(this->getItem()->m_window->getIsDignosing())
+    {
+        QMessageBox::warning(this,tr("Warning"),"There is already a diagnostic task group running!");
     }
     emit requestDiagnose();
 }

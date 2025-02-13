@@ -6,11 +6,12 @@
 #include <QPlainTextEdit>
 #include "canperiodicmessage.h"
 #include "projectobject.h"
+#include<QMessageBox>
 
 static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");
 static QStringList FdDataLengthList = QString("0,1,2,3,4,5,6,7,8,12,16,20,24,32,48,64").split(",");
 
-static QString CANIdFormat = QString("^(0x([1][0-9A-Fa-f]{0,7}|[0-9A-Fa-f]{1,8})|[1][0-9A-Fa-f]{0,8}|[0-9A-Fa-f]{1,8})$");
+static QString CANIdFormat = QString("^(0x|0X)?[0-9a-fA-F]{1,8}$");
 
 CanMsgDelegate::CanMsgDelegate(QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn, QObject *parent)
     : QStyledItemDelegate(parent)
@@ -188,7 +189,30 @@ void CanMsgDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
         }
         case CanMsgColumn::Id:
         {
-            value = static_cast<QLineEdit *>(editor)->text();
+            auto idStr= static_cast<QLineEdit *>(editor)->text();
+            bool ok{false};
+            auto idInt{idStr.toUInt(&ok,16)};
+            if(ok&&idInt<=0x1fffffff)
+            {
+                value=idStr;
+            }
+            else if(idInt>0x1fffffff)
+            {
+                QMessageBox::information(nullptr,tr("Out of Range"),tr("Valid CAN ID Range:0x0~0x1FFFFFFF"));
+                if(idStr.left(2).toLower()=="0x")
+                {
+                    idStr[2]='1';
+                }
+                else
+                {
+                    idStr[0]='1';
+                }
+                value=idStr;
+            }
+            else if(!ok)
+            {
+                QMessageBox::information(nullptr,tr("Invalid Input"),tr("Please Enter Valid CAN ID."));
+            }
             break;
         }
         case CanMsgColumn::Channel:

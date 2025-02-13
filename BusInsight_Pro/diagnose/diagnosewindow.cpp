@@ -808,6 +808,52 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
     traceModel->appendData(std::move(dt));
 }
 
+void DiagnoseWindow::showKeyValueCalculationFailurePromptBox(int retValue)
+{
+    qDebug() << "showKeyValueCalculationFailurePromptBox";
+    QString errorStr = getCalculateSeedErrorString(retValue);
+    QMessageBox::warning(this, tr("error"), errorStr);
+}
+
+void DiagnoseWindow::showKeyOrDllErrorDialog()
+{
+    QMessageBox::warning(this, tr("error"), tr("Please load the DLL file or customize the key value."));
+}
+
+void DiagnoseWindow::showKeyOrDllLoadErrorDialog()
+{
+    QMessageBox::warning(this, tr("error"), tr("Please select the generation method of the Key.(Manual\Script)"));
+}
+
+QString DiagnoseWindow::getCalculateSeedErrorString(int ret)
+{
+    QString retStr;
+    switch (ret)
+    {
+    case VKeyGenResultEx::KGRE_Ok:
+        retStr.append("Successfully calculated the seed.");
+        break;
+    case VKeyGenResultEx::KGRE_BufferToSmall:
+        retStr.append("A larger buffer is required.");
+        break;
+    case VKeyGenResultEx::KGRE_OPEN_32EXEFAIL:
+        retStr.append("Failed to open the 32-bit seed calculation program.");
+        break;
+    case VKeyGenResultEx::KGRE_VariantInvalid:
+        retStr.append("The parameter \"Variant\" is invalid.");
+        break;
+    case VKeyGenResultEx::KGRE_UnspecifiedError:
+        retStr.append("An Unspecified Error has occurred.");
+        break;
+    case VKeyGenResultEx::KGRE_CalKeyByteExe32Fail:
+        retStr.append("There is a calculation error in the 32-bit seed calculation program.");
+        break;
+    case VKeyGenResultEx::KGRE_SecurityLevelInvalid:
+        retStr.append("The parameter \"SecurityLevel\" is invalid.");
+        break;
+    }
+    return retStr;
+}
 
 
 void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
@@ -1455,7 +1501,7 @@ void DiagnoseWindow::runInThread(ModelItem* modelItem)
     isDiagnosing=true;
     modelItem->state=RUNNING;
     thread=QThread::create(&DiagnoseWindow::runServiceGroup,this,modelItem);
-        connect(thread,&QThread::finished,this,[&,modelItem](){
+    connect(thread,&QThread::finished,this,[&,modelItem](){
         thread->deleteLater();
         thread=nullptr;
         modelItem->setServiceState(STOPPED);

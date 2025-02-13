@@ -295,6 +295,7 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     }
     QStringList list = frame->vChnName.split("-");
     if(list.size()!=2) return false;
+    qDebug() << "if(list.size()!=2) return false;";
     int chnIdx = list[1].toInt();
 
     if(frame->rxMsg->protocol == BusCAN) writeCanFrame(frame,chnIdx);

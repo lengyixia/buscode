@@ -86,17 +86,11 @@ bool ProjectManager::loadConfigFromFile(const QString &path)
     QDomDocument doc;
     // 指定读取的 xml 文件路径
     QFile file(path);
-    // xml 文件以只读的方式打开
+    // 文件以只读的方式打开
     if(!file.open(QIODevice::ReadOnly))
     {
         return false;
     }
-
-//    if(!doc.setContent(&file))
-//    {
-//        file.close();
-//        return false;
-//    }
     QString errorMsg;
     int errorLine, errorColumn;
     if (!doc.setContent(&file, &errorMsg, &errorLine, &errorColumn))

@@ -8,7 +8,7 @@ class BusDataFrame;
 
 enum TraceColumn
 {
-    TIME_COL,
+    TIME_COL=0,
     SIGNAME_COL,
     CHNNAME_COL,
     ID_COL,
@@ -17,6 +17,7 @@ enum TraceColumn
     ISBRS_COL,
     DIR_COL,
     DATALEN_COL,
+    CHECKSUM_COL,
     INFO_COL,
     DATA_COL,
 };

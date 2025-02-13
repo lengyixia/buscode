@@ -52,6 +52,17 @@ public:
                  hasType(frame->getFrameTypeStr()) ||
                  hasDir(frame->rxMsg->isTx ? "Tx" : "Rx"));
     }
+    QSet<QString> chnNameSet() {return m_chnNameSet;}
+    QSet<QString> idSet() {return m_idSet;}
+    QSet<QString> frameTypeSet() {return m_frameTypeSet;}
+    QSet<QString> dirSet() {return m_dirSet;}
+    void printData()
+    {
+        qDebug()<<"m_chnNameSet:"<<m_chnNameSet;
+        qDebug()<<"m_idSet:"<<m_idSet;
+        qDebug()<<"m_frameTypeSet:"<<m_frameTypeSet;
+        qDebug()<<"m_dirSet:"<<m_dirSet;
+    }
 
 private:
     QSet<QString> m_chnNameSet;
@@ -61,3 +72,4 @@ private:
 };
 
 #endif // TRACEFILTERDATA_H
+

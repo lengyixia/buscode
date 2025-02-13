@@ -2,7 +2,7 @@
 #include "app_version.h"
 # include <QObject>
 
-#define APP_NAME 	"BusInsight"
+#define APP_NAME 	"BusInsight Pro"
 
 const QDate g_buildDate = QLocale( QLocale::C ).toDate( QString( __DATE__ ).simplified(), "MMM d yyyy");
 const QTime g_buildTime = QTime::fromString( __TIME__, "hh:mm:ss" );
@@ -68,7 +68,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
 
     m_labelBasicInfo->setText(QObject ::tr(
 		"<h3><b>%1</b></h3>"
-		"<p style='color:blue'>Version %2</p>"
+        "<p style='color:blue'>Version: %2</p>"
 		"<p style='color:blue'>Release Date: %3 %4<p>"
         ).arg(APP_NAME).arg(Core::Constants::APP_VERSION_LONG).arg(g_buildDate.toString("yyyy-MM-dd")).arg(g_buildTime.toString("hh:mm:ss"))
 		);
@@ -84,7 +84,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
 	m_labelOptInfo1->setWordWrap(true);
 	m_labelOptInfo1->setAlignment(Qt::AlignHCenter|Qt::AlignTop);
     QString tt2 = QObject ::tr(
-                "This tool is designed for engineers to deeply view CAN, LIN bus data activities, or emulate and test ECUs communication as a part of the whole electronic systems.");
+                "This tool is designed for engineers to deeply view CAN, LIN, FlexRay, Ethernet bus data activities, or emulate and test ECUs communication as a part of the whole electronic systems.");
     m_labelOptInfo1->setText(tt2);
 	m_gridLayoutOptInfo1->addWidget(m_labelOptInfo1, 0, 0, 1, 1);
 	m_gridLayout->addWidget(m_gbOptInfo1);
@@ -98,7 +98,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
 	m_labelOptInfo2->setWordWrap(true);
 	m_labelOptInfo2->setAlignment(Qt::AlignHCenter|Qt::AlignTop);
     m_labelOptInfo2->setText(QObject ::tr(
-        "Copyright(C) 2017~2027 Suzhou Sapa Automotive Co Ltd. All right reserved."
+        "Copyright(C) 2017~2027 Suzhou DingYu Automotive Technology Co Ltd. All right reserved."
 		)
 		);
 	m_gridLayoutOptInfo2->addWidget(m_labelOptInfo2, 0, 0, 1, 1);

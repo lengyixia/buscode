@@ -190,9 +190,6 @@ void LinPeriodicMessage::sendMasterMessage()
     {
         tmpMessage.append(m_checksumData);
     }
-
-    qDebug()<<"tmpMessage.size():"<<tmpMessage.size();
-    qDebug()<<"tmpMessage:"<<tmpMessage;
     const int size = tmpMessage.size();
     if(size==0)
     {

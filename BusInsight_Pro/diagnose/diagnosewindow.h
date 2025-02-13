@@ -160,6 +160,9 @@ public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
+    void showKeyValueCalculationFailurePromptBox(int retValue);
+    void showKeyOrDllErrorDialog();
+    void showKeyOrDllLoadErrorDialog();
     void runInThread(ModelItem* modelItem);
     void stopGrpService();
     bool getIsDignosing()const;
@@ -371,6 +374,7 @@ private:
     QTimer timer;
 
     void vehicleInfoCb(const tagVehicleInfo *info);
+    QString getCalculateSeedErrorString(int ret);
     static int windowNumbers;
 
 

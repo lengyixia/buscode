@@ -21,6 +21,7 @@
 #include "PanelWindow.h"
 #include "PanelView.h"
 #include "lasaLog.h"
+#include "tracepage.h"
 #include <QFileInfo>
 #include "controlgroupbox.h"
 
@@ -165,7 +166,28 @@ void ProjectLoadHelper::loadHardwareWindow()
 
 void ProjectLoadHelper::loadTraceWinow()
 {
+    auto module{ProjectManager::instance()->getModule(NoTypeModule,"Trace")};
+    if(nullptr==module)
+    {
+        return;
+    }
+    for(int i =0;;++i)
+    {
+        const QString pageName = QString("Page%1").arg(i);
+        PAttriArray pageArray = module->getAttribudeArray(pageName);
+        if(!pageArray) return;
+        const QVariantMap &pageMap = pageArray->getAttriMap();
 
+        auto traceWindow{new TracePage};
+        const QString windowTitle = pageMap["Title"].toString();
+        traceWindow->setConfig(pageArray);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_traceMenu,
+                                                                  traceWindow,
+                                                                  windowTitle,
+                                                                  m_mainWindow.m_traceNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(traceWindow);
+        loadWorkWindowGeometry(pageMap,workSub);
+    }
 }
 
 void ProjectLoadHelper::loadGraphicWindow()

@@ -62,8 +62,9 @@ QVariant TraceItem::data(int column)
             case 6: return m_dataFrame->getBrsStr();
             case 7: return m_dataFrame->rxMsg->isTx ? "Tx" : "Rx";
             case 8: return m_dataFrame->rxMsg->dataLeng;
-            case 9: return m_dataFrame->getInfo();
-            case 10:return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng)
+            case 9: return m_dataFrame->getLinChecksum();
+            case 10: return m_dataFrame->getInfo();
+            case 11:return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng)
                                                                         .toHex(' ').toUpper();
         }
     }

@@ -1,14 +1,13 @@
 #include "tracepage.h"
 #include "ui_tracepage.h"
 #include <QDebug>
-#include <QMenu>
 #include <QCheckBox>
 #include <QTimer>
 #include <QButtonGroup>
 #include <QToolBar>
 #include <QFileDialog>
 #include <QLineEdit>
-
+#include "lasaLog.h"
 #include "traceitem.h"
 #include "tracemodel.h"
 #include "traceproxymodel.h"
@@ -73,30 +72,31 @@ void TracePage::initToolBar()
     connect(m_foldAct,&QAction::triggered,this,&TracePage::onFoldActTriggered);
 
     //控制显示的时间格式
-    QToolButton *timeBtn = new QToolButton(this);
-    timeBtn->setPopupMode(QToolButton::InstantPopup);
+    m_timeBtn = new QToolButton(this);
+    m_timeBtn->setPopupMode(QToolButton::InstantPopup);
     QString stylesheelt("QToolButton::menu-indicator"
-            "{"
-        "width:0px;"
+                        "{"
+                        "width:0px;"
                         "}");
-    timeBtn->setStyleSheet(stylesheelt);
-    timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
-    timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
-    QMenu *timeMenu = new QMenu(this);
-    timeBtn->setMenu(timeMenu);
-    toolBar->addWidget(timeBtn);
+    m_timeBtn->setStyleSheet(stylesheelt);
+    m_timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
+    m_timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
+    m_timeMenu = new QMenu(this);
+    m_timeBtn->setMenu(m_timeMenu);
+    toolBar->addWidget(m_timeBtn);
 
     QStringList timeModeList = {tr("Absolute"),tr("Relative"),tr("Currently")};
-    QActionGroup *timeActGroup = new QActionGroup(timeMenu);
+    QActionGroup *timeActGroup = new QActionGroup(m_timeMenu);
     for(int i = 0;i < timeModeList.size();++i)
     {
-        QAction *act = timeMenu->addAction(QString(tr("Toggle Time ")).append(timeModeList[i]));
+        QAction *act = m_timeMenu->addAction(QString(tr("Toggle Time ")).append(timeModeList[i]));
         act->setCheckable(true);
         act->setChecked(i==0);
         timeActGroup->addAction(act);
 
         connect(act,&QAction::triggered,this,[this,i](){
             TraceTimeMode mode = TraceTimeMode(i);
+
             m_unfoldModel->setTimeMode(mode);
             m_foldModel->setTimeMode(mode);
         });
@@ -160,14 +160,14 @@ void TracePage::initToolBar()
     showColumnBtn->setIcon(QIcon(":/resource/monitorpage/showColumn.png"));
     showColumnBtn->setToolTip(tr("Show Column"));
     showColumnBtn->setStyleSheet(stylesheelt);
-    QMenu *showColumnMenu = new QMenu(this);
-    showColumnBtn->setMenu(showColumnMenu);
+    m_showColumnMenu = new QMenu(this);
+    showColumnBtn->setMenu(m_showColumnMenu);
     toolBar->addWidget(showColumnBtn);
 
     QHeaderView *header = ui->treeView->header();
     for(int i =0;i<header->count();++i)
     {
-        QAction *act = showColumnMenu->addAction(header->model()->headerData(i, header->orientation()).toString());
+        QAction *act = m_showColumnMenu->addAction(header->model()->headerData(i, header->orientation()).toString());
         act->setCheckable(true);
         act->setChecked(true);
 
@@ -313,12 +313,100 @@ void TracePage::removePythonFilter(const QString &data)
     m_filterTreeWidget->pythonRemoveFilter(data);
 }
 
+void TracePage::saveConfig(PAttriArray attri)
+{
+    attri->setAttribute("foldActChecked",m_foldAct->isChecked());
+    attri->setAttribute("timeMode",(int)m_unfoldModel->timeMode());
+    attri->setAttribute("pauseActChecked",m_pauseAct->isChecked());
+    attri->setAttribute("m_maxLogFileNumber",m_maxLogFileNumber);
+    attri->setAttribute("m_maxLogFileSize",m_maxLogFileSize);
+    attri->setAttribute("m_maxShowRow",m_maxShowRow);
+
+
+    QStringList filterDataChnNameList{m_filterData.chnNameSet().values()};
+    attri->setAttribute("filterDataChnNameList",filterDataChnNameList.join(';'));
+
+    QStringList filterDataIdList{m_filterData.idSet().values()};
+    attri->setAttribute("filterDataIdList",filterDataIdList.join(';'));
+
+    QStringList filterDataFrameTypeList{m_filterData.frameTypeSet().values()};
+    attri->setAttribute("filterDataFrameTypeList",filterDataFrameTypeList.join(';'));
+
+    QStringList filterDataDirList{m_filterData.dirSet().values()};
+    attri->setAttribute("filterDataDirList",filterDataDirList.join(';'));
+    for(auto const &action:m_showColumnMenu->actions())
+    {
+        attri->setAttribute(QString{"m_showColumnMenu.%1"}.arg(action->text().replace(' ','_')),action->isChecked());
+    }
+}
+
+void TracePage::setConfig(const PAttriArray attri)
+{
+    auto checked{attri->getAttriValue("foldActChecked").toBool()};
+    m_foldAct->setChecked(checked);
+
+    onFoldActTriggered(checked);
+
+    auto timeModeInt{attri->getAttriValue("timeMode").toInt()};
+    auto actionList{m_timeMenu->actions()};
+    actionList[timeModeInt]->setChecked(true);
+    TraceTimeMode mode = TraceTimeMode(timeModeInt);
+    m_unfoldModel->setTimeMode(mode);
+    m_foldModel->setTimeMode(mode);
+
+    checked=attri->getAttriValue("pauseActChecked").toBool();
+    if(checked)
+    {
+        if(!m_pauseAct->isChecked())
+        {
+            m_pauseAct->trigger();
+        }
+    }
+    m_maxLogFileNumber=attri->getAttriValue("m_maxLogFileNumber").toInt();
+    m_maxLogFileSize=attri->getAttriValue("m_maxLogFileSize").toInt();
+    m_maxShowRow=attri->getAttriValue("m_maxShowRow").toInt();
+    m_unfoldModel->setMaxRow(m_maxShowRow);
+    m_foldModel->setMaxRow(m_maxShowRow);
+
+    for(auto const &filterDataChnName:attri->getAttriValue("filterDataChnNameList").toString().split(';',QString::SkipEmptyParts))
+    {
+        m_filterData.addChnName(filterDataChnName);
+    }
+
+    for(auto const &filterDataId:attri->getAttriValue("filterDataIdList").toString().split(';',QString::SkipEmptyParts))
+    {
+        m_filterData.addId(filterDataId);
+    }
+
+    for(auto const &filterDataFrameType:attri->getAttriValue("filterDataFrameTypeList").toString().split(';',QString::SkipEmptyParts))
+    {
+        m_filterData.addFrameType(filterDataFrameType);
+    }
+
+    for(auto const &filterDataDir:attri->getAttriValue("filterDataDirList").toString().split(';',QString::SkipEmptyParts))
+    {
+        m_filterData.addIsTx(filterDataDir);
+    }
+    m_filterTreeWidget->updateUi();
+
+    for(auto action:m_showColumnMenu->actions())
+    {
+
+        checked=attri->getAttriValue(QString{"m_showColumnMenu.%1"}.arg(action->text().replace(' ','_'))).toBool();
+        action->setChecked(checked);
+        emit action->triggered(checked);
+    }
+}
+
 void TracePage::onProStatusChange(bool isRunning)
 {
     if(isRunning)
     {
         onClearActTriggered();
-        m_pauseAct->setChecked(false);
+        if(m_pauseAct->isChecked())
+        {
+            m_pauseAct->trigger();
+        }
     }
 }
 
@@ -500,7 +588,7 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     index = getCurProxyModel()->mapToSource(index);
 
     if (!index.isValid()){
-         return;
+        return;
     }
 
     TraceItem *item = static_cast<TraceItem*>(index.internalPointer());
@@ -524,8 +612,8 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     //dataMenu.setIcon(iconData);
     //graphicMenu.setIcon(iconGraphic);
     // 添加菜单项
-//    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
-//    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
+    //    QAction *action1 = graphicMenu.addAction(iconGraphic,"New Graphic Window");
+    //    QAction *action3 = dataMenu.addAction(iconData,"New Data Window");
     QAction *action1 = graphicMenu.addAction(tr("New Graphic Window"));
     QAction *action3 = dataMenu.addAction(tr("New Data Window"));
     // 连接菜单项的信号和槽函数
@@ -537,14 +625,14 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     graphicMenu.addSeparator();
     for(auto& str:list)
     {
-       QAction *action2 = graphicMenu.addAction(str);
-       connect(action2, &QAction::triggered, this,[=](){
-           QString name = item->data(0).toString();
-           qDebug()<<"name"<<name;
-           addsignalselect(str,name,chnname);
-       });
+        QAction *action2 = graphicMenu.addAction(str);
+        connect(action2, &QAction::triggered, this,[=](){
+            QString name = item->data(0).toString();
+            qDebug()<<"name"<<name;
+            addsignalselect(str,name,chnname);
+        });
     }
-//==========================================================
+    //==========================================================
     connect(action3, &QAction::triggered, this,[=](){
         QString name = item->data(0).toString();
         qDebug()<<"name"<<name;
@@ -569,16 +657,16 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
 /// @brief:添加鼠标滚轮向上滚动时停止页面刷新功能
 bool TracePage::eventFilter(QObject *watched, QEvent *event)
 {
-  bool ret=watched->event(event);
-  if(event->type()==QEvent::Wheel)
-  {
-    TraceProxyModel* md=qobject_cast<TraceProxyModel*>(ui->treeView->model());
-    if(md)
+    bool ret=watched->event(event);
+    if(event->type()==QEvent::Wheel)
     {
-        TraceModel* model=qobject_cast<TraceModel*>(md->sourceModel());
-        model->setSliderPosition(ui->treeView->verticalScrollBar()->value()==ui->treeView->verticalScrollBar()->maximum());
+        TraceProxyModel* md=qobject_cast<TraceProxyModel*>(ui->treeView->model());
+        if(md)
+        {
+            TraceModel* model=qobject_cast<TraceModel*>(md->sourceModel());
+            model->setSliderPosition(ui->treeView->verticalScrollBar()->value()==ui->treeView->verticalScrollBar()->maximum());
+        }
     }
-  }
-  return ret;
+    return ret;
 }
 

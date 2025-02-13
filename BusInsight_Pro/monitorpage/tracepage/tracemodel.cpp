@@ -16,7 +16,7 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     , m_timeMode(TraceTimeMode::Absoule)
 {
     m_headerList << tr("Time") << tr("Name") << tr("Chn") << tr("ID") << tr("Cycle") << tr("Frame Type")
-                 << tr("Brs") << tr("Dir")  << tr("Data Len") << tr("Info") << tr("Data");
+                 << tr("Brs") << tr("Dir")  << tr("Data Len")<<tr("Checksum") << tr("Info") << tr("Data");
     m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
 
     //进度条释放鼠标事件

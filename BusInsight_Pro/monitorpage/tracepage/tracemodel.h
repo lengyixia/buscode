@@ -46,6 +46,7 @@ public:
     void expandAllItems();
 
     void setTimeMode(TraceTimeMode mode) { m_timeMode = mode; }
+    TraceTimeMode timeMode(){return m_timeMode;}
     virtual QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
     void setSliderPosition(bool b);
