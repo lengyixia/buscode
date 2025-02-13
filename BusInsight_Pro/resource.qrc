@@ -204,5 +204,6 @@
         <file>resource/panelIcon/designerMode.svg</file>
         <file>resource/panelIcon/disableDesignerMode.svg</file>
         <file>resource/panelIcon/userMode.svg</file>
+        <file>resource/panelIcon/verticalTrackbar.png</file>
     </qresource>
 </RCC>

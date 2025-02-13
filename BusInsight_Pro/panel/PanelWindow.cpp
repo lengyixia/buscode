@@ -122,7 +122,7 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->topLevelItem(0)->insertChild(0,trackBar);
 
     auto verticakTrackBar = new QTreeWidgetItem(QStringList()<<tr("Vertical Track Bar"),(int)ItemType::VerticalTrackBar);
-    trackBar->setIcon(0,QIcon(":/resource/panelIcon/trackbar.png"));
+    verticakTrackBar->setIcon(0,QIcon(":/resource/panelIcon/verticalTrackbar.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,verticakTrackBar);
 
 
@@ -288,6 +288,11 @@ void PanelWindow::addCustomComponent(const QString &name, const ItemType &type)
     case ItemType::TrackBar:
     {
         comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/trackbar.png"));
+        break;
+    }
+    case ItemType::VerticalTrackBar:
+    {
+        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/verticalTrackbar.png"));
         break;
     }
     case ItemType::MediaPlayer:
