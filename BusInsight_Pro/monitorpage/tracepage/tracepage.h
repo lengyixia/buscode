@@ -1,11 +1,11 @@
 #ifndef TRACEPAGE_H
 #define TRACEPAGE_H
-
-#include <QWidget>
-
-#include <QWidget>
 #include "wizbus_basic.h"
 #include "tracefilterdata.h"
+#include"xmodule.h"
+#include<QWidget>
+#include<QMenu>
+#include<QToolButton>
 class TraceModel;
 class TraceFoldModel;
 class TraceProxyModel;
@@ -19,7 +19,7 @@ class QLineEdit;
 namespace Ui {
 class TracePage;
 }
-
+using namespace WizbusPorject;
 //对应程序中的“消息监控窗口”
 //主要功能：显示从sdk中收到的数据
 class TracePage : public QWidget
@@ -31,16 +31,17 @@ public:
 
     void setpythonFilter(const QString &data);
     void removePythonFilter(const QString &data);
+    void saveConfig(PAttriArray attri);
+    void setConfig(const PAttriArray attri);
+
 private:
     void initToolBar();
     void initTraceMVD();
     TraceModel *getCurModel();
     TraceProxyModel *getCurProxyModel();
     void stopRecording();
-
     void addsignalselect(const QString& winName,const QString& signalName,const QString& chnname);
     void addsignalDataWindow(const QString& winName,const QString& signalName,const QString& chnname);
-
     void searchText(bool findNext);
 
 private slots:
@@ -48,7 +49,6 @@ private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onFilterDataChange();
     void onUpdateTimerTimeout();
-
     void onFoldActTriggered(bool checked);
     void onClearActTriggered();
     void onSearchLineEditReturnPressed();
@@ -57,13 +57,9 @@ private slots:
     void onSettingActTriggered();
     void onLogActTriggered();
     void onFilterActTriggered();
-
     void on_treeView_collapsed(const QModelIndex &index);
-
     void on_treeView_expanded(const QModelIndex &index);
-
     void on_treeView_customContextMenuRequested(const QPoint &pos);
-
     bool eventFilter(QObject *watched, QEvent *event)override;
 
 signals:
@@ -98,6 +94,9 @@ private:
     int m_maxLogFileNumber = 2; //日志个数（存满一个文件就往下一个文件存）
     int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
     int m_maxShowRow = 1000;    //窗口最多显示的行数
+    QMenu *m_showColumnMenu{nullptr};
+    QToolButton *m_timeBtn{nullptr};
+    QMenu *m_timeMenu{nullptr};
 };
 
 #endif // TRACEPAGE_H
