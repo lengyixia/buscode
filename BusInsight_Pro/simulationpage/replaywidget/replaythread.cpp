@@ -420,7 +420,7 @@ void ReplaySendThread::run()
     {
         sendOneRound();
     }
-
+    qDebug() << m_running;
     m_running = false;
     qDebug() << "发送结束" << m_parseThread->getQueueSize();
     bool ispause = false;
@@ -453,6 +453,7 @@ void ReplaySendThread::sendOneRound()
 
     while(m_running)
     {
+        qDebug() << "sendOneRound" << m_running;
         //解析线程结束，队列中也没有数据了
         if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize())
         {
@@ -503,6 +504,7 @@ void ReplaySendThread::sendLogFrame(std::vector<std::shared_ptr<BusDataFrame> > 
         for(auto &frame : dataFrames)
         {
             frame->sendMessage();
+            qDebug() << "sendLogFrame";
         }
     }
     else

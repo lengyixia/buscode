@@ -265,8 +265,6 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
 
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
-    qDebug()<<"userDefineData2"<<userDefineData2;
-
     if(kind!=ModelItem::ServiceItem)
         return;
     if(serviceId==0xfe)
@@ -282,6 +280,10 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         QList<PDownloadContent> dataTotx;
         if(parseFileToDownloadInfo(DllPath,dataTotx)!=0)//解析失败
         {
+            if(m_window->getIsDignosing())
+            {
+                m_window->stopGrpService();
+            }
             return;
         }
         for(auto& data:dataTotx)
@@ -307,8 +309,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
-                if(ret)
-                    return;
+                assertRet(ret);
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
@@ -322,7 +323,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
 
 
                 //判断是否正反馈
-                if(ret != 0) return;
+                assertRet(ret);
                 QByteArray m_data;
                 QByteArray byteArray(reinterpret_cast<char*>(response), sz);
                 if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
@@ -332,17 +333,29 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                     }
                 } else {
                     if (byteArray.size() < 3) {  //负响应
+                        if(m_window->getIsDignosing())
+                        {
+                            m_window->stopGrpService();
+                        }
                         return;
                     }
                 }
 
                 if (m_data.size() <= 2) {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
                     return;
                 }
 
                 QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
                 quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
                 if (maxNumberOfBlockLength == 0) {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
                     return;
                 }
 
@@ -368,8 +381,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
-                    if(ret)
-                        return;
+                    assertRet(ret);
                     QThread::msleep(100);
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
@@ -382,8 +394,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(int,ret));
 
                     //判断是否超时
-                    if(ret != 0)
-                        return;
+                    assertRet(ret);
                     blockSequence++;
                     if (blockSequence % 0xFF == 0) {
                         QCoreApplication::processEvents();
@@ -404,8 +415,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
-                    if(ret)
-                        return;
+                    assertRet(ret);
                     QThread::msleep(100);
                     wb_uint8_t response[4096];
                     wb_uint16_t sz=sizeof(response);
@@ -418,8 +428,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(int,ret));
 
                     //判断是否是正反馈
-                    if(ret != 0)
-                        return;
+                    assertRet(ret);
                 }
 
             }
@@ -433,8 +442,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
-                if(ret)
-                    return;
+                assertRet(ret);
                 QThread::msleep(option);
                 wb_uint8_t id ,nad;
                 wb_uint8_t response[4096];
@@ -449,7 +457,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
 
 
                 //判断是否正反馈
-                if(ret != 0) return;
+                assertRet(ret);
                 QByteArray m_data;
                 QByteArray byteArray(reinterpret_cast<char*>(response), sz);
                 if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
@@ -459,17 +467,29 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                     }
                 } else {
                     if (byteArray.size() < 3) {  //负响应
+                        if(m_window->getIsDignosing())
+                        {
+                            m_window->stopGrpService();
+                        }
                         return;
                     }
                 }
 
                 if (m_data.size() <= 2) {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
                     return;
                 }
 
                 QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
                 quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
                 if (maxNumberOfBlockLength == 0) {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
                     return;
                 }
 
@@ -494,8 +514,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
-                    if(ret)
-                        return;
+                    assertRet(ret);
                     QThread::msleep(option);
                     wb_uint8_t id ,nad;
                     wb_uint8_t response[4096];
@@ -509,8 +528,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(int,ret));
 
                     //判断是否超时
-                    if(ret != 0)
-                        return;
+                    assertRet(ret);
                     blockSequence++;
                     if (blockSequence % 0xFF == 0) {
                         QCoreApplication::processEvents();
@@ -530,8 +548,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
-                    if(ret)
-                        return;
+                    assertRet(ret);
                     QThread::msleep(option);
                     wb_uint8_t id ,nad;
                     wb_uint8_t response[4096];
@@ -545,8 +562,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(int,ret));
 
                     //判断是否是正反馈
-                    if(ret != 0)
-                        return;
+                    assertRet(ret);
                 }
             }
 
@@ -560,15 +576,14 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
 
                 int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
                                                 ,&ackType,&nackCode,response,respSz,&realRetSize);
-                responseRet=ackType==-1?nackCode:ackType;
+                responseRet=(ackType==-1?nackCode:ackType);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,responseRet));
-                if(ret)
-                    return;
+                assertRet(ret);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
@@ -584,17 +599,29 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                     }
                 } else {
                     if (byteArray.size() < 3) {  //负响应
+                        if(m_window->getIsDignosing())
+                        {
+                            m_window->stopGrpService();
+                        }
                         return;
                     }
                 }
 
                 if (m_data.size() <= 2) {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
                     return;
                 }
 
                 QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
                 quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
                 if (maxNumberOfBlockLength == 0) {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
                     return;
                 }
 
@@ -615,14 +642,14 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
 
                     int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
                                                     ,&ackType,&nackCode,response,respSz,&realRetSize);
+                    responseRet=(ackType==-1?nackCode:ackType);
                     QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,responseRet));
-                    if(ret)
-                        return;
+                    assertRet(ret);
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
@@ -644,15 +671,14 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                     ackType=-1,nackCode=-1;
                     int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
                                                     ,&ackType,&nackCode,response,respSz,&realRetSize);
-                    responseRet=ackType==-1?nackCode:ackType;
+                    responseRet=(ackType==-1?nackCode:ackType);
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,responseRet));
-                    if(ret)
-                        return;
+                    assertRet(ret);
                     QThread::msleep(option);
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -662,8 +688,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                               Q_ARG(int,ret));
 
                     //判断是否是正反馈
-                    if(ret != 0)
-                        return;
+                    assertRet(ret);
 
                }
             }
@@ -699,8 +724,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
-                if(ret)
-                    return;
+                assertRet(ret);
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
@@ -711,6 +735,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
+                assertRet(ret);
                 return;
             }
             break;
@@ -723,8 +748,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
-                if(ret)
-                    return;
+                assertRet(ret);
                 if(noResponse)
                     return;
                 QThread::msleep(option);
@@ -739,6 +763,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
+                assertRet(ret);
                 return ;
             }
             break;
@@ -751,7 +776,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                 int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
                                                 ,&ackType,&nackCode,response,respSz,&realRetSize);
                 int responseRet;
-                responseRet=ackType==-1?nackCode:ackType;
+                responseRet=(ackType==-1?nackCode:ackType);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
@@ -759,7 +784,13 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(bool,false),
                                           Q_ARG(int,responseRet));
                 if(nackCode==-1)
+                {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
                     return;
+                }
 
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
 
@@ -789,7 +820,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         {
             wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
             QByteArray data=getTxData();
-            qDebug()<<data;
             int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -797,10 +827,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret));
-            if(ret)
-            {
-                return;
-            }
+            assertRet(ret);
             QThread::msleep(100);
             wb_uint8_t response[4096];
             wb_uint16_t sz=sizeof(response);
@@ -811,22 +838,43 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
-            if(ret)
-            {
-                return;
-            }
+            assertRet(ret);
             QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),sz);
             seed=seed.right(seed.size() - 2);
-            qDebug()<<"seed"<<seed;
             QByteArray key=infoList[3];
             if(infoList[1].isEmpty())
+            {
+                QMetaObject::invokeMethod(m_window,"showKeyOrDllLoadErrorDialog");
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
                 return;
+            }
+
             if(!infoList[1].toInt())
             {
                 ret = getKeyByDLL(seed,key);
-                qDebug()<<"ret"<<ret;
+                // 通过种子计算key值错误弹窗提醒，如果这个服务是通过组的形式运行就停止该组诊断服务
                 if(ret)
+                {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
+                    QMetaObject::invokeMethod(m_window,"showKeyValueCalculationFailurePromptBox",
+                                                  Q_ARG(int,ret));
                     return;
+                }
+            }
+            if(key.isEmpty())
+            {
+                QMetaObject::invokeMethod(m_window,"showKeyOrDllErrorDialog");
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
+                return;
             }
             updateUserData(false,key);
             data=getTxData();
@@ -837,10 +885,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,data),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
-            if(ret)
-            {
-                return;
-            }
+            assertRet(ret);
             QThread::msleep(100);
             ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
             if(sz==0)
@@ -851,6 +896,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
+            assertRet(ret);
             return ;
         }
 
@@ -865,36 +911,55 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret));
-            if(ret)
-                return;
-
+            assertRet(ret);
             QThread::msleep(option);
             wbSendDoLinData(name.data(),nullptr,0);
             wb_uint8_t id ,nad;
             wb_uint8_t response[4096];
             wb_uint16_t respSz=sizeof(response);
             ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
-            if(ret)
-            {
-                return;
-            }
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
+            assertRet(ret);
             QByteArray seed=QByteArray::fromRawData(reinterpret_cast<const char*>(response),respSz);
             seed=seed.right(seed.size() - 2);
             QByteArray key=infoList[3];
+            if(infoList[1].isEmpty())
+            {
+                QMetaObject::invokeMethod(m_window,"showKeyOrDllLoadErrorDialog");
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
+                return;
+            }
             if(!infoList[1].toInt())
             {
                 ret = getKeyByDLL(seed,key);
-                qDebug()<<"ret"<<ret;
                 if(ret)
+                {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
+                    QMetaObject::invokeMethod(m_window,"showKeyValueCalculationFailurePromptBox",
+                                                  Q_ARG(int,ret));
                     return;
+                }
             }
-            qDebug()<<"bbb";
+            if(key.isEmpty())
+            {
+                QMetaObject::invokeMethod(m_window,"showKeyOrDllErrorDialog");
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
+                return;
+            }
             updateUserData(false,key);
             data=getTxData();
             ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
@@ -904,9 +969,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret));
-            if(ret)
-                return;
-
+            assertRet(ret);
             QThread::msleep(option);
             wbSendDoLinData(name.data(),nullptr,0);
             memset(response,0,sizeof (response));
@@ -920,6 +983,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
+            assertRet(ret);
             return ;
         }
             break;
@@ -934,7 +998,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
             int ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
                                             ,&ackType,&nackCode,response,respSz,&realRetSize);
             int responseRet;
-            responseRet=ackType==-1?nackCode:ackType;
+            responseRet=(ackType==-1?nackCode:ackType);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
@@ -942,10 +1006,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(bool,false),
                                       Q_ARG(int,responseRet));
             //ret不为0，没有成功接收到种子
-            if(ret)
-            {
-                return;
-            }
+            assertRet(ret);
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
@@ -954,16 +1015,38 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(int,ret));
             QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),realRetSize);
             seed=seed.right(seed.size() - 2);
-            qDebug()<<"seed"<<seed;
             QByteArray key=infoList[3];
             if(infoList[1].isEmpty())
+            {
+                QMetaObject::invokeMethod(m_window,"showKeyOrDllLoadErrorDialog");
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
                 return;
+            }
             if(!infoList[1].toInt())
             {
                 ret = getKeyByDLL(seed,key);
-                qDebug()<<"ret"<<ret;
                 if(ret)
+                {
+                    if(m_window->getIsDignosing())
+                    {
+                        m_window->stopGrpService();
+                    }
+                    QMetaObject::invokeMethod(m_window,"showKeyValueCalculationFailurePromptBox",
+                                                  Q_ARG(int,ret));
                     return;
+                }
+            }
+            if(key.isEmpty())
+            {
+                QMetaObject::invokeMethod(m_window,"showKeyOrDllErrorDialog");
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
+                return;
             }
             updateUserData(false,key);
             data=getTxData();
@@ -977,10 +1060,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                       Q_ARG(bool,false),
                                       Q_ARG(int,responseRet));
             //ret不为0，没有成功接收到种子
-            if(ret)
-            {
-                return;
-            }
+            assertRet(ret);
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
@@ -1007,8 +1087,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret));
-        if(ret)
-            return;
+        assertRet(ret);
         if(noResponse)
             return ;
         QThread::msleep(100);
@@ -1021,6 +1100,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
+        assertRet(ret);
         return ;
 
     }
@@ -1035,12 +1115,10 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret));
-        if(ret)
-            return;
+        assertRet(ret);
         if(noResponse)
             return;
         QThread::msleep(option);
-        qDebug()<<"option:"<<option;
         wbSendDoLinData(name.data(),nullptr,0);
         wb_uint8_t id ,nad;
         wb_uint8_t response[4096];
@@ -1052,6 +1130,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
+        assertRet(ret);
         return ;
     }
         break;
@@ -1072,19 +1151,15 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,responseRet));
-        if(ret)
-        {
-            return;
-        }
-
+        assertRet(ret);
+        if(noResponse)
+            return ;
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
-
         return ;
     }
     }
@@ -1163,6 +1238,18 @@ void ModelItem::updateUserData(bool isRequestSeed,QByteArray key)
         if(infoList[2].isEmpty())
             return;
         userDefineData.append(infoList[2]);
+    }
+}
+
+void ModelItem::assertRet(int retVal)
+{
+    if(retVal)
+    {
+        if(m_window->getIsDignosing())
+        {
+            m_window->stopGrpService();
+        }
+        return;
     }
 }
 
