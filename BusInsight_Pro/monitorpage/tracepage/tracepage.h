@@ -40,10 +40,8 @@ private:
     TraceModel *getCurModel();
     TraceProxyModel *getCurProxyModel();
     void stopRecording();
-
     void addsignalselect(const QString& winName,const QString& signalName,const QString& chnname);
     void addsignalDataWindow(const QString& winName,const QString& signalName,const QString& chnname);
-
     void searchText(bool findNext);
 
 private slots:
@@ -51,7 +49,6 @@ private slots:
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
     void onFilterDataChange();
     void onUpdateTimerTimeout();
-
     void onFoldActTriggered(bool checked);
     void onClearActTriggered();
     void onSearchLineEditReturnPressed();
@@ -60,13 +57,9 @@ private slots:
     void onSettingActTriggered();
     void onLogActTriggered();
     void onFilterActTriggered();
-
     void on_treeView_collapsed(const QModelIndex &index);
-
     void on_treeView_expanded(const QModelIndex &index);
-
     void on_treeView_customContextMenuRequested(const QPoint &pos);
-
     bool eventFilter(QObject *watched, QEvent *event)override;
 
 signals:

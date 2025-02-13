@@ -97,6 +97,7 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
     {
         --rxMsg->dataLeng;
+        m_linChecksum=rxMsg->data[rxMsg->dataLeng];
         rxMsg->data[rxMsg->dataLeng] = 0;
     }
 }
@@ -177,7 +178,6 @@ QString BusDataFrame::getInfo()
     {
         return errorMap[rxMsg->m_errCode.errCode.codeNumber];
     }
-    qDebug()<<"rxMsg->m_errCode.errCode:"<<Qt::hex<<rxMsg->m_errCode.errCode.codeNumber;
     return "Other Error";
 }
 
@@ -232,6 +232,18 @@ void BusDataFrame::sendMessage()
     else if(rxMsg->protocol == BusLIN) sendLinMessage();
     else if(rxMsg->protocol == BusFLEXRAY) sendFxrMessage();
     else Q_ASSERT(false);
+}
+
+QString BusDataFrame::getLinChecksum()
+{
+    if(PROTOCOL::BusLIN==rxMsg->protocol)
+    {
+        return QString::number(m_linChecksum,16).toUpper();
+    }
+    else
+    {
+        return "";
+    }
 }
 
 void BusDataFrame::fillDbFrameNameInfo()
