@@ -15,12 +15,9 @@ RadioButton::RadioButton(QWidget *parent) :
     setText(name);
     ui->radioButton->setAutoExclusive(false);
     ui->radioButton->setCursor(Qt::ArrowCursor);
-    ui->widget->setCursor(Qt::ArrowCursor);
-    ui->widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    setTextFont(m_textFont);
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
-    ui->label->setText(name);
-    ui->label->setAlignment(Qt::AlignLeft);
 
     connect(ui->radioButton,&QRadioButton::clicked,[=](){
         auto panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_sigName);
@@ -46,10 +43,7 @@ RadioButton::RadioButton(QWidget *parent) :
 }
 void RadioButton::setText(const QString &text)
 {
-    ui->label->setText(text);
-    QFontMetrics fm(ui->label->font());
-    int textWidth = fm.horizontalAdvance(ui->label->text());
-    setWidth(20 + textWidth);
+    ui->radioButton->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -64,13 +58,12 @@ void RadioButton::setTextColor(const QColor &color)
 
     //改为
     PanelWidgetBase::setTextColor(color);
-    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
     ui->radioButton->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
 void RadioButton::setTextFont(const QFont &font)
 {
-    ui->label->setFont(font);
+    ui->radioButton->setFont(font);
     PanelWidgetBase::setTextFont(font);
 }
 

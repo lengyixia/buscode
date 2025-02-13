@@ -11,7 +11,7 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     ui->setupUi(this);
     ui->widget->setRange(0,300);
     ui->widget->setValue(150);
-
+    setTextFont(m_textFont);
     ++sm_widgetCount;
     auto name=tr("AnalogGauge")+QString::number(sm_widgetCount);
     setModuleName(name);

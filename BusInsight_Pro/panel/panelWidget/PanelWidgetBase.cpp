@@ -294,6 +294,10 @@ void PanelWidgetBase::copyControl(PanelWidgetBase *control)
 
 void PanelWidgetBase::extendPanelList(PanelWidgetBase *panel)
 {
+    if(this->m_PanelList.contains(panel))
+    {
+        return;
+    }
     this->m_PanelList.append(panel);
     this->m_PanelLoc.append(panel->pos() - this->pos());
 }
@@ -747,6 +751,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     if(this->getBelongingGb() != nullptr)
                     {
                         this->getBelongingGb()->deletePanelList(this);
+                        this->setBelongingGb(nullptr);
                     }
                     QRect mainRect = p_BelongPanelView->getControlWidgetRect(panel);
                     if(mainRect.contains(this->geometry()))

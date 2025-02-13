@@ -173,7 +173,7 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(m_sig.m_sigName.isEmpty())
     {
         editor->insertSplitLine(tr("Module Setting"));
-        editor->editDouble("SingleStep",tr("Single Step"),0.5,m_SingleStep);
+        editor->editDouble("SingleStep",tr("Single Step"),m_SingleStep);
         editor->editDouble("MaximumValue",tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
         editor->editDouble("MinimumValue",tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
     }else

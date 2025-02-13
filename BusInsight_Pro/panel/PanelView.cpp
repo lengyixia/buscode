@@ -1680,6 +1680,11 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         {
             destroySignalControlAssociation(item->getSigInfo().m_sigName, item);
         }
+        if(item->getBelongingGb() != nullptr)
+        {
+            item->getBelongingGb()->deletePanelList(item);
+        }
+        item->setBelongingGb(nullptr);
         //mp_scene->removeItem(mp_scene->focusItem());
     });
 
