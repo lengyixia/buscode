@@ -1,7 +1,19 @@
 ﻿#ifndef UDPBACKEND_H
 #define UDPBACKEND_H
 
-#include <winsock2.h>
+#if defined(__WIN32__)
+#include <WinSock2.h>
+#include <Windows.h>
+#elif defined(__linux__)
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+typedef int SOCKET;
+#define INVALID_SOCKET -1
+#define SOCKET_ERROR -1
+typedef struct sockaddr_in SOCKADDR_IN;
+typedef struct sockaddr SOCKADDR;
+#endif
 #include "canconnection.h"
 #include <QUdpSocket>
 #include <QObject>

@@ -15,6 +15,8 @@
 #define g_isVendorSupport(v)    (((v) == ICITS_VENDOR_ID) || ((v) == SAINT_VENDOR_ID))
 #define g_isWizbus4_Usb(v,p) ((v)==WIZBUS4_XILINX_ZYNQ_USB_VID&&(p)==WIZBUS4_XILINX_ZYNQ_USB_PID)
 
+
+
 class FTUSBBackendPrivate;
 
 class FTUSBBackend : public CANConnection

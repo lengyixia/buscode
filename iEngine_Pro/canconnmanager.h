@@ -26,6 +26,7 @@ struct DeviceChannelInfo
     typedef QList<ChannelPair>  ChnlList;
     QMap<BusType,ChnlList> protocolChannels;
     quint16 getChannelNums(BusType t)const{return protocolChannels[t].size();}
+
 };
 typedef QSharedPointer<QList<DeviceChannelInfo>> PDeviceChannelInfo;
 

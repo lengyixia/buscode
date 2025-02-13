@@ -187,7 +187,7 @@ void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
     dest.append(size>65535?1:0);
     dest.append((char*)&size,4);
     dest.append(msg->isPortData);
-    dest.append(msg->name).append('\0');
+    dest.append(msg->name.toLatin1()).append('\0');
     dest.append(msg->data);
     dest.append(0xff);
     dest.append(0xbb);

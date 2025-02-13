@@ -91,8 +91,11 @@ private:
 
     AliasDialog *m_aliasDialog;
     PDeviceChannelInfo deviceInfo=nullptr;
-
+#ifdef __WIN32__
     HANDLE hMap=nullptr;
+#elif __linux__
+    int hMap=-1;
+#endif
     void* pMemBuffer=nullptr;
     void creatMMapWritePort(int port);
     StaServer* creatServer(int port,bool chooseOther);

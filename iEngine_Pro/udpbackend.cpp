@@ -8,6 +8,8 @@
 #include "userclientmanager.h"
 #include "QsLog.h"
 
+
+
 std::atomic_int UDPBackend::serverport=10777;
 UDPBackend::UDPBackend(const ConnectKey &key, const QString &addr, int port, QObject *parent)
     :CANConnection(key,parent,UDP_MAX_PACK_SIZE_WRITE_TO_DEV,5,0),rxBuffer(RXBUFFERHEAD+UDPRXBUFFERBODY+RXBUFFERHEAD,'\0')
@@ -17,7 +19,7 @@ UDPBackend::UDPBackend(const ConnectKey &key, const QString &addr, int port, QOb
     memset(&addr_dev,0,sizeof(addr_dev));
     addr_dev.sin_family=AF_INET;
     addr_dev.sin_port=htons(port);
-    addr_dev.sin_addr.S_un.S_addr=inet_addr(addr.toStdString().c_str());
+    addr_dev.sin_addr.s_addr=inet_addr(addr.toStdString().c_str());
 }
 
 UDPBackend::~UDPBackend()
@@ -70,7 +72,7 @@ int UDPBackend::openWinUdpSocket()
         memset(&addr_Server,0,sizeof(SOCKADDR_IN));
         addr_Server.sin_family = AF_INET;
         addr_Server.sin_port = htons(serverport++);
-        addr_Server.sin_addr.S_un.S_addr = INADDR_ANY;
+        addr_Server.sin_addr.s_addr = INADDR_ANY;
         if (bind(sockServer, (SOCKADDR*)&addr_Server, sizeof(addr_Server)) == 0)
         {//服务器与本地地址绑定
             openState=true;
@@ -80,7 +82,11 @@ int UDPBackend::openWinUdpSocket()
         if(serverport>=65535)
         {
           serverport=10777;
+#ifdef __WIN32__
           printf("Failed socket() %d \n", WSAGetLastError());
+#elif __linux__
+        printf("Failed socket() %d \n", errno);
+#endif
           return -1;
         }
     }
@@ -181,7 +187,12 @@ int UDPBackend::write(const QByteArray &arr)
         }
         else
         {
+#ifdef __WIN32__
             int error=  WSAGetLastError();
+#elif __linux__
+            int error=  errno;
+#endif
+
             QLOG_ERROR()<<QString("UDP[%1] write error:%2").arg(connectKey.getConnectName()).arg(error);
         }
     return arr.size();
@@ -210,7 +221,11 @@ void UDPBackend::stopAutoRead()
         requestDevInfoTime=nullptr;
     }
     //结束数据处理线程
+#ifdef __WIN32__
     closesocket(sockServer);
+#elif __linux__
+    ::close(sockServer);
+#endif
     analysisEnable=false;
     if(readAndAnalysisThread)
     {

@@ -71,6 +71,17 @@ struct ConnectKey{
     }
     ConnectKey(const ConnectKey& other):connectName(other.connectName),cType(other.cType),
     connectKey(other.connectKey){}
+    void operator =(const ConnectKey& other){
+        connectName=other.connectName;
+        cType=other.cType;
+        connectKey=other.connectKey;
+    }
+    void operator =(ConnectKey&& other){
+        connectName=std::move(other.connectName);
+        cType=other.cType;
+        connectKey=std::move(other.connectKey);
+
+    }
     bool operator ==(const ConnectKey& other)
     {
         return connectKey==other.connectKey;
@@ -89,6 +100,15 @@ private:
   CANCon::Connect_Type cType;
   QString connectKey;
 };
+
+/// @date: 2025.02.12 change by mahg
+/// @brief:tianjia
+template <typename T>
+T changeEndian(T& t){
+    T t1(t);
+    std::reverse((char*)&t1,(char*)&t1+sizeof(T));
+    return t1;
+}
 
 typedef std::shared_ptr<QByteArray> PByteArr;
 typedef moodycamel::ConcurrentQueue<QByteArray> PBConcurrentQue

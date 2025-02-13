@@ -1,6 +1,7 @@
 #include "FXClusterType.h"
 #include "LogDb.h"
 
+#include <QVariant>
 #include <QDomElement>
 
 namespace ASAM {

@@ -4,18 +4,23 @@
 #include "utils.h"
 #include "QsLog.h"
 #include <QCoreApplication>
+#ifdef __WIN32__
 #include <QWinEventNotifier>
+#elif __linux__
+#include <sys/eventfd.h>
+#endif
+
 #include <QThread>
 #include <QElapsedTimer>
 #include <QMutex>
 #include <QDebug>
 #include "userclientmanager.h"
-#include <QtEndian>
 
 #define MAX_TXDATA_BULK_SIZE        1024
 
 namespace FTBInternal {
 
+#ifdef __WIN32__
 class ReadNotifier : public QWinEventNotifier
 {
     // no Q_OBJECT macro!
@@ -41,6 +46,76 @@ private:
     FTUSBBackendPrivate * const dptr;
 
 };
+#elif __linux__
+class ReadNotifier : public QThread
+{
+public:
+    explicit ReadNotifier(FTUSBBackendPrivate *d,QObject *parent)
+        : QThread(parent)
+        , dptr(d)
+    {
+    }
+    ~ReadNotifier(){
+        setEnabled(false);
+    }
+    void setEnabled(bool state);
+    void run()override;
+
+private:
+    FTUSBBackendPrivate * const dptr;
+    bool isRuning=false;
+
+};
+
+
+void ReadNotifier::setEnabled(bool state)
+{
+
+    isRuning= state;
+    if(state)
+       start();
+    else
+       this->wait();
+}
+
+void ReadNotifier::run()
+{
+    while(isRuning)
+    {
+        pthread_mutex_lock(&dptr->m_eh.eMutex);
+        pthread_cond_wait(&dptr->m_eh.eCondVar, &dptr->m_eh.eMutex);
+        pthread_mutex_unlock(&dptr->m_eh.eMutex);
+        dptr->startRead();
+    }
+
+    /*官方示例
+    DWORD EventDWord;
+    DWORD RxBytes;
+    DWORD TxBytes;
+    DWORD Status;
+    FT_GetStatus(ftHandle,&RxBytes,&TxBytes,&EventDWord);
+    if (EventDWord & FT_EVENT_MODEM_STATUS) {
+        // modem status event detected, so get current modem status
+        FT_GetModemStatus(ftHandle,&Status);
+        if (Status & 0x00000010) {
+            // CTS is high
+        }
+        else {
+            // CTS is low
+        }
+        if (Status & 0x00000020) {
+            // DSR is high
+        }
+        else {
+            // DSR is low
+        }
+    }
+    if (RxBytes > 0) {
+        // call FT_Read() to get received data from device
+    } */
+}
+
+#endif
 }
 
 using namespace FTBInternal;
@@ -111,9 +186,14 @@ int FTUSBBackendPrivate::open()
     }  
 
     DWORD eventMask = FT_EVENT_RXCHAR;
+#ifdef __WIN32__
     m_eh = CreateEvent(NULL, false, false,
                      reinterpret_cast<LPCWSTR>(q->getConnectKey().getConnectName().toLatin1().data()));
-    ftStatus = FT_SetEventNotification(m_ftHandle, eventMask, (PVOID)m_eh);
+#elif __linux__
+    pthread_mutex_init(&m_eh.eMutex, NULL);
+    pthread_cond_init(&m_eh.eCondVar, NULL);
+#endif
+    ftStatus = FT_SetEventNotification(m_ftHandle, eventMask, (PVOID)&m_eh);
     if (ftStatus == FT_OK) {
 
     } else {
@@ -121,8 +201,12 @@ int FTUSBBackendPrivate::open()
         QLOG_ERROR() << "FT_SetEventNotification fail";
 #endif
     }
-
+#ifdef __WIN32__
     m_readNotifier = new ReadNotifier(this, q);
+#elif __linux__
+    m_readNotifier = new ReadNotifier(this,q);
+    m_readNotifier->start();
+#endif
     return 0;
 }
 
@@ -353,7 +437,7 @@ void FTUSBBackend::setDeviceTime()
         std::chrono::system_clock::now().time_since_epoch()
         );
     uint64_t timet_us=ss.count();
-    timet_us=qToBigEndian(timet_us);
+    timet_us=changeEndian(timet_us);
     arr.append((char*)&timet_us,sizeof(timet_us));
     Wizbus3USBCommProtocol::packDataToDev(arr);
     write(arr);

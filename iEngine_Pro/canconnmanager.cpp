@@ -643,9 +643,11 @@ void CANConnManager::detectXinlixUsb()
             {
 
                 libusb_device_handle * handle=nullptr;
-                if(libusb_open(dev,&handle)!=LIBUSB_SUCCESS)//已经打开了
+                int openret=libusb_open(dev,&handle);
+
+                if(openret!=LIBUSB_SUCCESS)//已经打开了
                 {
-                    qDebug()<<"open fail";
+                    qDebug()<<"open fail:"<<openret;
                     continue;
                 }
                 uchar str[128]={0};

@@ -93,10 +93,10 @@ class Base
 		{
 			QString tempStr;
 
-			for (int i = 0; i < pba->count(); i++)
+            for (int i = 0; i < pba->size(); i++)
 			{
 				tempStr.append(formatHexNumber(pba->at(i)&0xFF));
-				if (i < pba->count()-1)
+                if (i < pba->size()-1)
 					tempStr.append(" ");
 			}
 			return tempStr;
@@ -106,10 +106,10 @@ class Base
 		{
 			QString tempStr;
 
-			for (int i = 0; i < pba->count(); i++)
+            for (int i = 0; i < pba->size(); i++)
 			{
 				tempStr.append(formatHexNumber(pba->at(i)&0xFF));
-				if (i < pba->count()-1)
+                if (i < pba->size()-1)
 				{
 					if ((i+1) % 16 == 0) tempStr.append("\n");
 					else tempStr.append(" ");
@@ -150,7 +150,7 @@ class Base
         {    
             uint64_t dec = 0;   
       
-            for(int i = 0; i < bcd.count(); i++)   
+            for(int i = 0; i < bcd.size(); i++)
             {   
                 dec *= 10;
                 dec += (bcd.at(i) >> 4) & 0x0F;

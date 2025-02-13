@@ -17,9 +17,24 @@
 #include "QsLogDest.h"
 #include "QsLogDestConsole.h"
 
-
+#if defined(__WIN32__)
+#include <shlobj.h>
 #include <windows.h>
 #include <dbt.h>
+std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
+#elif defined(__linux__)
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <sys/socket.h>
+// 和iengine共享内存通信的key
+std::string IENGINE_SHARED_MEMERY_NAME("iengine_pro_shm");
+#define IENGINE_SHARED_MEMERY_KEY 66
+#endif
+
 #include <QMessageBox>
 #include <QThread>
 
@@ -29,9 +44,6 @@
 
 #define MAX_DEVDETECT_TIME      5
 #define INIT_LISTEN_PORT      53214
-
-// 和iengine共享内存通信的key
-std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 
 //和iengine共享内存的结构体，需和wizbuslib中定义保持一致,其他程序通过共享内存发现 iengine的监听端口
 struct IENGINE_SHARE_MEM{
@@ -164,10 +176,17 @@ MainWindow::~MainWindow()
     statusDisTimer->stop();
     statusDisTimer->deleteLater();
     //关闭共享内存
+#ifdef __WIN32__
     if(pMemBuffer)
         UnmapViewOfFile(pMemBuffer);
     if(hMap)
         CloseHandle(hMap);
+#elif __linux__
+    //释放
+    shmdt(pMemBuffer);
+    //删除
+    shmctl(hMap,IPC_RMID,NULL);
+#endif
 }
 
 void MainWindow::tvCustomContextMenu(const QPoint &point)
@@ -315,6 +334,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
 
 void MainWindow::registerWinEvent()
 {
+#ifdef __WIN32__
+    //系统注册，以获得端口变化通知
     DEV_BROADCAST_DEVICEINTERFACE NotifacationFiler;
 
     ZeroMemory(&NotifacationFiler, sizeof(DEV_BROADCAST_DEVICEINTERFACE));
@@ -325,6 +346,10 @@ void MainWindow::registerWinEvent()
     };
 
     RegisterDeviceNotification((HANDLE)this->winId(), &NotifacationFiler, DEVICE_NOTIFY_WINDOW_HANDLE);
+#elif __linux__
+
+
+#endif
 }
 
 void MainWindow::creatMMapWritePort(int port)
@@ -338,7 +363,7 @@ void MainWindow::creatMMapWritePort(int port)
         QLOG_INFO()<<QString("write Server port %1 to share memery").arg(port);
         return;
     }
-
+#ifdef __WIN32__
     HANDLE hMap = ::OpenFileMapping(FILE_MAP_ALL_ACCESS, 0, (LPCWSTR)IENGINE_SHARED_MEMERY_NAME.c_str());
     if(hMap==nullptr)
     {
@@ -358,6 +383,27 @@ void MainWindow::creatMMapWritePort(int port)
        QLOG_INFO()<<QString("Open filemapping success,handle address:%1").arg((long long)hMap);
     //将该内存空间映射到进程的地址空间中
     pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_WRITE, 0, 0, 0);
+#elif __linux__
+    //使用共享内存读取
+    key_t key=ftok(IENGINE_SHARED_MEMERY_NAME.c_str(),IENGINE_SHARED_MEMERY_KEY);
+    if(key<0)
+    {
+        QLOG_ERROR()<<QString("Get shm key fail");
+        return;
+    }
+    hMap=shmget(key,sizeof(IENGINE_SHARE_MEM),IPC_CREAT|0x644);
+    if(hMap<0)
+    {
+        QLOG_ERROR()<<QString("get shm fail");
+        return ;
+    }
+    pMemBuffer=(char*)shmat(hMap,NULL,0);
+    if (pMemBuffer == (void *)-1)
+    {
+        QLOG_ERROR()<<QString("mat shm fail");
+        return;
+    }
+#endif
 
     if(pMemBuffer)
     {
@@ -379,10 +425,18 @@ StaServer *MainWindow::creatServer(int port, bool chooseOther)
     if(!server)
         return nullptr;
 
+
     //设置独占模式
+#ifdef __WIN32__
     auto sk=server->socketDescriptor();
     BOOL Ownaddr = FALSE;
     setsockopt(sk, SOL_SOCKET, SO_REUSEADDR, (const char*)&Ownaddr, sizeof(BOOL));
+#elif __linux__
+    auto sk=server->socketDescriptor();
+    BOOL Ownaddr = FALSE;
+    setsockopt(sk, SOL_SOCKET, SO_REUSEADDR, (const char*)&Ownaddr, sizeof(BOOL));
+
+#endif
 
     if (!server->listen(QHostAddress::LocalHost, port)) {
         if(!chooseOther)
@@ -441,7 +495,7 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
 
     Q_UNUSED(eventType);
     Q_UNUSED(result);
-
+#ifdef __WIN32__
     MSG *msg = reinterpret_cast<MSG*>(message);
 
     if(msg->message == WM_DEVICECHANGE) {
@@ -519,6 +573,11 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
         }
     }
     return false;
+
+#elif __linux__
+
+    return false;
+#endif
 }
 
 void MainWindow::showEvent(QShowEvent *ev)

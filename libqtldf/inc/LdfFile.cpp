@@ -140,7 +140,7 @@ void File::parseNodes(QString &line){
         double jitter = match.captured(3).toDouble();
         m_pNetwork->addNode(masterName, new LdfMasterNode(masterName, timeBase, jitter));
 
-        QStringList slaver_list = match.captured(4).split(",", QString::SkipEmptyParts);
+        QStringList slaver_list = match.captured(4).split(",", Qt::SkipEmptyParts);
 
         for (auto slaveNodeName : slaver_list) {
             m_pNetwork->addNode(slaveNodeName.simplified(), new LdfSlaveNode(slaveNodeName.simplified()));
@@ -187,12 +187,12 @@ void File::parseSiganals(QString &line){
                 initValue.push_back(qint16(string2IntByStream(match.captured(3).simplified())));
                 valueType = LdfSignalValueType::eScalarValue;
             } else {
-                QStringList arrayInitValue = match.captured(4).split(",", QString::SkipEmptyParts);
+                QStringList arrayInitValue = match.captured(4).split(",", Qt::SkipEmptyParts);
                 for (auto value : arrayInitValue) {
                     initValue.push_back(qint16(string2IntByStream(value.simplified())));
                 }
             }
-            QStringList receiverNodeList = match.captured(5).split(",", QString::SkipEmptyParts);
+            QStringList receiverNodeList = match.captured(5).split(",", Qt::SkipEmptyParts);
             QString signalPublishedNodeName = receiverNodeList[0].simplified();
             LdfNode *publisher = m_pNetwork->getNodeByName(signalPublishedNodeName);
             QMap<QString, LdfNode*> subscribers;
@@ -241,12 +241,12 @@ void File::parseFrames(QString &line){
                 quint8 frameSize = match.captured(5).simplified().toUInt();
                 QMap<QString, SignalOffset> linSignals;
                 QMap<QString, LdfNode*> subscribers;
-                QStringList signalsInfo = match.captured(6).simplified().split(";", QString::SkipEmptyParts);
+                QStringList signalsInfo = match.captured(6).simplified().split(";", Qt::SkipEmptyParts);
                 if (!signalsInfo.isEmpty()) {
                     signalsInfo[signalsInfo.size()-1].remove(";");
                 }
                 for(auto elem:signalsInfo){
-                    QStringList sigInfo = elem.split(",", QString::SkipEmptyParts);
+                    QStringList sigInfo = elem.split(",", Qt::SkipEmptyParts);
                     if (sigInfo.size() > 1) {
                         QString signalName = sigInfo.at(0).simplified();
                         LdfSignal *signal = m_pNetwork->getSignalByName(signalName);
@@ -316,7 +316,7 @@ void File::parseScheduleTables(QString &line)
             match = regex.match(subString);
             QString totalStr = match.captured(0);
             QString tableName = match.captured(2);
-            QStringList rawCommandInfos = match.captured(3).split(';', QString::SkipEmptyParts);
+            QStringList rawCommandInfos = match.captured(3).split(';', Qt::SkipEmptyParts);
             QList<CommandInfo> commandInfos;
             DelayList list;
             for (auto info : rawCommandInfos) {
@@ -368,9 +368,9 @@ void File::parseSignalEncodingTypes(QString &line)
                 LdfSignalValueEncodeType encodingType = LdfSignalValueEncodeType::eDefaultEncodeType;
 
                 QString subText = match.captured(2);
-                QStringList valueList = subText.split(";", QString::SkipEmptyParts);
+                QStringList valueList = subText.split(";", Qt::SkipEmptyParts);
                 for (QString elem : valueList) {
-                    QStringList subTemp = elem.split(",", QString::SkipEmptyParts);
+                    QStringList subTemp = elem.split(",", Qt::SkipEmptyParts);
                     int size = subTemp.size();
                     //qDebug()<<subTemp;
                     if (subTemp[0].simplified().compare(kLogicalValue, Qt::CaseInsensitive) == 0) {
@@ -424,9 +424,9 @@ void File::parseSignalRepresentation(QString &line)
     match = regex.match(line);
     if (match.hasMatch()) {
         QString subString = match.captured(1);
-        QStringList encodingTypeGroup = subString.split(";", QString::SkipEmptyParts);
+        QStringList encodingTypeGroup = subString.split(";", Qt::SkipEmptyParts);
         for (QString elem : encodingTypeGroup) {
-            QStringList subelem = elem.split(":", QString::SkipEmptyParts);
+            QStringList subelem = elem.split(":", Qt::SkipEmptyParts);
 
             if (subelem.size() < 2) {
                 return;
@@ -438,7 +438,7 @@ void File::parseSignalRepresentation(QString &line)
                 return;
             }
 
-            QStringList signalnames = subelem[1].split(",", QString::SkipEmptyParts);
+            QStringList signalnames = subelem[1].split(",", Qt::SkipEmptyParts);
             for (auto name : signalnames) {
                 LdfSignal *signal = m_pNetwork->getSignalByName(name.simplified());
                 if (signal == nullptr) {
