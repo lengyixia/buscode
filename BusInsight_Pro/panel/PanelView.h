@@ -22,7 +22,7 @@ public:
     /// @brief:发送信号和停止发送信号，其中包含对clock组件的特殊处理
     void startTimer(bool enable);
     bool isRunning() { return m_running; }
-    void setDesignerModeEnabled(const bool &designerMode);
+    void setUserModeEnabled(const bool &userMode);
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:显示panel的内部包含的发送类
@@ -124,7 +124,7 @@ private:
     //通信
     msgType m_type = msgType::canMsg;
     bool m_running = false;
-    bool m_isDesignerMode{false};
+    bool m_isUserMode{false};
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
     QTimer m_timer;
     bool isStartClock = false;

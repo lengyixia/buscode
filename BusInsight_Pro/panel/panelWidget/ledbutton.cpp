@@ -246,6 +246,7 @@ void LEDButton::copyControl(PanelWidgetBase *control)
     this->m_sig = control->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty())
     {
+        preSigName = this->m_sig.m_sigName;
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }
     this->setText(dynamic_cast<LEDButton*>(control)->getText());

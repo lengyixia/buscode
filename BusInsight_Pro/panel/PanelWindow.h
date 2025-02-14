@@ -36,7 +36,7 @@ public:
     void cleanContent();//for load project
     int getTabSeriaNumber() const;
     void setTabSerialNumber(const int &tabSerialNumber);
-    void setDesignerModeEnabled(const bool &designerMode);
+    void setUserModeEnabled(const bool &designerMode);
     static QStringList sm_componentNameList;
 
 private:
@@ -70,7 +70,7 @@ private:
     msgType m_msgType;
     QMenu *m_tabMenu{nullptr};
     int m_tabPressedIndex{-1};
-    bool m_isDesignerMode{false};
+    bool m_isUserMode{false};
     QToolButton *mp_addTabButton{nullptr};
 
 public slots:
@@ -93,7 +93,8 @@ private slots:
     void on_actiontest_triggered();
     void onTabCustomContextMenuRequested(const QPoint &pos);
     void on_tabWidget_main_currentChanged(int index);
-    void on_action_userMode_toggled(bool arg1);
+    //void on_action_userMode_toggled(bool arg1);
     void on_treeWidget_customContextMenuRequested(const QPoint &pos);
+    void on_action_userMode_triggered();
 };
 
