@@ -9,11 +9,15 @@
 
 #define ICITS_VENDOR_ID         0x0630UL
 #define SAINT_VENDOR_ID         0x0E46UL
+#define ICITS_PRODUCT_ID        0x8003UL
 
 #define WIZBUS4_XILINX_ZYNQ_USB_VID         0x0D7DUL
 #define WIZBUS4_XILINX_ZYNQ_USB_PID         0x1234UL
 #define g_isVendorSupport(v)    (((v) == ICITS_VENDOR_ID) || ((v) == SAINT_VENDOR_ID))
 #define g_isWizbus4_Usb(v,p) ((v)==WIZBUS4_XILINX_ZYNQ_USB_VID&&(p)==WIZBUS4_XILINX_ZYNQ_USB_PID)
+#define g_isWizbus4_ftdi_Usb(v,p) ((v)==ICITS_VENDOR_ID&&(p)==ICITS_PRODUCT_ID)
+
+
 
 class FTUSBBackendPrivate;
 

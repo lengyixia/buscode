@@ -54,6 +54,7 @@ static PProcessIdToSessionId pProcessIdToSessionId = 0;
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
+#include <QRegExp>
 #endif
 
 namespace QtLP_Private {

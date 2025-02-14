@@ -73,14 +73,25 @@ void FXFibex::readExternalData(const QString &path)
         QLOG_DEBUG()<<"open err:"<<path;
         return;
     }
-
     QDomDocument document;
+#if (QT_VERSION >= QT_VERSION_CHECK(6,0,0))
+    auto ret=document.setContent(&file);
+    if(!bool(ret))
+    {
+        QLOG_DEBUG()<<"open external file fail!";
+        return;
+    }
+
+#else
     bool ret= document.setContent(&file);
     if(!ret)
     {
         QLOG_DEBUG()<<"open external file fail!";
         return;
     }
+#endif
+
+
 
     QDomElement element=document.documentElement();
     QDomNodeList list=element.childNodes();

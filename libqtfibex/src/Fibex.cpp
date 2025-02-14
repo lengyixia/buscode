@@ -219,7 +219,15 @@ bool Fibex::covertXml2Db()
                         fbPdu->m_isBigEndian = ist->m_commLayoutDetails.m_isBigEndian;
 
                         fbFrame->m_pdus[ist->m_idRef] = fbPdu;
-                        fbFrame->m_signals.unite(fbPdu->m_signals);
+                        /// @date: 2025.02.12 change by mahg
+                        /// @brief:Qt6中不支持 unite，改为insert
+                        // fbFrame->m_signals.unite(fbPdu->m_signals);
+#if (QT_VERSION >= QT_VERSION_CHECK(6,0,0))
+    fbFrame->m_signals.insert(fbPdu->m_signals);
+#else
+    fbFrame->m_signals.unite(fbPdu->m_signals);                    // do something
+#endif
+
                         fbPdu->m_fbFrame = fbFrame;
                     }
                 }
@@ -305,13 +313,29 @@ bool Fibex::covertXml2Db()
                 foreach (const FXEcuPortType *port, connector->m_inputPorts) {
                     if (fbChannel->m_frameTriggerings.contains(port->m_frameTriggeringRef)) {
                         FBFrameTriggering *tr = fbChannel->m_frameTriggerings.value(port->m_frameTriggeringRef);
-                        fbEcu->m_inputFrames.unite(tr->m_frames);
+                        /// @date: 2025.02.12 change by mahg
+                        /// @brief:适应qt6，改为insert
+                        // fbEcu->m_inputFrames.unite(tr->m_frames);
+#if (QT_VERSION >= QT_VERSION_CHECK(6,0,0))
+                        fbEcu->m_inputFrames.insert(tr->m_frames);
+#else
+                        fbEcu->m_inputFrames.unite(tr->m_frames);                   // do something
+#endif
+
                     }
 
                     foreach (FXIncludedPduType *pdu, port->m_includedPdus) {
                         if (fbChannel->m_pduTriggerings.contains(pdu->m_pduTriggeringRef)) {
                             FBPduTriggering *tr = fbChannel->m_pduTriggerings.value(pdu->m_pduTriggeringRef);
-                            fbEcu->m_inputPdus.unite(tr->m_pdus);
+                            /// @date: 2025.02.12 change by mahg
+                            /// @brief:适应qt6，改为insert
+                            // fbEcu->m_inputPdus.unite(tr->m_pdus);
+#if (QT_VERSION >= QT_VERSION_CHECK(6,0,0))
+                            fbEcu->m_inputPdus.insert(tr->m_pdus);
+#else
+                            fbEcu->m_inputPdus.unite(tr->m_pdus);                  // do something
+#endif
+
                         }
 
                     }
@@ -320,7 +344,15 @@ bool Fibex::covertXml2Db()
                 foreach (const FXEcuPortType *port, connector->m_outputPorts) {
                     if (fbChannel->m_frameTriggerings.contains(port->m_frameTriggeringRef)) {
                         FBFrameTriggering *tr = fbChannel->m_frameTriggerings.value(port->m_frameTriggeringRef);
-                        fbEcu->m_outputFrames.unite(tr->m_frames);
+                        /// @date: 2025.02.12 change by mahg
+                        /// @brief:适应qt6，改为insert
+                        // fbEcu->m_outputFrames.unite(tr->m_frames);
+#if (QT_VERSION >= QT_VERSION_CHECK(6,0,0))
+                         fbEcu->m_outputFrames.insert(tr->m_frames);
+#else
+                        fbEcu->m_outputFrames.unite(tr->m_frames);                  // do something
+#endif
+
                     }
                 }
             } 

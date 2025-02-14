@@ -30,7 +30,7 @@ CANConnection *CANConnFactory::create(const ConnectKey& key, QObject *parent, co
     return NULL;
 }
 
-CANConnection *CANConnFactory::creat(const ConnectKey &key, libusb_device* dev, QObject* parent)
+CANConnection *CANConnFactory::creat(const ConnectKey &key, libusb_device* dev,QObject* parent)
 {
     return new XilinxUsbBackend(key,dev,parent);
 }

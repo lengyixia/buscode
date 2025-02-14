@@ -122,7 +122,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     });
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Break up the layout"),[&]()
+        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Break up the GroupBox"),[&]()
         {
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -220,7 +220,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     connect(act, &QAction::triggered, [=](){
         p_BelongPanelView->addCopyControls(this);
     });
-    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Save To Custom"),[&]()
+    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Add To Components"),[&]()
     {
         QString name;
         bool isTheNameExist{false};
@@ -294,6 +294,10 @@ void PanelWidgetBase::copyControl(PanelWidgetBase *control)
 
 void PanelWidgetBase::extendPanelList(PanelWidgetBase *panel)
 {
+    if(this->m_PanelList.contains(panel))
+    {
+        return;
+    }
     this->m_PanelList.append(panel);
     this->m_PanelLoc.append(panel->pos() - this->pos());
 }
@@ -747,6 +751,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     if(this->getBelongingGb() != nullptr)
                     {
                         this->getBelongingGb()->deletePanelList(this);
+                        this->setBelongingGb(nullptr);
                     }
                     QRect mainRect = p_BelongPanelView->getControlWidgetRect(panel);
                     if(mainRect.contains(this->geometry()))

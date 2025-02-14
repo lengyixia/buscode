@@ -35,7 +35,7 @@ DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QO
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
-DevClient::DevClient(const ConnectKey& key,libusb_device *dev, QObject *parent)
+DevClient::DevClient(const ConnectKey& key, libusb_device *dev, QObject *parent)
     : QObject(parent),m_DeviceName(key.getConnectName()),is_Valid(false)
 {
     if(key.getConnectName()!="BootLoader")

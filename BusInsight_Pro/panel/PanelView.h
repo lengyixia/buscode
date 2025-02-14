@@ -51,7 +51,8 @@ public:
     void getFollowersInsideGroupBox(PanelWidgetBase* control);
     QRect getControlWidgetRect(PanelWidgetBase* control);
     void limitControlPos(PanelWidgetBase* control);
-
+    void getCopyControlsFromSelectedFrames(const QList<QFrame*>&srcList,QList<QFrame*>& objList);
+    void getCopyControlsFromSelectedFrames1(const QList<QFrame*>&srcList,QList<QFrame*>& objList);
 
 public slots:
     /// @date: 2024.08.22 change by jyq

@@ -95,18 +95,18 @@ void Button::setFont(const QFont &font)
 
 void Button::copyControl(PanelWidgetBase *control)
 {
-    this->setPressedValue(dynamic_cast<Button*>(control)->getPressedValue());
-    this->setReleasedValue(dynamic_cast<Button*>(control)->getReleasedValue());
-    this->setText(dynamic_cast<Button*>(control)->getText());
-    this->setTextColor(dynamic_cast<Button*>(control)->getTextColor());
-    this->setTextFont(dynamic_cast<Button*>(control)->getTextFont());
-    this->setBackgroundColor(dynamic_cast<Button*>(control)->getBackgroundColor());
 
     this->m_sig = control->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setPressedValue(dynamic_cast<Button*>(control)->getPressedValue());
+    this->setReleasedValue(dynamic_cast<Button*>(control)->getReleasedValue());
+    this->setText(dynamic_cast<Button*>(control)->getText());
+    this->setTextColor(dynamic_cast<Button*>(control)->getTextColor());
+    this->setTextFont(dynamic_cast<Button*>(control)->getTextFont());
+    this->setBackgroundColor(dynamic_cast<Button*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 
 }

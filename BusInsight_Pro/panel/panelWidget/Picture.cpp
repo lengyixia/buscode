@@ -119,6 +119,12 @@ void Picture::copyControl(PanelWidgetBase *control)
     this->setTextColor(dynamic_cast<Picture*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<Picture*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<Picture*>(control)->getBackgroundColor());
+    this->setPath(dynamic_cast<Picture*>(control)->getPath());
+    if(m_path!="")
+    {
+        QPixmap pixmap(m_path);
+        ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
+    }
     PanelWidgetBase::copyControl(control);
 }
 Picture::~Picture()

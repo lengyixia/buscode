@@ -193,6 +193,11 @@ void CANConnManager::removeFinishedDev()
 
 void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
 {
+#ifdef __linux__
+    //linux 下面一个设备会发现2个端口，B无用
+    if(!deviceKey.getConnectName().endsWith("A"))
+        return;
+#endif
     if(m_AllDevMap.value(deviceKey.getConnectKeyStr(),nullptr))
         return;
     DevClient* newClinet=new DevClient(deviceKey);
@@ -274,7 +279,7 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     });
 }
 
-void CANConnManager::manageDev(const ConnectKey& key,libusb_device *dev)
+void CANConnManager::manageDev(const ConnectKey& key, libusb_device *dev)
 {
     DevClient* newClinet=new DevClient(key,dev,nullptr);
     if(newClinet->startWork()<0){
@@ -643,9 +648,11 @@ void CANConnManager::detectXinlixUsb()
             {
 
                 libusb_device_handle * handle=nullptr;
-                if(libusb_open(dev,&handle)!=LIBUSB_SUCCESS)//已经打开了
+                int openret=libusb_open(dev,&handle);
+
+                if(openret!=LIBUSB_SUCCESS)//已经打开了
                 {
-                    qDebug()<<"open fail";
+                    qDebug()<<"open fail:"<<openret;
                     continue;
                 }
                 uchar str[128]={0};
@@ -687,6 +694,7 @@ void CANConnManager::detectXinlixUsb()
 
 void CANConnManager::updateFtDevices()
 {
+    qDebug()<<"start detect FTDI Usb!";
     QStringList devlist;
     devlist=FTUSBBackend::getDeviceList(false);
     for(auto& dev:m_AllDevList)

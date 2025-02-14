@@ -893,7 +893,11 @@ void* UserManager::getDatabaseFuncAddr(const char *name)
     {
         if(wizbusLibDllPath.empty())
         {
+#ifdef _WIN32  // Windows平台
           wizbusLibDllPath=GetDynamicLibraryPathW();
+#elif __linux__
+          wizbusLibDllPath=GetDynamicLibraryPath();
+#endif
         }
         //设置动态库搜索路径
 #ifdef _WIN32  // Windows平台
@@ -923,7 +927,11 @@ MODULE_HANDLE UserManager::getBinLogHandle()
     {
         if(wizbusLibDllPath.empty())
         {
-          wizbusLibDllPath=GetDynamicLibraryPathW();
+#ifdef _WIN32  // Windows平台
+            wizbusLibDllPath=GetDynamicLibraryPathW();
+#elif __linux__
+            wizbusLibDllPath=GetDynamicLibraryPath();
+#endif
         }
         //设置动态库搜索路径
 #ifdef _WIN32  // Windows平台

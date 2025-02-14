@@ -535,7 +535,7 @@ void ArxmlParser::readxmlAttriDefinition(QString objectType, QString attriName, 
           ad.valueType = AttributeValueType::Enum;
           //valueStringList = match.captured(4).split(",");
           for (int i = 0; i < valueStringList.size(); i++)
-              ad.enumValues << valueStringList[i].split("\"", QString::SkipEmptyParts);
+              ad.enumValues << valueStringList[i].split("\"", Qt::SkipEmptyParts);
       }
 }
 

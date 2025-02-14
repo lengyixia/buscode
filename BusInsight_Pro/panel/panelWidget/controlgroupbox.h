@@ -62,6 +62,8 @@ private:
     bool m_drawHorizontalAlignmentLine{false};
     QPair<QPoint,QPoint> m_horizontalAlignmentLine{{0,0},{0,0}};
     QPair<QPoint,QPoint> m_verticalAlignmentLine{{0,0},{0,0}};
+    // 项目导入时使用
+    QStringList m_ChildList;
 
 protected:
     void paintEvent(QPaintEvent *event) override;

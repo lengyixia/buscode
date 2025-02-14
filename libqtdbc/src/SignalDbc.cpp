@@ -89,7 +89,7 @@ bool Signal::processAsText(const uint8_t *msgData, QString &outString) const
         QString buildString;
         int startByte = startBit / 8;
         int bytes = bitSize / 8;
-        for (int x = 0; x < bytes; x++) buildString.append(msgData[startByte + x]);
+        for (int x = 0; x < bytes; x++) buildString.append(QChar(msgData[startByte + x]));
         outString = buildString;
         return true;
     }
@@ -264,7 +264,7 @@ bool Signal::getTextValues(const uint8_t *msgData,
         QString buildString;
         int startByte = startBit / 8;
         int bytes = bitSize / 8;
-        for (int x = 0; x < bytes; x++) buildString.append(msgData[startByte + x]);
+        for (int x = 0; x < bytes; x++) buildString.append(QChar(msgData[startByte + x]));
         valueString = buildString;
         return true;
     }

@@ -2,6 +2,7 @@
 install_dir =
 out_dir =
 
+greaterThan(QT_MAJOR_VERSION,5):QT += core5compat
 msvc*: {
     QMAKE_CFLAGS *= /utf-8
     QMAKE_CXXFLAGS *= /utf-8
@@ -24,6 +25,7 @@ win32{
 }
 unix{
     CONFIG += plugin
+
     # contains(QT_ARCH,x86_64) {
     #     out_dir = $$PWD/../make-out-linux/x64
     # }else {
@@ -34,6 +36,7 @@ unix{
     }else {
         out_dir = /home/guang/make-out/x86
         }
+
 }
 
 fin_out_dir =

@@ -22,7 +22,9 @@ class CANConnManager;
 class StaServer;
 class AliasDialog;
 
-
+#ifdef __linux__
+struct udev;
+#endif
 
 namespace Ui {
 class MainWindow;
@@ -91,8 +93,11 @@ private:
 
     AliasDialog *m_aliasDialog;
     PDeviceChannelInfo deviceInfo=nullptr;
-
+#ifdef __WIN32__
     HANDLE hMap=nullptr;
+#elif __linux__
+    int hMap=-1;
+#endif
     void* pMemBuffer=nullptr;
     void creatMMapWritePort(int port);
     StaServer* creatServer(int port,bool chooseOther);
@@ -101,6 +106,10 @@ private:
     /// @date: 2024.06.26 change by mahg
     /// @brief:添加状态栏动态显示功能
     QTimer* statusDisTimer;
+
+#ifdef __linux__
+    struct udev* usbwatch=nullptr;
+#endif
 };
 
 #endif // MAINWINDOW_H

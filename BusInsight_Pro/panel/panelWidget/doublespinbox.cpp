@@ -127,14 +127,15 @@ void DoubleSpinBox::displayRealValue(double trueValue)
 
 void DoubleSpinBox::copyControl(PanelWidgetBase *control)
 {
-    this->setSingleStep(dynamic_cast<DoubleSpinBox*>(control)->getSingleStep());
-    this->setMaximumValue(dynamic_cast<DoubleSpinBox*>(control)->getMaximumValue());
-    this->setMininumValue(dynamic_cast<DoubleSpinBox*>(control)->getMininumValue());
     this->m_sig = control->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
+    this->setSingleStep(dynamic_cast<DoubleSpinBox*>(control)->getSingleStep());
+    this->setMaximumValue(dynamic_cast<DoubleSpinBox*>(control)->getMaximumValue());
+    this->setMininumValue(dynamic_cast<DoubleSpinBox*>(control)->getMininumValue());
+    this->setDigit(dynamic_cast<DoubleSpinBox*>(control)->getDigit());
     this->setText(dynamic_cast<DoubleSpinBox*>(control)->getText());
     this->setTextColor(dynamic_cast<DoubleSpinBox*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<DoubleSpinBox*>(control)->getTextFont());
@@ -173,7 +174,7 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(m_sig.m_sigName.isEmpty())
     {
         editor->insertSplitLine(tr("Module Setting"));
-        editor->editDouble("SingleStep",tr("Single Step"),0.5,m_SingleStep);
+        editor->editDouble("SingleStep",tr("Single Step"),m_SingleStep);
         editor->editDouble("MaximumValue",tr("Maximum Value"),m_sig.m_maxPhyValue,m_SingleStep);
         editor->editDouble("MinimumValue",tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
     }else

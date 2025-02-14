@@ -8,7 +8,9 @@
 #include <QTimer>
 #include "canconnection.h"
 
+#ifdef __WIN32__
 #define EVENT_HANDLE HANDLE
+#endif
 
 namespace FTBInternal {
 class ReadNotifier;

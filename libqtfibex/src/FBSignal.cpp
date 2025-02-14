@@ -117,7 +117,7 @@ bool FBSignal::processAsText(const uint8_t *msgData, QString &outString) const
         QString buildString;
         int startByte = m_startBit / 8;
         int bytes = m_bitSize / 8;
-        for (int x = 0; x < bytes; x++) buildString.append(msgData[startByte + x]);
+        for (int x = 0; x < bytes; x++) buildString.append(QChar(msgData[startByte + x]));
         outString = buildString;
         return true;
     }
@@ -204,7 +204,7 @@ bool FBSignal::getTextValues(const uint8_t *msgData, QString &valueString, QStri
         QString buildString;
         int startByte = m_startBit / 8;
         int bytes = m_bitSize / 8;
-        for (int x = 0; x < bytes; x++) buildString.append(msgData[startByte + x]);
+        for (int x = 0; x < bytes; x++) buildString.append(QChar(msgData[startByte + x]));
         valueString = buildString;
         return true;
     }

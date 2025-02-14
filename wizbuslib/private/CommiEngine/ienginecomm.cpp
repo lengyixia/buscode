@@ -101,7 +101,7 @@ bool IEngineConnect::readPortFromShanm(uint16_t &port)
     key_t key=ftok(IENGINE_SHARED_MEMERY_NAME.c_str(),IENGINE_SHARED_MEMERY_KEY);
     if(key<0)
         return false;
-    int shmid=shmget(key,sizeof(IENGINE_SHARE_MEM),0);
+    int shmid=shmget(key,sizeof(IENGINE_SHARE_MEM),0x444);
     if(shmid<0)
         return false;
     const char* shm_ptr=(char*)shmat(shmid,NULL,SHM_RDONLY);
