@@ -66,6 +66,10 @@ win32{
     LIBS += -lws2_32 -lshell32
 }
 
+unix{
+    LIBS += -lrt
+}
+
 contains(QT_ARCH, i386){
         message("32-bit")
         PLAT= x86

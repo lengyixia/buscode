@@ -159,7 +159,7 @@ else{
 }
 unix:{
     LIBS += -L$${LIBFTDI}/linux/$${PLAT} -lftd2xx
-    LIBS += -ludev
+    LIBS += -ludev -lrt
 }
 
 include($$PWD/../common.pri)

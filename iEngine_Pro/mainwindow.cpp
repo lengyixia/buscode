@@ -25,14 +25,14 @@ std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 #elif defined(__linux__)
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/ipc.h>
-#include <sys/shm.h>
+#include <sys/fcntl.h>
+#include <sys/mman.h>
 #include <sys/types.h>
 #include <unistd.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 // 和iengine共享内存通信的key
-std::string IENGINE_SHARED_MEMERY_NAME("iengine_pro_shm");
-#define IENGINE_SHARED_MEMERY_KEY 66
+std::string IENGINE_SHARED_MEMERY_NAME("/iengine_pro_shm");
 
 //通过libudev来监控USB设备热插拔
 #include <libudev.h>
@@ -187,9 +187,13 @@ MainWindow::~MainWindow()
         CloseHandle(hMap);
 #elif __linux__
     //释放
-    shmdt(pMemBuffer);
+    if(pMemBuffer)
+        munmap(pMemBuffer, sizeof(IENGINE_SHARE_MEM));
+    //关闭
+    if(hMap>0)
+        ::close(hMap);
     //删除
-    shmctl(hMap,IPC_RMID,NULL);
+    shm_unlink(IENGINE_SHARED_MEMERY_NAME.c_str());
     //udev
     udev_unref(usbwatch);
 #endif
@@ -428,22 +432,28 @@ void MainWindow::creatMMapWritePort(int port)
     pMemBuffer = ::MapViewOfFile(hMap, FILE_MAP_WRITE, 0, 0, 0);
 #elif __linux__
     //使用共享内存读取
-    key_t key=ftok(IENGINE_SHARED_MEMERY_NAME.c_str(),IENGINE_SHARED_MEMERY_KEY);
-    if(key<0)
-    {
-        QLOG_ERROR()<<QString("Get shm key fail");
-        return;
-    }
-    hMap=shmget(key,sizeof(IENGINE_SHARE_MEM),IPC_CREAT|0x644);
+    //权限要用8进制
+    hMap=shm_open(IENGINE_SHARED_MEMERY_NAME.c_str(),O_CREAT|O_WRONLY,0666);
     if(hMap<0)
     {
-        QLOG_ERROR()<<QString("get shm fail");
+        QLOG_ERROR()<<QString("open shm fail");
         return ;
     }
-    pMemBuffer=(char*)shmat(hMap,NULL,0);
-    if (pMemBuffer == (void *)-1)
+    int ret=ftruncate(hMap,sizeof(IENGINE_SHARE_MEM));
+    if(ret<0)
     {
-        QLOG_ERROR()<<QString("mat shm fail");
+      ::close(hMap);
+        hMap=-1;
+        return;
+    }
+    pMemBuffer=mmap(NULL,sizeof(IENGINE_SHARE_MEM),PROT_WRITE,MAP_SHARED,hMap,0);
+    if (pMemBuffer == MAP_FAILED)
+    {
+        pMemBuffer=nullptr;
+        ::close(hMap);
+        hMap=-1;
+        shm_unlink(IENGINE_SHARED_MEMERY_NAME.c_str());
+        QLOG_ERROR()<<QString("mat shm fail")<<errno;
         return;
     }
 #endif
