@@ -2,6 +2,7 @@
 #include "ui_controlgroupbox.h"
 #include "PanelView.h"
 #include"lasaLog.h"
+#include"globalconstants.h"
 #include<QPainter>
 
 
@@ -16,7 +17,7 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
 
     m_GroupBoxNumber++;
     //ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
-                        //.arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+    //.arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
     auto name=tr("GroupBox")+QString::number(m_GroupBoxNumber);
     this->setModuleName(name);
     this->setText(name);
@@ -63,8 +64,8 @@ void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
 {
     this->m_BkgColor = bkgColor;
     update();
-//    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
-//                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+    //    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
+    //                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
 }
 
 void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -102,7 +103,7 @@ void ControlGroupBox::paintEvent(QPaintEvent *event)
 void ControlGroupBox::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
-    m_BkgColor.setRgb(attri->getAttriValue("InnerbkgColor").toInt());
+    m_BkgColor.setRgba(attri->getAttriValue("InnerbkgColor").toUInt());
     m_ChildList = attri->getAttriValue("childList").toString().split(',');
     update();
 }
@@ -110,13 +111,38 @@ void ControlGroupBox::loadCfg(const PAttriArray &attri)
 void ControlGroupBox::saveCfg(PAttriArray &attri)
 {
     PanelWidgetBase::saveCfg(attri);
-    attri->setAttribute("InnerbkgColor",this->m_BkgColor.rgb());
+    attri->setAttribute("InnerbkgColor",this->m_BkgColor.rgba());
     QStringList childList;
     for(auto panel : this->m_PanelList)
     {
         childList.append(static_cast<PanelWidgetBase*>(panel)->getModuleName());
     }
     attri->setAttribute("childList",childList.join(','));
+}
+
+void ControlGroupBox::saveCustomComponentPara(const QString &customComponentName)
+{
+    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    settings.beginGroup(customComponentName);
+    settings.setValue("innerBackgroundColor",m_BkgColor.rgba());
+    settings.endGroup();
+}
+
+void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName)
+{
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    auto componentList{settings.value("panelComponentList").toStringList()};
+    if(!componentList.contains(customComponentName))
+    {
+        return;
+    }
+    settings.beginGroup(customComponentName);
+    //基本参数
+    m_BkgColor.setRgba(settings.value("innerBackgroundColor").toUInt());
+    PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
 void ControlGroupBox::getPanelList(QList<PanelWidgetBase *>& list)
@@ -161,8 +187,8 @@ void ControlGroupBox::initControlGroupBox()
     {
         if(m_ChildList.contains(panel->getModuleName()))
         {
-              m_PanelList.append(panel);
-              panel->setBelongingGb(this);
+            m_PanelList.append(panel);
+            panel->setBelongingGb(this);
         }
     }
 }
@@ -186,7 +212,7 @@ QRect ControlGroupBox::getWidgetRect()
 {
     QRect localGeometry = ui->widget->geometry();
     QPoint globalTopLeft = this->mapToParent(localGeometry.topLeft());
-        // 构建子控件相对于全局的几何信息
+    // 构建子控件相对于全局的几何信息
     QRect globalGeometry(globalTopLeft, localGeometry.size());
     return globalGeometry;
 }
@@ -200,10 +226,10 @@ void ControlGroupBox::clearAlignmentLine()
 
 void ControlGroupBox::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
 {
-//    sabug<<"startPoint:"<<startPoint;
-//    sabug<<"mapFromParent(startPoint):"<<mapFromParent(startPoint);
-//    sabug<<"endPoint:"<<endPoint;
-//    sabug<<"mapFromParent(endPoint):"<<mapFromParent(endPoint);
+    //    sabug<<"startPoint:"<<startPoint;
+    //    sabug<<"mapFromParent(startPoint):"<<mapFromParent(startPoint);
+    //    sabug<<"endPoint:"<<endPoint;
+    //    sabug<<"mapFromParent(endPoint):"<<mapFromParent(endPoint);
     auto trueStartPoint{mapFromParent(startPoint)};
     auto trueEndPoint{mapFromParent(endPoint)};
     if(trueStartPoint.x()==trueEndPoint.x())
