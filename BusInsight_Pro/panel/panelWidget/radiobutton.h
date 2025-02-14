@@ -45,6 +45,7 @@ public:
     void setRValue(int index,const QString& value);
     ~RadioButton();
     virtual void copyControl(PanelWidgetBase* control) override;
+    virtual void customInstallFilter(bool install) override;
 
 private:
     Ui::RadioButton *ui;

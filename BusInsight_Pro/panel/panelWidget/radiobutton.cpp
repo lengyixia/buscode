@@ -15,6 +15,7 @@ RadioButton::RadioButton(QWidget *parent) :
     setText(name);
     ui->radioButton->setAutoExclusive(false);
     ui->radioButton->setCursor(Qt::ArrowCursor);
+    ui->label->setCursor(Qt::ArrowCursor);
     setTextFont(m_textFont);
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
@@ -43,7 +44,7 @@ RadioButton::RadioButton(QWidget *parent) :
 }
 void RadioButton::setText(const QString &text)
 {
-    ui->radioButton->setText(text);
+    ui->label->setText(text);
     PanelWidgetBase::setText(text);
 }
 
@@ -58,12 +59,12 @@ void RadioButton::setTextColor(const QColor &color)
 
     //改为
     PanelWidgetBase::setTextColor(color);
-    ui->radioButton->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
+    ui->label->setStyleSheet(tr("color:%1;").arg(color2rgb(color)));
 }
 
 void RadioButton::setTextFont(const QFont &font)
 {
-    ui->radioButton->setFont(font);
+    ui->label->setFont(font);
     PanelWidgetBase::setTextFont(font);
 }
 
@@ -124,6 +125,18 @@ void RadioButton::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
+void RadioButton::customInstallFilter(bool install)
+{
+    if(install)
+    {
+        ui->label->installEventFilter(this);
+    }
+    else
+    {
+        ui->label->removeEventFilter(this);
+    }
+}
+
 void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -149,9 +162,19 @@ void RadioButton::decreaseModuleCount(const int &subtrahend)
 
 bool RadioButton::eventFilter(QObject *watched, QEvent *event)
 {
-    Q_UNUSED(watched)
-    PanelWidgetBase::event(event);
-    return false;
+    if(event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonDblClick)
+    {
+        if(((QMouseEvent*)event)->button()==Qt::LeftButton)
+        {
+                ui->radioButton->setChecked(true);
+                emit ui->radioButton->clicked(true);
+        }
+
+    }
+    return watched->event(event);
+//    Q_UNUSED(watched)
+//    PanelWidgetBase::event(event);
+//    return false;
 }
 
 
