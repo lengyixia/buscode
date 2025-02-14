@@ -216,5 +216,10 @@ enum LinVersion{
     VERSION2_0 =1
 };
 
+enum EthDevWorkMode{
+    GateWay = 0,
+    Switch =1,
+    Router =2
+};
 
 #endif // MESSAGE_H

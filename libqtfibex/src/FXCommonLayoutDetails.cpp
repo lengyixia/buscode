@@ -1,6 +1,7 @@
 #include "../inc/FXCommonLayoutDetails.h"
 #include "../inc/LogDb.h"
 #include <QDomElement>
+#include <QVariant>
 
 namespace ASAM {
 namespace FIBEX {

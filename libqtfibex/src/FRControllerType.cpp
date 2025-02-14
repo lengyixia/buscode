@@ -2,6 +2,7 @@
 #include "LogDb.h"
 #include "FXFibex.h"
 
+#include <QVariant>
 #include <QDomElement>
 
 namespace ASAM {

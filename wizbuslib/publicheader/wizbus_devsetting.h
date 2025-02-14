@@ -428,7 +428,19 @@ WB_SHARED_EXPORT int  wbSetiEngineHighSpeedEnable(const wb_int8_t *devName,
                                            bool enable
                                            );
 
+/*!
+ *  Set/Get the eth device work mode
+ * \param@in devName: the device's name to be operate
+ * \param@in mode: defined in ENUM EthDevWorkMode
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+WB_SHARED_EXPORT int  wbSetEthDeviceWorkMode(const wb_int8_t *devName,
+                                             char mode
+                                            );
 
+WB_SHARED_EXPORT int  wbGetEthDeviceWorkMode(const wb_int8_t *devName,
+                                            char* mode
+                                            );
 
 #ifdef __cplusplus
 } // extern "C"

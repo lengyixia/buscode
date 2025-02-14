@@ -1,9 +1,9 @@
-#include "canconnection.h"
+﻿#include "canconnection.h"
 #include "iEngineCommprotocol.h"
-#include "QtEndian"
 #include "userclientmanager.h"
 #include "QsLog.h"
 #include "devclient.h"
+#include "GlobalDefine.h"
 
 CANConnection::CANConnection(const ConnectKey& ckey,  QObject *parent, int maxpacksize, int period, int version)
     :QObject(parent),connectKey(ckey), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize),
@@ -20,6 +20,8 @@ CANConnection::CANConnection(const ConnectKey& ckey,  QObject *parent, int maxpa
 
 CANConnection::~CANConnection()
 {
+	
+	
 }
 
 void CANConnection::enquequeDataToSend(QByteArray &data)
@@ -64,7 +66,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
         if(iter+headLeng>=end)//超出有效数据范围
             break;
         quint16 leng=*((quint16*)(iter+HEADSIZE+OPERATIONSIZE));
-        qToBigEndian(leng,&leng);
+        leng=changeEndian(leng);
         if(leng>MAX_DATA_LENG) //长度值不可能这么大
         {
             lastUseIter=iter+HEADSIZE;
@@ -171,7 +173,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
        if(iter+headLeng>=end)//超出有效数据范围
             break;
        quint16 leng=*((quint16*)(iter+HEADSIZE+OPERATIONSIZE));
-       qToBigEndian(leng,&leng);
+       leng=changeEndian(leng);
        if(leng>MAX_DATA_LENG) //长度值不可能这么大
        {
             lastUseIter=iter+HEADSIZE;
@@ -305,7 +307,7 @@ void CANConnection::setDeviceTime()
         std::chrono::system_clock::now().time_since_epoch()
         );
     uint64_t timet_us=ss.count();
-    timet_us=qToBigEndian(timet_us);
+    timet_us=changeEndian(timet_us);
     arr.append((char*)&timet_us,sizeof(timet_us));
     Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
     write(arr);

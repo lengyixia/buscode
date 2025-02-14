@@ -9,7 +9,7 @@
 
 #define DEVICE_DOUBLE_IPV6
 
-static wbByteArray unCompressIpv6(wb_int8_t *ipstr)
+static wbByteArray unCompressIpv6(const wb_int8_t *ipstr)
 {
     wbByteArray ipv6Addr;
     ipv6Addr.resize(16);
@@ -875,6 +875,124 @@ int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int32_t *ip1, wb_int32_t
         *ip1=*(wb_int32_t*)response.data();
         *ip2=*(wb_int32_t*)(response.data()+4);
         *ip3=*(wb_int32_t*)(response.data()+8);
+    }
+    return ret;
+}
+
+int wbSetRoutingIpv4(const wb_int8_t *chnName, const wb_int8_t *ip, const wb_int8_t *mask)
+{
+    std::string name(chnName);
+    wbByteArray arr{0x0C};
+    int ipArray[4];
+    //"192.168.1.1"
+    sscanf(ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+
+    int maskArray[4];
+    //"192.168.1.1"
+    sscanf(mask,"%d.%d.%d.%d",&maskArray[0],&maskArray[1],&maskArray[2],&maskArray[3]);
+    arr.emplace_back(maskArray[0]);
+    arr.emplace_back(maskArray[1]);
+    arr.emplace_back(maskArray[2]);
+    arr.emplace_back(maskArray[3]);
+    int ret= sendEthSetCommandCheckOk(name,arr,false);
+    return ret;
+}
+
+int wbGetRoutingIpv4(const wb_int8_t *chnName, wb_int32_t *ip, wb_int32_t *mask)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x0c};
+
+    wbByteArray response;
+    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
+    if(!ret)
+    {
+        if(response.size()<21)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        response.erase(response.begin(),response.begin()+3);
+        wb_int32_t raw_ip=*(wb_int32_t*)response.data();
+        *ip = ntohl(raw_ip);  // 使用 ntohl 来转换字节序
+        wb_int32_t raw_mask=*(wb_int32_t*)(response.data()+4);
+        *mask = ntohl(raw_mask);  // 使用 ntohl 来转换字节序
+    }
+    return ret;
+}
+
+int wbSetRoutingIpv6(const wb_int8_t *chnName, const wb_int8_t *ip, wb_int8_t maskLen)
+{
+    auto ipv6=unCompressIpv6(ip);
+    // 将解析后的IPv6地址放入到wbByteArray数组中
+    wbByteArray arr{0x0e};
+    arr.insert(arr.end(), ipv6.begin(), ipv6.end());
+    arr.push_back(maskLen);
+    string nm(chnName);
+    int ret = sendEthSetCommandCheckOk(nm, arr,false);
+    return ret;
+}
+
+int wbGetRoutingIpv6(const wb_int8_t *chnName, wb_int8_t *ip, const wb_int16_t len, wb_int8_t *maskLen)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x0e};
+    wbByteArray response;
+    int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
+    if (!ret)
+    {
+        if (response.size() < 17)
+            return ERR_DEVICE_RESPONSE_INVALID;
+
+        std::stringstream ipStream;
+        for (size_t i = 0; i < 16; i += 2) {
+            if (i > 0) ipStream << ":";
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i];
+            ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i + 1];
+        }
+
+        std::string ipstr = ipStream.str();
+        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        if (simplifiedIp.size() >= len)
+            return ERR_NO_ENOUGH_SPACE;
+
+        strcpy(ip, simplifiedIp.c_str());
+
+        *maskLen=response.at(16);
+    }
+    return ret;
+}
+
+int wbSetMirrorOption(const wb_int8_t *chnName, wb_int8_t txMirrorEnable, wb_int8_t rxMirrorEnable)
+{
+    char dt=0;
+    if(txMirrorEnable)
+        SET_BIT(dt,0);
+    if(rxMirrorEnable)
+        SET_BIT(dt,1);
+    wbByteArray arr{0x0d};
+    arr.push_back(dt);
+    string nm(chnName);
+    int ret = sendEthSetCommandCheckOk(nm, arr,false);
+    return ret;
+}
+
+int wbGetMirrorOption(const wb_int8_t *chnName, wb_int8_t *txMirrorEnable, wb_int8_t *rxMirrorEnable)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x0e};
+    wbByteArray response;
+    int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
+    if (!ret)
+    {
+        if (response.size() < 1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        char dt=response.at(0);
+        *txMirrorEnable=IS_BIT_SET(dt,0);
+        *rxMirrorEnable=IS_BIT_SET(dt,1);
+        return SUCCESS;
+
     }
     return ret;
 }
