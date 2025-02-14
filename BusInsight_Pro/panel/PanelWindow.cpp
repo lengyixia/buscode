@@ -64,9 +64,13 @@ void PanelWindow::setTabSerialNumber(const int &tabSerialNumber)
     m_tabSeriaNumber=tabSerialNumber;
 }
 
-void PanelWindow::setDesignerModeEnabled(const bool &designerMode)
+void PanelWindow::setUserModeEnabled(const bool &designerMode)
 {
-    on_action_userMode_toggled(designerMode);
+    Q_UNUSED(designerMode);
+    if(!m_isUserMode)
+    {
+      on_action_userMode_triggered();
+    }
 }
 
 void PanelWindow::initToolBar()
@@ -78,7 +82,7 @@ void PanelWindow::initToolBar()
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->toolBar->addWidget(spacer);
     ui->toolBar->addAction(ui->action_hide);
-    QTimer::singleShot(5,this,[&](){on_action_userMode_toggled(true);});
+    //QTimer::singleShot(5,this,[&](){on_action_userMode_toggled(true);});
 
 }
 
@@ -351,14 +355,14 @@ void PanelWindow::initTabwidget()
     mp_addTabButton=new QToolButton{ui->tabWidget_main->tabBar()};
     mp_addTabButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
     mp_addTabButton->setStyleSheet("border:none;");
-    mp_addTabButton->setToolTip(tr("Add New Workspace"));
+    mp_addTabButton->setToolTip(tr("Add New Panel Page"));
     connect(mp_addTabButton,&QToolButton::clicked,this,[&]()
     {
         auto count{ui->tabWidget_main->count()};
-        addTabWidgetPage(count,tr("Workspace %1").arg(m_tabSeriaNumber));
+        addTabWidgetPage(count,tr("Panel Page %1").arg(m_tabSeriaNumber));
     });
     ui->tabWidget_main->setCornerWidget(mp_addTabButton,Qt::TopLeftCorner);
-    addTabWidgetPage(ui->tabWidget_main->count(),tr("Workspace %1").arg(m_tabSeriaNumber));
+    addTabWidgetPage(ui->tabWidget_main->count(),tr("Panel Page %1").arg(m_tabSeriaNumber));
 }
 
 void PanelWindow::addTabWidgetPage(int idx, const QString &name)
@@ -367,7 +371,7 @@ void PanelWindow::addTabWidgetPage(int idx, const QString &name)
     while(isTheWorkNameExist(workSpaceName))
     {
         ++m_tabSeriaNumber;
-        workSpaceName=tr("Workspace %1").arg(m_tabSeriaNumber);
+        workSpaceName=tr("Panel Page %1").arg(m_tabSeriaNumber);
     }
     if(workSpaceName==name)
     {
@@ -419,8 +423,8 @@ void PanelWindow::renameTab()
     do{
         isTheNameExist=false;
         name = AppInputDialog::getText(this,
-                                       tr("Rename Workspace"),
-                                       tr("Please enter a new name of the workspace."),
+                                       tr("Rename Panel Page"),
+                                       tr("Please enter a new name of the Panel Page."),
                                        ui->tabWidget_main->tabText(m_tabPressedIndex),
                                        &ok);
         if(!ok||name==ui->tabWidget_main->tabText(m_tabPressedIndex))
@@ -518,22 +522,29 @@ void PanelWindow::on_action_Start_triggered()
     if(m_running)
     {
         startFunc();
-        if(!m_isDesignerMode)
+        if(!m_isUserMode)
         {
             setRunningMode(true);
         }
-        //ui->widget_view->setInteractive(false);
+        ui->tabWidget_main->setTabsClosable(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
     }
     else
     {
         stopFunc();
-        if(!m_isDesignerMode)
+        if(!m_isUserMode)
         {
             setRunningMode(false);
         }
-        //ui->widget_view->setInteractive(true);
+        if(m_isUserMode)
+        {
+           ui->tabWidget_main->setTabsClosable(false);
+        }
+        else
+        {
+           ui->tabWidget_main->setTabsClosable(true);
+        }
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
     }
@@ -577,6 +588,7 @@ void PanelWindow::setRunningMode(const bool mode)
             item->setRunningMode(mode);
         }
         viewInfo.mp_panelView->setAcceptDrops(!mode);
+        viewInfo.mp_panelView->setUserModeEnabled(mode);
     }
 }
 
@@ -623,30 +635,31 @@ void PanelWindow::on_tabWidget_main_currentChanged(int index)
     }
 }
 
-void PanelWindow::on_action_userMode_toggled(bool arg1)
-{
-    if(arg1)
-    {
-        ui->action_userMode->setToolTip("Designer Mode");
-    }
-    else
-    {
-        ui->action_userMode->setToolTip("User Mode");
-    }
-    ui->action_userMode->setChecked(arg1);
-    m_isDesignerMode=arg1;
-    on_action_hide_toggled(arg1);
-    ui->tabWidget_main->setTabsClosable(!arg1);
-    if(!m_running)
-    {
-        setRunningMode(arg1);
-    }
-    mp_addTabButton->setEnabled(!arg1);
-    for(auto &view:m_viewInfoList)
-    {
-        view.mp_panelView->setDesignerModeEnabled(arg1);
-    }
-}
+//void PanelWindow::on_action_userMode_toggled(bool arg1)
+//{
+//    m_isUserMode=arg1;
+//    if(arg1)
+//    {
+//        ui->action_userMode->setToolTip("Designer Mode");
+//    }
+//    else
+//    {
+//        ui->action_userMode->setToolTip("User Mode");
+//    }
+//    ui->action_userMode->setChecked(arg1);
+
+//    on_action_hide_toggled(arg1);
+//    ui->tabWidget_main->setTabsClosable(!arg1);
+//    if(!m_running)
+//    {
+//        setRunningMode(arg1);
+//    }
+//    mp_addTabButton->setEnabled(!arg1);
+//    for(auto &view:m_viewInfoList)
+//    {
+//        view.mp_panelView->setUserModeEnabled(arg1);
+//    }
+//}
 
 void PanelWindow::on_treeWidget_customContextMenuRequested(const QPoint &pos)
 {
@@ -676,3 +689,38 @@ void PanelWindow::on_treeWidget_customContextMenuRequested(const QPoint &pos)
     menu.exec(QCursor::pos());
 }
 
+
+void PanelWindow::on_action_userMode_triggered()
+{
+    m_isUserMode=!m_isUserMode;
+    if(m_isUserMode)
+    {
+        ui->action_userMode->setToolTip("Designer Mode");
+        ui->action_userMode->setIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
+    }
+    else
+    {
+        ui->action_userMode->setToolTip("User Mode");
+        ui->action_userMode->setIcon(QIcon{":/resource/panelIcon/disableDesignerMode.svg"});
+    }
+
+    on_action_hide_toggled(m_isUserMode);
+    if(m_running)
+    {
+       ui->tabWidget_main->setTabsClosable(false);
+    }
+    else
+    {
+        ui->tabWidget_main->setTabsClosable(!m_isUserMode);
+    }
+
+    if(!m_running)
+    {
+        setRunningMode(m_isUserMode);
+    }
+    mp_addTabButton->setEnabled(!m_isUserMode);
+//    for(auto &view:m_viewInfoList)
+//    {
+//        view.mp_panelView->setUserModeEnabled(m_isUserMode);
+//    }
+}

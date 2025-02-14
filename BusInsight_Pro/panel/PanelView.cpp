@@ -1015,9 +1015,9 @@ void PanelView::startTimer(bool enable)
     }
 }
 
-void PanelView::setDesignerModeEnabled(const bool &designerMode)
+void PanelView::setUserModeEnabled(const bool &userMode)
 {
-    m_isDesignerMode=designerMode;
+    m_isUserMode=userMode;
 }
 
 //penel收发数据可视化
@@ -1122,7 +1122,7 @@ void PanelView::keyReleaseEvent(QKeyEvent *event)
 
 bool PanelView::eventFilter(QObject *obj, QEvent *event)
 {
-    if(!m_running&&!m_isDesignerMode)
+    if(!m_running&&!m_isUserMode)
     {
         if (obj == this)
         {

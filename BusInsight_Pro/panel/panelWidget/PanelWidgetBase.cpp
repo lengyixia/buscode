@@ -631,7 +631,7 @@ void PanelWidgetBase::setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-    setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgb")+";}");
+    setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgba")+";}");
     update();
 }
 

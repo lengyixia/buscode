@@ -572,7 +572,7 @@ void ProjectLoadHelper::loadPanelWindow()
             canPanel->cleanContent();
             /// @date: 2024.07.30 change by lasa
             /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
-            auto viewList=panelDesigner.second.get()->getChildren();//PanelView==Workspace
+            auto viewList=panelDesigner.second.get()->getChildren();//PanelView==Panel Page
             for(auto &view:viewList)
             {
                 auto viewName{view.first};
@@ -624,7 +624,7 @@ void ProjectLoadHelper::loadPanelWindow()
                     }
                 }
         }
-       canPanel->setDesignerModeEnabled(true);
+       canPanel->setUserModeEnabled(false);
     }
 }
 

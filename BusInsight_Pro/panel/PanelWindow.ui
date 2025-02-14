@@ -34,7 +34,7 @@
      <widget class="QTabWidget" name="tabWidget_main">
       <property name="styleSheet">
        <string notr="true">::pane { 
-	background-color: rgb(160, 160, 160);
+	background-color: rgb(218, 218, 218);
     border:none;
   }</string>
       </property>
@@ -185,9 +185,10 @@ QTreeWidget::item:hover {
    </attribute>
    <addaction name="action_Load"/>
    <addaction name="action_Save"/>
-   <addaction name="action_Start"/>
    <addaction name="actiontest"/>
    <addaction name="action_userMode"/>
+   <addaction name="action_verticalLine"/>
+   <addaction name="action_Start"/>
   </widget>
   <action name="action_Load">
    <property name="icon">
@@ -256,20 +257,38 @@ QTreeWidget::item:hover {
   </action>
   <action name="action_userMode">
    <property name="checkable">
-    <bool>true</bool>
+    <bool>false</bool>
    </property>
    <property name="checked">
-    <bool>true</bool>
+    <bool>false</bool>
    </property>
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/panelIcon/userMode.svg</normaloff>:/resource/panelIcon/userMode.svg</iconset>
+     <normaloff>:/resource/panelIcon/disableDesignerMode.svg</normaloff>:/resource/panelIcon/disableDesignerMode.svg</iconset>
    </property>
    <property name="text">
     <string>User Mode</string>
    </property>
    <property name="toolTip">
     <string>User Mode</string>
+   </property>
+  </action>
+  <action name="action_verticalLine">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/panelIcon/verticalLine.svg</normaloff>:/resource/panelIcon/verticalLine.svg</iconset>
+   </property>
+   <property name="text">
+    <string/>
+   </property>
+   <property name="toolTip">
+    <string notr="true"/>
+   </property>
+   <property name="autoRepeat">
+    <bool>false</bool>
    </property>
   </action>
  </widget>

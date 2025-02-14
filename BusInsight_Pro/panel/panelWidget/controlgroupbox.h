@@ -54,7 +54,7 @@ private:
     // GroupBox编号
     static int m_GroupBoxNumber;
     QFont m_TitleFont;
-    QColor m_BkgColor{200,200,200};
+    QColor m_BkgColor{240,240,240};
     // 默认GroupBox3列
     int m_Column = 3;
     //alignment line related
