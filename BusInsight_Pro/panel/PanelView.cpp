@@ -1294,6 +1294,15 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                 getCopyControlsFromSelectedFrames(selectedFrames, tmpSelectedFrames);
                 for(auto ele : tmpSelectedFrames)
                 {
+                    if(static_cast<PanelWidgetBase*>(ele)->getItemType() == ItemType::ControlGroupBox)
+                    {
+                        QList<PanelWidgetBase*> panelList;
+                        static_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
+                        for(auto panel : panelList)
+                        {
+                            panel->destroyPanelWidget();
+                        }
+                    }
                     static_cast<PanelWidgetBase*>(ele)->destroyPanelWidget();
                 }
                 isSelecting = false;
