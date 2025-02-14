@@ -220,7 +220,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     connect(act, &QAction::triggered, [=](){
         p_BelongPanelView->addCopyControls(this);
     });
-    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Add To Components"),[&]()
+    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Add to My Components List"),[&]()
     {
         QString name;
         bool isTheNameExist{false};
@@ -396,11 +396,11 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setWidth(attri->getAttriValue("width").toInt());
     setHeight(attri->getAttriValue("height").toInt());
     setModuleName(attri->getName());
-    m_textColor.setRgb(attri->getAttriValue("textColor").toInt());
+    m_textColor.setRgba(attri->getAttriValue("textColor").toInt());
     setTextColor(m_textColor);
     if(attri->getAttriMap().contains("backgroundColor"))
     {
-        m_backgroundColor.setRgb(attri->getAttriValue("backgroundColor").toInt());
+        m_backgroundColor.setRgba(attri->getAttriValue("backgroundColor").toUInt());
         setBackgroundColor(m_backgroundColor);
     }
 
@@ -465,7 +465,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setName(m_moduleName);
     attri->setAttribute("text",m_text);
     attri->setAttribute("textColor",m_textColor.rgb());
-    attri->setAttribute("backgroundColor",m_backgroundColor.rgb());
+    attri->setAttribute("backgroundColor",m_backgroundColor.rgba());
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
     attri->setAttribute("comType",(int)m_type);
@@ -530,7 +530,7 @@ void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName
     settings.setValue("height",height());
     settings.setValue("text",m_text);
     settings.setValue("textColor",m_textColor.rgb());
-    settings.setValue("backgroundColor",m_backgroundColor.rgb());
+    settings.setValue("backgroundColor",m_backgroundColor.rgba());
     settings.setValue("itemType",(int)m_ItemType);
     settings.setValue("enterBorderWidth",m_enterBorderWidth);
     settings.setValue("leaveBorderWidth",m_leaveBorderWidth);
@@ -555,7 +555,7 @@ void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName
     setHeight(settings.value("height").toInt());
     m_textColor.setRgb(settings.value("textColor").toInt());
     setTextColor(m_textColor);
-    m_backgroundColor.setRgb(settings.value("backgroundColor").toInt());
+    m_backgroundColor.setRgba(settings.value("backgroundColor").toInt());
     setBackgroundColor(m_backgroundColor);
     m_textFont.setPointSize(settings.value("textFontPointSize").toInt());
     m_textFont.setBold(settings.value("textFontBold").toBool());

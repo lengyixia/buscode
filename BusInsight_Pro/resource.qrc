@@ -206,5 +206,6 @@
         <file>resource/panelIcon/userMode.svg</file>
         <file>resource/panelIcon/verticalTrackbar.png</file>
         <file>resource/panelIcon/verticalLine.svg</file>
+        <file>resource/panelIcon/controlGroupBox.svg</file>
     </qresource>
 </RCC>

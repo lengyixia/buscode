@@ -25,6 +25,8 @@ public:
     void setCenterWidgetSize(const QSize& sz);
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray &attri) override;
+    void saveCustomComponentPara(const QString &customComponentName) override;
+    void loadCustomComponentPara(const QString &customComponentName) override;
     void getPanelList(QList<PanelWidgetBase*>& list);
     void getPanelLoc(QList<QPoint>& list);
     void setControlPanelList(QList<QFrame*> panelList);
@@ -37,6 +39,7 @@ public:
     QRect getWidgetRect();
     void clearAlignmentLine();
     void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
+
 
 public slots:
     void setText(const QString &text) override;

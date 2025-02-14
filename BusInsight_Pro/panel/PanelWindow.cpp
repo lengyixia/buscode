@@ -206,109 +206,114 @@ void PanelWindow::initDockWidget()
 
 void PanelWindow::addCustomComponent(const QString &name, const ItemType &type)
 {
-    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<name,(int)type);
+    auto componentItem=new QTreeWidgetItem(QStringList()<<name,(int)type);
     switch (type)
     {
     case ItemType::ProgressBar:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/progressbar.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/progressbar.png"));
         break;
     }
     case ItemType::ComboBox:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/combobox.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/combobox.png"));
         break;
     }
     case ItemType::LED:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/ledLight.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/ledLight.png"));
         break;
     }
     case ItemType::Picture:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/backgroundpicture.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/backgroundpicture.png"));
         break;
     }
     case ItemType::LCD:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/LCDDisplay.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/LCDDisplay.png"));
         break;
     }
     case ItemType::AnalogGauge:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/dashboard.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/dashboard.png"));
         break;
     }
     case ItemType::DisplayValue:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/statictext.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/statictext.png"));
         break;
     }
     case ItemType::Clock:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/clock.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/clock.png"));
         break;
     }
     case ItemType::CheckBox:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/checkbox.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/checkbox.png"));
         break;
     }
     case ItemType::RadioButton:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/radiobt.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/radiobt.png"));
         break;
     }
     case ItemType::ImageItem:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/picturecut.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/picturecut.png"));
         break;
     }
     case ItemType::Thermometer:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/tempreture.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/tempreture.png"));
         break;
     }
     case ItemType::GroupBox:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/groupbox.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/groupbox.png"));
         break;
     }
     case ItemType::Button:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/button.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/button.png"));
         break;
     }
     case ItemType::TextEditor:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/texteditor.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/texteditor.png"));
         break;
     }
     case ItemType::SpinBox:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/spinbox.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/spinbox.png"));
         break;
     }
     case ItemType::TrackBar:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/trackbar.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/trackbar.png"));
         break;
     }
     case ItemType::VerticalTrackBar:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/verticalTrackbar.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/verticalTrackbar.png"));
         break;
     }
     case ItemType::MediaPlayer:
     {
-        comboBoxItem->setIcon(0,QIcon(":/resource/panelIcon/mediaplayer.png"));
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/mediaplayer.png"));
+        break;
+    }
+    case ItemType::ControlGroupBox:
+    {
+        componentItem->setIcon(0,QIcon(":/resource/panelIcon/controlGroupBox.svg"));
         break;
     }
     default:
         break;
     }
 
-    ui->treeWidget->topLevelItem(2)->insertChild(0,comboBoxItem);
+    ui->treeWidget->topLevelItem(2)->insertChild(0,componentItem);
 }
 
 void PanelWindow::startFunc()
@@ -355,14 +360,14 @@ void PanelWindow::initTabwidget()
     mp_addTabButton=new QToolButton{ui->tabWidget_main->tabBar()};
     mp_addTabButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
     mp_addTabButton->setStyleSheet("border:none;");
-    mp_addTabButton->setToolTip(tr("Add New Panel Page"));
+    mp_addTabButton->setToolTip(tr("Add New Panel"));
     connect(mp_addTabButton,&QToolButton::clicked,this,[&]()
     {
         auto count{ui->tabWidget_main->count()};
-        addTabWidgetPage(count,tr("Panel Page %1").arg(m_tabSeriaNumber));
+        addTabWidgetPage(count,tr("Panel %1").arg(m_tabSeriaNumber));
     });
     ui->tabWidget_main->setCornerWidget(mp_addTabButton,Qt::TopLeftCorner);
-    addTabWidgetPage(ui->tabWidget_main->count(),tr("Panel Page %1").arg(m_tabSeriaNumber));
+    addTabWidgetPage(ui->tabWidget_main->count(),tr("Panel %1").arg(m_tabSeriaNumber));
 }
 
 void PanelWindow::addTabWidgetPage(int idx, const QString &name)
@@ -371,7 +376,7 @@ void PanelWindow::addTabWidgetPage(int idx, const QString &name)
     while(isTheWorkNameExist(workSpaceName))
     {
         ++m_tabSeriaNumber;
-        workSpaceName=tr("Panel Page %1").arg(m_tabSeriaNumber);
+        workSpaceName=tr("Panel %1").arg(m_tabSeriaNumber);
     }
     if(workSpaceName==name)
     {
@@ -423,8 +428,8 @@ void PanelWindow::renameTab()
     do{
         isTheNameExist=false;
         name = AppInputDialog::getText(this,
-                                       tr("Rename Panel Page"),
-                                       tr("Please enter a new name of the Panel Page."),
+                                       tr("Rename Panel"),
+                                       tr("Please enter a new name of the Panel."),
                                        ui->tabWidget_main->tabText(m_tabPressedIndex),
                                        &ok);
         if(!ok||name==ui->tabWidget_main->tabText(m_tabPressedIndex))
