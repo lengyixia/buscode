@@ -108,8 +108,7 @@ private slots:
                    int port,
                    QString wizverson="");
     void manageDev(const ConnectKey& key,
-                   libusb_device *dev
-                   );
+                   libusb_device *dev);
 
     void sendUdpDetectCommand();
     void recvUdpDetectData();

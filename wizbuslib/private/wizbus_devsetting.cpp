@@ -859,3 +859,37 @@ int wbSetiEngineHighSpeedEnable(const wb_int8_t *devName, bool enable)
     int ret=CommInstance->setiEngineDeviceHighSpeedEnable(key,enable);
     return ret;
 }
+
+
+
+int wbSetEthDeviceWorkMode(const wb_int8_t *devName, char mode)
+{
+    std::string name(devName);
+    if(!CommInstance->checkDeviceConnect(name))
+        return NO_DEVICE_FOUND;
+    // 将解析后的IPv6地址放入到wbByteArray数组中
+    wbByteArray arr{0xaf, 0x80, 0xc4};
+    arr.emplace_back(mode);
+
+    int ret = sendSetCommandCheckResult(devName, arr);
+    return ret;
+}
+
+int wbGetEthDeviceWorkMode(const wb_int8_t *devName, char* mode)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+
+    wbByteArray arr{0xaf, 0x80, 0xc9};
+    wbByteArray response;
+    int ret = Usermanager->sendDevSettingCommandWaitAnswer(ports, arr, response, MAX_RESPONSE_TIME);
+    if(!ret){
+        if (response.size() < 4)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *mode=response.at(3);
+        return SUCCESS;
+
+    }
+    return ret;
+}

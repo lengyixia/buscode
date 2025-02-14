@@ -58,7 +58,6 @@ enum Connect_Type
     VIRTUAL_PIPE_END,
 #endif
     XILINX_ZYNQ_USB, // XILINX_ZYNQ 7000系列
-
     UNKNOWN=0xf
 };
 }

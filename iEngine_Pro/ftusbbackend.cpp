@@ -14,7 +14,8 @@
 #include <QElapsedTimer>
 #include <QMutex>
 #include <QDebug>
-#include "userclientmanager.h"
+#include <iEngineCommprotocol.h>
+#include <devclient.h>
 
 #define MAX_TXDATA_BULK_SIZE        1024
 
@@ -64,7 +65,6 @@ public:
 private:
     FTUSBBackendPrivate * const dptr;
     bool isRuning=false;
-
 };
 
 
@@ -75,7 +75,12 @@ void ReadNotifier::setEnabled(bool state)
     if(state)
        start();
     else
-       this->wait();
+    {
+        pthread_mutex_lock(&dptr->m_eh.eMutex);
+        pthread_cond_signal(&dptr->m_eh.eCondVar);
+        pthread_mutex_unlock(&dptr->m_eh.eMutex);
+        this->wait();
+    }
 }
 
 void ReadNotifier::run()
@@ -85,6 +90,8 @@ void ReadNotifier::run()
         pthread_mutex_lock(&dptr->m_eh.eMutex);
         pthread_cond_wait(&dptr->m_eh.eCondVar, &dptr->m_eh.eMutex);
         pthread_mutex_unlock(&dptr->m_eh.eMutex);
+        if(!isRuning)
+            return;
         dptr->startRead();
     }
 
@@ -189,13 +196,14 @@ int FTUSBBackendPrivate::open()
 #ifdef __WIN32__
     m_eh = CreateEvent(NULL, false, false,
                      reinterpret_cast<LPCWSTR>(q->getConnectKey().getConnectName().toLatin1().data()));
+    ftStatus = FT_SetEventNotification(m_ftHandle, eventMask, (PVOID)m_eh);
 #elif __linux__
     pthread_mutex_init(&m_eh.eMutex, NULL);
     pthread_cond_init(&m_eh.eCondVar, NULL);
-#endif
     ftStatus = FT_SetEventNotification(m_ftHandle, eventMask, (PVOID)&m_eh);
-    if (ftStatus == FT_OK) {
+#endif
 
+    if (ftStatus == FT_OK) {
     } else {
 #ifndef F_NO_DEBUG
         QLOG_ERROR() << "FT_SetEventNotification fail";
@@ -205,7 +213,6 @@ int FTUSBBackendPrivate::open()
     m_readNotifier = new ReadNotifier(this, q);
 #elif __linux__
     m_readNotifier = new ReadNotifier(this,q);
-    m_readNotifier->start();
 #endif
     return 0;
 }
@@ -236,6 +243,7 @@ void FTUSBBackendPrivate::startRead()
     if (rxBytes > 0) {
         ftStatus = FT_Read(m_ftHandle, rxBuffer.data()+RXBUFFERHEAD, rxBytes, &bytesReceived);
         if (ftStatus == FT_OK) {
+            // qDebug() << QObject::tr("FTUSB[%1] recv data:%2").arg(q->connectKey.getConnectName(),QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesReceived).toHex(' ')));
             QLOG_INFO() << QObject::tr("FTUSB[%1] recv data:%2").arg(q->connectKey.getConnectName(),QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesReceived).toHex(' ')));
             Q_ASSERT(bytesReceived < USB_CHUNK_LEN);
             int leftsize=lastLeft.size();
@@ -282,6 +290,7 @@ int FTUSBBackendPrivate::startWrite(const QByteArray& arr)
     ftStatus = FT_Write(m_ftHandle, txBa.data(), txBa.size(), &bytesWritten);
 
     if (ftStatus == FT_OK) {
+        // qDebug() << QObject::tr("FTUSB[%1] tx data:%2").arg(q->connectKey.getConnectName(),Utils::Base::formatByteArray(&txBa));
         QLOG_INFO() << QObject::tr("FTUSB[%1] tx data:%2").arg(q->connectKey.getConnectName(),Utils::Base::formatByteArray(&txBa));
         if (bytesWritten != static_cast<quint64>(txBa.size())) {
             QLOG_WARN() << "FT_Write error" << bytesWritten << txBa.size();
@@ -345,10 +354,11 @@ QStringList FTUSBBackend::getDeviceList(bool isNumberPrepend)
     FT_DEVICE_LIST_INFO_NODE *devInfo;
     DWORD numDevs;
     QStringList devNames;
-
+#ifndef __WIN32__
+    FT_SetVIDPID(ICITS_VENDOR_ID,ICITS_PRODUCT_ID);
+#endif
     // create the device information list
     FT_CreateDeviceInfoList(&numDevs);
-
     if (isNumberPrepend) {
         devNames.append(QString::number(numDevs));
     }
@@ -495,6 +505,7 @@ void FTUSBBackend::requestDeviceFirmWare()
     write(arr);
 
 }
+
 
 //FT设备USB层通信协议和WIZBUS4不一样
 void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t dtleng, QByteArray &left)

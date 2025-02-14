@@ -22,7 +22,9 @@ class CANConnManager;
 class StaServer;
 class AliasDialog;
 
-
+#ifdef __linux__
+struct udev;
+#endif
 
 namespace Ui {
 class MainWindow;
@@ -104,6 +106,10 @@ private:
     /// @date: 2024.06.26 change by mahg
     /// @brief:添加状态栏动态显示功能
     QTimer* statusDisTimer;
+
+#ifdef __linux__
+    struct udev* usbwatch=nullptr;
+#endif
 };
 
 #endif // MAINWINDOW_H

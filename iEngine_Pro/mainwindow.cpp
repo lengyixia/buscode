@@ -33,6 +33,10 @@ std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 // 和iengine共享内存通信的key
 std::string IENGINE_SHARED_MEMERY_NAME("iengine_pro_shm");
 #define IENGINE_SHARED_MEMERY_KEY 66
+
+//通过libudev来监控USB设备热插拔
+#include <libudev.h>
+#include <QSocketNotifier>
 #endif
 
 #include <QMessageBox>
@@ -186,6 +190,8 @@ MainWindow::~MainWindow()
     shmdt(pMemBuffer);
     //删除
     shmctl(hMap,IPC_RMID,NULL);
+    //udev
+    udev_unref(usbwatch);
 #endif
 }
 
@@ -347,7 +353,44 @@ void MainWindow::registerWinEvent()
 
     RegisterDeviceNotification((HANDLE)this->winId(), &NotifacationFiler, DEVICE_NOTIFY_WINDOW_HANDLE);
 #elif __linux__
+    //通过udev监控USB变化通知
+    usbwatch=udev_new();
+    udev_monitor* monitor=udev_monitor_new_from_netlink(usbwatch,"udev");
+    udev_monitor_filter_add_match_subsystem_devtype(monitor,"usb",0);
+    udev_monitor_enable_receiving(monitor);
+    QSocketNotifier* notifier=new QSocketNotifier(udev_monitor_get_fd(monitor),QSocketNotifier::Read,this);
+    connect(notifier,&QSocketNotifier::activated,this,[=](){
+        udev_device* dev=udev_monitor_receive_device(monitor);
+        if(dev){
+            QString path=udev_device_get_devnode(dev);
+            QString type=udev_device_get_devtype(dev);
+            QString vid=udev_device_get_sysattr_value(dev,"idVendor");
+            QString pid=udev_device_get_sysattr_value(dev, "idProduct");
+            const char* action=udev_device_get_action(dev);
+            udev_device_unref(dev);
 
+            qDebug()<<"dev Action:"<<QString(action)<<path<<type<<vid<<pid;
+            if(action&&std::string(action)=="remove"){
+                QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
+                QMetaObject::invokeMethod(m_connMgr,"detectFtlUsb");
+                return;
+            }
+            if(vid.isEmpty())
+                return;
+
+            uint16_t vendorId=vid.toUInt(nullptr,16);
+            uint16_t productid=pid.toUInt(nullptr,16);
+            if(g_isWizbus4_Usb(vendorId,productid))
+            {
+                QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
+                return ;
+            }
+            if (g_isVendorSupport(vendorId)) {  //FDTI 公司USB
+                QMetaObject::invokeMethod(m_connMgr,"detectFtlUsb");
+                return ;
+            }
+        }
+    });
 
 #endif
 }

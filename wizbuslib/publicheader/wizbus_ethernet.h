@@ -108,7 +108,31 @@ WB_SHARED_EXPORT int wbSetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t 
 WB_SHARED_EXPORT int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t *ipstr1,wb_uint16_t ip1Len,
                                                                       wb_int8_t* ipstr2,wb_uint16_t ip2Len);
 
-
+WB_SHARED_EXPORT int wbSetRoutingIpv4(const wb_int8_t *chnName,
+                                     const wb_int8_t* ip,
+                                     const wb_int8_t* mask
+                                     );
+WB_SHARED_EXPORT int wbGetRoutingIpv4(const wb_int8_t *chnName,
+                                      wb_int32_t* ip,
+                                      wb_int32_t* mask
+                                      );
+WB_SHARED_EXPORT int wbSetRoutingIpv6(const wb_int8_t *chnName,
+                                      const wb_int8_t* ip,
+                                            wb_int8_t maskLen
+                                      );
+WB_SHARED_EXPORT int wbGetRoutingIpv6(const wb_int8_t *chnName,
+                                      wb_int8_t* ip,
+                                      const wb_int16_t len,
+                                      wb_int8_t* maskLen
+                                      );
+WB_SHARED_EXPORT int wbSetMirrorOption(const wb_int8_t *chnName,
+                                             wb_int8_t txMirrorEnable,
+                                             wb_int8_t rxMirrorEnable
+                                      );
+WB_SHARED_EXPORT int wbGetMirrorOption(const wb_int8_t *chnName,
+                                             wb_int8_t* txMirrorEnable,
+                                             wb_int8_t* rxMirrorEnable
+                                       );
 #ifdef __cplusplus
 }//extern "C"
 #endif
