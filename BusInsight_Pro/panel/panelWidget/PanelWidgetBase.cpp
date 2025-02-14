@@ -122,7 +122,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     });
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Break up the layout"),[&]()
+        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Break up the GroupBox"),[&]()
         {
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -220,7 +220,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     connect(act, &QAction::triggered, [=](){
         p_BelongPanelView->addCopyControls(this);
     });
-    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Save To Custom"),[&]()
+    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Add To Components"),[&]()
     {
         QString name;
         bool isTheNameExist{false};
@@ -294,6 +294,10 @@ void PanelWidgetBase::copyControl(PanelWidgetBase *control)
 
 void PanelWidgetBase::extendPanelList(PanelWidgetBase *panel)
 {
+    if(this->m_PanelList.contains(panel))
+    {
+        return;
+    }
     this->m_PanelList.append(panel);
     this->m_PanelLoc.append(panel->pos() - this->pos());
 }
@@ -747,6 +751,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     if(this->getBelongingGb() != nullptr)
                     {
                         this->getBelongingGb()->deletePanelList(this);
+                        this->setBelongingGb(nullptr);
                     }
                     QRect mainRect = p_BelongPanelView->getControlWidgetRect(panel);
                     if(mainRect.contains(this->geometry()))
@@ -850,7 +855,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
     if(view!=nullptr)
     {
-        //移动在ControlGroupBox内的组件
+        //对齐在ControlGroupBox内的组件
         if(p_BelongingGb!=nullptr)
         {
             QList<PanelWidgetBase*> childComponentList;
@@ -866,10 +871,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     {
                         continue;
                     }
-                    auto x{module->geometry().bottomRight().x()};
-                    auto y{module->geometry().bottomRight().y()};
-                    int newX{this->geometry().bottomRight().x()};
-                    int newY{this->geometry().bottomRight().y()};
+                    auto x{module->pos().x()+module->width()};
+                    auto y{module->pos().y()+module->height()};
+                    int newX{this->pos().x()+this->width()};
+                    int newY{this->pos().y()+this->height()};
                     if(qAbs(x-newX)<5)
                     {
                         newX=x;
@@ -916,8 +921,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
                 }
             }
-
-            if(childComponentList.length()>1&&m_isMousePress)
+            else if(childComponentList.length()>1&&m_isMousePress)
             {
                 controlBox->clearAlignmentLine();
                 for(auto module:childComponentList)
@@ -1040,10 +1044,10 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             }
 
         }
-        else
+        else//对齐不在ControlGroupBox内的组件
         {
             auto allModules{view->getAllModule()};
-            if(allModules.length()>1&&(pressedRightBottom||pressedRight||pressedBottom))
+            if(allModules.length()>1&&(pressedRightBottom||pressedRight||pressedBottom))//拉伸
             {
                 view->clearAlignmentLine();
                 for(auto module:allModules)
@@ -1052,14 +1056,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                     {
                         continue;
                     }
-                    auto x{module->geometry().bottomRight().x()};
-                    auto y{module->geometry().bottomRight().y()};
-                    int newX{this->geometry().bottomRight().x()};
-                    int newY{this->geometry().bottomRight().y()};
+                    auto x{module->pos().x()+module->width()};
+                    auto y{module->pos().y()+module->height()};
+                    int newX{this->pos().x()+this->width()};
+                    int newY{this->pos().y()+this->height()};
                     if(qAbs(x-newX)<5)
                     {
                         newX=x;
-                        this->setGeometry(this->x(), this->y(), newX-this->x(), newY-this->y());
+                        this->setGeometry(this->x(), this->y(), newX-this->x(), this->height());
                         QList yValueList{module->geometry().topRight().y(),module->geometry().bottomRight().y(),this->geometry().topRight().y(),this->geometry().bottomRight().y()};
                         std::sort(yValueList.begin(),yValueList.end());
                         auto maxY{yValueList.back()};
@@ -1086,7 +1090,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                         auto maxX{xValueList.back()};
                         auto minX{xValueList.front()};
 
-                        this->setGeometry(this->x(), this->y(), newX-this->x(), newY-this->y());
+                        this->setGeometry(this->x(), this->y(), this->width(), newY-this->y());
                         if(x==newX)
                         {
                             int longesWidth=module->width()>this->width()?module->width():this->width();
@@ -1102,8 +1106,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
                 }
             }
-
-            if(allModules.length()>1&&m_isMousePress)
+            else if(allModules.length()>1&&m_isMousePress)//移动
             {
                 view->clearAlignmentLine();
                 for(auto module:allModules)

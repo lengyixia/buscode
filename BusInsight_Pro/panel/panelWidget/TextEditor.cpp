@@ -61,9 +61,9 @@ void TextEditor::loadCfg(const PAttriArray &attri)
     ui->textEdit->setText(attri->getAttriValue("content").toString());
     setWordWrap(attri->getAttriValue("displayMode").toBool());
     auto font=ui->textEdit->font();
-    font.setPointSize(attri->getAttriValue("textFontPointSize").toInt());
-    font.setBold(attri->getAttriValue("textFontBold").toBool());
-    font.setFamily(attri->getAttriValue("textFontFamily").toString());
+    font.setPointSize(attri->getAttriValue("contentFontPointSize").toInt());
+    font.setBold(attri->getAttriValue("contentFontBold").toBool());
+    font.setFamily(attri->getAttriValue("contentFontFamily").toString());
     ui->textEdit->setFont(font);
 }
 
@@ -72,9 +72,9 @@ void TextEditor::saveCfg(PAttriArray &attri)
     PanelWidgetBase::saveCfg(attri);
     attri->setAttribute("content",ui->textEdit->toPlainText());
     attri->setAttribute("displayMode",m_displayMode);
-    attri->setAttribute("textFontPointSize",ui->textEdit->font().pointSize());
-    attri->setAttribute("textFontBold",ui->textEdit->font().bold());
-    attri->setAttribute("textFontFamily",ui->textEdit->font().family());
+    attri->setAttribute("contentFontPointSize",ui->textEdit->font().pointSize());
+    attri->setAttribute("contentFontBold",ui->textEdit->font().bold());
+    attri->setAttribute("contentFontFamily",ui->textEdit->font().family());
 }
 
 void TextEditor::copyControl(PanelWidgetBase *control)
@@ -105,9 +105,10 @@ void TextEditor::saveCustomComponentPara(const QString &customComponentName)
     QSettings settings{fileName,QSettings::IniFormat};
     settings.beginGroup(customComponentName);
     settings.setValue("displayMode",m_displayMode);
-    settings.setValue("textFontPointSize",ui->textEdit->font().pointSize());
-    settings.setValue("textFontBold",ui->textEdit->font().bold());
-    settings.setValue("textFontFamily",ui->textEdit->font().family());
+    settings.setValue("contentFontPointSize",ui->textEdit->font().pointSize());
+    settings.setValue("contentFontBold",ui->textEdit->font().bold());
+    settings.setValue("contentFontFamily",ui->textEdit->font().family());
+    settings.setValue("content",ui->textEdit->toPlainText());
     settings.endGroup();
 }
 
@@ -124,9 +125,10 @@ void TextEditor::loadCustomComponentPara(const QString &customComponentName)
     //基本参数
     setWordWrap(settings.value("displayMode").toBool());
     auto font=ui->textEdit->font();
-    font.setPointSize(settings.value("textFontPointSize").toInt());
-    font.setBold(settings.value("textFontBold").toBool());
-    font.setFamily(settings.value("textFontFamily").toString());
+    font.setPointSize(settings.value("contentFontPointSize").toInt());
+    font.setBold(settings.value("contentFontBold").toBool());
+    font.setFamily(settings.value("contentFontFamily").toString());
+    ui->textEdit->setPlainText(settings.value("content").toString());
     ui->textEdit->setFont(font);
     settings.endGroup();
     PanelWidgetBase::loadCustomComponentPara(customComponentName);

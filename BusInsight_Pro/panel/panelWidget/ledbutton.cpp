@@ -22,8 +22,7 @@ LEDButton::LEDButton(QWidget *parent) :
     ui->verticalLayout->addWidget(m_label);
     ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
     m_label->setMaximumHeight(50);
-    QFont font("DengXian", 9);
-    m_label->setFont(font);
+    setTextFont(m_textFont);
     m_light->setRed();
 
     ++sm_widgetCount;
@@ -94,9 +93,7 @@ void LEDButton::setText(const QString &text)
 void LEDButton::setTextColor(const QColor &color)
 {
     PanelWidgetBase::setTextColor(color);
-    auto palette=m_label->palette();
-    palette.setColor(QPalette::WindowText,color);
-    m_label->setPalette(palette);
+    m_label->setStyleSheet(QString("color:%1;").arg(color2rgb(color)));
 
 }
 
@@ -215,20 +212,48 @@ void LEDButton::loadCustomComponentPara(const QString &customComponentName)
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
+void LEDButton::setItemColors(QString Colors)
+{
+    QStringList colorList=Colors.split(",");
+    int i=0;
+    for(auto& value: m_sig.m_valueList)
+    {
+        if(i>=colorList.size())
+        {
+            itemColors.append(qMakePair(value,Qt::red));
+            continue;
+        }
+        itemColors.append(qMakePair(value,colorList.at(i++)));
+    }
+}
+
+QString LEDButton::getItemColors()
+{
+    QStringList list;
+    for(auto& color:itemColors)
+    {
+        list.append(color.second.name());
+    }
+    QString colors=list.join(",");
+    return colors;
+}
+
 void LEDButton::copyControl(PanelWidgetBase *control)
 {
-    this->setEDColor(dynamic_cast<LEDButton*>(control)->getLedColor());
-    this->setBorderShape(dynamic_cast<LEDButton*>(control)->getBorderShape());
     this->setLightShape(dynamic_cast<LEDButton*>(control)->gettLightShape());
+    this->setBorderShape(dynamic_cast<LEDButton*>(control)->getBorderShape());
+    this->setEDColor(dynamic_cast<LEDButton*>(control)->getLedColor());
     this->m_sig = control->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty())
     {
-        this->updateAppearanceBySignal(this->m_sig);
+        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }
     this->setText(dynamic_cast<LEDButton*>(control)->getText());
     this->setTextColor(dynamic_cast<LEDButton*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<LEDButton*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<LEDButton*>(control)->getBackgroundColor());
+
+    this->setItemColors(dynamic_cast<LEDButton*>(control)->getItemColors());
     PanelWidgetBase::copyControl(control);
 }
 

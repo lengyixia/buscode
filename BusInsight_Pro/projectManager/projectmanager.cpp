@@ -1,6 +1,7 @@
 ﻿#include "projectmanager.h"
 #include <QDomDocument>
 #include <QtXml>
+#include<QMessageBox>
 
 const QString WizBusProjectRoot("WizbusProject");
 
@@ -16,9 +17,9 @@ PModule ProjectManager::creatModule(const QString &p, ModuleType t)
         hasChange=true;
         return m;
     }
-        catch(std::bad_alloc)
+    catch(std::bad_alloc)
     {
-    return nullptr;
+        return nullptr;
     }
 }
 
@@ -39,7 +40,7 @@ ModuleList ProjectManager::getAllModule() const
     ModuleList list;
     for(auto& pr:m_AllModule)
     {
-    list.append(pr.values());
+        list.append(pr.values());
     }
 
     return list;
@@ -63,14 +64,14 @@ QList<ModuleType> ProjectManager::getAllModuleType() const
 bool ProjectManager::getProjectChanged()
 {
     if(hasChange)
-    return true;
+        return true;
     for(auto& mdus:m_AllModule)
     {
-    for(auto& mdu:mdus)
-    {
-        if(mdu->getHasChaged())
-            return true;
-    }
+        for(auto& mdu:mdus)
+        {
+            if(mdu->getHasChaged())
+                return true;
+        }
     }
     return false;
 }
@@ -93,17 +94,21 @@ bool ProjectManager::loadConfigFromFile(const QString &path)
     }
     QString errorMsg;
     int errorLine, errorColumn;
+   // QMessageBox::information(nullptr,tr(""),file.readAll());
     if (!doc.setContent(&file, &errorMsg, &errorLine, &errorColumn))
     {
-        qDebug() << "Error parsing XML at line" << errorLine << "column" << errorColumn << ":" << errorMsg;
+
+        QString tmp;
+        tmp += "Error parsing XML at line" + QString::number(errorLine) + "column" + QString::number(errorColumn) + ":" + errorMsg;
+        QMessageBox::information(nullptr,tr(""),tmp);
         file.close();
         return false;
     }
     file.close();
     bool ret =readConfig(doc);
     if(ret){
-    hasChange=false;
-    emit projectReloaded();}
+        hasChange=false;
+        emit projectReloaded();}
     return ret;
 }
 
@@ -112,7 +117,7 @@ void ProjectManager::saveConfgiToFile(const QString &path)
     QString mpath;
     if(path.endsWith(".bip")||path.endsWith(".xml"))
     {
-       mpath=path;
+        mpath=path;
     }
     else
     {
@@ -137,9 +142,9 @@ void ProjectManager::saveConfgiToFile(const QString &path)
     foreach(auto& mp,m_AllModule)
     {
         foreach (auto& mdl, mp) {
-         QDomElement Module=doc.createElement("Module");
-         mdl->saveConfig(doc,Module);
-         Modules.appendChild(Module);
+            QDomElement Module=doc.createElement("Module");
+            mdl->saveConfig(doc,Module);
+            Modules.appendChild(Module);
         }
     }
 
@@ -167,16 +172,16 @@ bool ProjectManager::readConfig(const QDomDocument &dom)
     auto module=Modules.firstChildElement("Module");
     while(!module.isNull())
     {
-    auto moduleType=module.firstChildElement("moduletype").text().toInt();
-    auto moduleName=module.firstChildElement("modulename").text();
-    auto pmod=creatModule(moduleName,(ModuleType)moduleType);
-    if(!pmod)
-    {
-        qDebug()<<"no more memry";
-        return false;
-    }
-    pmod->loadConfig(module);
-    module=module.nextSiblingElement("Module");
+        auto moduleType=module.firstChildElement("moduletype").text().toInt();
+        auto moduleName=module.firstChildElement("modulename").text();
+        auto pmod=creatModule(moduleName,(ModuleType)moduleType);
+        if(!pmod)
+        {
+            qDebug()<<"no more memry";
+            return false;
+        }
+        pmod->loadConfig(module);
+        module=module.nextSiblingElement("Module");
     }
     return true;
 }

@@ -176,6 +176,8 @@ public:
     {
         return m_LEDColor;
     }
+    void setItemColors(QString Colors);
+    QString getItemColors();
     virtual void copyControl(PanelWidgetBase* control) override;
 
 public slots:

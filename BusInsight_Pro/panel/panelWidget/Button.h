@@ -31,7 +31,6 @@ public:
     {
         return m_releasedValue;
     }
-    QColor getBackgroundColor(){return m_buttonBackgroundColor;}
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     virtual void setRunningMode(bool mode) override;
