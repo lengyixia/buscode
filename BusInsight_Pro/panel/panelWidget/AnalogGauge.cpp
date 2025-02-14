@@ -164,6 +164,11 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
 
 void AnalogGauge::copyControl(PanelWidgetBase *control)
 {
+    this->m_sig = dynamic_cast<AnalogGauge*>(control)->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty())
+    {
+        this->updateAppearanceBySignal(this->m_sig);
+    }
     this->setLowerRange(dynamic_cast<AnalogGauge*>(control)->getLowerRange());
     this->setUpperRange(dynamic_cast<AnalogGauge*>(control)->getUpperRange());
     this->setScaleAngle(dynamic_cast<AnalogGauge*>(control)->getScaleAngle());
@@ -172,11 +177,6 @@ void AnalogGauge::copyControl(PanelWidgetBase *control)
     this->setTextColor(dynamic_cast<AnalogGauge*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<AnalogGauge*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<AnalogGauge*>(control)->getBackgroundColor());
-    this->m_sig = dynamic_cast<AnalogGauge*>(control)->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
-    {
-        this->updateAppearanceBySignal(this->m_sig);
-    }
     PanelWidgetBase::copyControl(control);
 }
 

@@ -63,8 +63,8 @@ void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)
 {
     this->m_BkgColor = bkgColor;
     update();
-    //ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
-                        //.arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
+//    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
+//                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
 }
 
 void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -103,19 +103,8 @@ void ControlGroupBox::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
     m_BkgColor.setRgb(attri->getAttriValue("InnerbkgColor").toInt());
-    ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
-                        .arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
-    QStringList childList = attri->getAttriValue("childList").toStringList();
-    auto ppanelList = this->p_BelongPanelView->getModuleList();
-    m_PanelList.clear();
-    for(auto panel : ppanelList)
-    {
-        int index = childList.indexOf(panel->getModuleName());
-        if(index != -1)
-        {
-            m_PanelList.append(panel);
-        }
-    }
+    m_ChildList = attri->getAttriValue("childList").toString().split(',');
+    update();
 }
 
 void ControlGroupBox::saveCfg(PAttriArray &attri)
@@ -127,7 +116,7 @@ void ControlGroupBox::saveCfg(PAttriArray &attri)
     {
         childList.append(static_cast<PanelWidgetBase*>(panel)->getModuleName());
     }
-    attri->setAttribute("childList",childList);
+    attri->setAttribute("childList",childList.join(','));
 }
 
 void ControlGroupBox::getPanelList(QList<PanelWidgetBase *>& list)
@@ -166,16 +155,15 @@ void ControlGroupBox::copyControl(PanelWidgetBase *control)
 
 void ControlGroupBox::initControlGroupBox()
 {
-    m_PanelLoc.clear();
-    p_BelongPanelView->getFollowersInsideGroupBox(this);
-    if(this->m_PanelList.size() == 0)
+    auto ppanelList = this->p_BelongPanelView->getModuleList();
+    m_PanelList.clear();
+    for(auto panel : ppanelList)
     {
-        return;
-    }
-    for(auto panel:this->m_PanelList)
-    {
-        dynamic_cast<PanelWidgetBase*>(panel)->setBelongingGb(this);
-        m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+        if(m_ChildList.contains(panel->getModuleName()))
+        {
+              m_PanelList.append(panel);
+              panel->setBelongingGb(this);
+        }
     }
 }
 

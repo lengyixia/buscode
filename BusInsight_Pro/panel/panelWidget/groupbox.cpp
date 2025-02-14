@@ -61,6 +61,10 @@ void GroupBox::addItem(PanelSignalForm *psf)
 
 void GroupBox::removeAllItems()
 {
+    if(!m_groupBox.isEmpty())
+    {
+        emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
+    }
     QLayoutItem* item;
     while ((item = scrollAreaLayout->takeAt(0)) != nullptr)
     {
@@ -111,6 +115,7 @@ void GroupBox::setTextColor(const QColor &color)
 
 void GroupBox::addItemToGroupBox()
 {
+    removeAllItems();
     if(!m_groupBox.isEmpty())
     {
         QString vname;

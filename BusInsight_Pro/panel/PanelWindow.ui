@@ -51,7 +51,7 @@
      <x>0</x>
      <y>0</y>
      <width>1032</width>
-     <height>22</height>
+     <height>23</height>
     </rect>
    </property>
   </widget>
@@ -149,17 +149,35 @@ QTreeWidget::item:hover {
        </column>
        <item>
         <property name="text">
-         <string>Input Signal</string>
+         <string>Input Components</string>
+        </property>
+        <property name="font">
+         <font>
+          <weight>75</weight>
+          <bold>true</bold>
+         </font>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Output Signal</string>
+         <string>Output Components</string>
+        </property>
+        <property name="font">
+         <font>
+          <weight>75</weight>
+          <bold>true</bold>
+         </font>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Custom</string>
+         <string>My Components List</string>
+        </property>
+        <property name="font">
+         <font>
+          <weight>75</weight>
+          <bold>true</bold>
+         </font>
         </property>
        </item>
       </widget>
