@@ -71,9 +71,6 @@ IEngineConnect::~IEngineConnect()
 #endif
 }
 
-bool isFileExists(const char* filePath) {
-    return (access(filePath, F_OK) == 0);
-}
 
 bool IEngineConnect::readPortFromShanm(uint16_t &port)
 {

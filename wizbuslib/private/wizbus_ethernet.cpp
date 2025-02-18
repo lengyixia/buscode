@@ -268,7 +268,7 @@ int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8
   return ret;
 }
 
-int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int8_t *speed, wb_int8_t *mode)
+int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int8_t *speed, wb_int8_t *mode, wb_int8_t *workMode)
 {
     std::string port(chnName);
     wbByteArray arr{0x3};
@@ -281,6 +281,7 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
         *selfNegotiating=response.at(0);
         *speed=response.at(1);
         *mode=response.at(2);
+        *workMode=response.at(2);
     }
     return ret;
 }
@@ -879,7 +880,7 @@ int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int32_t *ip1, wb_int32_t
     return ret;
 }
 
-int wbSetRoutingIpv4(const wb_int8_t *chnName, const wb_int8_t *ip, const wb_int8_t *mask)
+int wbSetRoutingIpv4(const wb_int8_t *chnName, const wb_int8_t *ip, const wb_int8_t *mask, wb_int16_t vlanid)
 {
     std::string name(chnName);
     wbByteArray arr{0x0C};
@@ -898,11 +899,14 @@ int wbSetRoutingIpv4(const wb_int8_t *chnName, const wb_int8_t *ip, const wb_int
     arr.emplace_back(maskArray[1]);
     arr.emplace_back(maskArray[2]);
     arr.emplace_back(maskArray[3]);
+    wb_uint16_t sc;
+    sc=changeEndian(vlanid);
+    arr.insert(arr.end(),(char*)(&sc),(char*)(&sc)+2);
     int ret= sendEthSetCommandCheckOk(name,arr,false);
     return ret;
 }
 
-int wbGetRoutingIpv4(const wb_int8_t *chnName, wb_int32_t *ip, wb_int32_t *mask)
+int wbGetRoutingIpv4(const wb_int8_t *chnName, wb_int32_t *ip, wb_int32_t *mask, wb_int16_t *vlanid)
 {
     std::string ports(chnName);
     wbByteArray arr{0x0c};
@@ -918,6 +922,8 @@ int wbGetRoutingIpv4(const wb_int8_t *chnName, wb_int32_t *ip, wb_int32_t *mask)
         *ip = ntohl(raw_ip);  // 使用 ntohl 来转换字节序
         wb_int32_t raw_mask=*(wb_int32_t*)(response.data()+4);
         *mask = ntohl(raw_mask);  // 使用 ntohl 来转换字节序
+        *vlanid=*(wb_uint16_t*)(response.data()+8);
+        *vlanid=changeEndian(*vlanid);
     }
     return ret;
 }
@@ -981,7 +987,7 @@ int wbSetMirrorOption(const wb_int8_t *chnName, wb_int8_t txMirrorEnable, wb_int
 int wbGetMirrorOption(const wb_int8_t *chnName, wb_int8_t *txMirrorEnable, wb_int8_t *rxMirrorEnable)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x0e};
+    wbByteArray arr{0x0d};
     wbByteArray response;
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
