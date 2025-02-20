@@ -905,14 +905,17 @@ void* UserManager::getDatabaseFuncAddr(const char *name)
         std::wstring LibPath=wizbusLibDllPath+L"\\wizbus_database_manager.dll";
         std::wcout<<"dll path:"<<LibPath<<std::endl;
 #elif __linux__
-        std::string LibPath=wizbusLibDllPath+"/wizbus_database_manager.so";
-        std::cout<<"dll path:"<<LibPath<<std::endl;
+        std::string LibPath=wizbusLibDllPath+"/libwizbus_database_manager.so";
+        std::cout<<"so path:"<<LibPath<<std::endl;
 #endif
 
         WizbusDbMngHandle=gdl_Open(LibPath);
         if(!WizbusDbMngHandle)
         {
-            return nullptr;
+#ifdef __linux__
+           std::cout<<"load dl error:"<<dlerror()<<std::endl;
+#endif
+           return nullptr;
         }
 
         return gdl_GetProc(WizbusDbMngHandle,name);
@@ -939,7 +942,7 @@ MODULE_HANDLE UserManager::getBinLogHandle()
         std::wstring binLogFilepath=wizbusLibDllPath+L"\\binlog.dll";
         std::wcout<<"dll path:"<<binLogFilepath<<std::endl;
 #elif __linux__
-        std::string binLogFilepath=wizbusLibDllPath+"/binlog.so";
+        std::string binLogFilepath=wizbusLibDllPath+"/libbinlog.so";
         std::cout<<"dll path:"<<binLogFilepath<<std::endl;
 #endif
 

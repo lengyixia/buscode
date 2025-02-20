@@ -71,9 +71,6 @@ IEngineConnect::~IEngineConnect()
 #endif
 }
 
-bool isFileExists(const char* filePath) {
-    return (access(filePath, F_OK) == 0);
-}
 
 bool IEngineConnect::readPortFromShanm(uint16_t &port)
 {
@@ -101,7 +98,7 @@ bool IEngineConnect::readPortFromShanm(uint16_t &port)
       return false;
 #elif defined(__linux__)
     //使用共享内存读取
-    int shmid=shm_open(IENGINE_SHARED_MEMERY_NAME.c_str(),O_RDONLY,0666);
+    int shmid=shm_open(IENGINE_SHARED_MEMERY_NAME.c_str(),O_RDONLY,0444);
     if(shmid<0)
         return false;
     char* shm_ptr=(char*)mmap(NULL,sizeof(IENGINE_SHARE_MEM),PROT_READ,MAP_SHARED,shmid,0);
@@ -195,7 +192,9 @@ void IEngineConnect::readTask()
         }
         FD_ZERO(&fdread);
         FD_SET(m_socket, &fdread);
-        ret = select(0, &fdread, nullptr, nullptr, &tv);
+        /// @date: 2025.02.14 change by mahg
+        /// @brief:linux下必须为监控的最大fd+1
+        ret = select(m_socket+1, &fdread, nullptr, nullptr, &tv);
         if (ret > 0) {
                 if (FD_ISSET(m_socket, &fdread)) {
                     len = recv(m_socket, (char*)rxVector.data()+RXHEADERSIZE,RXBODYSIZE , 0);

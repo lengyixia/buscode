@@ -24,7 +24,7 @@
      </rect>
     </property>
     <property name="currentIndex">
-     <number>4</number>
+     <number>1</number>
     </property>
     <widget class="QWidget" name="tab">
      <attribute name="title">
@@ -1766,6 +1766,19 @@ wait resp</string>
       </property>
       <property name="text">
        <string>Load dbc</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="loaddbcret">
+      <property name="geometry">
+       <rect>
+        <x>1100</x>
+        <y>160</y>
+        <width>121</width>
+        <height>61</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string/>
       </property>
      </widget>
     </widget>
@@ -4110,7 +4123,7 @@ dolin nad</string>
      <x>0</x>
      <y>0</y>
      <width>1338</width>
-     <height>21</height>
+     <height>27</height>
     </rect>
    </property>
   </widget>

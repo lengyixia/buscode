@@ -67,7 +67,7 @@ win32{
 }
 
 unix{
-    LIBS += -lrt
+    LIBS += -lrt -ldl
 }
 
 contains(QT_ARCH, i386){

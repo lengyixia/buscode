@@ -334,7 +334,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
         break;
 
     case QMessageBox::Cancel:
-        event->ignore();
+        event->accept();
         break;
 
     default:
@@ -433,7 +433,7 @@ void MainWindow::creatMMapWritePort(int port)
 #elif __linux__
     //使用共享内存读取
     //权限要用8进制
-    hMap=shm_open(IENGINE_SHARED_MEMERY_NAME.c_str(),O_CREAT|O_WRONLY,0666);
+    hMap=shm_open(IENGINE_SHARED_MEMERY_NAME.c_str(),O_CREAT|O_RDWR,0444);
     if(hMap<0)
     {
         QLOG_ERROR()<<QString("open shm fail");

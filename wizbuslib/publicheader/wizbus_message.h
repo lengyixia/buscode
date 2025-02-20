@@ -137,7 +137,7 @@ struct RxDataMessage{
     OPTION option;
     //****************
     //是否是接收到的消息
-    wb_uint8_t isTx; //bit7:1:发送的消息，0：接收的消息
+    wb_uint8_t isTx; //bit6:1:发送的消息，0：接收的消息
     wb_int8_t chnName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
     wb_int8_t frameName[120];  //消息名称
     PROTOCOL protocol;    //这条消息的协议

@@ -2062,6 +2062,7 @@ void MainWindow::on_pushButton_134_clicked()
         return;
     int ret=wbLoadDbcFile(ui->comboBox_2->currentText().toLatin1().data(),path.toLatin1().data());
     qDebug()<<"ret:"<<ret;
+    ui->loaddbcret->setText(QString::number(ret));
 }
 
 

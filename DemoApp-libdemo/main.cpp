@@ -11,7 +11,7 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
     char dllpath[512];
     getDllPath(dllpath,512);
-    QString path=QString(dllpath)+QString("\\iEngine_Pro.exe");
+    QString path=QString(dllpath)+QString("/iEngine_Pro");
     qDebug()<<"path:"<<path;
     qDebug()<<"ret:"<<wbLibInitAndStartIengine(path.toLatin1().data(),false);
     MainWindow w;   

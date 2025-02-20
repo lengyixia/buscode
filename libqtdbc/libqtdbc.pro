@@ -3,6 +3,7 @@ TEMPLATE = lib
 QT += xml
 
 CONFIG += libqtdbc-buildlib
+CONFIG += c++17
 
 include(source.pri)
 
