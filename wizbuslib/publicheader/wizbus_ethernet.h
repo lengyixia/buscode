@@ -31,7 +31,7 @@ WB_SHARED_EXPORT int wbGetEthChnLanMacAddr(const wb_int8_t *chnName,char* mac,wb
 //                                     wb_int8_t speed,wb_int8_t mode
 //                                     );
 WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName,wb_int8_t* selfNegotiating,
-                                     wb_int8_t* speed,wb_int8_t* mode
+                                     wb_int8_t* speed,wb_int8_t* mode,wb_int8_t* workMode
                                      );
 
 /**
@@ -110,11 +110,13 @@ WB_SHARED_EXPORT int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t 
 
 WB_SHARED_EXPORT int wbSetRoutingIpv4(const wb_int8_t *chnName,
                                      const wb_int8_t* ip,
-                                     const wb_int8_t* mask
+                                     const wb_int8_t* mask,
+                                      wb_int16_t vlanid
                                      );
 WB_SHARED_EXPORT int wbGetRoutingIpv4(const wb_int8_t *chnName,
                                       wb_int32_t* ip,
-                                      wb_int32_t* mask
+                                      wb_int32_t* mask,
+                                      wb_int16_t* vlanid
                                       );
 WB_SHARED_EXPORT int wbSetRoutingIpv6(const wb_int8_t *chnName,
                                       const wb_int8_t* ip,

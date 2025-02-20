@@ -169,10 +169,10 @@ class RxDataMessage(Structure):
         ("m_errCode", tagErrorCode),
         ("m_timestamp", TIMESTAMP),
         ("option", OPTION),
-        ("isTx", c_uint8), # bit7:1:发送的消息，0：接收的消息
+        ("isTx", c_uint8), 
         ("chnname", c_int8 * 20), # 接收到这条消息的端口名
         ("frameName", c_int8 * 120),
-        ("pototcol", c_uint8)
+        ("protocol", c_uint8)
     ]
 
 

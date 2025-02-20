@@ -6,6 +6,7 @@ sys.path.append(parent_dir)
 
 from WizbusCAN import *
 from WizbusGlobal import *
+import datetime
 # from WizbusMessage import *
 import binascii
 import ctypes
@@ -154,20 +155,40 @@ ret = can1.getCanSignalPhyValue('Audio_Source_Status', 'ASSAudSrcChType', phyVal
 print('getCanSignalPhyValue', ret)
 print('phyValue', phyValue1.value)
 
-# def rxmessage(para):
-#     print('rxmessage')
-#     obj = para.__getitem__(0)
-#     rec_data = obj.data
-#     phyValue2 = c_double(0)
-#     ret = can2.getCanSignalPhyValueFromRaw('Audio_Source_Status', 'ASSAudSrcChType', bytes(rec_data), phyValue2)
-#     print('getCanSignalPhyValueFromRaw', ret)
-#     print('phyValue2', phyValue2.value)
-#     print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
+# ("messageID", RxMessageID),
+#         ("dataLeng", c_uint16),
+#         ("data", c_uint8 * 256),
+#         ("m_errCode", tagErrorCode),
+#         ("m_timestamp", TIMESTAMP),
+#         ("option", OPTION),
+#         ("isTx", c_uint8), # bit7:1:发送的消息，0：接收的消息
+#         ("chnname", c_int8 * 20), # 接收到这条消息的端口名
+#         ("frameName", c_int8 * 120),
+#         ("pototcol", c_uint8)
+def rxmessage(para):
+    messageStruct = para.__getitem__(0)
+    dataLen = messageStruct.dataLeng
+    recData = messageStruct.data
+    errCode = messageStruct.m_errCode
+    timest =  messageStruct.m_timestamp
+    base_time = datetime.datetime(1970, 1, 1)
+    total_microseconds = timest.TSP.time_t * 1000000 + timest.TSP.millisecond * 1000 + timest.TSP.microsecond
+    time_delta = datetime.timedelta(hours=8, microseconds=total_microseconds)
+    final_time = base_time + time_delta
+    option =  messageStruct.option.CanOption
+    isCanfd = 1 if (option.isCanFd & (1 << 7)) else 0
+    isBrs = 1 if (option.isCanFd & (1 << 6)) else 0
+    frameType = option.frameType
+    isTx = 1 if (messageStruct.isTx) else 0
+    chnname =  messageStruct.chnname
+    frameName =  messageStruct.frameName
+    protocol =  messageStruct.protocol
+    print(f"Recieve CanCallBack data: \n Len: {dataLen} Data: {bytes(recData)[:dataLen]} errCode: {errCode.errCode} moduleName:{errCode.moduleName} time: {final_time} isCanfd: {isCanfd} isBrs: {isBrs} frameType: {frameType} isTx: {isTx} chnname: {bytes(chnname).decode('utf-8')} frameName: {bytes(frameName).decode('utf-8')} protocol: {protocol}")
 
-# Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
-# callback_rx = Rxmes(rxmessage)
+Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
+callback_rx = Rxmes(rxmessage)
 
-# print(can2.setMsgRecvCallBack(callback_rx))
+print(can2.setMsgRecvCallBack(callback_rx))
 
 ret = can1.sendCanFrame('Audio_Source_Status', 0x80)
 print('sendCanFrame', ret)
@@ -202,6 +223,7 @@ ret = can1.getCanSignalPhyValueFromRaw('Audio_Source_Status', 'ASSAudSrcChType',
 print('pohyValue', phyValue)
 ret = can1.setCanSignalRawValueToFrameRaw(rawData, 'Audio_Source_Status', 'ASSAudSrcChType', 1)
 can1.sendCanMsg(0x1c, bytes(rawData), 0)
+time.sleep(20)
 ret = can1.unloadDbcFile()
 print('unloadDbcFile', ret)
 ret = can2.unloadDbcFile()

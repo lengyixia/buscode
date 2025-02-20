@@ -2,7 +2,7 @@
 install_dir =
 out_dir =
 
-greaterThan(QT_MAJOR_VERSION,5):QT += core5compat
+#greaterThan(QT_MAJOR_VERSION,5):QT += core5compat
 msvc*: {
     QMAKE_CFLAGS *= /utf-8
     QMAKE_CXXFLAGS *= /utf-8
