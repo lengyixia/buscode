@@ -3061,15 +3061,15 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         QByteArray iparr;
         iparr.resize(4);
         memcpy(iparr.data(),&ip,4);
-        ui->le_DUT_IP1->setText(QString::number((wb_uint8_t)iparr[3]));
-        ui->le_DUT_IP2->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->le_DUT_IP3->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->le_DUT_IP4->setText(QString::number((wb_uint8_t)iparr[0]));
+        ui->le_DUT_IP1->setText(QString::number((wb_uint8_t)iparr[0]));
+        ui->le_DUT_IP2->setText(QString::number((wb_uint8_t)iparr[1]));
+        ui->le_DUT_IP3->setText(QString::number((wb_uint8_t)iparr[2]));
+        ui->le_DUT_IP4->setText(QString::number((wb_uint8_t)iparr[3]));
         memcpy(iparr.data(),&mask,4);
-        ui->le_DUT_MASK1->setText(QString::number((wb_uint8_t)iparr[3]));
-        ui->le_DUT_MASK2->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->le_DUT_MASK3->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->le_DUT_MASK4->setText(QString::number((wb_uint8_t)iparr[0]));
+        ui->le_DUT_MASK1->setText(QString::number((wb_uint8_t)iparr[0]));
+        ui->le_DUT_MASK2->setText(QString::number((wb_uint8_t)iparr[1]));
+        ui->le_DUT_MASK3->setText(QString::number((wb_uint8_t)iparr[2]));
+        ui->le_DUT_MASK4->setText(QString::number((wb_uint8_t)iparr[3]));
         ui->spinBox_18->setValue(vlanid);
 
         // 获取Vlan ID

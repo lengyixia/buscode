@@ -915,13 +915,11 @@ int wbGetRoutingIpv4(const wb_int8_t *chnName, wb_int32_t *ip, wb_int32_t *mask,
     int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<21)
+        if(response.size()<23)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
-        wb_int32_t raw_ip=*(wb_int32_t*)response.data();
-        *ip = ntohl(raw_ip);  // 使用 ntohl 来转换字节序
-        wb_int32_t raw_mask=*(wb_int32_t*)(response.data()+4);
-        *mask = ntohl(raw_mask);  // 使用 ntohl 来转换字节序
+        *ip=*(wb_int32_t*)response.data();
+        *mask=*(wb_int32_t*)(response.data()+4);
         *vlanid=*(wb_uint16_t*)(response.data()+8);
         *vlanid=changeEndian(*vlanid);
     }
