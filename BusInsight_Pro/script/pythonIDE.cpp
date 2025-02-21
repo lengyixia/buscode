@@ -604,6 +604,8 @@ int pythonIDE::saveFile(int tabIndex)
         if(!saveFileAs())
             return 2;
     }
+    else
+    {
 
     QFile file(filePath);
     if (!file.open(QFile::WriteOnly)) {
@@ -619,13 +621,15 @@ int pythonIDE::saveFile(int tabIndex)
     /// @brief:使用保存时的文件名来给tab重新命名
     QStringList list = filePath.split("/");
     ui->twCodeWindow->setTabText(tabIndex, list.at(list.size() - 1));
-
-    if (filePath.isEmpty()) {
-        ui->twCodeWindow->setCurrentIndex(tabIndex);
-        filePath =  QFileDialog::getSaveFileName(this, "Save file", QDir::currentPath(), tr("File(*.sapy)"));
-        codeEdit->setFilePath(filePath);
     }
 
+    /// @date: 2025.02.21 change by mahg
+    /// @brief:此段代码不知道目的
+    // if (filePath.isEmpty()) {
+    //     ui->twCodeWindow->setCurrentIndex(tabIndex);
+    //     filePath =  QFileDialog::getSaveFileName(this, "Save file", QDir::currentPath(), tr("File(*.sapy)"));
+    //     codeEdit->setFilePath(filePath);
+    //     }
     return 0;
 }
 
