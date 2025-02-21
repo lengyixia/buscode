@@ -143,6 +143,7 @@ public:
         QStringList m_scriptPathList;
 
         bool isLogging = false;
+        bool m_isInstalled = false;
         QString logFileName;
         MsgFilter msgFilter;
         QString m_currentModuleName;
@@ -161,6 +162,7 @@ public:
     void deleteModule(QString moduleName);
     PyContainer *container() const;
     QString curChannel = "CAN-1";
+    const QHash<QString, ModuleInfo>& getModuleInfoHash() const;
 
 public slots:
     void log(const QString &msg);
@@ -290,7 +292,7 @@ public:
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
-    QHash<QString, ModuleInfo> m_modulesInfo;
+    QHash<QString, ModuleInfo> m_modulesInfo ;
     PyContainer *m_container=nullptr;
     QString m_currentModuleName = "";
     QHash<eventType, std::function<void(int, const QString &, const QString &)>> m_registerFucMap;

@@ -589,6 +589,33 @@ void pythonIDE::updateApisDatabase(QsciAPIs *apis)
     apis->prepare();
 }
 
+void pythonIDE::closeAllFiles()
+{
+    for(int index{ui->twCodeWindow->count()-1};index>=0;--index)
+    {
+        closeOneTabWidget(index);
+    }
+}
+
+void pythonIDE::openFiles(const QStringList &filePathList)
+{
+    for(auto const filePath:filePathList)
+    {
+       openFile(filePath);
+    }
+}
+
+void pythonIDE::openFile(const QString &filePath)
+{
+    if (filePath.isEmpty())
+        return;
+    setText(filePath);
+    QFileInfo fileInfo(filePath);
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    if (pyPath.isEmpty())
+        return;
+}
+
 int pythonIDE::saveFile(int tabIndex)
 {
     QString tabName = ui->twCodeWindow->tabText(ui->twCodeWindow->currentIndex());
@@ -763,14 +790,14 @@ void pythonIDE::on_openFile_clicked()
     AppConfig &appconfig = AppSingleton<AppConfig>::instance();
     QString filePath = QFileDialog::getOpenFileName(this, "Open file", appconfig.m_pythonFilePath, tr("File(*.sapy)"));
     if (filePath.isEmpty())
+    {
         return;
-    appconfig.m_pythonFilePath = filePath;
-    //   qInfo()<<filePath;
-    setText(filePath);
-    QFileInfo fileInfo(filePath);
-    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
-    if (pyPath.isEmpty())
-        return;
+    }
+    else
+    {
+        appconfig.m_pythonFilePath = filePath;
+    }
+    openFile(filePath);
 }
 
 void pythonIDE::on_saveFile_clicked()
@@ -797,5 +824,28 @@ void pythonIDE::on_testRun_clicked()
         ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
         testStopSapy();
+    }
+}
+
+void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
+{
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    closeAllFiles();
+    auto moduleInfo{bsCore.getModuleInfoHash().value(arg1)};
+    if(moduleInfo.m_isInstalled)
+    {
+        runState=true;
+        ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
+        ui->testRun->setToolTip(tr("Stop"));
+    }
+    else
+    {
+        runState=false;
+        ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
+        ui->testRun->setToolTip(tr("Run"));
+    }
+    for(auto const &filePath:moduleInfo.m_scriptPathList)
+    {
+        openFile(filePath);
     }
 }

@@ -41,31 +41,21 @@ public slots:
 
 private slots:
     void closeOneTabWidget(int index);
-//    void deleteItem(int index);
     void notifyErrorLine(const QString& error);
     void updateLineNumberWidth();
     void textModified(/*bool isModified*/);
     void handleCursorChanged(int line, int index);
-
     void openDemos();
     void changeActionStatus(int action);
-
-   // void on_actionTest_Run_All_Files_triggered();
-
     void on_pushButton_clicked();
-
     void keyPressEvent(QKeyEvent *event)override;
     bool eventFilter(QObject *watched, QEvent *event);
-
     void on_newFile_clicked();
-
     void on_openFile_clicked();
-
     void on_saveFile_clicked();
-
     void on_saveAs_clicked();
-
     void on_testRun_clicked();
+    void on_chanelList_currentIndexChanged(const QString &arg1);
 
 protected:
 
@@ -74,7 +64,6 @@ private:
     QString removeTempPy(const QString &fileName);
     bool loadPythonFile(const QString &filePath, QsciAPIs *apis);
     void loadCompleteFile(QString filePath);
-//    void completeDatabase(QString wordUnderCursor);
     bool isNodeName(QString name, Vector::DBC::Node &node);
     bool isMsgName(QString name, Vector::DBC::Node &node, Vector::DBC::Message &message);
     void testRunSapy();
@@ -83,10 +72,12 @@ private:
     bool saveFileAs();
     void updateTabDatabase(int index);
     void updateApisDatabase(QsciAPIs *apis);
+    void closeAllFiles();
+    void openFiles(const QStringList &filePathList);
+    void openFile(const QString& filePath);
     int CANNums;
     int LINNums;
     int FRNums;
-    bool m_isRunningMode{false};
 
 private:
     Ui::pythonIDE *ui;

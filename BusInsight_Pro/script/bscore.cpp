@@ -350,14 +350,18 @@ void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 void BsCore::addNodeFiles(const QStringList &filePathList, QString nodeName)
 {
     m_currentModuleName = nodeName;
-    if (m_modulesInfo.contains(nodeName))
+//    if (m_modulesInfo.contains(nodeName))
+//    {
+//        m_container->deleteModule(nodeName);
+//        deleteModule(nodeName);
+//    }
+    if (!m_modulesInfo.contains(nodeName))
     {
-        m_container->deleteModule(nodeName);
-        deleteModule(nodeName);
+        m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
+        m_modulesInfo[nodeName].parent = nodeName;
     }
-    m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
-    m_modulesInfo[nodeName].parent = nodeName;
     m_modulesInfo[nodeName].m_scriptPathList = filePathList;
+    m_modulesInfo[nodeName].m_isInstalled=true;
     for(auto const filePath:filePathList)
     {
         m_container->evalFileByModuleName(filePath, nodeName);
@@ -369,6 +373,7 @@ void BsCore::deleTest(QString nodeName)
     //stopAllTimer
     if (!m_modulesInfo.contains(nodeName))
         return ;
+    m_modulesInfo[nodeName].m_isInstalled=false;
     for(auto it : m_modulesInfo[nodeName].timerMap)
     {
         it->blockSignals(true);
@@ -386,8 +391,8 @@ void BsCore::deleTest(QString nodeName)
         }
     }
 
-    m_container->deleteModule(nodeName);
-    deleteModule(nodeName);
+   // m_container->deleteModule(nodeName);
+    //deleteModule(nodeName);
 }
 
 int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
@@ -496,6 +501,11 @@ bool BsCore::isArrayDifferent(QByteArray newArray, QByteArray oldArray)
 PyContainer *BsCore::container() const
 {
     return m_container;
+}
+
+const QHash<QString, BsCore::ModuleInfo> &BsCore::getModuleInfoHash() const
+{
+    return  m_modulesInfo;
 }
 
 void BsCore::transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara)
