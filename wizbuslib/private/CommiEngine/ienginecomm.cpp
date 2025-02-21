@@ -14,13 +14,12 @@ std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 #elif defined(__linux__)
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/ipc.h>
-#include <sys/shm.h>
+#include <sys/fcntl.h>
+#include <sys/mman.h>
 #include <sys/types.h>
 #include <unistd.h>
 // 和iengine共享内存通信的key
-std::string IENGINE_SHARED_MEMERY_NAME("iengine_pro_shm");
-#define IENGINE_SHARED_MEMERY_KEY 66
+std::string IENGINE_SHARED_MEMERY_NAME("/iengine_pro_shm");
 #define SOCKET_ERROR -1
 typedef struct sockaddr_in SOCKADDR_IN;
 typedef struct sockaddr SOCKADDR;
@@ -72,6 +71,7 @@ IEngineConnect::~IEngineConnect()
 #endif
 }
 
+
 bool IEngineConnect::readPortFromShanm(uint16_t &port)
 {
     #if defined(__WIN32__)
@@ -98,29 +98,28 @@ bool IEngineConnect::readPortFromShanm(uint16_t &port)
       return false;
 #elif defined(__linux__)
     //使用共享内存读取
-    key_t key=ftok(IENGINE_SHARED_MEMERY_NAME.c_str(),IENGINE_SHARED_MEMERY_KEY);
-    if(key<0)
-        return false;
-    int shmid=shmget(key,sizeof(IENGINE_SHARE_MEM),0x444);
+    int shmid=shm_open(IENGINE_SHARED_MEMERY_NAME.c_str(),O_RDONLY,0444);
     if(shmid<0)
         return false;
-    const char* shm_ptr=(char*)shmat(shmid,NULL,SHM_RDONLY);
-    if (shm_ptr == (void *)-1)
+    char* shm_ptr=(char*)mmap(NULL,sizeof(IENGINE_SHARE_MEM),PROT_READ,MAP_SHARED,shmid,0);
+    if (shm_ptr == MAP_FAILED)
     {
+        ::close(shmid);
         return false;
     }
     IENGINE_SHARE_MEM *mem=(IENGINE_SHARE_MEM*)shm_ptr;
     if(mem->isValid)
     {
         port=mem->port;
-        shmdt(shm_ptr);
-        shmctl(shmid,IPC_RMID,NULL);
+        munmap(shm_ptr, sizeof(IENGINE_SHARE_MEM));
+        ::close(shmid);
         return true;
     }
     //释放
-    shmdt(shm_ptr);
-    //删除
-    shmctl(shmid,IPC_RMID,NULL);
+    munmap(shm_ptr, sizeof(IENGINE_SHARE_MEM));
+    ::close(shmid);
+    // //删除
+    // shmctl(shmid,IPC_RMID,NULL);
     return false;
 #endif
 }
@@ -193,7 +192,9 @@ void IEngineConnect::readTask()
         }
         FD_ZERO(&fdread);
         FD_SET(m_socket, &fdread);
-        ret = select(0, &fdread, nullptr, nullptr, &tv);
+        /// @date: 2025.02.14 change by mahg
+        /// @brief:linux下必须为监控的最大fd+1
+        ret = select(m_socket+1, &fdread, nullptr, nullptr, &tv);
         if (ret > 0) {
                 if (FD_ISSET(m_socket, &fdread)) {
                     len = recv(m_socket, (char*)rxVector.data()+RXHEADERSIZE,RXBODYSIZE , 0);

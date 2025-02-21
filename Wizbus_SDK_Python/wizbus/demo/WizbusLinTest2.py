@@ -1,5 +1,6 @@
 import sys
 import os
+import datetime
 current_dir = os.path.dirname(os.path.abspath(__file__))
 parent_dir = os.path.dirname(current_dir)
 sys.path.append(parent_dir)
@@ -124,20 +125,33 @@ print(f"Recieve lin data:id:{hex(id.value)},flag:{flag.value},time:{timeStamp.al
 phyValue = c_double(0)
 ret = chanelLin2.changeLinSignalPhyValue('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', 2.0)
 ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(data), phyValue)
-print('111111getLinSignalPhyValueFromRaw', ret)
+print('getLinSignalPhyValueFromRaw', ret)
 print("phyValue.value", phyValue.value)
 print('rawValue', data)
 def rxmessage(para):
-    print('rxmessage')
-    obj = para.__getitem__(0)
-    print('bytes(obj.data)', bytes(obj.data)[:obj.dataLeng])
-    rec_data = obj.data
+    messageStruct = para.__getitem__(0)
+    messageID = messageStruct.messageID
+    Id = messageID.linid.linid
+    dataLen = messageStruct.dataLeng
+    recData = messageStruct.data
+    errCode = messageStruct.m_errCode
+    timest =  messageStruct.m_timestamp
+    base_time = datetime.datetime(1970, 1, 1)
+    total_microseconds = timest.TSP.time_t * 1000000 + timest.TSP.millisecond * 1000 + timest.TSP.microsecond
+    time_delta = datetime.timedelta(hours=8, microseconds=total_microseconds)
+    final_time = base_time + time_delta
+    option =  messageStruct.option.LinOption
+    needAddChecksum = 1 if (option.needAddChecksum) else 0
+    isTx = 1 if (messageStruct.isTx) else 0
+    chnname =  messageStruct.chnname
+    frameName =  messageStruct.frameName
+    protocol =  messageStruct.protocol
     phyValue2 = c_double(0)
-    ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(rec_data), phyValue2)
+    ret = chanelLin2.getLinSignalPhyValueFromRaw('CdsmIhu_Lin2Fr01_IHU_LIN2', 'SldgCSDPosn_IHU_LIN2', bytes(recData), phyValue2)
     print('getLinSignalPhyValueFromRaw', ret)
     print('phyValue2', phyValue2.value)
-
-    print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
+    print(f"Recieve LinCallBack data: \n Id:{hex(Id)} Len: {dataLen} Data: {bytes(recData)[:dataLen]} errCode: {errCode.errCode} moduleName:{errCode.moduleName} time: {final_time} isTx: {isTx} needAddChecksum: {needAddChecksum} chnname: {bytes(chnname).decode('utf-8')} frameName: {bytes(frameName).decode('utf-8')} protocol: {protocol}")
+    # print("obj.frameName", bytes(obj.frameName).decode('utf-8'))
 
 Rxmes  = CFUNCTYPE(None,POINTER(RxDataMessage))
 callback_rx = Rxmes(rxmessage)

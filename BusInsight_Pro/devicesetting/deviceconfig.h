@@ -191,10 +191,21 @@ private slots:
 
     void on_checkBox_isEnableFlexRayChannel2_clicked(bool checked);
 
+    void on_gateWayMode_toggled(bool checked);
+
+    void on_routerMode_toggled(bool checked);
+
+    void on_switchMode_toggled(bool checked);
+
+
 signals:
     void deviceNumChanged(const QString  names);
 private:
     ComboBoxEventFilter *filter = nullptr;
+    // 0：网关模式  1：路由模式  2：交换机模式
+    int m_WorkMode = 0;
+    QString m_rChnName;
+    QStringList tipInfo = {"GateWay", "Router", "Switch"};
 };
 
 

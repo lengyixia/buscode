@@ -44,7 +44,7 @@ void DbcFrames::setDbc(Vector::DBC::DbcFile *file)
     isUserDbc=true;
 }
 
-int DbcFrames::calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, uint64_t &ret)
+int DbcFrames::calSignalRawValue(const QString &frameName, const QString& sigName, const uint8_t *data, const uint16_t len, wb_uint64_t &ret)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -60,7 +60,7 @@ int DbcFrames::calSignalRawValue(const QString frameName, const QString sigName,
     return SUCCESS;
 }
 
-int DbcFrames::calSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, double &ret)
+int DbcFrames::calSignalPhyValue(const QString &frameName, const QString& sigName, const uint8_t *data, const uint16_t len, double &ret)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -76,7 +76,7 @@ int DbcFrames::calSignalPhyValue(const QString frameName, const QString sigName,
     return SUCCESS;
 }
 
-int DbcFrames::getSignalRawValue(const QString frameName, const QString sigName, uint64_t &ret)
+int DbcFrames::getSignalRawValue(const QString& frameName, const QString& sigName, wb_uint64_t &ret)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -90,7 +90,7 @@ int DbcFrames::getSignalRawValue(const QString frameName, const QString sigName,
     return SUCCESS;
 }
 
-int DbcFrames::getSignalPhyValue(const QString frameName, const QString sigName, double &ret)
+int DbcFrames::getSignalPhyValue(const QString& frameName, const QString& sigName, double &ret)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -123,7 +123,7 @@ int DbcFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
 
 }
 
-int DbcFrames::setSigRawValue(const QString frameName, const QString sigName, uint64_t value)
+int DbcFrames::setSigRawValue(const QString &frameName, const QString &sigName, wb_uint64_t value)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -137,7 +137,7 @@ int DbcFrames::setSigRawValue(const QString frameName, const QString sigName, ui
     return SUCCESS;
 }
 
-int DbcFrames::setSigPhyValue(const QString frameName, const QString sigName, double value)
+int DbcFrames::setSigPhyValue(const QString &frameName, const QString &sigName, double value)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -151,7 +151,7 @@ int DbcFrames::setSigPhyValue(const QString frameName, const QString sigName, do
     return SUCCESS;
 }
 
-int DbcFrames::setSigPhyValueToFrameRaw(const QString frameName, const QString sigName, double value, uint8_t *data, const uint16_t len)
+int DbcFrames::setSigPhyValueToFrameRaw(const QString &frameName, const QString &sigName, double value, uint8_t *data, const uint16_t len)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -167,7 +167,7 @@ int DbcFrames::setSigPhyValueToFrameRaw(const QString frameName, const QString s
     return SUCCESS;
 }
 
-int DbcFrames::setSigRawValueToFrameRaw(const QString frameName, const QString sigName, uint64_t value, uint8_t *data, const uint16_t len)
+int DbcFrames::setSigRawValueToFrameRaw(const QString &frameName, const QString &sigName, wb_uint64_t value, uint8_t *data, const uint16_t len)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -187,7 +187,7 @@ void DbcFrames::CalcCanMsgById(int,const wizbus::MessageID & id, std::string &ms
 {
     if(!pDbcFile)
         return;
-    auto & frm=pDbcFile->network()->messages.value(id.canId);
+    const auto & frm=pDbcFile->network()->messages.value(id.canId);
     msgName=frm.name.toStdString();
 }
 

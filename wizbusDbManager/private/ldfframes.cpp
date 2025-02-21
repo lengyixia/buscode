@@ -69,7 +69,7 @@ int LdfFrames::calSignalPhyValue(const QString frameName, const QString sigName,
     return SUCCESS;
 }
 
-int LdfFrames::getSignalRawValue(const QString frameName, const QString sigName, uint64_t &ret)
+int LdfFrames::getSignalRawValue(const QString frameName, const QString sigName, wb_uint64_t &ret)
 {
     if(!ldfFile)
         return DATABASE_NOT_LOADED;
@@ -113,7 +113,7 @@ int LdfFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
     return SUCCESS;
 }
 
-int LdfFrames::setSigRawValue(const QString frameName, const QString sigName, uint64_t value)
+int LdfFrames::setSigRawValue(const QString frameName, const QString sigName, wb_uint64_t value)
 {
     if(!ldfFile)
         return DATABASE_NOT_LOADED;

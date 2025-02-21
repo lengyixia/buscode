@@ -72,7 +72,7 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Settings"));
-    editor->editColor("InnerBackgroundColor", "Outter Background Color", this->m_BkgColor);
+    editor->editColor("InnerBackgroundColor", "Inner Background Color", this->m_BkgColor);
 
 }
 

@@ -7,8 +7,13 @@
 #include "wizbus_message.h"
 
 #ifndef DECL_EXPORT
+#if defined(__WIN32__)
 #  define DECL_EXPORT     __declspec(dllexport)
 #  define DECL_IMPORT     __declspec(dllimport)
+#elif defined(__linux__)
+#    define DECL_EXPORT     __attribute__((visibility("default")))
+#    define DECL_IMPORT     __attribute__((visibility("default")))
+#endif
 #endif
 
 #if defined(WIZBUS_DATABASE_MANAGER_LIBRARY)
@@ -204,15 +209,15 @@ extern "C" {
                                                                    wb_uint64_t phyValue);
 
      //LIN
-     WB_WIZBUSDATABASE_EXPORT int LoadLdfFile(const char* chnName,const char* ldfPath);
-     WB_WIZBUSDATABASE_EXPORT int UnloadLdfFile(const char* chnName);
-     WB_WIZBUSDATABASE_EXPORT int GetLdfEcuList(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT LoadLdfFile(const char* chnName,const char* ldfPath);
+     int  WB_WIZBUSDATABASE_EXPORT UnloadLdfFile(const char* chnName);
+     int  WB_WIZBUSDATABASE_EXPORT GetLdfEcuList(const char* chnName,
                                           char* ecuName,
                                           wb_uint16_t length);
-     WB_WIZBUSDATABASE_EXPORT int SetLdfHandle(const char* chnName,PLdf handle);
-     WB_WIZBUSDATABASE_EXPORT int GetLdfHandle(const char* chnName,PLdf* handle);
+     int  WB_WIZBUSDATABASE_EXPORT SetLdfHandle(const char* chnName,PLdf handle);
+     int  WB_WIZBUSDATABASE_EXPORT GetLdfHandle(const char* chnName,PLdf* handle);
 
-     WB_WIZBUSDATABASE_EXPORT int ChangeLinSignalRawValue(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT ChangeLinSignalRawValue(const char* chnName,
                                                     const char *frameName,
                                                     const char *signalName,
                                                     wb_int64_t rawValue);
@@ -225,13 +230,13 @@ extern "C" {
  * \param@in phyNalue: the dest value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-     WB_WIZBUSDATABASE_EXPORT int   ChangeLinSignalPhyValue(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT   ChangeLinSignalPhyValue(const char* chnName,
                                                     const char *frameName,
                                                     const char *signalName,
                                                     double phyNalue);
 
 
-     WB_WIZBUSDATABASE_EXPORT int  GetLinSignalRawValue(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT  GetLinSignalRawValue(const char* chnName,
                                                  const char *frameName,
                                                  const char *signalName,
                                                  wb_uint64_t* rawValue);
@@ -243,12 +248,12 @@ extern "C" {
  * \param@in/out rawValue: a pionter to a double for putting phy value in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-     WB_WIZBUSDATABASE_EXPORT int  GetLinSignalPhyValue(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT  GetLinSignalPhyValue(const char* chnName,
                                                  const char *frameName,
                                                  const char *signalName,
                                                  double* phyValue);
 
-     WB_WIZBUSDATABASE_EXPORT int  GetLinSignalPhyValueFromRaw(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT  GetLinSignalPhyValueFromRaw(const char* chnName,
                                                               const char *frameName,
                                                               const char *signalName,
                                                               const uint8_t *rawData,
@@ -267,16 +272,16 @@ extern "C" {
                                                                 const char *frameName,
                                                                 const char *signalName,
                                                                 wb_uint64_t rawValue);
-     WB_WIZBUSDATABASE_EXPORT int GetAllLinFrameNames(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT GetAllLinFrameNames(const char* chnName,
                                                 char msgsName[][120],
                                                 int *number);
 
-     WB_WIZBUSDATABASE_EXPORT int GetAllLinFrameNamesInEcu(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT GetAllLinFrameNamesInEcu(const char* chnName,
                                                      const char* ecuName,
                                                      char msgsName[][120],
                                                      int *number
                                                      );
-     WB_WIZBUSDATABASE_EXPORT int GetAllLinSignalNames(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT GetAllLinSignalNames(const char* chnName,
                                                  char signalNames[][120],
                                                  int *number);
 
@@ -288,7 +293,7 @@ extern "C" {
  * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-     WB_WIZBUSDATABASE_EXPORT int GetLinSignalsInFrame(const char* chnName,
+     int  WB_WIZBUSDATABASE_EXPORT GetLinSignalsInFrame(const char* chnName,
                                                  const char* frameName,
                                                  char signalNames[][120],
                                                  int *length);

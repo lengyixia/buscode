@@ -5,9 +5,10 @@
 #include <thread>
 
 using namespace std;
-const char* iEngineName="iEngine_Pro.exe";
+
 
 #if defined(__WIN32__)
+const char* iEngineName="iEngine_Pro.exe";
 #include <windows.h>
 #include <tlhelp32.h>
 bool launch_iEngine(const char *iEnginePath,bool asService) {
@@ -70,7 +71,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
                                      &pi
                                      );
 
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            std::this_thread::sleep_for(std::chrono::milliseconds(2000));
             return ret;
         }
     }
@@ -78,7 +79,98 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
 }
 
 #elif defined(__linux__)
+#include <unistd.h>
+#include <sys/types.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <dirent.h>
+#include <string.h>
+const char* iEngineName="iEngine_Pro";
+bool checkIengineRun()
+{
+    DIR           *dir;
+    struct dirent *entry;
+    char           path[512];
+    char           comm[256];
+    FILE          *fp;
+
+    // 打开/proc目录
+    dir = opendir("/proc");
+    if (dir == NULL) {
+        perror("opendir failed");
+        return false;
+    }
+
+    // 遍历目录项
+    while ((entry = readdir(dir)) != NULL) {
+        // 检查目录项名称是否为数字（进程ID）
+        if (entry->d_type == DT_DIR && strtol(entry->d_name, NULL, 10) > 0) {
+            // 构建comm文件的路径
+            snprintf(path, sizeof(path), "/proc/%s/comm", entry->d_name);
+
+            // 打开comm文件
+            fp = fopen(path, "r");
+            if (fp == NULL) {
+                continue;
+            }
+
+            // 读取comm文件的内容（进程名称）
+            if (fgets(comm, sizeof(comm), fp) != NULL) {
+                // 移除换行符并打印进程名称
+                comm[strcspn(comm, "\n")] = 0;
+                // printf("PID: %s, Comm: %s\n", entry->d_name, comm);
+                if(string(comm)==string(iEngineName))
+                {
+                  fclose(fp);
+                    return true;
+                }
+            }
+
+            // 关闭comm文件
+            fclose(fp);
+        }
+    }
+
+    // 关闭/proc目录
+    closedir(dir);
+    return false;
+}
+
 bool launch_iEngine(const char *iEnginePath,bool asService) {
+
+    if(checkIengineRun())
+        return true;
+
+    pid_t pid = fork();
+    switch(pid)
+    {
+    case -1:
+        perror("fork failed");
+        return false;
+        break;
+    case 0:
+    {
+        string para=asService?"-hide":"";
+        //这是在子进程中，调用execlp切换为ps进程
+        int ret=execl(iEnginePath,iEngineName,para.c_str(),NULL);
+        if(ret==-1)
+            exit(-1);
+        break;
+    }
+    default:
+        //这是在父进程中，休眠1500毫秒，等待子进程启动
+        std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+        // pid = wait(&stat);
+        // printf("Child has finished: PID = %d\n", pid);
+        // //检查子进程的退出状态
+        // if(WIFEXITED(stat))
+        //     printf("Child exited with code %d\n", WEXITSTATUS(stat));
+        // else
+        //     printf("Child terminated abnormally\n");
+        // printf("Parent, ps Done\n");
+        // break;
+
+    }
 
     return true;
 }
