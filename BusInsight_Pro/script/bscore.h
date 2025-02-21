@@ -139,7 +139,8 @@ public:
         int parentType; //reserved para;
         // < key:message ID, value:signal name vector >
         QHash<QString, QVector<QString>> registerSignals;
-        QString scriptPath;
+        //QString scriptPath;
+        QStringList m_scriptPathList;
 
         bool isLogging = false;
         QString logFileName;
@@ -152,7 +153,8 @@ public:
     ~BsCore();
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
-    void addNodeFile(const QString &filePath, QString parent);
+    //void addNodeFile(const QString &filePath, QString parent);
+    void addNodeFiles(const QStringList &filePathList, QString nodeName);
     void deleTest(QString nodeName);
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
     bool moduleExist(const QString &moduleName) { return m_modulesInfo.contains(moduleName); }

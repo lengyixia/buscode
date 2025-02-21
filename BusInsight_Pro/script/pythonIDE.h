@@ -50,7 +50,7 @@ private slots:
     void openDemos();
     void changeActionStatus(int action);
 
-    void on_actionTest_Run_All_Files_triggered();
+   // void on_actionTest_Run_All_Files_triggered();
 
     void on_pushButton_clicked();
 
@@ -77,7 +77,8 @@ private:
 //    void completeDatabase(QString wordUnderCursor);
     bool isNodeName(QString name, Vector::DBC::Node &node);
     bool isMsgName(QString name, Vector::DBC::Node &node, Vector::DBC::Message &message);
-    void testRunSapy(int tabIndex);
+    void testRunSapy();
+    void testStopSapy();
     int saveFile(int tabIndex);
     bool saveFileAs();
     void updateTabDatabase(int index);

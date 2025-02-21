@@ -333,18 +333,35 @@ void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
     }
 }
 
-void BsCore::addNodeFile(const QString &filePath, QString nodeName)
+//void BsCore::addNodeFile(const QString &filePath, QString nodeName)
+//{
+//     m_currentModuleName = nodeName;
+//     qDebug() << "node NAME: "<<nodeName<<"filePath:"<<filePath;
+//     if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
+//         m_container->deleteModule(nodeName);
+//         deleteModule(nodeName);
+//     }
+//     m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
+//     m_modulesInfo[nodeName].parent = nodeName;
+//     m_modulesInfo[nodeName].scriptPath = filePath;
+//     m_container->evalFileByModuleName(filePath, nodeName);
+//}
+
+void BsCore::addNodeFiles(const QStringList &filePathList, QString nodeName)
 {
-     m_currentModuleName = nodeName;
-     qDebug() << "node NAME: "<<nodeName;
-     if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
-         m_container->deleteModule(nodeName);
-         deleteModule(nodeName);
-     }
-     m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
-     m_modulesInfo[nodeName].parent = nodeName;
-     m_modulesInfo[nodeName].scriptPath = filePath;
-     m_container->evalFileByModuleName(filePath, nodeName);
+    m_currentModuleName = nodeName;
+    if (m_modulesInfo.contains(nodeName))
+    {
+        m_container->deleteModule(nodeName);
+        deleteModule(nodeName);
+    }
+    m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
+    m_modulesInfo[nodeName].parent = nodeName;
+    m_modulesInfo[nodeName].m_scriptPathList = filePathList;
+    for(auto const filePath:filePathList)
+    {
+        m_container->evalFileByModuleName(filePath, nodeName);
+    }
 }
 
 void BsCore::deleTest(QString nodeName)

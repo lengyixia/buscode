@@ -520,27 +520,42 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
 }
 
 
-void pythonIDE::testRunSapy(int tabIndex)
+void pythonIDE::testRunSapy()
 {
-    if (ui->twCodeWindow->tabText(tabIndex).endsWith("*")) {
-        saveFile(tabIndex);
+    QStringList filePathList;
+    for(int index{0};index!=ui->twCodeWindow->count();++index)
+    {
+        if (ui->twCodeWindow->tabText(index).endsWith("*"))
+        {
+            saveFile(index);
+        }
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
+        QString filePath = codeEdit->getFilePath();
+        if (filePath.isEmpty())
+            return;
+        codeEdit->markerDeleteAll();
+        m_testConsole->clear();
+
+        appsk::utils::convertSapyDependentFilesToLogPath(filePath);
+        QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+        if (pyPath.isEmpty())
+            return;
+        filePathList.append(pyPath);
+        codeEdit->setReadOnly(true);
     }
-    ui->twCodeWindow->setCurrentIndex(tabIndex);
-    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
-    QString filePath = codeEdit->getFilePath();
-    if (filePath.isEmpty())
-        return;
-    codeEdit->markerDeleteAll();
-    m_testConsole->clear();
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    appsk::utils::convertSapyDependentFilesToLogPath(filePath);
-    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
-    if (pyPath.isEmpty())
-        return;
+    bsCore.addNodeFiles(filePathList,ui->chanelList->currentText());
+}
 
-    bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
-    codeEdit->setReadOnly(true);
-
+void pythonIDE::testStopSapy()
+{
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.deleTest(ui->chanelList->currentText());
+    for(int index{0};index!=ui->twCodeWindow->count();++index)
+    {
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
+        codeEdit->setReadOnly(false);
+    }
 }
 
 void pythonIDE::updateTabDatabase(int index)
@@ -581,23 +596,23 @@ int pythonIDE::saveFile(int tabIndex)
         return 0;
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath = codeEdit->getFilePath();
-    QString title = "Save File";
-    QString content = "Will you save the current file?";
-    ButtonNames btnNames;
-    if(isChinese)
-    {
-        title = "文件保存";
-        content = "是否保存当前文件？";
-        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);//将不保存设置值为2，直接关闭值为1
-    }
-    else
-        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::NoSave)<<qMakePair(QString("cancel"),ButtonValue::Cacel);
+//    QString title = "Save File";
+//    QString content = "Will you save the current file?";
+//    ButtonNames btnNames;
+//    if(isChinese)
+//    {
+//        title = "文件保存";
+//        content = "是否保存当前文件？";
+//        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);//将不保存设置值为2，直接关闭值为1
+//    }
+//    else
+//        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::NoSave)<<qMakePair(QString("cancel"),ButtonValue::Cacel);
 
-    int ret = AppMessageBox::question(this,title,content,btnNames);
-    if(ret == ButtonValue::Cacel)
-        return 2;
-    if(ret==ButtonValue::NoSave)
-        return 1;
+//    int ret = AppMessageBox::question(this,title,content,btnNames);
+//    if(ret == ButtonValue::Cacel)
+//        return 2;
+//    if(ret==ButtonValue::NoSave)
+//        return 1;
 
     if(filePath == "")
     {
@@ -658,15 +673,15 @@ bool pythonIDE::saveFileAs()
     //    }
 }
 
-void pythonIDE::on_actionTest_Run_All_Files_triggered()
-{
-    m_testConsole->clearError();
-    for(int index = 0; index < ui->twCodeWindow->count(); index++) {
-        if (m_testConsole->hadError())
-            break;
-        testRunSapy(index);
-    }
-}
+//void pythonIDE::on_actionTest_Run_All_Files_triggered()
+//{
+//    m_testConsole->clearError();
+//    for(int index = 0; index < ui->twCodeWindow->count(); index++) {
+//        if (m_testConsole->hadError())
+//            break;
+//        testRunSapy(index);
+//    }
+//}
 
 void pythonIDE::notifyErrorLine(const QString& error)
 {
@@ -775,15 +790,12 @@ void pythonIDE::on_testRun_clicked()
     {
         ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
         ui->testRun->setToolTip(tr("Stop"));
-        testRunSapy(ui->twCodeWindow->currentIndex());
+        testRunSapy();
     }
     else
     {
         ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
-        BsCore &bsCore = AppSingleton<BsCore>::instance();
-        bsCore.deleTest(ui->chanelList->currentText());
-        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-        codeEdit->setReadOnly(false);
+        testStopSapy();
     }
 }
