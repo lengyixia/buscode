@@ -67,8 +67,6 @@ private slots:
 
     void on_testRun_clicked();
 
-    void on_testStop_clicked();
-
 protected:
 
 private:
@@ -87,6 +85,7 @@ private:
     int CANNums;
     int LINNums;
     int FRNums;
+    bool m_isRunningMode{false};
 
 private:
     Ui::pythonIDE *ui;
