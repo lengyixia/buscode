@@ -15,6 +15,7 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     // 设置选择模式和行为，目前设置为只选择一个，后续需要选择多个再修改（jyq）
     ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+    setWindowTitle(tr("Signal Select"));
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
