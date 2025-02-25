@@ -924,6 +924,25 @@ void DeviceConfig::queryIpSetting()
     {
         hideGateWaySettingItem();
     }
+    char workMode;
+    ret = wbGetEthDeviceWorkMode((char*)curDevName.toUtf8().constData(), &workMode);
+    if(ret==SUCCESS)
+    {
+        m_WorkMode = workMode;
+    }
+
+    if(m_WorkMode == 0)
+    {
+        ui->gateWayMode->setChecked(true);
+    }
+    else if(m_WorkMode == 1)
+    {
+        ui->switchMode->setChecked(true);
+    }
+    else
+    {
+        ui->routerMode->setChecked(true);
+    }
 
 }
 
@@ -954,6 +973,21 @@ void DeviceConfig::configureIpSetting()
         //设置网关的IPV6地址
         wbSetIPV6Address(devName.toLatin1().data(),ui->lineEdit_4->text().toLatin1().data(),ui->spinBox_3->value());
     }
+    if(ui->gateWayMode->isChecked())
+    {
+        m_WorkMode = 0;
+    }
+    else if(ui->switchMode->isChecked())
+    {
+        m_WorkMode = 1;
+    }
+    else if(ui->routerMode->isChecked())
+    {
+        m_WorkMode = 2;
+    }
+    QString curDevName = ui->groupBox_curDevice->title();
+    wbSetEthDeviceWorkMode(curDevName.toUtf8().constData(), m_WorkMode);
+
 }
 
 void DeviceConfig::initIpPage()
@@ -2821,7 +2855,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     //    }
     //===========================================
     QString title;
-    title = vChnName + "(" + tr("The current working mode is the") + tipInfo[m_WorkMode] + tr(" mode. If you need to switch the working mode, please go to the deviceSetting page to make the switch.") + ")";
+    title = vChnName + "(" + tr("The current working mode is the ") + tipInfo[m_WorkMode] + tr(" mode. If you need to switch the working mode, please go to the deviceSetting page to make the switch.") + ")";
     ui->ethnetSet->setTitle(title);
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
@@ -3034,6 +3068,36 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         }
         if(txEna)
         {
+            ui->checkBox_4->setCheckState(Qt::CheckState::Checked);
+        }
+        else
+        {
+            ui->checkBox_4->setCheckState(Qt::CheckState::Unchecked);
+        }
+        if(rxEna)
+        {
+            ui->checkBox_3->setCheckState(Qt::CheckState::Checked);
+        }
+        else
+        {
+            ui->checkBox_3->setCheckState(Qt::CheckState::Unchecked);
+        }
+        ui->stackedWidget_4->setCurrentIndex(2);
+        break;
+    }
+    case 2:
+    {
+        // 获取mirror状态
+        wb_int8_t txEna = false;
+        wb_int8_t rxEna = false;
+        int ret = wbGetMirrorOption(rChnName.toLatin1().constData(), &txEna, &rxEna);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        if(txEna)
+        {
             ui->checkBox->setCheckState(Qt::CheckState::Checked);
         }
         else
@@ -3083,38 +3147,8 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         ui->stackedWidget_4->setCurrentIndex(1);
         break;
     }
-    case 2:
-    {
-        // 获取mirror状态
-        wb_int8_t txEna = false;
-        wb_int8_t rxEna = false;
-        int ret = wbGetMirrorOption(rChnName.toLatin1().constData(), &txEna, &rxEna);
-        if(ret != SUCCESS)
-        {
-            qDebug() << __LINE__ << ret;
-            return;
-        }
-        if(txEna)
-        {
-            ui->checkBox_4->setCheckState(Qt::CheckState::Checked);
-        }
-        else
-        {
-            ui->checkBox_4->setCheckState(Qt::CheckState::Unchecked);
-        }
-        if(rxEna)
-        {
-            ui->checkBox_3->setCheckState(Qt::CheckState::Checked);
-        }
-        else
-        {
-            ui->checkBox_3->setCheckState(Qt::CheckState::Unchecked);
-        }
-        ui->stackedWidget_4->setCurrentIndex(2);
-        break;
-    }
-    }
 
+    }
 
 
 
@@ -3133,14 +3167,14 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     }else{
         if(selfNegotiating)
         {
-            ui->selfNegotiatingCheck->setChecked(true);
-            ui->radioButton_5->setChecked(false);
+            ui->label_105->setText("Auto-Negotiating");
+            ui->lmode->clear();
         }else{
-            ui->selfNegotiatingCheck->setChecked(false);
-            ui->radioButton_5->setChecked(true);
+            QString speedStr = speed?"1000M":"100M";
+            QString modeStr = mode?"Slave":"Master";
+            ui->label_105->setText(speedStr);
+            ui->lmode->setText(modeStr);
         }
-        ui->lspeed->setText(speed?"1000M":"100M");
-        ui->lmode->setText(mode?"Master":"Slave");
         ui->label_status->setText(state?"Link Up":"Link Down");
     }
 
@@ -3284,6 +3318,17 @@ void DeviceConfig::configureEthSettings()
     }
     case 1:
     {
+        wb_int8_t txEna = ui->checkBox_4->isChecked();
+        wb_int8_t rxEna = ui->checkBox_3->isChecked();
+        int ret = wbSetMirrorOption(rChnName.toLatin1().data(), txEna, rxEna);
+        if(ret)
+        {
+            qDebug() << __LINE__;
+        }
+        break;
+    }
+    case 2:
+    {
         wb_int8_t txEna = ui->checkBox->isChecked();
         wb_int8_t rxEna = ui->checkBox_2->isChecked();
         int ret = wbSetMirrorOption(rChnName.toLatin1().data(), txEna, rxEna);
@@ -3310,17 +3355,6 @@ void DeviceConfig::configureEthSettings()
         QString dutIpv6 = ui->le_DUTIpv6->text()==""?"0":ui->le_DUTIpv6->text();
         int masklen = ui->spinBoxDutIpv6Mask->value();
         ret = wbSetRoutingIpv6(rChnName.toLatin1().data(), rChnName.toLatin1().data(), masklen);
-        if(ret)
-        {
-            qDebug() << __LINE__;
-        }
-        break;
-    }
-    case 2:
-    {
-        wb_int8_t txEna = ui->checkBox_4->isChecked();
-        wb_int8_t rxEna = ui->checkBox_3->isChecked();
-        int ret = wbSetMirrorOption(rChnName.toLatin1().data(), txEna, rxEna);
         if(ret)
         {
             qDebug() << __LINE__;
@@ -3920,30 +3954,6 @@ void DeviceConfig::on_checkBox_isEnableFlexRayChannel2_clicked(bool checked)
         ui->checkBox_isEnableFlexRayChannel2->setChecked(!checked);
         QMessageBox::information(this,tr("Information"),tr("Set FlexRay Channel-2 failed!!!\nError code：%1").arg(ret));
         return;
-    }
-}
-
-void DeviceConfig::on_gateWayMode_toggled(bool checked)
-{
-    if(checked)
-    {
-        m_WorkMode = 0;
-    }
-}
-
-void DeviceConfig::on_routerMode_toggled(bool checked)
-{
-    if(checked)
-    {
-        m_WorkMode = 1;
-    }
-}
-
-void DeviceConfig::on_switchMode_toggled(bool checked)
-{
-    if(checked)
-    {
-        m_WorkMode = 2;
     }
 }
 

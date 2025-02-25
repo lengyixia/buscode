@@ -281,7 +281,7 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
         *selfNegotiating=response.at(0);
         *speed=response.at(1);
         *mode=response.at(2);
-        *workMode=response.at(2);
+        *workMode=response.at(3);
     }
     return ret;
 }
