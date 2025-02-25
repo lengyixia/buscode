@@ -154,7 +154,8 @@ public:
     ~BsCore();
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
-    //void addNodeFile(const QString &filePath, QString parent);
+    void addNodeFile(const QString &filePath, QString nodeName);
+    void removeNodeFile(const QString &filePath, QString nodeName);
     void addNodeFiles(const QStringList &filePathList, QString nodeName);
     void deleTest(QString nodeName);
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);

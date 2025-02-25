@@ -57,6 +57,8 @@ private slots:
     void on_testRun_clicked();
     void on_chanelList_currentIndexChanged(const QString &arg1);
 
+    void on_twCodeWindow_tabCloseRequested(int index);
+
 protected:
 
 private:
@@ -69,7 +71,7 @@ private:
     void testRunSapy();
     void testStopSapy();
     int saveFile(int tabIndex);
-    bool saveFileAs();
+    bool saveFileAs(int tabIndex);
     void updateTabDatabase(int index);
     void updateApisDatabase(QsciAPIs *apis);
     void closeAllFiles();
