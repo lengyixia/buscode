@@ -5,22 +5,27 @@
 #include <QMutex>
 #include <QList>
 
+// triggerMode: method/event
+// 使用的是method时, 才存在Period,
 enum class EthernetServiceColumn
 {
-    Name,Id,Channel,WorkMode,DataLen,Enable,Period,Delay,Times,
-    Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
-    Add,
+    Name, Id, Channel, WorkMode, Vlan, DestinationIp, DestinationPort, TriggerMode, Methods, Events, Enable, Period, Delay, Times,
     Comment,
 };
 
 enum class EthernetPropertiesColumn
 {
-    Name,RawValue,PhyValue,PhyDescription,Unit,Comment,
+    Name, RawValue, PhyValue, PhyDescription, Setter, Getter, Notifier, Unit, Comment
 };
 
 enum class EthernertWorkMode
 {
     CLIENT,SERVER
+};
+
+enum class ServiceTriggerMode
+{
+    METHOD, EVENT
 };
 
 class EthernetPeriodicMessage
@@ -79,6 +84,10 @@ private:
     int m_delayProgress;    //已经延迟的时间
     bool m_active;          //所在节点是否激活
     int m_ethIdx;           //序号-1，如CAN-1为0
+    QString m_Vlan;
+    QString m_DestationIp;
+    QString m_DestationPort;
+    ServiceTriggerMode m_TriggerMode;
     EthernertWorkMode m_WorkMode;
 };
 

@@ -55,12 +55,52 @@ QWidget *EthernetServiceDelegate::createEditor(QWidget *parent, const QStyleOpti
             editor = cb;
             break;
         }
-        case EthernetServiceColumn::DataLen:
+        case EthernetServiceColumn::Vlan:
         {
             QComboBox *cb = new QComboBox(parent);
-//            QStringList texts;
-//            QString format = index.sibling(index.row(),static_cast<int>(CanMsgColumn::Format)).data().toString();
-//            cb->addItems(format == "CAN STD" ? StdDataLengthList : FdDataLengthList);
+            cb->addItems(QStringList() << "Vlan1" << "Vlan2");
+            editor = cb;
+            break;
+        }
+        case EthernetServiceColumn::DestinationIp:
+        {
+            QLineEdit *leEdit = new QLineEdit(parent);
+            // 是否要加过滤器？
+            editor = leEdit;
+            break;
+        }
+        case EthernetServiceColumn::DestinationPort:
+        {
+            QLineEdit *leEdit = new QLineEdit(parent);
+            // 是否要加过滤器？
+            editor = leEdit;
+            break;
+        }
+        case EthernetServiceColumn::TriggerMode:
+        {
+            QComboBox *cb = new QComboBox(parent);
+            cb->addItems(QStringList() << "Method" << "Event");
+            editor = cb;
+            break;
+        }
+        case EthernetServiceColumn::Methods:
+        {
+            QComboBox *cb = new QComboBox(parent);
+            cb->addItems(QStringList() << "Method1" << "Method2");
+            editor = cb;
+            break;
+        }
+        case EthernetServiceColumn::Events:
+        {
+            QComboBox *cb = new QComboBox(parent);
+            cb->addItems(QStringList() << "Event1" << "Event2");
+            editor = cb;
+            break;
+        }
+        case EthernetServiceColumn::Enable:
+        {
+            QComboBox *cb = new QComboBox(parent);
+            cb->addItems(QStringList() << "Event1" << "Event2");
             editor = cb;
             break;
         }
@@ -86,26 +126,6 @@ QWidget *EthernetServiceDelegate::createEditor(QWidget *parent, const QStyleOpti
             sb->setRange(0, 100000000);
             sb->setSingleStep(1);
             editor = sb;
-            break;
-        }
-        case EthernetServiceColumn::Bit0:
-        case EthernetServiceColumn::Bit1:
-        case EthernetServiceColumn::Bit2:
-        case EthernetServiceColumn::Bit3:
-        case EthernetServiceColumn::Bit4:
-        case EthernetServiceColumn::Bit5:
-        case EthernetServiceColumn::Bit6:
-        case EthernetServiceColumn::Bit7:
-        {
-            QLineEdit *le = new QLineEdit(parent);
-            QRegExp regExp("^[0-9a-fA-F]{1,2}$");
-            le->setValidator(new QRegExpValidator(regExp, parent));
-            editor = le;
-            break;
-        }
-        case EthernetServiceColumn::Add:
-        {
-            editor = new QLineEdit(parent);
             break;
         }
         case EthernetServiceColumn::Comment:

@@ -26,6 +26,9 @@ public:
 public slots:
     void refresh();
 
+signals:
+    void columnVisibilityChanged(int column, bool visible);
+
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
 

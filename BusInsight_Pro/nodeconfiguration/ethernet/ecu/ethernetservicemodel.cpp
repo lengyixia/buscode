@@ -183,7 +183,37 @@ bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &val
                     emit dataChanged(index, index);
                     return true;
                 }
-                case EthernetServiceColumn::DataLen:
+                case EthernetServiceColumn::Vlan:
+                {
+                    // msgdata->setMessageLen(value.toInt());
+                    emit dataChanged(index, index);
+                    return true;
+                }
+                case EthernetServiceColumn::DestinationIp:
+                {
+                    msgdata->setMessageLen(value.toInt());
+                    emit dataChanged(index, index);
+                    return true;
+                }
+                case EthernetServiceColumn::DestinationPort:
+                {
+                    msgdata->setMessageLen(value.toInt());
+                    emit dataChanged(index, index);
+                    return true;
+                }
+                case EthernetServiceColumn::TriggerMode:
+                {
+                    msgdata->setMessageLen(value.toInt());
+                    emit dataChanged(index, index);
+                    return true;
+                }
+                case EthernetServiceColumn::Methods:
+                {
+                    msgdata->setMessageLen(value.toInt());
+                    emit dataChanged(index, index);
+                    return true;
+                }
+                case EthernetServiceColumn::Events:
                 {
                     msgdata->setMessageLen(value.toInt());
                     emit dataChanged(index, index);
@@ -207,20 +237,6 @@ bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &val
                 {
 
                     emit dataChanged(index,index);
-                }
-                case EthernetServiceColumn::Bit0:
-                case EthernetServiceColumn::Bit1:
-                case EthernetServiceColumn::Bit2:
-                case EthernetServiceColumn::Bit3:
-                case EthernetServiceColumn::Bit4:
-                case EthernetServiceColumn::Bit5:
-                case EthernetServiceColumn::Bit6:
-                case EthernetServiceColumn::Bit7:
-                {
-                    int idx = col - static_cast<int>(EthernetServiceColumn::Bit0);
-                    msgdata->setBitData(idx,(quint8)value.toString().toInt(nullptr,16));
-                    emit dataChanged(index, index);
-                    return true;
                 }
                 case EthernetServiceColumn::Comment:
                 {
