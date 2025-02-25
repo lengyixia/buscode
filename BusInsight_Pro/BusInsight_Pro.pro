@@ -25,6 +25,7 @@ FORMS += \
     configurepage/databasepage.ui \
     configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
+    dbdisplaydialog/arxmlfiledialog.ui \
     dbdisplaydialog/dbdisplaydialog.ui \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
@@ -69,6 +70,7 @@ FORMS += \
     monitorpage/tracepage/tracepage.ui \
     monitorpage/tracepage/tracesettingdialog.ui \
     nodeconfiguration/can/ecu/canconfigurationwidget.ui \
+    nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.ui \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.ui \
     nodeconfiguration/panelsignalform.ui \
     nodeconfiguration/hexeditdialog.ui \
@@ -131,8 +133,10 @@ HEADERS += \
     core/projectobject.h \
     core/settingsmanager.h \
     customaction.h \
+    dbdisplaydialog/arxmlfiledialog.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
     dbdisplaydialog/dbdisplaydialog.h \
+    dbdisplaydialog/ethernetmsgdisplaydialog.h \
     dbdisplaydialog/fxrmsgdisplaydialog.h \
     dbdisplaydialog/linmsgdisplaydialog.h \
     dbdisplaydialog/nodedisplaydialog.h \
@@ -214,6 +218,9 @@ HEADERS += \
     nodeconfiguration/can/ecu/cansigdelegate.h \
     nodeconfiguration/can/ecu/cansigmodel.h \
     nodeconfiguration/can/panel/canpanelwidget.h \
+    nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.h \
+    nodeconfiguration/ethernet/ecu/ethernetservicedelegate.h \
+    nodeconfiguration/ethernet/ecu/ethernetservicemodel.h \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.h \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.h \
@@ -270,6 +277,7 @@ HEADERS += \
     panel/panelWidget/rulertemp.h \
     panel/panelWidget/thermometer.h \
     periodicmessage/canperiodicmessage.h \
+    periodicmessage/ethernetperiodicmessage.h \
     periodicmessage/fxrperiodicmessage.h \
     periodicmessage/linperiodicmessage.h \
     periodicmessage/lintransmitter.h \
@@ -351,8 +359,10 @@ SOURCES += \
     core/projectobject.cpp \
     core/settingsmanager.cpp \
     customaction.cpp \
+    dbdisplaydialog/arxmlfiledialog.cpp \
     dbdisplaydialog/canmsgdisplaydialog.cpp \
     dbdisplaydialog/dbdisplaydialog.cpp \
+    dbdisplaydialog/ethernetmsgdisplaydialog.cpp \
     dbdisplaydialog/fxrmsgdisplaydialog.cpp \
     dbdisplaydialog/linmsgdisplaydialog.cpp \
     dbdisplaydialog/nodedisplaydialog.cpp \
@@ -430,6 +440,9 @@ SOURCES += \
     nodeconfiguration/can/ecu/cansigdelegate.cpp \
     nodeconfiguration/can/ecu/cansigmodel.cpp \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
+    nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.cpp \
+    nodeconfiguration/ethernet/ecu/ethernetservicedelegate.cpp \
+    nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp \
@@ -486,6 +499,7 @@ SOURCES += \
     panel/panelWidget/rulertemp.cpp \
     panel/panelWidget/thermometer.cpp \
     periodicmessage/canperiodicmessage.cpp \
+    periodicmessage/ethernetperiodicmessage.cpp \
     periodicmessage/fxrperiodicmessage.cpp \
     periodicmessage/linperiodicmessage.cpp \
     periodicmessage/lintransmitter.cpp \

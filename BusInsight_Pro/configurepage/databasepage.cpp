@@ -19,13 +19,13 @@ DatabasePage::DatabasePage(QWidget *parent) :
     connect(&obj,&ProjectObject::fxrNumChange,this,&DatabasePage::onFxrNumChange);
 
     //ethernet暂时不需要绑定数据库
-//    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
+    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
 
     //初始化数量
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
-//    onEthNumChange(obj.getChannelNum(Channel::EthChannel));
+    onEthNumChange(obj.getChannelNum(Channel::EthChannel));
 }
 
 DatabasePage::~DatabasePage()
