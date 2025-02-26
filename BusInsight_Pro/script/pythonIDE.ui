@@ -41,8 +41,14 @@
       <property name="spacing">
        <number>4</number>
       </property>
+      <property name="leftMargin">
+       <number>4</number>
+      </property>
       <property name="topMargin">
        <number>3</number>
+      </property>
+      <property name="rightMargin">
+       <number>4</number>
       </property>
       <property name="bottomMargin">
        <number>3</number>
@@ -369,7 +375,10 @@ p, li { white-space: pre-wrap; }
           <number>0</number>
          </property>
          <property name="leftMargin">
-          <number>9</number>
+          <number>4</number>
+         </property>
+         <property name="rightMargin">
+          <number>4</number>
          </property>
          <item>
           <widget class="QPushButton" name="pushButton">
