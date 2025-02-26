@@ -229,7 +229,7 @@ bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &val
                         return false;
                     }
                     msgdata->setEnable(enable);
-                    emit dataChanged(index, index);
+//                    emit dataChanged(index, index);
                     return true;
                 }
                 default:

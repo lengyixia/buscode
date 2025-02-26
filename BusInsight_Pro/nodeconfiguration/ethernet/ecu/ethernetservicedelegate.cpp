@@ -19,8 +19,8 @@ EthernetServiceDelegate::EthernetServiceDelegate(QList<EthernetPeriodicMessage*>
 QWidget *EthernetServiceDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     QWidget *editor = nullptr;
-    EthernetServiceColumn canMsgCol = EthernetServiceColumn(index.column());
-    switch (canMsgCol)
+    EthernetServiceColumn ethMsgCol = EthernetServiceColumn(index.column());
+    switch (ethMsgCol)
     {
         case EthernetServiceColumn::Name:
         case EthernetServiceColumn::Id:
@@ -57,8 +57,7 @@ QWidget *EthernetServiceDelegate::createEditor(QWidget *parent, const QStyleOpti
         }
         case EthernetServiceColumn::Vlan:
         {
-            QComboBox *cb = new QComboBox(parent);
-            cb->addItems(QStringList() << "Vlan1" << "Vlan2");
+            QLineEdit *cb = new QLineEdit(parent);
             editor = cb;
             break;
         }

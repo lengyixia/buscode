@@ -31,6 +31,9 @@ void EthernetConfigurationWidget::initMsgView(const Channel &chn, QList<Ethernet
 
     m_msgmodel = new EthernetServiceModel(chn.name, periodicMessages, this);
     ui->msgTableView->setModel(m_msgmodel);
+    m_msgdelegate = new EthernetServiceDelegate(periodicMessages,m_ethSetChannel, this);
+    ui->msgTableView->setItemDelegate(m_msgdelegate);
+
 
     //设置列宽
     ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
