@@ -56,7 +56,6 @@ private slots:
     void on_saveAs_clicked();
     void on_testRun_clicked();
     void on_chanelList_currentIndexChanged(const QString &arg1);
-
     void on_twCodeWindow_tabCloseRequested(int index);
 
 protected:

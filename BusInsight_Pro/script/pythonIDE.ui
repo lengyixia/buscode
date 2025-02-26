@@ -11,10 +11,22 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>pythonIDE</string>
+   <string>Python IDE</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_2">
+  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
    <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
     <number>0</number>
    </property>
    <item>
@@ -26,6 +38,9 @@
       </size>
      </property>
      <layout class="QHBoxLayout" name="horizontalLayout">
+      <property name="spacing">
+       <number>4</number>
+      </property>
       <property name="topMargin">
        <number>3</number>
       </property>
@@ -331,13 +346,10 @@ p, li { white-space: pre-wrap; }
        </property>
       </widget>
      </widget>
-     <widget class="QGroupBox" name="gbConsole">
-      <property name="title">
-       <string/>
-      </property>
-      <layout class="QVBoxLayout" name="verticalLayout">
+     <widget class="QWidget" name="gbConsole" native="true">
+      <layout class="QVBoxLayout" name="verticalLayout_2">
        <property name="spacing">
-        <number>2</number>
+        <number>4</number>
        </property>
        <property name="leftMargin">
         <number>0</number>
@@ -352,9 +364,12 @@ p, li { white-space: pre-wrap; }
         <number>0</number>
        </property>
        <item>
-        <layout class="QHBoxLayout" name="hLayout">
+        <layout class="QHBoxLayout" name="hLayout" stretch="0,1">
          <property name="spacing">
-          <number>2</number>
+          <number>0</number>
+         </property>
+         <property name="leftMargin">
+          <number>9</number>
          </property>
          <item>
           <widget class="QPushButton" name="pushButton">

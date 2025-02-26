@@ -527,16 +527,22 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
 
 void pythonIDE::testRunSapy()
 {
+    m_testConsole->clear();
     for(int index{0};index!=ui->twCodeWindow->count();++index)
     {
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
         if (ui->twCodeWindow->tabText(index).endsWith("*"))
         {
-            sabug<<"ui->twCodeWindow->tabText(index):"<<ui->twCodeWindow->tabText(index);
             saveFile(index);
+            auto filePath{codeEdit->getFilePath()};
+            QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+            if (pyPath.isEmpty())
+            {
+                sawarn<<tr("Converting %1 to .py file failed.").arg(filePath);
+                continue;
+            }
         }
-        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
         codeEdit->markerDeleteAll();
-        m_testConsole->clear();
         codeEdit->setReadOnly(true);
     }
     BsCore &bsCore = AppSingleton<BsCore>::instance();
