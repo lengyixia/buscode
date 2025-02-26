@@ -128,7 +128,9 @@ QVariant PyContainer::callByModuleName(const QString &moduleName,
 
 void PyContainer::deleteModule(QString moduleName){
     if(m_modules.contains(moduleName))
+    {
         m_modules.remove(moduleName);
+    }
 }
 
 const QHash<QString, PythonQtObjectPtr> &PyContainer::modules() const

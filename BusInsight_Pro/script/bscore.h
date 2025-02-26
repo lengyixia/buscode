@@ -139,9 +139,11 @@ public:
         int parentType; //reserved para;
         // < key:message ID, value:signal name vector >
         QHash<QString, QVector<QString>> registerSignals;
-        QString scriptPath;
+        //QString scriptPath;
+        QStringList m_scriptPathList;
 
         bool isLogging = false;
+        bool m_isInstalled = false;
         QString logFileName;
         MsgFilter msgFilter;
         QString m_currentModuleName;
@@ -152,13 +154,16 @@ public:
     ~BsCore();
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
-    void addNodeFile(const QString &filePath, QString parent);
+    void addNodeFile(const QString &filePath, QString nodeName);
+    void removeNodeFile(const QString &filePath, QString nodeName);
+    void addNodeFiles(const QStringList &filePathList, QString nodeName);
     void deleTest(QString nodeName);
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
     bool moduleExist(const QString &moduleName) { return m_modulesInfo.contains(moduleName); }
     void deleteModule(QString moduleName);
     PyContainer *container() const;
     QString curChannel = "CAN-1";
+    const QHash<QString, ModuleInfo>& getModuleInfoHash() const;
 
 public slots:
     void log(const QString &msg);
@@ -288,7 +293,7 @@ public:
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
-    QHash<QString, ModuleInfo> m_modulesInfo;
+    QHash<QString, ModuleInfo> m_modulesInfo ;
     PyContainer *m_container=nullptr;
     QString m_currentModuleName = "";
     QHash<eventType, std::function<void(int, const QString &, const QString &)>> m_registerFucMap;
