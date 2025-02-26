@@ -104,6 +104,7 @@ private slots:
     void newCanMsgWindow();
     void newLinMsgWindow();
     void newFxrMsgWindow();
+    void newEthMsgWindow();
     void newReplayWindow();
     void newCanPanelDesigner();
     void newCanPanelWindow();

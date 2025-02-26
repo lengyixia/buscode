@@ -4,11 +4,14 @@
 QMutex EthernetPeriodicMessage::m_allMsgMutex=QMutex();
 QList<EthernetPeriodicMessage*> EthernetPeriodicMessage::m_allCycleMessage;
 
-EthernetPeriodicMessage::EthernetPeriodicMessage(quint32 id, const QString &chnName, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)
+EthernetPeriodicMessage::EthernetPeriodicMessage(quint32 id, const QString &chnName, const QByteArray &message, const EthernertWorkMode &workMode, const QString &vlan, const QString &detinationIp, short port, bool enable, int period, int delay, int times, const QString &comment)
     : m_id(id)
+    , m_WorkMode(workMode)
+    , m_Vlan(vlan)
+    , m_DestationIp(detinationIp)
+    , m_DestationPort(port)
     , m_enable(enable)
     , m_period(period)
-    , m_delay(delay)
     , m_times(times)
     , m_finishTimes(0)
     , m_message(message)
@@ -21,6 +24,35 @@ EthernetPeriodicMessage::EthernetPeriodicMessage(quint32 id, const QString &chnN
     setChnName(chnName);
     QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
+}
+
+EthernetPeriodicMessage::EthernetPeriodicMessage(const EthernetPeriodicMessage &msg)
+    : m_id(msg.m_id)
+    , m_WorkMode(msg.m_WorkMode)
+    , m_Vlan(msg.m_Vlan)
+    , m_DestationIp(msg.m_DestationIp)
+    , m_DestationPort(msg.m_DestationPort)
+    , m_enable(msg.m_enable)
+    , m_period(msg.m_period)
+    , m_times(msg.m_times)
+    , m_finishTimes(msg.m_finishTimes)
+    , m_message(msg.m_message)
+    , m_comment(msg.m_comment)
+    , m_elapsed(msg.m_elapsed)
+    , m_completeDelay(msg.m_completeDelay)
+    , m_delayProgress(msg.m_delayProgress)
+    , m_active(msg.m_active)
+{
+    setChnName(msg.m_chnName);
+    QMutexLocker locker(&m_allMsgMutex);
+    m_allCycleMessage.push_back(this);
+}
+
+EthernetPeriodicMessage::~EthernetPeriodicMessage()
+{
+    m_allMsgMutex.lock();
+    m_allCycleMessage.removeOne(this);
+    m_allMsgMutex.unlock();
 }
 
 void EthernetPeriodicMessage::setChnName(const QString &chnName)
@@ -47,29 +79,24 @@ void EthernetPeriodicMessage::setPeriod(int period)
     m_period = period;
 }
 
-void EthernetPeriodicMessage::setMessageLen(int len)
-{
-    const int msgSize = m_message.size();
-    if(len > msgSize)
-    {
-        QByteArray tmp(len - msgSize,0);
-        m_message.append(tmp);
-    }
-    else
-    {
-        m_message.truncate(len);
-    }
-}
-
-void EthernetPeriodicMessage::setBitData(int column, quint8 data)
-{
-    if(m_message.size()<=column || column<0) return;
-    m_message[column] = data;
-}
-
 void EthernetPeriodicMessage::setWorkMode(const EthernertWorkMode &workMode)
 {
     m_WorkMode = workMode;
+}
+
+void EthernetPeriodicMessage::setVlan(const QString &vlan)
+{
+    m_Vlan = vlan;
+}
+
+void EthernetPeriodicMessage::setDestinationIp(const QString &ip)
+{
+    m_DestationIp = ip;
+}
+
+void EthernetPeriodicMessage::setDestinationPort(short port)
+{
+    m_DestationPort = port;
 }
 
 bool EthernetPeriodicMessage::addElapsed(int elapsed)
@@ -123,5 +150,6 @@ void EthernetPeriodicMessage::sendMessage()
 void EthernetPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
 {
     // 根据network配置EthernetPeriodMessage中的message
-
+    Q_UNUSED(chnName);
+    Q_UNUSED(id);
 }

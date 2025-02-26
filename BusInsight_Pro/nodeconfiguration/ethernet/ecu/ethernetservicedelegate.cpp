@@ -76,43 +76,7 @@ QWidget *EthernetServiceDelegate::createEditor(QWidget *parent, const QStyleOpti
             editor = leEdit;
             break;
         }
-        case EthernetServiceColumn::TriggerMode:
-        {
-            QComboBox *cb = new QComboBox(parent);
-            cb->addItems(QStringList() << "Method" << "Event");
-            editor = cb;
-            break;
-        }
-        case EthernetServiceColumn::Methods:
-        {
-            QComboBox *cb = new QComboBox(parent);
-            cb->addItems(QStringList() << "Method1" << "Method2");
-            editor = cb;
-            break;
-        }
-        case EthernetServiceColumn::Events:
-        {
-            QComboBox *cb = new QComboBox(parent);
-            cb->addItems(QStringList() << "Event1" << "Event2");
-            editor = cb;
-            break;
-        }
-        case EthernetServiceColumn::Enable:
-        {
-            QComboBox *cb = new QComboBox(parent);
-            cb->addItems(QStringList() << "Event1" << "Event2");
-            editor = cb;
-            break;
-        }
         case EthernetServiceColumn::Period:
-        {
-            QSpinBox *sb = new QSpinBox(parent);
-            sb->setRange(0,100000);
-            sb->setSingleStep(100);
-            editor = sb;
-            break;
-        }
-        case EthernetServiceColumn::Delay:
         {
             QSpinBox *sb = new QSpinBox(parent);
             sb->setRange(0,100000);
@@ -148,14 +112,9 @@ void EthernetServiceDelegate::setEditorData(QWidget *editor, const QModelIndex &
     {
         case EthernetServiceColumn::Name:
         case EthernetServiceColumn::Id:
-        case EthernetServiceColumn::Bit0:
-        case EthernetServiceColumn::Bit1:
-        case EthernetServiceColumn::Bit2:
-        case EthernetServiceColumn::Bit3:
-        case EthernetServiceColumn::Bit4:
-        case EthernetServiceColumn::Bit5:
-        case EthernetServiceColumn::Bit6:
-        case EthernetServiceColumn::Bit7:
+        case EthernetServiceColumn::Vlan:
+        case EthernetServiceColumn::DestinationIp:
+        case EthernetServiceColumn::DestinationPort:
         {
             QLineEdit *le = static_cast<QLineEdit *>(editor);
             le->setText(value.toString());
@@ -163,7 +122,6 @@ void EthernetServiceDelegate::setEditorData(QWidget *editor, const QModelIndex &
         }
         case EthernetServiceColumn::Channel:
         case EthernetServiceColumn::WorkMode:
-        case EthernetServiceColumn::DataLen:
         {
             QComboBox *cb = static_cast<QComboBox *>(editor);
             int idx = cb->findText(value.toString());
@@ -172,7 +130,6 @@ void EthernetServiceDelegate::setEditorData(QWidget *editor, const QModelIndex &
             break;
         }
         case EthernetServiceColumn::Period:
-        case EthernetServiceColumn::Delay:
         case EthernetServiceColumn::Times:
         {
             QSpinBox *sb = static_cast<QSpinBox *>(editor);
@@ -196,8 +153,8 @@ void EthernetServiceDelegate::setEditorData(QWidget *editor, const QModelIndex &
 void EthernetServiceDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
 {
     QVariant value;
-    EthernetServiceColumn canMsgCol = EthernetServiceColumn(index.column());
-    switch (canMsgCol)
+    EthernetServiceColumn ethMsgCol = EthernetServiceColumn(index.column());
+    switch (ethMsgCol)
     {
         case EthernetServiceColumn::Name:
         {
@@ -206,7 +163,8 @@ void EthernetServiceDelegate::setModelData(QWidget *editor, QAbstractItemModel *
         }
         case EthernetServiceColumn::Id:
         {
-
+            value = static_cast<QLineEdit *>(editor)->text();
+            break;
         }
         case EthernetServiceColumn::Channel:
         {
@@ -218,26 +176,24 @@ void EthernetServiceDelegate::setModelData(QWidget *editor, QAbstractItemModel *
             value = static_cast<QComboBox *>(editor)->currentText();
             break;
         }
-        case EthernetServiceColumn::DataLen:
+        case EthernetServiceColumn::Vlan:
         {
-            value = static_cast<QComboBox *>(editor)->currentText();
+            value = static_cast<QLineEdit *>(editor)->text();
+            break;
+        }
+        case EthernetServiceColumn::DestinationIp:
+        {
+            value = static_cast<QLineEdit *>(editor)->text();
+            break;
+        }
+        case EthernetServiceColumn::DestinationPort:
+        {
+            value = static_cast<QLineEdit *>(editor)->text();
             break;
         }
         case EthernetServiceColumn::Period:
         {
             value = static_cast<QSpinBox *>(editor)->value();
-            break;
-        }
-        case EthernetServiceColumn::Bit0:
-        case EthernetServiceColumn::Bit1:
-        case EthernetServiceColumn::Bit2:
-        case EthernetServiceColumn::Bit3:
-        case EthernetServiceColumn::Bit4:
-        case EthernetServiceColumn::Bit5:
-        case EthernetServiceColumn::Bit6:
-        case EthernetServiceColumn::Bit7:
-        {
-            value = static_cast<QLineEdit *>(editor)->text();
             break;
         }
         case EthernetServiceColumn::Comment:

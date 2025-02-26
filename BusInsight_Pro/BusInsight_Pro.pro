@@ -312,6 +312,7 @@ HEADERS += \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
     simulationpage/replaywidget/replaythread.h \
+    simulationpage/sendmsgwidget/sendethernetmsgwidget.h \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.h \
     simulationpage/simulationnode/canpredefinednode.h \
     simulationpage/simulationnode/fxrpredefinednode.h \
@@ -532,6 +533,7 @@ SOURCES += \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/replaywidget/replaythread.cpp \
+    simulationpage/sendmsgwidget/sendethernetmsgwidget.cpp \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.cpp \
     simulationpage/simulationnode/canpredefinednode.cpp \
     simulationpage/simulationnode/fxrpredefinednode.cpp \

@@ -290,6 +290,11 @@ void ProjectSaveHelper::addWidget(SendFxrMsgWidget *w)
     m_sendFxrMsgList.push_back(w);
 }
 
+void ProjectSaveHelper::addWidget(SendEthernetMsgWidget *w)
+{
+    m_sendEthMsgList.push_back(w);
+}
+
 void ProjectSaveHelper::addWidget(CanPanelWidget *w)
 {
     m_canPanelList.push_back(w);
@@ -365,6 +370,11 @@ void ProjectSaveHelper::removeWidget(SendLinMsgWidget *w)
 void ProjectSaveHelper::removeWidget(SendFxrMsgWidget *w)
 {
     m_sendFxrMsgList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SendEthernetMsgWidget *w)
+{
+    m_sendEthMsgList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(CanPanelWidget *w)

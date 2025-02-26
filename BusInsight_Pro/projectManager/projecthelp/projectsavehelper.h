@@ -24,6 +24,7 @@ class SimulationPage;
 class SendCanMsgWidget;
 class SendLinMsgWidget;
 class SendFxrMsgWidget;
+class SendEthernetMsgWidget;
 class ReplayCanWidget;
 class CanPanelWidget;
 class FxrPanelWidget;
@@ -74,6 +75,7 @@ private:
     void addWidget(SendCanMsgWidget *w);
     void addWidget(SendLinMsgWidget *w);
     void addWidget(SendFxrMsgWidget *w);
+    void addWidget(SendEthernetMsgWidget *w);
     void addWidget(CanPanelWidget *w);
     void addWidget(FxrPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
@@ -90,6 +92,7 @@ private:
     void removeWidget(SendCanMsgWidget *w);
     void removeWidget(SendLinMsgWidget *w);
     void removeWidget(SendFxrMsgWidget *w);
+    void removeWidget(SendEthernetMsgWidget *w);
     void removeWidget(CanPanelWidget *w);
     void removeWidget(FxrPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
@@ -140,6 +143,7 @@ private:
     QList<SendCanMsgWidget*> m_sendCanMsgList;
     QList<SendLinMsgWidget*> m_sendLinMsgList;
     QList<SendFxrMsgWidget*> m_sendFxrMsgList;
+    QList<SendEthernetMsgWidget*> m_sendEthMsgList;
     QList<CanPanelWidget*> m_canPanelList;
     QList<FxrPanelWidget*> m_fxrPanelList;
     QList<ReplayCanWidget*> m_replayList;

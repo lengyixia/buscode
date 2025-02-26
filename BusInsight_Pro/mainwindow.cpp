@@ -11,6 +11,7 @@
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
 #include "sendfxrmsgwidget.h"
+#include "sendethernetmsgwidget.h"
 #include "replaycanwidget.h"
 #include "canpanelwidget.h"
 #include "fxrpanelwidget.h"
@@ -711,6 +712,9 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New FlexRay Message Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrMsgWindow);
     m_sendMsgMenu->addAction(pAct);
+    pAct = new CustomAction(tr("New Ethernet Message Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newEthMsgWindow);
+    m_sendMsgMenu->addAction(pAct);
 
     //panel [can,flexRay]
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
@@ -1047,6 +1051,14 @@ void MainWindow::newFxrMsgWindow()
 {
     QString windowName = tr("Send FlexRay Message Window %1").arg(m_sendMsgNum);
     SendFxrMsgWidget *s = new SendFxrMsgWidget;
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+    createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum,QSize(1100,700));
+}
+
+void MainWindow::newEthMsgWindow()
+{
+    QString windowName = tr("Send Ethernet Message Window %1").arg(m_sendMsgNum);
+    SendEthernetMsgWidget *s = new SendEthernetMsgWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum,QSize(1100,700));
 }

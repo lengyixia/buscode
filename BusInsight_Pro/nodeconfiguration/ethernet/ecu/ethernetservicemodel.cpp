@@ -8,16 +8,18 @@ EthernetServiceModel::EthernetServiceModel(const QString &chnName, QList<Etherne
     , m_chnName(chnName)
     , m_periodicMessages(periodicMessages)
 {
-
+    fillHeaderModel(m_horizontalHeaderModel);
 }
 
 int EthernetServiceModel::rowCount(const QModelIndex &parent) const
 {
+    Q_UNUSED(parent);
     return 256;
 }
 
 int EthernetServiceModel::columnCount(const QModelIndex &parent) const
 {
+    Q_UNUSED(parent);
     return 20;
 }
 
@@ -52,9 +54,6 @@ QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
                 case EthernetServiceColumn::Name:
                 {
                     quint32 id = msgdata->getId();
-                    // 根据id获取ServiceName
-//                    auto message = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(msgdata->getChnName(),id);
-//                    if(message) return message->name;
                     return Utils::Base::formatHexNum(id);
                 }
                 case EthernetServiceColumn::Id:
@@ -73,30 +72,22 @@ QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
                         return "Server";
                     }
                 }
-                case EthernetServiceColumn::DataLen:
-                    return msgdata->getMessageLen();
+                case EthernetServiceColumn::Vlan:
+                {
+                    return msgdata->getVlan();
+                }
+                case EthernetServiceColumn::DestinationIp:
+                {
+                    return msgdata->getDestinationIp();
+                }
+                case EthernetServiceColumn::DestinationPort:
+                {
+                    return msgdata->getDestinationPort();
+                }
                 case EthernetServiceColumn::Period:
                     return m_periodicMessages[row]->getPeriod();
-                case EthernetServiceColumn::Delay:
-                    return m_periodicMessages[row]->getDelay();
                 case EthernetServiceColumn::Times:
                     return m_periodicMessages[row]->getTimes();
-                case EthernetServiceColumn::Bit0:
-                case EthernetServiceColumn::Bit1:
-                case EthernetServiceColumn::Bit2:
-                case EthernetServiceColumn::Bit3:
-                case EthernetServiceColumn::Bit4:
-                case EthernetServiceColumn::Bit5:
-                case EthernetServiceColumn::Bit6:
-                case EthernetServiceColumn::Bit7:
-                {
-                    int idx = col - static_cast<int>(EthernetServiceColumn::Bit0);
-                    if(msgdata->getMessageLen() > idx) return Utils::Base::formatHexNumber(msgdata->getBitData(idx)&0xFF);
-                    return QVariant();
-                }
-                case EthernetServiceColumn::Add:
-                    if(msgdata->getMessageLen() > 8) return "...";
-                    return QVariant();
                 case EthernetServiceColumn::Comment:
                     return msgdata->getComment();
                 default:
@@ -128,9 +119,6 @@ Qt::ItemFlags EthernetServiceModel::flags(const QModelIndex &index) const
         case EthernetServiceColumn::Enable:
             flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
             break;
-        case EthernetServiceColumn::Add:
-            flags &= (~Qt::ItemIsEditable);
-            break;
         default:
             flags |= (Qt::ItemIsEnabled | Qt::ItemIsEditable);
             break;
@@ -160,14 +148,14 @@ bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &val
                     if(msgdata->getId() != id)
                     {
                         msgdata->setId(id);
-                        emit dataChanged(index,index);
+//                        emit dataChanged(index,index);
                     }
                     return true;
                 }
                 case EthernetServiceColumn::Channel:
                 {
                     msgdata->setChnName(value.toString());
-                    emit dataChanged(index,index);
+//                    emit dataChanged(index,index);
                     return true;
                 }
                 case EthernetServiceColumn::WorkMode:
@@ -180,63 +168,39 @@ bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &val
                     {
                         msgdata->setWorkMode(EthernertWorkMode::SERVER);
                     }
-                    emit dataChanged(index, index);
+//                    emit dataChanged(index, index);
                     return true;
                 }
                 case EthernetServiceColumn::Vlan:
                 {
-                    // msgdata->setMessageLen(value.toInt());
-                    emit dataChanged(index, index);
+                    msgdata->setVlan(value.toString());
+//                    emit dataChanged(index, index);
                     return true;
                 }
                 case EthernetServiceColumn::DestinationIp:
                 {
-                    msgdata->setMessageLen(value.toInt());
-                    emit dataChanged(index, index);
+                    msgdata->setDestinationIp(value.toString());
+//                    emit dataChanged(index, index);
                     return true;
                 }
                 case EthernetServiceColumn::DestinationPort:
                 {
-                    msgdata->setMessageLen(value.toInt());
-                    emit dataChanged(index, index);
-                    return true;
-                }
-                case EthernetServiceColumn::TriggerMode:
-                {
-                    msgdata->setMessageLen(value.toInt());
-                    emit dataChanged(index, index);
-                    return true;
-                }
-                case EthernetServiceColumn::Methods:
-                {
-                    msgdata->setMessageLen(value.toInt());
-                    emit dataChanged(index, index);
-                    return true;
-                }
-                case EthernetServiceColumn::Events:
-                {
-                    msgdata->setMessageLen(value.toInt());
-                    emit dataChanged(index, index);
+                    msgdata->setDestinationPort(value.toInt());
+//                    emit dataChanged(index, index);
                     return true;
                 }
                 case EthernetServiceColumn::Period:
                 {
                     int period = value.toInt();
                     msgdata->setPeriod(period);
-                    emit dataChanged(index, index);
-                    return true;
-                }
-                case EthernetServiceColumn::Delay:
-                {
-                    quint32 t = value.toUInt();
-                    msgdata->setDelay(t);
-                    emit dataChanged(index,index);
+//                    emit dataChanged(index, index);
                     return true;
                 }
                 case EthernetServiceColumn::Times:
                 {
-
-                    emit dataChanged(index,index);
+                    quint32 t = value.toUInt();
+                    msgdata->setTimes(t);
+//                    emit dataChanged(index,index);
                 }
                 case EthernetServiceColumn::Comment:
                 {
@@ -293,7 +257,7 @@ void EthernetServiceModel::addNewRow(int row, bool active, bool isenable)
     epm->setActive(active);
     epm->setEnable(isenable);
     m_periodicMessages.append(epm);
-    emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
+//    emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 }
 
 void EthernetServiceModel::copyRow(int row, const QModelIndex &parent)
@@ -341,7 +305,15 @@ void EthernetServiceModel::fillHeaderModel(QStandardItemModel &headerModel)
     l.push_back(cell);
     rootItem->appendColumn(l);
     l.clear();
-    cell = new QStandardItem(tr("DataLen"));
+    cell = new QStandardItem(tr("Vlan"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    l.clear();
+    cell = new QStandardItem(tr("Destitation Ip"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+    l.clear();
+    cell = new QStandardItem(tr("Destitation Port"));
     l.push_back(cell);
     rootItem->appendColumn(l);
     headerModel.setItem(0, 1, rootItem);
@@ -358,32 +330,12 @@ void EthernetServiceModel::fillHeaderModel(QStandardItemModel &headerModel)
     rootItem->appendColumn(l);
 
     l.clear();
-    cell = new QStandardItem(tr("Delay"));
-    l.push_back(cell);
-    rootItem->appendColumn(l);
-
-    l.clear();
     cell = new QStandardItem(tr("Times"));
     l.push_back(cell);
     rootItem->appendColumn(l);
 
-
     headerModel.setItem(0, 2, rootItem);
 
-    rootItem = new QStandardItem(tr("Data Field"));
-    for (int i = 0; i < 8; i++) {
-        l.clear();
-        cell = new QStandardItem(tr("%1").arg(i));
-        l.push_back(cell);
-        rootItem->appendColumn(l);
-    }
-    l.clear();
-    cell = new QStandardItem(tr("+"));
-    l.push_back(cell);
-    rootItem->appendColumn(l);
-
-    headerModel.setItem(0, 3, rootItem);
-
     rootItem = new QStandardItem(tr("Comment"));
-    headerModel.setItem(0, 4, rootItem);
+    headerModel.setItem(0, 3, rootItem);
 }
