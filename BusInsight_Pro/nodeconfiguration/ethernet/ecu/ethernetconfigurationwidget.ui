@@ -13,6 +13,40 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QTableView
+{
+	padding: 2px;
+    background-color: rgb(220, 220, 220);
+}
+
+QHeaderView::section 
+{
+	border: 1px solid;
+	border-top-color: rgb(255, 255, 255);
+	border-bottom-color: rgb(128, 128, 128);
+	border-left-color: rgb(255, 255, 255);
+	border-right-color: rgb(128, 128, 128);
+}
+
+
+QTableView::item 
+{
+	color: black;
+	border: 1px solid;
+ 	border-top-color: rgb(255, 255, 255);
+	border-bottom-color: rgb(128, 128, 128);
+	border-left-color: rgb(255, 255, 255);
+	border-right-color: rgb(128, 128, 128);
+	background-color: rgb(220, 220, 220);
+}
+
+/*#sigTableView*/
+QTableView::item:selected
+{
+	background-color: #8B8B8B;
+}</string>
+  </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
     <number>0</number>
@@ -74,7 +108,11 @@
          </size>
         </property>
         <property name="text">
-         <string>PushButton</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/trace/enableAll.png</normaloff>:/resource/trace/enableAll.png</iconset>
         </property>
        </widget>
       </item>
@@ -93,7 +131,11 @@
          </size>
         </property>
         <property name="text">
-         <string>PushButton</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/monitorpage/find.png</normaloff>:/resource/monitorpage/find.png</iconset>
         </property>
        </widget>
       </item>
@@ -112,7 +154,11 @@
          </size>
         </property>
         <property name="text">
-         <string>PushButton</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/trace/add.png</normaloff>:/resource/trace/add.png</iconset>
         </property>
        </widget>
       </item>
@@ -131,7 +177,11 @@
          </size>
         </property>
         <property name="text">
-         <string>PushButton</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/trace/clone.png</normaloff>:/resource/trace/clone.png</iconset>
         </property>
        </widget>
       </item>
@@ -150,7 +200,11 @@
          </size>
         </property>
         <property name="text">
-         <string>PushButton</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/trace/delete.png</normaloff>:/resource/trace/delete.png</iconset>
         </property>
        </widget>
       </item>
@@ -169,7 +223,11 @@
          </size>
         </property>
         <property name="text">
-         <string>PushButton</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resource.qrc">
+          <normaloff>:/resource/trace/disableAll.png</normaloff>:/resource/trace/disableAll.png</iconset>
         </property>
        </widget>
       </item>
@@ -197,6 +255,9 @@
      <attribute name="horizontalHeaderDefaultSectionSize">
       <number>105</number>
      </attribute>
+     <attribute name="verticalHeaderDefaultSectionSize">
+      <number>35</number>
+     </attribute>
     </widget>
    </item>
    <item>
@@ -207,10 +268,15 @@
      <attribute name="horizontalHeaderDefaultSectionSize">
       <number>105</number>
      </attribute>
+     <attribute name="verticalHeaderDefaultSectionSize">
+      <number>35</number>
+     </attribute>
     </widget>
    </item>
   </layout>
  </widget>
- <resources/>
+ <resources>
+  <include location="../../../resource.qrc"/>
+ </resources>
  <connections/>
 </ui>

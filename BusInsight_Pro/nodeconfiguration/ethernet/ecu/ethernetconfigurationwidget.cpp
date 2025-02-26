@@ -4,6 +4,7 @@
 #include "ethernetservicemodel.h"
 #include "ethernetservicedelegate.h"
 #include "hierarchicalheaderview.h"
+#include "ethernetperiodicmessage.h"
 
 EthernetConfigurationWidget::EthernetConfigurationWidget(const Channel &chn, QList<EthernetPeriodicMessage*> &periodicMessages, bool ethSetChn, QWidget *parent)
     : QWidget(parent)
@@ -30,5 +31,29 @@ void EthernetConfigurationWidget::initMsgView(const Channel &chn, QList<Ethernet
 
     m_msgmodel = new EthernetServiceModel(chn.name, periodicMessages, this);
     ui->msgTableView->setModel(m_msgmodel);
+
+    //设置列宽
+    ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    ui->msgTableView->verticalHeader()->setDefaultSectionSize(16);
+    ui->msgTableView->verticalHeader()->setMinimumWidth(24);
+
+    ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
+
+    QVector<int> msgTableWidths = {
+        111,70,70,70,70,120,120,70,70,70
+    };
+
+    const int num = static_cast<int>(EthernetServiceColumn::Comment);
+    for(int i =0;i<num;++i)
+    {
+        if(i<msgTableWidths.size())
+        {
+            ui->msgTableView->setColumnWidth(i,msgTableWidths[i]);
+        }
+        else
+        {
+            ui->msgTableView->setColumnWidth(i,29);
+        }
+    }
 
 }

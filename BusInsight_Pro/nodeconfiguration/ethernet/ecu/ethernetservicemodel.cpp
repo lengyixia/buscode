@@ -20,7 +20,7 @@ int EthernetServiceModel::rowCount(const QModelIndex &parent) const
 int EthernetServiceModel::columnCount(const QModelIndex &parent) const
 {
     Q_UNUSED(parent);
-    return 20;
+    return 11;
 }
 
 QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
