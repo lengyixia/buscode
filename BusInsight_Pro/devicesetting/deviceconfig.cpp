@@ -2855,7 +2855,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     //    }
     //===========================================
     QString title;
-    title = vChnName + "(" + tr("The current working mode is the ") + tipInfo[m_WorkMode] + tr(" mode. If you need to switch the working mode, please go to the deviceSetting page to make the switch.") + ")";
+    title = vChnName + "(" + tr("The current working mode : ") + tipInfo[m_WorkMode] + tr(". If you want to change the working mode, please go to the deviceSetting page.") + ")";
     ui->ethnetSet->setTitle(title);
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
