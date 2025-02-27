@@ -4,7 +4,7 @@
 QMutex EthernetPeriodicMessage::m_allMsgMutex=QMutex();
 QList<EthernetPeriodicMessage*> EthernetPeriodicMessage::m_allCycleMessage;
 
-EthernetPeriodicMessage::EthernetPeriodicMessage(quint32 id, const QString &chnName, const QByteArray &message, const EthernertWorkMode &workMode, const QString &vlan, const QString &detinationIp, short port, bool enable, int period, int delay, int times, const QString &comment)
+EthernetPeriodicMessage::EthernetPeriodicMessage(quint32 id, const QString &chnName, const QByteArray &message, const EthernertWorkMode &workMode, const QString &vlan, const QString &detinationIp, short port, bool enable, int period, int delay, int times, bool isSubscribe, const QString &comment)
     : m_id(id)
     , m_WorkMode(workMode)
     , m_Vlan(vlan)
@@ -13,6 +13,7 @@ EthernetPeriodicMessage::EthernetPeriodicMessage(quint32 id, const QString &chnN
     , m_enable(enable)
     , m_period(period)
     , m_times(times)
+    , m_IsSubscribe(isSubscribe)
     , m_finishTimes(0)
     , m_message(message)
     , m_comment(comment)
@@ -35,6 +36,7 @@ EthernetPeriodicMessage::EthernetPeriodicMessage(const EthernetPeriodicMessage &
     , m_enable(msg.m_enable)
     , m_period(msg.m_period)
     , m_times(msg.m_times)
+    , m_IsSubscribe(msg.m_IsSubscribe)
     , m_finishTimes(msg.m_finishTimes)
     , m_message(msg.m_message)
     , m_comment(msg.m_comment)

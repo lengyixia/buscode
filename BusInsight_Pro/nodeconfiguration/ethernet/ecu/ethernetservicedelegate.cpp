@@ -8,10 +8,9 @@
 
 static QString ServiceIdFormat = QString("0x[0-9A-Fa-f]{4}");
 
-EthernetServiceDelegate::EthernetServiceDelegate(QList<EthernetPeriodicMessage*> &periodicMessages, bool canSetChn, QObject *parent)
+EthernetServiceDelegate::EthernetServiceDelegate(QList<EthernetPeriodicMessage*> &periodicMessages, QObject *parent)
     : QStyledItemDelegate(parent),
-      m_periodicMessages(periodicMessages),
-      m_canSetChannel(canSetChn)
+      m_periodicMessages(periodicMessages)
 {
 
 }
@@ -40,10 +39,10 @@ QWidget *EthernetServiceDelegate::createEditor(QWidget *parent, const QStyleOpti
             if(m_canSetChannel)
             {
                 int num = 3;
-                for(int i =1;i<=num;++i) showList << QString("Ethernet-%1").arg(i);
+                for(int i = 1;i <= num; ++i) showList << QString("Ethernet-%1").arg(i);
             }
             if(showList.isEmpty())
-                showList << index.sibling(index.row(),static_cast<int>(EthernetServiceColumn::Channel)).data().toString();
+                showList << index.sibling(index.row(), static_cast<int>(EthernetServiceColumn::Channel)).data().toString();
             cb->addItems(showList);
             editor = cb;
             break;
@@ -78,7 +77,7 @@ QWidget *EthernetServiceDelegate::createEditor(QWidget *parent, const QStyleOpti
         case EthernetServiceColumn::Period:
         {
             QSpinBox *sb = new QSpinBox(parent);
-            sb->setRange(0,100000);
+            sb->setRange(0, 100000);
             sb->setSingleStep(100);
             editor = sb;
             break;

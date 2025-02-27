@@ -16,7 +16,7 @@ SendEthernetMsgWidget::SendEthernetMsgWidget(QWidget *parent)
         EthernetPeriodicMessage *ethMsg = new EthernetPeriodicMessage();
         m_periodicMessages.append(ethMsg);
     }
-    m_configWidget = new EthernetConfigurationWidget(Channel(Channel::CanChannel,"Ethernet-1"), m_periodicMessages, true, this);
+    m_configWidget = new EthernetConfigurationWidget(Channel(Channel::CanChannel,"Ethernet-1"), m_periodicMessages, this);
     QHBoxLayout *layout = new QHBoxLayout(this);
     layout->setSpacing(0);
     layout->setMargin(0);

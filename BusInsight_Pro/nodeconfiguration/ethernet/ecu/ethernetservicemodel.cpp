@@ -20,7 +20,7 @@ int EthernetServiceModel::rowCount(const QModelIndex &parent) const
 int EthernetServiceModel::columnCount(const QModelIndex &parent) const
 {
     Q_UNUSED(parent);
-    return 11;
+    return 12;
 }
 
 QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
@@ -52,10 +52,7 @@ QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
             switch (ethernetMsgCol)
             {
                 case EthernetServiceColumn::Name:
-                {
-                    quint32 id = msgdata->getId();
-                    return Utils::Base::formatHexNum(id);
-                }
+                    return Utils::Base::formatHexNum(msgdata->getId());
                 case EthernetServiceColumn::Id:
                     return Utils::Base::formatHexNum(msgdata->getId());
                 case EthernetServiceColumn::Channel:
@@ -95,6 +92,18 @@ QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
             }
             break;
         }
+        case Qt::CheckStateRole:
+        {
+            switch (ethernetMsgCol)
+            {
+                case EthernetServiceColumn::Enable:
+                    return (m_periodicMessages[row]->isEnable() ? Qt::Checked : Qt::Unchecked);
+                case EthernetServiceColumn::Subscribe:
+                    return (m_periodicMessages[row]->isSubscribe() ? Qt::Checked : Qt::Unchecked);
+                default:
+                    break;
+            }
+        }
     }
     return QVariant();
 }
@@ -119,6 +128,16 @@ Qt::ItemFlags EthernetServiceModel::flags(const QModelIndex &index) const
         case EthernetServiceColumn::Enable:
             flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
             break;
+        case EthernetServiceColumn::Subscribe:
+        {
+            auto workModeIndex = index.sibling(index.row(), 3);
+            auto workMode = workModeIndex.data(Qt::CheckStateRole).toInt();
+            flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+            if(EthernertWorkMode(workMode) == EthernertWorkMode::SERVER)
+            {
+                flags &= ~(Qt::ItemIsEnabled);
+            }
+        }
         default:
             flags |= (Qt::ItemIsEnabled | Qt::ItemIsEditable);
             break;
@@ -220,16 +239,13 @@ bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &val
                 case EthernetServiceColumn::Enable:
                 {
                     bool enable = value.toInt()==Qt::Checked;
-                    if(enable && msgdata->getPeriod()==0)
-                    {
-//                        if(msgdata->isActive() && AppSingleton<ProjectObject>::instance().isRunning())
-//                        {
-//                            msgdata->sendMessage();
-//                        }
-                        return false;
-                    }
                     msgdata->setEnable(enable);
-//                    emit dataChanged(index, index);
+                    return true;
+                }
+                case EthernetServiceColumn::Subscribe:
+                {
+                    bool enable = value.toInt() == Qt::Checked;
+                    msgdata->setSubscribe(enable);
                     return true;
                 }
                 default:
@@ -288,30 +304,36 @@ void EthernetServiceModel::fillHeaderModel(QStandardItemModel &headerModel)
     QStandardItem *rootItem, *cell;
     QList<QStandardItem *> l;
 
-    rootItem = new QStandardItem(tr("Message Name"));
+    rootItem = new QStandardItem(tr("Service Name"));
     headerModel.setItem(0, 0, rootItem);
 
     rootItem = new QStandardItem(tr("Service Parameters"));
+
     l.clear();
     cell = new QStandardItem(tr("Identifier"));
     l.push_back(cell);
     rootItem->appendColumn(l);
+
     l.clear();
     cell = new QStandardItem(tr("Channel"));
     l.push_back(cell);
     rootItem->appendColumn(l);
+
     l.clear();
     cell = new QStandardItem(tr("WorkMode"));
     l.push_back(cell);
     rootItem->appendColumn(l);
+
     l.clear();
     cell = new QStandardItem(tr("Vlan"));
     l.push_back(cell);
     rootItem->appendColumn(l);
+
     l.clear();
     cell = new QStandardItem(tr("Destitation Ip"));
     l.push_back(cell);
     rootItem->appendColumn(l);
+
     l.clear();
     cell = new QStandardItem(tr("Destitation Port"));
     l.push_back(cell);
@@ -319,18 +341,24 @@ void EthernetServiceModel::fillHeaderModel(QStandardItemModel &headerModel)
     headerModel.setItem(0, 1, rootItem);
 
     rootItem = new QStandardItem(tr("Triggering"));
+
     l.clear();
     cell = new QStandardItem(tr("Enable"));
     l.push_back(cell);
     rootItem->appendColumn(l);
-    l.clear();
 
+    l.clear();
     cell = new QStandardItem(tr("Period"));
     l.push_back(cell);
     rootItem->appendColumn(l);
 
     l.clear();
     cell = new QStandardItem(tr("Times"));
+    l.push_back(cell);
+    rootItem->appendColumn(l);
+
+    l.clear();
+    cell = new QStandardItem(tr("Subscribe"));
     l.push_back(cell);
     rootItem->appendColumn(l);
 

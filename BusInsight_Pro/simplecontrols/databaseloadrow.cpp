@@ -51,22 +51,28 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
         m_nameLabel = new QLabel(chn.name);
         m_nameLabel->setFixedWidth(66); //为了对齐
         QSpacerItem *spacerItem = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::MinimumExpanding);
-        if (isChinese)
+        if(chn.name.back() == "1")
         {
-            m_loadBtn = new QPushButton("设置");
-            m_unloadBtn = nullptr;
-        }
-        else
-        {
-            m_loadBtn = new QPushButton("Setting");
-            m_unloadBtn = nullptr;
+            if (isChinese)
+            {
+                m_loadBtn = new QPushButton("设置");
+                m_unloadBtn = nullptr;
+            }
+            else
+            {
+                m_loadBtn = new QPushButton("Setting");
+                m_unloadBtn = nullptr;
+            }
         }
         QHBoxLayout *mainLayout = new QHBoxLayout(this);
         mainLayout->setContentsMargins(0,0,0,0);
         mainLayout->addWidget(m_nameLabel);
         mainLayout->addSpacerItem(spacerItem);
-        mainLayout->addWidget(m_loadBtn);
-        connect(m_loadBtn,&QPushButton::clicked,this,&DatabaseLoadRow::onLoadBtnClicked);
+        if(m_loadBtn != nullptr)
+        {
+            mainLayout->addWidget(m_loadBtn);
+            connect(m_loadBtn,&QPushButton::clicked,this,&DatabaseLoadRow::onLoadBtnClicked);
+        }
     }
 
 }

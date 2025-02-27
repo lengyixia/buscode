@@ -9,7 +9,7 @@
 // 使用的是method时, 才存在Period,
 enum class EthernetServiceColumn
 {
-    Name, Id, Channel, WorkMode, Vlan, DestinationIp, DestinationPort, Enable, Period, Times,
+    Name, Id, Channel, WorkMode, Vlan, DestinationIp, DestinationPort, Enable, Period, Times, Subscribe,
     Comment
 };
 
@@ -36,7 +36,7 @@ public:
 
     EthernetPeriodicMessage(quint32 id = 0,const QString &chnName = "Ethernet-1",const QByteArray &message = QByteArray(8,0),
                             const EthernertWorkMode &workMode = EthernertWorkMode::CLIENT, const QString &vlan = "vlan1", const QString &destinationIp = "127.0.0.1",
-                            short destinationPort = 8888, bool enable = false,int period = 15,int delay = 0,int times = 0,const QString &comment = "");
+                            short destinationPort = 8888, bool enable = false,int period = 15,int delay = 0,int times = 0, bool isSubscribe = false, const QString &comment = "");
     EthernetPeriodicMessage(const EthernetPeriodicMessage &msg);
     ~EthernetPeriodicMessage();
     void setId(quint32 id) { m_id = id; }
@@ -51,6 +51,7 @@ public:
     void setTimes(int times) { m_times = times; }
     void setComment(const QString &comment) { m_comment = comment; }
     void setActive(bool active) { m_active = active; }
+    void setSubscribe(bool isSubscribe) { m_IsSubscribe = isSubscribe; }
 
     quint32 getId() const { return m_id; }
     QString getChnName() const { return m_chnName; }
@@ -66,6 +67,7 @@ public:
     QString getComment() const { return m_comment; }
     bool isActive() const { return m_active; }
     EthernertWorkMode getWorkMode() const { return m_WorkMode; }
+    bool isSubscribe() const { return m_IsSubscribe; }
 
     bool addElapsed(int elapsed);
     void sendMessage();
@@ -84,6 +86,7 @@ private:
     int m_period;
     int m_delay;
     int m_times;
+    bool m_IsSubscribe;
     int m_finishTimes;  //完成次数
     QByteArray m_message;
     QString m_comment;

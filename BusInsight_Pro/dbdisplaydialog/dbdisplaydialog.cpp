@@ -166,6 +166,14 @@ QList<Channel> DbDisplayDialog::getProtocolChannels(ChannelFlag flag)
             chnList.append(chn);
         }
     }
+    if(flag & kEthFlag)
+    {
+        int ethNum = proObj.getChannelNum(Channel::EthChannel);
+        for(int i =0;i<ethNum;++i) {
+            Channel chn(Channel::EthChannel,QString("Ethernet-%1").arg(i+1));
+            chnList.append(chn);
+        }
+    }
     return chnList;
 }
 

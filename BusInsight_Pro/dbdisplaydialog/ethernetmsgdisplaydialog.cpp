@@ -13,13 +13,13 @@ EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
 }
 
-std::tuple<bool, QString, QString, quint32> EthernetMsgDisplayDialog::getMessage()
+std::tuple<bool, QString, QString, quint32> EthernetMsgDisplayDialog::getService()
 {
     resetChnList(getProtocolChannels(ChannelFlag::kEthFlag));
     return getSelectResult();
 }
 
-std::tuple<bool, QString, QString, quint32> EthernetMsgDisplayDialog::getMessage(const Channel &chn)
+std::tuple<bool, QString, QString, quint32> EthernetMsgDisplayDialog::getService(const Channel &chn)
 {
     resetChnList(QList<Channel>()<<chn);
     return getSelectResult();

@@ -9,8 +9,8 @@ class EthernetMsgDisplayDialog : public DbDisplayDialog
 public:
     explicit EthernetMsgDisplayDialog(QWidget *parent = nullptr);
     //<ret,chnName,msgName,id>
-    std::tuple<bool,QString,QString,quint32> getMessage();
-    std::tuple<bool,QString,QString,quint32> getMessage(const Channel &chn);
+    std::tuple<bool,QString,QString,quint32> getService();
+    std::tuple<bool,QString,QString,quint32> getService(const Channel &chn);
 
 signals:
 

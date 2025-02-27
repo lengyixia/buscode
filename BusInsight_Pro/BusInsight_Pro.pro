@@ -219,6 +219,8 @@ HEADERS += \
     nodeconfiguration/can/ecu/cansigmodel.h \
     nodeconfiguration/can/panel/canpanelwidget.h \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.h \
+    nodeconfiguration/ethernet/ecu/ethernetpropertiesdelegate.h \
+    nodeconfiguration/ethernet/ecu/ethernetpropertiesmodel.h \
     nodeconfiguration/ethernet/ecu/ethernetservicedelegate.h \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.h \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
@@ -442,6 +444,8 @@ SOURCES += \
     nodeconfiguration/can/ecu/cansigmodel.cpp \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.cpp \
+    nodeconfiguration/ethernet/ecu/ethernetpropertiesdelegate.cpp \
+    nodeconfiguration/ethernet/ecu/ethernetpropertiesmodel.cpp \
     nodeconfiguration/ethernet/ecu/ethernetservicedelegate.cpp \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
