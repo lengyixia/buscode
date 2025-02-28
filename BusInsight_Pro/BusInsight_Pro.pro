@@ -98,6 +98,7 @@ FORMS += \
     panel/panelWidget/thermometer.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
+    script/systemVariables/SystemVariablesDialog.ui \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
@@ -289,6 +290,7 @@ HEADERS += \
     script/pythonConsoleWindow.h \
     script/pythonIDE.h \
     script/scriptConstants.h \
+    script/systemVariables/SystemVariablesDialog.h \
     simplecontrols/appinputdialog.h \
     simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
@@ -504,6 +506,7 @@ SOURCES += \
     script/pythonCodeTextedit.cpp \
     script/pythonConsoleWindow.cpp \
     script/pythonIDE.cpp \
+    script/systemVariables/SystemVariablesDialog.cpp \
     simplecontrols/appinputdialog.cpp \
     simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
@@ -574,6 +577,8 @@ INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
 INCLUDEPATH += $$PWD/script
+INCLUDEPATH += $$PWD/script/systemVariables
+
 INCLUDEPATH += $$PWD/xbase
 INCLUDEPATH += $$PWD/carconfig
 INCLUDEPATH += $$PWD/onboardapplication
