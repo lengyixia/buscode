@@ -28,29 +28,87 @@ std::tuple<bool, QString, QString, quint32> EthernetMsgDisplayDialog::getService
 StateMap EthernetMsgDisplayDialog::buildModels()
 {
     StateMap mp;
-    m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
-    for(const auto &chn : m_chnList)
-    {
-//        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn); // 获取通道数据库文件的加载状态
-//        DataBaseLoadState state = DataBaseLoadState::Loaded;
-//        mp[chn]=state;
-//        if(state!=Loaded)
-//            continue;
+    m_Interfaces << "UDS_Diagnostic_Interface"
+                 << "CAN_Bus_Communication_Interface"
+                 << "LIN_Bus_Communication_Interface"
+                 << "Ethernet_Communication_Interface"
+                 << "Secure_Communication_Interface"
+                 << "Engine_Control_Interface"
+                 << "Transmission_Control_Interface"
+                 << "ABS_Control_Interface"
+                 << "ESP_Control_Interface"
+                 << "Suspension_Control_Interface"
+                 << "Lighting_Control_Interface"
+                 << "HVAC_Control_Interface"
+                 << "Seat_Adjustment_Interface"
+                 << "Window_Control_Interface"
+                 << "Sunroof_Control_Interface"
+                 << "Radar_Sensor_Interface"
+                 << "Camera_Sensor_Interface"
+                 << "ADAS_Control_Interface"
+                 << "Navigation_Interface"
+                 << "Telematics_Interface";
+    m_Pdus << "EngineStatusPDU"
+           << "BrakeSystemPDU"
+           << "SteeringAnglePDU"
+           << "BatteryVoltagePDU"
+           << "AmbientTemperaturePDU"
+           << "FuelLevelPDU"
+           << "GearPositionPDU"
+           << "HeadlightStatusPDU"
+           << "WiperSpeedPDU"
+           << "RadarDetectionPDU";
+    QStringList serviceNames;
+    serviceNames << "VehicleDiagnosticsService"
+                 << "PowertrainControlService"
+                 << "ChassisStabilityService"
+                 << "BatteryManagementService"
+                 << "InfotainmentMediaService"
+                 << "ADASDataProcessingService"
+                 << "LightingSystemService"
+                 << "HVACClimateControlService"
+                 << "SensorCalibrationService"
+                 << "VehicleNetworkManagementService";
 
-        QStandardItem *chnNameItem = new QStandardItem(chn.name);
-        m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::EthChannel)
-        {
-            for(auto file : m_ArxmlFiles)
-            {
-                QStandardItem *fileNameItem = new QStandardItem(chn.name);
-                createInterfacesItem(fileNameItem);
-                createPdusItem(fileNameItem);
-                chnNameItem->appendRow(fileNameItem);
-            }
-        }
-        else Q_ASSERT(false);
+    QMap<QString, QStringList> mp1;
+    for(auto interface : m_Interfaces)
+    {
+        mp1.insert(interface, serviceNames);
     }
+
+    for(auto pduName : m_Pdus)
+    {
+        mp1.insert(pduName, serviceNames);
+    }
+    m_ServiceMap = mp1;
+    m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
+    QStandardItem *chnNameItem = new QStandardItem("eth");
+    m_model->appendRow(chnNameItem);
+    createInterfacesItem(chnNameItem);
+    createPdusItem(chnNameItem);
+
+
+//    for(const auto &chn : m_chnList)
+//    {
+////        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn); // 获取通道数据库文件的加载状态
+////        DataBaseLoadState state = DataBaseLoadState::Loaded;
+////        mp[chn]=state;
+////        if(state!=Loaded)
+////            continue;
+//        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+//        m_model->appendRow(chnNameItem);
+//        if(chn.type==Channel::EthChannel)
+//        {
+//            for(auto file : m_ArxmlFiles)
+//            {
+//                QStandardItem *fileNameItem = new QStandardItem(chn.name);
+//                createInterfacesItem(fileNameItem);
+//                createPdusItem(fileNameItem);
+//                chnNameItem->appendRow(fileNameItem);
+//            }
+//        }
+//        else Q_ASSERT(false);
+//    }
     return mp;
 }
 
@@ -68,7 +126,9 @@ void EthernetMsgDisplayDialog::createInterfacesItem(QStandardItem *chnNameItem)
             QStandardItem *serviceItem = new QStandardItem(service);
             serviceItem->setData(id,Qt::UserRole);
             serviceItem->setChild(serviceItem->row(), 2, new QStandardItem(Utils::Base::formatHexNum(id)));
+            ifItem->appendRow(serviceItem);
         }
+
         interfaceItem->appendRow(ifItem);
     }
     chnNameItem->appendRow(interfaceItem);

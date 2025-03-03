@@ -35,7 +35,7 @@ public:
     static QList<EthernetPeriodicMessage*> m_allCycleMessage;
 
     EthernetPeriodicMessage(quint32 id = 0,const QString &chnName = "Ethernet-1",const QByteArray &message = QByteArray(8,0),
-                            const EthernertWorkMode &workMode = EthernertWorkMode::CLIENT, const QString &vlan = "vlan1", const QString &destinationIp = "127.0.0.1",
+                            const EthernertWorkMode &workMode = EthernertWorkMode::CLIENT, const QString &vlan = "101", const QString &destinationIp = "127.0.0.1",
                             short destinationPort = 8888, bool enable = false,int period = 15,int delay = 0,int times = 0, bool isSubscribe = false, const QString &comment = "");
     EthernetPeriodicMessage(const EthernetPeriodicMessage &msg);
     ~EthernetPeriodicMessage();
