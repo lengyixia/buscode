@@ -2864,162 +2864,398 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     case 0:
     {
         //获取网关待测设备地址
-        wb_int32_t ip ,mask,ip2,mask2,ip3,mask3;
-        int ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(),&ip,&mask,&ip2,&mask2,&ip3,&mask3);
-
+        IpString ip, mask;
+        int ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(), 0, ip, mask);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         }
-        QByteArray iparr;
-        iparr.resize(4);
-        memcpy(iparr.data(),&ip,4);
-        ui->le_TestIp1->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->le_TestIp1_2->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->le_TestIp1_3->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->le_TestIp1_4->setText(QString::number((wb_uint8_t)iparr[3]));
+        QString tmpStr = QString(ip.ip);
+        QStringList tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->le_TestIp1->setText(tmpList[0]);
+        ui->le_TestIp1_2->setText(tmpList[1]);
+        ui->le_TestIp1_3->setText(tmpList[2]);
+        ui->le_TestIp1_4->setText(tmpList[3]);
+        tmpStr = QString(mask.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineMask->setText(tmpList[0]);
+        ui->lineMask_2->setText(tmpList[1]);
+        ui->lineMask_3->setText(tmpList[2]);
+        ui->lineMask_4->setText(tmpList[3]);
 
-        memcpy(iparr.data(),&mask,4);
-        ui->lineMask->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->lineMask_2->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->lineMask_3->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->lineMask_4->setText(QString::number((wb_uint8_t)iparr[3]));
+        ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(), 1, ip, mask);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->le_TestIp1_5->setText(tmpList[0]);
+        ui->le_TestIp1_6->setText(tmpList[1]);
+        ui->le_TestIp1_7->setText(tmpList[2]);
+        ui->le_TestIp1_8->setText(tmpList[3]);
+        tmpStr = QString(mask.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineMask_5->setText(tmpList[0]);
+        ui->lineMask_6->setText(tmpList[1]);
+        ui->lineMask_7->setText(tmpList[2]);
+        ui->lineMask_8->setText(tmpList[3]);
 
-        memcpy(iparr.data(),&ip2,4);
-        ui->le_TestIp1_5->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->le_TestIp1_6->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->le_TestIp1_7->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->le_TestIp1_8->setText(QString::number((wb_uint8_t)iparr[3]));
+        ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(), 3, ip, mask);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->le_TestIp1_13->setText(tmpList[0]);
+        ui->le_TestIp1_14->setText(tmpList[1]);
+        ui->le_TestIp1_15->setText(tmpList[2]);
+        ui->le_TestIp1_16->setText(tmpList[3]);
+        tmpStr = QString(mask.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineMask_13->setText(tmpList[0]);
+        ui->lineMask_14->setText(tmpList[1]);
+        ui->lineMask_15->setText(tmpList[2]);
+        ui->lineMask_16->setText(tmpList[3]);
 
-        memcpy(iparr.data(),&mask2,4);
-        ui->lineMask_5->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->lineMask_6->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->lineMask_7->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->lineMask_8->setText(QString::number((wb_uint8_t)iparr[3]));
+        ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(), 3, ip, mask);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->le_TestIp1_13->setText(tmpList[0]);
+        ui->le_TestIp1_14->setText(tmpList[1]);
+        ui->le_TestIp1_15->setText(tmpList[2]);
+        ui->le_TestIp1_16->setText(tmpList[3]);
+        tmpStr = QString(mask.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineMask_13->setText(tmpList[0]);
+        ui->lineMask_14->setText(tmpList[1]);
+        ui->lineMask_15->setText(tmpList[2]);
+        ui->lineMask_16->setText(tmpList[3]);
 
-        memcpy(iparr.data(),&ip3,4);
-        ui->le_TestIp1_9->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->le_TestIp1_10->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->le_TestIp1_11->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->le_TestIp1_12->setText(QString::number((wb_uint8_t)iparr[3]));
+        ret = wbGetTargetEcuIpv4(rChnName.toLatin1().constData(), 4, ip, mask);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->le_TestIp1_17->setText(tmpList[0]);
+        ui->le_TestIp1_18->setText(tmpList[1]);
+        ui->le_TestIp1_19->setText(tmpList[2]);
+        ui->le_TestIp1_20->setText(tmpList[3]);
+        tmpStr = QString(mask.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineMask_17->setText(tmpList[0]);
+        ui->lineMask_18->setText(tmpList[1]);
+        ui->lineMask_19->setText(tmpList[2]);
+        ui->lineMask_20->setText(tmpList[3]);
 
-        memcpy(iparr.data(),&mask3,4);
-        ui->lineMask_9->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->lineMask_10->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->lineMask_11->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->lineMask_12->setText(QString::number((wb_uint8_t)iparr[3]));
+
+
 
         //获取SpecifyIp,IpV4
-        ret = wbGetSpecifyDeviceIpV4(rChnName.toLatin1().constData(),&ip,&ip2,&ip3);
-
+        ret = wbGetSpecifyDeviceIpV4(rChnName.toLatin1().constData(), 0, ip);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4)
+        {
+            ui->lineSpeciIp_1->setText(tmpList[0]);
+            ui->lineSpeciIp_2->setText(tmpList[1]);
+            ui->lineSpeciIp_3->setText(tmpList[2]);
+            ui->lineSpeciIp_4->setText(tmpList[3]);
+        }
 
-        memcpy(iparr.data(),&ip,4);
-        ui->lineSpeciIp_1->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->lineSpeciIp_2->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->lineSpeciIp_3->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->lineSpeciIp_4->setText(QString::number((wb_uint8_t)iparr[3]));
+        ret = wbGetSpecifyDeviceIpV4(rChnName.toLatin1().constData(), 1, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4)
+        {
+            ui->lineSpeciIp_5->setText(tmpList[0]);
+            ui->lineSpeciIp_6->setText(tmpList[1]);
+            ui->lineSpeciIp_7->setText(tmpList[2]);
+            ui->lineSpeciIp_8->setText(tmpList[3]);
+        }
 
-        memcpy(iparr.data(),&ip2,4);
-        ui->lineSpeciIp_5->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->lineSpeciIp_6->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->lineSpeciIp_7->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->lineSpeciIp_8->setText(QString::number((wb_uint8_t)iparr[3]));
+        ret = wbGetSpecifyDeviceIpV4(rChnName.toLatin1().constData(), 2, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4)
+        {
+            ui->lineSpeciIp_9->setText(tmpList[0]);
+            ui->lineSpeciIp_10->setText(tmpList[1]);
+            ui->lineSpeciIp_11->setText(tmpList[2]);
+            ui->lineSpeciIp_12->setText(tmpList[3]);
+        }
 
-        memcpy(iparr.data(),&ip3,4);
-        ui->lineSpeciIp_9->setText(QString::number((wb_uint8_t)iparr[0]));
-        ui->lineSpeciIp_10->setText(QString::number((wb_uint8_t)iparr[1]));
-        ui->lineSpeciIp_11->setText(QString::number((wb_uint8_t)iparr[2]));
-        ui->lineSpeciIp_12->setText(QString::number((wb_uint8_t)iparr[3]));
+        ret = wbGetSpecifyDeviceIpV4(rChnName.toLatin1().constData(), 1, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4)
+        {
+            ui->lineSpeciIp_5->setText(tmpList[0]);
+            ui->lineSpeciIp_6->setText(tmpList[1]);
+            ui->lineSpeciIp_7->setText(tmpList[2]);
+            ui->lineSpeciIp_8->setText(tmpList[3]);
+        }
+
+        ret = wbGetSpecifyDeviceIpV4(rChnName.toLatin1().constData(), 3, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4)
+        {
+            ui->lineSpeciIp_13->setText(tmpList[0]);
+            ui->lineSpeciIp_14->setText(tmpList[1]);
+            ui->lineSpeciIp_15->setText(tmpList[2]);
+            ui->lineSpeciIp_16->setText(tmpList[3]);
+        }
+
+        ret = wbGetSpecifyDeviceIpV4(rChnName.toLatin1().constData(), 4, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4)
+        {
+            ui->lineSpeciIp_17->setText(tmpList[0]);
+            ui->lineSpeciIp_18->setText(tmpList[1]);
+            ui->lineSpeciIp_19->setText(tmpList[2]);
+            ui->lineSpeciIp_20->setText(tmpList[3]);
+        }
+
         //获取ECUIPV6地址
+        IpString ipV6;
+        wb_int8_t ipV6Mask = 0;
         char ipv6_1[128]={0},ipv6_2[128]={0};
         wb_int8_t v6mask_1=0,v6mask_2=0;
 
-        ret=wbGetTargetEcuIpv6(rChnName.toLatin1().constData(),ipv6_1,128,&v6mask_1,ipv6_2,128,&v6mask_2);
+        memset(ipV6.ip, 0, 128);
+        ret = wbGetTargetEcuIpv6(rChnName.toLatin1().constData(), 0, ipV6, &ipV6Mask);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         };
-        ui->lineEdit_2->setText(QString(ipv6_1));
-        ui->spinBox_6->setValue(v6mask_1);
-        ui->lineEdit_5->setText(QString(ipv6_2));
-        ui->spinBox_10->setValue(v6mask_2);
+        tmpStr = QString(ipV6.ip);
+        ui->lineEdit_2->setText(tmpStr);
+        ui->spinBox_6->setValue(ipV6Mask);
+
+        memset(ipV6.ip, 0, 128);
+        ret = wbGetTargetEcuIpv6(rChnName.toLatin1().constData(), 1, ipV6, &ipV6Mask);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        tmpStr = QString(ipV6.ip);
+        ui->lineEdit_5->setText(tmpStr);
+        ui->spinBox_10->setValue(ipV6Mask);
 
         //获取SpecifyIp,IpV4
-        memset(ipv6_1,0,128);
-        memset(ipv6_2,0,128);
-        ret=wbGetSpecifyDeviceIpV6(rChnName.toLatin1().constData(),ipv6_1,128,ipv6_2,128);
+        memset(ipV6.ip, 0, 128);
+        ret = wbGetSpecifyDeviceIpV6(rChnName.toLatin1().constData(), 0, ipV6);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         };
+        tmpStr = QString(ipV6.ip);
+        ui->lineIpV6Specfy_1->setText(tmpStr);
 
-        ui->lineIpV6Specfy_1->setText(QString(ipv6_1));
-        ui->lineIpV6Specfy_2->setText(QString(ipv6_2));
+        memset(ipV6.ip, 0, 128);
+        ret = wbGetSpecifyDeviceIpV6(rChnName.toLatin1().constData(), 1, ipV6);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        tmpStr = QString(ipV6.ip);
+        ui->lineIpV6Specfy_2->setText(tmpStr);
+        memset(ipV6.ip, 0, 128);
         //获取接口的IP地址
-        memset(ipv6_1,0,128);
-        ret=wbGetEthChnLanIpv4(rChnName.toLatin1().constData(),ipv6_1,128);
+        memset(ip.ip, 0, 128);
+        ret = wbGetEthChnLanIpv4(rChnName.toLatin1().constData(), 0, ip);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         };
-        QStringList ips=QString(ipv6_1).split(";");
-        assert(ips.size()==3);
-        QStringList ipParts = ips.at(0).split(".");
-        if (ipParts.size() == 4) {
-            // 填充到 4 个 label 中
-            ui->lineIp->setText(ipParts[0]);
-            ui->lineIp_2->setText(ipParts[1]);
-            ui->lineIp_3->setText(ipParts[2]);
-            ui->lineIp_4->setText(ipParts[3]);
-        }
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineIp->setText(tmpList[0]);
+        ui->lineIp_2->setText(tmpList[1]);
+        ui->lineIp_3->setText(tmpList[2]);
+        ui->lineIp_4->setText(tmpList[3]);
 
-        ipParts = ips.at(1).split(".");
-        if (ipParts.size() == 4) {
-            // 填充到 4 个 label 中
-            ui->lineIp_5->setText(ipParts[0]);
-            ui->lineIp_6->setText(ipParts[1]);
-            ui->lineIp_7->setText(ipParts[2]);
-            ui->lineIp_8->setText(ipParts[3]);
-        }
-
-        ipParts = ips.at(2).split(".");
-        if (ipParts.size() == 4) {
-            // 填充到 4 个 label 中
-            ui->lineIp_9->setText(ipParts[0]);
-            ui->lineIp_10->setText(ipParts[1]);
-            ui->lineIp_11->setText(ipParts[2]);
-            ui->lineIp_12->setText(ipParts[3]);
-        }
-
-        memset(ipv6_1,0,128);
-        memset(ipv6_2,0,128);
-        ret=wbGetEthChnLanIpv6(rChnName.toLatin1().constData(),ipv6_1,128);
+        memset(ip.ip, 0, 128);
+        ret = wbGetEthChnLanIpv4(rChnName.toLatin1().constData(), 1, ip);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         };
-        ips=QString(ipv6_1).split(";");
-        assert(ips.size()==2);
-        ui->lineEdit->setText(ips[0]);
-        ui->lineEdit_3->setText(ips[1]);
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineIp_5->setText(tmpList[0]);
+        ui->lineIp_6->setText(tmpList[1]);
+        ui->lineIp_7->setText(tmpList[2]);
+        ui->lineIp_8->setText(tmpList[3]);
+
+        memset(ip.ip, 0, 128);
+        ret = wbGetEthChnLanIpv4(rChnName.toLatin1().constData(), 2, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineIp_9->setText(tmpList[0]);
+        ui->lineIp_10->setText(tmpList[1]);
+        ui->lineIp_11->setText(tmpList[2]);
+        ui->lineIp_12->setText(tmpList[3]);
+
+        memset(ip.ip, 0, 128);
+        ret = wbGetEthChnLanIpv4(rChnName.toLatin1().constData(), 3, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineIp_13->setText(tmpList[0]);
+        ui->lineIp_14->setText(tmpList[1]);
+        ui->lineIp_15->setText(tmpList[2]);
+        ui->lineIp_16->setText(tmpList[3]);
+
+        memset(ip.ip, 0, 128);
+        ret = wbGetEthChnLanIpv4(rChnName.toLatin1().constData(), 3, ip);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        tmpStr = QString(ip.ip);
+        tmpList = tmpStr.split('.');
+        if(tmpList.size() != 4) return;
+        ui->lineIp_17->setText(tmpList[0]);
+        ui->lineIp_18->setText(tmpList[1]);
+        ui->lineIp_19->setText(tmpList[2]);
+        ui->lineIp_20->setText(tmpList[3]);
+
+        memset(ipV6.ip,0,128);
+        ret = wbGetEthChnLanIpv6(rChnName.toLatin1().constData(), 0, ipV6);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        tmpStr = QString(ipV6.ip);
+        ui->lineEdit->setText(tmpStr);
+
+        memset(ipV6.ip,0,128);
+        ret = wbGetEthChnLanIpv6(rChnName.toLatin1().constData(), 1, ipV6);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        tmpStr = QString(ipV6.ip);
+        ui->lineEdit_3->setText(tmpStr);
         //获取VLAN
-        wb_uint16_t vlanId=0,vlanId2=0,vlanId3=0;
-        ret=wbGetEcuVlanId(rChnName.toLatin1().constData(),&vlanId,&vlanId2,&vlanId3);
+        wb_uint16_t vlanId = 0;
+        ret=wbGetEcuVlanId(rChnName.toLatin1().constData(), 0, &vlanId);
         if(ret!=SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
             return;
+        };
         ui->spinBox_7->setValue(vlanId);
-        ui->spinBox_8->setValue(vlanId2);
-        ui->spinBox_9->setValue(vlanId3);
+
+        ret=wbGetEcuVlanId(rChnName.toLatin1().constData(), 1, &vlanId);
+        if(ret!=SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        ui->spinBox_8->setValue(vlanId);
+
+        ret=wbGetEcuVlanId(rChnName.toLatin1().constData(), 2, &vlanId);
+        if(ret!=SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        ui->spinBox_9->setValue(vlanId);
+
+        ret=wbGetEcuVlanId(rChnName.toLatin1().constData(), 3, &vlanId);
+        if(ret!=SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        ui->spinBox_10->setValue(vlanId);
+
+        ret=wbGetEcuVlanId(rChnName.toLatin1().constData(), 4, &vlanId);
+        if(ret!=SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        ui->spinBox_11->setValue(vlanId);
+
         //获取specified IPv4,IPv6地址
         //wbGetSpecifiedIpv4,wbGetSpecifiedIpv6
         {
@@ -3147,8 +3383,16 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         ui->stackedWidget_4->setCurrentIndex(1);
         break;
     }
-
     }
+
+    char max_addr[128]={0};
+    int ret = wbGetEthChnLanMacAddr(rChnName.toLatin1().constData(), max_addr, 128);
+    if(ret != SUCCESS)
+    {
+        qDebug() << __LINE__ << ret;
+        return;
+    }
+    ui->le_PhyAddress->setText(QString(max_addr));
 
 
 
@@ -3159,7 +3403,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     wb_int8_t speed = 0;
     wb_int8_t mode = 0;
     wb_int8_t state = 0;
-    int ret=wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state);
+    ret=wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state);
     if(ret != SUCCESS)
     {
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
@@ -3202,100 +3446,61 @@ void DeviceConfig::configureEthSettings()
         /// @brief:下位机取消此参数
         //    if(!ui->testerIp->text().isEmpty())
         //        wbSetTesterIpToDevice(rChnName.toLatin1().data(),ui->testerIp->text().toLatin1().data());
-        QString ipString = (ui->le_TestIp1->text()==""?"0":ui->le_TestIp1->text()) + "."
-                + (ui->le_TestIp1_2->text()==""?"0":ui->le_TestIp1_2->text()) + "."
-                + (ui->le_TestIp1_3->text()==""?"0":ui->le_TestIp1_3->text()) + "."
-                + (ui->le_TestIp1_4->text()==""?"0":ui->le_TestIp1_4->text());
-        qDebug()<<"ipString"<<ipString;
-        QString maskString=
-                (ui->lineMask->text()==""?"0":ui->lineMask->text()) + "."
-                + (ui->lineMask_2->text()==""?"0":ui->lineMask_2->text()) + "."
-                + (ui->lineMask_3->text()==""?"0":ui->lineMask_3->text()) + "."
-                + (ui->lineMask_4->text()==""?"0":ui->lineMask_4->text());
-        qDebug()<<"maskString"<<maskString;
-        QString ipString2=
-                (ui->le_TestIp1_5->text()==""?"0":ui->le_TestIp1_5->text()) + "."
-                + (ui->le_TestIp1_6->text()==""?"0":ui->le_TestIp1_6->text()) + "."
-                + (ui->le_TestIp1_7->text()==""?"0":ui->le_TestIp1_7->text()) + "."
-                + (ui->le_TestIp1_8->text()==""?"0":ui->le_TestIp1_8->text());
-        qDebug()<<"ipString2"<<ipString2;
-        QString maskString2=
-                (ui->lineMask_5->text()==""?"0":ui->lineMask_5->text()) + "."
-                + (ui->lineMask_6->text()==""?"0":ui->lineMask_6->text()) + "."
-                + (ui->lineMask_7->text()==""?"0":ui->lineMask_7->text()) + "."
-                + (ui->lineMask_8->text()==""?"0":ui->lineMask_8->text());
-        qDebug()<<"maskString2"<<maskString2;
+        QString ipString = fixedAddressString(ui->le_TestIp1, ui->le_TestIp1_2, ui->le_TestIp1_3, ui->le_TestIp1_4);
+        QString maskString = fixedAddressString(ui->lineMask, ui->lineMask_2, ui->lineMask_3, ui->lineMask_4);
+        int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data(), maskString.toLatin1().data());
+        ipString = fixedAddressString(ui->le_TestIp1_5, ui->le_TestIp1_6, ui->le_TestIp1_7, ui->le_TestIp1_8);
+        maskString = fixedAddressString(ui->lineMask_5, ui->lineMask_6, ui->lineMask_7, ui->lineMask_8);
+        ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 1, ipString.toLatin1().data(), maskString.toLatin1().data());
+        ipString = fixedAddressString(ui->le_TestIp1_9, ui->le_TestIp1_10, ui->le_TestIp1_11, ui->le_TestIp1_12);
+        maskString = fixedAddressString(ui->lineMask_9, ui->lineMask_10, ui->lineMask_11, ui->lineMask_12);
+        ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 2, ipString.toLatin1().data(), maskString.toLatin1().data());
+        ipString = fixedAddressString(ui->le_TestIp1_13, ui->le_TestIp1_14, ui->le_TestIp1_15, ui->le_TestIp1_16);
+        maskString = fixedAddressString(ui->lineMask_13, ui->lineMask_14, ui->lineMask_15, ui->lineMask_16);
+        ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 3, ipString.toLatin1().data(), maskString.toLatin1().data());
+        ipString = fixedAddressString(ui->le_TestIp1_17, ui->le_TestIp1_18, ui->le_TestIp1_19, ui->le_TestIp1_20);
+        maskString = fixedAddressString(ui->lineMask_17, ui->lineMask_18, ui->lineMask_19, ui->lineMask_20);
+        ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 4, ipString.toLatin1().data(), maskString.toLatin1().data());
 
-        QString ipString3 = (ui->le_TestIp1_9->text()==""?"0":ui->le_TestIp1_9->text()) + "."
-                + (ui->le_TestIp1_10->text()==""?"0":ui->le_TestIp1_10->text()) + "."
-                + (ui->le_TestIp1_11->text()==""?"0":ui->le_TestIp1_11->text()) + "."
-                + (ui->le_TestIp1_12->text()==""?"0":ui->le_TestIp1_12->text());
-        qDebug()<<"ipString3"<<ipString3;
-        QString maskString3=
-                (ui->lineMask_9->text()==""?"0":ui->lineMask_9->text()) + "."
-                + (ui->lineMask_10->text()==""?"0":ui->lineMask_10->text()) + "."
-                + (ui->lineMask_11->text()==""?"0":ui->lineMask_11->text()) + "."
-                + (ui->lineMask_12->text()==""?"0":ui->lineMask_12->text());
-        qDebug()<<"maskString3"<<maskString3;
-
-        int ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(),
-                                     ipString.toLatin1().data(),
-                                     maskString.toLatin1().data(),
-                                     ipString2.toLatin1().data(),
-                                     maskString2.toLatin1().data(),
-                                     ipString3.toLatin1().data(),
-                                     maskString3.toLatin1().data()
-                                     );
         //设置IPv4SpecifyIp
-        QString ipv4SpecIp1=
-                (ui->lineSpeciIp_1->text()==""?"0":ui->lineSpeciIp_1->text()) + "."
-                + (ui->lineSpeciIp_2->text()==""?"0":ui->lineSpeciIp_2->text()) + "."
-                + (ui->lineSpeciIp_3->text()==""?"0":ui->lineSpeciIp_3->text()) + "."
-                + (ui->lineSpeciIp_4->text()==""?"0":ui->lineSpeciIp_4->text());
-        QString ipv4SpecIp2=
-                (ui->lineSpeciIp_5->text()==""?"0":ui->lineSpeciIp_5->text()) + "."
-                + (ui->lineSpeciIp_6->text()==""?"0":ui->lineSpeciIp_6->text()) + "."
-                + (ui->lineSpeciIp_7->text()==""?"0":ui->lineSpeciIp_7->text()) + "."
-                + (ui->lineSpeciIp_8->text()==""?"0":ui->lineSpeciIp_8->text());
-        QString ipv4SpecIp3=
-                (ui->lineSpeciIp_9->text()==""?"0":ui->lineSpeciIp_9->text()) + "."
-                + (ui->lineSpeciIp_10->text()==""?"0":ui->lineSpeciIp_10->text()) + "."
-                + (ui->lineSpeciIp_11->text()==""?"0":ui->lineSpeciIp_11->text()) + "."
-                + (ui->lineSpeciIp_12->text()==""?"0":ui->lineSpeciIp_12->text());
-        ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(),ipv4SpecIp1.toLatin1().data(),ipv4SpecIp2.toLatin1().data(),ipv4SpecIp3.toLatin1().data());
+        QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_1, ui->lineSpeciIp_2, ui->lineSpeciIp_3, ui->lineSpeciIp_4);
+        ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 0, ipv4SpecIp.toLatin1().data());
+        ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_5, ui->lineSpeciIp_6, ui->lineSpeciIp_7, ui->lineSpeciIp_8);
+        ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 1, ipv4SpecIp.toLatin1().data());
+        ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_9, ui->lineSpeciIp_10, ui->lineSpeciIp_11, ui->lineSpeciIp_12);
+        ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 2, ipv4SpecIp.toLatin1().data());
+        ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_13, ui->lineSpeciIp_14, ui->lineSpeciIp_15, ui->lineSpeciIp_16);
+        ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 3, ipv4SpecIp.toLatin1().data());
+        ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_17, ui->lineSpeciIp_18, ui->lineSpeciIp_19, ui->lineSpeciIp_20);
+        ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 4, ipv4SpecIp.toLatin1().data());
 
         //设置IPv6地址
-        wbSetTargetEcuIpv6(rChnName.toLatin1().data(),ui->lineEdit_2->text().toLatin1().data(),ui->spinBox_6->value(),
-                           ui->lineEdit_5->text().toLatin1().data(),ui->spinBox_10->value());
+        ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->lineEdit_2->text().toLatin1().data(), ui->spinBox_6->value());
+        ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->lineEdit_5->text().toLatin1().data(), ui->spinBox_10->value());
+
         //设置IPv6SpecifyIp
-        wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(),ui->lineIpV6Specfy_1->text().toLatin1().data(),
-                               ui->lineIpV6Specfy_2->text().toLatin1().data());
+        ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_1->text().toLatin1().data());
+        ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 1, ui->lineIpV6Specfy_2->text().toLatin1().data());
         //设置Interface
-        ipString = (ui->lineIp->text()==""?"0":ui->lineIp->text()) + "."
-                + (ui->lineIp_2->text()==""?"0":ui->lineIp_2->text()) + "."
-                + (ui->lineIp_3->text()==""?"0":ui->lineIp_3->text()) + "."
-                + (ui->lineIp_4->text()==""?"0":ui->lineIp_4->text());
-        qDebug()<<"ipString"<<ipString;
-        ipString2 = (ui->lineIp_5->text()==""?"0":ui->lineIp_5->text()) + "."
-                + (ui->lineIp_6->text()==""?"0":ui->lineIp_6->text()) + "."
-                + (ui->lineIp_7->text()==""?"0":ui->lineIp_7->text()) + "."
-                + (ui->lineIp_8->text()==""?"0":ui->lineIp_8->text());
-        qDebug()<<"ipString2"<<ipString2;
-        ipString3 = (ui->lineIp_9->text()==""?"0":ui->lineIp_9->text()) + "."
-                + (ui->lineIp_10->text()==""?"0":ui->lineIp_10->text()) + "."
-                + (ui->lineIp_11->text()==""?"0":ui->lineIp_11->text()) + "."
-                + (ui->lineIp_12->text()==""?"0":ui->lineIp_12->text());
-        qDebug()<<"ipString3"<<ipString3;
-        ret=wbSetEthChnLanIpv4(rChnName.toLatin1().data(),
-                               ipString.toLatin1().data(),
-                               ipString2.toLatin1().data(),
-                               ipString3.toLatin1().data()
-                               );
-        ret=wbSetEthChnLanIpv6(rChnName.toLatin1().data(),ui->lineEdit->text().toLatin1().data(),ui->lineEdit_3->text().toLatin1().data());
-
+        ipString = fixedAddressString(ui->lineIp, ui->lineIp_2, ui->lineIp_3, ui->lineIp_4);
+        ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data());
+        ipString = fixedAddressString(ui->lineIp_5, ui->lineIp_6, ui->lineIp_7, ui->lineIp_8);
+        ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data());
+        ipString = fixedAddressString(ui->lineIp_9, ui->lineIp_10, ui->lineIp_11, ui->lineIp_12);
+        ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data());
+        ipString = fixedAddressString(ui->lineIp_13, ui->lineIp_14, ui->lineIp_15, ui->lineIp_16);
+        ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data());
+        ipString = fixedAddressString(ui->lineIp_17, ui->lineIp_18, ui->lineIp_19, ui->lineIp_20);
+        ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data());
+        //设置InterfanceIPv6
+        ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->lineEdit->text().toLatin1().data());
+        ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->lineEdit_3->text().toLatin1().data());
         //设置VLAN
-        ret=wbSetEcuVlanId(rChnName.toLatin1().data(),ui->spinBox_7->value(),ui->spinBox_8->value(),ui->spinBox_9->value());
-
+        ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBox_7->value());
+        ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBox_8->value());
+        ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBox_9->value());
+        ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBox_11->value());
+        ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBox_12->value());
         //设置PHY
         /// @date: 2024.08.07 change by mahg
         /// @brief:新版下位机为自动，不需要设定
@@ -3450,6 +3655,15 @@ QString DeviceConfig::removeLeadingZeros(const QString& ipAddress) {
         pos += replaced.length();
     }
     return result;
+}
+
+QString DeviceConfig::fixedAddressString(QLineEdit *l1, QLineEdit *l2, QLineEdit *l3, QLineEdit *l4)
+{
+    QString tmpStr = (l1->text()==""?"0":l1->text()) + "."
+            + (l2->text()==""?"0":l2->text()) + "."
+            + (l3->text()==""?"0":l3->text()) + "."
+            + (l4->text()==""?"0":l4->text());
+    return tmpStr;
 }
 
 void DeviceConfig::onCanNumChange(int num)

@@ -29,6 +29,7 @@
 #define ERR_BLF_WRITE_FRAME                 -113            //写入blf文件失败
 #define ERR_COMPRESSION_FAILED              -114            //压缩ipv6地址失败
 #define ERR_DATA_DETRYPT_ERROR              -115            //数据加密校验失败
+#define ERR_INDEX_NOT_SUPPORT               -116            //下位机不支持该index
 
 //FR_FIBEX
 #define NAME_NOT_FOUND_IN_DATABASE          -120          //在数据库中没找帧/节点名

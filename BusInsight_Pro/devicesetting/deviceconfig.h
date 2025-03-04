@@ -154,6 +154,7 @@ private:
     bool hasInterfaceConflict(QString &conflictInterface);
     //去除ip地址的前导0
     QString removeLeadingZeros(const QString& ipAddress);
+    QString fixedAddressString(QLineEdit* l1, QLineEdit* l2, QLineEdit* l3, QLineEdit* l4);
 
 private slots:
     void onCanNumChange(int num);
