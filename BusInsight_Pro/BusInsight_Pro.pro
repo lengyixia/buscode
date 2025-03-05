@@ -104,6 +104,7 @@ FORMS += \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
+    simulationpage/serviceclientsetting/serviceclientserversettingwidget.ui \
     upgrade/ChangeLogDialog.ui \
     upgrade/Downloader.ui \
     upgrade/updateDialog.ui
@@ -316,6 +317,7 @@ HEADERS += \
     simulationpage/replaywidget/replaythread.h \
     simulationpage/sendmsgwidget/sendethernetmsgwidget.h \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.h \
+    simulationpage/serviceclientsetting/serviceclientserversettingwidget.h \
     simulationpage/simulationnode/canpredefinednode.h \
     simulationpage/simulationnode/fxrpredefinednode.h \
     simulationpage/simulationnode/lincustomnode.h \
@@ -539,6 +541,7 @@ SOURCES += \
     simulationpage/replaywidget/replaythread.cpp \
     simulationpage/sendmsgwidget/sendethernetmsgwidget.cpp \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.cpp \
+    simulationpage/serviceclientsetting/serviceclientserversettingwidget.cpp \
     simulationpage/simulationnode/canpredefinednode.cpp \
     simulationpage/simulationnode/fxrpredefinednode.cpp \
     simulationpage/simulationnode/lincustomnode.cpp \
