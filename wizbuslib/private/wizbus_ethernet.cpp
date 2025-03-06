@@ -394,7 +394,7 @@ int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
     {
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
-        if((index + 1) * 8 > int(response.size()))
+        if(((index + 1) * 8) > int(response.size()))
         {
             return ERR_INDEX_NOT_SUPPORT;
         }
@@ -567,7 +567,7 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipSt
 
     if (!ret)
     {
-        if (int(response.size()) < (index + 1) * 16)
+        if (int(response.size()) < ((index + 1) * 16))
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+index*16);
         std::stringstream ipStream;
@@ -1058,7 +1058,7 @@ int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString *
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
     {
-        if (int(response.size()) < (index + 1) * 16)
+        if (int(response.size()) < ((index + 1) * 16))
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+index*16);
         std::stringstream ipStream;
@@ -1105,7 +1105,7 @@ int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, IpString *
     int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(int(response.size())<(index+1)*4+13)
+        if(int(response.size())<((index+1)*4+13))
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
