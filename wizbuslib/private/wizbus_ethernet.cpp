@@ -760,7 +760,7 @@ int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
     {
-        if (int(response.size()) < (index + 1) * 17)
+        if (int(response.size()) < ((index + 1) * 17))
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin() + 17 * index);
         std::stringstream ipStream;
@@ -839,7 +839,7 @@ int wbGetEcuVlanId(const wb_int8_t *devName, wb_int8_t index, wb_uint16_t *id)
     int ret= sendEthSetCommandWaitResponse(ports,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
-        if(int(response.size())<(index+1)*2)
+        if(int(response.size())<((index+1)*2))
             return ERR_DEVICE_RESPONSE_INVALID;
         *id=*(wb_uint16_t*)(response.data()+index*2);
         *id=changeEndian(*id);
@@ -1105,7 +1105,7 @@ int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, IpString *
     int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(int(response.size())<(index+1)*4+12)
+        if(int(response.size())<(index+1)*4+13)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
@@ -1260,7 +1260,7 @@ int wbGetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, IpString *ipS
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
-        if(response.size()<12)
+        if(int(response.size())<((index + 1) * 4))
             return ERR_DEVICE_RESPONSE_INVALID;
         sprintf((*ipStr).ip,"%d.%d.%d.%d",
                 response.at((index * 4)),response.at((index * 4) + 1),response.at((index * 4) + 2),response.at((index * 4) + 3));
