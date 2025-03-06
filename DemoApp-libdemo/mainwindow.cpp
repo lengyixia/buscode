@@ -15,6 +15,7 @@
 #include "wizbus_devsetting.h"
 #include <QElapsedTimer>
 #include "wizbus_dolin.h"
+#include "wizbus_ethernet.h"
 #include <QMessageBox>
 
 #include "wizbus_flexray.h"
@@ -2130,3 +2131,139 @@ void MainWindow::on_pushButton_140_clicked()
 
 }
 
+
+void MainWindow::on_pushButton_141_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    IpString ip, mask;
+    int ret = wbGetTargetEcuIpv4(ui->comboBox_27->currentText().toLatin1().data(), index, &ip, &mask);
+    qDebug() << __LINE__ << ret;
+    QString ipStr = QString(ip.ip);
+    QString maskStr = QString(mask.ip);
+    ui->textEdit->setText("ip: " + ipStr + "       " + "mask: " + maskStr);
+}
+
+void MainWindow::on_pushButton_147_clicked()
+{
+    ui->comboBox_27->clear();
+    char ch[4096];
+    int ret = wbGetAvaliableEthChns(ch, 4096);
+    if(ret==SUCCESS)
+    {
+        QStringList list = QString(ch).split(",");
+        for(auto eth : list)
+        {
+            ui->comboBox_27->addItem(eth);
+        }
+    }
+
+}
+
+void MainWindow::on_pushButton_148_clicked()
+{
+    wbOpenEthChannel(ui->comboBox_27->currentText().toLatin1().data(), 1000);
+}
+
+void MainWindow::on_pushButton_142_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    IpString ip;
+    int ret = wbGetEthChnLanIpv4(ui->comboBox_27->currentText().toLatin1().data(), index, &ip);
+    qDebug() << __LINE__ << ret;
+    QString ipStr = QString(ip.ip);
+    ui->textEdit->setText("ip: " + ipStr);
+}
+
+void MainWindow::on_pushButton_143_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    IpString ip;
+    int ret = wbGetSpecifyDeviceIpV4(ui->comboBox_27->currentText().toLatin1().data(), index, &ip);
+    qDebug() << __LINE__ << ret;
+    QString ipStr = QString(ip.ip);
+    ui->textEdit->setText("ip: " + ipStr);
+}
+
+void MainWindow::on_pushButton_144_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    IpString ip;
+    wb_int8_t mask;
+    int ret = wbGetTargetEcuIpv6(ui->comboBox_27->currentText().toLatin1().data(), index, &ip, &mask);
+    qDebug() << __LINE__ << ret;
+    QString ipStr = QString(ip.ip);
+    QString maskStr = QString::number((int)mask, 10);
+    ui->textEdit->setText("ip: " + ipStr + "       " + "mask: " + maskStr);
+}
+
+void MainWindow::on_pushButton_145_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    IpString ip;
+    int ret = wbGetEthChnLanIpv6(ui->comboBox_27->currentText().toLatin1().data(), index, &ip);
+    qDebug() << __LINE__ << ret;
+    QString ipStr = QString(ip.ip);
+    ui->textEdit->setText("ip: " + ipStr);
+}
+
+
+
+void MainWindow::on_pushButton_146_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    IpString ip;
+    int ret = wbGetSpecifyDeviceIpV6(ui->comboBox_27->currentText().toLatin1().data(), index, &ip);
+    qDebug() << __LINE__ << ret;
+    QString ipStr = QString(ip.ip);
+    ui->textEdit->setText("ip: " + ipStr);
+}
+
+void MainWindow::on_pushButton_154_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    QString IpStr = ui->lineEdit_29->text();
+    QString maskStr = ui->lineEdit_30->text();
+    int ret = wbSetTargetEcuIpv4(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data(), maskStr.toLatin1().data());
+    qDebug() << __LINE__ << ret;
+}
+
+void MainWindow::on_pushButton_149_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    QString IpStr = ui->lineEdit_31->text();
+    int ret = wbSetEthChnLanIpv4(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data());
+    qDebug() << __LINE__ << ret;
+}
+
+void MainWindow::on_pushButton_150_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    QString IpStr = ui->lineEdit_32->text();
+    int ret = wbSetSpecifyDeviceIpV4(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data());
+    qDebug() << __LINE__ << ret;
+}
+
+void MainWindow::on_pushButton_151_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    QString IpStr = ui->lineEdit_33->text();
+    QString maskStr = ui->lineEdit_34->text();
+    int ret = wbSetTargetEcuIpv6(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data(), maskStr.toInt());
+    qDebug() << __LINE__ << ret;
+}
+
+void MainWindow::on_pushButton_152_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    QString IpStr = ui->lineEdit_35->text();
+    int ret = wbSetEthChnLanIpv6(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data());
+    qDebug() << __LINE__ << ret;
+}
+
+void MainWindow::on_pushButton_153_clicked()
+{
+    int index = ui->comboBox_26->currentIndex();
+    QString IpStr = ui->lineEdit_36->text();
+    int ret = wbSetSpecifyDeviceIpV6(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data());
+    qDebug() << __LINE__ << ret;
+}

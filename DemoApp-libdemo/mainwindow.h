@@ -340,6 +340,34 @@ private slots:
 
     void on_pushButton_140_clicked();
 
+    void on_pushButton_141_clicked();
+
+    void on_pushButton_147_clicked();
+
+    void on_pushButton_148_clicked();
+
+    void on_pushButton_142_clicked();
+
+    void on_pushButton_143_clicked();
+
+    void on_pushButton_144_clicked();
+
+    void on_pushButton_145_clicked();
+
+    void on_pushButton_146_clicked();
+
+    void on_pushButton_154_clicked();
+
+    void on_pushButton_149_clicked();
+
+    void on_pushButton_150_clicked();
+
+    void on_pushButton_151_clicked();
+
+    void on_pushButton_152_clicked();
+
+    void on_pushButton_153_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();
