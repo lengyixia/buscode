@@ -3239,10 +3239,17 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         qDebug() << __LINE__ << ret;
         return;
     }
-    ui->le_PhyAddress->setText(QString(max_addr));
-
-
-
+    QString maxStr = QString(max_addr);
+    QStringList macList = maxStr.split('.');
+    if(macList.size() == 6)
+    {
+        ui->le_PhyAddress->setText(macList[0]);
+        ui->le_PhyAddress_3->setText(macList[1]);
+        ui->le_PhyAddress_4->setText(macList[2]);
+        ui->le_PhyAddress_5->setText(macList[3]);
+        ui->le_PhyAddress_6->setText(macList[4]);
+        ui->le_PhyAddress_7->setText(macList[5]);
+    }
 
     //读取PHY setting
     //获取eth mode,speed,MasterOrSlave
@@ -3416,7 +3423,12 @@ void DeviceConfig::configureEthSettings()
     default:
         break;
     }
-    QString phyAddrStr = ui->le_PhyAddress->text();
+    QString phyAddrStr = (ui->le_PhyAddress->text()==""?"0":ui->le_PhyAddress->text()) + "."
+            + (ui->le_PhyAddress_3->text()==""?"0":ui->le_PhyAddress_3->text()) + "."
+            + (ui->le_PhyAddress_4->text()==""?"0":ui->le_PhyAddress_4->text()) + "."
+            + (ui->le_PhyAddress_5->text()==""?"0":ui->le_PhyAddress_5->text()) + "."
+            + (ui->le_PhyAddress_6->text()==""?"0":ui->le_PhyAddress_6->text()) + "."
+            + (ui->le_PhyAddress_7->text()==""?"0":ui->le_PhyAddress_7->text());
     int ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(), phyAddrStr.toLatin1().data());
 
 
@@ -3528,6 +3540,8 @@ int DeviceConfig::getDutAddressMask(const QString &vChnName, QStringList& ipList
     int ret = wbSendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(!ret)
     {
+        if(respLen < 40)
+            return ERR_DEVICE_RESPONSE_INVALID;
         for(int i = 0; i < 5; i ++)
         {
             char ip[255] = {0}, mask[255] = {0};
@@ -3554,6 +3568,8 @@ int DeviceConfig::getInterfaceIPv4Address(const QString &vChnName, QStringList &
     int ret = wbSendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(!ret)
     {
+        if(respLen < 20)
+            return ERR_DEVICE_RESPONSE_INVALID;
         for(int i = 0; i < 5; i ++)
         {
             char ip[255] = {0};
@@ -3744,7 +3760,7 @@ int DeviceConfig::getTargetEcuIpv6(const QString &vChnName, QStringList &ipList,
     int ret = wbSendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if (!ret)
     {
-        if (int(response.size()) < 2 * 17)
+        if (int(response.size()) < (2 * 17))
             return ERR_DEVICE_RESPONSE_INVALID;
         for(int i = 0; i < 2; i ++)
         {
@@ -3754,12 +3770,12 @@ int DeviceConfig::getTargetEcuIpv6(const QString &vChnName, QStringList &ipList,
                 ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response.at(j);
                 ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response.at(j + 1);
             }
-            response.remove(0, 16);
             QString ipstr = QString::fromStdString(ipStream.str());
             QString simplifiedIp = simplifyIPv6(ipstr);
             wb_int8_t mask = response[16];
-            ipList.append(ipstr);
+            ipList.append(simplifiedIp);
             v6MaskList.append(mask);
+            response.remove(0, 17);
         }
     }
     return ret;
