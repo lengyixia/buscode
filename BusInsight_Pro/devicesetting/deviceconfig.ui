@@ -5691,7 +5691,7 @@
                     </size>
                    </property>
                    <property name="currentIndex">
-                    <number>4</number>
+                    <number>0</number>
                    </property>
                    <widget class="QWidget" name="tab_3">
                     <attribute name="title">
@@ -6419,7 +6419,7 @@
                            </widget>
                           </item>
                           <item>
-                           <widget class="QLineEdit" name="lineSpeciIp_4">
+                           <widget class="QLineEdit" name="lineSpeciIp_3">
                             <property name="sizePolicy">
                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                               <horstretch>0</horstretch>
@@ -6462,7 +6462,7 @@
                            </widget>
                           </item>
                           <item>
-                           <widget class="QLineEdit" name="lineSpeciIp_3">
+                           <widget class="QLineEdit" name="lineSpeciIp_4">
                             <property name="sizePolicy">
                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                               <horstretch>0</horstretch>

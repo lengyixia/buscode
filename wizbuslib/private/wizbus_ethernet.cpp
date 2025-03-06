@@ -383,7 +383,7 @@ int wbSetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, wb_int8_t *ip,
 //    }
 //    return ret;
 //}
-int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString ipStr, IpString mask)
+int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString *ipStr, IpString *mask)
 {
     std::string ports(devName);
     wbByteArray arr{0x11};
@@ -398,9 +398,9 @@ int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString ipStr
         {
             return ERR_INDEX_NOT_SUPPORT;
         }
-        sprintf(ipStr.ip,"%d.%d.%d.%d",
+        sprintf((*ipStr).ip,"%d.%d.%d.%d",
                 response.at((index * 8)),response.at((index * 8) + 1),response.at((index * 8) + 2),response.at((index * 8) + 3));
-        sprintf(mask.ip,"%d.%d.%d.%d",
+        sprintf((*mask).ip,"%d.%d.%d.%d",
                 response.at((index * 8) + 4),response.at((index * 8) + 5),response.at((index * 8) + 6),response.at((index * 8) + 7));
     }
     return ret;
@@ -558,10 +558,10 @@ int wbSetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, char* ip)
 //    return ret;
 //}
 
-int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString ipStr)
+int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipStr)
 {
     std::string port(chnName);
-    wbByteArray arr{0x04};
+    wbByteArray arr{0x13};
     wbByteArray response;
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
 
@@ -581,7 +581,7 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString ipStr
         if (simplifiedIp.size() >= 128)
             return ERR_NO_ENOUGH_SPACE;
 
-        strcpy(ipStr.ip, simplifiedIp.c_str());
+        strcpy((*ipStr).ip, simplifiedIp.c_str());
     }
 
     return ret;
@@ -752,7 +752,7 @@ int wbSetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, wb_int8_t* ip,
 //    return ret;
 //}
 
-int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString ipStr, wb_int8_t *mask)
+int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString *ipStr, wb_int8_t *mask)
 {
     std::string ports(devName);
     wbByteArray arr{0x14};
@@ -775,7 +775,7 @@ int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString ipStr
         if (simplifiedIp.size() >= 128)
             return ERR_NO_ENOUGH_SPACE;
 
-        strcpy(ipStr.ip, simplifiedIp.c_str());
+        strcpy((*ipStr).ip, simplifiedIp.c_str());
         *mask = response[16];
     }
     return ret;
@@ -1050,7 +1050,7 @@ int wbSetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, wb_int8_t*
 //    return ret;
 //}
 
-int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString ipStr)
+int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipStr)
 {
     std::string ports(chnName);
     wbByteArray arr{0x16};
@@ -1071,7 +1071,7 @@ int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString i
         std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
         if (simplifiedIp.size() >= 128)
             return ERR_NO_ENOUGH_SPACE;
-        strcpy(ipStr.ip, simplifiedIp.c_str());
+        strcpy((*ipStr).ip, simplifiedIp.c_str());
     }
     return ret;
 }
@@ -1096,7 +1096,7 @@ int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString i
 //    return ret;
 //}
 
-int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, IpString ipStr)
+int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, IpString *ipStr)
 {
     std::string ports(chnName);
     wbByteArray arr{0x15};
@@ -1109,7 +1109,7 @@ int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, IpString i
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
-        sprintf(ipStr.ip,"%d.%d.%d.%d",
+        sprintf((*ipStr).ip,"%d.%d.%d.%d",
                 response.at((index * 4)),response.at((index * 4) + 1),response.at((index * 4) + 2),response.at((index * 4) + 3));
     }
     return ret;
@@ -1252,7 +1252,7 @@ int wbSetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, char *ip)
 
 }
 
-int wbGetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, IpString ipStr)
+int wbGetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, IpString *ipStr)
 {
     string port(chnName);
     wbByteArray arr={0x10};
@@ -1262,9 +1262,9 @@ int wbGetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, IpString ipSt
     {
         if(response.size()<12)
             return ERR_DEVICE_RESPONSE_INVALID;
-        sprintf(ipStr.ip,"%d.%d.%d.%d",
+        sprintf((*ipStr).ip,"%d.%d.%d.%d",
                 response.at((index * 4)),response.at((index * 4) + 1),response.at((index * 4) + 2),response.at((index * 4) + 3));
-        string ipstr(ipStr.ip);
+        string ipstr((*ipStr).ip);
         if(ipstr.size()>=128)
             return ERR_NO_ENOUGH_SPACE;
     }
