@@ -18,6 +18,8 @@ private slots:
     void on_pushButtonOK_clicked();
     void on_pushButtonCancel_clicked();
 
+    void on_stackedWidgetInitialValue_currentChanged(int arg1);
+
 public slots:
     void onStackedWidgetCurrentIndex(const int &index);
 

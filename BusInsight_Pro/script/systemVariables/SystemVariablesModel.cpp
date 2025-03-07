@@ -35,32 +35,95 @@ QVariant SystemVariablesModel::data(const QModelIndex &index, int role) const
         {
         case TableColumn::Variable:
         {
-            return systemVariable->getVariableName();
+            return systemVariable->name();
             break;
         }
         case TableColumn::DataType:
         {
-            return systemVariable->getDataTypeStr();
+            return systemVariable->dataType();
             break;
         }
         case TableColumn::InitialValue:
         {
-            return systemVariable->getInitialValue();
+            if(systemVariable->dataType()==VariableDataTypes::m_uint64)
+            {
+                return systemVariable->value().m_uint64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_int64)
+            {
+                return systemVariable->value().m_int64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_double64)
+            {
+                return systemVariable->value().m_double64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_string)
+            {
+                return systemVariable->value().m_string;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_bool)
+            {
+                return systemVariable->value().m_bool;
+            }
+            else
+                return QVariant{};
             break;
         }
         case TableColumn::Min:
         {
-            return systemVariable->getMin();
+            if(systemVariable->dataType()==VariableDataTypes::m_uint64)
+            {
+                return systemVariable->min().m_uint64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_int64)
+            {
+                return systemVariable->min().m_int64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_double64)
+            {
+                return systemVariable->min().m_double64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_string)
+            {
+                return systemVariable->min().m_string;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_bool)
+            {
+                return systemVariable->min().m_bool;
+            }
+            else
+                return QVariant{};
             break;
         }
         case TableColumn::Max:
         {
-            return systemVariable->getMax();
+            if(systemVariable->dataType()==VariableDataTypes::m_uint64)
+            {
+                return systemVariable->max().m_uint64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_int64)
+            {
+                return systemVariable->max().m_int64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_double64)
+            {
+                return systemVariable->max().m_double64;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_string)
+            {
+                return systemVariable->max().m_string;
+            }
+            else if(systemVariable->dataType()==VariableDataTypes::m_bool)
+            {
+                return systemVariable->max().m_bool;
+            }
+            else
+                return QVariant{};
             break;
         }
         case TableColumn::Location:
         {
-            return systemVariable->getLocation();
+            return systemVariable->location();
             break;
         }
         default:
@@ -72,59 +135,59 @@ QVariant SystemVariablesModel::data(const QModelIndex &index, int role) const
     return QVariant{};
 }
 
-bool SystemVariablesModel::setData(const QModelIndex &index, const QVariant &value, int role)
-{
-    if(!index.isValid())
-    {
-        return false;
-    }
-    auto row{index.row()};
-    auto column{index.column()};
+//bool SystemVariablesModel::setData(const QModelIndex &index, const QVariant &value, int role)
+//{
+//    if(!index.isValid())
+//    {
+//        return false;
+//    }
+//    auto row{index.row()};
+//    auto column{index.column()};
 
-    if(role==Qt::EditRole)
-    {
-        auto systemVariable{&((*m_systemVariableList)[row])};
-        switch ((TableColumn)column)
-        {
-        case TableColumn::Variable:
-        {
-            systemVariable->setVariableName(value.toString());
-            break;
-        }
-        case TableColumn::DataType:
-        {
-            systemVariable->setDataType(value.toInt());
-            break;
-        }
-        case TableColumn::InitialValue:
-        {
-            systemVariable->setInitialValue(value.toDouble());
-            break;
-        }
-        case TableColumn::Min:
-        {
-            systemVariable->setMin(value.toDouble());
-            break;
-        }
-        case TableColumn::Max:
-        {
-            systemVariable->setMax(value.toDouble());
-            break;
-        }
-        case TableColumn::Location:
-        {
-            systemVariable->setLocation(value.toString());
-            break;
-        }
-        default:
-        {
-            sawarn<<"Wrong column:"<<column;
-        }
-        }
-        emit dataChanged(index,index);
-    }
-    return QAbstractTableModel::setData(index,value,role);
-}
+//    //if(role==Qt::EditRole)
+//    {
+//        auto systemVariable{&((*m_systemVariableList)[row])};
+//        switch ((TableColumn)column)
+//        {
+//        case TableColumn::Variable:
+//        {
+//            systemVariable->setName(value.toString());
+//            break;
+//        }
+//        case TableColumn::DataType:
+//        {
+//            systemVariable->setDataType(value.toInt());
+//            break;
+//        }
+//        case TableColumn::InitialValue:
+//        {
+//            systemVariable->setInitialValue(value.toDouble());
+//            break;
+//        }
+//        case TableColumn::Min:
+//        {
+//            systemVariable->setMin(value.toDouble());
+//            break;
+//        }
+//        case TableColumn::Max:
+//        {
+//            systemVariable->setMax(value.toDouble());
+//            break;
+//        }
+//        case TableColumn::Location:
+//        {
+//            systemVariable->setLocation(value.toString());
+//            break;
+//        }
+//        default:
+//        {
+//            sawarn<<"Wrong column:"<<column;
+//        }
+//        }
+//        emit dataChanged(index,index);
+//    }
+//    return QAbstractTableModel::setData(index,value,role);
+//}
 
 QVariant SystemVariablesModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
@@ -205,14 +268,8 @@ Qt::ItemFlags SystemVariablesModel::flags(const QModelIndex &index) const
     {
         return Qt::ItemIsEnabled;
     }
-    if((int)TableColumn::Variable==index.column())
-    {
-        return QAbstractTableModel::flags(index)&(~Qt::ItemIsEditable);
-    }
-    else
-    {
-        return QAbstractTableModel::flags(index)|Qt::ItemIsEditable;
-    }
+
+    return QAbstractTableModel::flags(index)&(~Qt::ItemIsEditable);
 }
 
 bool SystemVariablesModel::appendRow(const SystemVariable &variable)
