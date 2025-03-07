@@ -1,9 +1,6 @@
 #ifndef BSCORE_H
 #define BSCORE_H
-
-//#include "netframe.h"
 #include "pycontainer.h"
-
 #include "msgfilter.h"
 #include "eventThread.h"
 #include "projectsavehelper.h"
@@ -11,7 +8,7 @@
 #include "simulationpage.h"
 #include "canpredefinednode.h"
 #include "blflogwritter.h"
-
+#include "SystemVariable.h"
 #include <QObject>
 #include <QList>
 #include <QDebug>
@@ -94,6 +91,8 @@ public Q_SLOTS:
     }
 
 };
+
+
 Q_DECLARE_METATYPE(BsSignalInfoWrapper *)
 
 struct ThreadFunctionBinding
@@ -164,6 +163,7 @@ public:
     PyContainer *container() const;
     QString curChannel = "CAN-1";
     const QHash<QString, ModuleInfo>& getModuleInfoHash() const;
+
 
 public slots:
     void log(const QString &msg);
@@ -290,6 +290,7 @@ signals:
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 public:
     QMutex m_containerMutex;
+    QList<SystemVariable> m_systemVariableList;
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};

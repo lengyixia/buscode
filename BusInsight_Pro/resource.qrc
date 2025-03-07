@@ -212,5 +212,6 @@
         <file>resource/python/save-as.svg</file>
         <file>resource/mainwindow/systemVariable.svg</file>
         <file>resource/mainwindow/systemVariable.png</file>
+        <file>resource/python/newVariable.svg</file>
     </qresource>
 </RCC>

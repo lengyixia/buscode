@@ -214,7 +214,7 @@ private:
     QSettings *settings = NULL;
     QString curProPath;  //存储当前项目路径
     //system variables related
-    SystemVariablesDialog *m_systemVariablesDialog{nullptr};
+    QPointer<SystemVariablesDialog> m_systemVariablesDialog{nullptr};
 
 };
 #endif // MAINWINDOW_H

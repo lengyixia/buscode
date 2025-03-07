@@ -98,6 +98,7 @@ FORMS += \
     panel/panelWidget/thermometer.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
+    script/systemVariables/SystemVariableEditor.ui \
     script/systemVariables/SystemVariablesDialog.ui \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
@@ -290,7 +291,10 @@ HEADERS += \
     script/pythonConsoleWindow.h \
     script/pythonIDE.h \
     script/scriptConstants.h \
+    script/systemVariables/SystemVariable.h \
+    script/systemVariables/SystemVariableEditor.h \
     script/systemVariables/SystemVariablesDialog.h \
+    script/systemVariables/SystemVariablesModel.h \
     simplecontrols/appinputdialog.h \
     simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
@@ -506,7 +510,10 @@ SOURCES += \
     script/pythonCodeTextedit.cpp \
     script/pythonConsoleWindow.cpp \
     script/pythonIDE.cpp \
+    script/systemVariables/SystemVariable.cpp \
+    script/systemVariables/SystemVariableEditor.cpp \
     script/systemVariables/SystemVariablesDialog.cpp \
+    script/systemVariables/SystemVariablesModel.cpp \
     simplecontrols/appinputdialog.cpp \
     simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
