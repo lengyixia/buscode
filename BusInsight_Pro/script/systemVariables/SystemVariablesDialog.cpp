@@ -22,7 +22,11 @@ SystemVariablesDialog::~SystemVariablesDialog()
 
 void SystemVariablesDialog::on_toolButtonNew_clicked()
 {
-    SystemVariable variable{QString{"Variable%1"}.arg(m_systemVariablesModel->rowCount()),VariableDataType::Double,100,0,200,"Configuration",0};
+    SystemVariable variable{QString{"Variable%1"}.arg(m_systemVariablesModel->rowCount()),VariableDataTypes::m_int64,"Configuration"};
+    variable.setValue().m_int64=100;
+    variable.setMin().m_int64=0;
+    variable.setMax().m_int64=200;
+
     if(nullptr==m_editor)
     {
         m_editor=new SystemVariableEditor{variable,this};
@@ -41,7 +45,6 @@ void SystemVariablesDialog::on_toolButtonDelete_clicked()
 
 void SystemVariablesDialog::on_toolButtonEdit_clicked()
 {
-    SystemVariable variable{QString{"Variable%1"}.arg(m_systemVariablesModel->rowCount()),VariableDataType::Double,100,0,200,"Configuration",0};
     if(nullptr==m_editor)
     {
         auto index{ui->tableView_userDefineVariable->currentIndex()};

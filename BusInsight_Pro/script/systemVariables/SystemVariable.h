@@ -13,12 +13,12 @@
 
 struct VariableDataTypes
 {
-    const QString m_uint64{"UInt64"};
-    const QString m_int64{"Int64"};
-    const QString m_double64{"Double64"};
-    const QString m_string{"String"};
-    const QString m_bool{"Bool"};
-    QStringList getAllDataTypes()const;
+    static const QString m_uint64;
+    static const QString m_int64;
+    static const QString m_double64;
+    static const QString m_string;
+    static const QString m_bool;
+    static QStringList getAllDataTypes();
 };
 
 struct SystemVariableData
@@ -37,25 +37,22 @@ public:
     explicit SystemVariable();
     explicit SystemVariable(const QString &variableName,
                             const QString &dataType,
-                            const SystemVariableData &value,
-                            const SystemVariableData &min,
-                            const SystemVariableData &max,
                             const QString &location
                             );
     ~SystemVariable();
-    QString getVariableName() const;
-    void setVariableName(const QString &variableName);
-    QString getDataTypeStr()const;
-    void setDataType(const QString &dataType);
-    SystemVariableData min()const;
-    void setMin(const SystemVariableData &min);
-    SystemVariableData max()const;
-    void setMax(const SystemVariableData &max);
-    SystemVariableData value() const;
-    void setValue(const SystemVariableData &value);
-    QString getLocation()const;
-    void setLocation(const QString &location);
 
+    QString name() const;
+    void setName(const QString &variableName);
+    QString dataType()const;
+    void setDataType(const QString &dataType);
+    const SystemVariableData &min() const;
+    SystemVariableData &setMin();//从返回的引用值设置
+    const SystemVariableData &max() const;
+    SystemVariableData &setMax();
+    const SystemVariableData &value() const;
+    SystemVariableData& setValue();
+    QString location()const;
+    void setLocation(const QString &location);
     static const VariableDataTypes sm_dataTypeList;
 
 private:
