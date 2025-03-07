@@ -3482,7 +3482,7 @@ bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
         interfaceConflictSet.insert(interface3);
     }
     QString interface1_Ipv6=ui->lineEdit->text()==""?"0":ui->lineEdit->text();
-    if(interface1_Ipv6!="0")
+    if((interface1_Ipv6!="0") && (compressIpv6(interface1_Ipv6) != "0"))
     {
         if(interfaceConflictSetIpv6.contains(interface1_Ipv6))
         {
@@ -3493,7 +3493,7 @@ bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
     }
 
     QString interface2_Ipv6=ui->lineEdit_3->text()==""?"0":ui->lineEdit_3->text();
-    if(interface2_Ipv6!="0")
+    if((interface2_Ipv6!="0") && (compressIpv6(interface2_Ipv6) != "0"))
     {
         if(interfaceConflictSetIpv6.contains(interface2_Ipv6))
         {
@@ -3530,9 +3530,8 @@ QString DeviceConfig::fixedAddressString(QLineEdit *l1, QLineEdit *l2, QLineEdit
 
 int DeviceConfig::getDutAddressMask(const QString &vChnName, QStringList& ipList, QStringList& maskList)
 {
-    QByteArray arr;
-    arr.append(0x11);
-    QByteArray response;
+    wbByteArray arr{0x11};
+    wbByteArray response;
     response.resize(1024);
     wb_uint32_t respLen = 1024;
     ipList.clear();
@@ -3559,9 +3558,8 @@ int DeviceConfig::getDutAddressMask(const QString &vChnName, QStringList& ipList
 
 int DeviceConfig::getInterfaceIPv4Address(const QString &vChnName, QStringList &ipList)
 {
-    QByteArray arr;
-    arr.append(0x10);
-    QByteArray response;
+    wbByteArray arr{0x10};
+    wbByteArray response;
     response.resize(1024);
     wb_uint32_t respLen = 1024;
     ipList.clear();
@@ -3584,9 +3582,8 @@ int DeviceConfig::getInterfaceIPv4Address(const QString &vChnName, QStringList &
 
 int DeviceConfig::getSpecifyIpV4Address(const QString &vChnName, QStringList &ipList)
 {
-    QByteArray arr;
-    arr.append(0x15);
-    QByteArray response;
+    wbByteArray arr{0x15};
+    wbByteArray response;
     response.resize(1024);
     wb_uint32_t respLen = 1024;
     ipList.clear();
@@ -3636,9 +3633,8 @@ QString simplifyIPv6(const QString &ipstr)
 
 int DeviceConfig::getSpecifyIPv6Address(const QString &vChnName, QStringList &ipList)
 {
-    QByteArray arr;
-    arr.append(0x16);
-    QByteArray response;
+    wbByteArray arr{0x16};
+    wbByteArray response;
     response.resize(1024);
     wb_uint32_t respLen = 1024;
     ipList.clear();
@@ -3655,7 +3651,7 @@ int DeviceConfig::getSpecifyIPv6Address(const QString &vChnName, QStringList &ip
                 ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response.at(j);
                 ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response.at(j + 1);
             }
-            response.remove(0, 16);
+            response.erase(response.begin(), response.begin() + 16);
             QString ipstr = QString::fromStdString(ipStream.str());
             QString simplifiedIp = simplifyIPv6(ipstr);
             if (simplifiedIp.size() >= 128)
@@ -3669,9 +3665,8 @@ int DeviceConfig::getSpecifyIPv6Address(const QString &vChnName, QStringList &ip
 
 int DeviceConfig::getInterfaceIpv4(const QString &vChnName, QStringList &ipList)
 {
-    QByteArray arr;
-    arr.append(0x10);
-    QByteArray response;
+    wbByteArray arr{0x10};
+    wbByteArray response;
     response.resize(1024);
     wb_uint32_t respLen = 1024;
     ipList.clear();
@@ -3694,9 +3689,8 @@ int DeviceConfig::getInterfaceIpv4(const QString &vChnName, QStringList &ipList)
 
 int DeviceConfig::getEthChnLanIpv6(const QString &vChnName, QStringList &ipList)
 {
-    QByteArray arr;
-    arr.append(0x13);
-    QByteArray response;
+    wbByteArray arr{0x13};
+    wbByteArray response;
     response.resize(1024);
     unsigned int respLen = 1024;
     ipList.clear();
@@ -3713,7 +3707,7 @@ int DeviceConfig::getEthChnLanIpv6(const QString &vChnName, QStringList &ipList)
                 ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response.at(j);
                 ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response.at(j + 1);
             }
-            response.remove(0, 16);
+            response.erase(response.begin(), response.begin() + 16);
             QString ipstr = QString::fromStdString(ipStream.str());
             QString simplifiedIp = simplifyIPv6(ipstr);
             if (simplifiedIp.size() >= 128)
@@ -3726,9 +3720,8 @@ int DeviceConfig::getEthChnLanIpv6(const QString &vChnName, QStringList &ipList)
 
 int DeviceConfig::getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList)
 {
-    QByteArray arr;
-    arr.append(0x12);
-    QByteArray response;
+    wbByteArray arr{0x12};
+    wbByteArray response;
     response.resize(1024);
     unsigned int respLen = 1024;
     vlanIdList.clear();
@@ -3750,9 +3743,8 @@ int DeviceConfig::getEcuVlanId(const QString &vChnName, QList<unsigned short> &v
 
 int DeviceConfig::getTargetEcuIpv6(const QString &vChnName, QStringList &ipList, QList<wb_int8_t> &v6MaskList)
 {
-    QByteArray arr;
-    arr.append(0x14);
-    QByteArray response;
+    wbByteArray arr{0x14};
+    wbByteArray response;
     response.resize(1024);
     wb_uint32_t respLen = 1024;
     ipList.clear();
@@ -3775,10 +3767,22 @@ int DeviceConfig::getTargetEcuIpv6(const QString &vChnName, QStringList &ipList,
             wb_int8_t mask = response[16];
             ipList.append(simplifiedIp);
             v6MaskList.append(mask);
-            response.remove(0, 17);
+            response.erase(response.begin(), response.begin() + 17);
         }
     }
     return ret;
+}
+
+QString DeviceConfig::compressIpv6(const QString &ipV6Str)
+{
+    for(auto ch : ipV6Str)
+    {
+        if((ch > '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F'))
+        {
+            return "";
+        }
+    }
+    return "0";
 }
 
 

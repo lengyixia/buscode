@@ -1912,8 +1912,8 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>649</width>
-               <height>1025</height>
+               <width>641</width>
+               <height>957</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -4068,8 +4068,8 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>248</width>
-               <height>1110</height>
+               <width>244</width>
+               <height>1072</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -5653,7 +5653,7 @@ QTreeWidget {
                          <bold>false</bold>
                         </font>
                        </property>
-                       <layout class="QGridLayout" name="gridLayout_16" rowstretch="1,1,1,1" columnstretch="3,2,4,16">
+                       <layout class="QGridLayout" name="gridLayout_16" rowstretch="1,1,1,1" columnstretch="3,2,4,10">
                         <property name="topMargin">
                          <number>0</number>
                         </property>
@@ -5990,7 +5990,7 @@ QTreeWidget {
                          <bold>false</bold>
                         </font>
                        </property>
-                       <layout class="QGridLayout" name="gridLayout_23" rowstretch="1,1,1,1" columnstretch="3,2,4,16">
+                       <layout class="QGridLayout" name="gridLayout_23" rowstretch="1,1,1,1" columnstretch="3,2,4,10">
                         <property name="topMargin">
                          <number>0</number>
                         </property>

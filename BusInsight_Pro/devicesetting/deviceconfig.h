@@ -163,6 +163,7 @@ private:
     int getEthChnLanIpv6(const QString &vChnName, QStringList& ipList);
     int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
+    QString compressIpv6(const QString &ipV6Str);
 
 private slots:
     void onCanNumChange(int num);
