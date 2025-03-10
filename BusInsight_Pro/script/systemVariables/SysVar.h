@@ -1,5 +1,6 @@
 #pragma once
 #include<QString>
+#include<QDebug>
 
 class SysVar
 {
@@ -10,13 +11,8 @@ public:
         return m_value;
     }
 
-    void setValue(double value)
-    {
-        qWarning("Floating point comparison needs context sanity check");
-        if (qFuzzyCompare(m_value, value))
-            return;
-        m_value = value;
-    }
+    void setValue(double value);
+
 
     QString m_name{"Variable"};
     QString m_type{"Double64"};

@@ -14,6 +14,7 @@ class EventType(Enum):
     eStop = 4
     eSignal = 5
     ePanel = 7
+    eSysVar=8
 
 class FilterType(Enum):
     eBlockFilter = 0
@@ -35,6 +36,7 @@ def sendRaw(s):
 
 
 def registerFuc(type : EventType, fucName : str, para : str) -> int:
+    print("lala")
     m_bscore.registerFuc(int(type.value), fucName, para)
     
 def registerFucOnPanel(type : EventType, fucName : str, panelName : str, moduleName : str) -> int:

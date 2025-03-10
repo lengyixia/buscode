@@ -114,7 +114,6 @@ void PyContainer::evalFileByModuleName(const QString &filePath, const QString &m
 
 QVariant PyContainer::callByModuleName(const QString &moduleName,
                           const QString& callable,
-//                          const QString &scriptPath,
                           const QVariantList& args,
                           const QVariantMap& kwargs)
 {

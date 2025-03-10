@@ -265,11 +265,14 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     ui->doubleSpinBox->setValue(trueValue);
     ui->doubleSpinBox->blockSignals(false);
     ui->horizontalSlider1->setCurValue(trueValue);
-
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
+    }
+    else if(m_sysVar!=nullptr)
+    {
+        m_sysVar->setValue(value);
     }
 }
 

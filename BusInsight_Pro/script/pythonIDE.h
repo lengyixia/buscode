@@ -49,7 +49,7 @@ private slots:
     void changeActionStatus(int action);
     void on_pushButton_clicked();
     void keyPressEvent(QKeyEvent *event)override;
-    bool eventFilter(QObject *watched, QEvent *event);
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void on_newFile_clicked();
     void on_openFile_clicked();
     void on_saveFile_clicked();

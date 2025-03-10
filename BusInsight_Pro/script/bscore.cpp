@@ -551,6 +551,7 @@ void BsCore::initFucMap()
     m_registerFucMap.insert(eTimer, std::bind(&BsCore::registerTimerEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eSignalUpdate, std::bind(&BsCore::registerDefaultEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(ePanelValue, std::bind(&BsCore::registerPanelEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_registerFucMap.insert(eSysVar, std::bind(&BsCore::registerSysVarChangedEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
     m_eventOperationMap.insert(eKey, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eMessage, std::bind(&BsCore::eventMessageOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
@@ -560,6 +561,7 @@ void BsCore::initFucMap()
     m_eventOperationMap.insert(eTimer, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eSignalUpdate, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(ePanelValue, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_eventOperationMap.insert(eSysVar, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }
 
 void BsCore::deleteModule(QString moduleName){
@@ -646,6 +648,19 @@ void BsCore::registerKeyEvent(int /*type*/, const QString &fucName, const QStrin
 void BsCore::registerPanelEvent(int /*type*/, const QString &fucName, const QString &para)
 {
     m_modulesInfo[m_currentModuleName].registerFucs[ePanelValue][para] = fucName;
+}
+
+void BsCore::registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName)
+{
+    if (m_modulesInfo.contains(m_currentModuleName)) {
+        QStringList msgIdList;
+        QString paraTemp = sysVarName.simplified();
+        msgIdList = paraTemp.split(',');
+        for(auto &elem : msgIdList) {
+            //m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(sysVarName);
+            m_modulesInfo[m_currentModuleName].registerFucs[eSysVar][elem] = fucName;
+        }
+    }
 }
 
 void BsCore::killThreads()

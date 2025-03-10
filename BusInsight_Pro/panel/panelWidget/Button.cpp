@@ -198,6 +198,10 @@ void Button::on_pushButton_pressed()
         auto phyvalue =  sig->rawToPhysicalValue(m_pressedValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
     }
+    else if(m_sysVar!=nullptr)
+    {
+        m_sysVar->setValue(m_pressedValue);
+    }
 }
 
 void Button::on_pushButton_released()
@@ -212,6 +216,10 @@ void Button::on_pushButton_released()
                if(!sig) return;
         auto phyvalue =  sig->rawToPhysicalValue(m_releasedValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
+    }
+    else if(m_sysVar!=nullptr)
+    {
+        m_sysVar->setValue(m_releasedValue);
     }
 }
 

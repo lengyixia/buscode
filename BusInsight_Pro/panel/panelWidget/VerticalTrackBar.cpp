@@ -159,16 +159,15 @@ void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
     Q_UNUSED(signal);
     if(m_sig.m_maxPhyValue!=0)
     {
-      /// @date: 2024.08.26 change by jyq
-      /// @brief:此处出现死循环，阻止其信号发射
-      auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
-      qDebug()<< "Line:" << __LINE__ << value;
-      ui->horizontalSlider1->blockSignals(true);
-      ui->horizontalSlider1->setValue(value);
-      ui->horizontalSlider1->blockSignals(false);
+        /// @date: 2024.08.26 change by jyq
+        /// @brief:此处出现死循环，阻止其信号发射
+        auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
+        ui->horizontalSlider1->blockSignals(true);
+        ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->blockSignals(false);
 
-      ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
-      ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
+        ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
+        ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
     }
     ui->horizontalSlider1->setUnit(m_sig.m_unit);
     ui->doubleSpinBox->setValue(m_sig.defaultValue);
@@ -177,6 +176,31 @@ void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
     ui->label->setText(m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void VerticalTrackBar::updateAppearanceBySysVar()
+{
+    sabug<<"m_sysVar->m_name:"<<m_sysVar->m_name;
+    sabug<<"m_sysVar->m_type:"<<m_sysVar->m_type;
+    sabug<<"<m_sysVar->m_initialValue:"<<m_sysVar->m_initialValue;
+    sabug<<"m_sysVar->m_max:"<<m_sysVar->m_max;
+    sabug<<"m_sysVar->m_min:"<<m_sysVar->m_min;
+
+    /// @date: 2024.08.26 change by jyq
+    /// @brief:此处出现死循环，阻止其信号发射
+    //auto value = (m_sysVar->m_initialValue/m_sysVar->m_max)*100;
+    ui->horizontalSlider1->blockSignals(true);
+    ui->horizontalSlider1->setValue(m_sysVar->m_initialValue);
+    ui->horizontalSlider1->blockSignals(false);
+    ui->horizontalSlider1->setMinimum(m_sysVar->m_min);
+    ui->horizontalSlider1->setMaximum(m_sysVar->m_max);
+    ui->horizontalSlider1->setCurValue(m_sysVar->m_initialValue);
+    //ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
+    //ui->horizontalSlider1->setUnit(m_sig.m_unit);
+    ui->doubleSpinBox->setValue(m_sysVar->m_initialValue);
+    ui->doubleSpinBox->setRange(m_sysVar->m_min,m_sysVar->m_max);
+    //ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
+    //ui->label->setText(m_sig.m_unit);
 }
 
 void VerticalTrackBar::decreaseModuleCount(const int &subtrahend)
@@ -209,6 +233,10 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
     }
+    else if(m_sysVar!=nullptr)
+    {
+        m_sysVar->setValue(value);
+    }
 }
 
 void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
@@ -222,5 +250,9 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
+    }
+    else if(m_sysVar!=nullptr)
+    {
+        m_sysVar->setValue(trueValue);
     }
 }

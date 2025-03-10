@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include"PanelWidgetBase.h"
+#include"SysVar.h"
 
 namespace Ui
 {
@@ -30,6 +31,7 @@ private:
     static int sm_widgetCount;
     //void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void updateAppearanceBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
 
 private slots:

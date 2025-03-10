@@ -124,7 +124,8 @@ public:
         eStop,
         eSignal,
         eSignalUpdate,
-        ePanelValue
+        ePanelValue,
+        eSysVar
     };
 
     struct ModuleInfo
@@ -139,6 +140,7 @@ public:
         int parentType; //reserved para;
         // < key:message ID, value:signal name vector >
         QHash<QString, QVector<QString>> registerSignals;
+        //QHash<QString, QVector<QString>> registerSysVars;
         //QString scriptPath;
         QStringList m_scriptPathList;
 
@@ -312,10 +314,12 @@ private:
     void registerMessageEvent(int type, const QString &fucName, const QString &para);
     void registerKeyEvent(int type, const QString &fucName, const QString &para);
     void registerPanelEvent(int type, const QString &fucName, const QString &para);
+    void registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName);
 
     void eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    //void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();
