@@ -98,6 +98,8 @@ FORMS += \
     panel/panelWidget/thermometer.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
+    script/systemVariables/SysVarEditor.ui \
+    script/systemVariables/SysVarTableDialog.ui \
     script/systemVariables/SystemVariableEditor.ui \
     script/systemVariables/SystemVariablesDialog.ui \
     simplecontrols/appinputdialog.ui \
@@ -291,6 +293,10 @@ HEADERS += \
     script/pythonConsoleWindow.h \
     script/pythonIDE.h \
     script/scriptConstants.h \
+    script/systemVariables/SysVar.h \
+    script/systemVariables/SysVarEditor.h \
+    script/systemVariables/SysVarTableDialog.h \
+    script/systemVariables/SysVarsModel.h \
     script/systemVariables/SystemVariable.h \
     script/systemVariables/SystemVariableEditor.h \
     script/systemVariables/SystemVariablesDialog.h \
@@ -510,6 +516,10 @@ SOURCES += \
     script/pythonCodeTextedit.cpp \
     script/pythonConsoleWindow.cpp \
     script/pythonIDE.cpp \
+    script/systemVariables/SysVar.cpp \
+    script/systemVariables/SysVarEditor.cpp \
+    script/systemVariables/SysVarTableDialog.cpp \
+    script/systemVariables/SysVarsModel.cpp \
     script/systemVariables/SystemVariable.cpp \
     script/systemVariables/SystemVariableEditor.cpp \
     script/systemVariables/SystemVariablesDialog.cpp \

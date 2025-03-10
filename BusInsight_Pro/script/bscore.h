@@ -9,6 +9,7 @@
 #include "canpredefinednode.h"
 #include "blflogwritter.h"
 #include "SystemVariable.h"
+#include "SysVar.h"
 #include <QObject>
 #include <QList>
 #include <QDebug>
@@ -291,6 +292,7 @@ signals:
 public:
     QMutex m_containerMutex;
     QList<SystemVariable> m_systemVariableList;
+    QList<SysVar> m_sysVarList;
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};

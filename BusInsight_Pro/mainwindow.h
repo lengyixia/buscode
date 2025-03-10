@@ -22,6 +22,7 @@
 #include "pythonConsoleWindow.h"
 #include "pythonIDE.h"
 #include "SystemVariablesDialog.h"
+#include "SysVarTableDialog.h"
 
 class QButtonGroup;
 class WorkMdiSubWindow;
@@ -215,6 +216,7 @@ private:
     QString curProPath;  //存储当前项目路径
     //system variables related
     QPointer<SystemVariablesDialog> m_systemVariablesDialog{nullptr};
+    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
 
 };
 #endif // MAINWINDOW_H

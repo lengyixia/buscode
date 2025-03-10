@@ -73,10 +73,3 @@ void SystemVariableEditor::onStackedWidgetCurrentIndex(const int &index)
     ui->stackedWidgetInitialValue->setCurrentIndex(index);
 }
 
-void SystemVariableEditor::on_stackedWidgetInitialValue_currentChanged(int arg1)
-{
-    switch (arg1)
-    {
-
-    }
-}

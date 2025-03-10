@@ -1893,8 +1893,9 @@ void MainWindow::on_myButton_systemVariables_clicked()
 {
     if(nullptr==m_systemVariablesDialog)
     {
-        m_systemVariablesDialog=new SystemVariablesDialog{this};
+        //m_systemVariablesDialog=new SystemVariablesDialog{this};
+        m_sysVarTableDialog=new SysVarTableDialog{this};
     }
-    m_systemVariablesDialog->show();
+    m_sysVarTableDialog->exec();
 }
 
