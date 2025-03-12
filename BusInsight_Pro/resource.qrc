@@ -212,5 +212,8 @@
         <file>resource/mainwindow/systemVariable.svg</file>
         <file>resource/mainwindow/systemVariable.png</file>
         <file>resource/python/newVariable.svg</file>
+        <file>../../make-out/x64/release/bin/sapa_jedi.py</file>
+        <file>../../make-out/x64/release/bin/SapaPyLib.py</file>
+        <file>../../make-out/x64/release/bin/SysVar.py</file>
     </qresource>
 </RCC>

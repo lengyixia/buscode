@@ -1172,3 +1172,28 @@ QString BsCore::formatByteArray(const QByteArray *pba)
     return tempStr;
 }
 
+int BsCore::setSysVarValue(const QString &sysVarName, const double &newValue)
+{
+    for(auto &sysVar:m_sysVarList)
+    {
+        if(sysVarName==sysVar.m_name)
+        {
+            sysVar.setValue(newValue);
+            return true;
+        }
+    }
+    return false;
+}
+
+double BsCore::getSysVarValue(const QString &sysVarName)
+{
+    for(auto &sysVar:m_sysVarList)
+    {
+        if(sysVarName==sysVar.m_name)
+        {
+            return sysVar.value();
+        }
+    }
+    return std::numeric_limits<double>::min();
+}
+

@@ -33,18 +33,21 @@ void SysVarTableDialog::on_toolButtonNewVar_clicked()
     }
 }
 
-void SysVarTableDialog::on_toolButton_clicked()
+void SysVarTableDialog::on_toolButtonEdit_clicked()
 {
     auto curIndex{ui->tableViewUserDefined->currentIndex()};
     if(!curIndex.isValid())
     {
         return;
     }
-    auto curSysVar{m_userDefinedModel.getData(curIndex)};
+    auto &curSysVar{m_userDefinedModel.getData(curIndex)};
     SysVarEditor editor{curSysVar,this};
     editor.setWindowTitle(tr("Edit System Variable"));
     editor.setWindowIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
-    editor.exec();
+    if(QDialog::Accepted==editor.exec())
+    {
+        ui->tableViewUserDefined->update();
+    }
 }
 
 void SysVarTableDialog::on_toolButtonDelelte_clicked()

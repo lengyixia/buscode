@@ -133,3 +133,6 @@ def setCmd(cmd:str)->str:
 
 def getCmd()->str:
     return
+
+def setSysVar(sysVarName,newValue)
+    return m_bscore.setSysVar(sysVarName,newValue)

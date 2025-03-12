@@ -281,6 +281,8 @@ public slots:
     {
         curChannel = name;
     }
+    int setSysVarValue(const QString &sysVarName,const double &newValue);
+    double getSysVarValue(const QString &sysVarName);
 
 signals:
     void frameReceived(QVariant);

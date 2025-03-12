@@ -16,7 +16,7 @@ public:
 
 private slots:
     void on_toolButtonNewVar_clicked();
-    void on_toolButton_clicked();
+    void on_toolButtonEdit_clicked();
     void on_toolButtonDelelte_clicked();
 
 private:
