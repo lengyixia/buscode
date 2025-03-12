@@ -280,10 +280,10 @@ void ProgressBar::setvalue(const SigValueInfo &value)
 
 void ProgressBar::refreshBySysVar()
 {
-    ui->progressBar->setValue(m_sysVar->value());
+    ui->progressBar->setValue(m_sysVar->value().toDouble());
     if(m_decimalPlace!=0)
     {
-     ui->progressBar->setFormat(QString("%1").arg(QString::number(m_sysVar->value(),'f',m_decimalPlace)));
+     ui->progressBar->setFormat(QString("%1").arg(QString::number(m_sysVar->value().toDouble(),'f',m_decimalPlace)));
     }
 }
 

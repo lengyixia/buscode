@@ -18,14 +18,14 @@ SysVar::SysVar(const SysVar &rHand)
     setValue(rHand.value());
 }
 
-double SysVar::value() const
+QVariant SysVar::value() const
 {
     return m_value;
 }
 
-void SysVar::setValue(double value)
+void SysVar::setValue(const QVariant &value)
 {
-    if (qFuzzyCompare(m_value, value))
+    if (m_value==value)
         return;
     m_value = value;
     for(auto displayComponent:m_displayComponentList)

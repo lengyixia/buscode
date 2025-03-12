@@ -10,8 +10,8 @@ public:
     explicit SysVar(){};
     explicit SysVar(const QString &name);
     explicit SysVar(const SysVar &rHand);
-    double value() const;
-    void setValue(double value);
+    QVariant value() const;
+    void setValue(const QVariant &value);
 
     QString m_name{"Variable"};
     QString m_type{"Double64"};
@@ -22,7 +22,7 @@ public:
     QList<PanelWidgetBase*> m_displayComponentList;
 
 private:
-    double m_value{55};
+    QVariant m_value{55};
 };
 Q_DECLARE_METATYPE(SysVar)
 Q_DECLARE_METATYPE(SysVar*)

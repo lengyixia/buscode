@@ -1191,7 +1191,7 @@ double BsCore::getSysVarValue(const QString &sysVarName)
     {
         if(sysVarName==sysVar.m_name)
         {
-            return sysVar.value();
+            return sysVar.value().toDouble();
         }
     }
     return std::numeric_limits<double>::min();

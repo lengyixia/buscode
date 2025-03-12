@@ -72,7 +72,6 @@ void VerticalTrackBar::loadCfg(const PAttriArray &attri)
 
     }
     ui->horizontalSlider1->setValue(attri->getAttriValue("curValue").toInt());
-
 }
 
 void VerticalTrackBar::saveCfg(PAttriArray &attri)
@@ -140,20 +139,6 @@ void VerticalTrackBar::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-//void VerticalTrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
-//{
-//    PanelWidgetBase::addPropToEditor(editor);
-//    editor->insertSplitLine(tr("Module Setting"));
-//    if(ui->horizontalSlider1->orientation()==Qt::Horizontal)
-//    {
-//        editor->editEnum("Orientation",tr("Orientation"),tr("Horizontal"),m_orientationMap);
-//    }
-//    else
-//    {
-//        editor->editEnum("Orientation",tr("Orientation"),tr("Vertical"),m_orientationMap);
-//    }
-//}
-
 void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal);
@@ -180,12 +165,6 @@ void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
 
 void VerticalTrackBar::updateAppearanceBySysVar()
 {
-    sabug<<"m_sysVar->m_name:"<<m_sysVar->m_name;
-    sabug<<"m_sysVar->m_type:"<<m_sysVar->m_type;
-    sabug<<"<m_sysVar->m_initialValue:"<<m_sysVar->m_initialValue;
-    sabug<<"m_sysVar->m_max:"<<m_sysVar->m_max;
-    sabug<<"m_sysVar->m_min:"<<m_sysVar->m_min;
-
     /// @date: 2024.08.26 change by jyq
     /// @brief:此处出现死循环，阻止其信号发射
     if(m_sysVar->m_max!=0)
@@ -203,7 +182,6 @@ void VerticalTrackBar::updateAppearanceBySysVar()
     ui->doubleSpinBox->setValue(m_sysVar->m_initialValue);
     ui->doubleSpinBox->setRange(m_sysVar->m_min,m_sysVar->m_max);
     ui->doubleSpinBox->setDecimals(6);
-
 }
 
 void VerticalTrackBar::decreaseModuleCount(const int &subtrahend)
