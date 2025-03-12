@@ -47,9 +47,13 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
 
     bool ok = QFile::copy(QDir::currentPath()+"/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
     if (!ok) {
-        qInfo()<<"Copy file fail!";
+        qInfo()<<"Copy SapaPyLib.py file fail!";
     }
 
+    ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
+        if (!ok) {
+            qInfo()<<"Copy SysVar.py file fail!";
+        }
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     m_testConsole->setReadOnly(true);
@@ -180,6 +184,7 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setFolding(QsciScintilla::CircledTreeFoldStyle);
     codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
     codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
+    //codeEdit->setAutoCompletionUseSingle(QsciScintilla::AcusNever);
     codeEdit->append("#coding = utf-8\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);

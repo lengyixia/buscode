@@ -1,13 +1,13 @@
 #include"PanelWidgetBase.h"
 #include"lasaLog.h"
-
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
-#include "PanelView.h"
+#include"PanelView.h"
 #include"appinputdialog.h"
 #include"globalconstants.h"
 #include"controlgroupbox.h"
 #include"SelectVariableDialog.h"
+#include"SysVar.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
@@ -583,10 +583,9 @@ void PanelWidgetBase::destroyPanelWidget()
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
-    if(0==m_symbolType)
+    if(0==m_symbolType)//signal
     {
         DbDisplayDialog::ChannelFlag flag;
-
         if(m_Msgtype == msgType::canMsg)
         {
             flag = DbDisplayDialog::kCanFlag;
@@ -597,27 +596,38 @@ void PanelWidgetBase::openPanelSiganelSelect()
         AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
         if(m_signalType != signalType::signalGroup)
         {
-            if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
-            {
-                emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
-            }
+
 
             auto [ret,sig] = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+
                     if(!ret)
                     return;
-                    m_sig=sig;
+
+                    //m_sig=sig;
                     if(m_ItemType== ItemType::MediaPlayer)
             {
                 return;
             }
-            if(!m_sig.m_sigName.isEmpty())
+            if(!sig.m_sigName.isEmpty())
             {
+                if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
+                {
+                    emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
+                }
+                if(m_sysVar!=nullptr)
+                {
+                    if(component::Display==m_type)
+                    {
+                        m_sysVar->m_displayComponentList.removeAll(this);
+                    }
+                    m_sysVar=nullptr;
+                }
+                m_sig=sig;
                 setText(m_sig.m_sigName);
                 updateAppearanceBySignal(m_sig);
                 addPropToEditor(m_editor);
                 resizeEditor(m_editor);
                 m_editor->activateWindow();
-                m_sysVar=nullptr;
             }
         }
         else
@@ -637,17 +647,30 @@ void PanelWidgetBase::openPanelSiganelSelect()
             }
         }
     }
-    else
+    else//variable
     {
         SelectVariableDialog selectDialog;
         if(QDialog::Accepted==selectDialog.exec())
         {
-            m_sysVar=&selectDialog.getSelectedSysVar();
             if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
             {
+                m_sig.m_sigName.clear();
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            m_sig.m_sigName.clear();
+            if(m_sysVar!=nullptr)
+            {
+                if(component::Display==m_type)
+                {
+                    m_sysVar->m_displayComponentList.removeAll(this);
+                }
+                m_sysVar=nullptr;
+            }
+
+            m_sysVar=&selectDialog.getSelectedSysVar();
+            if(component::Display==m_type)
+            {
+                m_sysVar->m_displayComponentList.append(this);
+            }
             updateAppearanceBySysVar();
             addPropToEditor(m_editor);
             resizeEditor(m_editor);

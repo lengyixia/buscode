@@ -51,7 +51,6 @@ BsCore::BsCore(QObject *parent)
     qRegisterMetaType<BsMessage*>("BsMessage*");
     qRegisterMetaType<QList<BsMessage>>("QList<BsMessage>");
     initFucMap();
-    //    qRegisterMetaType<TestMessage>("TestMessage");
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::logRawMsg);
 }
@@ -561,7 +560,7 @@ void BsCore::initFucMap()
     m_eventOperationMap.insert(eTimer, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eSignalUpdate, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(ePanelValue, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
-    m_eventOperationMap.insert(eSysVar, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_eventOperationMap.insert(eSysVar, std::bind(&BsCore::eventSysVarOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }
 
 void BsCore::deleteModule(QString moduleName){
@@ -652,12 +651,14 @@ void BsCore::registerPanelEvent(int /*type*/, const QString &fucName, const QStr
 
 void BsCore::registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName)
 {
-    if (m_modulesInfo.contains(m_currentModuleName)) {
-        QStringList msgIdList;
+    Q_UNUSED(type);
+    if (m_modulesInfo.contains(m_currentModuleName))
+    {
+        QStringList sysVarList;
         QString paraTemp = sysVarName.simplified();
-        msgIdList = paraTemp.split(',');
-        for(auto &elem : msgIdList) {
-            //m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(sysVarName);
+        sysVarList = paraTemp.split(',');
+        for(auto &elem : sysVarList)
+        {
             m_modulesInfo[m_currentModuleName].registerFucs[eSysVar][elem] = fucName;
         }
     }
@@ -684,24 +685,9 @@ void BsCore::killThreads()
 void BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     QString fucName = "";
-    //    bool iseStopExist = true;
     if (!getRegisterFucByModule(moduleName, type, para.toString(), fucName)) {
         return;
     }
-    /// @date: 2023-12-25  17:58 change by ly
-    /// @brief:经测试该功能禁用，属遗留问题，会开启多线程，导致程序报错
-    //    if (!fucName.isEmpty()) {
-    //        EventThread *thread = getEventThread(moduleName, fucName);
-    //        if (thread->isRunning())
-    //            return;
-    //        thread->setContent(m_container, moduleName, fucName, m_modulesInfo[moduleName].scriptPath);
-    //        thread->start();
-    //        if (type == eStop)
-    //            while(thread->isRunning());
-    //    }
-    //    if (type == eStop) {
-    //        killThreads();
-    //    }
     m_container->callByModuleName(moduleName, fucName);
 }
 
@@ -739,6 +725,22 @@ void BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /
         BsSignalInfo sigInfo(wrapper, sig);
         m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(&sigInfo));
     }
+}
+
+void BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr)
+{
+    if (!m_modulesInfo.contains(moduleName))
+    {
+        return;
+    }
+    auto varPtr{sysVarPtr.value<SysVar*>()};
+
+    QString fucName = "";
+    if (!getRegisterFucByModule(moduleName, type, varPtr->m_name, fucName))
+    {
+        return;
+    }
+    m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(varPtr->value()));
 }
 
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)

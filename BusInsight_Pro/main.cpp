@@ -8,6 +8,7 @@
 #include <QMessageBox>
 #include <QStandardPaths>
 #include "globalconstants.h"
+#include "SysVar.h"
 #include <QTranslator>
 #include "SettingsManager.h"
 #include <QThread>
@@ -24,6 +25,8 @@ void registerAll()
     qRegisterMetaType<QList<Channel>>("QList<Channel>");
     qRegisterMetaType<Channel>("Channel");
     qRegisterMetaType<std::vector<std::shared_ptr<BusDataFrame>>>("std::vector<std::shared_ptr<BusDataFrame>>");
+    qRegisterMetaType<SysVar>("SysVar");
+    qRegisterMetaType<SysVar*>("SysVar*");
 }
 
 //通过执行系统命令来检查任务是否存在
@@ -100,7 +103,8 @@ int main(int argc, char *argv[])
 
     QApplication a(argc, argv);
     a.setStyle(QStyleFactory::create("fusion"));
-
+        qRegisterMetaType<SysVar>("SysVar");
+        qRegisterMetaType<SysVar*>("SysVar*");
     QString path=getConfigPath()+a.applicationName() + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储
 

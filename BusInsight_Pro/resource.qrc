@@ -2,7 +2,6 @@
     <qresource prefix="/">
         <file>resource/busCN.qm</file>
         <file>resource/busEN.qm</file>
-        <file>resource/SapaPyLib_Jedi/__pycache__/SapaPyLib.cpython-38.pyc</file>
         <file>resource/SapaPyLib_Jedi/sapa_jedi.py</file>
         <file>resource/SapaPyLib_Jedi/SapaPyLib.py</file>
         <file>resource/monitorpage/circle.png</file>

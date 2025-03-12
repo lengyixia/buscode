@@ -5,6 +5,7 @@ from enum import Enum
 import sys
 import inspect
 from PythonQt import *
+from SystemVariables import *
 
 class EventType(Enum):
     eTimer = 0
@@ -36,7 +37,7 @@ def sendRaw(s):
 
 
 def registerFuc(type : EventType, fucName : str, para : str) -> int:
-    print("lala")
+    print(SystemVariables.Variable0)
     m_bscore.registerFuc(int(type.value), fucName, para)
     
 def registerFucOnPanel(type : EventType, fucName : str, panelName : str, moduleName : str) -> int:

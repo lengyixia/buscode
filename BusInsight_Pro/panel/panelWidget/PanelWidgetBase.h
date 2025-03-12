@@ -7,7 +7,6 @@
 #include"projectManager/xmodule.h"
 #include"bscore.h"
 #include"appmessagebox.h"
-#include"SysVar.h"
 #include<QTimer>
 #include<QFrame>
 #include<QPointer>
@@ -18,6 +17,7 @@
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
 class PanelView;
+class SysVar;
 class PanelWidgetBase: public QFrame
 {
     Q_OBJECT
@@ -96,6 +96,7 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
+    virtual void refreshBySysVar(){};
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);

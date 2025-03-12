@@ -301,6 +301,7 @@ private:
     QHash<QString, ModuleInfo> m_modulesInfo ;
     PyContainer *m_container=nullptr;
     QString m_currentModuleName = "";
+    //注册回调函数时用来保存函数名
     QHash<eventType, std::function<void(int, const QString &, const QString &)>> m_registerFucMap;
     QHash<eventType, std::function<void(const QString &, BsCore::eventType , const QVariant &)>> m_eventOperationMap;
 
@@ -319,7 +320,7 @@ private:
     void eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
-    //void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    void eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr);
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();

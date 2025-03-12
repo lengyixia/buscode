@@ -494,7 +494,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
     connect(ui->tabWidget, &QTabWidget::currentChanged,[=](int index){
         if(index<0) return;
-        qDebug()<<"sffffffffsssss";
         QMdiArea *gotoMdiArea = static_cast<QMdiArea*>(ui->tabWidget->widget(index));
         /// @date: 2024.07.25 change by mahg
         /// @brief:注释，解决删掉一个TAB时，切换到新页面，不显示建立的窗口问题
@@ -639,8 +638,6 @@ MainWindow::MainWindow(QWidget *parent)
     QString pythonlibpath2=qApp->applicationDirPath()+"/Lib";
     PythonQt::self()->addSysPath(pythonlibpath);
     PythonQt::self()->addSysPath(pythonlibpath2);
-
-    qInfo()<<"start";
 
     /// @date: 2024.07.25 change by
     /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题

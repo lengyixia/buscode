@@ -130,6 +130,7 @@ bool SysVarsModel::removeRows(int position, int rows, const QModelIndex &index)
         m_sysVarList->removeAt(position+row);
     }
     endRemoveRows();
+    updataPythonSrc();
     return true;
 }
 
@@ -148,11 +149,42 @@ bool SysVarsModel::appendRow(const SysVar &variable)
     beginInsertRows(QModelIndex{},m_sysVarList->length(),m_sysVarList->length());
     m_sysVarList->append(variable);
     endInsertRows();
+    updataPythonSrc();
     return insertRows(m_sysVarList->length(),1,QModelIndex{});
 }
 
 SysVar &SysVarsModel::getData(const QModelIndex &index)
 {
     return (*m_sysVarList)[index.row()];
+}
+
+void SysVarsModel::updataPythonSrc()
+{
+    QString pySourceCode{"class SysVar:\n"};
+    for(auto &sysVar:*m_sysVarList)
+    {
+        pySourceCode.append(QString{"\t%1='%2'\n"}.arg(sysVar.m_name).arg(sysVar.m_name));
+    }
+    auto sysVarFilePath{QCoreApplication::applicationDirPath()+"/SysVar.py"};
+    QFile file{sysVarFilePath};
+    if(!file.open(QIODevice::WriteOnly|QIODevice::Truncate))
+    {
+        QMessageBox::information(nullptr,tr("Information"),tr("Open SysVar.py failed. Error:%1").arg(file.errorString()));
+        return;
+    }
+    file.write(pySourceCode.toUtf8());
+    file.close();
+    QFileInfo info{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
+    if(info.exists())
+    {
+        file.setFileName(QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
+        if(!file.open(QIODevice::WriteOnly|QIODevice::Truncate))
+        {
+            QMessageBox::information(nullptr,tr("Information"),tr("Open temporary SysVar.py failed. Error:%1").arg(file.errorString()));
+            return;
+        }
+        file.write(pySourceCode.toUtf8());
+        file.close();
+    }
 }
 

@@ -1,18 +1,17 @@
 #pragma once
 #include<QString>
 #include<QDebug>
+#include<QMetaType>
 
+class PanelWidgetBase;
 class SysVar
 {
 public:
-    explicit SysVar(QString name);
-    double value() const
-    {
-        return m_value;
-    }
-
+    explicit SysVar(){};
+    explicit SysVar(const QString &name);
+    explicit SysVar(const SysVar &rHand);
+    double value() const;
     void setValue(double value);
-
 
     QString m_name{"Variable"};
     QString m_type{"Double64"};
@@ -20,8 +19,10 @@ public:
     double m_min{0};
     double m_max{99};
     QString m_location{"Configuration"};
+    QList<PanelWidgetBase*> m_displayComponentList;
 
 private:
     double m_value{55};
 };
-
+Q_DECLARE_METATYPE(SysVar)
+Q_DECLARE_METATYPE(SysVar*)

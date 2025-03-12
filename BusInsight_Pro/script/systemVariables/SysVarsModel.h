@@ -26,6 +26,8 @@ public:
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     bool appendRow(const SysVar &variable);
     SysVar &getData(const QModelIndex &index);
+    void updataPythonSrc();
+
 
 private:
     QList<SysVar> *m_sysVarList{nullptr};
