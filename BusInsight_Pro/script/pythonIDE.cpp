@@ -9,7 +9,12 @@
 #include "databasemanager.h"
 #include "appconfig.h"
 #include "lasaLog.h"
-
+#include "DBCHelper.h"
+#include "utils.h"
+#include "appsingleton.h"
+#include "qsciscintilla.h"
+#include "appmessagebox.h"
+#include "krecursivefilterproxymodel.h"
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QTextCodec>
@@ -17,10 +22,11 @@
 #include <QDebug>
 #include <QKeyEvent>
 #include <QVBoxLayout>
-#include "appsingleton.h"
-#include "qsciscintilla.h"
-#include "appmessagebox.h"
 #include <QFontMetrics>
+#include <QClipboard>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
 
 extern bool isChinese;
 pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
@@ -51,18 +57,18 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     }
 
     ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
-        if (!ok) {
-            qInfo()<<"Copy SysVar.py file fail!";
-        }
+    if (!ok) {
+        qInfo()<<"Copy SysVar.py file fail!";
+    }
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     m_testConsole->setReadOnly(true);
     m_testConsole->setFocusPolicy(Qt::NoFocus);
 
     ui->gbConsole->layout()->addWidget(m_testConsole);
-    ui->spCode->setStretchFactor(0, 1);
-    ui->spCode->setStretchFactor(1, 4);
-    ui->spCode->setStretchFactor(2, 1);
+    //    ui->spCode->setStretchFactor(0, 1);
+    //    ui->spCode->setStretchFactor(1, 4);
+    //    ui->spCode->setStretchFactor(2, 1);
 
     ui->spAll->setStretchFactor(0, 4);
     ui->spAll->setStretchFactor(1, 1);
@@ -89,6 +95,8 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
     for(auto o:children())
         o->installEventFilter(this);
+
+    initUi();
 }
 
 void pythonIDE::updateCAN(int nums)
@@ -472,6 +480,8 @@ void pythonIDE::handleCursorChanged(int line, int index)
 
 void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
 {
+    buildModels();
+    ui->treeViewSymbols->update();
     if (file == nullptr)
         return;
     qInfo()<<"解析触发";
@@ -527,6 +537,7 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
     //    }
     for (int i = 0; i < ui->twCodeWindow->count(); i++)
         updateTabDatabase(i);
+
 }
 
 
@@ -618,6 +629,161 @@ void pythonIDE::openFile(const QString &filePath)
     if (filePath.isEmpty())
         return;
     setText(filePath);
+}
+
+void pythonIDE::buildModels()
+{
+    m_symbolsModel->clear();
+    m_symbolsModel->setHorizontalHeaderLabels(QStringList()<<tr("Name")/*<<tr("Tx Node")<<tr("Id")<<tr("Comment")*/);
+    auto &dbObj = AppSingleton<DataBaseManager>::instance();
+    for(int i{0};i!=ui->chanelList->count();++i)
+    {
+        auto &&channelName{ui->chanelList->itemText(i)};
+        if(channelName.isEmpty())
+        {
+            continue;
+        }
+        auto chn{Channel{Channel::getTypeByStr(channelName),channelName}};
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        if(state!=Loaded)
+        {
+            continue;
+        }
+        QStandardItem *chnNameItem = new QStandardItem(channelName);
+        chnNameItem->setData(20,Qt::UserRole+20);
+        m_symbolsModel->appendRow(chnNameItem);
+        if(chn.type==Channel::CanChannel)
+        {
+            createCanMessagesItem(chnNameItem);
+            //createCanNodesItem(chnNameItem);
+        }
+        else Q_ASSERT(false);
+    }
+}
+
+void pythonIDE::initUi()
+{
+    m_symbolsModel = new QStandardItemModel(ui->treeViewSymbols);
+    m_symbolSortModel = new Utils::KRecursiveFilterProxyModel(this);
+    m_symbolSortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    m_symbolSortModel->setFilterKeyColumn(-1);
+    m_symbolSortModel->setSourceModel(m_symbolsModel);
+    ui->treeViewSymbols->setModel(m_symbolSortModel);
+    buildModels();
+    ui->treeViewSymbols->setContextMenuPolicy(Qt::CustomContextMenu);
+    //ui->treeViewFunctions->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->treeViewSymbols->expandAll();
+
+    // 加载JSON文件
+    QFile file(":/resource/SapaPyLib_Jedi/help.json");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        qDebug() << "Failed to open JSON file.";
+        return ;
+    }
+    QByteArray jsonData = file.readAll();
+    file.close();
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData);
+    QJsonObject bookObj = jsonDoc.object()["book"].toObject();
+    // 填充QTreeWidget
+    loadTableOfContents(bookObj, ui->treeWidgetContents);
+
+
+
+}
+
+void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for(auto &msg : network->messages)
+    {
+        QStandardItem *msgItem = new QStandardItem(msg.name);
+        msgItem->setData(msg.id,Qt::UserRole);
+        msgItem->setData(21,Qt::UserRole+20);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg.id)));
+        for(const auto &sig : msg.m_signals)
+        {
+            if(sig.getValueDescriptionTextAll().size() < 2)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig.name);
+                signalItem->setData(msg.id,Qt::UserRole+1);
+                signalItem->setData(22,Qt::UserRole+20);
+                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }else
+            {
+                QStandardItem *signalItem = new QStandardItem(sig.name);
+                signalItem->setData(msg.id, Qt::UserRole+1);
+                signalItem->setData(22,Qt::UserRole+20);
+                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }
+        }
+    }
+}
+
+void pythonIDE::createCanNodesItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
+    for(auto &node : network->nodes)
+    {
+        QStandardItem *nodeItem = new QStandardItem(node.name);
+        nodesItem->appendRow(nodeItem);
+        QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+        nodeItem->appendRow(txMsgItem);
+        QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+        nodeItem->appendRow(rxMsgItem);
+
+        //tx
+        for(auto &txMsg : DBCHelper::getTxMessages4Node(node.name,network))
+        {
+            QStandardItem *msgItem = new QStandardItem(txMsg->name);
+            msgItem->setData(txMsg->id,Qt::UserRole);
+            txMsgItem->appendRow(msgItem);
+            txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->id)));
+        }
+
+        //rx
+        for(auto &rxMsg : DBCHelper::getRxMessages4Node(node.name,network))
+        {
+            QStandardItem *msgItem = new QStandardItem(rxMsg->name);
+            msgItem->setData(rxMsg->id,Qt::UserRole);
+            rxMsgItem->appendRow(msgItem);
+            rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->id)));
+        }
+    }
+}
+
+void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget)
+{
+    QJsonArray tocArray = bookObj["tableOfContents"].toArray();
+
+    for (const QJsonValue &chapterValue : tocArray) {
+        QJsonObject chapterObj = chapterValue.toObject();
+        QString chapterTitle = chapterObj["chapterTitle"].toString();
+        int chapterNumber = chapterObj["chapterNumber"].toInt();
+
+        // 创建顶级项
+        QTreeWidgetItem *chapterItem = new QTreeWidgetItem(treeWidget);
+        chapterItem->setText(0, QString("Chapter %1: %2").arg(chapterNumber).arg(chapterTitle));
+
+        // 获取小节信息
+        QJsonArray sectionsArray = chapterObj["sections"].toArray();
+        for (const QJsonValue &sectionValue : sectionsArray) {
+            QJsonObject sectionObj = sectionValue.toObject();
+            QString sectionTitle = sectionObj["sectionTitle"].toString();
+            QString description = sectionObj["description"].toString();
+
+            // 创建子项
+            QTreeWidgetItem *sectionItem = new QTreeWidgetItem(chapterItem);
+            sectionItem->setText(0, QString("%1 - %2").arg(sectionTitle).arg(description));
+        }
+    }
 }
 
 int pythonIDE::saveFile(int tabIndex)
@@ -890,4 +1056,117 @@ void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     bsCore.removeNodeFile(pyPath,ui->chanelList->currentText());
+}
+
+void pythonIDE::on_lineEditFilter_textChanged(const QString &arg1)
+{
+    if(1==ui->tabWidgetAssistant->currentIndex())//symbols
+    {
+        m_symbolSortModel->setFilterFixedString(arg1);
+        ui->treeViewSymbols->expandAll();
+    }
+    else if(0==ui->tabWidgetAssistant->currentIndex())//functions
+    {
+
+    }
+}
+
+void pythonIDE::on_treeViewFunctions_customContextMenuRequested(const QPoint &pos)
+{
+
+}
+
+void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
+{
+    auto index{ui->treeViewSymbols->indexAt(pos)};
+    if(!index.isValid())
+    {
+        return;
+    }
+    auto trueIndex{m_symbolSortModel->mapToSource(index)};
+    auto item{m_symbolsModel->itemFromIndex(trueIndex)};
+    if(item==nullptr)
+    {
+        return;
+    }
+    switch (item->data(Qt::UserRole+20).toInt())
+    {
+    case 20://channel
+    {
+        QMenu menu;
+        menu.addAction(tr("Send Message"),[=]()
+        {
+            auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("Copy"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 21://msg
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Message"),[=]()
+        {
+            auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("Copy"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 22://signal
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Signal"),[=]()
+        {
+            auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("Copy"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    default:
+    {
+        //sawarn<<"Invalid type.";
+    }
+    }
+}
+
+
+void pythonIDE::on_lineEditFunctionsFilter_editingFinished()
+{
+    //ui->textBrowserHelp->find(ui->lineEditFunctionsFilter->text());
+}
+
+void pythonIDE::on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column)
+{
+    if(nullptr==item)
+    {
+        return;
+    }
+    if(nullptr==m_helpDialog)
+    {
+        m_helpDialog=new HelpDialog{this};
+    }
+    m_helpDialog->show();
 }

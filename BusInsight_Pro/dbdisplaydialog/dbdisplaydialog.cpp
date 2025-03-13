@@ -6,7 +6,6 @@
 #include "databasemanager.h"
 #include "projectobject.h"
 #include "utils.h"
-
 #include <QStandardItemModel>
 
 DbDisplayDialog::DbDisplayDialog(QWidget *parent)

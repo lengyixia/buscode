@@ -9,7 +9,12 @@
 #include "utils/misc.h"
 #include "QListWidgetItem"
 #include "channel.h"
+#include "HelpDialog.h"
 #include <QComboBox>
+#include <QStandardItemModel>
+#include <QSortFilterProxyModel>
+#include <QTreeWidget>
+#include <QPointer>
 
 class pythonCodeTextEdit;
 class QsciScintilla;
@@ -58,6 +63,16 @@ private slots:
     void on_chanelList_currentIndexChanged(const QString &arg1);
     void on_twCodeWindow_tabCloseRequested(int index);
 
+    void on_lineEditFilter_textChanged(const QString &arg1);
+
+    void on_treeViewFunctions_customContextMenuRequested(const QPoint &pos);
+
+    void on_treeViewSymbols_customContextMenuRequested(const QPoint &pos);
+
+    void on_lineEditFunctionsFilter_editingFinished();
+
+    void on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column);
+
 protected:
 
 private:
@@ -79,6 +94,15 @@ private:
     int CANNums;
     int LINNums;
     int FRNums;
+    //assitant related
+    void buildModels();
+    void initUi();
+    void createCanMessagesItem(QStandardItem *chnNameItem);
+    void createCanNodesItem(QStandardItem *chnNameItem);
+    void loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget);
+    QStandardItemModel *m_symbolsModel{nullptr};
+    QSortFilterProxyModel *m_symbolSortModel{nullptr};
+    QPointer<HelpDialog> m_helpDialog{nullptr};
 
 private:
     Ui::pythonIDE *ui;

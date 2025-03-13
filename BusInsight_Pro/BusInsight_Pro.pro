@@ -96,6 +96,7 @@ FORMS += \
     panel/panelWidget/ledbutton.ui \
     panel/panelWidget/radiobutton.ui \
     panel/panelWidget/thermometer.ui \
+    script/HelpDialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
     script/systemVariables/SelectVariableDialog.ui \
@@ -286,6 +287,7 @@ HEADERS += \
     projectManager/projecthelp/workwindowmanager.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
+    script/HelpDialog.h \
     script/bscore.h \
     script/eventThread.h \
     script/jedi.h \
@@ -511,6 +513,7 @@ SOURCES += \
     projectManager/projecthelp/workwindowmanager.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
+    script/HelpDialog.cpp \
     script/bscore.cpp \
     script/eventThread.cpp \
     script/jedi.cpp \
