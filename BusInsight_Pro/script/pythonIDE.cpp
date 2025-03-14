@@ -634,7 +634,7 @@ void pythonIDE::openFile(const QString &filePath)
 void pythonIDE::buildModels()
 {
     m_symbolsModel->clear();
-    m_symbolsModel->setHorizontalHeaderLabels(QStringList()<<tr("Name")/*<<tr("Tx Node")<<tr("Id")<<tr("Comment")*/);
+    m_symbolsModel->setHorizontalHeaderLabels(QStringList()<<tr("Symbol Name")/*<<tr("Tx Node")<<tr("Id")<<tr("Comment")*/);
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     for(int i{0};i!=ui->chanelList->count();++i)
     {
@@ -659,6 +659,9 @@ void pythonIDE::buildModels()
         }
         else Q_ASSERT(false);
     }
+    auto sysVarRootItem{new QStandardItem(tr("System Variables"))};
+    m_symbolsModel->appendRow(sysVarRootItem);
+    createSysVarItems(sysVarRootItem);
 }
 
 void pythonIDE::initUi()
@@ -671,7 +674,7 @@ void pythonIDE::initUi()
     ui->treeViewSymbols->setModel(m_symbolSortModel);
     buildModels();
     ui->treeViewSymbols->setContextMenuPolicy(Qt::CustomContextMenu);
-    //ui->treeViewFunctions->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->treeWidgetContents->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->treeViewSymbols->expandAll();
 
     // 加载JSON文件
@@ -687,9 +690,6 @@ void pythonIDE::initUi()
     QJsonObject bookObj = jsonDoc.object()["book"].toObject();
     // 填充QTreeWidget
     loadTableOfContents(bookObj, ui->treeWidgetContents);
-
-
-
 }
 
 void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
@@ -759,29 +759,41 @@ void pythonIDE::createCanNodesItem(QStandardItem *chnNameItem)
     }
 }
 
+void pythonIDE::createSysVarItems(QStandardItem *sysVarRootItem)
+{
+    auto &sysVarList{AppSingleton<BsCore>::instance().m_sysVarList};
+    for(auto &var : sysVarList)
+    {
+        QStandardItem *msgItem = new QStandardItem(var.m_name);
+        msgItem->setData(23,Qt::UserRole+20);
+        sysVarRootItem->appendRow(msgItem);
+    }
+}
+
 void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget)
 {
     QJsonArray tocArray = bookObj["tableOfContents"].toArray();
 
     for (const QJsonValue &chapterValue : tocArray) {
         QJsonObject chapterObj = chapterValue.toObject();
-        QString chapterTitle = chapterObj["chapterTitle"].toString();
-        int chapterNumber = chapterObj["chapterNumber"].toInt();
+        QString functionGroup = chapterObj["functionGroup"].toString();
 
         // 创建顶级项
         QTreeWidgetItem *chapterItem = new QTreeWidgetItem(treeWidget);
-        chapterItem->setText(0, QString("Chapter %1: %2").arg(chapterNumber).arg(chapterTitle));
+        chapterItem->setText(0, functionGroup);
 
         // 获取小节信息
         QJsonArray sectionsArray = chapterObj["sections"].toArray();
-        for (const QJsonValue &sectionValue : sectionsArray) {
-            QJsonObject sectionObj = sectionValue.toObject();
-            QString sectionTitle = sectionObj["sectionTitle"].toString();
-            QString description = sectionObj["description"].toString();
-
+        for (const QJsonValue &sectionValue : sectionsArray)
+        {
             // 创建子项
             QTreeWidgetItem *sectionItem = new QTreeWidgetItem(chapterItem);
-            sectionItem->setText(0, QString("%1 - %2").arg(sectionTitle).arg(description));
+            sectionItem->setIcon(0,QIcon{":/resource/python/function.svg"});
+            QJsonObject sectionObj = sectionValue.toObject();
+            QString functionName = sectionObj["functionName"].toString();
+            QString insertedCode = sectionObj["insertedCode"].toString();
+            sectionItem->setText(0, functionName);
+            sectionItem->setData(0,Qt::UserRole+1,insertedCode);
         }
     }
 }
@@ -1071,10 +1083,6 @@ void pythonIDE::on_lineEditFilter_textChanged(const QString &arg1)
     }
 }
 
-void pythonIDE::on_treeViewFunctions_customContextMenuRequested(const QPoint &pos)
-{
-
-}
 
 void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
 {
@@ -1145,6 +1153,35 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
         menu.exec(QCursor::pos());
         break;
     }
+    case 23://sys var
+    {
+        QMenu menu;
+        menu.addAction(tr("Set System Variable"),[=]()
+        {
+            auto code{QString{"setSysVarValue('%1',9.99)"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Get System Variable"),[=]()
+        {
+            auto code{QString{"%1=setSysVarValue('%2',9.99)"}.arg(item->text()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Variable Changed Event"),[=]()
+        {
+            auto code{QString{"def on%1Changed(value)\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Copy"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
     default:
     {
         //sawarn<<"Invalid type.";
@@ -1169,4 +1206,28 @@ void pythonIDE::on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, i
         m_helpDialog=new HelpDialog{this};
     }
     m_helpDialog->show();
+}
+
+void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &pos)
+{
+    auto item{ui->treeWidgetContents->itemAt(pos)};
+    if(item==nullptr)
+    {
+        return;
+    }
+
+    QMenu menu;
+    auto sourceCode{item->data(0,Qt::UserRole+1).toString()};
+    menu.addAction(tr("Insert Function"),[=]()
+    {
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(sourceCode);
+
+    });
+    menu.addAction(tr("Copy code"),[=]()
+    {
+        auto clipboard{QApplication::clipboard()};
+        clipboard->setText(sourceCode);
+    });
+    menu.exec(QCursor::pos());
 }

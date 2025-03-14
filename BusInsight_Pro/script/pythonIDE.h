@@ -38,6 +38,7 @@ public:
 signals:
     void updateInfo(int index, QsciAPIs* apis, QMap<QString, QMap<QString, QString>>& database);
     void setAction(int action);
+
 public slots:
     void handleDatabaseUpdated(void *,const Channel &);
     void updateCAN(int nums);
@@ -62,16 +63,11 @@ private slots:
     void on_testRun_clicked();
     void on_chanelList_currentIndexChanged(const QString &arg1);
     void on_twCodeWindow_tabCloseRequested(int index);
-
     void on_lineEditFilter_textChanged(const QString &arg1);
-
-    void on_treeViewFunctions_customContextMenuRequested(const QPoint &pos);
-
     void on_treeViewSymbols_customContextMenuRequested(const QPoint &pos);
-
     void on_lineEditFunctionsFilter_editingFinished();
-
     void on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column);
+    void on_treeWidgetContents_customContextMenuRequested(const QPoint &pos);
 
 protected:
 
@@ -99,6 +95,7 @@ private:
     void initUi();
     void createCanMessagesItem(QStandardItem *chnNameItem);
     void createCanNodesItem(QStandardItem *chnNameItem);
+    void createSysVarItems(QStandardItem *sysVarRootItem);
     void loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget);
     QStandardItemModel *m_symbolsModel{nullptr};
     QSortFilterProxyModel *m_symbolSortModel{nullptr};

@@ -5,97 +5,106 @@
     "publishedYear": 2023,
     "publisher": "TechBooks Publishing Co.",
     "isbn": "978-3-16-148410-0",
-    "description": "This book is designed to help beginners learn the basics of C++ programming language with practical examples and exercises.",
+    "insertedCode": "This book is designed to help beginners learn the basics of C++ programming language with practical examples and exercises.",
     "tableOfContents": [
       {
-        "chapterNumber": 1,
-        "chapterTitle": "Introduction to C++",
+        "functionGroup": "All Functions",
         "sections": [
-          { "sectionTitle": "What is C++?", "description": "An overview of what C++ is and its history." },
-          { "sectionTitle": "Why Learn C++?", "description": "Reasons why learning C++ can be beneficial." },
-          { "sectionTitle": "Setting Expectations", "description": "What you will learn from this book." }
+          { "functionName": "translateDB", "insertedCode": "An overview of what C++ is and its history." },
+          { "functionName": "sendRaw", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "registerFuc", "insertedCode": "registerFuc(EventType.eStart, 'your_function_name', 'default')" },
+          { "functionName": "registerFucOnPanel", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "startTimer", "insertedCode": "startTimer(firstTimer, 1000, __name__)" },
+          { "functionName": "sendMsg", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "updateMsgByMsgName", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "updateMsgeByMsgId", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "updateSignal", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "updateSignalByMsgName", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "stopTimer", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "setCanEnable", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "setCanFdOption", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "setLogFileName", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "startLogging", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "stopLogging", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "syncDiaRequest", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "setServiceDataDirectly", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "appendPassFilter", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "removePassFilter", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "clearPassFilter", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "appendBlockFilter", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "removeBlockFilter", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "clearBlockFilter", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "setActivedFilter", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "setCmd", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "getCmd", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "setSysVarValue", "insertedCode": "Reasons why learning C++ can be beneficial." },
+          { "functionName": "getSysVarValue", "insertedCode": "Reasons why learning C++ can be beneficial." }
         ]
       },
       {
-        "chapterNumber": 2,
-        "chapterTitle": "Setting Up Your Environment",
+        "functionGroup": "General",
         "sections": [
-          { "sectionTitle": "Installing a Compiler", "description": "Instructions on how to install GCC or MSVC." },
-          { "sectionTitle": "Using an IDE", "description": "How to set up an Integrated Development Environment like Visual Studio or CLion." },
-          { "sectionTitle": "Running Your First Program", "description": "A step-by-step guide to writing and running your first C++ program." }
+          { "functionName": "registerFuc", "insertedCode": "Instructions on how to install GCC or MSVC." },
+          { "functionName": "startTimer", "insertedCode": "How to set up an Integrated Development Environment like Visual Studio or CLion." },
+          { "functionName": "sendMsg", "insertedCode": "A step-by-step guide to writing and running your first C++ program." }
         ]
       },
       {
-        "chapterNumber": 3,
-        "chapterTitle": "Basic Syntax and Data Types",
+        "functionGroup": "CAN",
         "sections": [
-          { "sectionTitle": "Hello World", "description": "Writing your first C++ program." },
-          { "sectionTitle": "Variables and Constants", "description": "Understanding variables and constants in C++." },
-          { "sectionTitle": "Data Types", "description": "Exploring different data types such as int, float, double, char, and bool." },
-          { "sectionTitle": "Operators", "description": "Arithmetic, relational, logical, and bitwise operators." }
+          { "functionName": "Hello World", "insertedCode": "Writing your first C++ program." },
+          { "functionName": "Variables and Constants", "insertedCode": "Understanding variables and constants in C++." },
+          { "functionName": "Data Types", "insertedCode": "Exploring different data types such as int, float, double, char, and bool." },
+          { "functionName": "Operators", "insertedCode": "Arithmetic, relational, logical, and bitwise operators." }
         ]
       },
       {
-        "chapterNumber": 4,
-        "chapterTitle": "Control Structures",
+        "functionGroup": "LIN",
         "sections": [
-          { "sectionTitle": "If-Else Statements", "description": "Conditional statements in C++." },
-          { "sectionTitle": "Switch Statements", "description": "Using switch-case for multiple conditions." },
-          { "sectionTitle": "Loops", "description": "For, while, and do-while loops." },
-          { "sectionTitle": "Break and Continue", "description": "Controlling loop execution with break and continue." }
+          { "functionName": "If-Else Statements", "insertedCode": "Conditional statements in C++." },
+          { "functionName": "Switch Statements", "insertedCode": "Using switch-case for multiple conditions." },
+          { "functionName": "Loops", "insertedCode": "For, while, and do-while loops." },
+          { "functionName": "Break and Continue", "insertedCode": "Controlling loop execution with break and continue." }
         ]
       },
       {
-        "chapterNumber": 5,
-        "chapterTitle": "Functions",
+        "functionGroup": "FlexRay",
         "sections": [
-          { "sectionTitle": "Defining Functions", "description": "How to define and call functions in C++." },
-          { "sectionTitle": "Function Parameters", "description": "Passing parameters to functions." },
-          { "sectionTitle": "Return Values", "description": "Returning values from functions." },
-          { "sectionTitle": "Overloading Functions", "description": "Using function overloading for flexibility." },
-          { "sectionTitle": "Recursion", "description": "Understanding recursion and how to use it." }
+          { "functionName": "Defining Functions", "insertedCode": "How to define and call functions in C++." },
+          { "functionName": "Function Parameters", "insertedCode": "Passing parameters to functions." },
+          { "functionName": "Return Values", "insertedCode": "Returning values from functions." },
+          { "functionName": "Overloading Functions", "insertedCode": "Using function overloading for flexibility." },
+          { "functionName": "Recursion", "insertedCode": "Understanding recursion and how to use it." }
         ]
       },
       {
-        "chapterNumber": 6,
-        "chapterTitle": "Object-Oriented Programming",
+        "functionGroup": "System Variable",
         "sections": [
-          { "sectionTitle": "Classes and Objects", "description": "Defining classes and creating objects." },
-          { "sectionTitle": "Constructors and Destructors", "description": "Initializing and cleaning up objects." },
-          { "sectionTitle": "Inheritance", "description": "Creating class hierarchies using inheritance." },
-          { "sectionTitle": "Polymorphism", "description": "Implementing polymorphism through virtual functions." },
-          { "sectionTitle": "Encapsulation", "description": "Hiding data and exposing only necessary methods." }
+          { "functionName": "Classes and Objects", "insertedCode": "Defining classes and creating objects." },
+          { "functionName": "Constructors and Destructors", "insertedCode": "Initializing and cleaning up objects." },
+          { "functionName": "Inheritance", "insertedCode": "Creating class hierarchies using inheritance." },
+          { "functionName": "Polymorphism", "insertedCode": "Implementing polymorphism through virtual functions." },
+          { "functionName": "Encapsulation", "insertedCode": "Hiding data and exposing only necessary methods." }
         ]
       },
       {
-        "chapterNumber": 7,
-        "chapterTitle": "Advanced Topics",
+        "functionGroup": "User Defined",
         "sections": [
-          { "sectionTitle": "Templates", "description": "Creating generic code with templates." },
-          { "sectionTitle": "Exceptions", "description": "Handling errors with exceptions." },
-          { "sectionTitle": "Standard Template Library (STL)", "description": "Using STL containers, algorithms, and iterators." },
-          { "sectionTitle": "Memory Management", "description": "Understanding dynamic memory allocation and smart pointers." }
-        ]
-      },
-      {
-        "chapterNumber": 8,
-        "chapterTitle": "Project: Building a Simple Application",
-        "sections": [
-          { "sectionTitle": "Planning the Project", "description": "Steps to plan out your application." },
-          { "sectionTitle": "Designing Classes", "description": "Designing classes and their interactions." },
-          { "sectionTitle": "Implementing Features", "description": "Coding the features of your application." },
-          { "sectionTitle": "Testing and Debugging", "description": "Testing and debugging your application." }
+          { "functionName": "Templates", "insertedCode": "Creating generic code with templates." },
+          { "functionName": "Exceptions", "insertedCode": "Handling errors with exceptions." },
+          { "functionName": "Standard Template Library (STL)", "insertedCode": "Using STL containers, algorithms, and iterators." },
+          { "functionName": "Memory Management", "insertedCode": "Understanding dynamic memory allocation and smart pointers." }
         ]
       }
     ],
     "appendices": [
       {
         "appendixTitle": "Appendix A: Additional Resources",
-        "description": "List of books, websites, and other resources for further learning."
+        "insertedCode": "List of books, websites, and other resources for further learning."
       },
       {
         "appendixTitle": "Appendix B: Common Errors and Solutions",
-        "description": "Common errors encountered when learning C++ and how to solve them."
+        "insertedCode": "Common errors encountered when learning C++ and how to solve them."
       }
     ],
     "references": [
