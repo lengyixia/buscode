@@ -27,6 +27,7 @@ FORMS += \
     configurepage/mappingpage.ui \
     dbdisplaydialog/arxmlfiledialog.ui \
     dbdisplaydialog/dbdisplaydialog.ui \
+    dbdisplaydialog/servicepropertiesdialog.ui \
     devicesetting/deviceconfig.ui \
     devicesetting/msgsenderdialog.ui \
     diagnose/diagnosewindow.ui \
@@ -104,7 +105,7 @@ FORMS += \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
-    simulationpage/serviceclientsetting/serviceclientserversettingwidget.ui \
+    simulationpage/someipserverclientsettingwindow.ui \
     upgrade/ChangeLogDialog.ui \
     upgrade/Downloader.ui \
     upgrade/updateDialog.ui
@@ -127,6 +128,7 @@ HEADERS += \
     configurepage/interfacepage.h \
     configurepage/mappingpage.h \
     conversion.h \
+    core/arxmlserviceinfo.h \
     core/busdataframe.h \
     core/channel.h \
     core/databasemanager.h \
@@ -142,6 +144,7 @@ HEADERS += \
     dbdisplaydialog/linmsgdisplaydialog.h \
     dbdisplaydialog/nodedisplaydialog.h \
     dbdisplaydialog/panelsiganaldisplaydialog.h \
+    dbdisplaydialog/servicepropertiesdialog.h \
     dbdisplaydialog/signaldisplaydialog.h \
     devicesetting/deviceconfig.h \
     devicesetting/fxrparameterinfo.h \
@@ -204,6 +207,7 @@ HEADERS += \
     monitorpage/statistics/canstatisticswidget.h \
     monitorpage/statistics/linstatisticswidget.h \
     monitorpage/tracepage/blflogwritter.h \
+    monitorpage/tracepage/someiptraceitem.h \
     monitorpage/tracepage/tracefilterdata.h \
     monitorpage/tracepage/tracefoldmodel.h \
     monitorpage/tracepage/traceitem.h \
@@ -211,6 +215,7 @@ HEADERS += \
     monitorpage/tracepage/tracepage.h \
     monitorpage/tracepage/traceproxymodel.h \
     monitorpage/tracepage/tracesettingdialog.h \
+    monitorpage/tracepage/tracesomeipmodel.h \
     msgfilter.h \
     mybutton.h \
     nodeconfiguration/can/ecu/canconfigurationwidget.h \
@@ -314,10 +319,10 @@ HEADERS += \
     simplecontrols/workwindowproxystyle.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
+    simulationpage/dragabletreeview.h \
     simulationpage/replaywidget/replaythread.h \
     simulationpage/sendmsgwidget/sendethernetmsgwidget.h \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.h \
-    simulationpage/serviceclientsetting/serviceclientserversettingwidget.h \
     simulationpage/simulationnode/canpredefinednode.h \
     simulationpage/simulationnode/fxrpredefinednode.h \
     simulationpage/simulationnode/lincustomnode.h \
@@ -331,6 +336,8 @@ HEADERS += \
     simulationpage/simulationarea.h \
     simulationpage/simulationnode/linschedulenode.h \
     simulationpage/simulationpage.h \
+    simulationpage/someipserverclientsettingwindow.h \
+    simulationpage/someiptracemodel.h \
     simulationpage/virtualnode.h \
     upgrade/ChangeLogDialog.h \
     upgrade/downloader.h \
@@ -358,6 +365,7 @@ SOURCES += \
     configurepage/interfacepage.cpp \
     configurepage/mappingpage.cpp \
     conversion.cpp \
+    core/arxmlserviceinfo.cpp \
     core/busdataframe.cpp \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
@@ -372,6 +380,7 @@ SOURCES += \
     dbdisplaydialog/linmsgdisplaydialog.cpp \
     dbdisplaydialog/nodedisplaydialog.cpp \
     dbdisplaydialog/panelsiganaldisplaydialog.cpp \
+    dbdisplaydialog/servicepropertiesdialog.cpp \
     dbdisplaydialog/signaldisplaydialog.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/fxrparameterinfo.cpp \
@@ -431,12 +440,14 @@ SOURCES += \
     monitorpage/statistics/canstatisticswidget.cpp \
     monitorpage/statistics/linstatisticswidget.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
+    monitorpage/tracepage/someiptraceitem.cpp \
     monitorpage/tracepage/tracefoldmodel.cpp \
     monitorpage/tracepage/traceitem.cpp \
     monitorpage/tracepage/tracemodel.cpp \
     monitorpage/tracepage/tracepage.cpp \
     monitorpage/tracepage/traceproxymodel.cpp \
     monitorpage/tracepage/tracesettingdialog.cpp \
+    monitorpage/tracepage/tracesomeipmodel.cpp \
     msgfilter.cpp \
     mybutton.cpp \
     nodeconfiguration/can/ecu/canconfigurationwidget.cpp \
@@ -538,10 +549,10 @@ SOURCES += \
     simplecontrols/workwindowproxystyle.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
+    simulationpage/dragabletreeview.cpp \
     simulationpage/replaywidget/replaythread.cpp \
     simulationpage/sendmsgwidget/sendethernetmsgwidget.cpp \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.cpp \
-    simulationpage/serviceclientsetting/serviceclientserversettingwidget.cpp \
     simulationpage/simulationnode/canpredefinednode.cpp \
     simulationpage/simulationnode/fxrpredefinednode.cpp \
     simulationpage/simulationnode/lincustomnode.cpp \
@@ -554,6 +565,8 @@ SOURCES += \
     simulationpage/simulationarea.cpp \
     simulationpage/simulationnode/linschedulenode.cpp \
     simulationpage/simulationpage.cpp \
+    simulationpage/someipserverclientsettingwindow.cpp \
+    simulationpage/someiptracemodel.cpp \
     simulationpage/virtualnode.cpp \
     upgrade/ChangeLogDialog.cpp \
     upgrade/downloader.cpp \
@@ -632,6 +645,9 @@ INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 INCLUDEPATH += $$PWD/../DyDoip
+INCLUDEPATH += $$PWD/../libArxml
+INCLUDEPATH += $$PWD/../libArxml/libxml
+INCLUDEPATH += $$PWD/../libArxml/libxml2
 
 include($$PWD/../common.pri)
 
@@ -644,6 +660,10 @@ LIBS += -L$$lib_out_dir \
         -lqtcsv         \
         -lwizbus_lib    \
         -lDyDoip        \
+        -llibiconv-2    \
+        -llibxml2-2     \
+        -lzlib1         \
+        -llibArxml      \
 
 
 PLAT= x86

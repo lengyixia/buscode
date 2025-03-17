@@ -3,25 +3,22 @@
 
 #include "dbdisplaydialog.h"
 
+struct RequiredServiceInstace;
+struct ProvidedServiceInstace;
+
 class EthernetMsgDisplayDialog : public DbDisplayDialog
 {
     Q_OBJECT
 public:
     explicit EthernetMsgDisplayDialog(QWidget *parent = nullptr);
-    //<ret,chnName,msgName,id>
-    std::tuple<bool,QString,QString,quint32> getService();
-    std::tuple<bool,QString,QString,quint32> getService(const Channel &chn);
 
 signals:
 
 protected:
     StateMap buildModels() override;
 
-private:
-    void createInterfacesItem(QStandardItem *chnNameItem);
-    void createPdusItem(QStandardItem *chnNameItem);
-    // 返回值 通道名称 服务名称 服务id
-    std::tuple<bool,QString,QString,quint32> getSelectResult();
+public:
+    QList<QPair<QString, QString>> getSelectResult();
 
 private:
     // 后期通过给SDK函数传入Channel获取下列参数
@@ -29,6 +26,8 @@ private:
     QStringList m_Interfaces;
     QStringList m_Pdus;
     QMap<QString, QStringList> m_ServiceMap;
+    QMap<QString, QString> m_instanceMaptoInterface;
+
 
 
 };

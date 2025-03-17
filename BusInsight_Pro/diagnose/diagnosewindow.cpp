@@ -1753,34 +1753,34 @@ void DiagnoseWindow::on_pb_requestVid_clicked()
         {
         case 0:
         {
-            bool ckIsIpv4 = checkV4(dydoipSetting.broadcastIp);
-            if(!ckIsIpv4)
-            {
-                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
-                return;
-            }
+//            bool ckIsIpv4 = checkV4(dydoipSetting.broadcastIp);
+//            if(!ckIsIpv4)
+//            {
+//                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
+//                return;
+//            }
             requestVehicle(dydoipSetting.broadcastIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         }
         case 1:
         {
-            bool ckIsIpv4 = checkV4(dydoipSetting.unicastIp);
-            if(!ckIsIpv4)
-            {
-                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
-                return;
-            }
+//            bool ckIsIpv4 = checkV4(dydoipSetting.unicastIp);
+//            if(!ckIsIpv4)
+//            {
+//                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
+//                return;
+//            }
             requestVehicle(dydoipSetting.unicastIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         }
         case 2:
         {
-            bool ckIsIpv4 = checkV4(dydoipSetting.multiIp);
-            if(!ckIsIpv4)
-            {
-                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
-                return;
-            }
+//            bool ckIsIpv4 = checkV4(dydoipSetting.multiIp);
+//            if(!ckIsIpv4)
+//            {
+//                QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv4 address is incorrect."));
+//                return;
+//            }
             requestVehicle(dydoipSetting.multiIp.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         }

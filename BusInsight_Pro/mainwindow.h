@@ -110,6 +110,7 @@ private slots:
     void newCanPanelWindow();
     void newFxrPanelDesigner();
     void newFxrPanelWindow();
+    void newEthernetWindow();
     void on_interfaceBtn_clicked();
     void on_mappingBtn_clicked();
     void on_loadDatabaseBtn_clicked();

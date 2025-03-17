@@ -85,7 +85,7 @@ bool DoIPClient::buildTcpSocket()
 //        setsockopt(m_tcpSocket, SOL_TCP, TCP_KEEPCNT, (void *)&keepcount , sizeof(keepcount ));
         return connectToDevice(reinterpret_cast<SOCKADDR *>(&serverAddr),sizeof(serverAddr),isBlockConnect);
     }
-    else if(ipType=IpIsV4)
+    else if(ipType==IpIsV4)
     {
         std::cout<<"build v4 socket"<<endl;
 

@@ -101,7 +101,6 @@ void EthernetConfigurationWidget::setSericeFromDb()
 {
     auto &ethServiceDialog = AppSingleton<EthernetMsgDisplayDialog>::instance();
     std::tuple<bool,QString,QString,quint32> selectService;
-    selectService = ethServiceDialog.getService();
     if(!std::get<0>(selectService)) return;
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())

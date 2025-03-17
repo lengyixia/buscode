@@ -31,6 +31,7 @@ class FxrPanelWidget;
 class DiagnosticWindow;
 class AttriArray;
 class PanelWindow;
+class SomeipServerClientSettingWindow;
 
 class ProjectSaveHelper
 {
@@ -81,6 +82,7 @@ private:
     void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnoseWindow *w);
     void addWidget(PanelWindow *w);
+    void addWidget(SomeipServerClientSettingWindow *w);
 
     void removeWidget(TracePage *w);
     void removeWidget(GraphicWidget *w);
@@ -98,6 +100,7 @@ private:
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnoseWindow *w);
     void removeWidget(PanelWindow *w);
+    void removeWidget(SomeipServerClientSettingWindow *w);
 
 private:
     //void saveMainWindow();
@@ -149,6 +152,7 @@ private:
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnoseWindow*> m_diagnoseList;
     QList<PanelWindow*> m_panelList;
+    QList<SomeipServerClientSettingWindow*> m_someipList;
 
     WorkWindowManager m_workWindowManager;
     QList<QMdiArea*> m_workAreaList;    //按界面顺序存储area

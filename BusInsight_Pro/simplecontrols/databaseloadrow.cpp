@@ -135,12 +135,6 @@ void DatabaseLoadRow::onLoadBtnClicked()
         caption = tr("Open FIBEX File");
         filter = tr("Database files(*.xml)");
     }
-    else if(m_channel.type == Channel::EthChannel)
-    {
-        ArxmlFileDialog dialog(m_channel, this);
-        dialog.exec();
-        return;
-    }
     else
     {
         Q_ASSERT(false);

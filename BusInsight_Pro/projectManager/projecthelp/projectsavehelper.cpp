@@ -322,6 +322,11 @@ void ProjectSaveHelper::addWidget(PanelWindow *w)
 
 }
 
+void ProjectSaveHelper::addWidget(SomeipServerClientSettingWindow *w)
+{
+    m_someipList.push_back(w);
+}
+
 void ProjectSaveHelper::removeWidget(TracePage *w)
 {
     m_traceList.removeOne(w);
@@ -400,6 +405,11 @@ void ProjectSaveHelper::removeWidget(DiagnoseWindow *w)
 void ProjectSaveHelper::removeWidget(PanelWindow *w)
 {
     m_panelList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SomeipServerClientSettingWindow *w)
+{
+    m_someipList.removeOne(w);
 }
 
 //存一份方便查询每个widget在area的位置

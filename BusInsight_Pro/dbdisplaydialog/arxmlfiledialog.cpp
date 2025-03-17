@@ -5,16 +5,19 @@
 #include <QDebug>
 #include <QMenu>
 #include <QFileDialog>
+#include "appsingleton.h"
+#include "arxmlserviceinfo.h"
+#include "servicepropertiesdialog.h"
+#include "appmessagebox.h"
 
-ArxmlFileDialog::ArxmlFileDialog(const Channel& chn, QWidget *parent) :
+ArxmlFileDialog::ArxmlFileDialog(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::ArxmlFileDialog),
     m_model(nullptr),
-    m_sortModel(nullptr),
-    m_Chn(chn)
+    m_sortModel(nullptr)
 {
     ui->setupUi(this);
-    setWindowTitle(chn.name + "Message Select Page");
+    setWindowTitle("Arxml File Load Page");
     ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->treeView->setUniformRowHeights(true);
@@ -37,8 +40,16 @@ int ArxmlFileDialog::exec()
 {
     m_model->clear();
     ui->filter_lineEdit->clear();
-    buildModels();
+    updateDialog();
     return QDialog::exec();
+}
+
+QString ArxmlFileDialog::getSelectResult()
+{
+    QString retStr;
+    if(exec()!=QDialog::Accepted) return retStr;
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    if(indexes.size()==0) return retStr;
 }
 
 int getLevel(const QStandardItem *item) {
@@ -48,26 +59,6 @@ int getLevel(const QStandardItem *item) {
         level++;
     }
     return level;
-}
-
-void ArxmlFileDialog::setArxmlFileList(const QStringList &arxmlFileList)
-{
-    m_ArxmlFileList = arxmlFileList;
-}
-
-void ArxmlFileDialog::setInterfaceList(const QStringList &interfaceList)
-{
-    m_InterfaceList = interfaceList;
-}
-
-void ArxmlFileDialog::setServiceMap(const QMap<QString, QStringList> &serivceMap)
-{
-    m_ServiceMap = serivceMap;
-}
-
-void ArxmlFileDialog::setPdusList(const QStringList &pdusList)
-{
-    m_PdusList = pdusList;
 }
 
 void ArxmlFileDialog::buildModels()
@@ -118,6 +109,71 @@ void ArxmlFileDialog::createPdusItem(QStandardItem *fileNameItem)
     fileNameItem->appendRow(pdusItem);
 }
 
+//void ArxmlFileDialog::updateDialog()
+//{
+//    m_model->clear();
+//    auto fileList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+//    for(auto fl : fileList)
+//    {
+//        QStandardItem *fileItem = new QStandardItem(fl);
+//        m_model->appendRow(fileItem);
+//        auto interfaceList = AppSingleton<ArxmlServiceInfo>::instance().getInterfacesInFile(fl);
+//        auto pduList = AppSingleton<ArxmlServiceInfo>::instance().getPdusInFile(fl);
+//        QStandardItem *pdusItem = new QStandardItem("Pdus");
+//        QStandardItem *interfacesItem = new QStandardItem("Interfaces");
+//        fileItem->appendRow(interfacesItem);
+//        fileItem->appendRow(pdusItem);
+//        for(auto itf : interfaceList)
+//        {
+//            QStandardItem *interfaceItem = new QStandardItem(itf);
+//            interfacesItem->appendRow(interfaceItem);
+//            auto serviceList = AppSingleton<ArxmlServiceInfo>::instance().getServicesInInterface(itf);
+//            for(auto sl : serviceList)
+//            {
+//                QStandardItem *serviceItem = new QStandardItem(sl);
+//                interfaceItem->appendRow(serviceItem);
+//            }
+//        }
+//        for(auto pdu : pduList)
+//        {
+//            QStandardItem *pduItem = new QStandardItem(pdu);
+//            pdusItem->appendRow(pduItem);
+//            auto serviceList = AppSingleton<ArxmlServiceInfo>::instance().getServicesInPdus(pdu);
+//            for(auto sl : serviceList)
+//            {
+//                QStandardItem *serviceItem = new QStandardItem(sl);
+//                pduItem->appendRow(serviceItem);
+//            }
+//        }
+
+//    }
+//}
+
+void ArxmlFileDialog::updateDialog()
+{
+    m_model->clear();
+    auto fileList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+    for(auto fl : fileList)
+    {
+        QStandardItem *fileItem = new QStandardItem(fl);
+        m_model->appendRow(fileItem);
+        auto interfaceList = AppSingleton<ArxmlServiceInfo>::instance().getServicesListInFile(fl);
+        for(auto itf : interfaceList)
+        {
+            QStandardItem *interfaceItem = new QStandardItem(itf);
+            fileItem->appendRow(interfaceItem);
+        }
+    }
+    ui->treeView->setModel(nullptr);
+    ui->treeView->setModel(m_model);
+}
+
+void ArxmlFileDialog::loadArxmlResult(int ret)
+{
+    ui->load_Btn->setEnabled(true);
+    if(!ret) AppMessageBox::critical(this,tr("Arxml Load Error"),QString("An error occurred while loading Arxml File"));
+}
+
 void ArxmlFileDialog::on_treeView_customContextMenuRequested(const QPoint &pos)
 {
     QModelIndex index = ui->treeView->indexAt(pos);
@@ -130,27 +186,29 @@ void ArxmlFileDialog::on_treeView_customContextMenuRequested(const QPoint &pos)
     {
     case 0:
     {
-        qDebug() << "on_treeView_customContextMenuRequested";
         menu.addAction(QIcon(),tr("Remove Arxml File"),[=](){
             QString fileName = item->text();
             m_model->removeRow(index.row());
-            // 调用SDK移除Arxml文件函数
+            AppSingleton<ArxmlServiceInfo>::instance().unloadArxmlFile(fileName);
         });
     }
     break;
     case 1:
     {
-
+        menu.addAction(QIcon(),tr("Properties"),[=](){
+            QString serviceName = item->text();
+            // 调用SDK获取服务详细信息
+            ServicePropertiesDialog *dialog = new ServicePropertiesDialog(serviceName, this);
+            connect(dialog, &ServicePropertiesDialog::finished, dialog, &ServicePropertiesDialog::deleteLater);
+            dialog->show();
+        });
     }
     break;
     case 2:
     break;
     case 3:
     {
-        menu.addAction(QIcon(),tr("Properties"),[=](){
-            QString serviceName = item->text();
-            // 调用SDK获取服务详细信息
-        });
+
     }
     break;
     default:
@@ -162,5 +220,7 @@ void ArxmlFileDialog::on_treeView_customContextMenuRequested(const QPoint &pos)
 void ArxmlFileDialog::on_load_Btn_clicked()
 {
     QString fileName = QFileDialog::getOpenFileName(this, tr("Load Arxml File."), QDir::currentPath(), "ARXML Files (*.arxml)");
-    // 调用SDK函数将文件与通道关联
+    if(fileName.isEmpty()) return;
+    auto notify = std::bind(&ArxmlFileDialog::loadArxmlResult, this, std::placeholders::_1);
+    AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFile(fileName, notify, false);
 }

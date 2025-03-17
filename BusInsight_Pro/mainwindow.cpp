@@ -57,6 +57,7 @@
 //panel
 #include"PanelWindow.h"
 #include"globalconstants.h"
+#include "someipserverclientsettingwindow.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -700,6 +701,9 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New FlexRay ECU Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFlexRayEcuWindow);
     m_ecuMenu->addAction(pAct);
+    pAct = new CustomAction(tr("New Ethernet Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newEthernetWindow);
+    m_ecuMenu->addAction(pAct);
 
     //sendmessage   [can,lin,flexRay]
     if(!m_sendMsgMenu) m_sendMsgMenu = new QMenu(this);
@@ -1106,6 +1110,14 @@ void MainWindow::newFxrPanelWindow()
     FxrPanelWidget *f = new FxrPanelWidget;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
     createWorkWidnow(m_panelMenu,f,windowName,m_panelNum);
+}
+
+void MainWindow::newEthernetWindow()
+{
+    QString windowName = tr("Ethernet Window %1").arg(m_ecuNum);
+    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow;
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
+    createWorkWidnow(m_ecuMenu, f, windowName, m_ecuNum);
 }
 
 //新建诊断会话

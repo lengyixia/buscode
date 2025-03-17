@@ -67,6 +67,7 @@ int DbDisplayDialog::exec()
             }
         }
         else
+        {
             if(ret.size()>1)
             {
              DataBaseLoadState st=NotLoad;
@@ -98,6 +99,8 @@ int DbDisplayDialog::exec()
                   return Rejected;
               }
             }
+        }
+
 
         m_sortModel->setSourceModel(m_model);
         m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);

@@ -18,18 +18,20 @@ class ArxmlFileDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ArxmlFileDialog(const Channel& chn, QWidget *parent = nullptr);
+    explicit ArxmlFileDialog(QWidget *parent = nullptr);
     ~ArxmlFileDialog();
     int exec() override;
-    void setArxmlFileList(const QStringList& m_ArxmlFileList);
-    void setInterfaceList(const QStringList& interfaceList);
-    void setServiceMap(const QMap<QString, QStringList>& serivceMap);
-    void setPdusList(const QStringList& pdusList);
+    QString getSelectResult();
+
+signals:
+    void ArxmlFileChanged();
 
 private slots:
     void on_treeView_customContextMenuRequested(const QPoint &pos);
-
     void on_load_Btn_clicked();
+
+public slots:
+    void updateDialog();
 
 private:
     Ui::ArxmlFileDialog *ui;
@@ -45,6 +47,7 @@ private:
     void buildModels();
     void createInterfaceItem(QStandardItem *fileNameItem);
     void createPdusItem(QStandardItem *fileNameItem);
+    void loadArxmlResult(int ret);
 
 
 };
