@@ -31,7 +31,6 @@ UserManager::~UserManager()
     {
         gdl_Close(binLogHandle);
     }
-    std::cout<<"user manager end!"<<std::endl;
 }
 
 

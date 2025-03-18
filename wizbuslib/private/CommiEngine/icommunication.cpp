@@ -433,10 +433,8 @@ int ICommunication::setiEngineDeviceHighSpeedEnable(const string &devName, bool 
 
 ICommunication::ICommunication(UserManager * mna):dataToTxDev(1000),m_usermanager(mna)
 {
-    std::cout<<"icommunication start!"<<std::endl;
     m_EngConnect=new IEngineConnect(this);
     dataToTx.resize(OneTimeSendCount);
-    std::cout<<"icommunication start over!"<<std::endl;
 }
 
 int ICommunication::sendDataToIengine(const TxDataArray &data)
@@ -463,14 +461,12 @@ int ICommunication::sendDataToIengine(const std::vector<TxDataArray> &data, int 
 
 ICommunication::~ICommunication()
 {
-    std::cout<<"ICommunication end"<<std::endl;
     m_usermanager=nullptr;
     delete m_EngConnect;
     m_EngConnect=nullptr;
     m_PortMap.clear();
     m_deviceList.clear();
     dataToTx.clear();
-    std::cout<<"ICommunication over"<<std::endl;
 }
 
 void ICommunication::closeIengineComm()
