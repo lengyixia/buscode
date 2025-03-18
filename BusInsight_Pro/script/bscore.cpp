@@ -1,6 +1,6 @@
 #include <QDebug>
 #include <functional>
-
+#include "lasaLog.h"
 #include "bscore.h"
 #include "framedata.h"
 #include "databasemanager.h"
@@ -65,17 +65,17 @@ BsCore::~BsCore()
 
 void BsCore::log(const QString &msg)
 {
-    qInfo() <<msg;
+    sainfo <<msg;
 }
 
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 {
     if (!m_registerFucMap.contains(static_cast<eventType>(type))) {
-        qDebug() << "registerFuc fail"<< fucName << para;
+        sawarn << "registerFuc fail" << fucName<< para;
         return -1;
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
-    qDebug() << "registerFuc success" << fucName << para;
+    sainfo << "registerFuc success" << fucName << para;
 
     return 0;
 }
@@ -83,11 +83,11 @@ int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 int BsCore::registerFuc(int type, const QString &fucName, const QString &panelName, const QString &moduleName)
 {
     if (!m_registerFucMap.contains(static_cast<eventType>(type))) {
-        qDebug() << "registerFuc fail"<< fucName << moduleName;
+        sawarn << "registerFuc fail"<< fucName << moduleName;
         return -1;
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, moduleName);
-    qDebug() << "registerFuc success" << fucName << panelName << moduleName;
+    sainfo << "registerFuc success" << fucName << panelName << moduleName;
 
     //发送到组件中进行回调函数的注册
     if(type == eventType::ePanelValue)
@@ -131,7 +131,6 @@ bool BsCore::getRegisterFucByModule(const QString &moduleName, eventType type, Q
 
 QString BsCore::newTimer(const QString &timerName, const QString &moduleName)
 {
-    qDebug() << "new timer " << timerName << moduleName;
     m_modulesInfo[moduleName].timerMap[timerName] = new QTimer(this);
     m_modulesInfo[moduleName].timerMap[timerName]->setSingleShot(true);
     return timerName;
@@ -143,7 +142,7 @@ int BsCore::setTimer(const QString &timerName, int msecs, const QString &moduleN
         return -1;
     }
 
-//    qDebug() << "set timer " << timerName << msecs <<moduleName;
+    //    qDebug() << "set timer " << timerName << msecs <<moduleName;
     m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(false);
     m_modulesInfo[moduleName].timerMap[timerName]->start(msecs);
     return 0;
@@ -156,7 +155,7 @@ int BsCore::deleteTimer(const QString &timerName, const QString &moduleName)
     if (!m_modulesInfo[moduleName].timerMap.contains(timerName))
         return -1;
     m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(true);
-//    qDebug() << "del timer " << timerName <<moduleName;
+    //    qDebug() << "del timer " << timerName <<moduleName;
     return 0;
 }
 
@@ -168,8 +167,8 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     message.dataLen = data.count();
     message.data = (wb_uint8_t*)data.data();
     message.option.CanOption.option = 0;
-//    if(m_isFd) message.option.CanOption.option |= 1<<7;
-//    if(m_isBrs) message.option.CanOption.option |= 1<<6;
+    //    if(m_isFd) message.option.CanOption.option |= 1<<7;
+    //    if(m_isBrs) message.option.CanOption.option |= 1<<6;
     int ret = wbSendMsg(realChannel.toLatin1().data(),&message);
 
     return ret;
@@ -329,22 +328,57 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 {
     for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++) {
-        eventOperationByModule(it.key(), type, para);
+        if(it->m_isInstalled)
+        {
+            eventOperationByModule(it.key(), type, para);
+        }
     }
 }
 
 void BsCore::addNodeFile(const QString &filePath, QString nodeName)
 {
-     m_currentModuleName = nodeName;
-     qDebug() << "node NAME: "<<nodeName;
-     if (filePath.endsWith(".sapy") ||  filePath.endsWith(".py")){
-         m_container->deleteModule(nodeName);
-         deleteModule(nodeName);
-     }
-     m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
-     m_modulesInfo[nodeName].parent = nodeName;
-     m_modulesInfo[nodeName].scriptPath = filePath;
-     m_container->evalFileByModuleName(filePath, nodeName);
+    if (!m_modulesInfo.contains(nodeName))
+    {
+        m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
+        m_modulesInfo[nodeName].parent = nodeName;
+    }
+    m_modulesInfo[nodeName].m_scriptPathList.append(filePath);
+    if(m_modulesInfo[nodeName].m_isInstalled)
+    {
+        m_container->evalFileByModuleName(filePath, nodeName);
+    }
+}
+
+void BsCore::removeNodeFile(const QString &filePath, QString nodeName)
+{
+    if (!m_modulesInfo.contains(nodeName))
+    {
+        return;
+    }
+    m_modulesInfo[nodeName].m_scriptPathList.removeAll(filePath);
+    if(m_modulesInfo[nodeName].m_isInstalled)
+    {
+        auto filePathList{m_modulesInfo[nodeName].m_scriptPathList};
+
+        m_container->deleteModule(nodeName);//移除掉原注册好的回调函数
+        deleteModule(nodeName);
+        addNodeFiles(filePathList,nodeName);
+    }
+}
+
+void BsCore::addNodeFiles(const QStringList &filePathList, QString nodeName)
+{
+    m_currentModuleName = nodeName;
+    m_container->deleteModule(nodeName);//移除掉原注册好的回调函数
+    deleteModule(nodeName);
+    m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
+    m_modulesInfo[nodeName].parent = nodeName;
+    m_modulesInfo[nodeName].m_scriptPathList = filePathList;
+    m_modulesInfo[nodeName].m_isInstalled=true;
+    for(auto const &filePath:filePathList)
+    {
+        m_container->evalFileByModuleName(filePath, nodeName);
+    }
 }
 
 void BsCore::deleTest(QString nodeName)
@@ -352,6 +386,7 @@ void BsCore::deleTest(QString nodeName)
     //stopAllTimer
     if (!m_modulesInfo.contains(nodeName))
         return ;
+    m_modulesInfo[nodeName].m_isInstalled=false;
     for(auto it : m_modulesInfo[nodeName].timerMap)
     {
         it->blockSignals(true);
@@ -368,9 +403,6 @@ void BsCore::deleTest(QString nodeName)
             }
         }
     }
-
-    m_container->deleteModule(nodeName);
-    deleteModule(nodeName);
 }
 
 int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
@@ -434,9 +466,9 @@ int BsCore::setCanEnable(QString busName, bool enable)
     }
     else
     {
-       ret = wbCloseChn(name);
-       if(ret != 0)
-           return -1;
+        ret = wbCloseChn(name);
+        if(ret != 0)
+            return -1;
     }
 
     return 0;
@@ -481,26 +513,31 @@ PyContainer *BsCore::container() const
     return m_container;
 }
 
+const QHash<QString, BsCore::ModuleInfo> &BsCore::getModuleInfoHash() const
+{
+    return  m_modulesInfo;
+}
+
 void BsCore::transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara)
 {
     switch(type) {
-        case eKey:
-        {
-            int key = para.toInt();
-            QString strKey = "";
-            strKey.append(key);
-            strPara = strKey.toLower();
-            break;
-        }
-        case eMessage:
-        {
-            FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
-            strPara = wrapper.m_fdPtr->message_id;
-            break;
-        }
-        default:
-            strPara = para.toString();
-            break;
+    case eKey:
+    {
+        int key = para.toInt();
+        QString strKey = "";
+        strKey.append(key);
+        strPara = strKey.toLower();
+        break;
+    }
+    case eMessage:
+    {
+        FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
+        strPara = wrapper.m_fdPtr->message_id;
+        break;
+    }
+    default:
+        strPara = para.toString();
+        break;
     }
 }
 
@@ -527,10 +564,10 @@ void BsCore::initFucMap()
 
 void BsCore::deleteModule(QString moduleName){
     if(m_modulesInfo.contains(moduleName)) {
-//        if (m_modulesInfo[moduleName].msgFilter != nullptr) {
-//            delete m_modulesInfo[moduleName].msgFilter;
-//            m_modulesInfo[moduleName].msgFilter = nullptr;
-//        }
+        //        if (m_modulesInfo[moduleName].msgFilter != nullptr) {
+        //            delete m_modulesInfo[moduleName].msgFilter;
+        //            m_modulesInfo[moduleName].msgFilter = nullptr;
+        //        }
 
         m_modulesInfo.remove(moduleName);
     }
@@ -538,17 +575,14 @@ void BsCore::deleteModule(QString moduleName){
 
 void BsCore::registerDefaultEvent(int type, const QString &fucName, const QString &para)
 {
-    qDebug() << "registerDefaultEvent";
     m_modulesInfo[m_currentModuleName].registerFucs[static_cast<eventType>(type)][para] = fucName;
 }
 
 void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QString &para)
 {
-    qDebug() << "registerTimerEvent"<<m_currentModuleName;
     m_modulesInfo[m_currentModuleName].registerFucs[eTimer][para] = fucName;
     QString nm=m_modulesInfo[m_currentModuleName].m_currentModuleName;
     connect(m_modulesInfo[m_currentModuleName].timerMap[para], &QTimer::timeout, [=] () {
-//        qDebug() << "mode" << m_currentModuleName << para;
         eventOperationByModule(nm, eTimer, para);
     });
 }
@@ -556,8 +590,6 @@ void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QStr
 //! @param para formats example: "signalName", "signalName1, signalName2"
 void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QString &para)
 {
-    qDebug() << "registerSignalEvent";
-
     if (m_modulesInfo.contains(m_currentModuleName)) {
         QStringList msgIdList;
         QString paraTemp = para.simplified();
@@ -577,8 +609,6 @@ void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QS
 //! "0x12-0x14", "*". "*" means triggered by all frames, need special operation
 void BsCore::registerMessageEvent(int /*type*/, const QString &fucName, const QString &para)
 {
-    qDebug() << "registerMessageEvent";
-    qDebug() << "para:" << para;
     QStringList msgIdList;
     QString paraTemp = para.simplified();
     if (paraTemp.contains('-')) {
@@ -604,7 +634,6 @@ void BsCore::registerMessageEvent(int /*type*/, const QString &fucName, const QS
 
 void BsCore::registerKeyEvent(int /*type*/, const QString &fucName, const QString &para)
 {
-    qDebug() << "registerKeyEvent";
     QString keyStr = para.toLower();
     QString keyValue;
     if (keyMap.contains(keyStr)) {
@@ -616,9 +645,6 @@ void BsCore::registerKeyEvent(int /*type*/, const QString &fucName, const QStrin
 //! @param para formats example: "panel-1", "trackbar1"
 void BsCore::registerPanelEvent(int /*type*/, const QString &fucName, const QString &para)
 {
-    qDebug() << "registerPanelEvent";
-    qDebug() << "para:" << para;
-
     m_modulesInfo[m_currentModuleName].registerFucs[ePanelValue][para] = fucName;
 }
 
@@ -643,24 +669,24 @@ void BsCore::killThreads()
 void BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     QString fucName = "";
-//    bool iseStopExist = true;
+    //    bool iseStopExist = true;
     if (!getRegisterFucByModule(moduleName, type, para.toString(), fucName)) {
-            return;
+        return;
     }
     /// @date: 2023-12-25  17:58 change by ly
     /// @brief:经测试该功能禁用，属遗留问题，会开启多线程，导致程序报错
-//    if (!fucName.isEmpty()) {
-//        EventThread *thread = getEventThread(moduleName, fucName);
-//        if (thread->isRunning())
-//            return;
-//        thread->setContent(m_container, moduleName, fucName, m_modulesInfo[moduleName].scriptPath);
-//        thread->start();
-//        if (type == eStop)
-//            while(thread->isRunning());
-//    }
-//    if (type == eStop) {
-//        killThreads();
-//    }
+    //    if (!fucName.isEmpty()) {
+    //        EventThread *thread = getEventThread(moduleName, fucName);
+    //        if (thread->isRunning())
+    //            return;
+    //        thread->setContent(m_container, moduleName, fucName, m_modulesInfo[moduleName].scriptPath);
+    //        thread->start();
+    //        if (type == eStop)
+    //            while(thread->isRunning());
+    //    }
+    //    if (type == eStop) {
+    //        killThreads();
+    //    }
     m_container->callByModuleName(moduleName, fucName);
 }
 
@@ -829,12 +855,12 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
 
     int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
     MessageID idlist[size];
-//    int i = 0;
-//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-//    {
-//        idlist[i].msgid = it;
-//        ++i;
-//    }
+    //    int i = 0;
+    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+    //    {
+    //        idlist[i].msgid = it;
+    //        ++i;
+    //    }
 
     auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
     for(int i = 0; i < size; ++i) {
@@ -881,12 +907,12 @@ int BsCore::appendBlockFilter(quint64 key, const QString &moduleName)
 
     int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
     MessageID idlist[size];
-//    int i = 0;
-//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-//    {
-//        idlist[i].msgid = it;
-//        ++i;
-//    }
+    //    int i = 0;
+    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+    //    {
+    //        idlist[i].msgid = it;
+    //        ++i;
+    //    }
 
     auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
     for(int i = 0; i < size; ++i) {
@@ -921,12 +947,12 @@ int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
 
     int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
     MessageID idlist[size];
-//    int i = 0;
-//    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-//    {
-//        idlist[i].msgid = it;
-//        ++i;
-//    }
+    //    int i = 0;
+    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+    //    {
+    //        idlist[i].msgid = it;
+    //        ++i;
+    //    }
     auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
     for(int i = 0; i < size; ++i) {
         idlist[i].msgid = blockFilters[i];

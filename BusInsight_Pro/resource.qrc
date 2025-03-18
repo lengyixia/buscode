@@ -207,5 +207,8 @@
         <file>resource/panelIcon/verticalTrackbar.png</file>
         <file>resource/panelIcon/verticalLine.svg</file>
         <file>resource/panelIcon/controlGroupBox.svg</file>
+        <file>resource/python/start.svg</file>
+        <file>resource/python/stop.svg</file>
+        <file>resource/python/save-as.svg</file>
     </qresource>
 </RCC>
