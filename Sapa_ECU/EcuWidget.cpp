@@ -436,6 +436,12 @@ void EcuWidget::loadSetting()
     ui->lineEdit_canRequestID->setText(requestID);
     auto responseID{mp_setting->value("responseID",1).toString()};
     ui->lineEdit_canResponseID->setText(responseID);
+
+    auto requestID0{mp_setting->value("caliRequestID",2).toString()};
+    ui->lineEdit_canRequestID_2->setText(requestID0);
+    auto responseID0{mp_setting->value("caliResponseID",1).toString()};
+    ui->lineEdit_canResponseID_2->setText(responseID0);
+
     auto enableCanFD{mp_setting->value("enableCanFD",false).toBool()};
     ui->checkBox_enableCanFD->setChecked(enableCanFD);
     auto enableBrs{mp_setting->value("enableBrs",false).toBool()};
@@ -539,6 +545,8 @@ void EcuWidget::saveSetting()
 
     mp_setting->setValue("requestID",ui->lineEdit_canRequestID->text());
     mp_setting->setValue("responseID",ui->lineEdit_canResponseID->text());
+    mp_setting->setValue("caliRequestID",ui->lineEdit_canRequestID_2->text());
+    mp_setting->setValue("caliResponseID",ui->lineEdit_canResponseID_2->text());
     mp_setting->setValue("enableCanFD",ui->checkBox_enableCanFD->isChecked());
     mp_setting->setValue("enableBrs",ui->checkBox_enableBrs->isChecked());
     mp_setting->setValue("frameLen",ui->comboBox_canFdDataLen->currentText());
@@ -563,8 +571,8 @@ void EcuWidget::saveSetting()
     }
     mp_setting->endArray();
     //CTO
-    mp_setting->setValue("CarequestID",ui->lineEdit_canRequestID_2->text());
-    mp_setting->setValue("CaresponseID",ui->lineEdit_canResponseID_2->text());
+//    mp_setting->setValue("CarequestID",ui->lineEdit_canRequestID_2->text());
+//    mp_setting->setValue("CaresponseID",ui->lineEdit_canResponseID_2->text());
 
     mp_setting->beginWriteArray("CTODataArray");
     for(int i=0;i<CtodataList.size();i++)

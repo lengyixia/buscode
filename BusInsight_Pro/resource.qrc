@@ -218,5 +218,7 @@
         <file>resource/SapaPyLib_Jedi/index.html</file>
         <file>resource/SapaPyLib_Jedi/help.json</file>
         <file>resource/python/function.svg</file>
+        <file>resource/python/help.svg</file>
+        <file>resource/SapaPyLib_Jedi/SCHD02-Operator.html</file>
     </qresource>
 </RCC>

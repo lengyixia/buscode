@@ -34,6 +34,7 @@ public:
     QsciScintilla *creatOneCodeEdit();
     void setText(QString filePath);
     ~pythonIDE();
+    static void loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget);
 
 signals:
     void updateInfo(int index, QsciAPIs* apis, QMap<QString, QMap<QString, QString>>& database);
@@ -96,7 +97,7 @@ private:
     void createCanMessagesItem(QStandardItem *chnNameItem);
     void createCanNodesItem(QStandardItem *chnNameItem);
     void createSysVarItems(QStandardItem *sysVarRootItem);
-    void loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget);
+
     QStandardItemModel *m_symbolsModel{nullptr};
     QSortFilterProxyModel *m_symbolSortModel{nullptr};
     QPointer<HelpDialog> m_helpDialog{nullptr};

@@ -1,6 +1,6 @@
 #pragma once
-
-#include <QDialog>
+#include<QDialog>
+#include<QTreeWidgetItem>
 
 namespace Ui {
 class HelpDialog;
@@ -17,7 +17,10 @@ public:
 private slots:
     void on_lineEditFilter_editingFinished();
 
+    void on_treeWidgetContents_itemClicked(QTreeWidgetItem *item, int column);
+
 private:
+    void initUi();
     Ui::HelpDialog *ui;
 };
 

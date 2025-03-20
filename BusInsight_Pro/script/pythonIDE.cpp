@@ -1197,6 +1197,7 @@ void pythonIDE::on_lineEditFunctionsFilter_editingFinished()
 
 void pythonIDE::on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column)
 {
+    Q_UNUSED(column);
     if(nullptr==item)
     {
         return;
