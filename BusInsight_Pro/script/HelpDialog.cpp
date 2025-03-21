@@ -34,7 +34,7 @@ void HelpDialog::on_lineEditFilter_editingFinished()
 
 void HelpDialog::initUi()
 {
-    setWindowFlags(windowFlags()& ~Qt::WindowContextHelpButtonHint);
+    setWindowFlags(windowFlags()& ~Qt::WindowContextHelpButtonHint|Qt::WindowMinMaxButtonsHint);
 
     // 加载JSON文件
     QFile file(":/resource/SapaPyLib_Jedi/help.json");
@@ -49,6 +49,9 @@ void HelpDialog::initUi()
     QJsonObject bookObj = jsonDoc.object()["book"].toObject();
     // 填充QTreeWidget
     pythonIDE::loadTableOfContents(bookObj, ui->treeWidgetContents);
+    ui->splitter->setSizes(QList<int>()<<1000<<4000);
+    ui->splitter->setStretchFactor(0,1);
+    ui->splitter->setStretchFactor(1,4);
 }
 
 void HelpDialog::on_treeWidgetContents_itemClicked(QTreeWidgetItem *item, int column)
@@ -58,5 +61,10 @@ void HelpDialog::on_treeWidgetContents_itemClicked(QTreeWidgetItem *item, int co
     {
         return;
     }
-    ui->textBrowserContent->scrollToAnchor("specificSection5");
+    ui->textBrowserContent->scrollToAnchor(item->text(0));
+}
+
+void HelpDialog::on_lineEditFilter_textChanged(const QString &arg1)
+{
+    pythonIDE::filterTreeWidget(arg1,ui->treeWidgetContents);
 }

@@ -690,6 +690,9 @@ void pythonIDE::initUi()
     QJsonObject bookObj = jsonDoc.object()["book"].toObject();
     // 填充QTreeWidget
     loadTableOfContents(bookObj, ui->treeWidgetContents);
+    ui->splitter->setSizes(QList<int>()<<4000<<1000);
+    ui->splitter->setStretchFactor(0,4);
+    ui->splitter->setStretchFactor(1,1);
 }
 
 void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
@@ -794,6 +797,29 @@ void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *tre
             QString insertedCode = sectionObj["insertedCode"].toString();
             sectionItem->setText(0, functionName);
             sectionItem->setData(0,Qt::UserRole+1,insertedCode);
+        }
+    }
+}
+
+void pythonIDE::filterTreeWidget(const QString &filter, QTreeWidget *treeWidget)
+{
+    treeWidget->clearSelection();
+    int topItemCount=treeWidget->topLevelItemCount();
+    for(int i=0;i<topItemCount;++i)
+    {
+        auto rootItem{treeWidget->topLevelItem(i)};
+        int childCount=rootItem->childCount();
+        for(int j=0;j<childCount;j++)
+        {
+            auto childItem{rootItem->child(j)};
+            if(!childItem->text(0).contains(filter,Qt::CaseInsensitive))
+            {
+                childItem->setHidden(true);
+            }
+            else
+            {
+                childItem->setHidden(false);
+            }
         }
     }
 }
@@ -1231,4 +1257,9 @@ void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &p
         clipboard->setText(sourceCode);
     });
     menu.exec(QCursor::pos());
+}
+
+void pythonIDE::on_lineEditFunctionsFilter_textChanged(const QString &filter)
+{
+    filterTreeWidget(filter,ui->treeWidgetContents);
 }

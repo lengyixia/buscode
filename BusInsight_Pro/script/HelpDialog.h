@@ -19,6 +19,8 @@ private slots:
 
     void on_treeWidgetContents_itemClicked(QTreeWidgetItem *item, int column);
 
+    void on_lineEditFilter_textChanged(const QString &arg1);
+
 private:
     void initUi();
     Ui::HelpDialog *ui;

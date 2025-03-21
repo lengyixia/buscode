@@ -35,6 +35,7 @@ public:
     void setText(QString filePath);
     ~pythonIDE();
     static void loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget);
+    static void filterTreeWidget(const QString &filter, QTreeWidget *treeWidget);
 
 signals:
     void updateInfo(int index, QsciAPIs* apis, QMap<QString, QMap<QString, QString>>& database);
@@ -69,6 +70,7 @@ private slots:
     void on_lineEditFunctionsFilter_editingFinished();
     void on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column);
     void on_treeWidgetContents_customContextMenuRequested(const QPoint &pos);
+    void on_lineEditFunctionsFilter_textChanged(const QString &filter);
 
 protected:
 
