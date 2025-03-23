@@ -38,7 +38,7 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
 {
     if(!m_ServiceName.isEmpty())
     {
-        auto interfaceInfo = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformation(m_ServiceName);
+        auto interfaceInfo = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationByIName(m_ServiceName);
         if(interfaceInfo != nullptr)
         {
             QStandardItem *item1 = new QStandardItem("Id");
@@ -49,8 +49,8 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
             p_Model->appendRow({item1, item2});
             QStandardItem *fieldItem = new QStandardItem("Field");
             p_Model->appendRow(fieldItem);
-            std::vector<Field*>* fields = interfaceInfo->field;
-            for(auto field : *fields)
+            std::vector<std::shared_ptr<FieldInfo>> fields = *(interfaceInfo->field.get());
+            for(auto field : fields)
             {
                 QStandardItem *fieldNameItem = new QStandardItem(field->shortName.data());
                 fieldItem->appendRow(fieldNameItem);
@@ -76,7 +76,7 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
             }
             QStandardItem *methodItem = new QStandardItem("Method");
             p_Model->appendRow(methodItem);
-            std::vector<Method*>* methods = interfaceInfo->method;
+            std::vector<std::shared_ptr<MethodInfo>>* methods = interfaceInfo->method.get();
             for(auto method : *methods)
             {
                 QStandardItem *methodNameItem = new QStandardItem(method->shortName.data());
@@ -85,13 +85,13 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
             }
             item1 = new QStandardItem("EventGroup");
             p_Model->appendRow(item1);
-            std::vector<EventGroup*>* eventGroups = interfaceInfo->eventGroup;
+            std::vector<std::shared_ptr<EventGroup>>* eventGroups = interfaceInfo->eventGroup.get();
             for(auto event : *eventGroups)
             {
                 QStandardItem *eventGroupNameItem = new QStandardItem(event->shortName.data());
                 QStandardItem *eventGroupIdItem = new QStandardItem(QString::number(event->eventGroupId));
                 item1->appendRow({eventGroupNameItem, eventGroupIdItem});
-                std::vector<Notifier*> *notifiers = event->notifier;
+                std::vector<std::shared_ptr<Notifier>> *notifiers = event->notifier.get();
                 for(auto notifier : *notifiers)
                 {
                     QStandardItem *notifierNameItem = new QStandardItem(notifier->shortName.data());
@@ -99,23 +99,30 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
                     eventGroupNameItem->appendRow({notifierNameItem, notifierIdItem});
                 }
             }
-            if(interfaceInfo->serviceInstaceType == 0)
+            auto rsvList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcByIName(m_ServiceName);
+            QStandardItem *requireItem = nullptr;
+            QStandardItem *provideItem = nullptr;
+            if(rsvList.size() != 0)
             {
-                QStandardItem *requireItem = new QStandardItem("requiredServiceInstance");
-                p_Model->appendRow(requireItem);
-                item1 = new QStandardItem(interfaceInfo->requiredServiceInstace->shortName.data());
-                item2 = new QStandardItem(QString::number(interfaceInfo->requiredServiceInstace->requiredServiceInstanceId));
+                requireItem = new QStandardItem("requiredServiceInstance");
+            }
+            for(auto rsv : rsvList)
+            {
+                item1 = new QStandardItem(rsv->shortName.data());
+                item2 = new QStandardItem(QString::number(rsv->requiredServiceInstanceId, 16));
                 requireItem->appendRow({item1, item2});
             }
-            else
+            auto psvList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcByIName(m_ServiceName);
+            if(psvList.size() != 0)
             {
-                QStandardItem *requireItem = new QStandardItem("requiredServiceInstance");
-                p_Model->appendRow(requireItem);
-                item1 = new QStandardItem(interfaceInfo->requiredServiceInstace->shortName.data());
-                item2 = new QStandardItem(QString::number(interfaceInfo->requiredServiceInstace->requiredServiceInstanceId));
-                requireItem->appendRow({item1, item2});
+                provideItem = new QStandardItem("providedServiceInstance");
             }
-
+            for(auto psv : psvList)
+            {
+                item1 = new QStandardItem(psv->shortName.data());
+                item2 = new QStandardItem(QString::number(psv->serviceInstanceId, 16));
+                provideItem->appendRow({item1, item2});
+            }
         }
 
     }

@@ -21,33 +21,35 @@ StateMap EthernetMsgDisplayDialog::buildModels()
     QStandardItem *it = new QStandardItem("Eth");
     m_model->appendRow(it);
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Id"));
-    QList<QString> inifList = AppSingleton<ArxmlServiceInfo>::instance().getAllInterfaceInformation();
+    QList<QString> inifList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationsStr();
     QStandardItem *item = nullptr;
     for(auto inifStr : inifList)
     {
-        InterfaceInformation *inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformation(inifStr);
-        if(inif->serviceInstaceType == ServiceInstaceType::RequiredServiceInstace_Type)
+        auto psvNms = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(inifStr);
+        for(auto psvNm : psvNms)
         {
-            item = new QStandardItem(inif->requiredServiceInstace->shortName.data());
-            m_instanceMaptoInterface.insert(inif->requiredServiceInstace->shortName.data(), inif->shortName.data());
+            item = new QStandardItem(psvNm);
+            item->setData("instance", Qt::UserRole + 2);
+            it->appendRow(item);
         }
-        else
+        auto rsvNms = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(inifStr);
+        for(auto rsvNm : rsvNms)
         {
-            item = new QStandardItem(inif->providedServiceInstace->shortName.data());
-            m_instanceMaptoInterface.insert(inif->providedServiceInstace->shortName.data(), inif->shortName.data());
+            item = new QStandardItem(rsvNm);
+            item->setData("instance", Qt::UserRole + 2);
+            it->appendRow(item);
         }
-        it->appendRow(item);
     }
     return StateMap();
 }
 
-QList<QPair<QString, QString>> EthernetMsgDisplayDialog::getSelectResult()
+QList<QString> EthernetMsgDisplayDialog::getSelectResult()
 {
-    QList<QPair<QString, QString>> retPairList;
-    if(exec()!=QDialog::Accepted) return retPairList;
+    QList<QString> retList;
+    if(exec()!=QDialog::Accepted) return retList;
     // 查看是否有选项被选中
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
-    if(indexes.size()==0) return retPairList;
+    if(indexes.size()==0) return retList;
     // 将过滤的Model映射到源Model
     for(auto index : indexes)
     {
@@ -56,7 +58,10 @@ QList<QPair<QString, QString>> EthernetMsgDisplayDialog::getSelectResult()
         QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
         if (!sourceIndexC0.isValid()) continue;
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-        retPairList.append({item->text(), m_instanceMaptoInterface[item->text()]});
+        if(item->data(Qt::UserRole + 2) == "instance")
+        {
+            retList.append(item->text());
+        }
     }
-    return retPairList;
+    return retList;
 }

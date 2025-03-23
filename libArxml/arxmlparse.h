@@ -74,9 +74,9 @@ enum Category
 // 定义通用 CompuMethod 结构体
 struct CompuMethod {
     Category category;
-    Linear *linear;
-    TextTable *table;
-    Formula *formula;
+    std::shared_ptr<Linear> linear;
+    std::shared_ptr<TextTable> table;
+    std::shared_ptr<Formula> formula;
     /*
     string rawToPhyString(long long raw) {
         switch()
@@ -91,14 +91,16 @@ struct DataConstrs {
 //
 struct SwDataDefPropsConditional
 {
-    CompuMethod *compuMethod;
-    DataConstrs *dataConstrs;
+   // CompuMethod *compuMethod;
+    std::shared_ptr<CompuMethod> compuMethod;
+    std::shared_ptr<DataConstrs> dataConstrs;
 };
-
+struct CppImplementationDataType;
 struct CppImplementationDataTypeElement
 {
     std::string shortName;
-    struct CppImplementationDataType *cppImplementationDataType;
+    std::shared_ptr<CppImplementationDataType> cppImplementationDataType;
+    //struct CppImplementationDataType *cppImplementationDataType;
 };
 //定义CppImplementationDataTypes标签结构体，此结构体大量引用自身
 //其中SwDataDefPropsConditional是引用的结束标签，它主要是和Computhed和DataConstrs相关
@@ -106,11 +108,16 @@ struct CppImplementationDataType
 {
     std::string shortName;
     std::string category;
-    std::vector< SwDataDefPropsConditional*>* swDataDefPropsConditional;
-    std::vector<CppImplementationDataTypeElement*>* cppImplementationDataTypeElement;
-    CppImplementationDataType *dataType;
-    std::vector<CppImplementationDataType*> *cppTemplateArgument;
-
+    std::shared_ptr<std::vector<std::shared_ptr< SwDataDefPropsConditional>>> swDataDefPropsConditional;
+    std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>> cppImplementationDataTypeElement;
+    //CppImplementationDataType *dataType;
+    std::shared_ptr<CppImplementationDataType> dataType;
+   // std::vector<CppImplementationDataType*> *cppTemplateArgument;
+    std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataType>>>cppTemplateArgument;
+    int32_t arraySize;
+    int32_t vectorMaxSize;
+    char string[255];
+    uint32_t stringSize;
 };
 
 
@@ -141,21 +148,22 @@ struct ServerConfig
 struct ArgumentDataPrototype
 {
     std::string shortName;
-    struct CppImplementationDataType* cppImplementationDataType;
+    std::shared_ptr<CppImplementationDataType> cppImplementationDataType;
     std::string direction;
 };
+
 //服务的Method相关
 struct InterfaceMethod
 {
     std::string shortName;
-    std::vector< ArgumentDataPrototype*> *argumentDataPrototype;
-    bool fireAndForget;
+    std::shared_ptr<std::vector<std::shared_ptr<ArgumentDataPrototype>>>argumentDataPrototype;
+    std::string fireAndForget;
 };
 //服务的Field相关
 struct InterfaceField
 {
     std::string shortName;
-    struct CppImplementationDataType *cppImplementationDataType;
+    std::shared_ptr<CppImplementationDataType> cppImplementationDataType;
     bool hasGetter;
     bool hasSetter;
     bool hasNotifier;
@@ -180,23 +188,23 @@ struct Notifier
 struct ServiceInterface
 {
     std::string shortName;
-    std::vector<InterfaceField*> *interfaceField;
-    std::vector<InterfaceMethod*> *interfaceMethod;
+    std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>> interfaceField;
+    std::shared_ptr<std::vector<std::shared_ptr<InterfaceMethod>>> interfaceMethod;
 };
 //ServiceInterfaceDeployment接口，主要是对服务的补充信息
 struct FieldDeployment
 {
-    ServiceInterface *serviceInterface;
+    std::shared_ptr<ServiceInterface> serviceInterface;
     //std::uint8_t hasGetSetNotifier;
-    struct Getting *getting;
-    struct Setting *setting;
-    struct Notifier *notifier;
+    std::shared_ptr<Getting> getting;
+    std::shared_ptr<Setting> setting;
+    std::shared_ptr<Notifier> notifier;
 };
 //Deployment标签的method的信息
 struct MethodDeployment
 {
    // const char* shortName;
-    ServiceInterface* serviceInterface;
+    std::shared_ptr<ServiceInterface> serviceInterface;
     std::uint16_t methodId;
     std::string transportProtocol;
 };
@@ -205,38 +213,44 @@ struct EventGroup
 {
     std::string shortName;
     std::uint16_t eventGroupId;
-    std::vector<Notifier*> *notifier;
+    std::shared_ptr<std::vector<std::shared_ptr<Notifier>>>notifier;
 };
 //和ServiceInterface对应是对ServiceInterface信息的补充，
 struct ServiceInterfaceDeployment
 {
     std::string shortName;
-    std::vector< FieldDeployment*>  *fieldDeployment;
-    std::vector< MethodDeployment*>  *methodDeployment;
-    std::vector< EventGroup*>  *eventGroup;
+    std::shared_ptr<std::vector<std::shared_ptr<FieldDeployment>>> fieldDeployment;
+    std::shared_ptr<std::vector< std::shared_ptr<MethodDeployment>>> methodDeployment;
+    std::shared_ptr<std::vector<std::shared_ptr<EventGroup>>>  eventGroup;
     std::uint16_t serviceInterfaceId;
     std::uint16_t majorversion;
     std::uint32_t minorVersion;
+    std::shared_ptr<std::vector<std::string>> serviceInstanceNames;
+
 };
 
 //服务实例(client)
 struct RequiredServiceInstace
 {
     std::string shortName;
-  //  std::vector<EventGroup> eventGroups;
-    ServiceInterfaceDeployment* serviceInterfaceDeployment;
-    ClientConfig *config;
+    std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment;
+    std::shared_ptr<ClientConfig> config;
     std::uint32_t requiredMinorVersion;
     std::uint16_t requiredServiceInstanceId;
+    std::string protocol;
+    std::uint16_t port;
+
 };
 //服务实例(server)
 struct ProvidedServiceInstace
 {
     std::string shortName;
-    //  std::vector<EventGroup> eventGroups;
-    ServiceInterfaceDeployment* serviceInterfaceDeployment;
-    ServerConfig* config;
+    std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment;
+    std::shared_ptr<ServerConfig> config;
     std::uint16_t serviceInstanceId;
+    std::string protocol;
+    std::uint16_t port;
+
 };
 
 //地址信息
@@ -258,23 +272,22 @@ struct EthernetPhysicalchanael
     struct Endpoint endpoint;
     std::uint16_t vlanIdentifier;
 };
-
 struct ServiceDiscocery
 {
-    Endpoint* endpoint;
+    std::shared_ptr<Endpoint> endpoint;
     std::string serviceDiscoveryPort;
 };
 struct EthernetCommunicationConnector
 {
     std::string shortName;
-    Endpoint* endpoint;
+    std::shared_ptr<Endpoint> endpoint;
 };
 //主要包含地址信息引用和
 struct MachineDesign
 {
     std::string shortName;
-    std::vector<EthernetCommunicationConnector*>* ethernetCommunicationConnector;
-    std::vector<ServiceDiscocery*>* serviceDiscocery;
+    std::shared_ptr<std::vector<std::shared_ptr<EthernetCommunicationConnector>>> ethernetCommunicationConnector;
+    std::shared_ptr<std::vector<std::shared_ptr<ServiceDiscocery>>> serviceDiscocery;
 };
 //枚举是RequiredServiceInstace还是ProvidedServiceInstace
 enum ServiceInstaceType
@@ -285,10 +298,11 @@ enum ServiceInstaceType
 //服务实例和EndPoint(地址信息)之间的映射
 struct ServiceInstanceToMachineMappings
 {
-    EthernetCommunicationConnector* ethernetCommunicationConnector;
+    std::shared_ptr<EthernetCommunicationConnector> ethernetCommunicationConnector;
+    std::shared_ptr<ServiceDiscocery> serviceDiscocery;
     ServiceInstaceType serviceInstace;
-    RequiredServiceInstace *requiredServiceInstace;
-    ProvidedServiceInstace *providedServiceInstace;
+    std::shared_ptr<RequiredServiceInstace> requiredServiceInstace;
+    std::shared_ptr<ProvidedServiceInstace> providedServiceInstace;
     std::string protocol;
     std::uint16_t port;
 };
@@ -325,50 +339,51 @@ private:
     xmlDoc* doc;
     xmlXPathContext* xpathCtx;
     //将解析的所有信息都放入了map集合中，外部通过相应的get和set函数获取和设置
-    std::unordered_map<std::string, InterfaceField*>* interfaceFieldMap;
-    std::unordered_map<std::string, ArgumentDataPrototype*>* interfaceMethodArgumentMap;
-    std::unordered_map <std::string, DataConstrs *> *dataConstrsMap;
-    std::unordered_map<std::string, CompuMethod*> *compuMethodMap;
-    std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataTypeMap;
-    std::unordered_map<std::string, ServiceInterface*>* serviceInterfaceMap;
-    std::unordered_map<std::string, ServiceInterfaceDeployment*>* serviceInterfaceDeploymentMap;
-    std::unordered_map<std::string, ClientConfig*>* clientfigMap;
-    std::unordered_map<std::string, ServerConfig*>* serverfigMap;
-    std::unordered_map<std::string, MachineDesign*>* machineMap;
-    std::unordered_map <std::string, Endpoint*>* endpointMap;
-    std::unordered_map <std::string, RequiredServiceInstace *>* requiredServiceInstaceMap;
-    std::unordered_map <std::string, ProvidedServiceInstace *>* providedServiceInstaceMap;
-    std::unordered_map <std::string, EthernetCommunicationConnector*>* ethernetCommunicationConnectorMap;
-    std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* mapping ;
-    std::unordered_map <std::string, TransformationPropSet*>* transformationPropSet;
-    std::unordered_map <std::string, Notifier*>* notifierMap;
+    std::shared_ptr<std::unordered_map<std::string,  std::shared_ptr<InterfaceField>>> interfaceFieldMap;
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ArgumentDataPrototype>>> interfaceMethodArgumentMap;
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> dataConstrsMap;
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>> compuMethodMap;
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataTypeMap;
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterface>>> serviceInterfaceMap;
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>> serviceInterfaceDeploymentMap;
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ClientConfig>>> clientfigMap;
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr< ServerConfig>>> serverfigMap;
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<MachineDesign>>> machineMap;
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpointMap;
+    std::shared_ptr<std::unordered_map <std::string,std::shared_ptr< RequiredServiceInstace >>> requiredServiceInstaceMap;
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ProvidedServiceInstace >>> providedServiceInstaceMap;
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<EthernetCommunicationConnector>>> ethernetCommunicationConnectorMap;
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping ;
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>> transformationPropSet;
+    std::shared_ptr<std::unordered_map <std::string,std::shared_ptr< Notifier>>> notifierMap;
+    //std::shared_ptr<std::unordered_map <std::string,std::shared_ptr< InterfaceField>>> interfaceFieldMap;
 
-    //字符串分割处理函数
+    //字符串分割处理函数 InterfaceField
     std::vector<std::string>splitString(std::string str, std::string delimiter);
     //处理computedTextTable信息
-    int computhedTextTable(xmlNode* node, TextTable *textTable);
+    int computhedTextTable(xmlNode* node, std::shared_ptr<TextTable> textTable);
     //CppImplementationDataTypes标签中的CPP-IMPLEMENTATION-DATA-TYPE-ELEMENT标签解析函数
-    int cppImplementationDataTypeElementTypeStruct(xmlNode * node,CppImplementationDataType* cppImplementtationDataType,std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataType);
+    int cppImplementationDataTypeElementTypeStruct(xmlNode * node,std::shared_ptr<CppImplementationDataType> cppImplementtationDataType,std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
     //CppImplementationDataTypes标签中的CPP-TEMPLATE-ARGUMENT标签解析函数
-    int cppImplementationCppTemplateArgument(xmlNode *xnode,CppImplementationDataType* cpp, std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataTypeMap);
+    int cppImplementationCppTemplateArgument(xmlNode *xnode,std::shared_ptr<CppImplementationDataType> cpp, std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataTypeMap);
     //CppImplementationDataTypes标签中的DataType标签处理函数
-    int stdCppImplementationDataType(xmlNode *xnode,CppImplementationDataType* cpp, std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataTypeMap);
+    int stdCppImplementationDataType(xmlNode *xnode,std::shared_ptr<CppImplementationDataType> cpp, std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataTypeMap);
     //CppImplementationDataTypes标签中的SW-DATA-DEF-PROPS-CONDITIONAL标签
-    int cppImplementationDataTypeElementTypeReference(CppImplementationDataType* cpp);
+    int cppImplementationDataTypeElementTypeReference(std::shared_ptr<CppImplementationDataType> cpp);
     //CppImplementationDataTypes标签的子标签STD-CPP-IMPLEMENTATION-DATA-TYPE
-    int stdCppImplementationDataTypeElementType(xmlNode* node, CppImplementationDataType* cpp, std::unordered_map<std::string, CppImplementationDataType*>* CppImplementationDataType);
+    int stdCppImplementationDataTypeElementType(xmlNode* node, std::shared_ptr<CppImplementationDataType> cpp, std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> CppImplementationDataType);
     //ServiceInterfaceDeployments标签中的fieldDeployment处理解析
-    int fieldDeployment(xmlNode* xnode, std::vector<FieldDeployment*>* feilsDeployment);
+    int fieldDeployment(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<FieldDeployment>>> feilsDeployment);
     //ServiceInterfaceDeployments标签中的methodDeployment处理解析
-    int methodDeployment(xmlNode* xnode, std::vector<MethodDeployment*>* methodDeployment);
+    int methodDeployment(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<MethodDeployment>>> methodDeployment);
     //ServiceInterfaceDeployments标签中的eventGroupDeployment处理解析
-    int eventGroupDeployment(xmlNode* xnode, std::vector<EventGroup*>* eventGroup);
+    int eventGroupDeployment(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<EventGroup>>> eventGroup);
     //ServiceInterfaceb标签中的fieldInterface
-    int fieldInterface(xmlNode* xnode, std::vector<InterfaceField*> *interfaceField);
+    int fieldInterface(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>>interfaceField);
     //ServiceInterfaceb标签中的methodInterface
-    int methodInterface(xmlNode* xnode, std::vector<InterfaceMethod*>* interfaceMethod);
+    int methodInterface(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<InterfaceMethod>>> interfaceMethod);
     //ServiceInterfaceb标签中的methodInterface中的argument标签
-    int methodInterfaceArgument(xmlNode* xnode, std::vector< ArgumentDataPrototype*> *argumentDataPrototype);
+    int methodInterfaceArgument(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr< ArgumentDataPrototype>>>argumentDataPrototype);
     //获取文件的命名空间
     std::string getFileXmlns(xmlNodePtr root);
 public:
@@ -381,68 +396,69 @@ public:
 
 
     //以下的get和set函数全是成员变量的对外访问接口，私有成员外部通过get函数获取，通过set函数设置
-    void setInterfaceFieldMap(std::unordered_map<std::string, InterfaceField*>* interfaceFieldMap);
-    std::unordered_map<std::string, InterfaceField*>* getInterfaceFieldMap();
-    void setInterfaceMethodArgumentMap (std::unordered_map<std::string, ArgumentDataPrototype*>* interfaceMethodArgumentMap);
-    std::unordered_map<std::string, ArgumentDataPrototype*> *getInterfaceMethodArgumentMap();
-    std::unordered_map <std::string, DataConstrs*>* getDataConstrsMap();
-    void setDataConstrsMap(std::unordered_map<std::string,DataConstrs*> *DataConstrsMap);
-    std::unordered_map<std::string, CompuMethod*>* getCompuMethodMap();
-    void setCompuMethodMap(std::unordered_map<std::string, CompuMethod*> *CompuMethodMap);
-    std::unordered_map<std::string, CppImplementationDataType*> *getCppImplementationDataTypeMap();
-    void setCppImplementationDataTypeMap(std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataType);
-    std::unordered_map<std::string, ServiceInterface*> *getServiceInterfaceMap();
-    void setServiceInterfaceMap(std::unordered_map<std::string, ServiceInterface*>*serviceInterfaceMap);
-    std::unordered_map<std::string, ServiceInterfaceDeployment*>*getServiceInterfaceDeploymentMap();
-    void setServiceInterfaceDeploymentMap(std::unordered_map<std::string, ServiceInterfaceDeployment*> *serviceInterfaceDeploymentMap);
-    std::unordered_map<std::string, ClientConfig*>* getClientfigMap();
-    void setClientfigMap(std::unordered_map<std::string, ClientConfig*>*clientfigMap );
-    std::unordered_map<std::string, ServerConfig*>* getServerfigMap();
-    void setServerfigMap(std::unordered_map<std::string, ServerConfig*>* serverfigMap);
-    std::unordered_map<std::string, MachineDesign*>* getMachineMap();
-    void setMachineMap(std::unordered_map<std::string, MachineDesign*>* machineMap);
-    std::unordered_map <std::string, Endpoint*>* getEndpointMap();
-    void setEndpointMap(std::unordered_map <std::string, Endpoint*>* endpointMap);
-    std::unordered_map <std::string, RequiredServiceInstace *>* getRequiredServiceInstaceMap();
-    void setRequiredServiceInstaceMap(std::unordered_map <std::string, RequiredServiceInstace *>*requiredServiceInstaceMap);
-    std::unordered_map <std::string, ProvidedServiceInstace *>* getProvidedServiceInstaceMap();
-    void setProvidedServiceInstaceMap(std::unordered_map <std::string, ProvidedServiceInstace *>* providedServiceInstaceMap);
-    std::unordered_map <std::string, EthernetCommunicationConnector*>* getEthernetCommunicationConnectorMap();
-    void setEthernetCommunicationConnectorMap(std::unordered_map <std::string, EthernetCommunicationConnector*>* ethernetCommunicationConnectorMap);
-    std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* getmapping() ;
-    void setMapping(std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* mapping) ;
-    std::unordered_map <std::string, TransformationPropSet*>* getTransformationPropSet();
-    void setTransformationPropSet (std::unordered_map <std::string, TransformationPropSet*>*);
+    void setInterfaceFieldMap(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceField>>> interfaceFieldMap);
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceField>>> getInterfaceFieldMap();
+    void setInterfaceMethodArgumentMap (std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ArgumentDataPrototype>>> interfaceMethodArgumentMap);
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ArgumentDataPrototype>>> getInterfaceMethodArgumentMap();
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> getDataConstrsMap();
+    void setDataConstrsMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>>DataConstrsMap);
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>> getCompuMethodMap();
+    void setCompuMethodMap( std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>> CompuMethodMap);
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> getCppImplementationDataTypeMap();
+    void setCppImplementationDataTypeMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterface>>> getServiceInterfaceMap();
+    void setServiceInterfaceMap(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterface>>>serviceInterfaceMap);
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterfaceDeployment>>> getServiceInterfaceDeploymentMap();
+    void setServiceInterfaceDeploymentMap(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterfaceDeployment>>> serviceInterfaceDeploymentMap);
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ClientConfig>>> getClientfigMap();
+    void setClientfigMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ClientConfig>>>clientfigMap );
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServerConfig>>> getServerfigMap();
+    void setServerfigMap(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServerConfig>>> serverfigMap);
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<MachineDesign>>> getMachineMap();
+    void setMachineMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<MachineDesign>>> machineMap);
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> getEndpointMap();
+    void setEndpointMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpointMap);
+    std::shared_ptr<std::unordered_map <std::string,std::shared_ptr<RequiredServiceInstace >>> getRequiredServiceInstaceMap();
+    void setRequiredServiceInstaceMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace>>>requiredServiceInstaceMap);
+    std::shared_ptr<std::unordered_map <std::string,std::shared_ptr<ProvidedServiceInstace>>> getProvidedServiceInstaceMap();
+    void setProvidedServiceInstaceMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ProvidedServiceInstace >>> providedServiceInstaceMap);
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<EthernetCommunicationConnector>>> getEthernetCommunicationConnectorMap();
+    void setEthernetCommunicationConnectorMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<EthernetCommunicationConnector>>> ethernetCommunicationConnectorMap);
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> getmapping() ;
+    void setMapping(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping) ;
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>> getTransformationPropSet();
+    void setTransformationPropSet (std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>>transformationPropSet);
+
 
     //文件解析相关函数
 
     //解析client相关的时间信息
-    int parseClientConfig(std::unordered_map< std::string, ClientConfig *> *clientConfig);
+    int parseClientConfig(std::shared_ptr<std::unordered_map< std::string,std::shared_ptr<ClientConfig>>>clientConfig);
     //解析service相关的时间信息
-    int parseServerConfig(std::unordered_map < std::string, ServerConfig*>* serverConfig);
+    int parseServerConfig(std::shared_ptr<std::unordered_map < std::string, std::shared_ptr<ServerConfig>>> serverConfig);
     //解析DataConstrs(取值范围)
-    int parseDataConstrs(std::unordered_map <std::string,DataConstrs*>* dataConstrs);
+    int parseDataConstrs(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> dataConstrs);
     //解析CompuMEethod(原始值到物理值的转化)
-    int parseCompuMethod(std::unordered_map <std::string, CompuMethod*>* compuMethod);
+    int parseCompuMethod(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>>compuMethodMap);
     //解析网络地址相关
-    int parseNetworkEndpoint(std::unordered_map<std::string, Endpoint*>* endpoint);
+    int parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint);
     //解析服务相关标签
-    int parseServiceInterface(std::unordered_map<std::string, ServiceInterface*>* interface1);
+    int parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interface);
     //次标签引用了属性的CompuMEethod，DataConstrs
-    int parseCppImplementationDataTypes(std::unordered_map<std::string,CppImplementationDataType*> *cppImplementationDataType);
+    int parseCppImplementationDataTypes(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
     //此标签是服务的进一步说明，和serviceInterface对应
-    int parseServiceInterfaceDeployment(std::unordered_map<std::string, ServiceInterfaceDeployment*>* interfaceDeployment);
+    int parseServiceInterfaceDeployment(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterfaceDeployment>>> interfaceDeployment);
     //解析ServiceInstance的请求者实例，即作为client
-    int parseRequiredServiceInstace(std::unordered_map<std::string, RequiredServiceInstace*> *serviceInstace);
+    int parseRequiredServiceInstace(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<RequiredServiceInstace>>> serviceInstace);
     //解析ServiceInstance的提供者实例，即作为service
-    int parseProvidedServiceInstace(std::unordered_map<std::string, ProvidedServiceInstace*>* serviceInstace);
+    int parseProvidedServiceInstace(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ProvidedServiceInstace>>> serviceInstace);
     //通信相关解析函数
     //machine里面主要引用了EndPoint
-    int parseMachineDesign(std::unordered_map<std::string, MachineDesign*>* machineDesign);
+    int parseMachineDesign(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<MachineDesign>>> machineDesign);
     //服务实例和地址信息映射
-    int parseServiceInstanceToMachineMappings(std::unordered_map<std::string, ServiceInstanceToMachineMappings*>* serviceInstanceToMachineMappings);
+    int parseServiceInstanceToMachineMappings(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> serviceInstanceToMachineMappings);
     //网络传输相关配置信息
-    int parseTransformationPropSet(std::unordered_map<std::string, TransformationPropSet*> * transformationPropSet);
+    int parseTransformationPropSet(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<TransformationPropSet>>> transformationPropSet);
     //此函数暂时无实现
     int close();
 };

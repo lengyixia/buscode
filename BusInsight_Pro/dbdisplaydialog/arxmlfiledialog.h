@@ -21,7 +21,6 @@ public:
     explicit ArxmlFileDialog(QWidget *parent = nullptr);
     ~ArxmlFileDialog();
     int exec() override;
-    QString getSelectResult();
 
 signals:
     void ArxmlFileChanged();

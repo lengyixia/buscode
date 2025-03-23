@@ -320,6 +320,14 @@ HEADERS += \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
     simulationpage/dragabletreeview.h \
+    simulationpage/eventgroupitem.h \
+    simulationpage/eventgroupmodel.h \
+    simulationpage/fielddelegate.h \
+    simulationpage/fielditem.h \
+    simulationpage/fieldmodel.h \
+    simulationpage/methoddelegate.h \
+    simulationpage/methoditem.h \
+    simulationpage/methodmodel.h \
     simulationpage/replaywidget/replaythread.h \
     simulationpage/sendmsgwidget/sendethernetmsgwidget.h \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.h \
@@ -550,6 +558,14 @@ SOURCES += \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/dragabletreeview.cpp \
+    simulationpage/eventgroupitem.cpp \
+    simulationpage/eventgroupmodel.cpp \
+    simulationpage/fielddelegate.cpp \
+    simulationpage/fielditem.cpp \
+    simulationpage/fieldmodel.cpp \
+    simulationpage/methoddelegate.cpp \
+    simulationpage/methoditem.cpp \
+    simulationpage/methodmodel.cpp \
     simulationpage/replaywidget/replaythread.cpp \
     simulationpage/sendmsgwidget/sendethernetmsgwidget.cpp \
     simulationpage/sendmsgwidget/sendfxrmsgwidget.cpp \

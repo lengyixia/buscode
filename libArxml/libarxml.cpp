@@ -3,45 +3,42 @@
 int LibArxml::init()
 {
     ArxmlParse::init();
-
-    this->interfaceDelpoymentToRequiredServiceInstance(this->interfaceDelpoymentToRequiredServiceInstanceMap);
-    this->interfaceDelpoymentToProvidedServiceInstance(this->interfaceDelpoymentToProvidedServiceInstanceMap);
     this->makeInterfaceInformation(this->interfaceInformationMap);
 
 }
 
 LibArxml:: ~LibArxml()
 {
-    for(auto it=this->interfaceDelpoymentToRequiredServiceInstanceMap->begin();it!=this->interfaceDelpoymentToRequiredServiceInstanceMap->end();++it)
-    {
-        delete it->second;
-    }
-    this->interfaceDelpoymentToRequiredServiceInstanceMap->clear();
+//    for(auto it=this->interfaceDelpoymentToRequiredServiceInstanceMap->begin();it!=this->interfaceDelpoymentToRequiredServiceInstanceMap->end();++it)
+//    {
+//        delete it->second;
+//    }
+//    this->interfaceDelpoymentToRequiredServiceInstanceMap->clear();
 
-    for(auto it=this->interfaceDelpoymentToProvidedServiceInstanceMap->begin();it!=this->interfaceDelpoymentToProvidedServiceInstanceMap->end();++it)
-    {
-        delete it->second;
-    }
-    this->interfaceDelpoymentToProvidedServiceInstanceMap->clear();
+//    for(auto it=this->interfaceDelpoymentToProvidedServiceInstanceMap->begin();it!=this->interfaceDelpoymentToProvidedServiceInstanceMap->end();++it)
+//    {
+//        delete it->second;
+//    }
+//    this->interfaceDelpoymentToProvidedServiceInstanceMap->clear();
 
-    for(auto it=this->interfaceInformationMap->begin();it!=this->interfaceInformationMap->end();++it)
-    {
-        delete it->second;
-    }
-    this->interfaceInformationMap->clear();
+//    for(auto it=this->interfaceInformationMap->begin();it!=this->interfaceInformationMap->end();++it)
+//    {
+//        delete it->second;
+//    }
+//    this->interfaceInformationMap->clear();
 
 }
 
 LibArxml:: LibArxml(const char* filePath ):ArxmlParse(filePath)
 {
-    this->interfaceInformationMap=new std::unordered_map<std::string,InterfaceInformation*>();
-    this->interfaceDelpoymentToRequiredServiceInstanceMap=new std::unordered_map<string,RequiredServiceInstace*>();
-    this->interfaceDelpoymentToProvidedServiceInstanceMap=new std::unordered_map<string,ProvidedServiceInstace*>();
+    this->interfaceInformationMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>>();
+    this->providedServiceInstaceInfoMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>>();
+    this->requiredServiceInstaceInfoMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>>();
 }
 
-int LibArxml::findRequiredServiceInstaceNames(std::vector<std::string >*requiredServiceInstaceNames)
+int LibArxml::findRequiredServiceInstaceNames(std::shared_ptr<std::vector<std::string>>requiredServiceInstaceNames)
 {
-    std::unordered_map <std::string, RequiredServiceInstace *>* requiredServiceInstaceMap=this->getRequiredServiceInstaceMap();
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace >>> requiredServiceInstaceMap=this->getRequiredServiceInstaceMap();
     for(auto it=requiredServiceInstaceMap->begin();it!=requiredServiceInstaceMap->end();it++)
     {
         requiredServiceInstaceNames->push_back(it->second->shortName);
@@ -49,9 +46,9 @@ int LibArxml::findRequiredServiceInstaceNames(std::vector<std::string >*required
     return 0;
 }
 
-int LibArxml::findProvidedServiceInstaceNames(std::vector<std::string >*providedServiceInstaceNames)
+int LibArxml::findProvidedServiceInstaceNames(std::shared_ptr<std::vector<std::string >>providedServiceInstaceNames)
 {
-    std::unordered_map <std::string, ProvidedServiceInstace *>* providedServiceInstaceMap=this->getProvidedServiceInstaceMap();
+    std::shared_ptr<std::unordered_map <std::string,std::shared_ptr< ProvidedServiceInstace >>> providedServiceInstaceMap=this->getProvidedServiceInstaceMap();
     for(auto it=providedServiceInstaceMap->begin();it!=providedServiceInstaceMap->end();it++)
     {
         providedServiceInstaceNames->push_back(it->second->shortName);
@@ -59,41 +56,27 @@ int LibArxml::findProvidedServiceInstaceNames(std::vector<std::string >*provided
     return 0;
 }
 
-int LibArxml::interfaceDelpoymentToRequiredServiceInstance(std::unordered_map<string,RequiredServiceInstace*>*interfaceDelpoymentToRequiredServiceInstanceMap)
+std::shared_ptr<ServiceInterface> LibArxml::interfaceDeploymentToserviceInterface(std::string shortName)
 {
-    std::unordered_map <std::string, RequiredServiceInstace *>* requiredServiceInstace=this->getRequiredServiceInstaceMap();
-    for(auto it=requiredServiceInstace->begin();it!=requiredServiceInstace->end();it++)
-    {
-        RequiredServiceInstace *requiredServiceInstace=it->second;
-   //     requiredServiceInstace->serviceInterfaceDeployment
-        std::string key=requiredServiceInstace->serviceInterfaceDeployment->shortName;
-        interfaceDelpoymentToRequiredServiceInstanceMap->insert(std::make_pair(key,requiredServiceInstace));
-    }
-    return 0;
+     std::shared_ptr<ServiceInterface> serviceInterface=nullptr;
+     std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>> serviceInterfaceDeploymentMap=this->getServiceInterfaceDeploymentMap();
+     auto it=serviceInterfaceDeploymentMap->find(shortName);
+     if(it!=serviceInterfaceDeploymentMap->end())
+     {
+         serviceInterface= it->second->methodDeployment->at(0)->serviceInterface;
+     }
+     return serviceInterface;
 }
 
-int LibArxml::interfaceDelpoymentToProvidedServiceInstance(std::unordered_map<string,ProvidedServiceInstace*>*interfaceDelpoymentToProvidedServiceInstanceMap)
+std::shared_ptr<ServiceInterfaceDeployment> LibArxml::serviceInterfaceToInterfaceDeployment(std::string shortName)
 {
-
-    std::unordered_map <std::string, ProvidedServiceInstace *>* providedServiceInstaceMap=this->getProvidedServiceInstaceMap();
-    for(auto it=providedServiceInstaceMap->begin();it!=providedServiceInstaceMap->end();it++)
-    {
-        ProvidedServiceInstace *providedServiceInstace=it->second;
-        std::string key=providedServiceInstace->serviceInterfaceDeployment->shortName;
-        interfaceDelpoymentToProvidedServiceInstanceMap->insert(std::make_pair(key,providedServiceInstace));
-    }
-    return 0;
-}
-
-ServiceInterfaceDeployment* LibArxml::serviceInterfaceToInterfaceDeployment(std::string shortName)
-{
-     ServiceInterface *serviceInterface;
-     std::unordered_map<std::string, ServiceInterfaceDeployment*>* serviceInterfaceDeploymentMap=this->getServiceInterfaceDeploymentMap();
+     std::shared_ptr<ServiceInterface> serviceInterface;
+     std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>> serviceInterfaceDeploymentMap=this->getServiceInterfaceDeploymentMap();
      for(auto it =serviceInterfaceDeploymentMap->begin();it!=serviceInterfaceDeploymentMap->end();it++)
      {
-         ServiceInterfaceDeployment *serviceInterfaceDeployment=it->second;
+         std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment=it->second;
          if(serviceInterfaceDeployment->fieldDeployment!=nullptr && serviceInterfaceDeployment->fieldDeployment->size()!=0)
-         {
+         {//使用fieldDeployment第一个标是因为Field始终指向interface
              serviceInterface=serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
          }else if(serviceInterfaceDeployment->methodDeployment!=nullptr && serviceInterfaceDeployment->methodDeployment->size()!=0)
          {
@@ -105,33 +88,35 @@ ServiceInterfaceDeployment* LibArxml::serviceInterfaceToInterfaceDeployment(std:
              return serviceInterfaceDeployment;
          }
      }
+     return nullptr;
 }
 
-int LibArxml::makeInterfaceInformation(std::unordered_map<std::string,InterfaceInformation*> *interfaceInformationMap)
+int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap)
 {
-    std::unordered_map<std::string, ServiceInterface*> * serviceInterface= this->getServiceInterfaceMap();
+    std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> serviceInterface= this->getServiceInterfaceMap();
     for(auto it=serviceInterface->begin();it!=serviceInterface->end();it++)
     {
-       std::vector<Field*> *field=new std::vector<Field*>();
-       std::vector<Method*> *method=new  std::vector<Method*>();
-       RequiredServiceInstace *requiredServiceInstace=new RequiredServiceInstace();
-       ProvidedServiceInstace *providedServiceInstace=new ProvidedServiceInstace();
+       std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> field=std::make_shared<std::vector<std::shared_ptr<FieldInfo>>>();
+       std::shared_ptr<std::vector<std::shared_ptr<MethodInfo>>> method=std::make_shared<std::vector<std::shared_ptr<MethodInfo>>>();
+       std::shared_ptr<std::vector<std::shared_ptr<RequiredServiceInstaceInfo>>>requiredServiceInstace=std::make_shared<std::vector<std::shared_ptr<RequiredServiceInstaceInfo>>>();
+       //std::shared_ptr<ProvidedServiceInstace> providedServiceInstace=make_shared<ProvidedServiceInstace>();
+       std::shared_ptr<std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>>>providedServiceInstace=std::make_shared<std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>>>();
        //Endpoint *endpoint=new Endpoint();
-       InterfaceInformation *interfaceInformation=new InterfaceInformation();
+       std::shared_ptr<InterfaceInformation> interfaceInformation=std::make_shared<InterfaceInformation>();
        interfaceInformation->field=field;
        interfaceInformation->method=method;
-       interfaceInformation->requiredServiceInstace=requiredServiceInstace;
-       interfaceInformation->providedServiceInstace=providedServiceInstace;
-       ServiceInterface * interface=it->second;
+       interfaceInformation->requiredServiceInstaceInfo=requiredServiceInstace;
+       interfaceInformation->providedServiceInstaceInfo=providedServiceInstace;
+       std::shared_ptr<ServiceInterface> interface=it->second;
        //shortName
        interfaceInformation->shortName=interface->shortName;
 
        //field
-       std::vector<InterfaceField*> *interfaceField=interface->interfaceField;
+       std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>> interfaceField=interface->interfaceField;
        std::string key=interface->shortName;
-       ServiceInterfaceDeployment * serviceInterfaceDeployment;
+       std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment;
        serviceInterfaceDeployment=this->serviceInterfaceToInterfaceDeployment(key);
-       std::vector< FieldDeployment*>  *fieldDeployment=serviceInterfaceDeployment->fieldDeployment;      
+       std::shared_ptr<std::vector<std::shared_ptr<FieldDeployment>>>fieldDeployment=serviceInterfaceDeployment->fieldDeployment;
        //id和版本信息
        interfaceInformation->serviceInterfaceId=serviceInterfaceDeployment->serviceInterfaceId;
        interfaceInformation->interfaceMinorVersion=serviceInterfaceDeployment->minorVersion;
@@ -139,9 +124,13 @@ int LibArxml::makeInterfaceInformation(std::unordered_map<std::string,InterfaceI
 
        for(int i=0;i<interfaceField->size();i++)
        {
-          Field *field=new Field;
+          std::shared_ptr<FieldInfo> field=std::make_shared<FieldInfo>();
           field->shortName=interfaceField->at(i)->shortName;             
-          field->cppImplementationDataType = interfaceField->at(i)->cppImplementationDataType;
+          //field->Cpp = interfaceField->at(i)->shortName.c_str();
+          std::string fieldName=interfaceField->at(i)->shortName;
+          std::shared_ptr<Cpp> cp=std::make_shared<Cpp>();
+          getCppStruct(fieldName.c_str(),cp);
+          field->Cpp=cp;
           bool get=interfaceField->at(i)->hasGetter;
           if(get)
           {
@@ -165,77 +154,191 @@ int LibArxml::makeInterfaceInformation(std::unordered_map<std::string,InterfaceI
           }
           field->hasGetSetNotifier=result;
           interfaceInformation->field->push_back(field);
-      }
-      //method
-      std::vector<InterfaceMethod*> *interfaceMethod=interface->interfaceMethod;
-      std::vector< MethodDeployment*>*methodDeployment=serviceInterfaceDeployment->methodDeployment;
-      for(int i=0;i<interfaceMethod->size();i++)
-      {
-          Method *method =new Method;
-          method->shortName=interfaceMethod->at(i)->shortName;
-          method->methodId=methodDeployment->at(i)->methodId;
-          method->transportProtocol=methodDeployment->at(i)->transportProtocol;
-          method->interfaceMethod=interfaceMethod->at(i);
-          interfaceInformation->method->push_back(method);
-      }
+        }
 
-      //ProvidedServiceInstace
-      interfaceInformation->eventGroup=serviceInterfaceDeployment->eventGroup;
+       std::string shortName;
+       std::uint8_t methodId;
+       std::string transportProtocol;
+       std::shared_ptr<std::vector<std::shared_ptr<ArgumentDataPrototype>>>argumentDataPrototype;
+       std::string fireAndForget;
+      //method
+      std::shared_ptr<std::vector<std::shared_ptr<InterfaceMethod>>> interfaceMethod=interface->interfaceMethod;
+      std::shared_ptr<std::vector<std::shared_ptr<MethodDeployment>>>methodDeployment=serviceInterfaceDeployment->methodDeployment;
+      if(interfaceMethod!=nullptr)
+      {
+          for(int i=0;i<interfaceMethod->size();i++)
+          {
+
+              std::shared_ptr<MethodInfo> method =std::make_shared <MethodInfo>();
+              method->shortName=interfaceMethod->at(i)->shortName;
+              method->methodId=methodDeployment->at(i)->methodId;
+              method->transportProtocol=methodDeployment->at(i)->transportProtocol;
+              //method->interfaceMethod=interfaceMethod->at(i);
+              std::shared_ptr<std::vector<std::shared_ptr<ArgumentData>>> argumentDatas=std::make_shared<std::vector<std::shared_ptr<ArgumentData>>>();
+              std::shared_ptr<std::vector<std::shared_ptr<ArgumentDataPrototype>>>argumentDataPrototype=interfaceMethod->at(i)->argumentDataPrototype;           
+              if(argumentDataPrototype!=nullptr)
+              {
+                  for(int i=0;i<argumentDataPrototype->size();i++)
+                  {
+                      std::shared_ptr<ArgumentData>argumentData=std::make_shared<ArgumentData>();
+                      argumentData->shortName=argumentDataPrototype->at(i)->shortName;
+                      argumentData->direction=argumentDataPrototype->at(i)->direction;
+                      std::shared_ptr<Cpp> cpp=std::make_shared<Cpp>();
+                      std::shared_ptr<CppImplementationDataType> cppImplementationDataType=argumentDataPrototype->at(i)->cppImplementationDataType;
+                      this->makeCppStruct(cpp,cppImplementationDataType);
+                      argumentData->cpp=cpp;
+                      argumentDatas->push_back(argumentData);
+                  }
+              }
+
+              //argumentData->shortName=interfaceMethod->at(i)->argumentDataPrototype->shortName;
+              method->ArgumentData= argumentDatas;
+              method->fireAndForget=interfaceMethod->at(i)->fireAndForget;
+              interfaceInformation->method->push_back(method);
+          }
+      }
+      //eventgroup
+      std::cout<<"6666:"<<serviceInterfaceDeployment->eventGroup->size()<<std::endl;
+      if(serviceInterfaceDeployment->eventGroup!=nullptr)
+      {
+          interfaceInformation->eventGroup=serviceInterfaceDeployment->eventGroup;
+      }
+      //RequiredServiceInstace
       std::string key2=serviceInterfaceDeployment->shortName;
       std::string instanceShortName;
-      auto it3 = this->interfaceDelpoymentToRequiredServiceInstanceMap->find(key2);
-      if (it3 != this->interfaceDelpoymentToRequiredServiceInstanceMap->end())
+      std::shared_ptr<std::vector<std::string>> serviceInstanceNames=serviceInterfaceDeployment->serviceInstanceNames;
+      for(int i=0;i<serviceInstanceNames->size();i++)
       {
-          interfaceInformation->requiredServiceInstace=it3->second;
-          interfaceInformation->serviceInstaceType=RequiredServiceInstace_Type;
-          instanceShortName=it3->second->shortName;
-      }
+          std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace >>>requiredServiceInstaceMap=this->getRequiredServiceInstaceMap();
+          std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ProvidedServiceInstace >>>providedServiceInstaceMap=this->getProvidedServiceInstaceMap();
+          if(requiredServiceInstaceMap!=nullptr)
+          {
+              auto it3=requiredServiceInstaceMap->find(serviceInstanceNames->at(i));
+              if(it3!=requiredServiceInstaceMap->end())
+              {
+                  instanceShortName=it3->second->shortName;
+                  std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstaceInfo= std::make_shared<RequiredServiceInstaceInfo>();
+                  std::shared_ptr<ServiceDiscocery> sd=this->serviceInstanceNameToSd(instanceShortName);
+                  requiredServiceInstaceInfo->sd=sd;
+                  requiredServiceInstaceInfo->shortName=it3->second->shortName;
+                  requiredServiceInstaceInfo->config=it3->second->config;
+                  requiredServiceInstaceInfo->requiredMinorVersion=it3->second->requiredMinorVersion;
+                  requiredServiceInstaceInfo->requiredServiceInstanceId=it3->second->requiredServiceInstanceId;
+                  requiredServiceInstaceInfo->protocol=it3->second->protocol;
+                  requiredServiceInstaceInfo->port=it3->second->port;
+                  requiredServiceInstaceInfo->shortName=it3->second->shortName;
+                  requiredServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
+                  interfaceInformation->requiredServiceInstaceInfo->push_back(requiredServiceInstaceInfo);
+                  //interfaceInformation->serviceInstaceType=RequiredServiceInstace_Type;
+                  this->requiredServiceInstaceInfoMap->insert(std::make_pair(instanceShortName,requiredServiceInstaceInfo));
 
-      auto it4 = this->interfaceDelpoymentToProvidedServiceInstanceMap->find(key2);
-      if (it4 != this->interfaceDelpoymentToProvidedServiceInstanceMap->end())
-      {
-          interfaceInformation->providedServiceInstace=it4->second;
-          interfaceInformation->serviceInstaceType=ProvidedServiceInstace_Type;
-          instanceShortName=it4->second->shortName;
+              }
+          }
+          if(providedServiceInstaceMap!=nullptr)
+          {
+              auto it4=providedServiceInstaceMap->find(serviceInstanceNames->at(i));
+              if(it4!=providedServiceInstaceMap->end())
+              {
+                  instanceShortName=it4->second->shortName;
+                  std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaceInfo=std::make_shared<ProvidedServiceInstaceInfo>();
+                  std::shared_ptr<ServiceDiscocery> sd=this->serviceInstanceNameToSd(instanceShortName);
+                  providedServiceInstaceInfo->sd=sd;
+                  providedServiceInstaceInfo->shortName=it4->second->shortName;
+                  providedServiceInstaceInfo->config=it4->second->config;
+                  //providedServiceInstaceInfo->rerequiredMinorVersion=it4->second
+                  providedServiceInstaceInfo->serviceInstanceId=it4->second->serviceInstanceId;
+                  providedServiceInstaceInfo->protocol=it4->second->protocol;
+                  providedServiceInstaceInfo->port=it4->second->port;
+                  providedServiceInstaceInfo->shortName=it4->second->shortName;
+                  providedServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
+                  interfaceInformation->providedServiceInstaceInfo->push_back(providedServiceInstaceInfo);
+                  this->providedServiceInstaceInfoMap->insert(std::make_pair(instanceShortName,providedServiceInstaceInfo));
+              }
+
+          }
+
       }
-      //Endpoint
-      Endpoint *endpont=serviceInstanceNameToMachine(instanceShortName);
-      interfaceInformation->endpoint=endpont;
 
       //transformationPropSet
       for(auto it=this->getTransformationPropSet()->begin();it!=this->getTransformationPropSet()->end();it++)
       {
           interfaceInformation->transformationPropSet=it->second;
       }
+
       interfaceInformationMap->insert(std::make_pair(interfaceInformation->shortName,interfaceInformation));
+     // this->requiredServiceInstaceInfoMap->insert(std::make_pair(interfaceInformation->requiredServiceInstaceInfo,interfaceInformation->requiredServiceInstaceInfo));
+    //  this->providedServiceInstaceInfoMap->insert(std::make_pair(interfaceInformation->shortName,interfaceInformation->providedServiceInstaceInfo));
+
+
    }
      return 0;
 }
 
-Endpoint* LibArxml::serviceInstanceNameToMachine(std::string serviceInstanceName)
+std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string serviceInstanceName)
 {
-    std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* mapping =this->getmapping();
-    for(auto it=mapping->begin();it!=mapping->end();it++)
+    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
+    std::cout<<"mapping: "<<mapping->size()<<std::endl;
+    int n=0;
+    std::shared_ptr<Endpoint> endpoint=nullptr;
+    for(auto it=mapping->begin();it!=mapping->end();++it)
     {
+
         if(it->second->requiredServiceInstace!=nullptr && it->second->requiredServiceInstace->shortName==serviceInstanceName)
         {
-            return it->second->ethernetCommunicationConnector->endpoint;
-        }else
-            if(it->second->providedServiceInstace!= nullptr && it->second->providedServiceInstace->shortName==serviceInstanceName)
+
+            endpoint= it->second->ethernetCommunicationConnector->endpoint;
+        }
+       // std::cout<<"endpoint3: "<<it->second->providedServiceInstace->shortName<<std::endl;
+        if(it->second->providedServiceInstace!= nullptr && it->second->providedServiceInstace->shortName==serviceInstanceName)
         {
-            return it->second->ethernetCommunicationConnector->endpoint;
+
+            endpoint= it->second->ethernetCommunicationConnector->endpoint;
         }
     }
+    return endpoint;
 }
+ std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string serviceInstanceName)
+ {
+     // std::shared_ptr<ServiceDiscocery> serviceDiscocery;
+     std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
+     //std::cout<<"mapping: "<<mapping->size()<<std::endl;
+     int n=0;
+     std::shared_ptr<ServiceDiscocery> sd=nullptr;
+     for(auto it=mapping->begin();it!=mapping->end();++it)
+     {
 
-std::unordered_map<std::string,InterfaceInformation*> *LibArxml:: getInterfaceInformation()
+         if(it->second->requiredServiceInstace!=nullptr && it->second->requiredServiceInstace->shortName==serviceInstanceName)
+         {
+
+             sd= it->second->serviceDiscocery;
+         }
+        // std::cout<<"endpoint3: "<<it->second->providedServiceInstace->shortName<<std::endl;
+         if(it->second->providedServiceInstace!= nullptr && it->second->providedServiceInstace->shortName==serviceInstanceName)
+         {
+             sd= it->second->serviceDiscocery;
+
+         }
+     }
+     return sd;
+ }
+
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> LibArxml:: getInterfaceInformation()
 {
     return this->interfaceInformationMap;
 }
 
-int LibArxml::getAllServiceInterfaceNames(std::vector<std::string >*allServiceInterfaceNames)
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>> LibArxml::getProvidedServiceInstaceInfoMap()
 {
-    std::unordered_map<std::string, ServiceInterface*> * ser=this->getServiceInterfaceMap();
+    return this->providedServiceInstaceInfoMap;
+}
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> LibArxml::getRequiredServiceInstaceInfoMap()
+{
+    return this->requiredServiceInstaceInfoMap;
+}
+
+int LibArxml::getAllServiceInterfaceNames(std::shared_ptr<std::vector<std::string>> allServiceInterfaceNames)
+{
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterface>>> ser=this->getServiceInterfaceMap();
     for(auto it =ser->begin();it!=ser->end();it++)
     {
         allServiceInterfaceNames->push_back(it->second->shortName);
@@ -243,14 +346,145 @@ int LibArxml::getAllServiceInterfaceNames(std::vector<std::string >*allServiceIn
     return 0;
 }
 
-InterfaceInformation* LibArxml::getInterfaceInformationByName(std::string name)
+std::shared_ptr<InterfaceInformation> LibArxml::getInterfaceInformationByName(std::string name)
 {
+    std::shared_ptr<InterfaceInformation> info=nullptr;
     auto it = this->interfaceInformationMap->find(name);
     if (it != this->interfaceInformationMap->end())
     {
-        return it->second;
+        info= it->second;
+    }
+    return info;
+}
+
+int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplementationDataType> cppImplementationDataType )
+{
+
+    cpp->arraySize=cppImplementationDataType->arraySize;
+    cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
+    cpp->stringSize=cppImplementationDataType->stringSize;
+    cpp->shortName=cppImplementationDataType->shortName.c_str();
+    //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
+
+    if(cppImplementationDataType->swDataDefPropsConditional!=nullptr &&cppImplementationDataType->swDataDefPropsConditional->size()>0)
+    {
+       cpp->dataConstrs=cppImplementationDataType->swDataDefPropsConditional->at(0)->dataConstrs;
+       cpp->computhed=cppImplementationDataType->swDataDefPropsConditional->at(0)->compuMethod;
+       if(cpp->dataConstrs!=nullptr)
+       {            
+               std::shared_ptr<DataConstrs>  dataConstrs=cpp->dataConstrs;
+               cpp->currntValue=dataConstrs->lowerLimit;
+       }
     }else
     {
-        return nullptr;
+        cpp->dataConstrs=nullptr;
+        cpp->computhed=nullptr;
     }
+    if(cppImplementationDataType!=nullptr)
+    {
+        std::unordered_map<std::string,FieldCategory> ca;
+        ca.insert(std::make_pair("TYPE_REFERENCE",TYPE_REFERENCE));
+        ca.insert(std::make_pair("VECTOR",VECTOR));
+        ca.insert(std::make_pair("STRUCTURE",STRUCTURE));
+        ca.insert(std::make_pair("VALUE",VALUE));
+        ca.insert(std::make_pair("ARRAY",ARRAY));
+        ca.insert(std::make_pair("NONE",NONE));
+        std::string cate=cppImplementationDataType->category;
+        auto it=ca.find(cate);
+        if(it!=ca.end())
+        {
+            cpp->categry=it->second;
+        }else
+        {
+            cpp->categry=NONE;
+        }
+    }
+    if(cppImplementationDataType->dataType!=nullptr)
+    {
+        std::unordered_map<std::string,Type> ty;
+        ty.insert(std::make_pair("bool",bool_type));
+        ty.insert(std::make_pair("uint8_t",uint8_t_type));
+        ty.insert(std::make_pair("int8_t",int8_t_type));
+        ty.insert(std::make_pair("uint16_t",uint16_t_type));
+        ty.insert(std::make_pair("int16_t",int16_t_type));
+        ty.insert(std::make_pair("uint32_t",uint32_t_type));
+        ty.insert(std::make_pair("uint64_t",uint64_t_type));
+        ty.insert(std::make_pair("int64_t",int64_t_type));
+        ty.insert(std::make_pair("float",float_type));
+        ty.insert(std::make_pair("double",double_type));
+       // ty.insert(std::make_pair("none_type",none_type));
+        std::string type=cppImplementationDataType->dataType->shortName;
+        auto it=ty.find(type);
+        if(it!=ty.end())
+        {
+            cpp->type=it->second;
+        }else
+        {
+            cpp->type=none_type;
+        }
+    }
+
+    if(cppImplementationDataType->cppTemplateArgument!=nullptr )
+    {
+        if(cpp->temArgument ==nullptr)
+        {
+            std::shared_ptr<std::vector<std::shared_ptr<Cpp>>>temArgument =std::make_shared<std::vector<std::shared_ptr<Cpp>>>();
+            cpp->temArgument=temArgument;
+        }
+       for(int i=0;i<cppImplementationDataType->cppTemplateArgument->size();i++)
+       {
+           std::shared_ptr<Cpp> cpp2= std::make_shared<Cpp>();
+           std::shared_ptr<std::vector<std::shared_ptr<Cpp>>>temArgument =std::make_shared<std::vector<std::shared_ptr<Cpp>>>();
+           cpp2->temArgument=temArgument;
+           makeCppStruct(cpp2,cppImplementationDataType->cppTemplateArgument->at(i));
+           cpp->temArgument->push_back(cpp2);
+       }
+    }
+    if(cppImplementationDataType->cppImplementationDataTypeElement!=nullptr )
+    {
+        if(cpp->subElement ==nullptr)
+        {
+            std::shared_ptr<std::vector<std::shared_ptr<SubElement>>>subElement =std::make_shared<std::vector<std::shared_ptr<SubElement>>>();
+            cpp->subElement=subElement;
+        }
+       std::shared_ptr<std::vector<std::shared_ptr<SubElement>>>subElement =std::make_shared<std::vector<std::shared_ptr<SubElement>>>();
+       for(int i=0;i<cppImplementationDataType->cppImplementationDataTypeElement->size();i++)
+       {
+           std::shared_ptr<SubElement> subElement= std::make_shared<SubElement>();
+           std::shared_ptr<Cpp> subcpp = std::make_shared<Cpp>();
+           makeCppStruct(subcpp,cppImplementationDataType->cppImplementationDataTypeElement->at(i)->cppImplementationDataType);
+           subElement->shortName=cppImplementationDataType->cppImplementationDataTypeElement->at(i)->shortName;
+           subElement->subCpp=subcpp;
+           cpp->subElement->push_back(subElement);
+       }
+    }
+
+
+    return 0;
 }
+
+int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
+{
+    //std::shared_ptr<FieldSturct> field = std::make_shared<FieldSturct>();
+    //从map中找到interfaceField
+    //this->serviceInterfaceDeploymentMap();
+
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceField>>> interfaceFieldMap=this->getInterfaceFieldMap();
+
+    auto it=interfaceFieldMap->find(fieldName);
+    if(it!=interfaceFieldMap->end())
+    {
+        std::shared_ptr<InterfaceField> interfaceField=it->second;
+        std::shared_ptr<CppImplementationDataType> cppImplementationDataType=interfaceField->cppImplementationDataType;
+        if(cppImplementationDataType!=nullptr)
+        {
+            makeCppStruct(cpp, cppImplementationDataType);
+        }
+    }else
+    {
+        return 2;
+    }
+  return 0;
+
+}
+

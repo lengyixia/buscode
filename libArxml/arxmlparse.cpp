@@ -5,134 +5,134 @@
 #include <sstream>
 #include <libxml/xpathInternals.h>
 
-void ArxmlParse::setInterfaceFieldMap(std::unordered_map<std::string, InterfaceField*>* interfaceFieldMap)
+void ArxmlParse::setInterfaceFieldMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<InterfaceField>>> interfaceFieldMap)
 {
     this->interfaceFieldMap=interfaceFieldMap;
 }
-std::unordered_map<std::string, InterfaceField*>* ArxmlParse::getInterfaceFieldMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<InterfaceField>>> ArxmlParse::getInterfaceFieldMap()
 {
     return this->interfaceFieldMap;
 }
-void ArxmlParse::setInterfaceMethodArgumentMap (std::unordered_map<std::string, ArgumentDataPrototype*>* interfaceMethodArgumentMap)
+void ArxmlParse::setInterfaceMethodArgumentMap(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ArgumentDataPrototype>>> interfaceMethodArgumentMap)
 {
     this->interfaceMethodArgumentMap=interfaceMethodArgumentMap;
 }
-std::unordered_map<std::string, ArgumentDataPrototype*>* ArxmlParse::getInterfaceMethodArgumentMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ArgumentDataPrototype>>> ArxmlParse::getInterfaceMethodArgumentMap()
 {
     return interfaceMethodArgumentMap;
 }
-std::unordered_map <std::string,DataConstrs*>* ArxmlParse::getDataConstrsMap()
+std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> ArxmlParse::getDataConstrsMap()
 {
     return this->dataConstrsMap=dataConstrsMap;
 }
-void ArxmlParse::setDataConstrsMap(std::unordered_map <std::string, DataConstrs*> *dataConstrsMap)
+void ArxmlParse::setDataConstrsMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> dataConstrsMap)
 {
     this->dataConstrsMap=dataConstrsMap;
 }
-std::unordered_map<std::string, CompuMethod*>* ArxmlParse::getCompuMethodMap()
+ std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>> ArxmlParse::getCompuMethodMap()
 {
     return this->compuMethodMap;
 }
 //void setCompuMethodMap(std::unordered_map<std::string, CompuMethod> *CompuMethodMap);
-void ArxmlParse::setCompuMethodMap(std::unordered_map<std::string, CompuMethod*> *compuMethodMap)
+void ArxmlParse::setCompuMethodMap( std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>> compuMethodMap)
 {
     this->compuMethodMap=compuMethodMap;
 }
-std::unordered_map<std::string, CppImplementationDataType*>* ArxmlParse::getCppImplementationDataTypeMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> ArxmlParse::getCppImplementationDataTypeMap()
 {
     return this->cppImplementationDataTypeMap;
 }
-void ArxmlParse::setCppImplementationDataTypeMap(std::unordered_map<std::string, CppImplementationDataType*> *cppImplementationDataType)
+void ArxmlParse::setCppImplementationDataTypeMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType)
 {
     this->cppImplementationDataTypeMap=cppImplementationDataType;
 }
-std::unordered_map<std::string, ServiceInterface*> * ArxmlParse::getServiceInterfaceMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterface>>> ArxmlParse::getServiceInterfaceMap()
 {
-    return serviceInterfaceMap;
+    return this->serviceInterfaceMap;
 }
-void ArxmlParse::setServiceInterfaceMap(std::unordered_map<std::string, ServiceInterface*>*serviceInterfaceMap)
+void ArxmlParse::setServiceInterfaceMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>>serviceInterfaceMap)
 {
     this->serviceInterfaceMap=serviceInterfaceMap;
 }
-std::unordered_map<std::string, ServiceInterfaceDeployment*>* ArxmlParse::getServiceInterfaceDeploymentMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>> ArxmlParse::getServiceInterfaceDeploymentMap()
 {
     return this->serviceInterfaceDeploymentMap;
 }
-void ArxmlParse::setServiceInterfaceDeploymentMap(std::unordered_map<std::string, ServiceInterfaceDeployment*> *serviceInterfaceDeploymentMap)
+void ArxmlParse::setServiceInterfaceDeploymentMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>>serviceInterfaceDeploymentMap)
 {
     this->serviceInterfaceDeploymentMap=serviceInterfaceDeploymentMap;
 }
-std::unordered_map<std::string, ClientConfig*>* ArxmlParse::getClientfigMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ClientConfig>>> ArxmlParse::getClientfigMap()
 {
     return this->clientfigMap;
 }
-void ArxmlParse::setClientfigMap(std::unordered_map<std::string, ClientConfig*>*clientfigMap )
+void ArxmlParse::setClientfigMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ClientConfig>>>clientfigMap )
 {
     this->clientfigMap=clientfigMap;
 }
-std::unordered_map<std::string, ServerConfig*>* ArxmlParse::getServerfigMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServerConfig>>> ArxmlParse::getServerfigMap()
 {
     return this->serverfigMap;
 }
-void ArxmlParse::setServerfigMap(std::unordered_map<std::string, ServerConfig*>* serverfigMap)
+void ArxmlParse::setServerfigMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServerConfig>>> serverfigMap)
 {
     this->serverfigMap=serverfigMap;
 }
-std::unordered_map<std::string, MachineDesign*>* ArxmlParse::getMachineMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<MachineDesign>>> ArxmlParse::getMachineMap()
 {
     return this->machineMap;
 }
-void ArxmlParse::setMachineMap(std::unordered_map<std::string, MachineDesign*>* machineMap)
+void ArxmlParse::setMachineMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<MachineDesign>>> machineMap)
 {
     this->machineMap=machineMap;
 }
-std::unordered_map <std::string, Endpoint*>* ArxmlParse::getEndpointMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> ArxmlParse::getEndpointMap()
 {
     return this->endpointMap;
 }
-void ArxmlParse::setEndpointMap(std::unordered_map <std::string, Endpoint*>* endpointMap)
+void ArxmlParse::setEndpointMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpointMap)
 {
     this->endpointMap=endpointMap;
 }
-std::unordered_map <std::string, RequiredServiceInstace *>* ArxmlParse::getRequiredServiceInstaceMap()
+std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace >>> ArxmlParse::getRequiredServiceInstaceMap()
 {
     return this->requiredServiceInstaceMap;
 }
-void ArxmlParse::setRequiredServiceInstaceMap(std::unordered_map <std::string, RequiredServiceInstace *>*requiredServiceInstaceMap)
+void ArxmlParse::setRequiredServiceInstaceMap(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstace>>>requiredServiceInstaceMap)
 {
     this->requiredServiceInstaceMap=requiredServiceInstaceMap;
 }
-std::unordered_map <std::string, ProvidedServiceInstace *>* ArxmlParse::getProvidedServiceInstaceMap()
+std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ProvidedServiceInstace >>> ArxmlParse::getProvidedServiceInstaceMap()
 {
     return this->providedServiceInstaceMap;
 }
-void ArxmlParse::setProvidedServiceInstaceMap(std::unordered_map <std::string, ProvidedServiceInstace *>* providedServiceInstaceMap)
+void ArxmlParse::setProvidedServiceInstaceMap(std::shared_ptr<std::unordered_map <std::string,std::shared_ptr<ProvidedServiceInstace >>> providedServiceInstaceMap)
 {
     this->providedServiceInstaceMap=providedServiceInstaceMap;
 }
-std::unordered_map<std::string, EthernetCommunicationConnector*>* ArxmlParse::getEthernetCommunicationConnectorMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<EthernetCommunicationConnector>>> ArxmlParse::getEthernetCommunicationConnectorMap()
 {
     return ethernetCommunicationConnectorMap;
 }
-void ArxmlParse::setEthernetCommunicationConnectorMap(std::unordered_map <std::string, EthernetCommunicationConnector*>* ethernetCommunicationConnectorMap)
+void ArxmlParse::setEthernetCommunicationConnectorMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<EthernetCommunicationConnector>>> ethernetCommunicationConnectorMap)
 {
     this->ethernetCommunicationConnectorMap=ethernetCommunicationConnectorMap;
 }
-std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* ArxmlParse::getmapping()
+std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> ArxmlParse::getmapping()
 {
-    std::cout<<"6666666666666666666666666666666666"<<std::endl;
+    //std::cout<<"6666666666666666666666666666666666"<<std::endl;
     return this->mapping;
 }
 //std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* mapping ;
-void ArxmlParse::setMapping(std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* mapping)
+void ArxmlParse::setMapping(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping)
 {
     this->mapping=mapping;
 }
-std::unordered_map <std::string, TransformationPropSet*>*ArxmlParse::getTransformationPropSet()
+std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>>ArxmlParse::getTransformationPropSet()
 {
     return this->transformationPropSet;
 }
-void ArxmlParse::setTransformationPropSet (std::unordered_map <std::string, TransformationPropSet*>*)
+void ArxmlParse::setTransformationPropSet (std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>>)
 {
     this->transformationPropSet=transformationPropSet;
 }
@@ -141,6 +141,8 @@ ArxmlParse::ArxmlParse(const char* filePath )
 {
     //创建DOC
     //const char* filePath = "C:/Users/wangjian/Desktop/arxml/12.arxml";
+    std::cout<<"filePath: "<<filePath<<std::endl;
+
     xmlDoc* doc = xmlReadFile(filePath, nullptr, 0);
     if (doc == nullptr) {
         std::cerr << "Failed to parse XML file." << std::endl;
@@ -169,23 +171,23 @@ ArxmlParse::ArxmlParse(const char* filePath )
         //  return 1;
     }
 
-    this->interfaceFieldMap=new std::unordered_map<std::string, InterfaceField*>();
-    this->interfaceMethodArgumentMap=new  std::unordered_map<std::string, ArgumentDataPrototype*>();
-    this->dataConstrsMap=new std::unordered_map <std::string, DataConstrs*>();
-    this->compuMethodMap=new std::unordered_map<std::string, CompuMethod*>();
-    this->cppImplementationDataTypeMap=new std::unordered_map<std::string, CppImplementationDataType*>();
-    this->serviceInterfaceMap=new std::unordered_map<std::string, ServiceInterface*>();
-    this-> serviceInterfaceDeploymentMap=new  std::unordered_map<std::string, ServiceInterfaceDeployment*>();
-    this->clientfigMap=new std::unordered_map<std::string, ClientConfig*>();
-    this->serverfigMap=new std::unordered_map<std::string, ServerConfig*>();
-    this->machineMap=new std::unordered_map<std::string, MachineDesign*>();
-    this->endpointMap=new std::unordered_map <std::string, Endpoint*>();
-    this-> requiredServiceInstaceMap=new std::unordered_map <std::string, RequiredServiceInstace *>();
-    this-> providedServiceInstaceMap=new std::unordered_map <std::string, ProvidedServiceInstace *>();
-    this->ethernetCommunicationConnectorMap=new std::unordered_map <std::string, EthernetCommunicationConnector*>();
-    this->mapping=new std::unordered_map <std::string, ServiceInstanceToMachineMappings*>();
-    this->transformationPropSet=new std::unordered_map <std::string, TransformationPropSet*>();
-    this->notifierMap=new std::unordered_map <std::string, Notifier*>();
+    this->interfaceFieldMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<InterfaceField>>>();
+    this->interfaceMethodArgumentMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<ArgumentDataPrototype>>>();
+    this->dataConstrsMap=std::make_shared<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>>();
+    this->compuMethodMap= std::make_shared<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>>();
+    this->cppImplementationDataTypeMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>>();
+    this->serviceInterfaceMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>>();
+    this->serviceInterfaceDeploymentMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>>();
+    this->clientfigMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<ClientConfig>>>();
+    this->serverfigMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<ServerConfig>>>();
+    this->machineMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<MachineDesign>>>();
+    this->endpointMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<Endpoint>>>();
+    this->requiredServiceInstaceMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstace>>>();
+    this->providedServiceInstaceMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstace>>>();
+    this->ethernetCommunicationConnectorMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<EthernetCommunicationConnector>>>();
+    this->mapping=std::make_shared<std::unordered_map<std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>>();
+    this->transformationPropSet=std::make_shared<std::unordered_map<std::string, std::shared_ptr<TransformationPropSet>>>();
+    this->notifierMap=std::make_shared<std::unordered_map <std::string, std::shared_ptr<Notifier>>>();
 
 }
 
@@ -197,98 +199,99 @@ ArxmlParse::~ArxmlParse()
       // 清理 libxml2
       xmlCleanupParser();
 
-    for(auto it=this->interfaceFieldMap->begin();it!=this->interfaceFieldMap->end();++it)
-    {
-        delete it->second;
-    }
-    this->interfaceFieldMap->clear();
+//    for(auto it=this->interfaceFieldMap->begin();it!=this->interfaceFieldMap->end();++it)
+//    {
+//        delete it->second;
+//    }
+//    this->interfaceFieldMap->clear();
 
-    for(auto it=this->interfaceMethodArgumentMap->begin();it!=this->interfaceMethodArgumentMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->interfaceMethodArgumentMap->clear();
+//    for(auto it=this->interfaceMethodArgumentMap->begin();it!=this->interfaceMethodArgumentMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->interfaceMethodArgumentMap->clear();
 
-    for(auto it=this->dataConstrsMap->begin();it!=this->dataConstrsMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->dataConstrsMap->clear();
+//    for(auto it=this->dataConstrsMap->begin();it!=this->dataConstrsMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->dataConstrsMap->clear();
 
-    for(auto it=this->compuMethodMap->begin();it!=this->compuMethodMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->compuMethodMap->clear();
+//    for(auto it=this->compuMethodMap->begin();it!=this->compuMethodMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->compuMethodMap->clear();
 
-    for(auto it=this->cppImplementationDataTypeMap->begin();it!=this->cppImplementationDataTypeMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->cppImplementationDataTypeMap->clear();
+//    for(auto it=this->cppImplementationDataTypeMap->begin();it!=this->cppImplementationDataTypeMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->cppImplementationDataTypeMap->clear();
 
-    for(auto it=this->serviceInterfaceMap->begin();it!=this->serviceInterfaceMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->serviceInterfaceMap->clear();
+//    for(auto it=this->serviceInterfaceMap->begin();it!=this->serviceInterfaceMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->serviceInterfaceMap->clear();
 
-    for(auto it=this->serviceInterfaceDeploymentMap->begin();it!=this->serviceInterfaceDeploymentMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->serviceInterfaceDeploymentMap->clear();
+//    for(auto it=this->serviceInterfaceDeploymentMap->begin();it!=this->serviceInterfaceDeploymentMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->serviceInterfaceDeploymentMap->clear();
 
-    for(auto it=this->clientfigMap->begin();it!=this->clientfigMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->clientfigMap->clear();
+//    for(auto it=this->clientfigMap->begin();it!=this->clientfigMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->clientfigMap->clear();
 
-    for(auto it=this->serverfigMap->begin();it!=this->serverfigMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->serverfigMap->clear();
+//    for(auto it=this->serverfigMap->begin();it!=this->serverfigMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->serverfigMap->clear();
 
-    for(auto it=this->machineMap->begin();it!=this->machineMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->machineMap->clear();
-    for(auto it=this->endpointMap->begin();it!=this->endpointMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->endpointMap->clear();
+//    for(auto it=this->machineMap->begin();it!=this->machineMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->machineMap->clear();
+//    for(auto it=this->endpointMap->begin();it!=this->endpointMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->endpointMap->clear();
 
-    for(auto it=this->requiredServiceInstaceMap->begin();it!=this->requiredServiceInstaceMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->requiredServiceInstaceMap->clear();
+//    for(auto it=this->requiredServiceInstaceMap->begin();it!=this->requiredServiceInstaceMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->requiredServiceInstaceMap->clear();
 
-    for(auto it=this->providedServiceInstaceMap->begin();it!=this->providedServiceInstaceMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->providedServiceInstaceMap->clear();
-    for(auto it=this->ethernetCommunicationConnectorMap->begin();it!=this->ethernetCommunicationConnectorMap->end();it++)
-    {
-        delete it->second;
-    }
-    this->ethernetCommunicationConnectorMap->clear();
+//    for(auto it=this->providedServiceInstaceMap->begin();it!=this->providedServiceInstaceMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->providedServiceInstaceMap->clear();
+//    for(auto it=this->ethernetCommunicationConnectorMap->begin();it!=this->ethernetCommunicationConnectorMap->end();it++)
+//    {
+//        delete it->second;
+//    }
+//    this->ethernetCommunicationConnectorMap->clear();
 
 }
 //init函数解析所有标签
 int ArxmlParse::init()
 {
+
     this->parseCompuMethod(this->compuMethodMap);
+
     this->parseDataConstrs(this->dataConstrsMap);
     this->parseCppImplementationDataTypes(this->cppImplementationDataTypeMap);
 
     this->parseServiceInterface(this->serviceInterfaceMap);
-
     this->parseServiceInterfaceDeployment(this->serviceInterfaceDeploymentMap);
 
     this->parseClientConfig(this->clientfigMap);
@@ -300,6 +303,7 @@ int ArxmlParse::init()
     this->parseMachineDesign(this->machineMap);
     this->parseServiceInstanceToMachineMappings(this->mapping);
     this->parseTransformationPropSet(this->transformationPropSet);
+
     return 0;
 }
 //字符串分割函数
@@ -317,7 +321,7 @@ std::vector<std::string> ArxmlParse::splitString(std::string str, std::string de
     return tokens;
 }
 
-int ArxmlParse::computhedTextTable(xmlNode* xnode, TextTable *textTable)
+int ArxmlParse::computhedTextTable(xmlNode* xnode, std::shared_ptr<TextTable> textTable)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -419,7 +423,7 @@ int ArxmlParse::computhedTextTable(xmlNode* xnode, TextTable *textTable)
     return 0;
 }
 
-int ArxmlParse::parseClientConfig(std::unordered_map < std::string, ClientConfig*> *clientConfig)
+int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::string, std::shared_ptr<ClientConfig>>>clientConfig)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -577,7 +581,7 @@ int ArxmlParse::parseClientConfig(std::unordered_map < std::string, ClientConfig
     return 0;
 }
 
-int ArxmlParse::parseServerConfig(std::unordered_map < std::string, ServerConfig*>* serverConfig)
+int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::string, std::shared_ptr<ServerConfig>>> serverConfig)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -793,7 +797,7 @@ int ArxmlParse::parseServerConfig(std::unordered_map < std::string, ServerConfig
     return 0;
 }
 
-int ArxmlParse::parseDataConstrs(std::unordered_map<std::string, DataConstrs*>* dataConstrs)
+int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> dataConstrs)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -893,7 +897,7 @@ int ArxmlParse::parseDataConstrs(std::unordered_map<std::string, DataConstrs*>* 
     xmlXPathFreeObject(xpathObj);
 }
 
-int ArxmlParse::parseCompuMethod(std::unordered_map<std::string, CompuMethod*>* compuMethodMap)
+int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>>compuMethodMap)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -969,7 +973,7 @@ int ArxmlParse::parseCompuMethod(std::unordered_map<std::string, CompuMethod*>* 
                                 if (s == "TEXTTABLE")
                                 {
                                     compu->category = TextTable_Type;
-                                    TextTable* textTable = new TextTable();
+                                    std::shared_ptr<TextTable> textTable = std::make_shared<TextTable>();
                                     compu->table = textTable;
                                     computhedTextTable(node3, textTable);
                                 }
@@ -993,7 +997,7 @@ int ArxmlParse::parseCompuMethod(std::unordered_map<std::string, CompuMethod*>* 
     xmlXPathFreeObject(xpathObj);
 }
 
-int ArxmlParse::parseNetworkEndpoint(std::unordered_map<std::string, Endpoint*>* endpoint)
+int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1129,7 +1133,7 @@ int ArxmlParse::parseNetworkEndpoint(std::unordered_map<std::string, Endpoint*>*
     return 0;
 }
 
-int ArxmlParse::fieldInterface(xmlNode* xnode, std::vector<InterfaceField*>* interfaceField)
+int ArxmlParse::fieldInterface(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>> interfaceField)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1148,7 +1152,7 @@ int ArxmlParse::fieldInterface(xmlNode* xnode, std::vector<InterfaceField*>* int
             node = nodes->nodeTab[i];
             if (node->type == XML_ELEMENT_NODE)
             {
-                InterfaceField *field = new InterfaceField();
+                std::shared_ptr<InterfaceField> field = std::make_shared<InterfaceField>();
                 this->xpathCtx->node = node;
                 //SHORT-NAME
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
@@ -1253,6 +1257,7 @@ int ArxmlParse::fieldInterface(xmlNode* xnode, std::vector<InterfaceField*>* int
                     xmlXPathFreeObject(xpathObj2);
                 }
                 interfaceField->push_back(field);
+                this->interfaceFieldMap->insert(std::make_pair(field->shortName,field));
              //   this->interfaceFieldMap->insert(std::make_pair(field->shortName, field));
             }
         }
@@ -1261,7 +1266,7 @@ int ArxmlParse::fieldInterface(xmlNode* xnode, std::vector<InterfaceField*>* int
     return 0;
 }
 
-int ArxmlParse::methodInterfaceArgument(xmlNode* xnode, std::vector< ArgumentDataPrototype*>* argumentDataPrototype)
+int ArxmlParse::methodInterfaceArgument(xmlNode* xnode, std::shared_ptr<std::vector< std::shared_ptr<ArgumentDataPrototype>>> argumentDataPrototype)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1277,7 +1282,7 @@ int ArxmlParse::methodInterfaceArgument(xmlNode* xnode, std::vector< ArgumentDat
         nodes = xpathObj->nodesetval;
         for (int i = 0; i < nodes->nodeNr; i++)
         {
-            ArgumentDataPrototype* argu = new ArgumentDataPrototype();
+            std::shared_ptr<ArgumentDataPrototype> argu = std::make_shared<ArgumentDataPrototype>();
             node = nodes->nodeTab[i];
             this->xpathCtx->node = node;
             //SHORT-NAME
@@ -1339,7 +1344,7 @@ int ArxmlParse::methodInterfaceArgument(xmlNode* xnode, std::vector< ArgumentDat
     return 0;
 }
 
-int ArxmlParse::methodInterface(xmlNode* xnode, std::vector<InterfaceMethod*>* interfaceMethod)
+int ArxmlParse::methodInterface(xmlNode* xnode,std::shared_ptr< std::vector<std::shared_ptr<InterfaceMethod>>> interfaceMethod)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1356,7 +1361,7 @@ int ArxmlParse::methodInterface(xmlNode* xnode, std::vector<InterfaceMethod*>* i
         nodes = xpathObj->nodesetval;
         for (int i = 0; i < nodes->nodeNr; i++)
         {
-            InterfaceMethod* method = new InterfaceMethod();
+            std::shared_ptr<InterfaceMethod> method =std::make_shared<InterfaceMethod>();
             node = nodes->nodeTab[i];
             this->xpathCtx->node = node;
             //SHORT-NAME
@@ -1387,7 +1392,7 @@ int ArxmlParse::methodInterface(xmlNode* xnode, std::vector<InterfaceMethod*>* i
                 xmlXPathFreeObject(xpathObj2);
             }
             //ARGUMENTS
-            std::vector<ArgumentDataPrototype*>* argument = new std::vector<ArgumentDataPrototype*>();
+            std::shared_ptr<std::vector<std::shared_ptr<ArgumentDataPrototype>>> argument = std::make_shared<std::vector<std::shared_ptr<ArgumentDataPrototype>>>();
             methodInterfaceArgument(node, argument);
             method->argumentDataPrototype = argument;
             interfaceMethod->push_back(method);
@@ -1397,7 +1402,7 @@ int ArxmlParse::methodInterface(xmlNode* xnode, std::vector<InterfaceMethod*>* i
     return 0;
 }
 
-int ArxmlParse::parseServiceInterface(std::unordered_map<std::string, ServiceInterface*>* interfaceMap)
+int ArxmlParse:: parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interfaceMap)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1431,9 +1436,14 @@ int ArxmlParse::parseServiceInterface(std::unordered_map<std::string, ServiceInt
 
             for (int i = 0; i < nodes2->nodeNr; i++)
             {
-                std::vector<InterfaceField*>*field = new std::vector<InterfaceField*>();
-                std::vector<InterfaceMethod*>* method = new std::vector<InterfaceMethod*>();
-                ServiceInterface* interface = new ServiceInterface{ "",field,method };
+                //std::shared_ptr<std::vector<InterfaceField>> interfaceField;
+                //std::shared_ptr<std::vector<InterfaceMethod>> interfaceMethod;
+
+                std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>> field = std::make_shared<std::vector<std::shared_ptr<InterfaceField>>>();
+                std::shared_ptr<std::vector<std::shared_ptr<InterfaceMethod>>> method =std::make_shared<std::vector<std::shared_ptr<InterfaceMethod>>>();
+                std::shared_ptr<ServiceInterface> interface = std::make_shared<ServiceInterface>();
+                interface->interfaceField=field;
+                interface->interfaceMethod=method;
                 node2 = nodes2->nodeTab[i];
                 this->xpathCtx->node = node2;
                 xpathObj3 = xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
@@ -1460,7 +1470,7 @@ int ArxmlParse::parseServiceInterface(std::unordered_map<std::string, ServiceInt
     return 0;
 }
 
-int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,CppImplementationDataType* cpp, std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataTypeMap)
+int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,std::shared_ptr<CppImplementationDataType> cpp, std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataTypeMap)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1495,8 +1505,7 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,CppImp
                         xmlChar* content = xmlNodeGetContent(node2);
                         if (content)
                         {
-                            shortName = (const char*)content;
-                            //// std::cout << "shortName222: " << shortName << std::endl;
+                            shortName = (const char*)content;      
                         }
                     }
                     xmlXPathFreeObject(xpathObj2);
@@ -1520,8 +1529,10 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,CppImp
                                 std::string key = skey.back().c_str();
                                 auto it = cppImplementationDataTypeMap->find(key);
                                 if (it != cppImplementationDataTypeMap->end())
-                                {
-                                    CppImplementationDataTypeElement* cpp2 = new CppImplementationDataTypeElement{ shortName,it->second };
+                                {        
+                                    std::shared_ptr<CppImplementationDataTypeElement> cpp2=std::make_shared<CppImplementationDataTypeElement>();
+                                    cpp2->shortName=shortName;
+                                    cpp2->cppImplementationDataType=it->second;
                                     if (cpp != nullptr)
                                     {
                                         cpp->cppImplementationDataTypeElement->push_back(cpp2);
@@ -1539,18 +1550,29 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,CppImp
                                         nodes3 = xpathObj3->nodesetval;
                                         node3 = nodes3->nodeTab[0];
                                         node3 = node3->parent;
-                                        std::vector< SwDataDefPropsConditional*>* sw = new std::vector<SwDataDefPropsConditional*>();
-                                        std::vector<CppImplementationDataTypeElement*>* cp = new std::vector< CppImplementationDataTypeElement*>();
-                                        CppImplementationDataType* type = new CppImplementationDataType();
-                                        std::vector<CppImplementationDataType*> *cppTemplateArgument=new std::vector<CppImplementationDataType*>();
-                                        CppImplementationDataType* cpp2 = new  CppImplementationDataType{ "","",sw,cp,type,cppTemplateArgument};
+                                        //std::vector< SwDataDefPropsConditional*>* sw = new std::vector<SwDataDefPropsConditional*>();
+                                        //std::vector<CppImplementationDataTypeElement*>* cp = new std::vector< CppImplementationDataTypeElement*>();
+                                        //CppImplementationDataType* type = new CppImplementationDataType();
+                                        //std::vector<CppImplementationDataType*> *cppTemplateArgument=new std::vector<CppImplementationDataType*>();
+
+                                        std::shared_ptr<std::vector<std::shared_ptr< SwDataDefPropsConditional>>> sw=std::make_shared<std::vector<std::shared_ptr< SwDataDefPropsConditional>>>();
+                                        std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>> cp=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>>();
+                                        std::shared_ptr< CppImplementationDataType> type=std::make_shared<CppImplementationDataType>();
+                                        std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataType>>> cppTemplateArgument=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataType>>>();
+
+                                        std::shared_ptr<CppImplementationDataType> cpp2 = std::make_shared<CppImplementationDataType>();
+                                        cpp2->swDataDefPropsConditional=sw;
+                                        cpp2->cppImplementationDataTypeElement=cp;
+                                        cpp2->dataType=type;
+                                        cpp2->cppTemplateArgument=cppTemplateArgument;
                                         stdCppImplementationDataTypeElementType(node3, cpp2, cppImplementationDataTypeMap);
-                                        CppImplementationDataTypeElement* cpp3 = new CppImplementationDataTypeElement{ shortName,cpp2 };
+                                        std::shared_ptr<CppImplementationDataTypeElement> cpp3 =std::make_shared<CppImplementationDataTypeElement>();
+                                        cpp3->shortName=shortName;
+                                        cpp3->cppImplementationDataType=cpp2;
                                         if (cpp != nullptr)
                                         {
                                            cpp->cppImplementationDataTypeElement->push_back(cpp3);
                                         }
-
                                     }
                                 }
                             }
@@ -1565,7 +1587,7 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,CppImp
     return 0;
 }
 
-int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,CppImplementationDataType* cpp, std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataTypeMap)
+int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,std::shared_ptr<CppImplementationDataType> cpp, std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataTypeMap)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1580,7 +1602,6 @@ int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,CppImplement
     this->xpathCtx->node = xnode;
     //SHORT-NAME
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:CPP-TEMPLATE-ARGUMENT", this->xpathCtx);
-   // std::cout<<"CPP-TEMPLATE-ARGUMENT-sum: "<<xpathObj->nodesetval->nodeNr<<std::endl;
     if (xpathObj != nullptr || xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
@@ -1603,7 +1624,6 @@ int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,CppImplement
                             xmlChar* content = xmlNodeGetContent(node2);
                             if (content)
                             {
-
                                 std::string ss = std::string((const char*)content);
                                 std::vector<std::string> skey = this->splitString(ss, "/");
                                 std::string key = skey.back().c_str();
@@ -1613,7 +1633,7 @@ int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,CppImplement
                                      //如果该节点已经解析
                                     //std::vector<CppImplementationDataType*> *cppTemplateArgument;
                                     //CppImplementationDataTypeElement* cpp2 = new CppImplementationDataTypeElement{ shortName,it->second };
-                                    CppImplementationDataType * cppImplementationDataType=it->second;
+                                    std::shared_ptr<CppImplementationDataType> cppImplementationDataType=it->second;
                                     if (cpp != nullptr)
                                     {
                                         cpp->cppTemplateArgument->push_back(cppImplementationDataType);
@@ -1632,11 +1652,16 @@ int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,CppImplement
                                         nodes3 = xpathObj3->nodesetval;
                                         node3 = nodes3->nodeTab[0];
                                         node3 = node3->parent;
-                                        std::vector< SwDataDefPropsConditional*>* sw = new std::vector<SwDataDefPropsConditional*>();
-                                        std::vector<CppImplementationDataTypeElement*>* cp = new std::vector< CppImplementationDataTypeElement*>();
-                                        CppImplementationDataType* type = new CppImplementationDataType();
-                                        std::vector<CppImplementationDataType*> *cppTemplateArgument=new std::vector<CppImplementationDataType*>();
-                                        CppImplementationDataType* cpp2 = new  CppImplementationDataType{ "","",sw,cp,type,cppTemplateArgument};
+                                        std::shared_ptr<std::vector<std::shared_ptr< SwDataDefPropsConditional>>> sw=std::make_shared<std::vector<std::shared_ptr< SwDataDefPropsConditional>>>();
+                                        std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>> cp=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>>();
+                                        std::shared_ptr< CppImplementationDataType> type=std::make_shared<CppImplementationDataType>();
+                                        std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataType>>> cppTemplateArgument=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataType>>>();
+
+                                        std::shared_ptr<CppImplementationDataType> cpp2 = std::make_shared<CppImplementationDataType>();
+                                        cpp2->swDataDefPropsConditional=sw;
+                                        cpp2->cppImplementationDataTypeElement=cp;
+                                        cpp2->dataType=type;
+                                        cpp2->cppTemplateArgument=cppTemplateArgument;
                                         //递归解析该节点
                                         stdCppImplementationDataTypeElementType(node3, cpp2, cppImplementationDataTypeMap);
                                         if (cpp != nullptr)
@@ -1658,7 +1683,7 @@ int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,CppImplement
     return 0;
 }
 
-int ArxmlParse::stdCppImplementationDataType(xmlNode *xnode,CppImplementationDataType* cpp, std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataTypeMap)
+int ArxmlParse::stdCppImplementationDataType(xmlNode *xnode,std::shared_ptr<CppImplementationDataType> cpp, std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataTypeMap)
 {
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
@@ -1668,7 +1693,7 @@ int ArxmlParse::stdCppImplementationDataType(xmlNode *xnode,CppImplementationDat
     xmlNode* node3;
     std::string shortName;
     this->xpathCtx->node = xnode;
-    xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:TYPE-REFERENCE-REF", this->xpathCtx);
+    xpathObj2 = xmlXPathEvalExpression((const xmlChar*)"./ns:TYPE-REFERENCE-REF", this->xpathCtx);
     if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
     {
         nodes2 = xpathObj2->nodesetval;
@@ -1681,7 +1706,6 @@ int ArxmlParse::stdCppImplementationDataType(xmlNode *xnode,CppImplementationDat
                 xmlChar* content = xmlNodeGetContent(node2);
                 if (content)
                 {
-
                     std::string ss = std::string((const char*)content);
                     std::vector<std::string> skey = this->splitString(ss, "/");
                     std::string key = skey.back().c_str();
@@ -1689,7 +1713,7 @@ int ArxmlParse::stdCppImplementationDataType(xmlNode *xnode,CppImplementationDat
                     if (it != cppImplementationDataTypeMap->end())
                     {
                          //如果该节点已经解析
-                        CppImplementationDataType * cppImplementationDataType=it->second;
+                        std::shared_ptr<CppImplementationDataType> cppImplementationDataType=it->second;
                         cpp->dataType=cppImplementationDataType;
                     }
                     else
@@ -1705,11 +1729,17 @@ int ArxmlParse::stdCppImplementationDataType(xmlNode *xnode,CppImplementationDat
                             nodes3 = xpathObj3->nodesetval;
                             node3 = nodes3->nodeTab[0];
                             node3 = node3->parent;
-                            std::vector< SwDataDefPropsConditional*>* sw = new std::vector<SwDataDefPropsConditional*>();
-                            std::vector<CppImplementationDataTypeElement*>* cp = new std::vector< CppImplementationDataTypeElement*>();
-                            CppImplementationDataType* type = new CppImplementationDataType();
-                            std::vector<CppImplementationDataType*> *cppTemplateArgument=new std::vector<CppImplementationDataType*>();
-                            CppImplementationDataType* cpp2 = new  CppImplementationDataType{ "","",sw,cp,type,cppTemplateArgument};
+                            std::shared_ptr<std::vector<std::shared_ptr< SwDataDefPropsConditional>>> sw=std::make_shared<std::vector<std::shared_ptr< SwDataDefPropsConditional>>>();
+                            std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>> cp=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>>();
+                            std::shared_ptr< CppImplementationDataType> type=std::make_shared<CppImplementationDataType>();
+                            std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataType>>> cppTemplateArgument=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataType>>>();
+
+                            std::shared_ptr<CppImplementationDataType> cpp2 = std::make_shared<CppImplementationDataType>();
+                            cpp2->swDataDefPropsConditional=sw;
+                            cpp2->cppImplementationDataTypeElement=cp;
+                            //cpp2->CppImplementationDataType=type;
+                            cpp2->dataType=type;
+                            cpp2->cppTemplateArgument=cppTemplateArgument;
                             //递归解析该节点
                             stdCppImplementationDataTypeElementType(node3, cpp2, cppImplementationDataTypeMap);
                             cpp->dataType=cpp2;
@@ -1724,23 +1754,36 @@ int ArxmlParse::stdCppImplementationDataType(xmlNode *xnode,CppImplementationDat
         cpp->dataType=nullptr;
      }
      xmlXPathFreeObject(xpathObj2);
-    return 0;
+     return 0;
 }
 
-int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, CppImplementationDataType* cpp,  std::unordered_map<std::string, CppImplementationDataType*>* cppImplementationDataType)
+int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, std::shared_ptr<CppImplementationDataType> cpp,  std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType)
 {
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
+    xmlXPathObject* xpathObj3;
+    xmlNodeSet* nodes3;
+    xmlNode* node3;
     std::string shortName;
     std::string category;
-    std::vector< SwDataDefPropsConditional*>* sw = new std::vector<SwDataDefPropsConditional*>();
-    std::vector<CppImplementationDataTypeElement*>* cp = new std::vector< CppImplementationDataTypeElement*>();
-    CppImplementationDataType* type = new CppImplementationDataType();
-    std::vector<CppImplementationDataType*>* cppTemplateArgument=new std::vector<CppImplementationDataType*>();
+//    std::vector< SwDataDefPropsConditional*>* sw = new std::vector<SwDataDefPropsConditional*>();
+//    std::vector<CppImplementationDataTypeElement*>* cp = new std::vector< CppImplementationDataTypeElement*>();
+//    CppImplementationDataType* type = new CppImplementationDataType();
+//    std::vector<CppImplementationDataType*>* cppTemplateArgument=new std::vector<CppImplementationDataType*>();
+
+    std::shared_ptr<std::vector<std::shared_ptr< SwDataDefPropsConditional>>> sw=std::make_shared<std::vector<std::shared_ptr< SwDataDefPropsConditional>>>();
+    std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>> cp=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>>();
+    std::shared_ptr< CppImplementationDataType> type=std::make_shared<CppImplementationDataType>();
+    std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataType>>> cppTemplateArgument=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataType>>>();
+
     if (cpp == nullptr)
     {
-        cpp = new CppImplementationDataType{ "","",sw ,cp,type,cppTemplateArgument };
+        cpp = make_shared<CppImplementationDataType>();
+        cpp->swDataDefPropsConditional=sw;
+        cpp->cppImplementationDataTypeElement=cp;
+        cpp->dataType=type;
+        cpp->cppTemplateArgument=cppTemplateArgument;
     }
     this->xpathCtx->node = node;
     //SHORT-NAME
@@ -1759,13 +1802,13 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, CppImplem
                auto it = cppImplementationDataType->find(shortName);
                if (it != cppImplementationDataType->end())
                {
-                   delete cpp;
                    return 0;
                }
             }
         }
         xmlXPathFreeObject(xpathObj2);
     }
+
 
     //CATEGORY
     xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:CATEGORY", this->xpathCtx);
@@ -1778,13 +1821,100 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, CppImplem
             xmlChar* content = xmlNodeGetContent(node2);
             if (content)
             {
+
                 category = (const char*)content;
+                std::cout<<"category"<<category<<std::endl;
                 cpp->category = category;
+                if(category=="VECTOR")
+                 {
+                    xmlNode* node22=node2;
+                    this->xpathCtx->node=node22->next->next;
+                    xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:SD", this->xpathCtx);
+                    std::cout<<"size: "<<xpathObj3->nodesetval->nodeNr<<std::endl;
+                    if (xpathObj3 != nullptr && xpathObj3->nodesetval != nullptr && xpathObj3->nodesetval->nodeNr!=0)
+                    {
+                        nodes3 = xpathObj3->nodesetval;
+                        for (int i = 0; i < nodes3->nodeNr; i++)
+                        {
+                            node3 = nodes3->nodeTab[i];
+                            if(node3->type==XML_ELEMENT_NODE)
+                            {
+                                //获取标签属性
+                                xmlAttr* attr;
+                                xmlChar* attrName;
+                                attr = node3->properties;
+                                attrName = xmlGetProp(node3, attr->name);
+                                xmlChar* content = xmlNodeGetContent(node3);
+                                if (content)
+                                {
+                                  std::string n=(const char*)attrName;
+                                  if (n == "MaxSize")
+                                  {
+                                     cpp->vectorMaxSize=std::stoi((const char *)content);
+                                  }
+                                }
+
+                            }
+                        }
+                    }
+                }
+                else if(category=="ARRAY")
+                {
+                    xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:ARRAY-SIZE", this->xpathCtx);
+                    if (xpathObj3 != nullptr && xpathObj3->nodesetval != nullptr && xpathObj3->nodesetval->nodeNr!=0)
+                    {
+                        nodes3 = xpathObj3->nodesetval;
+                        node3 = nodes3->nodeTab[0];
+                        if (node3->type == XML_ELEMENT_NODE)
+                        {
+                            xmlChar* content = xmlNodeGetContent(node3);
+                            if (content)
+                            {
+                                cpp->arraySize=std::stoi((const char *)content);
+                            }
+                        }
+                    }
+                }
+                else if(category=="STRING")
+                {
+                    xmlNode* node22=node2;
+                    this->xpathCtx->node=node22->next->next;
+                    xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:SD", this->xpathCtx);
+                    std::cout<<"size: "<<xpathObj3->nodesetval->nodeNr<<std::endl;
+                    if (xpathObj3 != nullptr && xpathObj3->nodesetval != nullptr && xpathObj3->nodesetval->nodeNr!=0)
+                    {
+                        nodes3 = xpathObj3->nodesetval;
+                        for (int i = 0; i < nodes3->nodeNr; i++)
+                        {
+                            node3 = nodes3->nodeTab[i];
+                            if(node3->type==XML_ELEMENT_NODE)
+                            {
+                                //获取标签属性
+                                xmlAttr* attr;
+                                xmlChar* attrName;
+                                attr = node3->properties;
+                                attrName = xmlGetProp(node3, attr->name);
+                                xmlChar* content = xmlNodeGetContent(node3);
+                                if (content)
+                                {
+                                  std::string n=(const char*)attrName;
+                                  if (n == "MaxSize")
+                                  {
+                                      cpp->stringSize=std::stoi((const char *)content);
+
+                                  }
+                                }
+
+                            }
+                        }
+                    }
+                }
             }
         }
         xmlXPathFreeObject(xpathObj2);
     }
     //SW-DATA-DEF-PROPS-CONDITIONAL
+    this->xpathCtx->node = node;
     xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:SW-DATA-DEF-PROPS-CONDITIONAL", this->xpathCtx);
     if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
     {
@@ -1808,18 +1938,19 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, CppImplem
     cppImplementationCppTemplateArgument(node,cpp,cppImplementationDataType);
     stdCppImplementationDataType(node,cpp,cppImplementationDataType);
     cppImplementationDataType->insert(std::make_pair(shortName, cpp));
-
     return 0;
 }
 
-int ArxmlParse::cppImplementationDataTypeElementTypeReference(CppImplementationDataType* cpp)
+int ArxmlParse::cppImplementationDataTypeElementTypeReference(std::shared_ptr<CppImplementationDataType> cpp)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    DataConstrs* constrs = nullptr;
-    CompuMethod* computhed = nullptr;
-    SwDataDefPropsConditional* sw = new SwDataDefPropsConditional();
+    //DataConstrs* constrs = nullptr;
+    std::shared_ptr<DataConstrs> constrs=std::make_shared<DataConstrs>();
+    //CompuMethod* computhed = nullptr;
+    std::shared_ptr<CompuMethod> computhed=std::make_shared<CompuMethod>();
+    std::shared_ptr<SwDataDefPropsConditional> sw =std::make_shared<SwDataDefPropsConditional>();
 
     //DataConstrs
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:DATA-CONSTR-REF", this->xpathCtx);
@@ -1837,8 +1968,6 @@ int ArxmlParse::cppImplementationDataTypeElementTypeReference(CppImplementationD
                 const char* key = skey.back().c_str();
                 try {
                     constrs = this->dataConstrsMap->at(key);
-                   // // std::cout << "constrslowerLimit: " << constrs->lowerLimit << std::endl;
-                  //  // std::cout << "constrslowerLimit: " << constrs->upperLimit << std::endl;
                 }
                 catch (const std::out_of_range& e) {
                     std::cerr << "Error: " << e.what() << std::endl;
@@ -1859,17 +1988,15 @@ int ArxmlParse::cppImplementationDataTypeElementTypeReference(CppImplementationD
             xmlChar* content = xmlNodeGetContent(node);
             if (content)
             {
-                //// std::cout << "dataConstrs: " << content << std::endl;
                 std::string ss = std::string((const char*)content);
                 std::vector<std::string> skey = this->splitString(ss, "/");
                 std::string key = skey.back();
-                // std::cout << "comPuthedKey: " << key << std::endl;
                 // 使用 at() 方法访问元素
                 try {
                     computhed = this->compuMethodMap->at(key);
                 }
                 catch (const std::out_of_range& e) {
-                    std::cerr << "Error1111: " << e.what() << std::endl;
+                    std::cerr << "Error: " << e.what() << std::endl;
                 }
             }
         }
@@ -1881,7 +2008,7 @@ int ArxmlParse::cppImplementationDataTypeElementTypeReference(CppImplementationD
     return 0;
 }
 
-int ArxmlParse::parseCppImplementationDataTypes(std::unordered_map<std::string, CppImplementationDataType*>* CppImplementationDataTypeMap)
+int ArxmlParse::parseCppImplementationDataTypes(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> CppImplementationDataTypeMap)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1926,7 +2053,7 @@ int ArxmlParse::parseCppImplementationDataTypes(std::unordered_map<std::string, 
     return 0;
 }
 
-int ArxmlParse::fieldDeployment(xmlNode* xnode, std::vector<FieldDeployment*>* feilsDeployment)
+int ArxmlParse::fieldDeployment(xmlNode* xnode,std::shared_ptr<std::vector<std::shared_ptr<FieldDeployment>>> feilsDeployment)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1941,16 +2068,16 @@ int ArxmlParse::fieldDeployment(xmlNode* xnode, std::vector<FieldDeployment*>* f
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
     if (xpathObj == nullptr)
     {
-        return 1;
+        return 0;
     }
     nodes = xpathObj->nodesetval;
   //  // std::cout << "sum: " << nodes->nodeNr << std::endl;
     for (int i = 0; i < nodes->nodeNr; i++)
     {
-        Getting* getting = new Getting();
-        Setting* setting = new Setting();
-        Notifier* notifier = new Notifier();
-        FieldDeployment* feils = new FieldDeployment();
+        std::shared_ptr<Getting> getting = std::make_shared<Getting>();
+        std::shared_ptr<Setting> setting = std::make_shared< Setting>();
+        std::shared_ptr<Notifier> notifier = std::make_shared< Notifier>();
+        shared_ptr<FieldDeployment> feils = std::make_shared<FieldDeployment>();
 
         //FIELD-REF
         node = nodes->nodeTab[i];
@@ -2090,7 +2217,7 @@ int ArxmlParse::fieldDeployment(xmlNode* xnode, std::vector<FieldDeployment*>* f
     return 0;
 }
 
-int ArxmlParse::methodDeployment(xmlNode* xnode, std::vector<MethodDeployment*>* methodDeployment)
+int ArxmlParse::methodDeployment(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<MethodDeployment>>> methodDeployment)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -2110,7 +2237,7 @@ int ArxmlParse::methodDeployment(xmlNode* xnode, std::vector<MethodDeployment*>*
     nodes = xpathObj->nodesetval;
     for (int i = 0; i < nodes->nodeNr; i++)
     {
-        MethodDeployment* method = new MethodDeployment();
+        std::shared_ptr<MethodDeployment> method = std::make_shared< MethodDeployment>();
 
         //FIELD-REF
         node = nodes->nodeTab[i];
@@ -2176,7 +2303,7 @@ int ArxmlParse::methodDeployment(xmlNode* xnode, std::vector<MethodDeployment*>*
     return 0;
 }
 
-int ArxmlParse::eventGroupDeployment(xmlNode* xnode, std::vector<EventGroup*>* event)
+int ArxmlParse::eventGroupDeployment(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<EventGroup>>> event)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -2194,11 +2321,10 @@ int ArxmlParse::eventGroupDeployment(xmlNode* xnode, std::vector<EventGroup*>* e
         return 1;
     }
     nodes = xpathObj->nodesetval;
-   // // std::cout<<"999999: "<<nodes->nodeNr<<std::endl;
     for (int i = 0; i < nodes->nodeNr; i++)
     {
-        std::vector<Notifier*> *notifier=new  std::vector<Notifier*>();
-        EventGroup* eventGroup = new EventGroup();
+        std::shared_ptr<std::vector<std::shared_ptr<Notifier>>> notifier=std::make_shared<std::vector<std::shared_ptr<Notifier>>>();
+        std::shared_ptr<EventGroup> eventGroup = std::make_shared<EventGroup>();
         eventGroup->notifier=notifier;
         //FIELD-REF
         node = nodes->nodeTab[i];
@@ -2268,7 +2394,7 @@ int ArxmlParse::eventGroupDeployment(xmlNode* xnode, std::vector<EventGroup*>* e
     return 0;
 }
 
-int ArxmlParse::parseServiceInterfaceDeployment(std::unordered_map<std::string, ServiceInterfaceDeployment*>* interfaceDeploymentMap)
+int ArxmlParse::parseServiceInterfaceDeployment(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>> interfaceDeploymentMap)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -2301,10 +2427,10 @@ int ArxmlParse::parseServiceInterfaceDeployment(std::unordered_map<std::string, 
                 nodes2 = xpathObj2->nodesetval;
                 for (int i = 0; i < nodes2->nodeNr; i++)
                 {
-                    ServiceInterfaceDeployment* serviceInterfaceDeployment = new ServiceInterfaceDeployment();
-                    std::vector<FieldDeployment*>* fileMap = new std::vector<FieldDeployment*>();
-                    std::vector<MethodDeployment*>* methodMap = new std::vector<MethodDeployment*>();
-                    std::vector<EventGroup*>* eventGroup = new std::vector<EventGroup*>();
+                    std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment = std::make_shared<ServiceInterfaceDeployment>();
+                    std::shared_ptr<std::vector<std::shared_ptr<FieldDeployment>>> fileMap = std::make_shared<std::vector<std::shared_ptr<FieldDeployment>>>();
+                    std::shared_ptr<std::vector<std::shared_ptr<MethodDeployment>>> methodMap = std::make_shared<std::vector<std::shared_ptr<MethodDeployment>>>();
+                    std::shared_ptr<std::vector<std::shared_ptr<EventGroup>>> eventGroup = std::make_shared<std::vector<std::shared_ptr<EventGroup>>>();
                     node2 = nodes2->nodeTab[i];
                     fieldDeployment(node2, fileMap);
                     methodDeployment(node2, methodMap);
@@ -2370,6 +2496,7 @@ int ArxmlParse::parseServiceInterfaceDeployment(std::unordered_map<std::string, 
                     serviceInterfaceDeployment->methodDeployment = methodMap;
                     serviceInterfaceDeployment->eventGroup=eventGroup;
                     serviceInterfaceDeployment->shortName=shortName;
+                    serviceInterfaceDeployment->serviceInstanceNames=std::make_shared<std::vector<std::string>>();
                     interfaceDeploymentMap->insert(std::make_pair(shortName, serviceInterfaceDeployment));
                 }
                 xmlXPathFreeObject(xpathObj2);
@@ -2380,7 +2507,7 @@ int ArxmlParse::parseServiceInterfaceDeployment(std::unordered_map<std::string, 
     return 0;
 }
 
-int ArxmlParse::parseRequiredServiceInstace(std::unordered_map<std::string, RequiredServiceInstace*> *serviceInstace)
+int ArxmlParse::parseRequiredServiceInstace(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstace>>> serviceInstace)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -2478,6 +2605,8 @@ int ArxmlParse::parseRequiredServiceInstace(std::unordered_map<std::string, Requ
                         if (it != this->serviceInterfaceDeploymentMap->end())
                         {
                             instance->serviceInterfaceDeployment = it->second;
+                            instance->serviceInterfaceDeployment->serviceInstanceNames->push_back(shortName);
+
                         }
                         else
                         {
@@ -2523,7 +2652,7 @@ int ArxmlParse::parseRequiredServiceInstace(std::unordered_map<std::string, Requ
     return 0;
 }
 
-int ArxmlParse::parseProvidedServiceInstace(std::unordered_map<std::string, ProvidedServiceInstace*>* serviceInstace)
+int ArxmlParse::parseProvidedServiceInstace(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ProvidedServiceInstace>>> serviceInstace)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -2634,7 +2763,7 @@ int ArxmlParse::parseProvidedServiceInstace(std::unordered_map<std::string, Prov
     return 0;
 }
 
-int ArxmlParse::parseMachineDesign(std::unordered_map<std::string, MachineDesign*>* machineDesignMap)
+int ArxmlParse::parseMachineDesign(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr< MachineDesign>>> machineDesignMap)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -2660,9 +2789,11 @@ int ArxmlParse::parseMachineDesign(std::unordered_map<std::string, MachineDesign
         this->xpathCtx->node = node;
         if (node->type == XML_ELEMENT_NODE)
         {
-            std::vector<EthernetCommunicationConnector*>* e = new std::vector<EthernetCommunicationConnector*>;
-            std::vector<ServiceDiscocery*>* s = new  std::vector<ServiceDiscocery*>();
-            MachineDesign* machine = new MachineDesign{ "",e,s };
+            std::shared_ptr<std::vector<std::shared_ptr<EthernetCommunicationConnector>>> e = std::make_shared<std::vector<std::shared_ptr<EthernetCommunicationConnector>>>();
+            std::shared_ptr<std::vector<std::shared_ptr<ServiceDiscocery>>> s =std::make_shared<std::vector<std::shared_ptr<ServiceDiscocery>>>();
+            std::shared_ptr<MachineDesign> machine=std::make_shared<MachineDesign>();
+            machine->ethernetCommunicationConnector=e;
+            machine->serviceDiscocery=s;
 
             //SHORT_NAME
             xpathObj2 = xmlXPathEvalExpression((xmlChar*)"./ns:SHORT-NAME", this->xpathCtx);
@@ -2690,7 +2821,7 @@ int ArxmlParse::parseMachineDesign(std::unordered_map<std::string, MachineDesign
                 {
                     node2 = nodes2->nodeTab[j];
                     this->xpathCtx->node = node2;
-                    EthernetCommunicationConnector* eth = new EthernetCommunicationConnector();
+                    std::shared_ptr<EthernetCommunicationConnector> eth = std::make_shared<EthernetCommunicationConnector>();
                     std::string name;
                     //SHORT_NAME
                     xpathObj3 = xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
@@ -2741,7 +2872,7 @@ int ArxmlParse::parseMachineDesign(std::unordered_map<std::string, MachineDesign
                 xmlXPathFreeObject(xpathObj2);
             }
 
-            //ETHERNET-COMMUNICATION-CONNECTOR
+            //SOMEIP-SERVICE-DISCOVERY
             this->xpathCtx->node = node;
             xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SOMEIP-SERVICE-DISCOVERY", this->xpathCtx);
             if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
@@ -2750,7 +2881,7 @@ int ArxmlParse::parseMachineDesign(std::unordered_map<std::string, MachineDesign
                 //  xmlChar* content = xmlNodeGetContent(node2);
                 for (int j = 0; j < nodes2->nodeNr; j++)
                 {
-                    ServiceDiscocery* dis = new ServiceDiscocery();
+                    std::shared_ptr<ServiceDiscocery> dis = std::make_shared<ServiceDiscocery>();
                     node2 = nodes2->nodeTab[j];
                     this->xpathCtx->node = node2;
                     //SOMEIP-SERVICE-DISCOVERY-PORT
@@ -2804,7 +2935,7 @@ int ArxmlParse::parseMachineDesign(std::unordered_map<std::string, MachineDesign
     return 0;
 }
 
-int ArxmlParse::parseServiceInstanceToMachineMappings(std::unordered_map<std::string, ServiceInstanceToMachineMappings*>* serviceInstanceToMachineMappings)
+int ArxmlParse::parseServiceInstanceToMachineMappings(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> serviceInstanceToMachineMappings)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -2845,6 +2976,8 @@ int ArxmlParse::parseServiceInstanceToMachineMappings(std::unordered_map<std::st
                 xmlXPathFreeObject(xpathObj2);
             }
             //COMMUNICATION-CONNECTOR-REF
+            std::string eth;
+            std::string makey;
             xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:COMMUNICATION-CONNECTOR-REF", this->xpathCtx);
             // std::cout << "sum666:" << xpathObj2->nodesetval->nodeNr << std::endl;
             if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
@@ -2856,12 +2989,14 @@ int ArxmlParse::parseServiceInstanceToMachineMappings(std::unordered_map<std::st
                 {
                     std::string ss = std::string((const char*)content);
                     std::vector<std::string> skey = this->splitString(ss, "/");
+                    makey=skey.at(2);
                     std::string key = skey.back().c_str();
+                    eth=key;
                     auto it = this->ethernetCommunicationConnectorMap->find(key);
                     if (it != this->ethernetCommunicationConnectorMap->end())
                     {
                         mapping->ethernetCommunicationConnector = it->second;
-                       // // std::cout << "ethernetCommunicationConnector找到了 "  << std::endl;
+
                     }
                     else
                     {
@@ -2870,42 +3005,29 @@ int ArxmlParse::parseServiceInstanceToMachineMappings(std::unordered_map<std::st
                 }
                 xmlXPathFreeObject(xpathObj2);
             }
-            //SERVICE-INSTANCE-REF
-            xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SERVICE-INSTANCE-REF", this->xpathCtx);
-            if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
+            //sd
+            std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<MachineDesign>>>  machine=this->getMachineMap();
+            auto it=machine->find(makey);
+            if(it !=machine->end())
             {
-                nodes2 = xpathObj2->nodesetval;
-                node2 = nodes2->nodeTab[0];
-                xmlChar* content = xmlNodeGetContent(node2);
-                if (content)
-                {
-                    std::string ss = std::string((const char*)content);
-                    std::vector<std::string> skey = this->splitString(ss, "/");
-                    std::string key = skey.back().c_str();
-                    auto it = this->requiredServiceInstaceMap->find(key);
-                    if (it != this->requiredServiceInstaceMap->end())
-                    {
-                        mapping->requiredServiceInstace = it->second;
-                        mapping->serviceInstace = RequiredServiceInstace_Type;
-                       // // std::cout << "requireinstance找到了 " << shortName << std::endl;
-                    }
-                    else
-                    {
-                        auto it = this->providedServiceInstaceMap->find(key);
-                        if (it != this->providedServiceInstaceMap->end())
-                        {
-                            mapping->providedServiceInstace = it->second;
-                            mapping->serviceInstace = ProvidedServiceInstace_Type;
-                          // // std::cout << "promacine找到了 " << shortName << std::endl;
-                        }
-                        else
-                        {
-                          //  // std::cout << "machine 没有找到 " << shortName << std::endl;
-                        }
-                    }
-                }
-                xmlXPathFreeObject(xpathObj2);
+                 std::shared_ptr<std::vector<std::shared_ptr<ServiceDiscocery>>> serviceDiscocery=it->second->serviceDiscocery;
+                 std::shared_ptr<std::vector<std::shared_ptr<EthernetCommunicationConnector>>> ethernetCommunicationConnector=it->second->ethernetCommunicationConnector;
+                 int index=0;
+                 for(int i=0;i<ethernetCommunicationConnector->size();i++)
+                 {
+                     if(ethernetCommunicationConnector->at(i)->shortName==eth)
+                     {
+                         index=i;
+                         break;
+                     }
+                 }
+                 std::shared_ptr<ServiceDiscocery> sd=serviceDiscocery->at(index);
+                 mapping->serviceDiscocery=sd;
             }
+
+
+
+
             //PORT
             xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:UDP-PORT", this->xpathCtx);
             if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
@@ -2937,6 +3059,47 @@ int ArxmlParse::parseServiceInstanceToMachineMappings(std::unordered_map<std::st
                 }
             }
             xmlXPathFreeObject(xpathObj2);
+            //SERVICE-INSTANCE-REF
+            xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SERVICE-INSTANCE-REF", this->xpathCtx);
+            if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
+            {
+                nodes2 = xpathObj2->nodesetval;
+                node2 = nodes2->nodeTab[0];
+                xmlChar* content = xmlNodeGetContent(node2);
+                if (content)
+                {
+                    std::string ss = std::string((const char*)content);
+                    std::vector<std::string> skey = this->splitString(ss, "/");
+                    std::string key = skey.back().c_str();
+                    auto it = this->requiredServiceInstaceMap->find(key);
+                    if (it != this->requiredServiceInstaceMap->end())
+                    {
+                        mapping->requiredServiceInstace = it->second;
+                        mapping->requiredServiceInstace->protocol=mapping->protocol;
+                        mapping->requiredServiceInstace->port=mapping->port;
+
+                        mapping->serviceInstace = RequiredServiceInstace_Type;
+                       // // std::cout << "requireinstance找到了 " << shortName << std::endl;
+                    }
+                    else
+                    {
+                        auto it = this->providedServiceInstaceMap->find(key);
+                        if (it != this->providedServiceInstaceMap->end())
+                        {
+                            mapping->providedServiceInstace = it->second;
+                            mapping->providedServiceInstace->protocol=mapping->protocol;
+                            mapping->providedServiceInstace->port=mapping->port;
+                            mapping->serviceInstace = ProvidedServiceInstace_Type;
+                          // // std::cout << "promacine找到了 " << shortName << std::endl;
+                        }
+                        else
+                        {
+                          //  // std::cout << "machine 没有找到 " << shortName << std::endl;
+                        }
+                    }
+                }
+                xmlXPathFreeObject(xpathObj2);
+            }
             serviceInstanceToMachineMappings->insert(std::make_pair(shortName, mapping));
         }
     }
@@ -2944,7 +3107,7 @@ int ArxmlParse::parseServiceInstanceToMachineMappings(std::unordered_map<std::st
     return 0;
 }
 
-int ArxmlParse::parseTransformationPropSet(std::unordered_map<std::string, TransformationPropSet*>* transformationPropSet)
+int ArxmlParse::parseTransformationPropSet(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<TransformationPropSet>>> transformationPropSet)
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;

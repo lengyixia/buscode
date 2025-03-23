@@ -44,14 +44,6 @@ int ArxmlFileDialog::exec()
     return QDialog::exec();
 }
 
-QString ArxmlFileDialog::getSelectResult()
-{
-    QString retStr;
-    if(exec()!=QDialog::Accepted) return retStr;
-    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
-    if(indexes.size()==0) return retStr;
-}
-
 int getLevel(const QStandardItem *item) {
     int level = 0;
     const QStandardItem *current = item;
@@ -157,10 +149,22 @@ void ArxmlFileDialog::updateDialog()
     {
         QStandardItem *fileItem = new QStandardItem(fl);
         m_model->appendRow(fileItem);
-        auto interfaceList = AppSingleton<ArxmlServiceInfo>::instance().getServicesListInFile(fl);
-        for(auto itf : interfaceList)
+        auto inifList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fl);
+        for(auto itf : inifList)
         {
             QStandardItem *interfaceItem = new QStandardItem(itf);
+            auto psvList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(itf);
+            for(auto psv : psvList)
+            {
+                QStandardItem *psvItem = new QStandardItem(psv);
+                interfaceItem->appendRow(psvItem);
+            }
+            auto rsvList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(itf);
+            for(auto rsv : rsvList)
+            {
+                QStandardItem *rsvItem = new QStandardItem(rsv);
+                interfaceItem->appendRow(rsvItem);
+            }
             fileItem->appendRow(interfaceItem);
         }
     }
@@ -224,3 +228,5 @@ void ArxmlFileDialog::on_load_Btn_clicked()
     auto notify = std::bind(&ArxmlFileDialog::loadArxmlResult, this, std::placeholders::_1);
     AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFile(fileName, notify, false);
 }
+
+
