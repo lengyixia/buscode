@@ -1749,7 +1749,7 @@ bool MainWindow::saveAsProject()
         proName = proName.left(proName.size()-4);
     }
     this->setWindowTitle("BusInsight_Pro: "+proName);
-
+    saveRecentOpenProject();
     return true;
 }
 
@@ -1773,6 +1773,7 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
     isOpenPro = false;
+    saveRecentOpenProject();
 }
 
 pythonIDE *MainWindow::mgetSapyIDE() const

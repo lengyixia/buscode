@@ -18,7 +18,7 @@
 #include<QtMath>
 #include<QRegularExpression>
 
-
+ QList<PanelWidgetBase*> PanelWidgetBase::m_allPanelWidget;
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
@@ -33,6 +33,12 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);
         setTextColor(m_textColor);
     });
+    m_allPanelWidget.append(this);
+}
+
+PanelWidgetBase::~PanelWidgetBase()
+{
+    m_allPanelWidget.removeOne(this);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -596,14 +602,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
         AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
         if(m_signalType != signalType::signalGroup)
         {
-
-
             auto [ret,sig] = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
-
                     if(!ret)
                     return;
-
-                    //m_sig=sig;
                     if(m_ItemType== ItemType::MediaPlayer)
             {
                 return;
@@ -1448,7 +1449,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             editor->editStr("Type",tr("Type"),m_sysVar->typeStr(),true);
             editor->editStr("Minimum",tr("Minimum"),SysVar::varValueStr(m_sysVar->m_min),true);
             editor->editStr("Maximum",tr("Maximum"),SysVar::varValueStr(m_sysVar->m_max),true);
-            editor->editStr("Default",tr("Default"),SysVar::varValueStr(m_sysVar->m_initialValue),true);
+            editor->editStr("Default",tr("Default"),SysVar::varValueStr(m_sysVar->initialValue()),true);
             editor->editStr("Location",tr("Location"),m_sysVar->m_location,true);
         }
     }else  //signal group

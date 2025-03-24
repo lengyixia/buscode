@@ -169,17 +169,18 @@ void VerticalTrackBar::updateAppearanceBySysVar()
     /// @brief:此处出现死循环，阻止其信号发射
     if(m_sysVar->m_max!=0)
     {
-        auto value = (m_sysVar->m_initialValue.toDouble()/m_sysVar->m_max.toDouble())*100;
+        auto value = (m_sysVar->value().toDouble()/m_sysVar->m_max.toDouble())*100;
         ui->horizontalSlider1->blockSignals(true);
         ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->setCurValue(m_sysVar->value().toDouble());
         ui->horizontalSlider1->blockSignals(false);
     }
 
-    ui->horizontalSlider1->setMinimum(m_sysVar->m_min.toDouble());
-    ui->horizontalSlider1->setMaximum(m_sysVar->m_max.toDouble());
-    ui->horizontalSlider1->setCurValue(m_sysVar->m_initialValue.toDouble());
+    //ui->horizontalSlider1->setMinimum(m_sysVar->m_min.toDouble());
+    //ui->horizontalSlider1->setMaximum(m_sysVar->m_max.toDouble());
+
     ui->horizontalSlider1->setDecimals(6);
-    ui->doubleSpinBox->setValue(m_sysVar->m_initialValue.toDouble());
+    ui->doubleSpinBox->setValue(m_sysVar->value().toDouble());
     ui->doubleSpinBox->setRange(m_sysVar->m_min.toDouble(),m_sysVar->m_max.toDouble());
     ui->doubleSpinBox->setDecimals(6);
 }
@@ -203,20 +204,18 @@ void VerticalTrackBar::initForm()
 
 void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
 {
+
     double trueValue{0};
     if(!m_sig.m_sigName.isEmpty())
     {
-        trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
+        trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
     else if(m_sysVar!=nullptr)
     {
-        trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()))*(m_sysVar->m_max.toDouble()-m_sysVar->m_min.toDouble())+m_sysVar->m_min.toDouble();
+        trueValue=(((double)value)/99)*(m_sysVar->m_max.toDouble()-m_sysVar->m_min.toDouble())+m_sysVar->m_min.toDouble();
     }
-    ui->doubleSpinBox->blockSignals(true);
-    ui->doubleSpinBox->setValue(trueValue);
-    ui->doubleSpinBox->blockSignals(false);
     ui->horizontalSlider1->setCurValue(trueValue);
-
+    sabug<<trueValue;
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
@@ -224,7 +223,10 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     else if(m_sysVar!=nullptr)
     {
-        m_sysVar->setValue(value);
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(trueValue);
+        ui->doubleSpinBox->blockSignals(false);
+        m_sysVar->setValue(trueValue);
     }
 }
 

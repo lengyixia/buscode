@@ -33,3 +33,10 @@ void SelectVariableDialog::on_pushButtonCancel_clicked()
 {
     reject();
 }
+
+void SelectVariableDialog::on_tableViewVariables_doubleClicked(const QModelIndex &index)
+{
+    if(!index.isValid())
+        return;
+    accept();
+}

@@ -59,6 +59,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadReplayWindow();
     loadDiagnoseWindow();
     loadPanelWindow();
+    loadSysVar();
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
@@ -625,6 +626,34 @@ void ProjectLoadHelper::loadPanelWindow()
                 }
         }
        canPanel->setUserModeEnabled(false);
+    }
+}
+
+void ProjectLoadHelper::loadSysVar()
+{
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"sysVar");
+    if(!module)
+        return;
+    auto &varList{AppSingleton<BsCore>::instance().m_sysVarList};
+    for(auto &sysVarNode:module->getAttriMap())//Panel designer
+    {
+        auto sysVarName{sysVarNode.first};
+        auto sysVarNodeAttriMap{sysVarNode.second->getAttriMap()};
+        auto &&varType{sysVarNodeAttriMap.value("type").toInt()};
+        auto &&initialValue{sysVarNodeAttriMap.value("initialValue")};
+        auto &&value{sysVarNodeAttriMap.value("value")};
+        auto &&min{sysVarNodeAttriMap.value("min")};
+        auto &&max{sysVarNodeAttriMap.value("max")};
+        auto &&location{sysVarNodeAttriMap.value("location").toString()};
+        auto &&componentNameList{sysVarNodeAttriMap.value("componentNameList").toString().split(',',Qt::SkipEmptyParts)};
+        SysVar var{sysVarName};
+        var.setInitialValue(SysVar::strVarToVar(initialValue,varType));
+        var.setValue(SysVar::strVarToVar(value,varType));
+        var.m_min=SysVar::strVarToVar(min,varType);
+        var.m_max=SysVar::strVarToVar(max,varType);
+        var.m_location=location;
+        var.addComponentByName(componentNameList);
+        varList.append(var);
     }
 }
 

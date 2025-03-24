@@ -34,7 +34,7 @@ class PanelWidgetBase: public QFrame
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
-    virtual ~PanelWidgetBase(){}
+    virtual ~PanelWidgetBase();
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:设置组件的消息类型(can/flexray)
@@ -86,6 +86,7 @@ public:
     virtual void saveCustomComponentPara(const QString &customComponentName);
     virtual void loadCustomComponentPara(const QString &customComponentName);
     void destroyPanelWidget();
+    static QList<PanelWidgetBase*> m_allPanelWidget;
 
 public slots:
     void setModuleName(const QString &moduleName);

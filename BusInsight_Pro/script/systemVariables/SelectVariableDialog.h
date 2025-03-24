@@ -20,6 +20,8 @@ private slots:
 
     void on_pushButtonCancel_clicked();
 
+    void on_tableViewVariables_doubleClicked(const QModelIndex &index);
+
 private:
     void initUi();
     Ui::SelectVariableDialog *ui;

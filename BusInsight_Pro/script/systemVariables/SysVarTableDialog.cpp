@@ -1,6 +1,7 @@
 #include "SysVarTableDialog.h"
 #include "ui_SysVarTableDialog.h"
 #include"SysVarEditor.h"
+#include"lasaLog.h"
 #include<QMessageBox>
 
 SysVarTableDialog::SysVarTableDialog(QWidget *parent) :
@@ -29,6 +30,7 @@ void SysVarTableDialog::on_toolButtonNewVar_clicked()
     SysVarEditor editor{sysVar,this};
     if(QDialog::Accepted==editor.exec())
     {
+        sabug<<sysVar.value().type();
         m_userDefinedModel.appendRow(sysVar);
     }
 }

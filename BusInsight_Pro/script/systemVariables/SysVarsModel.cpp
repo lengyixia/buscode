@@ -45,7 +45,7 @@ QVariant SysVarsModel::data(const QModelIndex &index, int role) const
         }
         case TableColumn::InitialValue:
         {
-            return systemVariable->m_initialValue;
+            return systemVariable->initialValue();
             break;
         }
         case TableColumn::Min:

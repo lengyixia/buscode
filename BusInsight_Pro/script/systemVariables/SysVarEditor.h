@@ -16,13 +16,12 @@ public:
 
 private slots:
     void on_pushButtonOk_clicked();
-
     void on_pushButtonCancel_clicked();
-
     void on_comboBoxType_currentIndexChanged(int index);
 
 private:
     void initUi();
+    bool checkLimits(const QVariant &min,const QVariant &value,const QVariant &max) const;
     Ui::SysVarEditor *ui;
     SysVar &m_sysVar;
 };

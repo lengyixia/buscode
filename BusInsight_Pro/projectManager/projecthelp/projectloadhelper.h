@@ -34,6 +34,7 @@ private:
     void loadReplayWindow();
     void loadDiagnoseWindow();
     void loadPanelWindow();
+    void loadSysVar();
     void loadWorkWindowGeometry(const QVariantMap &pageMap,WorkMdiSubWindow *sub);
 
 private:
