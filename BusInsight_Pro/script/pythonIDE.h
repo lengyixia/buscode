@@ -72,6 +72,8 @@ private slots:
     void on_treeWidgetContents_customContextMenuRequested(const QPoint &pos);
     void on_lineEditFunctionsFilter_textChanged(const QString &filter);
 
+    void on_treeViewSymbols_doubleClicked(const QModelIndex &index);
+
 protected:
 
 private:

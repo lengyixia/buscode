@@ -8,7 +8,7 @@
 #include "simulationpage.h"
 #include "canpredefinednode.h"
 #include "blflogwritter.h"
-#include "SystemVariable.h"
+//#include "SystemVariable.h"
 #include "SysVar.h"
 #include <QObject>
 #include <QList>
@@ -295,7 +295,7 @@ signals:
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
 public:
     QMutex m_containerMutex;
-    QList<SystemVariable> m_systemVariableList;
+    //QList<SystemVariable> m_systemVariableList;
     QList<SysVar> m_sysVarList;
 
 private:

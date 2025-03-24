@@ -19,6 +19,8 @@ private slots:
 
     void on_pushButtonCancel_clicked();
 
+    void on_comboBoxType_currentIndexChanged(int index);
+
 private:
     void initUi();
     Ui::SysVarEditor *ui;

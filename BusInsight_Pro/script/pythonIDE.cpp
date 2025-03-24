@@ -1228,11 +1228,9 @@ void pythonIDE::on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, i
     {
         return;
     }
-    if(nullptr==m_helpDialog)
-    {
-        m_helpDialog=new HelpDialog{this};
-    }
-    m_helpDialog->show();
+    auto sourceCode{item->data(0,Qt::UserRole+1).toString()};
+    auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+    codeEdit->insert(sourceCode);
 }
 
 void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &pos)
@@ -1245,11 +1243,13 @@ void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &p
 
     QMenu menu;
     auto sourceCode{item->data(0,Qt::UserRole+1).toString()};
-    menu.addAction(tr("Insert Function"),[=]()
+    menu.addAction(tr("Help"),[=]()
     {
-        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
-        codeEdit->insert(sourceCode);
-
+        if(nullptr==m_helpDialog)
+        {
+            m_helpDialog=new HelpDialog{this};
+        }
+        m_helpDialog->show();
     });
     menu.addAction(tr("Copy code"),[=]()
     {
@@ -1262,4 +1262,53 @@ void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &p
 void pythonIDE::on_lineEditFunctionsFilter_textChanged(const QString &filter)
 {
     filterTreeWidget(filter,ui->treeWidgetContents);
+}
+
+void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
+{
+    if(!index.isValid())
+    {
+        return;
+    }
+    auto trueIndex{m_symbolSortModel->mapToSource(index)};
+    auto item{m_symbolsModel->itemFromIndex(trueIndex)};
+    if(item==nullptr)
+    {
+        return;
+    }
+    switch (item->data(Qt::UserRole+20).toInt())
+    {
+    case 20://channel
+    {
+        auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 21://msg
+    {
+        auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 22://signal
+    {
+        auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 23://sys var
+    {
+        auto code{QString{"def on%1Changed(value)\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
+        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    default:
+    {
+        //sawarn<<"Invalid type.";
+    }
+    }
 }

@@ -1445,10 +1445,10 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
         else if(m_sysVar!=nullptr)
         {
-            editor->editStr("Type",tr("Type"),m_sysVar->m_type,true);
-            editor->editStr("Minimum",tr("Minimum"),QString::number(m_sysVar->m_min,'f',6),true);
-            editor->editStr("Maximum",tr("Maximum"),QString::number(m_sysVar->m_max,'f',6),true);
-            editor->editStr("Default",tr("Default"),QString::number(m_sysVar->m_initialValue,'f',6),true);
+            editor->editStr("Type",tr("Type"),m_sysVar->typeStr(),true);
+            editor->editStr("Minimum",tr("Minimum"),SysVar::varValueStr(m_sysVar->m_min),true);
+            editor->editStr("Maximum",tr("Maximum"),SysVar::varValueStr(m_sysVar->m_max),true);
+            editor->editStr("Default",tr("Default"),SysVar::varValueStr(m_sysVar->m_initialValue),true);
             editor->editStr("Location",tr("Location"),m_sysVar->m_location,true);
         }
     }else  //signal group

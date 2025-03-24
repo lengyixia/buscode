@@ -40,7 +40,7 @@ QVariant SysVarsModel::data(const QModelIndex &index, int role) const
         }
         case TableColumn::DataType:
         {
-            return systemVariable->m_type;
+            return systemVariable->typeStr();
             break;
         }
         case TableColumn::InitialValue:

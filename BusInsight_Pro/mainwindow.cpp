@@ -860,9 +860,9 @@ MainWindow::~MainWindow()
     m_canSendThread->wait();
     emit pMsgReciever->stopRecv(0);
     saveRecentOpenProject();
-    if(nullptr!=m_systemVariablesDialog)
+    if(nullptr!=m_sysVarTableDialog)
     {
-        delete m_systemVariablesDialog;
+        delete m_sysVarTableDialog;
     }
     delete ui;
 }
@@ -1888,9 +1888,8 @@ void MainWindow::on_ioController_triggered()
 
 void MainWindow::on_myButton_systemVariables_clicked()
 {
-    if(nullptr==m_systemVariablesDialog)
+    if(nullptr==m_sysVarTableDialog)
     {
-        //m_systemVariablesDialog=new SystemVariablesDialog{this};
         m_sysVarTableDialog=new SysVarTableDialog{this};
     }
     m_sysVarTableDialog->exec();

@@ -301,10 +301,6 @@ HEADERS += \
     script/systemVariables/SysVarEditor.h \
     script/systemVariables/SysVarTableDialog.h \
     script/systemVariables/SysVarsModel.h \
-    script/systemVariables/SystemVariable.h \
-    script/systemVariables/SystemVariableEditor.h \
-    script/systemVariables/SystemVariablesDialog.h \
-    script/systemVariables/SystemVariablesModel.h \
     simplecontrols/appinputdialog.h \
     simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
@@ -526,10 +522,6 @@ SOURCES += \
     script/systemVariables/SysVarEditor.cpp \
     script/systemVariables/SysVarTableDialog.cpp \
     script/systemVariables/SysVarsModel.cpp \
-    script/systemVariables/SystemVariable.cpp \
-    script/systemVariables/SystemVariableEditor.cpp \
-    script/systemVariables/SystemVariablesDialog.cpp \
-    script/systemVariables/SystemVariablesModel.cpp \
     simplecontrols/appinputdialog.cpp \
     simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
