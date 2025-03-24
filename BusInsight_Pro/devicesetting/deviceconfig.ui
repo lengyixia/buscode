@@ -11971,7 +11971,7 @@ QTreeWidget {
                </font>
               </property>
               <property name="text">
-               <string>.</string>
+               <string>-</string>
               </property>
              </widget>
             </item>
@@ -11994,7 +11994,7 @@ QTreeWidget {
                </font>
               </property>
               <property name="text">
-               <string>.</string>
+               <string>-</string>
               </property>
              </widget>
             </item>
@@ -12017,7 +12017,7 @@ QTreeWidget {
                </font>
               </property>
               <property name="text">
-               <string>.</string>
+               <string>-</string>
               </property>
              </widget>
             </item>
@@ -12040,7 +12040,7 @@ QTreeWidget {
                </font>
               </property>
               <property name="text">
-               <string>.</string>
+               <string>-</string>
               </property>
              </widget>
             </item>
@@ -12063,7 +12063,7 @@ QTreeWidget {
                </font>
               </property>
               <property name="text">
-               <string>.</string>
+               <string>-</string>
               </property>
              </widget>
             </item>

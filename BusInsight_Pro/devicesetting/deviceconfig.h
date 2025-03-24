@@ -164,6 +164,7 @@ private:
     int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
     QString compressIpv6(const QString &ipV6Str);
+    bool processCharacter(QString &macStr);
 
 private slots:
     void onCanNumChange(int num);
@@ -203,6 +204,18 @@ private slots:
 
 
 
+    void on_le_PhyAddress_editingFinished();
+
+    void on_le_PhyAddress_3_editingFinished();
+
+    void on_le_PhyAddress_4_editingFinished();
+
+    void on_le_PhyAddress_5_editingFinished();
+
+    void on_le_PhyAddress_6_editingFinished();
+
+    void on_le_PhyAddress_7_editingFinished();
+
 signals:
     void deviceNumChanged(const QString  names);
 private:
@@ -211,6 +224,12 @@ private:
     int m_WorkMode = 0;
     QString m_rChnName;
     QStringList tipInfo = {"GateWay", "Switch", "Router"};
+    QString lastMac1 = "00";
+    QString lastMac2 = "00";
+    QString lastMac3 = "00";
+    QString lastMac4 = "00";
+    QString lastMac5 = "00";
+    QString lastMac6 = "00";
 };
 
 

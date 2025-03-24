@@ -3244,11 +3244,17 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     if(macList.size() == 6)
     {
         ui->le_PhyAddress->setText(macList[0]);
+        on_le_PhyAddress_editingFinished();
         ui->le_PhyAddress_3->setText(macList[1]);
+        on_le_PhyAddress_3_editingFinished();
         ui->le_PhyAddress_4->setText(macList[2]);
+        on_le_PhyAddress_4_editingFinished();
         ui->le_PhyAddress_5->setText(macList[3]);
+        on_le_PhyAddress_5_editingFinished();
         ui->le_PhyAddress_6->setText(macList[4]);
+        on_le_PhyAddress_6_editingFinished();
         ui->le_PhyAddress_7->setText(macList[5]);
+        on_le_PhyAddress_7_editingFinished();
     }
 
     //读取PHY setting
@@ -3266,7 +3272,8 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         if(selfNegotiating)
         {
             ui->label_105->setText("Auto-Negotiating");
-            ui->lmode->clear();
+            QString speedStr = speed?"1000M":"100M";
+            ui->lmode->setText(speedStr);
         }else{
             QString speedStr = speed?"1000M":"100M";
             QString modeStr = mode?"Slave":"Master";
@@ -3785,6 +3792,30 @@ QString DeviceConfig::compressIpv6(const QString &ipV6Str)
     return "0";
 }
 
+bool DeviceConfig::processCharacter(QString &macStr)
+{
+    if(macStr.size() == 0)
+    {
+        macStr.push_front("00");
+    }
+    else if(macStr.size() == 1)
+    {
+        macStr.push_front('0');
+    }
+    for(auto &ch : macStr)
+    {
+        if(ch >= 'a' && ch <= 'z')
+        {
+            ch = ch.toUpper();
+        }
+        if(!((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'Z')))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 
 void DeviceConfig::onCanNumChange(int num)
 {
@@ -4291,3 +4322,99 @@ void DeviceConfig::on_checkBox_isEnableFlexRayChannel2_clicked(bool checked)
     }
 }
 
+
+void DeviceConfig::on_le_PhyAddress_editingFinished()
+{
+    QString processedStr = ui->le_PhyAddress->text();
+    bool ret = processCharacter(processedStr);
+    if(!ret)
+    {
+        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [1]");
+        ui->le_PhyAddress->setText(lastMac1);
+        return;
+    }
+    ui->le_PhyAddress->blockSignals(true);
+    ui->le_PhyAddress->setText(processedStr);
+    lastMac1 = processedStr;
+    ui->le_PhyAddress->blockSignals(false);
+}
+
+void DeviceConfig::on_le_PhyAddress_3_editingFinished()
+{
+    QString processedStr = ui->le_PhyAddress_3->text();
+    bool ret = processCharacter(processedStr);
+    if(!ret)
+    {
+        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [2]");
+        ui->le_PhyAddress_3->setText(lastMac2);
+        return;
+    }
+    ui->le_PhyAddress_3->blockSignals(true);
+    ui->le_PhyAddress_3->setText(processedStr);
+    lastMac2 = processedStr;
+    ui->le_PhyAddress_3->blockSignals(false);
+}
+
+void DeviceConfig::on_le_PhyAddress_4_editingFinished()
+{
+    QString processedStr = ui->le_PhyAddress_4->text();
+    bool ret = processCharacter(processedStr);
+    if(!ret)
+    {
+        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [3]");
+        ui->le_PhyAddress_4->setText(lastMac3);
+        return;
+    }
+    ui->le_PhyAddress_4->blockSignals(true);
+    ui->le_PhyAddress_4->setText(processedStr);
+    lastMac3 = processedStr;
+    ui->le_PhyAddress_4->blockSignals(false);
+}
+
+void DeviceConfig::on_le_PhyAddress_5_editingFinished()
+{
+    QString processedStr = ui->le_PhyAddress_5->text();
+    bool ret = processCharacter(processedStr);
+    if(!ret)
+    {
+        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [4]");
+        ui->le_PhyAddress_5->setText(lastMac4);
+        return;
+    }
+    ui->le_PhyAddress_5->blockSignals(true);
+    ui->le_PhyAddress_5->setText(processedStr);
+    lastMac4 = processedStr;
+    ui->le_PhyAddress_5->blockSignals(false);
+}
+
+void DeviceConfig::on_le_PhyAddress_6_editingFinished()
+{
+    QString processedStr = ui->le_PhyAddress_6->text();
+    bool ret = processCharacter(processedStr);
+    if(!ret)
+    {
+        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [5]");
+        ui->le_PhyAddress_6->setText(lastMac5);
+        return;
+    }
+    ui->le_PhyAddress_6->blockSignals(true);
+    ui->le_PhyAddress_6->setText(processedStr);
+    lastMac5 = processedStr;
+    ui->le_PhyAddress_6->blockSignals(false);
+}
+
+void DeviceConfig::on_le_PhyAddress_7_editingFinished()
+{
+    QString processedStr = ui->le_PhyAddress_7->text();
+    bool ret = processCharacter(processedStr);
+    if(!ret)
+    {
+        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [6]");
+        ui->le_PhyAddress_7->setText(lastMac6);
+        return;
+    }
+    ui->le_PhyAddress_7->blockSignals(true);
+    ui->le_PhyAddress_7->setText(processedStr);
+    lastMac6 = processedStr;
+    ui->le_PhyAddress_7->blockSignals(false);
+}
