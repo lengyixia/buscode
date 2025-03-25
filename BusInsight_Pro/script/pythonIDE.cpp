@@ -92,6 +92,7 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     connect(ui->openDemo, &QPushButton::clicked, this, &pythonIDE::openDemos);
     connect(this, &pythonIDE::setAction, this, &pythonIDE::changeActionStatus);
     connect(ui->chanelList,&QComboBox::currentTextChanged,&bscore,&BsCore::getCurChannel);
+    connect(&bscore,&BsCore::sigSysVarUpdated,this,&pythonIDE::onSysVarUpdated);
     ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
     for(auto o:children())
         o->installEventFilter(this);
@@ -148,6 +149,11 @@ void pythonIDE::updateFr(int nums)
     {
         ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
     }
+}
+
+void pythonIDE::onSysVarUpdated()
+{
+    buildModels();
 }
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
@@ -662,6 +668,7 @@ void pythonIDE::buildModels()
     auto sysVarRootItem{new QStandardItem(tr("System Variables"))};
     m_symbolsModel->appendRow(sysVarRootItem);
     createSysVarItems(sysVarRootItem);
+    ui->treeViewSymbols->expand(m_symbolSortModel->index(sysVarRootItem->row(),sysVarRootItem->column()));
 }
 
 void pythonIDE::initUi()
@@ -1311,4 +1318,13 @@ void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
         //sawarn<<"Invalid type.";
     }
     }
+}
+
+void pythonIDE::on_toolButtonAddSysVar_clicked()
+{
+    if(nullptr==m_sysVarTableDialog)
+    {
+        m_sysVarTableDialog=new SysVarTableDialog{this};
+    }
+    m_sysVarTableDialog->exec();
 }

@@ -1,6 +1,6 @@
 #pragma once
 #include"SysVarsModel.h"
-#include <QDialog>
+#include<QDialog>
 
 namespace Ui {
 class SysVarTableDialog;

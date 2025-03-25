@@ -146,6 +146,7 @@ Qt::ItemFlags SysVarsModel::flags(const QModelIndex &index) const
 
 bool SysVarsModel::appendRow(const SysVar &variable)
 {
+    emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
     beginInsertRows(QModelIndex{},m_sysVarList->length(),m_sysVarList->length());
     m_sysVarList->append(variable);
     endInsertRows();

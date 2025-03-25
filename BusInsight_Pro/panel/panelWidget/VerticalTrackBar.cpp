@@ -204,7 +204,6 @@ void VerticalTrackBar::initForm()
 
 void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
 {
-
     double trueValue{0};
     if(!m_sig.m_sigName.isEmpty())
     {

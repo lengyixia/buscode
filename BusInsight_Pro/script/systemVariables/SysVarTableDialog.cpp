@@ -1,7 +1,9 @@
-#include "SysVarTableDialog.h"
-#include "ui_SysVarTableDialog.h"
+#include"SysVarTableDialog.h"
+#include"ui_SysVarTableDialog.h"
 #include"SysVarEditor.h"
 #include"lasaLog.h"
+#include"appsingleton.h"
+#include"bscore.h"
 #include<QMessageBox>
 
 SysVarTableDialog::SysVarTableDialog(QWidget *parent) :
@@ -30,8 +32,8 @@ void SysVarTableDialog::on_toolButtonNewVar_clicked()
     SysVarEditor editor{sysVar,this};
     if(QDialog::Accepted==editor.exec())
     {
-        sabug<<sysVar.value().type();
         m_userDefinedModel.appendRow(sysVar);
+        emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
     }
 }
 
@@ -48,6 +50,7 @@ void SysVarTableDialog::on_toolButtonEdit_clicked()
     editor.setWindowIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
     if(QDialog::Accepted==editor.exec())
     {
+        emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
         ui->tableViewUserDefined->update();
     }
 }
@@ -62,6 +65,8 @@ void SysVarTableDialog::on_toolButtonDelelte_clicked()
     auto curSysVar{m_userDefinedModel.getData(curIndex)};
     if(QMessageBox::Yes==QMessageBox::question(this,tr("Confirm?"),tr("System Variable %1 will be deleted.").arg(curSysVar.m_name)))
     {
+
         m_userDefinedModel.removeRows(curIndex.row(),1);
+        emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
     }
 }

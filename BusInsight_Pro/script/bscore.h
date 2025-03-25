@@ -130,7 +130,6 @@ public:
 
     struct ModuleInfo
     {
-
         ModuleInfo(const QString& name=""):m_currentModuleName(name){};
         // < key:eventType, value: < key:eventName, value:eventFucName > >
         QHash<BsCore::eventType, QHash<QString, QString>> registerFucs;
@@ -290,9 +289,9 @@ signals:
     void pyTimeout(const QString &timerName);
     void eventTrigger(BsCore::eventType type, const QVariant &para);
     void eventTriggerByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
-
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
+    void sigSysVarUpdated();
 public:
     QMutex m_containerMutex;
     //QList<SystemVariable> m_systemVariableList;

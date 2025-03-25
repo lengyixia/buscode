@@ -10,6 +10,7 @@
 #include "QListWidgetItem"
 #include "channel.h"
 #include "HelpDialog.h"
+#include "SysVarTableDialog.h"
 #include <QComboBox>
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
@@ -46,6 +47,7 @@ public slots:
     void updateCAN(int nums);
     void updateLIN(int nums);
     void updateFr(int nums);
+    void onSysVarUpdated();
 
 private slots:
     void closeOneTabWidget(int index);
@@ -71,8 +73,8 @@ private slots:
     void on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column);
     void on_treeWidgetContents_customContextMenuRequested(const QPoint &pos);
     void on_lineEditFunctionsFilter_textChanged(const QString &filter);
-
     void on_treeViewSymbols_doubleClicked(const QModelIndex &index);
+    void on_toolButtonAddSysVar_clicked();
 
 protected:
 
@@ -105,6 +107,7 @@ private:
     QStandardItemModel *m_symbolsModel{nullptr};
     QSortFilterProxyModel *m_symbolSortModel{nullptr};
     QPointer<HelpDialog> m_helpDialog{nullptr};
+    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
 
 private:
     Ui::pythonIDE *ui;
