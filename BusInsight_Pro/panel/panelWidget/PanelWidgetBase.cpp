@@ -450,7 +450,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
         }
         else
         {
-
             auto sysVarName{attri->getAttriValue("sysVarName").toString()};
             QTimer::singleShot(100,[&,sysVarName]()
             {

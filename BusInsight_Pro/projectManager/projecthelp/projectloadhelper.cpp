@@ -635,6 +635,7 @@ void ProjectLoadHelper::loadSysVar()
     if(!module)
         return;
     auto &varList{AppSingleton<BsCore>::instance().m_sysVarList};
+    varList.clear();
     for(auto &sysVarNode:module->getAttriMap())//Panel designer
     {
         auto sysVarName{sysVarNode.first};

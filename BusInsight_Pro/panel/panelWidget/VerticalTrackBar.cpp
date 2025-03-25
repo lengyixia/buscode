@@ -176,13 +176,14 @@ void VerticalTrackBar::updateAppearanceBySysVar()
         ui->horizontalSlider1->blockSignals(false);
     }
 
-    //ui->horizontalSlider1->setMinimum(m_sysVar->m_min.toDouble());
-    //ui->horizontalSlider1->setMaximum(m_sysVar->m_max.toDouble());
+    ui->horizontalSlider1->setMinimum(m_sysVar->m_min.toDouble());
+    ui->horizontalSlider1->setMaximum(m_sysVar->m_max.toDouble());
 
     ui->horizontalSlider1->setDecimals(6);
     ui->doubleSpinBox->setValue(m_sysVar->value().toDouble());
     ui->doubleSpinBox->setRange(m_sysVar->m_min.toDouble(),m_sysVar->m_max.toDouble());
     ui->doubleSpinBox->setDecimals(6);
+    setText(m_sysVar->m_name);
 }
 
 void VerticalTrackBar::decreaseModuleCount(const int &subtrahend)
@@ -209,12 +210,11 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
-    else if(m_sysVar!=nullptr)
-    {
-        trueValue=(((double)value)/99)*(m_sysVar->m_max.toDouble()-m_sysVar->m_min.toDouble())+m_sysVar->m_min.toDouble();
-    }
-    ui->horizontalSlider1->setCurValue(trueValue);
-    sabug<<trueValue;
+//    else if(m_sysVar!=nullptr)
+//    {
+//        trueValue=(((double)value)/99)*(m_sysVar->m_max.toDouble()-m_sysVar->m_min.toDouble())+m_sysVar->m_min.toDouble();
+//    }
+    ui->horizontalSlider1->setCurValue(value);
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
@@ -223,9 +223,9 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     else if(m_sysVar!=nullptr)
     {
         ui->doubleSpinBox->blockSignals(true);
-        ui->doubleSpinBox->setValue(trueValue);
+        ui->doubleSpinBox->setValue(value);
         ui->doubleSpinBox->blockSignals(false);
-        m_sysVar->setValue(trueValue);
+        m_sysVar->setValue(value);
     }
 }
 

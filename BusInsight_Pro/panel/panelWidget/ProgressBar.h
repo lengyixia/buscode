@@ -53,6 +53,7 @@ private:
     //inline QString color2rgb(const QColor &color,const QString &colorFormat);
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void updateAppearanceBySysVar() override;
     void setvalue(const SigValueInfo& value) override;
     virtual void refreshBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
