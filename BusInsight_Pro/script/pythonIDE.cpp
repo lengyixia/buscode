@@ -1197,13 +1197,13 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
         });
         menu.addAction(tr("Get System Variable"),[=]()
         {
-            auto code{QString{"%1=setSysVarValue('%2',9.99)"}.arg(item->text()).arg(item->text())};
+            auto code{QString{"%1=getSysVarValue('%2')"}.arg(item->text().toLower()).arg(item->text())};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
         });
         menu.addAction(tr("Variable Changed Event"),[=]()
         {
-            auto code{QString{"def on%1Changed(value)\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
+            auto code{QString{"def on%1Changed(value):\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
         });

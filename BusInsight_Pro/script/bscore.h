@@ -280,8 +280,8 @@ public slots:
     {
         curChannel = name;
     }
-    int setSysVarValue(const QString &sysVarName,const double &newValue);
-    double getSysVarValue(const QString &sysVarName);
+    int setSysVarValue(const QString &sysVarName,const QVariant &newValue);
+    QVariant getSysVarValue(const QString &sysVarName);
 
 signals:
     void frameReceived(QVariant);
@@ -336,6 +336,7 @@ private:
     AscLogWritter *m_ascLogger = nullptr;
     int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）
     int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
+    QVariant m_invalidVar{"Invalid system variable name."};
 };
 
 #endif // BSCORE_H

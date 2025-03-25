@@ -22,6 +22,6 @@ private slots:
 private:
     void initUi();
     Ui::SysVarTableDialog *ui;
-    SysVarsModel m_userDefinedModel;
+    SysVarsModel m_userDefinedModel{0};
 };
 

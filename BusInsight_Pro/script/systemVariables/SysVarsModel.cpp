@@ -3,15 +3,29 @@
 #include<QColor>
 #include"bscore.h"
 
-SysVarsModel::SysVarsModel(QObject *parent):QAbstractTableModel{parent},m_sysVarList{&AppSingleton<BsCore>::instance().m_sysVarList}
+SysVarsModel::SysVarsModel(const quint8 &filterState,QObject *parent):
+    QAbstractTableModel{parent},
+    m_sysVarList{&AppSingleton<BsCore>::instance().m_sysVarList},
+    m_filterState{filterState}
 {
-
+updateFilteredList();
 }
 
 int SysVarsModel::rowCount(const QModelIndex &parent) const
 {
     Q_UNUSED(parent);
-    return m_sysVarList->length();
+    if(0==m_filterState)
+    {
+       return m_sysVarList->length();
+    }
+    else if(1==m_filterState)
+    {
+       return m_stringSysVarList.length();
+    }
+    else
+    {
+       return m_otherSysVarList.length();
+    }
 }
 
 int SysVarsModel::columnCount(const QModelIndex &parent) const
@@ -30,7 +44,19 @@ QVariant SysVarsModel::data(const QModelIndex &index, int role) const
     auto column{index.column()};
     if(role==Qt::DisplayRole||role==Qt::EditRole)
     {
-        auto systemVariable{&((*m_sysVarList)[row])};
+        SysVar *systemVariable{nullptr};
+        if(0==m_filterState)
+        {
+           systemVariable=&((*m_sysVarList)[row]);
+        }
+        else if(1==m_filterState)
+        {
+           systemVariable=m_stringSysVarList[row];
+        }
+        else
+        {
+           systemVariable=m_otherSysVarList[row];
+        }
         switch ((TableColumn)column)
         {
         case TableColumn::Variable:
@@ -129,6 +155,7 @@ bool SysVarsModel::removeRows(int position, int rows, const QModelIndex &index)
     {
         m_sysVarList->removeAt(position+row);
     }
+    updateFilteredList();
     endRemoveRows();
     updataPythonSrc();
     return true;
@@ -149,6 +176,7 @@ bool SysVarsModel::appendRow(const SysVar &variable)
     emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
     beginInsertRows(QModelIndex{},m_sysVarList->length(),m_sysVarList->length());
     m_sysVarList->append(variable);
+    updateFilteredList();
     endInsertRows();
     updataPythonSrc();
     return insertRows(m_sysVarList->length(),1,QModelIndex{});
@@ -156,7 +184,18 @@ bool SysVarsModel::appendRow(const SysVar &variable)
 
 SysVar &SysVarsModel::getData(const QModelIndex &index)
 {
-    return (*m_sysVarList)[index.row()];
+    if(0==m_filterState)
+    {
+       return (*m_sysVarList)[index.row()];
+    }
+    else if(1==m_filterState)
+    {
+       return *m_stringSysVarList[index.row()];
+    }
+    else
+    {
+       return *m_otherSysVarList[index.row()];
+    }
 }
 
 void SysVarsModel::updataPythonSrc()
@@ -186,6 +225,32 @@ void SysVarsModel::updataPythonSrc()
         }
         file.write(pySourceCode.toUtf8());
         file.close();
+    }
+}
+
+void SysVarsModel::setFilter(const quint8 &filterState)
+{
+    return;
+    beginInsertRows(QModelIndex{},m_sysVarList->length(),m_sysVarList->length());
+    m_filterState=filterState;
+    updateFilteredList();
+    endInsertRows();
+}
+
+void SysVarsModel::updateFilteredList()
+{
+    m_stringSysVarList.clear();
+    m_otherSysVarList.clear();
+    for(auto &item:*m_sysVarList)
+    {
+        if(QVariant::String==item.value().type())
+        {
+            m_stringSysVarList.append(&item);
+        }
+        else
+        {
+            m_otherSysVarList.append(&item);
+        }
     }
 }
 

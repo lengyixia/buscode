@@ -18,7 +18,7 @@
 #include<QtMath>
 #include<QRegularExpression>
 
- QList<PanelWidgetBase*> PanelWidgetBase::m_allPanelWidget;
+QList<PanelWidgetBase*> PanelWidgetBase::m_allPanelWidget;
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
@@ -512,9 +512,9 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     //信号参数
     if(nullptr==m_sysVar)
     {
-    attri->setAttribute("bindSignal",m_sig.m_sigName);
-    attri->setAttribute("chnName",m_sig.m_vname);
-    attri->setAttribute("signalID",m_sig.m_msgId);
+        attri->setAttribute("bindSignal",m_sig.m_sigName);
+        attri->setAttribute("chnName",m_sig.m_vname);
+        attri->setAttribute("signalID",m_sig.m_msgId);
     }
     else
     {
@@ -692,7 +692,21 @@ void PanelWidgetBase::openPanelSiganelSelect()
     }
     else//variable
     {
-        SelectVariableDialog selectDialog;
+        quint8 filterState{0};
+        if(ItemType::TextEditor==m_ItemType)
+        {
+            filterState=1;
+        }
+        else if(ItemType::DisplayValue==m_ItemType)
+        {
+
+        }
+        else
+        {
+            filterState=2;
+        }
+        SelectVariableDialog selectDialog{filterState};
+
         if(QDialog::Accepted==selectDialog.exec())
         {
             if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
@@ -1464,6 +1478,20 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                 editor->editStrByChoose("Signal",tr("Symbol"),m_sig.m_sigName,true,false);
             }
             else if(1==m_symbolType)
+            {
+                editor->editStrByChoose("Signal",tr("Symbol"),m_sysVar->m_name,true,false);
+            }
+        }
+        if(m_ItemType== ItemType::TextEditor)
+        {
+            m_symbolType=1;
+            editor->insertSplitLine(tr("Symbol Setting"));
+            editor->editEnum("SymbolType",tr("Symbol Type"),m_symbolTypeMap.key(m_symbolType),m_symbolTypeMap);
+            if(nullptr==m_sysVar)
+            {
+                editor->editStrByChoose("Signal",tr("Symbol"),"",true,false);
+            }
+            else
             {
                 editor->editStrByChoose("Signal",tr("Symbol"),m_sysVar->m_name,true,false);
             }

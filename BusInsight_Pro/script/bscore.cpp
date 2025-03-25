@@ -74,8 +74,6 @@ int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
         return -1;
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
-    sainfo << "registerFuc success" << fucName << para;
-
     return 0;
 }
 
@@ -86,7 +84,6 @@ int BsCore::registerFuc(int type, const QString &fucName, const QString &panelNa
         return -1;
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, moduleName);
-    sainfo << "registerFuc success" << fucName << panelName << moduleName;
 
     //发送到组件中进行回调函数的注册
     if(type == eventType::ePanelValue)
@@ -745,14 +742,11 @@ void BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventType t
 
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)
 {
-    qInfo()<<moduleName<<funName;
     for (auto binding:threadsManager[moduleName]) {
-        qInfo()<<binding->functionName<<binding->thread;
         if (binding->functionName == funName)
             return binding->thread;
     }
     EventThread *thread = new EventThread();
-    qInfo()<<"********"<<thread;
     ThreadFunctionBinding *threadFunctionBinding = new ThreadFunctionBinding();
     threadFunctionBinding->functionName = funName;
     threadFunctionBinding->thread = thread;
@@ -1172,7 +1166,7 @@ QString BsCore::formatByteArray(const QByteArray *pba)
     return tempStr;
 }
 
-int BsCore::setSysVarValue(const QString &sysVarName, const double &newValue)
+int BsCore::setSysVarValue(const QString &sysVarName, const QVariant &newValue)
 {
     for(auto &sysVar:m_sysVarList)
     {
@@ -1185,15 +1179,15 @@ int BsCore::setSysVarValue(const QString &sysVarName, const double &newValue)
     return false;
 }
 
-double BsCore::getSysVarValue(const QString &sysVarName)
+QVariant BsCore::getSysVarValue(const QString &sysVarName)
 {
     for(auto &sysVar:m_sysVarList)
     {
         if(sysVarName==sysVar.m_name)
         {
-            return sysVar.value().toDouble();
+            return sysVar.value();
         }
     }
-    return std::numeric_limits<double>::min();
+    return m_invalidVar;
 }
 

@@ -177,8 +177,21 @@ void TextEditor::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
+void TextEditor::updateAppearanceBySysVar()
+{
+    ui->textEdit->setText(m_sysVar->value().toString());
+}
+
 bool TextEditor::eventFilter(QObject *watched, QEvent *event)
 {
     PanelWidgetBase::event(event);
     return false;
+}
+
+void TextEditor::on_textEdit_textChanged()
+{
+    if(nullptr!=m_sysVar)
+    {
+        m_sysVar->setValue(ui->textEdit->toPlainText());
+    }
 }
