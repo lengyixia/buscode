@@ -1270,3 +1270,55 @@ int wbGetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, IpString *ipS
     }
     return ret;
 }
+
+int wbSetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t num)
+{
+    string port(chnName);
+    wbByteArray arr={0x0f};
+    for(int i = 0; i < num; i++)
+    {
+        int ipArray[4];
+        int macArray[6];
+        wbByteArray ipAddr, macAddr;
+        sscanf((*sarp).ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+        arr.emplace_back(ipArray[0]);
+        arr.emplace_back(ipArray[1]);
+        arr.emplace_back(ipArray[2]);
+        arr.emplace_back(ipArray[3]);
+        sscanf((*sarp).mac,"%d-%d-%d-%d-%d-%d",&macArray[0],&macArray[1],&macArray[2],&macArray[3],&macArray[4],&macArray[5]);
+        arr.emplace_back(macArray[0]);
+        arr.emplace_back(macArray[1]);
+        arr.emplace_back(macArray[2]);
+        arr.emplace_back(macArray[3]);
+        arr.emplace_back(macArray[4]);
+        arr.emplace_back(macArray[5]);
+    }
+    int ret=sendEthSetCommandCheckOk(port,arr,false);
+    return ret;
+}
+
+int wbGetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t length, wb_uint16_t *realSize)
+{
+    string port(chnName);
+    wbByteArray arr={0x0e};
+    wbByteArray response;
+    int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
+    if(ret == 0)
+    {
+        if(response.size() < 10)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        if(response.size() > length * 10)
+            return ERR_NO_ENOUGH_SPACE;
+        int num = response.size() / 10;
+        for(int i = 0; i < num; i++)
+        {
+            sprintf(sarp[i].ip,"%d.%d.%d.%d",
+                    response.at(0),response.at(1),response.at(2),response.at(3));
+            sprintf(sarp[i].mac,"%d-%d-%d-%d-%d-%d",
+                    response.at(4),response.at(5),response.at(6),response.at(7),response.at(8),response.at(9));
+            response.erase(response.begin(),response.begin()+10);
+        }
+        *realSize = num;
+    }
+    return ret;
+}

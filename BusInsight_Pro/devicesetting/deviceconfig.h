@@ -164,7 +164,9 @@ private:
     int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
     QString compressIpv6(const QString &ipV6Str);
+    quint32 ipStrConvertToInt(const QString &ipStr);
     bool processCharacter(QString &macStr);
+    bool processMacAddress(QString &macStr);
 
 private slots:
     void onCanNumChange(int num);
@@ -215,6 +217,12 @@ private slots:
     void on_le_PhyAddress_6_editingFinished();
 
     void on_le_PhyAddress_7_editingFinished();
+
+    void on_pb_AddArp_clicked();
+
+    void on_pb_DeleteArp_clicked();
+
+    void on_tableWidget_itemChanged(QTableWidgetItem *item);
 
 signals:
     void deviceNumChanged(const QString  names);

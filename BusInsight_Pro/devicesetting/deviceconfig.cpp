@@ -299,6 +299,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     //    ui->lineEdit_3->setEnabled(false);
     //    ui->comboBox_3->setEnabled(false);
     //    ui->lineEdit_5->setEnabled(false);
+    ui->tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableWidget->setSelectionMode(QAbstractItemView::SingleSelection);
 }
 
 void DeviceConfig::showEvent(QShowEvent *event)
@@ -3282,7 +3284,26 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         }
         ui->label_status->setText(state?"Link Up":"Link Down");
     }
-
+    StaticARP arps[255];
+    ui->tableWidget->model()->removeRows(0,ui->tableWidget->rowCount());
+    wb_uint16_t realSize = 0;
+    ret=wbGetStaticARP(rChnName.toLatin1().data(),arps,255,&realSize);
+    if(ret != SUCCESS)
+    {
+        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
+        return;
+    }
+    for(int i = 0; i < realSize; i++)
+    {
+        int rows = ui->tableWidget->rowCount();
+        ui->tableWidget->insertRow(rows);
+        QString arpIp = QString(arps[i].ip);
+        QString arpMac = QString(arps[i].mac);
+        QTableWidgetItem *itemIp = new QTableWidgetItem(arpIp);
+        QTableWidgetItem *itemMac = new QTableWidgetItem(arpMac);
+        ui->tableWidget->setItem(rows, 0, itemIp);
+        ui->tableWidget->setItem(rows, 1, itemMac);
+    }
 
 }
 
@@ -3436,10 +3457,17 @@ void DeviceConfig::configureEthSettings()
             + (ui->le_PhyAddress_5->text()==""?"0":ui->le_PhyAddress_5->text()) + "."
             + (ui->le_PhyAddress_6->text()==""?"0":ui->le_PhyAddress_6->text()) + "."
             + (ui->le_PhyAddress_7->text()==""?"0":ui->le_PhyAddress_7->text());
-    int ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(), phyAddrStr.toLatin1().data());
-
-
-
+    wbSetEthChnLanMacAddr(rChnName.toLatin1().data(), phyAddrStr.toLatin1().data());
+    StaticARP arpStruct[255];
+    int rows = ui->tableWidget->rowCount();
+    for(int i = 0; i < rows; i++)
+    {
+        QString ipStr = ui->tableWidget->item(i, 0)->text();
+        QString macStr = ui->tableWidget->item(i, 1)->text();
+        memcpy(arpStruct[i].ip, ipStr.toLatin1().data(), ipStr.size());
+        memcpy(arpStruct[i].mac, macStr.toLatin1().data(), macStr.size());
+    }
+    wbSetStaticARP(rChnName.toLatin1().data(), arpStruct, rows);
 
 }
 
@@ -3792,6 +3820,21 @@ QString DeviceConfig::compressIpv6(const QString &ipV6Str)
     return "0";
 }
 
+quint32 DeviceConfig::ipStrConvertToInt(const QString &ipStr)
+{
+    quint32 reval = 0;
+    QStringList ipStrList = ipStr.split('.');
+    if(ipStrList.size() != 4) return -1;
+    for(int i = 0; i < ipStrList.size(); i++)
+    {
+        bool ok;
+        wb_uint8_t part = ipStrList[i].toUShort(&ok);
+        if(!ok || part > 255) return -1;
+        reval |= static_cast<quint32>(part) << ((3 - i) * 8);
+    }
+    return reval;
+}
+
 bool DeviceConfig::processCharacter(QString &macStr)
 {
     if(macStr.size() == 0)
@@ -3813,6 +3856,18 @@ bool DeviceConfig::processCharacter(QString &macStr)
             return false;
         }
     }
+    return true;
+}
+
+bool DeviceConfig::processMacAddress(QString &macStr)
+{
+    QStringList macAddrList = macStr.split('-');
+    for(auto & macItem : macAddrList)
+    {
+        int ret = processCharacter(macItem);
+        if(ret == false) return false;
+    }
+    macStr = macAddrList.join('-');
     return true;
 }
 
@@ -4417,4 +4472,37 @@ void DeviceConfig::on_le_PhyAddress_7_editingFinished()
     ui->le_PhyAddress_7->setText(processedStr);
     lastMac6 = processedStr;
     ui->le_PhyAddress_7->blockSignals(false);
+}
+
+void DeviceConfig::on_pb_AddArp_clicked()
+{
+    int rows = ui->tableWidget->rowCount();
+    ui->tableWidget->insertRow(rows);
+    QTableWidgetItem *newIpItem = new QTableWidgetItem("0.0.0.0");
+    QTableWidgetItem *newMacItem = new QTableWidgetItem("0-0-0-0-0-0-0");
+    ui->tableWidget->setItem(rows, 0, newIpItem);
+    ui->tableWidget->setItem(rows, 1, newMacItem);
+}
+
+void DeviceConfig::on_pb_DeleteArp_clicked()
+{
+    auto selItems = ui->tableWidget->selectedItems();
+    if(selItems.size() == 0) return;
+    int row = selItems[0]->row();
+    QString ipAddr = ui->tableWidget->item(row, 0)->text();
+    QString macAddr = ui->tableWidget->item(row, 1)->text();
+    if(QMessageBox::Ok == QMessageBox::information(this, tr("Prompt"), tr("Are you sure you want to delete this entry? [ip: %1, mac: %2]").arg(ipAddr).arg(macAddr)))
+    {
+        ui->tableWidget->removeRow(selItems[0]->row());
+    }
+}
+
+void DeviceConfig::on_tableWidget_itemChanged(QTableWidgetItem *item)
+{
+    int column = item->column();
+    if(column != 1) return;
+    QString macStr = item->text();
+    int ret = processMacAddress(macStr);
+    if(ret) item->setText(macStr);
+
 }
