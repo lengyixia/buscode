@@ -429,22 +429,51 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     if(m_ItemType != ItemType::GroupBox)
     {
         //信号参数
-        signalInfo tmp;
-        tmp.reset();
-        tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
-        tmp.m_vname=attri->getAttriValue("chnName").toString();
-        tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
-        m_sig.reset();
-        AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
-        if(!m_sig.m_sigName.isEmpty())
+        if(!attri->getAttriMap().contains("sysVarName"))
         {
-            //m_sig.printSignalInfo();
-            updateAppearanceBySignal(m_sig);
+            signalInfo tmp;
+            tmp.reset();
+            tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
+            tmp.m_vname=attri->getAttriValue("chnName").toString();
+            tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
+            m_sig.reset();
+            AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
+            if(!m_sig.m_sigName.isEmpty())
+            {
+                //m_sig.printSignalInfo();
+                updateAppearanceBySignal(m_sig);
+            }
+            else
+            {
+                sawarn<<"get signal from db failed.";
+            }
         }
         else
         {
-            sawarn<<"get signal from db failed.";
+
+            auto sysVarName{attri->getAttriValue("sysVarName").toString()};
+            QTimer::singleShot(100,[&,sysVarName]()
+            {
+                for(auto &var:AppSingleton<BsCore>::instance().m_sysVarList)
+                {
+                    if(var.m_name==sysVarName)
+                    {
+                        m_sig.reset();
+                        m_symbolType=1;
+                        m_sysVar=&var;
+                        if(component::Display==m_type)
+                        {
+                            m_sysVar->m_displayComponentList.append(this);
+                        }
+                        updateAppearanceBySysVar();
+                        break;
+                    }
+                }
+            });
+
         }
+
+
     }else
     {
         QString groupName = attri->getAttriValue("groupName").toString();
@@ -482,9 +511,16 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("signalType",(int)m_signalType);
     attri->setAttribute("comType",(int)m_type);
     //信号参数
+    if(nullptr==m_sysVar)
+    {
     attri->setAttribute("bindSignal",m_sig.m_sigName);
     attri->setAttribute("chnName",m_sig.m_vname);
     attri->setAttribute("signalID",m_sig.m_msgId);
+    }
+    else
+    {
+        attri->setAttribute("sysVarName",m_sysVar->m_name);
+    }
     //存储groupbox
     if(!m_groupBox.isEmpty())
     {
@@ -585,6 +621,13 @@ void PanelWidgetBase::destroyPanelWidget()
     emit sigRemoveItem(this);
     this->deleteLater();
 }
+
+//void PanelWidgetBase::setSysVar(SysVar *newSyaVar)
+//{
+//    m_sig.reset();
+//    m_sysVar=newSyaVar;
+//    updateAppearanceBySysVar();
+//}
 
 
 void PanelWidgetBase::openPanelSiganelSelect()
@@ -1415,7 +1458,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                 &&m_ItemType!= ItemType::Clock
                 &&m_ItemType!= ItemType::ControlGroupBox)
         {
-            editor->insertSplitLine(tr("Signal Setting"));
+            editor->insertSplitLine(tr("Symbol Setting"));
             editor->editEnum("SymbolType",tr("Symbol Type"),m_symbolTypeMap.key(m_symbolType),m_symbolTypeMap);
             if(0==m_symbolType)
             {

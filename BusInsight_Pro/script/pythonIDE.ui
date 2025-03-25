@@ -259,6 +259,9 @@ p, li { white-space: pre-wrap; }
           <height>25</height>
          </size>
         </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
       </item>
       <item>
