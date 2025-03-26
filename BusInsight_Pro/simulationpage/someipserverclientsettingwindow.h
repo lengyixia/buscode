@@ -47,6 +47,7 @@ private:
     QMap<QString, int> m_ItemTypeMp;
     QList<QString> m_PsvList;
     QList<QString> m_RsvList;
+    QStandardItem *p_TopInstanceItem = nullptr;
 
 private:
     void initTableView();
@@ -57,6 +58,8 @@ private:
     void showMethodInfo(const QString &methodName);
     void showEventGroupInfo(const QString &eventGroupName);
     void clearModelData(QStandardItemModel* model);
+    void addInstanceItem(const QString &instanceName);
+    void expandInstanceItem(QStandardItem *item);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

@@ -661,9 +661,9 @@ INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 INCLUDEPATH += $$PWD/../DyDoip
-INCLUDEPATH += $$PWD/../libArxml
-INCLUDEPATH += $$PWD/../libArxml/libxml
-INCLUDEPATH += $$PWD/../libArxml/libxml2
+INCLUDEPATH += $$PWD/../dysomeip/libArxml
+INCLUDEPATH += $$PWD/../dysomeip/libArxml/libxml
+INCLUDEPATH += $$PWD/../dysomeip/SomeipForDy/public
 
 include($$PWD/../common.pri)
 
@@ -680,6 +680,7 @@ LIBS += -L$$lib_out_dir \
         -llibxml2-2     \
         -lzlib1         \
         -llibArxml      \
+        -lSomeipForDy   \
 
 
 PLAT= x86

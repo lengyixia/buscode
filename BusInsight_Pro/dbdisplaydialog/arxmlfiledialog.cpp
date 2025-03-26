@@ -101,46 +101,6 @@ void ArxmlFileDialog::createPdusItem(QStandardItem *fileNameItem)
     fileNameItem->appendRow(pdusItem);
 }
 
-//void ArxmlFileDialog::updateDialog()
-//{
-//    m_model->clear();
-//    auto fileList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
-//    for(auto fl : fileList)
-//    {
-//        QStandardItem *fileItem = new QStandardItem(fl);
-//        m_model->appendRow(fileItem);
-//        auto interfaceList = AppSingleton<ArxmlServiceInfo>::instance().getInterfacesInFile(fl);
-//        auto pduList = AppSingleton<ArxmlServiceInfo>::instance().getPdusInFile(fl);
-//        QStandardItem *pdusItem = new QStandardItem("Pdus");
-//        QStandardItem *interfacesItem = new QStandardItem("Interfaces");
-//        fileItem->appendRow(interfacesItem);
-//        fileItem->appendRow(pdusItem);
-//        for(auto itf : interfaceList)
-//        {
-//            QStandardItem *interfaceItem = new QStandardItem(itf);
-//            interfacesItem->appendRow(interfaceItem);
-//            auto serviceList = AppSingleton<ArxmlServiceInfo>::instance().getServicesInInterface(itf);
-//            for(auto sl : serviceList)
-//            {
-//                QStandardItem *serviceItem = new QStandardItem(sl);
-//                interfaceItem->appendRow(serviceItem);
-//            }
-//        }
-//        for(auto pdu : pduList)
-//        {
-//            QStandardItem *pduItem = new QStandardItem(pdu);
-//            pdusItem->appendRow(pduItem);
-//            auto serviceList = AppSingleton<ArxmlServiceInfo>::instance().getServicesInPdus(pdu);
-//            for(auto sl : serviceList)
-//            {
-//                QStandardItem *serviceItem = new QStandardItem(sl);
-//                pduItem->appendRow(serviceItem);
-//            }
-//        }
-
-//    }
-//}
-
 void ArxmlFileDialog::updateDialog()
 {
     m_model->clear();
@@ -170,6 +130,7 @@ void ArxmlFileDialog::updateDialog()
     }
     ui->treeView->setModel(nullptr);
     ui->treeView->setModel(m_model);
+    expandTopLevelItem();
 }
 
 void ArxmlFileDialog::loadArxmlResult(int ret)
@@ -223,10 +184,62 @@ void ArxmlFileDialog::on_treeView_customContextMenuRequested(const QPoint &pos)
 
 void ArxmlFileDialog::on_load_Btn_clicked()
 {
-    QString fileName = QFileDialog::getOpenFileName(this, tr("Load Arxml File."), QDir::currentPath(), "ARXML Files (*.arxml)");
-    if(fileName.isEmpty()) return;
-    auto notify = std::bind(&ArxmlFileDialog::loadArxmlResult, this, std::placeholders::_1);
-    AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFile(fileName, notify, false);
+    QStringList fileNames = QFileDialog::getOpenFileNames(this, tr("Load Arxml File."), QDir::currentPath(), "ARXML Files (*.arxml)");
+    if(fileNames.isEmpty()) return;
+    for (const QString& fileName : fileNames)
+    {
+        auto notify = std::bind(&ArxmlFileDialog::loadArxmlResult, this, std::placeholders::_1);
+        AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFile(fileName, notify, false);
+    }
 }
 
+void ArxmlFileDialog::on_filter_lineEdit_textChanged(const QString &arg1)
+{
+    for (int i = 0; i < m_model->rowCount(); ++i)
+    {
+        QModelIndex index = m_model->index(i, 0);
+        ui->treeView->setRowHidden(i, QModelIndex(), true);
+        if (filterChildren(index, arg1, false))
+        {
+            ui->treeView->setRowHidden(i, QModelIndex(), false);
+        }
+    }
+}
 
+bool ArxmlFileDialog::filterChildren(const QModelIndex &parentIndex, const QString &text, bool isHeaderMatched) {
+    bool hasMatchingChild = false;
+    QString itemText = m_model->data(parentIndex).toString();
+    bool selfMatch = itemText.contains(text, Qt::CaseInsensitive);
+
+    if (selfMatch && parentIndex.parent() == QModelIndex()) {
+        isHeaderMatched = true;
+    }
+
+    for (int i = 0; i < m_model->rowCount(parentIndex); ++i) {
+        QModelIndex childIndex = m_model->index(i, 0, parentIndex);
+        bool childHasMatch = filterChildren(childIndex, text, isHeaderMatched);
+        if (childHasMatch || isHeaderMatched) {
+            hasMatchingChild = true;
+            ui->treeView->setRowHidden(i, parentIndex, false);
+            // 展开父节点
+            ui->treeView->expand(parentIndex);
+        } else {
+            ui->treeView->setRowHidden(i, parentIndex, true);
+        }
+    }
+
+    if (selfMatch || hasMatchingChild) {
+        return true;
+    }
+
+    return false;
+}
+
+void ArxmlFileDialog::expandTopLevelItem()
+{
+    for (int i = 0; i < m_model->rowCount(); ++i)
+    {
+        QModelIndex index = m_model->index(i, 0);
+        ui->treeView->expand(index);
+    }
+}

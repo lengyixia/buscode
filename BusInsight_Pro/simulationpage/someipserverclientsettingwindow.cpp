@@ -49,6 +49,10 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_FieldModel = new FieldModel(ui->propertiesView);
     p_MethodModel = new MethodModel(ui->propertiesView);
     p_EventGrpModel = new EventGroupModel(ui->propertiesView);
+
+    p_TopInstanceItem = new QStandardItem("Eth");
+    p_ServiceModel->appendRow(p_TopInstanceItem);
+    ui->serviceView->expand(p_TopInstanceItem->index());
 }
 
 SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
@@ -59,12 +63,12 @@ SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
 void SomeipServerClientSettingWindow::initServiceView()
 {
     clearModelData(p_ServiceModel);
-    QStandardItem *item1 = new QStandardItem("Eth");
-    p_ServiceModel->appendRow(item1);
+    p_TopInstanceItem = new QStandardItem("Eth");
+    p_ServiceModel->appendRow(p_TopInstanceItem);
     for(auto sv : m_InstanceList)
     {
         QStandardItem *item = new QStandardItem(sv);
-        item1->appendRow(item);
+        p_TopInstanceItem->appendRow(item);
         auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(sv);
         auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(inif);
         auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(inif);
@@ -194,6 +198,47 @@ void SomeipServerClientSettingWindow::clearModelData(QStandardItemModel *model)
     }
 }
 
+void SomeipServerClientSettingWindow::addInstanceItem(const QString &instanceName)
+{
+    QStandardItem *item = new QStandardItem(instanceName);
+    p_TopInstanceItem->appendRow(item);
+    auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(instanceName);
+    auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(inif);
+    auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(inif);
+    auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(inif);
+    for(auto field : fields)
+    {
+        QStandardItem *fieldItem = new QStandardItem(field);
+        fieldItem->setData("field", Qt::UserRole + 2);
+        item->appendRow(fieldItem);
+    }
+    for(auto method : methods)
+    {
+        QStandardItem *methodItem = new QStandardItem(method);
+        methodItem->setData("method", Qt::UserRole + 2);
+        item->appendRow(methodItem);
+    }
+    for(auto eventGrp : eventGrps)
+    {
+        QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
+        eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
+        item->appendRow(eventGrpItem);
+    }
+    ui->serviceView->expand(item->index());
+}
+
+void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
+{
+    if(item->hasChildren())
+    {
+        for(int row = 0; row < item->rowCount(); ++row)
+        {
+            QStandardItem *child = item->child(row, 0);
+            if (child) ui->serviceView->expand(child->index());
+        }
+    }
+}
+
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
 {
     addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Apply, ui->cb_CounterPart->currentText(), "aaaa");
@@ -211,13 +256,18 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
 
 void SomeipServerClientSettingWindow::on_pushButton_clicked()
 {
-    auto selResult = AppSingleton<EthernetMsgDisplayDialog>::instance().getSelectResult();
-    m_InstanceList.append(selResult);
-    initServiceView();
+    auto selResults = AppSingleton<EthernetMsgDisplayDialog>::instance().getSelectResult();
+    for(auto result : selResults)
+    {
+        if(m_InstanceList.contains(result))
+        {
+            continue;
+        }
+        addInstanceItem(result);
+        m_InstanceList.append(result);
+    }
 
 }
-
-
 
 void SomeipServerClientSettingWindow::on_propertiesView_doubleClicked(const QModelIndex &index)
 {

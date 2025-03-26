@@ -63,5 +63,6 @@ QList<QString> EthernetMsgDisplayDialog::getSelectResult()
             retList.append(item->text());
         }
     }
+    ui->treeView->clearSelection();
     return retList;
 }

@@ -6,8 +6,6 @@
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
 
-using namespace DingYuArxml;
-
 ArxmlServiceInfo::ArxmlServiceInfo(QObject *parent) : QObject(parent)
 {
     auto &arxmlDialog = AppSingleton<ArxmlFileDialog>::instance();
@@ -26,7 +24,7 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     {
         noticeFunction(2);
     }
-    DingYuArxml::ArxmlFile *arxml = new DingYuArxml::ArxmlFile(name.toUtf8().data());
+    ArxmlFile *arxml = new ArxmlFile(name.toUtf8().data());
     if(isSync)
     {
         if(!arxml->init())
@@ -46,7 +44,7 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     else
     {
         m_FileLdSt[name] = qMakePair(IsLoding, arxml);
-        auto func=std::bind(&DingYuArxml::ArxmlFile::init, arxml);
+        auto func=std::bind(&ArxmlFile::init, arxml);
         QFuture<int> result=QtConcurrent::run(func);
         QFutureWatcher<int>* watch(new QFutureWatcher<int>());
         connect(watch,&QFutureWatcher<int>::finished,this,[=](){
@@ -401,5 +399,10 @@ InstanceType ArxmlServiceInfo::getInstanceType(const QString &name)
         return isRequired ? REQUIRED_INSTANCE : PROVIDED_INSTANCE;
     }
     return UNKNOW_INSTANCE;
+}
+
+bool ArxmlServiceInfo::dySomeIpInit(ArxmlFile *arxml)
+{
+
 }
 

@@ -7,6 +7,7 @@
 
 #include "arxmlfile.h"
 #include "databasemanager.h"
+#include "someipfordy.h"
 
 enum InstanceType
 {
@@ -53,15 +54,18 @@ public:
 
     InstanceType getInstanceType(const QString &name);
 
+public:
+    bool dySomeIpInit(ArxmlFile *arxml);
+
 signals:
     void arxmlFileUpdate();
 
 
 private:
     QMap<QString, ServiceInterface> m_SerivceInterfaceMp;
-    QMap<QString, DingYuArxml::ArxmlFile*> m_ArxmlMp;
+    QMap<QString, ArxmlFile*> m_ArxmlMp;
     QList<QString> m_FileList;
-    QMap<QString, QPair<DataBaseLoadState, DingYuArxml::ArxmlFile*>> m_FileLdSt;
+    QMap<QString, QPair<DataBaseLoadState, ArxmlFile*>> m_FileLdSt;
 
 
 };

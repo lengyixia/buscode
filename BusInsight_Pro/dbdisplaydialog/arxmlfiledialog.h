@@ -29,6 +29,8 @@ private slots:
     void on_treeView_customContextMenuRequested(const QPoint &pos);
     void on_load_Btn_clicked();
 
+    void on_filter_lineEdit_textChanged(const QString &arg1);
+
 public slots:
     void updateDialog();
 
@@ -47,6 +49,8 @@ private:
     void createInterfaceItem(QStandardItem *fileNameItem);
     void createPdusItem(QStandardItem *fileNameItem);
     void loadArxmlResult(int ret);
+    bool filterChildren(const QModelIndex &parentIndex, const QString &text, bool isHeaderMatched);
+    void expandTopLevelItem();
 
 
 };
