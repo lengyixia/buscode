@@ -2860,12 +2860,27 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     //       }
     //    }
     //===========================================
+    wb_int8_t devName[255] = {};
+    int ret = wbGetDeviceNameByChn(rChnName.toLatin1().data(), devName, 255);
+    if(ret != SUCCESS)
+    {
+        qDebug() << __LINE__ << ret;
+        return;
+    }
+    char workMode;
+    ret = wbGetEthDeviceWorkMode(QString(devName).toUtf8().constData(), &workMode);
+    if(ret!=SUCCESS)
+    {
+        qDebug() << __LINE__ << ret;
+        return;
+    }
+    if(!((workMode >= 0) && (workMode <= 2))) return;
     QString title;
-    title = vChnName + "(" + tr("The current working mode : ") + tipInfo[m_WorkMode] + tr(". If you want to change the working mode, please go to the deviceSetting page.") + ")";
+    title = vChnName + "(" + tr("The current working mode : ") + tipInfo[workMode] + tr(". If you want to change the working mode, please go to the deviceSetting page.") + ")";
     ui->ethnetSet->setTitle(title);
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
-    switch(m_WorkMode)
+    switch(workMode)
     {
     case 0:
     {
@@ -3235,7 +3250,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     }
 
     char max_addr[128]={0};
-    int ret = wbGetEthChnLanMacAddr(rChnName.toLatin1().constData(), max_addr, 128);
+    ret = wbGetEthChnLanMacAddr(rChnName.toLatin1().constData(), max_addr, 128);
     if(ret != SUCCESS)
     {
         qDebug() << __LINE__ << ret;
@@ -3320,7 +3335,22 @@ void DeviceConfig::configureEthSettings()
     QString tmpVChnName = vChnName.mid(0, vChnName.indexOf('('));
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(tmpVChnName);
     if(rChnName.isEmpty()) return;
-    switch(m_WorkMode)
+    wb_int8_t devName[255] = {};
+    int ret = wbGetDeviceNameByChn(rChnName.toLatin1().data(), devName, 255);
+    if(ret != SUCCESS)
+    {
+        qDebug() << __LINE__ << ret;
+        return;
+    }
+    char workMode;
+    ret = wbGetEthDeviceWorkMode(QString(devName).toUtf8().constData(), &workMode);
+    if(ret!=SUCCESS)
+    {
+        qDebug() << __LINE__ << ret;
+        return;
+    }
+    if(!((workMode >= 0) && (workMode <= 2))) return;
+    switch(workMode)
     {
     case 0:
     {
@@ -3845,6 +3875,7 @@ bool DeviceConfig::processCharacter(QString &macStr)
     {
         macStr.push_front('0');
     }
+    if(macStr.size() > 2) return false;
     for(auto &ch : macStr)
     {
         if(ch >= 'a' && ch <= 'z')
@@ -3862,12 +3893,30 @@ bool DeviceConfig::processCharacter(QString &macStr)
 bool DeviceConfig::processMacAddress(QString &macStr)
 {
     QStringList macAddrList = macStr.split('-');
+    if(macAddrList.size() != 6) return false;
     for(auto & macItem : macAddrList)
     {
         int ret = processCharacter(macItem);
         if(ret == false) return false;
     }
     macStr = macAddrList.join('-');
+    return true;
+}
+
+bool DeviceConfig::isIpv4AddressVaild(const QString &ipStr)
+{
+    QStringList parts = ipStr.split('.');
+    if (parts.size() != 4)
+    {
+        return false;
+    }
+    for (const QString& part : parts) {
+        bool ok;
+        int num = part.toInt(&ok);
+        if (!ok || num < 0 || num > 255) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -4384,7 +4433,7 @@ void DeviceConfig::on_le_PhyAddress_editingFinished()
     bool ret = processCharacter(processedStr);
     if(!ret)
     {
-        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [1]");
+        QMessageBox::warning(this, tr("Warning"), tr("Mac Address Setting Error: [1]"));
         ui->le_PhyAddress->setText(lastMac1);
         return;
     }
@@ -4400,7 +4449,7 @@ void DeviceConfig::on_le_PhyAddress_3_editingFinished()
     bool ret = processCharacter(processedStr);
     if(!ret)
     {
-        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [2]");
+        QMessageBox::warning(this, tr("Warning"), tr("Mac Address Setting Error: [2]"));
         ui->le_PhyAddress_3->setText(lastMac2);
         return;
     }
@@ -4416,7 +4465,7 @@ void DeviceConfig::on_le_PhyAddress_4_editingFinished()
     bool ret = processCharacter(processedStr);
     if(!ret)
     {
-        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [3]");
+        QMessageBox::warning(this, tr("Warning"), tr("Mac Address Setting Error: [3]"));
         ui->le_PhyAddress_4->setText(lastMac3);
         return;
     }
@@ -4432,7 +4481,7 @@ void DeviceConfig::on_le_PhyAddress_5_editingFinished()
     bool ret = processCharacter(processedStr);
     if(!ret)
     {
-        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [4]");
+        QMessageBox::warning(this, tr("Warning"), tr("Mac Address Setting Error: [4]"));
         ui->le_PhyAddress_5->setText(lastMac4);
         return;
     }
@@ -4448,7 +4497,7 @@ void DeviceConfig::on_le_PhyAddress_6_editingFinished()
     bool ret = processCharacter(processedStr);
     if(!ret)
     {
-        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [5]");
+        QMessageBox::warning(this, tr("Warning"), tr("Mac Address Setting Error: [5]"));
         ui->le_PhyAddress_6->setText(lastMac5);
         return;
     }
@@ -4464,7 +4513,7 @@ void DeviceConfig::on_le_PhyAddress_7_editingFinished()
     bool ret = processCharacter(processedStr);
     if(!ret)
     {
-        QMessageBox::warning(this, tr("Warning"), "Mac Address Setting Error: [6]");
+        QMessageBox::warning(this, tr("Warning"), tr("Mac Address Setting Error: [6]"));
         ui->le_PhyAddress_7->setText(lastMac6);
         return;
     }
@@ -4477,9 +4526,14 @@ void DeviceConfig::on_le_PhyAddress_7_editingFinished()
 void DeviceConfig::on_pb_AddArp_clicked()
 {
     int rows = ui->tableWidget->rowCount();
+    if(rows == 5)
+    {
+        QMessageBox::information(this, tr("Prompt"), tr("Supports up to 5 IP addresses and 5 MAC addresses."));
+        return;
+    }
     ui->tableWidget->insertRow(rows);
     QTableWidgetItem *newIpItem = new QTableWidgetItem("0.0.0.0");
-    QTableWidgetItem *newMacItem = new QTableWidgetItem("0-0-0-0-0-0-0");
+    QTableWidgetItem *newMacItem = new QTableWidgetItem("00-00-00-00-00-00");
     ui->tableWidget->setItem(rows, 0, newIpItem);
     ui->tableWidget->setItem(rows, 1, newMacItem);
 }
@@ -4491,7 +4545,7 @@ void DeviceConfig::on_pb_DeleteArp_clicked()
     int row = selItems[0]->row();
     QString ipAddr = ui->tableWidget->item(row, 0)->text();
     QString macAddr = ui->tableWidget->item(row, 1)->text();
-    if(QMessageBox::Ok == QMessageBox::information(this, tr("Prompt"), tr("Are you sure you want to delete this entry? [ip: %1, mac: %2]").arg(ipAddr).arg(macAddr)))
+    if(QMessageBox::Yes == QMessageBox::question(this, tr("Prompt"), tr("Are you sure you want to delete this entry? [ip: %1, mac: %2]").arg(ipAddr).arg(macAddr)))
     {
         ui->tableWidget->removeRow(selItems[0]->row());
     }
@@ -4500,9 +4554,32 @@ void DeviceConfig::on_pb_DeleteArp_clicked()
 void DeviceConfig::on_tableWidget_itemChanged(QTableWidgetItem *item)
 {
     int column = item->column();
-    if(column != 1) return;
-    QString macStr = item->text();
-    int ret = processMacAddress(macStr);
-    if(ret) item->setText(macStr);
-
+    if(column == 1)
+    {
+        QString macStr = item->text();
+        int ret = processMacAddress(macStr);
+        if(ret)
+        {
+            item->setText(macStr);
+        }
+        else
+        {
+            QMessageBox::information(this, tr("Address Format Invalid"), QString("Invalid Mac Address. [%1]").arg(macStr));
+            item->setText("00-00-00-00-00-00");
+        }
+    }
+    else if(column == 0)
+    {
+        QString ipStr = item->text();
+        int ret = isIpv4AddressVaild(ipStr);
+        if(ret)
+        {
+            item->setText(ipStr);
+        }
+        else
+        {
+            QMessageBox::information(this, tr("Address Format Invalid"), QString("Invalid Ip Address. [%1]").arg(ipStr));
+            item->setText("0.0.0.0");
+        }
+    }
 }

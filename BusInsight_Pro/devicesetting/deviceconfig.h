@@ -167,6 +167,7 @@ private:
     quint32 ipStrConvertToInt(const QString &ipStr);
     bool processCharacter(QString &macStr);
     bool processMacAddress(QString &macStr);
+    bool isIpv4AddressVaild(const QString &ipStr);
 
 private slots:
     void onCanNumChange(int num);

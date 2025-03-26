@@ -1280,12 +1280,12 @@ int wbSetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t num)
         int ipArray[4];
         int macArray[6];
         wbByteArray ipAddr, macAddr;
-        sscanf((*sarp).ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+        sscanf(sarp[i].ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
         arr.emplace_back(ipArray[0]);
         arr.emplace_back(ipArray[1]);
         arr.emplace_back(ipArray[2]);
         arr.emplace_back(ipArray[3]);
-        sscanf((*sarp).mac,"%d-%d-%d-%d-%d-%d",&macArray[0],&macArray[1],&macArray[2],&macArray[3],&macArray[4],&macArray[5]);
+        sscanf(sarp[i].mac,"%x-%x-%x-%x-%x-%x",&macArray[0],&macArray[1],&macArray[2],&macArray[3],&macArray[4],&macArray[5]);
         arr.emplace_back(macArray[0]);
         arr.emplace_back(macArray[1]);
         arr.emplace_back(macArray[2]);
@@ -1314,7 +1314,7 @@ int wbGetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t length
         {
             sprintf(sarp[i].ip,"%d.%d.%d.%d",
                     response.at(0),response.at(1),response.at(2),response.at(3));
-            sprintf(sarp[i].mac,"%d-%d-%d-%d-%d-%d",
+            sprintf(sarp[i].mac,"%x-%x-%x-%x-%x-%x",
                     response.at(4),response.at(5),response.at(6),response.at(7),response.at(8),response.at(9));
             response.erase(response.begin(),response.begin()+10);
         }
