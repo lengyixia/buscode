@@ -125,7 +125,20 @@ void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
 //    if(!m_sig.m_sigName.isEmpty())
-//        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void Thermometer::updateAppearanceBySysVar()
+{
+    setText(m_sysVar->m_name);
+    ui->widget->setMinValue(m_sysVar->m_min.toDouble());
+    ui->widget->setMaxValue(m_sysVar->m_max.toDouble());
+    ui->widget->setValue(m_sysVar->initialValue().toDouble());
+}
+
+void Thermometer::refreshBySysVar()
+{
+    ui->widget->setValue(m_sysVar->value().toDouble());
 }
 
 void Thermometer::setvalue(const SigValueInfo &value)

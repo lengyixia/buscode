@@ -1257,6 +1257,7 @@ void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &p
             m_helpDialog=new HelpDialog{this};
         }
         m_helpDialog->show();
+        m_helpDialog->scrollToStr(item->text(0));
     });
     menu.addAction(tr("Copy code"),[=]()
     {

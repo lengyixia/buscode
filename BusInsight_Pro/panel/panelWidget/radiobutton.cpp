@@ -40,6 +40,19 @@ RadioButton::RadioButton(QWidget *parent) :
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
             sabug<<value;
         }
+        if(nullptr!=m_sysVar)
+        {
+            for(auto component:m_sysVar->m_displayComponentList)
+            {
+                if(component->getItemType()==ItemType::RadioButton)
+                {
+                    if(component!=this)
+                        dynamic_cast<RadioButton*>(component)->resetButtonStatus();
+                }
+            }
+
+            m_sysVar->setValue(m_value);
+        }
     });
 }
 void RadioButton::setText(const QString &text)
@@ -155,6 +168,11 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
     p_BelongPanelView->establishSignalControlAssociation(m_sig.m_sigName, this);
 }
 
+void RadioButton::updateAppearanceBySysVar()
+{
+    //setButtonValue(m_sysVar->value().toDouble());
+}
+
 void RadioButton::decreaseModuleCount(const int &subtrahend)
 {
     sm_widgetCount-=subtrahend;
@@ -166,15 +184,15 @@ bool RadioButton::eventFilter(QObject *watched, QEvent *event)
     {
         if(((QMouseEvent*)event)->button()==Qt::LeftButton)
         {
-                ui->radioButton->setChecked(true);
-                emit ui->radioButton->clicked(true);
+            ui->radioButton->setChecked(true);
+            emit ui->radioButton->clicked(true);
         }
 
     }
     return watched->event(event);
-//    Q_UNUSED(watched)
-//    PanelWidgetBase::event(event);
-//    return false;
+    //    Q_UNUSED(watched)
+    //    PanelWidgetBase::event(event);
+    //    return false;
 }
 
 

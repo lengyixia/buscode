@@ -205,6 +205,10 @@ void CheckBox::CheckBoxState(int state)
         auto phyvalue =  sig->rawToPhysicalValue(valueStr);
         emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
     }
+    else if(nullptr!=m_sysVar)
+    {
+        m_sysVar->setValue((state == Qt::Checked) ? m_checkedValue : m_uncheckedValue);
+    }
 }
 
 bool CheckBox::eventFilter(QObject *watched, QEvent *event)

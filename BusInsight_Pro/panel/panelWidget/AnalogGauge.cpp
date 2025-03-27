@@ -156,6 +156,41 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     ui->widget->repaint();
 }
 
+void AnalogGauge::updateAppearanceBySysVar()
+{
+    int maxPhyValue=m_sysVar->m_max.toDouble();
+    if(maxPhyValue>=10000) //以千计数
+    {
+       int v= maxPhyValue/10; //一共10格
+       int n=(v/1000+1)*1000;
+       maxPhyValue=n*10;
+    }
+    else if(maxPhyValue>=1000)//1000-1000之间  以百计数
+        {
+        int v=maxPhyValue/10;
+        int n=(v/100+1)*100;
+        maxPhyValue=n*10;
+    }
+    else //小于1000，以10计数
+        {
+        int v=maxPhyValue/10;
+        int n=(v/10+1)*10;
+        maxPhyValue=n*10;
+    }
+
+    ui->widget->setRange(m_sysVar->m_min.toDouble(),m_sysVar->m_max.toDouble());
+    ui->widget->setValue(m_sysVar->value().toDouble());
+    ui->widget->setUnit("");
+    setLowerRange(m_sysVar->m_max.toDouble()*0.2);
+    setUpperRange(m_sysVar->m_max.toDouble()*0.8);
+    ui->widget->repaint();
+}
+
+void AnalogGauge::refreshBySysVar()
+{
+    ui->widget->setValue(m_sysVar->value().toDouble());
+}
+
 void AnalogGauge::setvalue(const SigValueInfo &value)
 {
     ui->widget->setValue(value.phyValue);

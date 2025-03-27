@@ -13,6 +13,7 @@ class HelpDialog : public QDialog
 public:
     explicit HelpDialog(QWidget *parent = nullptr);
     ~HelpDialog();
+    void scrollToStr(const QString &content);
 
 private slots:
     void on_lineEditFilter_editingFinished();

@@ -13,7 +13,7 @@ HelpDialog::HelpDialog(QWidget *parent) :
 {
     ui->setupUi(this);
     initUi();
-    QFile file{":/resource/SapaPyLib_Jedi/SCHD02-Operator.html"};
+    QFile file{":/resource/SapaPyLib_Jedi/help.html"};
     if(!file.open(QIODevice::ReadOnly))
     {
         sabug<<"open failed.";
@@ -25,6 +25,11 @@ HelpDialog::HelpDialog(QWidget *parent) :
 HelpDialog::~HelpDialog()
 {
     delete ui;
+}
+
+void HelpDialog::scrollToStr(const QString &content)
+{
+    ui->textBrowserContent->scrollToAnchor(content);
 }
 
 void HelpDialog::on_lineEditFilter_editingFinished()

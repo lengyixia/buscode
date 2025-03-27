@@ -1,13 +1,15 @@
 #include"SysVarEditor.h"
 #include"ui_SysVarEditor.h"
 #include"lasaLog.h"
+#include"DiscreteMappingModel.h"
 #include<limits>
 #include<QMessageBox>
 
 SysVarEditor::SysVarEditor(SysVar &sysVar,QWidget *parent) :
     QDialog(parent),
     ui(new Ui::SysVarEditor),
-    m_sysVar{sysVar}
+    m_sysVar{sysVar},
+    m_mappingModel{new DiscreteMappingModel{sysVar.m_discreteMapping}}
 {
     ui->setupUi(this);
     initUi();
@@ -17,6 +19,7 @@ SysVarEditor::SysVarEditor(SysVar &sysVar,QWidget *parent) :
 
 SysVarEditor::~SysVarEditor()
 {
+    delete m_mappingModel;
     delete ui;
 }
 
@@ -212,6 +215,7 @@ void SysVarEditor::initUi()
         break;
     }
     }
+    ui->tableViewDiscreteMapping->setModel(m_mappingModel);
 }
 
 bool SysVarEditor::checkLimits(const QVariant &min, const QVariant &value, const QVariant &max) const
@@ -265,4 +269,19 @@ void SysVarEditor::on_comboBoxType_currentIndexChanged(int index)
         break;
     }
     }
+}
+
+void SysVarEditor::on_toolButtonAddMapping_clicked()
+{
+    m_mappingModel->appendRow("New",0);
+}
+
+void SysVarEditor::on_toolButtonDeleteMapping_clicked()
+{
+    auto curIndex{ui->tableViewDiscreteMapping->currentIndex()};
+    if(!curIndex.isValid())
+    {
+        return;
+    }
+    m_mappingModel->removeRows(curIndex.row(),1);
 }

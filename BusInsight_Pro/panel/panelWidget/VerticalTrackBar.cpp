@@ -165,8 +165,6 @@ void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
 
 void VerticalTrackBar::updateAppearanceBySysVar()
 {
-    /// @date: 2024.08.26 change by jyq
-    /// @brief:此处出现死循环，阻止其信号发射
     if(m_sysVar->m_max!=0)
     {
         auto value = (m_sysVar->value().toDouble()/m_sysVar->m_max.toDouble())*100;
@@ -210,10 +208,6 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
-//    else if(m_sysVar!=nullptr)
-//    {
-//        trueValue=(((double)value)/99)*(m_sysVar->m_max.toDouble()-m_sysVar->m_min.toDouble())+m_sysVar->m_min.toDouble();
-//    }
     ui->horizontalSlider1->setCurValue(value);
     if(!m_sig.m_sigName.isEmpty())
     {

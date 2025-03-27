@@ -33,6 +33,8 @@ private:
     Ui::Lcd *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void updateAppearanceBySysVar() override;
+    virtual void refreshBySysVar() override;
     static int sm_widgetCount;
     int m_decimalPlace=4;
     QString m_un;

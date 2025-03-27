@@ -27,6 +27,7 @@ public:
     QVariant m_max{std::numeric_limits<double>::max()};
     QString m_location{"Configuration"};
     QList<PanelWidgetBase*> m_displayComponentList;
+    QList<QPair<QString,double>> m_discreteMapping;
 
 private:
     QVariant m_value{0.0};

@@ -647,6 +647,9 @@ void ProjectLoadHelper::loadSysVar()
         auto &&max{sysVarNodeAttriMap.value("max")};
         auto &&location{sysVarNodeAttriMap.value("location").toString()};
         auto &&componentNameList{sysVarNodeAttriMap.value("componentNameList").toString().split(',',Qt::SkipEmptyParts)};
+        auto &&nameList{sysVarNodeAttriMap.value("mappingNameList").toString().split(',',Qt::SkipEmptyParts)};
+        auto &&valueList{sysVarNodeAttriMap.value("mappingValueList").toString().split(',',Qt::SkipEmptyParts)};
+
         SysVar var{sysVarName};
         var.setInitialValue(SysVar::strVarToVar(initialValue,varType));
         var.setValue(SysVar::strVarToVar(value,varType));
@@ -654,7 +657,12 @@ void ProjectLoadHelper::loadSysVar()
         var.m_max=SysVar::strVarToVar(max,varType);
         var.m_location=location;
         var.addComponentByName(componentNameList);
+        for(int i{0};i!=nameList.length();++i)
+        {
+            var.m_discreteMapping.append(QPair<QString,double>{nameList[i],valueList[i].toDouble()});
+        }
         varList.append(var);
+
     }
 }
 

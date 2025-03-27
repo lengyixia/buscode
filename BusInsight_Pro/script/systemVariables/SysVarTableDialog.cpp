@@ -34,6 +34,7 @@ void SysVarTableDialog::on_toolButtonNewVar_clicked()
     {
         m_userDefinedModel.appendRow(sysVar);
         emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
+        sabug<<"sysVar.m_discreteMapping.length():"<<sysVar.m_discreteMapping.length();
     }
 }
 

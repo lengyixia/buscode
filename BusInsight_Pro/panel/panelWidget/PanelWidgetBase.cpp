@@ -429,7 +429,29 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     if(m_ItemType != ItemType::GroupBox)
     {
         //信号参数
-        if(!attri->getAttriMap().contains("sysVarName"))
+        if(attri->getAttriMap().contains("sysVarName"))
+        {
+            auto sysVarName{attri->getAttriValue("sysVarName").toString()};
+            QTimer::singleShot(100,[&,sysVarName]()
+            {
+                for(auto &var:AppSingleton<BsCore>::instance().m_sysVarList)
+                {
+                    if(var.m_name==sysVarName)
+                    {
+                        m_sig.reset();
+                        m_symbolType=1;
+                        m_sysVar=&var;
+                        if(component::Display==m_type||ItemType::RadioButton==m_ItemType)
+                        {
+                            m_sysVar->m_displayComponentList.append(this);
+                        }
+                        updateAppearanceBySysVar();
+                        break;
+                    }
+                }
+            });
+        }
+        else
         {
             signalInfo tmp;
             tmp.reset();
@@ -448,30 +470,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
                 sawarn<<"get signal from db failed.";
             }
         }
-        else
-        {
-            auto sysVarName{attri->getAttriValue("sysVarName").toString()};
-            QTimer::singleShot(100,[&,sysVarName]()
-            {
-                for(auto &var:AppSingleton<BsCore>::instance().m_sysVarList)
-                {
-                    if(var.m_name==sysVarName)
-                    {
-                        m_sig.reset();
-                        m_symbolType=1;
-                        m_sysVar=&var;
-                        if(component::Display==m_type)
-                        {
-                            m_sysVar->m_displayComponentList.append(this);
-                        }
-                        updateAppearanceBySysVar();
-                        break;
-                    }
-                }
-            });
-
-        }
-
 
     }else
     {
@@ -716,7 +714,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             }
             if(m_sysVar!=nullptr)
             {
-                if(component::Display==m_type)
+                if(component::Display==m_type||ItemType::RadioButton==m_ItemType)
                 {
                     m_sysVar->m_displayComponentList.removeAll(this);
                 }
@@ -724,7 +722,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             }
 
             m_sysVar=&selectDialog.getSelectedSysVar();
-            if(component::Display==m_type)
+            if(component::Display==m_type||ItemType::RadioButton==m_ItemType)
             {
                 m_sysVar->m_displayComponentList.append(this);
             }

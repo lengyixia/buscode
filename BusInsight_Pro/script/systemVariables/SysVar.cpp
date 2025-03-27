@@ -38,6 +38,7 @@ SysVar::SysVar(const SysVar &rHand)
     m_max=rHand.m_max;
     m_location=rHand.m_location;
     setValueAndType(rHand.value());
+    m_discreteMapping=rHand.m_discreteMapping;
 }
 
 const QVariant &SysVar::value() const

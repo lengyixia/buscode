@@ -82,7 +82,8 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
     str.clear();
     maplist=signal.m_valueList;
     for (int i=0;i<maplist.size();++i)
-    {       QString item=maplist.at(i);
+    {
+        QString item=maplist.at(i);
         int endIndex = item.indexOf(']');
         if (endIndex != -1) {
             // 提取数字部分（包括'['但不包括']'）
@@ -105,6 +106,38 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
 
 }
 
+void ComboBox::updateAppearanceBySysVar()
+{
+    ui->comboBox->clear();
+    number.clear();
+    str.clear();
+    for(auto &pair:m_sysVar->m_discreteMapping)
+    {
+        maplist+=QString{"[%1]%2"}.arg(pair.second).arg(pair.first);
+
+    }
+    for (int i=0;i<maplist.size();++i)
+    {
+        QString item=maplist.at(i);
+        int endIndex = item.indexOf(']');
+        if (endIndex != -1) {
+            // 提取数字部分（包括'['但不包括']'）
+            QString numberPart = item.mid(1, endIndex - 1);
+            // 提取字符串部分（']'之后的部分）
+            QString stringPart = item.mid(endIndex + 1);
+            // 将结果添加到列表中
+            number.append(numberPart);
+            str.append(stringPart);
+        }
+    }
+    gearMap.clear();
+    for(int i=0;i<maplist.size();i++)
+    {
+        ui->comboBox->addItem(maplist.at(i));
+        gearMap[maplist.at(i)] = number.at(i);
+    }
+}
+
 void ComboBox::decreaseModuleCount(const int &subtrahend)
 {
     cm_widgetCount-=subtrahend;
@@ -115,10 +148,14 @@ void ComboBox::onComboBoxTextChanged()
     if(!m_sig.m_sigName.isEmpty())
     {
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-               if(!network) return;
-               auto sig = network->findSignalByName(m_sig.m_sigName);
-               if(!sig) return;
+        if(!network) return;
+        auto sig = network->findSignalByName(m_sig.m_sigName);
+        if(!sig) return;
         auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+    }
+    else if(nullptr!=m_sysVar)
+    {
+        m_sysVar->setValue(gearMap[ui->comboBox->currentText()].toDouble());
     }
 }

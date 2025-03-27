@@ -848,6 +848,15 @@ void ProjectSaveHelper::saveSysVar()
             componentNameList.append(component->windowTitle());
         }
         sysVarNode->setAttribute("componentNameList",componentNameList.join(','));
+        QStringList nameList;
+        QStringList valueList;
+        for(const auto &pair:sysVar.m_discreteMapping)
+        {
+            nameList.append(pair.first);
+            valueList.append(QString::number(pair.second));
+        }
+        sysVarNode->setAttribute("mappingNameList",nameList.join(','));
+        sysVarNode->setAttribute("mappingValueList",valueList.join(','));
     }
 }
 

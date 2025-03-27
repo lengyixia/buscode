@@ -83,7 +83,6 @@ void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
 void Lcd::setvalue(const SigValueInfo &value)
 {
     m_pi=value.phyValue;
-    sabug<<m_pi;
     numbershow(m_decimalPlace);
 }
 
@@ -104,4 +103,17 @@ void Lcd::updateAppearanceBySignal(const signalInfo &signal)
         m_un=signal.m_unit;
     else
         m_un="("+signal.m_unit+")";
+}
+
+void Lcd::updateAppearanceBySysVar()
+{
+    setText(m_sysVar->m_name);
+    m_pi=m_sysVar->value().toDouble();
+    numbershow(m_decimalPlace);
+}
+
+void Lcd::refreshBySysVar()
+{
+    m_pi=m_sysVar->value().toDouble();
+    numbershow(m_decimalPlace);
 }
