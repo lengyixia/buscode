@@ -19,11 +19,13 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     arxmlfile.cpp \
     arxmlparse.cpp \
+    dyarxml.cpp \
     libarxml.cpp
 
 HEADERS += \
     arxmlfile.h \
     arxmlparse.h \
+    dyarxml.h \
     libArxml_global.h \
     libarxml.h
 
@@ -33,16 +35,19 @@ unix {
 }
 !isEmpty(target.path): INSTALLS += target
 
-INCLUDEPATH += $(XML2_INCLUDE)
-LIBS += -L$(XML2_LIB) \
+include(../common.pri)
+
+INCLUDEPATH += $$(XML2_INCLUDE)
+LIBS += -L$$(XML2_LIB) \
         -llibxml2 \
 
 
 LIBS +=   -lws2_32 \
 
-
-LIBS += -L$(GZLIB) \
+message($$(GZLIB))
+LIBS += -L$$(GZLIB) \
         -llibz
 
-LIBS += -L$(ICONVLIB) \
+message($$(ICONVLIB))
+LIBS += -L$$(ICONVLIB) \
         -llibiconv

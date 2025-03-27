@@ -4,6 +4,7 @@ int LibArxml::init()
 {
     ArxmlParse::init();
     this->makeInterfaceInformation(this->interfaceInformationMap);
+    return 0;
 
 }
 
@@ -198,7 +199,7 @@ int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::s
           }
       }
       //eventgroup
-      std::cout<<"6666:"<<serviceInterfaceDeployment->eventGroup->size()<<std::endl;
+      //std::cout<<"6666:"<<serviceInterfaceDeployment->eventGroup->size()<<std::endl;
       if(serviceInterfaceDeployment->eventGroup!=nullptr)
       {
           interfaceInformation->eventGroup=serviceInterfaceDeployment->eventGroup;
@@ -277,7 +278,6 @@ int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::s
 std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string serviceInstanceName)
 {
     std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
-    std::cout<<"mapping: "<<mapping->size()<<std::endl;
     int n=0;
     std::shared_ptr<Endpoint> endpoint=nullptr;
     for(auto it=mapping->begin();it!=mapping->end();++it)
@@ -285,21 +285,29 @@ std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string ser
 
         if(it->second->requiredServiceInstace!=nullptr && it->second->requiredServiceInstace->shortName==serviceInstanceName)
         {
+            if(it->second->ethernetCommunicationConnector!=nullptr)
+            {
+                 endpoint= it->second->ethernetCommunicationConnector->endpoint;
+            }
 
-            endpoint= it->second->ethernetCommunicationConnector->endpoint;
+
         }
        // std::cout<<"endpoint3: "<<it->second->providedServiceInstace->shortName<<std::endl;
         if(it->second->providedServiceInstace!= nullptr && it->second->providedServiceInstace->shortName==serviceInstanceName)
         {
+            if(it->second->ethernetCommunicationConnector!=nullptr)
+            {
+                endpoint= it->second->ethernetCommunicationConnector->endpoint;
+            }
 
-            endpoint= it->second->ethernetCommunicationConnector->endpoint;
         }
     }
+    //std::cout<<"mapping2"<<std::endl;
     return endpoint;
 }
  std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string serviceInstanceName)
  {
-     // std::shared_ptr<ServiceDiscocery> serviceDiscocery;
+
      std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
      //std::cout<<"mapping: "<<mapping->size()<<std::endl;
      int n=0;
@@ -312,7 +320,7 @@ std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string ser
 
              sd= it->second->serviceDiscocery;
          }
-        // std::cout<<"endpoint3: "<<it->second->providedServiceInstace->shortName<<std::endl;
+
          if(it->second->providedServiceInstace!= nullptr && it->second->providedServiceInstace->shortName==serviceInstanceName)
          {
              sd= it->second->serviceDiscocery;
@@ -458,8 +466,6 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
            cpp->subElement->push_back(subElement);
        }
     }
-
-
     return 0;
 }
 

@@ -174,7 +174,7 @@ void FieldModel::expanded(const QModelIndex &index)
 {
     FieldItem *curItem = static_cast<FieldItem*>(index.internalPointer());
     if(curItem->childCount() != 0) return;
-    FieldItemType itemType = curItem->getItemType();
+    SomeipItemType itemType = curItem->getItemType();
     switch (itemType)
     {
     case STRUCTURE_ROOT:
@@ -225,20 +225,20 @@ void FieldModel::expandStructure(FieldItem *structItem)
         {
         case TYPE_REFERENCE:
         {
-            FieldItem *item = new FieldItem(0, FieldItemType::STRUCTURE_ELE, ele, TYPE_REFERENCE, structItem);
+            FieldItem *item = new FieldItem(0, SomeipItemType::STRUCTURE_ELE, ele, TYPE_REFERENCE, structItem);
             structItem->appendChild(item);
             break;
         }
         case VECTOR:
         {
-            FieldItem *item = new FieldItem(0, FieldItemType::VECTOR_ROOT, cppSt, VECTOR, structItem);
+            FieldItem *item = new FieldItem(0, SomeipItemType::VECTOR_ROOT, cppSt, VECTOR, structItem);
             structItem->appendChild(item);
             expandVector(item);
             break;
         }
         case ARRAY:
         {
-            FieldItem *item = new FieldItem(0, FieldItemType::ARRAY_ROOT, cppSt, ARRAY, structItem);
+            FieldItem *item = new FieldItem(0, SomeipItemType::ARRAY_ROOT, cppSt, ARRAY, structItem);
             structItem->appendChild(item);
             expandArray(item);
             break;
@@ -248,7 +248,7 @@ void FieldModel::expandStructure(FieldItem *structItem)
             auto subElements = cppSt->subElement;
             for(auto subEle : *subElements)
             {
-                FieldItem *item = new FieldItem(0, FieldItemType::STRUCTURE_ROOT, subEle, ARRAY, structItem);
+                FieldItem *item = new FieldItem(0, SomeipItemType::STRUCTURE_ROOT, subEle, ARRAY, structItem);
                 structItem->appendChild(item);
             }
         }
@@ -273,17 +273,17 @@ void FieldModel::expandVector(FieldItem *vectorItem)
     {
         if(!ftFlag)
         {
-            itemEmpty = new FieldItem(0, FieldItemType::EMPTY_ELE, cppStructure, VECTOR, vectorItem);
+            itemEmpty = new FieldItem(0, SomeipItemType::EMPTY_ELE, cppStructure, VECTOR, vectorItem);
             ftFlag = true;
             continue;
         }
         if(!fsFlag)
         {
-            itemEle1dx = new FieldItem(0, FieldItemType::VECTOR_ELE1ST, cppStructure, VECTOR, vectorItem);
+            itemEle1dx = new FieldItem(0, SomeipItemType::VECTOR_ELE1ST, cppStructure, VECTOR, vectorItem);
             vectorItem->appendChild(itemEle1dx);
             fsFlag = true;
         }
-        itemEle2dx = new FieldItem(0, FieldItemType::VECTOR_ELE2ST, cppStructure, VECTOR, itemEle1dx);
+        itemEle2dx = new FieldItem(0, SomeipItemType::VECTOR_ELE2ST, cppStructure, VECTOR, itemEle1dx);
         itemEle1dx->appendChild(itemEle2dx);
         if(itemEle1dx == nullptr || itemEle2dx == nullptr) return;
         auto cagry = argu->categry;
@@ -291,13 +291,13 @@ void FieldModel::expandVector(FieldItem *vectorItem)
         {
         case TYPE_REFERENCE:
         {
-            FieldItem *itemTpRf = new FieldItem(0, FieldItemType::TYPEREFERENCE_ELE, cppStructure, TYPE_REFERENCE, itemEle2dx);
+            FieldItem *itemTpRf = new FieldItem(0, SomeipItemType::TYPEREFERENCE_ELE, cppStructure, TYPE_REFERENCE, itemEle2dx);
             itemEle2dx->appendChild(itemTpRf);
             break;
         }
         case VECTOR:
         {
-            FieldItem *itemVec = new FieldItem(0, FieldItemType::VECTOR_ROOT, argu, VECTOR, itemEle2dx);
+            FieldItem *itemVec = new FieldItem(0, SomeipItemType::VECTOR_ROOT, argu, VECTOR, itemEle2dx);
             itemEle2dx->appendChild(itemVec);
             expandVector(itemVec);
             break;
@@ -309,7 +309,7 @@ void FieldModel::expandVector(FieldItem *vectorItem)
         }
         case ARRAY:
         {
-            FieldItem *itemArray = new FieldItem(0, FieldItemType::ARRAY_ROOT, argu, ARRAY, itemEle2dx);
+            FieldItem *itemArray = new FieldItem(0, SomeipItemType::ARRAY_ROOT, argu, ARRAY, itemEle2dx);
             expandArray(itemArray);
             itemEle2dx->appendChild(itemArray);
             break;
@@ -328,8 +328,8 @@ void FieldModel::expandArray(FieldItem *arrayItem)
     auto arguments = cppStructure->temArgument;
     for(auto argu : *arguments)
     {
-        FieldItem *itemEle1dx = new FieldItem(0, FieldItemType::VECTOR_ELE1ST, cppStructure, VECTOR, arrayItem);
-        FieldItem *itemEle2dx = new FieldItem(0, FieldItemType::VECTOR_ELE2ST, cppStructure, VECTOR, arrayItem);
+        FieldItem *itemEle1dx = new FieldItem(0, SomeipItemType::VECTOR_ELE1ST, cppStructure, VECTOR, arrayItem);
+        FieldItem *itemEle2dx = new FieldItem(0, SomeipItemType::VECTOR_ELE2ST, cppStructure, VECTOR, arrayItem);
         arrayItem->appendChild(itemEle1dx);
         arrayItem->appendChild(itemEle2dx);
         auto cagry = argu->categry;
@@ -337,27 +337,27 @@ void FieldModel::expandArray(FieldItem *arrayItem)
         {
         case TYPE_REFERENCE:
         {
-            FieldItem *itemTpRf = new FieldItem(0, FieldItemType::TYPEREFERENCE_ELE, cppStructure, TYPE_REFERENCE, arrayItem);
+            FieldItem *itemTpRf = new FieldItem(0, SomeipItemType::TYPEREFERENCE_ELE, cppStructure, TYPE_REFERENCE, arrayItem);
             itemEle2dx->appendChild(itemTpRf);
             break;
         }
         case VECTOR:
         {
-            FieldItem *itemVec = new FieldItem(0, FieldItemType::VECTOR_ROOT, argu, VECTOR, arrayItem);
+            FieldItem *itemVec = new FieldItem(0, SomeipItemType::VECTOR_ROOT, argu, VECTOR, arrayItem);
             itemEle2dx->appendChild(itemVec);
             expandVector(itemVec);
             break;
         }
         case STRUCTURE:
         {
-            FieldItem *itemSt = new FieldItem(0, FieldItemType::STRUCTURE_ROOT, argu, STRUCTURE, arrayItem);
+            FieldItem *itemSt = new FieldItem(0, SomeipItemType::STRUCTURE_ROOT, argu, STRUCTURE, arrayItem);
             itemEle2dx->appendChild(itemSt);
             expandStructure(itemSt);
             break;
         }
         case ARRAY:
         {
-            FieldItem *itemArray = new FieldItem(0, FieldItemType::ARRAY_ROOT, argu, ARRAY, arrayItem);
+            FieldItem *itemArray = new FieldItem(0, SomeipItemType::ARRAY_ROOT, argu, ARRAY, arrayItem);
             itemEle2dx->appendChild(itemArray);
             expandArray(itemArray);
             break;
@@ -381,20 +381,20 @@ void FieldModel::expandVectorStructure(FieldItem *vsItem, int index)
         {
         case TYPE_REFERENCE:
         {
-            FieldItem *item = new FieldItem(0, FieldItemType::STRUCTURE_ELE, element, TYPE_REFERENCE, vsItem);
+            FieldItem *item = new FieldItem(0, SomeipItemType::STRUCTURE_ELE, element, TYPE_REFERENCE, vsItem);
             vsItem->appendChild(item);
             break;
         }
         case VECTOR:
         {
-            FieldItem *item = new FieldItem(0, FieldItemType::VECTOR_ROOT, cppSt, VECTOR, vsItem);
+            FieldItem *item = new FieldItem(0, SomeipItemType::VECTOR_ROOT, cppSt, VECTOR, vsItem);
             vsItem->appendChild(item);
             expandVector(item);
             break;
         }
         case ARRAY:
         {
-            FieldItem *item = new FieldItem(0, FieldItemType::ARRAY_ROOT, cppSt, ARRAY, vsItem);
+            FieldItem *item = new FieldItem(0, SomeipItemType::ARRAY_ROOT, cppSt, ARRAY, vsItem);
             vsItem->appendChild(item);
             expandArray(item);
             break;
@@ -404,7 +404,7 @@ void FieldModel::expandVectorStructure(FieldItem *vsItem, int index)
             auto subElements = cppSt->subElement;
             for(auto subEle : *subElements)
             {
-                FieldItem *item = new FieldItem(0, FieldItemType::STRUCTURE_ROOT, subEle, ARRAY, vsItem);
+                FieldItem *item = new FieldItem(0, SomeipItemType::STRUCTURE_ROOT, subEle, ARRAY, vsItem);
                 vsItem->appendChild(item);
             }
         }

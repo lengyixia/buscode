@@ -60,6 +60,7 @@ private:
     void clearModelData(QStandardItemModel* model);
     void addInstanceItem(const QString &instanceName);
     void expandInstanceItem(QStandardItem *item);
+    void configInstance(QStandardItem *itemParent);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

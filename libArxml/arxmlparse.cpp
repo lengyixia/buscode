@@ -4,6 +4,8 @@
 #include <vector>
 #include <sstream>
 #include <libxml/xpathInternals.h>
+#include <libxml/parser.h>
+
 
 void ArxmlParse::setInterfaceFieldMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<InterfaceField>>> interfaceFieldMap)
 {
@@ -120,7 +122,6 @@ void ArxmlParse::setEthernetCommunicationConnectorMap(std::shared_ptr<std::unord
 }
 std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> ArxmlParse::getmapping()
 {
-    //std::cout<<"6666666666666666666666666666666666"<<std::endl;
     return this->mapping;
 }
 //std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* mapping ;
@@ -633,7 +634,7 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         shortName = (const char*)content;
-                        // std::cout << "shortName: " << content << std::endl;
+
                     }
                 }
 
@@ -651,7 +652,7 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         servercig->initalDelayMaxValue = std::stoi((char*)content);
-                        // std::cout << "INITIAL-DELAY-MAX-VALUE: " << content << std::endl;
+
                     }
                 }
                 xmlXPathFreeObject(xpathObj2);
@@ -670,7 +671,7 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         servercig->initalDelayMinValue = std::stoi((char*)content);
-                        // std::cout << "INITIAL-DELAY-MIN-VALUE: " << content << std::endl;
+
                     }
                 }
                 xmlXPathFreeObject(xpathObj2);
@@ -689,7 +690,7 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         servercig->initialRepetitionsBaseDelay = std::stoi((char*)content);
-                        // std::cout << "INITIAL-REPETITIONS-BASE-DELAY: " << content << std::endl;
+
                     }
                 }
                 xmlXPathFreeObject(xpathObj2);
@@ -708,7 +709,7 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         servercig->initialRepetitionMax = std::stoi((char*)content);
-                        // std::cout << "INITIAL-REPETITIONS-MAX: " << content << std::endl;
+
                     }
                 }
                 xmlXPathFreeObject(xpathObj2);
@@ -727,7 +728,7 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         servercig->offerCyclicDelay = std::stoi((char*)content);
-                        // std::cout << "OFFER-CYCLIC-DELAY: " << content << std::endl;
+
                     }
                 }
                 xmlXPathFreeObject(xpathObj2);
@@ -746,7 +747,7 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         servercig->requestResponseDelayMax = std::stoi((char*)content);
-                        // std::cout << "MAX-VALUE: " << content << std::endl;
+
                     }
                 }
                 xmlXPathFreeObject(xpathObj2);
@@ -784,12 +785,12 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                     if (content)
                     {
                         servercig->serviceFindTimeToLive = std::stoi((char*)content);
-                        // std::cout << "SERVICE-FIND-TIME-TO-LIVE: " << content << std::endl;
+
                     }
                 }
                // xmlXPathFreeObject(xpathObj2);
                 serverConfig->insert(std::make_pair(shortName, servercig));
-                //delete(servercig);
+
             }
         }
     xmlXPathFreeObject(xpathObj);
@@ -882,8 +883,7 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
                     {
                         xmlChar* content = xmlNodeGetContent(node3);
                         if (content)
-                        {
-                           // // std::cout << "upper: " << content << std::endl;
+                        {                       
                             dataCon->upperLimit = std::stod((const char*)content);
                         }
                     }
@@ -920,7 +920,6 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
         return 1;
     }
     nodes = xpathObj->nodesetval;
-   // // std::cout << "sum: " << nodes->nodeNr << std::endl;
     for (int i = 0; i < nodes->nodeNr; i++)
     {
         node = nodes->nodeTab[i];
@@ -933,7 +932,6 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
                 return 1;
             }
             nodes2 = xpathObj2->nodesetval;
-            // std::cout << "sum: " << nodes2->nodeNr << std::endl;
             for (int i = 0; i < nodes2->nodeNr; i++)
             {
                 node2 = nodes2->nodeTab[i];
@@ -1823,7 +1821,7 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, std::shar
             {
 
                 category = (const char*)content;
-                std::cout<<"category"<<category<<std::endl;
+                std::cout<<"category: "<<category<<std::endl;
                 cpp->category = category;
                 if(category=="VECTOR")
                  {
@@ -1913,6 +1911,7 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, std::shar
         }
         xmlXPathFreeObject(xpathObj2);
     }
+    std::cout<<"123456789"<<std::endl;
     //SW-DATA-DEF-PROPS-CONDITIONAL
     this->xpathCtx->node = node;
     xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:SW-DATA-DEF-PROPS-CONDITIONAL", this->xpathCtx);
@@ -2335,11 +2334,11 @@ int ArxmlParse::eventGroupDeployment(xmlNode* xnode, std::shared_ptr<std::vector
             if (xpathObj2 != nullptr && xpathObj2->nodesetval != nullptr && xpathObj2->nodesetval->nodeNr!=0)
             {
                 nodes2 = xpathObj2->nodesetval;
-                // std::cout<<"999999: "<<nodes2->nodeNr<<std::endl;
                 for (int j = 0; j < nodes2->nodeNr; j++)
                 {
-                    node2 = nodes2->nodeTab[i];
+                    node2 = nodes2->nodeTab[j];
                     xmlChar* content = xmlNodeGetContent(node2);
+                    std::cout<<"content "<<content<<std::endl;
                     if(content)
                     {
                         std::string ss = std::string((const char*)content);
@@ -2723,6 +2722,7 @@ int ArxmlParse::parseProvidedServiceInstace(std::shared_ptr<std::unordered_map<s
                     if (it != this->serviceInterfaceDeploymentMap->end())
                     {
                         instance->serviceInterfaceDeployment = it->second;
+                        instance->serviceInterfaceDeployment->serviceInstanceNames->push_back(shortName);
                     }
                     else
                     {

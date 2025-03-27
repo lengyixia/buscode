@@ -59,6 +59,9 @@
 #include"globalconstants.h"
 #include "someipserverclientsettingwindow.h"
 
+//someip
+#include "someipfordy.h"
+
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
@@ -643,6 +646,7 @@ MainWindow::MainWindow(QWidget *parent)
     /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题
     m_curMdiArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
     //=======
+    libSomeIpInit();
 }
 
 /// @date: 2023-12-15  13:52 change by ly

@@ -317,6 +317,7 @@ HEADERS += \
     simplecontrols/tristatebutton.h \
     simplecontrols/workmdisubwindow.h \
     simplecontrols/workwindowproxystyle.h \
+    simulationpage/SomeipItemType.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
     simulationpage/dragabletreeview.h \
@@ -661,9 +662,9 @@ INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 INCLUDEPATH += $$PWD/../DyDoip
-INCLUDEPATH += $$PWD/../dysomeip/libArxml
-INCLUDEPATH += $$PWD/../dysomeip/libArxml/libxml
-INCLUDEPATH += $$PWD/../dysomeip/SomeipForDy/public
+INCLUDEPATH += $$PWD/../libArxml
+INCLUDEPATH += $$PWD/../libArxml/libxml
+INCLUDEPATH += $$PWD/../SomeipForDy/public
 
 include($$PWD/../common.pri)
 

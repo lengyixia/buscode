@@ -1,6 +1,6 @@
 #include "fielditem.h"
 
-FieldItem::FieldItem(int level, FieldItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, FieldItem *pItem)
+FieldItem::FieldItem(int level, SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, FieldItem *pItem)
     : m_Level(level)
     , m_CppPtr(cppPtr)
     , p_ParentItem(pItem)
@@ -10,7 +10,7 @@ FieldItem::FieldItem(int level, FieldItemType type, const std::shared_ptr<Cpp> &
 
 }
 
-FieldItem::FieldItem(int level, FieldItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, FieldItem *pItem)
+FieldItem::FieldItem(int level, SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, FieldItem *pItem)
     : m_Level(level)
     , m_SubElePtr(subElePtr)
     , p_ParentItem(pItem)
@@ -20,7 +20,7 @@ FieldItem::FieldItem(int level, FieldItemType type, const std::shared_ptr<SubEle
 
 }
 
-FieldItem::FieldItem(int level, FieldItemType type, const QList<QVariant> &data, FieldItem *pItem)
+FieldItem::FieldItem(int level, SomeipItemType type, const QList<QVariant> &data, FieldItem *pItem)
     : m_Level(level)
     , m_Data(data)
     , p_ParentItem(pItem)

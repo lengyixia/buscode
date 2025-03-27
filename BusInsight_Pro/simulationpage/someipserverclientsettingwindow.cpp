@@ -8,6 +8,7 @@
 #include "methodmodel.h"
 #include "methoddelegate.h"
 #include "eventgroupmodel.h"
+#include "someipfordy.h"
 
 #include <QStandardItemModel>
 #include <QTreeWidgetItem>
@@ -206,6 +207,7 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QString &instanceNam
     auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(inif);
     auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(inif);
     auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(inif);
+    qDebug() << "addInstanceItem";
     for(auto field : fields)
     {
         QStandardItem *fieldItem = new QStandardItem(field);
@@ -239,6 +241,21 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
     }
 }
 
+void SomeipServerClientSettingWindow::configInstance(QStandardItem *itemParent)
+{
+    QString insName = itemParent->text();
+    auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(insName);
+    if(type == PROVIDED_INSTANCE)
+    {
+        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(insName);
+        std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
+    }
+    else if(type == REQUIRED_INSTANCE)
+    {
+
+    }
+}
+
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
 {
     addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Apply, ui->cb_CounterPart->currentText(), "aaaa");
@@ -257,6 +274,7 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
 void SomeipServerClientSettingWindow::on_pushButton_clicked()
 {
     auto selResults = AppSingleton<EthernetMsgDisplayDialog>::instance().getSelectResult();
+    qDebug() << "on_pushButton_clicked";
     for(auto result : selResults)
     {
         if(m_InstanceList.contains(result))

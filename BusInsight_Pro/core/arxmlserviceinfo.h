@@ -53,6 +53,8 @@ public:
     QList<QString> getEventGroupStrByIName(const QString &name);
 
     InstanceType getInstanceType(const QString &name);
+    std::shared_ptr<RequiredServiceInstaceInfo> getRequiredInstanceByRIName(const QString &name);
+    std::shared_ptr<ProvidedServiceInstaceInfo> getProvidedInstanceByPIName(const QString &name);
 
 public:
     bool dySomeIpInit(ArxmlFile *arxml);

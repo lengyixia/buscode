@@ -23,7 +23,7 @@ typedef void* WB_HANDLE;
 
 typedef std::vector<wb_uint8_t> wbByteArray;
 
-namespace DingYuArxml {
+//namespace DingYuArxml {
 
 class LIBARXML_EXPORT ArxmlFile : LibArxml
 {
@@ -70,9 +70,10 @@ public:
     //通过RequiredInstance名字获取RequiredInstance
     int getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
 
+};
 
-  };
-}
+typedef std::shared_ptr<ArxmlFile> PArxmlFile;
 
-
+extern PArxmlFile arxmlFile;
+//}
 #endif // ARXMLFILE_H

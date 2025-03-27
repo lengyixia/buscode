@@ -4,7 +4,8 @@
 //{
 
 //}
-using namespace DingYuArxml;
+//using namespace DingYuArxml;
+PArxmlFile arxmlFile=nullptr;
 ArxmlFile::ArxmlFile(const char * filePath):LibArxml(filePath)
 {
 

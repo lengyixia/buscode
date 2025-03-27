@@ -104,6 +104,7 @@ struct MethodInfo
     std::shared_ptr<std::vector<std::shared_ptr<ArgumentData>>>ArgumentData;
     std::string fireAndForget;
 };
+//client实例
 struct RequiredServiceInstaceInfo
 {
     std::string shortName;
@@ -111,21 +112,27 @@ struct RequiredServiceInstaceInfo
     std::shared_ptr<ClientConfig> config;
     std::uint32_t requiredMinorVersion;
     std::uint16_t requiredServiceInstanceId;
+    //实例的协议和端口号
     std::string protocol;
     std::uint16_t port;
+    //unicast的Endpoint
     std::shared_ptr<Endpoint> unicastEndpoint;
+    //sd相关
     std::shared_ptr<ServiceDiscocery> sd;
 };
-
+//service实例
 struct ProvidedServiceInstaceInfo
 {
     std::string shortName;
     //std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment;
     std::shared_ptr<ServerConfig> config;
     std::uint16_t serviceInstanceId;
+     //实例的协议和端口号
     std::string protocol;
     std::uint16_t port;
+     //unicast的Endpoint
     std::shared_ptr<Endpoint> unicastEndpoint;
+    //sd相关
     std::shared_ptr<ServiceDiscocery> sd;
 };
 
@@ -167,7 +174,7 @@ private:
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap;
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>> providedServiceInstaceInfoMap;
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> requiredServiceInstaceInfoMap;
-  //  std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<FieldInfo>>> fieldInfoMap;
+    //std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<FieldInfo>>> fieldInfoMap;
     //std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<MethodInfo>>> methodInfoMap;
 
 public:
@@ -181,6 +188,7 @@ public:
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> getInterfaceInformation();
 
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>> getProvidedServiceInstaceInfoMap();
+
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> getRequiredServiceInstaceInfoMap();
     //解析服务有关的所有信息
     int makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap);
@@ -195,8 +203,6 @@ public:
     //通过服务接口名称找到对应的InterfaceDeployment
     std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceToInterfaceDeployment(std::string shortName);
     std::shared_ptr<ServiceInterface>  interfaceDeploymentToserviceInterface(std::string shortName);
-
-//    int ServiceInterfaceDeploymentTo
 
     int makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplementationDataType> cppImplementationDataType);
     //获取CPP结构体

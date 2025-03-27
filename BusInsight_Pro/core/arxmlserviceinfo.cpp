@@ -253,6 +253,7 @@ QList<QString> ArxmlServiceInfo::getInterfaceInformationsStr()
         if(ret == 1) continue;
         for(auto serviceInterfaceName : serviceInterfaceNames)
         {
+            if(inifList.contains(serviceInterfaceName.data())) continue;
             inifList.append(serviceInterfaceName.data());
         }
     }
@@ -271,6 +272,7 @@ QList<std::shared_ptr<InterfaceInformation>> ArxmlServiceInfo::getInterfaceInfor
         std::shared_ptr<InterfaceInformation> interfaceInfo;
         int res = m_ArxmlMp[name]->getServiceInterfaceInformation(serviceInterfaceName.data(), interfaceInfo);
         if(res != 0) continue;
+        if(retList.contains(interfaceInfo)) continue;
         retList.append(interfaceInfo);
     }
     return retList;
@@ -399,6 +401,28 @@ InstanceType ArxmlServiceInfo::getInstanceType(const QString &name)
         return isRequired ? REQUIRED_INSTANCE : PROVIDED_INSTANCE;
     }
     return UNKNOW_INSTANCE;
+}
+
+std::shared_ptr<RequiredServiceInstaceInfo> ArxmlServiceInfo::getRequiredInstanceByRIName(const QString &name)
+{
+    for(auto fl : m_FileList)
+    {
+        std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstace;
+        int ret = m_ArxmlMp[fl]->getRequiredInstanceByRequiredInstance(name.toUtf8().constData(), requiredServiceInstace);
+        if(ret == 0) return requiredServiceInstace;
+    }
+    return std::shared_ptr<RequiredServiceInstaceInfo>(nullptr);
+}
+
+std::shared_ptr<ProvidedServiceInstaceInfo> ArxmlServiceInfo::getProvidedInstanceByPIName(const QString &name)
+{
+    for(auto fl : m_FileList)
+    {
+        std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstance;
+        int ret = m_ArxmlMp[fl]->getProvidedInstanceByProvidedInstance(name.toUtf8().constData(), providedServiceInstance);
+        if(ret == 0) return providedServiceInstance;
+    }
+    return std::shared_ptr<ProvidedServiceInstaceInfo>(nullptr);
 }
 
 bool ArxmlServiceInfo::dySomeIpInit(ArxmlFile *arxml)

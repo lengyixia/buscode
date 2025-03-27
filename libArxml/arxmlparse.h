@@ -2,9 +2,7 @@
 #define ARXMLPARSE_H
 
 //#include "arxmlfile.h"
-#include <libxml/parser.h>
-#include <libxml/tree.h>
-#include <libxml/xpath.h>
+
 #include <queue>
 #include <string>
 #include <vector>
@@ -16,27 +14,29 @@
 #include<vector>
 #include <map>
 #include "libArxml_global.h"
-
+#include <libxml/tree.h>
+#include <libxml/xpath.h>
 using namespace std;
 //CppImplementationDataType相关
 struct Linear {
-    double slope;
+    double slope; //斜率
     double intercept;
 };
 enum IntervalType {
-    CLOSED = 0,
-    OPENED =1
+    CLOSED = 0, //闭区间
+    OPENED =1  //开区间
 };
 struct LimitValue {
-    IntervalType type;
-    double value;
+    IntervalType type;  //区间类型
+    long long value;   //值
 };
 struct CompuScale {
     LimitValue LowerLimit;
     LimitValue UpperLimit;
     std::string text;
 
-    bool isValueIn(double v)
+    //是否在给定的区间内
+    bool isValueIn(long long v)
     {
         bool b1, b2;
         if (LowerLimit.type == CLOSED)
@@ -53,7 +53,7 @@ struct CompuScale {
 };
 struct TextTable {
     std::vector<CompuScale> compuScales;
-    string getTextFromValue(double v) {
+    string getTextFromValue(long long v) {
         for(auto& tb: compuScales)
             if(tb.isValueIn(v))
                 return tb.text;
@@ -69,19 +69,35 @@ enum Category
     Linear_Type,    //y=ax+b
     TextTable_Type, //映射为文本
     Identical_Type, //raw和物理值完全相同
-    Formula_Type,   //公式转化
+   // Formula_Type,   //公式转化
 };
 // 定义通用 CompuMethod 结构体
 struct CompuMethod {
     Category category;
     std::shared_ptr<Linear> linear;
     std::shared_ptr<TextTable> table;
-    std::shared_ptr<Formula> formula;
-    /*
+    //std::shared_ptr<Formula> formula;
+
     string rawToPhyString(long long raw) {
-        switch()
+        switch(category)
+        {
+            case 0:
+              {
+                return std::to_string(raw);
+                break;
+              }
+            case 1:
+             {
+                TextTable textTable;
+                return textTable.getTextFromValue(raw);
+                break;
+              }
+        default:
+            return std::to_string(raw);
+        }
+        return "";
     }
-    */
+
 };
 //定义DataConstrs
 struct DataConstrs {
@@ -332,6 +348,8 @@ struct TransformationPropSet
     //字节编码
     std::string stringEncoding;
 };
+
+
  class LIBARXML_EXPORT ArxmlParse
 {
 private:
