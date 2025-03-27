@@ -168,6 +168,12 @@ private:
     bool processCharacter(QString &macStr);
     bool processMacAddress(QString &macStr);
     bool isIpv4AddressVaild(const QString &ipStr);
+    void switchInterfaceSettingStateChange(int num);
+    void gateWaySettingPageStateChange(int num);
+    int getInterfaceSettingValidNums();
+    int getGateWayPageValidNums();
+    bool swHasIpConflicts(int num, QString &warnInfo);
+    bool gwHasipConflicts(int num, QString &warnInfo);
 
 private slots:
     void onCanNumChange(int num);
