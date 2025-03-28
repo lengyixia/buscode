@@ -3235,6 +3235,33 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     }
     case 1:
     {
+        wb_int32_t ip;
+
+        int ret= wbGetTesterIpv4(rChnName.toLatin1().constData(),&ip);
+        if(ret!=SUCCESS)
+            return;
+        // 将 ip 转换为四个字节
+        quint8 ipPart1 = (ip >> 24) & 0xFF; // 高位字节
+        quint8 ipPart2 = (ip >> 16) & 0xFF;
+        quint8 ipPart3 = (ip >> 8) & 0xFF;
+        quint8 ipPart4 = ip & 0xFF; // 低位字节
+
+        QString ipStr = QString("%1.%2.%3.%4")
+                .arg(ipPart1)
+                .arg(ipPart2)
+                .arg(ipPart3)
+                .arg(ipPart4);
+
+        ui->leSwTesterIp_1->setText(QString::number(ipPart1));
+        ui->leSwTesterIp_2->setText(QString::number(ipPart2));
+        ui->leSwTesterIp_3->setText(QString::number(ipPart3));
+        ui->leSwTesterIp_4->setText(QString::number(ipPart4));
+        wb_int8_t ipv6[128] = {0};
+        wb_uint16_t len = sizeof (ipv6);
+        ret = wbGetTesterIpv6(rChnName.toLatin1().constData(),ipv6,len);
+        if(ret!=SUCCESS)
+            return;
+        ui->leSwTesterIpv6->setText(QString(ipv6));
         QStringList ipList, maskList;
         ret = getDutAddressMask(rChnName, ipList, maskList);
         if(ret != SUCCESS)
@@ -3719,6 +3746,9 @@ void DeviceConfig::configureEthSettings()
     }
     case 1:
     {
+        QString testerIp = fixedAddressString(ui->leSwTesterIp_1, ui->leSwTesterIp_2, ui->leSwTesterIp_3, ui->leSwTesterIp_4);
+        wbSetTesterIpv4(rChnName.toLatin1().data(), testerIp.toLatin1().data());
+        ret = wbSetTesterIpv6(rChnName.toLatin1().data(),ui->leSwTesterIpv6->text().toLatin1().data());
         int num = getInterfaceSettingValidNums();
         QString warinInfo;
         bool hasConflict = swHasIpConflicts(num, warinInfo);
