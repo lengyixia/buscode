@@ -5850,7 +5850,7 @@ QTreeWidget {
                     <property name="geometry">
                      <rect>
                       <x>0</x>
-                      <y>-147</y>
+                      <y>0</y>
                       <width>839</width>
                       <height>297</height>
                      </rect>
@@ -5880,7 +5880,7 @@ QTreeWidget {
                         </size>
                        </property>
                        <property name="currentIndex">
-                        <number>6</number>
+                        <number>0</number>
                        </property>
                        <widget class="QWidget" name="tab_3">
                         <attribute name="title">
@@ -6123,6 +6123,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -6343,6 +6346,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -6565,6 +6571,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -6785,6 +6794,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -7077,6 +7089,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -7297,6 +7312,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -7519,6 +7537,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -7739,6 +7760,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -8031,6 +8055,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -8251,6 +8278,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -8473,6 +8503,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -8693,6 +8726,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -9009,6 +9045,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -9229,6 +9268,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -9451,6 +9493,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -9671,6 +9716,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -9987,6 +10035,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -10207,6 +10258,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -10429,6 +10483,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -10649,6 +10706,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -10965,6 +11025,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -11185,6 +11248,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -11407,6 +11473,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -11627,6 +11696,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -11943,6 +12015,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -12163,6 +12238,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -12385,6 +12463,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -12605,6 +12686,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -12921,6 +13005,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -13141,6 +13228,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -13363,6 +13453,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -13583,6 +13676,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -15566,6 +15662,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -15792,6 +15891,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -16108,6 +16210,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -16334,6 +16439,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -16650,6 +16758,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -16876,6 +16987,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -17192,6 +17306,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -17418,6 +17535,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -17734,6 +17854,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -17960,6 +18083,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -18276,6 +18402,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -18502,6 +18631,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -18818,6 +18950,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -19044,6 +19179,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
@@ -19360,6 +19498,9 @@ QTreeWidget {
                                   <bold>false</bold>
                                  </font>
                                 </property>
+                                <property name="maxLength">
+                                 <number>3</number>
+                                </property>
                                </widget>
                               </item>
                               <item>
@@ -19586,6 +19727,9 @@ QTreeWidget {
                                   <weight>50</weight>
                                   <bold>false</bold>
                                  </font>
+                                </property>
+                                <property name="maxLength">
+                                 <number>3</number>
                                 </property>
                                </widget>
                               </item>
