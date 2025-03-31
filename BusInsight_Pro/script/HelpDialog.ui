@@ -58,7 +58,11 @@
        </item>
       </layout>
      </widget>
-     <widget class="QTextBrowser" name="textBrowserContent"/>
+     <widget class="QTextBrowser" name="textBrowserContent">
+      <property name="styleSheet">
+       <string notr="true"/>
+      </property>
+     </widget>
     </widget>
    </item>
   </layout>

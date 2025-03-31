@@ -1160,6 +1160,12 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
             codeEdit->insert(code);
 
         });
+        menu.addAction(tr("On receiving"),[=]()
+        {
+            auto code{QString{"def onReceive%1(message):\n\tprint(message)\n\tprint(message.getSignalRawValue('signal name'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%1 message ID')\n"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
         menu.addAction(tr("Copy"),[=]()
         {
             auto clipboard{QApplication::clipboard()};
@@ -1177,6 +1183,12 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
 
+        });
+        menu.addAction(tr("On receiving"),[=]()
+        {
+            auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
         });
         menu.addAction(tr("Copy"),[=]()
         {

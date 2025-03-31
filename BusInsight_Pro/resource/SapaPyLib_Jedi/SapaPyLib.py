@@ -44,7 +44,7 @@ def registerFucOnPanel(type : EventType, fucName : str, panelName : str, moduleN
     return m_bscore.registerFuc(int(type.value), fucName, panelName, moduleName)
 
 def newTimer(timerName : str, moduleName : str) -> str:
-    m_bscore.newTimer(timerName, moduleName)
+    return m_bscore.newTimer(timerName, moduleName)
 
 def startTimer(timerName : str, msecs : int, moduleName : str) -> int:
     m_bscore.setTimer(timerName, msecs, moduleName)

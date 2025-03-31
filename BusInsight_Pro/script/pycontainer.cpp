@@ -2,6 +2,7 @@
 #include "PythonQt.h"
 #include "PythonQtScriptingConsole.h"
 #include "bscore.h"
+#include "lasaLog.h"
 //#include "qapplogging.h"
 
 #include <QThread>
@@ -113,14 +114,14 @@ void PyContainer::evalFileByModuleName(const QString &filePath, const QString &m
 }
 
 QVariant PyContainer::callByModuleName(const QString &moduleName,
-                          const QString& callable,
-                          const QVariantList& args,
-                          const QVariantMap& kwargs)
+                                       const QString& callable,
+                                       const QVariantList& args,
+                                       const QVariantMap& kwargs)
 {
     if (!m_modules.contains(moduleName)) {
         return QVariant();
     }
-
+    sabug<<callable;
     PYTHONQT_GIL_SCOPE;
     return m_modules[moduleName].call(callable, args, kwargs);
 }

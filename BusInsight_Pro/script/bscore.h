@@ -294,7 +294,6 @@ signals:
     void sigSysVarUpdated();
 public:
     QMutex m_containerMutex;
-    //QList<SystemVariable> m_systemVariableList;
     QList<SysVar> m_sysVarList;
 
 private:

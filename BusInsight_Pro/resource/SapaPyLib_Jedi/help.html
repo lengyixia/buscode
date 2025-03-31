@@ -4,25 +4,118 @@
     <meta charset="UTF-8">
     <title>详细的HTML示例页面</title>
     <style>
-        body { font-family: Arial, sans-serif; }
-        h1, h2, h3 { color: #333; }
-        .section { margin-bottom: 20px; }
+        body { font-family: Arial, sans-serif;color:black}
+        h1, h2, h3 { color: #008080; }
+        .section { margin-bottom: 60px; }
+        dt {color: #008080;}
+        pre {
+                    background-color: #cccccc;
+                    border: 1px solid #ddd;
+                    border-left: 3px solid #f36d33;
+                    color: #000;
+                    page-break-inside: avoid;
+                    font-family: monospace;
+                    margin-bottom: 1em;
+                    padding: 0.5em;
+                    overflow: auto;
+                    word-wrap: normal;
+                }
+                code {
+                    font-size: 1em;
+                    color: #000;
+                }
     </style>
 </head>
 <body>
 
-<h1 id="top">欢迎来到详细示例页面</h1>
-<p>这个页面是为了演示如何在Qt应用中的QTextBrowser组件内定位到特定位置而设计的。</p>
+<h1 id="top">BusInsight_Pro脚本文档</h1>
+<p>文档提供了所有支持的函数和数据类型功能说明和基本使用方法。文档可通过左侧导航栏定位到具体位置，也可通过Ctrl+滚轮调整字体大小。</p>
+
+<div class="section">
+    <h2 id="EventType">枚举类型 EventType</h2>
+    <p>该类型用于注册不同的事件类型，通常与registerFuc(EventType.eStart, "on_start", "default")配合使用，用于指定on_start函数用于处理什么事件。</p>
+    <dl>
+        <dt>EventType.eTimer</dt><dd>定时器溢出事件，例：</dd>
+        <pre>
+        <code>
+        firstTimer = newTimer("firstTimer",'CAN-1')
+        def firstTimerEvent():
+            print("firstTimer event")
+            sendMsg("CAN-1", 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+            startTimer(firstTimer, 1000, 'CAN-1')
+        registerFuc(EventType.eTimer, "firstTimerEvent", firstTimer)
+        </code>
+        </pre>
+
+        <dt>EventType.eMessage</dt><dd>收到某个消息事件。</dd>
+        <pre>
+        <code>
+        def onReceiveECM1(message):
+                print(message)
+                print(message.getSignalRawValue('EngSpd'))
+        registerFuc(EventType.eMessage, 'onReceiveECM1', '0x0111')
+        </code>
+        </pre>
+
+        <dt>EventType.eKey</dt><dd>按下某个按键事件，例：</dd>
+        <pre>
+        <code>
+        def on_key_c():
+            print("key c event")
+        registerFuc(EventType.eKey, "on_key_c", "c")
+        </code>
+        </pre>
+
+        <dt>EventType.eStart</dt><dd>项目启动事件，例：</dd>
+        <pre>
+        <code>
+        def on_start():
+            print("script start")
+        registerFuc(EventType.eStart, "on_start", "default")
+        </code>
+        </pre>
+
+        <dt>EventType.eStop</dt><dd>项目停止事件，例：</dd>
+        <pre>
+        <code>
+        def on_stop():
+            print("stop")
+        registerFuc(EventType.eStop, "on_stop", "default")
+        </code>
+        </pre>
+
+        <dt>EventType.eSignal</dt><dd>收到某个信号事件。</dd>
+        <pre>
+        <code>
+        def onReceiveEngSpd(signal):
+                print(signal.getName())
+                print(signal.getRawValue())
+                print(signal.getPhyValue())
+        registerFuc(EventType.eSignal, 'onReceiveEngSpd', 'EngSpd')
+        </code>
+        </pre>
+        <dt>EventType.ePanel</dt><dd>弃用。</dd>
+        <dt>EventType.eSysVar</dt><dd>系统变量值改变事件。</dd>
+    </dl>
+</div>
+
+<div class="section">
+    <h2 id="FilterType">枚举类型 FilterType</h2>
+    <p>这里是一些介绍性的文字。详细介绍该页面的目的及其用途。</p>
+    <dl>
+        <dt>FilterType.eBlockFilter</dt><dd>定时器溢出事件。</dd>
+        <dt>FilterType.ePassFilter</dt><dd>收到某个消息事件。</dd>
+    </dl>
+</div>
 
 <div class="section">
     <h2 id="translateDB">translateDB</h2>
-    <p>这里是一些介绍性的文字。详细介绍该页面的目的及其用途。</p>
-    <!-- 添加更多介绍性文字 -->
     <ul>
         <li>目的1</li>
         <li>目的2</li>
         <li>目的3</li>
     </ul>
+    <p>这里是一些介绍性的文字。详细介绍该页面的目的及其用途。</p>
 </div>
 
 <div class="section">
@@ -38,9 +131,14 @@
 
 <!-- 更多类似的部分 -->
 <div class="section">
-    <h2 id="registerFuc">registerFuc</h2>
-    <p>这里是第二部分的描述，可能涉及一些更具体或不同的主题。</p>
-    <p>添加更多段落以使文档达到所需的长度。</p>
+    <h2 id="registerFuc">registerFuc(type : EventType, fucName : str, para : str) -> int</h2>
+    <ul>
+        <li>type：事件类型，比如：EventType.eStart</li>
+        <li>fucName:被注册回调函数名</li>
+        <li>para:对不同的事件类型有不同值，见EventType</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>注册某个事件发生时的回调函数，例：见EventType。</p>
 </div>
 
 <div class="section">
@@ -52,43 +150,171 @@
 <!-- 假设有很多类似的节 -->
 
 <div class="section">
-    <h2 id="startTimer">startTimer</h2>
+    <h2 id="newTimer">newTimer(timerName : str, moduleName : str) -> str</h2>
+    <ul>
+        <li>timerName：定时器名</li>
+        <li>moduleName:端口名</li>
+        <li>para:对不同的事件类型有不同值，见EventType</li>
+        <li>返回值:=timerName</li>
+    </ul>
+    <p>创建一个定时器对象，例：</p>
+    <pre>
+    <code>
+    firstTimer = newTimer("firstTimer",'CAN-1')
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="startTimer">startTimer(timerName : str, msecs : int, moduleName : str) -> int</h2>
+    <ul>
+        <li>timerName：已经创建好的定时器名</li>
+        <li>msecs:定时器周期，单位毫秒</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>启动某个已经创建好的定时器对象，例：</p>
+    <pre>
+    <code>
+    firstTimer = newTimer("firstTimer",'CAN-1')
+    startTimer(firstTimer, 1000, 'CAN-1')
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="stopTimer">stopTimer(timerName : str, moduleName : str) -> int</h2>
+    <ul>
+        <li>timerName：已经创建好的定时器名</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>停止某个已经创建好并已经启动了的定时器对象，例：</p>
+    <pre>
+    <code>
+    firstTimer = newTimer("firstTimer",'CAN-1')
+    startTimer(firstTimer, 1000, 'CAN-1')
+    stopTimer(firstTimer,'CAN-1')
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="sendMsg">sendMsg(busName : str, id : int, data : bytearray) -> int</h2>
+    <ul>
+        <li>type：事件类型，比如：EventType.eStart</li>
+        <li>fucName:被注册回调函数名</li>
+        <li>para:对不同的事件类型有不同值，见EventType</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>指定端口和消息ID，发送一帧自定义消息，例：</p>
+    <pre>
+    <code>
+    sendMsg("CAN-1", 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+    </code>
+    </pre>
+
+    <!-- 具体内容 -->
+</div>
+
+<div class="section">
+    <h2 id="updateCanMsge">updateCanMsge</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
     <!-- 具体内容 -->
 </div>
 
 <div class="section">
-    <h2 id="sendMsg">sendMsg</h2>
+    <h2 id="updateCanMsgeByMsgeName">updateCanMsgeByMsgeName</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
     <!-- 具体内容 -->
 </div>
 
 <div class="section">
-    <h2 id="updateMsgByMsgName">updateMsgByMsgName</h2>
+    <h2 id="updateCanMsgeByMsgeId">updateCanMsgeByMsgeId(id : int, data : bytearray, moduleName : str) -> int</h2>
+    <ul>
+        <li>id：事件类型，比如：EventType.eStart</li>
+        <li>bytearray:被注册回调函数名</li>
+        <li>moduleName:对不同的事件类型有不同值，见EventType</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), 'CAN-1')
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanSignal">updateCanSignal(dbSignalName : str, phyValue : float, moduleName : str) -> int</h2>
+    <ul>
+        <li>dbSignalName：事件类型，比如：EventType.eStart</li>
+        <li>phyValue:被注册回调函数名</li>
+        <li>moduleName:对不同的事件类型有不同值，见EventType</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据dbc数据库中信号名更新Send CAN Message Window中Data Field相应内容，例：</p>
+    <pre>
+    <code>
+    updateCanSignal($PEPS:PEPS2:RollingCounter_PEPS2, 1, "CAN-1")#更新PEPS2消息中RollingCounter_PEPS2信号为1
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanSignalByMsgeName">updateCanSignalByMsgeName</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
     <!-- 具体内容 -->
 </div>
 
 <div class="section">
-    <h2 id="updateMsgeByMsgId">updateMsgeByMsgId</h2>
+    <h2 id="updateCanSignalByMsgeId">updateCanSignalByMsgeId(id : int, data : bytearray, moduleName : str) -> int</h2>
+    <ul>
+        <li>id：事件类型，比如：EventType.eStart</li>
+        <li>bytearray:被注册回调函数名</li>
+        <li>moduleName:对不同的事件类型有不同值，见EventType</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), 'CAN-1')
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateFlexrayMsgeByMsgeName">updateFlexrayMsgeByMsgeName</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
     <!-- 具体内容 -->
 </div>
 
 <div class="section">
-    <h2 id="updateSignal">updateSignal</h2>
+    <h2 id="updateFlexrayMsge">updateFlexrayMsge</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
     <!-- 具体内容 -->
 </div>
 
 <div class="section">
-    <h2 id="updateSignalByMsgName">updateSignalByMsgName</h2>
+    <h2 id="updateFlexrayMsgeByMsgeId">updateFlexrayMsgeByMsgeId</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
     <!-- 具体内容 -->
 </div>
 
 <div class="section">
-    <h2 id="stopTimer">stopTimer</h2>
+    <h2 id="updateFlexraySignalByMsgeName">updateFlexraySignalByMsgeName</h2>
+    <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
+    <!-- 具体内容 -->
+</div>
+
+<div class="section">
+    <h2 id="updateFlexraySignalByMsgeId">updateFlexraySignalByMsgeId</h2>
+    <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
+    <!-- 具体内容 -->
+</div>
+
+<div class="section">
+    <h2 id="updateFlexraySignal">updateFlexraySignal</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
     <!-- 具体内容 -->
 </div>
@@ -136,9 +362,18 @@
 </div>
 
 <div class="section">
-    <h2 id="appendPassFilter">appendPassFilter</h2>
-    <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
-    <!-- 具体内容 -->
+    <h2 id="appendPassFilter">appendPassFilter(key:int, moduleName:str) -> int</h2>
+    <ul>
+        <li>key：帧ID</li>
+        <li>moduleName:端口名，比如'CAN-1'</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>往白名单添加ID，添加后需再次激活才生效，例：</p>
+    <pre>
+    <code>
+    setActivedFilter(FilterType.eBlockFilter, 'CAN-1')#'CAN-1'端口的过滤模式设置为黑名单，
+    </code>
+    </pre>
 </div>
 
 <div class="section">
@@ -172,23 +407,19 @@
 </div>
 
 <div class="section">
-    <h2 id="setActivedFilter">setActivedFilter</h2>
-    <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
-    <!-- 具体内容 -->
+    <h2 id="setActivedFilter">setActivedFilter(filterType:FilterType, moduleName:str) -> int</h2>
+    <ul>
+        <li>filterType：过滤类型，见FilterType</li>
+        <li>moduleName:端口名，比如'CAN-1'</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>设置当前端口的过滤模式为黑名单或者白名单，例：</p>
+    <pre>
+    <code>
+    setActivedFilter(FilterType.eBlockFilter, 'CAN-1')#'CAN-1'端口的过滤模式设置为黑名单，
+    </code>
+    </pre>
 </div>
-
-<div class="section">
-    <h2 id="setCmd">setCmd</h2>
-    <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
-    <!-- 具体内容 -->
-</div>
-
-<div class="section">
-    <h2 id="getCmd">getCmd</h2>
-    <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
-    <!-- 具体内容 -->
-</div>
-
 <div class="section">
     <h2 id="setSysVarValue">setSysVarValue</h2>
     <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
