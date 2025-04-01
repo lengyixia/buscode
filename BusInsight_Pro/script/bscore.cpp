@@ -69,7 +69,6 @@ void BsCore::log(const QString &msg)
 
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 {
-    sabug<<"type:"<<type<<"para:"<<para;
     if (!m_registerFucMap.contains(static_cast<eventType>(type))) {
         sawarn << "registerFuc fail" << fucName<< para;
         return -1;
@@ -414,7 +413,6 @@ int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType 
             it->blockSignals(true);
         }
     }
-    sabug;
     m_eventOperationMap.value(static_cast<eventType>(type))(moduleName, type, para);
     return 0;
 }
@@ -427,8 +425,13 @@ int BsCore::setCanFrequency(QString busName, int frequency)
 
 int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, int arbiRate, int dataRate)
 {
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(busName)};
+    if(realChannel.isEmpty())
+    {
+        return -1;
+    }
     int ret;
-    QByteArray byteArray = busName.toUtf8();
+    QByteArray byteArray = realChannel.toUtf8();
     wb_int8_t* name = byteArray.data();
     ret = wbSetCanfdOption(name,canFdEnable,brsEnable);
     if(ret != 0)
@@ -445,8 +448,15 @@ int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, in
 
 int BsCore::setCanEnable(QString busName, bool enable)
 {
+    sabug<<"busName:"<<busName<<"enable:"<<enable;
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(busName)};
+    if(realChannel.isEmpty())
+    {
+        return -1;
+    }
+    sabug<<"realChannel:"<<realChannel<<"enable:"<<enable;
     int ret;
-    QByteArray byteArray = busName.toUtf8();
+    QByteArray byteArray = realChannel.toUtf8();
     wb_int8_t* name = byteArray.data();
     if(enable)
     {
@@ -951,32 +961,36 @@ int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
     }
 
     m_modulesInfo[moduleName].msgFilter.removeBlockFilter(key);
-
-    //设置filter
-    wbMessageFilter filter;
-    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
-    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
-
-    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
-    MessageID idlist[size];
-    //    int i = 0;
-    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-    //    {
-    //        idlist[i].msgid = it;
-    //        ++i;
-    //    }
-    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
-    for(int i = 0; i < size; ++i) {
-        idlist[i].msgid = blockFilters[i];
+    if(m_modulesInfo[moduleName].msgFilter.activedFilter()==MsgFilter::FilterType::BlockFilter)
+    {
+        setActivedFilter(1,moduleName);
     }
 
-    filter.idList = idlist;
-    filter.idLeng = size;
+//    //设置filter
+//    wbMessageFilter filter;
+//    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+//    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+//    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
+//    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
-    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
-    if(ret != 0) return -1;
+//    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
+//    MessageID idlist[size];
+//    //    int i = 0;
+//    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+//    //    {
+//    //        idlist[i].msgid = it;
+//    //        ++i;
+//    //    }
+//    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
+//    for(int i = 0; i < size; ++i) {
+//        idlist[i].msgid = blockFilters[i];
+//    }
+
+//    filter.idList = idlist;
+//    filter.idLeng = size;
+
+//    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+//    if(ret != 0) return -1;
 
     return 0;
 }
@@ -1046,7 +1060,6 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         }
         filter.idList=idlist;
         filter.idLeng=size;
-        sabug<<"size:"<<size;
         int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
         if(ret != 0)
             return -1;

@@ -121,7 +121,6 @@ QVariant PyContainer::callByModuleName(const QString &moduleName,
     if (!m_modules.contains(moduleName)) {
         return QVariant();
     }
-    sabug<<callable;
     PYTHONQT_GIL_SCOPE;
     return m_modules[moduleName].call(callable, args, kwargs);
 }
