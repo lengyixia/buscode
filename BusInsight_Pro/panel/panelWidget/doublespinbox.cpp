@@ -276,3 +276,8 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
     }
 }
+
+void DoubleSpinBox::updateAppearanceBySysVar()
+{
+    //setText(m_sysVar->m_name);
+}

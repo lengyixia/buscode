@@ -271,7 +271,7 @@ void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
 
 void ProgressBar::updateAppearanceBySysVar()
 {
-    setText(m_sysVar->m_name);
+    //setText(m_sysVar->m_name);
     ui->progressBar->setRange(m_sysVar->m_min.toDouble(),m_sysVar->m_max.toDouble());
     ui->progressBar->setValue(m_sysVar->initialValue().toDouble());
 }

@@ -38,6 +38,10 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 
 PanelWidgetBase::~PanelWidgetBase()
 {
+    if( component::Display==m_type&&nullptr!=m_sysVar)
+    {
+        m_sysVar->m_displayComponentList.removeOne(this);
+    }
     m_allPanelWidget.removeOne(this);
 }
 

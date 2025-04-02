@@ -103,6 +103,7 @@ private:
     void createCanMessagesItem(QStandardItem *chnNameItem);
     void createCanNodesItem(QStandardItem *chnNameItem);
     void createSysVarItems(QStandardItem *sysVarRootItem);
+    void updateChannelList();
 
     QStandardItemModel *m_symbolsModel{nullptr};
     QSortFilterProxyModel *m_symbolSortModel{nullptr};

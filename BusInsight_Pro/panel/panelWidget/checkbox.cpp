@@ -167,10 +167,14 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
                 CheckMap[numberPart.toInt()]=item;
             }
         }
-        sabug<<"我的check:"<<CheckMap;
     }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void CheckBox::updateAppearanceBySysVar()
+{
+    //setText(m_sysVar->m_name);
 }
 
 void CheckBox::customInstallFilter(bool install)

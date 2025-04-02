@@ -259,7 +259,7 @@ void TrackBar::updateAppearanceBySysVar()
     ui->doubleSpinBox->setValue(m_sysVar->value().toDouble());
     ui->doubleSpinBox->setRange(m_sysVar->m_min.toDouble(),m_sysVar->m_max.toDouble());
     ui->doubleSpinBox->setDecimals(6);
-    setText(m_sysVar->m_name);
+    //setText(m_sysVar->m_name);
 }
 
 void TrackBar::decreaseModuleCount(const int &subtrahend)

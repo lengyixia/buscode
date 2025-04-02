@@ -107,7 +107,7 @@ void Lcd::updateAppearanceBySignal(const signalInfo &signal)
 
 void Lcd::updateAppearanceBySysVar()
 {
-    setText(m_sysVar->m_name);
+    //setText(m_sysVar->m_name);
     m_pi=m_sysVar->value().toDouble();
     numbershow(m_decimalPlace);
 }

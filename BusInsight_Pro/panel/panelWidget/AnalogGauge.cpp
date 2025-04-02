@@ -158,6 +158,7 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
 
 void AnalogGauge::updateAppearanceBySysVar()
 {
+    //setText(m_sysVar->m_name);
     int maxPhyValue=m_sysVar->m_max.toDouble();
     if(maxPhyValue>=10000) //以千计数
     {
@@ -188,6 +189,7 @@ void AnalogGauge::updateAppearanceBySysVar()
 
 void AnalogGauge::refreshBySysVar()
 {
+    setText(m_sysVar->m_name);
     ui->widget->setValue(m_sysVar->value().toDouble());
 }
 

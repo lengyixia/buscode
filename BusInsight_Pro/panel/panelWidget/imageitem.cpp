@@ -204,6 +204,7 @@ void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
 
 void ImageItem::updateAppearanceBySysVar()
 {
+    //setText(m_sysVar->m_name);
     m_list.clear();
     if(nullptr!=m_editor)//绑定新的变量时清掉原来内容
     {

@@ -127,7 +127,6 @@ bool BsCore::getRegisterFucByModule(const QString &moduleName, eventType type, Q
 
 QString BsCore::newTimer(const QString &timerName, const QString &moduleName)
 {
-    sabug<<"timerName:"<<timerName<<"moduleName:"<<moduleName;
     m_modulesInfo[moduleName].timerMap[timerName] = new QTimer(this);
     m_modulesInfo[moduleName].timerMap[timerName]->setSingleShot(true);
     return timerName;

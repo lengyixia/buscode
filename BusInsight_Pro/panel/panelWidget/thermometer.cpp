@@ -130,7 +130,7 @@ void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
 
 void Thermometer::updateAppearanceBySysVar()
 {
-    setText(m_sysVar->m_name);
+    //setText(m_sysVar->m_name);
     ui->widget->setMinValue(m_sysVar->m_min.toDouble());
     ui->widget->setMaxValue(m_sysVar->m_max.toDouble());
     ui->widget->setValue(m_sysVar->initialValue().toDouble());

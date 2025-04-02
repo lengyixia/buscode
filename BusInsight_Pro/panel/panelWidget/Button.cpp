@@ -245,3 +245,8 @@ void Button::updateAppearanceBySignal(const signalInfo &signal)
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
+
+void Button::updateAppearanceBySysVar()
+{
+    //setText(m_sysVar->m_name);
+}

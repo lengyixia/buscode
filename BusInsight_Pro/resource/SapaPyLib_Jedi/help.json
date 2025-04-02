@@ -46,9 +46,13 @@
 {
 "functionGroup": "General",
 "sections": [
-{ "functionName": "registerFuc", "insertedCode": "Instructions on how to install GCC or MSVC." },
-{ "functionName": "startTimer", "insertedCode": "How to set up an Integrated Development Environment like Visual Studio or CLion." },
-{ "functionName": "sendMsg", "insertedCode": "A step-by-step guide to writing and running your first C++ program." }
+{ "functionName": "registerFuc", "insertedCode": "registerFuc(EventType.eStart, 'your_function_name', 'default')" },
+{ "functionName": "newTimer", "insertedCode": "firstTimer = newTimer('firstTimer', __name__)" },
+{ "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__)" },
+{ "functionName": "stopTimer", "insertedCode": "stopTimer('your timer name',__name__)" },
+{ "functionName": "setLogFileName", "insertedCode": "setLogFileName('d://log222.asc', __name__)" },
+{ "functionName": "startLogging", "insertedCode": "startLogging(__name__)" },
+{ "functionName": "stopLogging", "insertedCode": "stopLogging(__name__)" }
 ]
 },
 {
@@ -61,64 +65,53 @@
 {
 "functionGroup": "System Variable",
 "sections": [
-{ "functionName": "Classes and Objects", "insertedCode": "Defining classes and creating objects." },
-{ "functionName": "Constructors and Destructors", "insertedCode": "Initializing and cleaning up objects." },
-{ "functionName": "Inheritance", "insertedCode": "Creating class hierarchies using inheritance." },
-{ "functionName": "Polymorphism", "insertedCode": "Implementing polymorphism through virtual functions." },
-{ "functionName": "Encapsulation", "insertedCode": "Hiding data and exposing only necessary methods." }
+{ "functionName": "setSysVarValue", "insertedCode": "setSysVarValue('Variable0',55)" },
+{ "functionName": "getSysVarValue", "insertedCode": "variable0=getSysVarValue('Variable0')" }
 ]
 },
 {
 "functionGroup": "CAN",
 "sections": [
-{ "functionName": "Hello World", "insertedCode": "Writing your first C++ program." },
-{ "functionName": "Variables and Constants", "insertedCode": "Understanding variables and constants in C++." },
-{ "functionName": "Data Types", "insertedCode": "Exploring different data types such as int, float, double, char, and bool." },
-{ "functionName": "Operators", "insertedCode": "Arithmetic, relational, logical, and bitwise operators." }
+{ "functionName": "setCanEnable", "insertedCode": "setCanEnable(__name__,True)" },
+{ "functionName": "setCanFdOption", "insertedCode": "setCanFdOption(__name__, True, True, 800000, 5000000)" },
+{ "functionName": "updateCanMsge", "insertedCode": "updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)" },
+{ "functionName": "updateCanMsgeByMsgeName", "insertedCode": "updateCanMsgeByMsgeName('PEPS2',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)" },
+{ "functionName": "updateCanMsgeByMsgeId", "insertedCode": "updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateCanSignal", "insertedCode": "updateCanSignal('your signal name', 1, __name__)" },
+{ "functionName": "updateCanSignalByMsgeName", "insertedCode": "updateCanSignalByMsgeName('PEPS2','RollingCounter_PEPS2',11,__name__)" },
+{ "functionName": "updateCanSignalByMsgeId", "insertedCode": "updateCanSignal($PEPS:PEPS2:RollingCounter_PEPS2, 1, __name__)" },
+{ "functionName": "appendPassFilter", "insertedCode": "appendPassFilter(0x2FD,__name__)" },
+{ "functionName": "removePassFilter", "insertedCode": "removePassFilter(0x02FD,__name__)" },
+{ "functionName": "clearPassFilter", "insertedCode": "clearPassFilter(__name__)" },
+{ "functionName": "appendBlockFilter", "insertedCode": "appendBlockFilter(0x02FD,__name__)" },
+{ "functionName": "removeBlockFilter", "insertedCode": "removeBlockFilter(0x02FD,__name__)" },
+{ "functionName": "clearBlockFilter", "insertedCode": "clearBlockFilter(__name__)" },
+{ "functionName": "setActivedFilter", "insertedCode": "setActivedFilter(FilterType.eBlockFilter, __name__)" }
 ]
 },
 {
 "functionGroup": "LIN",
 "sections": [
-{ "functionName": "If-Else Statements", "insertedCode": "Conditional statements in C++." },
-{ "functionName": "Switch Statements", "insertedCode": "Using switch-case for multiple conditions." },
-{ "functionName": "Loops", "insertedCode": "For, while, and do-while loops." },
-{ "functionName": "Break and Continue", "insertedCode": "Controlling loop execution with break and continue." }
+{ "functionName": "sendMsg", "insertedCode": "sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" }
 ]
 },
 {
 "functionGroup": "FlexRay",
 "sections": [
-{ "functionName": "Defining Functions", "insertedCode": "How to define and call functions in C++." },
-{ "functionName": "Function Parameters", "insertedCode": "Passing parameters to functions." },
-{ "functionName": "Return Values", "insertedCode": "Returning values from functions." },
-{ "functionName": "Overloading Functions", "insertedCode": "Using function overloading for flexibility." },
-{ "functionName": "Recursion", "insertedCode": "Understanding recursion and how to use it." }
+{ "functionName": "updateFlexrayMsgeByMsgeName", "insertedCode": "updateFlexrayMsgeByMsgeName('CemBackBoneFr11', bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexrayMsge", "insertedCode": "updateFlexrayMsge($CEM:CemBackBoneFr02, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexrayMsgeByMsgeId", "insertedCode": "updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexraySignalByMsgeName", "insertedCode": "updateFlexraySignalByMsgeName('CemBackBoneFr02' ,'DKDataFromCEMDKDataByte1',2,__name__)" },
+{ "functionName": "updateFlexraySignalByMsgeId", "insertedCode": "updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexraySignal", "insertedCode": "updateFlexraySignal($CEM:CemBackBoneFr02:DKDataFromCEMDKDataByte1,3,__name__)" }
 ]
 },
 {
 "functionGroup": "User Defined",
 "sections": [
-{ "functionName": "Templates", "insertedCode": "Creating generic code with templates." },
-{ "functionName": "Exceptions", "insertedCode": "Handling errors with exceptions." },
-{ "functionName": "Standard Template Library (STL)", "insertedCode": "Using STL containers, algorithms, and iterators." },
-{ "functionName": "Memory Management", "insertedCode": "Understanding dynamic memory allocation and smart pointers." }
+{ "functionName": "customFunction", "insertedCode": "function difinition" }
 ]
 }
-],
-"appendices": [
-{
-"appendixTitle": "Appendix A: Additional Resources",
-"insertedCode": "List of books, websites, and other resources for further learning."
-},
-{
-"appendixTitle": "Appendix B: Common Errors and Solutions",
-"insertedCode": "Common errors encountered when learning C++ and how to solve them."
-}
-],
-"references": [
-{ "title": "The C++ Programming Language", "author": "Bjarne Stroustrup", "year": 2012 },
-{ "title": "Effective Modern C++", "author": "Scott Meyers", "year": 2014 }
 ]
 }
 }

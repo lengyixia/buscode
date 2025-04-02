@@ -108,9 +108,11 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
 
 void ComboBox::updateAppearanceBySysVar()
 {
+    //setText(m_sysVar->m_name);
     ui->comboBox->clear();
     number.clear();
     str.clear();
+    maplist.clear();
     for(auto &pair:m_sysVar->m_discreteMapping)
     {
         maplist+=QString{"[%1]%2"}.arg(pair.second).arg(pair.first);

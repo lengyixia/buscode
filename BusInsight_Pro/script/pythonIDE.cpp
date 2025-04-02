@@ -72,20 +72,7 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
 
     ui->spAll->setStretchFactor(0, 4);
     ui->spAll->setStretchFactor(1, 1);
-
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for( int i = 0;i<FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
-
+    updateChannelList();
 
     connect(m_testConsole, &PythonQtScriptingConsole::error, this, &pythonIDE::notifyErrorLine);
     connect(ui->twCodeWindow, &QTabWidget::tabCloseRequested, this, &pythonIDE::closeOneTabWidget);
@@ -103,52 +90,19 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
 void pythonIDE::updateCAN(int nums)
 {
     CANNums = nums;
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for (int i=0;i<FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
+    updateChannelList();
 }
 
 void pythonIDE::updateLIN(int nums)
 {
     LINNums = nums;
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for (int i=0;i<FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
+    updateChannelList();
 }
 
 void pythonIDE::updateFr(int nums)
 {
     FRNums = nums;
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for (int i = 0;i < FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
+    updateChannelList();
 }
 
 void pythonIDE::onSysVarUpdated()
@@ -486,15 +440,14 @@ void pythonIDE::handleCursorChanged(int line, int index)
 
 void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
 {
-    buildModels();
+    sabug<<"handleDatabaseUpdated";
+
     ui->treeViewSymbols->update();
     if (file == nullptr)
         return;
-    qInfo()<<"解析触发";
     if (chn.type == Channel::CanChannel)
     {
         Vector::DBC::Network *canNet = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chn.name);
-        //        Vector::DBC::Network *canNet = DataBaseManager::Instance()->getDbcNetwork(bus);
         QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
         for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
         {
@@ -512,37 +465,10 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
             }
         }
     }
-    //    else if (IS_BUS_FLEXRAY(bus))
-    //    {  //wj 下面的程序有问题**************************
-    //        ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
-    //        QHash<QString, ASAM::FIBEX::FBChannel*> channels = frNet->m_channels;
-    //        for (auto channel : channels)
-    //        {
-    //            QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
-    //            for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
-    //            {
-    //                QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
-    //                for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++)
-    //                {
-    //                    ASAM::FIBEX::FBFrame* msg = msgIter.value();
-    //                    if (msg == nullptr)
-    //                        continue;
-    //                    QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
-    //                    if (sig.size() == 0)
-    //                    {
-    //                        m_database[nodeIter.value()->name()][msg->name()].append("");
-    //                        continue;
-    //                    }
-    //                    for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)
-    //                    {
-    //                        m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
-    //                    }
-    //                }
-    //            }
-    //        }
-    //    }
     for (int i = 0; i < ui->twCodeWindow->count(); i++)
         updateTabDatabase(i);
+
+    buildModels();
 
 }
 
@@ -639,6 +565,7 @@ void pythonIDE::openFile(const QString &filePath)
 
 void pythonIDE::buildModels()
 {
+    sabug<<"buildModels";
     m_symbolsModel->clear();
     m_symbolsModel->setHorizontalHeaderLabels(QStringList()<<tr("Symbol Name")/*<<tr("Tx Node")<<tr("Id")<<tr("Comment")*/);
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
@@ -777,6 +704,23 @@ void pythonIDE::createSysVarItems(QStandardItem *sysVarRootItem)
         QStandardItem *msgItem = new QStandardItem(var.m_name);
         msgItem->setData(23,Qt::UserRole+20);
         sysVarRootItem->appendRow(msgItem);
+    }
+}
+
+void pythonIDE::updateChannelList()
+{
+    ui->chanelList->clear();
+    for (int i = 0;i<CANNums;i++)
+    {
+        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
+    }
+    for (int i = 0;i<LINNums;i++)
+    {
+        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
+    }
+    for( int i = 0;i<FRNums;i++)
+    {
+        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
     }
 }
 
@@ -1160,9 +1104,25 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
             codeEdit->insert(code);
 
         });
-        menu.addAction(tr("On receiving"),[=]()
+        menu.addAction(tr("On Receiving"),[=]()
         {
-            auto code{QString{"def onReceive%1(message):\n\tprint(message)\n\tprint(message.getSignalRawValue('signal name'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%1 message ID')\n"}.arg(item->text())};
+            auto &&messageName{item->text()};
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+            if(!network) return -1;
+            auto msg{network->findMsgByName(messageName)};
+            auto msgIdStr{QString::number(msg->id,16)}; //根据帧名获取id
+            if(msgIdStr.size()%2==1)
+            {
+                msgIdStr.prepend('0');
+            }
+            msgIdStr.prepend("0x");
+
+            QString firstSignalName{"signal name"};
+            if(msg->m_signals.size()>0)
+            {
+                firstSignalName=msg->m_signals.begin().key();
+            }
+            auto code{QString{"def onReceive%1(message):\n\tprint(message.data())\n\tprint(message.getSignalRawValue('%3'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%2')\n"}.arg(messageName).arg(msgIdStr).arg(firstSignalName)};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
         });
@@ -1184,7 +1144,7 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
             codeEdit->insert(code);
 
         });
-        menu.addAction(tr("On receiving"),[=]()
+        menu.addAction(tr("On Seceiving"),[=]()
         {
             auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};

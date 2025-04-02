@@ -381,6 +381,7 @@ void LEDButton::refreshBySysVar()
 
 void LEDButton::updateAppearanceBySysVar()
 {
+    //setText(m_sysVar->m_name);
     itemColors.clear();
     int colorIndex = 0;
     int numColors = colors.size();

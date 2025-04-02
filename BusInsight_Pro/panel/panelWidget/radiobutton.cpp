@@ -170,7 +170,7 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
 
 void RadioButton::updateAppearanceBySysVar()
 {
-    //setButtonValue(m_sysVar->value().toDouble());
+    //setText(m_sysVar->m_name);
 }
 
 void RadioButton::decreaseModuleCount(const int &subtrahend)

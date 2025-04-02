@@ -179,6 +179,7 @@ void TextEditor::decreaseModuleCount(const int &subtrahend)
 
 void TextEditor::updateAppearanceBySysVar()
 {
+    //setText(m_sysVar->m_name);
     ui->textEdit->setText(m_sysVar->value().toString());
 }
 

@@ -389,6 +389,9 @@ p, li { white-space: pre-wrap; }
             </item>
             <item>
              <widget class="QTreeWidget" name="treeWidgetContents">
+              <property name="animated">
+               <bool>true</bool>
+              </property>
               <column>
                <property name="text">
                 <string notr="true">Function Name</string>
