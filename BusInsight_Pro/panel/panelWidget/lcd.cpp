@@ -52,7 +52,6 @@ void Lcd::setTextFont(const QFont &font)
 
 Lcd::~Lcd()
 {
-    sabug<<"~Lcd()";
     delete ui;
 }
 

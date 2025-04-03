@@ -20,7 +20,7 @@
 { "functionName": "updateCanMsgeByMsgeId", "insertedCode": "updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
 { "functionName": "updateCanSignal", "insertedCode": "updateCanSignal('your signal name', 1, __name__)" },
 { "functionName": "updateCanSignalByMsgeName", "insertedCode": "updateCanSignalByMsgeName('PEPS2','RollingCounter_PEPS2',11,__name__)" },
-{ "functionName": "updateCanSignalByMsgeId", "insertedCode": "updateCanSignal($PEPS:PEPS2:RollingCounter_PEPS2, 1, __name__)" },
+{ "functionName": "updateCanSignalByMsgeId", "insertedCode": "updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
 { "functionName": "updateFlexrayMsgeByMsgeName", "insertedCode": "updateFlexrayMsgeByMsgeName('CemBackBoneFr11', bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
 { "functionName": "updateFlexrayMsge", "insertedCode": "updateFlexrayMsge($CEM:CemBackBoneFr02, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
 { "functionName": "updateFlexrayMsgeByMsgeId", "insertedCode": "updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },

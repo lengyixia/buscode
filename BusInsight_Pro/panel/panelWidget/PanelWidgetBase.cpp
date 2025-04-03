@@ -466,7 +466,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
             if(!m_sig.m_sigName.isEmpty())
             {
-                //m_sig.printSignalInfo();
                 updateAppearanceBySignal(m_sig);
             }
             else

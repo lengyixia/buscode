@@ -96,7 +96,6 @@ void ImageItem::loadCfg(const PAttriArray &attri)
     }
     QPixmap qixmap(PathMap[m_number]);
     ui->label->setPixmap(qixmap.scaled(200, 200, Qt::KeepAspectRatio));
-    sabug<<PathMap;
 }
 
 void ImageItem::saveCfg(PAttriArray &attri)

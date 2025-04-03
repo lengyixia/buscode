@@ -104,6 +104,7 @@ private:
     void createCanNodesItem(QStandardItem *chnNameItem);
     void createSysVarItems(QStandardItem *sysVarRootItem);
     void updateChannelList();
+    QString getMessageIdByName(const QString &messageName);
 
     QStandardItemModel *m_symbolsModel{nullptr};
     QSortFilterProxyModel *m_symbolSortModel{nullptr};

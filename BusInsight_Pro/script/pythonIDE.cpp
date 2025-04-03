@@ -440,8 +440,6 @@ void pythonIDE::handleCursorChanged(int line, int index)
 
 void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
 {
-    sabug<<"handleDatabaseUpdated";
-
     ui->treeViewSymbols->update();
     if (file == nullptr)
         return;
@@ -565,7 +563,6 @@ void pythonIDE::openFile(const QString &filePath)
 
 void pythonIDE::buildModels()
 {
-    sabug<<"buildModels";
     m_symbolsModel->clear();
     m_symbolsModel->setHorizontalHeaderLabels(QStringList()<<tr("Symbol Name")/*<<tr("Tx Node")<<tr("Id")<<tr("Comment")*/);
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
@@ -576,10 +573,12 @@ void pythonIDE::buildModels()
         {
             continue;
         }
+        sabug<<"channelName:"<<channelName;
         auto chn{Channel{Channel::getTypeByStr(channelName),channelName}};
         DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
         if(state!=Loaded)
         {
+            sabug<<"continue";
             continue;
         }
         QStandardItem *chnNameItem = new QStandardItem(channelName);
@@ -590,7 +589,10 @@ void pythonIDE::buildModels()
             createCanMessagesItem(chnNameItem);
             //createCanNodesItem(chnNameItem);
         }
-        else Q_ASSERT(false);
+        else if(chn.type==Channel::FxrChannel)
+        {
+
+        }
     }
     auto sysVarRootItem{new QStandardItem(tr("System Variables"))};
     m_symbolsModel->appendRow(sysVarRootItem);
@@ -722,6 +724,20 @@ void pythonIDE::updateChannelList()
     {
         ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
     }
+}
+
+QString pythonIDE::getMessageIdByName(const QString &messageName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+    if(!network) return "";
+    auto msg{network->findMsgByName(messageName)};
+    auto msgIdStr{QString::number(msg->id,16)}; //根据帧名获取id
+    if(msgIdStr.size()%2==1)
+    {
+        msgIdStr.prepend('0');
+    }
+    msgIdStr.prepend("0x");
+    return msgIdStr;
 }
 
 void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget)
@@ -979,6 +995,7 @@ void pythonIDE::on_openFile_clicked()
     {
         appconfig.m_pythonFilePath = filePath;
     }
+    appconfig.writeConfig();
     openFile(filePath);
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     if (pyPath.isEmpty())
@@ -1081,12 +1098,12 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
         QMenu menu;
         menu.addAction(tr("Send Message"),[=]()
         {
-            auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+            auto code{QString{"sendMsg(__name__,0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
 
         });
-        menu.addAction(tr("Copy"),[=]()
+        menu.addAction(tr("Copy Name"),[=]()
         {
             auto clipboard{QApplication::clipboard()};
             clipboard->setText(item->text());
@@ -1097,26 +1114,28 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
     case 21://msg
     {
         QMenu menu;
-        menu.addAction(tr("Update Message"),[=]()
+        menu.addAction(tr("Update Message by Name"),[=]()
         {
-            auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+            auto code{QString{"updateCanMsgeByMsgeName('%1',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)"}.arg(item->text())};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
 
         });
+        menu.addAction(tr("Update Message by ID"),[=]()
+        {
+            auto &&msgIdStr{getMessageIdByName(item->text())};
+            auto code{QString{"updateCanMsgeByMsgeId(%1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
         menu.addAction(tr("On Receiving"),[=]()
         {
             auto &&messageName{item->text()};
-            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
-            if(!network) return -1;
-            auto msg{network->findMsgByName(messageName)};
-            auto msgIdStr{QString::number(msg->id,16)}; //根据帧名获取id
-            if(msgIdStr.size()%2==1)
-            {
-                msgIdStr.prepend('0');
-            }
-            msgIdStr.prepend("0x");
+            auto &&msgIdStr{getMessageIdByName(messageName)};
 
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+            if(!network) return;
+            auto msg{network->findMsgByName(messageName)};
             QString firstSignalName{"signal name"};
             if(msg->m_signals.size()>0)
             {
@@ -1126,7 +1145,7 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
         });
-        menu.addAction(tr("Copy"),[=]()
+        menu.addAction(tr("Copy Name"),[=]()
         {
             auto clipboard{QApplication::clipboard()};
             clipboard->setText(item->text());
@@ -1137,20 +1156,27 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
     case 22://signal
     {
         QMenu menu;
-        menu.addAction(tr("Update Signal"),[=]()
+        menu.addAction(tr("Update Signal by Name"),[=]()
         {
-            auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+            auto code{QString{"updateCanSignalByMsgeName('%1','%2', 1, __name__)"}.arg(item->parent()->text()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Update Signal by ID"),[=]()
+        {
+            auto &&msgIdStr{getMessageIdByName(item->parent()->text())};
+            auto code{QString{"updateCanMsgeByMsgeId(%1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
 
         });
-        menu.addAction(tr("On Seceiving"),[=]()
+        menu.addAction(tr("On Receiving"),[=]()
         {
             auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
             auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
             codeEdit->insert(code);
         });
-        menu.addAction(tr("Copy"),[=]()
+        menu.addAction(tr("Copy Name"),[=]()
         {
             auto clipboard{QApplication::clipboard()};
             clipboard->setText(item->text());
