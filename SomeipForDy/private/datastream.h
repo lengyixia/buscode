@@ -38,18 +38,54 @@ public:
     DataStream&  operator>>(unsigned  int& data){ return pop(data);}
     DataStream&  operator>>(unsigned  long& data){ return pop(data);}
 
-    DataStream& test( bool& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test( char& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test( short& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test( int& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test( long& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test( float& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test( double& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test(unsigned  char& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test(unsigned  short& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test(unsigned  int& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test(unsigned  long& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
-    DataStream& test(size_t& data){memcpy(&data, & srcData[0],  sizeof(data)); return * this;}
+    DataStream& test( bool& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;
+    }
+    DataStream& test( char& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test( short& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test( int& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test( long& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test( float& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test( double& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test(unsigned  char& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test(unsigned  short& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test(unsigned  int& data){memcpy(&data, & srcData[0],  sizeof(data));        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test(unsigned  long& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+    DataStream& test(size_t& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
 
     // std::string处理
     DataStream&  operator<<( const  char* data){ return push(( char*)data);}

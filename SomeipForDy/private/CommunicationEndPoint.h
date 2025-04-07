@@ -19,12 +19,12 @@ class CommunicationEndPoint
 {
 
 public:
-    static PComEndPiont makeTcpClientEndPoint(string serverAddr,int port);
+    static PComEndPiont makeTcpClientEndPoint(const string& serverAddr, int port);
     static PComEndPiont makeTcpEndPointOfServer(SOCKET socket);
     static PComEndPiont makeUdpSelfEndPoint(int addr,int port);
     static PComEndPiont makeUdpMultEndPoint(string serverAddr,int port);
-    POption getComOption()const;
-
+    const POption& comOption()const;
+    POption copyComOption()const;
     ~CommunicationEndPoint();
 
     bool isValid()const{return m_socket!=INVALID_SOCKET;}
@@ -34,18 +34,17 @@ public:
     int writeUdpData(const ByteArray& data,const string& ip,int port);
     int writeUdpData(const ByteArray& data,sockaddr_in* addr);
 private:
-    CommunicationEndPoint(string serverAddr,int port);
+    CommunicationEndPoint(const string& serverAddr,int port);
     CommunicationEndPoint(SOCKET socket);
     CommunicationEndPoint(int addr,int port);
     CommunicationEndPoint(int port,string serverAddr);
     SOCKET m_socket;
     bool m_isTcp=false;
     //存储的是本地的通信的信息，不是远端的option信息
-    POption m_op;
+    POption m_op=nullptr;
     thread readingThread;
     void readingData();
     mutex sockMutex;
-    bool valid=false;
     //解析someip传输数据的报文
     void analysisSomeIpDataMsgFromTcp(ByteArray &data);
     void analysisSomeIpDataMsgFromUdp(ByteArray &data,sockaddr_in* src);

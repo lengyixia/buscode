@@ -5,12 +5,14 @@
 #include <chrono>
 #include <iostream>
 #include <iomanip>
-#include "someipdatamsg.h"
 #include "ErrorDefine.h"
+#include <Iphlpapi.h>
+
+
 namespace DySomeIp{
 
 PSMng SomeIpMng=nullptr;
-SomeIpManager::SomeIpManager() {
+SomeIpManager::SomeIpManager(int clientId) {
     WSADATA ws;
     WSAStartup(MAKEWORD(2, 2), &ws);
     someIpSd.entryes.flags.flagbit.reserved=0;
@@ -18,17 +20,21 @@ SomeIpManager::SomeIpManager() {
     someIpSd.entryes.flags.flagbit.unicastFlag=1;
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
+    someIpSd.setSdClientId(clientId);
 }
 
 SomeIpManager::~SomeIpManager()
 {
+    cout<<"start exit SomeIpManager"<<endl;
     stopSomeIp();
+    cout<<"stop tcp server"<<endl;
     stopTcpServer();
     cout<<"stop tcp server"<<endl;
     if(tcpServerThread.joinable())
         tcpServerThread.join();
     cout<<"stop tcp server ok"<<endl;
     WSACleanup();
+    cout<<"over exit SomeIpManager"<<endl;
 }
 
 union IpV4{
@@ -126,14 +132,10 @@ static ByteArray unCompressIpv6(const char *ipstr)
     return ipv6Addr;
 }
 
-void SomeIpManager::setClientId(int clinetId)
-{
-    someIpSd.setSdClientId(clinetId);
-}
 
-int SomeIpManager::startSomeIpNeededEndPoint(const char *ip, int udpPort, int tcpServerPort)
+int SomeIpManager::startSomeIpNeededEndPoint(const char *netWorkInterface, int udpPort, int tcpServerPort)
 {
-   sdUdpIpAddr=string(ip);
+   interFaceIp=string(netWorkInterface);
    udpDataRravellerPort=udpPort;
    TcpServerPort=tcpServerPort;
 
@@ -154,84 +156,106 @@ void SomeIpManager::addSdOptionData(POption &&optionData)
     someIpSd.optionList.emplace_back(optionData);
 }
 
-void SomeIpManager::setEndPointsSdWillUse(const EndPoint *first, const EndPoint *second)
-{
-    if(first)
-        m_FirstEndPoint.reset(new EndPoint(*first));
-    else
-        m_FirstEndPoint.reset();
-    if(second)
-        m_SecondEndPoint.reset(new EndPoint(*second));
-    else
-        m_SecondEndPoint.reset();
-}
 
-void SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo, bool useFirstEndPoint, bool useSecEndPoint)
+void SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,UseOptionType type,const EndPoint *optionIp)
 {
     ProvideServiceEntryInfo* newEntry(new ProvideServiceEntryInfo);
     newEntry->type=OFFERSERVICE;
-    newEntry->serviceId=serviceInfo.sId;
+    newEntry->serviceId=serviceInfo.serviceId;
     newEntry->majorVersion=serviceInfo.majorVersion;
     newEntry->minVersion=serviceInfo.minorVersion;
     newEntry->ttlTime.ttlRaw.ttl=serviceInfo.ttl;
-    if(useFirstEndPoint)
-    {
-        auto& point=m_FirstEndPoint;
-        if(point)
-        {
-            if(point->family==IpFamily::IpV4){
-                Ipv4EndPointOption* op=new Ipv4EndPointOption();
-                op->L4Protocol=point->type==EndPointType::UDP?0x11:0x06;
-                op->ipV4Addr=getIp4FromString(point->IpString);
-                op->portNumber=point->port;
-                newEntry->addOption(POption(op));
-            }else
-            {
-                Ipv6EndPointOption* op=new Ipv6EndPointOption();
-                op->L6Protocol=point->type==EndPointType::UDP?0x11:0x06;
-                op->ipv6Addr=unCompressIpv6(point->IpString);
-                op->portNumber=point->port;
-                newEntry->addOption(POption(op));
-            }
-        }
-    else
-        {
-          //默认使用UDP
-            newEntry->addOption(deaultUdpTravllerEndPoint->getComOption());
-        }
+    newEntry->instanceId=serviceInfo.instanceId;
+
+    //添加事件和值
+    for(auto i=0;i<serviceInfo.fieldNumber;i++){
+        PFieldParamitServer pa(new FieldParamitForServer);
+        pa->fieldName=string(serviceInfo.field[i].fieldName);
+        pa->fieldValue.first=serviceInfo.field[i].fieldValue;
+        pa->notifierId=serviceInfo.field[i].fieldFunction.notify;
+        encodeVlaueToRaw(pa->fieldValue);
+        if(serviceInfo.field[i].fieldFunction.getter>0)
+            newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
+        if(serviceInfo.field[i].fieldFunction.setter>0)
+            newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.setter]=pa;
+        if(serviceInfo.field[i].fieldFunction.notify>0)
+            newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.notify]=pa;
     }
-    if(useSecEndPoint)
+
+    //添加通知事件和事件组对应关系
+    for(auto i=0;i<serviceInfo.eventGroupNumber;i++){
+        auto & group=serviceInfo.eventGroup[i];
+        for(auto g=0;g<group.idNumber;g++)
+            newEntry->eventOfGroup.insert(make_pair(group.notifierId[g],group.eventGroupId));
+    }
+
+    someIpSd.sdDestAddrInfo.addr=string(serviceInfo.sdAddrParamit.destSdIp);
+    someIpSd.sdDestAddrInfo.port=serviceInfo.sdAddrParamit.destPort;
+
+
+    //处理选项列表
+    if(type==UseUdpAndTcpOption)
     {
-        auto& point=m_FirstEndPoint;
-        if(point)
+        auto option=deaultUdpTravllerEndPoint->copyComOption();
+        if(optionIp)
         {
-            if(point->family==IpFamily::IpV4){
-                Ipv4EndPointOption* op=new Ipv4EndPointOption();
-                op->L4Protocol=point->type==EndPointType::UDP?0x11:0x06;
-                op->ipV4Addr=getIp4FromString(point->IpString);
-                op->portNumber=m_FirstEndPoint->port;
-                newEntry->addOption(POption(op));
-            }else
+            if(option->type==Ipv4EndPointOption_Tp)
             {
-                Ipv6EndPointOption* op=new Ipv6EndPointOption();
-                op->L6Protocol=point->type==EndPointType::UDP?0x11:0x06;
-                op->ipv6Addr=unCompressIpv6(point->IpString);
-                op->portNumber=point->port;
-                newEntry->addOption(POption(op));
+                auto pop=static_pointer_cast<Ipv4EndPointOption>(option);
+                pop->ipV4Addr=getIp4FromString(optionIp->IpString);
             }
+            if(option->type==Ipv6EndPointOption_Tp)
+            {
+                auto pop=static_pointer_cast<Ipv6EndPointOption>(option);
+                //ipv6待添加
+            }
+            newEntry->addOption(option);
         }
+
+
+        Ipv4EndPointOption* op=new Ipv4EndPointOption();
+        op->L4Protocol=0x06;
+        if(!optionIp)
+            op->ipV4Addr=getIp4FromString(interFaceIp.c_str());
         else
+            op->ipV4Addr=getIp4FromString(optionIp->IpString);
+        op->portNumber=TcpServerPort;
+        newEntry->addOption(POption(op));
+    }
+    else
+
+    if(type==UseUdpOptionOnly)
+    {
+        auto option=deaultUdpTravllerEndPoint->copyComOption();
+        if(optionIp)
         {
-            //默认使用TCP
-            Ipv4EndPointOption* op=new Ipv4EndPointOption();
-            op->L4Protocol=0x06;
-            op->ipV4Addr=getIp4FromString(sdUdpIpAddr.c_str());
-            op->portNumber=TcpServerPort;
-            newEntry->addOption(POption(op));
+            if(option->type==Ipv4EndPointOption_Tp)
+            {
+                auto pop=static_pointer_cast<Ipv4EndPointOption>(option);
+                pop->ipV4Addr=getIp4FromString(optionIp->IpString);
+            }
+            if(option->type==Ipv6EndPointOption_Tp)
+            {
+                auto pop=static_pointer_cast<Ipv6EndPointOption>(option);
+                //ipv6待添加
+            }
+            newEntry->addOption(option);
         }
     }
+    else
+    {
+        Ipv4EndPointOption* op=new Ipv4EndPointOption();
+        op->L4Protocol=0x06;
+        if(!optionIp)
+            op->ipV4Addr=getIp4FromString(interFaceIp.c_str());
+        else
+            op->ipV4Addr=getIp4FromString(optionIp->IpString);
+        op->portNumber=TcpServerPort;
+        newEntry->addOption(POption(op));
+    }
+
     unique_lock<shared_mutex> lock(sdMutex);
-    someIpSd.entryes.offerService[serviceInfo.sId]=ProviceServiceEntry(newEntry);
+    someIpSd.entryes.offerService[serviceInfo.serviceId]=ProviceServiceEntry(newEntry);
 }
 
 void SomeIpManager::removeOfferService(const ServiceId &serviceId)
@@ -240,20 +264,46 @@ void SomeIpManager::removeOfferService(const ServiceId &serviceId)
     someIpSd.entryes.offerService.erase(serviceId);
 }
 
-void SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &e)
+void SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required,const EndPoint* ipAddr)
 {
+    someIpSd.sdDestAddrInfo.addr=string(required.sdAddrParamit.destSdIp);
+    someIpSd.sdDestAddrInfo.port=required.sdAddrParamit.destPort;
+
     RequiredServiceEventEntryInfo* info=new  RequiredServiceEventEntryInfo();
     info->type=FINDSERVICE;
-    info->serviceId=e.sId;
-    info->eventGroupId=e.groupToSubscript.eventGroupId;
-    info->majorVersion=e.majorVersion;
-    info->ttlTime.ttlRaw.ttl=e.ttl;
-    info->flags.flag.initialDataRequestFlag=e.groupToSubscript.initialData;
+    info->serviceId=required.serviceId;
+    info->instanceId=required.instanceId;
+    info->eventGroupId=required.groupToSubscript.eventGroupId;
+    info->majorVersion=required.majorVersion;
+    info->ttlTime.ttlRaw.ttl=required.ttl;
+    info->flags.flag.initialDataRequestFlag=required.groupToSubscript.initialData;
     info->flags.flag.counter=0;
     info->flags.flag.reserved2=0;
+    info->isReliable=required.groupToSubscript.isReliable;
+    info->subscritptWhenFound=required.groupToSubscript.subscritptWhenFound;
+
+    //添加事件和值
+    for(auto i=0;i<required.fieldNumber;i++){
+        PFieldParamitClient pa(new FieldParamitForClient);
+        pa->fieldName=string(required.field[i].fieldName);
+        pa->fieldValue.first=required.field[i].fieldValue;
+        pa->setterId=required.field[i].fieldFunction.setter;
+        pa->getterId=required.field[i].fieldFunction.getter;
+        encodeVlaueToRaw(pa->fieldValue);
+
+        if(required.field[i].fieldFunction.notify>0)
+            info->eventValueMap[required.field[i].fieldFunction.notify]=pa;
+    }
+
+    if(ipAddr)
+    {
+        info->endPiontIpWillUse.reset(new IpEndPoint);
+        info->endPiontIpWillUse->ipAddr=string(ipAddr->IpString);
+        info->endPiontIpWillUse->family=ipAddr->family;
+    }
 
     unique_lock<shared_mutex> lock(sdMutex);
-    someIpSd.entryes.findService[e.sId]=RequiredServiceEntry(info);
+    someIpSd.entryes.findService[required.serviceId]=RequiredServiceEntry(info);
 
 }
 
@@ -264,14 +314,6 @@ void SomeIpManager::removeRequestService(const ServiceId &e)
 }
 
 
-void SomeIpManager::setSomeIpSdOption(const char *sdIp,int destPort,int minCycle, int maxCycle)
-{
-    sdOption.ipAddr=string(sdIp);
-    sdOption.port=destPort;
-    sdOption.minCycle=minCycle;
-    sdOption.maxCycle=maxCycle;
-}
-
 int SomeIpManager::startSomeIp()
 {
     if(sdUdpServerSocket!=INVALID_SOCKET)
@@ -281,15 +323,18 @@ int SomeIpManager::startSomeIp()
     struct sockaddr_in local_addr;
     memset(&local_addr,0,sizeof(local_addr));
     local_addr.sin_family = AF_INET;
-    if(sdUdpIpAddr.empty())
+
+    if(interFaceIp.empty())
         local_addr.sin_addr.s_addr = htonl(INADDR_ANY);
     else
-        local_addr.sin_addr.s_addr = inet_addr(sdUdpIpAddr.c_str());
-    local_addr.sin_port = htons(sdUdpPort);
+        local_addr.sin_addr.s_addr = inet_addr(interFaceIp.c_str());
+
+    local_addr.sin_port = htons(someIpSd.sdDestAddrInfo.port);
+
     int ret = bind(sdUdpServerSocket, (struct sockaddr*)&local_addr, sizeof(local_addr));
     if(ret == -1)
     {
-        perror("bind failed !");
+        cerr<<"bind sd udp failed !"<<WSAGetLastError()<<endl;
         return -3;
     }
     int ttl = 10;//如果转发的次数等于10,则不再转发
@@ -305,16 +350,29 @@ int SomeIpManager::startSomeIp()
         return -5;
     }
     struct ip_mreq mreq;
-    mreq.imr_multiaddr.s_addr = inet_addr(sdOption.ipAddr.c_str());
-    mreq.imr_interface.s_addr = htonl(INADDR_ANY);
+    cout<<"sd addr:"<<someIpSd.sdDestAddrInfo.addr<<endl;
+    mreq.imr_multiaddr.s_addr = inet_addr(someIpSd.sdDestAddrInfo.addr.c_str());
+    mreq.imr_interface.s_addr = htonl(getIp4FromString(interFaceIp.c_str()));
     ret=setsockopt(sdUdpServerSocket,IPPROTO_IP,IP_ADD_MEMBERSHIP,(char*)&mreq,sizeof(mreq));
     if(ret<0)
     {
-        perror("join multi error!");
+        cerr<<"sd join multi error!"<<WSAGetLastError()<<endl;
         return -6;
     }
+
+    //测试加入多个组播组:经测试，可以加入多个组播组
+    // struct ip_mreq mreq2;
+    // mreq2.imr_multiaddr.s_addr = inet_addr("227.100.205.1");
+    // mreq2.imr_interface.s_addr = htonl(getIp4FromString(interFactIp.c_str()));
+    // ret=setsockopt(sdUdpServerSocket,IPPROTO_IP,IP_ADD_MEMBERSHIP,(char*)&mreq2,sizeof(mreq2));
+    // if(ret<0)
+    // {
+    //     cerr<<"test join other multi error!"<<WSAGetLastError()<<endl;
+    //     return -7;
+    // }
+
     someIpRunning=true;
-    sendSdThread=thread(&SomeIpManager::sendSdData,this,sdOption.ipAddr.c_str(),sdOption.port,sdOption.minCycle,sdOption.maxCycle);
+    sendSdThread=thread(&SomeIpManager::sendSdData,this,someIpSd.sdDestAddrInfo.addr.c_str(),someIpSd.sdDestAddrInfo.port,sdMinCycle,sdMaxCycle);
     readSdUdpThread=thread(&SomeIpManager::readAndDealSdData,this);
 
     //创建用于接受TCP连接的服务器
@@ -342,17 +400,42 @@ void SomeIpManager::stopSomeIp()
 
 int SomeIpManager::readServiceFieldValue(ServiceId serviceId, const char *fieldName, ElementValue &value)
 {
-    return SUCCESS;
+    try{
+        auto& offer=someIpSd.entryes.offerService.at(serviceId);
+        return offer->getEventValuePhy(fieldName,value);
+    }
+    catch(std::out_of_range){
+        try{
+            auto& required=someIpSd.entryes.findService.at(serviceId);
+            return required->getEventValuePhy(fieldName,value);
+        }
+        catch(std::out_of_range){
+            return SERVICE_NOT_FOUND;
+        }
+    }
 }
 
 int SomeIpManager::setServiceFieldValue(ServiceId serviceId, const char *fieldName, const ElementValue &value)
 {
-    return SUCCESS;
+    try{
+        auto& offer=someIpSd.entryes.offerService.at(serviceId);
+        return offer->setEventValuePhy(fieldName,value);
+    }
+    catch(std::out_of_range){
+        try{
+            auto& required=someIpSd.entryes.findService.at(serviceId);
+            return required->setEventValuePhy(fieldName,value);
+        }
+        catch(std::out_of_range){
+            return SERVICE_NOT_FOUND;
+        }
+    }
 }
 
-int SomeIpManager::setServiceFieldValueCallBackObj(ValueCallBackObj)
+void SomeIpManager::setServiceFieldValueCallBackObj(ValueCallBackObj obj)
 {
-    return SUCCESS;
+    eventValueCallback=obj;
+    return;
 }
 
 int SomeIpManager::getterServiceFieldValueByObj(ServiceId serviceId, const char *fieldName, ValueCallBackObj cb)
@@ -363,6 +446,20 @@ int SomeIpManager::getterServiceFieldValueByObj(ServiceId serviceId, const char 
 PComEndPiont SomeIpManager::makeCommunicationEndPoint(uint32_t eventInfo, POption serverOption)
 {
 
+    auto& vec=EventGroupMySubcriptMap[eventInfo];
+    for(auto iter=vec.begin();iter!=vec.end();iter++){
+        if(*iter->first==*serverOption)
+        {
+            if(iter->second->isValid()) //连接可用
+                return iter->second;
+            else  //连接失效了
+            {
+                vec.erase(iter);
+                break;
+            }
+        }
+    }
+
     for(auto &val:EventGroupMySubcriptMap)
     {
         for(auto& op:val.second)
@@ -370,13 +467,15 @@ PComEndPiont SomeIpManager::makeCommunicationEndPoint(uint32_t eventInfo, POptio
             if(*op.first==*serverOption&&op.second->isValid())//已经建立过端点
             {
                 EventGroupMySubcriptMap[eventInfo].emplace_back(std::make_pair(op.first,op.second));
-                return  op.second;
+                return  EventGroupMySubcriptMap[eventInfo].back().second;
             }
         }
     }
+
     //没找到合适的
     auto pp=creatEndPointIfNeed(serverOption);
-    EventGroupMySubcriptMap[eventInfo].emplace_back(make_pair(serverOption,pp));
+    if(pp)
+        EventGroupMySubcriptMap[eventInfo].emplace_back(make_pair(serverOption,pp));
     return pp;
 }
 
@@ -417,9 +516,15 @@ void SomeIpManager::sendSdData(const char *ip, int destPort, int mincycle, int m
     remote_addr.sin_port=htons(destPort);
     int currentCycle=0;
     while(1){
+        if(!someIpRunning)
+            break;
         shared_lock<shared_mutex> lock(sdMutex);
         auto arr=someIpSd.makeSdMessage();
-        int len=sendto(sdUdpServerSocket,arr.data(),arr.size(),0,(struct sockaddr *)&remote_addr,sizeof(remote_addr));
+        if(arr.empty()){ //没有需要发现或者提供的服务           
+            std::this_thread::sleep_for(chrono::seconds(1));
+            continue;
+        }
+        size_t len=sendto(sdUdpServerSocket,arr.data(),arr.size(),0,(struct sockaddr *)&remote_addr,sizeof(remote_addr));
         if(len<arr.size())
         {
             perror("udo write short than need!");
@@ -450,27 +555,30 @@ void SomeIpManager::sendSdData(const char *ip, int destPort, int mincycle, int m
 void SomeIpManager::readAndDealSdData()
 {
     ByteArray buffer(1500,'\0');
-    PSockAddr recvaddr(new sockaddr_in);
-    int socklen = sizeof(struct sockaddr_in);
     while(someIpRunning){
-         int ret = recvfrom(sdUdpServerSocket, buffer.data(), buffer.size(), 0,(struct sockaddr *)recvaddr.get(), &socklen);
-         if(ret<=0)
+         sockaddr_in recvaddr;
+         int socklen = sizeof(struct sockaddr_in);
+         int ret = recvfrom(sdUdpServerSocket, buffer.data(), buffer.size(), 0,(struct sockaddr *)&recvaddr, &socklen);
+         if(ret<0)
          {
            cerr<<"sd udp read error!"<<WSAGetLastError()<<endl;
            break;
          }
         ByteArray data(buffer.begin(),buffer.begin()+ret);
-        analysisSomeIpSdData(data,std::move(recvaddr));
+        string addr(inet_ntoa(recvaddr.sin_addr));
+
+        analysisSomeIpSdData(data,addr,recvaddr.sin_port);
     }
 }
 
-void SomeIpManager::analysisSomeIpSdData(ByteArray &data, PSockAddr addr)
+void SomeIpManager::analysisSomeIpSdData(ByteArray &data, const string& addr,int port)
 {
-    coutVectorData(data,"recieve sd data:");
+    // coutVectorData(data,"recieve sd data:");
     SomeIpMessageHead msgHead;
     ByteArray e2e,msgData;
 
     vector<PSomeIpSd> SdList;
+
     while(makeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
     {
         if(msgHead.serviceId==0xffff&&msgHead.methodId==0x8100)//SD数据
@@ -480,7 +588,7 @@ void SomeIpManager::analysisSomeIpSdData(ByteArray &data, PSockAddr addr)
             SdList.emplace_back(std::move(SdData));
         }
     }
-    dealSdEntried(SdList,addr);
+    dealSdEntried(SdList,addr,port);
 }
 
 ByteArray SomeIpManager::getServiceEventData(const SomeIpMessageHead &head)
@@ -492,29 +600,27 @@ ByteArray SomeIpManager::getServiceEventData(const SomeIpMessageHead &head)
     }
     catch(std::out_of_range)
     {
-        cerr<<"get event value error！no Service Serverd"<<endl;
+        cerr<<"get event value error,no Service Serverd"<<endl;
         return ByteArray();
     }
 }
 
-void SomeIpManager::clientSetServiceEventData(const SomeIpMessageHead &head, ByteArray &data)
+bool SomeIpManager::clientSetServiceEventData(const SomeIpMessageHead &head, ByteArray &data)
 {
     try{
-        ByteArray arr;
-        someIpSd.entryes.offerService.at(head.serviceId)->setEventValue(head.methodId,data);
-        return;
+        return someIpSd.entryes.offerService.at(head.serviceId)->setEventValue(head.methodId,data);
     }
     catch(std::out_of_range)
     {
         cerr<<"Set event value error!no Service Serverd"<<endl;
-        return;
+        return false;
     }
 }
 
 void SomeIpManager::ServerNotifierEventData(const SomeIpMessageHead &head, ByteArray &data)
 {
     try{
-        someIpSd.entryes.findService.at(head.serviceId)->setEventValue(head.methodId,data);
+        someIpSd.entryes.findService.at(head.serviceId)->setEventValueByNotifier(head.methodId&0x7fff,data);
         return;
     }
     catch(std::out_of_range)
@@ -564,6 +670,7 @@ ByteArray SomeIpManager::makeGetterDataMsg(ServiceId sid, MethodId mid)
     msg.sessInfo.sessionId=++(someIpSd.getHead().sessInfo.sessionId);
     msg.protocolVersion=someIpSd.getHead().protocolVersion;
     msg.interfaceVersion=someIpSd.getHead().interfaceVersion;
+    msg.messageType=REQUEST;
     msg.returnCode=0;
     return msg.makeSomeIpMsgData(ByteArray(),ByteArray());
 }
@@ -615,9 +722,9 @@ void SomeIpManager::startTcpServer()
                 cout<<"Accept error!"<<WSAGetLastError()<<endl;
                 break;
             }
-            cout<<"client sock"<<client_sock<<endl;
+            cout<<"client sock:"<<client_sock<<endl;
             string ip=inet_ntoa(caddr.sin_addr);
-            cout<<"client ip："<<ip<<endl;
+            cout<<"client ip:"<<ip<<endl;
             unsigned short cport=ntohs(caddr.sin_port);//把网络上转换成本地的，linux其实不需要
             cout<<"client port:"<<cport<<endl;
             onTcpClientConnect(client_sock,&caddr);
@@ -658,7 +765,7 @@ void SomeIpManager::onTcpClientConnect(int socket, sockaddr_in * addr)
 
 void SomeIpManager::creatUdpForTransferData()
 {
-    deaultUdpTravllerEndPoint=CommunicationEndPoint::makeUdpSelfEndPoint(getIp4FromString(sdUdpIpAddr.c_str()),udpDataRravellerPort);
+    deaultUdpTravllerEndPoint=CommunicationEndPoint::makeUdpSelfEndPoint(getIp4FromString(interFaceIp.c_str()),udpDataRravellerPort);
 }
 
 bool SomeIpManager::isMultiAddr(const char *addr)
@@ -666,26 +773,42 @@ bool SomeIpManager::isMultiAddr(const char *addr)
     return false;
 }
 
-void SomeIpManager::addNewSubcripted(uint32_t eventKey, POption option)
+
+
+bool SomeIpManager::addNewSubcripted(uint32_t eventKey, POption option)
 {
-    auto& list=EventGroupSubcriptedMap[eventKey];
-    for(auto &li:list)
-        if(*li.first==*option) //已经订阅过了
-            return;
-    //查找有无相同的option
-    for(auto& vec:EventGroupSubcriptedMap)
+    if(option->isRelyable()) //TCP,此时必须已经建立过连接
     {
-        for(auto& op:vec.second)
+        PComEndPiont myOp=checkCommunicationEndPoint(eventKey,option);
+        return myOp!=nullptr;
+    }
+    else
+    {
+        auto& list=EventGroupSubcriptedMap[eventKey];
+        for(auto &li:list)
+            if(*li.first==*option) //已经订阅过了
+                return true;
+        //查找有无相同的option
+        for(auto& vec:EventGroupSubcriptedMap)
         {
-            if(*op.first==*option) //有相同的连接
+            for(auto& op:vec.second)
             {
-                EventGroupSubcriptedMap[eventKey].emplace_back(std::make_pair(op.first,op.second));
-                return;
+                if(*op.first==*option) //有相同的连接
+                {
+                    EventGroupSubcriptedMap[eventKey].emplace_back(std::make_pair(op.first,op.second));
+                    return true;
+                }
             }
         }
+        auto endPoint=makeCommunicationEndPoint(eventKey,option);
+        if(endPoint)
+        {
+            list.emplace_back(std::make_pair(option,endPoint));
+            return true;
+        }
+        else
+            return false;
     }
-    auto endPoint=makeCommunicationEndPoint(eventKey,option);
-    list.emplace_back(std::make_pair(option,endPoint));
 }
 
 void SomeIpManager::clientStopSubcript(uint32_t eventKey, POption option)
@@ -707,13 +830,13 @@ void SomeIpManager::clientStopSubcript(uint32_t eventKey, POption option)
     }
 }
 
-void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint32_t method, const ByteArray &data)
+void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint16_t method, const ByteArray &data)
 {
     try{
         auto &vec=EventGroupSubcriptedMap.at(eventKey);
         if(!vec.empty())
         {
-            auto servece=(eventKey>>16)&0x00ff;
+            auto servece=(eventKey>>16)&0xffff;
             auto arr=makeNotifierDataMsg(servece,method,data);
             for(auto &v:vec){
                 if(v.second->isTcp()){
@@ -727,11 +850,13 @@ void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint32_t method, cons
                         auto p=static_pointer_cast<Ipv4EndPointOption>(v.first);
                         if(p)
                         {
-                            sockaddr_in addr;
+                            struct sockaddr_in addr;
+                            memset(&addr,0,sizeof(addr));
+                            addr.sin_family=AF_INET;
                             addr.sin_port=htons(p->portNumber);
                             auto ap=p->ipV4Addr;
                             changeEndianSelf(ap);
-                            addr.sin_addr.S_un.S_addr=ap;
+                            addr.sin_addr.s_addr = ap;
                             v.second->writeUdpData(arr,&addr);
                         }
                     }
@@ -745,17 +870,17 @@ void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint32_t method, cons
         }
     }
     catch(std::out_of_range){
-        cerr<<"event not subscript"<<endl;
+        cerr<<"event group not subscript:"<<(eventKey&0xffff)<<endl;
     }
 }
 
-void SomeIpManager::sendSetterDataMsg(uint32_t eventKey, uint32_t method, const ByteArray &data)
+void SomeIpManager::sendSetterDataMsg(uint32_t eventKey, uint16_t method, const ByteArray &data)
 {
     try{
         auto &vec=EventGroupMySubcriptMap.at(eventKey);
         if(!vec.empty())
         {
-            auto servece=(eventKey>>16)&0x00ff;
+            auto servece=(eventKey>>16)&0xffff;
             auto arr=makeSetterDataMsg(servece,method,data,true);
             for(auto &v:vec){
                 if(v.second->isTcp()){
@@ -770,6 +895,8 @@ void SomeIpManager::sendSetterDataMsg(uint32_t eventKey, uint32_t method, const 
                         if(p)
                         {
                             sockaddr_in addr;
+                            memset(&addr,0,sizeof(addr));
+                            addr.sin_family=AF_INET;
                             addr.sin_port=htons(p->portNumber);
                             auto ap=p->ipV4Addr;
                             changeEndianSelf(ap);
@@ -787,7 +914,7 @@ void SomeIpManager::sendSetterDataMsg(uint32_t eventKey, uint32_t method, const 
         }
     }
     catch(std::out_of_range){
-        cerr<<"event not subscript"<<endl;
+        cerr<<"event group not subscript:"<<(eventKey&0xffff)<<endl;
     }
 }
 
@@ -797,7 +924,7 @@ void SomeIpManager::sendGetterDataMsg(uint32_t eventKey, uint32_t method)
         auto &vec=EventGroupMySubcriptMap.at(eventKey);
         if(!vec.empty())
         {
-            auto servece=(eventKey>>16)&0x00ff;
+            auto servece=(eventKey>>16)&0xffff;
             auto arr=makeGetterDataMsg(servece,method);
             for(auto &v:vec){
                 if(v.second->isTcp()){
@@ -812,6 +939,8 @@ void SomeIpManager::sendGetterDataMsg(uint32_t eventKey, uint32_t method)
                         if(p)
                         {
                             sockaddr_in addr;
+                            memset(&addr,0,sizeof(addr));
+                            addr.sin_family=AF_INET;
                             addr.sin_port=htons(p->portNumber);
                             auto ap=p->ipV4Addr;
                             changeEndianSelf(ap);
@@ -829,12 +958,70 @@ void SomeIpManager::sendGetterDataMsg(uint32_t eventKey, uint32_t method)
         }
     }
     catch(std::out_of_range){
-        cerr<<"event not subscript"<<endl;
+        cerr<<"event group not subscript:"<<(eventKey&0xffff)<<endl;
+    }
+}
+
+void SomeIpManager::sendNotifierDataMsgToOneSubscirptor(uint32_t eventKey, const vector<EventValuePair>& values,POption option)
+{
+    try{
+    auto &vec=EventGroupSubcriptedMap.at(eventKey);
+        auto servece=(eventKey>>16)&0xffff;
+        for(auto& v:vec){
+        if(*v.first==*option)
+            {
+                ByteArray data;
+                for(auto& ev:values)
+                {
+                    auto arr=makeNotifierDataMsg(servece,ev.first,ev.second);
+                    data.insert(data.end(),arr.begin(),arr.end());
+                }
+
+                if(v.second->isTcp()){
+                    v.second->writeTcpData(data);
+                }
+                else
+                {
+                    //Ipv4
+                    if(v.first->type==Ipv4EndPointOption_Tp)
+                    {
+                        auto p=static_pointer_cast<Ipv4EndPointOption>(v.first);
+                        if(p)
+                        {
+                            struct sockaddr_in addr;
+                            memset(&addr,0,sizeof(addr));
+                            addr.sin_family=AF_INET;
+                            addr.sin_port=htons(p->portNumber);
+                            auto ap=p->ipV4Addr;
+                            changeEndianSelf(ap);
+                            addr.sin_addr.s_addr = ap;
+                            v.second->writeUdpData(data,&addr);
+                        }
+                    }
+                    //Ipv6
+                    if(v.first->type==Ipv6EndPointOption_Tp)
+                    {
+
+                    }
+                }
+            }
+        }
+    }
+    catch(std::out_of_range){
+        cerr<<"no such eventKey:"<<eventKey<<endl;
+    }
+}
+
+void SomeIpManager::notifierEventValueToUser(const uint16_t &serviceId, const uint16_t &eventId, const char *name, const ElementValue & v)
+{
+    if(eventValueCallback)
+    {
+        eventValueCallback(serviceId,eventId,name,&v) ;
     }
 }
 
 
-void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, PSockAddr addr)
+void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& addr,int port)
 {
     for(auto& sd:list)
     {
@@ -855,11 +1042,11 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, PSockAddr addr)
             for(auto& e:servers)
                 sd.entryes.offerService[e->serviceId]=e;
             ByteArray arr=sd.makeSdMessage();
-            writeSdData(arr,addr.get());
+            writeSdData(arr,addr,port);
         }
 
         vector<RequiredServiceEntry> required;
-        for(auto& entry:sd->entryes.offerService) //对方发提供服务
+        for(auto& entry:sd->entryes.offerService) //对方提供服务,我方需求服务
         {
             auto& nedService=someIpSd.entryes.findService;
             if(nedService.find(entry.first)!=nedService.end()&&(nedService.at(entry.first)->instanceId==entry.second->instanceId))//需要此服务
@@ -887,85 +1074,84 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, PSockAddr addr)
               if(!op)
                   continue;
               SubscriptServiceEntry sbs(new SubcriptServiceEventEntryInfo);
-              sbs->type=ServiceEntryType((uint8_t)requ->subscritptType+SUBSCRIBE_EVENTGROUP);
-              if(requ->subscritptType==SUBSCRIPT_NEED_RESPONSE)
-                  requ->state=SUBSCRIPT_REQUEST_SEND;
-              else
-                  requ->state=SUBSCRIPT_SUCCESS;
+              sbs->type=SUBSCRIBE_EVENTGROUP;
+              requ->state=SUBSCRIPT_REQUEST_SEND;
+              sbs->serviceId=requ->serviceId;
+              sbs->majorVersion=requ->majorVersion;
+              sbs->ttlTime=requ->ttlTime;
+              sbs->instanceId=requ->instanceId;
               sbs->eventGroupId=requ->eventGroupId;
               sbs->flags.flagsRaw=requ->flags.flagsRaw;             
               sbs->setOption(op);
+              subcpts.emplace_back(sbs);
           }
             SomeIpSd sds(someIpSd.getHead());
             for(auto& e:subcpts)
                 sds.entryes.subscriptEvent[e->serviceId]=e;
             ByteArray arr=sds.makeSdMessage();
-            writeSdData(arr,addr.get());//发送订阅数据
+            writeSdData(arr,addr,port);//发送订阅数据
         }
 
         for(auto& entry:sd->entryes.subscriptEvent) //对方发订阅/取消订阅/订阅回复数据
         {
             auto& etry=entry.second;
+            //对方发的订阅请求
             if(etry->type==SUBSCRIBE_EVENTGROUP)
             {
                 if(etry->ttlTime.ttlRaw.ttl>0) //订阅
                 {
-                    auto& offer=someIpSd.entryes.offerService;
-                    if(offer.find(entry.first)!=offer.end()&&offer.at(entry.first)->instanceId==entry.second->instanceId){
-                        //处理订阅事件
-                        ByteArray resp=offer.at(entry.first)->newSubcpriptRequest(etry->eventGroupId,etry->getOption());
-                        resp=someIpSd.getHead().makeSomeIpMsgData(ByteArray(),resp);
-                        writeSdData(resp,addr.get());
-                    }
-                    else
-                    {
-                        //回复订阅失败
-                        //目前不知道此种情形怎么回复
-                    }
+                    auto& myEntrys=someIpSd.entryes;
+                    vector<EventValuePair> evalus;
+                    ByteArray resp=myEntrys.makeSubcpriptRequestAck(etry,etry->flags.flag.initialDataRequestFlag,evalus);
+                    resp= someIpSd.getHead().makeSomeIpMsgData(ByteArray(),resp);
+                    writeSdData(resp,addr,port);
+                    //当检测到initialflag 标志为1 时，需要立即发一个通知
+                    if(!evalus.empty())
+                        SomeIpMng->sendNotifierDataMsgToOneSubscirptor(makeEventKey(etry->serviceId,etry->eventGroupId),evalus,etry->getOption());
+
                 }
                 else //停止订阅
                 {
-                    auto& offer=someIpSd.entryes.offerService;
-                    if(offer.find(entry.first)!=offer.end()&&offer.at(entry.first)->instanceId==entry.second->instanceId){
-                        //处理停止订阅事件
-                        offer.at(entry.first)->stopSubcriptRequest(etry->eventGroupId,etry->getOption());
-                    }
+                    auto& offer=someIpSd.entryes;
+                    offer.stopSubcriptRequest(etry);
                 }
+            }
 
-            }
-            if(etry->type==SUBSCRIBE_EVENTGROUP_NOACK)
+            //我方订阅，对方的回复
+            if(etry->type==SUBSCRIBE_ACK)
             {
-                if(etry->ttlTime.ttlRaw.ttl>0) //订阅
+                if(etry->ttlTime.ttlRaw.ttl>0) //肯定应答
                 {
-                    auto& offer=someIpSd.entryes.offerService;
-                    if(offer.find(entry.first)!=offer.end()&&offer.at(entry.first)->instanceId==entry.second->instanceId){
-                        //处理订阅事件
-                        offer.at(entry.first)->newSubcpriptRequest(etry->eventGroupId,etry->getOption());
+                    auto& rquired=someIpSd.entryes.findService;
+                    if(rquired.find(entry.first)!=rquired.end()&&rquired.at(entry.first)->instanceId==entry.second->instanceId)
+                        rquired.at(entry.first)->state= SUBSCRIPT_SUCCESS;
+                }
+                else{ //否定应答：订阅失败
+                    auto& rquired=someIpSd.entryes.findService;
+                    if(rquired.find(entry.first)!=rquired.end()&&rquired.at(entry.first)->instanceId==entry.second->instanceId)
+                        rquired.at(entry.first)->state= INIT;
                     }
                 }
-                else{
-                    auto& offer=someIpSd.entryes.offerService;
-                    if(offer.find(entry.first)!=offer.end()&&offer.at(entry.first)->instanceId==entry.second->instanceId){
-                        //处理停止订阅事件
-                        offer.at(entry.first)->stopSubcriptRequest(etry->eventGroupId,etry->getOption());
-                    }
-                }
-            }
-            if(etry->type==SUBSCRIBE_ACK) //我们订阅，对方的回复
-            {
-                auto& rquired=someIpSd.entryes.findService;
-                if(rquired.find(entry.first)!=rquired.end()&&rquired.at(entry.first)->instanceId==entry.second->instanceId)
-                    rquired.at(entry.first)->state= SUBSCRIPT_SUCCESS;
             }
 
         }
 
     }
-}
 
-int SomeIpManager::writeSdData(ByteArray &data, sockaddr_in *addr)
+
+int SomeIpManager::writeSdData(ByteArray &data, const string& addr,int port)
 {
-   return  sendto(sdUdpServerSocket,data.data(),data.size(),0,(struct sockaddr *)&addr,sizeof(sockaddr_in));
+    struct sockaddr_in remote_addr;
+    memset(&remote_addr,0,sizeof(remote_addr));
+    remote_addr.sin_family=AF_INET;
+    remote_addr.sin_addr.s_addr=inet_addr(addr.c_str());
+    remote_addr.sin_port=port;
+
+   int ret=  sendto(sdUdpServerSocket,data.data(),data.size(),0,
+                     (struct sockaddr *)&remote_addr,sizeof(remote_addr));
+    if(ret==-1)
+       cerr<<"write SD data Error:"<<WSAGetLastError()<<endl;
+    return ret;
 }
 
 PComEndPiont SomeIpManager::creatEndPointIfNeed(POption serveroption)
@@ -995,7 +1181,7 @@ PComEndPiont SomeIpManager::creatEndPointIfNeed(POption serveroption)
             }
         }
     }
-    else //IPV6 情形待天剑
+    else //IPV6 待添加
     {
         return deaultUdpTravllerEndPoint;
     }
@@ -1008,6 +1194,11 @@ void coutVectorData(const ByteArray &data, const string &head)
     for(size_t i=0;i<data.size();i++)
         ss<<' '<<std::hex<<std::setfill('0')<<std::setw(2)<<(unsigned int)(unsigned char)data.at(i);
     std::cout<<head<<ss.str()<<std::endl;
+}
+
+uint32_t makeEventKey(uint16_t serviceId, uint16_t eventGroupId)
+{
+    return ((uint32_t)serviceId<<16)+eventGroupId;
 }
 
 

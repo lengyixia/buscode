@@ -10,13 +10,7 @@ enum ServiceEntryType:uint8_t{
     FINDSERVICE=0,
     OFFERSERVICE=1,            //当ttl=0时为停止服务
     SUBSCRIBE_EVENTGROUP=0x6,  //当ttl为0时是停止订阅
-    SUBSCRIBE_EVENTGROUP_NOACK=0x7,
-    SUBSCRIBE_ACK=0x7, //订阅结果回复
-};
-
-enum SUBSCRIPT_TYPE:uint8_t{
-    SUBSCRIPT_NEED_RESPONSE = 0,
-    SUBSCRIPT_NOT_NEED_RESPONSE = 1,
+    SUBSCRIBE_ACK=0x7, //订阅结果回复,ttl=0为否定应答
 };
 
 enum SomeIpMsgType:uint8_t{
@@ -32,6 +26,21 @@ enum SomeIpMsgType:uint8_t{
     ERROR_ACK =0xc1
 };
 
+enum SomeIpReturnCode{
+E_OK	= 0x00,	//操作成功。
+E_NOT_OK =	0x01,	//一般错误。
+E_UNKNOWN_SERVICE =	0x02,//	请求的服务未知。
+E_UNKNOWN_METHOD =	0x03,//	请求的方法未知。
+E_NOT_READY =	0x04,//	服务未准备好。
+E_NOT_REACHABLE =	0x05,//	服务不可达。
+E_TIMEOUT =	0x06,//	操作超时。
+E_WRONG_PROTOCOL_VERSION =	0x07,//	协议版本不匹配。
+E_WRONG_INTERFACE_VERSION =	0x08,//	接口版本不匹配。
+E_MALFORMED_MESSAGE =	0x09,//	消息格式错误。
+E_WRONG_MESSAGE_TYPE =	0x0A //	消息类型错误。
+
+};
+
 enum RequiredServiceEventState{
     INIT = 0,
     SERVICE_FOUND=1,//服务已经发现
@@ -40,14 +49,15 @@ enum RequiredServiceEventState{
     SERVICE_SERVER_STOP=0,
 };
 
+enum UseOptionType{
+    UseUdpAndTcpOption = 0,
+    UseUdpOptionOnly = 1,
+    UseTcpOptionOnly = 2
+};
+
 enum IpFamily{
     IpV4=0,
     IpV6=1
-};
-
-enum EndPointType{
-    UDP=0,
-    TCP=1
 };
 
 enum OptionType:char{
@@ -64,8 +74,6 @@ enum OptionType:char{
 struct EndPoint{
     IpFamily family;
     char* IpString;
-    int port;
-    EndPointType type;
 };
 
 enum ElementValueType:char{
@@ -226,6 +234,10 @@ struct ElementValue{
         Data.structureData=(int8_t*)p;
         structureDataLen=len;
     }
+    void clear(){
+        Data.ullData=0;
+        structureDataLen=0;
+    }
 };
 typedef uint16_t ServiceId;
 typedef uint16_t ServiceInsId;
@@ -256,10 +268,15 @@ struct EventGroupInfo
     NotifierId *notifierId;
     uint16_t idNumber;
 };
+
+struct SomeIpSdAddressParamit{
+    const char* destSdIp;
+    int destPort;
+};
 //用于提供服务
 struct OfferServiceInfo{
-    ServiceId sId;
-    ServiceInsId sInstance;
+    ServiceId serviceId;
+    ServiceInsId instanceId;
     uint16_t majorVersion;
     uint32_t ttl;
     uint32_t minorVersion;
@@ -268,6 +285,8 @@ struct OfferServiceInfo{
     uint16_t fieldNumber;
     EventGroupInfo* eventGroup;
     uint16_t eventGroupNumber;
+
+    SomeIpSdAddressParamit sdAddrParamit;
 };
 
 //用于订阅服务
@@ -276,13 +295,12 @@ struct EventGroupInfoForSuscript{
     bool initialData;
     bool subscritptWhenFound=true; //当发现服务时是否需要订阅
     bool isReliable=false; //是否必须可信;如果为真，当远端提供TCP选项时，使用TCP连接
-    //以下数据用于订阅
-    SUBSCRIPT_TYPE subscritptType;
+
     uint16_t eventGroupId;
 };
 struct RequiredServiceInfo{
-    ServiceId sId;
-    ServiceInsId sInstance;
+    ServiceId serviceId;
+    ServiceInsId instanceId;
     uint16_t majorVersion;
     uint32_t ttl;
     uint32_t minorVersion;
@@ -290,6 +308,8 @@ struct RequiredServiceInfo{
     ServiceField* field;
     uint16_t fieldNumber;
     EventGroupInfoForSuscript groupToSubscript;
+
+    SomeIpSdAddressParamit sdAddrParamit;
 };
 
 
@@ -309,6 +329,6 @@ constexpr uint32_t someIpMsgLen=sizeof(SessionInfo)
                                   +1/*interface version byte*/
                                   +1/*message type*/
                                   +1/*return code*/;
-typedef std::function<void(ServiceId serviceId,const char* fieldName,const ElementValue* value)> ValueCallBackObj;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const char* fieldName,const ElementValue* value)> ValueCallBackObj;
 
 #endif // SOMEIPDEFINE_H

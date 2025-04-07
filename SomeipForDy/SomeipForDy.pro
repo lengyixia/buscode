@@ -39,6 +39,8 @@ unix {
 INCLUDEPATH += $$PWD/public \
                $$PWD/private \
 
-LIBS += -lws2_32
+/#windows系统网络通信相关库
+LIBS += -lws2_32 \
+        -liphlpapi
 
 include(../common.pri)

@@ -1,30 +1,81 @@
 #include "fielditem.h"
+#include <QDebug>
 
-FieldItem::FieldItem(int level, SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, FieldItem *pItem)
-    : m_Level(level)
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_CppPtr(cppPtr)
+    , m_Categry(categry)
+    , p_ParentItem(pItem)
+{
+
+}
+
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_SubElePtr(subElePtr)
+    , m_Categry(categry)
+    , p_ParentItem(pItem)
+{
+
+}
+
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_CppPtr(cppPtr)
+    , m_Categry(categry)
+    , m_fieldInfo(fieldInfo)
+    , p_ParentItem(pItem)
+{
+
+}
+
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_SubElePtr(subElePtr)
+    , m_Categry(categry)
+    , m_fieldInfo(fieldInfo)
+    , p_ParentItem(pItem)
+{
+
+}
+
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
     , m_CppPtr(cppPtr)
     , p_ParentItem(pItem)
-    , m_ItemType(type)
-    , m_Categry(categry)
 {
-
+    setDataExt(cppPtr);
 }
 
-FieldItem::FieldItem(int level, SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, FieldItem *pItem)
-    : m_Level(level)
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
     , m_SubElePtr(subElePtr)
     , p_ParentItem(pItem)
-    , m_ItemType(type)
-    , m_Categry(categry)
 {
-
+    if(subElePtr != nullptr)
+        setDataExt(subElePtr->subCpp);
 }
 
-FieldItem::FieldItem(int level, SomeipItemType type, const QList<QVariant> &data, FieldItem *pItem)
-    : m_Level(level)
-    , m_Data(data)
-    , p_ParentItem(pItem)
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
+    : QObject(pItem)
     , m_ItemType(type)
+    , m_CppPtr(cppPtr)
+    , m_fieldInfo(fieldInfo)
+    , p_ParentItem(pItem)
+{
+    setDataExt(cppPtr);
+}
+
+FieldItem::FieldItem(SomeipItemType type, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , p_ParentItem(pItem)
 {
 
 }
@@ -62,9 +113,21 @@ void FieldItem::removeChilds(int position, int count)
 
 QVariant FieldItem::data(int column)
 {
-    if(column >= 2) return QVariant();
     switch (m_ItemType)
     {
+    case TYPEREFERENCE_ROOT:
+    {
+        switch (column)
+        {
+        case 0:
+            return "Value";
+        case 1:
+            return getDataExt(m_CppPtr);
+        default:
+            return QVariant();
+        }
+        break;
+    }
     case STRUCTURE_ROOT:
     {
         switch (column)
@@ -78,14 +141,53 @@ QVariant FieldItem::data(int column)
         }
         break;
     }
-    case TYPEREFERENCE_ROOT:
+    case TYPEREFERENCE_IN_STRUCTURE:
     {
         switch (column)
         {
         case 0:
-            return "Value";
+            return m_SubElePtr->shortName.data();
         case 1:
-            return m_CppPtr->currntValue;
+            return getDataExt(m_SubElePtr->subCpp);
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case STRUCTURE_IN_STRUCTURE:
+    {
+        switch (column)
+        {
+        case 0:
+            return m_SubElePtr->shortName.data();
+        case 1:
+            return m_SubElePtr->subCpp->shortName;
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case ARRAY_IN_STRUCTURE:
+    {
+        switch (column)
+        {
+        case 0:
+            return m_SubElePtr->shortName.data();
+        case 1:
+            return m_SubElePtr->subCpp->shortName + QString("[%1]").arg(m_SubElePtr->subCpp->arraySize);
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case VECTOR_IN_STRUCTURE:
+    {
+        switch (column)
+        {
+        case 0:
+            return m_SubElePtr->shortName.data() + QString("{min=0,max=%1}").arg(m_SubElePtr->subCpp->vectorMaxSize);
+        case 1:
+            return m_SubElePtr->subCpp->shortName + QString("[%1]").arg(m_SubElePtr->subCpp->arraySize);
         default:
             return QVariant();
         }
@@ -96,9 +198,74 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return QString("Value(min=0;max=%1)").arg(m_CppPtr->vectorMaxSize);
+            return "Values" + QString("{min=0,max=%1}").arg(m_CppPtr->vectorMaxSize);
         case 1:
-            return m_CppPtr->temArgument->at(0)->shortName + QString("[%1]").arg(m_CppPtr->vectorSize);
+            return m_CppPtr->shortName;
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case VECTOR_ELE1:
+    {
+        switch (column)
+        {
+        case 0:
+            return "Items";
+        case 1:
+            return QString("0...%1").arg(m_CppPtr->vectorSize);
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case TYPEREFERENCE_IN_VECTOR:
+    {
+        switch (column)
+        {
+        case 0:
+            return QString("Item[%1]").arg(m_row);
+        case 1:
+            return getDataExt(m_CppPtr);
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case STRUCTURE_IN_VECTOR:
+    {
+        switch (column)
+        {
+        case 0:
+            return QString("Item[%1]").arg(m_row);
+        case 1:
+            return m_CppPtr->shortName;
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case ARRAY_IN_VECTOR:
+    {
+        switch (column)
+        {
+        case 0:
+            return QString("Item[%1]").arg(m_row);
+        case 1:
+            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->arraySize);
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case VECTOR_IN_VECTOR:
+    {
+        switch (column)
+        {
+        case 0:
+            return QString("Item[%1]{min=0,max=%1}").arg(m_row).arg(m_CppPtr->vectorMaxSize);
+        case 1:
+            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->vectorMaxSize);
         default:
             return QVariant();
         }
@@ -109,68 +276,41 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return QString("Value(min=0;max=%1)").arg(m_CppPtr->arraySize);
+            return "Values" + QString("{min=0,max=%1}").arg(m_CppPtr->arraySize);
         case 1:
-            return m_CppPtr->temArgument->at(0)->shortName + QString("[%1]").arg(m_CppPtr->arraySize);
+            return m_CppPtr->shortName;
         default:
             return QVariant();
         }
         break;
     }
-    case STRING_ROOT:
-    {
-        switch (column)
-        {
-        case 0:
-            return QString("Value");
-        case 1:
-            return m_CppPtr->string;
-        default:
-            return QVariant();
-        }
-        break;
-    }
-    case STRUCTURE_ELE:
-    {
-        switch (column)
-        {
-        case 0:
-            return m_SubElePtr->shortName.data();
-        case 1:
-            return m_SubElePtr->subCpp->currntValue;
-        default:
-            return QVariant();
-        }
-        break;
-    }
-    case VECTOR_ELE1ST:
+    case ARRAY_ELE1:
     {
         switch (column)
         {
         case 0:
             return "Items";
         case 1:
-            return QString("0..%1").arg(m_CppPtr->vectorSize);
+            return QString("0...%1").arg(m_CppPtr->arraySize);
         default:
             return QVariant();
         }
         break;
     }
-    case ARRAY_ELE1ST:
+    case TYPEREFERENCE_IN_ARRAY:
     {
         switch (column)
         {
         case 0:
-            return "Items";
+            return QString("Item[%1]").arg(m_row);
         case 1:
-            return QString("0..%1").arg(m_CppPtr->arraySize);
+            return getDataExt(m_CppPtr);
         default:
             return QVariant();
         }
         break;
     }
-    case VECTOR_ELE2ST:
-    case ARRAY_ELE2ST:
+    case STRUCTURE_IN_ARRAY:
     {
         switch (column)
         {
@@ -183,28 +323,339 @@ QVariant FieldItem::data(int column)
         }
         break;
     }
-    case TYPEREFERENCE_ELE:
+    case ARRAY_IN_ARRAY:
     {
         switch (column)
         {
         case 0:
             return QString("Item[%1]").arg(m_row);
         case 1:
-            return m_CppPtr->shortName;
+            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->arraySize);
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case VECTOR_IN_ARRAY:
+    {
+        switch (column)
+        {
+        case 0:
+            return QString("Item[%1]{min=0,max=%1}").arg(m_row).arg(m_CppPtr->vectorMaxSize);
+        case 1:
+            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->arraySize);
         default:
             return QVariant();
         }
         break;
     }
     default:
+    {
         break;
+    }
     }
     return QVariant();
 }
 
 void FieldItem::setData(int column, const QVariant &value)
 {
-    if(column >= 2) return;
+    if(column != 1) return;
+    switch (m_ItemType)
+    {
+    case VECTOR_ELE1:
+    {
+        m_CppPtr->vectorSize = value.toUInt();
+        break;
+    }
+    case TYPEREFERENCE_ROOT:
+    case TYPEREFERENCE_IN_ARRAY:
+    case TYPEREFERENCE_IN_VECTOR:
+    {
+        setDataExt(m_CppPtr, value);
+        break;
+    }
+    case TYPEREFERENCE_IN_STRUCTURE:
+    {
+        setDataExt(m_SubElePtr->subCpp, value);
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
 }
 
+void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr)
+{
+    if(cppPtr == nullptr) return;
+    memset(m_FieldRawData.data(), 0, m_FieldRawData.size());
+    auto dataType = cppPtr->type;
+    switch (dataType)
+    {
+    case bool_type:
+    {
+        bool tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(1);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(1);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(1);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(2);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(2);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(4);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(4);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(8);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(8);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
+        break;
+    }
+    case float_type:
+    {
+        float tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(4);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
+        break;
+    }
+    case double_type:
+    {
+        double tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(8);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
+    qDebug() << m_FieldRawData;
+}
+
+void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value)
+{
+    if(cppPtr == nullptr) return;
+    memset(m_FieldRawData.data(), 0, m_FieldRawData.size());
+    auto dataType = cppPtr->type;
+    switch (dataType)
+    {
+    case bool_type:
+    {
+        bool tmpVal = value.toBool();
+        m_FieldRawData.resize(1);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t tmpVal = value.toUInt();
+        m_FieldRawData.resize(1);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t tmpVal = value.toInt();
+        m_FieldRawData.resize(1);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t tmpVal = value.toUInt();
+        m_FieldRawData.resize(2);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t tmpVal = value.toInt();
+        m_FieldRawData.resize(2);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t tmpVal = value.toUInt();
+        m_FieldRawData.resize(4);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t tmpVal = value.toInt();
+        m_FieldRawData.resize(4);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t tmpVal = value.toULongLong();
+        m_FieldRawData.resize(8);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t tmpVal = value.toLongLong();
+        m_FieldRawData.resize(8);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
+        break;
+    }
+    case float_type:
+    {
+        float tmpVal = value.toFloat();
+        m_FieldRawData.resize(4);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
+        break;
+    }
+    case double_type:
+    {
+        double tmpVal = value.toDouble();
+        m_FieldRawData.resize(8);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
+}
+
+QVariant FieldItem::getDataExt(const std::shared_ptr<Cpp> &cppPtr)
+{
+    auto dataType = cppPtr->type;
+    switch (dataType)
+    {
+    case bool_type:
+    {
+        bool tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(bool));
+        return tmpVal;
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(uint8_t));
+        return tmpVal;
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(int8_t));
+        return tmpVal;
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(uint16_t));
+        return tmpVal;
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(int16_t));
+        return tmpVal;
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(uint32_t));
+        return tmpVal;
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(int32_t));
+        return tmpVal;
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(uint64_t));
+        return tmpVal;
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t tmpVal = cppPtr->currntValue;
+        m_FieldRawData.resize(8);
+        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
+        break;
+    }
+    case float_type:
+    {
+        float tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(float));
+        return tmpVal;
+        break;
+    }
+    case double_type:
+    {
+        double tmpVal;
+        memcpy(&tmpVal, m_FieldRawData.data(), sizeof(double));
+        return tmpVal;
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
+    return QVariant();
+}
 

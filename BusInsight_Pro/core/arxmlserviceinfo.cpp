@@ -81,7 +81,7 @@ QList<QString> ArxmlServiceInfo::getFileListLoaded()
 
 bool ArxmlServiceInfo::isFieldHasGetting(uint8_t state)
 {
-    return state & 0x01;
+    return state & 0x04;
 }
 
 bool ArxmlServiceInfo::isFieldHasSetting(uint8_t state)
@@ -91,7 +91,7 @@ bool ArxmlServiceInfo::isFieldHasSetting(uint8_t state)
 
 bool ArxmlServiceInfo::isFieldHasNotifier(uint8_t state)
 {
-    return state & 0x04;
+    return state & 0x01;
 }
 
 QString ArxmlServiceInfo::getVlanIdStrByInstanceNm(const QString &name)
@@ -168,7 +168,10 @@ QList<std::shared_ptr<FieldInfo>> ArxmlServiceInfo::getFieldInfoByIName(const QS
         {
             for(auto field : interfaceFiled)
             {
-                fieldList.append(field);
+                if(!fieldList.contains(field))
+                {
+                    fieldList.append(field);
+                }
             }
         }
     }
@@ -186,7 +189,10 @@ QList<QString> ArxmlServiceInfo::getFieldInfoStrByIName(const QString &name)
         {
             for(auto field : interfaceFiled)
             {
-                fieldList.append(field->shortName.data());
+                if(!fieldList.contains(field->shortName.data()))
+                {
+                    fieldList.append(field->shortName.data());
+                }
             }
         }
     }
@@ -308,9 +314,16 @@ QString ArxmlServiceInfo::getInterfaceStrByInsName(const QString &name)
     QString inifName;
     for(auto fl : m_FileList)
     {
-        std::shared_ptr<InterfaceInformation> interfaceInfo;
-        int ret = m_ArxmlMp[fl]->getServiceInterfacebyServiceIntanceName(name.toLatin1().data(), interfaceInfo);
-        if(ret == 0) inifName = interfaceInfo->shortName.data();
+        try
+        {
+            std::shared_ptr<InterfaceInformation> interfaceInfo;
+            int ret = m_ArxmlMp[fl]->getServiceInterfacebyServiceIntanceName(name.toLatin1().data(), interfaceInfo);
+            if(ret == 0) inifName = interfaceInfo->shortName.data();
+        }
+        catch (exception &e)
+        {
+            qDebug() << "interfaceStrByInsName" << e.what();
+        }
     }
     return inifName;
 }

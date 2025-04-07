@@ -2,6 +2,7 @@
 #include "arxmlfile.h"
 #include <iostream>
 #include <string>
+#include <cstring>
 
 //using namespace DingYuArxml;
 
@@ -86,28 +87,23 @@ int getServiceInterfaceInformation(const wb_int8_t * interfaceName,InterfaceInfo
 
 int EndpointToEndpointInfo(std::shared_ptr<Endpoint> endpoint,EndpointInfo *endpointinfo)
 {
-    int a;
-    int b=0;
     std::cout<<endpoint->vlanName<<std::endl;
     if(endpoint==nullptr)
     {
         return 0;
     }
-
-    std::cout<<"1111"<<std::endl;
     endpointinfo->ttl=endpoint->ttl;
     //type
-    std::string type = endpoint->type;
-    char *charPtr =const_cast<char*>(type.c_str());
-    endpointinfo->type=charPtr;
-    //ipAddressKeepBehavior
     std::string ipAddressKeepBehavior = endpoint->ipAddressKeepBehavior;
-    char *ipAddressKeepBehaviorPtr =const_cast<char*>(ipAddressKeepBehavior.c_str());
-    endpointinfo->ipAddressKeepBehavior=ipAddressKeepBehaviorPtr;
+    memcpy(endpointinfo->ipAddressKeepBehavior, ipAddressKeepBehavior.data(),ipAddressKeepBehavior.size()+1);
+    //std::cout<<"000222222222222222222000:"<<endpointinfo->ipAddressKeepBehavior<<std::endl;
+
+    std::cout<<"ipAddressKeepBehavior: "<<endpointinfo->ipAddressKeepBehavior<<std::endl;
     //address
     std::string address = endpoint->address;
     char *addressPtr =const_cast<char*>(address.c_str());
     endpointinfo->address=addressPtr;
+    std::cout<<"addr111: "<<endpointinfo->address<<std::endl;
     //source
     std::string source = endpoint->source;
     char *sourcePtr =const_cast<char*>(source.c_str());
@@ -122,6 +118,8 @@ int EndpointToEndpointInfo(std::shared_ptr<Endpoint> endpoint,EndpointInfo *endp
     endpointinfo->vlanName=vlanNamePtr;
     //vlanIdentifier
     endpointinfo->vlanIdentifier=endpoint->vlanIdentifier;
+    std::cout<<"vlanName1: "<<endpointinfo->vlanName<<std::endl;
+    std::cout<<"------------------------------------------------------------------"<<std::endl;
     return 0;
 }
 int ClientConfigToClientTimerConfig(std::shared_ptr<ClientConfig> config,ClientTimerConfig *timerConfig)
@@ -135,7 +133,7 @@ int ClientConfigToClientTimerConfig(std::shared_ptr<ClientConfig> config,ClientT
 }
 
 //通过服务名称获取服务的client实例
-int getServiceRequiredInstance(const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number)
+int getServiceRequiredInstance(const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *number)
 {
     int res=0;
     std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> required;
@@ -143,35 +141,58 @@ int getServiceRequiredInstance(const wb_int8_t * interfaceName,RequiredServiceIn
     if(res==0)
     {
         int len=required.size();
+        *number=len;
         for(int i=0;i<len;i++)
         {
             //shortName
+            std::cout<<"======"<<std::endl;
             std::string name = required.at(i)->shortName;
-            char *charPtr =const_cast<char*>(name.c_str());
-            requiredServiceInstaces[i].shortName=charPtr;
+            //memcpy(requiredServiceInstaces[i].shortName, name.data(),name.size()+1);
+           // requiredServiceInstaces[i].shortName=
+            //std::cout<<"+++++++"<<std::endl;
+            //std::cout<<"name: "<<requiredServiceInstaces[i].shortName<<std::endl;
+
             //requiredMinorVersion;requiredServiceInstanceId
             requiredServiceInstaces[i].requiredMinorVersion=required.at(i)->requiredMinorVersion;
             requiredServiceInstaces[i].requiredServiceInstanceId=required.at(i)->requiredServiceInstanceId;
             //protocol
-            std::string protocol = required.at(i)->shortName;
+            std::string protocol = required.at(i)->protocol;
             char *protocolPtr =const_cast<char*>(protocol.c_str());
             requiredServiceInstaces[i].protocol=protocolPtr;
+            std::cout<<"protocol: "<<requiredServiceInstaces[i].protocol<<std::endl;
             //port
             requiredServiceInstaces[i].port=required.at(i)->port;
-            //endpoint
-            EndpointToEndpointInfo(required.at(i)->unicastEndpoint, requiredServiceInstaces[i].unicastEndpoint);
+
+            SD *sd=new SD();
+            EndpointInfo  *sdEndpoint=new EndpointInfo();
+            sd->endpoint=sdEndpoint;
+            //requiredServiceInstaces[i].sd=sd;
+
+
+           // EndpointInfo  *endpoint;
+            EndpointInfo *endpointInfo= new EndpointInfo();
+            EndpointToEndpointInfo(required.at(i)->unicastEndpoint,endpointInfo);
+            requiredServiceInstaces[i].unicastEndpoint=endpointInfo;
+            std::cout<<"ttl: "<<endpointInfo->ttl<<std::endl;
+            std::cout<<"addr222: "<<requiredServiceInstaces[i].unicastEndpoint->address<<std::endl;
+            std::cout<<"vlanName2: "<<endpointInfo->vlanName<<std::endl;
+
             //sdport
             std::string sdport = required.at(i)->sd->serviceDiscoveryPort;
             char *sdportPtr =const_cast<char*>(sdport.c_str());
-            requiredServiceInstaces[i].sd->SDPort=sdportPtr;
-            //sdenpoint
-            EndpointToEndpointInfo(required.at(i)->sd->endpoint, requiredServiceInstaces[i].sd->endpoint);
+            sd->SDPort=sdportPtr;
+
+            //EndpointToEndpointInfo(required.at(i)->sd->endpoint,sd->endpoint);
+            //requiredServiceInstaces[i].sd=sd;
+
             //config
-            ClientConfigToClientTimerConfig(required.at(i)->config,requiredServiceInstaces[i].config);
+            ClientTimerConfig *config=new ClientTimerConfig();
+            ClientConfigToClientTimerConfig(required.at(i)->config,config);
+            requiredServiceInstaces[i].config=config;
         }
     }
-
     return 0;
+
 }
 
 //通过服务名称获取服务的server实例

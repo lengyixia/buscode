@@ -163,7 +163,7 @@ struct Method
     wb_int8_t * shortName;
     wb_int8_t * methodId;
     wb_int8_t * transportProtocol;
-    Argument *argumentData;
+    Argument argumentData;
     wb_uint16_t argumentDataNumber;
     wb_int8_t * fireAndForget;
 };

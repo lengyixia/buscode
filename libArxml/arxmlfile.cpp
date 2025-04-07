@@ -237,9 +237,20 @@ int ArxmlFile::getServiceInterfacebyServiceIntanceName(const wb_int8_t * instanc
 {
     std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace >>> requiredServiceInstaceMap =this->getRequiredServiceInstaceMap();
     auto it=requiredServiceInstaceMap->find(instanceName);
+    std::shared_ptr<ServiceInterface> serviceInterface;
     if(it!=requiredServiceInstaceMap->end())
     {
-        std::shared_ptr<ServiceInterface> serviceInterface=it->second->serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
+        if(it->second->serviceInterfaceDeployment->fieldDeployment->size()>0)
+        {
+             serviceInterface=it->second->serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
+        }else if(it->second->serviceInterfaceDeployment->methodDeployment->size()>0)
+        {
+            serviceInterface=it->second->serviceInterfaceDeployment->methodDeployment->at(0)->serviceInterface;
+        }else
+        {
+            return 1;
+        }
+
         this->getServiceInterfaceInformation(serviceInterface->shortName.c_str(),interfaceInfo);
         return 0;
     }else
@@ -248,7 +259,16 @@ int ArxmlFile::getServiceInterfacebyServiceIntanceName(const wb_int8_t * instanc
         auto it=ProvidedServiceInstaceMap->find(instanceName);
         if(it!=ProvidedServiceInstaceMap->end())
         {
-            std::shared_ptr<ServiceInterface> serviceInterface=it->second->serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
+            if(it->second->serviceInterfaceDeployment->fieldDeployment->size()>0)
+            {
+                serviceInterface=it->second->serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
+            }else if(it->second->serviceInterfaceDeployment->methodDeployment->size()>0)
+            {
+                serviceInterface=it->second->serviceInterfaceDeployment->methodDeployment->at(0)->serviceInterface;
+            }else {
+                return 1;
+
+            }
             this->getServiceInterfaceInformation(serviceInterface->shortName.c_str(),interfaceInfo);
             return 0;
         }

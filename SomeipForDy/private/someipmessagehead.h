@@ -21,7 +21,7 @@ public:
     uint8_t protocolVersion=1; //固定为1
     uint8_t interfaceVersion=1;
     SomeIpMsgType messageType;
-    uint8_t returnCode=0;
+    uint8_t returnCode=E_OK;
 private:
 
 };

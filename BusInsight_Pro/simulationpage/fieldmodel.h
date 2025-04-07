@@ -21,21 +21,22 @@ public:
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     FieldItem *root() {return p_RootItem;}
     void setViewColumnWidth();
-    virtual void appendData(const std::shared_ptr<Cpp> &cppStructure);
+    virtual void appendData(const std::shared_ptr<FieldInfo> &fieldInfo);
     virtual void removeAllData();
-    void collapsed(const QModelIndex &index);
     void expanded(const QModelIndex &index);
     void expandAllItems();
     void expandStructure(FieldItem *structItem);
     void expandVector(FieldItem *vectorItem);
     void expandArray(FieldItem *arrayItem);
-    void expandVectorStructure(FieldItem *vsItem, int index);
     FieldItem *getRootItem() { return p_RootItem; }
 private:
     QStringList m_headerList;
     FieldItem *p_RootItem = nullptr;
     QTreeView *p_TreeView = nullptr;
     QTreeView *m_view;
+
+signals:
+    void updateVectorData();
 
 
 };

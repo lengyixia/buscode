@@ -3,7 +3,7 @@
 #include "datastream.h"
 #include <iostream>
 #include "someipmanager.h"
-
+#include "ErrorDefine.h"
 namespace DySomeIp{
 
 int find(const POption& op, const vector<POption> &opList)
@@ -18,6 +18,11 @@ int find(const POption& op, const vector<POption> &opList)
         }
     }
     return pos;
+}
+
+void Ipv4EndPointOption::setOptionIpAddr(const char *addr)
+{
+    ipV4Addr=getIp4FromString(addr);
 }
 
 ByteArray Ipv4EndPointOption::makeOptionData() const{
@@ -116,20 +121,24 @@ ByteArray ConfigrationOption::makeOptionData() const{
     return ret;
 }
 
-ByteArray ServieEntryData::makeSDData(vector<POption> &optionList){
+ByteArray ServieEntryData::makeSDEntryData(vector<POption> &optionList)
+{
+    ByteArray serArray;
+    for(auto& s:offerService)
+        s.second->makeOfferEntryDataFromThis(serArray,optionList);
+    for(auto&s:findService)
+        if(s.second->state!=SUBSCRIPT_SUCCESS)
+            s.second->makeFindEntryDataFromThis(serArray);
+    for(auto&s:subscriptEvent)
+        s.second->makeSubscriptEntryDataFromThis(serArray,optionList);
+    if(serArray.empty())
+        return ByteArray();
     ByteArray data;
     data.reserve(2048);
     data.emplace_back(flags.flagByte);
     data.emplace_back('\0'); //reserved
     data.emplace_back('\0'); //reserved
     data.emplace_back('\0'); //reserved
-    ByteArray serArray;
-    for(auto& s:offerService)
-        s.second->makeOfferEntryDataFromThis(serArray,optionList);
-    for(auto&s:findService)
-        s.second->makeFindEntryDataFromThis(serArray);
-    for(auto&s:subscriptEvent)
-        s.second->makeSubscriptEntryDataFromThis(serArray,optionList);
     uint32_t len=serArray.size();
     auto arr=changeEndian(len);
     data.insert(data.end(),arr.begin(),arr.end());
@@ -137,7 +146,7 @@ ByteArray ServieEntryData::makeSDData(vector<POption> &optionList){
     return data;
 }
 
-ByteArray ServieEntryData::makeSDData(const ServiceId & id, vector<POption> &optionList)
+ByteArray ServieEntryData::makeSDDataForOneService(const ServiceId & id, vector<POption> &optionList)
 {
     ByteArray data;
     data.reserve(2048);
@@ -153,6 +162,97 @@ ByteArray ServieEntryData::makeSDData(const ServiceId & id, vector<POption> &opt
     data.insert(data.end(),arr.begin(),arr.end());
     data.insert(data.end(),serArray.begin(),serArray.end());
     return data;
+}
+
+ByteArray ServieEntryData::makeSubcpriptRequestAck(SubscriptServiceEntry& entry,bool needSendInit,vector<EventValuePair>& evalues)
+{
+    //处理订阅事件
+    ByteArray response;
+    response.reserve(2048);
+    SubcriptServiceEventEntryInfo info;
+    info.type=SUBSCRIBE_ACK;
+    info.serviceId=entry->serviceId;
+    info.majorVersion=entry->majorVersion;
+    info.instanceId=entry->instanceId;
+    try{
+        auto offer=offerService.at(entry->serviceId);
+        if(offer->instanceId==entry->instanceId)
+        {
+            info.ttlTime.ttlRaw.ttl=0;
+            auto& groups=offer->eventOfGroup;
+            for(auto g:groups)
+                if(g.second==entry->eventGroupId)
+                {
+
+                    //找到group了，才把端点信息添加到列表
+                    auto key=offer->makeEventKey(entry->eventGroupId);
+                    bool state=SomeIpMng->addNewSubcripted(key,entry->getOption());
+                    if(state)
+                      info.ttlTime.ttlRaw.ttl=3;
+                    else  //没找到option对应的 tcp socket
+                    {
+                        cerr<<"opps: no tcp socket found!"<<endl;
+                      info.ttlTime.ttlRaw.ttl=0;
+                    }
+                    if(needSendInit)//如果需要发送初始值
+                    {
+                        for(auto gr:groups)//查找该事件组的所有事件
+                        {
+                            if(gr.second==entry->eventGroupId)
+                            {
+                                ByteArray arr;
+                                offer->getEventValue(gr.first,arr);
+                                evalues.emplace_back(gr.first,arr);
+                            }
+                        }
+                    }
+                    break;
+                }
+        }
+        else //没找到服务实例或者事件组
+           info.ttlTime.ttlRaw.ttl=0;
+    }
+    catch(std::out_of_range)
+    {
+      info.ttlTime.ttlRaw.ttl=0;
+    }
+
+    info.flags.flagsRaw=0;
+    info.eventGroupId=entry->eventGroupId;
+
+    response.emplace_back(flags.flagByte);
+    response.emplace_back('\0'); //reserved
+    response.emplace_back('\0'); //reserved
+    response.emplace_back('\0'); //reserved
+    vector<POption> unUsed;
+    ByteArray serArray;
+    info.makeSubscriptEntryDataFromThis(serArray,unUsed);
+    uint32_t len=serArray.size();
+    auto arr=changeEndian(len);
+    response.insert(response.end(),arr.begin(),arr.end());
+    response.insert(response.end(),serArray.begin(),serArray.end());
+
+    //option 0字节
+    response.emplace_back(0);
+    response.emplace_back(0);
+    response.emplace_back(0);
+    response.emplace_back(0);
+
+
+    return response;
+
+}
+
+void ServieEntryData::stopSubcriptRequest(SubscriptServiceEntry& entry)
+{
+    try{
+        auto& s=offerService.at(entry->serviceId);
+      auto key=s->makeEventKey(entry->eventGroupId);
+      SomeIpMng->clientStopSubcript(key,entry->getOption());
+    }
+    catch(std::out_of_range){
+        cerr<<"no service find to stop"<<endl;
+    }
 }
 
 SomeIpSd::SomeIpSd():someIpMsgHead()
@@ -171,7 +271,9 @@ SomeIpSd::SomeIpSd(const SomeIpMessageHead &head):someIpMsgHead(head)
 }
 
 ByteArray SomeIpSd::makeSdMessage(){
-    auto arr=entryes.makeSDData(optionList);
+    auto arr=entryes.makeSDEntryData(optionList);
+    if(arr.empty())
+        return arr;
     ByteArray arr2,arr3;
     for(auto& op:optionList)
     {
@@ -190,7 +292,7 @@ ByteArray SomeIpSd::makeSdMessage(){
 ByteArray SomeIpSd::makeSdMessage(const ServiceId &id)
 {
     vector<POption> opList;
-    auto arr=entryes.makeSDData(id,opList);
+    auto arr=entryes.makeSDDataForOneService(id,opList);
     ByteArray arr2,arr3;
     for(auto& op:opList)
     {
@@ -434,13 +536,19 @@ PSdEntryBase creatEntryFromRaw(ByteArray &data,const vector<POption>& optionList
         stream>>entry->minVersion;
         return   PSdEntryBase(entry);
     }
-   else if(type==SUBSCRIBE_EVENTGROUP||type==SUBSCRIBE_EVENTGROUP_NOACK||type==SUBSCRIBE_ACK)
+   else if(type==SUBSCRIBE_EVENTGROUP||type==SUBSCRIBE_ACK)
    {
        SubcriptServiceEventEntryInfo* entry(new SubcriptServiceEventEntryInfo);
        entry->type=(ServiceEntryType)type;
        stream>>entry->optionRefer.option1index;
        stream>>entry->optionRefer.option2index;
        stream>>entry->optionRefer.numberOfOpts.numberOfOptByte;
+       if(entry->optionRefer.numberOfOpts.numberOfOptByte&0xf0){
+           entry->setOption(optionList.at(entry->optionRefer.option1index));
+       }
+       if(entry->optionRefer.numberOfOpts.numberOfOptByte&0x0f){
+           entry->setOption(optionList.at(entry->optionRefer.option2index));
+       }
        stream>>entry->serviceId;
        stream>>entry->instanceId;
        stream>>entry->majorVersion;
@@ -500,29 +608,6 @@ void ProvideServiceEntryInfo::makeOfferEntryDataFromThis(ByteArray &ret, vector<
     ret.insert(ret.end(),arr.begin(),arr.end());
 }
 
-ByteArray ProvideServiceEntryInfo::newSubcpriptRequest(int eveGroupId, POption option)
-{
-    ByteArray response;
-    SubcriptServiceEventEntryInfo info;
-    info.type=SUBSCRIBE_ACK;
-    info.serviceId=serviceId;
-    info.majorVersion=majorVersion;
-    info.ttlTime.ttlRaw.ttl=3;
-    info.flags.flagsRaw=0;
-    info.eventGroupId=eveGroupId;
-
-    vector<POption> unUsed;
-    info.makeSubscriptEntryDataFromThis(response,unUsed);
-    auto key=makeEventKey(eveGroupId);
-    SomeIpMng->addNewSubcripted(key,option);
-    return response;
-}
-
-void ProvideServiceEntryInfo::stopSubcriptRequest(int eveGroupId, POption option)
-{
-  auto key=makeEventKey(eveGroupId);
-  SomeIpMng->clientStopSubcript(key,option);
-}
 
 bool ProvideServiceEntryInfo::addOption(const POption &opt)
 {
@@ -536,7 +621,7 @@ void ProvideServiceEntryInfo::getEventValue(int e, ByteArray &value)
 {
     try{
         auto & val=eventValueMap.at(e);
-        value=val.second;
+        value=val->fieldValue.second;
     }
     catch(std::out_of_range)
     {
@@ -544,44 +629,48 @@ void ProvideServiceEntryInfo::getEventValue(int e, ByteArray &value)
     }
 }
 
-void ProvideServiceEntryInfo::setEventValue(int e, ByteArray &value)
+bool ProvideServiceEntryInfo::setEventValue(int e, ByteArray &value)
 {
     try {
         auto& filed=eventValueMap.at(e);
-        filed.second=value;
-        decodeValueFromRaw(filed);
-        notifierEventValueToUser(serviceId,e,filed.first); //通知应用层
+        filed->fieldValue.second=value;
+        decodeValueFromRaw(filed->fieldValue);
+        notifierEventValueToUser(serviceId,e,filed->fieldName.c_str(),filed->fieldValue.first); //通知应用层
 
         //通知其他订阅了该事件的客户端
         vector<int> groups;
-        for(auto& g:EventOfEventGroup)
+        auto range=eventOfGroup.equal_range(e);
+        for(auto iter=range.first;iter!=range.second;iter++)
         {
-            if(std::find(g.second.begin(),g.second.end(),e)!=g.second.end()){
-                groups.emplace_back(g.first);
-            }
+            groups.push_back(iter->second);
         }
         //通知订阅了该事件的客户端
         for(auto &g:groups)
-            SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,filed.second);
+            SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,filed->fieldValue.second);
 
-
+        return true;
     }
     catch(std::out_of_range)
     {
        cerr<<"set value fail,field not find!"<<endl;
+       return false;
     }
 }
 
-void ProvideServiceEntryInfo::getEventValuePhy(int e, ElementValue &value)
+int ProvideServiceEntryInfo::getEventValuePhy(const char *name, ElementValue &value)
 {
-    try{
-        auto & f=eventValueMap.at(e);
-        decodeValueFromRaw(f);
-        value=f.first;
+    string nm(name);
+    if(nm.empty())
+        return FIELD_NOT_FOUND;
+    for(auto & v:eventValueMap)
+    {
+        if(v.second->fieldName==nm)
+        {
+            value=v.second->fieldValue.first;
+            return  SUCCESS;
+        }
     }
-    catch(std::out_of_range){
-        cerr<<"no such event:"<<endl;
-    }
+    return FIELD_NOT_FOUND;
 }
 
 void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
@@ -643,10 +732,11 @@ void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
     }
 }
 
-bool SdEntryBase::decodeValueFromRaw(FieldValue &field)
+bool decodeValueFromRaw(FieldValue &field)
 {
     DataStream stream(field.second);
     auto& value=field.first;
+    value.clear();
     switch(value.elementType)
     {
     case E_UNKOWN_TYPE:
@@ -686,8 +776,9 @@ bool SdEntryBase::decodeValueFromRaw(FieldValue &field)
     return true;
 }
 
-bool SdEntryBase::encodeVlaueToRaw(FieldValue &field)
+bool encodeVlaueToRaw(FieldValue &field)
 {
+    field.second.clear();
     DataStream stream(field.second);
     auto& value=field.first;
     switch (value.elementType) {
@@ -695,11 +786,11 @@ bool SdEntryBase::encodeVlaueToRaw(FieldValue &field)
         return false;
     case E_CHAR:
     case E_UCHAR:
-        stream<<value.Data.chData;
+        stream<<value.Data.uchData;
         break;
     case E_WORD:
     case E_UWORD:
-        stream<<value.Data.shData;
+        stream<<value.Data.ushData;
         break;
     case E_INT:
     case E_UINT:
@@ -763,14 +854,27 @@ POption RequiredServiceEventEntryInfo::creatSubsCriptOption()
                 if(op->isRelyable())//TCP
                 {
                   auto endPointForSubscript=SomeIpMng->makeCommunicationEndPoint(makeEventKey(eventGroupId),op);
-                  return  endPointForSubscript->getComOption();
+                    if(!endPointForSubscript)
+                  {
+                      cerr<<"no tcp enpoint found!"<<endl;
+                        return nullptr;
+                    }
+                    auto op=endPointForSubscript->copyComOption();
+                    if(endPiontIpWillUse)
+                        op->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+                    return op;
                 }
             }
             //没找到TCP
             cerr<<"Not Find Server TCP Option!"<<endl;
             auto usedRemoteOption=remoteServerOptionList.at(0);
             auto endPointForSubscript=SomeIpMng->makeCommunicationEndPoint(makeEventKey(eventGroupId),usedRemoteOption);
-            return endPointForSubscript->getComOption();
+            if(!endPointForSubscript)
+                return nullptr;
+            auto op=endPointForSubscript->copyComOption();
+            if(endPiontIpWillUse)
+                op->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+            return op;
         }
         else
         {
@@ -779,23 +883,33 @@ POption RequiredServiceEventEntryInfo::creatSubsCriptOption()
                 if(!op->isRelyable())//UDP或组播
                 {
                     auto endPointForSubscript=SomeIpMng->makeCommunicationEndPoint(makeEventKey(eventGroupId),op);
-                    return  endPointForSubscript->getComOption();
+                    if(!endPointForSubscript)
+                        return nullptr;
+                    auto op=endPointForSubscript->copyComOption();
+                    if(endPiontIpWillUse)
+                        op->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+                    return  op;
                 }
             }
             auto usedRemoteOption=remoteServerOptionList.at(0);
             auto endPointForSubscript=SomeIpMng->makeCommunicationEndPoint(makeEventKey(eventGroupId),usedRemoteOption);
-            return  endPointForSubscript->getComOption();
+            if(!endPointForSubscript)
+                return nullptr;
+            auto op=endPointForSubscript->copyComOption();
+            if(endPiontIpWillUse)
+                op->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+            return  op;
         }
     }
 }
 
-void RequiredServiceEventEntryInfo::setEventValue(int e, ByteArray value)
+void RequiredServiceEventEntryInfo::setEventValueByNotifier(int e, ByteArray value)
 {
     try{
-        auto& fieldV=EventValueMap.at(e);
-        fieldV.second=value;
-        decodeValueFromRaw(fieldV);
-        notifierEventValueToUser((int)serviceId,e,fieldV.first);
+        auto& fieldV=eventValueMap.at(e);
+        fieldV->fieldValue.second=value;
+        decodeValueFromRaw(fieldV->fieldValue);
+        notifierEventValueToUser((int)serviceId,e,fieldV->fieldName.c_str(),fieldV->fieldValue.first);
     }
     catch(std::out_of_range)
     {
@@ -803,44 +917,40 @@ void RequiredServiceEventEntryInfo::setEventValue(int e, ByteArray value)
     }
 }
 
-void RequiredServiceEventEntryInfo::getEventValue(int e, ByteArray &value)
+
+int RequiredServiceEventEntryInfo::getEventValuePhy(const char *e, ElementValue &value)
 {
-    try{
-        auto & val=EventValueMap.at(e);
-        value=val.second;
-    }
-    catch(std::out_of_range)
+    string name(e);
+    if(name.empty())
+        return FIELD_NOT_FOUND;
+    for(auto& v:eventValueMap )
     {
-        cerr<<"no such event value!"<<endl;
+        if(v.second->fieldName==name)
+        {
+            value=v.second->fieldValue.first;
+            return SUCCESS;
+        }
     }
+    return FIELD_NOT_FOUND;
 }
 
-void RequiredServiceEventEntryInfo::getEventValuePhy(int e, ElementValue &value)
+int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const ElementValue &value)
 {
-    try{
-        auto & f=EventValueMap.at(e);
-        decodeValueFromRaw(f);
-        value=f.first;
+    string name(e);
+    if(name.empty())
+        return FIELD_NOT_FOUND;
+    for(auto& v:eventValueMap)
+    {
+        if(v.second->fieldName==name){
+            v.second->fieldValue.first=value;
+            encodeVlaueToRaw(v.second->fieldValue);
+            if(v.second->setterId>0)
+                SomeIpMng->sendSetterDataMsg(makeEventKey(eventGroupId),v.second->setterId,v.second->fieldValue.second);
+            return SUCCESS;
+        }
     }
-    catch(std::out_of_range){
-        cerr<<"no such event:"<<endl;
-    }
-}
 
-void RequiredServiceEventEntryInfo::setEventValuePhy(int e, ElementValue &value)
-{
-    try{
-        auto & f=EventValueMap.at(e);
-        f.first=value;
-        encodeVlaueToRaw(f);
-
-        //根据情况调setter方法，设置服务器的值
-        SomeIpMng->sendSetterDataMsg(makeEventKey(eventGroupId),e,f.second);
-
-    }
-    catch(std::out_of_range){
-        cerr<<"no such event:"<<endl;
-    }
+    return FIELD_NOT_FOUND;
 }
 
 void RequiredServiceEventEntryInfo::dealOptionData(vector<POption> &)
@@ -867,6 +977,7 @@ void SubcriptServiceEventEntryInfo::makeSubscriptEntryDataFromThis(ByteArray &re
     ret.emplace_back(flags.flagsRaw);
     arr=changeEndian(eventGroupId);
     ret.insert(ret.end(),arr.begin(),arr.end());
+
 }
 
 void SubcriptServiceEventEntryInfo::dealOptionData(vector<POption> &optionUsedList)
@@ -877,10 +988,9 @@ void SubcriptServiceEventEntryInfo::dealOptionData(vector<POption> &optionUsedLi
         optionRefer.numberOfOpts.numberOfOpt.numberOfOpt1=0;
         optionRefer.option2index=0;
         optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2=0;
-        cerr<<"Error: subscirt must have one option"<<endl;
         return;
     }
-    optionRefer.option1index=0;
+    optionRefer.numberOfOpts.numberOfOpt.numberOfOpt1=1;
     if(optionUsedList.empty())
     {
         optionUsedList.emplace_back(optionForSubscript);
@@ -903,37 +1013,37 @@ void SubcriptServiceEventEntryInfo::dealOptionData(vector<POption> &optionUsedLi
     optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2=0;
 }
 
-void SdEntryBase::notifierEventValueToUser(const int& serviceId, const int& eventId, const ElementValue& value)
+void SdEntryBase::notifierEventValueToUser(const uint16_t &serviceId, const uint16_t &eventId, const char *name, const ElementValue& value)
 {
-    if(callback)
+    SomeIpMng->notifierEventValueToUser(serviceId,eventId,name,value);
+}
+
+
+int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const ElementValue &value)
+{
+    string nm(name);
+    if(nm.empty())
+        return FIELD_NOT_FOUND;
+    for(auto& v:eventValueMap)
     {
-        callback(serviceId,eventId,value);
+        if(v.second->fieldName==nm)
+        {
+            v.second->fieldValue.first=value;
+            encodeVlaueToRaw(v.second->fieldValue);
+            //通知其他订阅了该事件的客户端
+            vector<int> groups;
+            auto range=eventOfGroup.equal_range(v.second->notifierId);
+            for(auto iter=range.first;iter!=range.second;iter++)
+            {
+                groups.push_back(iter->second);
+            }
+            //通知订阅了该事件的客户端
+            for(auto &g:groups)
+                SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v.second->notifierId,v.second->fieldValue.second);
+            return SUCCESS;
+        }
     }
-}
-void SdEntryBase::setnNotifierEventValueCb(EventValueCallBack cb)
-{
-    callback=cb;
-}
-}
+    return FIELD_NOT_FOUND;
 
-void DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(int e, ElementValue &value)
-{
-    try{
-        auto & f=eventValueMap.at(e);
-        f.first=value;
-        encodeVlaueToRaw(f);
-
-        vector<int> groups;
-        for(auto& g:EventOfEventGroup)
-            if(std::find(g.second.begin(),g.second.end(),e)!=g.second.end())
-                groups.emplace_back(g.first);
-
-        //通知订阅了该事件的客户端
-        for(auto &g:groups)
-            SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,f.second);
-
-    }
-    catch(std::out_of_range){
-        cerr<<"no such event:"<<endl;
-    }
 }
+}//namespace

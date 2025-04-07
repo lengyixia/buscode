@@ -9,11 +9,13 @@
 #include "someipmessagehead.h"
 #include "CommunicationEndPoint.h"
 #include <functional>
-
+#include <set>
 using namespace std;
 namespace DySomeIp {
 
 typedef pair<ElementValue,ByteArray> FieldValue;
+bool decodeValueFromRaw(FieldValue& field);
+bool encodeVlaueToRaw(FieldValue& field);
 struct OptionReferenced{
     uint8_t option1index;
     uint8_t option2index;
@@ -26,7 +28,12 @@ struct OptionReferenced{
     }numberOfOpts;
 };
 
-
+struct IpEndPoint{
+    string ipAddr;
+    IpFamily family;
+};
+typedef shared_ptr<IpEndPoint> P_EndPoint;
+typedef shared_ptr<OptionDataBase> POption;
 class OptionDataBase{
 public:
     OptionDataBase(OptionType optType):type(optType),reserved(0){}
@@ -38,9 +45,11 @@ public:
     {
         return makeOptionData()==other.makeOptionData();
     }
+
+    virtual POption copyNew()const=0;
+    virtual void setOptionIpAddr(const char* addr){return;}
 };
-typedef shared_ptr<OptionDataBase> POption;
-typedef std::function<void(int,int,ElementValue)> EventValueCallBack;
+
 
 int find(const POption& op, const vector<POption> &opList);
 
@@ -53,52 +62,74 @@ public:
     uint32_t makeEventKey(uint16_t evetgroupid)const{return ((uint32_t)serviceId<<16)+evetgroupid;}
     union{
         struct{
+//重要字段，可以管理SD的生命周期
+// TTL 字段表示服务发现信息（如服务的可用性、服务实例的状态等）的有效时长。当服务提供者通过 SOME/IP - SD 报文宣告服务时，会在报文中设置该服务的 TTL 值。这个值定义了从当前时刻开始，该服务发现信息在网络中被认为是有效的时间长度。
+//         作用
+// 1. 服务可用性管理
+//   动态更新服务状态：TTL 机制允许服务提供者动态地管理服务的可用性。服务提供者可以根据自身的状态（如资源是否充足、是否正常运行等）设置合适的 TTL 值。例如，当服务提供者需要进行维护时，可以设置一个较短的 TTL，这样在 TTL 到期后，服务消费者将不再认为该服务可用，从而避免向其发送请求。
+//  自动移除不可用服务：如果服务提供者意外崩溃或者网络连接中断，由于它无法及时更新 TTL，当 TTL 到期后，服务消费者会自动将该服务从可用服务列表中移除，保证系统不会尝试访问不可用的服务。
+// 2. 减少网络流量
+//   避免频繁宣告：服务提供者不需要持续不断地发送服务宣告报文来表明服务的可用性。通过设置合理的 TTL 值，服务提供者可以在 TTL 到期前定期发送更新报文，减少了网络中服务发现报文的数量，从而降低了网络负载。
+//   优化服务发现过程：服务消费者可以根据 TTL 值来缓存服务发现信息，在 TTL 有效期内直接使用缓存的信息，避免了重复的服务发现请求，提高了服务发现的效率。
+// 3. 适应动态网络环境
+//    应对网络延迟和变化：在动态的网络环境中，网络延迟和拓扑结构可能会频繁变化。TTL 机制可以帮助系统适应这些变化，即使服务提供者的状态发生了改变，服务消费者也能在一定时间后及时更新服务信息。
+//   示例
+// 假设服务提供者 A 宣告一个服务，并设置 TTL 为 60 秒。服务消费者 B 接收到该宣告报文后，会记录该服务的信息，并在接下来的 60 秒内认为该服务是可用的。在这 60 秒内，B 可以直接向 A 发送服务请求。如果在 60 秒内 A 没有更新 TTL，60 秒过后，B 会认为该服务不可用，不再向其发送请求。而 A 可以在 60 秒到期前，重新发送宣告报文并更新 TTL，以延长服务的有效时长
             uint32_t ttl:24;
             uint32_t notUsed:8;
         } ttlRaw;
         uint8_t ttlBytes[3];
     } ttlTime; //单位s
     OptionReferenced optionRefer;
-    void setnNotifierEventValueCb(EventValueCallBack cb);
 protected:
     //在生成SD数据时，要先调用此函数
     virtual void dealOptionData(vector<POption>& optionUsedList)=0;
-    void notifierEventValueToUser(const int &serviceId, const int &eventId, const ElementValue &);
-    bool decodeValueFromRaw(FieldValue& field);
-    bool encodeVlaueToRaw(FieldValue& field);
+    void notifierEventValueToUser(const uint16_t &serviceId, const uint16_t &eventId,const char* name, const ElementValue &);
 
-private:
-    EventValueCallBack callback=nullptr;
 };
 
 typedef shared_ptr<SdEntryBase> PSdEntryBase;
 typedef std::pair<POption/*对方的EndPoint*/,PComEndPiont/*我方发数据使用的socket*/> CommInfo;
+typedef set<uint16_t> Events;
+struct FieldParamitForServer{
+    string fieldName;
+    uint16_t notifierId;
+    FieldValue fieldValue;
+};
+typedef shared_ptr<FieldParamitForServer> PFieldParamitServer;
+
+struct FieldParamitForClient{
+    string fieldName;
+    uint16_t setterId;
+    uint16_t getterId;
+    FieldValue fieldValue;
+};
+typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
+
 class ProvideServiceEntryInfo:public SdEntryBase{
 
 public:
     uint32_t minVersion;
     void makeOfferEntryDataFromThis(ByteArray& ret,vector<POption>& optionList);
 
-   //处理订阅事件，并生成回复消息
-   ByteArray newSubcpriptRequest(int eveGroupId,POption option);
-    //停止订阅请求
-    void stopSubcriptRequest(int eveGroupId,POption option);
-
     const vector<POption>& getOptions(){return m_optionList;}
     bool addOption(const POption& opt);
 
     void getEventValue(int e/*event ID*/,ByteArray& value);
-    void setEventValue(int e,ByteArray& value);
+    bool setEventValue(int e,ByteArray& value);
 
     //用于用户层设定和读取值
-    void getEventValuePhy(int e,ElementValue& value);
-    void setEventValuePhy(int e,ElementValue& value);
+    int getEventValuePhy(const char* name,ElementValue& value);
+    int setEventValuePhy(const char* name, const ElementValue &value);
 private:
     vector<POption> m_optionList;//提供服务时的选项列表
     void dealOptionData(vector<POption>& optionUsedList);
-    map<int,FieldValue> eventValueMap; //事件/属性值列表
-    map<int/*事件组*/,vector<int>/*事件列表*/> EventOfEventGroup; //事件和事件组关系
-
+    //存储 getter、setter,notifier,事件对应的值
+    map<uint16_t/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> eventValueMap; //事件/属性值列表
+    multimap<uint16_t/*event*/,uint16_t/*event group*/> eventOfGroup; //只存储了notifier事件对应的组
+    friend class SomeIpSd;
+    friend class ServieEntryData;
+    friend class SomeIpManager;
 };
 typedef shared_ptr<ProvideServiceEntryInfo> ProviceServiceEntry;
 
@@ -110,8 +141,6 @@ public:
     uint32_t minVersion;
     bool subscritptWhenFound=false; //当发现服务时是否需要订阅
     bool isReliable=false; //是否必须可信;如果为真，当远端提供TCP选项时，使用TCP连接
-    //以下数据用于订阅
-    SUBSCRIPT_TYPE subscritptType;
     union{
         struct{
             uint8_t counter:4; //不使用，置为0
@@ -131,16 +160,20 @@ public:
     POption creatSubsCriptOption(); //创建订阅时使用的Option;
 
     //用于软件内部接收和发送
-    void setEventValue(int e/*event ID*/,ByteArray value);
-    void getEventValue(int e,ByteArray& value);
+    void setEventValueByNotifier(int e/*event ID*/,ByteArray value);
 
     //用于用户层设定和读取值
-    void getEventValuePhy(int e,ElementValue& value);
-    void setEventValuePhy(int e,ElementValue& value);
+    int getEventValuePhy(const char* e,ElementValue& value);
+    int setEventValuePhy(const char* e, const ElementValue &value);
+    //订阅时告诉对方的ip地址，用于需要地址转换的情形
+    P_EndPoint endPiontIpWillUse=nullptr;
 private:
     void dealOptionData(vector<POption>&);
     vector<POption> remoteServerOptionList;//服务端提供此服务的接口信息，远端提供此服务的端口信息，用于 getter和setter时发信息
-    map<int,FieldValue> EventValueMap;
+    map<uint16_t/*事件*/,PFieldParamitClient/*对应的属性值，可能多个事件对应一个值*/> eventValueMap; //事件/属性值列表
+    friend class SomeIpSd;
+    friend class ServieEntryData;
+    friend class SomeIpManager;
 };
 
 typedef shared_ptr<RequiredServiceEventEntryInfo> RequiredServiceEntry;
@@ -176,6 +209,8 @@ class Ipv4EndPointOption:public OptionDataBase{
 public:
     Ipv4EndPointOption():OptionDataBase(Ipv4EndPointOption_Tp){}
     bool isRelyable()const override{return L4Protocol==0x6;}
+    POption copyNew()const override{return POption(new Ipv4EndPointOption(*this));}
+    void setOptionIpAddr(const char* addr)override;
     uint32_t ipV4Addr;
     uint8_t reserved2=0x0;
     uint8_t L4Protocol;//TCP(0x6) Or Udp(0x11)
@@ -186,6 +221,7 @@ class Ipv6EndPointOption:public OptionDataBase{
 public:
     Ipv6EndPointOption():OptionDataBase(Ipv6EndPointOption_Tp){}
     bool isRelyable()const override{return L6Protocol==0x6;}
+    POption copyNew()const override{return POption(new Ipv6EndPointOption(*this));}
     ByteArray ipv6Addr;
     uint8_t reserved2=0x0;
     uint8_t L6Protocol;//TCP(0x6) Or Udp(0x11)
@@ -196,6 +232,7 @@ public:
 class MulticastIpv4Option:public OptionDataBase{
 public:
     MulticastIpv4Option():OptionDataBase(Ipv4MultiEndPointOption_Tp){}
+    POption copyNew()const override{return POption(new MulticastIpv4Option(*this));}
     uint32_t multiAddr;
     uint8_t reserved2;
     uint8_t L4Protocol;//TCP(0x6) Or Udp(0x11)
@@ -206,6 +243,7 @@ public:
 class MulticastIpv6Option:public OptionDataBase{
 public:
     MulticastIpv6Option():OptionDataBase(Ipv6MultiEndPointOption_Tp){}
+    POption copyNew()const override{return POption(new MulticastIpv6Option(*this));}
     ByteArray ipv6MultiAddr;
     uint8_t reserved2=0x0;
     uint8_t L6Protocol;//TCP(0x6) Or Udp(0x11)
@@ -216,6 +254,7 @@ public:
 class LoadBalencingOption:public OptionDataBase{
 public:
     LoadBalencingOption():OptionDataBase(LoadBalenceOption_Tp){}
+    POption copyNew()const override{return POption(new LoadBalencingOption(*this));}
     uint16_t priority;
     uint16_t weight;
     ByteArray makeOptionData()const override;
@@ -232,6 +271,7 @@ public:
     Ipv4EndpointSdOption(){
         type=Ipv4SdEndPointOption_Tp;
     }
+    POption copyNew()const override{return POption(new Ipv4EndpointSdOption(*this));}
 };
 
 // Ipv6EndpointSdOption
@@ -244,17 +284,20 @@ public:
     Ipv6EndpointSdOption(){
         type=Ipv6SdEndPointOption_Tp;
     }
+    POption copyNew()const override{return POption(new Ipv6EndpointSdOption(*this));}
 };
 
 class ConfigrationOption:public OptionDataBase{
 public:
     ConfigrationOption():OptionDataBase(ConfigOption_Tp){}
+    POption copyNew()const override{return POption(new ConfigrationOption(*this));}
     vector<string> configData;
     ByteArray makeOptionData()const override;
 };
 
-
-struct ServieEntryData{
+typedef pair<uint16_t,ByteArray> EventValuePair;
+class ServieEntryData{
+public:
     union{
         struct{
             uint8_t reserved:5;
@@ -265,6 +308,7 @@ struct ServieEntryData{
         uint8_t flagByte;
     }flags;
 
+
     map<ServiceId,ProviceServiceEntry>offerService;
     map<ServiceId,RequiredServiceEntry>findService;
 
@@ -272,10 +316,18 @@ struct ServieEntryData{
     map<ServiceId,SubscriptServiceEntry> subscriptEvent;
 
 public:
-    ByteArray makeSDData(vector<POption>& optionList);
-    ByteArray makeSDData(const ServiceId&,vector<POption>& optionList);
+    ByteArray makeSDEntryData(vector<POption>& optionList);
+    ByteArray makeSDDataForOneService(const ServiceId&,vector<POption>& optionList);
+    //处理订阅事件，并生成回复消息
+    ByteArray makeSubcpriptRequestAck(SubscriptServiceEntry&, bool needSendInit, vector<EventValuePair> &evalues);
+    //停止订阅请求
+    void stopSubcriptRequest(SubscriptServiceEntry &);
 };
 
+struct SdDestAddressInfo{
+    string addr;
+    int port;
+};
 
 //在组装好各部分数据后填充到此结构体
 class SomeIpSd
@@ -293,6 +345,9 @@ public:
     void deCodeDataFromRaw(ByteArray& data); //解析完整的包
     void deCodeSdDataFromRaw(ByteArray& data);//只解析Sd数据部分
     SomeIpMessageHead& getHead() {return someIpMsgHead;}
+
+    SdDestAddressInfo sdDestAddrInfo;
+
 private:
     SomeIpMessageHead someIpMsgHead;
     bool decodeOptionsFromRaw(ByteArray& data);

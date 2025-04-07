@@ -27,6 +27,7 @@ ByteArray SomeIpMessageHead::makeSomeIpMsgData(const ByteArray &e2eData, const B
     msg.emplace_back((uint8_t)returnCode);
     if(!e2eData.empty())
         msg.insert(msg.end(),e2eData.begin(),e2eData.end());
+
     msg.insert(msg.end(),messageData.begin(),messageData.end());
     return msg;
 }

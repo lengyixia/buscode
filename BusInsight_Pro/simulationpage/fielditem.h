@@ -1,6 +1,6 @@
 #ifndef FIELDITEM_H
 #define FIELDITEM_H
-
+#include <QObject>
 #include <QString>
 #include <QMap>
 #include <QList>
@@ -11,12 +11,18 @@
 
 class FieldInfo;
 
-class FieldItem
+class FieldItem: public QObject
 {
+    Q_OBJECT
 public:
-    FieldItem(int level, SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, FieldItem *pItem = nullptr);
-    FieldItem(int level, SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, FieldItem *pItem = nullptr);
-    FieldItem(int level, SomeipItemType type, const QList<QVariant> &data, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, FieldItem *pItem = nullptr);
     ~FieldItem();
 
     void appendChild(FieldItem *child);
@@ -27,27 +33,31 @@ public:
     QVariant data(int column);
     void setData(int column,const QVariant &value);
     FieldItem *child(int row) { return m_childItems.value(row); }
+    FieldItem *child(int row) const { return m_childItems.value(row); }
     FieldItem *parentItem() { return p_ParentItem; }
-    int childCount() { return m_childItems.size(); }
+    int childCount() const { return m_childItems.size(); }
     int row() { return m_row; }
-    int getLevel() {return m_Level;}
     SomeipItemType getItemType() { return m_ItemType; }
     FieldCategory getCategory() { return m_Categry; }
     std::shared_ptr<SubElement> getSubElement() { return m_SubElePtr; }
-
+    std::shared_ptr<FieldInfo> getFieldInfo() { return m_fieldInfo; }
+    void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
+    void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
+    QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
+    FieldRawDataType getFieldRawData() const { return m_FieldRawData; }
 private:
-    int m_Level;
+    SomeipItemType m_ItemType;
     std::shared_ptr<Cpp> m_CppPtr;
     std::shared_ptr<SubElement> m_SubElePtr;
-    QList<QVariant> m_Data;
+    FieldCategory m_Categry;
+    std::shared_ptr<FieldInfo> m_fieldInfo;
     FieldItem *p_ParentItem = nullptr;
     QList<FieldItem*> m_childItems;
+    FieldRawDataType m_FieldRawData;
     int m_row = 0;
-    SomeipItemType m_ItemType;
-    FieldCategory m_Categry;
 
-
-
+signals:
+    void updateVectorItem();
 };
 
 #endif // FIELDITEM_H
