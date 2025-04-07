@@ -2,7 +2,8 @@
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
 #include "utils.h"
-
+#include "lasaLog.h"
+#include "bscore.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include <DBCHelper.h>
@@ -181,6 +182,37 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
         //显示所有...
         break;
     }
+    if(nullptr==m_sysVarRootItem)
+    {
+        return;
+    }
+    switch (m_sysVarShowType)
+    {
+    case SysVarType::All:
+        for(int i{0};i!=m_sysVarRootItem->rowCount();++i)
+        {
+            auto &&sysVarItem{m_sysVarRootItem->child(i)};
+            setItemVisibilityFlags(sysVarItem, true);
+        }
+        break;
+    case SysVarType::Number:
+        for(int i{0};i!=m_sysVarRootItem->rowCount();++i)
+        {
+            auto &&sysVarItem{m_sysVarRootItem->child(i)};
+            setItemVisibilityFlags(sysVarItem, sysVarItem->data(Qt::UserRole+21).toString()!="String");
+        }
+        break;
+    case SysVarType::String:
+        for(int i{0};i!=m_sysVarRootItem->rowCount();++i)
+        {
+            auto &&sysVarItem{m_sysVarRootItem->child(i)};
+            setItemVisibilityFlags(sysVarItem, sysVarItem->data(Qt::UserRole+21).toString()=="String");
+        }
+        break;
+    default:
+        //显示所有...
+        break;
+    }
 }
 
 void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signalType type)
@@ -252,6 +284,11 @@ void PanelSiganalDisplayDialog::setItemVisibilityFlags(QStandardItem *item, bool
     }
 }
 
+void PanelSiganalDisplayDialog::setSysVarShowType(const SysVarType &showType)
+{
+    m_sysVarShowType=showType;
+}
+
 int PanelSiganalDisplayDialog::getDecimalPlaces(double factor) const
 {
     // 将 double 转换为字符串
@@ -309,7 +346,10 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
-
+    m_sysVarRootItem=new QStandardItem(tr("System Variables"));
+    m_model->appendRow(m_sysVarRootItem);
+    createSysVarItems(m_sysVarRootItem);
+    //ui->treeViewSymbols->expand(m_symbolSortModel->index(sysVarRootItem->row(),sysVarRootItem->column()));
     showEsPanelSiganelDisDialog(m_type);
     return mp;
 }
@@ -549,6 +589,25 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
     }
 }
 
+void PanelSiganalDisplayDialog::createSysVarItems(QStandardItem *sysVarRootItem)
+{
+    auto &sysVarList{AppSingleton<BsCore>::instance().m_sysVarList};
+    for(auto &var : sysVarList)
+    {
+        QStandardItem *msgItem = new QStandardItem(var.m_name);
+        msgItem->setData(23,Qt::UserRole+20);
+        if(var.typeStr()=="String")
+        {
+           msgItem->setData("String",Qt::UserRole+21);//标记String类型
+        }
+        else
+        {
+           msgItem->setData("Number",Qt::UserRole+21);//标记String类型
+        }
+        sysVarRootItem->appendRow(msgItem);
+    }
+}
+
 SelectedResult PanelSiganalDisplayDialog::getAllResult()
 {
     signalInfo sigInfo;
@@ -575,20 +634,29 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult()
             continue;
 
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-        QVariant var = item->data(Qt::UserRole + 1);
-        if(!var.isValid())
-            continue;
-
-        QStandardItem *p = item->parent();
-        while(p != nullptr)
+        if(23==item->data(Qt::UserRole+20).toInt())
         {
-            vname = p->text();
-            p = p->parent();
-        }
 
-        // 获取信号名称和ID
-        signame = sourceIndexC0.data().toString();
-        id = var.value<quint32>();
+            sigInfo.m_sysVarName=item->text();
+            return std::make_pair(true,sigInfo);
+        }
+        else
+        {
+            QVariant var = item->data(Qt::UserRole + 1);
+            if(!var.isValid())
+                continue;
+
+            QStandardItem *p = item->parent();
+            while(p != nullptr)
+            {
+                vname = p->text();
+                p = p->parent();
+            }
+
+            // 获取信号名称和ID
+            signame = sourceIndexC0.data().toString();
+            id = var.value<quint32>();
+        }
     }
 
     fillSignalInfo(sigInfo, vname, signame, id);

@@ -30,7 +30,7 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
-    Q_PROPERTY(int SymbolType WRITE setSymbolType)
+    //Q_PROPERTY(int SymbolType WRITE setSymbolType)
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
@@ -102,7 +102,7 @@ public slots:
     virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
-    void setSymbolType(const int &symbolType);
+    //void setSymbolType(const int &symbolType);
     /// @date: 2024.08.23 change by jyq
     /// @brief:信号选择接口
     void openPanelSiganelSelect();
@@ -148,6 +148,7 @@ private:
     QPoint m_contextMenuPos{0,0};
     inline void resizeEditor(PanelPropertyEditorDialog * editor);
     void refreshGridLayout();
+    void getSysVarByName(const QString &sysVarName,SysVar *&targetSysVar);
 
 protected:
     signalInfo m_sig;
@@ -162,7 +163,7 @@ protected:
     QString m_mediaSignalName;
     QFont m_textFont;
     QColor m_backgroundColor{218,218,218,0};
-    int m_symbolType{0};//0:signal 1:variable
+    //int m_symbolType{0};//0:signal 1:variable
     QMap<QString,int> m_symbolTypeMap{{"Signal",0},{"Variable",1}};
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;

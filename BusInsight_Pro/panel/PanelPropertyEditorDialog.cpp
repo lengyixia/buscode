@@ -787,7 +787,7 @@ void PanelPropertyEditorDialog::editStrByChoose(const QString &propName,const QS
     layout->setStretch(1,0);
     auto cellWidget=new QWidget;
     cellWidget->setLayout(layout);
-    if(propName=="Signal Group" || propName=="Signal"/*|| propName=="Play Signal"|| propName=="Next Signal"|| propName=="Volume Signal"*/)
+    if(propName=="Signal Group" || propName=="Symbol"/*|| propName=="Play Signal"|| propName=="Next Signal"|| propName=="Volume Signal"*/)
     {
         connect(colorButton,&QToolButton::clicked,[=]()
         {

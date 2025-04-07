@@ -11,7 +11,6 @@
 DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::DbDisplayDialog)
-    , m_needUpdate(true)
     , m_model(nullptr)
     , m_sortModel(nullptr)
 {
@@ -27,6 +26,7 @@ DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     connect(ui->okBtn,&QPushButton::clicked,this,&QDialog::accept);
     connect(ui->cancelBtn,&QPushButton::clicked,this,&QDialog::reject);
     connect(&AppSingleton<DataBaseManager>::instance(),&DataBaseManager::networkDbUpdated,this,&DbDisplayDialog::onDatabaseUpdate);
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigSysVarUpdated,this,&DbDisplayDialog::onDatabaseUpdate);
 }
 
 DbDisplayDialog::~DbDisplayDialog()
