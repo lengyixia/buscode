@@ -467,7 +467,6 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
         updateTabDatabase(i);
 
     buildModels();
-
 }
 
 
@@ -565,6 +564,10 @@ void pythonIDE::buildModels()
 {
     m_symbolsModel->clear();
     m_symbolsModel->setHorizontalHeaderLabels(QStringList()<<tr("Symbol Name")/*<<tr("Tx Node")<<tr("Id")<<tr("Comment")*/);
+    auto sysVarRootItem{new QStandardItem(tr("System Variables"))};
+    m_symbolsModel->appendRow(sysVarRootItem);
+    createSysVarItems(sysVarRootItem);
+
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     for(int i{0};i!=ui->chanelList->count();++i)
     {
@@ -591,12 +594,10 @@ void pythonIDE::buildModels()
         }
         else if(chn.type==Channel::FxrChannel)
         {
-
+            createFrxMessageItem(chnNameItem);
         }
     }
-    auto sysVarRootItem{new QStandardItem(tr("System Variables"))};
-    m_symbolsModel->appendRow(sysVarRootItem);
-    createSysVarItems(sysVarRootItem);
+
     ui->treeViewSymbols->expand(m_symbolSortModel->index(sysVarRootItem->row(),sysVarRootItem->column()));
 }
 
@@ -709,6 +710,38 @@ void pythonIDE::createSysVarItems(QStandardItem *sysVarRootItem)
     }
 }
 
+void pythonIDE::createFrxMessageItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->m_frames)
+    {
+        QStandardItem *msgItem = new QStandardItem(message->name());
+        msgItem->setData(24,Qt::UserRole+20);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+        for(const auto &sig : message->m_signals)
+        {
+            if(sig->getValueDescriptionTextAll().size() < 2)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig->name());
+                signalItem->setData(25,Qt::UserRole+20);
+                signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }else
+            {
+                QStandardItem *signalItem = new QStandardItem(sig->name());
+                signalItem->setData(25,Qt::UserRole+20);
+                signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }
+        }
+    }
+}
+
 void pythonIDE::updateChannelList()
 {
     ui->chanelList->clear();
@@ -732,6 +765,20 @@ QString pythonIDE::getMessageIdByName(const QString &messageName)
     if(!network) return "";
     auto msg{network->findMsgByName(messageName)};
     auto msgIdStr{QString::number(msg->id,16)}; //根据帧名获取id
+    if(msgIdStr.size()%2==1)
+    {
+        msgIdStr.prepend('0');
+    }
+    msgIdStr.prepend("0x");
+    return msgIdStr;
+}
+
+QString pythonIDE::getFrMessageIdByName(const QString &messageName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(ui->chanelList->currentText());
+    if(!network) return "";
+    auto msg{network->getFrameByName(messageName)};
+    auto msgIdStr{QString::number(msg->m_slotId,16)}; //根据帧名获取id
     if(msgIdStr.size()%2==1)
     {
         msgIdStr.prepend('0');
@@ -1206,6 +1253,84 @@ void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
             codeEdit->insert(code);
         });
         menu.addAction(tr("Copy"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 24://fr message
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Message by Name"),[=]()
+        {
+            auto code{QString{"updateFlexrayMsgeByMsgeName('%1', bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("Update Message by ID"),[=]()
+        {
+            auto &&msgIdStr{getFrMessageIdByName(item->text())};
+
+            auto code{QString{"updateFlexrayMsgeByMsgeId(%1, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        //        menu.addAction(tr("On Receiving"),[=]()
+        //        {
+        //            auto &&messageName{item->text()};
+        //            auto &&msgIdStr{getMessageIdByName(messageName)};
+
+        //            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+        //            if(!network) return;
+        //            auto msg{network->findMsgByName(messageName)};
+        //            QString firstSignalName{"signal name"};
+        //            if(msg->m_signals.size()>0)
+        //            {
+        //                firstSignalName=msg->m_signals.begin().key();
+        //            }
+        //            auto code{QString{"def onReceive%1(message):\n\tprint(message.data())\n\tprint(message.getSignalRawValue('%3'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%2')\n"}.arg(messageName).arg(msgIdStr).arg(firstSignalName)};
+        //            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        //            codeEdit->insert(code);
+        //        });
+        menu.addAction(tr("Copy Name"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 25://fr signal
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Signal by Name"),[=]()
+        {
+            auto code{QString{"updateFlexraySignalByMsgeName('%1','%2', 2, __name__)"}.arg(item->parent()->text()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        //        menu.addAction(tr("Update Signal by ID"),[=]()
+        //        {
+        //            auto &&msgIdStr{getFrMessageIdByName(item->parent()->text())};
+        //            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(ui->chanelList->currentText());
+        //            if(!network) return "";
+        //            auto msg{network->getFrameByName(item->parent()->text())};
+        //            msg-
+        //            auto code{QString{"updateFlexrayMsgeByMsgeId(%1, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
+        //            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        //            codeEdit->insert(code);
+
+        //        });
+        //        menu.addAction(tr("On Receiving"),[=]()
+        //        {
+        //            auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+        //            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        //            codeEdit->insert(code);
+        //        });
+        menu.addAction(tr("Copy Name"),[=]()
         {
             auto clipboard{QApplication::clipboard()};
             clipboard->setText(item->text());

@@ -103,9 +103,10 @@ private:
     void createCanMessagesItem(QStandardItem *chnNameItem);
     void createCanNodesItem(QStandardItem *chnNameItem);
     void createSysVarItems(QStandardItem *sysVarRootItem);
+    void createFrxMessageItem(QStandardItem *chnNameItem);
     void updateChannelList();
     QString getMessageIdByName(const QString &messageName);
-
+    QString getFrMessageIdByName(const QString &messageName);
     QStandardItemModel *m_symbolsModel{nullptr};
     QSortFilterProxyModel *m_symbolSortModel{nullptr};
     QPointer<HelpDialog> m_helpDialog{nullptr};

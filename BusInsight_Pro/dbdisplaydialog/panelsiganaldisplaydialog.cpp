@@ -318,7 +318,10 @@ int PanelSiganalDisplayDialog::getDecimalPlaces(double factor) const
 StateMap PanelSiganalDisplayDialog::buildModels()
 {
     StateMap mp ;  //如果m_chnList中有一个加载数据库就为true
-
+    m_sysVarRootItem=new QStandardItem(tr("System Variables"));
+    m_model->appendRow(m_sysVarRootItem);
+    createSysVarItems(m_sysVarRootItem);
+    //ui->treeViewSymbols->expand(m_symbolSortModel->index(sysVarRootItem->row(),sysVarRootItem->column()));
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
@@ -346,10 +349,6 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
-    m_sysVarRootItem=new QStandardItem(tr("System Variables"));
-    m_model->appendRow(m_sysVarRootItem);
-    createSysVarItems(m_sysVarRootItem);
-    //ui->treeViewSymbols->expand(m_symbolSortModel->index(sysVarRootItem->row(),sysVarRootItem->column()));
     showEsPanelSiganelDisDialog(m_type);
     return mp;
 }
