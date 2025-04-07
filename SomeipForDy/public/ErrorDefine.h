@@ -1,0 +1,13 @@
+#ifndef ERRORDEFINE_H
+#define ERRORDEFINE_H
+
+enum SomeIpError{
+    SUCCESS = 0,
+    LIB_NOT_INIT = -1,
+    FIELD_NOT_FOUND =-2,
+    SERVICE_NOT_FOUND =-3,
+    NETWORK_INTERFACE_INVALID = -4,
+
+};
+
+#endif // ERRORDEFINE_H

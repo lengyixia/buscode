@@ -290,6 +290,11 @@ void ProjectSaveHelper::addWidget(SendFxrMsgWidget *w)
     m_sendFxrMsgList.push_back(w);
 }
 
+void ProjectSaveHelper::addWidget(SendEthernetMsgWidget *w)
+{
+    m_sendEthMsgList.push_back(w);
+}
+
 void ProjectSaveHelper::addWidget(CanPanelWidget *w)
 {
     m_canPanelList.push_back(w);
@@ -315,6 +320,11 @@ void ProjectSaveHelper::addWidget(PanelWindow *w)
 {
     m_panelList.push_back(w);
 
+}
+
+void ProjectSaveHelper::addWidget(SomeipServerClientSettingWindow *w)
+{
+    m_someipList.push_back(w);
 }
 
 void ProjectSaveHelper::removeWidget(TracePage *w)
@@ -367,6 +377,11 @@ void ProjectSaveHelper::removeWidget(SendFxrMsgWidget *w)
     m_sendFxrMsgList.removeOne(w);
 }
 
+void ProjectSaveHelper::removeWidget(SendEthernetMsgWidget *w)
+{
+    m_sendEthMsgList.removeOne(w);
+}
+
 void ProjectSaveHelper::removeWidget(CanPanelWidget *w)
 {
     m_canPanelList.removeOne(w);
@@ -390,6 +405,11 @@ void ProjectSaveHelper::removeWidget(DiagnoseWindow *w)
 void ProjectSaveHelper::removeWidget(PanelWindow *w)
 {
     m_panelList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(SomeipServerClientSettingWindow *w)
+{
+    m_someipList.removeOne(w);
 }
 
 //存一份方便查询每个widget在area的位置

@@ -2437,8 +2437,4 @@ void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q,
 //    FrChnFilter.removeAt(row);
 //}
 
-void EcuWidget::on_pushButton_listen_clicked()
-{
-
-}
 

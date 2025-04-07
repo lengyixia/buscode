@@ -1,0 +1,68 @@
+#include "ethernetmsgdisplaydialog.h"
+#include "ui_dbdisplaydialog.h"
+
+#include "utils.h"
+#include "DBCHelper.h"
+
+#include <QStandardItemModel>
+#include <QSortFilterProxyModel>
+#include "appsingleton.h"
+#include "arxmlserviceinfo.h"
+
+EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
+    : DbDisplayDialog(parent)
+{
+    ui->treeView->setSelectionMode(QAbstractItemView::MultiSelection);
+    m_needUpdate = true;
+}
+
+StateMap EthernetMsgDisplayDialog::buildModels()
+{
+    QStandardItem *it = new QStandardItem("Eth");
+    m_model->appendRow(it);
+    m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Id"));
+    QList<QString> inifList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationsStr();
+    QStandardItem *item = nullptr;
+    for(auto inifStr : inifList)
+    {
+        auto psvNms = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(inifStr);
+        for(auto psvNm : psvNms)
+        {
+            item = new QStandardItem(psvNm);
+            item->setData("instance", Qt::UserRole + 2);
+            it->appendRow(item);
+        }
+        auto rsvNms = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(inifStr);
+        for(auto rsvNm : rsvNms)
+        {
+            item = new QStandardItem(rsvNm);
+            item->setData("instance", Qt::UserRole + 2);
+            it->appendRow(item);
+        }
+    }
+    return StateMap();
+}
+
+QList<QString> EthernetMsgDisplayDialog::getSelectResult()
+{
+    QList<QString> retList;
+    if(exec()!=QDialog::Accepted) return retList;
+    // 查看是否有选项被选中
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    if(indexes.size()==0) return retList;
+    // 将过滤的Model映射到源Model
+    for(auto index : indexes)
+    {
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if(!sourceIndex.isValid()) continue;
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        if(item->data(Qt::UserRole + 2) == "instance")
+        {
+            retList.append(item->text());
+        }
+    }
+    ui->treeView->clearSelection();
+    return retList;
+}

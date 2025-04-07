@@ -24,12 +24,14 @@ class SimulationPage;
 class SendCanMsgWidget;
 class SendLinMsgWidget;
 class SendFxrMsgWidget;
+class SendEthernetMsgWidget;
 class ReplayCanWidget;
 class CanPanelWidget;
 class FxrPanelWidget;
 class DiagnosticWindow;
 class AttriArray;
 class PanelWindow;
+class SomeipServerClientSettingWindow;
 
 class ProjectSaveHelper
 {
@@ -74,11 +76,13 @@ private:
     void addWidget(SendCanMsgWidget *w);
     void addWidget(SendLinMsgWidget *w);
     void addWidget(SendFxrMsgWidget *w);
+    void addWidget(SendEthernetMsgWidget *w);
     void addWidget(CanPanelWidget *w);
     void addWidget(FxrPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnoseWindow *w);
     void addWidget(PanelWindow *w);
+    void addWidget(SomeipServerClientSettingWindow *w);
 
     void removeWidget(TracePage *w);
     void removeWidget(GraphicWidget *w);
@@ -90,11 +94,13 @@ private:
     void removeWidget(SendCanMsgWidget *w);
     void removeWidget(SendLinMsgWidget *w);
     void removeWidget(SendFxrMsgWidget *w);
+    void removeWidget(SendEthernetMsgWidget *w);
     void removeWidget(CanPanelWidget *w);
     void removeWidget(FxrPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnoseWindow *w);
     void removeWidget(PanelWindow *w);
+    void removeWidget(SomeipServerClientSettingWindow *w);
 
 private:
     //void saveMainWindow();
@@ -140,11 +146,13 @@ private:
     QList<SendCanMsgWidget*> m_sendCanMsgList;
     QList<SendLinMsgWidget*> m_sendLinMsgList;
     QList<SendFxrMsgWidget*> m_sendFxrMsgList;
+    QList<SendEthernetMsgWidget*> m_sendEthMsgList;
     QList<CanPanelWidget*> m_canPanelList;
     QList<FxrPanelWidget*> m_fxrPanelList;
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnoseWindow*> m_diagnoseList;
     QList<PanelWindow*> m_panelList;
+    QList<SomeipServerClientSettingWindow*> m_someipList;
 
     WorkWindowManager m_workWindowManager;
     QList<QMdiArea*> m_workAreaList;    //按界面顺序存储area

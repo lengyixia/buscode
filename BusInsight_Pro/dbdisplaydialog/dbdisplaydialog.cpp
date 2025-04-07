@@ -67,6 +67,7 @@ int DbDisplayDialog::exec()
             }
         }
         else
+        {
             if(ret.size()>1)
             {
              DataBaseLoadState st=NotLoad;
@@ -98,6 +99,8 @@ int DbDisplayDialog::exec()
                   return Rejected;
               }
             }
+        }
+
 
         m_sortModel->setSourceModel(m_model);
         m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
@@ -163,6 +166,14 @@ QList<Channel> DbDisplayDialog::getProtocolChannels(ChannelFlag flag)
         int fxrNum = proObj.getChannelNum(Channel::FxrChannel);
         for(int i =0;i<fxrNum;++i) {
             Channel chn(Channel::FxrChannel,QString("FlexRay-%1").arg(i+1));
+            chnList.append(chn);
+        }
+    }
+    if(flag & kEthFlag)
+    {
+        int ethNum = proObj.getChannelNum(Channel::EthChannel);
+        for(int i =0;i<ethNum;++i) {
+            Channel chn(Channel::EthChannel,QString("Ethernet-%1").arg(i+1));
             chnList.append(chn);
         }
     }

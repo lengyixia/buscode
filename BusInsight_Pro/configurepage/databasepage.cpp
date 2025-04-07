@@ -4,6 +4,7 @@
 #include "databaseloadrow.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
+#include "arxmlfiledialog.h"
 
 DatabasePage::DatabasePage(QWidget *parent) :
     QDialog(parent),
@@ -12,7 +13,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     ui->setupUi(this);
     setWindowFlags((windowFlags() | Qt::Drawer) & ~Qt::WindowContextHelpButtonHint);
 
-    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
+//    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&DatabasePage::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DatabasePage::onLinNumChange);
@@ -25,7 +26,6 @@ DatabasePage::DatabasePage(QWidget *parent) :
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
-//    onEthNumChange(obj.getChannelNum(Channel::EthChannel));
 }
 
 DatabasePage::~DatabasePage()
@@ -77,13 +77,6 @@ void DatabasePage::onFxrNumChange(int num)
     setControlRowNum(Channel::FxrChannel,ui->flexrayLayout,"FlexRay",num);
 }
 
-//当项目重新设置可用的Ethernet接口时会调用的槽函数
-//界面会重新设置加载Ethernet数据库控件的行数
-void DatabasePage::onEthNumChange(int num)
-{
-    setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
-}
-
 //关闭窗口
 void DatabasePage::on_closeBtn_clicked()
 {
@@ -123,4 +116,13 @@ void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layo
             delete r;
         }
     }
+}
+
+void DatabasePage::on_pushButton_clicked()
+{
+    auto &dialog = AppSingleton<ArxmlFileDialog>::instance();
+    dialog.exec();
+    dialog.raise();
+    dialog.activateWindow();
+    return;
 }
