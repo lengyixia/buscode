@@ -25,7 +25,7 @@
 { "functionName": "updateFlexrayMsge", "insertedCode": "updateFlexrayMsge($CEM:CemBackBoneFr02, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
 { "functionName": "updateFlexrayMsgeByMsgeId", "insertedCode": "updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
 { "functionName": "updateFlexraySignalByMsgeName", "insertedCode": "updateFlexraySignalByMsgeName('CemBackBoneFr02' ,'DKDataFromCEMDKDataByte1',2,__name__)" },
-{ "functionName": "updateFlexraySignalByMsgeId", "insertedCode": "updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexraySignalByMsgeId", "insertedCode": "updateFlexraySignalByMsgeId(0x24, 0, 1,'DKDataFromCEMDKDataByte1',55, __name__)#更新CemBackBoneFr02消息的DKDataFromCEMDKDataByte1信号" },
 { "functionName": "updateFlexraySignal", "insertedCode": "updateFlexraySignal($CEM:CemBackBoneFr02:DKDataFromCEMDKDataByte1,3,__name__)" },
 { "functionName": "setCanEnable", "insertedCode": "setCanEnable(__name__,True)" },
 { "functionName": "setCanFdOption", "insertedCode": "setCanFdOption(__name__, True, True, 800000, 5000000)" },

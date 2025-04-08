@@ -576,12 +576,10 @@ void pythonIDE::buildModels()
         {
             continue;
         }
-        sabug<<"channelName:"<<channelName;
         auto chn{Channel{Channel::getTypeByStr(channelName),channelName}};
         DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
         if(state!=Loaded)
         {
-            sabug<<"continue";
             continue;
         }
         QStandardItem *chnNameItem = new QStandardItem(channelName);
@@ -597,7 +595,7 @@ void pythonIDE::buildModels()
             createFrxMessageItem(chnNameItem);
         }
     }
-
+    m_symbolSortModel->sort(0);
     ui->treeViewSymbols->expand(m_symbolSortModel->index(sysVarRootItem->row(),sysVarRootItem->column()));
 }
 
@@ -785,6 +783,73 @@ QString pythonIDE::getFrMessageIdByName(const QString &messageName)
     }
     msgIdStr.prepend("0x");
     return msgIdStr;
+}
+
+QString pythonIDE::getCodeEditorCursorWord(QsciScintilla *editor)
+{
+    // 获取当前光标位置
+    int currentPosition = editor->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
+
+    // 根据光标位置获取当前行号
+    int currentLine = editor->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, currentPosition);
+
+    // 获取当前行的文字
+    QString lineText = editor->text(currentLine);
+
+    // 根据当前光标位置获取所在列号
+    int column = editor->SendScintilla(QsciScintilla::SCI_GETCOLUMN, currentPosition);
+    return getIdentifierByIndex(lineText,column);
+
+}
+
+QString pythonIDE::getIdentifierByIndex(const QString &sourceCode, const int &index)
+{
+    // 确保给定的位置在字符串范围内
+    if (index < 0 || index >= sourceCode.length())
+    {
+        return QString();
+    }
+
+    // 使用正则表达式匹配以提取包含字母、数字和下划线的子串
+    QRegularExpression re("[a-zA-Z0-9_]+");
+    QRegularExpressionMatchIterator i = re.globalMatch(sourceCode);
+
+    while (i.hasNext())
+    {
+        QRegularExpressionMatch match = i.next();
+        int start = match.capturedStart();
+        int end = match.capturedEnd();
+
+        // 检查光标位置是否在当前匹配的范围内
+        if (start <= index && index < end)
+        {
+            return match.captured();
+        }
+    }
+
+    // 如果没有找到符合条件的字符串，返回空字符串
+    return QString();
+}
+
+void pythonIDE::showHelp(const QString &content)
+{
+    if(content.isEmpty())
+    {
+        return;
+    }
+
+    if(nullptr==m_helpDialog)
+    {
+        m_helpDialog=new HelpDialog{this};
+    }
+//    auto &&helpText{ m_helpDialog->getHelpContent()};
+//    sabug<<"helpText:"<<helpText;
+//    if(!helpText.contains(content))
+//    {
+//        return;
+//    }
+    m_helpDialog->show();
+    m_helpDialog->scrollToStr(content);
 }
 
 void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget)
@@ -991,11 +1056,28 @@ bool pythonIDE::eventFilter(QObject *watched, QEvent *event)
 {
     if(event->type()==QEvent::KeyPress)
     {
+        auto keyEvent{static_cast<QKeyEvent *>(event)};
         if(runState)
         {
-            keyPressEvent(static_cast<QKeyEvent *>(event));
+            keyPressEvent(keyEvent);
             event->accept();
             return true;
+        }
+        if (keyEvent->key() == Qt::Key_F1)
+        {
+            auto codeEditor{qobject_cast<QsciScintilla*>(watched)};
+            if(nullptr==codeEditor)
+            {
+                return false;
+            }
+            auto cursorWord{getCodeEditorCursorWord(codeEditor)};
+            if(cursorWord.isEmpty())
+            {
+                return true;
+            }
+            sabug<<"cursorWord:"<<cursorWord;
+            showHelp(cursorWord);
+            return true; // 表示事件已经被处理
         }
     }
     return watched->event(event);
@@ -1375,12 +1457,7 @@ void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &p
     auto sourceCode{item->data(0,Qt::UserRole+1).toString()};
     menu.addAction(tr("Help"),[=]()
     {
-        if(nullptr==m_helpDialog)
-        {
-            m_helpDialog=new HelpDialog{this};
-        }
-        m_helpDialog->show();
-        m_helpDialog->scrollToStr(item->text(0));
+        showHelp(item->text(0));
     });
     menu.addAction(tr("Copy code"),[=]()
     {

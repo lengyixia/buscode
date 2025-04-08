@@ -370,9 +370,22 @@
 </div>
 
 <div class="section">
-    <h2 id="updateFlexraySignalByMsgeId">updateFlexraySignalByMsgeId</h2>
-    <p>这是你想直接跳转到的部分。你可以在这里放置任何你想要强调的内容。</p>
-    <!-- 具体内容 -->
+    <h2 id="updateFlexraySignalByMsgeId">updateFlexraySignalByMsgeId(slotId : int, baseCycle : int, cycleRepetition : int, sigName : str, phyValue : float, moduleName : str) -> int</h2>
+    <ul>
+        <li>slotId：消息ID</li>
+        <li>baseCycle:对应Send FlexRay Message Window中的offset值</li>
+        <li>cycleRepetition:repetition</li>
+        <li>sigName:信号名字符串</li>
+        <li>phyValue:更新的数据</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息ID和信号名更新Send FlexRay Message Window中Data Field内容，slotId、baseCycle和cycleRepetition等必须与Send FlexRay Message Window中消息的对应值严格相等，例：</p>
+    <pre>
+    <code>
+    updateFlexraySignalByMsgeId(0x24, 0, 1,'DKDataFromCEMDKDataByte1',55, __name__)#更新CemBackBoneFr02消息的DKDataFromCEMDKDataByte1信号
+    </code>
+    </pre>
 </div>
 
 <div class="section">

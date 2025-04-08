@@ -32,6 +32,11 @@ void HelpDialog::scrollToStr(const QString &content)
     ui->textBrowserContent->scrollToAnchor(content);
 }
 
+QString HelpDialog::getHelpContent()
+{
+    return ui->textBrowserContent->toPlainText();
+}
+
 void HelpDialog::on_lineEditFilter_editingFinished()
 {
     ui->textBrowserContent->find(ui->lineEditFilter->text());

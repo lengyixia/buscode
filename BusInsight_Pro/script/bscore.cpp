@@ -301,6 +301,7 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 
     for(const auto &pmsg : FxrPeriodicMessage::m_allFxrMsg)
     {
+        sabug<<"pmsg->getMessage():"<<pmsg->getMessage();
         if(pmsg->getChnName() == moduleName && pmsg->getId() == slotId
                 && pmsg->getRepetition() == cycleRepetition
                 && pmsg->getOffset() == baseCycle)

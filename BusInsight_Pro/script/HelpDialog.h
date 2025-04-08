@@ -14,6 +14,7 @@ public:
     explicit HelpDialog(QWidget *parent = nullptr);
     ~HelpDialog();
     void scrollToStr(const QString &content);
+    QString getHelpContent();
 
 private slots:
     void on_lineEditFilter_editingFinished();

@@ -107,6 +107,9 @@ private:
     void updateChannelList();
     QString getMessageIdByName(const QString &messageName);
     QString getFrMessageIdByName(const QString &messageName);
+    QString getCodeEditorCursorWord(QsciScintilla *editor);
+    QString getIdentifierByIndex(const QString &sourceCode,const int &index);
+    void showHelp(const QString &content);
     QStandardItemModel *m_symbolsModel{nullptr};
     QSortFilterProxyModel *m_symbolSortModel{nullptr};
     QPointer<HelpDialog> m_helpDialog{nullptr};
