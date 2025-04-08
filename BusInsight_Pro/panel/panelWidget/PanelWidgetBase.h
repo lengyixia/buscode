@@ -99,7 +99,8 @@ public slots:
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
     virtual void refreshBySysVar(){};
-    virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
+    virtual void setRunningMode(bool mode);
+    virtual void setUserMode(bool mode);
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
     //void setSymbolType(const int &symbolType);
@@ -155,6 +156,7 @@ protected:
     SysVar *m_sysVar{nullptr};
     QMap<QString,QList<signalInfo>> m_groupBox;
     bool m_isRunningMode=false;
+    bool m_isUserMode{false};
     int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
     int m_MiniHeight = 70;

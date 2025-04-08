@@ -201,7 +201,7 @@ SysVar &SysVarsModel::getData(const QModelIndex &index)
 void SysVarsModel::updataPythonSrc()
 {
     QString pySourceCode{"class SysVar:\n"};
-    for(auto &sysVar:*m_sysVarList)
+    for(auto &sysVar:AppSingleton<BsCore>::instance().m_sysVarList)
     {
         pySourceCode.append(QString{"\t%1='%2'\n"}.arg(sysVar.m_name).arg(sysVar.m_name));
     }

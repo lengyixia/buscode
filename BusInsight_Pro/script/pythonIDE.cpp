@@ -843,7 +843,6 @@ void pythonIDE::showHelp(const QString &content)
         m_helpDialog=new HelpDialog{this};
     }
 //    auto &&helpText{ m_helpDialog->getHelpContent()};
-//    sabug<<"helpText:"<<helpText;
 //    if(!helpText.contains(content))
 //    {
 //        return;
@@ -1075,7 +1074,6 @@ bool pythonIDE::eventFilter(QObject *watched, QEvent *event)
             {
                 return true;
             }
-            sabug<<"cursorWord:"<<cursorWord;
             showHelp(cursorWord);
             return true; // 表示事件已经被处理
         }
@@ -1151,12 +1149,14 @@ void pythonIDE::on_testRun_clicked()
         ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
         ui->testRun->setToolTip(tr("Stop"));
         testRunSapy();
+        ui->twCodeWindow->setTabsClosable(false);
     }
     else
     {
         ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
         testStopSapy();
+        ui->twCodeWindow->setTabsClosable(true);
     }
 }
 

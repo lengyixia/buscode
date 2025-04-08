@@ -34,7 +34,6 @@ void SysVarTableDialog::on_toolButtonNewVar_clicked()
     {
         m_userDefinedModel.appendRow(sysVar);
         emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
-        sabug<<"sysVar.m_discreteMapping.length():"<<sysVar.m_discreteMapping.length();
     }
 }
 
@@ -51,6 +50,7 @@ void SysVarTableDialog::on_toolButtonEdit_clicked()
     editor.setWindowIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
     if(QDialog::Accepted==editor.exec())
     {
+        SysVarsModel::updataPythonSrc();
         emit AppSingleton<BsCore>::instance().sigSysVarUpdated();
         ui->tableViewUserDefined->update();
     }

@@ -191,6 +191,10 @@ bool TextEditor::eventFilter(QObject *watched, QEvent *event)
 
 void TextEditor::on_textEdit_textChanged()
 {
+    if(!m_isRunningMode)
+    {
+        return;
+    }
     if(nullptr!=m_sysVar)
     {
         m_sysVar->setValue(ui->textEdit->toPlainText());

@@ -200,6 +200,10 @@ void Button::on_pushButton_pressed()
     }
     else if(m_sysVar!=nullptr)
     {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
         m_sysVar->setValue(m_pressedValue);
     }
 }
@@ -219,6 +223,10 @@ void Button::on_pushButton_released()
     }
     else if(m_sysVar!=nullptr)
     {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
         m_sysVar->setValue(m_releasedValue);
     }
 }

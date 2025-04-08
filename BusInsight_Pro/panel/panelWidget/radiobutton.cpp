@@ -38,10 +38,14 @@ RadioButton::RadioButton(QWidget *parent) :
             if(!sig) return;
             auto phyvalue =sig->rawToPhysicalValue(value);
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
-            sabug<<value;
         }
         if(nullptr!=m_sysVar)
         {
+            sabug<<"m_isRunningMode:"<<m_isRunningMode;
+            if(!m_isRunningMode)
+            {
+                return;
+            }
             for(auto component:m_sysVar->m_displayComponentList)
             {
                 if(component->getItemType()==ItemType::RadioButton)

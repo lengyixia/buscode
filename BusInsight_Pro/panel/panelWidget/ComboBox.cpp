@@ -158,6 +158,10 @@ void ComboBox::onComboBoxTextChanged()
     }
     else if(nullptr!=m_sysVar)
     {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
         m_sysVar->setValue(gearMap[ui->comboBox->currentText()].toDouble());
     }
 }

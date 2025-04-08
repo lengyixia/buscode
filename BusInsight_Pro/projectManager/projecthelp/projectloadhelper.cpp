@@ -664,6 +664,7 @@ void ProjectLoadHelper::loadSysVar()
         varList.append(var);
 
     }
+    SysVarsModel::updataPythonSrc();
 }
 
 //加载保存的geometry字段

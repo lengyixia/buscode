@@ -108,7 +108,7 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 {
     Q_UNUSED(event);
-    if(m_isRunningMode)
+    if(m_isUserMode)
         return;
     m_contextMenuPos=event->pos();
     QMenu menu;
@@ -381,6 +381,16 @@ void PanelWidgetBase::setBackgroundColor(const QColor &backgroundColor)
 void PanelWidgetBase::setTextFont(const QFont &font)
 {
     m_textFont=font;
+}
+
+void PanelWidgetBase::setRunningMode(bool mode)
+{
+    m_isRunningMode=mode;
+}
+
+void PanelWidgetBase::setUserMode(bool mode)
+{
+    m_isUserMode=mode;
 }
 
 void PanelWidgetBase::setEnterBorderWidth(int enterBorderWidth)
@@ -742,7 +752,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
 
 void PanelWidgetBase::setFrameWidth(int width)
 {
-    if(m_isRunningMode)
+    if(m_isUserMode)
     {
         width=m_leaveBorderWidth;
     }
@@ -806,7 +816,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         customInstallFilter(true);
         m_isFilterInstalled=true;
     }
-    if(m_isRunningMode)//编辑模式
+    if(m_isUserMode)//编辑模式
         return;
     QPoint pos = event->pos();
     //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
@@ -1376,7 +1386,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
 
-    if(m_isRunningMode)
+    if(m_isUserMode)
         return;
     //raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)

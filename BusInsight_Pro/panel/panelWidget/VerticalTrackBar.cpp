@@ -216,6 +216,10 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     else if(m_sysVar!=nullptr)
     {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
         ui->doubleSpinBox->blockSignals(true);
         ui->doubleSpinBox->setValue(value);
         ui->doubleSpinBox->blockSignals(false);
@@ -237,6 +241,10 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     }
     else if(m_sysVar!=nullptr)
     {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
         m_sysVar->setValue(trueValue);
     }
 }

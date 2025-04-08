@@ -211,6 +211,10 @@ void CheckBox::CheckBoxState(int state)
     }
     else if(nullptr!=m_sysVar)
     {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
         m_sysVar->setValue((state == Qt::Checked) ? m_checkedValue : m_uncheckedValue);
     }
 }

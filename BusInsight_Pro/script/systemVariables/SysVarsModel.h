@@ -26,7 +26,7 @@ public:
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     bool appendRow(const SysVar &variable);
     SysVar &getData(const QModelIndex &index);
-    void updataPythonSrc();
+    static void updataPythonSrc();
     void setFilter(const quint8 &filterState);//0:no filter;1:filter string;2:only string
 
 private:
