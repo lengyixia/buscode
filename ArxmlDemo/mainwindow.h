@@ -2,7 +2,7 @@
 #define MAINWINDOW_H
 #include <QTreeWidget>
 #include <QMainWindow>
-#include "someipfordy.h"
+#include "dysomeip.h"
 #include <arxmlfile.h>
 #include "show.h"
 #include <map>

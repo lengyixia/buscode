@@ -679,7 +679,7 @@ LIBS += -L$$lib_out_dir \
         -lwizbus_lib    \
         -lDyDoip        \       
         -llibArxml      \
-        -lSomeipForDy   \
+        -lDySomeIp      \
 
 PLAT= x86
 PYTHON_PATH = $$(PYTHON_PATH)

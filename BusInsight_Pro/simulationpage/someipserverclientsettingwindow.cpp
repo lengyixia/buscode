@@ -267,6 +267,8 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
 
 void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
 {
+    OfferServiceInfo offer;
+
     QString insName = item->text();
     auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(insName);
     auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(insName);
@@ -291,9 +293,6 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         {
             fields[index].fieldFunction.notify=fd->notifier->eventId;
         }
-        RawByteArray byteArray;
-        makeRawData(byteArray, fd->Cpp);
-        qDebug() << byteArray.data();
         index++;
     }
     ServiceId serviceId;
@@ -307,8 +306,6 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         offer.majorVersion=interfaceInfomation->interfaceMajorversion;
         offer.minorVersion=interfaceInfomation->interfaceMinorVersion;
         offer.ttl=providedInstance->sd->endpoint->ttl;
-        offer.sdAddrParamit.destSdIp=providedInstance->sd->endpoint->address.data();
-        offer.sdAddrParamit.destPort=std::stoi(providedInstance->sd->serviceDiscoveryPort);
         offer.field=fields.data();
         offer.fieldNumber=fields.size();
         auto eventGrp = interfaceInfomation->eventGroup;
@@ -332,14 +329,14 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         QString optionUdpStr = ui->le_optionUdp1->text();
         if(optionUdpStr.isEmpty())
         {
-            addOfferService(&offer, UseOptionType(ui->cb_useropType->currentIndex()), nullptr);
+            addOfferService(&offer, DataTransmitProtocol(ui->cb_useropType->currentIndex()), providedInstance->sd->endpoint->address.data(), nullptr);
         }
         else
         {
             EndPoint first;
             first.IpString=optionUdpStr.toLatin1().data();
             first.family=IpV4;
-            addOfferService(&offer, UseOptionType(ui->cb_useropType->currentIndex()), &first);
+            addOfferService(&offer, DataTransmitProtocol(ui->cb_useropType->currentIndex()), providedInstance->sd->endpoint->address.data(), &first);
         }
         QString filedNm = curItem->text();
     }
@@ -353,21 +350,19 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         rqsInfo.majorVersion = interfaceInfomation->interfaceMajorversion;
         rqsInfo.minorVersion = interfaceInfomation->interfaceMinorVersion;
         rqsInfo.ttl = requiredInstance->sd->endpoint->ttl;
-        rqsInfo.sdAddrParamit.destSdIp = requiredInstance->sd->endpoint->address.data();
-        rqsInfo.sdAddrParamit.destPort = std::stoi(requiredInstance->sd->serviceDiscoveryPort);
         rqsInfo.field=fields.data();
         rqsInfo.fieldNumber=fields.size();
         QString optionUdpStr = ui->le_optionUdp1->text();
         if(optionUdpStr.isEmpty())
         {
-            addRequiredService(&rqsInfo,nullptr);
+            addRequiredService(&rqsInfo, requiredInstance->sd->endpoint->address.data(), nullptr);
         }
         else
         {
             EndPoint first;
             first.IpString=optionUdpStr.toLatin1().data();
             first.family=IpV4;
-            addRequiredService(&rqsInfo,&first);
+            addRequiredService(&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
     }
     for(auto fd : *fldx)
@@ -375,510 +370,6 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         ElementValue value;
         readServiceFieldValue(serviceId, fd->shortName.data(), &value);
     }
-}
-
-void SomeipServerClientSettingWindow::makeRawData(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp)
-{
-    auto ct = cpp->categry;
-    switch (ct)
-    {
-    case VECTOR:
-    {
-        fillRawDataVector(rawData, cpp);
-        break;
-    }
-    case ARRAY:
-    {
-        fillRawDataArray(rawData, cpp);
-        break;
-    }
-    case STRUCTURE:
-    {
-        fillRawDataStructure(rawData, cpp);
-        break;
-    }
-    default:
-    {
-        break;
-    }
-    }
-
-}
-
-void SomeipServerClientSettingWindow::parseRawData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp)
-{
-    auto ct = cpp->categry;
-    switch (ct)
-    {
-    case STRUCTURE:
-    {
-        parseStructureData(rawData, cpp);
-        break;
-    }
-    case VECTOR:
-    {
-        parseVectorData(rawData, cpp);
-        break;
-    }
-    case ARRAY:
-    {
-        parseArrayData(rawData, cpp);
-        break;
-    }
-    default:
-    {
-        break;
-    }
-    }
-}
-
-void SomeipServerClientSettingWindow::parseTypeReferenceData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp)
-{
-    auto ct = cpp->categry;
-    if(ct != TYPE_REFERENCE) return;
-    auto type = cpp->type;
-    switch (type)
-    {
-    case bool_type:
-    {
-        bool tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(bool));
-        rawData.erase(rawData.begin(), rawData.begin() + 1);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case uint8_t_type:
-    {
-        uint8_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(uint8_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 1);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case int8_t_type:
-    {
-        int8_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(int8_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 1);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case uint16_t_type:
-    {
-        uint16_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(uint16_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 2);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case int16_t_type:
-    {
-        int16_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(int16_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 2);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case uint32_t_type:
-    {
-        uint32_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(uint32_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 4);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case int32_t_type:
-    {
-        int32_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(int32_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 4);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case uint64_t_type:
-    {
-        uint64_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(uint64_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 8);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case int64_t_type:
-    {
-        int64_t tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(int64_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 8);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case float_type:
-    {
-        float tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(float));
-        rawData.erase(rawData.begin(), rawData.begin() + 4);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    case double_type:
-    {
-        double tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(double));
-        rawData.erase(rawData.begin(), rawData.begin() + 8);
-        cpp->currntValue = tmpVal;
-        break;
-    }
-    default:
-    {
-        break;
-    }
-    }
-}
-
-void SomeipServerClientSettingWindow::parseStructureData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp)
-{
-    auto ct = cpp->categry;
-    if(ct != STRUCTURE) return;
-    int vectorSize;
-    memcpy(&vectorSize, rawData.data(), sizeof(int));
-    rawData.erase(rawData.begin(), rawData.begin() + 4);
-    auto elements = cpp->subElement;
-    for(auto element : *elements)
-    {
-        auto subCpp = element->subCpp;
-        auto subCt = subCpp->categry;
-        switch (subCt)
-        {
-        case TYPE_REFERENCE:
-        {
-            parseTypeReferenceData(rawData, subCpp);
-            break;
-        }
-        case STRUCTURE:
-        {
-            parseStructureData(rawData, subCpp);
-            break;
-        }
-        case VECTOR:
-        {
-            parseVectorData(rawData, subCpp);
-            break;
-        }
-        case ARRAY:
-        {
-            parseArrayData(rawData, subCpp);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-}
-
-void SomeipServerClientSettingWindow::parseVectorData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp)
-{
-    auto ct = cpp->categry;
-    if(ct != VECTOR) return;
-    auto temArguments = cpp->temArgument;
-    int vecSize = temArguments->size();
-    for(int i = 1; i < vecSize; i++)
-    {
-        auto argument = (*temArguments)[i];
-        auto arguCt = argument->categry;
-        switch (arguCt)
-        {
-        case TYPE_REFERENCE:
-        {
-            parseTypeReferenceData(rawData, argument);
-            break;
-        }
-        case VECTOR:
-        {
-            parseVectorData(rawData, argument);
-            break;
-        }
-        case ARRAY:
-        {
-            parseArrayData(rawData, argument);
-            break;
-        }
-        case STRUCTURE:
-        {
-            parseStructureData(rawData, argument);
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-}
-
-void SomeipServerClientSettingWindow::parseArrayData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp)
-{
-    auto ct = cpp->categry;
-    if(ct != ARRAY) return;
-    auto temArguments = cpp->temArgument;
-    for(auto argument : *temArguments)
-    {
-        auto arguCt = argument->categry;
-        switch (arguCt)
-        {
-        case TYPE_REFERENCE:
-        {
-            parseTypeReferenceData(rawData, argument);
-            break;
-        }
-        case VECTOR:
-        {
-            parseVectorData(rawData, argument);
-            break;
-        }
-        case ARRAY:
-        {
-            parseArrayData(rawData, argument);
-            break;
-        }
-        case STRUCTURE:
-        {
-            parseStructureData(rawData, argument);
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-}
-
-void SomeipServerClientSettingWindow::fillRawDataTypeReference(RawByteArray &rawData, const std::shared_ptr<Cpp> &cpp)
-{
-    RawByteArray tmpdata;
-    auto type = cpp->type;
-    switch (type)
-    {
-    case bool_type:
-    {
-        tmpdata.resize(1);
-        bool tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(bool));
-        break;
-    }
-    case uint8_t_type:
-    {
-        tmpdata.resize(1);
-        uint8_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(uint8_t));
-        break;
-    }
-    case int8_t_type:
-    {
-        tmpdata.resize(1);
-        int8_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(int8_t));
-        break;
-    }
-    case uint16_t_type:
-    {
-        tmpdata.resize(2);
-        uint16_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(uint16_t));
-        break;
-    }
-    case int16_t_type:
-    {
-        tmpdata.resize(2);
-        int16_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(int16_t));
-        break;
-    }
-    case uint32_t_type:
-    {
-        tmpdata.resize(4);
-        uint32_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(uint32_t));
-        break;
-    }
-    case int32_t_type:
-    {
-        tmpdata.resize(4);
-        int32_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(int32_t));
-        break;
-    }
-    case uint64_t_type:
-    {
-        tmpdata.resize(8);
-        uint64_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(uint64_t));
-        break;
-    }
-    case int64_t_type:
-    {
-        tmpdata.resize(8);
-        int64_t tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(int64_t));
-        break;
-    }
-    case float_type:
-    {
-        tmpdata.resize(4);
-        float tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(float));
-        break;
-    }
-    case double_type:
-    {
-        tmpdata.resize(8);
-        double tmpVal = cpp->currntValue;
-        memcpy(tmpdata.data(), &tmpVal, sizeof(double));
-        break;
-    }
-    default:
-    {
-        break;
-    }
-    }
-    rawData.insert(rawData.end(), tmpdata.begin(), tmpdata.end());
-}
-
-void SomeipServerClientSettingWindow::fillRawDataVector(RawByteArray &rawData, const std::shared_ptr<Cpp> &cpp)
-{
-    auto ct = cpp->categry;
-    if(ct != VECTOR) return;
-    auto vecNum = cpp->temArgument->size();
-    for(int i = 1; i < vecNum; i++)
-    {
-        auto cppVecItem = cpp->temArgument->at(i);
-        auto itemCt = cppVecItem->categry;
-        switch (itemCt)
-        {
-        case TYPE_REFERENCE:
-        {
-            fillRawDataTypeReference(rawData, cppVecItem);
-            break;
-        }
-        case VECTOR:
-        {
-            fillRawDataVector(rawData, cppVecItem);
-            break;
-        }
-        case ARRAY:
-        {
-            fillRawDataArray(rawData, cppVecItem);
-            break;
-        }
-        case STRUCTURE:
-        {
-            fillRawDataStructure(rawData, cppVecItem);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-}
-
-void SomeipServerClientSettingWindow::fillRawDataArray(RawByteArray &rawData, const std::shared_ptr<Cpp> &cpp)
-{
-    auto ct = cpp->categry;
-    if(ct != ARRAY) return;
-    auto arrayNum = cpp->arraySize;
-    for(int i = 0; i < arrayNum; i++)
-    {
-        auto cppVecItem = cpp->temArgument->at(i);
-        auto itemCt = cppVecItem->categry;
-        switch (itemCt)
-        {
-        case TYPE_REFERENCE:
-        {
-            fillRawDataTypeReference(rawData, cppVecItem);
-            break;
-        }
-        case VECTOR:
-        {
-            fillRawDataVector(rawData, cppVecItem);
-            break;
-        }
-        case ARRAY:
-        {
-            fillRawDataArray(rawData, cppVecItem);
-            break;
-        }
-        case STRUCTURE:
-        {
-            fillRawDataStructure(rawData, cppVecItem);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-    }
-    }
-}
-
-void SomeipServerClientSettingWindow::fillRawDataStructure(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp)
-{
-    auto ct = cpp->categry;
-    if(ct != STRUCTURE) return;
-    auto subElements = cpp->subElement;
-    for(auto element : *subElements)
-    {
-        auto sCpp = element->subCpp;
-        auto ctStructItem = sCpp->categry;
-        switch (ctStructItem)
-        {
-        case TYPE_REFERENCE:
-        {
-            fillRawDataTypeReference(rawData, sCpp);
-            break;
-        }
-        case VECTOR:
-        {
-            fillRawDataVector(rawData, sCpp);
-            break;
-        }
-        case ARRAY:
-        {
-            fillRawDataArray(rawData, sCpp);
-            break;
-        }
-        case STRUCTURE:
-        {
-            fillRawDataStructure(rawData, sCpp);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-}
-
-void SomeipServerClientSettingWindow::traverseLeafNodes(const FieldItem *item, RawByteArray &rawData)
-{
-    if (item->childCount() == 0)
-    {
-        auto tmpRawData = item->getFieldRawData();
-        rawData.insert(rawData.end(), tmpRawData.begin(), tmpRawData.end());
-    }
-    else
-    {
-         for (int i = 0; i < item->childCount(); ++i)
-         {
-            traverseLeafNodes(item->child(i), rawData);
-         }
-    }
-}
-
-void SomeipServerClientSettingWindow::makeFieldRawData(FieldModel *model, RawByteArray &rawData)
-{
-    traverseLeafNodes(model->root(), rawData);
 }
 
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
@@ -1091,10 +582,12 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     else
     {
         ElementValue value;
-        RawByteArray rawData;
-        makeRawData(rawData, cpp);
-        value.setStructureValue(rawData.data(), rawData.size());
-        parseRawData(rawData, cpp);
+        std::vector<unsigned char> rawData;
+        topItem->getRawData(rawData);
+        unsigned char structData[255] = {0};
+        memcpy(structData, rawData.data(), rawData.size());
+        value.setStructureValue(structData, rawData.size());
+        auto cal = rawData.data();
     }
 
 }
