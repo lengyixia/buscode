@@ -60,7 +60,7 @@
 #include "someipserverclientsettingwindow.h"
 
 //someip
-#include "someipfordy.h"
+#include "dysomeip.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;

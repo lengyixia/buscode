@@ -8,7 +8,7 @@
 #include "methodmodel.h"
 #include "methoddelegate.h"
 #include "eventgroupmodel.h"
-#include "someipfordy.h"
+#include "dysomeip.h"
 
 #include <QStandardItemModel>
 #include <QTreeWidgetItem>

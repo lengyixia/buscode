@@ -207,7 +207,9 @@ void UserManager::messageFromDev(SMessage mess)
                 p->recvDiagnoseMessage(mess);
         }
             break;
-        default:
+            /// @date: 2025.04.07 change by mahg
+            /// @brief:CAN 的option 字段和LIN、Flexray不一样，不能在一起判断
+        case WizbusCAN:
             if(mess->at(1)&0x80)  //端口配置数据
             {
                 ListenAndSendPort p=nullptr;
@@ -247,43 +249,11 @@ void UserManager::messageFromDev(SMessage mess)
                     }
                 }
             }
-
             break;
-        }
-    }
-    //=======================
-    /*
-    switch (func)
-    {
-    case ToDevice:
-    {
-        recvDeviceResponse(name,mess);
-    }
-        break;
-    case ToPort:
-    {
-        //改为
-        if(mess->empty())
-            break;
-
-        switch ((uint8_t)mess->at(0)) {
-        case WizbusProtocol::WizbusISO15765:
-        case WizbusProtocol::WizbusDOLIN:
+        case WizbusLIN:
+        case WizbusFLEXRAY:
+        case WizbusETHERNET:
         {
-            ListenAndSendPort p=nullptr;
-            {
-                std::shared_lock<std::shared_mutex> lock(portMutex);
-                if(userPortMap.find(name)==userPortMap.end())
-                    break;
-                p=userPortMap[name].second;
-            }
-            if(mess->at(1)&0x80)  //端口配置数据
-                p->recieveCommanAnswer(mess);
-            else
-                p->recvDiagnoseMessage(mess);
-        }
-            break;
-        default:
             if(mess->at(1)&0x80)  //端口配置数据
             {
                 ListenAndSendPort p=nullptr;
@@ -297,61 +267,25 @@ void UserManager::messageFromDev(SMessage mess)
             }
             else
             {
-                if(mess->at(2)&0x01)//负载率数据
+                PortBasic::RecvResult result{PortBasic::RecvSuccess};
+                std::shared_lock<std::shared_mutex> lock(portMutex);
+                if(userPortMap.find(name)!=userPortMap.end())
+                    result=userPortMap[name].second->recvDataMessage(mess,name);
+                //当端口设置了filter时，不符合filter的，handle也收不到
+                if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
                 {
-                    std::shared_lock<std::shared_mutex> lock(portMutex);
-                    if(userPortMap.find(name)!=userPortMap.end())
-                        userPortMap[name].second->recvBusLoadMessage(mess,name);
-                }
-                else  if(mess->at(2)&0x02)//CAN错误数据
-                {
-                    std::shared_lock<std::shared_mutex> lock(portMutex);
-                    if(userPortMap.find(name)!=userPortMap.end())
-                        userPortMap[name].second->recvBusErrorMessage(mess,name);
-                }
-                else
-                {
-                    PortBasic::RecvResult result{PortBasic::RecvSuccess};
-                    std::shared_lock<std::shared_mutex> lock(portMutex);
-                    if(userPortMap.find(name)!=userPortMap.end())
-                        result=userPortMap[name].second->recvDataMessage(mess,name);
-                    //当端口设置了filter时，不符合filter的，handle也收不到
-                    if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
-                    {
-                        for(auto& handle:RecvHandleMap)
-                            handle.first->recvDataMessage(mess,name);
-                    }
+                    for(auto& handle:RecvHandleMap)
+                        handle.first->recvDataMessage(mess,name);
                 }
             }
-
-            break;
         }
+            break;
 
+        default:
+            cout<<"Unknown Protocol Type!"<<endl;
+        }
     }
 
-        break;
-    default:
-        break;
-    }
-    */
-    /// @date: 2024.07.09 change by mahg
-    /// @brief:移动到数据处理之前
-    //注册了设备消息回调函数
-    //     if(!devRawDataCallBackMap.empty())
-    //    {
-    //        if(func==ToPort)
-    //         {
-    //            //从端口找所属的设备
-    //            PortOption option;
-    //            if(!CommInstance->getPortOption(name,option))
-    //                return;
-    //            name=std::get<2>(option);
-    //        }
-    //        std::shared_lock<std::shared_mutex> lock(devDataCbMutex);
-    //        auto func=devRawDataCallBackMap[name];
-    //        if(func)
-    //            func(mess->data(),mess->size());
-    //    }
 }
 
 int UserManager::OpenPort(const std::string &port,uint16_t buffernum)
