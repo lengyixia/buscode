@@ -556,6 +556,7 @@ SOURCES += \
     simplecontrols/timecurve.cpp \
     simplecontrols/workmdisubwindow.cpp \
     simplecontrols/workwindowproxystyle.cpp \
+    simulationpage/SomeipItemType.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/dragabletreeview.cpp \

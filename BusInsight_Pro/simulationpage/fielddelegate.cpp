@@ -634,7 +634,6 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
         break;
     }
     }
-    qDebug () << "value: " << value;
     model->setData(index, value, Qt::EditRole);
 }
 

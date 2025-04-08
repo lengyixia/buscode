@@ -53,4 +53,7 @@ enum SomeipItemType
 
 typedef std::vector<unsigned char> FieldRawDataType;
 
+FieldRawDataType convertToBigEndian(const FieldRawDataType& data);
+FieldRawDataType convertToLittleEndian(const FieldRawDataType& data);
+
 #endif // SOMEIPITEMTYPE_H

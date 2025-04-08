@@ -23,17 +23,20 @@ public:
     FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
     ~FieldItem();
 
     void appendChild(FieldItem *child);
     void insertChild(FieldItem *child,int row);
     void removeChilds();
     void removeChilds(int position,int count);
+    void resetChilds(int count);
     std::shared_ptr<Cpp> getCppStructure() { return m_CppPtr; }
     QVariant data(int column);
     void setData(int column,const QVariant &value);
-    FieldItem *child(int row) { return m_childItems.value(row); }
-    FieldItem *child(int row) const { return m_childItems.value(row); }
+    FieldItem *child(int row) { return m_childItems.at(row); }
+    FieldItem *child(int row) const { return m_childItems.at(row); }
     FieldItem *parentItem() { return p_ParentItem; }
     int childCount() const { return m_childItems.size(); }
     int row() { return m_row; }
@@ -45,6 +48,13 @@ public:
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
     FieldRawDataType getFieldRawData() const { return m_FieldRawData; }
+    QList<FieldItem*> getChildItems() { return m_childItems; }
+    void setItemSize(int size);
+    void getRawData(FieldRawDataType &rawData);
+    void getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData);
+    void getRawDataInTypeReference(FieldItem *item, FieldRawDataType &rawData);
+    void getRawDataInVector(FieldItem *item, FieldRawDataType &rawData);
+    void getRawDataInArray(FieldItem *item, FieldRawDataType &rawData);
 private:
     SomeipItemType m_ItemType;
     std::shared_ptr<Cpp> m_CppPtr;
@@ -55,7 +65,7 @@ private:
     QList<FieldItem*> m_childItems;
     FieldRawDataType m_FieldRawData;
     int m_row = 0;
-
+    int m_ItemSize = 0;
 signals:
     void updateVectorItem();
 };

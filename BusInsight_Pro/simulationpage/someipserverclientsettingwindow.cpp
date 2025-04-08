@@ -109,7 +109,19 @@ void SomeipServerClientSettingWindow::addCallProcess(const QString &name, ACTION
 
 void SomeipServerClientSettingWindow::onUpdateVectorData()
 {
-    qDebug() << "onUpdateVectorData";
+    auto fieldInfo = p_FieldModel->getRootItem()->child(0)->getFieldInfo();
+    if(fieldInfo == nullptr) return;
+    FieldRawDataType rawData;
+    FieldRawDataType tmpRawData;
+    tmpRawData.resize(4);
+    p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
+    int rawDataSize = rawData.size();
+    memcpy(tmpRawData.data(), &rawDataSize, sizeof (rawDataSize));
+    rawData.insert(rawData.begin(), tmpRawData.begin(), tmpRawData.end());
+    p_FieldModel->removeAllData();
+    p_FieldModel->appendData(fieldInfo, rawData);
+    p_FieldModel->expandAllItemsExt(rawData);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
@@ -526,6 +538,9 @@ void SomeipServerClientSettingWindow::parseStructureData(RawByteArray &rawData, 
 {
     auto ct = cpp->categry;
     if(ct != STRUCTURE) return;
+    int vectorSize;
+    memcpy(&vectorSize, rawData.data(), sizeof(int));
+    rawData.erase(rawData.begin(), rawData.begin() + 4);
     auto elements = cpp->subElement;
     for(auto element : *elements)
     {
@@ -970,9 +985,15 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
 //        makeRawData(rawData, cpp);
 //        value.setStructureValue(rawData.data(), rawData.size());
 //    }
-    RawByteArray rawData;
-    makeFieldRawData(p_FieldModel, rawData);
-
+    FieldRawDataType rawData;
+    uint8_t rawBytes[] = {0,0,0,0x26,0,0,0,0x1c,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,2,3,4,0,0,0,6,2,4,9,0x0a,0x14,0x64,0,0,0,2,4,5};
+    size_t numElements = sizeof(rawBytes) / sizeof(rawBytes[0]);
+    rawData.assign(rawBytes, rawBytes + numElements);
+    auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName("ADSTSFeatureStatus");
+    p_FieldModel->removeAllData();
+    p_FieldModel->appendData(fieldInfo, rawData);
+    p_FieldModel->expandAllItemsExt(rawData);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()
