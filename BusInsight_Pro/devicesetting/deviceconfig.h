@@ -154,6 +154,16 @@ private:
     bool hasInterfaceConflict(QString &conflictInterface);
     //去除ip地址的前导0
     QString removeLeadingZeros(const QString& ipAddress);
+    QString fixedAddressString(QLineEdit* l1, QLineEdit* l2, QLineEdit* l3, QLineEdit* l4);
+    int getDutAddressMask(const QString &vChnName, QStringList& ipList, QStringList& maskList);
+    int getInterfaceIPv4Address(const QString &vChnName, QStringList& ipList);
+    int getSpecifyIpV4Address(const QString &vChnName, QStringList& ipList);
+    int getSpecifyIPv6Address(const QString &vChnName, QStringList& ipList);
+    int getInterfaceIpv4(const QString &vChnName, QStringList& ipList);
+    int getEthChnLanIpv6(const QString &vChnName, QStringList& ipList);
+    int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
+    int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
+    QString compressIpv6(const QString &ipV6Str);
 
 private slots:
     void onCanNumChange(int num);
@@ -191,21 +201,16 @@ private slots:
 
     void on_checkBox_isEnableFlexRayChannel2_clicked(bool checked);
 
-    void on_gateWayMode_toggled(bool checked);
-
-    void on_routerMode_toggled(bool checked);
-
-    void on_switchMode_toggled(bool checked);
 
 
 signals:
     void deviceNumChanged(const QString  names);
 private:
     ComboBoxEventFilter *filter = nullptr;
-    // 0：网关模式  1：路由模式  2：交换机模式
+    // 0：网关模式  1：交换机模式  2：路由模式
     int m_WorkMode = 0;
     QString m_rChnName;
-    QStringList tipInfo = {"GateWay", "Router", "Switch"};
+    QStringList tipInfo = {"GateWay", "Switch", "Router"};
 };
 
 

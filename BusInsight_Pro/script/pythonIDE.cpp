@@ -8,6 +8,7 @@
 #include "PythonQtScriptingConsole.h"
 #include "databasemanager.h"
 #include "appconfig.h"
+#include "lasaLog.h"
 
 #include <QMessageBox>
 #include <QFileDialog>
@@ -196,10 +197,9 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
 QString pythonIDE::LoadFile(const QString &fileName)
 {
     QFile file(fileName);
-    qInfo()<<fileName;
     if (!file.open(QFile::ReadOnly | QFile::Text)) {
         QMessageBox::warning(this, tr("pythonIDE"), tr("Cannot read file %1:\n%2.")
-                                                        .arg(fileName,file.errorString()));
+                             .arg(fileName,file.errorString()));
 
         return QByteArray();
     }
@@ -225,8 +225,8 @@ bool pythonIDE::loadPythonFile(const QString &filePath, QsciAPIs *apis)
     while (!file.atEnd()) {
         QByteArray line = file.readLine().simplified();
         if (line.startsWith("def")) {
-           QString funcName = line.mid(line.indexOf("def") + 4, line.lastIndexOf(')') - 3);
-           apis->add(funcName);
+            QString funcName = line.mid(line.indexOf("def") + 4, line.lastIndexOf(')') - 3);
+            apis->add(funcName);
         }
     }
     file.close();
@@ -251,9 +251,10 @@ void pythonIDE::setText(QString filePath)
     QString fileName = filePathList.at(filePathList.size() - 1);
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
     for (int i = 0; i < ui->twCodeWindow->count(); i++) {
-       QString tabText = ui->twCodeWindow->tabText(i);
+        QString tabText = ui->twCodeWindow->tabText(i);
         if (tabText.at(tabText.size() - 1) == '*') {
             tabText.chop(1);
+            ui->twCodeWindow->setTabText(i,tabText);
         }
         if (tabText == fileName) {   //如果文件已经打开
             ui->twCodeWindow->setCurrentIndex(i);
@@ -275,7 +276,10 @@ void pythonIDE::setText(QString filePath)
     if (!text.startsWith("#coding")) {
         codeEdit->append("#coding = utf-8\n");
     }
+    codeEdit->setReadOnly(false);
     codeEdit->append(text);
+    ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(),fileName);
+
     if (fileName.endsWith(".py")) {
         codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, true);
     } else {
@@ -283,11 +287,12 @@ void pythonIDE::setText(QString filePath)
         if (isReadOnly)
             codeEdit->SendScintilla(QsciScintilla::SCI_SETREADONLY, false);
     }
+    codeEdit->setReadOnly(false);
 }
 
 void pythonIDE::closeOneTabWidget(int index)
 {
-    int ret=saveFile(ui->twCodeWindow->currentIndex());
+    int ret=saveFile(index);
     if(ret==2)//点击取消或者保存失败
         return;
     if (ui->twCodeWindow->tabBar()->count() == 1) {
@@ -351,7 +356,7 @@ void pythonIDE::loadCompleteFile(QString filePath)
     pythonCodeTextEdit *codeEdit = reinterpret_cast<pythonCodeTextEdit *>(ui->twCodeWindow->currentWidget());
     codeEdit->setKeyWords(m_keyWordsColor, m_keyWords);
     //    QStringListModel *model = (QStringListModel*)(m_completer->model());
-//    model->setStringList(m_keyWords);
+    //    model->setStringList(m_keyWords);
     qInfo()<<m_keyWords;
 }
 
@@ -468,7 +473,7 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
     if (chn.type == Channel::CanChannel)
     {
         Vector::DBC::Network *canNet = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chn.name);
-//        Vector::DBC::Network *canNet = DataBaseManager::Instance()->getDbcNetwork(bus);
+        //        Vector::DBC::Network *canNet = DataBaseManager::Instance()->getDbcNetwork(bus);
         QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
         for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
         {
@@ -486,62 +491,74 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
             }
         }
     }
-//    else if (IS_BUS_FLEXRAY(bus))
-//    {  //wj 下面的程序有问题**************************
-//        ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
-//        QHash<QString, ASAM::FIBEX::FBChannel*> channels = frNet->m_channels;
-//        for (auto channel : channels)
-//        {
-//            QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
-//            for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
-//            {
-//                QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
-//                for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++)
-//                {
-//                    ASAM::FIBEX::FBFrame* msg = msgIter.value();
-//                    if (msg == nullptr)
-//                        continue;
-//                    QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
-//                    if (sig.size() == 0)
-//                    {
-//                        m_database[nodeIter.value()->name()][msg->name()].append("");
-//                        continue;
-//                    }
-//                    for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)
-//                    {
-//                        m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
-//                    }
-//                }
-//            }
-//        }
-//    }
+    //    else if (IS_BUS_FLEXRAY(bus))
+    //    {  //wj 下面的程序有问题**************************
+    //        ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
+    //        QHash<QString, ASAM::FIBEX::FBChannel*> channels = frNet->m_channels;
+    //        for (auto channel : channels)
+    //        {
+    //            QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
+    //            for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
+    //            {
+    //                QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
+    //                for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++)
+    //                {
+    //                    ASAM::FIBEX::FBFrame* msg = msgIter.value();
+    //                    if (msg == nullptr)
+    //                        continue;
+    //                    QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
+    //                    if (sig.size() == 0)
+    //                    {
+    //                        m_database[nodeIter.value()->name()][msg->name()].append("");
+    //                        continue;
+    //                    }
+    //                    for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)
+    //                    {
+    //                        m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
+    //                    }
+    //                }
+    //            }
+    //        }
+    //    }
     for (int i = 0; i < ui->twCodeWindow->count(); i++)
         updateTabDatabase(i);
 }
 
 
-void pythonIDE::testRunSapy(int tabIndex)
+void pythonIDE::testRunSapy()
 {
-    if (ui->twCodeWindow->tabText(tabIndex).endsWith("*")) {
-        saveFile(tabIndex);
-    }
-    ui->twCodeWindow->setCurrentIndex(tabIndex);
-    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
-    QString filePath = codeEdit->getFilePath();
-    if (filePath.isEmpty())
-        return;
-    codeEdit->markerDeleteAll();
     m_testConsole->clear();
+    for(int index{0};index!=ui->twCodeWindow->count();++index)
+    {
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
+        if (ui->twCodeWindow->tabText(index).endsWith("*"))
+        {
+            saveFile(index);
+            auto filePath{codeEdit->getFilePath()};
+            QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+            if (pyPath.isEmpty())
+            {
+                sawarn<<tr("Converting %1 to .py file failed.").arg(filePath);
+                continue;
+            }
+        }
+        codeEdit->markerDeleteAll();
+        codeEdit->setReadOnly(true);
+    }
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    appsk::utils::convertSapyDependentFilesToLogPath(filePath);
-    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
-    if (pyPath.isEmpty())
-        return;
+    auto filePathList{bsCore.getModuleInfoHash()[ui->chanelList->currentText()].m_scriptPathList};
+    bsCore.addNodeFiles(filePathList,ui->chanelList->currentText());
+}
 
-    bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
-    codeEdit->setReadOnly(true);
-    runState=true;
-
+void pythonIDE::testStopSapy()
+{
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.deleTest(ui->chanelList->currentText());
+    for(int index{0};index!=ui->twCodeWindow->count();++index)
+    {
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
+        codeEdit->setReadOnly(false);
+    }
 }
 
 void pythonIDE::updateTabDatabase(int index)
@@ -575,103 +592,122 @@ void pythonIDE::updateApisDatabase(QsciAPIs *apis)
     apis->prepare();
 }
 
+void pythonIDE::closeAllFiles()
+{
+    for(int index{ui->twCodeWindow->count()-1};index>=0;--index)
+    {
+        closeOneTabWidget(index);
+    }
+}
+
+void pythonIDE::openFiles(const QStringList &filePathList)
+{
+    for(auto const filePath:filePathList)
+    {
+        openFile(filePath);
+    }
+}
+
+void pythonIDE::openFile(const QString &filePath)
+{
+    if (filePath.isEmpty())
+        return;
+    setText(filePath);
+}
+
 int pythonIDE::saveFile(int tabIndex)
 {
-    qInfo() << "save file";
-    QString tabName = ui->twCodeWindow->tabText(ui->twCodeWindow->currentIndex());
-    if (!tabName.endsWith('*')) //文件没改变
-        return 0;
+    QString tabName = ui->twCodeWindow->tabText(tabIndex);
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath = codeEdit->getFilePath();
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << filePath;
-    QString title = "Save File";
-    QString content = "Will you save the current file?";
-    ButtonNames btnNames;
-    if(isChinese)
-    {
-        title = "文件保存";
-        content = "是否保存当前文件？";
-        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);//将不保存设置值为2，直接关闭值为1
-    }
-    else
-        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::NoSave)<<qMakePair(QString("cancel"),ButtonValue::Cacel);
+    //    QString title = "Save File";
+    //    QString content = "Will you save the current file?";
+    //    ButtonNames btnNames;
+    //    if(isChinese)
+    //    {
+    //        title = "文件保存";
+    //        content = "是否保存当前文件？";
+    //        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);//将不保存设置值为2，直接关闭值为1
+    //    }
+    //    else
+    //        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::NoSave)<<qMakePair(QString("cancel"),ButtonValue::Cacel);
 
-    int ret = AppMessageBox::question(this,title,content,btnNames);
-    if(ret == ButtonValue::Cacel)
-        return 2;
-    if(ret==ButtonValue::NoSave)
-        return 1;
+    //    int ret = AppMessageBox::question(this,title,content,btnNames);
+    //    if(ret == ButtonValue::Cacel)
+    //        return 2;
+    //    if(ret==ButtonValue::NoSave)
+    //        return 1;
 
     if(filePath == "")
     {
-        if(!saveFileAs())
-            return 2;
+        if(codeEdit->text()!="#coding = utf-8\n")
+        {
+            if(!saveFileAs(tabIndex))
+            {
+                return 2;
+            }
+            else
+            {
+                auto filePath{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex))->getFilePath()};
+                QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+                BsCore &bsCore = AppSingleton<BsCore>::instance();
+                bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
+            }
+        }
+        else
+        {
+            return 0;
+        }
     }
     else
     {
+        QFile file(filePath);
+        if (!file.open(QFile::WriteOnly))
+        {
+            QString msg=isChinese?"保存文件失败，请检查文件是否为只读属性！":"Save file fail! Please check whetherif the file is read only!";
+            AppMessageBox::critical(this,"Error",msg);
+            return 2;
+        }
+        QString text = codeEdit->text();
+        file.write(text.toUtf8());
+        file.close();
+        /// @date: 2024.10.17 change by mahg
+        /// @brief:使用保存时的文件名来给tab重新命名
+        QStringList list = filePath.split("/");
+        ui->twCodeWindow->setTabText(tabIndex, list.at(list.size() - 1));
+    }
+    return 0;
+}
 
+bool pythonIDE::saveFileAs(int tabIndex)
+{
+    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
+    QString filePath =  QFileDialog::getSaveFileName(this, tr("Save %1 file as").arg(ui->twCodeWindow->tabText(tabIndex)), QDir::currentPath(), tr("File(*.sapy)"));
+    codeEdit->setFilePath(filePath);
     QFile file(filePath);
-    qInfo() << __LINE__ << filePath;
     if (!file.open(QFile::WriteOnly)) {
-        QString msg=isChinese?"保存文件失败，请检查文件是否为只读属性！":"Save file fail! Please check whetherif the file is read only!";
-        AppMessageBox::critical(this,"Error",msg);
-        return 2;
+        qInfo()<<"文件打开失败.......";
+        return false;
     }
     QString text = codeEdit->text();
     file.write(text.toUtf8());
     file.close();
 
-    /// @date: 2024.10.17 change by mahg
-    /// @brief:使用保存时的文件名来给tab重新命名
+    //使用保存的文件名来给tab重新命名
     QStringList list = filePath.split("/");
     ui->twCodeWindow->setTabText(tabIndex, list.at(list.size() - 1));
-    }
-
-    /// @date: 2025.02.21 change by mahg
-    /// @brief:此段代码不知道目的
-    // if (filePath.isEmpty()) {
-    //     ui->twCodeWindow->setCurrentIndex(tabIndex);
-    //     filePath =  QFileDialog::getSaveFileName(this, "Save file", QDir::currentPath(), tr("File(*.sapy)"));
-    //     codeEdit->setFilePath(filePath);
-    //     }
-
-    return 0;
+    return true;
 }
 
-bool pythonIDE::saveFileAs()
-{
-    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-//    QString filePath = codeEdit->getFilePath();
-//    QString tabName = ui->twCodeWindow->tabText(ui->twCodeWindow->currentIndex());
-    ui->twCodeWindow->setCurrentIndex(ui->twCodeWindow->currentIndex());
-    QString filePath =  QFileDialog::getSaveFileName(this, "Save file as", QDir::currentPath(), tr("File(*.sapy)"));
-    codeEdit->setFilePath(filePath);
-//    if (tabName.endsWith('*')) {
-        QFile file(filePath);
-        if (!file.open(QFile::WriteOnly)) {
-            qInfo()<<"文件打开失败.......";
-            return false;
-        }
-        QString text = codeEdit->text();
-        file.write(text.toUtf8());
-        file.close();
-
-        //使用保存的文件名来给tab重新命名
-        QStringList list = filePath.split("/");
-        ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), list.at(list.size() - 1));
-        return true;
+//void pythonIDE::on_actionTest_Run_All_Files_triggered()
+//{
+//    m_testConsole->clearError();
+//    for(int index = 0; index < ui->twCodeWindow->count(); index++) {
+//        if (m_testConsole->hadError())
+//            break;
+//        testRunSapy(index);
 //    }
-}
-
-void pythonIDE::on_actionTest_Run_All_Files_triggered()
-{
-    m_testConsole->clearError();
-    for(int index = 0; index < ui->twCodeWindow->count(); index++) {
-        if (m_testConsole->hadError())
-            break;
-        testRunSapy(index);
-    }
-}
+//}
 
 void pythonIDE::notifyErrorLine(const QString& error)
 {
@@ -682,7 +718,7 @@ void pythonIDE::notifyErrorLine(const QString& error)
     int end = start;
     while(err[end] != '\n')
         end++;
-//    qInfo()<<error<<start<<end<<err.mid(start, end - start);
+    //    qInfo()<<error<<start<<end<<err.mid(start, end - start);
     bool ok = false;
     m_line = err.mid(start, end - start).simplified().toUInt(&ok);
     if (!ok)
@@ -734,9 +770,9 @@ bool pythonIDE::eventFilter(QObject *watched, QEvent *event)
     {
         if(runState)
         {
-          keyPressEvent(static_cast<QKeyEvent *>(event));
-          event->accept();
-          return true;
+            keyPressEvent(static_cast<QKeyEvent *>(event));
+            event->accept();
+            return true;
         }
     }
     return watched->event(event);
@@ -744,8 +780,31 @@ bool pythonIDE::eventFilter(QObject *watched, QEvent *event)
 
 void pythonIDE::on_newFile_clicked()
 {
-    ui->twCodeWindow->addTab(creatOneCodeEdit(), "new" + QString::number(newFileCount) + ".sapy");
+    QString filePath =  QFileDialog::getSaveFileName(this, tr("New File"), QDir::currentPath(), tr("File(*.sapy)"));
+    auto codeEditor{creatOneCodeEdit()};
+    codeEditor->setFilePath(filePath);
+    QFile file(filePath);
+    if (!file.open(QFile::WriteOnly)) {
+        qInfo()<<"文件打开失败.......";
+        return ;
+    }
+    QString text = codeEditor->text();
+    file.write(text.toUtf8());
+    file.close();
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    QFileInfo info{pyPath};
+    ui->twCodeWindow->addTab(codeEditor, info.fileName());
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
     newFileCount++;
+    for (int i = ui->twCodeWindow->count()-1; i>=0; i--)
+    {
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(i));
+        if(codeEdit->getFilePath().isEmpty())
+        {
+            closeOneTabWidget(i);
+        }
+    }
 }
 
 void pythonIDE::on_openFile_clicked()
@@ -753,36 +812,77 @@ void pythonIDE::on_openFile_clicked()
     AppConfig &appconfig = AppSingleton<AppConfig>::instance();
     QString filePath = QFileDialog::getOpenFileName(this, "Open file", appconfig.m_pythonFilePath, tr("File(*.sapy)"));
     if (filePath.isEmpty())
+    {
         return;
-    appconfig.m_pythonFilePath = filePath;
-    //   qInfo()<<filePath;
-    setText(filePath);
-    QFileInfo fileInfo(filePath);
+    }
+    else
+    {
+        appconfig.m_pythonFilePath = filePath;
+    }
+    openFile(filePath);
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     if (pyPath.isEmpty())
         return;
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
 }
 
 void pythonIDE::on_saveFile_clicked()
 {
-  saveFile(ui->twCodeWindow->currentIndex());
+    saveFile(ui->twCodeWindow->currentIndex());
 }
 
 void pythonIDE::on_saveAs_clicked()
 {
-    saveFileAs();
+    saveFileAs(ui->twCodeWindow->currentIndex());
 }
 
 void pythonIDE::on_testRun_clicked()
 {
-  testRunSapy(ui->twCodeWindow->currentIndex());
+    runState=!runState;
+    if(runState)
+    {
+        ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
+        ui->testRun->setToolTip(tr("Stop"));
+        testRunSapy();
+    }
+    else
+    {
+        ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
+        ui->testRun->setToolTip(tr("Run"));
+        testStopSapy();
+    }
 }
 
-void pythonIDE::on_testStop_clicked()
+void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
 {
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    bsCore.deleTest(ui->chanelList->currentText());
-    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget());
-    codeEdit->setReadOnly(false);
-    runState=false;
+    auto moduleInfo{bsCore.getModuleInfoHash().value(arg1)};
+    if(moduleInfo.m_isInstalled)
+    {
+        runState=true;
+        ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
+        ui->testRun->setToolTip(tr("Stop"));
+    }
+    else
+    {
+        runState=false;
+        ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
+        ui->testRun->setToolTip(tr("Run"));
+    }
+    closeAllFiles();
+    for(auto const &filePath:moduleInfo.m_scriptPathList)
+    {
+        openFile(filePath);
+    }
+}
+
+void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
+{
+    sabug;
+    QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
+    QString filePath = codeEdit->getFilePath();
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    bsCore.removeNodeFile(pyPath,ui->chanelList->currentText());
 }

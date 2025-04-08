@@ -881,7 +881,7 @@ int wbGetEthDeviceWorkMode(const wb_int8_t *devName, char* mode)
     if (!CommInstance->checkDeviceConnect(ports))
         return NO_DEVICE_FOUND;
 
-    wbByteArray arr{0xaf, 0x80, 0xc9};
+    wbByteArray arr{0xaf, 0x80, 0xc4};
     wbByteArray response;
     int ret = Usermanager->sendDevSettingCommandWaitAnswer(ports, arr, response, MAX_RESPONSE_TIME);
     if(!ret){

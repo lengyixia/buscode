@@ -665,7 +665,7 @@ INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 INCLUDEPATH += $$PWD/../DyDoip
 INCLUDEPATH += $$PWD/../libArxml
 INCLUDEPATH += $$PWD/../libArxml/libxml
-INCLUDEPATH += $$PWD/../SomeipForDy/public
+INCLUDEPATH += $$PWD/../DySomeIp/public
 
 include($$PWD/../common.pri)
 
@@ -677,13 +677,9 @@ LIBS += -L$$lib_out_dir \
         -llibqScintilla \
         -lqtcsv         \
         -lwizbus_lib    \
-        -lDyDoip        \
-        -llibiconv-2    \
-        -llibxml2-2     \
-        -lzlib1         \
+        -lDyDoip        \       
         -llibArxml      \
         -lSomeipForDy   \
-
 
 PLAT= x86
 PYTHON_PATH = $$(PYTHON_PATH)
