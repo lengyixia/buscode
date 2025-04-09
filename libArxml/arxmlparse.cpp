@@ -841,6 +841,7 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
                     xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
                     if (xpathObj3 == nullptr|| xpathObj3->nodesetval->nodeNr==0)
                     {
+                        delete dataCon;
                         continue;
                     }
                     nodes3 = xpathObj3->nodesetval;
@@ -858,6 +859,7 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
                     xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:LOWER-LIMIT", this->xpathCtx);
                     if (xpathObj3 == nullptr || xpathObj3->nodesetval->nodeNr==0)
                     {
+                        delete dataCon;
                         continue;
                     }
                     nodes3 = xpathObj3->nodesetval;
@@ -875,6 +877,7 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
                     xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:UPPER-LIMIT", this->xpathCtx);
                     if (xpathObj3 == nullptr || xpathObj3->nodesetval->nodeNr == 0)
                     {
+                        delete dataCon;
                         continue;
                     }
                     nodes3 = xpathObj3->nodesetval;
@@ -895,6 +898,7 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
         }
     }
     xmlXPathFreeObject(xpathObj);
+    return 0;
 }
 
 int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>>compuMethodMap)
@@ -993,6 +997,7 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
         }
     }
     xmlXPathFreeObject(xpathObj);
+    return 0;
 }
 
 int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint)

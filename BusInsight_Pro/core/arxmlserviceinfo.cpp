@@ -24,7 +24,7 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     {
         noticeFunction(2);
     }
-    ArxmlFile *arxml = new ArxmlFile(name.toUtf8().data());
+    PArxmlFile arxml(new ArxmlFile(name.toUtf8().data()));
     if(isSync)
     {
         if(!arxml->init())
@@ -37,7 +37,6 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
         }
         else
         {
-            delete arxml;
             noticeFunction(0);
         }
     }
@@ -58,7 +57,6 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
             }
             else
             {
-                delete arxml;
                 noticeFunction(0);
             }
             watch->deleteLater();
@@ -96,7 +94,7 @@ bool ArxmlServiceInfo::isFieldHasNotifier(uint8_t state)
 
 QString ArxmlServiceInfo::getVlanIdStrByInstanceNm(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstace;
         int ret = m_ArxmlMp[fl]->getRequiredInstanceByRequiredInstance(name.toLatin1().data(), requiredServiceInstace);
@@ -113,7 +111,7 @@ QList<std::shared_ptr<ProvidedServiceInstaceInfo>> ArxmlServiceInfo::getPsvcByIN
     QList<std::shared_ptr<ProvidedServiceInstaceInfo>> psvList;
     auto interface = getInterfaceInformationByIName(name);
     std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> psvcVec = *interface->providedServiceInstaceInfo;
-    for(auto psv : psvcVec)
+    for(auto& psv : psvcVec)
     {
         psvList.append(psv);
     }
@@ -126,7 +124,7 @@ QList<QString> ArxmlServiceInfo::getPsvcStrByIName(const QString &name)
     QList<QString> psvNmList;
     auto interface = getInterfaceInformationByIName(name);
     std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> psvcVec = *(interface->providedServiceInstaceInfo);
-    for(auto psv : psvcVec)
+    for(auto& psv : psvcVec)
     {
         psvNmList.append(psv->shortName.data());
     }
@@ -138,7 +136,7 @@ QList<std::shared_ptr<RequiredServiceInstaceInfo> > ArxmlServiceInfo::getRsvcByI
     QList<std::shared_ptr<RequiredServiceInstaceInfo>> rsvList;
     auto interface = getInterfaceInformationByIName(name);
     std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> rsvcVec = *(interface->requiredServiceInstaceInfo);
-    for(auto rsv : rsvcVec)
+    for(auto& rsv : rsvcVec)
     {
         rsvList.append(rsv);
     }
@@ -150,7 +148,7 @@ QList<QString> ArxmlServiceInfo::getRsvcStrByIName(const QString &name)
     QList<QString> rsvNmList;
     auto interface = getInterfaceInformationByIName(name);
     std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> rsvcVec = *(interface->requiredServiceInstaceInfo);
-    for(auto rsv : rsvcVec)
+    for(auto& rsv : rsvcVec)
     {
         rsvNmList.append(rsv->shortName.data());
     }
@@ -160,13 +158,13 @@ QList<QString> ArxmlServiceInfo::getRsvcStrByIName(const QString &name)
 QList<std::shared_ptr<FieldInfo>> ArxmlServiceInfo::getFieldInfoByIName(const QString &name)
 {
     QList<std::shared_ptr<FieldInfo>> fieldList;
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
         int ret = m_ArxmlMp[fl]->getServiceInterfaceFiled(name.toLatin1().data(), interfaceFiled);
         if(ret == 0)
         {
-            for(auto field : interfaceFiled)
+            for(auto& field : interfaceFiled)
             {
                 if(!fieldList.contains(field))
                 {
@@ -181,13 +179,13 @@ QList<std::shared_ptr<FieldInfo>> ArxmlServiceInfo::getFieldInfoByIName(const QS
 QList<QString> ArxmlServiceInfo::getFieldInfoStrByIName(const QString &name)
 {
     QList<QString> fieldList;
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
         int ret = m_ArxmlMp[fl]->getServiceInterfaceFiled(name.toLatin1().data(), interfaceFiled);
         if(ret == 0)
         {
-            for(auto field : interfaceFiled)
+            for(auto& field : interfaceFiled)
             {
                 if(!fieldList.contains(field->shortName.data()))
                 {
@@ -202,12 +200,12 @@ QList<QString> ArxmlServiceInfo::getFieldInfoStrByIName(const QString &name)
 QList<std::shared_ptr<MethodInfo> > ArxmlServiceInfo::getMethodInfoByIName(const QString &name)
 {
     QList<std::shared_ptr<MethodInfo>> methodList;
-    for(auto fm : m_FileList)
+    for(auto& fm : m_FileList)
     {
         std::vector<std::shared_ptr<MethodInfo>> interfaceMethod;
         int ret = m_ArxmlMp[fm]->getServiceInterfaceMethod(name.toLatin1().data(), interfaceMethod);
         if(ret != 0) continue;
-        for(auto itfm : interfaceMethod)
+        for(auto& itfm : interfaceMethod)
         {
             methodList.append(itfm);
         }
@@ -218,12 +216,12 @@ QList<std::shared_ptr<MethodInfo> > ArxmlServiceInfo::getMethodInfoByIName(const
 QList<QString> ArxmlServiceInfo::getMethodInfoStrByIName(const QString &name)
 {
     QList<QString> methodList;
-    for(auto fm : m_FileList)
+    for(auto& fm : m_FileList)
     {
         std::vector<std::shared_ptr<MethodInfo>> interfaceMethod;
         int ret = m_ArxmlMp[fm]->getServiceInterfaceMethod(name.toLatin1().data(), interfaceMethod);
         if(ret != 0) continue;
-        for(auto itfm : interfaceMethod)
+        for(auto& itfm : interfaceMethod)
         {
             methodList.append(itfm.get()->shortName.data());
         }
@@ -234,7 +232,7 @@ QList<QString> ArxmlServiceInfo::getMethodInfoStrByIName(const QString &name)
 QList<std::shared_ptr<InterfaceInformation> > ArxmlServiceInfo::getInterfaceInformations()
 {
     QList<std::shared_ptr<InterfaceInformation>> inifList;
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::vector<std::string> serviceInterfaceNames;
         int ret = m_ArxmlMp[fl]->getAllServiceInterfaceNames(serviceInterfaceNames);
@@ -252,7 +250,7 @@ QList<std::shared_ptr<InterfaceInformation> > ArxmlServiceInfo::getInterfaceInfo
 QList<QString> ArxmlServiceInfo::getInterfaceInformationsStr()
 {
     QList<QString> inifList;
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::vector<std::string> serviceInterfaceNames;
         int ret = m_ArxmlMp[fl]->getAllServiceInterfaceNames(serviceInterfaceNames);
@@ -300,7 +298,7 @@ QList<QString> ArxmlServiceInfo::getInterfaceInformationStrsByFName(const QStrin
 
 std::shared_ptr<InterfaceInformation> ArxmlServiceInfo::getInterfaceInformationByIName(const QString &name)
 {
-    for(auto fm : m_FileList)
+    for(auto& fm : m_FileList)
     {
         std::shared_ptr<InterfaceInformation> inifPtr;
         int ret = m_ArxmlMp[fm]->getServiceInterfaceInformation(name.toLatin1().data(), inifPtr);
@@ -312,7 +310,7 @@ std::shared_ptr<InterfaceInformation> ArxmlServiceInfo::getInterfaceInformationB
 QString ArxmlServiceInfo::getInterfaceStrByInsName(const QString &name)
 {
     QString inifName;
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         try
         {
@@ -330,7 +328,7 @@ QString ArxmlServiceInfo::getInterfaceStrByInsName(const QString &name)
 
 std::shared_ptr<InterfaceInformation> ArxmlServiceInfo::getInterfaceByInsName(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::shared_ptr<InterfaceInformation> interfaceInfo;
         int ret = m_ArxmlMp[fl]->getServiceInterfacebyServiceIntanceName(name.toLatin1().data(), interfaceInfo);
@@ -341,7 +339,7 @@ std::shared_ptr<InterfaceInformation> ArxmlServiceInfo::getInterfaceByInsName(co
 
 std::shared_ptr<FieldInfo> ArxmlServiceInfo::getFieldInfoByName(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::shared_ptr<FieldInfo> fieldInfo;
         int ret = m_ArxmlMp[fl]->getFieldInfoByName(name.toLatin1().data(), fieldInfo);
@@ -352,7 +350,7 @@ std::shared_ptr<FieldInfo> ArxmlServiceInfo::getFieldInfoByName(const QString &n
 
 std::shared_ptr<MethodInfo> ArxmlServiceInfo::getMethodInfoByName(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::shared_ptr<MethodInfo> methodInfo;
         int ret = m_ArxmlMp[fl]->getMethodInfoByName(name.toLatin1().data(), methodInfo);
@@ -363,7 +361,7 @@ std::shared_ptr<MethodInfo> ArxmlServiceInfo::getMethodInfoByName(const QString 
 
 std::shared_ptr<Cpp> ArxmlServiceInfo::getCppTypeByFieldName(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::shared_ptr<Cpp> cpp = make_shared<Cpp>();
         int ret = m_ArxmlMp[fl]->getCppStruct(name.toLatin1().data(), cpp);
@@ -375,12 +373,12 @@ std::shared_ptr<Cpp> ArxmlServiceInfo::getCppTypeByFieldName(const QString &name
 QList<std::shared_ptr<EventGroup>> ArxmlServiceInfo::getEventGroupByIName(const QString &name)
 {
     QList<std::shared_ptr<EventGroup>> eventGroups;
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::vector< std::shared_ptr<EventGroup>> eventGroup;
         int ret = m_ArxmlMp[fl]->getServiceInterfaceEventGroup(name.toLatin1().data(), eventGroup);
         if(ret != 0) continue;
-        for(auto eg : eventGroup)
+        for(auto& eg : eventGroup)
         {
             eventGroups.append(eg);
         }
@@ -391,7 +389,7 @@ QList<std::shared_ptr<EventGroup>> ArxmlServiceInfo::getEventGroupByIName(const 
 QList<QString> ArxmlServiceInfo::getEventGroupStrByIName(const QString &name)
 {
     QList<QString> eventGroups;
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::vector< std::shared_ptr<EventGroup>> eventGroup;
         int ret = m_ArxmlMp[fl]->getServiceInterfaceEventGroup(name.toLatin1().data(), eventGroup);
@@ -406,7 +404,7 @@ QList<QString> ArxmlServiceInfo::getEventGroupStrByIName(const QString &name)
 
 InstanceType ArxmlServiceInfo::getInstanceType(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         bool isRequired = false;
         int ret = m_ArxmlMp[fl]->getServiceInstanceType(name.toLatin1().data(), isRequired);
@@ -418,7 +416,7 @@ InstanceType ArxmlServiceInfo::getInstanceType(const QString &name)
 
 std::shared_ptr<RequiredServiceInstaceInfo> ArxmlServiceInfo::getRequiredInstanceByRIName(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstace;
         int ret = m_ArxmlMp[fl]->getRequiredInstanceByRequiredInstance(name.toUtf8().constData(), requiredServiceInstace);
@@ -429,7 +427,7 @@ std::shared_ptr<RequiredServiceInstaceInfo> ArxmlServiceInfo::getRequiredInstanc
 
 std::shared_ptr<ProvidedServiceInstaceInfo> ArxmlServiceInfo::getProvidedInstanceByPIName(const QString &name)
 {
-    for(auto fl : m_FileList)
+    for(auto& fl : m_FileList)
     {
         std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstance;
         int ret = m_ArxmlMp[fl]->getProvidedInstanceByProvidedInstance(name.toUtf8().constData(), providedServiceInstance);
@@ -440,6 +438,6 @@ std::shared_ptr<ProvidedServiceInstaceInfo> ArxmlServiceInfo::getProvidedInstanc
 
 bool ArxmlServiceInfo::dySomeIpInit(ArxmlFile *arxml)
 {
-
+    return true;
 }
 

@@ -232,26 +232,26 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QString &instanceNam
     auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(inif);
     auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(inif);
     auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(inif);
-    qDebug() << "addInstanceItem";
-    for(auto field : fields)
+    for(auto& field : fields)
     {
         QStandardItem *fieldItem = new QStandardItem(field);
         fieldItem->setData("field", Qt::UserRole + 2);
         item->appendRow(fieldItem);
     }
-    for(auto method : methods)
+    for(auto& method : methods)
     {
         QStandardItem *methodItem = new QStandardItem(method);
         methodItem->setData("method", Qt::UserRole + 2);
         item->appendRow(methodItem);
     }
-    for(auto eventGrp : eventGrps)
+    for(auto& eventGrp : eventGrps)
     {
         QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
         eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
         item->appendRow(eventGrpItem);
     }
     ui->serviceView->expand(item->index());
+    configInstance(item, nullptr);
 }
 
 void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
@@ -268,8 +268,6 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
 
 void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
 {
-    OfferServiceInfo offer;
-
     QString insName = item->text();
     auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(insName);
     auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(insName);
@@ -278,9 +276,8 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
     vector<ServiceField> fields;
     fields.resize(fdSz);
     int index = 0;
-    for(auto fd : *fldx)
+    for(auto& fd : *fldx)
     {
-        fields[index].fieldName = fd->shortName.data();
         auto status = fd->hasGetSetNotifier;
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasGetting(status))
         {
@@ -294,16 +291,15 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         {
             fields[index].fieldFunction.notify=fd->notifier->eventId;
         }
+        fields[index].fieldName=fd->shortName.c_str();
         index++;
     }
-    ServiceId serviceId;
-    if(type == PROVIDED_INSTANCE)
+    if(type == REQUIRED_INSTANCE)
     {
-        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(insName);
+        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(insName);
         OfferServiceInfo offer;
         offer.serviceId=interfaceInfomation->serviceInterfaceId;
-        serviceId = offer.serviceId;
-        offer.instanceId=providedInstance->serviceInstanceId;
+        offer.instanceId=providedInstance->requiredServiceInstanceId;
         offer.majorVersion=interfaceInfomation->interfaceMajorversion;
         offer.minorVersion=interfaceInfomation->interfaceMinorVersion;
         offer.ttl=providedInstance->sd->endpoint->ttl;
@@ -313,64 +309,62 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
         int index=0;
-        for(auto egrp : *eventGrp)
+
+        for(auto& egrp : *eventGrp)
         {
-            eventGroups[index++].eventGroupId=egrp->eventGroupId;
+            eventGroups[index].eventGroupId=egrp->eventGroupId;
             vector<uint16_t> events;
             auto notifiers=egrp->notifier;
-            for(auto event : *notifiers)
+            for(auto& event : *notifiers)
             {
                 events.push_back(event->eventId);
             }
             eventGroups[index].notifierId=events.data();
-            eventGroups[index++].idNumber=events.size();
+            eventGroups[index].idNumber=events.size();
+            index++;
         }
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
-        QString optionUdpStr = ui->le_optionUdp1->text();
-        if(optionUdpStr.isEmpty())
-        {
-            addOfferService(&offer, DataTransmitProtocol(ui->cb_useropType->currentIndex()), providedInstance->sd->endpoint->address.data(), nullptr);
-        }
-        else
-        {
-            EndPoint first;
-            first.IpString=optionUdpStr.toLatin1().data();
-            first.family=IpV4;
-            addOfferService(&offer, DataTransmitProtocol(ui->cb_useropType->currentIndex()), providedInstance->sd->endpoint->address.data(), &first);
-        }
-        QString filedNm = curItem->text();
+
+        std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        qDebug()<<"str:"<<string;
+        auto lastp=string.lastIndexOf(".");
+        string.remove(lastp+1,string.size());
+        qDebug()<<"str:"<<string;
+        string.append("1");
+        qDebug()<<"str:"<<string;
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        addOfferService(&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
     }
-    else if(type == REQUIRED_INSTANCE)
+    else if(type == PROVIDED_INSTANCE)
     {
-        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(insName);
+        qDebug()<<"eeeeeeeee";
+        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(insName);
         RequiredServiceInfo rqsInfo;
         rqsInfo.serviceId = interfaceInfomation->serviceInterfaceId;
-        serviceId = rqsInfo.serviceId;
-        rqsInfo.instanceId = requiredInstance->requiredServiceInstanceId;
+        rqsInfo.instanceId = requiredInstance->serviceInstanceId;
         rqsInfo.majorVersion = interfaceInfomation->interfaceMajorversion;
         rqsInfo.minorVersion = interfaceInfomation->interfaceMinorVersion;
         rqsInfo.ttl = requiredInstance->sd->endpoint->ttl;
         rqsInfo.field=fields.data();
         rqsInfo.fieldNumber=fields.size();
-        QString optionUdpStr = ui->le_optionUdp1->text();
-        if(optionUdpStr.isEmpty())
-        {
-            addRequiredService(&rqsInfo, requiredInstance->sd->endpoint->address.data(), nullptr);
-        }
-        else
-        {
-            EndPoint first;
-            first.IpString=optionUdpStr.toLatin1().data();
-            first.family=IpV4;
-            addRequiredService(&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
-        }
+
+        std::shared_ptr<Endpoint> endpoint=requiredInstance->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        auto index=string.lastIndexOf(".");
+        string.remove(index+1,string.size());
+        string.append("1");
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        addRequiredService(&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
     }
-    for(auto fd : *fldx)
-    {
-        ElementValue value;
-        readServiceFieldValue(serviceId, fd->shortName.data(), &value);
-    }
+
 }
 
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()

@@ -3429,10 +3429,7 @@ void DeviceConfig::configureEthSettings()
             + (ui->le_PhyAddress_5->text()==""?"0":ui->le_PhyAddress_5->text()) + "."
             + (ui->le_PhyAddress_6->text()==""?"0":ui->le_PhyAddress_6->text()) + "."
             + (ui->le_PhyAddress_7->text()==""?"0":ui->le_PhyAddress_7->text());
-    int ret = wbSetEthChnLanMacAddr(rChnName.toLatin1().data(), phyAddrStr.toLatin1().data());
-
-
-
+    wbSetEthChnLanMacAddr(rChnName.toLatin1().data(), phyAddrStr.toLatin1().data());
 
 }
 
