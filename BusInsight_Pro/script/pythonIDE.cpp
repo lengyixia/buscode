@@ -1495,15 +1495,26 @@ void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
     }
     case 21://msg
     {
-        auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
-        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        auto &&messageName{item->text()};
+        auto &&msgIdStr{getMessageIdByName(messageName)};
+
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+        if(!network) return;
+        auto msg{network->findMsgByName(messageName)};
+        QString firstSignalName{"signal name"};
+        if(msg->m_signals.size()>0)
+        {
+            firstSignalName=msg->m_signals.begin().key();
+        }
+        auto code{QString{"def onReceive%1(message):\n\tprint(message.data())\n\tprint(message.getSignalRawValue('%3'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%2')\n"}.arg(messageName).arg(msgIdStr).arg(firstSignalName)};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
         codeEdit->insert(code);
         break;
     }
     case 22://signal
     {
-        auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
-        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
         codeEdit->insert(code);
         break;
     }

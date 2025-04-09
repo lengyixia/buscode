@@ -157,7 +157,12 @@ void ImageItem::copyControl(PanelWidgetBase *control)
 
 void ImageItem::imageshow(const int &value)
 {
-    QPixmap pixmap(PathMap[value]);
+    auto &&path{PathMap[value]};
+    if(path.isEmpty())
+    {
+        return;
+    }
+    QPixmap pixmap(path);
     ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
 

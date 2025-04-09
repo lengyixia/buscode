@@ -216,6 +216,8 @@ void SysVarEditor::initUi()
     }
     }
     ui->tableViewDiscreteMapping->setModel(m_mappingModel);
+    ui->tableViewDiscreteMapping->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableViewDiscreteMapping->horizontalHeader()->setStretchLastSection(true);
 }
 
 bool SysVarEditor::checkLimits(const QVariant &min, const QVariant &value, const QVariant &max) const
