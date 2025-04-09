@@ -65,10 +65,9 @@ signals:
 
 private:
     QMap<QString, ServiceInterface> m_SerivceInterfaceMp;
-    QMap<QString, ArxmlFile*> m_ArxmlMp;
+    QMap<QString, PArxmlFile> m_ArxmlMp;
     QList<QString> m_FileList;
-    QMap<QString, QPair<DataBaseLoadState, ArxmlFile*>> m_FileLdSt;
-
+    QMap<QString, QPair<DataBaseLoadState, PArxmlFile>> m_FileLdSt;
 
 };
 

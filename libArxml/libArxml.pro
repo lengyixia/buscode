@@ -39,13 +39,13 @@ include(../common.pri)
 
 INCLUDEPATH += $$PWD/libxml
 
-LIBS += -L$$(OTHERLIB_PATH) \
+LIBS += -L$$(XML2_LIB) \
         -llibxml2-2 \
 
 LIBS += -lws2_32 \
 
-LIBS += -L$$(OTHERLIB_PATH) \
-        -llibz
+LIBS += -L$$(GZLIB) \
+        -lzlib1
 
-LIBS += -L$$(OTHERLIB_PATH) \
+LIBS += -L$$(ICONVLIB) \
         -llibiconv-2
