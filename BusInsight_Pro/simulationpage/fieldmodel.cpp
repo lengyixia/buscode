@@ -50,9 +50,8 @@ bool FieldModel::setData(const QModelIndex &index, const QVariant &value, int ro
     if(item->getItemType() == VECTOR_ELE1 && index.column() == 1)
     {
         item->setData(index.column(), value);
-        resetItemChilds(index, value.toInt());
+        resetItemChilds(index, item->getCppStructure()->vectorSize);
         emit updateVectorData();
-        emit dataChanged (index, index);
         return true;
     }
     if (index.column () != 1 || item->childCount () != 0)
@@ -416,9 +415,6 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
     auto vectorItems = cppStructure->temArgument;
     FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, cppStructure, VECTOR, vectorItem);
     vectorItem->appendChild(itemEle1dx);
-    connect(itemEle1dx, &FieldItem::updateVectorItem, [=](){
-        emit updateVectorData();
-    });
     int itemSize = 0;
     int realVecSize = 0;
     for(int i = 0; i < vectorSize; i++)
@@ -483,10 +479,8 @@ int FieldModel::expandVector(FieldItem *vectorItem)
     auto vectorItems = cppStructure->temArgument;
     auto vectorSize = cppStructure->vectorSize;
     FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, cppStructure, VECTOR, vectorItem);
-    connect(itemEle1dx, &FieldItem::updateVectorItem, [=](){
-        emit updateVectorData();
-    });
     vectorItem->appendChild(itemEle1dx);
+    qDebug() << itemEle1dx->row();
     int itemSize = 0;
     for(int i = 0; i < vectorSize; i++)
     {

@@ -370,7 +370,7 @@ void FieldItem::setData(int column, const QVariant &value)
         }
         else
         {
-            m_CppPtr->vectorSize = value.toUInt();
+            m_CppPtr->vectorSize = value.toInt();
         }
         break;
     }
