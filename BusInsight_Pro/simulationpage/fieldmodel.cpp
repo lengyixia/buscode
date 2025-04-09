@@ -49,7 +49,8 @@ bool FieldModel::setData(const QModelIndex &index, const QVariant &value, int ro
         return false;
     if(item->getItemType() == VECTOR_ELE1 && index.column() == 1)
     {
-        item->setData (index.column (), value);
+        item->setData(index.column(), value);
+        resetItemChilds(index, value.toInt());
         emit updateVectorData();
         emit dataChanged (index, index);
         return true;
@@ -96,12 +97,10 @@ int FieldModel::rowCount(const QModelIndex &parent) const
     FieldItem *parentItem;
     if (parent.column() > 0)
         return 0;
-
     if (!parent.isValid())
         parentItem = p_RootItem;
     else
         parentItem = static_cast<FieldItem*>(parent.internalPointer());
-
     return parentItem->childCount();
 }
 
@@ -174,13 +173,13 @@ void FieldModel::resetItemChilds(const QModelIndex &index, int count)
                 break;
             }
             }
+
         }
     }
     else
     {
         item->removeChilds(count, childNum - count);
     }
-    emit updateVectorData();
 }
 
 void FieldModel::setViewColumnWidth()
@@ -345,10 +344,9 @@ void FieldModel::expandAllItemsExt(FieldRawDataType &rawData)
 
 int FieldModel::expandStructure(FieldItem *structItem)
 {
-    if(structItem->getCategory() != STRUCTURE) return 0;
     auto itemType = structItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType != STRUCTURE_ROOT)
+    if(itemType == STRUCTURE_IN_STRUCTURE)
     {
         cppStructure = structItem->getSubElement()->subCpp;
     }
@@ -403,11 +401,10 @@ int FieldModel::expandStructure(FieldItem *structItem)
 
 int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData)
 {
-    if(vectorItem->getCategory() != VECTOR) return 0;
     auto itemType = vectorItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
     auto vectorSize = getTypeSize(rawData);
-    if(itemType != VECTOR_ROOT)
+    if(itemType == VECTOR_IN_STRUCTURE)
     {
         cppStructure = vectorItem->getSubElement()->subCpp;
     }
@@ -417,15 +414,17 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
     }
     if(cppStructure == nullptr) return 0;
     auto vectorItems = cppStructure->temArgument;
-    cppStructure->vectorSize = vectorSize;
     FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, cppStructure, VECTOR, vectorItem);
     vectorItem->appendChild(itemEle1dx);
     connect(itemEle1dx, &FieldItem::updateVectorItem, [=](){
         emit updateVectorData();
     });
     int itemSize = 0;
+    int realVecSize = 0;
     for(int i = 0; i < vectorSize; i++)
     {
+        if(rawData.size() == 0) break;
+        realVecSize++;
         auto vecItem = vectorItems->at(0);
         auto cagry = vecItem->categry;
         switch (cagry)
@@ -464,15 +463,15 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         }
     }
     itemEle1dx->setItemSize(itemSize);
+    cppStructure->vectorSize = realVecSize;
     return itemSize;
 }
 
 int FieldModel::expandVector(FieldItem *vectorItem)
 {
-    if(vectorItem->getCategory() != VECTOR) return 0;
     auto itemType = vectorItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType != VECTOR_ROOT)
+    if(itemType == VECTOR_IN_STRUCTURE)
     {
         cppStructure = vectorItem->getSubElement()->subCpp;
     }
@@ -533,12 +532,11 @@ int FieldModel::expandVector(FieldItem *vectorItem)
 
 int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData)
 {
-    if(structItem->getCategory() != STRUCTURE) return 0;
     auto structSize = getTypeSize(rawData);
     structItem->setItemSize(structSize);
     auto itemType = structItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType != STRUCTURE_ROOT)
+    if(itemType == STRUCTURE_IN_STRUCTURE)
     {
         cppStructure = structItem->getSubElement()->subCpp;
     }
@@ -594,10 +592,9 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
 
 int FieldModel::expandArray(FieldItem *arrayItem)
 {
-    if(arrayItem->getCategory() != ARRAY) return 0;
     auto itemType = arrayItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType != ARRAY_ROOT)
+    if(itemType == ARRAY_IN_STRUCTURE)
     {
         cppStructure = arrayItem->getSubElement()->subCpp;
     }
@@ -655,10 +652,9 @@ int FieldModel::expandArray(FieldItem *arrayItem)
 
 int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData)
 {
-    if(arrayItem->getCategory() != ARRAY) return 0;
     auto itemType = arrayItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType != ARRAY_ROOT)
+    if(itemType == ARRAY_IN_STRUCTURE)
     {
         cppStructure = arrayItem->getSubElement()->subCpp;
     }
