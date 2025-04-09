@@ -57,6 +57,8 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     void setvalue(const SigValueInfo& value) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
+    virtual void updateAppearanceBySysVar() override;
+    virtual void refreshBySysVar() override;
     QColor m_unitColor;
 };
 

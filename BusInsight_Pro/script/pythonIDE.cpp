@@ -9,7 +9,12 @@
 #include "databasemanager.h"
 #include "appconfig.h"
 #include "lasaLog.h"
-
+#include "DBCHelper.h"
+#include "utils.h"
+#include "appsingleton.h"
+#include "qsciscintilla.h"
+#include "appmessagebox.h"
+#include "krecursivefilterproxymodel.h"
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QTextCodec>
@@ -17,10 +22,11 @@
 #include <QDebug>
 #include <QKeyEvent>
 #include <QVBoxLayout>
-#include "appsingleton.h"
-#include "qsciscintilla.h"
-#include "appmessagebox.h"
 #include <QFontMetrics>
+#include <QClipboard>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
 
 extern bool isChinese;
 pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
@@ -47,95 +53,61 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
 
     bool ok = QFile::copy(QDir::currentPath()+"/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
     if (!ok) {
-        qInfo()<<"Copy file fail!";
+        qInfo()<<"Copy SapaPyLib.py file fail!";
     }
 
+    ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
+    if (!ok) {
+        qInfo()<<"Copy SysVar.py file fail!";
+    }
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     m_testConsole->setReadOnly(true);
     m_testConsole->setFocusPolicy(Qt::NoFocus);
 
     ui->gbConsole->layout()->addWidget(m_testConsole);
-    ui->spCode->setStretchFactor(0, 1);
-    ui->spCode->setStretchFactor(1, 4);
-    ui->spCode->setStretchFactor(2, 1);
+    //    ui->spCode->setStretchFactor(0, 1);
+    //    ui->spCode->setStretchFactor(1, 4);
+    //    ui->spCode->setStretchFactor(2, 1);
 
     ui->spAll->setStretchFactor(0, 4);
     ui->spAll->setStretchFactor(1, 1);
-
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for( int i = 0;i<FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
-
+    updateChannelList();
 
     connect(m_testConsole, &PythonQtScriptingConsole::error, this, &pythonIDE::notifyErrorLine);
     connect(ui->twCodeWindow, &QTabWidget::tabCloseRequested, this, &pythonIDE::closeOneTabWidget);
     connect(ui->openDemo, &QPushButton::clicked, this, &pythonIDE::openDemos);
     connect(this, &pythonIDE::setAction, this, &pythonIDE::changeActionStatus);
     connect(ui->chanelList,&QComboBox::currentTextChanged,&bscore,&BsCore::getCurChannel);
+    connect(&bscore,&BsCore::sigSysVarUpdated,this,&pythonIDE::onSysVarUpdated);
     ui->twCodeWindow->addTab(creatOneCodeEdit(), "new0.sapy");
     for(auto o:children())
         o->installEventFilter(this);
+
+    initUi();
 }
 
 void pythonIDE::updateCAN(int nums)
 {
     CANNums = nums;
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for (int i=0;i<FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
+    updateChannelList();
 }
 
 void pythonIDE::updateLIN(int nums)
 {
     LINNums = nums;
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for (int i=0;i<FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
+    updateChannelList();
 }
 
 void pythonIDE::updateFr(int nums)
 {
     FRNums = nums;
-    for (int i = 0;i<CANNums;i++)
-    {
-        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
-    }
-    for (int i = 0;i<LINNums;i++)
-    {
-        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
-    }
-    for (int i = 0;i < FRNums;i++)
-    {
-        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
-    }
+    updateChannelList();
+}
+
+void pythonIDE::onSysVarUpdated()
+{
+    buildModels();
 }
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
@@ -180,6 +152,7 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setFolding(QsciScintilla::CircledTreeFoldStyle);
     codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
     codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
+    //codeEdit->setAutoCompletionUseSingle(QsciScintilla::AcusNever);
     codeEdit->append("#coding = utf-8\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
@@ -467,13 +440,12 @@ void pythonIDE::handleCursorChanged(int line, int index)
 
 void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
 {
+    ui->treeViewSymbols->update();
     if (file == nullptr)
         return;
-    qInfo()<<"解析触发";
     if (chn.type == Channel::CanChannel)
     {
         Vector::DBC::Network *canNet = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chn.name);
-        //        Vector::DBC::Network *canNet = DataBaseManager::Instance()->getDbcNetwork(bus);
         QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
         for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
         {
@@ -491,37 +463,10 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
             }
         }
     }
-    //    else if (IS_BUS_FLEXRAY(bus))
-    //    {  //wj 下面的程序有问题**************************
-    //        ASAM::FIBEX::Fibex *frNet = DataBaseManager::Instance()->getFibexNetwork(bus);
-    //        QHash<QString, ASAM::FIBEX::FBChannel*> channels = frNet->m_channels;
-    //        for (auto channel : channels)
-    //        {
-    //            QHash<QString, ASAM::FIBEX::FBEcu*> nodes = channel->m_ecus;
-    //            for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
-    //            {
-    //                QHash<QString, ASAM::FIBEX::FBFrame*> messages= nodeIter.value()->m_outputFrames;
-    //                for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++)
-    //                {
-    //                    ASAM::FIBEX::FBFrame* msg = msgIter.value();
-    //                    if (msg == nullptr)
-    //                        continue;
-    //                    QHash<QString, ASAM::FIBEX::FBSignal*> sig = msg->m_signals;
-    //                    if (sig.size() == 0)
-    //                    {
-    //                        m_database[nodeIter.value()->name()][msg->name()].append("");
-    //                        continue;
-    //                    }
-    //                    for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)
-    //                    {
-    //                        m_database[nodeIter.value()->name()][msg->name()].append(sigIter.value()->name());
-    //                    }
-    //                }
-    //            }
-    //        }
-    //    }
     for (int i = 0; i < ui->twCodeWindow->count(); i++)
         updateTabDatabase(i);
+
+    buildModels();
 }
 
 
@@ -613,6 +558,348 @@ void pythonIDE::openFile(const QString &filePath)
     if (filePath.isEmpty())
         return;
     setText(filePath);
+}
+
+void pythonIDE::buildModels()
+{
+    m_symbolsModel->clear();
+    m_symbolsModel->setHorizontalHeaderLabels(QStringList()<<tr("Symbol Name")/*<<tr("Tx Node")<<tr("Id")<<tr("Comment")*/);
+    auto sysVarRootItem{new QStandardItem(tr("System Variables"))};
+    m_symbolsModel->appendRow(sysVarRootItem);
+    createSysVarItems(sysVarRootItem);
+
+    auto &dbObj = AppSingleton<DataBaseManager>::instance();
+    for(int i{0};i!=ui->chanelList->count();++i)
+    {
+        auto &&channelName{ui->chanelList->itemText(i)};
+        if(channelName.isEmpty())
+        {
+            continue;
+        }
+        auto chn{Channel{Channel::getTypeByStr(channelName),channelName}};
+        DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
+        if(state!=Loaded)
+        {
+            continue;
+        }
+        QStandardItem *chnNameItem = new QStandardItem(channelName);
+        chnNameItem->setData(20,Qt::UserRole+20);
+        m_symbolsModel->appendRow(chnNameItem);
+        if(chn.type==Channel::CanChannel)
+        {
+            createCanMessagesItem(chnNameItem);
+            //createCanNodesItem(chnNameItem);
+        }
+        else if(chn.type==Channel::FxrChannel)
+        {
+            createFrxMessageItem(chnNameItem);
+        }
+    }
+    m_symbolSortModel->sort(0);
+    ui->treeViewSymbols->expand(m_symbolSortModel->index(sysVarRootItem->row(),sysVarRootItem->column()));
+}
+
+void pythonIDE::initUi()
+{
+    m_symbolsModel = new QStandardItemModel(ui->treeViewSymbols);
+    m_symbolSortModel = new Utils::KRecursiveFilterProxyModel(this);
+    m_symbolSortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    m_symbolSortModel->setFilterKeyColumn(-1);
+    m_symbolSortModel->setSourceModel(m_symbolsModel);
+    ui->treeViewSymbols->setModel(m_symbolSortModel);
+    buildModels();
+    ui->treeViewSymbols->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->treeWidgetContents->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->treeViewSymbols->expandAll();
+
+    // 加载JSON文件
+    QFile file(":/resource/SapaPyLib_Jedi/help.json");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        qDebug() << "Failed to open JSON file.";
+        return ;
+    }
+    QByteArray jsonData = file.readAll();
+    file.close();
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData);
+    QJsonObject bookObj = jsonDoc.object()["book"].toObject();
+    // 填充QTreeWidget
+    loadTableOfContents(bookObj, ui->treeWidgetContents);
+    ui->splitter->setSizes(QList<int>()<<4000<<1000);
+    ui->splitter->setStretchFactor(0,4);
+    ui->splitter->setStretchFactor(1,1);
+}
+
+void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for(auto &msg : network->messages)
+    {
+        QStandardItem *msgItem = new QStandardItem(msg.name);
+        msgItem->setData(msg.id,Qt::UserRole);
+        msgItem->setData(21,Qt::UserRole+20);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg.id)));
+        for(const auto &sig : msg.m_signals)
+        {
+            if(sig.getValueDescriptionTextAll().size() < 2)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig.name);
+                signalItem->setData(msg.id,Qt::UserRole+1);
+                signalItem->setData(22,Qt::UserRole+20);
+                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }else
+            {
+                QStandardItem *signalItem = new QStandardItem(sig.name);
+                signalItem->setData(msg.id, Qt::UserRole+1);
+                signalItem->setData(22,Qt::UserRole+20);
+                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }
+        }
+    }
+}
+
+void pythonIDE::createCanNodesItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+    QStandardItem *nodesItem = new QStandardItem("Nodes");
+    chnNameItem->appendRow(nodesItem);
+    for(auto &node : network->nodes)
+    {
+        QStandardItem *nodeItem = new QStandardItem(node.name);
+        nodesItem->appendRow(nodeItem);
+        QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+        nodeItem->appendRow(txMsgItem);
+        QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+        nodeItem->appendRow(rxMsgItem);
+
+        //tx
+        for(auto &txMsg : DBCHelper::getTxMessages4Node(node.name,network))
+        {
+            QStandardItem *msgItem = new QStandardItem(txMsg->name);
+            msgItem->setData(txMsg->id,Qt::UserRole);
+            txMsgItem->appendRow(msgItem);
+            txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->id)));
+        }
+
+        //rx
+        for(auto &rxMsg : DBCHelper::getRxMessages4Node(node.name,network))
+        {
+            QStandardItem *msgItem = new QStandardItem(rxMsg->name);
+            msgItem->setData(rxMsg->id,Qt::UserRole);
+            rxMsgItem->appendRow(msgItem);
+            rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->id)));
+        }
+    }
+}
+
+void pythonIDE::createSysVarItems(QStandardItem *sysVarRootItem)
+{
+    auto &sysVarList{AppSingleton<BsCore>::instance().m_sysVarList};
+    for(auto &var : sysVarList)
+    {
+        QStandardItem *msgItem = new QStandardItem(var.m_name);
+        msgItem->setData(23,Qt::UserRole+20);
+        sysVarRootItem->appendRow(msgItem);
+    }
+}
+
+void pythonIDE::createFrxMessageItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for(const auto &message : network->m_frames)
+    {
+        QStandardItem *msgItem = new QStandardItem(message->name());
+        msgItem->setData(24,Qt::UserRole+20);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+        for(const auto &sig : message->m_signals)
+        {
+            if(sig->getValueDescriptionTextAll().size() < 2)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig->name());
+                signalItem->setData(25,Qt::UserRole+20);
+                signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }else
+            {
+                QStandardItem *signalItem = new QStandardItem(sig->name());
+                signalItem->setData(25,Qt::UserRole+20);
+                signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                msgItem->appendRow(signalItem);
+            }
+        }
+    }
+}
+
+void pythonIDE::updateChannelList()
+{
+    ui->chanelList->clear();
+    for (int i = 0;i<CANNums;i++)
+    {
+        ui->chanelList->addItem(QString("CAN-%1").arg(i+1));
+    }
+    for (int i = 0;i<LINNums;i++)
+    {
+        ui->chanelList->addItem(QString("LIN-%1").arg(i+1));
+    }
+    for( int i = 0;i<FRNums;i++)
+    {
+        ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
+    }
+}
+
+QString pythonIDE::getMessageIdByName(const QString &messageName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+    if(!network) return "";
+    auto msg{network->findMsgByName(messageName)};
+    auto msgIdStr{QString::number(msg->id,16)}; //根据帧名获取id
+    if(msgIdStr.size()%2==1)
+    {
+        msgIdStr.prepend('0');
+    }
+    msgIdStr.prepend("0x");
+    return msgIdStr;
+}
+
+QString pythonIDE::getFrMessageIdByName(const QString &messageName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(ui->chanelList->currentText());
+    if(!network) return "";
+    auto msg{network->getFrameByName(messageName)};
+    auto msgIdStr{QString::number(msg->m_slotId,16)}; //根据帧名获取id
+    if(msgIdStr.size()%2==1)
+    {
+        msgIdStr.prepend('0');
+    }
+    msgIdStr.prepend("0x");
+    return msgIdStr;
+}
+
+QString pythonIDE::getCodeEditorCursorWord(QsciScintilla *editor)
+{
+    // 获取当前光标位置
+    int currentPosition = editor->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
+
+    // 根据光标位置获取当前行号
+    int currentLine = editor->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, currentPosition);
+
+    // 获取当前行的文字
+    QString lineText = editor->text(currentLine);
+
+    // 根据当前光标位置获取所在列号
+    int column = editor->SendScintilla(QsciScintilla::SCI_GETCOLUMN, currentPosition);
+    return getIdentifierByIndex(lineText,column);
+
+}
+
+QString pythonIDE::getIdentifierByIndex(const QString &sourceCode, const int &index)
+{
+    // 确保给定的位置在字符串范围内
+    if (index < 0 || index >= sourceCode.length())
+    {
+        return QString();
+    }
+
+    // 使用正则表达式匹配以提取包含字母、数字和下划线的子串
+    QRegularExpression re("[a-zA-Z0-9_]+");
+    QRegularExpressionMatchIterator i = re.globalMatch(sourceCode);
+
+    while (i.hasNext())
+    {
+        QRegularExpressionMatch match = i.next();
+        int start = match.capturedStart();
+        int end = match.capturedEnd();
+
+        // 检查光标位置是否在当前匹配的范围内
+        if (start <= index && index < end)
+        {
+            return match.captured();
+        }
+    }
+
+    // 如果没有找到符合条件的字符串，返回空字符串
+    return QString();
+}
+
+void pythonIDE::showHelp(const QString &content)
+{
+    if(content.isEmpty())
+    {
+        return;
+    }
+
+    if(nullptr==m_helpDialog)
+    {
+        m_helpDialog=new HelpDialog{this};
+    }
+//    auto &&helpText{ m_helpDialog->getHelpContent()};
+//    if(!helpText.contains(content))
+//    {
+//        return;
+//    }
+    m_helpDialog->show();
+    m_helpDialog->scrollToStr(content);
+}
+
+void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget)
+{
+    QJsonArray tocArray = bookObj["tableOfContents"].toArray();
+
+    for (const QJsonValue &chapterValue : tocArray) {
+        QJsonObject chapterObj = chapterValue.toObject();
+        QString functionGroup = chapterObj["functionGroup"].toString();
+
+        // 创建顶级项
+        QTreeWidgetItem *chapterItem = new QTreeWidgetItem(treeWidget);
+        chapterItem->setText(0, functionGroup);
+
+        // 获取小节信息
+        QJsonArray sectionsArray = chapterObj["sections"].toArray();
+        for (const QJsonValue &sectionValue : sectionsArray)
+        {
+            // 创建子项
+            QTreeWidgetItem *sectionItem = new QTreeWidgetItem(chapterItem);
+            sectionItem->setIcon(0,QIcon{":/resource/python/function.svg"});
+            QJsonObject sectionObj = sectionValue.toObject();
+            QString functionName = sectionObj["functionName"].toString();
+            QString insertedCode = sectionObj["insertedCode"].toString();
+            sectionItem->setText(0, functionName);
+            sectionItem->setData(0,Qt::UserRole+1,insertedCode);
+        }
+    }
+}
+
+void pythonIDE::filterTreeWidget(const QString &filter, QTreeWidget *treeWidget)
+{
+    treeWidget->clearSelection();
+    int topItemCount=treeWidget->topLevelItemCount();
+    for(int i=0;i<topItemCount;++i)
+    {
+        auto rootItem{treeWidget->topLevelItem(i)};
+        int childCount=rootItem->childCount();
+        for(int j=0;j<childCount;j++)
+        {
+            auto childItem{rootItem->child(j)};
+            if(!childItem->text(0).contains(filter,Qt::CaseInsensitive))
+            {
+                childItem->setHidden(true);
+            }
+            else
+            {
+                childItem->setHidden(false);
+            }
+        }
+    }
 }
 
 int pythonIDE::saveFile(int tabIndex)
@@ -768,11 +1055,27 @@ bool pythonIDE::eventFilter(QObject *watched, QEvent *event)
 {
     if(event->type()==QEvent::KeyPress)
     {
+        auto keyEvent{static_cast<QKeyEvent *>(event)};
         if(runState)
         {
-            keyPressEvent(static_cast<QKeyEvent *>(event));
+            keyPressEvent(keyEvent);
             event->accept();
             return true;
+        }
+        if (keyEvent->key() == Qt::Key_F1)
+        {
+            auto codeEditor{qobject_cast<QsciScintilla*>(watched)};
+            if(nullptr==codeEditor)
+            {
+                return false;
+            }
+            auto cursorWord{getCodeEditorCursorWord(codeEditor)};
+            if(cursorWord.isEmpty())
+            {
+                return true;
+            }
+            showHelp(cursorWord);
+            return true; // 表示事件已经被处理
         }
     }
     return watched->event(event);
@@ -819,6 +1122,7 @@ void pythonIDE::on_openFile_clicked()
     {
         appconfig.m_pythonFilePath = filePath;
     }
+    appconfig.writeConfig();
     openFile(filePath);
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     if (pyPath.isEmpty())
@@ -845,12 +1149,14 @@ void pythonIDE::on_testRun_clicked()
         ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
         ui->testRun->setToolTip(tr("Stop"));
         testRunSapy();
+        ui->twCodeWindow->setTabsClosable(false);
     }
     else
     {
         ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
         testStopSapy();
+        ui->twCodeWindow->setTabsClosable(true);
     }
 }
 
@@ -885,4 +1191,352 @@ void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     bsCore.removeNodeFile(pyPath,ui->chanelList->currentText());
+}
+
+void pythonIDE::on_lineEditFilter_textChanged(const QString &arg1)
+{
+    if(1==ui->tabWidgetAssistant->currentIndex())//symbols
+    {
+        m_symbolSortModel->setFilterFixedString(arg1);
+        ui->treeViewSymbols->expandAll();
+    }
+    else if(0==ui->tabWidgetAssistant->currentIndex())//functions
+    {
+
+    }
+}
+
+
+void pythonIDE::on_treeViewSymbols_customContextMenuRequested(const QPoint &pos)
+{
+    auto index{ui->treeViewSymbols->indexAt(pos)};
+    if(!index.isValid())
+    {
+        return;
+    }
+    auto trueIndex{m_symbolSortModel->mapToSource(index)};
+    auto item{m_symbolsModel->itemFromIndex(trueIndex)};
+    if(item==nullptr)
+    {
+        return;
+    }
+    switch (item->data(Qt::UserRole+20).toInt())
+    {
+    case 20://channel
+    {
+        QMenu menu;
+        menu.addAction(tr("Send Message"),[=]()
+        {
+            auto code{QString{"sendMsg(__name__,0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("Copy Name"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 21://msg
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Message by Name"),[=]()
+        {
+            auto code{QString{"updateCanMsgeByMsgeName('%1',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("Update Message by ID"),[=]()
+        {
+            auto &&msgIdStr{getMessageIdByName(item->text())};
+            auto code{QString{"updateCanMsgeByMsgeId(%1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("On Receiving"),[=]()
+        {
+            auto &&messageName{item->text()};
+            auto &&msgIdStr{getMessageIdByName(messageName)};
+
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+            if(!network) return;
+            auto msg{network->findMsgByName(messageName)};
+            QString firstSignalName{"signal name"};
+            if(msg->m_signals.size()>0)
+            {
+                firstSignalName=msg->m_signals.begin().key();
+            }
+            auto code{QString{"def onReceive%1(message):\n\tprint(message.data())\n\tprint(message.getSignalRawValue('%3'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%2')\n"}.arg(messageName).arg(msgIdStr).arg(firstSignalName)};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Copy Name"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 22://signal
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Signal by Name"),[=]()
+        {
+            auto code{QString{"updateCanSignalByMsgeName('%1','%2', 1, __name__)"}.arg(item->parent()->text()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Update Signal by ID"),[=]()
+        {
+            auto &&msgIdStr{getMessageIdByName(item->parent()->text())};
+            auto code{QString{"updateCanMsgeByMsgeId(%1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("On Receiving"),[=]()
+        {
+            auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Copy Name"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 23://sys var
+    {
+        QMenu menu;
+        menu.addAction(tr("Set System Variable"),[=]()
+        {
+            auto code{QString{"setSysVarValue('%1',9.99)"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Get System Variable"),[=]()
+        {
+            auto code{QString{"%1=getSysVarValue('%2')"}.arg(item->text().toLower()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Variable Changed Event"),[=]()
+        {
+            auto code{QString{"def on%1Changed(value):\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        menu.addAction(tr("Copy"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 24://fr message
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Message by Name"),[=]()
+        {
+            auto code{QString{"updateFlexrayMsgeByMsgeName('%1', bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+
+        });
+        menu.addAction(tr("Update Message by ID"),[=]()
+        {
+            auto &&msgIdStr{getFrMessageIdByName(item->text())};
+
+            auto code{QString{"updateFlexrayMsgeByMsgeId(%1, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        //        menu.addAction(tr("On Receiving"),[=]()
+        //        {
+        //            auto &&messageName{item->text()};
+        //            auto &&msgIdStr{getMessageIdByName(messageName)};
+
+        //            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+        //            if(!network) return;
+        //            auto msg{network->findMsgByName(messageName)};
+        //            QString firstSignalName{"signal name"};
+        //            if(msg->m_signals.size()>0)
+        //            {
+        //                firstSignalName=msg->m_signals.begin().key();
+        //            }
+        //            auto code{QString{"def onReceive%1(message):\n\tprint(message.data())\n\tprint(message.getSignalRawValue('%3'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%2')\n"}.arg(messageName).arg(msgIdStr).arg(firstSignalName)};
+        //            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        //            codeEdit->insert(code);
+        //        });
+        menu.addAction(tr("Copy Name"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    case 25://fr signal
+    {
+        QMenu menu;
+        menu.addAction(tr("Update Signal by Name"),[=]()
+        {
+            auto code{QString{"updateFlexraySignalByMsgeName('%1','%2', 2, __name__)"}.arg(item->parent()->text()).arg(item->text())};
+            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+            codeEdit->insert(code);
+        });
+        //        menu.addAction(tr("Update Signal by ID"),[=]()
+        //        {
+        //            auto &&msgIdStr{getFrMessageIdByName(item->parent()->text())};
+        //            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(ui->chanelList->currentText());
+        //            if(!network) return "";
+        //            auto msg{network->getFrameByName(item->parent()->text())};
+        //            msg-
+        //            auto code{QString{"updateFlexrayMsgeByMsgeId(%1, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)"}.arg(msgIdStr)};
+        //            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        //            codeEdit->insert(code);
+
+        //        });
+        //        menu.addAction(tr("On Receiving"),[=]()
+        //        {
+        //            auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+        //            auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        //            codeEdit->insert(code);
+        //        });
+        menu.addAction(tr("Copy Name"),[=]()
+        {
+            auto clipboard{QApplication::clipboard()};
+            clipboard->setText(item->text());
+        });
+        menu.exec(QCursor::pos());
+        break;
+    }
+    default:
+    {
+        //sawarn<<"Invalid type.";
+    }
+    }
+}
+
+
+void pythonIDE::on_lineEditFunctionsFilter_editingFinished()
+{
+    //ui->textBrowserHelp->find(ui->lineEditFunctionsFilter->text());
+}
+
+void pythonIDE::on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column)
+{
+    Q_UNUSED(column);
+    if(nullptr==item)
+    {
+        return;
+    }
+    auto sourceCode{item->data(0,Qt::UserRole+1).toString()};
+    auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+    codeEdit->insert(sourceCode);
+}
+
+void pythonIDE::on_treeWidgetContents_customContextMenuRequested(const QPoint &pos)
+{
+    auto item{ui->treeWidgetContents->itemAt(pos)};
+    if(item==nullptr)
+    {
+        return;
+    }
+
+    QMenu menu;
+    auto sourceCode{item->data(0,Qt::UserRole+1).toString()};
+    menu.addAction(tr("Help"),[=]()
+    {
+        showHelp(item->text(0));
+    });
+    menu.addAction(tr("Copy code"),[=]()
+    {
+        auto clipboard{QApplication::clipboard()};
+        clipboard->setText(sourceCode);
+    });
+    menu.exec(QCursor::pos());
+}
+
+void pythonIDE::on_lineEditFunctionsFilter_textChanged(const QString &filter)
+{
+    filterTreeWidget(filter,ui->treeWidgetContents);
+}
+
+void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
+{
+    if(!index.isValid())
+    {
+        return;
+    }
+    auto trueIndex{m_symbolSortModel->mapToSource(index)};
+    auto item{m_symbolsModel->itemFromIndex(trueIndex)};
+    if(item==nullptr)
+    {
+        return;
+    }
+    switch (item->data(Qt::UserRole+20).toInt())
+    {
+    case 20://channel
+    {
+        auto code{QString{"sendMsg('%1',0x66,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))"}.arg(item->text())};
+        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 21://msg
+    {
+        auto &&messageName{item->text()};
+        auto &&msgIdStr{getMessageIdByName(messageName)};
+
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+        if(!network) return;
+        auto msg{network->findMsgByName(messageName)};
+        QString firstSignalName{"signal name"};
+        if(msg->m_signals.size()>0)
+        {
+            firstSignalName=msg->m_signals.begin().key();
+        }
+        auto code{QString{"def onReceive%1(message):\n\tprint(message.data())\n\tprint(message.getSignalRawValue('%3'))\nregisterFuc(EventType.eMessage, 'onReceive%1', '%2')\n"}.arg(messageName).arg(msgIdStr).arg(firstSignalName)};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 22://signal
+    {
+        auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 23://sys var
+    {
+        auto code{QString{"def on%1Changed(value)\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
+        auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    default:
+    {
+        //sawarn<<"Invalid type.";
+    }
+    }
+}
+
+void pythonIDE::on_toolButtonAddSysVar_clicked()
+{
+    if(nullptr==m_sysVarTableDialog)
+    {
+        m_sysVarTableDialog=new SysVarTableDialog{this};
+    }
+    m_sysVarTableDialog->exec();
 }

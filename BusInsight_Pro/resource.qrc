@@ -2,7 +2,6 @@
     <qresource prefix="/">
         <file>resource/busCN.qm</file>
         <file>resource/busEN.qm</file>
-        <file>resource/SapaPyLib_Jedi/__pycache__/SapaPyLib.cpython-38.pyc</file>
         <file>resource/SapaPyLib_Jedi/sapa_jedi.py</file>
         <file>resource/SapaPyLib_Jedi/SapaPyLib.py</file>
         <file>resource/monitorpage/circle.png</file>
@@ -210,5 +209,16 @@
         <file>resource/python/start.svg</file>
         <file>resource/python/stop.svg</file>
         <file>resource/python/save-as.svg</file>
+        <file>resource/mainwindow/systemVariable.svg</file>
+        <file>resource/mainwindow/systemVariable.png</file>
+        <file>resource/python/newVariable.svg</file>
+        <file>../../make-out/x64/release/bin/sapa_jedi.py</file>
+        <file>../../make-out/x64/release/bin/SapaPyLib.py</file>
+        <file>../../make-out/x64/release/bin/SysVar.py</file>
+        <file>resource/SapaPyLib_Jedi/index.html</file>
+        <file>resource/SapaPyLib_Jedi/help.json</file>
+        <file>resource/python/function.svg</file>
+        <file>resource/python/help.svg</file>
+        <file>resource/SapaPyLib_Jedi/help.html</file>
     </qresource>
 </RCC>

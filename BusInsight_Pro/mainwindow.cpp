@@ -251,6 +251,9 @@ MainWindow::MainWindow(QWidget *parent)
 
         ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
         ui->sapyide->setImagePosition(25);
+        ui->myButton_systemVariables->setImagePath(":/resource/mainwindow/systemVariable.svg");
+        ui->myButton_systemVariables->setImagePosition(25);
+
 
 
         //仿真页面
@@ -372,6 +375,8 @@ MainWindow::MainWindow(QWidget *parent)
 
         ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
         ui->sapyide->setImagePosition(32);
+        ui->myButton_systemVariables->setImagePath(":/resource/mainwindow/systemVariable.svg");
+        ui->myButton_systemVariables->setImagePosition(32);
 
 
         //仿真页面
@@ -489,7 +494,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_addPagebtn,SIGNAL(clicked()),this,SLOT(onAddPagebtnClicked()));
     connect(ui->tabWidget, &QTabWidget::currentChanged,[=](int index){
         if(index<0) return;
-        qDebug()<<"sffffffffsssss";
         QMdiArea *gotoMdiArea = static_cast<QMdiArea*>(ui->tabWidget->widget(index));
         /// @date: 2024.07.25 change by mahg
         /// @brief:注释，解决删掉一个TAB时，切换到新页面，不显示建立的窗口问题
@@ -634,8 +638,6 @@ MainWindow::MainWindow(QWidget *parent)
     QString pythonlibpath2=qApp->applicationDirPath()+"/Lib";
     PythonQt::self()->addSysPath(pythonlibpath);
     PythonQt::self()->addSysPath(pythonlibpath2);
-
-    qInfo()<<"start";
 
     /// @date: 2024.07.25 change by
     /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题
@@ -858,7 +860,10 @@ MainWindow::~MainWindow()
     m_canSendThread->wait();
     emit pMsgReciever->stopRecv(0);
     saveRecentOpenProject();
-
+    if(nullptr!=m_sysVarTableDialog)
+    {
+        delete m_sysVarTableDialog;
+    }
     delete ui;
 }
 
@@ -1523,71 +1528,71 @@ void MainWindow::on_actionExport_Project_triggered()
 void MainWindow::on_actionImport_Project_triggered()
 {
     on_actionOpen_Project_triggered();
-//    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
-//    QString exeDir = QCoreApplication::applicationDirPath();
-//    QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
-//    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
-//    if(dir.isEmpty()) return;
+    //    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
+    //    QString exeDir = QCoreApplication::applicationDirPath();
+    //    QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
+    //    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+    //    if(dir.isEmpty()) return;
 
-//    QDir directory(dir);
+    //    QDir directory(dir);
 
-//    // 使用过滤器只获取XML文件
-//    directory.setNameFilters({"*.xml"});
+    //    // 使用过滤器只获取XML文件
+    //    directory.setNameFilters({"*.xml"});
 
-//    // 列出目录下所有的XML文件
-//    QStringList xmlFiles = directory.entryList();
+    //    // 列出目录下所有的XML文件
+    //    QStringList xmlFiles = directory.entryList();
 
-//    //    QString projectName = QDir(dir).dirName();
-//    //    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
-//    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
-//    {
-//        if (isChinese)
-//        {
-//            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{{"确定",ButtonValue::Yes}});
-//        }
-//        else
-//        {
-//            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{{"Yes",ButtonValue::Yes}});
-//        }
+    //    //    QString projectName = QDir(dir).dirName();
+    //    //    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+    //    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
+    //    {
+    //        if (isChinese)
+    //        {
+    //            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{{"确定",ButtonValue::Yes}});
+    //        }
+    //        else
+    //        {
+    //            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{{"Yes",ButtonValue::Yes}});
+    //        }
 
-//        return;
-//    }
-//    // 如果有多个XML文件，可以选择让用户选择一个
-//    QString selectedFile;
-//    if (xmlFiles.size() > 1)
-//    {
-//        selectedFile = QFileDialog::getOpenFileName(
-//                    this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
-//    } else
-//    {
-//        // 如果只有一个XML文件，直接使用这个文件
-//        selectedFile = dir + "/" + xmlFiles.first();
-//    }
+    //        return;
+    //    }
+    //    // 如果有多个XML文件，可以选择让用户选择一个
+    //    QString selectedFile;
+    //    if (xmlFiles.size() > 1)
+    //    {
+    //        selectedFile = QFileDialog::getOpenFileName(
+    //                    this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
+    //    } else
+    //    {
+    //        // 如果只有一个XML文件，直接使用这个文件
+    //        selectedFile = dir + "/" + xmlFiles.first();
+    //    }
 
-//    // 检查用户是否取消了选择
-//    if (selectedFile.isEmpty()) {
-//        return;
-//    }
+    //    // 检查用户是否取消了选择
+    //    if (selectedFile.isEmpty()) {
+    //        return;
+    //    }
 
-//    // 使用选择的XML文件路径
-//    QString loadPath = selectedFile;
+    //    // 使用选择的XML文件路径
+    //    QString loadPath = selectedFile;
 
-//    if(!m_projectLoadHelper->loadProject(loadPath))
-//    {
-//        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
-//                                                             " Please make sure the file is saved by BusInsight_Pro!"));
-//        return;
-//    }
+    //    if(!m_projectLoadHelper->loadProject(loadPath))
+    //    {
+    //        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
+    //                                                             " Please make sure the file is saved by BusInsight_Pro!"));
+    //        return;
+    //    }
 
-//    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
-//    // 计算居中位置
-//    int xPos = (this->width() - indicator->width()) / 2;
-//    int yPos = (this->height() - indicator->height()) / 2;
+    //    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
+    //    // 计算居中位置
+    //    int xPos = (this->width() - indicator->width()) / 2;
+    //    int yPos = (this->height() - indicator->height()) / 2;
 
-//    // 移动Widget到居中位置
-//    indicator->move(xPos, yPos);
-//    indicator->show();
-//    m_projectLoadHelper->makeModuleFromConfig(loadPath);
+    //    // 移动Widget到居中位置
+    //    indicator->move(xPos, yPos);
+    //    indicator->show();
+    //    m_projectLoadHelper->makeModuleFromConfig(loadPath);
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -1744,7 +1749,7 @@ bool MainWindow::saveAsProject()
         proName = proName.left(proName.size()-4);
     }
     this->setWindowTitle("BusInsight_Pro: "+proName);
-
+    saveRecentOpenProject();
     return true;
 }
 
@@ -1768,6 +1773,7 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
     isOpenPro = false;
+    saveRecentOpenProject();
 }
 
 pythonIDE *MainWindow::mgetSapyIDE() const
@@ -1881,7 +1887,12 @@ void MainWindow::on_ioController_triggered()
 }
 
 
-
-
-
+void MainWindow::on_myButton_systemVariables_clicked()
+{
+    if(nullptr==m_sysVarTableDialog)
+    {
+        m_sysVarTableDialog=new SysVarTableDialog{this};
+    }
+    m_sysVarTableDialog->exec();
+}
 

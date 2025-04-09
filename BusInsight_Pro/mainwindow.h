@@ -21,6 +21,8 @@
 #include <QSharedPointer>
 #include "pythonConsoleWindow.h"
 #include "pythonIDE.h"
+//#include "SystemVariablesDialog.h"
+#include "SysVarTableDialog.h"
 
 class QButtonGroup;
 class WorkMdiSubWindow;
@@ -79,7 +81,6 @@ private:
     void loadRecentOpenProject();
     void saveRecentOpenProject();
     void keyPressEvent(QKeyEvent *event);
-
     bool saveProject();
     bool saveAsProject();
 
@@ -156,6 +157,8 @@ private slots:
     void on_actionCAN_E2E_Settings_triggered();
     void on_ioController_triggered();
 
+    void on_myButton_systemVariables_clicked();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;
@@ -211,5 +214,9 @@ private:
 
     QSettings *settings = NULL;
     QString curProPath;  //存储当前项目路径
+    //system variables related
+    //QPointer<SystemVariablesDialog> m_systemVariablesDialog{nullptr};
+    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
+
 };
 #endif // MAINWINDOW_H

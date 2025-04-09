@@ -26,6 +26,8 @@
 #include "panelsignalform.h"
 #include "PanelView.h"
 #include "tracepage.h"
+#include "appsingleton.h"
+#include "bscore.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -148,6 +150,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveReplayWindow();
     saveDiagnoseWindow();
     savePanelWindow();
+    saveSysVar();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -822,6 +825,38 @@ void ProjectSaveHelper::savePanelWindow()
                 module->saveCfg(moduleAttri);
             }
         }
+    }
+}
+
+void ProjectSaveHelper::saveSysVar()
+{
+    PModule module = ProjectManager::instance()->creatModule("sysVar",NoTypeModule);
+    const auto &varList{AppSingleton<BsCore>::instance().m_sysVarList};
+    for(auto &sysVar:varList)
+    {
+        const auto &sysVarName{sysVar.m_name};
+        PAttriArray sysVarNode = module->creatAttribudeArray(sysVarName);//Panel Designer节点
+        sysVarNode->setAttribute("type",(int)sysVar.value().type());
+        sysVarNode->setAttribute("initialValue",sysVar.initialValue());
+        sysVarNode->setAttribute("value",sysVar.value());
+        sysVarNode->setAttribute("min",sysVar.m_min);
+        sysVarNode->setAttribute("max",sysVar.m_max);
+        sysVarNode->setAttribute("location",sysVar.m_location);
+        QStringList componentNameList;
+        for(const auto component:sysVar.m_displayComponentList)
+        {
+            componentNameList.append(component->windowTitle());
+        }
+        sysVarNode->setAttribute("componentNameList",componentNameList.join(','));
+        QStringList nameList;
+        QStringList valueList;
+        for(const auto &pair:sysVar.m_discreteMapping)
+        {
+            nameList.append(pair.first);
+            valueList.append(QString::number(pair.second));
+        }
+        sysVarNode->setAttribute("mappingNameList",nameList.join(','));
+        sysVarNode->setAttribute("mappingValueList",valueList.join(','));
     }
 }
 

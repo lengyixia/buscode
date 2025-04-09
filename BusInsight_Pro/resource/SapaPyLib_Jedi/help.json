@@ -1,0 +1,117 @@
+{
+"book": {
+"title": "C++ Primer for Beginners",
+"author": "John Doe",
+"publishedYear": 2023,
+"publisher": "TechBooks Publishing Co.",
+"isbn": "978-3-16-148410-0",
+"insertedCode": "This book is designed to help beginners learn the basics of C++ programming language with practical examples and exercises.",
+"tableOfContents": [
+{
+"functionGroup": "All Functions",
+"sections": [
+{ "functionName": "registerFuc", "insertedCode": "registerFuc(EventType.eStart, 'your_function_name', 'default')" },
+{ "functionName": "newTimer", "insertedCode": "firstTimer = newTimer('firstTimer', __name__)" },
+{ "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__)" },
+{ "functionName": "stopTimer", "insertedCode": "stopTimer('your timer name',__name__)" },
+{ "functionName": "sendMsg", "insertedCode": "sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
+{ "functionName": "updateCanMsge", "insertedCode": "updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)" },
+{ "functionName": "updateCanMsgeByMsgeName", "insertedCode": "updateCanMsgeByMsgeName('PEPS2',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)" },
+{ "functionName": "updateCanMsgeByMsgeId", "insertedCode": "updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateCanSignal", "insertedCode": "updateCanSignal('your signal name', 1, __name__)" },
+{ "functionName": "updateCanSignalByMsgeName", "insertedCode": "updateCanSignalByMsgeName('PEPS2','RollingCounter_PEPS2',11,__name__)" },
+{ "functionName": "updateCanSignalByMsgeId", "insertedCode": "updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexrayMsgeByMsgeName", "insertedCode": "updateFlexrayMsgeByMsgeName('CemBackBoneFr11', bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexrayMsge", "insertedCode": "updateFlexrayMsge($CEM:CemBackBoneFr02, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexrayMsgeByMsgeId", "insertedCode": "updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexraySignalByMsgeName", "insertedCode": "updateFlexraySignalByMsgeName('CemBackBoneFr02' ,'DKDataFromCEMDKDataByte1',2,__name__)" },
+{ "functionName": "updateFlexraySignalByMsgeId", "insertedCode": "updateFlexraySignalByMsgeId(0x24, 0, 1,'DKDataFromCEMDKDataByte1',55, __name__)#更新CemBackBoneFr02消息的DKDataFromCEMDKDataByte1信号" },
+{ "functionName": "updateFlexraySignal", "insertedCode": "updateFlexraySignal($CEM:CemBackBoneFr02:DKDataFromCEMDKDataByte1,3,__name__)" },
+{ "functionName": "setCanEnable", "insertedCode": "setCanEnable(__name__,True)" },
+{ "functionName": "setCanFdOption", "insertedCode": "setCanFdOption(__name__, True, True, 800000, 5000000)" },
+{ "functionName": "setLogFileName", "insertedCode": "setLogFileName('d://log222.asc', __name__)" },
+{ "functionName": "startLogging", "insertedCode": "startLogging(__name__)" },
+{ "functionName": "stopLogging", "insertedCode": "stopLogging(__name__)" },
+{ "functionName": "appendPassFilter", "insertedCode": "appendPassFilter(0x2FD,__name__)" },
+{ "functionName": "removePassFilter", "insertedCode": "removePassFilter(0x02FD,__name__)" },
+{ "functionName": "clearPassFilter", "insertedCode": "clearPassFilter(__name__)" },
+{ "functionName": "appendBlockFilter", "insertedCode": "appendBlockFilter(0x02FD,__name__)" },
+{ "functionName": "removeBlockFilter", "insertedCode": "removeBlockFilter(0x02FD,__name__)" },
+{ "functionName": "clearBlockFilter", "insertedCode": "clearBlockFilter(__name__)" },
+{ "functionName": "setActivedFilter", "insertedCode": "setActivedFilter(FilterType.eBlockFilter, __name__)" },
+{ "functionName": "setSysVarValue", "insertedCode": "setSysVarValue('Variable0',55)" },
+{ "functionName": "getSysVarValue", "insertedCode": "variable0=getSysVarValue('Variable0')" }
+]
+},
+{
+"functionGroup": "General",
+"sections": [
+{ "functionName": "registerFuc", "insertedCode": "registerFuc(EventType.eStart, 'your_function_name', 'default')" },
+{ "functionName": "newTimer", "insertedCode": "firstTimer = newTimer('firstTimer', __name__)" },
+{ "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__)" },
+{ "functionName": "stopTimer", "insertedCode": "stopTimer('your timer name',__name__)" },
+{ "functionName": "setLogFileName", "insertedCode": "setLogFileName('d://log222.asc', __name__)" },
+{ "functionName": "startLogging", "insertedCode": "startLogging(__name__)" },
+{ "functionName": "stopLogging", "insertedCode": "stopLogging(__name__)" }
+]
+},
+{
+"functionGroup": "Data Type",
+"sections": [
+{ "functionName": "EventType", "insertedCode": "" },
+{ "functionName": "FilterType", "insertedCode": "" }
+]
+},
+{
+"functionGroup": "System Variable",
+"sections": [
+{ "functionName": "setSysVarValue", "insertedCode": "setSysVarValue('Variable0',55)" },
+{ "functionName": "getSysVarValue", "insertedCode": "variable0=getSysVarValue('Variable0')" }
+]
+},
+{
+"functionGroup": "CAN",
+"sections": [
+{ "functionName": "setCanEnable", "insertedCode": "setCanEnable(__name__,True)" },
+{ "functionName": "setCanFdOption", "insertedCode": "setCanFdOption(__name__, True, True, 800000, 5000000)" },
+{ "functionName": "updateCanMsge", "insertedCode": "updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)" },
+{ "functionName": "updateCanMsgeByMsgeName", "insertedCode": "updateCanMsgeByMsgeName('PEPS2',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)" },
+{ "functionName": "updateCanMsgeByMsgeId", "insertedCode": "updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateCanSignal", "insertedCode": "updateCanSignal('your signal name', 1, __name__)" },
+{ "functionName": "updateCanSignalByMsgeName", "insertedCode": "updateCanSignalByMsgeName('PEPS2','RollingCounter_PEPS2',11,__name__)" },
+{ "functionName": "updateCanSignalByMsgeId", "insertedCode": "updateCanSignal($PEPS:PEPS2:RollingCounter_PEPS2, 1, __name__)" },
+{ "functionName": "appendPassFilter", "insertedCode": "appendPassFilter(0x2FD,__name__)" },
+{ "functionName": "removePassFilter", "insertedCode": "removePassFilter(0x02FD,__name__)" },
+{ "functionName": "clearPassFilter", "insertedCode": "clearPassFilter(__name__)" },
+{ "functionName": "appendBlockFilter", "insertedCode": "appendBlockFilter(0x02FD,__name__)" },
+{ "functionName": "removeBlockFilter", "insertedCode": "removeBlockFilter(0x02FD,__name__)" },
+{ "functionName": "clearBlockFilter", "insertedCode": "clearBlockFilter(__name__)" },
+{ "functionName": "setActivedFilter", "insertedCode": "setActivedFilter(FilterType.eBlockFilter, __name__)" }
+]
+},
+{
+"functionGroup": "LIN",
+"sections": [
+{ "functionName": "sendMsg", "insertedCode": "sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" }
+]
+},
+{
+"functionGroup": "FlexRay",
+"sections": [
+{ "functionName": "updateFlexrayMsgeByMsgeName", "insertedCode": "updateFlexrayMsgeByMsgeName('CemBackBoneFr11', bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexrayMsge", "insertedCode": "updateFlexrayMsge($CEM:CemBackBoneFr02, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexrayMsgeByMsgeId", "insertedCode": "updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexraySignalByMsgeName", "insertedCode": "updateFlexraySignalByMsgeName('CemBackBoneFr02' ,'DKDataFromCEMDKDataByte1',2,__name__)" },
+{ "functionName": "updateFlexraySignalByMsgeId", "insertedCode": "updateFlexraySignalByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
+{ "functionName": "updateFlexraySignal", "insertedCode": "updateFlexraySignal($CEM:CemBackBoneFr02:DKDataFromCEMDKDataByte1,3,__name__)" }
+]
+},
+{
+"functionGroup": "User Defined",
+"sections": [
+{ "functionName": "customFunction", "insertedCode": "function difinition" }
+]
+}
+]
+}
+}

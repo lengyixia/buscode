@@ -69,7 +69,7 @@ void PanelWindow::setUserModeEnabled(const bool &designerMode)
     Q_UNUSED(designerMode);
     if(!m_isUserMode)
     {
-      on_action_userMode_triggered();
+        on_action_userMode_triggered();
     }
 }
 
@@ -523,14 +523,14 @@ void PanelWindow::onLoadActTriggered()
 
 void PanelWindow::on_action_Start_triggered()
 {
+    if(!m_isUserMode&&!m_running)
+    {
+        ui->action_userMode->trigger();
+    }
     m_running = !m_running;
     if(m_running)
     {
         startFunc();
-        if(!m_isUserMode)
-        {
-            setRunningMode(true);
-        }
         ui->tabWidget_main->setTabsClosable(false);
         ui->action_Start->setToolTip("Stop");
         ui->action_Start->setIcon(QIcon(":/resource/trace/stop.png"));
@@ -538,21 +538,10 @@ void PanelWindow::on_action_Start_triggered()
     else
     {
         stopFunc();
-        if(!m_isUserMode)
-        {
-            setRunningMode(false);
-        }
-        if(m_isUserMode)
-        {
-           ui->tabWidget_main->setTabsClosable(false);
-        }
-        else
-        {
-           ui->tabWidget_main->setTabsClosable(true);
-        }
         ui->action_Start->setToolTip("Start");
         ui->action_Start->setIcon(QIcon(":/resource/trace/start.png"));
     }
+    setRunningMode(m_running);
 }
 
 void PanelWindow::on_action_Save_triggered()
@@ -591,6 +580,17 @@ void PanelWindow::setRunningMode(const bool mode)
         for(auto item:viewInfo.mp_panelView->getAllModule())
         {
             item->setRunningMode(mode);
+        }
+    }
+}
+
+void PanelWindow::setUserMode(const bool mode)
+{
+    for(auto &viewInfo:m_viewInfoList)
+    {
+        for(auto item:viewInfo.mp_panelView->getAllModule())
+        {
+            item->setUserMode(mode);
         }
         viewInfo.mp_panelView->setAcceptDrops(!mode);
         viewInfo.mp_panelView->setUserModeEnabled(mode);
@@ -698,6 +698,10 @@ void PanelWindow::on_treeWidget_customContextMenuRequested(const QPoint &pos)
 void PanelWindow::on_action_userMode_triggered()
 {
     m_isUserMode=!m_isUserMode;
+    if(m_running)
+    {
+        m_isUserMode=true;
+    }
     if(m_isUserMode)
     {
         ui->action_userMode->setToolTip("Designer Mode");
@@ -707,25 +711,10 @@ void PanelWindow::on_action_userMode_triggered()
     {
         ui->action_userMode->setToolTip("User Mode");
         ui->action_userMode->setIcon(QIcon{":/resource/panelIcon/disableDesignerMode.svg"});
-    }
 
+    }
+    ui->tabWidget_main->setTabsClosable(!m_isUserMode);
     on_action_hide_toggled(m_isUserMode);
-    if(m_running)
-    {
-       ui->tabWidget_main->setTabsClosable(false);
-    }
-    else
-    {
-        ui->tabWidget_main->setTabsClosable(!m_isUserMode);
-    }
-
-    if(!m_running)
-    {
-        setRunningMode(m_isUserMode);
-    }
     mp_addTabButton->setEnabled(!m_isUserMode);
-//    for(auto &view:m_viewInfoList)
-//    {
-//        view.mp_panelView->setUserModeEnabled(m_isUserMode);
-//    }
+    setUserMode(m_isUserMode);
 }

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>详细的HTML示例页面</title>
+    <style>
+        body { font-family: Arial, sans-serif;color:black}
+        h1, h2, h3{ color: #008080; }
+        .section { margin-bottom: 60px; }
+        dt {color: #008080;}
+        pre {
+                    background-color: #cccccc;
+                    border: 1px solid #ddd;
+                    border-left: 3px solid #f36d33;
+                    color: #000;
+                    page-break-inside: avoid;
+                    font-family: monospace;
+                    margin-bottom: 1em;
+                    padding: 0.5em;
+                    overflow: auto;
+                    word-wrap: normal;
+                }
+                code {
+                    font-size: 1em;
+                    color: #000;
+                }
+    </style>
+</head>
+<body>
+
+<h1 id="top">BusInsight_Pro脚本功能帮助中心</h1>
+<p>文档提供了所有支持的函数和数据类型功能说明和基本使用方法。</p>
+<ol>
+  <li>文档可通过左侧导航栏定位到具体位置，也可通过Ctrl+滚轮调整字体大小。</li>
+  <li>在需要填写端口名的地方使用__name__会自动替换成当前使用的端口名，比如把__name__自动替换成'CAN-1'。</li>
+  <li>使用脚本时请一定要注意FlexRay相关的函数要切换到FlexRay端口后再绑定相应的脚本。</li>
+</ol>
+<div class="section">
+    <h2 id="EventType">枚举类型 EventType</h2>
+    <p>该类型用于注册不同的事件类型，通常与registerFuc(EventType.eStart, "on_start", "default")配合使用，用于指定on_start函数用于处理什么事件。</p>
+    <dl>
+        <dt>EventType.eTimer</dt><dd>定时器溢出事件，例：</dd>
+        <pre>
+        <code>
+        firstTimer = newTimer("firstTimer",__name__)
+        def firstTimerEvent():
+            print("firstTimer event")
+            sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+            startTimer(firstTimer, 1000, __name__)
+        registerFuc(EventType.eTimer, "firstTimerEvent", firstTimer)
+        </code>
+        </pre>
+
+        <dt>EventType.eMessage</dt><dd>收到某个消息事件。</dd>
+        <pre>
+        <code>
+        def onReceiveECM1(message):
+                print(message)
+                print(message.getSignalRawValue('EngSpd'))
+        registerFuc(EventType.eMessage, 'onReceiveECM1', '0x0111')
+        </code>
+        </pre>
+
+        <dt>EventType.eKey</dt><dd>按下某个按键事件，例：</dd>
+        <pre>
+        <code>
+        def on_key_c():
+            print("key c event")
+        registerFuc(EventType.eKey, "on_key_c", "c")
+        </code>
+        </pre>
+
+        <dt>EventType.eStart</dt><dd>项目启动事件，例：</dd>
+        <pre>
+        <code>
+        def on_start():
+            print("script start")
+        registerFuc(EventType.eStart, "on_start", "default")
+        </code>
+        </pre>
+
+        <dt>EventType.eStop</dt><dd>项目停止事件，例：</dd>
+        <pre>
+        <code>
+        def on_stop():
+            print("stop")
+        registerFuc(EventType.eStop, "on_stop", "default")
+        </code>
+        </pre>
+
+        <dt>EventType.eSignal</dt><dd>收到某个信号事件。</dd>
+        <pre>
+        <code>
+        def onReceiveEngSpd(signal):
+                print(signal.getName())
+                print(signal.getRawValue())
+                print(signal.getPhyValue())
+        registerFuc(EventType.eSignal, 'onReceiveEngSpd', 'EngSpd')
+        </code>
+        </pre>
+        <dt>EventType.ePanel</dt><dd>弃用。</dd>
+        <dt>EventType.eSysVar</dt><dd>系统变量值改变事件。</dd>
+        <pre>
+        <code>
+        def onVariable0Changed(value):
+                print(value)
+        registerFuc(EventType.eSysVar,'onVariable0Changed','Variable0')
+        </code>
+        </pre>
+    </dl>
+</div>
+
+<div class="section">
+    <h2 id="FilterType">枚举类型 FilterType</h2>
+    <p>在安装消息过滤器时用于表示黑名单和白名单</p>
+    <dl>
+        <dt>FilterType.eBlockFilter</dt><dd>代表黑名单类型</dd>
+        <pre>
+        <code>
+        setActivedFilter(FilterType.eBlockFilter, __name__)#激活黑名单，如不能正常工作，将FilterType.eBlockFilter替换成数字1
+        </code>
+        </pre>
+        <dt>FilterType.ePassFilter</dt><dd>代表白名单类型</dd>
+        <pre>
+        <code>
+        setActivedFilter(FilterType.eBlockFilter, __name__)#激活白名单，如不能正常工作，将FilterType.eBlockFilter替换成数字0
+        </code>
+        </pre>
+    </dl>
+</div>
+
+<div class="section">
+    <h2 id="registerFuc">registerFuc(type : EventType, fucName : str, para : str) -> int</h2>
+    <ul>
+        <li>type：事件类型，比如：EventType.eStart</li>
+        <li>fucName:被注册回调函数名</li>
+        <li>para:对不同的事件类型有不同值，见EventType</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>注册某个事件发生时的回调函数，例：见EventType。</p>
+</div>
+
+<div class="section">
+    <h2 id="newTimer">newTimer(timerName : str, moduleName : str) -> str</h2>
+    <ul>
+        <li>timerName：定时器名</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:=timerName</li>
+    </ul>
+    <p>创建一个定时器对象，例：</p>
+    <pre>
+    <code>
+    firstTimer = newTimer("firstTimer",__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="startTimer">startTimer(timerName : str, msecs : int, moduleName : str) -> int</h2>
+    <ul>
+        <li>timerName：已经创建好的定时器名</li>
+        <li>msecs:定时器周期，单位毫秒</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>启动某个已经创建好的定时器对象，例：</p>
+    <pre>
+    <code>
+    firstTimer = newTimer("firstTimer",__name__)
+    startTimer(firstTimer, 1000, __name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="stopTimer">stopTimer(timerName : str, moduleName : str) -> int</h2>
+    <ul>
+        <li>timerName：已经创建好的定时器名</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>停止某个已经创建好并已经启动了的定时器对象，例：</p>
+    <pre>
+    <code>
+    firstTimer = newTimer("firstTimer",__name__)
+    startTimer(firstTimer, 1000, __name__)
+    stopTimer(firstTimer,__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="sendMsg">sendMsg(busName : str, id : int, data : bytearray) -> int</h2>
+    <ul>
+        <li>busName：端口名</li>
+        <li>id:帧ID</li>
+        <li>data:发送的数据内容</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>指定端口和消息ID，发送一帧自定义消息，例：</p>
+    <pre>
+    <code>
+    sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanMsge">updateCanMsge(dbMsgName : str, data : bytes, moduleName : str) -> int</h2>
+    <ul>
+        <li>dbMsgName：消息名，使用sapy格式</li>
+        <li>data:数据，长度对应信号的长度</li>
+        <li>moduleName:端口名，使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息名更新Send CAN Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanMsgeByMsgeName">updateCanMsgeByMsgeName(msgName : str, data : bytes, moduleName : str)->int</h2>
+    <ul>
+        <li>msgName：消息名，字符串格式</li>
+        <li>data:数据，长度对应信号的长度</li>
+        <li>moduleName:端口名，使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息名更新Send CAN Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateCanMsgeByMsgeName('PEPS2',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanMsgeByMsgeId">updateCanMsgeByMsgeId(id : int, data : bytearray, moduleName : str) -> int</h2>
+    <ul>
+        <li>id：被更新消息ID</li>
+        <li>data:新的数据内容</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanSignal">updateCanSignal(dbSignalName : str, phyValue : float, moduleName : str) -> int</h2>
+    <ul>
+        <li>dbSignalName：信号名,sapy格式</li>
+        <li>phyValue:信号的物理值</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据dbc数据库中信号名更新Send CAN Message Window中Data Field相应内容，例：</p>
+    <pre>
+    <code>
+    updateCanSignal($PEPS:PEPS2:RollingCounter_PEPS2, 1, __name__)#更新PEPS2消息中RollingCounter_PEPS2信号为1
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanSignalByMsgeName">updateCanSignalByMsgeName(msgName : str, sigName : str, phyValue : float, moduleName : str) -> int</h2>
+    <ul>
+        <li>dbSignalName：消息名</li>
+        <li>dbSignalName：信号名</li>
+        <li>phyValue:信号物理值</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据dbc数据库中消息名和信号名更新Send CAN Message Window中Data Field相应内容，例：</p>
+    <pre>
+    <code>
+    updateCanSignalByMsgeName('PEPS2','RollingCounter_PEPS2',11,__name__)#更新PEPS2消息中RollingCounter_PEPS2信号为11
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateCanSignalByMsgeId">updateCanSignalByMsgeId(id : int, data : bytearray, moduleName : str) -> int</h2>
+    <ul>
+        <li>id：帧ID</li>
+        <li>data:新数据内容</li>
+        <li>moduleName:端口名e</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateFlexrayMsgeByMsgeName">updateFlexrayMsgeByMsgeName(msgName : str, data : bytes, moduleName : str) -> int</h2>
+    <ul>
+        <li>msgName：消息名</li>
+        <li>data:数据</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateFlexrayMsgeByMsgeName("CemBackBoneFr11", bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateFlexrayMsge">updateFlexrayMsge(dbMsgName : str, data : bytes, moduleName : str) -> int</h2>
+    <ul>
+        <li>dbMsgName：消息名，sapy格式</li>
+        <li>data:数据</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateFlexrayMsge($CEM:CemBackBoneFr02, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateFlexrayMsgeByMsgeId">updateFlexrayMsgeByMsgeId(slotId : int, baseCycle : int, cycleRepetition : int, data : bytes, moduleName : str) -> int</h2>
+    <ul>
+        <li>slotId：消息ID</li>
+        <li>baseCycle:对应Send FlexRay Message Window中的offset值</li>
+        <li>cycleRepetition:repetition</li>
+        <li>data:更新的数据</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息ID等信息更新Send FlexRay Message Window中Data Field内容，slotId、baseCycle和cycleRepetition等必须与Send FlexRay Message Window中消息的对应值严格相等，例：</p>
+    <pre>
+    <code>
+    updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)#更新CemBackBoneFr02消息对应
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateFlexraySignalByMsgeName">updateFlexraySignalByMsgeName(msgName : str, sigName : str, phyValue : float, moduleName : str) -> int</h2>
+    <ul>
+        <li>msgName：消息名</li>
+        <li>sigName:信号名</li>
+        <li>phyValue:信号值</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息名和信号名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateFlexraySignalByMsgeName("CemBackBoneFr02" ,"DKDataFromCEMDKDataByte1",2,__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateFlexraySignalByMsgeId">updateFlexraySignalByMsgeId(slotId : int, baseCycle : int, cycleRepetition : int, sigName : str, phyValue : float, moduleName : str) -> int</h2>
+    <ul>
+        <li>slotId：消息ID</li>
+        <li>baseCycle:对应Send FlexRay Message Window中的offset值</li>
+        <li>cycleRepetition:repetition</li>
+        <li>sigName:信号名字符串</li>
+        <li>phyValue:更新的数据</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息ID和信号名更新Send FlexRay Message Window中Data Field内容，slotId、baseCycle和cycleRepetition等必须与Send FlexRay Message Window中消息的对应值严格相等，例：</p>
+    <pre>
+    <code>
+    updateFlexraySignalByMsgeId(0x24, 0, 1,'DKDataFromCEMDKDataByte1',55, __name__)#更新CemBackBoneFr02消息的DKDataFromCEMDKDataByte1信号
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="updateFlexraySignal">updateFlexraySignal(dbSignalName : str, phyValue : float, moduleName : str) -> int</h2>
+    <ul>
+        <li>msgName：消息名</li>
+        <li>sigName:信号名</li>
+        <li>phyValue:信号值</li>
+        <li>moduleName:端口名</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>根据消息名和信号名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <pre>
+    <code>
+    updateFlexraySignal($CEM:CemBackBoneFr02:DKDataFromCEMDKDataByte1,3,__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="setCanEnable">setCanEnable(busName : str, enable : bool) -> int</h2>
+    <ul>
+        <li>busName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>enable:是否启用该端口</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>是否使能该总线端口，例：</p>
+    <pre>
+    <code>
+    setCanEnable(__name__,True)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="setCanFdOption">setCanFdOption(busName : str, canFdEnable : bool, brsEnable : bool, arbiRate : int, dataRate : int) -> int</h2>
+    <ul>
+        <li>busName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>canFdEnable:是否启用CAN FD</li>
+        <li>brsEnable:当使用CAN FD时是否使用数据域波特率</li>
+        <li>arbiRate:仲裁域波特率</li>
+        <li>dataRate:数据域波特率</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>设置CAN总线参数，例：</p>
+    <pre>
+    <code>
+    setCanFdOption(__name__, True, True, 800000, 5000000)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="setLogFileName">setLogFileName(fileName:str,moduleName:str)->int</h2>
+    <ul>
+        <li>fileName：记录trace log的文件名，需要一个完整的路径和文件名</li>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>设置记录trace log的文件名，例：</p>
+    <pre>
+    <code>
+    setLogFileName("d://log222.asc", __name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="startLogging">startLogging(moduleName : str) -> int</h2>
+    <ul>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>开始记录trace日志，例：</p>
+    <pre>
+    <code>
+    startLogging(__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="stopLogging">stopLogging(moduleName : str) -> int</h2>
+    <ul>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>停止记录trace日志，例：</p>
+    <pre>
+    <code>
+    stopLogging(__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="appendPassFilter">appendPassFilter(key:int, moduleName:str) -> int</h2>
+    <ul>
+        <li>key：帧ID</li>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>往白名单添加ID，添加后需再次激活才生效，例：</p>
+    <pre>
+    <code>
+    appendPassFilter(0x2FD,__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="removePassFilter">removePassFilter(key:int, moduleName:str) -> int</h2>
+    <ul>
+        <li>key:帧ID</li>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>从白名单列表移除ID，例：</p>
+    <pre>
+    <code>
+    removePassFilter(0x02FD,__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="clearPassFilter">clearPassFilter(moduleName:str) -> int</h2>
+    <ul>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>清空白名单列表，例：</p>
+    <pre>
+    <code>
+    clearPassFilter(__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="appendBlockFilter">appendBlockFilter(key:int, moduleName:str) -> int</h2>
+    <ul>
+        <li>key:帧ID</li>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>往黑名单列表添加ID，例：</p>
+    <pre>
+    <code>
+    appendBlockFilter(0x02FD,__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="removeBlockFilter">removeBlockFilter(key:int, moduleName:str) -> int</h2>
+    <ul>
+        <li>key:帧ID</li>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>从黑名单列表移除ID，例：</p>
+    <pre>
+    <code>
+    removeBlockFilter(0x02FD,__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="clearBlockFilter">clearBlockFilter(moduleName:str) -> int</h2>
+    <ul>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>清除黑名单列表，例：</p>
+    <pre>
+    <code>
+    clearBlockFilter(__name__)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="setActivedFilter">setActivedFilter(filterType:FilterType, moduleName:str) -> int</h2>
+    <ul>
+        <li>filterType：过滤类型，见FilterType</li>
+        <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>设置当前端口的过滤模式为黑名单或者白名单，例：</p>
+    <pre>
+    <code>
+    setActivedFilter(FilterType.eBlockFilter, __name__)#'CAN-1'端口的过滤模式设置为黑名单，
+    </code>
+    </pre>
+</div>
+<div class="section">
+    <h2 id="setSysVarValue">setSysVarValue(sysVarName:str,newValue)->int</h2>
+    <ul>
+        <li>sysVarName：系统变量名</li>
+        <li>newValue:新值，根据系统变量的类型可设置字符串或者数值</li>
+        <li>返回值:成功=0，失败=-1</li>
+    </ul>
+    <p>修改系统变量的值，例：</p>
+    <pre>
+    <code>
+    setSysVarValue('Variable0',55)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="getSysVarValue">getSysVarValue(sysVarName:str)</h2>
+    <ul>
+        <li>sysVarName：系统变量名</li>
+        <li>返回值:当前系统变量的值，根据变量类型，可能是字符串或者数值</li>
+    </ul>
+    <p>获取系统变量的值，例：</p>
+    <pre>
+    <code>
+    variable0=getSysVarValue('Variable0')
+    </code>
+    </pre>
+</div>
+
+</body>
+</html>

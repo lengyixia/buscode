@@ -17,6 +17,7 @@
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
 class PanelView;
+class SysVar;
 class PanelWidgetBase: public QFrame
 {
     Q_OBJECT
@@ -29,10 +30,11 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
     Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
     Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
+    //Q_PROPERTY(int SymbolType WRITE setSymbolType)
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
-    virtual ~PanelWidgetBase(){}
+    virtual ~PanelWidgetBase();
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:设置组件的消息类型(can/flexray)
@@ -84,6 +86,8 @@ public:
     virtual void saveCustomComponentPara(const QString &customComponentName);
     virtual void loadCustomComponentPara(const QString &customComponentName);
     void destroyPanelWidget();
+    //void setSysVar(SysVar *newSyaVar);
+    static QList<PanelWidgetBase*> m_allPanelWidget;
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -94,9 +98,12 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
-    virtual void setRunningMode(bool mode){m_isRunningMode=mode;}
+    virtual void refreshBySysVar(){};
+    virtual void setRunningMode(bool mode);
+    virtual void setUserMode(bool mode);
     void setEnterBorderWidth(int enterBorderWidth);
     void setLeaveBorderWidth(int leaveBorderWidth);
+    //void setSymbolType(const int &symbolType);
     /// @date: 2024.08.23 change by jyq
     /// @brief:信号选择接口
     void openPanelSiganelSelect();
@@ -105,7 +112,6 @@ private slots:
     /// @date: 2024.08.23 change by jyq
     /// @brief:派生类组件可通过次信号快速刷新组件属性编辑窗口
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());}
-
     virtual void colorChanged(const QString &, const QColor &){}
 
 private:
@@ -143,11 +149,14 @@ private:
     QPoint m_contextMenuPos{0,0};
     inline void resizeEditor(PanelPropertyEditorDialog * editor);
     void refreshGridLayout();
+    void getSysVarByName(const QString &sysVarName,SysVar *&targetSysVar);
 
 protected:
     signalInfo m_sig;
+    SysVar *m_sysVar{nullptr};
     QMap<QString,QList<signalInfo>> m_groupBox;
     bool m_isRunningMode=false;
+    bool m_isUserMode{false};
     int m_enterBorderWidth=1;//派生类构造函数里重新赋值可改变默认边框
     int m_leaveBorderWidth=0;
     int m_MiniHeight = 70;
@@ -156,11 +165,14 @@ protected:
     QString m_mediaSignalName;
     QFont m_textFont;
     QColor m_backgroundColor{218,218,218,0};
+    //int m_symbolType{0};//0:signal 1:variable
+    QMap<QString,int> m_symbolTypeMap{{"Signal",0},{"Variable",1}};
     virtual void mouseMoveEvent(QMouseEvent *event) override;
     virtual void mousePressEvent(QMouseEvent *event) override;
     virtual void mouseReleaseEvent(QMouseEvent *event) override;
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal){Q_UNUSED(signal);}
+    virtual void updateAppearanceBySysVar(){};
     void setModuleType(ItemType type,signalType sigSelectType,component);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;
@@ -176,7 +188,6 @@ protected:
     QList<QFrame*> m_PanelList;
     QList<QPoint> m_PanelLoc;
 
-
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue); //发送组件修改值发出的信号
@@ -186,10 +197,5 @@ signals:
     //clock组件使用的信号
     void StartSendData(bool);
     void sigReloadCustomComponent();
-
-
-    // QWidget interface
-//protected:
-//    void moveEvent(QMoveEvent *event) override;
 };
 

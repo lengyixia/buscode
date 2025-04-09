@@ -46,8 +46,11 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
+    virtual void updateAppearanceBySysVar() override;
 
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;
+private slots:
+    void on_textEdit_textChanged();
 };
 

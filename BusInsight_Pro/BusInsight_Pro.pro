@@ -96,8 +96,14 @@ FORMS += \
     panel/panelWidget/ledbutton.ui \
     panel/panelWidget/radiobutton.ui \
     panel/panelWidget/thermometer.ui \
+    script/HelpDialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
+    script/systemVariables/SelectVariableDialog.ui \
+    script/systemVariables/SysVarEditor.ui \
+    script/systemVariables/SysVarTableDialog.ui \
+    script/systemVariables/SystemVariableEditor.ui \
+    script/systemVariables/SystemVariablesDialog.ui \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
@@ -281,6 +287,7 @@ HEADERS += \
     projectManager/projecthelp/workwindowmanager.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
+    script/HelpDialog.h \
     script/bscore.h \
     script/eventThread.h \
     script/jedi.h \
@@ -289,6 +296,12 @@ HEADERS += \
     script/pythonConsoleWindow.h \
     script/pythonIDE.h \
     script/scriptConstants.h \
+    script/systemVariables/DiscreteMappingModel.h \
+    script/systemVariables/SelectVariableDialog.h \
+    script/systemVariables/SysVar.h \
+    script/systemVariables/SysVarEditor.h \
+    script/systemVariables/SysVarTableDialog.h \
+    script/systemVariables/SysVarsModel.h \
     simplecontrols/appinputdialog.h \
     simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
@@ -497,6 +510,7 @@ SOURCES += \
     projectManager/projecthelp/workwindowmanager.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
+    script/HelpDialog.cpp \
     script/bscore.cpp \
     script/eventThread.cpp \
     script/jedi.cpp \
@@ -504,6 +518,12 @@ SOURCES += \
     script/pythonCodeTextedit.cpp \
     script/pythonConsoleWindow.cpp \
     script/pythonIDE.cpp \
+    script/systemVariables/DiscreteMappingModel.cpp \
+    script/systemVariables/SelectVariableDialog.cpp \
+    script/systemVariables/SysVar.cpp \
+    script/systemVariables/SysVarEditor.cpp \
+    script/systemVariables/SysVarTableDialog.cpp \
+    script/systemVariables/SysVarsModel.cpp \
     simplecontrols/appinputdialog.cpp \
     simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
@@ -574,6 +594,8 @@ INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
 INCLUDEPATH += $$PWD/script
+INCLUDEPATH += $$PWD/script/systemVariables
+
 INCLUDEPATH += $$PWD/xbase
 INCLUDEPATH += $$PWD/carconfig
 INCLUDEPATH += $$PWD/onboardapplication

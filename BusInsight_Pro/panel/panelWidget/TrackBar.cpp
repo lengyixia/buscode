@@ -241,6 +241,27 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
 }
 
+void TrackBar::updateAppearanceBySysVar()
+{
+    if(m_sysVar->m_max!=0)
+    {
+        auto value = (m_sysVar->value().toDouble()/m_sysVar->m_max.toDouble())*100;
+        ui->horizontalSlider1->blockSignals(true);
+        ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->setCurValue(m_sysVar->value().toDouble());
+        ui->horizontalSlider1->blockSignals(false);
+    }
+
+    ui->horizontalSlider1->setMinimum(m_sysVar->m_min.toDouble());
+    ui->horizontalSlider1->setMaximum(m_sysVar->m_max.toDouble());
+
+    ui->horizontalSlider1->setDecimals(6);
+    ui->doubleSpinBox->setValue(m_sysVar->value().toDouble());
+    ui->doubleSpinBox->setRange(m_sysVar->m_min.toDouble(),m_sysVar->m_max.toDouble());
+    ui->doubleSpinBox->setDecimals(6);
+    //setText(m_sysVar->m_name);
+}
+
 void TrackBar::decreaseModuleCount(const int &subtrahend)
 {
     sm_widgetCount-=subtrahend;
@@ -260,16 +281,27 @@ void TrackBar::initForm()
 
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
-    auto trueValue{(((double)value)/((double)ui->horizontalSlider1->maximum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue};
-    ui->doubleSpinBox->blockSignals(true);
-    ui->doubleSpinBox->setValue(trueValue);
-    ui->doubleSpinBox->blockSignals(false);
-    ui->horizontalSlider1->setCurValue(trueValue);
-
+    double trueValue{0};
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
+    }
+    ui->horizontalSlider1->setCurValue(value);
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
+    }
+    else if(m_sysVar!=nullptr)
+    {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(value);
+        ui->doubleSpinBox->blockSignals(false);
+        m_sysVar->setValue(value);
     }
 }
 
@@ -284,5 +316,13 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
+    }
+    else if(m_sysVar!=nullptr)
+    {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
+        m_sysVar->setValue(trueValue);
     }
 }

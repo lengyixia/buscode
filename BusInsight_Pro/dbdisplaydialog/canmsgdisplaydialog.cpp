@@ -1,9 +1,9 @@
 #include "canmsgdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
-
 #include "utils.h"
 #include "DBCHelper.h"
-
+#include "bscore.h"
+#include "lasaLog.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 
@@ -46,6 +46,7 @@ StateMap CanMsgDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
+
     return mp;
 }
 

@@ -87,6 +87,7 @@ private slots:
     /// @brief:clock组件停止panel操作时，修改相应的panel界面开始结束图标
     void StopchangePicture();
     void setRunningMode(const bool mode);
+    void setUserMode(const bool mode);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:是否显示penel中消息界面类

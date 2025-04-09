@@ -79,6 +79,7 @@ public:
                    const QString &displayValue,
                    const QStringList &map,
                    const QString &value);//checkbox专属
+    void editMap(const QString &propName,const QString &displayValue,QMap<QString,double> &map);
     void insertSplitLine(const QString &lineName);
     void editFont(const QString &propName,const QString &displayValue,const QFont &originalValue);
 

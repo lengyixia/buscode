@@ -48,6 +48,8 @@ private:
     QTimer m_testTimer;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void updateAppearanceBySysVar() override;
+    virtual void refreshBySysVar() override;
     void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
 };

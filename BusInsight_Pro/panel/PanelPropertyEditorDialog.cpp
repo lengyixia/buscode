@@ -62,9 +62,9 @@ void PanelPropertyEditorDialog::editBool(const QString &propName, const QString 
     layout->setMargin(0);
     layout->setSpacing(0);
 
-//    auto familyText=new QLabel;
-//    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
-//    layout->addWidget(familyText);
+    //    auto familyText=new QLabel;
+    //    familyText->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
+    //    layout->addWidget(familyText);
 
     auto item=new QCheckBox(ui->tableWidget);
     item->setChecked(value);
@@ -239,53 +239,53 @@ void PanelPropertyEditorDialog::editPath(const QString &propName, const QString 
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
     //第二列
     auto layout = new QHBoxLayout;
-        layout->setMargin(0);
-        layout->setSpacing(0);
+    layout->setMargin(0);
+    layout->setSpacing(0);
 
-        // 创建一个QLabel来显示图片路径
-        QString picturename;
-        if(value=="")
+    // 创建一个QLabel来显示图片路径
+    QString picturename;
+    if(value=="")
+    {
+        picturename=tr("No image selected");
+    }
+    else
+        picturename=value;
+    auto imagePathLabel = new QLabel(picturename);
+    imagePathLabel->setSizePolicy(QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred));
+    layout->addWidget(imagePathLabel);
+
+    // 创建一个QPushButton来触发文件选择
+    auto selectImageButton = new QToolButton(ui->tableWidget);
+    selectImageButton->setText("..."); // 或者使用setIcon()来设置一个图标
+    auto font=selectImageButton->font();
+    font.setPointSize(font.pointSize()*2);
+    selectImageButton->setFont(font);
+    selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
+    connect(selectImageButton, &QToolButton::clicked, [=]()
+    {
+        QString filePath = QFileDialog::getOpenFileName(nullptr, tr("Select Image"), "", tr("Image Files (*.png *.jpg *.jpeg *.bmp)"));
+        if (!filePath.isEmpty())
         {
-            picturename=tr("No image selected");
+            QFileInfo fileInfo(filePath);
+            QString fileName = fileInfo.fileName();
+            imagePathLabel->setText(fileName);
+            ImageItem* it=qobject_cast<ImageItem*>(mp_module.data());
+            it->setMap(propName,filePath);
         }
-        else
-            picturename=value;
-        auto imagePathLabel = new QLabel(picturename);
-        imagePathLabel->setSizePolicy(QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred));
-        layout->addWidget(imagePathLabel);
+    });
 
-        // 创建一个QPushButton来触发文件选择
-        auto selectImageButton = new QToolButton(ui->tableWidget);
-        selectImageButton->setText("..."); // 或者使用setIcon()来设置一个图标
-        auto font=selectImageButton->font();
-            font.setPointSize(font.pointSize()*2);
-            selectImageButton->setFont(font);
-        selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
-        connect(selectImageButton, &QToolButton::clicked, [=]()
-        {
-            QString filePath = QFileDialog::getOpenFileName(nullptr, tr("Select Image"), "", tr("Image Files (*.png *.jpg *.jpeg *.bmp)"));
-            if (!filePath.isEmpty())
-            {
-                QFileInfo fileInfo(filePath);
-                QString fileName = fileInfo.fileName();
-                imagePathLabel->setText(fileName);
-                ImageItem* it=qobject_cast<ImageItem*>(mp_module.data());
-                it->setMap(propName,filePath);
-            }
-        });
+    selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
+    layout->addWidget(selectImageButton);
 
-        selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
-        layout->addWidget(selectImageButton);
+    // 设置stretch因子，让图片路径标签占据更多空间
+    layout->setStretch(0, 1); // 让imagePathLabel（索引0）占据更多空间
 
-        // 设置stretch因子，让图片路径标签占据更多空间
-        layout->setStretch(0, 1); // 让imagePathLabel（索引0）占据更多空间
+    // 创建一个QWidget作为容器，并设置布局
+    auto cellWidget = new QWidget;
+    cellWidget->setLayout(layout);
 
-        // 创建一个QWidget作为容器，并设置布局
-        auto cellWidget = new QWidget;
-        cellWidget->setLayout(layout);
-
-        // 将QWidget设置为表格的单元格内容
-        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1, 1, cellWidget);
+    // 将QWidget设置为表格的单元格内容
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1, 1, cellWidget);
 }
 
 void PanelPropertyEditorDialog::editCheck(const QString &propName,const QString &displayValue, const QStringList &map,const QString &value)
@@ -305,11 +305,11 @@ void PanelPropertyEditorDialog::editCheck(const QString &propName,const QString 
     for(int i=0;i<map.size();i++)
     {
         QString item=map.at(i);
-          int endIndex = item.indexOf(']');
-          // 提取数字部分（包括'['但不包括']'）
-          QString numberPart = item.mid(1, endIndex - 1);
-          sabug<<"数字部分是？："<<numberPart;
-      checkvalue->addItem(map.at(i),numberPart.toInt());
+        int endIndex = item.indexOf(']');
+        // 提取数字部分（包括'['但不包括']'）
+        QString numberPart = item.mid(1, endIndex - 1);
+        sabug<<"数字部分是？："<<numberPart;
+        checkvalue->addItem(map.at(i),numberPart.toInt());
     }
     checkvalue->setCurrentText(value);
     connect(checkvalue, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int curIndex)
@@ -318,6 +318,38 @@ void PanelPropertyEditorDialog::editCheck(const QString &propName,const QString 
         mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),userDataValue);
     });
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,checkvalue);
+}
+
+void PanelPropertyEditorDialog::editMap(const QString &propName,const QString &displayValue,QMap<QString, double> &map)
+{
+    //第一列
+    auto propItem=new QTableWidgetItem(displayValue);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1,0,propItem);
+    //第二列
+    auto layout=new QHBoxLayout;
+    layout->setMargin(0);
+    layout->setSpacing(0);
+
+    auto comBox{new QComboBox};
+    for(auto i{map.cbegin()};i!=map.cend();++i)
+    {
+        comBox->addItem(i.key(),i.value());
+    }
+    comBox->setSizePolicy(QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred));
+    layout->addWidget(comBox);
+
+    auto colorButton=new QToolButton(ui->tableWidget);
+    colorButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
+    colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred));
+    layout->addWidget(colorButton);
+    layout->setStretch(0,1);
+    layout->setStretch(1,0);
+    auto cellWidget=new QWidget;
+    cellWidget->setLayout(layout);
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,cellWidget);
 }
 
 void PanelPropertyEditorDialog::editDouble(const QString &propName,const QString &displayValue, const double &value, const double &singleStep, const double &minimum, const double &maximum)
@@ -360,49 +392,49 @@ void PanelPropertyEditorDialog::editStr(const QString &propName,
     if(propName==tr("Image"))
     {
         auto layout = new QHBoxLayout;
-            layout->setMargin(0);
-            layout->setSpacing(0);
+        layout->setMargin(0);
+        layout->setSpacing(0);
 
-            QString picturename;
-            if(value=="")
-            {
-                picturename=tr("No image selected");
+        QString picturename;
+        if(value=="")
+        {
+            picturename=tr("No image selected");
+        }
+        else
+            picturename=value;
+        auto imagePathLabel = new QLabel(picturename);
+        imagePathLabel->setSizePolicy(QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred));
+        layout->addWidget(imagePathLabel);
+
+        // 创建一个QPushButton来触发文件选择
+        auto selectImageButton = new QToolButton(ui->tableWidget);
+        selectImageButton->setText("..."); // 或者使用setIcon()来设置一个图标
+        auto font=selectImageButton->font();
+        font.setPointSize(font.pointSize()*2);
+        selectImageButton->setFont(font);
+        selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
+        connect(selectImageButton, &QToolButton::clicked, [=]() {
+            QString filePath = QFileDialog::getOpenFileName(nullptr, tr("Select Image"), "", tr("Image Files (*.png *.jpg *.jpeg *.bmp)"));
+            if (!filePath.isEmpty()) {
+                QFileInfo fileInfo(filePath);
+                QString fileName = fileInfo.fileName();
+                imagePathLabel->setText(fileName);
+                auto tmp=propName;
+                mp_module->setProperty(tmp.remove(' ').toLatin1().data(),filePath);
             }
-            else
-                picturename=value;
-            auto imagePathLabel = new QLabel(picturename);
-            imagePathLabel->setSizePolicy(QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred));
-            layout->addWidget(imagePathLabel);
+        });
+        selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
+        layout->addWidget(selectImageButton);
 
-            // 创建一个QPushButton来触发文件选择
-            auto selectImageButton = new QToolButton(ui->tableWidget);
-            selectImageButton->setText("..."); // 或者使用setIcon()来设置一个图标
-            auto font=selectImageButton->font();
-                font.setPointSize(font.pointSize()*2);
-                selectImageButton->setFont(font);
-            selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
-            connect(selectImageButton, &QToolButton::clicked, [=]() {
-                QString filePath = QFileDialog::getOpenFileName(nullptr, tr("Select Image"), "", tr("Image Files (*.png *.jpg *.jpeg *.bmp)"));
-                if (!filePath.isEmpty()) {
-                    QFileInfo fileInfo(filePath);
-                    QString fileName = fileInfo.fileName();
-                    imagePathLabel->setText(fileName);
-                    auto tmp=propName;
-                    mp_module->setProperty(tmp.remove(' ').toLatin1().data(),filePath);
-                }
-            });
-            selectImageButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred));
-            layout->addWidget(selectImageButton);
+        // 设置stretch因子，让图片路径标签占据更多空间
+        layout->setStretch(0, 1); // 让imagePathLabel（索引0）占据更多空间
 
-            // 设置stretch因子，让图片路径标签占据更多空间
-            layout->setStretch(0, 1); // 让imagePathLabel（索引0）占据更多空间
+        // 创建一个QWidget作为容器，并设置布局
+        auto cellWidget = new QWidget;
+        cellWidget->setLayout(layout);
 
-            // 创建一个QWidget作为容器，并设置布局
-            auto cellWidget = new QWidget;
-            cellWidget->setLayout(layout);
-
-            // 将QWidget设置为表格的单元格内容
-            ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1, 1, cellWidget);
+        // 将QWidget设置为表格的单元格内容
+        ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1, 1, cellWidget);
     }
     //    else if(propName==tr("Transparency"))
     //    {
@@ -755,7 +787,7 @@ void PanelPropertyEditorDialog::editStrByChoose(const QString &propName,const QS
     layout->setStretch(1,0);
     auto cellWidget=new QWidget;
     cellWidget->setLayout(layout);
-    if(propName=="Signal Group" || propName=="Signal"/*|| propName=="Play Signal"|| propName=="Next Signal"|| propName=="Volume Signal"*/)
+    if(propName=="Signal Group" || propName=="Symbol"/*|| propName=="Play Signal"|| propName=="Next Signal"|| propName=="Volume Signal"*/)
     {
         connect(colorButton,&QToolButton::clicked,[=]()
         {

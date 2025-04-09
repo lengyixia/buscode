@@ -1,12 +1,13 @@
 #include"PanelWidgetBase.h"
 #include"lasaLog.h"
-
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
-#include "PanelView.h"
+#include"PanelView.h"
 #include"appinputdialog.h"
 #include"globalconstants.h"
 #include"controlgroupbox.h"
+#include"SelectVariableDialog.h"
+#include"SysVar.h"
 #include<QDebug>
 #include<QMouseEvent>
 #include<QMenu>
@@ -17,7 +18,7 @@
 #include<QtMath>
 #include<QRegularExpression>
 
-
+QList<PanelWidgetBase*> PanelWidgetBase::m_allPanelWidget;
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
 {
@@ -32,6 +33,16 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);
         setTextColor(m_textColor);
     });
+    m_allPanelWidget.append(this);
+}
+
+PanelWidgetBase::~PanelWidgetBase()
+{
+    if( component::Display==m_type&&nullptr!=m_sysVar)
+    {
+        m_sysVar->m_displayComponentList.removeOne(this);
+    }
+    m_allPanelWidget.removeOne(this);
 }
 
 QString PanelWidgetBase::getSignalGroupName()
@@ -97,7 +108,7 @@ void PanelWidgetBase::resizeEvent(QResizeEvent *event)
 void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 {
     Q_UNUSED(event);
-    if(m_isRunningMode)
+    if(m_isUserMode)
         return;
     m_contextMenuPos=event->pos();
     QMenu menu;
@@ -372,6 +383,16 @@ void PanelWidgetBase::setTextFont(const QFont &font)
     m_textFont=font;
 }
 
+void PanelWidgetBase::setRunningMode(bool mode)
+{
+    m_isRunningMode=mode;
+}
+
+void PanelWidgetBase::setUserMode(bool mode)
+{
+    m_isUserMode=mode;
+}
+
 void PanelWidgetBase::setEnterBorderWidth(int enterBorderWidth)
 {
     m_enterBorderWidth = enterBorderWidth;
@@ -383,6 +404,11 @@ void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
     m_leaveBorderWidth = leaveBorderWidth;
     setFrameWidth(leaveBorderWidth);
 }
+
+//void PanelWidgetBase::setSymbolType(const int &symbolType)
+//{
+//    //m_symbolType=symbolType;
+//}
 
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 {
@@ -417,22 +443,47 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     if(m_ItemType != ItemType::GroupBox)
     {
         //信号参数
-        signalInfo tmp;
-        tmp.reset();
-        tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
-        tmp.m_vname=attri->getAttriValue("chnName").toString();
-        tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
-        m_sig.reset();
-        AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
-        if(!m_sig.m_sigName.isEmpty())
+        if(attri->getAttriMap().contains("sysVarName"))
         {
-            //m_sig.printSignalInfo();
-            updateAppearanceBySignal(m_sig);
+            auto sysVarName{attri->getAttriValue("sysVarName").toString()};
+            QTimer::singleShot(100,[&,sysVarName]()
+            {
+                for(auto &var:AppSingleton<BsCore>::instance().m_sysVarList)
+                {
+                    if(var.m_name==sysVarName)
+                    {
+                        m_sig.reset();
+                        //m_symbolType=1;
+                        m_sysVar=&var;
+                        if(component::Display==m_type||ItemType::RadioButton==m_ItemType)
+                        {
+                            m_sysVar->m_displayComponentList.append(this);
+                        }
+                        updateAppearanceBySysVar();
+                        break;
+                    }
+                }
+            });
         }
         else
         {
-            sawarn<<"get signal from db failed.";
+            signalInfo tmp;
+            tmp.reset();
+            tmp.m_sigName=attri->getAttriValue("bindSignal").toString();
+            tmp.m_vname=attri->getAttriValue("chnName").toString();
+            tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
+            m_sig.reset();
+            AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
+            if(!m_sig.m_sigName.isEmpty())
+            {
+                updateAppearanceBySignal(m_sig);
+            }
+            else
+            {
+                sawarn<<"get signal from db failed.";
+            }
         }
+
     }else
     {
         QString groupName = attri->getAttriValue("groupName").toString();
@@ -470,9 +521,16 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("signalType",(int)m_signalType);
     attri->setAttribute("comType",(int)m_type);
     //信号参数
-    attri->setAttribute("bindSignal",m_sig.m_sigName);
-    attri->setAttribute("chnName",m_sig.m_vname);
-    attri->setAttribute("signalID",m_sig.m_msgId);
+    if(nullptr==m_sysVar)
+    {
+        attri->setAttribute("bindSignal",m_sig.m_sigName);
+        attri->setAttribute("chnName",m_sig.m_vname);
+        attri->setAttribute("signalID",m_sig.m_msgId);
+    }
+    else
+    {
+        attri->setAttribute("sysVarName",m_sysVar->m_name);
+    }
     //存储groupbox
     if(!m_groupBox.isEmpty())
     {
@@ -574,11 +632,17 @@ void PanelWidgetBase::destroyPanelWidget()
     this->deleteLater();
 }
 
+//void PanelWidgetBase::setSysVar(SysVar *newSyaVar)
+//{
+//    m_sig.reset();
+//    m_sysVar=newSyaVar;
+//    updateAppearanceBySysVar();
+//}
+
 
 void PanelWidgetBase::openPanelSiganelSelect()
 {
-    DbDisplayDialog::ChannelFlag flag;
-
+    DbDisplayDialog::ChannelFlag flag{DbDisplayDialog::kCanFlag};
     if(m_Msgtype == msgType::canMsg)
     {
         flag = DbDisplayDialog::kCanFlag;
@@ -586,26 +650,83 @@ void PanelWidgetBase::openPanelSiganelSelect()
     {
         flag = DbDisplayDialog::kFxrFlag;
     }
-    AppSingleton<PanelSiganalDisplayDialog>::instance().showEsPanelSiganelDisDialog(m_signalType);
+    auto &selectSymbolDialog{AppSingleton<PanelSiganalDisplayDialog>::instance()};
+
+    if(ItemType::TextEditor==m_ItemType)
+    {
+        selectSymbolDialog.setSysVarShowType(SysVarType::String);
+        selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
+    }
+    else if(ItemType::DisplayValue==m_ItemType)
+    {
+        selectSymbolDialog.setSysVarShowType(SysVarType::All);
+        selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
+    }
+    else
+    {
+        selectSymbolDialog.setSysVarShowType(SysVarType::Number);
+        selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
+    }
+
     if(m_signalType != signalType::signalGroup)
     {
-        if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
-        {
-            emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-        }
-
-        auto [ret,sig] = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
+        auto [ret,sig] = selectSymbolDialog.getAllSignalInfo(flag);
                 if(!ret)
                 return;
-                m_sig=sig;
                 if(m_ItemType== ItemType::MediaPlayer)
         {
             return;
         }
-        if(!m_sig.m_sigName.isEmpty())
+        if(!sig.m_sigName.isEmpty())//选择了信号
         {
+            if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
+            {
+                emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
+            }
+            if(m_sysVar!=nullptr)
+            {
+                if(component::Display==m_type)
+                {
+                    m_sysVar->m_displayComponentList.removeAll(this);
+                }
+                m_sysVar=nullptr;
+            }
+            m_sig=sig;
             setText(m_sig.m_sigName);
             updateAppearanceBySignal(m_sig);
+            addPropToEditor(m_editor);
+            resizeEditor(m_editor);
+            m_editor->activateWindow();
+        }
+        else if(!sig.m_sysVarName.isEmpty())//选择了系统变量
+        {
+            if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
+            {
+                m_sig.m_sigName.clear();
+                emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
+            }
+            if(!m_sig.m_sigName.isEmpty())
+            {
+                m_sig.reset();
+            }
+            if(m_sysVar!=nullptr)
+            {
+                if(component::Display==m_type||ItemType::RadioButton==m_ItemType)
+                {
+                    m_sysVar->m_displayComponentList.removeAll(this);
+                }
+                m_sysVar=nullptr;
+            }
+            getSysVarByName(sig.m_sysVarName,m_sysVar);
+            if(nullptr==m_sysVar)
+            {
+                return;
+            }
+            if(component::Display==m_type||ItemType::RadioButton==m_ItemType)
+            {
+                m_sysVar->m_displayComponentList.append(this);
+            }
+            updateAppearanceBySysVar();
             addPropToEditor(m_editor);
             resizeEditor(m_editor);
             m_editor->activateWindow();
@@ -631,7 +752,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
 
 void PanelWidgetBase::setFrameWidth(int width)
 {
-    if(m_isRunningMode)
+    if(m_isUserMode)
     {
         width=m_leaveBorderWidth;
     }
@@ -674,6 +795,20 @@ void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
     editor->move(editorPos);
 }
 
+void PanelWidgetBase::getSysVarByName(const QString &sysVarName, SysVar *&targetSysVar)
+{
+    auto &sysVarList{AppSingleton<BsCore>::instance().m_sysVarList};
+    for(auto &sysVar: sysVarList)
+    {
+        if(sysVar.m_name==sysVarName)
+        {
+            targetSysVar=&sysVar;
+            return;
+        }
+    }
+    targetSysVar=nullptr;
+}
+
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 {
     if(!m_isFilterInstalled)
@@ -681,7 +816,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         customInstallFilter(true);
         m_isFilterInstalled=true;
     }
-    if(m_isRunningMode)//编辑模式
+    if(m_isUserMode)//编辑模式
         return;
     QPoint pos = event->pos();
     //计算当前鼠标位置是否在某个区域内,自动更新鼠标形状
@@ -772,9 +907,9 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                         flag = true;
                         break;
                     }
-//                    panel->setZValue(minZValue - 1);
-//                    panel->lower();
-//                    flag = true;
+                    //                    panel->setZValue(minZValue - 1);
+                    //                    panel->lower();
+                    //                    flag = true;
                 }
             }
             if(!flag)
@@ -1251,7 +1386,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 {
 
-    if(m_isRunningMode)
+    if(m_isUserMode)
         return;
     //raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
@@ -1364,8 +1499,31 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                 &&m_ItemType!= ItemType::Clock
                 &&m_ItemType!= ItemType::ControlGroupBox)
         {
-            editor->insertSplitLine(tr("Signal Setting"));
-            editor->editStrByChoose("Signal",tr("Signal"),m_sig.m_sigName,true,false);
+            editor->insertSplitLine(tr("Symbol Setting"));
+            if(nullptr!=m_sysVar)
+            {
+                editor->editStrByChoose("Symbol",tr("Symbol"),m_sysVar->m_name,true,false);
+            }
+            else if(!m_sig.m_sigName.isEmpty())
+            {
+                editor->editStrByChoose("Symbol",tr("Symbol"),m_sig.m_sigName,true,false);
+            }
+            else
+            {
+                editor->editStrByChoose("Symbol",tr("Symbol"),"",true,false);
+            }
+        }
+        if(m_ItemType== ItemType::TextEditor)
+        {
+            editor->insertSplitLine(tr("Symbol Setting"));
+            if(nullptr==m_sysVar)
+            {
+                editor->editStrByChoose("Symbol",tr("Symbol"),"",true,false);
+            }
+            else
+            {
+                editor->editStrByChoose("Symbol",tr("Symbol"),m_sysVar->m_name,true,false);
+            }
         }
         if(!m_sig.m_sigName.isEmpty())
         {
@@ -1374,7 +1532,6 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             {
                 editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
                 auto splitted{splitSignalValueList(m_sig.m_valueList)};
-                sabug<<*splitted;
                 editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
             }
             if(m_sig.type == signalType::signalContinuous)
@@ -1385,6 +1542,17 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                 editor->editStr("Default",tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
             }
 
+        }
+        else if(m_sysVar!=nullptr)
+        {
+            editor->editStr("Type",tr("Type"),m_sysVar->typeStr(),true);
+            if(m_ItemType!= ItemType::TextEditor)
+            {
+                editor->editStr("Minimum",tr("Minimum"),SysVar::varValueStr(m_sysVar->m_min),true);
+                editor->editStr("Maximum",tr("Maximum"),SysVar::varValueStr(m_sysVar->m_max),true);
+            }
+            editor->editStr("Default",tr("Default"),SysVar::varValueStr(m_sysVar->initialValue()),true);
+            editor->editStr("Location",tr("Location"),m_sysVar->m_location,true);
         }
     }else  //signal group
     {
