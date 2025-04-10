@@ -116,7 +116,8 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     tmpRawData.resize(4);
     p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
     int rawDataSize = rawData.size();
-    memcpy(tmpRawData.data(), &rawDataSize, sizeof (rawDataSize));
+    memcpy(tmpRawData.data(), &rawDataSize, sizeof(rawDataSize));
+    tmpRawData = convertToBigEndian(tmpRawData);
     rawData.insert(rawData.begin(), tmpRawData.begin(), tmpRawData.end());
     p_FieldModel->removeAllData();
     p_FieldModel->appendData(fieldInfo, rawData);
@@ -374,111 +375,17 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
 void SomeipServerClientSettingWindow::on_pb_Get_clicked()
 {
     addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Get, ui->cb_CounterPart->currentText(), "aaaa");
-//    auto topItem = p_FieldModel->getRootItem()->child(0);
-//    auto filedInfo = topItem->getFieldInfo();
-//    auto cpp = filedInfo->Cpp;
-//    auto category = cpp->categry;
-//    if(p_CurrentClickItem == nullptr) return;
-//    auto instanceNm = p_CurrentClickItem->text();
-//    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
-//    if(interface == nullptr) return;
-//    auto serviceId = interface->serviceInterfaceId;
-//    ElementValue value;
-//    readServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
-//    if(category == TYPE_REFERENCE)
-//    {
-//        ElementValue value;
-//        auto dataType = cpp->type;
-//        switch (dataType)
-//        {
-//        case bool_type:
-//        {
-//            bool tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case uint8_t_type:
-//        {
-//            uint8_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case int8_t_type:
-//        {
-//            int8_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case uint16_t_type:
-//        {
-//            uint16_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case int16_t_type:
-//        {
-//            int16_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case uint32_t_type:
-//        {
-//            uint32_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case int32_t_type:
-//        {
-//            int32_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case uint64_t_type:
-//        {
-//            uint8_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case int64_t_type:
-//        {
-//            int64_t tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case float_type:
-//        {
-//            float tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        case double_type:
-//        {
-//            double tmpVal = value.value();
-//            cpp->currntValue = tmpVal;
-//            break;
-//        }
-//        default:
-//        {
-//            break;
-//        }
-//        }
-//    }
-//    else
-//    {
-//        ElementValue value;
-//        RawByteArray rawData;
-//        makeRawData(rawData, cpp);
-//        value.setStructureValue(rawData.data(), rawData.size());
-//    }
-    FieldRawDataType rawData;
-    uint8_t rawBytes[] = {0,0,0,0x26,0,0,0,0x1c,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,2,3,4,0,0,0,6,2,4,9,0x0a,0x14,0x64,0,0,0,2,4,5};
-    size_t numElements = sizeof(rawBytes) / sizeof(rawBytes[0]);
-    rawData.assign(rawBytes, rawBytes + numElements);
-    auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName("ADSTSFeatureStatus");
-    p_FieldModel->removeAllData();
-    p_FieldModel->appendData(fieldInfo, rawData);
-    p_FieldModel->expandAllItemsExt(rawData);
-    ui->propertiesView->expandAll();
+    auto topItem = p_FieldModel->getRootItem()->child(0);
+    auto filedInfo = topItem->getFieldInfo();
+    auto cpp = filedInfo->Cpp;
+    auto category = cpp->categry;
+    if(p_CurrentClickItem == nullptr) return;
+    auto instanceNm = p_CurrentClickItem->parent()->text();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
+    if(interface == nullptr) return;
+    auto serviceId = interface->serviceInterfaceId;
+    ElementValue value;
+    readServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
 }
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()
@@ -487,6 +394,12 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     RawByteArray rawData;
     auto topItem = p_FieldModel->getRootItem()->child(0);
     auto filedInfo = topItem->getFieldInfo();
+    if(filedInfo == nullptr) return;
+    if(p_CurrentClickItem == nullptr) return;
+    auto instanceNm = p_CurrentClickItem->parent()->text();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
+    if(interface == nullptr) return;
+    auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
     auto category = cpp->categry;
     if(category == TYPE_REFERENCE)
@@ -567,10 +480,6 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
         }
         }
         if(p_CurrentClickItem == nullptr) return;
-        auto instanceNm = p_CurrentClickItem->text();
-        auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
-        if(interface == nullptr) return;
-        auto serviceId = interface->serviceInterfaceId;
         setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
     }
     else
@@ -578,10 +487,8 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
         ElementValue value;
         std::vector<unsigned char> rawData;
         topItem->getRawData(rawData);
-        unsigned char structData[255] = {0};
-        memcpy(structData, rawData.data(), rawData.size());
-        value.setStructureValue(structData, rawData.size());
-        auto cal = rawData.data();
+        value.setStructureValue(rawData.data(), rawData.size());
+        setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
     }
 
 }

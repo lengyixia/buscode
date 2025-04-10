@@ -35,7 +35,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         {
         case bool_type:
         {
-            bool tmpVal = cppType->currntValue;
+            bool tmpVal = fieldItem->getDataExt(cppType).toBool();
             QSpinBox *sp = new QSpinBox(parent);
             sp->setMinimum(0);
             sp->setMinimum(1);
@@ -45,11 +45,10 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint8_t_type:
         {
-            uint8_t tmpVal = cppType->currntValue;
+            uint8_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
             QSpinBox *sp = new QSpinBox(parent);
             uint8_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint8_t upperLimit = cppType->dataConstrs->upperLimit;
-            qDebug() << lowerLimit << upperLimit;
             sp->setMinimum(lowerLimit);
             sp->setMaximum(upperLimit);
             sp->setValue(tmpVal);
@@ -58,7 +57,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int8_t_type:
         {
-            int8_t tmpVal = cppType->currntValue;
+            int8_t tmpVal = fieldItem->getDataExt(cppType).toInt();
             QSpinBox *sp = new QSpinBox(parent);
             int8_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int8_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -70,7 +69,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint16_t_type:
         {
-            uint16_t tmpVal = cppType->currntValue;
+            uint16_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
             QSpinBox *sp = new QSpinBox(parent);
             uint16_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint16_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -82,7 +81,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int16_t_type:
         {
-            int16_t tmpVal = cppType->currntValue;
+            int16_t tmpVal = fieldItem->getDataExt(cppType).toInt();
             QSpinBox *sp = new QSpinBox(parent);
             int16_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int16_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -94,7 +93,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint32_t_type:
         {
-            uint32_t tmpVal = cppType->currntValue;
+            uint32_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
             QSpinBox *sp = new QSpinBox(parent);
             uint32_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint32_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -106,7 +105,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int32_t_type:
         {
-            int32_t tmpVal = cppType->currntValue;
+            int32_t tmpVal = fieldItem->getDataExt(cppType).toInt();
             QSpinBox *sp = new QSpinBox(parent);
             int32_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int32_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -118,7 +117,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint64_t_type:
         {
-            uint64_t tmpVal = cppType->currntValue;
+            uint64_t tmpVal = fieldItem->getDataExt(cppType).toULongLong();
             QSpinBox *sp = new QSpinBox(parent);
             uint64_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint64_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -130,7 +129,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int64_t_type:
         {
-            int64_t tmpVal = cppType->currntValue;
+            int64_t tmpVal = fieldItem->getDataExt(cppType).toLongLong();
             QSpinBox *sp = new QSpinBox(parent);
             int64_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int64_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -142,7 +141,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case float_type:
         {
-            float tmpVal = cppType->currntValue;
+            float tmpVal = fieldItem->getDataExt(cppType).toFloat();
             float lowerLimit = cppType->dataConstrs->lowerLimit;
             float upperLimit = cppType->dataConstrs->upperLimit;
             QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
@@ -155,7 +154,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case double_type:
         {
-            double tmpVal = cppType->currntValue;
+            double tmpVal = fieldItem->getDataExt(cppType).toDouble();
             double lowerLimit = cppType->dataConstrs->lowerLimit;
             double upperLimit = cppType->dataConstrs->upperLimit;
             QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
@@ -181,7 +180,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         {
         case bool_type:
         {
-            bool tmpVal = cppType->currntValue;
+            bool tmpVal = fieldItem->getDataExt(cppType).toBool();
             QSpinBox *sp = new QSpinBox(parent);
             sp->setMinimum(0);
             sp->setMaximum(1);
@@ -191,7 +190,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint8_t_type:
         {
-            uint8_t tmpVal = cppType->currntValue;
+            uint8_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
             QSpinBox *sp = new QSpinBox(parent);
             uint8_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint8_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -204,7 +203,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int8_t_type:
         {
-            int8_t tmpVal = cppType->currntValue;
+            int8_t tmpVal = fieldItem->getDataExt(cppType).toInt();
             QSpinBox *sp = new QSpinBox(parent);
             int8_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int8_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -216,7 +215,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint16_t_type:
         {
-            uint16_t tmpVal = cppType->currntValue;
+            uint16_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
             QSpinBox *sp = new QSpinBox(parent);
             uint16_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint16_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -228,7 +227,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int16_t_type:
         {
-            int16_t tmpVal = cppType->currntValue;
+            int16_t tmpVal = fieldItem->getDataExt(cppType).toInt();
             QSpinBox *sp = new QSpinBox(parent);
             int16_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int16_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -240,7 +239,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint32_t_type:
         {
-            uint32_t tmpVal = cppType->currntValue;
+            uint32_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
             QSpinBox *sp = new QSpinBox(parent);
             uint32_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint32_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -253,7 +252,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int32_t_type:
         {
-            int32_t tmpVal = cppType->currntValue;
+            int32_t tmpVal = fieldItem->getDataExt(cppType).toInt();
             QSpinBox *sp = new QSpinBox(parent);
             int32_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int32_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -265,7 +264,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case uint64_t_type:
         {
-            uint64_t tmpVal = cppType->currntValue;
+            uint64_t tmpVal = fieldItem->getDataExt(cppType).toULongLong();
             QSpinBox *sp = new QSpinBox(parent);
             uint64_t lowerLimit = cppType->dataConstrs->lowerLimit;
             uint64_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -277,7 +276,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case int64_t_type:
         {
-            int64_t tmpVal = cppType->currntValue;
+            int64_t tmpVal = fieldItem->getDataExt(cppType).toLongLong();
             QSpinBox *sp = new QSpinBox(parent);
             int64_t lowerLimit = cppType->dataConstrs->lowerLimit;
             int64_t upperLimit = cppType->dataConstrs->upperLimit;
@@ -289,7 +288,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case float_type:
         {
-            float tmpVal = cppType->currntValue;
+            float tmpVal = fieldItem->getDataExt(cppType).toFloat();
             float lowerLimit = cppType->dataConstrs->lowerLimit;
             float upperLimit = cppType->dataConstrs->upperLimit;
             QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
@@ -302,7 +301,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         case double_type:
         {
-            double tmpVal = cppType->currntValue;
+            double tmpVal = fieldItem->getDataExt(cppType).toDouble();
             double lowerLimit = cppType->dataConstrs->lowerLimit;
             double upperLimit = cppType->dataConstrs->upperLimit;
             QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
@@ -321,11 +320,12 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     }
     case VECTOR_ELE1:
     {
+        int vectorSize = fieldItem->getVectorSize();
         auto cppType = fieldItem->getCppStructure();
         QSpinBox *sp = new QSpinBox(parent);
         auto maxSize = cppType->vectorMaxSize;
         sp->setRange(0, maxSize);
-        sp->setValue(cppType->vectorSize);
+        sp->setValue(vectorSize);
         edit = sp;
         break;
     }
@@ -533,9 +533,12 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
     }
     case VECTOR_ELE1:
     {
+        QString valueStr = value.toString();
+        int index = valueStr.lastIndexOf('.');
+        int vectorSize = valueStr.mid(index + 1, valueStr.size()).toInt();
         auto cppType = fieldItem->getCppStructure();
         QSpinBox *sp = static_cast<QSpinBox*>(editor);
-        sp->setValue(value.toUInt());
+        sp->setValue(vectorSize);
         break;
     }
     default:
