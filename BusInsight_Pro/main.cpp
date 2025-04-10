@@ -73,7 +73,7 @@ bool openBusEngine(){
     }
 
     QString appPath=qApp->applicationDirPath();  //IENGINE 和businsight 放在同一个目录下
-    if (executeFile(appPath + ICITS_ENGINE_NAME)) {
+    if (executeFile(appPath + "/"+ICITS_ENGINE_NAME)) {
         return true;
     }
 
@@ -107,11 +107,9 @@ int main(int argc, char *argv[])
         qRegisterMetaType<SysVar*>("SysVar*");
     QString path=getConfigPath()+a.applicationName() + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储
-
-    openBusEngine();
-
     registerAll();
-    wbLibInit();
+    QString appPath=qApp->applicationDirPath()+"/"+ICITS_ENGINE_NAME;  //IENGINE 和businsight 放在同一个目录下
+    wbLibInitAndStartIengine(appPath.toUtf8().data(),true);
     pMsgReciever=new PeriodicMsgReceiver(nullptr);
 
     a.setFont(QFont("等线",9));
