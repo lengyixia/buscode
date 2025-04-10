@@ -107,6 +107,8 @@ int main(int argc, char *argv[])
         qRegisterMetaType<SysVar*>("SysVar*");
     QString path=getConfigPath()+a.applicationName() + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储
+
+    //openBusEngine();
     registerAll();
     QString appPath=qApp->applicationDirPath()+"/"+ICITS_ENGINE_NAME;  //IENGINE 和businsight 放在同一个目录下
     wbLibInitAndStartIengine(appPath.toUtf8().data(),true);
