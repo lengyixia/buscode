@@ -31,10 +31,6 @@ public:
 private slots:
     void on_pushButton_clicked();
 
-    void on_pushButton_2_clicked();
-
-    void on_pushButton_3_clicked();
-
     void on_spinBox_12_valueChanged(int arg1);
 
     void valuechangedCb(uint16_t, uint16_t, const char*, const ElementValue *v);
@@ -53,7 +49,6 @@ private slots:
 
     void on_spinBox_16_valueChanged(int arg1);
 
-    void on_pushButton_6_clicked();
 
 private:
     Ui::MainWindow *ui;
