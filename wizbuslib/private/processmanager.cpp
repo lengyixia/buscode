@@ -53,7 +53,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
                                      &si,
                                      &pi
                                      );
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            std::this_thread::sleep_for(std::chrono::milliseconds(2000));
             return ret;
         }
         else{
@@ -71,7 +71,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
                                      &pi
                                      );
 
-            std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+            std::this_thread::sleep_for(std::chrono::milliseconds(2500));
             return ret;
         }
     }
