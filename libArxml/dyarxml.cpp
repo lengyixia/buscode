@@ -6,15 +6,27 @@
 
 //using namespace DingYuArxml;
 
-
-void arxmlInit(const char * filePath)
+HANDLE creatArxmlParser(char * filePath)
 {
-  if(!arxmlFile)
-  {
-      arxmlFile.reset(new ArxmlFile(filePath));
-  }
-  return;
+   if(!arxmlFile)
+   {
+       arxmlFile.reset(new ArxmlFile(filePath));
+   }
+  // return arxmlFile;
 }
+void  destroyArxmlParser()
+{
+
+}
+
+//void arxmlInit(const char * filePath)
+//{
+//  if(!arxmlFile)
+//  {
+//      arxmlFile.reset(new ArxmlFile(filePath));
+//  }
+//  return;
+//}
 
 int arxmlParse()
 {
@@ -122,6 +134,7 @@ int EndpointToEndpointInfo(std::shared_ptr<Endpoint> endpoint,EndpointInfo *endp
     std::cout<<"------------------------------------------------------------------"<<std::endl;
     return 0;
 }
+
 int ClientConfigToClientTimerConfig(std::shared_ptr<ClientConfig> config,ClientTimerConfig *timerConfig)
 {
     timerConfig->initalDelayMaxValue=config->initalDelayMaxValue;

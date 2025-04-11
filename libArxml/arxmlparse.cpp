@@ -359,12 +359,15 @@ int ArxmlParse::computhedTextTable(xmlNode* xnode, std::shared_ptr<TextTable> te
                 //获取标签属性
                 attr = node2->properties;
                 attrName = xmlGetProp(node2, attr->name);
+                std::string sattrName=(const char *)attrName;
+                //char * c=(char *)attrName;
+                //std::cout<<c<<std::endl;
                 xmlChar* content = xmlNodeGetContent(node2);
                 if (content)
                 {
                     compuScale.text = (const char*)content;
                     compuScale.LowerLimit.value=std::stod((const char*)content);
-                    if ((const char*)attrName == "CLOSED")
+                    if (sattrName == "CLOSED")
                     {
                         compuScale.LowerLimit.type = CLOSED;
                     }
@@ -387,12 +390,13 @@ int ArxmlParse::computhedTextTable(xmlNode* xnode, std::shared_ptr<TextTable> te
                 //获取标签属性
                 attr = node2->properties;
                 attrName = xmlGetProp(node2, attr->name);
+                std::string sattrName=(const char *)attrName;
                 xmlChar* content = xmlNodeGetContent(node2);
                 if (content)
                 {
                     compuScale.text = (const char*)content;
                     compuScale.UpperLimit.value = std::stod((const char*)content);
-                    if ((const char*)attrName == "CLOSED")
+                    if (sattrName == "CLOSED")
                     {
                         compuScale.UpperLimit.type = CLOSED;
                     }
@@ -841,7 +845,6 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
                     xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
                     if (xpathObj3 == nullptr|| xpathObj3->nodesetval->nodeNr==0)
                     {
-                        delete dataCon;
                         continue;
                     }
                     nodes3 = xpathObj3->nodesetval;
@@ -859,7 +862,6 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
                     xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:LOWER-LIMIT", this->xpathCtx);
                     if (xpathObj3 == nullptr || xpathObj3->nodesetval->nodeNr==0)
                     {
-                        delete dataCon;
                         continue;
                     }
                     nodes3 = xpathObj3->nodesetval;
@@ -877,7 +879,6 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
                     xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:UPPER-LIMIT", this->xpathCtx);
                     if (xpathObj3 == nullptr || xpathObj3->nodesetval->nodeNr == 0)
                     {
-                        delete dataCon;
                         continue;
                     }
                     nodes3 = xpathObj3->nodesetval;
@@ -898,7 +899,6 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
         }
     }
     xmlXPathFreeObject(xpathObj);
-    return 0;
 }
 
 int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>>compuMethodMap)
@@ -997,7 +997,6 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
         }
     }
     xmlXPathFreeObject(xpathObj);
-    return 0;
 }
 
 int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint)
@@ -1878,40 +1877,40 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, std::shar
                         }
                     }
                 }
-                else if(category=="STRING")
-                {
-                    xmlNode* node22=node2;
-                    this->xpathCtx->node=node22->next->next;
-                    xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:SD", this->xpathCtx);
-                    std::cout<<"size: "<<xpathObj3->nodesetval->nodeNr<<std::endl;
-                    if (xpathObj3 != nullptr && xpathObj3->nodesetval != nullptr && xpathObj3->nodesetval->nodeNr!=0)
-                    {
-                        nodes3 = xpathObj3->nodesetval;
-                        for (int i = 0; i < nodes3->nodeNr; i++)
-                        {
-                            node3 = nodes3->nodeTab[i];
-                            if(node3->type==XML_ELEMENT_NODE)
-                            {
-                                //获取标签属性
-                                xmlAttr* attr;
-                                xmlChar* attrName;
-                                attr = node3->properties;
-                                attrName = xmlGetProp(node3, attr->name);
-                                xmlChar* content = xmlNodeGetContent(node3);
-                                if (content)
-                                {
-                                  std::string n=(const char*)attrName;
-                                  if (n == "MaxSize")
-                                  {
-                                      cpp->stringSize=std::stoi((const char *)content);
+//                else if(category=="STRING")
+//                {
+//                    xmlNode* node22=node2;
+//                    this->xpathCtx->node=node22->next->next;
+//                    xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:SD", this->xpathCtx);
+//                    std::cout<<"size: "<<xpathObj3->nodesetval->nodeNr<<std::endl;
+//                    if (xpathObj3 != nullptr && xpathObj3->nodesetval != nullptr && xpathObj3->nodesetval->nodeNr!=0)
+//                    {
+//                        nodes3 = xpathObj3->nodesetval;
+//                        for (int i = 0; i < nodes3->nodeNr; i++)
+//                        {
+//                            node3 = nodes3->nodeTab[i];
+//                            if(node3->type==XML_ELEMENT_NODE)
+//                            {
+//                                //获取标签属性
+//                                xmlAttr* attr;
+//                                xmlChar* attrName;
+//                                attr = node3->properties;
+//                                attrName = xmlGetProp(node3, attr->name);
+//                                xmlChar* content = xmlNodeGetContent(node3);
+//                                if (content)
+//                                {
+//                                  std::string n=(const char*)attrName;
+//                                  if (n == "MaxSize")
+//                                  {
+//                                      cpp->stringSize=std::stoi((const char *)content);
 
-                                  }
-                                }
+//                                  }
+//                                }
 
-                            }
-                        }
-                    }
-                }
+//                            }
+//                        }
+//                    }
+//                }
             }
         }
         xmlXPathFreeObject(xpathObj2);

@@ -15,7 +15,6 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
-
 struct Get
 {
     wb_uint16_t methodId;
@@ -56,7 +55,6 @@ enum FieldType
     Type_ARRAY,
     Type_NONE //没有或者解析出错
 };
-
 struct LinearStruct {
     double slope; //斜率
     double intercept;
@@ -150,7 +148,6 @@ struct Field
     Set *setting;
     Notified *notifier;
 };
-
 
 struct Argument
 {
@@ -248,7 +245,6 @@ struct EventGroupInfo
     Notified *notifier;
     wb_uint16_t notifierNumber;
 };
-
 //网络传输相关设置
 struct TransformationPropSetInfo
 {
@@ -275,13 +271,13 @@ struct TransformationPropSetInfo
     //字节编码
     wb_int8_t * stringEncoding;
 };
-
-
 //服务信息
 struct InterfaceInfo
 {
    wb_uint16_t serviceInterfaceId;
-
+    //版本信息
+   wb_uint16_t interfaceMajorversion;
+   wb_uint32_t interfaceMinorVersion;
    wb_int8_t * shortName;
    //field
    Field *field;
@@ -301,23 +297,23 @@ struct InterfaceInfo
 
    //传输相关设置
    TransformationPropSetInfo *transformationPropSet;
-   //版本信息
-   wb_uint16_t interfaceMajorversion;
-   wb_uint32_t interfaceMinorVersion;
-};
 
+};
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
 
-
 #ifdef __cplusplus
 extern "C" {
 #endif
+typedef void* HANDLE;
 
-void LIBARXML_EXPORT arxmlInit(const char * filePath);
+HANDLE creatArxmlParser(char * filePath);
+void  destroyArxmlParser();
 
-int LIBARXML_EXPORT arxmlParse();
+// void LIBARXML_EXPORT arxmlInit(const char * filePath);
+
+int LIBARXML_EXPORT arxmlParse(HANDLE,char * filePath);
 
 int LIBARXML_EXPORT getAllServiceInterfaceNames(char msgsName[][120], int *length);
 

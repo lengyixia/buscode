@@ -85,15 +85,19 @@ struct CompuMethod {
               {
                 return std::to_string(raw);
                 break;
-              }
+               }
             case 1:
-             {
-                TextTable textTable;
-                return textTable.getTextFromValue(raw);
+             {    
+                std::vector<CompuScale> compuScales=table->compuScales;
+                for(auto& tb: compuScales)
+                    if(tb.isValueIn(raw))
+                        return tb.text;
+                return "";
+               // return table->getTextFromValue(raw);
                 break;
-              }
-        default:
-            return std::to_string(raw);
+             }
+           default:
+               return std::to_string(raw);
         }
         return "";
     }
@@ -461,7 +465,7 @@ public:
     //解析网络地址相关
     int parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint);
     //解析服务相关标签
-    int parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interfaces);
+    int parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interface);
     //次标签引用了属性的CompuMEethod，DataConstrs
     int parseCppImplementationDataTypes(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
     //此标签是服务的进一步说明，和serviceInterface对应

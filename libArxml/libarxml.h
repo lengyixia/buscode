@@ -31,6 +31,7 @@ enum Type
     uint64_t_type,
     int64_t_type,
     float_type,
+    string_type,
     double_type ,
 };
 enum FieldCategory
@@ -75,8 +76,8 @@ struct Cpp
     wb_int32_t vectorMaxSize;
     wb_int32_t vectorSize=0;
     //string类型
-    char string[255];
-    uint32_t stringSize;
+    std::string string;
+   // uint32_t stringSize;
     double currntValue;//dataConstrs下限
 };
 

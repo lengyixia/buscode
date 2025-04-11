@@ -386,6 +386,104 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     auto serviceId = interface->serviceInterfaceId;
     ElementValue value;
     readServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
+    p_FieldModel->removeAllData();
+    FieldRawDataType rawData;
+    if(category == TYPE_REFERENCE)
+    {
+        auto dataType = cpp->type;
+        switch (dataType)
+        {
+        case bool_type:
+        {
+            bool tmpVal = value.value();
+            rawData.resize(1);
+            memcpy(rawData.data(), &tmpVal, sizeof(bool));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = value.value();
+            rawData.resize(1);
+            memcpy(rawData.data(), &tmpVal, sizeof(uint8_t));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = value.value();
+            rawData.resize(1);
+            memcpy(rawData.data(), &tmpVal, sizeof(int8_t));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = value.value();
+            rawData.resize(2);
+            memcpy(rawData.data(), &tmpVal, sizeof(uint16_t));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = value.value();
+            rawData.resize(2);
+            memcpy(rawData.data(), &tmpVal, sizeof(int16_t));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = value.value();
+            rawData.resize(4);
+            memcpy(rawData.data(), &tmpVal, sizeof(uint32_t));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = value.value();
+            rawData.resize(4);
+            memcpy(rawData.data(), &tmpVal, sizeof(int32_t));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = value.value();
+            rawData.resize(8);
+            memcpy(rawData.data(), &tmpVal, sizeof(uint64_t));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = value.value();
+            rawData.resize(8);
+            memcpy(rawData.data(), &tmpVal, sizeof(int64_t));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = value.value();
+            rawData.resize(4);
+            memcpy(rawData.data(), &tmpVal, sizeof(float));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = value.value();
+            rawData.resize(8);
+            memcpy(rawData.data(), &tmpVal, sizeof(double));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+    else
+    {
+        rawData.resize(value.getTypeLen());
+        memcpy(rawData.data(), value.Data.structureData, value.getTypeLen());
+    }
+    p_FieldModel->appendData(filedInfo, rawData);
+    p_FieldModel->expandAllItemsExt(rawData);
+    p_FieldModel->expandAllItems();
 }
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()

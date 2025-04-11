@@ -3,6 +3,7 @@
 #include "fieldmodel.h"
 
 #include <QComboBox>
+#include <QLineEdit>
 #include <QSpinBox>
 #include <QDebug>
 #include <QLabel>
@@ -30,292 +31,14 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     case TYPEREFERENCE_IN_VECTOR:
     {
         auto cppType = fieldItem->getCppStructure();
-        auto type = cppType->type;
-        switch (type)
-        {
-        case bool_type:
-        {
-            bool tmpVal = fieldItem->getDataExt(cppType).toBool();
-            QSpinBox *sp = new QSpinBox(parent);
-            sp->setMinimum(0);
-            sp->setMinimum(1);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint8_t_type:
-        {
-            uint8_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint8_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint8_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = fieldItem->getDataExt(cppType).toInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            int8_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int8_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint16_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint16_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int16_t_type:
-        {
-            int16_t tmpVal = fieldItem->getDataExt(cppType).toInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            int16_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int16_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint32_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint32_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = fieldItem->getDataExt(cppType).toInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            int32_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int32_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = fieldItem->getDataExt(cppType).toULongLong();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint64_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint64_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = fieldItem->getDataExt(cppType).toLongLong();
-            QSpinBox *sp = new QSpinBox(parent);
-            int64_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int64_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = fieldItem->getDataExt(cppType).toFloat();
-            float lowerLimit = cppType->dataConstrs->lowerLimit;
-            float upperLimit = cppType->dataConstrs->upperLimit;
-            QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
-            cbSpinBox->setMinimum(lowerLimit);
-            cbSpinBox->setMaximum(upperLimit);
-            cbSpinBox->setDecimals(2);
-            cbSpinBox->setValue(tmpVal);
-            break;
-
-        }
-        case double_type:
-        {
-            double tmpVal = fieldItem->getDataExt(cppType).toDouble();
-            double lowerLimit = cppType->dataConstrs->lowerLimit;
-            double upperLimit = cppType->dataConstrs->upperLimit;
-            QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
-            cbSpinBox->setMinimum(lowerLimit);
-            cbSpinBox->setMaximum(upperLimit);
-            cbSpinBox->setDecimals(3);
-            cbSpinBox->setValue(tmpVal);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        edit = makeEditorData(parent, cppType, fieldItem);
         break;
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         auto subEle = fieldItem->getSubElement();
         auto cppType = subEle->subCpp;
-        auto type = cppType->type;
-        switch (type)
-        {
-        case bool_type:
-        {
-            bool tmpVal = fieldItem->getDataExt(cppType).toBool();
-            QSpinBox *sp = new QSpinBox(parent);
-            sp->setMinimum(0);
-            sp->setMaximum(1);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint8_t_type:
-        {
-            uint8_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint8_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint8_t upperLimit = cppType->dataConstrs->upperLimit;
-            qDebug() << lowerLimit << upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = fieldItem->getDataExt(cppType).toInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            int8_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int8_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint16_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint16_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int16_t_type:
-        {
-            int16_t tmpVal = fieldItem->getDataExt(cppType).toInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            int16_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int16_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = fieldItem->getDataExt(cppType).toUInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint32_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint32_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            qDebug() << lowerLimit << upperLimit;
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = fieldItem->getDataExt(cppType).toInt();
-            QSpinBox *sp = new QSpinBox(parent);
-            int32_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int32_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = fieldItem->getDataExt(cppType).toULongLong();
-            QSpinBox *sp = new QSpinBox(parent);
-            uint64_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            uint64_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = fieldItem->getDataExt(cppType).toLongLong();
-            QSpinBox *sp = new QSpinBox(parent);
-            int64_t lowerLimit = cppType->dataConstrs->lowerLimit;
-            int64_t upperLimit = cppType->dataConstrs->upperLimit;
-            sp->setMinimum(lowerLimit);
-            sp->setMaximum(upperLimit);
-            sp->setValue(tmpVal);
-            edit = sp;
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = fieldItem->getDataExt(cppType).toFloat();
-            float lowerLimit = cppType->dataConstrs->lowerLimit;
-            float upperLimit = cppType->dataConstrs->upperLimit;
-            QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
-            cbSpinBox->setMinimum(lowerLimit);
-            cbSpinBox->setMaximum(upperLimit);
-            cbSpinBox->setDecimals(2);
-            cbSpinBox->setValue(tmpVal);
-            break;
-
-        }
-        case double_type:
-        {
-            double tmpVal = fieldItem->getDataExt(cppType).toDouble();
-            double lowerLimit = cppType->dataConstrs->lowerLimit;
-            double upperLimit = cppType->dataConstrs->upperLimit;
-            QDoubleSpinBox *cbSpinBox = new QDoubleSpinBox(parent);
-            cbSpinBox->setMinimum(lowerLimit);
-            cbSpinBox->setMaximum(upperLimit);
-            cbSpinBox->setDecimals(3);
-            cbSpinBox->setValue(tmpVal);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        edit = makeEditorData(parent, cppType, fieldItem);
         break;
     }
     case VECTOR_ELE1:
@@ -350,185 +73,14 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
     case TYPEREFERENCE_IN_VECTOR:
     {
         auto cppType = fieldItem->getCppStructure();
-        auto type = cppType->type;
-        switch (type)
-        {
-        case bool_type:
-        {
-            bool tmpVal = value.toBool();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint8_t_type:
-        {
-            uint8_t tmpVal = value.toUInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = value.toInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = value.toUInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case int16_t_type:
-        {
-            uint16_t tmpVal = value.toInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = value.toUInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = value.toInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = value.toULongLong();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = value.toLongLong();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = value.toFloat();
-            QDoubleSpinBox *sp = static_cast<QDoubleSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-
-        }
-        case double_type:
-        {
-            double tmpVal = value.toDouble();
-            QDoubleSpinBox *sp = static_cast<QDoubleSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        setEditorDataExt(editor, value, cppType);
         break;
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         auto subEle = fieldItem->getSubElement();
         auto cppType = subEle->subCpp;
-        auto type = cppType->type;
-        switch (type)
-        {
-        case bool_type:
-        {
-            bool tmpVal = value.toBool();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint8_t_type:
-        {
-            uint8_t tmpVal = value.toUInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = value.toInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = value.toUInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case int16_t_type:
-        {
-            uint16_t tmpVal = value.toInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = value.toUInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            qDebug() << "tmpVal" << tmpVal;
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = value.toInt();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = value.toULongLong();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = value.toLongLong();
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = value.toFloat();
-            QDoubleSpinBox *sp = static_cast<QDoubleSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;
-
-        }
-        case double_type:
-        {
-            double tmpVal = value.toDouble();
-            QDoubleSpinBox *sp = static_cast<QDoubleSpinBox*>(editor);
-            sp->setValue(tmpVal);
-            break;;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        setEditorDataExt(editor, value, cppType);
         break;
     }
     case VECTOR_ELE1:
@@ -560,70 +112,14 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
     case TYPEREFERENCE_IN_VECTOR:
     {
         auto cppType = dataItem->getCppStructure();
-        auto type = cppType->type;
-        switch (type)
-        {
-        case bool_type:
-        case uint8_t_type:
-        case int8_t_type:
-        case uint16_t_type:
-        case int16_t_type:
-        case uint32_t_type:
-        case int32_t_type:
-        case uint64_t_type:
-        case int64_t_type:
-        {
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            value = sp->value();
-            break;
-        }
-        case float_type:
-        case double_type:
-        {
-            QDoubleSpinBox *sp = static_cast<QDoubleSpinBox*>(editor);
-            value = sp->value();
-            break;;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        setModelDataExt(editor, cppType, value);
         break;
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         auto subEle = dataItem->getSubElement();
         auto cppType = subEle->subCpp;
-        auto type = cppType->type;
-        switch (type)
-        {
-        case bool_type:
-        case uint8_t_type:
-        case int8_t_type:
-        case uint16_t_type:
-        case int16_t_type:
-        case uint32_t_type:
-        case int32_t_type:
-        case uint64_t_type:
-        case int64_t_type:
-        {
-            QSpinBox *sp = static_cast<QSpinBox*>(editor);
-            value = sp->value();
-            break;
-        }
-        case float_type:
-        case double_type:
-        {
-            QDoubleSpinBox *sp = static_cast<QDoubleSpinBox*>(editor);
-            value = sp->value();
-            break;;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        setModelDataExt(editor, cppType, value);
         break;
     }
     case VECTOR_ELE1:
@@ -643,4 +139,513 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
 void FieldDelegate::updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     editor->setGeometry(option.rect);
+}
+
+QWidget *FieldDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &cpp, FieldItem *item) const
+{
+    QWidget *edit = nullptr;
+    auto compuMethod = cpp->computhed;
+    if(compuMethod == nullptr) return nullptr;
+    auto compuCategory = compuMethod->category;
+    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
+    {
+        QLineEdit *leEdit = new QLineEdit(parent);
+        auto type = cpp->type;
+        switch (type)
+        {
+        case bool_type:
+        {
+            bool tmpVal = item->getDataExt(cpp).toBool();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = item->getDataExt(cpp).toUInt();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = item->getDataExt(cpp).toInt();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = item->getDataExt(cpp).toUInt();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = item->getDataExt(cpp).toInt();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = item->getDataExt(cpp).toUInt();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = item->getDataExt(cpp).toInt();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = item->getDataExt(cpp).toULongLong();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = item->getDataExt(cpp).toLongLong();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = item->getDataExt(cpp).toFloat();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+
+        }
+        case double_type:
+        {
+            double tmpVal = item->getDataExt(cpp).toDouble();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+        edit = leEdit;
+    }
+    else
+    {
+        QComboBox *cb = new QComboBox(parent);
+        auto avails = compuMethod->table->compuScales;
+        int index = 0;
+        for(auto &val : avails)
+        {
+            cb->addItem(compuMethod->rawToPhyString(val.LowerLimit.value).data());
+            cb->setItemData(index++, val.LowerLimit.value, Qt::UserRole + 1);
+        }
+        auto type = cpp->type;
+        switch (type)
+        {
+        case bool_type:
+        {
+            bool tmpVal = item->getDataExt(cpp).toBool();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = item->getDataExt(cpp).toUInt();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = item->getDataExt(cpp).toInt();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = item->getDataExt(cpp).toUInt();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = item->getDataExt(cpp).toInt();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = item->getDataExt(cpp).toUInt();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = item->getDataExt(cpp).toInt();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = item->getDataExt(cpp).toULongLong();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = item->getDataExt(cpp).toLongLong();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = item->getDataExt(cpp).toFloat();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+
+        }
+        case double_type:
+        {
+            double tmpVal = item->getDataExt(cpp).toDouble();
+            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+        edit = cb;
+    }
+    return edit;
+}
+
+void FieldDelegate::setEditorDataExt(QWidget *editor, QVariant value, std::shared_ptr<Cpp> &cpp) const
+{
+    auto compuMethod = cpp->computhed;
+    if(compuMethod == nullptr) return;
+    auto compuCategory = compuMethod->category;
+    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
+    {
+        auto type = cpp->type;
+        QLineEdit *leEdit = static_cast<QLineEdit*>(editor);
+        switch (type)
+        {
+        case bool_type:
+        {
+            bool tmpVal = value.toBool();
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = value.toUInt();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = value.toInt();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = value.toUInt();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = value.toInt();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = value.toUInt();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = value.toInt();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = value.toULongLong();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = value.toLongLong();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = value.toFloat();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = value.toDouble();
+            if(tmpVal > cpp->dataConstrs->upperLimit)
+            {
+                tmpVal = cpp->dataConstrs->upperLimit;
+            }
+            leEdit->setText(QString::number(tmpVal));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+    else
+    {
+        auto type = cpp->type;
+        QComboBox *cb = static_cast<QComboBox*>(editor);
+        switch (type)
+        {
+        case bool_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case uint8_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case int8_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case uint16_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case int16_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case uint32_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case int32_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case uint64_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case int64_t_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case float_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        case double_type:
+        {
+            cb->setCurrentText(value.toString());
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+}
+
+void FieldDelegate::setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp, QVariant &variant) const
+{
+    auto compuMethod = cpp->computhed;
+    if(compuMethod == nullptr) return;
+    auto compuCategory = compuMethod->category;
+    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
+    {
+        auto type = cpp->type;
+        QLineEdit *leEdit = static_cast<QLineEdit*>(editor);
+        switch (type)
+        {
+        case bool_type:
+        {
+            variant = leEdit->text().toInt();
+            break;
+        }
+        case uint8_t_type:
+        {
+            variant = leEdit->text().toUInt();
+            break;
+        }
+        case int8_t_type:
+        {
+            variant = leEdit->text().toInt();
+            break;
+        }
+        case uint16_t_type:
+        {
+            variant = leEdit->text().toUInt();
+            break;
+        }
+        case int16_t_type:
+        {
+            variant = leEdit->text().toInt();
+            break;
+        }
+        case uint32_t_type:
+        {
+            variant = leEdit->text().toUInt();
+            break;
+        }
+        case int32_t_type:
+        {
+            variant = leEdit->text().toInt();
+            break;
+        }
+        case uint64_t_type:
+        {
+            variant = leEdit->text().toULongLong();
+            break;
+        }
+        case int64_t_type:
+        {
+            variant = leEdit->text().toLongLong();
+            break;
+        }
+        case float_type:
+        {
+            variant = leEdit->text().toFloat();
+            break;
+        }
+        case double_type:
+        {
+            variant = leEdit->text().toDouble();
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+    else
+    {
+        auto type = cpp->type;
+        QComboBox *cb = static_cast<QComboBox*>(editor);
+        switch (type)
+        {
+        case bool_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case uint8_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case int8_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case uint16_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case int16_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case uint32_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case int32_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case uint64_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case int64_t_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case float_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        case double_type:
+        {
+            variant = cb->itemData(cb->currentIndex(), Qt::UserRole + 1);
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
 }
