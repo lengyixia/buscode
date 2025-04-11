@@ -42,7 +42,6 @@ MainWindow::~MainWindow()
 {
     libSomeIpExit();
     delete ui;
-
 }
 
 void MainWindow::on_pushButton_clicked()
@@ -60,8 +59,6 @@ void MainWindow::on_pushButton_clicked()
         offer.minorVersion=ui->spinBox_10->value();
         offer.ttl=ui->spinBox_11->value();
         QByteArray addr=ui->lineEdit_2->text().toLatin1();
-        offer.sdAddrParamit.destSdIp=addr.data();
-        offer.sdAddrParamit.destPort=ui->spinBox_4->value();
         vector<ServiceField> fields;
         for(auto& info:ServiceFieldInfo)
         {
@@ -101,11 +98,11 @@ void MainWindow::on_pushButton_clicked()
             QByteArray ip1=ui->lineEdit_6->text().toLatin1();
             first.IpString=ip1.data();
             first.family=IpV4;
-            addOfferService(&offer,UseOptionType(ui->comboBox_4->currentIndex()),&first);
+            addOfferService(&offer,DataTransmitProtocol(ui->comboBox_4->currentIndex()),addr.data(),&first);
         }
         else
         {
-          addOfferService(&offer,UseOptionType(ui->comboBox_4->currentIndex()),nullptr);
+          addOfferService(&offer,DataTransmitProtocol(ui->comboBox_4->currentIndex()),addr.data(),nullptr);
         }
     }
     else
@@ -117,8 +114,6 @@ void MainWindow::on_pushButton_clicked()
         required.minorVersion=ui->spinBox_10->value();
         required.ttl=ui->spinBox_11->value();
         QByteArray addr=ui->lineEdit_2->text().toLatin1();
-        required.sdAddrParamit.destSdIp=addr.data();
-        required.sdAddrParamit.destPort=ui->spinBox_4->value();
         vector<ServiceField> fields;
         for(auto& info:ServiceFieldInfo)
         {
@@ -146,24 +141,12 @@ void MainWindow::on_pushButton_clicked()
             QByteArray ip1=ui->lineEdit_6->text().toLatin1();
             first.IpString=ip1.data();
             first.family=IpV4;
-            addRequiredService(&required,&first);
+            addRequiredService(&required,addr.data(),&first);
         }
         else
-            addRequiredService(&required);
+            addRequiredService(&required,addr.data());
 
     }
-}
-
-
-void MainWindow::on_pushButton_2_clicked()
-{
-    startSomeIp();
-}
-
-
-void MainWindow::on_pushButton_3_clicked()
-{
-    stopSomeIp();
 }
 
 
@@ -517,8 +500,4 @@ void MainWindow::on_spinBox_16_valueChanged(int arg1)
 }
 
 
-void MainWindow::on_pushButton_6_clicked()
-{
-
-}
 

@@ -30,30 +30,12 @@ FORMS += \
 include(../common.pri)
 
 INCLUDEPATH += $(XML2_INCLUDE)
-LIBS += -L$(XML2_LIB) \
-        -llibxml2 \
-
-
-LIBS +=   -lws2_32 \
-
-
-LIBS += -L$(GZLIB) \
-        -llibz
-
-LIBS += -L$(ICONVLIB) \
-        -llibiconv
 
 LIBS += -L$${lib_out_dir} \
-        -lSomeipForDy \
+        -lDySomeIp \
         -llibArxml \
 
 
-INCLUDEPATH += $$PWD/../SomeipForDy/public \
+INCLUDEPATH += $$PWD/../DySomeIp/public \
 
-win32:CONFIG(release, debug|release): LIBS += -L$$PWD/../make-out/x64/debug/bin/ -lSomeipForDy
-else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/../make-out/x64/debug/bin/ -lSomeipForDy
-else:unix: LIBS += -L$$PWD/../make-out/x64/debug/bin/ -lSomeipForDy
-
-INCLUDEPATH += $$PWD/../make-out/x64/debug/bin
-DEPENDPATH += $$PWD/../make-out/x64/debug/bin
 
