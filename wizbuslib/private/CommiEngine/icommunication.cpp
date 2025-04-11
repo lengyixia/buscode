@@ -206,7 +206,7 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
 {
     while(getConnectState()==IEngineConnect::ConnectNotStart)
     {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
     if(getConnectState()==IEngineConnect::ConnectFail)
     {
@@ -240,7 +240,7 @@ int ICommunication::getAllDevices(std::list<std::string> &list)
 {
     while(getConnectState()==IEngineConnect::ConnectNotStart)
     {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
     if(getConnectState()==IEngineConnect::ConnectFail)
     {

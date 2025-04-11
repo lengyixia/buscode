@@ -17,6 +17,9 @@
 #include <QTimer>
 
 
+typedef vector<uint16_t> VecUint16;
+typedef shared_ptr<VecUint16> PVecUint16;
+
 SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::SomeipServerClientSettingWindow)
@@ -310,30 +313,29 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         eventGroups.resize(eventGrp->size());
         int index=0;
 
+        QList<PVecUint16> PVecUint16List;
         for(auto& egrp : *eventGrp)
         {
             eventGroups[index].eventGroupId=egrp->eventGroupId;
-            vector<uint16_t> events;
+            PVecUint16 events(new VecUint16);
             auto notifiers=egrp->notifier;
             for(auto& event : *notifiers)
             {
-                events.push_back(event->eventId);
+                events->push_back(event->eventId);
             }
-            eventGroups[index].notifierId=events.data();
-            eventGroups[index].idNumber=events.size();
+            eventGroups[index].notifierId=events->data();
+            eventGroups[index].idNumber=events->size();
             index++;
+            PVecUint16List.append(events);
         }
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
 
         std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
         auto string=QString::fromStdString(endpoint->address);
-        qDebug()<<"str:"<<string;
         auto lastp=string.lastIndexOf(".");
         string.remove(lastp+1,string.size());
-        qDebug()<<"str:"<<string;
         string.append("1");
-        qDebug()<<"str:"<<string;
         EndPoint first;
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
@@ -342,7 +344,6 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
     }
     else if(type == PROVIDED_INSTANCE)
     {
-        qDebug()<<"eeeeeeeee";
         auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(insName);
         RequiredServiceInfo rqsInfo;
         rqsInfo.serviceId = interfaceInfomation->serviceInterfaceId;
@@ -378,7 +379,6 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     auto topItem = p_FieldModel->getRootItem()->child(0);
     auto filedInfo = topItem->getFieldInfo();
     auto cpp = filedInfo->Cpp;
-    auto category = cpp->categry;
     if(p_CurrentClickItem == nullptr) return;
     auto instanceNm = p_CurrentClickItem->parent()->text();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
@@ -485,8 +485,9 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     else
     {
         ElementValue value;
-        std::vector<unsigned char> rawData;
+        std::vector<unsigned char> rawData;        
         topItem->getRawData(rawData);
+
         value.setStructureValue(rawData.data(), rawData.size());
         setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
     }

@@ -321,10 +321,10 @@ void StaClient::freshDevWhenConnect()
 
 void StaClient::freshDeviceInfo(bool isPortChange,bool isBootLoaer)
 {
-    if(isPortChange)
-        getAllAvaPorts();
     if(!isBootLoaer)
         getAllDeviceNames();
+    if(isPortChange)
+        getAllAvaPorts();
 }
 
 
