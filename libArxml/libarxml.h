@@ -54,6 +54,7 @@ enum FieldCategory
 //    Type  type;
 //    std::shared_ptr<std::vector<const wb_int8_t *>> avaliable;
 //};
+
 struct Cpp;
 struct SubElement
 {
