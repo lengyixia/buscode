@@ -7,6 +7,7 @@
 #include <QSpinBox>
 #include <QDebug>
 #include <QLabel>
+#include <QMessageBox>
 
 FieldDelegate::FieldDelegate(QObject *parent) : QItemDelegate(parent)
 {
@@ -337,100 +338,60 @@ void FieldDelegate::setEditorDataExt(QWidget *editor, QVariant value, std::share
         case uint8_t_type:
         {
             uint8_t tmpVal = value.toUInt();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case int8_t_type:
         {
             int8_t tmpVal = value.toInt();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case uint16_t_type:
         {
             uint16_t tmpVal = value.toUInt();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case int16_t_type:
         {
             int16_t tmpVal = value.toInt();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case uint32_t_type:
         {
             uint32_t tmpVal = value.toUInt();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case int32_t_type:
         {
             int32_t tmpVal = value.toInt();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case uint64_t_type:
         {
             uint64_t tmpVal = value.toULongLong();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case int64_t_type:
         {
             int64_t tmpVal = value.toLongLong();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case float_type:
         {
             float tmpVal = value.toFloat();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
         case double_type:
         {
             double tmpVal = value.toDouble();
-            if(tmpVal > cpp->dataConstrs->upperLimit)
-            {
-                tmpVal = cpp->dataConstrs->upperLimit;
-            }
             leEdit->setText(QString::number(tmpVal));
             break;
         }
@@ -516,70 +477,8 @@ void FieldDelegate::setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
     auto compuCategory = compuMethod->category;
     if(compuCategory == Linear_Type || compuCategory == Identical_Type)
     {
-        auto type = cpp->type;
         QLineEdit *leEdit = static_cast<QLineEdit*>(editor);
-        switch (type)
-        {
-        case bool_type:
-        {
-            variant = leEdit->text().toInt();
-            break;
-        }
-        case uint8_t_type:
-        {
-            variant = leEdit->text().toUInt();
-            break;
-        }
-        case int8_t_type:
-        {
-            variant = leEdit->text().toInt();
-            break;
-        }
-        case uint16_t_type:
-        {
-            variant = leEdit->text().toUInt();
-            break;
-        }
-        case int16_t_type:
-        {
-            variant = leEdit->text().toInt();
-            break;
-        }
-        case uint32_t_type:
-        {
-            variant = leEdit->text().toUInt();
-            break;
-        }
-        case int32_t_type:
-        {
-            variant = leEdit->text().toInt();
-            break;
-        }
-        case uint64_t_type:
-        {
-            variant = leEdit->text().toULongLong();
-            break;
-        }
-        case int64_t_type:
-        {
-            variant = leEdit->text().toLongLong();
-            break;
-        }
-        case float_type:
-        {
-            variant = leEdit->text().toFloat();
-            break;
-        }
-        case double_type:
-        {
-            variant = leEdit->text().toDouble();
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        judgeDataRange(editor, cpp, variant, leEdit->text());
     }
     else
     {
@@ -647,5 +546,229 @@ void FieldDelegate::setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             break;
         }
         }
+    }
+}
+
+void FieldDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, QVariant &variant, const QString &text) const
+{
+    auto upperLimit = cpp->dataConstrs->upperLimit;
+    auto lowerLimit = cpp->dataConstrs->lowerLimit;
+    auto type = cpp->type;
+    switch (type)
+    {
+    case bool_type:
+    {
+        bool val = text.toUInt();
+        if(text.toInt() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toInt() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        variant = val;
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t val = text.toUInt();
+        if(text.toUInt() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toUInt() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t val = text.toInt();
+        if(text.toInt() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toInt() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t val = text.toUInt();
+        if(text.toUInt() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toUInt() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t val = text.toInt();
+        if(text.toInt() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toInt() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t val = text.toUInt();
+        if(text.toUInt() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toUInt() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t val = text.toInt();
+        if(text.toInt() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toInt() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t val = text.toULongLong();
+        if(text.toULongLong() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toULongLong() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t val = text.toLongLong();
+        if(text.toLongLong() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toLongLong() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case float_type:
+    {
+        float val = text.toFloat();
+        if(text.toFloat() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toFloat() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    case double_type:
+    {
+        double val = text.toDouble();
+        if(text.toDouble() > upperLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = upperLimit;
+        }
+        else if(text.toDouble() < lowerLimit)
+        {
+            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant = lowerLimit;
+        }
+        else
+        {
+            variant = val;
+        }
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
 }

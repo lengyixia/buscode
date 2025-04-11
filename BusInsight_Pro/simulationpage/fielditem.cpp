@@ -471,14 +471,14 @@ void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr)
         case float_type:
         {
             float tmpVal = cppPtr->currntValue;
-            m_FieldRawData.resize(4);
+            m_FieldRawData.resize(sizeof(float));
             memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
             break;
         }
         case double_type:
         {
             double tmpVal = cppPtr->currntValue;
-            m_FieldRawData.resize(8);
+            m_FieldRawData.resize(sizeof(double));
             memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
             break;
         }
@@ -560,14 +560,14 @@ void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr)
         case float_type:
         {
             float tmpVal = compuVal;
-            m_FieldRawData.resize(4);
+            m_FieldRawData.resize(sizeof(float));
             memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
             break;
         }
         case double_type:
         {
             double tmpVal = compuVal;
-            m_FieldRawData.resize(8);
+            m_FieldRawData.resize(sizeof(double));
             memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
             break;
         }
@@ -654,14 +654,14 @@ void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &v
     case float_type:
     {
         float tmpVal = value.toFloat();
-        m_FieldRawData.resize(4);
+        m_FieldRawData.resize(sizeof(float));
         memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
         break;
     }
     case double_type:
     {
         double tmpVal = value.toDouble();
-        m_FieldRawData.resize(8);
+        m_FieldRawData.resize(sizeof(double));
         memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
         break;
     }
