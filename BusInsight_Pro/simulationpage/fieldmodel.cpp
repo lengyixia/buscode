@@ -227,8 +227,9 @@ void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRa
     {
     case TYPE_REFERENCE:
     {
-        setTypeReferenceData(cppStructure, rawData);
-        p_RootItem->appendChild(new FieldItem(TYPEREFERENCE_ROOT, cppStructure, fieldInfo, p_RootItem));
+        FieldRawDataType retData;
+        setTypeReferenceData(cppStructure, rawData, retData);
+        p_RootItem->appendChild(new FieldItem(TYPEREFERENCE_ROOT, cppStructure, fieldInfo, retData, p_RootItem));
         break;
     }
     case VECTOR:
@@ -427,8 +428,9 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         {
         case TYPE_REFERENCE:
         {
-            setTypeReferenceData(vecItem, rawData);
-            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vecItem, itemEle1dx);
+            FieldRawDataType retData;
+            setTypeReferenceData(vecItem, rawData, retData);
+            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vecItem, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             itemSize += getLenByType(vecItem->type);
             break;
@@ -480,7 +482,6 @@ int FieldModel::expandVector(FieldItem *vectorItem)
     auto vectorSize = cppStructure->vectorSize;
     FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, cppStructure, VECTOR, vectorItem);
     vectorItem->appendChild(itemEle1dx);
-    qDebug() << itemEle1dx->row();
     int itemSize = 0;
     for(int i = 0; i < vectorSize; i++)
     {
@@ -549,8 +550,9 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
         {
         case TYPE_REFERENCE:
         {
-            setTypeReferenceData(cppSt, rawData);
-            FieldItem *item = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, ele, structItem);
+            FieldRawDataType retData;
+            setTypeReferenceData(cppSt, rawData, retData);
+            FieldItem *item = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, ele, retData, structItem);
             structItem->appendChild(item);
             itemSize += getLenByType(cppSt->type);
             break;
@@ -675,8 +677,9 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData)
         {
         case TYPE_REFERENCE:
         {
-            setTypeReferenceData(vecItem, rawData);
-            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, vecItem, itemEle1dx);
+            FieldRawDataType retData;
+            setTypeReferenceData(vecItem, rawData, retData);
+            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, vecItem, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             itemSize += getLenByType(vecItem->type);
             break;
@@ -748,136 +751,95 @@ int FieldModel::getLenByType(Type type)
     }
 }
 
-void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData)
+void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData)
 {
     auto type = cpp->type;
     switch (type)
     {
     case bool_type:
     {
-        bool tmpVal;
-        memcpy(&tmpVal, rawData.data(), sizeof(bool));
-        cpp->currntValue = tmpVal;
+        retData.resize(1);
+        memcpy(retData.data(), rawData.data(), sizeof(bool));
         rawData.erase(rawData.begin(), rawData.begin() + 1);
         break;
     }
     case uint8_t_type:
     {
-        uint8_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(1);
-        memcpy(tmpData.data(), rawData.data(), sizeof(uint8_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(uint8_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(1);
+        memcpy(retData.data(), rawData.data(), sizeof(uint8_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 1);
         break;
     }
     case int8_t_type:
     {
-        int8_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(1);
-        memcpy(tmpData.data(), rawData.data(), sizeof(int8_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(int8_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(1);
+        memcpy(retData.data(), rawData.data(), sizeof(int8_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 1);
         break;
     }
     case uint16_t_type:
     {
-        uint16_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(2);
-        memcpy(tmpData.data(), rawData.data(), sizeof(uint16_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(uint16_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(2);
+        memcpy(retData.data(), rawData.data(), sizeof(uint16_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 2);
         break;
     }
     case int16_t_type:
     {
-        int16_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(2);
-        memcpy(tmpData.data(), rawData.data(), sizeof(int16_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(int16_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(2);
+        memcpy(retData.data(), rawData.data(), sizeof(int16_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 2);
         break;
     }
     case uint32_t_type:
     {
-        uint32_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(4);
-        memcpy(tmpData.data(), rawData.data(), sizeof(uint32_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(uint32_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(4);
+        memcpy(retData.data(), rawData.data(), sizeof(uint32_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 4);
         break;
     }
     case int32_t_type:
     {
-        int32_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(4);
-        memcpy(tmpData.data(), rawData.data(), sizeof(int32_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(int32_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(4);
+        memcpy(retData.data(), rawData.data(), sizeof(int32_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 4);
         break;
     }
     case uint64_t_type:
     {
-        uint64_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(8);
-        memcpy(tmpData.data(), rawData.data(), sizeof(uint64_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(uint64_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(8);
+        memcpy(retData.data(), rawData.data(), sizeof(uint64_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 8);
         break;
     }
     case int64_t_type:
     {
-        int64_t tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(8);
-        memcpy(tmpData.data(), rawData.data(), sizeof(int64_t));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(int64_t));
-        cpp->currntValue = tmpVal;
+        retData.resize(8);
+        memcpy(retData.data(), rawData.data(), sizeof(int64_t));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 8);
         break;
     }
     case float_type:
     {
-        float tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(4);
-        memcpy(tmpData.data(), rawData.data(), sizeof(float));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(float));
-        cpp->currntValue = tmpVal;
+        retData.resize(sizeof(float));
+        memcpy(retData.data(), rawData.data(), sizeof(float));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 4);
         break;
     }
     case double_type:
     {
-        double tmpVal;
-        FieldRawDataType tmpData;
-        tmpData.resize(8);
-        memcpy(tmpData.data(), rawData.data(), sizeof(double));
-        tmpData = convertToBigEndian(tmpData);
-        memcpy(&tmpVal, tmpData.data(), sizeof(double));
-        cpp->currntValue = tmpVal;
+        retData.resize(sizeof(double));
+        memcpy(retData.data(), rawData.data(), sizeof(double));
+        retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 8);
         break;
     }

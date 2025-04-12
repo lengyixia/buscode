@@ -15,6 +15,11 @@ EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::MultiSelection);
     connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, [=](){
         m_model->clear();
+        ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
+        ui->treeView->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+        ui->treeView->expandAll();
+        ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+        ui->treeView->setUniformRowHeights(true);
         ui->lineEdit->clear();
         buildModels();
     });

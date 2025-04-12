@@ -9,6 +9,8 @@
 #include "someiptracemodel.h"
 #include "arxmlfile.h"
 
+struct ElementValue;
+
 
 class SomeipTraceModel;
 class FieldModel;
@@ -60,7 +62,6 @@ private:
 
 private:
     void initTableView();
-    // 计算节点所在层级的函数
     int getNodeLevel(const QModelIndex& index);
     QStandardItemModel* getPropertiesViewModel();
     void showFiledInfo(const QString &fieldName);
@@ -70,19 +71,8 @@ private:
     void addInstanceItem(const QString &instanceName);
     void expandInstanceItem(QStandardItem *item);
     void configInstance(QStandardItem *itemParent, QStandardItem *curItem);
-    void makeRawData(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void parseRawData(RawByteArray &rawData, std::shared_ptr<Cpp>& cpp);
-    void parseTypeReferenceData(RawByteArray &rawData, std::shared_ptr<Cpp>& cpp);
-    void parseStructureData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void parseVectorData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void parseArrayData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void fillRawDataTypeReference(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataVector(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataArray(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataStructure(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void traverseLeafNodes(const FieldItem *item, RawByteArray &rawData);
-    void makeFieldRawData(FieldModel *model, RawByteArray &rawData);
     void getTraceData(RawByteArray &rawData, QString &showInfo);
+    void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;
