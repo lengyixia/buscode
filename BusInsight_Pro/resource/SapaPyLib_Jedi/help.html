@@ -46,7 +46,7 @@
         def firstTimerEvent():
             print("firstTimer event")
             sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
-            startTimer(firstTimer, 1000, __name__)
+            startTimer(firstTimer, 1000, __name__,False)
         registerFuc(EventType.eTimer, "firstTimerEvent", firstTimer)
         </code>
         </pre>
@@ -156,18 +156,19 @@
 </div>
 
 <div class="section">
-    <h2 id="startTimer">startTimer(timerName : str, msecs : int, moduleName : str) -> int</h2>
+    <h2 id="startTimer">startTimer(timerName : str, msecs : int, moduleName : str, isSingleShot : bool) -> int</h2>
     <ul>
         <li>timerName：已经创建好的定时器名</li>
         <li>msecs:定时器周期，单位毫秒</li>
         <li>moduleName:端口名</li>
+        <li>isSingleShot:True:定时器是否单次触发,False:定时器周期性触发</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
     <p>启动某个已经创建好的定时器对象，例：</p>
     <pre>
     <code>
     firstTimer = newTimer("firstTimer",__name__)
-    startTimer(firstTimer, 1000, __name__)
+    startTimer(firstTimer, 1000, __name__,True)
     </code>
     </pre>
 </div>
@@ -183,7 +184,7 @@
     <pre>
     <code>
     firstTimer = newTimer("firstTimer",__name__)
-    startTimer(firstTimer, 1000, __name__)
+    startTimer(firstTimer, 1000, __name__,False)
     stopTimer(firstTimer,__name__)
     </code>
     </pre>

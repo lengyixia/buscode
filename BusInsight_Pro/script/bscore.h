@@ -172,7 +172,7 @@ public slots:
     int registerFuc(int type, const QString &fucName, const QString &para);
     int registerFuc(int type, const QString &fucName, const QString &panelName, const QString &moduleName);
     QString newTimer(const QString &timerName, const QString &moduleName);
-    int setTimer(const QString &timerName, int msecs, const QString &moduleName);
+    int setTimer(const QString &timerName, int msecs, const QString &moduleName,bool isSigleShot=false);
     int deleteTimer(const QString &timerName, const QString &moduleName);
     int sendFrame(QString busName, quint32 slotID, QByteArray data);
     int updateFrameByName(QString frName, QByteArray data, QString moduleName);

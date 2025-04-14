@@ -128,17 +128,19 @@ bool BsCore::getRegisterFucByModule(const QString &moduleName, eventType type, Q
 QString BsCore::newTimer(const QString &timerName, const QString &moduleName)
 {
     m_modulesInfo[moduleName].timerMap[timerName] = new QTimer(this);
-    m_modulesInfo[moduleName].timerMap[timerName]->setSingleShot(true);
+    //m_modulesInfo[moduleName].timerMap[timerName]->setSingleShot(true);
     return timerName;
 }
 
-int BsCore::setTimer(const QString &timerName, int msecs, const QString &moduleName)
+int BsCore::setTimer(const QString &timerName, int msecs, const QString &moduleName,bool isSigleShot)
 {
     if (!m_modulesInfo.contains(moduleName) || !m_modulesInfo[moduleName].timerMap.contains(timerName)) {
         return -1;
     }
-    m_modulesInfo[moduleName].timerMap[timerName]->blockSignals(false);
-    m_modulesInfo[moduleName].timerMap[timerName]->start(msecs);
+    auto timer{m_modulesInfo[moduleName].timerMap[timerName]};
+    timer->blockSignals(false);
+    timer->setSingleShot(isSigleShot);
+    timer->start(msecs);
     return 0;
 }
 
@@ -583,11 +585,8 @@ void BsCore::registerDefaultEvent(int type, const QString &fucName, const QStrin
 void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QString &para)
 {
     m_modulesInfo[m_currentModuleName].registerFucs[eTimer][para] = fucName;
-    sabug;
     QString nm=m_modulesInfo[m_currentModuleName].m_currentModuleName;
-    sabug<<m_currentModuleName<<nm<<para;
     connect(m_modulesInfo[m_currentModuleName].timerMap[para], &QTimer::timeout, [=] () {
-        sabug<<m_currentModuleName<<nm;
         eventOperationByModule(nm, eTimer, para);
     });
 }
@@ -629,9 +628,7 @@ void BsCore::registerMessageEvent(int /*type*/, const QString &fucName, const QS
     } else {
         msgIdList = paraTemp.split(',');
     }
-    qDebug() << "msgidlist: "<<msgIdList;
     for(auto &elem : msgIdList) {
-        qDebug() << "elem "<<elem;
         m_modulesInfo[m_currentModuleName].registerFucs[eMessage][elem] = fucName;
     }
 }

@@ -12,7 +12,7 @@
 "sections": [
 { "functionName": "registerFuc", "insertedCode": "registerFuc(EventType.eStart, 'your_function_name', 'default')" },
 { "functionName": "newTimer", "insertedCode": "firstTimer = newTimer('firstTimer', __name__)" },
-{ "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__)" },
+{ "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__,False)" },
 { "functionName": "stopTimer", "insertedCode": "stopTimer('your timer name',__name__)" },
 { "functionName": "sendMsg", "insertedCode": "sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
 { "functionName": "updateCanMsge", "insertedCode": "updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)" },
@@ -48,7 +48,7 @@
 "sections": [
 { "functionName": "registerFuc", "insertedCode": "registerFuc(EventType.eStart, 'your_function_name', 'default')" },
 { "functionName": "newTimer", "insertedCode": "firstTimer = newTimer('firstTimer', __name__)" },
-{ "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__)" },
+{ "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__,False)" },
 { "functionName": "stopTimer", "insertedCode": "stopTimer('your timer name',__name__)" },
 { "functionName": "setLogFileName", "insertedCode": "setLogFileName('d://log222.asc', __name__)" },
 { "functionName": "startLogging", "insertedCode": "startLogging(__name__)" },

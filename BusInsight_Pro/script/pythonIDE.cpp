@@ -953,7 +953,7 @@ int pythonIDE::saveFile(int tabIndex)
         {
             QString msg=isChinese?"保存文件失败，请检查文件是否为只读属性！":"Save file fail! Please check whetherif the file is read only!";
             AppMessageBox::critical(this,"Error",msg);
-            return 2;
+            return 0;
         }
         QString text = codeEdit->text();
         file.write(text.toUtf8());
