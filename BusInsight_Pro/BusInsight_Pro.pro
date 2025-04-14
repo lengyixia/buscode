@@ -105,6 +105,7 @@ FORMS += \
     simplecontrols/timecurve.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     simulationpage/someipserverclientsettingwindow.ui \
+    system/someipinterfacesettingdialog.ui \
     upgrade/ChangeLogDialog.ui \
     upgrade/Downloader.ui \
     upgrade/updateDialog.ui
@@ -347,6 +348,7 @@ HEADERS += \
     simulationpage/someipserverclientsettingwindow.h \
     simulationpage/someiptracemodel.h \
     simulationpage/virtualnode.h \
+    system/someipinterfacesettingdialog.h \
     upgrade/ChangeLogDialog.h \
     upgrade/downloader.h \
     upgrade/qSimpleUpdater.h \
@@ -585,6 +587,7 @@ SOURCES += \
     simulationpage/someipserverclientsettingwindow.cpp \
     simulationpage/someiptracemodel.cpp \
     simulationpage/virtualnode.cpp \
+    system/someipinterfacesettingdialog.cpp \
     upgrade/ChangeLogDialog.cpp \
     upgrade/downloader.cpp \
     upgrade/qSimpleUpdater.cpp \
@@ -626,6 +629,7 @@ INCLUDEPATH += $$PWD/periodicmessage/recv
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
+INCLUDEPATH += $$PWD/system
 INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/xbase
 INCLUDEPATH += $$PWD/carconfig
