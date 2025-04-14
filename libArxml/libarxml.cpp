@@ -199,7 +199,6 @@ int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::s
           }
       }
       //eventgroup
-      //std::cout<<"6666:"<<serviceInterfaceDeployment->eventGroup->size()<<std::endl;
       if(serviceInterfaceDeployment->eventGroup!=nullptr)
       {
           interfaceInformation->eventGroup=serviceInterfaceDeployment->eventGroup;
@@ -396,6 +395,7 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
         ca.insert(std::make_pair("STRUCTURE",STRUCTURE));
         ca.insert(std::make_pair("VALUE",VALUE));
         ca.insert(std::make_pair("ARRAY",ARRAY));
+        ca.insert(std::make_pair("STRING",STRING));
         ca.insert(std::make_pair("NONE",NONE));
         std::string cate=cppImplementationDataType->category;
         auto it=ca.find(cate);

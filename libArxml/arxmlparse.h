@@ -101,6 +101,35 @@ struct CompuMethod {
         }
         return "";
     }
+    std::string phyToRawString(string raw)
+     {
+         char c [8];
+         switch(category)
+         {
+             case 0:
+               {
+                 return raw;
+                 break;
+                }
+             case 1:
+              {
+                 std::vector<CompuScale> compuScales=table->compuScales;
+                 for(auto& tb: compuScales)
+                     if(tb.text==raw)
+                     {
+                         std::string s=std::to_string(tb.LowerLimit.value);
+                         return s;
+                     }
+                 return "";
+                // return table->getTextFromValue(raw);
+                 break;
+              }
+            default:
+                 return raw;
+         }
+         return "";
+     }
+
 
 };
 //定义DataConstrs
@@ -465,7 +494,7 @@ public:
     //解析网络地址相关
     int parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint);
     //解析服务相关标签
-    int parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interfaces);
+    int parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interface);
     //次标签引用了属性的CompuMEethod，DataConstrs
     int parseCppImplementationDataTypes(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
     //此标签是服务的进一步说明，和serviceInterface对应

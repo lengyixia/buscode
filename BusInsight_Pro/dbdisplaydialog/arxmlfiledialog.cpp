@@ -113,13 +113,13 @@ void ArxmlFileDialog::updateDialog()
         for(auto itf : inifList)
         {
             QStandardItem *interfaceItem = new QStandardItem(itf);
-            auto psvList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(itf);
+            auto psvList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fl, itf);
             for(auto psv : psvList)
             {
                 QStandardItem *psvItem = new QStandardItem(psv);
                 interfaceItem->appendRow(psvItem);
             }
-            auto rsvList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(itf);
+            auto rsvList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(fl, itf);
             for(auto rsv : rsvList)
             {
                 QStandardItem *rsvItem = new QStandardItem(rsv);
@@ -160,10 +160,12 @@ void ArxmlFileDialog::on_treeView_customContextMenuRequested(const QPoint &pos)
     break;
     case 1:
     {
+        QString fileName;
+        if(item->parent() != nullptr) fileName = item->parent()->text();
         menu.addAction(QIcon(),tr("Properties"),[=](){
             QString serviceName = item->text();
             // 调用SDK获取服务详细信息
-            ServicePropertiesDialog *dialog = new ServicePropertiesDialog(serviceName, this);
+            ServicePropertiesDialog *dialog = new ServicePropertiesDialog(fileName, serviceName, this);
             connect(dialog, &ServicePropertiesDialog::finished, dialog, &ServicePropertiesDialog::deleteLater);
             dialog->show();
         });

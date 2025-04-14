@@ -142,7 +142,7 @@ ArxmlParse::ArxmlParse(const char* filePath )
 {
     //创建DOC
     //const char* filePath = "C:/Users/wangjian/Desktop/arxml/12.arxml";
-    std::cout<<"filePath: "<<filePath<<std::endl;
+    //std::cout<<"filePath: "<<filePath<<std::endl;
 
     xmlDoc* doc = xmlReadFile(filePath, nullptr, 0);
     if (doc == nullptr) {
@@ -1825,7 +1825,7 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, std::shar
             {
 
                 category = (const char*)content;
-                std::cout<<"category: "<<category<<std::endl;
+              //  std::cout<<"category: "<<category<<std::endl;
                 cpp->category = category;
                 if(category=="VECTOR")
                  {
@@ -1915,7 +1915,6 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, std::shar
         }
         xmlXPathFreeObject(xpathObj2);
     }
-    std::cout<<"123456789"<<std::endl;
     //SW-DATA-DEF-PROPS-CONDITIONAL
     this->xpathCtx->node = node;
     xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:SW-DATA-DEF-PROPS-CONDITIONAL", this->xpathCtx);
@@ -2342,7 +2341,7 @@ int ArxmlParse::eventGroupDeployment(xmlNode* xnode, std::shared_ptr<std::vector
                 {
                     node2 = nodes2->nodeTab[j];
                     xmlChar* content = xmlNodeGetContent(node2);
-                    std::cout<<"content "<<content<<std::endl;
+                    //std::cout<<"content "<<content<<std::endl;
                     if(content)
                     {
                         std::string ss = std::string((const char*)content);
@@ -3263,8 +3262,8 @@ std::string ArxmlParse:: getFileXmlns(xmlNodePtr root)
             // 遍历节点的命名空间
             for (xmlNsPtr ns = curNode->nsDef; ns; ns = ns->next) {
                 if (ns->prefix) {
-//                    std::cout << "Namespace prefix: " << (const char*)ns->prefix
-//                              << ", URI: " << (const char*)ns->href << std::endl;
+                    std::cout << "Namespace prefix: " << (const char*)ns->prefix
+                              << ", URI: " << (const char*)ns->href << std::endl;
                 } else {
 //                    std::cout << "Default namespace URI: " << (const char*)ns->href << std::endl;
                     xlms=(const char*)ns->href;

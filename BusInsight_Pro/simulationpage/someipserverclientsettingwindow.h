@@ -52,7 +52,7 @@ private slots:
 
 private:
     Ui::SomeipServerClientSettingWindow *ui;
-    QList<QString> m_InstanceList;
+    QList<QPair<QString, QString>> m_InstanceList;
     QMap<QString, int> m_ServiceType;
     QStandardItem *p_CurrentClickItem;
     QMap<QString, int> m_ItemTypeMp;
@@ -68,7 +68,7 @@ private:
     void showMethodInfo(const QString &methodName);
     void showEventGroupInfo(const QString &eventGroupName);
     void clearModelData(QStandardItemModel* model);
-    void addInstanceItem(const QString &instanceName);
+    void addInstanceItem(const QPair<QString, QString> instanceList);
     void expandInstanceItem(QStandardItem *item);
     void configInstance(QStandardItem *itemParent, QStandardItem *curItem);
     void getTraceData(RawByteArray &rawData, QString &showInfo);

@@ -308,27 +308,28 @@ extern "C" {
 #endif
 typedef void* HANDLE;
 
-HANDLE creatArxmlParser(char * filePath);
-void  destroyArxmlParser();
+int LIBARXML_EXPORT creatArxmlParser(HANDLE *handle,wb_int8_t * filePath);
 
-// void LIBARXML_EXPORT arxmlInit(const char * filePath);
+int LIBARXML_EXPORT removeArxmlParser(HANDLE handle);
 
-int LIBARXML_EXPORT arxmlParse(HANDLE,char * filePath);
+int LIBARXML_EXPORT destroyArxmlParser(HANDLE handle);
 
-int LIBARXML_EXPORT getAllServiceInterfaceNames(char msgsName[][120], int *length);
+int LIBARXML_EXPORT arxmlInit(HANDLE handle);
 
-int LIBARXML_EXPORT getAllRequiredServiceInstaceNames(char msgsName[][120],int *length);
+int LIBARXML_EXPORT getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t length);
 
-int LIBARXML_EXPORT getAllProvidedServiceInstaceNames(char msgsName[][120],int *length);
+int LIBARXML_EXPORT getAllRequiredServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
+
+int LIBARXML_EXPORT getAllProvidedServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
 
 //通过服务名称获取服务的所有信息
-int LIBARXML_EXPORT getServiceInterfaceInformation(const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
+int LIBARXML_EXPORT getServiceInterfaceInformation(HANDLE handle,const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
 
 //通过服务名称获取服务的client实例
-int LIBARXML_EXPORT getServiceRequiredInstance(const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number);
+int LIBARXML_EXPORT getServiceRequiredInstance(HANDLE handle ,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number);
 
 //通过服务名称获取服务的server实例
-int LIBARXML_EXPORT getServiceProvidedInstance(const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t Number);
+int LIBARXML_EXPORT getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t Number);
 
 #ifdef __cplusplus
 } // extern "C"

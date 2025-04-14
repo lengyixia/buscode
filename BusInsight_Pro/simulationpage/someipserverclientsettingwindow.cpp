@@ -76,12 +76,15 @@ void SomeipServerClientSettingWindow::initServiceView()
     p_ServiceModel->appendRow(p_TopInstanceItem);
     for(auto sv : m_InstanceList)
     {
-        QStandardItem *item = new QStandardItem(sv);
+        QString instanceNm = sv.first;
+        QString fileNm = sv.second;
+        QStandardItem *item = new QStandardItem(instanceNm);
+        item->setData(fileNm, Qt::UserRole + 3);
         p_TopInstanceItem->appendRow(item);
-        auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(sv);
-        auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(inif);
-        auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(inif);
-        auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(inif);
+        auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(fileNm, instanceNm);
+        auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(fileNm, inif);
+        auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(fileNm, inif);
+        auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(fileNm, inif);
         for(auto field : fields)
         {
             QStandardItem *fieldItem = new QStandardItem(field);
@@ -115,13 +118,7 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     auto fieldInfo = p_FieldModel->getRootItem()->child(0)->getFieldInfo();
     if(fieldInfo == nullptr) return;
     FieldRawDataType rawData;
-    FieldRawDataType tmpRawData;
-    tmpRawData.resize(4);
     p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
-    int rawDataSize = rawData.size();
-    memcpy(tmpRawData.data(), &rawDataSize, sizeof(rawDataSize));
-    tmpRawData = convertToBigEndian(tmpRawData);
-    rawData.insert(rawData.begin(), tmpRawData.begin(), tmpRawData.end());
     p_FieldModel->removeAllData();
     p_FieldModel->appendData(fieldInfo, rawData);
     p_FieldModel->expandAllItemsExt(rawData);
@@ -140,7 +137,8 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
     {
     case 1:
     {
-        QString vlanId = AppSingleton<ArxmlServiceInfo>::instance().getVlanIdStrByInstanceNm(item->text());
+        QString fileNm = item->data(Qt::UserRole + 3).toString();
+        QString vlanId = AppSingleton<ArxmlServiceInfo>::instance().getVlanIdStrByInstanceNm(fileNm, item->text());
         ui->lb_Vlan->setText(vlanId);
         break;
     }
@@ -149,6 +147,7 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
         p_CurrentClickItem = item;
         QString pmName = item->text();
         QStandardItem *itemParent = item->parent();
+        QString fileNm = itemParent->data(Qt::UserRole + 3).toString();
         if(item->data(Qt::UserRole + 2) == "field")
         {
             showFiledInfo(item->text());
@@ -161,7 +160,7 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
         {
             showEventGroupInfo(item->text());
         }
-        QString vlanId = AppSingleton<ArxmlServiceInfo>::instance().getVlanIdStrByInstanceNm(itemParent->text());
+        QString vlanId = AppSingleton<ArxmlServiceInfo>::instance().getVlanIdStrByInstanceNm(fileNm, itemParent->text());
         ui->lb_Vlan->setText(vlanId);
         ui->pb_Apply->setEnabled(true);
         break;
@@ -188,13 +187,14 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     ui->propertiesView->setModel(p_FieldModel);
     FieldRawDataType rawData;
     FieldDelegate *delegate = new FieldDelegate(this);
-    ui->propertiesView->setItemDelegate(delegate);
-    auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fieldName);
-    auto cppType = AppSingleton<ArxmlServiceInfo>::instance().getCppTypeByFieldName(fieldName);
     if(p_CurrentClickItem == nullptr) return;
     auto instanceItem = p_CurrentClickItem->parent();
+    QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
+    ui->propertiesView->setItemDelegate(delegate);
+    auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileNm, fieldName);
+    auto cppType = AppSingleton<ArxmlServiceInfo>::instance().getCppTypeByFieldName(fileNm, fieldName);
     auto instanceNm = instanceItem->text();
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
     ElementValue value;
@@ -217,8 +217,11 @@ void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
 {
     ui->propertiesView->setModel(p_MethodModel);
     MethodDelegate *delegate = new MethodDelegate(this);
+    if(p_CurrentClickItem == nullptr) return;
+    auto instanceItem = p_CurrentClickItem->parent();
+    QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
     ui->propertiesView->setItemDelegate(delegate);
-    auto methodInfo = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(methodName);
+    auto methodInfo = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(fileNm, methodName);
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(methodInfo);
     p_MethodModel->expandAllItems();
@@ -228,7 +231,10 @@ void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
 void SomeipServerClientSettingWindow::showEventGroupInfo(const QString &eventGroupName)
 {
     ui->propertiesView->setModel(p_EventGrpModel);
-    auto eventGrp = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupByIName(eventGroupName);
+    if(p_CurrentClickItem == nullptr) return;
+    auto instanceItem = p_CurrentClickItem->parent();
+    QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
+    auto eventGrp = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupByIName(fileNm, eventGroupName);
     p_EventGrpModel->removeAllData();
     p_EventGrpModel->expandAllItems();
     ui->propertiesView->expandAll();
@@ -242,14 +248,17 @@ void SomeipServerClientSettingWindow::clearModelData(QStandardItemModel *model)
     }
 }
 
-void SomeipServerClientSettingWindow::addInstanceItem(const QString &instanceName)
+void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QString> instanceList)
 {
+    QString instanceName = instanceList.first;
+    QString fileName = instanceList.second;
     QStandardItem *item = new QStandardItem(instanceName);
+    item->setData(fileName, Qt::UserRole + 3);
     p_TopInstanceItem->appendRow(item);
-    auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(instanceName);
-    auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(inif);
-    auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(inif);
-    auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(inif);
+    auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(fileName, instanceName);
+    auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(fileName, inif);
+    auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(fileName, inif);
+    auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(fileName, inif);
     for(auto& field : fields)
     {
         QStandardItem *fieldItem = new QStandardItem(field);
@@ -287,8 +296,9 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
 void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
 {
     QString insName = item->text();
-    auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(insName);
-    auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(insName);
+    QString fileName = item->data(Qt::UserRole + 3).toString();
+    auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, insName);
+    auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, insName);
     auto fldx = interfaceInfomation->field;
     int fdSz = fldx->size();
     vector<ServiceField> fields;
@@ -314,7 +324,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
     }
     if(type == REQUIRED_INSTANCE)
     {
-        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(insName);
+        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, insName);
         OfferServiceInfo offer;
         offer.serviceId=interfaceInfomation->serviceInterfaceId;
         offer.instanceId=providedInstance->requiredServiceInstanceId;
@@ -361,7 +371,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
     }
     else if(type == PROVIDED_INSTANCE)
     {
-        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(insName);
+        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, insName);
         RequiredServiceInfo rqsInfo;
         rqsInfo.serviceId = interfaceInfomation->serviceInterfaceId;
         rqsInfo.instanceId = requiredInstance->serviceInstanceId;
@@ -508,7 +518,8 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     if(filedInfo == nullptr) return;
     if(p_CurrentClickItem == nullptr) return;
     auto instanceNm = p_CurrentClickItem->parent()->text();
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
+    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
@@ -622,6 +633,12 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
         value.setStructureValue(rawData.data(), rawData.size());
         setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
     }
+    int rawDataSize = rawData.size();
+    RawByteArray tmpData;
+    tmpData.resize(4);
+    memcpy(tmpData.data(), &rawDataSize, sizeof(rawDataSize));
+    tmpData = convertToLittleEndian(tmpData);
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     QString showData;
     getTraceData(rawData, showData);
     addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Apply, ui->cb_CounterPart->currentText(), showData);
@@ -634,7 +651,8 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     auto cpp = filedInfo->Cpp;
     if(p_CurrentClickItem == nullptr) return;
     auto instanceNm = p_CurrentClickItem->parent()->text();
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
+    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
     ElementValue value;
@@ -663,7 +681,8 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     if(filedInfo == nullptr) return;
     if(p_CurrentClickItem == nullptr) return;
     auto instanceNm = p_CurrentClickItem->parent()->text();
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(instanceNm);
+    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
@@ -777,6 +796,12 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
         value.setStructureValue(rawData.data(), rawData.size());
         setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
     }
+    int rawDataSize = rawData.size();
+    RawByteArray tmpData;
+    tmpData.resize(4);
+    memcpy(tmpData.data(), &rawDataSize, sizeof(rawDataSize));
+    tmpData = convertToLittleEndian(tmpData);
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     QString showData;
     getTraceData(rawData, showData);
     addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Set, ui->cb_CounterPart->currentText(), showData);
@@ -801,10 +826,11 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
 {
     if(p_CurrentClickItem == nullptr) return;
     auto instanceItem = p_CurrentClickItem->parent();
+    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
     if(instanceItem == nullptr) return;
     QString insName = instanceItem->text();
-    auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(insName);
-    auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(insName);
+    auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileNm, insName);
+    auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm ,insName);
     auto fldx = interfaceInfomation->field;
     int fdSz = fldx->size();
     vector<ServiceField> fields;
@@ -830,7 +856,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
     }
     if(type == REQUIRED_INSTANCE)
     {
-        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(insName);
+        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileNm, insName);
         if(index == 0)
         {
             OfferServiceInfo offer;
@@ -898,7 +924,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
     }
     else if(type == PROVIDED_INSTANCE)
     {
-        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(insName);
+        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileNm, insName);
         if(index == 0)
         {
             OfferServiceInfo offer;
