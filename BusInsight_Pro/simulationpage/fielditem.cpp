@@ -122,7 +122,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return "Value";
         case 1:
-            return getDataExt(m_CppPtr);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -148,7 +148,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return m_SubElePtr->shortName.data();
         case 1:
-            return getDataExt(m_SubElePtr->subCpp);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -226,7 +226,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]").arg(m_row);
         case 1:
-            return getDataExt(m_CppPtr);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -304,7 +304,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]").arg(m_row);
         case 1:
-            return getDataExt(m_CppPtr);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -396,92 +396,188 @@ void FieldItem::setData(int column, const QVariant &value)
 void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr)
 {
     if(cppPtr == nullptr) return;
+    auto compuMethod = cppPtr->computhed;
+    if(compuMethod == nullptr) return;
+    auto compuCategory = compuMethod->category;
     memset(m_FieldRawData.data(), 0, m_FieldRawData.size());
-    auto dataType = cppPtr->type;
-    switch (dataType)
+    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
     {
-    case bool_type:
+        auto dataType = cppPtr->type;
+        switch (dataType)
+        {
+        case bool_type:
+        {
+            bool tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(sizeof(float));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(sizeof(double));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+    else
     {
-        bool tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(1);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
-        break;
+        auto dataType = cppPtr->type;
+        auto compuVal = compuMethod->table->compuScales[0].LowerLimit.value;
+        switch (dataType)
+        {
+        case bool_type:
+        {
+            bool tmpVal = compuVal;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = compuVal;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = compuVal;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = compuVal;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = compuVal;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = compuVal;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = compuVal;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = compuVal;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = compuVal;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = compuVal;
+            m_FieldRawData.resize(sizeof(float));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = compuVal;
+            m_FieldRawData.resize(sizeof(double));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
     }
-    case uint8_t_type:
-    {
-        uint8_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(1);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
-        break;
-    }
-    case int8_t_type:
-    {
-        int8_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(1);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
-        break;
-    }
-    case uint16_t_type:
-    {
-        uint16_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(2);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
-        break;
-    }
-    case int16_t_type:
-    {
-        int16_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(2);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
-        break;
-    }
-    case uint32_t_type:
-    {
-        uint32_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(4);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
-        break;
-    }
-    case int32_t_type:
-    {
-        int32_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(4);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
-        break;
-    }
-    case uint64_t_type:
-    {
-        uint64_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(8);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
-        break;
-    }
-    case int64_t_type:
-    {
-        int64_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(8);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
-        break;
-    }
-    case float_type:
-    {
-        float tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(4);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
-        break;
-    }
-    case double_type:
-    {
-        double tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(8);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
-        break;
-    }
-    default:
-    {
-        break;
-    }
-    }
+
     m_FieldRawData = convertToBigEndian(m_FieldRawData);
 }
 
@@ -558,14 +654,14 @@ void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &v
     case float_type:
     {
         float tmpVal = value.toFloat();
-        m_FieldRawData.resize(4);
+        m_FieldRawData.resize(sizeof(float));
         memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
         break;
     }
     case double_type:
     {
         double tmpVal = value.toDouble();
-        m_FieldRawData.resize(8);
+        m_FieldRawData.resize(sizeof(double));
         memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
         break;
     }
@@ -652,6 +748,7 @@ QVariant FieldItem::getDataExt(const std::shared_ptr<Cpp> &cppPtr)
         int64_t tmpVal = cppPtr->currntValue;
         m_FieldRawData.resize(8);
         memcpy(tmpFieldRawData.data(), &tmpVal, sizeof(int64_t));
+        return tmpVal;
         break;
     }
     case float_type:
@@ -931,4 +1028,30 @@ int FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
     return itemSize;
 }
 
-
+QVariant FieldItem::valueConvert()
+{
+    std::shared_ptr<Cpp> cpp;
+    if(m_ItemType == TYPEREFERENCE_IN_STRUCTURE)
+    {
+        if(m_SubElePtr == nullptr) return QVariant();
+        cpp = m_SubElePtr->subCpp;
+    }
+    else
+    {
+        if(m_CppPtr == nullptr) return QVariant();
+        cpp = m_CppPtr;
+    }
+    auto tmpVal = getDataExt(cpp);
+    if(cpp->type == float_type || cpp->type == double_type)
+    {
+        return tmpVal;
+    }
+    auto compuMethod = cpp->computhed;
+    auto compuMethodType = compuMethod->category;
+    if(compuMethodType == Linear_Type || compuMethodType == Identical_Type)
+    {
+        return tmpVal;
+    }
+    if(compuMethod == nullptr) return QVariant();
+    return compuMethod->rawToPhyString(tmpVal.toLongLong()).data();
+}

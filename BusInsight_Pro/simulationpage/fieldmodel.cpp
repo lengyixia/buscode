@@ -899,12 +899,3 @@ int FieldModel::getTypeSize(FieldRawDataType &rawData)
     rawData.erase(rawData.begin(), rawData.begin() + 4);
     return retSize;
 }
-
-
-
-
-
-
-
-
-

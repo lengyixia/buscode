@@ -17,7 +17,7 @@ class EventGroupModel;
 class FieldItem;
 class FieldModel;
 
-typedef std::vector<char> RawByteArray;
+typedef std::vector<unsigned char> RawByteArray;
 
 
 namespace Ui {
@@ -45,6 +45,8 @@ private slots:
     void on_pb_Get_clicked();
     void on_pb_Set_clicked();
     void on_pushButton_clicked();
+
+    void on_cb_CounterPart_currentIndexChanged(int index);
 
 private:
     Ui::SomeipServerClientSettingWindow *ui;
@@ -80,6 +82,7 @@ private:
     void fillRawDataStructure(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
     void traverseLeafNodes(const FieldItem *item, RawByteArray &rawData);
     void makeFieldRawData(FieldModel *model, RawByteArray &rawData);
+    void getTraceData(RawByteArray &rawData, QString &showInfo);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

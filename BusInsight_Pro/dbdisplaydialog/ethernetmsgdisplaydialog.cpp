@@ -13,6 +13,11 @@ EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
     ui->treeView->setSelectionMode(QAbstractItemView::MultiSelection);
+    connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, [=](){
+        m_model->clear();
+        ui->lineEdit->clear();
+        buildModels();
+    });
     m_needUpdate = true;
 }
 
