@@ -1,7 +1,7 @@
 #include "settingsmanager.h"
 
 #include <QSettings>
-
+const QString SomeIpGroup="SomeIpConfig";
 /*!
     Gets the unique settings manager instance.
 */

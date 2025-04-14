@@ -9,6 +9,7 @@
 #include "methoddelegate.h"
 #include "eventgroupmodel.h"
 #include "dysomeip.h"
+#include "SettingsManager.h"
 
 #include <QStandardItemModel>
 #include <QTreeWidgetItem>
@@ -60,7 +61,11 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     ui->serviceView->expand(p_TopInstanceItem->index());
 
     QTimer::singleShot(100, [=]() {
-        libSomeIpInit(ui->sp_ClientId->value(), ui->le_Interface->text().toUtf8().constData(), ui->sp_UdpPort->value(), ui->sp_TcpPort->value());
+        auto set=SettingsManager::instance()->getSettings();
+        libSomeIpInit(set->value("ClientId",10).toInt(),
+                      set->value("InterfaceForSomeIp","192.168.99.100").toString().toLatin1().data(),
+                      set->value("UdpPortForTransdata",31400).toInt(),
+                      set->value("TcpServerPort",32400).toInt());
     });
 }
 
@@ -74,7 +79,7 @@ void SomeipServerClientSettingWindow::initServiceView()
     clearModelData(p_ServiceModel);
     p_TopInstanceItem = new QStandardItem("Eth");
     p_ServiceModel->appendRow(p_TopInstanceItem);
-    for(auto sv : m_InstanceList)
+    for(auto& sv : m_InstanceList)
     {
         QString instanceNm = sv.first;
         QString fileNm = sv.second;
@@ -85,19 +90,19 @@ void SomeipServerClientSettingWindow::initServiceView()
         auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(fileNm, inif);
         auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(fileNm, inif);
         auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(fileNm, inif);
-        for(auto field : fields)
+        for(auto& field : fields)
         {
             QStandardItem *fieldItem = new QStandardItem(field);
             fieldItem->setData("field", Qt::UserRole + 2);
             item->appendRow(fieldItem);
         }
-        for(auto method : methods)
+        for(auto& method : methods)
         {
             QStandardItem *methodItem = new QStandardItem(method);
             methodItem->setData("method", Qt::UserRole + 2);
             item->appendRow(methodItem);
         }
-        for(auto eventGrp : eventGrps)
+        for(auto& eventGrp : eventGrps)
         {
             QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
             eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
@@ -207,8 +212,13 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     }
     else
     {
-        makeRawDataByElementValue(rawData, cpp, value);
-        p_FieldModel->appendData(filedInfo, rawData);
+        if(value.elementType==E_UNKOWN_TYPE)
+            p_FieldModel->appendData(filedInfo);
+        else
+        {
+            makeRawDataByElementValue(rawData, cpp, value);
+            p_FieldModel->appendData(filedInfo, rawData);
+        }
     }
     p_FieldModel->expandAllItems();
     ui->propertiesView->expandAll();

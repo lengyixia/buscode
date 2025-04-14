@@ -71,6 +71,7 @@ private:
     void addInstanceItem(const QPair<QString, QString> instanceList);
     void expandInstanceItem(QStandardItem *item);
     void configInstance(QStandardItem *itemParent, QStandardItem *curItem);
+
     void getTraceData(RawByteArray &rawData, QString &showInfo);
     void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     SomeipTraceModel *p_TraceModel;

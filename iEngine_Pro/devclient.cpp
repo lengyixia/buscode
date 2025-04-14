@@ -369,10 +369,6 @@ void DevClient::synvcDeviceTime()
     connection->setDeviceTime();
 }
 
-void DevClient::setIsUpgrade(bool toValue)
-{
-    isUpgrading=toValue;
-}
 
 bool DevClient::getPortIsValid(const QString &portname)
 {
@@ -412,6 +408,9 @@ void DevClient::sendUserDataToDev(qintptr userid, QByteArray& data)
 void DevClient::sendUpdateDataToDev(const PByteArr &data)
 {
     connection->write(*data);
+    /// @date: 2025.04.12 change by mahg
+    /// @brief:在使用UDP升级期间，可能会许久收不到下位机回复，所以此时不检测状态
+    feedDog();
 }
 
 int DevClient::startWork()
