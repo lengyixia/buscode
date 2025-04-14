@@ -151,7 +151,7 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return "Value";
+            return "Value " + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
             return valueConvert();
         default:
@@ -177,7 +177,7 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_SubElePtr->shortName.data();
+            return m_SubElePtr->shortName.data() + QString(" ") + QString("(") + getTypeStr(m_SubElePtr->subCpp->type) + QString(")");
         case 1:
             return valueConvert();
         default:
@@ -255,7 +255,7 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + QString(" ") + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
             return valueConvert();
         default:
@@ -333,7 +333,7 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + QString(" ") + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
             return valueConvert();
         default:
@@ -1098,4 +1098,37 @@ QVariant FieldItem::valueConvert()
     }
     if(compuMethod == nullptr) return QVariant();
     return compuMethod->rawToPhyString(tmpVal.toLongLong()).data();
+}
+
+QString FieldItem::getTypeStr(Type type)
+{
+    switch (type)
+    {
+    case bool_type:
+        return "bool";
+    case uint8_t_type:
+        return "uint8";
+    case int8_t_type:
+        return "int8";
+    case uint16_t_type:
+        return "uint16";
+    case int16_t_type:
+        return "int16";
+    case uint32_t_type:
+        return "uint32";
+    case int32_t_type:
+        return "int32";
+    case uint64_t_type:
+        return "uint64";
+    case int64_t_type:
+        return "int64";
+    case float_type:
+        return "float";
+    case string_type:
+        return "string";
+    case double_type:
+        return "double";
+    default:
+        return "unknow";
+    }
 }

@@ -143,6 +143,7 @@ HEADERS += \
     dbdisplaydialog/linmsgdisplaydialog.h \
     dbdisplaydialog/nodedisplaydialog.h \
     dbdisplaydialog/panelsiganaldisplaydialog.h \
+    dbdisplaydialog/samelevelselectionmodel.h \
     dbdisplaydialog/servicepropertiesdialog.h \
     dbdisplaydialog/signaldisplaydialog.h \
     devicesetting/deviceconfig.h \
@@ -388,6 +389,7 @@ SOURCES += \
     dbdisplaydialog/linmsgdisplaydialog.cpp \
     dbdisplaydialog/nodedisplaydialog.cpp \
     dbdisplaydialog/panelsiganaldisplaydialog.cpp \
+    dbdisplaydialog/samelevelselectionmodel.cpp \
     dbdisplaydialog/servicepropertiesdialog.cpp \
     dbdisplaydialog/signaldisplaydialog.cpp \
     devicesetting/deviceconfig.cpp \

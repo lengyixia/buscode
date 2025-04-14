@@ -8,11 +8,15 @@
 #include <QSortFilterProxyModel>
 #include "appsingleton.h"
 #include "arxmlserviceinfo.h"
+#include "samelevelselectionmodel.h"
 
 EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
-    ui->treeView->setSelectionMode(QAbstractItemView::MultiSelection);
+    ui->treeView->setModel(m_sortModel);
+    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    SameLevelSelectionModel *selectionModel = new SameLevelSelectionModel(m_sortModel, ui->treeView);
+    ui->treeView->setSelectionModel(selectionModel);
     connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, [=](){
         m_model->clear();
         ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
@@ -78,6 +82,7 @@ StateMap EthernetMsgDisplayDialog::buildModels()
 //            it->appendRow(item);
 //        }
 //    }
+    ui->treeView->expandAll();
     return StateMap();
 }
 
@@ -96,6 +101,50 @@ QList<QPair<QString, QString>> EthernetMsgDisplayDialog::getSelectResult()
         QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
         if (!sourceIndexC0.isValid()) continue;
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        if(item == nullptr) continue;
+        QString itemConStr = item->data(Qt::UserRole + 2).toString();
+        if(itemConStr == "fileName")
+        {
+            int interfaceNum = item->rowCount();
+            for(int i = 0; i < interfaceNum; i++)
+            {
+                auto interfaceItem = item->child(i);
+                if(interfaceItem == nullptr) continue;
+                int instanceNum = interfaceItem->rowCount();
+                for(int j = 0; j < instanceNum; j++)
+                {
+                    auto instanceItem = interfaceItem->child(j);
+                    if(instanceItem->data(Qt::UserRole + 2) == "instance")
+                    {
+                        if(instanceItem->parent() != nullptr)
+                        {
+                            if(instanceItem->parent()->parent() != nullptr)
+                            {
+                                retList.append({instanceItem->text(), item->text()});
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        else if(itemConStr == "interface")
+        {
+            int instanceNum = item->rowCount();
+            for(int i = 0; i < instanceNum; i++)
+            {
+                auto instanceItem = item->child(i);
+                if(instanceItem->data(Qt::UserRole + 2) == "instance")
+                {
+                    if(instanceItem->parent() != nullptr)
+                    {
+                        if(instanceItem->parent()->parent() != nullptr)
+                        {
+                            retList.append({instanceItem->text(), item->parent()->text()});
+                        }
+                    }
+                }
+            }
+        }
         if(item->data(Qt::UserRole + 2) == "instance")
         {
             if(item->parent() != nullptr)

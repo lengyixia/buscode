@@ -200,6 +200,7 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     ElementValue value;
     int ret = readServiceFieldValue(serviceId, fieldName.toLatin1().data(), &value);
     p_FieldModel->removeAllData();
+    qDebug() << "ret" << ret;
     if(ret != 0)
     {
         p_FieldModel->appendData(filedInfo);

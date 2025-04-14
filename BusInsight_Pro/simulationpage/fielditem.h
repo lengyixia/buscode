@@ -58,6 +58,7 @@ public:
     int getRawDataInVector(FieldItem *item, FieldRawDataType &rawData);
     int getRawDataInArray(FieldItem *item, FieldRawDataType &rawData);
     QVariant valueConvert();
+    QString getTypeStr(Type type);
 private:
     SomeipItemType m_ItemType;
     std::shared_ptr<Cpp> m_CppPtr;
