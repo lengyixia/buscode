@@ -624,7 +624,9 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     else
     {
         ElementValue value;
+        std::vector<unsigned char> rawData;        
         topItem->getRawData(rawData);
+
         value.setStructureValue(rawData.data(), rawData.size());
         setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
     }
