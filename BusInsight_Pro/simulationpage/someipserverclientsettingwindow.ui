@@ -184,6 +184,16 @@
           <verstretch>0</verstretch>
          </sizepolicy>
         </property>
+        <item>
+         <property name="text">
+          <string>Provide</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Require</string>
+         </property>
+        </item>
        </widget>
       </item>
      </layout>

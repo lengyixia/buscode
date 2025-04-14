@@ -199,7 +199,6 @@ int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::s
           }
       }
       //eventgroup
-      //std::cout<<"6666:"<<serviceInterfaceDeployment->eventGroup->size()<<std::endl;
       if(serviceInterfaceDeployment->eventGroup!=nullptr)
       {
           interfaceInformation->eventGroup=serviceInterfaceDeployment->eventGroup;
@@ -370,7 +369,7 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
 
     cpp->arraySize=cppImplementationDataType->arraySize;
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
-    cpp->stringSize=cppImplementationDataType->stringSize;
+    //cpp->stringSize=cppImplementationDataType->stringSize;
     cpp->shortName=cppImplementationDataType->shortName.c_str();
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
 
@@ -396,6 +395,7 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
         ca.insert(std::make_pair("STRUCTURE",STRUCTURE));
         ca.insert(std::make_pair("VALUE",VALUE));
         ca.insert(std::make_pair("ARRAY",ARRAY));
+        ca.insert(std::make_pair("STRING",STRING));
         ca.insert(std::make_pair("NONE",NONE));
         std::string cate=cppImplementationDataType->category;
         auto it=ca.find(cate);
@@ -420,6 +420,7 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
         ty.insert(std::make_pair("int64_t",int64_t_type));
         ty.insert(std::make_pair("float",float_type));
         ty.insert(std::make_pair("double",double_type));
+        ty.insert(std::make_pair("string",string_type));
        // ty.insert(std::make_pair("none_type",none_type));
         std::string type=cppImplementationDataType->dataType->shortName;
         auto it=ty.find(type);

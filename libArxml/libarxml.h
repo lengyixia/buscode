@@ -31,6 +31,7 @@ enum Type
     uint64_t_type,
     int64_t_type,
     float_type,
+    string_type,
     double_type ,
 };
 enum FieldCategory
@@ -40,6 +41,7 @@ enum FieldCategory
     STRUCTURE,
     VALUE,
     ARRAY,
+    STRING,
     NONE //没有或者解析出错
 };
 
@@ -53,7 +55,6 @@ enum FieldCategory
 //    Type  type;
 //    std::shared_ptr<std::vector<const wb_int8_t *>> avaliable;
 //};
-
 struct Cpp;
 struct SubElement
 {
@@ -76,8 +77,8 @@ struct Cpp
     wb_int32_t vectorMaxSize;
     wb_int32_t vectorSize=0;
     //string类型
-    char string[255];
-    uint32_t stringSize;
+    std::string string;
+   // uint32_t stringSize;
     double currntValue;//dataConstrs下限
 };
 

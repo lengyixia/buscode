@@ -121,7 +121,6 @@ int ArxmlFile::getServiceInterfaceEventGroup(const wb_int8_t * interfaceNames,st
     if(it!=InterfaceInformationMap->end())
     {
         std::shared_ptr<InterfaceInformation> interfaceInformation=it->second;
-        //eventGroup= interfaceInformation->eventGroup;
         for(int i=0;i<interfaceInformation->eventGroup->size();i++)
         {
             eventGroup.push_back(interfaceInformation->eventGroup->at(i));

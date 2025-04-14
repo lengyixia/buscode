@@ -25,6 +25,7 @@ public:
     FieldItem(SomeipItemType type, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
     ~FieldItem();
 
     void appendChild(FieldItem *child);

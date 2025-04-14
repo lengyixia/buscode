@@ -18,7 +18,7 @@ protected:
     StateMap buildModels() override;
 
 public:
-    QList<QString> getSelectResult();
+    QList<QPair<QString, QString>> getSelectResult();
 
 private:
     // 后期通过给SDK函数传入Channel获取下列参数

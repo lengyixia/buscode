@@ -85,18 +85,51 @@ struct CompuMethod {
               {
                 return std::to_string(raw);
                 break;
-              }
+               }
             case 1:
-             {
-                TextTable textTable;
-                return textTable.getTextFromValue(raw);
+             {    
+                std::vector<CompuScale> compuScales=table->compuScales;
+                for(auto& tb: compuScales)
+                    if(tb.isValueIn(raw))
+                        return tb.text;
+                return "";
+               // return table->getTextFromValue(raw);
                 break;
-              }
-        default:
-            return std::to_string(raw);
+             }
+           default:
+               return std::to_string(raw);
         }
         return "";
     }
+    std::string phyToRawString(string raw)
+     {
+         char c [8];
+         switch(category)
+         {
+             case 0:
+               {
+                 return raw;
+                 break;
+                }
+             case 1:
+              {
+                 std::vector<CompuScale> compuScales=table->compuScales;
+                 for(auto& tb: compuScales)
+                     if(tb.text==raw)
+                     {
+                         std::string s=std::to_string(tb.LowerLimit.value);
+                         return s;
+                     }
+                 return "";
+                // return table->getTextFromValue(raw);
+                 break;
+              }
+            default:
+                 return raw;
+         }
+         return "";
+     }
+
 
 };
 //定义DataConstrs

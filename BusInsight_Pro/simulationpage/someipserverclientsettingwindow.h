@@ -9,6 +9,8 @@
 #include "someiptracemodel.h"
 #include "arxmlfile.h"
 
+struct ElementValue;
+
 
 class SomeipTraceModel;
 class FieldModel;
@@ -50,7 +52,7 @@ private slots:
 
 private:
     Ui::SomeipServerClientSettingWindow *ui;
-    QList<QString> m_InstanceList;
+    QList<QPair<QString, QString>> m_InstanceList;
     QMap<QString, int> m_ServiceType;
     QStandardItem *p_CurrentClickItem;
     QMap<QString, int> m_ItemTypeMp;
@@ -60,29 +62,18 @@ private:
 
 private:
     void initTableView();
-    // 计算节点所在层级的函数
     int getNodeLevel(const QModelIndex& index);
     QStandardItemModel* getPropertiesViewModel();
     void showFiledInfo(const QString &fieldName);
     void showMethodInfo(const QString &methodName);
     void showEventGroupInfo(const QString &eventGroupName);
     void clearModelData(QStandardItemModel* model);
-    void addInstanceItem(const QString &instanceName);
+    void addInstanceItem(const QPair<QString, QString> instanceList);
     void expandInstanceItem(QStandardItem *item);
     void configInstance(QStandardItem *itemParent, QStandardItem *curItem);
-    void makeRawData(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void parseRawData(RawByteArray &rawData, std::shared_ptr<Cpp>& cpp);
-    void parseTypeReferenceData(RawByteArray &rawData, std::shared_ptr<Cpp>& cpp);
-    void parseStructureData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void parseVectorData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void parseArrayData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void fillRawDataTypeReference(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataVector(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataArray(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataStructure(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void traverseLeafNodes(const FieldItem *item, RawByteArray &rawData);
-    void makeFieldRawData(FieldModel *model, RawByteArray &rawData);
+
     void getTraceData(RawByteArray &rawData, QString &showInfo);
+    void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

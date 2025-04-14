@@ -15,8 +15,13 @@ EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::MultiSelection);
     connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, [=](){
         m_model->clear();
+        ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
+        ui->treeView->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+        ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
+        ui->treeView->setUniformRowHeights(true);
         ui->lineEdit->clear();
         buildModels();
+        ui->treeView->expandAll();
     });
     m_needUpdate = true;
 }
@@ -26,31 +31,59 @@ StateMap EthernetMsgDisplayDialog::buildModels()
     QStandardItem *it = new QStandardItem("Eth");
     m_model->appendRow(it);
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Id"));
-    QList<QString> inifList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationsStr();
-    QStandardItem *item = nullptr;
-    for(auto inifStr : inifList)
+//    QList<QString> inifList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationsStr();
+    auto fileList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+    for(auto &fm : fileList)
     {
-        auto psvNms = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(inifStr);
-        for(auto psvNm : psvNms)
+        auto fileItem = new QStandardItem(fm);
+        fileItem->setData("fileName", Qt::UserRole + 2);
+        auto interfaceList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fm);
+        for(auto &inf : interfaceList)
         {
-            item = new QStandardItem(psvNm);
-            item->setData("instance", Qt::UserRole + 2);
-            it->appendRow(item);
+            auto interfaceItem = new QStandardItem(inf);
+            interfaceItem->setData("interface", Qt::UserRole + 2);
+            auto psvNmList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fm, inf);
+            for(auto &psvNm : psvNmList)
+            {
+                auto psvItem = new QStandardItem(psvNm);
+                psvItem->setData("instance", Qt::UserRole + 2);
+                interfaceItem->appendRow(psvItem);
+            }
+            auto rsvNmList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(fm, inf);
+            for(auto &rsvNm : rsvNmList)
+            {
+                auto rsvItem = new QStandardItem(rsvNm);
+                rsvItem->setData("instance", Qt::UserRole + 2);
+                interfaceItem->appendRow(rsvItem);
+            }
+            fileItem->appendRow(interfaceItem);
         }
-        auto rsvNms = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(inifStr);
-        for(auto rsvNm : rsvNms)
-        {
-            item = new QStandardItem(rsvNm);
-            item->setData("instance", Qt::UserRole + 2);
-            it->appendRow(item);
-        }
+        it->appendRow(fileItem);
     }
+//    QStandardItem *item = nullptr;
+//    for(auto inifStr : inifList)
+//    {
+//        auto psvNms = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(inifStr);
+//        for(auto psvNm : psvNms)
+//        {
+//            item = new QStandardItem(psvNm);
+//            item->setData("instance", Qt::UserRole + 2);
+//            it->appendRow(item);
+//        }
+//        auto rsvNms = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(inifStr);
+//        for(auto rsvNm : rsvNms)
+//        {
+//            item = new QStandardItem(rsvNm);
+//            item->setData("instance", Qt::UserRole + 2);
+//            it->appendRow(item);
+//        }
+//    }
     return StateMap();
 }
 
-QList<QString> EthernetMsgDisplayDialog::getSelectResult()
+QList<QPair<QString, QString>> EthernetMsgDisplayDialog::getSelectResult()
 {
-    QList<QString> retList;
+    QList<QPair<QString, QString>> retList;
     if(exec()!=QDialog::Accepted) return retList;
     // 查看是否有选项被选中
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
@@ -65,7 +98,13 @@ QList<QString> EthernetMsgDisplayDialog::getSelectResult()
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
         if(item->data(Qt::UserRole + 2) == "instance")
         {
-            retList.append(item->text());
+            if(item->parent() != nullptr)
+            {
+                if(item->parent()->parent() != nullptr)
+                {
+                    retList.append({item->text(), item->parent()->parent()->text()});
+                }
+            }
         }
     }
     ui->treeView->clearSelection();

@@ -15,7 +15,6 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
-
 struct Get
 {
     wb_uint16_t methodId;
@@ -56,7 +55,6 @@ enum FieldType
     Type_ARRAY,
     Type_NONE //没有或者解析出错
 };
-
 struct LinearStruct {
     double slope; //斜率
     double intercept;
@@ -150,7 +148,6 @@ struct Field
     Set *setting;
     Notified *notifier;
 };
-
 
 struct Argument
 {
@@ -248,7 +245,6 @@ struct EventGroupInfo
     Notified *notifier;
     wb_uint16_t notifierNumber;
 };
-
 //网络传输相关设置
 struct TransformationPropSetInfo
 {
@@ -275,13 +271,13 @@ struct TransformationPropSetInfo
     //字节编码
     wb_int8_t * stringEncoding;
 };
-
-
 //服务信息
 struct InterfaceInfo
 {
    wb_uint16_t serviceInterfaceId;
-
+    //版本信息
+   wb_uint16_t interfaceMajorversion;
+   wb_uint32_t interfaceMinorVersion;
    wb_int8_t * shortName;
    //field
    Field *field;
@@ -301,38 +297,39 @@ struct InterfaceInfo
 
    //传输相关设置
    TransformationPropSetInfo *transformationPropSet;
-   //版本信息
-   wb_uint16_t interfaceMajorversion;
-   wb_uint32_t interfaceMinorVersion;
-};
 
+};
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
 
-
 #ifdef __cplusplus
 extern "C" {
 #endif
+typedef void* HANDLE;
 
-void LIBARXML_EXPORT arxmlInit(const char * filePath);
+int LIBARXML_EXPORT creatArxmlParser(HANDLE *handle,wb_int8_t * filePath);
 
-int LIBARXML_EXPORT arxmlParse();
+int LIBARXML_EXPORT removeArxmlParser(HANDLE handle);
 
-int LIBARXML_EXPORT getAllServiceInterfaceNames(char msgsName[][120], int *length);
+int LIBARXML_EXPORT destroyArxmlParser(HANDLE handle);
 
-int LIBARXML_EXPORT getAllRequiredServiceInstaceNames(char msgsName[][120],int *length);
+int LIBARXML_EXPORT arxmlInit(HANDLE handle);
 
-int LIBARXML_EXPORT getAllProvidedServiceInstaceNames(char msgsName[][120],int *length);
+int LIBARXML_EXPORT getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t length);
+
+int LIBARXML_EXPORT getAllRequiredServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
+
+int LIBARXML_EXPORT getAllProvidedServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
 
 //通过服务名称获取服务的所有信息
-int LIBARXML_EXPORT getServiceInterfaceInformation(const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
+int LIBARXML_EXPORT getServiceInterfaceInformation(HANDLE handle,const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
 
 //通过服务名称获取服务的client实例
-int LIBARXML_EXPORT getServiceRequiredInstance(const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number);
+int LIBARXML_EXPORT getServiceRequiredInstance(HANDLE handle ,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number);
 
 //通过服务名称获取服务的server实例
-int LIBARXML_EXPORT getServiceProvidedInstance(const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t Number);
+int LIBARXML_EXPORT getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t Number);
 
 #ifdef __cplusplus
 } // extern "C"

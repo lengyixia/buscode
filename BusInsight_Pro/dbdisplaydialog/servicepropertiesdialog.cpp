@@ -6,10 +6,11 @@
 #include "arxmlserviceinfo.h"
 #include "appsingleton.h"
 
-ServicePropertiesDialog::ServicePropertiesDialog(const QString &serviceName, QWidget *parent)
+ServicePropertiesDialog::ServicePropertiesDialog(const QString &fileNm, const QString &serviceName, QWidget *parent)
     : QDialog(parent),
       ui(new Ui::ServicePropertiesDialog),
-      m_ServiceName(serviceName)
+      m_ServiceName(serviceName),
+      m_fileName(fileNm)
 
 {
     ui->setupUi(this);
@@ -38,7 +39,7 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
 {
     if(!m_ServiceName.isEmpty())
     {
-        auto interfaceInfo = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationByIName(m_ServiceName);
+        auto interfaceInfo = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationByIName(m_fileName, m_ServiceName);
         if(interfaceInfo != nullptr)
         {
             QStandardItem *item1 = new QStandardItem("Id");
@@ -99,7 +100,7 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
                     eventGroupNameItem->appendRow({notifierNameItem, notifierIdItem});
                 }
             }
-            auto rsvList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcByIName(m_ServiceName);
+            auto rsvList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcByIName(m_fileName, m_ServiceName);
             QStandardItem *requireItem = nullptr;
             QStandardItem *provideItem = nullptr;
             if(rsvList.size() != 0)
@@ -112,7 +113,7 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
                 item2 = new QStandardItem(QString::number(rsv->requiredServiceInstanceId, 16));
                 requireItem->appendRow({item1, item2});
             }
-            auto psvList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcByIName(m_ServiceName);
+            auto psvList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcByIName(m_fileName, m_ServiceName);
             if(psvList.size() != 0)
             {
                 provideItem = new QStandardItem("providedServiceInstance");
