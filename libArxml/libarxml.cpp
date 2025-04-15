@@ -4,6 +4,7 @@ int LibArxml::init()
 {
     ArxmlParse::init();
     this->makeInterfaceInformation(this->interfaceInformationMap);
+   // makefieldMap();
     return 0;
 
 }
@@ -35,6 +36,7 @@ LibArxml:: LibArxml(const char* filePath ):ArxmlParse(filePath)
     this->interfaceInformationMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>>();
     this->providedServiceInstaceInfoMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>>();
     this->requiredServiceInstaceInfoMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>>();
+    this->fieldMap=make_shared<std::unordered_map<std::string,std::shared_ptr<Field>>>();
 }
 
 int LibArxml::findRequiredServiceInstaceNames(std::shared_ptr<std::vector<std::string>>requiredServiceInstaceNames)
@@ -304,7 +306,8 @@ std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string ser
     //std::cout<<"mapping2"<<std::endl;
     return endpoint;
 }
- std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string serviceInstanceName)
+
+std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string serviceInstanceName)
  {
 
      std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
@@ -338,6 +341,7 @@ std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceIn
 {
     return this->providedServiceInstaceInfoMap;
 }
+
 std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> LibArxml::getRequiredServiceInstaceInfoMap()
 {
     return this->requiredServiceInstaceInfoMap;
@@ -495,3 +499,38 @@ int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 
 }
 
+int LibArxml::makefieldMap()
+{
+    //std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap;
+    for (auto it = this->interfaceInformationMap->begin(); it != this->interfaceInformationMap->end(); ++it) {
+            std::cout << "Key: " << it->first << ", Value: " << it->second << std::endl;
+            std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> fieldInfo=it->second->field;
+            std::shared_ptr<std::vector<std::shared_ptr<Field>>> field=std::make_shared<std::vector<std::shared_ptr<Field>>>();
+            for(int i=0;i<fieldInfo->size();i++)
+            {
+                std::shared_ptr<Field> f=std::make_shared<Field>();
+                std::shared_ptr<Get> get=std::make_shared<Get>();
+                f->getting=get.get();
+
+                std::shared_ptr<Set> set=std::make_shared<Set>();
+                f->setting=set.get();
+
+                std::shared_ptr<Notified> notified=std::make_shared<Notified>();
+                f->notifier=notified.get();
+
+                f->shortName=const_cast<char*>(fieldInfo->at(i)->shortName.c_str());
+                f->getting->transportProtocol=const_cast<char*>(fieldInfo->at(i)->getting->transportProtocol.c_str());
+                f->getting->methodId=fieldInfo->at(i)->getting->methodId;
+
+                f->setting->transportProtocol=const_cast<char*>(fieldInfo->at(i)->setting->transportProtocol.c_str());
+                f->setting->methodId=fieldInfo->at(i)->setting->methodId;
+
+                f->notifier->transportProtocol=const_cast<char*>(fieldInfo->at(i)->notifier->transportProtocol.c_str());
+                f->notifier->eventId=fieldInfo->at(i)->notifier->eventId;//transportProtocol
+                f->notifier->transportProtocol=const_cast<char*>(fieldInfo->at(i)->notifier->transportProtocol.c_str());
+
+                field->push_back(f);
+            }
+           // this->fieldMap->insert(std::make_pair(it->first,field));
+        }
+}

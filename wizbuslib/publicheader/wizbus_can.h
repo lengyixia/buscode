@@ -47,7 +47,7 @@ typedef void (*CanRecvCallBack)(
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbGetAvaliableCanChns( wb_int8_t *chns,
+WB_SHARED_EXPORT int  wbGetAvaliableCanChns( wb_int8_t *chns,
                                                 wb_uint16_t len);
 /*!
  *  Open a CAN chn

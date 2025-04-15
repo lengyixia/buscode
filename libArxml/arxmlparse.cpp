@@ -418,7 +418,6 @@ int ArxmlParse::computhedTextTable(xmlNode* xnode, std::shared_ptr<TextTable> te
                     if (content)
                     {
                         compuScale.text = (const char*)content;
-                        //// std::cout << "text11111111111111111111: " << compuScale.text << std::endl;
                     }
                 }
             }
