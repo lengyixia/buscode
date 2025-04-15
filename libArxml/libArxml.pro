@@ -37,15 +37,19 @@ unix {
 
 include(../common.pri)
 
-INCLUDEPATH += $$PWD/libxml
 
+INCLUDEPATH += $$(XML2_INCLUDE)
 LIBS += -L$$(XML2_LIB) \
-        -llibxml2-2 \
+        -llibxml2 \
 
-LIBS += -lws2_32 \
 
+LIBS +=   -lws2_32 \
+
+message($$(GZLIB))
 LIBS += -L$$(GZLIB) \
-        -lzlib1
+        -llibz
 
+message($$(ICONVLIB))
 LIBS += -L$$(ICONVLIB) \
-        -llibiconv-2
+        -llibiconv
+
