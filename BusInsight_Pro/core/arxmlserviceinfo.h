@@ -7,7 +7,7 @@
 
 #include "arxmlfile.h"
 #include "databasemanager.h"
-#include "dysomeip.h"
+#include "SomeIpDefine.h"
 
 enum InstanceType
 {

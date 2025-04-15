@@ -13,6 +13,7 @@
 #include <QThread>
 #include "periodicmsgreceiver.h"
 #include <QStyleFactory>
+#include "someipmanager.h"
 
 extern "C" void ExcHndlInit(const char *pCrashFileName);
 bool isChinese = false;
@@ -134,5 +135,6 @@ int main(int argc, char *argv[])
     }
     delete pMsgReciever;
     wbLibExit();
+    SomeIpManager::WillStopSomeIP();
     return ret;
 }

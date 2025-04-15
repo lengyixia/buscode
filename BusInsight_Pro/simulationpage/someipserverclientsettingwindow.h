@@ -8,6 +8,7 @@
 
 #include "someiptracemodel.h"
 #include "arxmlfile.h"
+#include "someipmanager.h"
 
 struct ElementValue;
 
@@ -80,6 +81,7 @@ private:
     FieldModel *p_FieldModel = nullptr;
     MethodModel *p_MethodModel = nullptr;
     EventGroupModel *p_EventGrpModel = nullptr;
+    SomeIpManager* someIpManger;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H
