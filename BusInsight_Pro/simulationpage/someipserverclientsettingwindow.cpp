@@ -287,12 +287,12 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
         methodItem->setData("method", Qt::UserRole + 2);
         item->appendRow(methodItem);
     }
-    for(auto& eventGrp : eventGrps)
-    {
-        QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
-        eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
-        item->appendRow(eventGrpItem);
-    }
+//    for(auto& eventGrp : eventGrps)
+//    {
+//        QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
+//        eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
+//        item->appendRow(eventGrpItem);
+//    }
     ui->serviceView->expand(item->index());
     configInstance(item, nullptr);
 }
