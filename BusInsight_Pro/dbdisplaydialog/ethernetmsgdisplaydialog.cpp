@@ -8,15 +8,14 @@
 #include <QSortFilterProxyModel>
 #include "appsingleton.h"
 #include "arxmlserviceinfo.h"
-#include "samelevelselectionmodel.h"
 
 EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
     ui->treeView->setModel(m_sortModel);
-    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    SameLevelSelectionModel *selectionModel = new SameLevelSelectionModel(m_sortModel, ui->treeView);
+    SameLevelSelectionModel* selectionModel = new SameLevelSelectionModel(m_sortModel, ui->treeView);
     ui->treeView->setSelectionModel(selectionModel);
+    ui->treeView->setSelectionMode(QAbstractItemView::ContiguousSelection);
     connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, [=](){
         m_model->clear();
         ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
@@ -64,24 +63,6 @@ StateMap EthernetMsgDisplayDialog::buildModels()
         }
         it->appendRow(fileItem);
     }
-//    QStandardItem *item = nullptr;
-//    for(auto inifStr : inifList)
-//    {
-//        auto psvNms = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(inifStr);
-//        for(auto psvNm : psvNms)
-//        {
-//            item = new QStandardItem(psvNm);
-//            item->setData("instance", Qt::UserRole + 2);
-//            it->appendRow(item);
-//        }
-//        auto rsvNms = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(inifStr);
-//        for(auto rsvNm : rsvNms)
-//        {
-//            item = new QStandardItem(rsvNm);
-//            item->setData("instance", Qt::UserRole + 2);
-//            it->appendRow(item);
-//        }
-//    }
     ui->treeView->expandAll();
     return StateMap();
 }
@@ -158,4 +139,73 @@ QList<QPair<QString, QString>> EthernetMsgDisplayDialog::getSelectResult()
     }
     ui->treeView->clearSelection();
     return retList;
+}
+
+int EthernetMsgDisplayDialog::getNodeDepth(const QModelIndex &index)
+{
+    int depth = 0;
+    QModelIndex current = index;
+    while (current.isValid())
+    {
+        current = current.parent();
+        depth++;
+    }
+    return depth;
+}
+
+bool EthernetMsgDisplayDialog::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == ui->treeView)
+    {
+        if (event->type() == QEvent::MouseButtonPress)
+        {
+            qDebug() << "cccccccccccccccccccccccccccccccccccc";
+            QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent*>(event);
+            if(mouseEvent == nullptr) return true;
+            if (mouseEvent->button() == Qt::LeftButton)
+            {
+                qDebug() << "ddddddddddddddddddddddddddddddddddddddddddd";
+                QModelIndex index = ui->treeView->indexAt(mouseEvent->pos());
+                if (index.isValid())
+                {
+                    qDebug() << "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+                    startDepth = getNodeDepth(index);
+                    isDragging = true;
+                }
+            }
+        }
+        else if (event->type() == QEvent::MouseMove)
+        {
+            qDebug() << "ffffffffffffffffffffffffffffffffffffffff";
+            if (isDragging)
+            {
+                qDebug() << "ggggggggggggggggggggggggggggggggggggggg";
+                QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
+                QModelIndex index = ui->treeView->indexAt(mouseEvent->pos());
+                if (index.isValid())
+                {
+                    qDebug() << "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh";
+                    int currentDepth = getNodeDepth(index);
+                    if (currentDepth != startDepth)
+                    {
+                        qDebug() << "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii";
+                        if(m_selectionModel != nullptr)
+                        {
+                            qDebug() << "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj";
+                            m_selectionModel->clearSelection();
+                            startDepth = currentDepth;
+                        }
+                    }
+                }
+            }
+        }
+        else if (event->type() == QEvent::MouseButtonRelease)
+        {
+            if (static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton)
+            {
+                isDragging = false;
+            }
+        }
+    }
+    return QDialog::eventFilter(obj, event);
 }

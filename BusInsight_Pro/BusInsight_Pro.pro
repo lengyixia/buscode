@@ -103,6 +103,7 @@ FORMS += \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
+    simulationpage/instanceproperties.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     simulationpage/someipserverclientsettingwindow.ui \
     system/someipinterfacesettingdialog.ui \
@@ -321,12 +322,14 @@ HEADERS += \
     simulationpage/SomeipItemType.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
+    simulationpage/customtreeview.h \
     simulationpage/dragabletreeview.h \
     simulationpage/eventgroupitem.h \
     simulationpage/eventgroupmodel.h \
     simulationpage/fielddelegate.h \
     simulationpage/fielditem.h \
     simulationpage/fieldmodel.h \
+    simulationpage/instanceproperties.h \
     simulationpage/methoddelegate.h \
     simulationpage/methoditem.h \
     simulationpage/methodmodel.h \
@@ -562,12 +565,14 @@ SOURCES += \
     simulationpage/SomeipItemType.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
+    simulationpage/customtreeview.cpp \
     simulationpage/dragabletreeview.cpp \
     simulationpage/eventgroupitem.cpp \
     simulationpage/eventgroupmodel.cpp \
     simulationpage/fielddelegate.cpp \
     simulationpage/fielditem.cpp \
     simulationpage/fieldmodel.cpp \
+    simulationpage/instanceproperties.cpp \
     simulationpage/methoddelegate.cpp \
     simulationpage/methoditem.cpp \
     simulationpage/methodmodel.cpp \

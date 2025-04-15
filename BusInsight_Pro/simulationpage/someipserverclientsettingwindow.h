@@ -50,6 +50,8 @@ private slots:
 
     void on_cb_CounterPart_currentIndexChanged(int index);
 
+    void on_serviceView_customContextMenuRequested(const QPoint &pos);
+
 private:
     Ui::SomeipServerClientSettingWindow *ui;
     QList<QPair<QString, QString>> m_InstanceList;
@@ -71,7 +73,7 @@ private:
     void addInstanceItem(const QPair<QString, QString> instanceList);
     void expandInstanceItem(QStandardItem *item);
     void configInstance(QStandardItem *itemParent, QStandardItem *curItem);
-
+    void removeInstance(const QString &fileNm, const QString &instanceNm);
     void getTraceData(RawByteArray &rawData, QString &showInfo);
     void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     SomeipTraceModel *p_TraceModel;
@@ -80,6 +82,9 @@ private:
     FieldModel *p_FieldModel = nullptr;
     MethodModel *p_MethodModel = nullptr;
     EventGroupModel *p_EventGrpModel = nullptr;
+    QMenu *p_instanceMenu = nullptr;
+    QAction *p_actRemove = nullptr;
+    QAction *p_actProperties = nullptr;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

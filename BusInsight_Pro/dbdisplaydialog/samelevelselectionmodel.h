@@ -8,7 +8,10 @@ class SameLevelSelectionModel : public QItemSelectionModel
     Q_OBJECT
 public:
     explicit SameLevelSelectionModel(QAbstractItemModel *model, QObject *parent = nullptr);
-    void select(const QItemSelection &selection, SelectionFlags command) override;
+    void select(const QModelIndex &index, SelectionFlags command) override;
+    void select(const QItemSelection& selection, SelectionFlags command) override;
+private:
+    int currentDepth = -1;
 
 signals:
 
