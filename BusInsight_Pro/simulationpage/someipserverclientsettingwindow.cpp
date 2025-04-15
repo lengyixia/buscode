@@ -1011,6 +1011,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
         }
+    ui->stackedWidget->setCurrentIndex(index);
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(const QPoint &pos)
