@@ -39,8 +39,6 @@ struct CompuScale {
     bool isValueIn(long long v)
     {
         bool b1, b2;
-        if(LowerLimit.type==UpperLimit.value)
-            return true;
         if (LowerLimit.type == CLOSED)
             b1 = v >= LowerLimit.value;
         else
@@ -496,7 +494,7 @@ public:
     //解析网络地址相关
     int parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint);
     //解析服务相关标签
-    int parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interface);
+    int parseServiceInterface(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> interfaces);
     //次标签引用了属性的CompuMEethod，DataConstrs
     int parseCppImplementationDataTypes(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
     //此标签是服务的进一步说明，和serviceInterface对应

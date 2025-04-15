@@ -25,7 +25,7 @@ typedef std::vector<wb_uint8_t> wbByteArray;
 
 //namespace DingYuArxml {
 
-class LIBARXML_EXPORT ArxmlFile :public LibArxml
+class LIBARXML_EXPORT ArxmlFile : LibArxml
 {
 public:
     ArxmlFile();
@@ -74,6 +74,6 @@ public:
 
 typedef std::shared_ptr<ArxmlFile> PArxmlFile;
 
-//extern PArxmlFile arxmlFile;
+extern PArxmlFile arxmlFile;
 //}
 #endif // ARXMLFILE_H

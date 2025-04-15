@@ -122,9 +122,40 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     if(fieldInfo == nullptr) return;
     FieldRawDataType rawData;
     p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
+    int rawLen = rawData.size();
+    FieldRawDataType tmpData;
+    tmpData.resize(4);
+    memcpy(tmpData.data(), &rawLen, sizeof(int));
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     p_FieldModel->removeAllData();
     p_FieldModel->appendData(fieldInfo, rawData);
     p_FieldModel->expandAllItemsExt(rawData);
+    ui->propertiesView->expandAll();
+}
+
+void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const ElementValue *value)
+{
+    if(p_CurrentClickItem == nullptr) return;
+    auto currentFieldName = p_CurrentClickItem->text();
+    if(currentFieldName != fieldName) return;
+    auto fileNameItem = p_CurrentClickItem->parent();
+    if(fileNameItem == nullptr) return;
+    auto fileName = fileNameItem->text();
+    auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
+    p_FieldModel->removeAllData();
+    if(value->elementType == E_UNKOWN_TYPE)
+    {
+        p_FieldModel->appendData(filedInfo);
+        p_FieldModel->expandAllItems();
+    }
+    else
+    {
+        auto cpp = filedInfo->Cpp;
+        FieldRawDataType rawData;
+        makeRawDataByElementValue(rawData, cpp, *value);
+        p_FieldModel->appendData(filedInfo, rawData);
+        p_FieldModel->expandAllItemsExt(rawData);
+    }
     ui->propertiesView->expandAll();
 }
 
@@ -208,18 +239,23 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     if(ret != 0)
     {
         p_FieldModel->appendData(filedInfo);
+        p_FieldModel->expandAllItems();
     }
     else
     {
         if(value.elementType==E_UNKOWN_TYPE)
+        {
             p_FieldModel->appendData(filedInfo);
+            p_FieldModel->expandAllItems();
+        }
+
         else
         {
             makeRawDataByElementValue(rawData, cpp, value);
             p_FieldModel->appendData(filedInfo, rawData);
+            p_FieldModel->expandAllItemsExt(rawData);
         }
     }
-    p_FieldModel->expandAllItems();
     ui->propertiesView->expandAll();
 }
 

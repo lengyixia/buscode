@@ -2,7 +2,6 @@
 #define DYARXML_H
 #include "libArxml_global.h"
 #include "stdio.h"
-#include "libarxml.h"
 
 //数据类型定义
 typedef char wb_int8_t;
@@ -16,7 +15,6 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
-/*
 struct Get
 {
     wb_uint16_t methodId;
@@ -206,7 +204,7 @@ struct EndpointInfo
 
 struct SD
 {
-    EndpointInfo endpoint;
+    EndpointInfo* endpoint;
     wb_int8_t * SDPort;
 };
 
@@ -214,16 +212,16 @@ struct SD
 struct RequiredServiceInstaceInformation
 {
     wb_int8_t * shortName;
-    ClientTimerConfig config;
+    ClientTimerConfig *config;
     wb_uint32_t requiredMinorVersion;
     wb_uint16_t requiredServiceInstanceId;
     //实例的协议和端口号
     wb_int8_t * protocol;
     wb_uint16_t port;
     //unicast的Endpoint
-    EndpointInfo  unicastEndpoint;
+    EndpointInfo * unicastEndpoint;
     //sd相关
-    SD sd;
+    SD *sd;
 };
 //service实例
 struct ProvidedServiceInstaceInformation
@@ -235,16 +233,16 @@ struct ProvidedServiceInstaceInformation
     wb_int8_t * protocol;
     wb_uint16_t port;
      //unicast的Endpoint
-    EndpointInfo unicastEndpoint;
+    EndpointInfo *unicastEndpoint;
     //sd相关
-    SD sd;
+    SD *sd;
 };
 //Deployment标签的EventGroup的信息
 struct EventGroupInfo
 {
     wb_int8_t * shortName;
     wb_uint16_t eventGroupId;
-    Notified notifier;
+    Notified *notifier;
     wb_uint16_t notifierNumber;
 };
 //网络传输相关设置
@@ -288,7 +286,7 @@ struct InterfaceInfo
    Method* method;
    wb_uint16_t methodNumber;
    //事件组
-   EventGroupInfo* eventGroup;
+   EventGroupInfo *eventGroup;
    wb_uint16_t eventGroupNumber;
 
    RequiredServiceInstaceInformation *requiredServiceInstaceInfo;
@@ -298,10 +296,10 @@ struct InterfaceInfo
    wb_uint16_t providedServiceInstaceInfoNumber;
 
    //传输相关设置
-   TransformationPropSetInfo transformationPropSet;
+   TransformationPropSetInfo *transformationPropSet;
 
 };
-*/
+
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
 
