@@ -25,6 +25,7 @@ public:
     FieldItem(SomeipItemType type, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
     ~FieldItem();
 
     void appendChild(FieldItem *child);
@@ -46,15 +47,18 @@ public:
     std::shared_ptr<FieldInfo> getFieldInfo() { return m_fieldInfo; }
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
+    int getVectorSize();
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
     FieldRawDataType getFieldRawData() const { return m_FieldRawData; }
     QList<FieldItem*> getChildItems() { return m_childItems; }
     void setItemSize(int size);
     void getRawData(FieldRawDataType &rawData);
-    void getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData);
-    void getRawDataInTypeReference(FieldItem *item, FieldRawDataType &rawData);
-    void getRawDataInVector(FieldItem *item, FieldRawDataType &rawData);
-    void getRawDataInArray(FieldItem *item, FieldRawDataType &rawData);
+    int getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData);
+    int getRawDataInTypeReference(FieldItem *item, FieldRawDataType &rawData);
+    int getRawDataInVector(FieldItem *item, FieldRawDataType &rawData);
+    int getRawDataInArray(FieldItem *item, FieldRawDataType &rawData);
+    QVariant valueConvert();
+    QString getTypeStr(Type type);
 private:
     SomeipItemType m_ItemType;
     std::shared_ptr<Cpp> m_CppPtr;
@@ -66,6 +70,7 @@ private:
     FieldRawDataType m_FieldRawData;
     int m_row = 0;
     int m_ItemSize = 0;
+    int m_VectorSize = 0;
 signals:
     void updateVectorItem();
 };

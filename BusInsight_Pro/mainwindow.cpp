@@ -58,6 +58,7 @@
 #include"PanelWindow.h"
 #include"globalconstants.h"
 #include "someipserverclientsettingwindow.h"
+#include "someipinterfacesettingdialog.h"
 
 //someip
 #include "dysomeip.h"
@@ -1908,7 +1909,9 @@ void MainWindow::on_ioController_triggered()
 }
 
 
-
-
-
+void MainWindow::on_actionSomeIp_Setting_triggered()
+{
+    SomeIpInterfaceSettingDialog dialog(this);
+    dialog.exec();
+}
 

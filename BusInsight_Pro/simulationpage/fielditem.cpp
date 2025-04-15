@@ -80,6 +80,37 @@ FieldItem::FieldItem(SomeipItemType type, FieldItem *pItem)
 
 }
 
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, const FieldRawDataType &rawData, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_SubElePtr(subElePtr)
+    , p_ParentItem(pItem)
+{
+    m_FieldRawData.resize(rawData.size());
+    memcpy(m_FieldRawData.data(), rawData.data(), rawData.size());
+}
+
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, const FieldRawDataType &rawData, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_CppPtr(cppPtr)
+    , m_fieldInfo(fieldInfo)
+    , p_ParentItem(pItem)
+{
+    m_FieldRawData.resize(rawData.size());
+    memcpy(m_FieldRawData.data(), rawData.data(), rawData.size());
+}
+
+FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_CppPtr(cppPtr)
+    , p_ParentItem(pItem)
+{
+    m_FieldRawData.resize(rawData.size());
+    memcpy(m_FieldRawData.data(), rawData.data(), rawData.size());
+}
+
 FieldItem::~FieldItem()
 {
     qDeleteAll(m_childItems);
@@ -120,9 +151,9 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return "Value";
+            return "Value " + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
-            return getDataExt(m_CppPtr);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -146,9 +177,9 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_SubElePtr->shortName.data();
+            return m_SubElePtr->shortName.data() + QString(" ") + QString("(") + getTypeStr(m_SubElePtr->subCpp->type) + QString(")");
         case 1:
-            return getDataExt(m_SubElePtr->subCpp);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -224,9 +255,9 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + QString(" ") + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
-            return getDataExt(m_CppPtr);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -302,9 +333,9 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + QString(" ") + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
-            return getDataExt(m_CppPtr);
+            return valueConvert();
         default:
             return QVariant();
         }
@@ -370,7 +401,7 @@ void FieldItem::setData(int column, const QVariant &value)
         }
         else
         {
-            m_CppPtr->vectorSize = value.toUInt();
+            m_CppPtr->vectorSize = value.toInt();
         }
         break;
     }
@@ -396,92 +427,188 @@ void FieldItem::setData(int column, const QVariant &value)
 void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr)
 {
     if(cppPtr == nullptr) return;
+    auto compuMethod = cppPtr->computhed;
+    if(compuMethod == nullptr) return;
+    auto compuCategory = compuMethod->category;
     memset(m_FieldRawData.data(), 0, m_FieldRawData.size());
-    auto dataType = cppPtr->type;
-    switch (dataType)
+    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
     {
-    case bool_type:
+        auto dataType = cppPtr->type;
+        switch (dataType)
+        {
+        case bool_type:
+        {
+            bool tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(sizeof(float));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = cppPtr->currntValue;
+            m_FieldRawData.resize(sizeof(double));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+    else
     {
-        bool tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(1);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
-        break;
+        auto dataType = cppPtr->type;
+        auto compuVal = compuMethod->table->compuScales[0].LowerLimit.value;
+        switch (dataType)
+        {
+        case bool_type:
+        {
+            bool tmpVal = compuVal;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(bool));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = compuVal;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = compuVal;
+            m_FieldRawData.resize(1);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = compuVal;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = compuVal;
+            m_FieldRawData.resize(2);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = compuVal;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = compuVal;
+            m_FieldRawData.resize(4);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = compuVal;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = compuVal;
+            m_FieldRawData.resize(8);
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = compuVal;
+            m_FieldRawData.resize(sizeof(float));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = compuVal;
+            m_FieldRawData.resize(sizeof(double));
+            memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
     }
-    case uint8_t_type:
-    {
-        uint8_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(1);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint8_t));
-        break;
-    }
-    case int8_t_type:
-    {
-        int8_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(1);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int8_t));
-        break;
-    }
-    case uint16_t_type:
-    {
-        uint16_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(2);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint16_t));
-        break;
-    }
-    case int16_t_type:
-    {
-        int16_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(2);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int16_t));
-        break;
-    }
-    case uint32_t_type:
-    {
-        uint32_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(4);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint32_t));
-        break;
-    }
-    case int32_t_type:
-    {
-        int32_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(4);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int32_t));
-        break;
-    }
-    case uint64_t_type:
-    {
-        uint64_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(8);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(uint64_t));
-        break;
-    }
-    case int64_t_type:
-    {
-        int64_t tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(8);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(int64_t));
-        break;
-    }
-    case float_type:
-    {
-        float tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(4);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
-        break;
-    }
-    case double_type:
-    {
-        double tmpVal = cppPtr->currntValue;
-        m_FieldRawData.resize(8);
-        memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
-        break;
-    }
-    default:
-    {
-        break;
-    }
-    }
+
     m_FieldRawData = convertToBigEndian(m_FieldRawData);
 }
 
@@ -558,14 +685,14 @@ void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &v
     case float_type:
     {
         float tmpVal = value.toFloat();
-        m_FieldRawData.resize(4);
+        m_FieldRawData.resize(sizeof(float));
         memcpy(m_FieldRawData.data(), &tmpVal, sizeof(float));
         break;
     }
     case double_type:
     {
         double tmpVal = value.toDouble();
-        m_FieldRawData.resize(8);
+        m_FieldRawData.resize(sizeof(double));
         memcpy(m_FieldRawData.data(), &tmpVal, sizeof(double));
         break;
     }
@@ -575,6 +702,14 @@ void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &v
     }
     }
     m_FieldRawData = convertToBigEndian(m_FieldRawData);
+}
+
+int FieldItem::getVectorSize()
+{
+    int size = 0;
+    auto tmpRawData = convertToBigEndian(m_FieldRawData);
+    memcpy(&size, tmpRawData.data(), sizeof(int));
+    return size;
 }
 
 QVariant FieldItem::getDataExt(const std::shared_ptr<Cpp> &cppPtr)
@@ -644,6 +779,7 @@ QVariant FieldItem::getDataExt(const std::shared_ptr<Cpp> &cppPtr)
         int64_t tmpVal = cppPtr->currntValue;
         m_FieldRawData.resize(8);
         memcpy(tmpFieldRawData.data(), &tmpVal, sizeof(int64_t));
+        return tmpVal;
         break;
     }
     case float_type:
@@ -678,52 +814,119 @@ void FieldItem::setItemSize(int size)
 
 void FieldItem::getRawData(FieldRawDataType &rawData)
 {
-    if((m_ItemType != STRUCTURE_ROOT) && (m_ItemType != VECTOR_ROOT) && (m_ItemType != ARRAY_ROOT)) return;
-    for(auto childItem : m_childItems)
+    if(m_ItemType == STRUCTURE_ROOT)
     {
-        auto fieldItemType = childItem->getItemType();
-        switch (fieldItemType)
+        int itemSize = 0;
+        for(auto childItem : m_childItems)
         {
-        case STRUCTURE_IN_STRUCTURE:
-        case STRUCTURE_IN_ARRAY:
-        case STRUCTURE_IN_VECTOR:
+            FieldRawDataType tmpData;
+            auto fieldItemType = childItem->getItemType();
+            switch (fieldItemType)
+            {
+            case STRUCTURE_IN_STRUCTURE:
+            case STRUCTURE_IN_ARRAY:
+            case STRUCTURE_IN_VECTOR:
+            {
+                itemSize += getRawDataInStructure(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case VECTOR_IN_STRUCTURE:
+            case VECTOR_IN_ARRAY:
+            case VECTOR_IN_VECTOR:
+            {
+                itemSize += getRawDataInVector(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case ARRAY_IN_STRUCTURE:
+            case ARRAY_IN_ARRAY:
+            case ARRAY_IN_VECTOR:
+            {
+                itemSize += getRawDataInArray(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case TYPEREFERENCE_IN_STRUCTURE:
+            case TYPEREFERENCE_IN_ARRAY:
+            case TYPEREFERENCE_IN_VECTOR:
+            {
+                itemSize += getRawDataInTypeReference(childItem, tmpData);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+            }
+            rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
+        }
+        FieldRawDataType sizeData;
+        sizeData.resize(4);
+        memcpy(sizeData.data(), &itemSize, sizeof(int));
+        sizeData = convertToLittleEndian(sizeData);
+        rawData.insert(rawData.begin(), sizeData.begin(), sizeData.end());
+    }
+    if(m_ItemType == VECTOR_ROOT || m_ItemType == ARRAY_ROOT)
+    {
+        auto childItems = m_childItems.at(0)->getChildItems();
+        int itemSize = 0;
+        for(auto &childItem : childItems)
         {
-            getRawDataInStructure(childItem, rawData);
-            break;
+            FieldRawDataType tmpData;
+            auto fieldItemType = childItem->getItemType();
+            switch (fieldItemType)
+            {
+            case STRUCTURE_IN_STRUCTURE:
+            case STRUCTURE_IN_ARRAY:
+            case STRUCTURE_IN_VECTOR:
+            {
+                itemSize += getRawDataInStructure(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case VECTOR_IN_STRUCTURE:
+            case VECTOR_IN_ARRAY:
+            case VECTOR_IN_VECTOR:
+            {
+                itemSize += getRawDataInVector(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case ARRAY_IN_STRUCTURE:
+            case ARRAY_IN_ARRAY:
+            case ARRAY_IN_VECTOR:
+            {
+                itemSize += getRawDataInArray(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case TYPEREFERENCE_IN_STRUCTURE:
+            case TYPEREFERENCE_IN_ARRAY:
+            case TYPEREFERENCE_IN_VECTOR:
+            {
+                itemSize += getRawDataInTypeReference(childItem, tmpData);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+            }
+            rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         }
-        case VECTOR_IN_STRUCTURE:
-        case VECTOR_IN_ARRAY:
-        case VECTOR_IN_VECTOR:
-        {
-            getRawDataInVector(childItem, rawData);
-            break;
-        }
-        case ARRAY_IN_STRUCTURE:
-        case ARRAY_IN_ARRAY:
-        case ARRAY_IN_VECTOR:
-        {
-            getRawDataInArray(childItem, rawData);
-            break;
-        }
-        case TYPEREFERENCE_IN_STRUCTURE:
-        case TYPEREFERENCE_IN_ARRAY:
-        case TYPEREFERENCE_IN_VECTOR:
-        {
-            getRawDataInTypeReference(childItem, rawData);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        FieldRawDataType sizeData;
+        sizeData.resize(4);
+        memcpy(sizeData.data(), &itemSize, sizeof(int));
+        sizeData = convertToLittleEndian(sizeData);
+        rawData.insert(rawData.begin(), sizeData.begin(), sizeData.end());
     }
 }
 
-void FieldItem::getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData)
+int FieldItem::getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData)
 {
-    FieldRawDataType fieldRawData = item->getFieldRawData();
-    rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+    int itemSize = 0;
+    FieldRawDataType tmpData;
     auto childs = item->getChildItems();
     for(auto childItem : childs)
     {
@@ -732,43 +935,54 @@ void FieldItem::getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData
         {
         case STRUCTURE_IN_STRUCTURE:
         {
-            getRawDataInStructure(childItem, rawData);
+            itemSize += getRawDataInStructure(childItem, tmpData);
+            itemSize += 4;
             break;
         }
         case TYPEREFERENCE_IN_STRUCTURE:
         {
-            getRawDataInTypeReference(childItem, rawData);
+            itemSize += getRawDataInTypeReference(childItem, tmpData);
             break;
         }
         case VECTOR_IN_STRUCTURE:
         {
-            getRawDataInVector(childItem, rawData);
+            itemSize += getRawDataInVector(childItem, tmpData);
+            itemSize += 4;
             break;
         }
         case ARRAY_IN_STRUCTURE:
         {
-            getRawDataInArray(childItem, rawData);
+            itemSize += getRawDataInArray(childItem, tmpData);
+            itemSize += 4;
             break;
         }
         default:
             break;
         }
     }
+    FieldRawDataType sizeRawData;
+    sizeRawData.resize(4);
+    memcpy(sizeRawData.data(), &itemSize, sizeof(itemSize));
+    sizeRawData = convertToBigEndian(sizeRawData);
+    tmpData.insert(tmpData.begin(), sizeRawData.begin(), sizeRawData.end());
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
+    return itemSize;
 }
 
-void FieldItem::getRawDataInTypeReference(FieldItem *item, FieldRawDataType &rawData)
+int FieldItem::getRawDataInTypeReference(FieldItem *item, FieldRawDataType &rawData)
 {
     FieldRawDataType fieldRawData = item->getFieldRawData();
     rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+    return fieldRawData.size();
 }
 
-void FieldItem::getRawDataInVector(FieldItem *item, FieldRawDataType &rawData)
+int FieldItem::getRawDataInVector(FieldItem *item, FieldRawDataType &rawData)
 {
+    FieldRawDataType tmpRawData;
+    int itemSize = 0;
     auto childs = item->getChildItems();
     for(auto child : childs)
     {
-        FieldRawDataType fieldRawData = child->getFieldRawData();
-        rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
         auto vecChilds = child->getChildItems();
         for(auto vecChildItem : vecChilds)
         {
@@ -777,38 +991,48 @@ void FieldItem::getRawDataInVector(FieldItem *item, FieldRawDataType &rawData)
             {
             case STRUCTURE_IN_VECTOR:
             {
-                getRawDataInStructure(vecChildItem, rawData);
+                itemSize += getRawDataInStructure(vecChildItem, tmpRawData);
+                itemSize += 4;
                 break;
             }
             case ARRAY_IN_VECTOR:
             {
-                getRawDataInArray(vecChildItem, rawData);
+                itemSize += getRawDataInArray(vecChildItem, tmpRawData);
+                itemSize += 4;
                 break;
             }
             case TYPEREFERENCE_IN_VECTOR:
             {
-                getRawDataInTypeReference(vecChildItem, rawData);
+                itemSize += getRawDataInTypeReference(vecChildItem, tmpRawData);
                 break;
             }
             case VECTOR_IN_VECTOR:
             {
-                getRawDataInVector(vecChildItem, rawData);
+                itemSize += getRawDataInVector(vecChildItem, tmpRawData);
+                itemSize += 4;
                 break;
             }
             default:
                 break;
             }
         }
+        rawData.insert(rawData.end(), tmpRawData.begin(), tmpRawData.end());
     }
+    FieldRawDataType sizeRawData;
+    sizeRawData.resize(4);
+    memcpy(sizeRawData.data(), &itemSize, sizeof(itemSize));
+    sizeRawData = convertToBigEndian(sizeRawData);
+    rawData.insert(rawData.begin(), sizeRawData.begin(), sizeRawData.end());
+    return itemSize;
 }
 
-void FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
+int FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
 {
     auto childs = item->getChildItems();
+    FieldRawDataType tmpData;
+    int itemSize = 0;
     for(auto child : childs)
     {
-        FieldRawDataType fieldRawData = child->getFieldRawData();
-        rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
         auto vecChilds = child->getChildItems();
         for(auto vecChildItem : vecChilds)
         {
@@ -817,22 +1041,25 @@ void FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
             {
             case STRUCTURE_IN_ARRAY:
             {
-                getRawDataInStructure(vecChildItem, rawData);
+                itemSize += getRawDataInStructure(vecChildItem, tmpData);
+                itemSize += 4;
                 break;
             }
             case ARRAY_IN_ARRAY:
             {
-                getRawDataInArray(vecChildItem, rawData);
+                itemSize += getRawDataInArray(vecChildItem, tmpData);
+                itemSize += 4;
                 break;
             }
             case TYPEREFERENCE_IN_ARRAY:
             {
-                getRawDataInTypeReference(vecChildItem, rawData);
+                itemSize += getRawDataInTypeReference(vecChildItem, tmpData);
                 break;
             }
             case VECTOR_IN_ARRAY:
             {
-                getRawDataInVector(vecChildItem, rawData);
+                itemSize += getRawDataInVector(vecChildItem, tmpData);
+                itemSize += 4;
                 break;
             }
             default:
@@ -840,6 +1067,68 @@ void FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
             }
         }
     }
+    FieldRawDataType sizeRawData;
+    sizeRawData.resize(4);
+    memcpy(sizeRawData.data(), &itemSize, sizeof(itemSize));
+    sizeRawData = convertToBigEndian(sizeRawData);
+    tmpData.insert(tmpData.begin(), sizeRawData.begin(), sizeRawData.end());
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
+    return itemSize;
 }
 
+QVariant FieldItem::valueConvert()
+{
+    std::shared_ptr<Cpp> cpp;
+    if(m_ItemType == TYPEREFERENCE_IN_STRUCTURE)
+    {
+        if(m_SubElePtr == nullptr) return QVariant();
+        cpp = m_SubElePtr->subCpp;
+    }
+    else
+    {
+        if(m_CppPtr == nullptr) return QVariant();
+        cpp = m_CppPtr;
+    }
+    auto tmpVal = getDataExt(cpp);
+    auto compuMethod = cpp->computhed;
+    auto compuMethodType = compuMethod->category;
+    if(compuMethodType == Identical_Type)
+    {
+        return tmpVal;
+    }
+    if(compuMethod == nullptr) return QVariant();
+    return compuMethod->rawToPhyString(tmpVal.toLongLong()).data();
+}
 
+QString FieldItem::getTypeStr(Type type)
+{
+    switch (type)
+    {
+    case bool_type:
+        return "bool";
+    case uint8_t_type:
+        return "uint8";
+    case int8_t_type:
+        return "int8";
+    case uint16_t_type:
+        return "uint16";
+    case int16_t_type:
+        return "int16";
+    case uint32_t_type:
+        return "uint32";
+    case int32_t_type:
+        return "int32";
+    case uint64_t_type:
+        return "uint64";
+    case int64_t_type:
+        return "int64";
+    case float_type:
+        return "float";
+    case string_type:
+        return "string";
+    case double_type:
+        return "double";
+    default:
+        return "unknow";
+    }
+}

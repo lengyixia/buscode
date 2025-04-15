@@ -8,7 +8,6 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 CONFIG += c++17
 
 
-
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
@@ -104,8 +103,10 @@ FORMS += \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
+    simulationpage/instanceproperties.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     simulationpage/someipserverclientsettingwindow.ui \
+    system/someipinterfacesettingdialog.ui \
     upgrade/ChangeLogDialog.ui \
     upgrade/Downloader.ui \
     upgrade/updateDialog.ui
@@ -135,6 +136,7 @@ HEADERS += \
     core/devicelinkmanager.h \
     core/projectobject.h \
     core/settingsmanager.h \
+    core/someipmanager.h \
     customaction.h \
     dbdisplaydialog/arxmlfiledialog.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
@@ -144,6 +146,7 @@ HEADERS += \
     dbdisplaydialog/linmsgdisplaydialog.h \
     dbdisplaydialog/nodedisplaydialog.h \
     dbdisplaydialog/panelsiganaldisplaydialog.h \
+    dbdisplaydialog/samelevelselectionmodel.h \
     dbdisplaydialog/servicepropertiesdialog.h \
     dbdisplaydialog/signaldisplaydialog.h \
     devicesetting/deviceconfig.h \
@@ -320,12 +323,14 @@ HEADERS += \
     simulationpage/SomeipItemType.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
+    simulationpage/customtreeview.h \
     simulationpage/dragabletreeview.h \
     simulationpage/eventgroupitem.h \
     simulationpage/eventgroupmodel.h \
     simulationpage/fielddelegate.h \
     simulationpage/fielditem.h \
     simulationpage/fieldmodel.h \
+    simulationpage/instanceproperties.h \
     simulationpage/methoddelegate.h \
     simulationpage/methoditem.h \
     simulationpage/methodmodel.h \
@@ -348,6 +353,7 @@ HEADERS += \
     simulationpage/someipserverclientsettingwindow.h \
     simulationpage/someiptracemodel.h \
     simulationpage/virtualnode.h \
+    system/someipinterfacesettingdialog.h \
     upgrade/ChangeLogDialog.h \
     upgrade/downloader.h \
     upgrade/qSimpleUpdater.h \
@@ -380,6 +386,7 @@ SOURCES += \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
     core/settingsmanager.cpp \
+    core/someipmanager.cpp \
     customaction.cpp \
     dbdisplaydialog/arxmlfiledialog.cpp \
     dbdisplaydialog/canmsgdisplaydialog.cpp \
@@ -389,6 +396,7 @@ SOURCES += \
     dbdisplaydialog/linmsgdisplaydialog.cpp \
     dbdisplaydialog/nodedisplaydialog.cpp \
     dbdisplaydialog/panelsiganaldisplaydialog.cpp \
+    dbdisplaydialog/samelevelselectionmodel.cpp \
     dbdisplaydialog/servicepropertiesdialog.cpp \
     dbdisplaydialog/signaldisplaydialog.cpp \
     devicesetting/deviceconfig.cpp \
@@ -559,12 +567,14 @@ SOURCES += \
     simulationpage/SomeipItemType.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
+    simulationpage/customtreeview.cpp \
     simulationpage/dragabletreeview.cpp \
     simulationpage/eventgroupitem.cpp \
     simulationpage/eventgroupmodel.cpp \
     simulationpage/fielddelegate.cpp \
     simulationpage/fielditem.cpp \
     simulationpage/fieldmodel.cpp \
+    simulationpage/instanceproperties.cpp \
     simulationpage/methoddelegate.cpp \
     simulationpage/methoditem.cpp \
     simulationpage/methodmodel.cpp \
@@ -586,6 +596,7 @@ SOURCES += \
     simulationpage/someipserverclientsettingwindow.cpp \
     simulationpage/someiptracemodel.cpp \
     simulationpage/virtualnode.cpp \
+    system/someipinterfacesettingdialog.cpp \
     upgrade/ChangeLogDialog.cpp \
     upgrade/downloader.cpp \
     upgrade/qSimpleUpdater.cpp \
@@ -627,6 +638,7 @@ INCLUDEPATH += $$PWD/periodicmessage/recv
 INCLUDEPATH += $$PWD/projectManager
 INCLUDEPATH += $$PWD/projectManager/projecthelp
 INCLUDEPATH += $$PWD/devicesetting
+INCLUDEPATH += $$PWD/system
 INCLUDEPATH += $$PWD/script
 INCLUDEPATH += $$PWD/xbase
 INCLUDEPATH += $$PWD/carconfig

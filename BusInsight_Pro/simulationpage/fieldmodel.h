@@ -37,7 +37,7 @@ public:
     int expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData);
     FieldItem *getRootItem() { return p_RootItem; }
     int getLenByType(Type type);
-    void setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData);
+    void setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
     int getTypeSize(FieldRawDataType &rawData);
 private:
     QStringList m_headerList;

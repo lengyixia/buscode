@@ -3,6 +3,8 @@
 
 #include <QSettings>
 
+extern const QString SomeIpGroup;
+
 class SettingsManager : public QObject
 {
     Q_OBJECT

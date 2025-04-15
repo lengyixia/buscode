@@ -7,7 +7,7 @@
 
 #include "arxmlfile.h"
 #include "databasemanager.h"
-#include "dysomeip.h"
+#include "SomeIpDefine.h"
 
 enum InstanceType
 {
@@ -30,31 +30,31 @@ public:
     bool isFieldHasSetting(uint8_t state);
     bool isFieldHasNotifier(uint8_t state);
     bool isInterfaceProvide(const QString &name);
-    QString getVlanIdStrByInstanceNm(const QString &name);
-    QList<std::shared_ptr<ProvidedServiceInstaceInfo>> getPsvcByIName(const QString &name);
-    QList<QString> getPsvcStrByIName(const QString &name);
-    QList<std::shared_ptr<RequiredServiceInstaceInfo>> getRsvcByIName(const QString &name);
-    QList<QString> getRsvcStrByIName(const QString &name);
-    QList<std::shared_ptr<FieldInfo>> getFieldInfoByIName(const QString &name);
-    QList<QString> getFieldInfoStrByIName(const QString &name);
-    QList<std::shared_ptr<MethodInfo>> getMethodInfoByIName(const QString &name);
-    QList<QString> getMethodInfoStrByIName(const QString &name);
+    QString getVlanIdStrByInstanceNm(const QString &fileNm, const QString &name);
+    QList<std::shared_ptr<ProvidedServiceInstaceInfo>> getPsvcByIName(const QString &fileNm, const QString &name);
+    QList<QString> getPsvcStrByIName(const QString &fileNm, const QString &name);
+    QList<std::shared_ptr<RequiredServiceInstaceInfo>> getRsvcByIName(const QString &fileNm, const QString &name);
+    QList<QString> getRsvcStrByIName(const QString &fileNm, const QString &name);
+    QList<std::shared_ptr<FieldInfo>> getFieldInfoByIName(const QString &fileNm, const QString &name);
+    QList<QString> getFieldInfoStrByIName(const QString &fileNm, const QString &name);
+    QList<std::shared_ptr<MethodInfo>> getMethodInfoByIName(const QString &fileNm, const QString &name);
+    QList<QString> getMethodInfoStrByIName(const QString &fileNm, const QString &name);
     QList<std::shared_ptr<InterfaceInformation>> getInterfaceInformations();
     QList<QString> getInterfaceInformationsStr();
     QList<std::shared_ptr<InterfaceInformation>> getInterfaceInformationsByFName(const QString &name);
     QList<QString> getInterfaceInformationStrsByFName(const QString &name);
-    std::shared_ptr<InterfaceInformation> getInterfaceInformationByIName(const QString &name);
-    QString getInterfaceStrByInsName(const QString &name);
-    std::shared_ptr<InterfaceInformation> getInterfaceByInsName(const QString &name);
-    std::shared_ptr<FieldInfo> getFieldInfoByName(const QString &name);
-    std::shared_ptr<MethodInfo> getMethodInfoByName(const QString &name);
-    std::shared_ptr<Cpp> getCppTypeByFieldName(const QString &name);
-    QList<std::shared_ptr<EventGroup>> getEventGroupByIName(const QString &name);
-    QList<QString> getEventGroupStrByIName(const QString &name);
+    std::shared_ptr<InterfaceInformation> getInterfaceInformationByIName(const QString &fileNm, const QString &name);
+    QString getInterfaceStrByInsName(const QString &fileNm, const QString &name);
+    std::shared_ptr<InterfaceInformation> getInterfaceByInsName(const QString &fileNm, const QString &name);
+    std::shared_ptr<FieldInfo> getFieldInfoByName(const QString &fileNm, const QString &name);
+    std::shared_ptr<MethodInfo> getMethodInfoByName(const QString &fileNm, const QString &name);
+    std::shared_ptr<Cpp> getCppTypeByFieldName(const QString &fileNm, const QString &name);
+    QList<std::shared_ptr<EventGroup>> getEventGroupByIName(const QString &fileNm, const QString &name);
+    QList<QString> getEventGroupStrByIName(const QString &fileNm, const QString &name);
 
-    InstanceType getInstanceType(const QString &name);
-    std::shared_ptr<RequiredServiceInstaceInfo> getRequiredInstanceByRIName(const QString &name);
-    std::shared_ptr<ProvidedServiceInstaceInfo> getProvidedInstanceByPIName(const QString &name);
+    InstanceType getInstanceType(const QString &fileNm, const QString &name);
+    std::shared_ptr<RequiredServiceInstaceInfo> getRequiredInstanceByRIName(const QString &fileNm, const QString &name);
+    std::shared_ptr<ProvidedServiceInstaceInfo> getProvidedInstanceByPIName(const QString &fileNm, const QString &name);
 
 public:
     bool dySomeIpInit(ArxmlFile *arxml);

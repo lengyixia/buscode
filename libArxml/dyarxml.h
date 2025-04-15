@@ -16,7 +16,10 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
+<<<<<<< HEAD
 /*
+=======
+>>>>>>> 3ba5a741106d507aa0c51ae8eb4453badcaf8348
 struct Get
 {
     wb_uint16_t methodId;
@@ -298,7 +301,13 @@ struct InterfaceInfo
    wb_uint16_t providedServiceInstaceInfoNumber;
 
    //传输相关设置
+<<<<<<< HEAD
    TransformationPropSetInfo transformationPropSet;
+=======
+   TransformationPropSetInfo *transformationPropSet;
+
+};
+>>>>>>> 3ba5a741106d507aa0c51ae8eb4453badcaf8348
 
 };
 */

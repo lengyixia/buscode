@@ -13,7 +13,7 @@ class ServicePropertiesDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ServicePropertiesDialog(const QString &serviceName, QWidget *parent = nullptr);
+    explicit ServicePropertiesDialog(const QString &fileNm, const QString &serviceName, QWidget *parent = nullptr);
     ~ServicePropertiesDialog();
     void updateServicePropertiesDialogUI();
     int exec() override;
@@ -22,6 +22,7 @@ private:
     Ui::ServicePropertiesDialog *ui;
     QStandardItemModel *p_Model = nullptr;
     QString m_ServiceName;
+    QString m_fileName;
 
 };
 

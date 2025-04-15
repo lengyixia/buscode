@@ -145,7 +145,6 @@ private slots:
     void analysisCommandAnswer(QString &string, PByteArr &arr);
     //当正在升级固件时此函数不发任何数据
     int checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime, QString &name, PByteArr& rec);
-    void setIsUpgrade(bool toValue);
     bool getPortIsValid(const QString& portname);//端口是否可用：端口没重名，或者在重名的第一个
 
 };

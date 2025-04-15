@@ -2,6 +2,8 @@
 #define ETHERNETMSGDISPLAYDIALOG_H
 
 #include "dbdisplaydialog.h"
+#include "samelevelselectionmodel.h"
+#include <QMouseEvent>
 
 struct RequiredServiceInstace;
 struct ProvidedServiceInstace;
@@ -18,7 +20,7 @@ protected:
     StateMap buildModels() override;
 
 public:
-    QList<QString> getSelectResult();
+    QList<QPair<QString, QString>> getSelectResult();
 
 private:
     // 后期通过给SDK函数传入Channel获取下列参数
@@ -27,9 +29,16 @@ private:
     QStringList m_Pdus;
     QMap<QString, QStringList> m_ServiceMap;
     QMap<QString, QString> m_instanceMaptoInterface;
+    int startDepth = -1;
+    bool isDragging = false;
+    SameLevelSelectionModel *m_selectionModel = nullptr;
+    int getNodeDepth(const QModelIndex& index);
 
 
-
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override;
 };
+
+
 
 #endif // ETHERNETMSGDISPLAYDIALOG_H

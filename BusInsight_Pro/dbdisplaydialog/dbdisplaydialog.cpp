@@ -115,6 +115,7 @@ int DbDisplayDialog::exec()
         {
             ui->treeView->expand(m_sortModel->index(i,0));
         }
+        ui->treeView->expandAll();
 
         m_needUpdate = false;
     }

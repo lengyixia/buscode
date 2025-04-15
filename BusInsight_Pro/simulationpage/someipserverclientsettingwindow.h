@@ -8,6 +8,9 @@
 
 #include "someiptracemodel.h"
 #include "arxmlfile.h"
+#include "someipmanager.h"
+
+struct ElementValue;
 
 
 class SomeipTraceModel;
@@ -17,7 +20,7 @@ class EventGroupModel;
 class FieldItem;
 class FieldModel;
 
-typedef std::vector<char> RawByteArray;
+typedef std::vector<unsigned char> RawByteArray;
 
 
 namespace Ui {
@@ -46,9 +49,13 @@ private slots:
     void on_pb_Set_clicked();
     void on_pushButton_clicked();
 
+    void on_cb_CounterPart_currentIndexChanged(int index);
+
+    void on_serviceView_customContextMenuRequested(const QPoint &pos);
+
 private:
     Ui::SomeipServerClientSettingWindow *ui;
-    QList<QString> m_InstanceList;
+    QList<QPair<QString, QString>> m_InstanceList;
     QMap<QString, int> m_ServiceType;
     QStandardItem *p_CurrentClickItem;
     QMap<QString, int> m_ItemTypeMp;
@@ -58,34 +65,26 @@ private:
 
 private:
     void initTableView();
-    // 计算节点所在层级的函数
     int getNodeLevel(const QModelIndex& index);
     QStandardItemModel* getPropertiesViewModel();
     void showFiledInfo(const QString &fieldName);
     void showMethodInfo(const QString &methodName);
     void showEventGroupInfo(const QString &eventGroupName);
     void clearModelData(QStandardItemModel* model);
-    void addInstanceItem(const QString &instanceName);
+    void addInstanceItem(const QPair<QString, QString> instanceList);
     void expandInstanceItem(QStandardItem *item);
     void configInstance(QStandardItem *itemParent, QStandardItem *curItem);
-    void makeRawData(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void parseRawData(RawByteArray &rawData, std::shared_ptr<Cpp>& cpp);
-    void parseTypeReferenceData(RawByteArray &rawData, std::shared_ptr<Cpp>& cpp);
-    void parseStructureData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void parseVectorData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void parseArrayData(RawByteArray &rawData, std::shared_ptr<Cpp> &cpp);
-    void fillRawDataTypeReference(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataVector(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataArray(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void fillRawDataStructure(RawByteArray &rawData, const std::shared_ptr<Cpp>& cpp);
-    void traverseLeafNodes(const FieldItem *item, RawByteArray &rawData);
-    void makeFieldRawData(FieldModel *model, RawByteArray &rawData);
+    void removeInstance(const QString &fileNm, const QString &instanceNm);
+    void getTraceData(RawByteArray &rawData, QString &showInfo);
+    void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;
     FieldModel *p_FieldModel = nullptr;
     MethodModel *p_MethodModel = nullptr;
     EventGroupModel *p_EventGrpModel = nullptr;
+    QMenu *p_instanceMenu = nullptr;
+    SomeIpManager* someIpManger;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H
