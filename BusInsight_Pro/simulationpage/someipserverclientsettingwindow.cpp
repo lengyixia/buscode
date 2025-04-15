@@ -62,15 +62,9 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_ServiceModel->appendRow(p_TopInstanceItem);
     ui->serviceView->expand(p_TopInstanceItem->index());
 
-    QTimer::singleShot(100, [=]() {
-        auto set=SettingsManager::instance()->getSettings();
-        libSomeIpInit(set->value("ClientId",10).toInt(),
-                      set->value("InterfaceForSomeIp","192.168.99.100").toString().toLatin1().data(),
-                      set->value("UdpPortForTransdata",31400).toInt(),
-                      set->value("TcpServerPort",32400).toInt());
-    });
     p_instanceMenu = new QMenu(this);
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
+    someIpManger=SomeIpManager::Instance();
 }
 
 SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
@@ -208,7 +202,7 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
     ElementValue value;
-    int ret = readServiceFieldValue(serviceId, fieldName.toLatin1().data(), &value);
+    int ret = someIpManger->readFieldValue(serviceId, fieldName.toLatin1().data(), &value);
     p_FieldModel->removeAllData();
     qDebug() << "ret" << ret;
     if(ret != 0)
@@ -379,7 +373,8 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
-        addOfferService(&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
+
+        someIpManger->addOfferService(this->winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
         ui->stackedWidget->setCurrentIndex(0);
         ui->cb_CounterPart->blockSignals(true);
         ui->cb_CounterPart->setCurrentIndex(0);
@@ -406,7 +401,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
-        addRequiredService(&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
+        someIpManger->addRequiredService(this->winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         ui->stackedWidget->setCurrentIndex(1);
         ui->cb_CounterPart->blockSignals(true);
         ui->cb_CounterPart->setCurrentIndex(1);
@@ -656,14 +651,14 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
         }
         }
         if(p_CurrentClickItem == nullptr) return;
-        setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
+        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     else
     {
         ElementValue value;
         topItem->getRawData(rawData);
         value.setStructureValue(rawData.data(), rawData.size());
-        setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
+        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     int rawDataSize = rawData.size();
     RawByteArray tmpData;
@@ -688,7 +683,7 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
     ElementValue value;
-    int ret = readServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
+    int ret = someIpManger->readFieldValue(serviceId, filedInfo->shortName.data(), &value);
     if(ret != 0)
     {
         addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Get, QString::number(ret), "");
@@ -819,14 +814,14 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
         }
         }
         if(p_CurrentClickItem == nullptr) return;
-        setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
+        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     else
     {
         ElementValue value;
         topItem->getRawData(rawData);
         value.setStructureValue(rawData.data(), rawData.size());
-        setServiceFieldValue(serviceId, filedInfo->shortName.data(), &value);
+        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     int rawDataSize = rawData.size();
     RawByteArray tmpData;
@@ -927,7 +922,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
-            addOfferService(&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
+            someIpManger->addOfferService(winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
         }
         else
         {
@@ -948,7 +943,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
-            addRequiredService(&rqsInfo, providedInstance->sd->endpoint->address.data(), &first);
+            someIpManger->addRequiredService(winId(),&rqsInfo, providedInstance->sd->endpoint->address.data(), &first);
         }
     }
     else if(type == PROVIDED_INSTANCE)
@@ -992,7 +987,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
-            addOfferService(&offer, UseUdpOnly, requiredInstance->sd->endpoint->address.data(), &first);
+            someIpManger->addOfferService(winId(),&offer, UseUdpOnly, requiredInstance->sd->endpoint->address.data(), &first);
         }
         else
         {
@@ -1013,7 +1008,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
-            addRequiredService(&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
+            someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
         }
 }

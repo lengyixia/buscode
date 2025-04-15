@@ -136,6 +136,7 @@ HEADERS += \
     core/devicelinkmanager.h \
     core/projectobject.h \
     core/settingsmanager.h \
+    core/someipmanager.h \
     customaction.h \
     dbdisplaydialog/arxmlfiledialog.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
@@ -385,6 +386,7 @@ SOURCES += \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
     core/settingsmanager.cpp \
+    core/someipmanager.cpp \
     customaction.cpp \
     dbdisplaydialog/arxmlfiledialog.cpp \
     dbdisplaydialog/canmsgdisplaydialog.cpp \

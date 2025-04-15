@@ -8,6 +8,7 @@
 
 #include "someiptracemodel.h"
 #include "arxmlfile.h"
+#include "someipmanager.h"
 
 struct ElementValue;
 
@@ -83,8 +84,7 @@ private:
     MethodModel *p_MethodModel = nullptr;
     EventGroupModel *p_EventGrpModel = nullptr;
     QMenu *p_instanceMenu = nullptr;
-    QAction *p_actRemove = nullptr;
-    QAction *p_actProperties = nullptr;
+    SomeIpManager* someIpManger;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H
