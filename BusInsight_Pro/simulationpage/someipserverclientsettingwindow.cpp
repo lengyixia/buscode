@@ -991,5 +991,5 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             first.family=IpV4;
             someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
-        }
+    }
 }

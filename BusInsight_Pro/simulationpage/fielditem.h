@@ -9,7 +9,6 @@
 #include "arxmlfile.h"
 #include "SomeipItemType.h"
 
-class FieldInfo;
 
 class FieldItem: public QObject
 {
