@@ -8,11 +8,16 @@
 #include "methodmodel.h"
 #include "methoddelegate.h"
 #include "eventgroupmodel.h"
+#include "dysomeip.h"
+#include "SettingsManager.h"
+#include "instanceproperties.h"
+
 #include <QStandardItemModel>
 #include <QTreeWidgetItem>
 #include <QHeaderView>
 #include <QDebug>
 #include <QTimer>
+#include <QMenu>
 
 
 typedef vector<uint16_t> VecUint16;
@@ -57,6 +62,8 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_ServiceModel->appendRow(p_TopInstanceItem);
     ui->serviceView->expand(p_TopInstanceItem->index());
 
+    p_instanceMenu = new QMenu(this);
+    ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
     someIpManger=SomeIpManager::Instance();
 }
 
@@ -123,6 +130,7 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
 
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
 {
+    qDebug() << "on_serviceView_clicked";
     int nIndex = getNodeLevel(index);
     QStandardItem *item = p_ServiceModel->itemFromIndex(index);
     ui->pb_Apply->setEnabled(false);
@@ -196,6 +204,7 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     ElementValue value;
     int ret = someIpManger->readFieldValue(serviceId, fieldName.toLatin1().data(), &value);
     p_FieldModel->removeAllData();
+    qDebug() << "ret" << ret;
     if(ret != 0)
     {
         p_FieldModel->appendData(filedInfo);
@@ -272,12 +281,12 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
         methodItem->setData("method", Qt::UserRole + 2);
         item->appendRow(methodItem);
     }
-    for(auto& eventGrp : eventGrps)
-    {
-        QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
-        eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
-        item->appendRow(eventGrpItem);
-    }
+//    for(auto& eventGrp : eventGrps)
+//    {
+//        QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
+//        eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
+//        item->appendRow(eventGrpItem);
+//    }
     ui->serviceView->expand(item->index());
     configInstance(item, nullptr);
 }
@@ -399,6 +408,22 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         ui->cb_CounterPart->blockSignals(false);
     }
 
+}
+
+void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, const QString &instanceNm)
+{
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
+    if(interface == nullptr) return;
+    auto serviceId = interface->serviceInterfaceId;
+    auto index = ui->cb_CounterPart->currentIndex();
+    if(index == 0)
+    {
+        stopOfferService(serviceId);
+    }
+    else
+    {
+        removeRequiredService(serviceId);
+    }
 }
 
 void SomeipServerClientSettingWindow::getTraceData(RawByteArray &rawData, QString &showInfo)
@@ -890,12 +915,9 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             offer.eventGroupNumber=eventGroups.size();
             std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
             auto string=QString::fromStdString(endpoint->address);
-            qDebug()<<"str:"<<string;
             auto lastp=string.lastIndexOf(".");
             string.remove(lastp+1,string.size());
-            qDebug()<<"str:"<<string;
             string.append("1");
-            qDebug()<<"str:"<<string;
             EndPoint first;
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
@@ -958,12 +980,9 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             offer.eventGroupNumber=eventGroups.size();
             std::shared_ptr<Endpoint> endpoint=requiredInstance->unicastEndpoint;
             auto string=QString::fromStdString(endpoint->address);
-            qDebug()<<"str:"<<string;
             auto lastp=string.lastIndexOf(".");
             string.remove(lastp+1,string.size());
-            qDebug()<<"str:"<<string;
             string.append("1");
-            qDebug()<<"str:"<<string;
             EndPoint first;
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
@@ -992,4 +1011,44 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
     }
+}
+
+void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(const QPoint &pos)
+{
+    qDebug() << "on_serviceView_customContextMenuRequested";
+    auto index = ui->serviceView->indexAt(pos);
+    if(!index.isValid()) return;
+    auto item = p_ServiceModel->itemFromIndex(index);
+    if(item == nullptr) return;
+    int nodeLevel = getNodeLevel(index);
+    if(nodeLevel != 1) return;
+    QAction actRemove;
+    actRemove.setText(tr("Remove this instance"));
+    connect(&actRemove, &QAction::triggered, [=](){
+        int row = item->row();
+        QString instanceNm = item->text();
+        QString fileNm = item->data(Qt::UserRole + 3).toString();
+        removeInstance(fileNm, instanceNm);
+        auto parentItem = item->parent();
+        if(parentItem != nullptr)
+        {
+            parentItem->removeRow(row);
+        }
+        ui->serviceView->reset();
+        ui->serviceView->expandAll();
+    });
+    p_instanceMenu->addAction(&actRemove);
+    QAction actProperties;
+    actProperties.setText(tr("Properties"));
+    connect(&actProperties, &QAction::triggered, [=](){
+        QString instanceNm = item->text();
+        QString fileNm = item->data(Qt::UserRole + 3).toString();
+        InstanceProperties instanceProperties(fileNm, instanceNm);
+        instanceProperties.exec();
+    });
+    p_instanceMenu->addAction(&actProperties);
+    auto globalPoint = ui->serviceView->viewport()->mapToGlobal(pos);
+    p_instanceMenu->move(globalPoint);
+    p_instanceMenu->exec();
+
 }
