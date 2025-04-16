@@ -40,16 +40,14 @@ include(../common.pri)
 
 INCLUDEPATH += $$(XML2_INCLUDE)
 LIBS += -L$$(XML2_LIB) \
-        -llibxml2 \
+        -llibxml2-2 \
 
 
 LIBS +=   -lws2_32 \
 
-message($$(GZLIB))
 LIBS += -L$$(GZLIB) \
-        -llibz
+        -lzlib1
 
-message($$(ICONVLIB))
 LIBS += -L$$(ICONVLIB) \
-        -llibiconv
+        -llibiconv-2
 

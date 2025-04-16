@@ -37,7 +37,7 @@ public:
 
 public:
     void initServiceView();
-    void addCallProcess(const QString& name, ACTION_ENUM ae, const QString& Counterpart, const QString& data);
+    void addCallProcess(const QString& name, Direction_ENUM direction, const QString &status, const QString& data);
 
 public slots:
     void onUpdateVectorData();

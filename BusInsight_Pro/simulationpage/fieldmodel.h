@@ -23,21 +23,21 @@ public:
     void resetItemChilds(const QModelIndex &index, int count);
     void setViewColumnWidth();
     virtual void appendData(const std::shared_ptr<FieldInfo> &fieldInfo);
-    virtual void appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRawDataType rawData);
+    virtual void appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRawDataType rawData, bool &errorFlag);
     virtual void removeAllData();
     void expanded(const QModelIndex &index);
-    void expandedExt(const QModelIndex &index, FieldRawDataType &rawData);
+    void expandedExt(const QModelIndex &index, FieldRawDataType &rawData, bool &errorFlag);
     void expandAllItems();
-    void expandAllItemsExt(FieldRawDataType &rawData);
+    void expandAllItemsExt(FieldRawDataType &rawData, bool &errorFlag);
     int expandStructure(FieldItem *structItem);
-    int expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData);
+    int expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData, bool &errorFlag);
     int expandVector(FieldItem *vectorItem);
-    int expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData);
+    int expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData, bool &errorFlag);
     int expandArray(FieldItem *arrayItem);
-    int expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData);
+    int expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, bool &errorFlag);
     FieldItem *getRootItem() { return p_RootItem; }
     int getLenByType(Type type);
-    void setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
+    bool setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
     int getTypeSize(FieldRawDataType &rawData);
 private:
     QStringList m_headerList;

@@ -219,7 +219,7 @@ void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo)
     }
 }
 
-void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRawDataType rawData)
+void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRawDataType rawData, bool &errorFlag)
 {
     auto cppStructure = fieldInfo->Cpp;
     auto categry = cppStructure->categry;
@@ -228,7 +228,12 @@ void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRa
     case TYPE_REFERENCE:
     {
         FieldRawDataType retData;
-        setTypeReferenceData(cppStructure, rawData, retData);
+        bool flag = setTypeReferenceData(cppStructure, rawData, retData);
+        if(flag)
+        {
+            errorFlag = true;
+            return;
+        }
         p_RootItem->appendChild(new FieldItem(TYPEREFERENCE_ROOT, cppStructure, fieldInfo, retData, p_RootItem));
         break;
     }
@@ -285,7 +290,7 @@ void FieldModel::expanded(const QModelIndex &index)
     }
 }
 
-void FieldModel::expandedExt(const QModelIndex &index, FieldRawDataType &rawData)
+void FieldModel::expandedExt(const QModelIndex &index, FieldRawDataType &rawData, bool &errorFlag)
 {
     FieldItem *curItem = static_cast<FieldItem*>(index.internalPointer());
     if(curItem->childCount() != 0) return;
@@ -294,17 +299,17 @@ void FieldModel::expandedExt(const QModelIndex &index, FieldRawDataType &rawData
     {
     case STRUCTURE_ROOT:
     {
-        expandStructureExt(curItem, rawData);
+        expandStructureExt(curItem, rawData, errorFlag);
         break;
     }
     case VECTOR_ROOT:
     {
-        expandVectorExt(curItem, rawData);
+        expandVectorExt(curItem, rawData, errorFlag);
         break;
     }
     case ARRAY_ROOT:
     {
-        expandArrayExt(curItem, rawData);
+        expandArrayExt(curItem, rawData, errorFlag);
         break;
     }
     default:
@@ -327,7 +332,7 @@ void FieldModel::expandAllItems()
     }
 }
 
-void FieldModel::expandAllItemsExt(FieldRawDataType &rawData)
+void FieldModel::expandAllItemsExt(FieldRawDataType &rawData, bool &errorFlag)
 {
     int rowCount = this->rowCount();
     QModelIndex index = this->index(0, 0);
@@ -336,7 +341,7 @@ void FieldModel::expandAllItemsExt(FieldRawDataType &rawData)
         QModelIndex Index = index.sibling(row,0);
         if (Index.isValid()) // 如果父项无效，即没有父项
         {
-            expandedExt(Index, rawData); // 展开该行
+            expandedExt(Index, rawData, errorFlag); // 展开该行
             rowCount = this->rowCount(); // 重新获取 rowCount
         }
     }
@@ -399,11 +404,16 @@ int FieldModel::expandStructure(FieldItem *structItem)
     return itemSize;
 }
 
-int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData)
+int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData, bool &errorFlag)
 {
     auto itemType = vectorItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
     auto vectorSize = getTypeSize(rawData);
+    if(vectorSize == -1)
+    {
+        errorFlag = true;
+        return 0;
+    }
     if(itemType == VECTOR_IN_STRUCTURE)
     {
         cppStructure = vectorItem->getSubElement()->subCpp;
@@ -429,7 +439,12 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         case TYPE_REFERENCE:
         {
             FieldRawDataType retData;
-            setTypeReferenceData(vecItem, rawData, retData);
+            bool flag = setTypeReferenceData(vecItem, rawData, retData);
+            if(flag)
+            {
+                errorFlag = true;
+                return 0;
+            }
             FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vecItem, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             itemSize += getLenByType(vecItem->type);
@@ -439,21 +454,21 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         {
             FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, vecItem, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandVectorExt(itemVec, rawData);
+            itemSize += expandVectorExt(itemVec, rawData, errorFlag);
             break;
         }
         case STRUCTURE:
         {
             FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, vecItem, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandStructureExt(itemVec,rawData);
+            itemSize += expandStructureExt(itemVec,rawData, errorFlag);
             break;
         }
         case ARRAY:
         {
             FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, vecItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
-            itemSize += expandArrayExt(itemArray, rawData);
+            itemSize += expandArrayExt(itemArray, rawData, errorFlag);
             break;
         }
         default:
@@ -525,9 +540,14 @@ int FieldModel::expandVector(FieldItem *vectorItem)
     return itemSize;
 }
 
-int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData)
+int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData, bool &errorFlag)
 {
     auto structSize = getTypeSize(rawData);
+    if(structSize == -1)
+    {
+        errorFlag = true;
+        return 0;
+    }
     structItem->setItemSize(structSize);
     auto itemType = structItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
@@ -551,7 +571,12 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
         case TYPE_REFERENCE:
         {
             FieldRawDataType retData;
-            setTypeReferenceData(cppSt, rawData, retData);
+            bool flag = setTypeReferenceData(cppSt, rawData, retData);
+            if(flag)
+            {
+                errorFlag = true;
+                return 0;
+            }
             FieldItem *item = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, ele, retData, structItem);
             structItem->appendChild(item);
             itemSize += getLenByType(cppSt->type);
@@ -561,21 +586,21 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
         {
             FieldItem *item = new FieldItem(SomeipItemType::VECTOR_IN_STRUCTURE, ele, VECTOR, structItem);
             structItem->appendChild(item);
-            itemSize += expandVectorExt(item, rawData);
+            itemSize += expandVectorExt(item, rawData, errorFlag);
             break;
         }
         case ARRAY:
         {
             FieldItem *item = new FieldItem(SomeipItemType::ARRAY_IN_STRUCTURE, ele, ARRAY, structItem);
             structItem->appendChild(item);
-            itemSize += expandArrayExt(item, rawData);
+            itemSize += expandArrayExt(item, rawData, errorFlag);
             break;
         }
         case STRUCTURE:
         {
             FieldItem *item = new FieldItem(SomeipItemType::STRUCTURE_IN_STRUCTURE, ele, STRUCTURE, structItem);
             structItem->appendChild(item);
-            itemSize += expandStructureExt(item, rawData);
+            itemSize += expandStructureExt(item, rawData, errorFlag);
             break;
         }
         default:
@@ -646,7 +671,7 @@ int FieldModel::expandArray(FieldItem *arrayItem)
     return itemSize;
 }
 
-int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData)
+int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, bool &errorFlag)
 {
     auto itemType = arrayItem->getItemType();
     std::shared_ptr<Cpp> cppStructure = nullptr;
@@ -660,6 +685,11 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData)
     }
     if(cppStructure == nullptr) return 0;
     int arsize = getTypeSize(rawData);
+    if(arsize == -1)
+    {
+        errorFlag = true;
+        return 0;
+    }
     auto arrayItems = cppStructure->temArgument;
     auto arraySize = cppStructure->arraySize;
     if(arraySize != arsize)
@@ -678,7 +708,12 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData)
         case TYPE_REFERENCE:
         {
             FieldRawDataType retData;
-            setTypeReferenceData(vecItem, rawData, retData);
+            bool flag = setTypeReferenceData(vecItem, rawData, retData);
+            if(flag)
+            {
+                errorFlag = true;
+                return 0;
+            }
             FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, vecItem, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             itemSize += getLenByType(vecItem->type);
@@ -688,21 +723,21 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData)
         {
             FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_ARRAY, vecItem, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandVectorExt(itemVec, rawData);
+            itemSize += expandVectorExt(itemVec, rawData, errorFlag);
             break;
         }
         case STRUCTURE:
         {
             FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_ARRAY, vecItem, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandStructureExt(itemVec, rawData);
+            itemSize += expandStructureExt(itemVec, rawData, errorFlag);
             break;
         }
         case ARRAY:
         {
             FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_ARRAY, vecItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
-            itemSize += expandArrayExt(itemArray, rawData);
+            itemSize += expandArrayExt(itemArray, rawData, errorFlag);
             break;
         }
         default:
@@ -751,7 +786,7 @@ int FieldModel::getLenByType(Type type)
     }
 }
 
-void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData)
+bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData)
 {
     auto type = cpp->type;
     switch (type)
@@ -759,6 +794,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case bool_type:
     {
         retData.resize(1);
+        if(rawData.size() < 1) return false;
         memcpy(retData.data(), rawData.data(), sizeof(bool));
         rawData.erase(rawData.begin(), rawData.begin() + 1);
         break;
@@ -766,6 +802,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case uint8_t_type:
     {
         retData.resize(1);
+        if(rawData.size() < 1) return false;
         memcpy(retData.data(), rawData.data(), sizeof(uint8_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 1);
@@ -774,6 +811,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case int8_t_type:
     {
         retData.resize(1);
+        if(rawData.size() < 1) return false;
         memcpy(retData.data(), rawData.data(), sizeof(int8_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 1);
@@ -782,6 +820,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case uint16_t_type:
     {
         retData.resize(2);
+        if(rawData.size() < 2) return false;
         memcpy(retData.data(), rawData.data(), sizeof(uint16_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 2);
@@ -790,6 +829,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case int16_t_type:
     {
         retData.resize(2);
+        if(rawData.size() < 2) return false;
         memcpy(retData.data(), rawData.data(), sizeof(int16_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 2);
@@ -798,6 +838,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case uint32_t_type:
     {
         retData.resize(4);
+        if(rawData.size() < 4) return false;
         memcpy(retData.data(), rawData.data(), sizeof(uint32_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 4);
@@ -806,6 +847,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case int32_t_type:
     {
         retData.resize(4);
+        if(rawData.size() < 4) return false;
         memcpy(retData.data(), rawData.data(), sizeof(int32_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 4);
@@ -814,6 +856,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case uint64_t_type:
     {
         retData.resize(8);
+        if(rawData.size() < 8) return false;
         memcpy(retData.data(), rawData.data(), sizeof(uint64_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 8);
@@ -822,6 +865,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case int64_t_type:
     {
         retData.resize(8);
+        if(rawData.size() < 8) return false;
         memcpy(retData.data(), rawData.data(), sizeof(int64_t));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 8);
@@ -830,6 +874,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case float_type:
     {
         retData.resize(sizeof(float));
+        if(rawData.size() < sizeof(float)) return false;
         memcpy(retData.data(), rawData.data(), sizeof(float));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 4);
@@ -838,6 +883,7 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     case double_type:
     {
         retData.resize(sizeof(double));
+        if(rawData.size() < sizeof(double)) return false;
         memcpy(retData.data(), rawData.data(), sizeof(double));
         retData = convertToBigEndian(retData);
         rawData.erase(rawData.begin(), rawData.begin() + 8);
@@ -845,9 +891,11 @@ void FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
     }
     default:
     {
+        return false;
         break;
     }
     }
+    return true;
 }
 
 int FieldModel::getTypeSize(FieldRawDataType &rawData)
@@ -855,6 +903,7 @@ int FieldModel::getTypeSize(FieldRawDataType &rawData)
     int retSize;
     FieldRawDataType tmpData;
     tmpData.resize(4);
+    if(rawData.size() < 4) return -1;
     memcpy(tmpData.data(), rawData.data(), sizeof(int));
     tmpData = convertToBigEndian(tmpData);
     memcpy(&retSize, tmpData.data(), sizeof(int));
