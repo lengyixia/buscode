@@ -835,8 +835,10 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             case VECTOR_IN_ARRAY:
             case VECTOR_IN_VECTOR:
             {
-                itemSize += getRawDataInVector(childItem, tmpData);
-                itemSize += 4;
+                int vecSize = getRawDataInVector(childItem, tmpData);
+                itemSize += vecSize;
+                if(vecSize > 0)
+                    itemSize += 4;
                 break;
             }
             case ARRAY_IN_STRUCTURE:
@@ -861,11 +863,6 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             }
             rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         }
-        FieldRawDataType sizeData;
-        sizeData.resize(4);
-        memcpy(sizeData.data(), &itemSize, sizeof(int));
-        sizeData = convertToLittleEndian(sizeData);
-        rawData.insert(rawData.begin(), sizeData.begin(), sizeData.end());
     }
     if(m_ItemType == VECTOR_ROOT || m_ItemType == ARRAY_ROOT)
     {
@@ -889,8 +886,10 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             case VECTOR_IN_ARRAY:
             case VECTOR_IN_VECTOR:
             {
-                itemSize += getRawDataInVector(childItem, tmpData);
-                itemSize += 4;
+                int vecSize = getRawDataInVector(childItem, tmpData);
+                itemSize += vecSize;
+                if(vecSize > 0)
+                    itemSize += 4;
                 break;
             }
             case ARRAY_IN_STRUCTURE:
@@ -915,11 +914,6 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             }
             rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         }
-        FieldRawDataType sizeData;
-        sizeData.resize(4);
-        memcpy(sizeData.data(), &itemSize, sizeof(int));
-        sizeData = convertToLittleEndian(sizeData);
-        rawData.insert(rawData.begin(), sizeData.begin(), sizeData.end());
     }
 }
 
@@ -946,8 +940,10 @@ int FieldItem::getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData)
         }
         case VECTOR_IN_STRUCTURE:
         {
-            itemSize += getRawDataInVector(childItem, tmpData);
-            itemSize += 4;
+            int vecSize = getRawDataInVector(childItem, tmpData);
+            itemSize += vecSize;
+            if(vecSize > 0)
+                itemSize += 4;
             break;
         }
         case ARRAY_IN_STRUCTURE:
@@ -1008,8 +1004,10 @@ int FieldItem::getRawDataInVector(FieldItem *item, FieldRawDataType &rawData)
             }
             case VECTOR_IN_VECTOR:
             {
-                itemSize += getRawDataInVector(vecChildItem, tmpRawData);
-                itemSize += 4;
+                int vecSize = getRawDataInVector(vecChildItem, tmpRawData);
+                itemSize += vecSize;
+                if(vecSize > 0)
+                    itemSize += 4;
                 break;
             }
             default:
@@ -1058,8 +1056,10 @@ int FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
             }
             case VECTOR_IN_ARRAY:
             {
-                itemSize += getRawDataInVector(vecChildItem, tmpData);
-                itemSize += 4;
+                int vecSize = getRawDataInVector(vecChildItem, tmpData);
+                itemSize += vecSize;
+                if(vecSize > 0)
+                    itemSize += 4;
                 break;
             }
             default:

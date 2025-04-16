@@ -5,16 +5,15 @@
 #include <QList>
 #include <QSharedPointer>
 
-enum ACTION_ENUM
+enum Direction_ENUM
 {
-    Apply = 0,
-    Get, Set, Return
+    Tx, Rx, Unknow
 };
 
 struct SomeipTraceData{
     QString name;
-    ACTION_ENUM action;
-    QString counterPart;
+    Direction_ENUM direction;
+    QString status;
     QString data;
 };
 
@@ -26,8 +25,8 @@ class SomeipTraceModel : public QAbstractTableModel
 public:
     enum ColunmName{
         Name,
-        Action,
-        Counterpart,
+        Direction,
+        Status,
         Data
     };
     explicit SomeipTraceModel(QObject *parent = nullptr);

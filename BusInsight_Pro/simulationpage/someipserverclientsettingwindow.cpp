@@ -28,6 +28,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     ui(new Ui::SomeipServerClientSettingWindow)
 {
     ui->setupUi(this);
+    qRegisterMetaType<ElementValue>("ElementValue");
     ui->serviceView->setHeaderHidden(true);
     ui->serviceView->setEditTriggers(QAbstractItemView::NoEditTriggers);
     p_ServiceModel = new QStandardItemModel(this);
@@ -47,8 +48,8 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     ui->tableView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->tableView->horizontalHeader()->setStretchLastSection(true);
     ui->tableView->setColumnWidth(SomeipTraceModel::Name, 200);
-    ui->tableView->setColumnWidth(SomeipTraceModel::Action, 70);
-    ui->tableView->setColumnWidth(SomeipTraceModel::Counterpart, 200);
+    ui->tableView->setColumnWidth(SomeipTraceModel::Direction, 70);
+    ui->tableView->setColumnWidth(SomeipTraceModel::Status, 200);
     QHeaderView *header = ui->tableView->horizontalHeader();
     header->setDefaultAlignment(Qt::AlignLeft);
     ui->pb_Apply->setEnabled(false);
@@ -65,6 +66,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_instanceMenu = new QMenu(this);
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
     someIpManger=SomeIpManager::Instance();
+    connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
 }
 
 SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
@@ -109,10 +111,10 @@ void SomeipServerClientSettingWindow::initServiceView()
     }
 }
 
-void SomeipServerClientSettingWindow::addCallProcess(const QString &name, ACTION_ENUM ae, const QString &Counterpart, const QString &data)
+void SomeipServerClientSettingWindow::addCallProcess(const QString &name, Direction_ENUM direction, const QString &status, const QString &data)
 {
     pSTD st;
-    st.reset(new SomeipTraceData{name,ae,Counterpart,data});
+    st.reset(new SomeipTraceData{name,direction,status,data});
     p_TraceModel->appendData(std::move(st));
 }
 
@@ -122,9 +124,57 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     if(fieldInfo == nullptr) return;
     FieldRawDataType rawData;
     p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
+    int rawLen = rawData.size();
+    FieldRawDataType tmpData;
+    tmpData.resize(4);
+    memcpy(tmpData.data(), &rawLen, sizeof(int));
+    tmpData = convertToBigEndian(tmpData);
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     p_FieldModel->removeAllData();
-    p_FieldModel->appendData(fieldInfo, rawData);
-    p_FieldModel->expandAllItemsExt(rawData);
+    bool flag;
+    p_FieldModel->appendData(fieldInfo, rawData, flag);
+    p_FieldModel->expandAllItemsExt(rawData, flag);
+    ui->propertiesView->expandAll();
+}
+
+void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const ElementValue *value)
+{
+    if(p_CurrentClickItem == nullptr) return;
+    auto currentFieldName = p_CurrentClickItem->text();
+    if(currentFieldName != fieldName) return;
+    auto fileNameItem = p_CurrentClickItem->parent();
+    if(fileNameItem == nullptr) return;
+    auto fileName = fileNameItem->text();
+    auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
+    p_FieldModel->removeAllData();
+    if(value->elementType == E_UNKOWN_TYPE)
+    {
+        p_FieldModel->appendData(filedInfo);
+        p_FieldModel->expandAllItems();
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Offer Not Exist", "");
+    }
+    else
+    {
+        auto cpp = filedInfo->Cpp;
+        FieldRawDataType rawData;
+        QString showInfo;
+        getTraceData(rawData, showInfo);
+        bool errorFlag = false;
+        makeRawDataByElementValue(rawData, cpp, *value);
+        p_FieldModel->appendData(filedInfo, rawData, errorFlag);
+        p_FieldModel->expandAllItemsExt(rawData, errorFlag);
+        if(errorFlag)
+        {
+            p_FieldModel->removeAllData();
+            p_FieldModel->appendData(filedInfo);
+            p_FieldModel->expandAllItems();
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
+        }
+        else
+        {
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
+        }
+    }
     ui->propertiesView->expandAll();
 }
 
@@ -204,18 +254,38 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     if(ret != 0)
     {
         p_FieldModel->appendData(filedInfo);
+        p_FieldModel->expandAllItems();
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", "");
     }
     else
     {
         if(value.elementType==E_UNKOWN_TYPE)
+        {
             p_FieldModel->appendData(filedInfo);
+            p_FieldModel->expandAllItems();
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Offer Not Exist", "");
+        }
         else
         {
             makeRawDataByElementValue(rawData, cpp, value);
-            p_FieldModel->appendData(filedInfo, rawData);
+            bool errorFlag = false;
+            p_FieldModel->appendData(filedInfo, rawData, errorFlag);
+            p_FieldModel->expandAllItemsExt(rawData ,errorFlag);
+            QString showInfo;
+            getTraceData(rawData, showInfo);
+            if(errorFlag)
+            {
+                p_FieldModel->removeAllData();
+                p_FieldModel->appendData(filedInfo);
+                p_FieldModel->expandAllItems();
+                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
+            }
+            else
+            {
+                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
+            }
         }
     }
-    p_FieldModel->expandAllItems();
     ui->propertiesView->expandAll();
 }
 
@@ -414,11 +484,11 @@ void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, cons
     auto index = ui->cb_CounterPart->currentIndex();
     if(index == 0)
     {
-        stopOfferService(serviceId);
+        someIpManger->rmOfferService(winId(), serviceId);
     }
     else
     {
-        removeRequiredService(serviceId);
+        someIpManger->rmRequiredService(winId(), serviceId);
     }
 }
 
@@ -547,6 +617,7 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
     auto category = cpp->categry;
+    int ret = 0;
     if(category == TYPE_REFERENCE)
     {
         ElementValue value;
@@ -647,14 +718,14 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
         }
         }
         if(p_CurrentClickItem == nullptr) return;
-        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
+        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     else
     {
         ElementValue value;
         topItem->getRawData(rawData);
         value.setStructureValue(rawData.data(), rawData.size());
-        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
+        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     int rawDataSize = rawData.size();
     RawByteArray tmpData;
@@ -664,7 +735,14 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     QString showData;
     getTraceData(rawData, showData);
-    addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Apply, ui->cb_CounterPart->currentText(), showData);
+    if(ret == 0)
+    {
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Success", showData);
+    }
+    else
+    {
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Fail", showData);
+    }
 }
 
 void SomeipServerClientSettingWindow::on_pb_Get_clicked()
@@ -678,22 +756,46 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
+    p_FieldModel->removeAllData();
     ElementValue value;
     int ret = someIpManger->readFieldValue(serviceId, filedInfo->shortName.data(), &value);
     if(ret != 0)
     {
-        addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Get, QString::number(ret), "");
-        return;
+        p_FieldModel->appendData(filedInfo);
+        p_FieldModel->expandAllItems();
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", "");
     }
-    p_FieldModel->removeAllData();
-    FieldRawDataType rawData;
-    makeRawDataByElementValue(rawData, cpp, value);
-    p_FieldModel->appendData(filedInfo, rawData);
-    QString traceData;
-    getTraceData(rawData, traceData);
-    addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Get, ui->cb_CounterPart->currentText(), traceData);
-    p_FieldModel->expandAllItemsExt(rawData);
-    p_FieldModel->expandAllItems();
+    else
+    {
+        if(value.elementType==E_UNKOWN_TYPE)
+        {
+            p_FieldModel->appendData(filedInfo);
+            p_FieldModel->expandAllItems();
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Offer Not Exist", "");
+        }
+        else
+        {
+            FieldRawDataType rawData;
+            makeRawDataByElementValue(rawData, cpp, value);
+            bool errorFlag = false;
+            p_FieldModel->appendData(filedInfo, rawData, errorFlag);
+            p_FieldModel->expandAllItemsExt(rawData ,errorFlag);
+            QString showInfo;
+            getTraceData(rawData, showInfo);
+            if(errorFlag)
+            {
+                p_FieldModel->removeAllData();
+                p_FieldModel->appendData(filedInfo);
+                p_FieldModel->expandAllItems();
+                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
+            }
+            else
+            {
+                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
+            }
+        }
+    }
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()
@@ -710,6 +812,7 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
     auto category = cpp->categry;
+    int ret = 0;
     if(category == TYPE_REFERENCE)
     {
         ElementValue value;
@@ -810,14 +913,14 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
         }
         }
         if(p_CurrentClickItem == nullptr) return;
-        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
+        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     else
     {
         ElementValue value;
         topItem->getRawData(rawData);
         value.setStructureValue(rawData.data(), rawData.size());
-        someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
+        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     int rawDataSize = rawData.size();
     RawByteArray tmpData;
@@ -827,7 +930,14 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     QString showData;
     getTraceData(rawData, showData);
-    addCallProcess(p_CurrentClickItem->text(), ACTION_ENUM::Set, ui->cb_CounterPart->currentText(), showData);
+    if(ret == 0)
+    {
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Success", showData);
+    }
+    else
+    {
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Fail", showData);
+    }
 }
 
 void SomeipServerClientSettingWindow::on_pushButton_clicked()
@@ -917,6 +1027,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmRequiredService(winId(), offer.serviceId);
             someIpManger->addOfferService(winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
         }
         else
@@ -938,6 +1049,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmOfferService(winId(), rqsInfo.serviceId);
             someIpManger->addRequiredService(winId(),&rqsInfo, providedInstance->sd->endpoint->address.data(), &first);
         }
     }
@@ -982,6 +1094,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmRequiredService(winId(), offer.serviceId);
             someIpManger->addOfferService(winId(),&offer, UseUdpOnly, requiredInstance->sd->endpoint->address.data(), &first);
         }
         else
@@ -1003,9 +1116,11 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmOfferService(winId(), rqsInfo.serviceId);
             someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
     }
+    ui->stackedWidget->setCurrentIndex(index);
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(const QPoint &pos)
@@ -1017,7 +1132,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
     int nodeLevel = getNodeLevel(index);
     if(nodeLevel != 1) return;
     QAction actRemove;
-    actRemove.setText(tr("Remove service"));
+    actRemove.setText(tr("Remove instance"));
     connect(&actRemove, &QAction::triggered, [=](){
         int row = item->row();
         QString instanceNm = item->text();

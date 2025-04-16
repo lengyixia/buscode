@@ -37,10 +37,11 @@ public:
 
 public:
     void initServiceView();
-    void addCallProcess(const QString& name, ACTION_ENUM ae, const QString& Counterpart, const QString& data);
+    void addCallProcess(const QString& name, Direction_ENUM direction, const QString &status, const QString& data);
 
 public slots:
     void onUpdateVectorData();
+    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const ElementValue* value);
 
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);

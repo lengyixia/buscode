@@ -3,7 +3,7 @@
 SomeipTraceModel::SomeipTraceModel(QObject *parent)
     : QAbstractTableModel(parent)
 {
-    m_HeadName << "Name" << "Action" << "Counterpart" << "Data";
+    m_HeadName << "Name" << "Direction" << "Status" << "Data";
 }
 
 QVariant SomeipTraceModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -53,26 +53,24 @@ QVariant SomeipTraceModel::data(const QModelIndex &index, int role) const
         case Name:
             return m_ModelData.at(row)->name;
             break;
-        case Action:
+        case Direction:
         {
-            auto enumType = m_ModelData.at(row)->action;
+            auto enumType = m_ModelData.at(row)->direction;
             switch (enumType)
             {
-            case ACTION_ENUM::Get:
-                return QString("Get");
-            case ACTION_ENUM::Set:
-                return QString("Set");
-            case ACTION_ENUM::Apply:
-                return QString("Apply");
-            case ACTION_ENUM::Return:
-                return QString("Return");
+            case Direction_ENUM::Tx:
+                return QString("Tx");
+            case Direction_ENUM::Rx:
+                return QString("Rx");
+            case Direction_ENUM::Unknow:
+                return QString("Unknow");
             default:
                 return QString("Unknow");
             }
             break;
         }
-        case Counterpart:
-            return m_ModelData.at(row)->counterPart;
+        case Status:
+            return m_ModelData.at(row)->status;
             break;
         case Data:
             return m_ModelData.at(row)->data;
