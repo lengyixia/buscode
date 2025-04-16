@@ -154,16 +154,12 @@ void MainWindow::on_spinBox_12_valueChanged(int arg1)
 {
     ElementValue value;
     int ret=readServiceFieldValue(ui->spinBox_7->value(),ui->comboBox_2->currentText().toLatin1().data(),&value);
-    qDebug()<<"read value ret:"<<ret;
     value.setValue(arg1);
     ret=setServiceFieldValue(ui->spinBox_7->value(),ui->comboBox_2->currentText().toLatin1().data(),&value);
-    qDebug()<<"set value ret:"<<ret;
 }
 
 void MainWindow::valuechangedCb(uint16_t s, uint16_t e, const char * name, const ElementValue *v)
 {
-    qDebug()<<"call back:"<<s<<e<<name<<v->value();
-
     string nm(name);
     auto& fp=ServiceFieldInfo.at(nm);
     fp.value=v->value();
@@ -271,7 +267,6 @@ void MainWindow::onTreeClicked(QTreeWidgetItem *item, int column)
         }
         ui->comboBox_2->blockSignals(false);
         ui->comboBox_2->setCurrentIndex(0);
-        qDebug()<<"bbbbbb";
 
         //EventGroup
         std::shared_ptr<std::vector< std::shared_ptr<EventGroup>>>eventGroup=interface->eventGroup;
@@ -461,7 +456,6 @@ void MainWindow::on_comboBox_2_currentTextChanged(const QString &arg1)
 {
     try{
     auto& fildPara=ServiceFieldInfo.at(arg1.toStdString());
-    qDebug()<<"value type:"<<fildPara.valueType;
     ui->comboBox->setCurrentIndex(fildPara.valueType);
     ui->spinBox_12->setValue(fildPara.value);
     ui->spinBox_13->setValue(fildPara.getter);
@@ -470,7 +464,6 @@ void MainWindow::on_comboBox_2_currentTextChanged(const QString &arg1)
     }
     catch(std::out_of_range)
     {
-        qDebug()<<"rang over!";
     }
 }
 
@@ -485,12 +478,10 @@ void MainWindow::on_pushButton_4_clicked()
 {
     ElementValue value;
     int ret=readServiceFieldValue(ui->spinBox_7->value(),ui->comboBox_2->currentText().toLatin1().data(),&value);
-    qDebug()<<"read value ret:"<<ret;
     if(value.elementType!=E_STRUCTURE)
         return;
     value.setStructureValue(testLightData.data(),testLightData.size());
     ret=setServiceFieldValue(ui->spinBox_7->value(),ui->comboBox_2->currentText().toLatin1().data(),&value);
-    qDebug()<<"set value ret:"<<ret;
 }
 
 

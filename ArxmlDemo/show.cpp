@@ -200,7 +200,6 @@ void Show::vistEventGroup(std::shared_ptr<std::vector< std::shared_ptr<EventGrou
             {
                 for(int j=0;j<eventGroup->at(i)->notifier->size();j++)
                 {
-                    std::cout<<"note: "<<eventGroup->at(i)->notifier->at(j)->shortName<<endl;
                     item = new QTreeWidgetItem(parent_Item);
                     item->setText(0,"notifier");
                     vistNotifier(eventGroup->at(i)->notifier->at(j),item);
@@ -235,10 +234,8 @@ void Show::visiSubElement( std::shared_ptr<std::vector<std::shared_ptr<SubElemen
 void Show::vistCpp(std::shared_ptr<Cpp> cpp,QTreeWidgetItem *parent_Item)
 {
 
-    std::cout<<"cpp:"<<cpp->shortName<<std::endl;
     if(cpp==nullptr)
     {
-        std::cout<<"00"<<std::endl;
         return ;
     }
     QTreeWidgetItem *item;
@@ -250,7 +247,6 @@ void Show::vistCpp(std::shared_ptr<Cpp> cpp,QTreeWidgetItem *parent_Item)
     item->setText(1,name);
 
     //category
-    std::cout<<"category"<<std::endl;
     FieldCategory ca=cpp->categry;
     std::string castr;
     switch (ca) {
@@ -278,7 +274,6 @@ void Show::vistCpp(std::shared_ptr<Cpp> cpp,QTreeWidgetItem *parent_Item)
     item->setText(1,QString::fromStdString(castr));
 
     //type
-    std::cout<<"type"<<std::endl;
     Type type=cpp->type;
     std::string   typeStr;
     switch (type) {
@@ -334,16 +329,11 @@ void Show::vistCpp(std::shared_ptr<Cpp> cpp,QTreeWidgetItem *parent_Item)
     std::shared_ptr<std::vector<std::shared_ptr<Cpp>>>temArgument=cpp->temArgument;
     if(temArgument!=nullptr)
     {
-        std::cout<<"1"<<std::endl;
-        std::cout<<"size: "<<temArgument->size()<<std::endl;
         for(int i=0;i<temArgument->size();++i)
         {
-            std::cout<<"11"<<std::endl;
             std::shared_ptr<Cpp> tem=temArgument->at(i);
             vistCpp(tem,item);
-            std::cout<<"999"<<std::endl;
         }
-        std::cout<<"end"<<std::endl;
     }
     //subElemrnt
 
@@ -386,7 +376,6 @@ void Show::vistField(std::shared_ptr<std::vector< std::shared_ptr<FieldInfo>>>fi
 {
     if(field!=nullptr)
     {
-        std::cout<<"999999"<<std::endl;
         QTreeWidgetItem *item;
         QString str;
         for(int i=0;i<field->size();i++)
@@ -410,7 +399,6 @@ void Show::vistField(std::shared_ptr<std::vector< std::shared_ptr<FieldInfo>>>fi
             item->setText(0,"Cpp");
             vistCpp(cpp,item);
 
-            std::cout<<"2200000"<<std::endl;
             //get
             item = new QTreeWidgetItem(item2);
             if(field->at(i)->getting!=nullptr)
@@ -602,7 +590,6 @@ void Show::visitRequired(std::shared_ptr<std::vector< std::shared_ptr<RequiredSe
 {
     if(requ!=nullptr)
     {
-        std::cout<<"999999999999"<<std::endl;
         QTreeWidgetItem *item;
         QString str;
         for(int i=0;i<requ->size();i++)
@@ -659,7 +646,6 @@ void Show::visitProvided(std::shared_ptr<std::vector< std::shared_ptr<ProvidedSe
 {
     if(pro!=nullptr)
     {
-        std::cout<<"999999999999"<<std::endl;
         QTreeWidgetItem *item;
         QString str;
         for(int i=0;i<pro->size();i++)
@@ -716,7 +702,6 @@ void Show::visitProvided(std::shared_ptr<std::vector< std::shared_ptr<ProvidedSe
 void Show:: visitTree(std::shared_ptr<InterfaceInformation> &info,QTreeWidgetItem *parent_Item)
 {
 
-    std::cout<<"shortName: "<<info->shortName<<std::endl;
     QTreeWidgetItem *item;
     QString str;
     item = new QTreeWidgetItem(parent_Item);
@@ -753,9 +738,6 @@ void Show:: visitTree(std::shared_ptr<InterfaceInformation> &info,QTreeWidgetIte
         std::shared_ptr<std::vector< std::shared_ptr<EventGroup>>>eventGroup =info->eventGroup;
         this->vistEventGroup(eventGroup,item13);
     }
-    std::cout<<"12"<<std::endl;
-
-    std::cout<<"3222222233333333333333333333"<<std::endl;
 
 
     //std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> field
@@ -764,13 +746,10 @@ void Show:: visitTree(std::shared_ptr<InterfaceInformation> &info,QTreeWidgetIte
     item14->setText(0,"Field");
     if(info->field!=nullptr)
     {
-        std::cout<<"00000"<<std::endl;
-        std::cout<<info->field<<std::endl;
         std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> field =info->field;
         this->vistField(field,item14);
 
     }
-    std::cout<<"123"<<std::endl;
 
     //method
     QTreeWidgetItem *item15 = new QTreeWidgetItem(item);
@@ -780,15 +759,12 @@ void Show:: visitTree(std::shared_ptr<InterfaceInformation> &info,QTreeWidgetIte
         std::shared_ptr<std::vector<std::shared_ptr<MethodInfo>>> method =info->method;
         this->visitMethod(method,item15);
     }
-    std::cout<<"1234"<<std::endl;
-
 
     //visitRequired
     QTreeWidgetItem *item16 = new QTreeWidgetItem(item);
     item16->setText(0,"requiredServiceInstace");
     if(info->requiredServiceInstaceInfo!=nullptr)
     {
-        std::cout<<"11111"<<std::endl;
         std::shared_ptr<std::vector<std::shared_ptr<RequiredServiceInstaceInfo>>> requiredServiceInstace =info->requiredServiceInstaceInfo;
         this->visitRequired(requiredServiceInstace,item16);
     }
@@ -797,7 +773,6 @@ void Show:: visitTree(std::shared_ptr<InterfaceInformation> &info,QTreeWidgetIte
     item17->setText(0,"providedServiceInstace");
     if(info->providedServiceInstaceInfo!=nullptr)
     {
-        std::cout<<"11111"<<std::endl;
         std::shared_ptr<std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>>> providedServiceInstace =info->providedServiceInstaceInfo;
         this->visitProvided(providedServiceInstace,item17);
     }
@@ -851,7 +826,6 @@ void Show::parseFile( QTreeWidgetItem *item,ArxmlFile * ar)
      {
         // std::cout<<"n: "<<n<<std::endl;
          int res=ar->getServiceInterfaceInformation(n.c_str(),interfaceInfo);
-         std::cout<<"res: "<<res<<std::endl;
          if(res==0)
          {
             visitTree(interfaceInfo,item);

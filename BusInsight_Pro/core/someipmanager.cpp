@@ -7,6 +7,7 @@ QMutex SomeIpManager::mutex;
 SomeIpManager::SomeIpManager(QObject *parent)
     : QObject{parent}
 {
+    qRegisterMetaType<ElementValue*>("ElementValue*");
     auto set=SettingsManager::instance()->getSettings();
     libSomeIpInit(set->value("ClientId",10).toInt(),
                   set->value("InterfaceForSomeIp","192.168.99.100").toString().toLatin1().data(),
