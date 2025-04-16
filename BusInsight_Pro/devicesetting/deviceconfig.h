@@ -287,9 +287,13 @@ private:
     bool processMacAddress(QString &macStr);
     bool isIpv4AddressVaild(const QString &ipStr);
     void switchInterfaceSettingStateChange(int num);
+    void switchInterfaceSettingStateChangeIpv6(int num);
     void gateWaySettingPageStateChange(int num);
+    void gateWaySettingPageStateChangeIpv6(int num);
     int getInterfaceSettingValidNums();
+    int getInterfaceSettingValidNumsIpv6();
     int getGateWayPageValidNums();
+    int getGateWayPageValidNumsIpv6();
     bool swHasIpConflicts(int num, QString &warnInfo);
     bool gwHasipConflicts(int num, QString &warnInfo);
     void installLineEditFilter();

@@ -272,8 +272,8 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     // IPv4 或 IPv6 地址的正则表达式
     QRegExpValidator *ipValidator = new QRegExpValidator(ipRegex, ui->lineEdit_4);
     ui->lineEdit_4->setValidator(ipValidator);
-    ui->lineEdit_2->setValidator(ipValidator);
-    ui->lineEdit->setValidator(ipValidator);
+    ui->leDutIpv6_1->setValidator(ipValidator);
+    ui->leInterfaceIpv6_1->setValidator(ipValidator);
     ui->lineEdit_7->setValidator(ipValidator);
 
     QRegExpValidator *ipv4Validator = new QRegExpValidator(ipv4Regex,this);
@@ -3148,34 +3148,103 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         }
 
         //获取ECUIPV6地址
+        QStringList DutIpList;
         QList<wb_int8_t> v6MaskList;
-        ret = getTargetEcuIpv6(rChnName, ipList, v6MaskList);
+        QStringList specifyIpList;
+        QStringList lanIpv6List;
+        ret = getTargetEcuIpv6(rChnName, DutIpList, v6MaskList);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         };
-        if(ipList.size() != 2 || v6MaskList.size() != 2) return;
-        QString tmpStr = ipList[0];
-        ui->lineEdit_2->setText(tmpStr);
-        ui->spinBox_6->setValue(v6MaskList[0]);
-
-        tmpStr =ipList[1];
-        ui->lineEdit_5->setText(tmpStr);
-        ui->spinBox_10->setValue(v6MaskList[1]);
-
-        //获取SpecifyIp,IpV4
-        ret = getSpecifyIPv6Address(rChnName, ipList);
+        ret = getSpecifyIPv6Address(rChnName, specifyIpList);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
             return;
         };
-        if(ipList.size() != 2) return;
-        tmpStr = ipList[0];
-        ui->lineIpV6Specfy_1->setText(tmpStr);
-        tmpStr = ipList[1];
-        ui->lineIpV6Specfy_2->setText(tmpStr);
+        ret = getEthChnLanIpv6(rChnName, lanIpv6List);
+        if(ret != SUCCESS)
+        {
+            qDebug() << __LINE__ << ret;
+            return;
+        };
+        int tabIpv6Num = DutIpList.size();
+        if((tabIpv6Num != v6MaskList.size()) || (tabIpv6Num != specifyIpList.size()) || (tabIpv6Num != lanIpv6List.size()))
+            return;
+        if(tabIpv6Num > ui->tabWidget_3->count())
+        {
+            tabIpv6Num = ui->tabWidget_3->count();
+        }
+        gateWaySettingPageStateChangeIpv6(tabIpv6Num);
+        switch (tabIpv6Num)
+        {
+        case 8:
+        {
+            ui->leDutIpv6_8->setText(ipList[7]);
+            ui->spPrefix_8->setValue(v6MaskList[7]);
+            ui->lineIpV6Specfy_8->setText(specifyIpList[7]);
+            ui->leInterfaceIpv6_8->setText(lanIpv6List[7]);
+        }
+        case 7:
+        {
+            ui->leDutIpv6_7->setText(ipList[6]);
+            ui->spPrefix_7->setValue(v6MaskList[6]);
+            ui->lineIpV6Specfy_7->setText(specifyIpList[6]);
+            ui->leInterfaceIpv6_7->setText(lanIpv6List[6]);
+        }
+        case 6:
+        {
+            ui->leDutIpv6_6->setText(ipList[5]);
+            ui->spPrefix_6->setValue(v6MaskList[5]);
+            ui->lineIpV6Specfy_6->setText(specifyIpList[5]);
+            ui->leInterfaceIpv6_6->setText(lanIpv6List[5]);
+        }
+        case 5:
+        {
+            ui->leDutIpv6_5->setText(ipList[4]);
+            ui->spPrefix_5->setValue(v6MaskList[4]);
+            ui->lineIpV6Specfy_5->setText(specifyIpList[4]);
+            ui->leInterfaceIpv6_5->setText(lanIpv6List[4]);
+        }
+        case 4:
+        {
+            ui->leDutIpv6_4->setText(ipList[3]);
+            ui->spPrefix_4->setValue(v6MaskList[3]);
+            ui->lineIpV6Specfy_4->setText(specifyIpList[3]);
+            ui->leInterfaceIpv6_4->setText(lanIpv6List[3]);
+        }
+        case 3:
+        {
+            ui->leDutIpv6_3->setText(ipList[2]);
+            ui->spPrefix_3->setValue(v6MaskList[2]);
+            ui->lineIpV6Specfy_3->setText(specifyIpList[2]);
+            ui->leInterfaceIpv6_3->setText(lanIpv6List[2]);
+        }
+        case 2:
+        {
+            ui->leDutIpv6_2->setText(ipList[1]);
+            ui->spPrefix_2->setValue(v6MaskList[1]);
+            ui->lineIpV6Specfy_2->setText(specifyIpList[1]);
+            ui->leInterfaceIpv6_2->setText(lanIpv6List[1]);
+        }
+        case 1:
+        {
+            ui->leDutIpv6_1->setText(ipList[0]);
+            ui->spPrefix_1->setValue(v6MaskList[0]);
+            ui->lineIpV6Specfy_1->setText(specifyIpList[0]);
+            ui->leInterfaceIpv6_1->setText(lanIpv6List[0]);
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+        QString tmpStr;
+
+
         //获取接口的IP地址
         ret = getInterfaceIpv4(rChnName.toLatin1().constData(), ipList);
         if(ret != SUCCESS)
@@ -3274,18 +3343,6 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         default:
             break;
         }
-        ret = getEthChnLanIpv6(rChnName, ipList);
-        if(ret != SUCCESS)
-        {
-            qDebug() << __LINE__ << ret;
-            return;
-        };
-        if(ipList.size() != 2) return;
-        tmpStr = ipList[0];
-        ui->lineEdit->setText(tmpStr);
-
-        tmpStr = ipList[1];
-        ui->lineEdit_3->setText(tmpStr);
         //获取VLAN
         QList<unsigned short> vlanIdList;
         ret = getEcuVlanId(rChnName, vlanIdList);
@@ -3605,6 +3662,84 @@ void DeviceConfig::queryEthSettings(int chnIdx)
             break;
         }
         ui->stackedWidget_4->setCurrentIndex(2);
+        QStringList specifyIpv6List;
+        QStringList lanIpv6List;
+        QStringList dutIpv6List;
+        QList<wb_int8_t> v6MaskList;
+        ret = getSpecifyIPv6Address(rChnName, specifyIpv6List);
+        ret = getEthChnLanIpv6(rChnName, lanIpv6List);
+        ret = getTargetEcuIpv6(rChnName, dutIpv6List, v6MaskList);
+        int swIpv6Num = specifyIpv6List.size();
+        if(swIpv6Num > ui->tabWidget_4->count())
+        {
+            swIpv6Num = ui->tabWidget_4->count();
+        }
+        switchInterfaceSettingStateChangeIpv6(swIpv6Num);
+        switch (swIpv6Num)
+        {
+        case 8:
+        {
+            ui->leInterfaceIpv6_sw8->setText(lanIpv6List[7]);
+            ui->leDutIpv6_sw8->setText(dutIpv6List[7]);
+            ui->lineIpV6Specfy_sw8->setText(specifyIpv6List[7]);
+            ui->spPrefix_sw8->setValue(v6MaskList[7]);
+        }
+        case 7:
+        {
+            ui->leInterfaceIpv6_sw7->setText(lanIpv6List[6]);
+            ui->leDutIpv6_sw7->setText(dutIpv6List[6]);
+            ui->lineIpV6Specfy_sw7->setText(specifyIpv6List[6]);
+            ui->spPrefix_sw7->setValue(v6MaskList[6]);
+        }
+        case 6:
+        {
+            ui->leInterfaceIpv6_sw6->setText(lanIpv6List[5]);
+            ui->leDutIpv6_sw6->setText(dutIpv6List[5]);
+            ui->lineIpV6Specfy_sw6->setText(specifyIpv6List[5]);
+            ui->spPrefix_sw6->setValue(v6MaskList[5]);
+        }
+        case 5:
+        {
+            ui->leInterfaceIpv6_sw5->setText(lanIpv6List[4]);
+            ui->leDutIpv6_sw5->setText(dutIpv6List[4]);
+            ui->lineIpV6Specfy_sw5->setText(specifyIpv6List[4]);
+            ui->spPrefix_sw5->setValue(v6MaskList[4]);
+        }
+        case 4:
+        {
+            ui->leInterfaceIpv6_sw4->setText(lanIpv6List[3]);
+            ui->leDutIpv6_sw4->setText(dutIpv6List[3]);
+            ui->lineIpV6Specfy_sw4->setText(specifyIpv6List[3]);
+            ui->spPrefix_sw4->setValue(v6MaskList[3]);
+        }
+        case 3:
+        {
+            ui->leInterfaceIpv6_sw3->setText(lanIpv6List[2]);
+            ui->leDutIpv6_sw3->setText(dutIpv6List[2]);
+            ui->lineIpV6Specfy_sw3->setText(specifyIpv6List[2]);
+            ui->spPrefix_sw3->setValue(v6MaskList[2]);
+        }
+        case 2:
+        {
+            ui->leInterfaceIpv6_sw2->setText(lanIpv6List[1]);
+            ui->leDutIpv6_sw2->setText(dutIpv6List[1]);
+            ui->lineIpV6Specfy_sw2->setText(specifyIpv6List[1]);
+            ui->spPrefix_sw2->setValue(v6MaskList[1]);
+        }
+        case 1:
+        {
+            ui->leInterfaceIpv6_sw1->setText(lanIpv6List[0]);
+            ui->leDutIpv6_sw1->setText(dutIpv6List[0]);
+            ui->lineIpV6Specfy_sw1->setText(specifyIpv6List[0]);
+            ui->spPrefix_sw1->setValue(v6MaskList[0]);
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+
         break;
     }
     case 2:
@@ -3876,22 +4011,64 @@ void DeviceConfig::configureEthSettings()
         default:
             break;
         }
-
-        switch (num)
+        int ipv6Num = getGateWayPageValidNumsIpv6();
+        switch (ipv6Num)
         {
-
+        case 8:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_8->text().toLatin1().data(), ui->spPrefix_8->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_8->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_8->text().toLatin1().data());
         }
-        //设置IPv6地址
-        ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->lineEdit_2->text().toLatin1().data(), ui->spinBox_6->value());
-        ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->lineEdit_5->text().toLatin1().data(), ui->spinBox_10->value());
+        case 7:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_7->text().toLatin1().data(), ui->spPrefix_7->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_7->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_7->text().toLatin1().data());
+        }
+        case 6:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_6->text().toLatin1().data(), ui->spPrefix_6->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_6->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_6->text().toLatin1().data());
+        }
+        case 5:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_5->text().toLatin1().data(), ui->spPrefix_5->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_5->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_5->text().toLatin1().data());
+        }
+        case 4:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_4->text().toLatin1().data(), ui->spPrefix_4->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_4->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_4->text().toLatin1().data());
+        }
+        case 3:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_3->text().toLatin1().data(), ui->spPrefix_3->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_3->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_3->text().toLatin1().data());
+        }
+        case 2:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_2->text().toLatin1().data(), ui->spPrefix_2->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_2->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_2->text().toLatin1().data());
+        }
+        case 1:
+        {
+            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_1->text().toLatin1().data(), ui->spPrefix_1->value());
+            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_1->text().toLatin1().data());
+            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_1->text().toLatin1().data());
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
 
-        //设置IPv6SpecifyIp
-        ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_1->text().toLatin1().data());
-        ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 1, ui->lineIpV6Specfy_2->text().toLatin1().data());
-
-        //设置InterfanceIPv6
-        ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->lineEdit->text().toLatin1().data());
-        ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 1, ui->lineEdit_3->text().toLatin1().data());
         //设置PHY
         /// @date: 2024.08.07 change by mahg
         /// @brief:新版下位机为自动，不需要设定
@@ -3982,6 +4159,63 @@ void DeviceConfig::configureEthSettings()
             QString swMask = fixedAddressString(ui->lineswMask_1, ui->lineswMask_2, ui->lineswMask_3, ui->lineswMask_4);
             wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 0, swIp.toLatin1().data(), swMask.toLatin1().data());
             wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBoxsw_1->value());
+            break;
+        }
+        }
+        int tabNumSwIpv6 = getInterfaceSettingValidNumsIpv6();
+        switch (tabNumSwIpv6)
+        {
+        case 8:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 7, ui->leInterfaceIpv6_sw8->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 7, ui->leDutIpv6_sw8->text().toLatin1().data(), ui->spPrefix_sw8->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 7, ui->lineIpV6Specfy_sw8->text().toLatin1().data());
+        }
+        case 7:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 6, ui->leInterfaceIpv6_sw7->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 6, ui->leDutIpv6_sw7->text().toLatin1().data(), ui->spPrefix_sw7->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 6, ui->lineIpV6Specfy_sw7->text().toLatin1().data());
+        }
+        case 6:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 5, ui->leInterfaceIpv6_sw6->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 5, ui->leDutIpv6_sw6->text().toLatin1().data(), ui->spPrefix_sw6->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 5, ui->lineIpV6Specfy_sw6->text().toLatin1().data());
+        }
+        case 5:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 4, ui->leInterfaceIpv6_sw5->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 4, ui->leDutIpv6_sw5->text().toLatin1().data(), ui->spPrefix_sw5->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 4, ui->lineIpV6Specfy_sw5->text().toLatin1().data());
+        }
+        case 4:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 3, ui->leInterfaceIpv6_sw4->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 3, ui->leDutIpv6_sw4->text().toLatin1().data(), ui->spPrefix_sw4->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 3, ui->lineIpV6Specfy_sw4->text().toLatin1().data());
+        }
+        case 3:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 2, ui->leInterfaceIpv6_sw3->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 2, ui->leDutIpv6_sw3->text().toLatin1().data(), ui->spPrefix_sw3->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 2, ui->lineIpV6Specfy_sw3->text().toLatin1().data());
+        }
+        case 2:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 1, ui->leInterfaceIpv6_sw2->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->leDutIpv6_sw2->text().toLatin1().data(), ui->spPrefix_sw2->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 1, ui->lineIpV6Specfy_sw2->text().toLatin1().data());
+        }
+        case 1:
+        {
+            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_sw1->text().toLatin1().data());
+            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_sw1->text().toLatin1().data(), ui->spPrefix_sw1->value());
+            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_sw1->text().toLatin1().data());
+            break;
+        }
+        default:
+        {
             break;
         }
         }
@@ -4089,7 +4323,7 @@ bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
         }
         interfaceConflictSet.insert(interface3);
     }
-    QString interface1_Ipv6=ui->lineEdit->text()==""?"0":ui->lineEdit->text();
+    QString interface1_Ipv6=ui->leInterfaceIpv6_1->text()==""?"0":ui->leInterfaceIpv6_1->text();
     if((interface1_Ipv6!="0") && (compressIpv6(interface1_Ipv6) != "0"))
     {
         if(interfaceConflictSetIpv6.contains(interface1_Ipv6))
@@ -4100,7 +4334,7 @@ bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
         interfaceConflictSetIpv6.insert(interface1_Ipv6);
     }
 
-    QString interface2_Ipv6=ui->lineEdit_3->text()==""?"0":ui->lineEdit_3->text();
+    QString interface2_Ipv6=ui->leInterfaceIpv6_2->text()==""?"0":ui->leInterfaceIpv6_2->text();
     if((interface2_Ipv6!="0") && (compressIpv6(interface2_Ipv6) != "0"))
     {
         if(interfaceConflictSetIpv6.contains(interface2_Ipv6))
@@ -4478,6 +4712,25 @@ void DeviceConfig::switchInterfaceSettingStateChange(int num)
 
 }
 
+void DeviceConfig::switchInterfaceSettingStateChangeIpv6(int num)
+{
+    int count = ui->tabWidget_4->count();
+    if(num > count)
+    {
+        num = count;
+    }
+    for(int i = 0; i < count ; i++)
+    {
+        QWidget *tab = ui->tabWidget_4->widget(i);
+        tab->setEnabled(false);
+    }
+    for(int i = 0; i < num; i++)
+    {
+        QWidget *tab = ui->tabWidget_4->widget(i);
+        tab->setEnabled(true);
+    }
+}
+
 void DeviceConfig::gateWaySettingPageStateChange(int num)
 {
     int count = ui->tabWidget->count();
@@ -4497,6 +4750,25 @@ void DeviceConfig::gateWaySettingPageStateChange(int num)
     }
 }
 
+void DeviceConfig::gateWaySettingPageStateChangeIpv6(int num)
+{
+    int count = ui->tabWidget_3->count();
+    if(num > count)
+    {
+        num = count;
+    }
+    for(int i = 0; i < count ; i++)
+    {
+        QWidget *tab = ui->tabWidget_3->widget(i);
+        tab->setEnabled(false);
+    }
+    for(int i = 0; i < num; i++)
+    {
+        QWidget *tab = ui->tabWidget_3->widget(i);
+        tab->setEnabled(true);
+    }
+}
+
 int DeviceConfig::getInterfaceSettingValidNums()
 {
     int num = 0;
@@ -4512,6 +4784,21 @@ int DeviceConfig::getInterfaceSettingValidNums()
     return num;
 }
 
+int DeviceConfig::getInterfaceSettingValidNumsIpv6()
+{
+    int num = 0;
+    int count = ui->tabWidget_4->count();
+    for(int i = 0; i < count ; i++)
+    {
+        QWidget *tab = ui->tabWidget_4->widget(i);
+        if(tab->isEnabled())
+        {
+            num++;
+        }
+    }
+    return num;
+}
+
 int DeviceConfig::getGateWayPageValidNums()
 {
     int num = 0;
@@ -4519,6 +4806,21 @@ int DeviceConfig::getGateWayPageValidNums()
     for(int i = 0; i < count ; i++)
     {
         QWidget *tab = ui->tabWidget->widget(i);
+        if(tab->isEnabled())
+        {
+            num++;
+        }
+    }
+    return num;
+}
+
+int DeviceConfig::getGateWayPageValidNumsIpv6()
+{
+    int num = 0;
+    int count = ui->tabWidget_2->count();
+    for(int i = 0; i < count ; i++)
+    {
+        QWidget *tab = ui->tabWidget_2->widget(i);
         if(tab->isEnabled())
         {
             num++;
