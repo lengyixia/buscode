@@ -1032,6 +1032,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmRequiredService(winId(), offer.serviceId);
             someIpManger->addOfferService(winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
         }
         else
@@ -1053,6 +1054,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmOfferService(winId(), rqsInfo.serviceId);
             someIpManger->addRequiredService(winId(),&rqsInfo, providedInstance->sd->endpoint->address.data(), &first);
         }
     }
@@ -1097,6 +1099,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmRequiredService(winId(), offer.serviceId);
             someIpManger->addOfferService(winId(),&offer, UseUdpOnly, requiredInstance->sd->endpoint->address.data(), &first);
         }
         else
@@ -1118,6 +1121,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
+            someIpManger->rmOfferService(winId(), rqsInfo.serviceId);
             someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
         }
