@@ -128,6 +128,7 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     FieldRawDataType tmpData;
     tmpData.resize(4);
     memcpy(tmpData.data(), &rawLen, sizeof(int));
+    tmpData = convertToBigEndian(tmpData);
     rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     p_FieldModel->removeAllData();
     bool flag;

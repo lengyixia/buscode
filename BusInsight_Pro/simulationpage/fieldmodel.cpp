@@ -430,6 +430,12 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
     int realVecSize = 0;
     for(int i = 0; i < vectorSize; i++)
     {
+        if(itemSize == vectorSize) break;
+        if(itemSize > vectorSize)
+        {
+            errorFlag = true;
+            return 0;
+        }
         if(rawData.size() == 0) break;
         realVecSize++;
         auto vecItem = vectorItems->at(0);
@@ -440,7 +446,7 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         {
             FieldRawDataType retData;
             bool flag = setTypeReferenceData(vecItem, rawData, retData);
-            if(flag)
+            if(!flag)
             {
                 errorFlag = true;
                 return 0;
@@ -455,6 +461,7 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
             FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, vecItem, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandVectorExt(itemVec, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         case STRUCTURE:
@@ -462,6 +469,7 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
             FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, vecItem, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandStructureExt(itemVec,rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         case ARRAY:
@@ -469,6 +477,7 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
             FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, vecItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandArrayExt(itemArray, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         default:
@@ -572,7 +581,7 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
         {
             FieldRawDataType retData;
             bool flag = setTypeReferenceData(cppSt, rawData, retData);
-            if(flag)
+            if(!flag)
             {
                 errorFlag = true;
                 return 0;
@@ -587,6 +596,7 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
             FieldItem *item = new FieldItem(SomeipItemType::VECTOR_IN_STRUCTURE, ele, VECTOR, structItem);
             structItem->appendChild(item);
             itemSize += expandVectorExt(item, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         case ARRAY:
@@ -594,6 +604,7 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
             FieldItem *item = new FieldItem(SomeipItemType::ARRAY_IN_STRUCTURE, ele, ARRAY, structItem);
             structItem->appendChild(item);
             itemSize += expandArrayExt(item, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         case STRUCTURE:
@@ -601,6 +612,7 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
             FieldItem *item = new FieldItem(SomeipItemType::STRUCTURE_IN_STRUCTURE, ele, STRUCTURE, structItem);
             structItem->appendChild(item);
             itemSize += expandStructureExt(item, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         default:
@@ -709,7 +721,7 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
         {
             FieldRawDataType retData;
             bool flag = setTypeReferenceData(vecItem, rawData, retData);
-            if(flag)
+            if(!flag)
             {
                 errorFlag = true;
                 return 0;
@@ -724,6 +736,7 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
             FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_ARRAY, vecItem, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandVectorExt(itemVec, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         case STRUCTURE:
@@ -731,6 +744,7 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
             FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_ARRAY, vecItem, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandStructureExt(itemVec, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         case ARRAY:
@@ -738,6 +752,7 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
             FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_ARRAY, vecItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandArrayExt(itemArray, rawData, errorFlag);
+            itemSize += 4;
             break;
         }
         default:
