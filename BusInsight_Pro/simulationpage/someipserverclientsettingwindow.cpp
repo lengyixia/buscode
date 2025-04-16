@@ -488,11 +488,11 @@ void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, cons
     auto index = ui->cb_CounterPart->currentIndex();
     if(index == 0)
     {
-        stopOfferService(serviceId);
+        someIpManger->rmOfferService(winId(), serviceId);
     }
     else
     {
-        removeRequiredService(serviceId);
+        someIpManger->rmRequiredService(winId(), serviceId);
     }
 }
 
