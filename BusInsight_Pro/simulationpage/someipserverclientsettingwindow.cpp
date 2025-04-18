@@ -66,7 +66,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_instanceMenu = new QMenu(this);
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
     someIpManger=SomeIpManager::Instance();
-    connect(someIpManger, SIGNAL(sigRecvFieldValue), this, SLOT(onSigRecvFieldValue));
+    connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
 }
 
 SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
@@ -180,10 +180,8 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
 
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
 {
-    qDebug() << "on_serviceView_clicked";
     int nIndex = getNodeLevel(index);
     QStandardItem *item = p_ServiceModel->itemFromIndex(index);
-    ui->pb_Apply->setEnabled(false);
     ui->lb_Vlan->clear();
     clearModelData(p_PropertiesModel);
     if(nIndex == 0) return;
@@ -199,7 +197,6 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
     case 2:
     {
         p_CurrentClickItem = item;
-        QString pmName = item->text();
         QStandardItem *itemParent = item->parent();
         QString fileNm = itemParent->data(Qt::UserRole + 3).toString();
         if(item->data(Qt::UserRole + 2) == "field")
@@ -238,10 +235,10 @@ int SomeipServerClientSettingWindow::getNodeLevel(const QModelIndex &index)
 
 void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
 {
+    if(p_CurrentClickItem == nullptr) return;
     ui->propertiesView->setModel(p_FieldModel);
     FieldRawDataType rawData;
     FieldDelegate *delegate = new FieldDelegate(this);
-    if(p_CurrentClickItem == nullptr) return;
     auto instanceItem = p_CurrentClickItem->parent();
     QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
     ui->propertiesView->setItemDelegate(delegate);
@@ -254,7 +251,6 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     ElementValue value;
     int ret = someIpManger->readFieldValue(serviceId, fieldName.toLatin1().data(), &value);
     p_FieldModel->removeAllData();
-    qDebug() << "ret" << ret;
     if(ret != 0)
     {
         p_FieldModel->appendData(filedInfo);
@@ -296,9 +292,9 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
 
 void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
 {
+    if(p_CurrentClickItem == nullptr) return;
     ui->propertiesView->setModel(p_MethodModel);
     MethodDelegate *delegate = new MethodDelegate(this);
-    if(p_CurrentClickItem == nullptr) return;
     auto instanceItem = p_CurrentClickItem->parent();
     QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
     ui->propertiesView->setItemDelegate(delegate);
@@ -447,7 +443,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         first.IpString=arr.data();
         first.family=IpV4;
 
-        someIpManger->addOfferService(this->winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
+        someIpManger->addOfferService(this->winId(),&offer, UseUdpOrTcp, providedInstance->sd->endpoint->address.data(), &first);
         ui->stackedWidget->setCurrentIndex(0);
         ui->cb_CounterPart->blockSignals(true);
         ui->cb_CounterPart->setCurrentIndex(0);
@@ -1055,8 +1051,7 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
 void SomeipServerClientSettingWindow::on_pushButton_clicked()
 {
     auto selResults = AppSingleton<EthernetMsgDisplayDialog>::instance().getSelectResult();
-    qDebug() << "on_pushButton_clicked";
-    for(auto result : selResults)
+    for(auto& result : selResults)
     {
         if(m_InstanceList.contains(result))
         {
@@ -1232,13 +1227,12 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
             someIpManger->rmOfferService(winId(), rqsInfo.serviceId);
             someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
         }
-        }
+    }
     ui->stackedWidget->setCurrentIndex(index);
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(const QPoint &pos)
 {
-    qDebug() << "on_serviceView_customContextMenuRequested";
     auto index = ui->serviceView->indexAt(pos);
     if(!index.isValid()) return;
     auto item = p_ServiceModel->itemFromIndex(index);
