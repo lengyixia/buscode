@@ -1,0 +1,349 @@
+#ifndef SOMEIPDEFINE_H
+#define SOMEIPDEFINE_H
+
+#include <stdint.h>
+#include <vector>
+#include <algorithm>
+#include <functional>
+
+enum ServiceEntryType:uint8_t{
+    FINDSERVICE=0,
+    OFFERSERVICE=1,            //当ttl=0时为停止服务
+    SUBSCRIBE_EVENTGROUP=0x6,  //当ttl为0时是停止订阅
+    SUBSCRIBE_ACK=0x7, //订阅结果回复,ttl=0为否定应答
+};
+
+enum SomeIpMsgType:uint8_t{
+    REQUEST =0x0,
+    REQUEST_NO_RETURN =0x1,
+    NOTIFYCATION =0x2,
+    REUQEST_ACK =0X40,
+    REQUEST_NO_RETURN_ACK =0x41,
+    NOTIFYCATION_ACK = 0x42,
+    RESPONSE =0x80,
+    ERROR_SM= 0x81,
+    RESPONSE_ACK =0xc0,
+    ERROR_ACK =0xc1
+};
+
+enum SomeIpReturnCode{
+E_OK	= 0x00,	//操作成功。
+E_NOT_OK =	0x01,	//一般错误。
+E_UNKNOWN_SERVICE =	0x02,//	请求的服务未知。
+E_UNKNOWN_METHOD =	0x03,//	请求的方法未知。
+E_NOT_READY =	0x04,//	服务未准备好。
+E_NOT_REACHABLE =	0x05,//	服务不可达。
+E_TIMEOUT =	0x06,//	操作超时。
+E_WRONG_PROTOCOL_VERSION =	0x07,//	协议版本不匹配。
+E_WRONG_INTERFACE_VERSION =	0x08,//	接口版本不匹配。
+E_MALFORMED_MESSAGE =	0x09,//	消息格式错误。
+E_WRONG_MESSAGE_TYPE =	0x0A //	消息类型错误。
+
+};
+
+enum RequiredServiceFindState{
+    INIT = 0,
+    SERVICE_SERVER_STOP=0,
+    SERVICE_FOUND=1,//服务已经发现
+};
+enum EventGroupSubsriptState{
+    SUBSCRIPT_REQUEST_SEND=0,//订阅请求已发送
+    SUBSCRIPT_FAIL=1,//订阅失败
+    SUBSCRIPT_SUCCESS=2, //订阅成功
+    SUBSCRIPT_REPEAT   //订阅成功后再发送订阅，进入此状态
+};
+
+enum DataTransmitProtocol{
+    UseUdpOrTcp = 0,
+    UseUdpOnly = 1,
+    UseTcpOnly = 2
+};
+
+enum IpFamily{
+    IpV4=0,
+    IpV6=1
+};
+
+enum OptionType:char{
+    ConfigOption_Tp = 0x1,
+    LoadBalenceOption_Tp = 0x2,
+    Ipv4EndPointOption_Tp = 0x4,
+    Ipv6EndPointOption_Tp = 0x6,
+    Ipv4MultiEndPointOption_Tp = 0x14,
+    Ipv6MultiEndPointOption_Tp = 0x16,
+    Ipv4SdEndPointOption_Tp = 0x24,
+    Ipv6SdEndPointOption_Tp = 0x26,
+};
+
+struct EndPoint{
+    IpFamily family;
+    char* IpString;
+};
+
+enum ElementValueType:char{
+    E_UNKOWN_TYPE=0,
+    E_BOOL=1,
+    E_UCHAR=2,
+    E_CHAR=3,
+    E_UWORD=4,
+    E_USHORT=E_UWORD,
+    E_WORD=5,
+    E_SHORT=E_WORD,
+    E_UDWORD=6,
+    E_UINT=E_UDWORD,
+    E_DWORD=7,
+    E_INT=E_DWORD,
+    E_ULONGLONG = 8,
+    E_LONGLONG=9,
+    E_FLOAT=10,
+    E_DOUBLE=11,
+
+    //以下为复杂类型，采用指针+长度存储
+    E_ARRAY=12,
+    E_VECTOR=13,
+    E_STRING=14, //string类型
+    E_STRUCTURE //结构体类型
+};
+
+struct ElementValue{
+    ElementValueType elementType=E_UNKOWN_TYPE;
+    union{
+        int8_t chData;
+        uint8_t uchData;
+        int16_t shData;
+        uint16_t ushData;
+        int32_t  inData;
+        uint32_t uinData;
+        float    flData;
+        int64_t  llData;
+        uint64_t ullData=0;
+        double   dbData;
+        uint8_t  rawData[8];
+        int8_t*  stringData;
+        int8_t*  structureData;
+    } Data;
+    uint32_t structureDataLen=0;
+    int getTypeLen()const{
+        if(elementType==E_STRUCTURE)
+            return structureDataLen;
+        return getTypeLen(elementType);
+    }
+    static int getTypeLen(ElementValueType type){
+        switch (type) {
+        case E_BOOL:
+        case E_CHAR:
+        case E_UCHAR:
+            return 1;
+        case E_WORD:
+        case E_USHORT:
+            return 2;
+        case E_DWORD:
+        case E_UDWORD:
+        case E_FLOAT:
+            return 4;
+        case E_LONGLONG:
+        case E_ULONGLONG:
+        case E_DOUBLE:
+            return 8;
+        case E_STRUCTURE:
+        case E_STRING:
+        case E_UNKOWN_TYPE:
+        case E_ARRAY:
+        case E_VECTOR:
+            return -1;
+
+            break;
+        default:
+            return 0;
+            break;
+        }
+    }
+    void fillTypeByLen(int len){
+        switch (len) {
+        case 1:
+            elementType=E_UCHAR;
+            break;
+        case 2:
+            elementType=E_UWORD;
+            break;
+        case 4:
+            elementType=E_UDWORD;
+            break;
+        case 8:
+            elementType=E_LONGLONG;
+            break;
+        default:
+            elementType=E_UNKOWN_TYPE;
+            break;
+        }
+    }
+
+    double value()const{
+        switch (elementType) {
+        case E_CHAR:
+        case E_BOOL:
+            return Data.chData;
+        case E_UCHAR:
+            return Data.uchData;
+        case E_WORD:
+            return Data.shData;
+        case E_USHORT:
+            return Data.ushData;
+        case E_DWORD:
+            return Data.inData;
+        case E_UDWORD:
+            return Data.uinData;
+        case E_FLOAT:
+            return Data.flData;
+        case E_LONGLONG:
+            return Data.llData;
+        case E_ULONGLONG:
+            return Data.ullData;
+        case E_DOUBLE:
+            return Data.dbData;
+            break;
+        default:
+            return 0;
+            break;
+        }
+    }
+    bool setValue(ElementValueType type,double value){
+        elementType=type;
+        switch (type) {
+        case E_CHAR:
+        case E_BOOL:
+            Data.chData=value;
+            break;
+        case E_UCHAR:
+            Data.uchData=value;
+            break;
+        case E_WORD:
+            Data.shData=value;
+            break;
+        case E_USHORT:
+            Data.ushData=value;
+            break;
+        case E_DWORD:
+            Data.inData=value;
+            break;
+        case E_UDWORD:
+            Data.uinData=value;
+            break;
+        case E_FLOAT:
+            Data.flData=value;
+            break;
+        case E_LONGLONG:
+            Data.llData=value;
+            break;
+        case E_ULONGLONG:
+            Data.ullData=value;
+            break;
+        case E_DOUBLE:
+            Data.dbData=value;
+            break;
+        default:
+            return false;
+            break;
+        }
+        return true;
+    }
+    bool setValue(double value){
+        return setValue(elementType,value);
+    }
+
+    void setStructureValue(void* p,int len){
+        elementType=E_STRUCTURE;
+        Data.structureData=(int8_t*)p;
+        structureDataLen=len;
+    }
+    void clear(){
+        Data.ullData=0;
+        structureDataLen=0;
+    }
+};
+typedef uint16_t ServiceId;
+typedef uint16_t ServiceInsId;
+typedef uint16_t EventGroupId;
+typedef uint16_t MethodId;
+typedef uint16_t NotifierId;
+typedef MethodId EventId;
+
+typedef std::vector<char> ByteArray;
+
+struct FieldFunction{
+    MethodId getter = 65535;
+    MethodId setter = 65535;
+    NotifierId notify = 65535;
+};
+
+struct ServiceField{
+    const char* fieldName;
+    ElementValue fieldValue;
+    FieldFunction fieldFunction;
+};
+struct EventGroupInfo
+{
+    EventGroupId eventGroupId;
+    NotifierId *notifierId;
+    uint16_t idNumber;
+};
+
+
+//用于提供服务
+struct OfferServiceInfo{
+    ServiceId serviceId;
+    ServiceInsId instanceId;
+    uint16_t majorVersion;
+    uint32_t ttl;
+    uint32_t minorVersion;
+
+    ServiceField* field;
+    uint16_t fieldNumber;
+    EventGroupInfo* eventGroup;
+    uint16_t eventGroupNumber;
+};
+
+//用于订阅服务
+struct EventGroupInfoForSuscript{
+    uint32_t ttl;
+    bool initialData;
+    bool subscritptWhenFound=true; //当发现服务时是否需要订阅
+    bool isReliable=false; //是否必须可信;如果为真，当远端提供TCP选项时，使用TCP连接
+
+    uint16_t* eventGroupId;
+    uint16_t eventGroupNum;
+};
+struct RequiredServiceInfo{
+    ServiceId serviceId;
+    ServiceInsId instanceId;
+    uint16_t majorVersion;
+    uint32_t ttl;
+    uint32_t minorVersion;
+
+    ServiceField* field;
+    uint16_t fieldNumber;
+    EventGroupInfoForSuscript groupToSubscript;
+
+};
+
+
+template<typename T>
+ByteArray changeEndian(T& t){
+    ByteArray arr=ByteArray((char*)&t,(char*)&t+sizeof(t));
+    reverse(arr.begin(),arr.end());
+    return arr;
+}
+
+template<typename T>
+void changeEndianSelf(T& t){
+    std::reverse((char*)&t,(char*)&t+sizeof(t));
+}
+constexpr uint32_t someIpMsgLen=sizeof(uint16_t) //clinetId
+                                  +sizeof(uint16_t)//sessionId
+                                  +1/*SomeIp Version byte*/
+                                  +1/*interface version byte*/
+                                  +1/*message type*/
+                                  +1/*return code*/;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const char* fieldName,const ElementValue* value)> ValueCallBackObj;
+
+#endif // SOMEIPDEFINE_H

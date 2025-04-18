@@ -2,12 +2,12 @@
 *.slo
 *.lo
 *.o
-*.a
+#*.a
 *.la
 *.lai
 *.so
 *.so.*
-*.dll
+#*.dll
 *.dylib
 
 # Qt-es
@@ -22,6 +22,8 @@ ui_*.h
 Makefile*
 *-build-*
 build-*
+make-out/
+build*
 
 # QtCreator
 *.autosave
