@@ -440,7 +440,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         first.IpString=arr.data();
         first.family=IpV4;
 
-        someIpManger->addOfferService(this->winId(),&offer, UseUdpOrTcp, providedInstance->sd->endpoint->address.data(), &first);
+        someIpManger->addOfferService(this->winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
         ui->stackedWidget->setCurrentIndex(0);
         ui->cb_CounterPart->blockSignals(true);
         ui->cb_CounterPart->setCurrentIndex(0);
