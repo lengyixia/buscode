@@ -290,6 +290,7 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
             }
         }
     }
+    auto instanceType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileNm, instanceNm);
     ui->propertiesView->expandAll();
 }
 
@@ -375,6 +376,7 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
 
 void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
 {
+    ui->cb_EventGroup->hide();
     QString insName = item->text();
     QString fileName = item->data(Qt::UserRole + 3).toString();
     auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, insName);
@@ -400,6 +402,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
             fields[index].fieldFunction.notify=fd->notifier->eventId;
         }
         fields[index].fieldName=fd->shortName.c_str();
+        setFileInfoValue(fields[index], fd->Cpp);
         index++;
     }
     if(type == REQUIRED_INSTANCE)
@@ -449,6 +452,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         ui->cb_CounterPart->blockSignals(true);
         ui->cb_CounterPart->setCurrentIndex(0);
         ui->cb_CounterPart->blockSignals(false);
+        ui->cb_EventGroup->show();
     }
     else if(type == PROVIDED_INSTANCE)
     {
@@ -604,6 +608,110 @@ void SomeipServerClientSettingWindow::makeRawDataByElementValue(RawByteArray &ra
     {
         rawData.resize(value.getTypeLen());
         memcpy(rawData.data(), value.Data.structureData, value.getTypeLen());
+    }
+}
+
+void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp)
+{
+    if(cpp == nullptr) return;
+    auto category = cpp->categry;
+    ElementValue value;
+    if(category == TYPE_REFERENCE)
+    {
+        auto type = cpp->type;
+        switch (type)
+        {
+        case bool_type:
+        {
+            bool tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_CHAR, tmpVal);
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_UCHAR, tmpVal);
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_CHAR, tmpVal);
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_USHORT, tmpVal);
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_SHORT, tmpVal);
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_UINT, tmpVal);
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_INT, tmpVal);
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_LONGLONG, tmpVal);
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_LONGLONG, tmpVal);
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_FLOAT, tmpVal);
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = cpp->currntValue;
+            serviceField.fieldValue.setValue(ElementValueType::E_DOUBLE, tmpVal);
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+    else
+    {
+        RawDataType rawData;
+        int ret = someIpManger->makeRawData(rawData, cpp);
+        if(ret == -1)
+        {
+            qDebug() << __LINE__;
+            return;
+        }
+        serviceField.fieldValue.setStructureValue(rawData.data(), rawData.size());
+    }
+}
+
+void SomeipServerClientSettingWindow::fillCbEventGroupInfo(std::shared_ptr<std::vector< std::shared_ptr<EventGroup>>> pEventGroup)
+{
+    for(auto &event : *pEventGroup)
+    {
+        QString cbItemInfo = QString::fromStdString(event->shortName.data()) + "(0x" + QString::number(event->eventGroupId, 16) + ")";
+        ui->cb_EventGroup->addItem(cbItemInfo, event->eventGroupId);
     }
 }
 
@@ -1165,5 +1273,24 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
     auto globalPoint = ui->serviceView->viewport()->mapToGlobal(pos);
     p_instanceMenu->move(globalPoint);
     p_instanceMenu->exec();
+
+}
+
+void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
+{
+    if(p_CurrentClickItem == nullptr) return;
+    auto fieldName = p_CurrentClickItem->text();
+    auto parentItem = p_CurrentClickItem->parent();
+    auto fileName = parentItem->data(Qt::UserRole + 3).toString();
+    auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
+    RawDataType rawData;
+    someIpManger->makeRawData(rawData, fieldInfo->Cpp);
+    QString showInfo;
+    getTraceData(rawData, showInfo);
+    qDebug() << showInfo;
+}
+
+void SomeipServerClientSettingWindow::on_cb_EventGroup_currentIndexChanged(const QString &arg1)
+{
 
 }

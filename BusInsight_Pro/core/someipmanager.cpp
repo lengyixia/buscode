@@ -1,9 +1,17 @@
 #include "someipmanager.h"
 #include "SettingsManager.h"
 #include "dysomeip.h"
+#include "appsingleton.h"
+#include "arxmlserviceinfo.h"
 
 SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
+
+void swapEndian(std::vector<unsigned char>& data)
+{
+    std::reverse(data.begin(), data.end());
+}
+
 SomeIpManager::SomeIpManager(QObject *parent)
     : QObject{parent}
 {
@@ -64,6 +72,226 @@ int SomeIpManager::setFielValue(ServiceId serviceId, const char *fieldName, cons
     return setServiceFieldValue(serviceId,fieldName,value);
 }
 
+int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
+{
+    if(cpp == nullptr) return -1;
+    auto category = cpp->categry;
+    int ret = -1;
+    switch (category)
+    {
+    case VECTOR:
+    {
+        ret = makeRawDataInVector(rawData, cpp);
+        break;
+    }
+    case STRUCTURE:
+    {
+        ret = makeRawDataInStructure(rawData, cpp);
+        break;
+    }
+    case ARRAY:
+    {
+        ret = makeRawDataInArray(rawData, cpp);
+        break;
+    }
+    default:
+        ret = -1;
+        break;
+    }
+    return ret == -1 ? -1 : 0;
+}
+
+void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
+{
+    auto instanceName = requiredInfo->shortName.data();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    if(interface == nullptr) return;
+    auto fields = interface->field;
+    int fieldSize = fields->size();
+    vector<ServiceField> serviceFields;
+    serviceFields.resize(fieldSize);
+    int inx = 0;
+    for(auto& fd : *fields)
+    {
+        auto status = fd->hasGetSetNotifier;
+        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasGetting(status))
+        {
+            serviceFields[inx].fieldFunction.getter=fd->getting->methodId;
+        }
+        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasSetting(status))
+        {
+            serviceFields[inx].fieldFunction.setter=fd->setting->methodId;
+        }
+        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(status))
+        {
+            serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
+        }
+        serviceFields[inx].fieldName=fd->shortName.c_str();
+        inx++;
+    }
+    if(role == Server)
+    {
+        OfferServiceInfo offer;
+        offer.serviceId=interface->serviceInterfaceId;
+        offer.instanceId=requiredInfo->requiredServiceInstanceId;
+        offer.majorVersion=interface->interfaceMajorversion;
+        offer.minorVersion=interface->interfaceMinorVersion;
+        offer.ttl=requiredInfo->sd->endpoint->ttl;
+        offer.field=serviceFields.data();
+        offer.fieldNumber=serviceFields.size();
+        auto eventGrp = interface->eventGroup;
+        vector<EventGroupInfo> eventGroups;
+        if(mode == AllGroup)
+        {
+            eventGroups.resize(eventGrp->size());
+            int index=0;
+            for(auto& egrp : *eventGrp)
+            {
+                eventGroups[index].eventGroupId=egrp->eventGroupId;
+                vector<uint16_t> events;
+                auto notifiers=egrp->notifier;
+                for(auto& event : *notifiers)
+                {
+                    events.push_back(event->eventId);
+                }
+                eventGroups[index].notifierId=events.data();
+                eventGroups[index].idNumber=events.size();
+                index++;
+            }
+        }
+        else
+        {
+            eventGroups.resize(1);
+            int index=0;
+            for(auto& egrp : *eventGrp)
+            {
+                if(egrp->eventGroupId != id) continue;
+                eventGroups[index].eventGroupId=egrp->eventGroupId;
+                vector<uint16_t> events;
+                auto notifiers=egrp->notifier;
+                for(auto& event : *notifiers)
+                {
+                    events.push_back(event->eventId);
+                }
+                eventGroups[0].notifierId=events.data();
+                eventGroups[0].idNumber=events.size();
+            }
+        }
+        offer.eventGroup=eventGroups.data();
+        offer.eventGroupNumber=eventGroups.size();
+        std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        auto lastp=string.lastIndexOf(".");
+        string.remove(lastp+1,string.size());
+        string.append("1");
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        rmRequiredService(Winid, offer.serviceId);
+        addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+    }
+}
+
+void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode = AllGroup, EventGroupId id = 0)
+{
+    auto instanceName = provideInfo->shortName.data();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    if(interface == nullptr) return;
+    auto fields = interface->field;
+    int fieldSize = fields->size();
+    vector<ServiceField> serviceFields;
+    serviceFields.resize(fieldSize);
+    int inx = 0;
+    for(auto& fd : *fields)
+    {
+        auto status = fd->hasGetSetNotifier;
+        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasGetting(status))
+        {
+            serviceFields[inx].fieldFunction.getter=fd->getting->methodId;
+        }
+        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasSetting(status))
+        {
+            serviceFields[inx].fieldFunction.setter=fd->setting->methodId;
+        }
+        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(status))
+        {
+            serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
+        }
+        serviceFields[inx].fieldName=fd->shortName.c_str();
+        inx++;
+    }
+    if(role == Server)
+    {
+        OfferServiceInfo offer;
+        offer.serviceId=interface->serviceInterfaceId;
+        offer.instanceId=provideInfo->serviceInstanceId;
+        offer.majorVersion=interface->interfaceMajorversion;
+        offer.minorVersion=interface->interfaceMinorVersion;
+        offer.ttl=provideInfo->sd->endpoint->ttl;
+        offer.field=serviceFields.data();
+        offer.fieldNumber=serviceFields.size();
+        auto eventGrp = interface->eventGroup;
+        vector<EventGroupInfo> eventGroups;
+        eventGroups.resize(eventGrp->size());
+        int index=0;
+        for(auto& egrp : *eventGrp)
+        {
+            eventGroups[index].eventGroupId=egrp->eventGroupId;
+            vector<uint16_t> events;
+            auto notifiers=egrp->notifier;
+            for(auto& event : *notifiers)
+            {
+                events.push_back(event->eventId);
+            }
+            eventGroups[index].notifierId=events.data();
+            eventGroups[index].idNumber=events.size();
+            index++;
+        }
+        offer.eventGroup=eventGroups.data();
+        offer.eventGroupNumber=eventGroups.size();
+        std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        auto lastp=string.lastIndexOf(".");
+        string.remove(lastp+1,string.size());
+        string.append("1");
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        rmRequiredService(Winid, offer.serviceId);
+        addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
+    }
+    else
+    {
+        struct RequiredServiceInfo rqsInfo;
+        rqsInfo.serviceId = interface->serviceInterfaceId;
+        rqsInfo.instanceId = provideInfo->serviceInstanceId;
+        rqsInfo.majorVersion = interface->interfaceMajorversion;
+        rqsInfo.minorVersion = interface->interfaceMinorVersion;
+        rqsInfo.ttl = provideInfo->sd->endpoint->ttl;
+        rqsInfo.field=serviceFields.data();
+        rqsInfo.fieldNumber=serviceFields.size();
+        auto eventGrps = interface->eventGroup;
+        for(auto &eventGrp : *eventGrps)
+        {
+            rqsInfo.groupToSubscript.ttl = eventGrp.
+        }
+
+        std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        auto index=string.lastIndexOf(".");
+        string.remove(index+1,string.size());
+        string.append("1");
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), &first);
+    }
+
+}
+
 
 void SomeIpManager::WillStopSomeIP()
 {
@@ -74,4 +302,213 @@ void SomeIpManager::WillStopSomeIP()
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const char *fieldName, const ElementValue *value)
 {
     emit sigRecvFieldValue(serviceId,method,QString(fieldName),value);
+}
+
+int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
+{
+    auto arguments = cpp->temArgument;
+    if(arguments->size() == 0) return -1;
+    auto vectorSize = cpp->vectorSize;
+    int ret = 0;
+    for(int i = 0; i < vectorSize; i++)
+    {
+        auto arguCpp = arguments->at(0);
+        auto arguCategory = arguCpp->categry;
+        int len = makeRawDataByCategory(rawData, arguCpp, arguCategory);
+        if(len == -1) return -1;
+        ret += len;
+    }
+    insertLengthData(rawData, ret);
+    return ret;
+}
+
+int SomeIpManager::makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
+{
+    auto arrayEles = cpp->temArgument;
+    if(arrayEles->size() == 0) return -1;
+    auto arraySize = cpp->arraySize;
+    int ret = 0;
+    for(int i = 0 ; i < arraySize; i++)
+    {
+        auto arrEle = arrayEles->at(0);
+        auto arrCategory = arrEle->categry;
+        int len = makeRawDataByCategory(rawData, arrEle, arrCategory);
+        if(len == -1) return -1;
+        ret += len;
+    }
+    insertLengthData(rawData, ret);
+    return ret;
+}
+
+int SomeIpManager::makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
+{
+    auto elements = cpp->subElement;
+    if(elements->size() == 0) return -1;
+    int ret = 0;
+    for(auto element : *elements)
+    {
+        auto subCpp = element->subCpp;
+        auto subCategory = subCpp->categry;
+        int len = makeRawDataByCategory(rawData, subCpp, subCategory);
+        if(len == -1) return -1;
+        ret += len;
+    }
+    insertLengthData(rawData, ret);
+    return ret;
+}
+
+int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
+{
+    RawDataType tmpData;
+    auto cppType = cpp->type;
+    switch (cppType)
+    {
+    case bool_type:
+    {
+        bool tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(bool));
+        memcpy(tmpData.data(), &tmpVal, sizeof(bool));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint8_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint8_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int8_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int8_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint16_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint16_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int16_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int16_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint32_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint32_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int32_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int32_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint64_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint64_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int64_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int64_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case float_type:
+    {
+        float tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(float));
+        memcpy(tmpData.data(), &tmpVal, sizeof(float));
+        swapEndian(tmpData);
+        break;
+    }
+    case double_type:
+    {
+        double tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(double));
+        memcpy(tmpData.data(), &tmpVal, sizeof(double));
+        swapEndian(tmpData);
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
+    return tmpData.size() == 0 ? -1 : tmpData.size();
+}
+
+int SomeIpManager::makeRawDataInString(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
+{
+    return -1;
+}
+
+int SomeIpManager::makeRawDataByCategory(RawDataType &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category)
+{
+    int len = 0;
+    switch (category)
+    {
+    case TYPE_REFERENCE:
+    {
+        len = makeRawDataInTypeReference(rawData, cpp);
+        break;
+    }
+    case VECTOR:
+    {
+        len = makeRawDataInVector(rawData, cpp);
+        break;
+    }
+    case STRUCTURE:
+    {
+        len = makeRawDataInStructure(rawData, cpp);
+        break;
+    }
+    case ARRAY:
+    {
+        len = makeRawDataInArray(rawData, cpp);
+        break;
+    }
+    case STRING:
+    {
+        len = makeRawDataInString(rawData, cpp);
+        break;
+    }
+    default:
+    {
+        len = -1;
+        break;
+    }
+    }
+    return len;
+}
+
+void SomeIpManager::insertLengthData(RawDataType &rawData, int len)
+{
+    RawDataType sizeData;
+    sizeData.resize(4);
+    memcpy(sizeData.data(), &len, sizeof(int));
+    swapEndian(sizeData);
+    rawData.insert(rawData.begin(), sizeData.begin(), sizeData.end());
 }

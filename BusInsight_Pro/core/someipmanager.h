@@ -5,6 +5,21 @@
 #include "SomeIpDefine.h"
 #include <QMap>
 #include <QMutex>
+#include <vector>
+#include <memory>
+#include "libarxml.h"
+
+typedef std::vector<unsigned char> RawDataType;
+
+enum InstanceRole
+{
+    Server, Client
+};
+
+enum EventGroupMode
+{
+    AllGroup, SingleGroup
+};
 
 typedef size_t WindowId;
 class SomeIpManager : public QObject
@@ -29,14 +44,13 @@ public:
                          const char* SdIpAddr,
                          const EndPoint* GateWayMappedipAddr=nullptr);
     int rmOfferService(WindowId winid,ServiceId id);
-
     int addRequiredService(WindowId winid,const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* ipAddr=nullptr);
-
     int rmRequiredService(WindowId Winid,ServiceId id);
-
     int readFieldValue(ServiceId serviceId,const char* fieldName,ElementValue* value);
     int setFielValue(ServiceId serviceId,const char* fieldName,const ElementValue* value);
-
+    int makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
+    void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id);
+    void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id);
 
 
 signals:
@@ -48,7 +62,13 @@ private:
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
     void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const char* fieldName,const ElementValue* value);
-
+    int makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInTypeReference(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInString(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataByCategory(RawDataType &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category);
+    void insertLengthData(RawDataType &rawData, int len);
 };
 
 #endif // SOMEIPMANAGER_H
