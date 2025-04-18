@@ -51,7 +51,7 @@ public:
     int makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id);
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id);
-
+    InstanceRole getInstanceRole(WindowId Winid, const QString &fileName, const QString &instanceName);
 
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const ElementValue* value);

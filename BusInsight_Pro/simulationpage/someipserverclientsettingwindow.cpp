@@ -286,7 +286,8 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
             }
         }
     }
-    auto instanceType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileNm, instanceNm);
+    auto instanceRole = someIpManger->getInstanceRole(winId(), fileNm, instanceNm);
+    ui->cb_CounterPart->setCurrentIndex(instanceRole == Server ? 0 : 1);
     ui->propertiesView->expandAll();
 }
 
@@ -442,13 +443,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
-
         someIpManger->addOfferService(this->winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
-        ui->stackedWidget->setCurrentIndex(0);
-        ui->cb_CounterPart->blockSignals(true);
-        ui->cb_CounterPart->setCurrentIndex(0);
-        ui->cb_CounterPart->blockSignals(false);
-        ui->cb_EventGroup->show();
     }
     else if(type == PROVIDED_INSTANCE)
     {
@@ -472,10 +467,6 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
         first.IpString=arr.data();
         first.family=IpV4;
         someIpManger->addRequiredService(this->winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
-        ui->stackedWidget->setCurrentIndex(1);
-        ui->cb_CounterPart->blockSignals(true);
-        ui->cb_CounterPart->setCurrentIndex(1);
-        ui->cb_CounterPart->blockSignals(false);
     }
 
 }
@@ -702,12 +693,13 @@ void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceFiel
     }
 }
 
-void SomeipServerClientSettingWindow::fillCbEventGroupInfo(std::shared_ptr<std::vector< std::shared_ptr<EventGroup>>> pEventGroup)
+void SomeipServerClientSettingWindow::fillCbEventGroupInfo(const QString &fileName, const QString &instanceName)
 {
-    for(auto &event : *pEventGroup)
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    auto egrps = interface->eventGroup;
+    for(auto &event : *egrps)
     {
-        QString cbItemInfo = QString::fromStdString(event->shortName.data()) + "(0x" + QString::number(event->eventGroupId, 16) + ")";
-        ui->cb_EventGroup->addItem(cbItemInfo, event->eventGroupId);
+        ui->cb_EventGroup->addItem(event->shortName.data() + QString("(0x") + QString::number(event->eventGroupId, 16) + ")", event->eventGroupId);
     }
 }
 
@@ -1064,169 +1056,21 @@ void SomeipServerClientSettingWindow::on_pushButton_clicked()
 
 void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int index)
 {
-    if(p_CurrentClickItem == nullptr) return;
-    auto instanceItem = p_CurrentClickItem->parent();
-    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
-    if(instanceItem == nullptr) return;
-    QString insName = instanceItem->text();
-    auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileNm, insName);
-    auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm ,insName);
-    auto fldx = interfaceInfomation->field;
-    int fdSz = fldx->size();
-    vector<ServiceField> fields;
-    fields.resize(fdSz);
-    int inx = 0;
-    for(auto& fd : *fldx)
+    if(index == 0)
     {
-        auto status = fd->hasGetSetNotifier;
-        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasGetting(status))
-        {
-            fields[inx].fieldFunction.getter=fd->getting->methodId;
-        }
-        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasSetting(status))
-        {
-            fields[inx].fieldFunction.setter=fd->setting->methodId;
-        }
-        if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(status))
-        {
-            fields[inx].fieldFunction.notify=fd->notifier->eventId;
-        }
-        fields[inx].fieldName=fd->shortName.c_str();
-        inx++;
+        ui->cb_EventGroup->hide();
+        ui->label->setVisible(false);
     }
-    if(type == REQUIRED_INSTANCE)
+    else
     {
-        auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileNm, insName);
-        if(index == 0)
-        {
-            OfferServiceInfo offer;
-            offer.serviceId=interfaceInfomation->serviceInterfaceId;
-            offer.instanceId=providedInstance->requiredServiceInstanceId;
-            offer.majorVersion=interfaceInfomation->interfaceMajorversion;
-            offer.minorVersion=interfaceInfomation->interfaceMinorVersion;
-            offer.ttl=providedInstance->sd->endpoint->ttl;
-            offer.field=fields.data();
-            offer.fieldNumber=fields.size();
-            auto eventGrp = interfaceInfomation->eventGroup;
-            vector<EventGroupInfo> eventGroups;
-            eventGroups.resize(eventGrp->size());
-            int index=0;
-            for(auto& egrp : *eventGrp)
-            {
-                eventGroups[index].eventGroupId=egrp->eventGroupId;
-                vector<uint16_t> events;
-                auto notifiers=egrp->notifier;
-                for(auto& event : *notifiers)
-                {
-                    events.push_back(event->eventId);
-                }
-                eventGroups[index].notifierId=events.data();
-                eventGroups[index].idNumber=events.size();
-                index++;
-            }
-            offer.eventGroup=eventGroups.data();
-            offer.eventGroupNumber=eventGroups.size();
-            std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto lastp=string.lastIndexOf(".");
-            string.remove(lastp+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            someIpManger->rmRequiredService(winId(), offer.serviceId);
-            someIpManger->addOfferService(winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
-        }
-        else
-        {
-            RequiredServiceInfo rqsInfo;
-            rqsInfo.serviceId = interfaceInfomation->serviceInterfaceId;
-            rqsInfo.instanceId = providedInstance->requiredServiceInstanceId;
-            rqsInfo.majorVersion = interfaceInfomation->interfaceMajorversion;
-            rqsInfo.minorVersion = interfaceInfomation->interfaceMinorVersion;
-            rqsInfo.ttl = providedInstance->sd->endpoint->ttl;
-            rqsInfo.field=fields.data();
-            rqsInfo.fieldNumber=fields.size();
-            std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto index=string.lastIndexOf(".");
-            string.remove(index+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            someIpManger->rmOfferService(winId(), rqsInfo.serviceId);
-            someIpManger->addRequiredService(winId(),&rqsInfo, providedInstance->sd->endpoint->address.data(), &first);
-        }
-    }
-    else if(type == PROVIDED_INSTANCE)
-    {
-        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileNm, insName);
-        if(index == 0)
-        {
-            OfferServiceInfo offer;
-            offer.serviceId=interfaceInfomation->serviceInterfaceId;
-            offer.instanceId=requiredInstance->serviceInstanceId;
-            offer.majorVersion=interfaceInfomation->interfaceMajorversion;
-            offer.minorVersion=interfaceInfomation->interfaceMinorVersion;
-            offer.ttl=requiredInstance->sd->endpoint->ttl;
-            offer.field=fields.data();
-            offer.fieldNumber=fields.size();
-            auto eventGrp = interfaceInfomation->eventGroup;
-            vector<EventGroupInfo> eventGroups;
-            eventGroups.resize(eventGrp->size());
-            int index=0;
-            for(auto& egrp : *eventGrp)
-            {
-                eventGroups[index].eventGroupId=egrp->eventGroupId;
-                vector<uint16_t> events;
-                auto notifiers=egrp->notifier;
-                for(auto& event : *notifiers)
-                {
-                    events.push_back(event->eventId);
-                }
-                eventGroups[index].notifierId=events.data();
-                eventGroups[index].idNumber=events.size();
-                index++;
-            }
-            offer.eventGroup=eventGroups.data();
-            offer.eventGroupNumber=eventGroups.size();
-            std::shared_ptr<Endpoint> endpoint=requiredInstance->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto lastp=string.lastIndexOf(".");
-            string.remove(lastp+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            someIpManger->rmRequiredService(winId(), offer.serviceId);
-            someIpManger->addOfferService(winId(),&offer, UseUdpOnly, requiredInstance->sd->endpoint->address.data(), &first);
-        }
-        else
-        {
-            RequiredServiceInfo rqsInfo;
-            rqsInfo.serviceId = interfaceInfomation->serviceInterfaceId;
-            rqsInfo.instanceId = requiredInstance->serviceInstanceId;
-            rqsInfo.majorVersion = interfaceInfomation->interfaceMajorversion;
-            rqsInfo.minorVersion = interfaceInfomation->interfaceMinorVersion;
-            rqsInfo.ttl = requiredInstance->sd->endpoint->ttl;
-            rqsInfo.field=fields.data();
-            rqsInfo.fieldNumber=fields.size();
-            std::shared_ptr<Endpoint> endpoint=requiredInstance->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto index=string.lastIndexOf(".");
-            string.remove(index+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            someIpManger->rmOfferService(winId(), rqsInfo.serviceId);
-            someIpManger->addRequiredService(winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
-        }
+        if(p_CurrentClickItem == nullptr) return;
+        auto parentItem = p_CurrentClickItem->parent();
+        if(parentItem == nullptr) return;
+        auto instanceName = parentItem->text();
+        auto fileName = parentItem->parent()->text();
+        fillCbEventGroupInfo(fileName, instanceName);
+        ui->cb_EventGroup->show();
+        ui->label->setVisible(true);
     }
     ui->stackedWidget->setCurrentIndex(index);
 }
@@ -1275,13 +1119,38 @@ void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
     if(p_CurrentClickItem == nullptr) return;
     auto fieldName = p_CurrentClickItem->text();
     auto parentItem = p_CurrentClickItem->parent();
+    if(parentItem == nullptr) return;
     auto fileName = parentItem->data(Qt::UserRole + 3).toString();
-    auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
-    RawDataType rawData;
-    someIpManger->makeRawData(rawData, fieldInfo->Cpp);
-    QString showInfo;
-    getTraceData(rawData, showInfo);
-    qDebug() << showInfo;
+    auto instanceName = parentItem->text();
+    auto instanceType = someIpManger->getInstanceRole(winId(), fileName, instanceName);
+    auto insType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
+    auto roleStr = ui->cb_EventGroup->currentText();
+    EventGroupMode mode;
+    EventGroupId id = 0;
+    if(roleStr == "All Provider")
+    {
+        mode = AllGroup;
+    }
+    else
+    {
+        mode = SingleGroup;
+        int index = roleStr.indexOf('(');
+        if(index == -1) return;
+        roleStr.remove(roleStr.size() - 1, 1);
+        bool flag;
+        id = roleStr.toUInt(&flag, 16);
+        if(flag == false) return;
+    }
+    if(insType == PROVIDED_INSTANCE)
+    {
+        auto provideInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, instanceName);
+        someIpManger->configInstance(winId(), fileName, provideInstance, instanceType, mode, id);
+    }
+    else
+    {
+        auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
+        someIpManger->configInstance(winId(), fileName, requiredInstance, instanceType, mode, id);
+    }
 }
 
 void SomeipServerClientSettingWindow::on_cb_EventGroup_currentIndexChanged(const QString &arg1)

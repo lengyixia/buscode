@@ -144,41 +144,20 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         offer.fieldNumber=serviceFields.size();
         auto eventGrp = interface->eventGroup;
         vector<EventGroupInfo> eventGroups;
-        if(mode == AllGroup)
+        eventGroups.resize(eventGrp->size());
+        int index=0;
+        for(auto& egrp : *eventGrp)
         {
-            eventGroups.resize(eventGrp->size());
-            int index=0;
-            for(auto& egrp : *eventGrp)
+            eventGroups[index].eventGroupId=egrp->eventGroupId;
+            vector<uint16_t> events;
+            auto notifiers=egrp->notifier;
+            for(auto& event : *notifiers)
             {
-                eventGroups[index].eventGroupId=egrp->eventGroupId;
-                vector<uint16_t> events;
-                auto notifiers=egrp->notifier;
-                for(auto& event : *notifiers)
-                {
-                    events.push_back(event->eventId);
-                }
-                eventGroups[index].notifierId=events.data();
-                eventGroups[index].idNumber=events.size();
-                index++;
+                events.push_back(event->eventId);
             }
-        }
-        else
-        {
-            eventGroups.resize(1);
-            int index=0;
-            for(auto& egrp : *eventGrp)
-            {
-                if(egrp->eventGroupId != id) continue;
-                eventGroups[index].eventGroupId=egrp->eventGroupId;
-                vector<uint16_t> events;
-                auto notifiers=egrp->notifier;
-                for(auto& event : *notifiers)
-                {
-                    events.push_back(event->eventId);
-                }
-                eventGroups[0].notifierId=events.data();
-                eventGroups[0].idNumber=events.size();
-            }
+            eventGroups[index].notifierId=events.data();
+            eventGroups[index].idNumber=events.size();
+            index++;
         }
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
@@ -193,6 +172,51 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         first.family=IpV4;
         rmRequiredService(Winid, offer.serviceId);
         addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+    }
+    else
+    {
+        struct RequiredServiceInfo rqsInfo;
+        rqsInfo.serviceId = interface->serviceInterfaceId;
+        rqsInfo.instanceId = requiredInfo->requiredServiceInstanceId;
+        rqsInfo.majorVersion = interface->interfaceMajorversion;
+        rqsInfo.minorVersion = interface->interfaceMinorVersion;
+        rqsInfo.ttl = requiredInfo->sd->endpoint->ttl;
+        rqsInfo.field=serviceFields.data();
+        rqsInfo.fieldNumber=serviceFields.size();
+        auto eventGrps = interface->eventGroup;
+        vector<uint16_t> eventGrpVec;
+        if(mode == AllGroup)
+        {
+            for(auto &eventGrp : *eventGrps)
+            {
+                eventGrpVec.push_back(eventGrp->eventGroupId);
+            }
+        }
+        else
+        {
+            for(auto &eventGrp : *eventGrps)
+            {
+                if(eventGrp->eventGroupId == id)
+                    eventGrpVec.push_back(eventGrp->eventGroupId);
+            }
+        }
+        rqsInfo.groupToSubscript.ttl = rqsInfo.ttl;
+        rqsInfo.groupToSubscript.isReliable = requiredInfo->protocol == "UDP" ? false : true;
+        rqsInfo.groupToSubscript.initialData = true;
+        rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
+        rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
+        rqsInfo.groupToSubscript.subscritptWhenFound = false;
+
+        std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        auto index=string.lastIndexOf(".");
+        string.remove(index+1,string.size());
+        string.append("1");
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
     }
 }
 
@@ -276,10 +300,28 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         rqsInfo.field=serviceFields.data();
         rqsInfo.fieldNumber=serviceFields.size();
         auto eventGrps = interface->eventGroup;
-        for(auto &eventGrp : *eventGrps)
+        vector<uint16_t> eventGrpVec;
+        if(mode == AllGroup)
         {
-            rqsInfo.groupToSubscript.ttl = eventGrp.
+            for(auto &eventGrp : *eventGrps)
+            {
+                eventGrpVec.push_back(eventGrp->eventGroupId);
+            }
         }
+        else
+        {
+            for(auto &eventGrp : *eventGrps)
+            {
+                if(eventGrp->eventGroupId == id)
+                    eventGrpVec.push_back(eventGrp->eventGroupId);
+            }
+        }
+        rqsInfo.groupToSubscript.ttl = rqsInfo.ttl;
+        rqsInfo.groupToSubscript.isReliable = provideInfo->protocol == "UDP" ? false : true;
+        rqsInfo.groupToSubscript.initialData = true;
+        rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
+        rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
+        rqsInfo.groupToSubscript.subscritptWhenFound = false;
 
         std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
         auto string=QString::fromStdString(endpoint->address);
@@ -293,6 +335,11 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), &first);
     }
 
+}
+
+InstanceRole SomeIpManager::getInstanceRole(WindowId Winid, const QString &fileName, const QString &instanceName)
+{
+    return Server;
 }
 
 
