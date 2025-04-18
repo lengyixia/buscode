@@ -181,46 +181,52 @@ int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const Eleme
     return SomeIpMng->setServiceFieldValue(serviceId,fieldName,*value);
 }
 
-int setServiceFieldValueCallBack(ValueCallBack cb)
+
+
+int setServiceFieldValueCallBackObj(MethodCallBackObj obj)
 {
     if(!SomeIpMng)
         return LIB_NOT_INIT;
-    using namespace std::placeholders;
-    auto obj=std::bind(cb,_1,_2,_3,_4);
-    SomeIpMng->setServiceFieldValueCallBackObj(obj);
+    SomeIpMng->setServiceMethodCallCallBackObj(obj);
     return SUCCESS;
 }
 
-int getterServiceFieldValue(ServiceId serviceId, const char *fieldName, ValueCallBack cb)
-{
-    if(!SomeIpMng)
-        return LIB_NOT_INIT;
-   using namespace std::placeholders;
-   auto obj=std::bind(cb,_1,_2,_3,_4);
-   return SomeIpMng->getterServiceFieldValueByObj(serviceId,fieldName,obj);
-}
 
-int setServiceFieldValueCallBackObj(ValueCallBackObj obj)
-{
-    if(!SomeIpMng)
-        return LIB_NOT_INIT;
-    SomeIpMng->setServiceFieldValueCallBackObj(obj);
-    return SUCCESS;
-}
-
-int getterServiceFieldValueByObj(ServiceId serviceId, const char *fieldName, ValueCallBackObj cb)
-{
-    if(!SomeIpMng)
-        return LIB_NOT_INIT;
-   return SomeIpMng->getterServiceFieldValueByObj(serviceId,fieldName,cb);
-}
 
 int setLibSomeIpLogLevel()
 {
     return 0;
 }
 
-int getServiceRole(ServiceId serviceId)
+int getServiceRole(ServiceId serviceId, ServiceRole *role)
+{
+    if(!SomeIpMng)
+        return LIB_NOT_INIT;
+    return SomeIpMng->getServiceRole(serviceId,role);
+}
+
+int setServiceFiledValueCallBack(ValueCallBack cb)
+{
+    if(!SomeIpMng)
+        return LIB_NOT_INIT;
+    using namespace std::placeholders;
+    auto obj=std::bind(cb,_1,_2,_3,_4);
+    SomeIpMng->setServiceMethodCallCallBackObj(obj);
+    return SUCCESS;
+}
+
+int callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue *paramit)
+{
+
+}
+
+
+int setServiceMethodCallRunObj(MethodCallRunObj)
+{
+
+}
+
+int setServiceMethodCallRun(ServiceId serviceId, MethodId methodId, MethodRun function)
 {
 
 }

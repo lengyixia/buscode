@@ -26,6 +26,12 @@ enum SomeIpMsgType:uint8_t{
     ERROR_ACK =0xc1
 };
 
+enum ServiceRole{
+    UNKNOWN = 0,
+    OFFER = 1,
+    CUSTOMER = 2
+};
+
 enum SomeIpReturnCode{
 E_OK	= 0x00,	//操作成功。
 E_NOT_OK =	0x01,	//一般错误。
@@ -344,6 +350,7 @@ constexpr uint32_t someIpMsgLen=sizeof(uint16_t) //clinetId
                                   +1/*interface version byte*/
                                   +1/*message type*/
                                   +1/*return code*/;
-typedef std::function<void(ServiceId serviceId,MethodId methodId,const char* fieldName,const ElementValue* value)> ValueCallBackObj;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const ElementValue* value,const char* fieldName)> MethodCallBackObj;
+typedef std::function<int(ServiceId serviceId,MethodId methodId,const ElementValue* in,ElementValue* output)> MethodCallRunObj;
 
 #endif // SOMEIPDEFINE_H

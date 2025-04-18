@@ -32,6 +32,7 @@ public:
     int startSomeIp();
     void stopSomeIp();
 
+    int getServiceRole(ServiceId serviceId, ServiceRole *role);
   //SomeIp Service Sd Offer
     int addOfferService(const OfferServiceInfo& serviceInfo,const char* addr,DataTransmitProtocol,const EndPoint *optionIp);
     void removeOfferService(const ServiceId& serviceId);
@@ -42,8 +43,7 @@ public:
 
     int readServiceFieldValue(ServiceId serviceId,const char* fieldName,ElementValue& value);
     int setServiceFieldValue(ServiceId serviceId,const char* fieldName,const ElementValue& value);
-    void setServiceFieldValueCallBackObj(ValueCallBackObj);
-    int getterServiceFieldValueByObj(ServiceId serviceId,const char* fieldName,ValueCallBackObj cb);
+    void setServiceMethodCallCallBackObj(MethodCallBackObj);
 
     //用我们作为客户端场景
     PComEndPiont makeCommunicationEndPoint(POption serverOption);
@@ -103,7 +103,7 @@ private:
     shared_mutex EventGroupSubcriptedMapMutex;//保护EventGroupSubcriptedMap
     map<uint32_t/*服务16位+事件组16位*/,vector<CommInfo>> EventGroupSubcriptedMap;
 
-    ValueCallBackObj eventValueCallback=nullptr;
+    MethodCallBackObj methodCallCallback=nullptr;
 
     shared_mutex SbuscriptSessionIdMutex;//保护SbuscriptSessionId
     map<string,uint16_t> SbuscriptSessionId;//用于订阅回复的sessionId 的计算

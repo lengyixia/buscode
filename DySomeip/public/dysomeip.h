@@ -16,25 +16,28 @@ int SOMEIPFORDY_EXPORT addOfferService(const OfferServiceInfo* serviceInfo,
                                              const char* SdIpAddr,                                            
                                              const EndPoint* GateWayMappedipAddr=nullptr);
 
-int SOMEIPFORDY_EXPORT getServiceRole(ServiceId serviceId);
+
 int SOMEIPFORDY_EXPORT stopOfferService(ServiceId serviceId);
 int SOMEIPFORDY_EXPORT addRequiredService(const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* ipAddr=nullptr);
 int SOMEIPFORDY_EXPORT removeRequiredService(ServiceId serviceId);
 
+//读取已经配置的一个service是作为提供者还是消费者
+int SOMEIPFORDY_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
 //读取值
 int SOMEIPFORDY_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,ElementValue* value);
 //写入值
 int SOMEIPFORDY_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const ElementValue* value);
-typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const char* fieldName,const ElementValue* value);
-int SOMEIPFORDY_EXPORT setServiceFieldValueCallBack(ValueCallBack);
-//作为client时，向server请求 getter值，通过回调cb 接收数据，如果cb为空，则可以稍后通过readServiceFieldValue读取。
-int SOMEIPFORDY_EXPORT getterServiceFieldValue(ServiceId serviceId,const char* fieldName,ValueCallBack cb);
-
-
+typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const ElementValue* value,const char* fieldName);
+int SOMEIPFORDY_EXPORT setServiceFiledValueCallBack(ValueCallBack cb);
+//作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
+int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const ElementValue* paramit);
+//作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用
+typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const ElementValue* in,const ElementValue* out);
+int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
 //interface for C++
-int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(ValueCallBackObj);
-//作为client时，向server请求 getter值，通过回调cb 接收数据，如果cb为空，则可以稍后通过readServiceFieldValue读取。
-int SOMEIPFORDY_EXPORT getterServiceFieldValueByObj(ServiceId serviceId,const char* fieldName,ValueCallBackObj cb);
+int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(MethodCallBackObj);
+int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(MethodCallRunObj);
+
 class SOMEIPFORDY_EXPORT SomeipForDy
 {
 public:
