@@ -347,6 +347,22 @@ void SomeIpManager::stopSomeIp()
     }
 }
 
+int SomeIpManager::getServiceRole(ServiceId serviceId, ServiceRole *role)
+{
+    if(someIpSd.entryes.offerService.find(serviceId)!=someIpSd.entryes.offerService.end())
+    {
+        *role=OFFER;
+        return SUCCESS;
+    }
+    if(someIpSd.entryes.findService.find(serviceId)!=someIpSd.entryes.findService.end())
+    {
+        *role=CUSTOMER;
+        return SUCCESS;
+    }
+
+    return SERVICE_NOT_FOUND;
+}
+
 int SomeIpManager::readServiceFieldValue(ServiceId serviceId, const char *fieldName, ElementValue &value)
 {
     try{
@@ -382,16 +398,13 @@ int SomeIpManager::setServiceFieldValue(ServiceId serviceId, const char *fieldNa
     }
 }
 
-void SomeIpManager::setServiceFieldValueCallBackObj(ValueCallBackObj obj)
+void SomeIpManager::setServiceMethodCallCallBackObj(MethodCallBackObj obj)
 {
-    eventValueCallback=obj;
+    methodCallCallback=obj;
     return;
 }
 
-int SomeIpManager::getterServiceFieldValueByObj(ServiceId serviceId, const char *fieldName, ValueCallBackObj cb)
-{
-    return SUCCESS;
-}
+
 
 PComEndPiont SomeIpManager::makeCommunicationEndPoint(POption serverOption)
 {
@@ -871,9 +884,9 @@ void SomeIpManager::sendNotifierDataMsgToOneSubscirptor(uint32_t eventKey,uint8_
 
 void SomeIpManager::notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char *name, const ElementValue & v)
 {
-    if(eventValueCallback)
+    if(methodCallCallback)
     {
-        eventValueCallback(serviceId,eventId,name,&v) ;
+        methodCallCallback(serviceId,eventId,&v,name) ;
     }
 }
 
