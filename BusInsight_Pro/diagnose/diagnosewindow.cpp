@@ -43,10 +43,11 @@
 #include "service_scrtyaccess.h"
 #include "customsevice.h"
 #include "mainwindow.h"
+#include "globalconstants.h"
+#include "lasaLog.h"
 #include <QHostAddress>
 #include <QAbstractSocket>
 #include <cstdlib>
-
 #include "utils.h"
 #include <QEventLoop>
 
@@ -157,6 +158,9 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->sourceAddess->setText(dydoipSetting.sourceAddress);
     ui->targetAddess->setText(dydoipSetting.targetAddress);
     //初始化单播ipv4地址
+    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{fileName,QSettings::IniFormat};
+    dydoipSetting.unicastIp=settings.value("doipEntityIpAddr","192.168.1.1").toString();
     udpWorkAddress=dydoipSetting.unicastIp.split('.');
     if(udpWorkAddress.size()==4)
     {
@@ -237,7 +241,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     {
         ui->radioButton_16->setChecked(true);
     }
-
+    dydoipSetting.directIpv4=settings.value("doipEntityIpAddr","0.0.0.0").toString();
     tcpDirectAddressIpv4=dydoipSetting.directIpv4.split('.');
     if(tcpDirectAddressIpv4.size()==4)
     {
@@ -969,11 +973,15 @@ void DiagnoseWindow::on_applySettings_clicked()
         }
         else
         {
-            setECUForDiagnostic(doipInstance,ui->cb_VehicleInfo->currentText().toLatin1());
+            auto ret{setECUForDiagnostic(doipInstance,ui->cb_VehicleInfo->currentText().toLatin1())};
+            sabug<<"ret:"<<ret;
             setConnectTcpType(doipInstance,false);
         }
         setRoatingActiveType(doipInstance,dydoipSetting.activeType);
         setDoipAddress(doipInstance,dydoipSetting.sourceAddress.toUInt(nullptr,16),dydoipSetting.targetAddress.toUInt(nullptr,16));
+        const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+        QSettings settings{fileName,QSettings::IniFormat};
+        settings.setValue("doipEntityIpAddr",ui->le_Ipv41->text()+"."+ui->le_Ipv42->text()+"."+ui->le_Ipv43->text()+"."+ui->le_Ipv44->text());
     }
     }
 }

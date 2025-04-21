@@ -1107,7 +1107,7 @@ void MainWindow::newDefaultDiagsession()
     QString windowName = tr("Diagnostic Window %1").arg(m_diagNum);
     DiagnoseWindow *d = new DiagnoseWindow(windowName,cannums,linnums);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(d);
-    createWorkWidnow(m_diagMenu,d,windowName,m_diagNum,QSize(798,720));
+    createWorkWidnow(m_diagMenu,d,windowName,m_diagNum,QSize(798,650));
 
 }
 
