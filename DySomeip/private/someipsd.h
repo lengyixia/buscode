@@ -9,6 +9,7 @@
 #include "someipmessagehead.h"
 #include "CommunicationEndPoint.h"
 #include <set>
+#include <shared_mutex>
 using namespace std;
 namespace DySomeIp {
 
@@ -101,7 +102,8 @@ public:
     OptionReferenced optionRefer;
 
     bool decodeValueFromRaw(FieldValue& field);
-    bool encodeVlaueToRaw(FieldValue& field);
+    bool encodeValueToRaw(FieldValue& field);
+    ByteArray encodeValueToRaw(const ElementValue& value);
     mutex valueMutex;
 protected:
     //在生成SD数据时，要先调用此函数
@@ -138,9 +140,10 @@ public:
     const vector<POption>& getOptions(){return m_optionList;}
     bool addOption(const POption& opt);
 
-    void getEventValue(EventId e/*event ID*/,ByteArray& value);
-    bool setEventValue(EventId e,ByteArray& value);
+    void clientCallMethodWithNoParamit(MethodId e/*event ID*/, ByteArray& ret, SomeIpReturnCode &rcode);
+    void clientCallMethodWithParamit(MethodId e,ByteArray& inParamit,ByteArray& ret,SomeIpReturnCode &rcode);
 
+    void setServiceMethodCallRunObj(MethodId,MethodCallRunObj);
     //用于用户层设定和读取值
     int getEventValuePhy(const char* name,ElementValue& value);
     int setEventValuePhy(const char* name, const ElementValue &value);
@@ -150,8 +153,11 @@ private:
     void dealOptionData(vector<POption>& optionUsedList);
     //存储 getter、setter,notifier,事件对应的值
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> eventValueMap; //事件/属性值列表
-    multimap<EventId/*event*/,EventGroupId/*event group*/> eventOfGroup; //只存储了notifier事件对应的组
+    multimap<EventId/*event*/,EventGroupId/*event group*/> eventOfGroup; //只存储了notifier事件对应的组    
 
+    //用于客户端的远程调用
+    shared_mutex MethodCallRunMapMutex;
+    map<MethodId,MethodCallRunObj> MethodCallRunMap;
     friend class SomeIpSd;
     friend class ServieEntryData;
     friend class SomeIpManager;
@@ -190,6 +196,8 @@ public:
     //用于软件内部接收和发送
     void setEventValueByNotifier(EventId e/*event ID*/,ByteArray value);
 
+    //用于发送远程调用函数
+    int sendRemoteCallMethod(MethodId id,const ElementValue *value);
     //用于用户层设定和读取值
     int getEventValuePhy(const char* e,ElementValue& value);
     int setEventValuePhy(const char* e, const ElementValue &value);
@@ -205,7 +213,8 @@ private:
     map<EventId/*事件*/,PFieldParamitClient/*对应的属性值，可能多个事件对应一个值*/> eventValueMap; //事件/属性值列表
 
     PComEndPiont endPointForSubscript=nullptr;
-    void sendSetterDataMsg(MethodId id,ByteArray& data,bool needResp);
+    //发送method call 数据（setter也属于methodcall），
+    int sendMethodCallMsg(MethodId id,ByteArray& data,bool needResp);
     void sendGetterDataMsg(MethodId method);
 
     POption getSuiltableRemoteOption(bool towrite)const;//寻找合适的远端端点

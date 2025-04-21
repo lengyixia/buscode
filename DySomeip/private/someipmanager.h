@@ -32,6 +32,8 @@ public:
     int startSomeIp();
     void stopSomeIp();
 
+    int callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue* paramit);
+    int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId,MethodCallRunObj);
     int getServiceRole(ServiceId serviceId, ServiceRole *role);
   //SomeIp Service Sd Offer
     int addOfferService(const OfferServiceInfo& serviceInfo,const char* addr,DataTransmitProtocol,const EndPoint *optionIp);
@@ -43,7 +45,7 @@ public:
 
     int readServiceFieldValue(ServiceId serviceId,const char* fieldName,ElementValue& value);
     int setServiceFieldValue(ServiceId serviceId,const char* fieldName,const ElementValue& value);
-    void setServiceMethodCallCallBackObj(MethodCallBackObj);
+    void setServiceMethodCallCallBackObj(FiedValueCallBackObj);
 
     //用我们作为客户端场景
     PComEndPiont makeCommunicationEndPoint(POption serverOption);
@@ -52,8 +54,10 @@ public:
     PComEndPiont checkCommunicationEndPoint(uint32_t eventInfo, POption clientOption/*对方发来的发起TCP连接的端点*/);
     void analysisSomeIpSdData(ByteArray &data, const string &addr, int port);
 
-    ByteArray getServiceEventData(const SomeIpMessageHead& head);
-    bool clientSetServiceEventData(const SomeIpMessageHead& head,ByteArray& data);
+    ByteArray clientCallMethodNoParamit(const SomeIpMessageHead& head, SomeIpReturnCode &);
+    ByteArray clientCallMethodWithParamit(const SomeIpMessageHead& head, ByteArray& in, SomeIpReturnCode &rcode);
+
+
     void ServerNotifierEventData(const SomeIpMessageHead& head,ByteArray& data);
 
     bool addNewSubcripted(uint32_t eventKey,POption option);
@@ -103,7 +107,7 @@ private:
     shared_mutex EventGroupSubcriptedMapMutex;//保护EventGroupSubcriptedMap
     map<uint32_t/*服务16位+事件组16位*/,vector<CommInfo>> EventGroupSubcriptedMap;
 
-    MethodCallBackObj methodCallCallback=nullptr;
+    FiedValueCallBackObj methodCallCallback=nullptr;
 
     shared_mutex SbuscriptSessionIdMutex;//保护SbuscriptSessionId
     map<string,uint16_t> SbuscriptSessionId;//用于订阅回复的sessionId 的计算

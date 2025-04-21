@@ -183,7 +183,7 @@ int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const Eleme
 
 
 
-int setServiceFieldValueCallBackObj(MethodCallBackObj obj)
+int setServiceFieldValueCallBackObj(FiedValueCallBackObj obj)
 {
     if(!SomeIpMng)
         return LIB_NOT_INIT;
@@ -217,16 +217,23 @@ int setServiceFiledValueCallBack(ValueCallBack cb)
 
 int callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue *paramit)
 {
-
+    if(!SomeIpMng)
+        return LIB_NOT_INIT;
+    return SomeIpMng->callServiceMethod(serviceId,methodId,paramit);
 }
 
 
-int setServiceMethodCallRunObj(MethodCallRunObj)
+int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId, MethodCallRunObj obj)
 {
-
+    if(!SomeIpMng)
+        return LIB_NOT_INIT;
+    return SomeIpMng->setServiceMethodCallRunObj(serviceId,methodId,obj);
 }
+
 
 int setServiceMethodCallRun(ServiceId serviceId, MethodId methodId, MethodRun function)
 {
-
+    using namespace std::placeholders;
+    auto f=std::bind(function,_1,_2,_3,_4,_5);
+    return setServiceMethodCallRunObj(serviceId,methodId,f);
 }

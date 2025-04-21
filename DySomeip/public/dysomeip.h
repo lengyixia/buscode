@@ -31,12 +31,14 @@ typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const Elemen
 int SOMEIPFORDY_EXPORT setServiceFiledValueCallBack(ValueCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
 int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const ElementValue* paramit);
-//作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用
-typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const ElementValue* in,const ElementValue* out);
+//作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
+typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const int8_t* in,uint32_t inLen,const ElementValue* out);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
+
+
 //interface for C++
-int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(MethodCallBackObj);
-int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(MethodCallRunObj);
+int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
+int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
 
 class SOMEIPFORDY_EXPORT SomeipForDy
 {

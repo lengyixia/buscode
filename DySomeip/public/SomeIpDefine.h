@@ -105,9 +105,10 @@ enum ElementValueType:char{
     E_DOUBLE=11,
 
     //以下为复杂类型，采用指针+长度存储
-    E_ARRAY=12,
-    E_VECTOR=13,
-    E_STRING=14, //string类型
+    E_COMPLEX_TYPE = 12,
+    E_STRING=13, //string类型
+    E_ARRAY=14,
+    E_VECTOR=15,
     E_STRUCTURE //结构体类型
 };
 
@@ -126,12 +127,14 @@ struct ElementValue{
         double   dbData;
         uint8_t  rawData[8];
         int8_t*  stringData;
-        int8_t*  structureData;
+        int8_t*  complexData;
     } Data;
-    uint32_t structureDataLen=0;
+    uint32_t complexDataLen=0; //复合类型
     int getTypeLen()const{
-        if(elementType==E_STRUCTURE)
-            return structureDataLen;
+        if(elementType==E_UNKOWN_TYPE)
+            return -1;
+        if(elementType>=E_COMPLEX_TYPE)
+            return complexDataLen;
         return getTypeLen(elementType);
     }
     static int getTypeLen(ElementValueType type){
@@ -257,14 +260,15 @@ struct ElementValue{
         return setValue(elementType,value);
     }
 
-    void setStructureValue(void* p,int len){
-        elementType=E_STRUCTURE;
-        Data.structureData=(int8_t*)p;
-        structureDataLen=len;
+    void setComplexValue(ElementValueType type,void* p,int len){
+        elementType=type;
+        Data.complexData=(int8_t*)p;
+        complexDataLen=len;
     }
+
     void clear(){
         Data.ullData=0;
-        structureDataLen=0;
+        complexDataLen=0;
     }
 };
 typedef uint16_t ServiceId;
@@ -350,7 +354,7 @@ constexpr uint32_t someIpMsgLen=sizeof(uint16_t) //clinetId
                                   +1/*interface version byte*/
                                   +1/*message type*/
                                   +1/*return code*/;
-typedef std::function<void(ServiceId serviceId,MethodId methodId,const ElementValue* value,const char* fieldName)> MethodCallBackObj;
-typedef std::function<int(ServiceId serviceId,MethodId methodId,const ElementValue* in,ElementValue* output)> MethodCallRunObj;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const ElementValue* value,const char* fieldName)> FiedValueCallBackObj;
+typedef std::function<int(ServiceId serviceId,MethodId methodId,const int8_t* in,uint32_t inLen,ElementValue* output)> MethodCallRunObj;
 
 #endif // SOMEIPDEFINE_H

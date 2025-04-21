@@ -193,31 +193,26 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
         {
             if(msgData.empty())//getter
             {
-                ByteArray data=SomeIpMng->getServiceEventData(msgHead);
+                SomeIpReturnCode reCode(E_OK);
+                ByteArray data=SomeIpMng->clientCallMethodNoParamit(msgHead,reCode);
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
-                if(data.empty())
-                    respHead.returnCode=E_UNKNOWN_SERVICE;
-                else
-                    respHead.returnCode=E_OK;
+                respHead.returnCode=reCode;
                 data=makeSomeIpMsgData(respHead,ByteArray(),data);
                 writeTcpData(data);
             }
             else //setter
             {
-                bool ret=SomeIpMng->clientSetServiceEventData(msgHead,msgData);
+                SomeIpReturnCode reCode(E_OK);
+                auto ret=SomeIpMng->clientCallMethodWithParamit(msgHead,msgData,reCode);
                 if(msgHead.messageType==REQUEST)
                 {
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
-                    if(ret)
-                        msg.returnCode=E_OK;
-                    else
-                        msg.returnCode=E_UNKNOWN_SERVICE;
-                    auto arr=makeSomeIpMsgData(msg,ByteArray(),ByteArray());
+                    msg.returnCode=reCode;
+                    auto arr=makeSomeIpMsgData(msg,ByteArray(),ret);
                     writeTcpData(arr);
                 }
-
             }
         }
     }
@@ -315,28 +310,24 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
         {
             if(msgData.empty())//getter
             {
-                ByteArray data=SomeIpMng->getServiceEventData(msgHead);
+                SomeIpReturnCode rcode(E_OK);
+                ByteArray data=SomeIpMng->clientCallMethodNoParamit(msgHead,rcode);
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
-                if(data.empty())
-                    respHead.returnCode=E_UNKNOWN_SERVICE;
-                else
-                    respHead.returnCode=E_OK;
+                respHead.returnCode=rcode;
                 data=makeSomeIpMsgData(respHead,ByteArray(),data);
                 writeUdpData(data,src);
             }
             else //setter
             {
-                bool ret=SomeIpMng->clientSetServiceEventData(msgHead,msgData);
+                SomeIpReturnCode rcode(E_OK);
+                auto ret=SomeIpMng->clientCallMethodWithParamit(msgHead,msgData,rcode);
                 if(msgHead.messageType==REQUEST)
                 {
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
-                    if(ret)
-                        msg.returnCode=E_OK;
-                    else
-                        msg.returnCode=E_UNKNOWN_SERVICE;
-                    auto arr=makeSomeIpMsgData(msg,ByteArray(),ByteArray());
+                    msg.returnCode=rcode;
+                    auto arr=makeSomeIpMsgData(msg,ByteArray(),ret);
                     writeUdpData(arr,src);
                 }
 

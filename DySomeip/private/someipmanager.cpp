@@ -183,7 +183,7 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
         pa->fieldName=string(serviceInfo.field[i].fieldName);
         pa->fieldValue.first=serviceInfo.field[i].fieldValue;
         pa->notifierId=serviceInfo.field[i].fieldFunction.notify;
-        newEntry->encodeVlaueToRaw(pa->fieldValue);
+        newEntry->encodeValueToRaw(pa->fieldValue);
         if(serviceInfo.field[i].fieldFunction.getter!=65535)
             newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
         if(serviceInfo.field[i].fieldFunction.setter!=65535)
@@ -298,7 +298,7 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
         pa->fieldValue.first=required.field[i].fieldValue;
         pa->setterId=required.field[i].fieldFunction.setter;
         pa->getterId=required.field[i].fieldFunction.getter;
-        info->encodeVlaueToRaw(pa->fieldValue);
+        info->encodeValueToRaw(pa->fieldValue);
 
         if(required.field[i].fieldFunction.notify!=65535)
             info->eventValueMap[required.field[i].fieldFunction.notify]=pa;
@@ -344,6 +344,30 @@ void SomeIpManager::stopSomeIp()
         if(sendSdThread.joinable())
             sendSdThread.join();
         cout<<"stop sd udp"<<endl;
+    }
+}
+
+int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue *paramit)
+{
+    try{
+        auto& service=someIpSd.entryes.findService.at(serviceId);
+        return service->sendRemoteCallMethod(methodId,paramit);
+    }
+    catch(std::out_of_range){
+        return SERVICE_NOT_FOUND;
+    }
+}
+
+int SomeIpManager::setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId, MethodCallRunObj obj)
+{
+    try{
+        auto service= someIpSd.entryes.offerService.at(serviceId);
+        service->setServiceMethodCallRunObj(methodId,obj);
+        return SUCCESS;
+    }
+    catch(std::out_of_range)
+    {
+        return SERVICE_NOT_FOUND;
     }
 }
 
@@ -398,7 +422,7 @@ int SomeIpManager::setServiceFieldValue(ServiceId serviceId, const char *fieldNa
     }
 }
 
-void SomeIpManager::setServiceMethodCallCallBackObj(MethodCallBackObj obj)
+void SomeIpManager::setServiceMethodCallCallBackObj(FiedValueCallBackObj obj)
 {
     methodCallCallback=obj;
     return;
@@ -527,31 +551,35 @@ void SomeIpManager::analysisSomeIpSdData(ByteArray &data, const string& addr,int
     dealSdEntried(SdList,addr,port);
 }
 
-ByteArray SomeIpManager::getServiceEventData(const SomeIpMessageHead &head)
+ByteArray SomeIpManager::clientCallMethodNoParamit(const SomeIpMessageHead &head,SomeIpReturnCode& returnCode)
 {
     try{
         ByteArray arr;
-        someIpSd.entryes.offerService.at(head.serviceId)->getEventValue(head.methodId,arr);
+        someIpSd.entryes.offerService.at(head.serviceId)->clientCallMethodWithNoParamit(head.methodId,arr,returnCode);
         return arr;
     }
     catch(std::out_of_range)
     {
         cerr<<"get event value error,no Service Serverd"<<endl;
+        returnCode=E_UNKNOWN_SERVICE;
         return ByteArray();
     }
 
 }
 
-bool SomeIpManager::clientSetServiceEventData(const SomeIpMessageHead &head, ByteArray &data)
+ByteArray SomeIpManager::clientCallMethodWithParamit(const SomeIpMessageHead &head, ByteArray &in, SomeIpReturnCode& rcode)
 {
     try{
         auto& service=someIpSd.entryes.offerService.at(head.serviceId);
-        return service->setEventValue(head.methodId,data);
+        ByteArray ret;
+        service->clientCallMethodWithParamit(head.methodId,in,ret,rcode);
+        return ret;
     }
     catch(std::out_of_range)
     {
         cerr<<"Set event value error!no Service Serverd"<<endl;
-        return false;
+        rcode=E_UNKNOWN_SERVICE;
+        return ByteArray();
     }
 }
 
