@@ -384,7 +384,6 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
 
 void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
 {
-    ui->cb_EventGroup->hide();
     QString insName = item->text();
     QString fileName = item->data(Qt::UserRole + 3).toString();
     auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, insName);
@@ -605,7 +604,14 @@ void SomeipServerClientSettingWindow::makeRawDataByElementValue(RawByteArray &ra
     else
     {
         rawData.resize(value.getTypeLen());
-        memcpy(rawData.data(), value.Data.structureData, value.getTypeLen());
+        if(category == STRING)
+        {
+            memcpy(rawData.data(), value.Data.stringData, value.getTypeLen());
+        }
+        else
+        {
+            memcpy(rawData.data(), value.Data.complexData, value.getTypeLen());
+        }
     }
 }
 
@@ -699,7 +705,7 @@ void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceFiel
             qDebug() << __LINE__;
             return;
         }
-        serviceField.fieldValue.setStructureValue(rawData.data(), rawData.size());
+        setValueByCategory(category, serviceField.fieldValue, rawData);
     }
 }
 
@@ -712,6 +718,27 @@ void SomeipServerClientSettingWindow::fillCbEventGroupInfo(const QString &fileNa
     {
         ui->cb_EventGroup->addItem(event->shortName.data() + QString("(0x") + QString::number(event->eventGroupId, 16) + ")", event->eventGroupId);
     }
+}
+
+void SomeipServerClientSettingWindow::setValueByCategory(FieldCategory ct, ElementValue &value, RawDataType &rawData)
+{
+    if(ct == VECTOR)
+    {
+        value.setComplexValue(E_VECTOR, rawData.data(), rawData.size());
+    }
+    else if(ct == ARRAY)
+    {
+        value.setComplexValue(E_ARRAY, rawData.data(), rawData.size());
+    }
+    else if(ct == STRUCTURE)
+    {
+        value.setComplexValue(E_STRUCTURE, rawData.data(), rawData.size());
+    }
+    else if(ct == STRING)
+    {
+        value.setComplexValue(E_STRING, rawData.data(), rawData.size());
+    }
+    else return;
 }
 
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
@@ -835,7 +862,7 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     {
         ElementValue value;
         topItem->getRawData(rawData);
-        value.setStructureValue(rawData.data(), rawData.size());
+        setValueByCategory(category, value, rawData);
         ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     int rawDataSize = rawData.size();
@@ -1030,7 +1057,7 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     {
         ElementValue value;
         topItem->getRawData(rawData);
-        value.setStructureValue(rawData.data(), rawData.size());
+        setValueByCategory(category, value, rawData);
         ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
     int rawDataSize = rawData.size();

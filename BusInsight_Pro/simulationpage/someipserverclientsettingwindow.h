@@ -81,6 +81,7 @@ private:
     void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp);
     void fillCbEventGroupInfo(const QString &fileName, const QString &instanceName);
+    void setValueByCategory(FieldCategory ct, ElementValue &value, RawDataType &rawData);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

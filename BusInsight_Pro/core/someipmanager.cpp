@@ -25,7 +25,7 @@ SomeIpManager::SomeIpManager(QObject *parent)
                   set->value("TcpServerPort",32400).toInt());
     auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
                           std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
-    setServiceFieldValueCallBackObj(MethodCallBackObj(func));
+    setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
 }
 
 
