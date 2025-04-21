@@ -5438,7 +5438,7 @@ QTreeWidget {
          <property name="title">
           <string>GroupBox</string>
          </property>
-         <layout class="QGridLayout" name="gridLayout_17" rowstretch="20,0">
+         <layout class="QGridLayout" name="gridLayout_17" rowstretch="20,5">
           <item row="0" column="0">
            <widget class="QStackedWidget" name="stackedWidget_4">
             <property name="currentIndex">
@@ -13648,7 +13648,7 @@ QTreeWidget {
                      <item>
                       <widget class="QTabWidget" name="tabWidget_2">
                        <property name="currentIndex">
-                        <number>1</number>
+                        <number>0</number>
                        </property>
                        <property name="tabBarAutoHide">
                         <bool>false</bool>
@@ -16630,10 +16630,10 @@ QTreeWidget {
                         </attribute>
                         <layout class="QGridLayout" name="gridLayout_30">
                          <property name="topMargin">
-                          <number>3</number>
+                          <number>9</number>
                          </property>
                          <property name="bottomMargin">
-                          <number>3</number>
+                          <number>9</number>
                          </property>
                          <item row="0" column="0">
                           <widget class="QWidget" name="widget_12" native="true">
@@ -17078,13 +17078,13 @@ QTreeWidget {
                                 <property name="minimumSize">
                                  <size>
                                   <width>40</width>
-                                  <height>20</height>
+                                  <height>0</height>
                                  </size>
                                 </property>
                                 <property name="maximumSize">
                                  <size>
                                   <width>40</width>
-                                  <height>20</height>
+                                  <height>16777215</height>
                                  </size>
                                 </property>
                                 <property name="font">
@@ -21019,7 +21019,7 @@ QTreeWidget {
                      <item>
                       <widget class="QTabWidget" name="tabWidget_4">
                        <property name="currentIndex">
-                        <number>7</number>
+                        <number>0</number>
                        </property>
                        <property name="tabBarAutoHide">
                         <bool>false</bool>
