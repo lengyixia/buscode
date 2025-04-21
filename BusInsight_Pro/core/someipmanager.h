@@ -61,7 +61,7 @@ private:
     explicit SomeIpManager(QObject *parent = nullptr);
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
-    void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const char* fieldName,const ElementValue* value);
+    void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const ElementValue* value,const char* fieldName);
     int makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp);

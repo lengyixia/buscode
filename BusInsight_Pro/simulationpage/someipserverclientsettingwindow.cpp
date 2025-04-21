@@ -183,19 +183,30 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
     int nIndex = getNodeLevel(index);
     QStandardItem *item = p_ServiceModel->itemFromIndex(index);
     ui->lb_Vlan->clear();
+    ui->cb_EventGroup->hide();
+    ui->label->hide();
+    ui->cb_CounterPart->hide();
+    ui->label_2->hide();
     clearModelData(p_PropertiesModel);
     if(nIndex == 0) return;
     switch (nIndex)
     {
     case 1:
     {
+        ui->cb_CounterPart->show();
+        ui->label_2->show();
         QString fileNm = item->data(Qt::UserRole + 3).toString();
         QString vlanId = AppSingleton<ArxmlServiceInfo>::instance().getVlanIdStrByInstanceNm(fileNm, item->text());
+        auto instanceNm = item->text();
         ui->lb_Vlan->setText(vlanId);
+        auto instanceRole = someIpManger->getInstanceRole(winId(), fileNm, instanceNm);
+        ui->cb_CounterPart->setCurrentIndex(instanceRole == Server ? 0 : 1);
         break;
     }
     case 2:
     {
+        ui->cb_CounterPart->show();
+        ui->label_2->show();
         p_CurrentClickItem = item;
         QStandardItem *itemParent = item->parent();
         QString fileNm = itemParent->data(Qt::UserRole + 3).toString();
@@ -476,8 +487,8 @@ void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, cons
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
-    auto index = ui->cb_CounterPart->currentIndex();
-    if(index == 0)
+    auto role = someIpManger->getInstanceRole(winId(), fileNm, instanceNm);
+    if(role == Server)
     {
         someIpManger->rmOfferService(winId(), serviceId);
     }
@@ -602,7 +613,6 @@ void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceFiel
 {
     if(cpp == nullptr) return;
     auto category = cpp->categry;
-    ElementValue value;
     if(category == TYPE_REFERENCE)
     {
         auto type = cpp->type;
@@ -695,6 +705,7 @@ void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceFiel
 
 void SomeipServerClientSettingWindow::fillCbEventGroupInfo(const QString &fileName, const QString &instanceName)
 {
+    ui->cb_EventGroup->clear();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
     auto egrps = interface->eventGroup;
     for(auto &event : *egrps)
@@ -1067,7 +1078,7 @@ void SomeipServerClientSettingWindow::on_cb_CounterPart_currentIndexChanged(int 
         auto parentItem = p_CurrentClickItem->parent();
         if(parentItem == nullptr) return;
         auto instanceName = parentItem->text();
-        auto fileName = parentItem->parent()->text();
+        auto fileName = parentItem->data(Qt::UserRole + 3).toString();
         fillCbEventGroupInfo(fileName, instanceName);
         ui->cb_EventGroup->show();
         ui->label->setVisible(true);
