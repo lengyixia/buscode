@@ -4,6 +4,7 @@ int LibArxml::init()
 {
     ArxmlParse::init();
     this->makeInterfaceInformation(this->interfaceInformationMap);
+   // makefieldMap();
     return 0;
 
 }
@@ -35,6 +36,21 @@ LibArxml:: LibArxml(const char* filePath ):ArxmlParse(filePath)
     this->interfaceInformationMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>>();
     this->providedServiceInstaceInfoMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>>();
     this->requiredServiceInstaceInfoMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>>();
+    this->fieldMap=make_shared<std::unordered_map<std::string,std::shared_ptr<Field []>>>();
+    this->methodMap=make_shared<std::unordered_map<std::string,std::shared_ptr<Method []>>>();
+    this->getMap=make_shared<std::unordered_map<std::string,std::shared_ptr<Get>>>();
+    this->setMap=make_shared<std::unordered_map<std::string,std::shared_ptr<Set>>>();
+    this->cppTagMap=make_shared<std::unordered_map<std::string,std::shared_ptr<CppTag>>>();
+
+    this->eventGroupMap=make_shared<std::unordered_map<std::string,std::shared_ptr<EventGroupInfomation []>>>();
+    this->notifiedMap=make_shared<std::unordered_map<std::string,std::shared_ptr<Notified>>>();
+    this->argumentMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<Argument[]>>>();
+    this->notifiedListMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<Notified[]>>>();
+    this->requiredServiceInstaceInformationMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<RequiredServiceInstaceInformation[]>>>();
+    this->providedServiceInstaceInformationMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<ProvidedServiceInstaceInformation[]>>>();
+
+
+
 }
 
 int LibArxml::findRequiredServiceInstaceNames(std::shared_ptr<std::vector<std::string>>requiredServiceInstaceNames)
@@ -304,7 +320,8 @@ std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string ser
     //std::cout<<"mapping2"<<std::endl;
     return endpoint;
 }
- std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string serviceInstanceName)
+
+std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string serviceInstanceName)
  {
 
      std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
@@ -338,6 +355,7 @@ std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceIn
 {
     return this->providedServiceInstaceInfoMap;
 }
+
 std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> LibArxml::getRequiredServiceInstaceInfoMap()
 {
     return this->requiredServiceInstaceInfoMap;
@@ -432,7 +450,6 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
             cpp->type=none_type;
         }
     }
-
     if(cppImplementationDataType->cppTemplateArgument!=nullptr )
     {
         if(cpp->temArgument ==nullptr)
@@ -495,3 +512,84 @@ int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 
 }
 
+int LibArxml::makefieldMap()
+{
+    //std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap;
+    for (auto it = this->interfaceInformationMap->begin(); it != this->interfaceInformationMap->end(); ++it) {
+            std::cout << "Key: " << it->first << ", Value: " << it->second << std::endl;
+            std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> fieldInfo=it->second->field;
+            std::shared_ptr<std::vector<std::shared_ptr<Field>>> field=std::make_shared<std::vector<std::shared_ptr<Field>>>();
+            for(int i=0;i<fieldInfo->size();i++)
+            {
+                std::shared_ptr<Field> f=std::make_shared<Field>();
+                std::shared_ptr<Get> get=std::make_shared<Get>();
+                f->getting=get.get();
+
+                std::shared_ptr<Set> set=std::make_shared<Set>();
+                f->setting=set.get();
+
+                std::shared_ptr<Notified> notified=std::make_shared<Notified>();
+                f->notifier=notified.get();
+
+                f->shortName=const_cast<char*>(fieldInfo->at(i)->shortName.c_str());
+                f->getting->transportProtocol=const_cast<char*>(fieldInfo->at(i)->getting->transportProtocol.c_str());
+                f->getting->methodId=fieldInfo->at(i)->getting->methodId;
+
+                f->setting->transportProtocol=const_cast<char*>(fieldInfo->at(i)->setting->transportProtocol.c_str());
+                f->setting->methodId=fieldInfo->at(i)->setting->methodId;
+
+                f->notifier->transportProtocol=const_cast<char*>(fieldInfo->at(i)->notifier->transportProtocol.c_str());
+                f->notifier->eventId=fieldInfo->at(i)->notifier->eventId;//transportProtocol
+                f->notifier->transportProtocol=const_cast<char*>(fieldInfo->at(i)->notifier->transportProtocol.c_str());
+
+                field->push_back(f);
+            }
+           // this->fieldMap->insert(std::make_pair(it->first,field));
+        }
+}
+
+
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Field []>>> LibArxml::GetFieldMap()
+{
+    return  this->fieldMap;
+}
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Get>>> LibArxml::getGetMap()
+{
+    return this->getMap;
+}
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Set>>> LibArxml::getSetMap()
+{
+    return this->setMap;
+}
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Notified>>> LibArxml::getNotifiedMap()
+{
+    return this->notifiedMap;
+}
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Method []>>> LibArxml::getMethodMap()
+{
+    return  this->methodMap;
+}
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<EventGroupInfomation []>>> LibArxml::getEventGroupMap()
+{
+    return  this->eventGroupMap;
+}
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<CppTag>>>LibArxml:: getCppTagMap()
+{
+    return  this->cppTagMap;
+}
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Argument[]>>>LibArxml:: getArgumentMap()
+{
+    return this->argumentMap;
+}
+ std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Notified[]>>>LibArxml:: getNotifiedListMap()
+ {
+     return this->notifiedListMap;
+ }
+ std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInformation []>>> LibArxml::GetProvidedServiceInstaceInformation()
+ {
+     return  this->providedServiceInstaceInformationMap;
+ }
+ std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInformation []>>> LibArxml::GetRuiredServiceInstaceInformationMap()
+ {
+     return this->requiredServiceInstaceInformationMap;
+ }

@@ -595,10 +595,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
 
         auto [ret,sig] = AppSingleton<PanelSiganalDisplayDialog>::instance().getAllSignalInfo(flag);
-                if(!ret)
-                return;
-                m_sig=sig;
-                if(m_ItemType== ItemType::MediaPlayer)
+        if(!ret)
+            return;
+        m_sig=sig;
+        if(m_ItemType== ItemType::MediaPlayer)
         {
             return;
         }
