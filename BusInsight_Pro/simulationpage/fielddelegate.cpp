@@ -53,6 +53,39 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         edit = sp;
         break;
     }
+    case STRING_ROOT:
+    {
+        auto cppType = fieldItem->getCppStructure();
+        QLineEdit *le = new QLineEdit(parent);
+        le->setText(cppType->string.data());
+        edit = le;
+        break;
+    }
+    case STRING_IN_STRUCTURE:
+    {
+        auto subEle = fieldItem->getSubElement();
+        auto cppType = subEle->subCpp;
+        QLineEdit *le = new QLineEdit(parent);
+        le->setText(cppType->string.data());
+        edit = le;
+        break;
+    }
+    case STRING_IN_ARRAY:
+    {
+        auto cppType = fieldItem->getCppStructure();
+        QLineEdit *le = new QLineEdit(parent);
+        le->setText(cppType->string.data());
+        edit = le;
+        break;
+    }
+    case STRING_IN_VECTOR:
+    {
+        auto cppType = fieldItem->getCppStructure();
+        QLineEdit *le = new QLineEdit(parent);
+        le->setText(cppType->string.data());
+        edit = le;
+        break;
+    }
     default:
     {
         break;
@@ -94,6 +127,16 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
         sp->setValue(vectorSize);
         break;
     }
+    case STRING_ROOT:
+    case STRING_IN_VECTOR:
+    case STRING_IN_ARRAY:
+    case STRING_IN_STRUCTURE:
+    {
+        QString valueStr = value.toString();
+        QLineEdit *le = static_cast<QLineEdit*>(editor);
+        le->setText(valueStr);
+        break;
+    }
     default:
     {
         break;
@@ -127,6 +170,15 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
     {
         QSpinBox *sp = static_cast<QSpinBox*>(editor);
         value = sp->value();
+        break;
+    }
+    case STRING_ROOT:
+    case STRING_IN_ARRAY:
+    case STRING_IN_VECTOR:
+    case STRING_IN_STRUCTURE:
+    {
+        QLineEdit *le = static_cast<QLineEdit*>(editor);
+        value = le->text();
         break;
     }
     default:

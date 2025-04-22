@@ -46,6 +46,7 @@ public:
     std::shared_ptr<FieldInfo> getFieldInfo() { return m_fieldInfo; }
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
+    void setDataExt(const QVariant &value);
     int getVectorSize();
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
     FieldRawDataType getFieldRawData() const { return m_FieldRawData; }
@@ -56,7 +57,9 @@ public:
     int getRawDataInTypeReference(FieldItem *item, FieldRawDataType &rawData);
     int getRawDataInVector(FieldItem *item, FieldRawDataType &rawData);
     int getRawDataInArray(FieldItem *item, FieldRawDataType &rawData);
+    int getRawDataInString(FieldItem *item, FieldRawDataType &rawData);
     QVariant valueConvert();
+    QString valueConvertString();
     QString getTypeStr(Type type);
 private:
     SomeipItemType m_ItemType;
