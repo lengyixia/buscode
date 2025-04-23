@@ -10,6 +10,7 @@
 #define NO_MESSAGE_RECIEVED                 -5             //在读取消息时，在waittime时间内未收到任何消息
 #define DEVICE_NOT_SUPORT                   -6             //下位机不支持此功能
 #define LAUCH_IENGINE_FAIL                  -7             //下位机不支持此功能
+#define INIT_SPDLOG_FAIL                    -8             //
 
 //ERROR
 #define ERR_OPERATE_NOT_MATCH_PROTOCOL      -100              //打开（或操作）端口时，端口和协议不匹配

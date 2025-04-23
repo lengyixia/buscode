@@ -56,53 +56,55 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
     {
         if(!ifMessageMatchFilter(data))
             return FilterNotMatch;
-
-        if(callBackFunction!=nullptr)
         {
-            PRxMsg msg(new RxDataMessage);
-            msg->m_timestamp.stamp.time_t=time_Us/1000000;
-            msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
-            msg->m_timestamp.stamp.microsecond=time_Us%1000;
-            msg->protocol=BusFLEXRAY;
-            /// @date: 2024.12.25 change by mahg
-            /// @brief:Errcode改为一个联合体，提升效率
-            // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-            // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-            //改为
-            /// @date: 2024.12.30 change by mahg
-            /// @brief:高低字节序和过去反掉了,添加 changendian
-            msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+            std::unique_lock<std::mutex> lock(cbFunctionMutex);
+            if(callBackFunction!=nullptr)
+            {
+                PRxMsg msg(new RxDataMessage);
+                msg->m_timestamp.stamp.time_t=time_Us/1000000;
+                msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
+                msg->m_timestamp.stamp.microsecond=time_Us%1000;
+                msg->protocol=BusFLEXRAY;
+                /// @date: 2024.12.25 change by mahg
+                /// @brief:Errcode改为一个联合体，提升效率
+                // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+                // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+                //改为
+                /// @date: 2024.12.30 change by mahg
+                /// @brief:高低字节序和过去反掉了,添加 changendian
+                msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
-            //---------------------------------------------------
-            msg->isTx=data->at(1)&0x40;
-            msg->m_Id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
-            if(msg->isTx)
-            {
-                msg->option.FrOption.frOption= data->at(4);
-                msg->m_Id.flexrayId.offset=data->at(5);
-                msg->m_Id.flexrayId.repetition=data->at(6);
-                msg->option.FrOption.cycleCount=0;
-            }
-            else
-            {
-                msg->option.FrOption.cycleCount=data->at(5);
-                msg->m_Id.flexrayId.offset=0;
-                msg->m_Id.flexrayId.repetition=0;
-            }
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
-            if(IdCalcFunction)
-            {
+                //---------------------------------------------------
+                msg->isTx=data->at(1)&0x40;
+                msg->m_Id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
+                if(msg->isTx)
+                {
+                    msg->option.FrOption.frOption= data->at(4);
+                    msg->m_Id.flexrayId.offset=data->at(5);
+                    msg->m_Id.flexrayId.repetition=data->at(6);
+                    msg->option.FrOption.cycleCount=0;
+                }
+                else
+                {
+                    msg->option.FrOption.cycleCount=data->at(5);
+                    msg->m_Id.flexrayId.offset=0;
+                    msg->m_Id.flexrayId.repetition=0;
+                }
+                auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
+                if(IdCalcFunction)
+                {
 
-                std::string msgName;
-                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                strncpy(msg->frameName,msgName.c_str(),120);
+                    std::string msgName;
+                    IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                    strncpy(msg->frameName,msgName.c_str(),120);
+                }
+                int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
+                msg->dataLeng=dataleng;
+                memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
+                strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
+                callBackFunction(std::move(msg));
+                return RecvSuccess;
             }
-            int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-            msg->dataLeng=dataleng;
-            memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
-            strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
-            callBackFunction(std::move(msg));
-            return RecvSuccess;
         }
         /// @date: 2024.08.28 change by mahg
         /// @brief:从函数指针前移动到后面，注册了接收函数，不需要启用enable，也能收到
@@ -117,44 +119,46 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
     //非flexray数据
     if(!ifMessageMatchFilter(data))
         return FilterNotMatch;
-
-    if(callBackFunction!=nullptr)
     {
-        PRxMsg msg(new RxDataMessage);
-        memcpy(&(msg->m_Id),data->data()+3,sizeof(MessageID));
-        msg->m_Id.canId=changeEndian(msg->m_Id.canId);
-        msg->m_timestamp.stamp.time_t=time_Us/1000000;
-        msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
-        msg->m_timestamp.stamp.microsecond=time_Us%1000;
-        msg->protocol=getBusFromProtocol((WizbusProtocol)data->at(0));
-
-        /// @date: 2024.12.25 change by mahg
-        /// @brief:Errcode改为一个联合体，提升效率
-        // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-        // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-        /// @date: 2024.12.30 change by mahg
-        /// @brief:高低字节序和过去反掉了
-        msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
-
-
-        msg->isTx=data->at(1)&0x40;
-        msg->option.CanOption.option=data->at(2);
-        int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-        msg->dataLeng=dataleng;
-        memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
-        strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
-
-        auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
-        if(IdCalcFunction)
+        std::unique_lock<std::mutex> lock(cbFunctionMutex);
+        if(callBackFunction!=nullptr)
         {
+            PRxMsg msg(new RxDataMessage);
+            memcpy(&(msg->m_Id),data->data()+3,sizeof(MessageID));
+            msg->m_Id.canId=changeEndian(msg->m_Id.canId);
+            msg->m_timestamp.stamp.time_t=time_Us/1000000;
+            msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
+            msg->m_timestamp.stamp.microsecond=time_Us%1000;
+            msg->protocol=getBusFromProtocol((WizbusProtocol)data->at(0));
 
-            std::string msgName;
-            IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-            strncpy(msg->frameName,msgName.c_str(),120);
+            /// @date: 2024.12.25 change by mahg
+            /// @brief:Errcode改为一个联合体，提升效率
+            // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+            /// @date: 2024.12.30 change by mahg
+            /// @brief:高低字节序和过去反掉了
+            msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+
+
+            msg->isTx=data->at(1)&0x40;
+            msg->option.CanOption.option=data->at(2);
+            int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
+            msg->dataLeng=dataleng;
+            memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
+            strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
+
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
+            if(IdCalcFunction)
+            {
+
+                std::string msgName;
+                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                strncpy(msg->frameName,msgName.c_str(),120);
+            }
+
+            callBackFunction(std::move(msg));
+            return RecvSuccess;
         }
-
-        callBackFunction(std::move(msg));
-        return RecvSuccess;
     }
     /// @date: 2024.08.28 change by mahg
     /// @brief:从函数指针前移动到后面，注册了接收函数，不需要启用enable，也能收到
@@ -398,11 +402,13 @@ int PortBasic::getMsgNum() const
 
 void PortBasic::regesterRecvCallBack(RECV_FUNCITON_OBJECT obj)
 {
+    std::unique_lock<std::mutex> lock(cbFunctionMutex);
     callBackFunction=obj;
 }
 
 void PortBasic::clearRecvCallBack()
 {
+    std::unique_lock<std::mutex> lock(cbFunctionMutex);
     callBackFunction=nullptr;
 }
 

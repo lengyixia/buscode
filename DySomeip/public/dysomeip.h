@@ -3,8 +3,41 @@
 
 #include "SomeipForDy_global.h"
 #include "SomeIpDefine.h"
+#include "arxmldefine.h"
+
+#define SIGNAME_LEN      120
+#define SHORTNAME_LEN    120;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef void* HANDLE;
+//ARXML解析相关接口
+int SOMEIPFORDY_EXPORT creatArxmlParser(HANDLE *handle,wb_int8_t * filePath);
+
+int SOMEIPFORDY_EXPORT destroyArxmlParser(HANDLE handle);
+
+int SOMEIPFORDY_EXPORT destroyAllParser();
+
+int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t length);
+
+int SOMEIPFORDY_EXPORT getAllRequiredServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
+//获取所有providedServiceInstanceNames
+int SOMEIPFORDY_EXPORT getAllProvidedServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
+
+//通过服务名称获取服务的所有信息
+int SOMEIPFORDY_EXPORT getServiceInterfaceInformation(HANDLE handle,const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
+
+//通过服务名称获取服务的client实例
+int SOMEIPFORDY_EXPORT getServiceRequiredInstance(HANDLE handle ,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number);
+
+//通过服务名称获取服务的server实例
+int SOMEIPFORDY_EXPORT getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t *Number);
+//rwa到phy转化
+int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName);
 
 
+//someip 通信相关接口
 int SOMEIPFORDY_EXPORT libSomeIpInit(int clientId,const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
 int SOMEIPFORDY_EXPORT libSomeIpExit();
 int SOMEIPFORDY_EXPORT setLibSomeIpLogLevel();
@@ -46,4 +79,7 @@ public:
     SomeipForDy();
 };
 
+#ifdef __cplusplus
+} // extern "C"
+#endif
 #endif // DYSOMEIP_H

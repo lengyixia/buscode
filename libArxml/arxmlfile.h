@@ -1,7 +1,7 @@
 #ifndef ARXMLFILE_H
 #define ARXMLFILE_H
-#include "libarxml.h"
-#include <memory.h>
+#include "arxmldefine.h"
+#include "libArxml_global.h"
 
 //函数返回码
 // 0:正常
@@ -22,15 +22,14 @@ typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
 typedef std::vector<wb_uint8_t> wbByteArray;
+class  LibArxml;
 
-//namespace DingYuArxml {
-
-class LIBARXML_EXPORT ArxmlFile :public LibArxml
+class LIBARXML_EXPORT ArxmlFile
 {
 public:
-    ArxmlFile();
     ArxmlFile(const char * filePath);
-    int init();
+    LibArxml* getArxml()const;
+    int parse();
     //获取服务的所有名称
     int getAllServiceInterfaceNames(std::vector<std::string> &serviceInterfaceNames);
     //获取所有client服务实例的名称
@@ -70,6 +69,8 @@ public:
     //通过RequiredInstance名字获取RequiredInstance
     int getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
 
+private:
+    unique_ptr<LibArxml> libArxml=nullptr;
 };
 
 typedef std::shared_ptr<ArxmlFile> PArxmlFile;

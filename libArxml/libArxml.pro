@@ -3,7 +3,7 @@ QT -= gui
 TEMPLATE = lib
 DEFINES += LIBARXML_LIBRARY
 
-CONFIG += c++11
+CONFIG += c++17
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
@@ -19,13 +19,12 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     arxmlfile.cpp \
     arxmlparse.cpp \
-    dyarxml.cpp \
     libarxml.cpp
 
 HEADERS += \
+    arxmldefine.h \
     arxmlfile.h \
     arxmlparse.h \
-    dyarxml.h \
     libArxml_global.h \
     libarxml.h
 
@@ -39,6 +38,9 @@ include(../common.pri)
 
 
 INCLUDEPATH += $$(XML2_INCLUDE)
+
+INCLUDEPATH += $$PWD/../DySomeIp/public
+
 LIBS += -L$$(XML2_LIB) \
         -llibxml2-2 \
 

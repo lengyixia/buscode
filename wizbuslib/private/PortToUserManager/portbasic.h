@@ -107,6 +107,8 @@ public:
 protected:
     uint16_t maxDataBufferLen;
     DevData DeviceRawData;//原始数据
+
+    std::mutex cbFunctionMutex;
     RECV_FUNCITON_OBJECT callBackFunction=nullptr;
     BUSLOAD_FUNCTION_OBJ busLoadCallback=nullptr;
     BUS_ERROR_FUNCTION_OBJ effCallback=nullptr;

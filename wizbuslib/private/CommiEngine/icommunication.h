@@ -11,6 +11,7 @@
 #include "GlobalDefine.h"
 #include "wizbus_basic_c++.h"
 #include <shared_mutex>
+
 using namespace std;
 namespace wizbus {
 
@@ -70,6 +71,8 @@ private:
     //发送数据到 iengine,参数分别为 操作名字，数据,是否只发送给 iengine
     int sendDataToIengine(const TxDataArray &data);
     int sendDataToIengine(const std::vector<TxDataArray> &data,int count);
+    /// @date: 2025.04.23 change by mahg
+    /// @brief:在关闭的时候有时候发送线程关不掉，改为原子变量
     bool SendEnable=true;
     void SendData();
     uint64_t txBytes=0;

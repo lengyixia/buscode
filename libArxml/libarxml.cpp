@@ -1,8 +1,8 @@
 #include "libarxml.h"
 
-int LibArxml::init()
+int LibArxml::parse()
 {
-    ArxmlParse::init();
+    parseFile();
     this->makeInterfaceInformation(this->interfaceInformationMap);
    // makefieldMap();
     return 0;
@@ -514,7 +514,6 @@ int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 
 int LibArxml::makefieldMap()
 {
-    //std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap;
     for (auto it = this->interfaceInformationMap->begin(); it != this->interfaceInformationMap->end(); ++it) {
             std::cout << "Key: " << it->first << ", Value: " << it->second << std::endl;
             std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> fieldInfo=it->second->field;
@@ -546,6 +545,7 @@ int LibArxml::makefieldMap()
             }
            // this->fieldMap->insert(std::make_pair(it->first,field));
         }
+    return 0;
 }
 
 

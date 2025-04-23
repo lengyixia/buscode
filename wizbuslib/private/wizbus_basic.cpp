@@ -33,29 +33,10 @@ namespace Constants {
 const char CONFIG_FILESUBDIR[]          = "log";
 const char APP_SETTINGSVARIANT_STR[]    = "SapaProject";
 const char LOG_FILE_NAME[]              = "wizbusliblog.txt";
-const char LOG_FILE_PREFIX[]            = "wizbusliblog";
-const char LOG_FILE_EXT[]               = "txt";
 }
 
 static std::string getLogFilePath()
 {
-    // 获取当前时间的时间戳
-    std::time_t currentTime = std::time(nullptr);
-    if (currentTime == static_cast<std::time_t>(-1)) {
-        std::cerr << "无法获取系统时间" << std::endl;
-    }
-
-    // 将时间戳转换为本地时间的 tm 结构体
-    std::tm* localTime = std::localtime(&currentTime);
-    if (localTime == nullptr) {
-        std::cerr << "无法转换为本地时间" << std::endl;
-    }
-
-    // 格式化输出本地时间
-    char buffer[80];
-    std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", localTime);
-    std::cout << "当前本地时间是: " << buffer << std::endl;
-
 #if defined(__WIN32__)
     int csidl = CSIDL_LOCAL_APPDATA;
     char path[MAX_PATH];
@@ -68,13 +49,14 @@ static std::string getLogFilePath()
        << "/"
        << Constants::APP_SETTINGSVARIANT_STR
        << "/"
-       << Constants::CONFIG_FILESUBDIR
-       << "/"
-       << Constants::LOG_FILE_PREFIX
-       << "_" << std::string(buffer)
-       << "."
-       << Constants::LOG_FILE_EXT;
-    return ss.str();
+       << Constants::CONFIG_FILESUBDIR;
+    string pth=ss.str();
+    for (size_t i = 0; i < pth.length(); ++i) {
+        if (pth[i] == '\\') {
+            pth[i] = '/';
+        }
+    }
+    return pth;
 #elif defined(__linux__)
     std::string path("/tmp");
     std::stringstream ss;
@@ -82,14 +64,38 @@ static std::string getLogFilePath()
        << "/"
        << Constants::APP_SETTINGSVARIANT_STR
        << "/"
-       << Constants::CONFIG_FILESUBDIR
-       << "/"
-       << Constants::LOG_FILE_PREFIX
-       << "_" << std::string(buffer)
-       << "."
-       << Constants::LOG_FILE_EXT;
+       << Constants::CONFIG_FILESUBDIR;
     return ss.str();
 #endif
+}
+
+void createDir(const std::string& path)
+{
+    std::string _dir;
+#ifdef _WIN32
+    _dir = "md " + path;
+#else
+    _dir = "mkdir -p " + path;
+#endif
+    for (size_t i = 0; i < _dir.length(); ++i) {
+        if (_dir[i] == '/') {
+            _dir[i] = '\\';
+        }
+    }
+    std::system(_dir.c_str());
+}
+
+static std::string getLogFilePath(const char* prifix)
+{
+    std::string path(prifix);
+    if(path.empty())
+        path= getLogFilePath();
+    int ret=_access(path.c_str(),6);
+    if(ret<0)
+        createDir(path);
+    path.append("/");
+    path.append(string(Constants::LOG_FILE_NAME));
+    return path;
 }
 
 #ifdef __WIN32__
@@ -104,7 +110,7 @@ static std::wstring getLogFilePathW()
     int ret=_waccess(path.c_str(),6);
     if(ret<0)
         CreateDirectoryW(path.c_str(),nullptr);
-    path.append(L"\\DoipLog.log");
+    path.append(L"\\WizbusLibLog.log");
     std::wcout<<"path:"<<path<<std::endl;
     return path;
 }
@@ -187,6 +193,12 @@ int wbLibExit()
         CommInstance->closeIengineComm();
     Usermanager.reset();
     CommInstance.reset();
+    if(isSpdLogUsed)
+    {
+        spdlog::drop_all();
+        spdlog::shutdown();
+        isSpdLogUsed=false;
+    }
    return SUCCESS;
 }
 
@@ -211,33 +223,34 @@ int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint16_t *re
   return Usermanager->readMessage(port,NOT_CERTAIN,message,realReadNum,maxWaitTime);
 }
 
-int wbSetLogLevel(wb_uint8_t level)
+int wbSetLogLevel(wb_uint8_t level,const char* logDir)
 {
     if (isSpdLogUsed) {
         return SUCCESS;
     }
-    isSpdLogUsed=true;
-    auto file_sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(getLogFilePath(), LOG_FILE_SIZE, LOG_FILE_NUMBER);
-    file_sink->set_pattern("[%Y-%m-%d %H:%M:%S:%e] [%n] [%t] [%l] %v");
-    file_sink->set_level(spdlog::level::debug);
+    try{
+        auto file_sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(getLogFilePath(logDir), LOG_FILE_SIZE, LOG_FILE_NUMBER);
+        file_sink->set_pattern("[%Y-%m-%d %H:%M:%S:%e] [%n] [%t] [%l] %v");
+        auto logger = std::make_shared<spdlog::logger>("multi_sink",file_sink);
+        logger->set_level(spdlog::level::level_enum(level));
+        spdlog::register_logger(logger);
+        spdlog::set_default_logger(logger);
+        // spdlog::flush_on(spdlog::level::level_enum::debug);
+        spdlog::flush_every(std::chrono::seconds(3));
 
-    std::vector<spdlog::sink_ptr> sinks;
-    sinks.push_back(file_sink);
-
-    auto logger = std::make_shared<spdlog::logger>("multi_sink", begin( sinks ), end( sinks ));
-    logger->set_level(spdlog::level::level_enum(level));
-    spdlog::register_logger(logger);
-    spdlog::set_default_logger(logger);
-    spdlog::flush_every(std::chrono::seconds(3));
-
-    SPDLOG_INFO("wbSetLogLevel called");
-
-    return SUCCESS;
+        SPDLOG_INFO("wizbuslib Init log called");
+        isSpdLogUsed=true;
+        return SUCCESS;
+    }
+    catch (const spdlog::spdlog_ex& ex) {
+        std::cerr << "wizbuslib Log initialization failed: " << ex.what() << std::endl;
+        return INIT_SPDLOG_FAIL;
+    }
 }
 
 int wbSetRecvFilter(const wb_int8_t *portname, const wbMessageFilter *filter)
 {
-   std::string name(portname);
+  std::string name(portname);
   return Usermanager->addmessageFilter(name,NOT_CERTAIN,filter);
 
 }
