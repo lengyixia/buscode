@@ -3950,7 +3950,7 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>244</width>
+               <width>857</width>
                <height>1072</height>
               </rect>
              </property>
@@ -5460,7 +5460,7 @@ QTreeWidget {
              </font>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>2</number>
             </property>
             <widget class="QWidget" name="page_15">
              <layout class="QVBoxLayout" name="verticalLayout" stretch="1,15">
@@ -5745,7 +5745,7 @@ QTreeWidget {
                  <item row="1" column="0">
                   <widget class="QTabWidget" name="tabWidget_6">
                    <property name="currentIndex">
-                    <number>1</number>
+                    <number>0</number>
                    </property>
                    <widget class="QWidget" name="tab_35">
                     <attribute name="title">
@@ -13709,7 +13709,7 @@ QTreeWidget {
                      <item>
                       <widget class="QTabWidget" name="tabWidget_4">
                        <property name="currentIndex">
-                        <number>2</number>
+                        <number>0</number>
                        </property>
                        <widget class="QWidget" name="tab_25">
                         <attribute name="title">
@@ -17775,13 +17775,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -18005,13 +18005,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -18240,13 +18240,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -18300,19 +18300,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                        <widget class="QWidget" name="tab_16">
@@ -18332,13 +18319,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -18562,13 +18549,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -18797,13 +18784,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -18857,19 +18844,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer_8">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                        <widget class="QWidget" name="tab_17">
@@ -18889,13 +18863,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -19119,13 +19093,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -19354,13 +19328,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -19415,19 +19389,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer_12">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                        <widget class="QWidget" name="tab_18">
@@ -19447,13 +19408,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -19677,13 +19638,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -19912,13 +19873,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -19973,19 +19934,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer_13">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                        <widget class="QWidget" name="tab_19">
@@ -20005,13 +19953,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -20235,13 +20183,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -20470,13 +20418,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -20530,19 +20478,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer_14">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                        <widget class="QWidget" name="tab_20">
@@ -20562,13 +20497,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -20792,13 +20727,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -21027,13 +20962,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -21087,19 +21022,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer_15">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                        <widget class="QWidget" name="tab_21">
@@ -21119,13 +21041,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -21349,13 +21271,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -21584,13 +21506,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -21644,19 +21566,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer_16">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                        <widget class="QWidget" name="tab_22">
@@ -21676,13 +21585,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -21906,13 +21815,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -22141,13 +22050,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -22203,19 +22112,6 @@ QTreeWidget {
                            </item>
                           </layout>
                          </item>
-                         <item>
-                          <spacer name="verticalSpacer_17">
-                           <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                            <size>
-                             <width>20</width>
-                             <height>40</height>
-                            </size>
-                           </property>
-                          </spacer>
-                         </item>
                         </layout>
                        </widget>
                       </widget>
@@ -22268,178 +22164,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_132">
-                           <item>
-                            <widget class="QLabel" name="ipv6_label_4">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <family>等线</family>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw1">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>0</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>16777215</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="baseSize">
-                              <size>
-                               <width>0</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <family>等线</family>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_215">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_134">
-                           <item>
-                            <widget class="QLabel" name="label_386">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <family>等线</family>
-                               <pointsize>9</pointsize>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw1">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>0</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>16777215</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_217">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_133">
                            <item>
                             <widget class="QLabel" name="label_385">
@@ -22451,13 +22175,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -22471,7 +22195,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -22534,13 +22258,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -22614,13 +22338,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -22699,144 +22423,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_136">
-                           <item>
-                            <widget class="QLabel" name="label_390">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw2">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_220">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_138">
-                           <item>
-                            <widget class="QLabel" name="label_391">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw2">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_221">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_137">
                            <item>
                             <widget class="QLabel" name="label_389">
@@ -22848,13 +22434,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -22866,7 +22452,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -22917,13 +22503,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -22997,13 +22583,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -23080,146 +22666,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_149">
-                           <item>
-                            <widget class="QLabel" name="label_394">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <family>等线</family>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw3">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_224">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_151">
-                           <item>
-                            <widget class="QLabel" name="label_395">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <family>等线</family>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw3">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_225">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_150">
                            <item>
                             <widget class="QLabel" name="label_393">
@@ -23231,13 +22677,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -23250,7 +22696,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -23301,13 +22747,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -23382,13 +22828,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -23466,144 +22912,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_140">
-                           <item>
-                            <widget class="QLabel" name="label_398">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw4">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_229">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_154">
-                           <item>
-                            <widget class="QLabel" name="label_397">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw4">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_230">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_153">
                            <item>
                             <widget class="QLabel" name="label_399">
@@ -23615,13 +22923,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -23633,7 +22941,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -23684,13 +22992,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -23764,13 +23072,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -23848,144 +23156,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_156">
-                           <item>
-                            <widget class="QLabel" name="label_402">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw5">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_232">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_158">
-                           <item>
-                            <widget class="QLabel" name="label_403">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw5">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_233">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_157">
                            <item>
                             <widget class="QLabel" name="label_401">
@@ -23997,13 +23167,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24015,7 +23185,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -24066,13 +23236,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24146,13 +23316,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24229,144 +23399,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_160">
-                           <item>
-                            <widget class="QLabel" name="label_406">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw6">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_236">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_162">
-                           <item>
-                            <widget class="QLabel" name="label_407">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw6">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_237">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_161">
                            <item>
                             <widget class="QLabel" name="label_405">
@@ -24378,13 +23410,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24396,7 +23428,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -24447,13 +23479,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24527,13 +23559,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24610,144 +23642,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_164">
-                           <item>
-                            <widget class="QLabel" name="label_410">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw7">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_240">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_166">
-                           <item>
-                            <widget class="QLabel" name="label_411">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw7">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_241">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_165">
                            <item>
                             <widget class="QLabel" name="label_409">
@@ -24759,13 +23653,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24777,7 +23671,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -24828,13 +23722,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24908,13 +23802,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -24991,144 +23885,6 @@ QTreeWidget {
                           <number>9</number>
                          </property>
                          <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_168">
-                           <item>
-                            <widget class="QLabel" name="label_414">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Interface IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="leInterfaceIpv6_sw8">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_244">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
-                          <layout class="QHBoxLayout" name="horizontalLayout_170">
-                           <item>
-                            <widget class="QLabel" name="label_415">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="minimumSize">
-                              <size>
-                               <width>180</width>
-                               <height>0</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>180</width>
-                               <height>16777215</height>
-                              </size>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                             <property name="text">
-                              <string>Specified Parterner IPv6 Address:</string>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <widget class="QLineEdit" name="lineIpV6Specfy_sw8">
-                             <property name="sizePolicy">
-                              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                               <horstretch>0</horstretch>
-                               <verstretch>0</verstretch>
-                              </sizepolicy>
-                             </property>
-                             <property name="font">
-                              <font>
-                               <weight>50</weight>
-                               <italic>false</italic>
-                               <bold>false</bold>
-                              </font>
-                             </property>
-                            </widget>
-                           </item>
-                           <item>
-                            <spacer name="horizontalSpacer_245">
-                             <property name="orientation">
-                              <enum>Qt::Horizontal</enum>
-                             </property>
-                             <property name="sizeType">
-                              <enum>QSizePolicy::Preferred</enum>
-                             </property>
-                             <property name="sizeHint" stdset="0">
-                              <size>
-                               <width>420</width>
-                               <height>13</height>
-                              </size>
-                             </property>
-                            </spacer>
-                           </item>
-                          </layout>
-                         </item>
-                         <item>
                           <layout class="QHBoxLayout" name="horizontalLayout_169">
                            <item>
                             <widget class="QLabel" name="label_413">
@@ -25140,13 +23896,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -25158,7 +23914,7 @@ QTreeWidget {
                               </font>
                              </property>
                              <property name="text">
-                              <string>Dut IPv6 Address:</string>
+                              <string>IPv6 Address:</string>
                              </property>
                             </widget>
                            </item>
@@ -25209,13 +23965,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -25289,13 +24045,13 @@ QTreeWidget {
                              </property>
                              <property name="minimumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>0</height>
                               </size>
                              </property>
                              <property name="maximumSize">
                               <size>
-                               <width>180</width>
+                               <width>140</width>
                                <height>16777215</height>
                               </size>
                              </property>
@@ -25358,6 +24114,19 @@ QTreeWidget {
                     </layout>
                    </widget>
                   </widget>
+                 </item>
+                 <item row="1" column="0">
+                  <spacer name="verticalSpacer">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>20</width>
+                     <height>40</height>
+                    </size>
+                   </property>
+                  </spacer>
                  </item>
                 </layout>
                </widget>
