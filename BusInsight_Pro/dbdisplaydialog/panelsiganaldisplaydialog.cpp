@@ -1,6 +1,7 @@
 #include "panelsiganaldisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
+#include "arxmlserviceinfo.h"
 #include "utils.h"
 #include "lasaLog.h"
 #include "bscore.h"
@@ -605,6 +606,103 @@ void PanelSiganalDisplayDialog::createSysVarItems(QStandardItem *sysVarRootItem)
         }
         sysVarRootItem->appendRow(msgItem);
     }
+}
+
+void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameItem)
+{
+    auto fileNmList{AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded()};
+    if(fileNmList.empty()) return;
+    for(auto &fileNm : fileNmList)
+    {
+        QStandardItem *fileNmItem = new QStandardItem(fileNm);
+        chnNameItem->appendRow(fileNmItem);
+        auto interfaceNmList{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fileNm)};
+        for(auto &interfaceNm : interfaceNmList)
+        {
+            auto pvsvInstanceList{AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fileNm, interfaceNm)};
+            for(auto &psvInstanceNm : pvsvInstanceList)
+            {
+                QStandardItem *psvItem = new QStandardItem(psvInstanceNm);
+                psvItem->setData(fileNm, Qt::UserRole + 3);
+                psvItem->setData(interfaceNm, Qt::UserRole + 4);
+                fileNmItem->appendRow(psvItem);
+            }
+            auto rvsvInstanceList{AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(fileNm, interfaceNm)};
+            for(auto &rsvInstanceNm : rvsvInstanceList)
+            {
+                QStandardItem *rsvItem = new QStandardItem(rsvInstanceNm);
+                rsvItem->setData(fileNm, Qt::UserRole + 3);
+                rsvItem->setData(interfaceNm, Qt::UserRole + 4);
+                fileNmItem->appendRow(rsvItem);
+            }
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::expandSomeIpInstanceItem(QStandardItem *instanceItem)
+{
+    auto fileNm = instanceItem->data(Qt::UserRole + 3).toString();
+    auto interfaceNm = instanceItem->data(Qt::UserRole + 4).toString();
+    auto fieldNmList = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(fileNm, interfaceNm);
+    for(auto &fieldNm : fieldNmList)
+    {
+        auto fieldItem = new QStandardItem(fieldNm);
+        fieldItem->setData(fileNm, Qt::UserRole + 3);
+    }
+}
+
+void PanelSiganalDisplayDialog::expandSomeIpFieldItem(QStandardItem *fieldItem)
+{
+    auto fieldNm = fieldItem->text();
+    auto fileNm = fieldItem->data(Qt::UserRole + 3).toString();
+    auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileNm, fieldNm);
+    auto cpptype = fieldInfo->Cpp;
+    if(cpptype == nullptr) return;
+    auto category = cpptype->categry;
+    switch (category)
+    {
+    case TYPE_REFERENCE:
+    {
+
+        break;
+    }
+    case VECTOR:
+    case STRUCTURE:
+    case ARRAY:
+    case STRING:
+        break;
+    }
+}
+
+void PanelSiganalDisplayDialog::makeTypeReferenceItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem)
+{
+    auto typeReferenceItem = new QStandardItem(QString::fromStdString(cpp->shortName));
+    parentItem->appendRow(typeReferenceItem);
+}
+
+void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem)
+{
+    auto vectorMaxSize = cpp->vectorMaxSize;
+    auto vectorSize = cpp->vectorSize;
+    auto vectorEle1 = new QStandardItem(QString(cpp->shortName) + QString("{min=0,max=%1").arg(vectorMaxSize));
+    auto vectorEle2 = new QStandardItem(QString("0...%1").arg(vectorSize));
+    parentItem->appendRow({vectorEle1, vectorEle2});
+    auto eleCppList= cpp->temArgument;
+    if(eleCppList->size() == 0) return;
+    auto eleCpp = eleCppList->at(0);
+    for(int i = 0; i < vectorSize; i++)
+    {
+        auto eleCategory = eleCpp->categry;
+        switch ()
+        {
+
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::makeItemByCategory(FieldCategory categrory, QStandardItem *parentItem)
+{
+    swit
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllResult()

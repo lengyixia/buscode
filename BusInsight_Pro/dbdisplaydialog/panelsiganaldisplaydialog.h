@@ -7,10 +7,12 @@
 #include <sstream>
 #include <iomanip>
 #include <QStandardItem>
+#include "arxmlserviceinfo.h"
 
 typedef std::pair<bool,signalInfo> SelectedResult;
 typedef QMap<QString,QList<signalInfo>> SignalGroupInfoMap;
 typedef std::pair<bool,SignalGroupInfoMap> SelectSignalGroupResult;
+struct Cpp;
 //panel信号选择窗口
 class PanelSiganalDisplayDialog : public DbDisplayDialog
 {
@@ -68,6 +70,15 @@ private:
 
     void createFrxMessageItem(QStandardItem *chnNameItem);
     void createSysVarItems(QStandardItem *sysVarRootItem);
+
+    void createSomeIpMessageItem(QStandardItem *chnNameItem);
+    void expandSomeIpInstanceItem(QStandardItem *instanceItem);
+    void expandSomeIpFieldItem(QStandardItem *fieldItem);
+    void makeTypeReferenceItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
+    void makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
+    void makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
+    void makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
+    void makeItemByCategory(FieldCategory categrory, QStandardItem *parentItem)
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
