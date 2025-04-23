@@ -18,11 +18,13 @@
 #include<QSpinBox>
 #include<QComboBox>
 //ECU
-struct ResponseTableData{
-    ResponseTableData():request("1001"),
-        Resonse("2233"),isEnable(true){}
+struct ResponseTableData
+{
+    ResponseTableData():request("1001"),Resonse("2233"),isEnable(true){}
     ResponseTableData(const ResponseTableData& other):
-    request(other.request),Resonse(other.Resonse),isEnable(other.isEnable){}
+    request(other.request),
+      Resonse(other.Resonse),
+      isEnable(other.isEnable){}
     ~ResponseTableData()=default;
     QString request;
     QString Resonse;
@@ -241,10 +243,14 @@ private:
     QByteArray ms;
     void recvCalibrationCanDataCallBack(PRxMsg msg);
     void recvDaqCanDataCallBack(PRxMsg msg);
+    void adjusttableWidget_canDataColumnWidth();
     int m_daqNumber;
     int m_odtNumber;
     int m_entryNumber;
     QString currentOpenchn;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 signals:
     void sigGetCanData(const QString &data);

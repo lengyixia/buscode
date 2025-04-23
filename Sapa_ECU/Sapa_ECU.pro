@@ -17,20 +17,37 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += \
     CellEditorDialog.cpp \
+    RequestMappingDialog.cpp \
+    RequestMappingModel.cpp \
+    RequestWidget.cpp \
+    ResponseMappingDialog.cpp \
+    ResponseWidget.cpp \
     lasaLog.cpp \
     main.cpp \
     EcuWidget.cpp \
-    reponsemodel.cpp
+    reponsemodel.cpp\
+    ResponseMappingModel.cpp
+
 
 HEADERS += \
     CellEditorDialog.h \
     EcuWidget.h \
+    RequestMappingDialog.h \
+    RequestMappingModel.h \
+    RequestWidget.h \
+    ResponseMappingDialog.h \
+    ResponseWidget.h \
     lasaLog.h \
-    reponsemodel.h
+    reponsemodel.h\
+    ResponseMappingModel.h
 
 FORMS += \
     CellEditorDialog.ui \
-    EcuWidget.ui
+    EcuWidget.ui \
+    RequestMappingDialog.ui \
+    RequestWidget.ui \
+    ResponseMappingDialog.ui \
+    ResponseWidget.ui
 
 ## Default rules for deployment.
 #qnx: target.path = /tmp/$${TARGET}/bin

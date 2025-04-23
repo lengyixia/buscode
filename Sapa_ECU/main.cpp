@@ -71,7 +71,7 @@ int main(int argc, char *argv[])
     auto initRet{wbLibInit()};
     sainfo<<"wbLibInit:"<<initRet;
     EcuWidget w;
-    w.show();
+    w.showMaximized();
     auto ret{a.exec()};
     auto exitRet{wbLibExit()};
     sainfo<<"wbLibExit:"<<exitRet;
