@@ -135,8 +135,11 @@ int DoipManager::setTartgetECUForDgn(Instance ins, const char *VIN)
     string name(VIN);
     for(auto & info:vihecleInfos)
     {
+
         string ViName(info.m_VIN.data());
-        if(ViName==name){
+        size_t trueNameSize{ViName.length()>=17?17:ViName.length()};
+        auto &&trueName{ViName.substr(0,trueNameSize)};
+        if(trueName==name){
             client->setTargetECUAddr(info.udpdetectedAddr,info.udpDetectedPort);
             return DOIP_SUCCESS;
         }

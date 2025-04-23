@@ -102,25 +102,16 @@ private:
     QHash<QString,QString> m_linResponseDataHash;//LIN
     QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
     QPointer<QSettings> mp_setting{nullptr};
-//    QMap<QString, bool> rowCheckStateMap;//映射每行request对应的复选框状态       can
-//    QMap<int ,QString> rowRequestMap;//映射每行行号对应request的值
-    // 指令与动作函数的映射
-
     int m_canMessageCount=0;
-//    int m_linMessageCount=0;
-//    int m_ipMessageCount=0;
     void initUi();
     void initConnect();
     void setLineEditValidator(QLineEdit *lineEdit);
     void loadSetting();
     void saveSetting();
     void initDevice();//注册端口变化回调函数
-
     void recvDoCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err);
     void recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t* data, wb_uint16_t dataLen, int error);
-
     void onIdChanged();//绑定requestID和responseID
-
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin
     void onGetNewDiagData(const QString &requestData);//往界面写收到的数据
@@ -129,7 +120,6 @@ private:
     void on_comboBox_curCanPort_currentIndexChange(const QString &arg1);//CAN
     void on_tableWidget_canData_cellDoubleClicke(int row, int column);//弹出编辑单元格对话框
     void on_checkBox_enableCanFD_clicke(bool checked);//设置CAN FD相关参数
-    //void on_checkBox_enableBrs_clicke(bool checked);
     void on_lineEdit_canPadding_textChange(const QString &arg1);//can 帧填充
     void on_checkBox_canPadding_clicke();
     void on_lineEdit_extdID_textChange(const QString &arg1);//设置发送扩展ID
@@ -147,11 +137,11 @@ private:
     void setDoLinPadding(const char* chnName);//LIN数据填充
     void setDoLinStMin(const char* chnName);
     void setSlaveNad(const char* chnName);
-     //ip
+     //doip
      QUdpSocket m_udpSocket;
      QPointer<QTcpSocket> m_tcpSocket{nullptr};
      QTcpServer m_tcpServer;
-     enum class FrameType
+     enum class FrameType:quint16
      {
          DenyType=0x0000,
          IdentifyType=0x0001,
@@ -168,14 +158,17 @@ private:
          DiagnosticsResponse=0x8002,
          DiagnosticsDenyResponse=0x8003
      };
-
-
      QHash<QString,QString> m_ipResponseDataHash;
      QSet<QString> activeSourceId;
-     bool isHeaderRight(const QByteArray& data);
+     QList<quint8> m_validProtocolVersionList{0x00,0x01,0x02,0x03,0xff};
      bool isAvailableFrameType( const quint16& frameType);
      QStringList getAvailableIP();
-
+     bool isValidHeader(const QByteArray &wholeFrame,QPointer<QTcpSocket> &tcpSocket);
+     bool isValidDoipProtocolVersion(const QByteArray &wholeFrame,QPointer<QTcpSocket> &tcpSocket);
+     bool isSupportedProtocolVersion(const quint8 &protocolVersion);
+     void headerNegativeResponse(QPointer<QTcpSocket> &tcpSocket,const QString &nackCode);
+     bool isPayloadLengthRight(const qint32 &length,const QByteArray &payload) const;
+     //calibration
      QList<ResponseTableData*>  ResponseDataList;//ECU
      QList<CTOTableData*> CtodataList; //Calibration
      QList<DAQTableData*> DaqdataList;//DAQ
@@ -189,12 +182,10 @@ private slots:
     void on_pushButton_clearLinRecv_clicked();
     void on_pushButton_apply_clicked();//can 应用按钮，所有设置点击应用后才会写到下位机
     void on_pushButton_linApply_clicked();
-
     void on_CanfdcheckboxClicked();//canfd使能
-    //ip
-//    void onLoadIpResponseFromFile();
     void onUdpReadyRead();
     void onTcpReadyRead();
+
     void onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState);
     void activateResponse(const QByteArray& frame);
     bool checkAddress(const QByteArray& frame);
@@ -208,52 +199,32 @@ private slots:
     void on_lineEdit_furtherAction_editingFinished();
     void on_lineEdit_eid_editingFinished();
     void on_lineEdit_gid_editingFinished();
-
-
-
-//Calibration
-   //CTO
-//     void onIdChanged2();//绑定requestID和responseID
     void on_pushButton_addNewCanResponse_2_clicked();
-
     void on_comboBox_curCanPort_2_currentIndexChange(const QString &arg1);//calibration can
-
     void on_pushButton_apply_2_clicked();
-
     void on_pushButton_clearLinRecv_4_clicked();
-
     void on_tableWidget_CalibrationcanData_cellChanged(int row, int column);//编辑表格后更新
-
     void on_tableWidget_CalibrationcanData_customContextMenuRequested(const QPoint &pos);//右击菜单
-
     void on_tableWidget_CalibrationcanData_cellDoubleClicke(int row, int column);
-
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
-
     void sendCtoResponseData(const QString& resp);//回复
     //DAQ
-
     void on_pushButton_addNewCanResponse_3_clicked(int i,int j,int q);//基础配置   E2
     void setEntryData(int dn,int on,int en,wb_uint8_t data);  //配置entry数据   E1
     void updateSecondColumn(int row,int i,int j,int q, const QString &type);
     void on_tableWidget_DAQcanData_customContextMenuRequeste();//删除daq   D6
     void on_tableWidget_DAQcanData_cellDoubleClicke(int row, int column);
-
     void on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q, int column);
-
     void onGetNewDaqData(PRxMsg msg);//接收DAQ指令
-
     void setDaqPeriod();//配置周期  //E0
-
     void createodtchild(wb_uint8_t data); //创建多个odt  //D4
-
     void createentrychild(wb_uint8_t data0,wb_uint8_t data);//创建多个entry  //D3
 //发送
     void controlsendDaqenable(); //DD
-
     void controlsendDaqnumber(); //DE
-
     void sendDaqData();
+    void on_pushButton_listen_clicked();
+
 private:
     enum class DataType
     {
@@ -274,6 +245,7 @@ private:
     int m_odtNumber;
     int m_entryNumber;
     QString currentOpenchn;
+
 signals:
     void sigGetCanData(const QString &data);
     void sigGetCalibrationCanData(const QString &data);

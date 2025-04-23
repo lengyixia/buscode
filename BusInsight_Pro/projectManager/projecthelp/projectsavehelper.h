@@ -125,6 +125,7 @@ private:
     /// @date: 2024.07.03 change by mahg
     /// @brief:新pannel界面保存功能
     void savePanelWindow();
+    void saveSysVar();
 
     void saveWorkWindowGeometry(WizbusPorject::PAttriArray &array,QWidget *w);
 

@@ -230,8 +230,20 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
     // 如果匹配成功，提取数值部分
     QString numericValue = match.hasMatch() ? match.captured(0) : arg1;
     m_currentValue=numericValue.toDouble();
-    emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
-    displayRealValue(m_currentValue);
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
+        displayRealValue(m_currentValue);
+    }
+    else if(nullptr!=m_sysVar)
+    {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
+        m_sysVar->setValue(m_currentValue);
+    }
+
 }
 
 void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
@@ -267,4 +279,9 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->doubleSpinBox->setMaximum(m_MaximumValue);
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
     }
+}
+
+void DoubleSpinBox::updateAppearanceBySysVar()
+{
+    //setText(m_sysVar->m_name);
 }

@@ -46,7 +46,7 @@ protected:
 
 protected:
     Ui::DbDisplayDialog *ui;
-    bool m_needUpdate;
+    bool m_needUpdate{true};
     QStandardItemModel *m_model;
     QSortFilterProxyModel *m_sortModel;
     QList<Channel> m_chnList;

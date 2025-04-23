@@ -11,7 +11,7 @@ ImageItem::ImageItem(QWidget *parent) :
     auto name=tr("ImageItem")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::ImageItem,signalType::signalDiscrete,component::nothing);
+    setModuleType(ItemType::ImageItem,signalType::signalDiscrete,component::Display);
 
     ui->label->setScaledContents(true);//保证比例
     ui->label->setCursor(Qt::ArrowCursor);
@@ -157,7 +157,12 @@ void ImageItem::copyControl(PanelWidgetBase *control)
 
 void ImageItem::imageshow(const int &value)
 {
-    QPixmap pixmap(PathMap[value]);
+    auto &&path{PathMap[value]};
+    if(path.isEmpty())
+    {
+        return;
+    }
+    QPixmap pixmap(path);
     ui->label->setPixmap(pixmap.scaled(200, 200, Qt::KeepAspectRatio));
 }
 
@@ -187,12 +192,34 @@ void ImageItem::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
+void ImageItem::refreshBySysVar()
+{
+    m_value=m_sysVar->value().toDouble();
+    imageshow(m_value);
+}
+
 void ImageItem::updateAppearanceBySignal(const signalInfo &signal)
 {
     m_list=signal.m_valueList;
     PictureMap.clear();
     PathMap.clear();
     ComboMap.clear();
+}
+
+void ImageItem::updateAppearanceBySysVar()
+{
+    //setText(m_sysVar->m_name);
+    m_list.clear();
+    if(nullptr!=m_editor)//绑定新的变量时清掉原来内容
+    {
+        PictureMap.clear();
+        PathMap.clear();
+        ComboMap.clear();
+    }
+    for(auto &pair:m_sysVar->m_discreteMapping)
+    {
+        m_list.append(QString{"[%1]%2"}.arg(pair.second).arg(pair.first));
+    }
 }
 
 

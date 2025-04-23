@@ -167,10 +167,14 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
                 CheckMap[numberPart.toInt()]=item;
             }
         }
-        sabug<<"我的check:"<<CheckMap;
     }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+}
+
+void CheckBox::updateAppearanceBySysVar()
+{
+    //setText(m_sysVar->m_name);
 }
 
 void CheckBox::customInstallFilter(bool install)
@@ -204,6 +208,14 @@ void CheckBox::CheckBoxState(int state)
                if(!sig) return;
         auto phyvalue =  sig->rawToPhysicalValue(valueStr);
         emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
+    }
+    else if(nullptr!=m_sysVar)
+    {
+        if(!m_isRunningMode)
+        {
+            return;
+        }
+        m_sysVar->setValue((state == Qt::Checked) ? m_checkedValue : m_uncheckedValue);
     }
 }
 

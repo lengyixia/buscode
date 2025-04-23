@@ -313,7 +313,6 @@ void Clock::timedelayStart()
         timercount->stop();
     if(timeCureent->isActive())
         timeCureent->stop();
-//    ui->lcdNumber->display(m_DelayTimeStart);
      QString timeString = QString::number(m_DelayTimeStart);
     ui->label_timer->setText(timeString);
 }
@@ -340,14 +339,11 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
         editor->editEnum("Timer Mode",tr("Timer Mode"),tr("CurrentTime"),m_TimeModeMap);
         editor->editEnum("TimeFormat",tr("Time Format"),timerFormatStr,m_TimeFormatMap);
-//        ui->label->setText(tr("Current time"));
 
     }else if(clockType == ClockType::TimerNumber)
     {
         //可以设置计时器步长,单位等
         editor->editEnum("Timer Mode",tr("Timer Mode"),tr("Timer"),m_TimeModeMap);
-//        ui->label->setText(tr("Timer"));
-
     }else if(clockType == ClockType::Timing)
     {
         //显示延迟开始结束的具体参数设置
@@ -364,7 +360,6 @@ void Clock::addPropToEditor(PanelPropertyEditorDialog *editor)
         }
         editor->editEnum("TimingMode",tr("Timing Mode"),timing,TimingMode);
         editor->editInt("Time",tr("Time"),m_DelayTimeStart,singleStep);
-//        ui->label->setText(timing);
     }
 }
 

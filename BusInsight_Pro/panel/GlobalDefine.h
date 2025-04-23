@@ -74,6 +74,12 @@ enum signalType{
   signalAll,   //模拟量，离散量都显示
   noSiganl
 };
+enum class SysVarType
+{
+    All,
+    Number,
+    String
+};
 
 /// @date: 2024.08.23 change by jyq
 /// @brief:信号选择返回结构体
@@ -93,6 +99,7 @@ struct signalInfo
     qint16 m_baseCycle;
     qint16 m_cycleRepetition;
     int decimalNumber;
+    QString m_sysVarName;
 public:
     void reset();
     void printSignalInfo();

@@ -4,10 +4,13 @@
 #include "wizbus_message.h"
 #include"wizbus_error.h"
 #include <QDialog>
+#include <QLineEdit>
+#include <QApplication>
 #include<QTableWidget>
 #include <QWheelEvent>
 #include <QSet>
 #include <QRegExp>
+#include <QDebug>
 class QTableWidgetItem;
 class QTreeWidgetItem;
 
@@ -33,6 +36,121 @@ protected:
         }
         // 对其他事件传递给基类处理
         return QObject::eventFilter(obj, event);
+    }
+};
+
+class IpLineEditFilter : public QObject
+{
+    Q_OBJECT
+
+public:
+    IpLineEditFilter(QObject *parent = nullptr) : QObject(parent) {}
+    void appendLineEdit(QLineEdit *le)
+    {
+        m_lineEditList.append(le);
+    }
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override
+    {
+        if (event->type() == QEvent::KeyPress)
+        {
+            QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
+            QLineEdit* currentEdit = qobject_cast<QLineEdit*>(obj);
+
+            // 处理 Ctrl 键按下事件
+            if (keyEvent->key() == Qt::Key_Control)
+            {
+                ctrlPressed = true;
+                return false;
+            }
+
+            // 处理 Ctrl 组合键
+            if (ctrlPressed)
+            {
+                if (keyEvent->key() == Qt::Key_A)
+                {
+                    return false;
+                }
+                if (keyEvent->key() == Qt::Key_C)
+                {
+                    return false;
+                }
+                if (keyEvent->key() == Qt::Key_V)
+                {
+                    return false;
+                }
+            }
+
+            // 处理按下小数点键
+            if (keyEvent->key() == Qt::Key_Period)
+            {
+                if (currentEdit)
+                {
+                    focusNextLineEdit(currentEdit);
+                    return true;
+                }
+            }
+            else
+            {
+                if (keyEvent->key() >= Qt::Key_0 && keyEvent->key() <= Qt::Key_9)
+                {
+                    if (currentEdit)
+                    {
+                        // 检查当前 QLineEdit 是否有选中的文本
+                        if (!currentEdit->selectedText().isEmpty())
+                        {
+                            return false;
+                        }
+
+                        // 获取当前 QLineEdit 的文本长度
+                        int length = currentEdit->text().size();
+                        if (length >= 3)
+                        {
+                            // 调用函数将焦点切换到下一个 QLineEdit
+                            QLineEdit *nextLineEdit = nextInFocusChain(currentEdit);
+                            nextLineEdit->setFocus();
+                            nextLineEdit->selectAll();
+                            QKeyEvent newKeyEvent(QEvent::KeyPress, keyEvent->key(), keyEvent->modifiers(), keyEvent->text());
+                            QApplication::sendEvent(nextLineEdit, &newKeyEvent);
+                            return true;
+                        }
+                    }
+                }
+                else if(keyEvent->key() == Qt::Key_Backspace)
+                    return false;
+                else
+                    return true;
+            }
+        }
+        else if (event->type() == QEvent::KeyRelease)
+        {
+            QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
+            // 处理 Ctrl 键释放事件
+            if (keyEvent->key() == Qt::Key_Control)
+            {
+                ctrlPressed = false;
+            }
+        }
+
+        // 调用基类的事件过滤器处理其他事件
+        return QObject::eventFilter(obj, event);
+    }
+private:
+    void focusNextLineEdit(QLineEdit *le)
+    {
+        int index = m_lineEditList.indexOf(le);
+        if(index == -1 || index >= m_lineEditList.size() - 1) return;
+        m_lineEditList[index + 1]->setFocus();
+        m_lineEditList[index + 1]->selectAll();
+    }
+    QList<QLineEdit*> m_lineEditList;
+    bool ctrlPressed = false;
+    QLineEdit *nextInFocusChain(QLineEdit *le)
+    {
+        int index = m_lineEditList.indexOf(le);
+        if(index == -1 || index >= m_lineEditList.size() - 1) return nullptr;
+        return m_lineEditList[index + 1];
     }
 };
 
@@ -162,8 +280,24 @@ private:
     int getInterfaceIpv4(const QString &vChnName, QStringList& ipList);
     int getEthChnLanIpv6(const QString &vChnName, QStringList& ipList);
     int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
+    int getEcuVlanIdIpv6(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
     QString compressIpv6(const QString &ipV6Str);
+    quint32 ipStrConvertToInt(const QString &ipStr);
+    bool processCharacter(QString &macStr);
+    bool processMacAddress(QString &macStr);
+    bool isIpv4AddressVaild(const QString &ipStr);
+    void switchInterfaceSettingStateChange(int num);
+    void switchInterfaceSettingStateChangeIpv6(int num);
+    void gateWaySettingPageStateChange(int num);
+    void gateWaySettingPageStateChangeIpv6(int num);
+    int getGateWayPageValidNums();
+    int getGateWayPageValidNumsIpv6();
+    int getSwicthPageValidNums();
+    int getSwicthPageValidNumsIpv6();
+    bool swHasIpConflicts(int num, QString &warnInfo);
+    bool gwHasipConflicts(int num, QString &warnInfo);
+    void installLineEditFilter();
 
 private slots:
     void onCanNumChange(int num);
@@ -203,6 +337,24 @@ private slots:
 
 
 
+    void on_le_PhyAddress_editingFinished();
+
+    void on_le_PhyAddress_3_editingFinished();
+
+    void on_le_PhyAddress_4_editingFinished();
+
+    void on_le_PhyAddress_5_editingFinished();
+
+    void on_le_PhyAddress_6_editingFinished();
+
+    void on_le_PhyAddress_7_editingFinished();
+
+    void on_pb_AddArp_clicked();
+
+    void on_pb_DeleteArp_clicked();
+
+    void on_tableWidget_itemChanged(QTableWidgetItem *item);
+
 signals:
     void deviceNumChanged(const QString  names);
 private:
@@ -211,6 +363,13 @@ private:
     int m_WorkMode = 0;
     QString m_rChnName;
     QStringList tipInfo = {"GateWay", "Switch", "Router"};
+    QString lastMac1 = "00";
+    QString lastMac2 = "00";
+    QString lastMac3 = "00";
+    QString lastMac4 = "00";
+    QString lastMac5 = "00";
+    QString lastMac6 = "00";
+    QList<QLineEdit*> m_lineEditList;
 };
 
 

@@ -34,8 +34,10 @@ private:
     int m_number;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void updateAppearanceBySysVar() override;
     void setvalue(const SigValueInfo& value) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
+    virtual void refreshBySysVar() override;
     int m_value;
     QMap<int, QString> PathMap;
     QMap<QString,QString> PictureMap;

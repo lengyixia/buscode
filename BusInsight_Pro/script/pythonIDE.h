@@ -9,7 +9,13 @@
 #include "utils/misc.h"
 #include "QListWidgetItem"
 #include "channel.h"
+#include "HelpDialog.h"
+#include "SysVarTableDialog.h"
 #include <QComboBox>
+#include <QStandardItemModel>
+#include <QSortFilterProxyModel>
+#include <QTreeWidget>
+#include <QPointer>
 
 class pythonCodeTextEdit;
 class QsciScintilla;
@@ -29,15 +35,19 @@ public:
     QsciScintilla *creatOneCodeEdit();
     void setText(QString filePath);
     ~pythonIDE();
+    static void loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *treeWidget);
+    static void filterTreeWidget(const QString &filter, QTreeWidget *treeWidget);
 
 signals:
     void updateInfo(int index, QsciAPIs* apis, QMap<QString, QMap<QString, QString>>& database);
     void setAction(int action);
+
 public slots:
     void handleDatabaseUpdated(void *,const Channel &);
     void updateCAN(int nums);
     void updateLIN(int nums);
     void updateFr(int nums);
+    void onSysVarUpdated();
 
 private slots:
     void closeOneTabWidget(int index);
@@ -49,7 +59,7 @@ private slots:
     void changeActionStatus(int action);
     void on_pushButton_clicked();
     void keyPressEvent(QKeyEvent *event)override;
-    bool eventFilter(QObject *watched, QEvent *event);
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void on_newFile_clicked();
     void on_openFile_clicked();
     void on_saveFile_clicked();
@@ -57,6 +67,14 @@ private slots:
     void on_testRun_clicked();
     void on_chanelList_currentIndexChanged(const QString &arg1);
     void on_twCodeWindow_tabCloseRequested(int index);
+    void on_lineEditFilter_textChanged(const QString &arg1);
+    void on_treeViewSymbols_customContextMenuRequested(const QPoint &pos);
+    void on_lineEditFunctionsFilter_editingFinished();
+    void on_treeWidgetContents_itemDoubleClicked(QTreeWidgetItem *item, int column);
+    void on_treeWidgetContents_customContextMenuRequested(const QPoint &pos);
+    void on_lineEditFunctionsFilter_textChanged(const QString &filter);
+    void on_treeViewSymbols_doubleClicked(const QModelIndex &index);
+    void on_toolButtonAddSysVar_clicked();
 
 protected:
 
@@ -79,6 +97,23 @@ private:
     int CANNums;
     int LINNums;
     int FRNums;
+    //assitant related
+    void buildModels();
+    void initUi();
+    void createCanMessagesItem(QStandardItem *chnNameItem);
+    void createCanNodesItem(QStandardItem *chnNameItem);
+    void createSysVarItems(QStandardItem *sysVarRootItem);
+    void createFrxMessageItem(QStandardItem *chnNameItem);
+    void updateChannelList();
+    QString getMessageIdByName(const QString &messageName);
+    QString getFrMessageIdByName(const QString &messageName);
+    QString getCodeEditorCursorWord(QsciScintilla *editor);
+    QString getIdentifierByIndex(const QString &sourceCode,const int &index);
+    void showHelp(const QString &content);
+    QStandardItemModel *m_symbolsModel{nullptr};
+    QSortFilterProxyModel *m_symbolSortModel{nullptr};
+    QPointer<HelpDialog> m_helpDialog{nullptr};
+    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
 
 private:
     Ui::pythonIDE *ui;

@@ -4,9 +4,9 @@
 #include "dbdisplaydialog.h"
 #include "channel.h"
 #include "GlobalDefine.h"
-
 #include <sstream>
 #include <iomanip>
+#include <QStandardItem>
 
 typedef std::pair<bool,signalInfo> SelectedResult;
 typedef QMap<QString,QList<signalInfo>> SignalGroupInfoMap;
@@ -38,6 +38,7 @@ public:
     void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
     void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
+    void setSysVarShowType(const SysVarType& showType);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:计算数据库默认值的小数点位数
@@ -66,6 +67,7 @@ private:
     void createFxrSignalItem(QStandardItem *chnNameItem);
 
     void createFrxMessageItem(QStandardItem *chnNameItem);
+    void createSysVarItems(QStandardItem *sysVarRootItem);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
@@ -73,6 +75,8 @@ private:
     SelectSignalGroupResult getSignalGroup();
 
     signalType m_type;
+    SysVarType m_sysVarShowType{SysVarType::All};
+    QStandardItem *m_sysVarRootItem{nullptr};
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H
