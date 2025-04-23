@@ -280,6 +280,7 @@ private:
     int getInterfaceIpv4(const QString &vChnName, QStringList& ipList);
     int getEthChnLanIpv6(const QString &vChnName, QStringList& ipList);
     int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
+    int getEcuVlanIdIpv6(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
     QString compressIpv6(const QString &ipV6Str);
     quint32 ipStrConvertToInt(const QString &ipStr);
@@ -290,10 +291,10 @@ private:
     void switchInterfaceSettingStateChangeIpv6(int num);
     void gateWaySettingPageStateChange(int num);
     void gateWaySettingPageStateChangeIpv6(int num);
-    int getInterfaceSettingValidNums();
-    int getInterfaceSettingValidNumsIpv6();
     int getGateWayPageValidNums();
     int getGateWayPageValidNumsIpv6();
+    int getSwicthPageValidNums();
+    int getSwicthPageValidNumsIpv6();
     bool swHasIpConflicts(int num, QString &warnInfo);
     bool gwHasipConflicts(int num, QString &warnInfo);
     void installLineEditFilter();

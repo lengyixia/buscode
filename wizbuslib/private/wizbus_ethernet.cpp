@@ -1322,3 +1322,31 @@ int wbGetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t length
     }
     return ret;
 }
+
+int wbSetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t id)
+{
+    wbByteArray arr{0x17};
+    arr.emplace_back(index);
+    wb_uint16_t sc;
+    sc=changeEndian(id);
+    arr.insert(arr.end(),(char*)(&sc),(char*)(&sc)+2);
+    int ret= sendEthSetCommandCheckOk(chnName,arr,false);
+    return ret;
+}
+
+int wbGetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t *id)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x18};
+    wbByteArray response;
+    int ret= sendEthSetCommandWaitResponse(ports,arr,false,response,MAX_RESPONSE_TIME);
+    if(ret==SUCCESS)
+    {
+        if(int(response.size())<((index+1)*2))
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *id=*(wb_uint16_t*)(response.data()+index*2);
+        *id=changeEndian(*id);
+        return SUCCESS;
+    }
+    return ret;
+}
