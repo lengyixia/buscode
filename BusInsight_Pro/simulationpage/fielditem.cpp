@@ -18,7 +18,10 @@ FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &sub
     , m_Categry(categry)
     , p_ParentItem(pItem)
 {
-
+    if(categry == STRING)
+    {
+        setDataExt(subElePtr->subCpp->string.data());
+    }
 }
 
 FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
@@ -29,7 +32,8 @@ FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, Fi
     , m_fieldInfo(fieldInfo)
     , p_ParentItem(pItem)
 {
-
+    if(categry == STRING)
+        setDataExt(cppPtr->string.data());
 }
 
 FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
@@ -159,6 +163,19 @@ QVariant FieldItem::data(int column)
         }
         break;
     }
+    case STRING_ROOT:
+    {
+        switch (column)
+        {
+        case 0:
+            return "Value " + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
+        case 1:
+            return valueConvertString();
+        default:
+            return QVariant();
+        }
+        break;
+    }
     case STRUCTURE_ROOT:
     {
         switch (column)
@@ -180,6 +197,19 @@ QVariant FieldItem::data(int column)
             return m_SubElePtr->shortName.data() + QString(" ") + QString("(") + getTypeStr(m_SubElePtr->subCpp->type) + QString(")");
         case 1:
             return valueConvert();
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case STRING_IN_STRUCTURE:
+    {
+        switch (column)
+        {
+        case 0:
+            return m_SubElePtr->shortName.data();
+        case 1:
+            return valueConvertString();
         default:
             return QVariant();
         }
@@ -263,6 +293,19 @@ QVariant FieldItem::data(int column)
         }
         break;
     }
+    case STRING_IN_VECTOR:
+    {
+        switch (column)
+        {
+        case 0:
+            return QString("Item[%1]").arg(m_row);
+        case 1:
+            return valueConvertString();
+        default:
+            return QVariant();
+        }
+        break;
+    }
     case STRUCTURE_IN_VECTOR:
     {
         switch (column)
@@ -336,6 +379,19 @@ QVariant FieldItem::data(int column)
             return QString("Item[%1]").arg(m_row) + QString(" ") + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
             return valueConvert();
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case STRING_IN_ARRAY:
+    {
+        switch (column)
+        {
+        case 0:
+            return QString("Item[%1]").arg(m_row);
+        case 1:
+            return valueConvertString();
         default:
             return QVariant();
         }
@@ -415,6 +471,11 @@ void FieldItem::setData(int column, const QVariant &value)
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         setDataExt(m_SubElePtr->subCpp, value);
+        break;
+    }
+    case STRING_ROOT:
+    {
+        setDataExt(value);
         break;
     }
     default:
@@ -704,6 +765,17 @@ void FieldItem::setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &v
     m_FieldRawData = convertToBigEndian(m_FieldRawData);
 }
 
+void FieldItem::setDataExt(const QVariant &value)
+{
+    if(m_CppPtr == nullptr) return;
+    if(m_CppPtr->categry != STRING) return;
+    QString valueStr = value.toString();
+    QByteArray byteArray = valueStr.toUtf8();
+    FieldRawDataType result(byteArray.begin(), byteArray.end());
+    m_FieldRawData.clear();
+    m_FieldRawData.insert(m_FieldRawData.begin(), result.begin(), result.end());
+}
+
 int FieldItem::getVectorSize()
 {
     int size = 0;
@@ -856,6 +928,14 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
                 itemSize += getRawDataInTypeReference(childItem, tmpData);
                 break;
             }
+            case STRING_IN_STRUCTURE:
+            case STRING_IN_ARRAY:
+            case STRING_IN_VECTOR:
+            {
+                itemSize += getRawDataInString(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
             default:
             {
                 break;
@@ -863,6 +943,12 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             }
             rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         }
+    }
+    if(m_ItemType == STRING_ROOT)
+    {
+        FieldRawDataType fieldRawData = this->getFieldRawData();
+        rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+        return;
     }
     if(m_ItemType == VECTOR_ROOT || m_ItemType == ARRAY_ROOT)
     {
@@ -952,6 +1038,12 @@ int FieldItem::getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData)
             itemSize += 4;
             break;
         }
+        case STRING_IN_STRUCTURE:
+        {
+            itemSize += getRawDataInString(childItem, tmpData);
+            itemSize += 4;
+            break;
+        }
         default:
             break;
         }
@@ -1010,6 +1102,12 @@ int FieldItem::getRawDataInVector(FieldItem *item, FieldRawDataType &rawData)
                     itemSize += 4;
                 break;
             }
+            case STRING_IN_VECTOR:
+            {
+                itemSize += getRawDataInString(vecChildItem, tmpRawData);
+                itemSize += 4;
+                break;
+            }
             default:
                 break;
             }
@@ -1062,6 +1160,12 @@ int FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
                     itemSize += 4;
                 break;
             }
+            case STRING_IN_ARRAY:
+            {
+                itemSize += getRawDataInString(vecChildItem, tmpData);
+                itemSize += 4;
+                break;
+            }
             default:
                 break;
             }
@@ -1074,6 +1178,19 @@ int FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
     tmpData.insert(tmpData.begin(), sizeRawData.begin(), sizeRawData.end());
     rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return itemSize;
+}
+
+int FieldItem::getRawDataInString(FieldItem *item, FieldRawDataType &rawData)
+{
+    FieldRawDataType fieldRawData = item->getFieldRawData();
+    int strSize = fieldRawData.size();
+    FieldRawDataType sizeData;
+    sizeData.resize(4);
+    memcpy(sizeData.data(), &strSize, sizeof(int));
+    sizeData = convertToBigEndian(sizeData);
+    fieldRawData.insert(fieldRawData.begin(), sizeData.begin(), sizeData.end());
+    rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+    return strSize;
 }
 
 QVariant FieldItem::valueConvert()
@@ -1098,6 +1215,16 @@ QVariant FieldItem::valueConvert()
     }
     if(compuMethod == nullptr) return QVariant();
     return compuMethod->rawToPhyString(tmpVal.toLongLong()).data();
+}
+
+QString FieldItem::valueConvertString()
+{
+    QString retStr;
+    for(auto &data : m_FieldRawData)
+    {
+        retStr.append(QChar(data));
+    }
+    return retStr;
 }
 
 QString FieldItem::getTypeStr(Type type)

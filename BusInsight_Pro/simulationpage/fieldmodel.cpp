@@ -213,6 +213,12 @@ void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo)
     case ARRAY:
     {
         p_RootItem->appendChild(new FieldItem(ARRAY_ROOT, cppStructure, categry, fieldInfo, p_RootItem));
+        break;
+    }
+    case STRING:
+    {
+        p_RootItem->appendChild(new FieldItem(STRING_ROOT, cppStructure, categry, fieldInfo, p_RootItem));
+        break;
     }
     default:
         break;
@@ -250,6 +256,12 @@ void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRa
     case ARRAY:
     {
         p_RootItem->appendChild(new FieldItem(ARRAY_ROOT, cppStructure, categry, fieldInfo, p_RootItem));
+        break;
+    }
+    case STRING:
+    {
+        p_RootItem->appendChild(new FieldItem(STRING_ROOT, cppStructure, categry, fieldInfo, p_RootItem));
+        break;
     }
     default:
         break;
@@ -396,6 +408,13 @@ int FieldModel::expandStructure(FieldItem *structItem)
             itemSize += expandStructure(item);
             break;
         }
+        case STRING:
+        {
+            FieldItem *item = new FieldItem(SomeipItemType::STRING_IN_STRUCTURE, ele, STRING, structItem);
+            structItem->appendChild(item);
+            itemSize += ele->subCpp->string.size();
+            break;
+        }
         default:
             break;
         }
@@ -480,6 +499,20 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
             itemSize += 4;
             break;
         }
+        case STRING:
+        {
+            FieldRawDataType retData;
+            bool flag = setStringData(rawData, retData);
+            if(!flag)
+            {
+                errorFlag = true;
+                return 0;
+            }
+            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_VECTOR, vecItem, retData, itemEle1dx);
+            itemEle1dx->appendChild(itemString);
+            itemSize += retData.size();
+            break;
+        }
         default:
             break;
         }
@@ -539,6 +572,13 @@ int FieldModel::expandVector(FieldItem *vectorItem)
             FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, vecItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandArray(itemArray);
+            break;
+        }
+        case STRING:
+        {
+            FieldItem *itemStr = new FieldItem(SomeipItemType::STRING_IN_VECTOR, vecItem, STRING, itemEle1dx);
+            itemEle1dx->appendChild(itemStr);
+            itemSize += vecItem->string.size();
             break;
         }
         default:
@@ -615,6 +655,20 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
             itemSize += 4;
             break;
         }
+        case STRING:
+        {
+            FieldRawDataType retData;
+            bool flag = setStringData(rawData, retData);
+            if(!flag)
+            {
+                errorFlag = true;
+                return 0;
+            }
+            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_STRUCTURE, cppSt, retData, structItem);
+            structItem->appendChild(itemString);
+            itemSize += retData.size();
+            break;
+        }
         default:
             break;
         }
@@ -673,6 +727,13 @@ int FieldModel::expandArray(FieldItem *arrayItem)
             FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_ARRAY, vecItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandArray(itemArray);
+            break;
+        }
+        case STRING:
+        {
+            FieldItem *itemStr = new FieldItem(SomeipItemType::STRING_IN_ARRAY, vecItem, STRING, itemEle1dx);
+            itemEle1dx->appendChild(itemStr);
+            itemSize += vecItem->string.size();
             break;
         }
         default:
@@ -754,6 +815,19 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
             itemSize += expandArrayExt(itemArray, rawData, errorFlag);
             itemSize += 4;
             break;
+        }
+        case STRING:
+        {
+            FieldRawDataType retData;
+            bool flag = setStringData(rawData, retData);
+            if(!flag)
+            {
+                errorFlag = true;
+                return 0;
+            }
+            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_ARRAY, vecItem, retData, itemEle1dx);
+            itemEle1dx->appendChild(itemString);
+            itemSize += retData.size();
         }
         default:
             break;
@@ -910,6 +984,23 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         break;
     }
     }
+    return true;
+}
+
+bool FieldModel::setStringData(FieldRawDataType &rawData, FieldRawDataType &retData)
+{
+    if(rawData.size() < 4) return false;
+    FieldRawDataType strSizeData;
+    strSizeData.resize(4);
+    memcpy(strSizeData.data(), rawData.data(), sizeof(int));
+    strSizeData = convertToLittleEndian(strSizeData);
+    int strSize = 0;
+    memcpy(&strSize, strSizeData.data(), sizeof(int));
+    rawData.erase(rawData.begin(), rawData.begin() + 4);
+    if(int(rawData.size()) < strSize) return false;
+    retData.resize(strSize);
+    memcpy(retData.data(), rawData.data(), strSize);
+    rawData.erase(rawData.begin(), rawData.begin() + strSize);
     return true;
 }
 

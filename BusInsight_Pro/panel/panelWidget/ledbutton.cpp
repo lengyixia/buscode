@@ -47,19 +47,15 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         if(preSigName != m_sig.m_sigName || preSigName == "")
         {
             preSigName = m_sig.m_sigName;
-            //            colorBand.clear(); //清空上一个信号绑定
             itemColors.clear();
             editor->insertSplitLine(tr("Module Setting"));
-
             int colorIndex = 0;
-
             int numColors = colors.size();
             for (const auto& item : m_sig.m_valueList)
             {
                 QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
                 editor->editColor(item,item, color);
                 itemColors.append(qMakePair(item, color));
-                //                colorBand.insert(item,itemColors.last());
                 colorIndex++;
             }
         }else
@@ -71,6 +67,23 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
             }
         }
 
+        editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
+    }
+    else if(nullptr!=m_sysVar)
+    {
+        itemColors.clear();
+        editor->insertSplitLine(tr("Module Setting"));
+        int colorIndex = 0;
+        int numColors = colors.size();
+        for (const auto& item : m_sysVar->m_discreteMapping)
+        {
+            QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
+            auto propName{QString{"[%1]%2"}.arg(item.second).arg(item.first)};
+            editor->editColor(propName,propName, color);
+            itemColors.append(qMakePair(propName, color));
+            colorIndex++;
+        }
         editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
         editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
     }
@@ -339,6 +352,46 @@ void LEDButton::updateValue()
 void LEDButton::decreaseModuleCount(const int &subtrahend)
 {
     sm_widgetCount-=subtrahend;
+}
+
+void LEDButton::refreshBySysVar()
+{
+    QString key;
+    for(const auto &pair:m_sysVar->m_discreteMapping)
+    {
+        if(m_sysVar->value().toDouble()==pair.second)
+        {
+            key=QString{"[%1]%2"}.arg(pair.second).arg(pair.first);
+            break;
+        }
+    }
+    if(key.isEmpty())
+    {
+        return;
+    }
+    for(auto &p:itemColors)
+    {
+        if(p.first==key)
+        {
+            m_light->setBgColor(p.second);
+            break;
+        }
+    }
+}
+
+void LEDButton::updateAppearanceBySysVar()
+{
+    //setText(m_sysVar->m_name);
+    itemColors.clear();
+    int colorIndex = 0;
+    int numColors = colors.size();
+    for (const auto& item : m_sysVar->m_discreteMapping)
+    {
+        QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
+        auto propName{QString{"[%1]%2"}.arg(item.second).arg(item.first)};
+        itemColors.append(qMakePair(propName, color));
+        colorIndex++;
+    }
 }
 
 Lightbutton::Lightbutton(QWidget *parent)

@@ -182,14 +182,11 @@ public:
 
 public slots:
     void setLightShape(int Style);
-
     void setBorderShape(int BorderShape);
-
     void setEDColor(QColor LEDColor);
 
 private slots:
     void colorChanged(const QString &propertyName, const QColor &newColor) override;
-
 
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
@@ -227,6 +224,8 @@ private:
     QColor m_LEDColor;
 
     virtual void decreaseModuleCount(const int &subtrahend) override;
+    virtual void refreshBySysVar() override;
+    virtual void updateAppearanceBySysVar() override;
 };
 
 

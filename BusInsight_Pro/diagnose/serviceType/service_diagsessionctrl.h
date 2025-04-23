@@ -17,10 +17,7 @@ public:
     ~Service_DiagSessionCtrl();
 
 private slots:
-
-
     void on_cmbDiagSession0x10_currentIndexChanged(int index);
-
     void on_ckSuppressPosRes0x10_toggled(bool checked);
 
 private:

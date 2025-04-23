@@ -10,7 +10,7 @@
 #include "utils.h"
 #include "appmessagebox.h"
 #include "qprocess.h"
-
+#include "lasaLog.h"
 const int maxRecvTime =2000;
 
 
@@ -320,8 +320,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
-
-
                 //判断是否正反馈
                 assertRet(ret);
                 QByteArray m_data;
@@ -571,11 +569,20 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
                 int ackType=-1,nackCode=-1;
                 char response[4096];
                 int respSz=sizeof(response);
-                int realRetSize;
+                int realRetSize{0};
                 int responseRet;
 
-                int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
-                                                ,&ackType,&nackCode,response,respSz,&realRetSize);
+                int ret=sendRequestWaitResponse(m_window->getInstance(),
+                                                serviceId,
+                                                arr.data()+1,
+                                                arr.size()-1
+                                                ,&ackType,
+                                                &nackCode,
+                                                response,
+                                                respSz,
+                                                &realRetSize);
+                sabug<<"realRetSize:"<<realRetSize;
+                sabug<<"respSz:"<<respSz;
                 responseRet=(ackType==-1?nackCode:ackType);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -997,6 +1004,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
             //发送seed request
             int ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
                                             ,&ackType,&nackCode,response,respSz,&realRetSize);
+            sabug<<"realRetSize:"<<realRetSize;
+            sabug<<"respSz:"<<respSz;
             int responseRet;
             responseRet=(ackType==-1?nackCode:ackType);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
@@ -1140,7 +1149,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*�
         int ackType=-1,nackCode=-1;
         char response[4096];
         int respSz=sizeof(response);
-        int realRetSize;
+        int realRetSize{0};
         int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,data.data()+1,data.size()-1
                                         ,&ackType,&nackCode,response,respSz,&realRetSize);
         int responseRet;

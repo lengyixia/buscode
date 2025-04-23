@@ -38,6 +38,7 @@ public:
     FieldItem *getRootItem() { return p_RootItem; }
     int getLenByType(Type type);
     bool setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
+    bool setStringData(FieldRawDataType &rawData, FieldRawDataType &retData);
     int getTypeSize(FieldRawDataType &rawData);
 private:
     QStringList m_headerList;

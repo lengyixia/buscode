@@ -8,8 +8,8 @@ class MsgFilter
 {
 public:
     enum FilterType {
-        BlockFilter  = 0,   // default
-        PassFilter,
+        PassFilter  = 0,   // default
+        BlockFilter
     };
 
     MsgFilter();

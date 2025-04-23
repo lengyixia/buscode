@@ -51,6 +51,7 @@ private:
     Ui::RadioButton *ui;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void updateAppearanceBySysVar() override;
     static int sm_widgetCount;
     int numChange=0;
     int m_type;

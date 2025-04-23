@@ -242,3 +242,17 @@ void DisplayValue::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
+void DisplayValue::updateAppearanceBySysVar()
+{
+    auto &&text{m_sysVar->value().toString()};
+    ui->label_text->setText(text);
+    setText(text);
+}
+
+void DisplayValue::refreshBySysVar()
+{
+    auto &&text{m_sysVar->value().toString()};
+    ui->label_text->setText(text);
+    setText(text);
+}
+

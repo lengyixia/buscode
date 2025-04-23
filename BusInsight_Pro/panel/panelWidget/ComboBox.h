@@ -12,7 +12,6 @@ class ComboBox;
 class ComboBox : public PanelWidgetBase
 {
     Q_OBJECT
-
 public:
     explicit ComboBox(QWidget *parent = nullptr);
     void setText(const QString &text) override;
@@ -21,17 +20,18 @@ public:
     ~ComboBox();
     virtual void copyControl(PanelWidgetBase* control) override;
 
-
 private:
     Ui::ComboBox *ui;
     static int cm_widgetCount;
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
+    virtual void updateAppearanceBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
     QStringList maplist;
     QStringList number;
     QStringList str;
     QMap<QString, QString> gearMap;
+    QMap<QString,double> m_enumMap;
 private slots:
     void onComboBoxTextChanged();
 };

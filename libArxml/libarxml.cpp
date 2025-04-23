@@ -434,6 +434,7 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
         ty.insert(std::make_pair("uint16_t",uint16_t_type));
         ty.insert(std::make_pair("int16_t",int16_t_type));
         ty.insert(std::make_pair("uint32_t",uint32_t_type));
+        ty.insert(std::make_pair("int32_t",int32_t_type));
         ty.insert(std::make_pair("uint64_t",uint64_t_type));
         ty.insert(std::make_pair("int64_t",int64_t_type));
         ty.insert(std::make_pair("float",float_type));

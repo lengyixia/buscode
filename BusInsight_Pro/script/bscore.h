@@ -1,9 +1,6 @@
 #ifndef BSCORE_H
 #define BSCORE_H
-
-//#include "netframe.h"
 #include "pycontainer.h"
-
 #include "msgfilter.h"
 #include "eventThread.h"
 #include "projectsavehelper.h"
@@ -11,7 +8,8 @@
 #include "simulationpage.h"
 #include "canpredefinednode.h"
 #include "blflogwritter.h"
-
+//#include "SystemVariable.h"
+#include "SysVar.h"
 #include <QObject>
 #include <QList>
 #include <QDebug>
@@ -94,6 +92,8 @@ public Q_SLOTS:
     }
 
 };
+
+
 Q_DECLARE_METATYPE(BsSignalInfoWrapper *)
 
 struct ThreadFunctionBinding
@@ -124,12 +124,12 @@ public:
         eStop,
         eSignal,
         eSignalUpdate,
-        ePanelValue
+        ePanelValue,
+        eSysVar
     };
 
     struct ModuleInfo
     {
-
         ModuleInfo(const QString& name=""):m_currentModuleName(name){};
         // < key:eventType, value: < key:eventName, value:eventFucName > >
         QHash<BsCore::eventType, QHash<QString, QString>> registerFucs;
@@ -139,6 +139,7 @@ public:
         int parentType; //reserved para;
         // < key:message ID, value:signal name vector >
         QHash<QString, QVector<QString>> registerSignals;
+        //QHash<QString, QVector<QString>> registerSysVars;
         //QString scriptPath;
         QStringList m_scriptPathList;
 
@@ -165,12 +166,13 @@ public:
     QString curChannel = "CAN-1";
     const QHash<QString, ModuleInfo>& getModuleInfoHash() const;
 
+
 public slots:
     void log(const QString &msg);
     int registerFuc(int type, const QString &fucName, const QString &para);
     int registerFuc(int type, const QString &fucName, const QString &panelName, const QString &moduleName);
     QString newTimer(const QString &timerName, const QString &moduleName);
-    int setTimer(const QString &timerName, int msecs, const QString &moduleName);
+    int setTimer(const QString &timerName, int msecs, const QString &moduleName,bool isSigleShot=false);
     int deleteTimer(const QString &timerName, const QString &moduleName);
     int sendFrame(QString busName, quint32 slotID, QByteArray data);
     int updateFrameByName(QString frName, QByteArray data, QString moduleName);
@@ -278,6 +280,8 @@ public slots:
     {
         curChannel = name;
     }
+    int setSysVarValue(const QString &sysVarName,const QVariant &newValue);
+    QVariant getSysVarValue(const QString &sysVarName);
 
 signals:
     void frameReceived(QVariant);
@@ -285,17 +289,19 @@ signals:
     void pyTimeout(const QString &timerName);
     void eventTrigger(BsCore::eventType type, const QVariant &para);
     void eventTriggerByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
-
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
+    void sigSysVarUpdated();
 public:
     QMutex m_containerMutex;
+    QList<SysVar> m_sysVarList;
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
     QHash<QString, ModuleInfo> m_modulesInfo ;
     PyContainer *m_container=nullptr;
     QString m_currentModuleName = "";
+    //注册回调函数时用来保存函数名
     QHash<eventType, std::function<void(int, const QString &, const QString &)>> m_registerFucMap;
     QHash<eventType, std::function<void(const QString &, BsCore::eventType , const QVariant &)>> m_eventOperationMap;
 
@@ -309,10 +315,12 @@ private:
     void registerMessageEvent(int type, const QString &fucName, const QString &para);
     void registerKeyEvent(int type, const QString &fucName, const QString &para);
     void registerPanelEvent(int type, const QString &fucName, const QString &para);
+    void registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName);
 
     void eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    void eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr);
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();
@@ -327,6 +335,7 @@ private:
     AscLogWritter *m_ascLogger = nullptr;
     int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）
     int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
+    QVariant m_invalidVar{"Invalid system variable name."};
 };
 
 #endif // BSCORE_H

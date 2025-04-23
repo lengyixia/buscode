@@ -12,6 +12,11 @@ struct IpString{
     char ip[128]={};
 };
 
+struct StaticARP{
+    char ip[255]={};
+    char mac[255]={};
+};
+
 //set ethernet port LAN IP
 WB_SHARED_EXPORT int wbGetAvaliableEthChns( wb_int8_t *chns,
                                                 wb_uint16_t len);
@@ -155,6 +160,10 @@ WB_SHARED_EXPORT int wbGetMirrorOption(const wb_int8_t *chnName,
                                              wb_int8_t* txMirrorEnable,
                                              wb_int8_t* rxMirrorEnable
                                        );
+WB_SHARED_EXPORT int wbSetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t num);
+WB_SHARED_EXPORT int wbGetStaticARP(const wb_int8_t *chnName, StaticARP* sarp, wb_uint16_t length, wb_uint16_t *realSize);
+WB_SHARED_EXPORT int wbSetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t id);
+WB_SHARED_EXPORT int wbGetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t *id);
 #ifdef __cplusplus
 }//extern "C"
 #endif

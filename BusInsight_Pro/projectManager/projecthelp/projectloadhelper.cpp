@@ -59,6 +59,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadReplayWindow();
     loadDiagnoseWindow();
     loadPanelWindow();
+    loadSysVar();
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
@@ -626,6 +627,44 @@ void ProjectLoadHelper::loadPanelWindow()
         }
        canPanel->setUserModeEnabled(false);
     }
+}
+
+void ProjectLoadHelper::loadSysVar()
+{
+    PModule module = ProjectManager::instance()->getModule(NoTypeModule,"sysVar");
+    if(!module)
+        return;
+    auto &varList{AppSingleton<BsCore>::instance().m_sysVarList};
+    varList.clear();
+    for(auto &sysVarNode:module->getAttriMap())//Panel designer
+    {
+        auto sysVarName{sysVarNode.first};
+        auto sysVarNodeAttriMap{sysVarNode.second->getAttriMap()};
+        auto &&varType{sysVarNodeAttriMap.value("type").toInt()};
+        auto &&initialValue{sysVarNodeAttriMap.value("initialValue")};
+        auto &&value{sysVarNodeAttriMap.value("value")};
+        auto &&min{sysVarNodeAttriMap.value("min")};
+        auto &&max{sysVarNodeAttriMap.value("max")};
+        auto &&location{sysVarNodeAttriMap.value("location").toString()};
+        auto &&componentNameList{sysVarNodeAttriMap.value("componentNameList").toString().split(',',Qt::SkipEmptyParts)};
+        auto &&nameList{sysVarNodeAttriMap.value("mappingNameList").toString().split(',',Qt::SkipEmptyParts)};
+        auto &&valueList{sysVarNodeAttriMap.value("mappingValueList").toString().split(',',Qt::SkipEmptyParts)};
+
+        SysVar var{sysVarName};
+        var.setInitialValue(SysVar::strVarToVar(initialValue,varType));
+        var.setValue(SysVar::strVarToVar(value,varType));
+        var.m_min=SysVar::strVarToVar(min,varType);
+        var.m_max=SysVar::strVarToVar(max,varType);
+        var.m_location=location;
+        var.addComponentByName(componentNameList);
+        for(int i{0};i!=nameList.length();++i)
+        {
+            var.m_discreteMapping.append(QPair<QString,double>{nameList[i],valueList[i].toDouble()});
+        }
+        varList.append(var);
+
+    }
+    SysVarsModel::updataPythonSrc();
 }
 
 //加载保存的geometry字段
