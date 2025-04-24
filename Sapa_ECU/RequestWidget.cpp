@@ -17,7 +17,7 @@ RequestWidget::~RequestWidget()
 
 void RequestWidget::setRequestData(const QString &data)
 {
-    ui->lineEdit->setText(data);
+    //ui->lineEdit->setText(data);
 }
 
 void RequestWidget::on_toolButton_clicked()
@@ -29,7 +29,8 @@ void RequestWidget::on_toolButton_clicked()
     if(QDialog::Accepted==m_mappingDialog->exec())
     {
         auto &&selectedData{m_mappingDialog->getSelected()};
-        ui->lineEdit->setText(selectedData.first);
-        ui->textBrowser->setText(selectedData.second);
+        //ui->lineEdit->setText(selectedData.first);
+        //ui->textBrowser->setText(selectedData.second);
+        emit sigRequestDataChanged(selectedData);
     }
 }

@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1529</width>
-    <height>865</height>
+    <height>930</height>
    </rect>
   </property>
   <property name="font">
@@ -70,118 +70,124 @@
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_5">
               <item>
-               <layout class="QFormLayout" name="formLayout">
-                <item row="3" column="0">
-                 <widget class="QLabel" name="label_canRequestID">
-                  <property name="text">
-                   <string>RquestID:</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="3" column="1">
-                 <widget class="QLineEdit" name="lineEdit_canRequestID">
-                  <property name="text">
-                   <string>2</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="4" column="0">
-                 <widget class="QLabel" name="label_canResponseID">
-                  <property name="text">
-                   <string>ResponseID:</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="4" column="1">
-                 <widget class="QLineEdit" name="lineEdit_canResponseID">
-                  <property name="text">
-                   <string>1</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="1" column="0">
-                 <widget class="QLabel" name="label_20">
-                  <property name="text">
-                   <string>Baudrate:</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="1" column="1">
-                 <widget class="QComboBox" name="comboBox_canBaudrate">
-                  <item>
-                   <property name="text">
-                    <string>100K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>125K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>160K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>200K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>250K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>400K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>500K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>800K</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>1M</string>
-                   </property>
-                  </item>
-                 </widget>
-                </item>
-                <item row="0" column="0">
-                 <widget class="QLabel" name="Label_currentPort">
-                  <property name="text">
-                   <string>Channel:</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="0" column="1">
-                 <widget class="QComboBox" name="comboBox_curCanPort">
-                  <item>
-                   <property name="text">
-                    <string>asd</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>fgsdg</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>sdgfdgfdg</string>
-                   </property>
-                  </item>
-                 </widget>
-                </item>
-               </layout>
+               <widget class="QWidget" name="widget_3" native="true">
+                <layout class="QVBoxLayout" name="verticalLayout_19">
+                 <item>
+                  <layout class="QFormLayout" name="formLayout">
+                   <item row="3" column="0">
+                    <widget class="QLabel" name="label_canRequestID">
+                     <property name="text">
+                      <string>RquestID:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="1">
+                    <widget class="QLineEdit" name="lineEdit_canRequestID">
+                     <property name="text">
+                      <string>2</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="4" column="0">
+                    <widget class="QLabel" name="label_canResponseID">
+                     <property name="text">
+                      <string>ResponseID:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="4" column="1">
+                    <widget class="QLineEdit" name="lineEdit_canResponseID">
+                     <property name="text">
+                      <string>1</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="0">
+                    <widget class="QLabel" name="label_20">
+                     <property name="text">
+                      <string>Baudrate:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="1">
+                    <widget class="QComboBox" name="comboBox_canBaudrate">
+                     <item>
+                      <property name="text">
+                       <string>100K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>125K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>160K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>200K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>250K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>400K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>500K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>800K</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>1M</string>
+                      </property>
+                     </item>
+                    </widget>
+                   </item>
+                   <item row="0" column="0">
+                    <widget class="QLabel" name="Label_currentPort">
+                     <property name="text">
+                      <string>Channel:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="1">
+                    <widget class="QComboBox" name="comboBox_curCanPort">
+                     <item>
+                      <property name="text">
+                       <string>asd</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>fgsdg</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>sdgfdgfdg</string>
+                      </property>
+                     </item>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </widget>
               </item>
               <item>
                <widget class="QGroupBox" name="groupBox">
@@ -1136,12 +1142,22 @@ color: rgb(0, 0, 0);
                 </column>
                 <column>
                  <property name="text">
+                  <string>Select</string>
+                 </property>
+                </column>
+                <column>
+                 <property name="text">
                   <string>Response Data</string>
                  </property>
                 </column>
                 <column>
                  <property name="text">
-                  <string>Select File</string>
+                  <string>Select</string>
+                 </property>
+                </column>
+                <column>
+                 <property name="text">
+                  <string>From File</string>
                  </property>
                 </column>
                 <column>

@@ -66,3 +66,6 @@ DEPENDPATH += $$PWD/../wizbuslib/publicheader
 
 #INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 #DEPENDPATH += $$PWD/../wizbuslib/publicheader
+
+RESOURCES += \
+    icons.qrc

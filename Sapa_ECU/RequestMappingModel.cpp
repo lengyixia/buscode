@@ -112,9 +112,61 @@ QPair<QString, QString> RequestMappingModel::getData(const QModelIndex &index)
 
 void RequestMappingModel::initMapping()
 {
-    m_mapping.insert("1001","switch to default session");
-    m_mapping.insert("1002","switch to programming session");
-    m_mapping.insert("1003","switch to extended diagnostic session");
-    m_mapping.insert("1004","switch to safetySystem diagnostic session");
+    m_mapping.insert("1001","defaultSession");
+    m_mapping.insert("1002","ProgrammingSession");
+    m_mapping.insert("1003","extendedDiagnosticSession");
+    m_mapping.insert("1004","safetySystemDiagnosticSession");
+    //11服务
+    m_mapping.insert("1101","hardReset");
+    m_mapping.insert("1102","keyOffOnReset");
+    m_mapping.insert("1103","softReset");
+    m_mapping.insert("1104","enableRapidPowerShutDown");
+    m_mapping.insert("1105","disableRapidPowerShutDown");
+    //27服务
+    m_mapping.insert("2701","requestSeed1");
+    m_mapping.insert("2702","sendKey2");
+    m_mapping.insert("2703","requestSeed2");
+    m_mapping.insert("2704","sendKey2");
+    //28服务
+    m_mapping.insert("280001","enableRxAndTx,normalCommunicationMessages");
+    m_mapping.insert("280101","enableRxAndDisableTx, normalCommunicationMessages");
+    m_mapping.insert("280201","disableRxAndEnableTx, normalCommunicationMessages");
+    m_mapping.insert("280301","disableRxAndTx, normalCommunicationMessages");
+    m_mapping.insert("280401","enableRxAndDisableTxWithEnhancedAddressInformation,normalCommunicationMessages");
+    m_mapping.insert("280501","enableRxAndTxWithEnhancedAddressInformation, normalCommunicationMessages");
+
+    m_mapping.insert("280002","enableRxAndTx,networkManagementCommunicationMessages");
+    m_mapping.insert("280102","enableRxAndDisableTx, networkManagementCommunicationMessages");
+    m_mapping.insert("280202","disableRxAndEnableTx, networkManagementCommunicationMessages");
+    m_mapping.insert("280302","disableRxAndTx, networkManagementCommunicationMessages");
+    m_mapping.insert("280402","enableRxAndDisableTxWithEnhancedAddressInformation,networkManagementCommunicationMessages");
+    m_mapping.insert("280502","enableRxAndTxWithEnhancedAddressInformation, networkManagementCommunicationMessages");
+
+    m_mapping.insert("280003","enableRxAndTx,networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280103","enableRxAndDisableTx, networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280203","disableRxAndEnableTx, networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280303","disableRxAndTx, networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280403","enableRxAndDisableTxWithEnhancedAddressInformation,networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280503","enableRxAndTxWithEnhancedAddressInformation, networkManagementCommunicationMessages and normalCommunicationMessages");
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

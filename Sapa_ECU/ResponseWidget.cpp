@@ -17,7 +17,12 @@ ResponseWidget::~ResponseWidget()
 
 void ResponseWidget::setResponseData(const QString &data)
 {
-    ui->lineEdit->setText(data);
+    //ui->lineEdit->setText(data);
+}
+
+void ResponseWidget::setRequestDataItem(const QTableWidgetItem * requestDataItem)
+{
+    m_requestDataItem=requestDataItem;
 }
 
 void ResponseWidget::on_toolButton_clicked()
@@ -26,10 +31,10 @@ void ResponseWidget::on_toolButton_clicked()
     {
         m_mappingDialog=new ResponseMappingDialog;
     }
+    m_mappingDialog->setRequestDataItem(m_requestDataItem);
     if(QDialog::Accepted==m_mappingDialog->exec())
     {
         auto &&selectedData{m_mappingDialog->getSelected()};
-        ui->lineEdit->setText(selectedData.first);
-        ui->textBrowser->setText(selectedData.second);
+        emit sigResponseDataChanged(selectedData);
     }
 }

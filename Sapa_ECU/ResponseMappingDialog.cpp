@@ -29,6 +29,11 @@ QPair<QString, QString> ResponseMappingDialog::getSelected()
     }
 }
 
+void ResponseMappingDialog::setRequestDataItem(const QTableWidgetItem * requestDataItem)
+{
+    m_model.setRequestDataItem(requestDataItem);
+}
+
 void ResponseMappingDialog::on_pushButtonOk_clicked()
 {
     accept();

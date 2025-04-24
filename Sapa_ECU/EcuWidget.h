@@ -140,6 +140,15 @@ private:
     void setDoLinStMin(const char* chnName);
     void setSlaveNad(const char* chnName);
      //doip
+    enum class UdsTableColumn:int
+    {
+        RequestData=0,
+        SelectRequestData,
+        ResponseData,
+        SelectResponseData,
+        LoadDataFromFile,
+        Enable
+    };
      QUdpSocket m_udpSocket;
      QPointer<QTcpSocket> m_tcpSocket{nullptr};
      QTcpServer m_tcpServer;
@@ -244,6 +253,7 @@ private:
     void recvCalibrationCanDataCallBack(PRxMsg msg);
     void recvDaqCanDataCallBack(PRxMsg msg);
     void adjusttableWidget_canDataColumnWidth();
+    void addNewDoipLine(ResponseTableData *data);
     int m_daqNumber;
     int m_odtNumber;
     int m_entryNumber;

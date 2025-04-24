@@ -21,5 +21,8 @@ private slots:
 private:
     Ui::RequestWidget *ui;
     static RequestMappingDialog *m_mappingDialog;
+
+signals:
+    void sigRequestDataChanged(const QPair<QString, QString> &data);//data and description
 };
 
