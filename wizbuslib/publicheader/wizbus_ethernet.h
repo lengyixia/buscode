@@ -17,6 +17,7 @@ struct StaticARP{
     char mac[255]={};
 };
 
+WB_SHARED_EXPORT wbByteArray unCompressIpv6(const wb_int8_t *ipstr);
 //set ethernet port LAN IP
 WB_SHARED_EXPORT int wbGetAvaliableEthChns( wb_int8_t *chns,
                                                 wb_uint16_t len);
