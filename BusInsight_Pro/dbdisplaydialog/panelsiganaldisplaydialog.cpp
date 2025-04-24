@@ -1,10 +1,10 @@
 #include "panelsiganaldisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
-#include "arxmlserviceinfo.h"
 #include "utils.h"
 #include "lasaLog.h"
 #include "bscore.h"
+#include "arxmlserviceinfo.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include <DBCHelper.h>
@@ -22,7 +22,7 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
 
 SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getProtocolChannels(flag));
+    resetChnList(getProtocolChannels(kAllFlag));
     return getAllResult();
 }
 
@@ -319,6 +319,7 @@ int PanelSiganalDisplayDialog::getDecimalPlaces(double factor) const
 StateMap PanelSiganalDisplayDialog::buildModels()
 {
     StateMap mp ;  //如果m_chnList中有一个加载数据库就为true
+    bool hasEth = false;
     m_sysVarRootItem=new QStandardItem(tr("System Variables"));
     m_model->appendRow(m_sysVarRootItem);
     createSysVarItems(m_sysVarRootItem);
@@ -327,6 +328,11 @@ StateMap PanelSiganalDisplayDialog::buildModels()
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
+        if(chn.type==Channel::EthChannel)
+        {
+            hasEth = true;
+            continue;
+        }
         DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
         mp[chn]=state;
         if(state!=Loaded)
@@ -349,6 +355,12 @@ StateMap PanelSiganalDisplayDialog::buildModels()
             createFxrMessageSigGroupItem(chnNameItem);
         }
         else Q_ASSERT(false);
+    }
+    if(hasEth)
+    {
+        QStandardItem *chnNameItem = new QStandardItem("Eth");
+        m_model->appendRow(chnNameItem);
+        createSomeIpMessageItem(chnNameItem);
     }
     showEsPanelSiganelDisDialog(m_type);
     return mp;
@@ -626,6 +638,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
                 psvItem->setData(fileNm, Qt::UserRole + 3);
                 psvItem->setData(interfaceNm, Qt::UserRole + 4);
                 fileNmItem->appendRow(psvItem);
+                expandSomeIpInstanceItem(psvItem);
             }
             auto rvsvInstanceList{AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(fileNm, interfaceNm)};
             for(auto &rsvInstanceNm : rvsvInstanceList)
@@ -634,6 +647,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
                 rsvItem->setData(fileNm, Qt::UserRole + 3);
                 rsvItem->setData(interfaceNm, Qt::UserRole + 4);
                 fileNmItem->appendRow(rsvItem);
+                expandSomeIpInstanceItem(rsvItem);
             }
         }
     }
@@ -647,7 +661,9 @@ void PanelSiganalDisplayDialog::expandSomeIpInstanceItem(QStandardItem *instance
     for(auto &fieldNm : fieldNmList)
     {
         auto fieldItem = new QStandardItem(fieldNm);
+        instanceItem->appendRow(fieldItem);
         fieldItem->setData(fileNm, Qt::UserRole + 3);
+        expandSomeIpFieldItem(fieldItem);
     }
 }
 
@@ -658,51 +674,368 @@ void PanelSiganalDisplayDialog::expandSomeIpFieldItem(QStandardItem *fieldItem)
     auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileNm, fieldNm);
     auto cpptype = fieldInfo->Cpp;
     if(cpptype == nullptr) return;
-    auto category = cpptype->categry;
-    switch (category)
-    {
-    case TYPE_REFERENCE:
-    {
-
-        break;
-    }
-    case VECTOR:
-    case STRUCTURE:
-    case ARRAY:
-    case STRING:
-        break;
-    }
+    fieldItem->setData(fieldNm, Qt::UserRole + 5);
+    makeItemByCategory(cpptype, fieldItem);
 }
 
-void PanelSiganalDisplayDialog::makeTypeReferenceItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem)
-{
-    auto typeReferenceItem = new QStandardItem(QString::fromStdString(cpp->shortName));
-    parentItem->appendRow(typeReferenceItem);
-}
-
-void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem)
+void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName, int index)
 {
     auto vectorMaxSize = cpp->vectorMaxSize;
     auto vectorSize = cpp->vectorSize;
-    auto vectorEle1 = new QStandardItem(QString(cpp->shortName) + QString("{min=0,max=%1").arg(vectorMaxSize));
-    auto vectorEle2 = new QStandardItem(QString("0...%1").arg(vectorSize));
-    parentItem->appendRow({vectorEle1, vectorEle2});
+    QStandardItem *vectorEle1_1 = nullptr;
+    QString itemInfo;
+    if(pItemType == PARENT_IS_NULL)
+    {
+        vectorEle1_1 = new QStandardItem(QString("Value{min=0,max=%1}").arg(vectorMaxSize));
+        itemInfo = cpp->shortName;
+    }
+    else if(pItemType == PARENT_IS_VECTOR || pItemType == PARENT_IS_ARRAY)
+    {
+        vectorEle1_1 = new QStandardItem(QString("Item[%1]{min=0,max=%2}").arg(index).arg(vectorMaxSize));
+        itemInfo = cpp->shortName;
+    }
+    else
+    {
+        vectorEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize));
+        itemInfo = cppName;
+    }
     auto eleCppList= cpp->temArgument;
     if(eleCppList->size() == 0) return;
     auto eleCpp = eleCppList->at(0);
+    QString vectorInfo2St;
+    getVector2StName(eleCpp, vectorInfo2St);
+    auto vectorEle1_2 = new QStandardItem(vectorInfo2St + QString("[%1]").arg(vectorMaxSize));
+    parentItem->appendRow({vectorEle1_1, vectorEle1_2});
+    auto vectorEle2_1 = new QStandardItem("Items");
+    auto vectorEle2_2 = new QStandardItem(QString("0...%1").arg(vectorSize));
+    vectorEle2_2->setData("VECTOR_SIZE", Qt::UserRole + 10);
+    vectorEle1_1->appendRow({vectorEle2_1, vectorEle2_2});
     for(int i = 0; i < vectorSize; i++)
     {
-        auto eleCategory = eleCpp->categry;
-        switch ()
+        auto vecItemCategry = eleCpp->categry;
+        switch (vecItemCategry)
         {
+        case TYPE_REFERENCE:
+        {
+            auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
+            auto typeItem_2 = new QStandardItem(eleCpp->shortName);
+            makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName + QString("[%1]").arg(i));
+            vectorEle2_1->appendRow({typeItem_1, typeItem_2});
+            break;
+        }
+        case VECTOR:
+        {
+            makeItemFieldInfo(vectorEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeVectorItem(eleCpp, vectorEle2_1, PARENT_IS_VECTOR, "", i);
+            break;
+        }
+        case STRUCTURE:
+        {
+            makeItemFieldInfo(vectorEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeStructureItem(eleCpp, vectorEle2_1, PARENT_IS_VECTOR, "", i);
+            break;
+        }
+        case ARRAY:
+        {
+            makeItemFieldInfo(vectorEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeArrayItem(eleCpp, vectorEle2_1, PARENT_IS_VECTOR, "", i);
+            break;
+        }
+        case STRING:
+        {
+
+        }
+        default:
+        {
+            break;
+        }
 
         }
     }
 }
 
-void PanelSiganalDisplayDialog::makeItemByCategory(FieldCategory categrory, QStandardItem *parentItem)
+void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName, int index)
 {
-    swit
+    QString itemInfo;
+    auto arraySize = cpp->arraySize;
+    QStandardItem *arrayEle1_1 = nullptr;
+    if(pItemType == PARENT_IS_NULL)
+    {
+        arrayEle1_1 = new QStandardItem(QString("Value{min=0,max=%1}").arg(arraySize));
+        itemInfo = cpp->shortName;
+    }
+    else if(pItemType == PARENT_IS_VECTOR || pItemType == PARENT_IS_ARRAY)
+    {
+        arrayEle1_1 = new QStandardItem(QString("Item[%1]{min=0,max=%2}").arg(index).arg(arraySize));
+        itemInfo = cpp->shortName;
+    }
+    else
+    {
+        arrayEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(arraySize));
+        itemInfo = cppName;
+    }
+    auto eleCppList= cpp->temArgument;
+    if(eleCppList->size() == 0) return;
+    auto eleCpp = eleCppList->at(0);
+    QString vectorInfo2St;
+    getVector2StName(eleCpp, vectorInfo2St);
+    auto arrayEle1_2 = new QStandardItem(vectorInfo2St + QString("[%1]").arg(arraySize));
+    parentItem->appendRow({arrayEle1_1, arrayEle1_2});
+    auto arrayEle2_1 = new QStandardItem("Items");
+    auto arrayEle2_2 = new QStandardItem(QString("0...%1").arg(arraySize));
+    arrayEle1_1->appendRow({arrayEle2_1, arrayEle2_2});
+    for(int i = 0; i < arraySize; i++)
+    {
+        auto vecItemCategry = eleCpp->categry;
+        switch (vecItemCategry)
+        {
+        case TYPE_REFERENCE:
+        {
+            auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
+            auto typeItem_2 = new QStandardItem(eleCpp->shortName);
+            makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName);
+            arrayEle2_1->appendRow({typeItem_1, typeItem_2});
+            break;
+        }
+        case VECTOR:
+        {
+            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeVectorItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i);
+            break;
+        }
+        case STRUCTURE:
+        {
+            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeStructureItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i);
+            break;
+        }
+        case ARRAY:
+        {
+            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeArrayItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i);
+        }
+        case STRING:
+        {
+
+        }
+        default:
+        {
+            break;
+        }
+
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName, int index)
+{
+    QString itemInfo;
+    QStandardItem *structItem_1 = nullptr;
+    if(pItemType == PARENT_IS_NULL)
+    {
+        structItem_1 = new QStandardItem("Value");
+        itemInfo = cpp->shortName;
+    }
+    else if(pItemType == PARENT_IS_ARRAY || pItemType == PARENT_IS_VECTOR)
+    {
+        structItem_1 = new QStandardItem(QString("Item[%1]").arg(index));
+        itemInfo = cpp->shortName;
+    }
+    else
+    {
+        structItem_1 = new QStandardItem(cppName);
+        itemInfo = cppName;
+    }
+    QStandardItem *structItem_2 = new QStandardItem(cpp->shortName);
+    parentItem->appendRow({structItem_1, structItem_2});
+    auto subElements = cpp->subElement;
+    for(auto &subEle : *subElements)
+    {
+        auto vecItemCategry = subEle->subCpp->categry;
+        switch (vecItemCategry)
+        {
+        case TYPE_REFERENCE:
+        {
+            auto typeItem_1 = new QStandardItem(subEle->shortName.data());
+            makeItemFieldInfo(typeItem_1, parentItem, subEle->shortName.data());
+            structItem_1->appendRow(typeItem_1);
+            break;
+        }
+        case VECTOR:
+        {
+            makeItemFieldInfo(structItem_1, parentItem, itemInfo);
+            makeVectorItem(subEle->subCpp, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
+            break;
+        }
+        case STRUCTURE:
+        {
+            makeItemFieldInfo(structItem_1, parentItem, itemInfo);
+            makeStructureItem(subEle->subCpp, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
+            break;
+        }
+        case ARRAY:
+        {
+            makeItemFieldInfo(structItem_1, parentItem, itemInfo);
+            makeArrayItem(subEle->subCpp, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
+        }
+        case STRING:
+        {
+
+        }
+        default:
+        {
+            break;
+        }
+
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem)
+{
+    auto category = cpp->categry;
+    switch (category)
+    {
+    case TYPE_REFERENCE:
+    {
+        auto typeItem = new QStandardItem(cpp->shortName);
+        makeItemFieldInfo(typeItem, parentItem, cpp->shortName);
+        parentItem->appendRow(typeItem);
+        break;
+    }
+    case VECTOR:
+    {
+        makeVectorItem(cpp, parentItem, PARENT_IS_NULL, "");
+        break;
+    }
+    case STRUCTURE:
+    {
+        makeStructureItem(cpp, parentItem, PARENT_IS_NULL);
+        break;
+    }
+    case ARRAY:
+    {
+        makeArrayItem(cpp, parentItem, PARENT_IS_NULL);
+        break;
+    }
+    case STRING:
+    {
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
+}
+
+void PanelSiganalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName)
+{
+    auto temCpps = cpp->temArgument;
+    if(temCpps->size() == 0) return;
+    auto temCpp = temCpps->at(0);
+    auto temCppCategory = temCpp->categry;
+    switch (temCppCategory)
+    {
+    case TYPE_REFERENCE:
+    {
+        auto type = temCpp->type;
+        switch (type)
+        {
+        case bool_type:
+        {
+            scName = "bool";
+            break;
+        }
+        case uint8_t_type:
+        {
+            scName = "uint8";
+            break;
+        }
+        case int8_t_type:
+        {
+            scName = "int8";
+            break;
+        }
+        case uint16_t_type:
+        {
+            scName = "uint16";
+            break;
+        }
+        case int16_t_type:
+        {
+            scName = "int16";
+            break;
+        }
+        case uint32_t_type:
+        {
+            scName = "uint32";
+            break;
+        }
+        case int32_t_type:
+        {
+            scName = "int32";
+            break;
+        }
+        case uint64_t_type:
+        {
+            scName = "uint64";
+            break;
+        }
+        case int64_t_type:
+        {
+            scName = "int64";
+            break;
+        }
+        case float_type:
+        {
+            scName = "float";
+            break;
+        }
+        case double_type:
+        {
+            scName = "double";
+            break;
+        }
+        default:
+        {
+            scName = "unknow";
+            break;
+        }
+        }
+        break;
+    }
+    case VECTOR:
+    {
+        scName = temCpp->shortName;
+        break;
+    }
+    case STRUCTURE:
+    {
+        scName = temCpp->shortName;
+        break;
+    }
+    case ARRAY:
+    {
+        scName = temCpp->shortName;
+        break;
+    }
+    case STRING:
+    {
+        scName = temCpp->shortName;
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
+}
+
+void PanelSiganalDisplayDialog::makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info)
+{
+    QString parentItemInfo = parentItem->data(Qt::UserRole + 5).toString();
+    item->setData(parentItemInfo + "." + info);
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllResult()

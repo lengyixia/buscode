@@ -1,18 +1,27 @@
 #ifndef PANELSIGANALDISPLAYDIALOG_H
 #define PANELSIGANALDISPLAYDIALOG_H
 
+
 #include "dbdisplaydialog.h"
 #include "channel.h"
 #include "GlobalDefine.h"
 #include <sstream>
 #include <iomanip>
 #include <QStandardItem>
-#include "arxmlserviceinfo.h"
+
 
 typedef std::pair<bool,signalInfo> SelectedResult;
 typedef QMap<QString,QList<signalInfo>> SignalGroupInfoMap;
 typedef std::pair<bool,SignalGroupInfoMap> SelectSignalGroupResult;
 struct Cpp;
+enum ParentItemType
+{
+    PARENT_IS_NULL,
+    PARENT_IS_VECTOR,
+    PARENT_IS_ARRAY,
+    PARENT_IS_STRUCTURE,
+};
+
 //panel信号选择窗口
 class PanelSiganalDisplayDialog : public DbDisplayDialog
 {
@@ -75,10 +84,12 @@ private:
     void expandSomeIpInstanceItem(QStandardItem *instanceItem);
     void expandSomeIpFieldItem(QStandardItem *fieldItem);
     void makeTypeReferenceItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
-    void makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
-    void makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
-    void makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
-    void makeItemByCategory(FieldCategory categrory, QStandardItem *parentItem)
+    void makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
+    void makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
+    void makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
+    void makeItemByCategory(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
+    void getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName);
+    void makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
