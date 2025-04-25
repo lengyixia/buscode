@@ -13,33 +13,33 @@ extern "C" {
 #endif
 typedef void* HANDLE;
 //ARXML解析相关接口
+//打开一个arxml文件
 int SOMEIPFORDY_EXPORT creatArxmlParser(HANDLE *handle,wb_int8_t * filePath);
-
+//关闭一个打开的arxml文件
 int SOMEIPFORDY_EXPORT destroyArxmlParser(HANDLE handle);
-
+//关闭所有打开的arxml文件
 int SOMEIPFORDY_EXPORT destroyAllParser();
-
-int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t length);
-
-int SOMEIPFORDY_EXPORT getAllRequiredServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
+//获取一个arxml中所有的服务接口，多个接口以","分隔
+int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* interfaceNames, wb_uint16_t length);
+//获取所有服务的实例
+int SOMEIPFORDY_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,wb_int8_t* instanceNames,wb_uint16_t length);
 //获取所有providedServiceInstanceNames
-int SOMEIPFORDY_EXPORT getAllProvidedServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length);
+int SOMEIPFORDY_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,wb_int8_t* instanceNames,wb_uint16_t length);
 
 //通过服务名称获取服务的所有信息
 int SOMEIPFORDY_EXPORT getServiceInterfaceInformation(HANDLE handle,const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
 
-//通过服务名称获取服务的client实例
+//通过接口名称获取服务的client实例
 int SOMEIPFORDY_EXPORT getServiceRequiredInstance(HANDLE handle ,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number);
 
-//通过服务名称获取服务的server实例
+//通过接口名称获取服务的server实例
 int SOMEIPFORDY_EXPORT getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t *Number);
 //rwa到phy转化
 int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName);
 
-
 //someip 通信相关接口
-int SOMEIPFORDY_EXPORT libSomeIpInit(int clientId,const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
-int SOMEIPFORDY_EXPORT libSomeIpExit();
+int SOMEIPFORDY_EXPORT libStartSomeIp(int clientId,const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
+int SOMEIPFORDY_EXPORT libStopSomeIp();
 int SOMEIPFORDY_EXPORT setLibSomeIpLogLevel();
 
 //还未实现
@@ -50,24 +50,96 @@ int SOMEIPFORDY_EXPORT addOfferService(const OfferServiceInfo* serviceInfo,
                                              const EndPoint* GateWayMappedipAddr=nullptr);
 
 
-int SOMEIPFORDY_EXPORT stopOfferService(ServiceId serviceId);
-int SOMEIPFORDY_EXPORT addRequiredService(const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* ipAddr=nullptr);
+int SOMEIPFORDY_EXPORT removeOfferService(ServiceId serviceId);
+int SOMEIPFORDY_EXPORT addRequiredService(const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* GateWayMappedipAddr=nullptr);
 int SOMEIPFORDY_EXPORT removeRequiredService(ServiceId serviceId);
 
 //读取已经配置的一个service是作为提供者还是消费者
 int SOMEIPFORDY_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
 //读取值
-int SOMEIPFORDY_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,ElementValue* value);
+int SOMEIPFORDY_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
 //写入值
-int SOMEIPFORDY_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const ElementValue* value);
-typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const ElementValue* value,const char* fieldName);
+int SOMEIPFORDY_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
+typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName);
 int SOMEIPFORDY_EXPORT setServiceFiledValueCallBack(ValueCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
-int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const ElementValue* paramit);
+int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
-typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const int8_t* in,uint32_t inLen,const ElementValue* out);
+typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const FieldValue* in,const MethodFieldValueOut* out);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
 
+//通过数据库添加服务
+int SOMEIPFORDY_EXPORT addOfferServiceFromDatabase(HANDLE handle,
+                                                   const wb_int8_t* instanceName,
+                                                   const EndPoint* GateWayMappedipAddr=nullptr);
+
+int SOMEIPFORDY_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
+                                                   const wb_int8_t* instanceName,
+                                                   EventGroupInfoForSuscript groupToSubcript,//当eventGroupNum==0时为订阅所有
+                                                   const EndPoint* GateWayMappedipAddr=nullptr);
+
+//列出服务下面有
+int SOMEIPFORDY_EXPORT getServiceInterfaceFieldNames(HANDLE handle,
+                                                 const wb_int8_t* serviceName,
+                                                 char*  name,
+                                                 wb_uint32_t nameLen
+                                                 );
+
+//列出当前的field路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
+//path格式： servicename.fieldname.subelementname.subelementname...
+int SOMEIPFORDY_EXPORT getElementInfoInFieldPath(HANDLE handle,
+                                                 const wb_int8_t* namePath,//一级级使用.连接
+                                                 CppValueTemplateInfo*  info,
+                                                 wb_uint32_t infoNumber,
+                                                 wb_uint32_t *realNumber
+                                                 );
+
+//只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
+int SOMEIPFORDY_EXPORT setServiceValueVectorSize(HANDLE handle,
+                                                 const wb_int8_t* namePath,//一级级使用.连接
+                                                 wb_uint32_t  size
+                                                 );
+
+//获取field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个
+//type: 定义在ElementPhyValueType中
+int SOMEIPFORDY_EXPORT getElementPhysicalType(HANDLE handle,
+                                            const wb_int8_t* namePath,//每一级间使用.连接
+                                            wb_uint8_t*  type
+                                                      );
+
+//设定field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，
+//只能设定叶子节点（该节点没有子节点）的值
+int SOMEIPFORDY_EXPORT setElementPhysicalValue(HANDLE handle,
+                                               const wb_int8_t* namePath,//每一级间使用.连接
+                                               double  value
+                                               );
+//同 setElementPhysicalValue,设定value类型值时需转为字符串
+int SOMEIPFORDY_EXPORT setElementPhysicalValueString(HANDLE handle,
+                                               const wb_int8_t* namePath,//每一级间使用.连接
+                                               const char*  value
+                                               );
+
+int SOMEIPFORDY_EXPORT getElementPhysicalValue(HANDLE handle,
+                                               const wb_int8_t* namePath,//每一级间使用.连接
+                                               double*  value
+                                               );
+int SOMEIPFORDY_EXPORT getElementPhysicalValueString(HANDLE handle,
+                                               const wb_int8_t* namePath,//每一级间使用.连接
+                                               char*  value,  //用户分配的存放string 的空间
+                                               wb_uint32_t len
+                                               );
+
+int SOMEIPFORDY_EXPORT modifyFieldValueToNetWork(HANDLE handle,
+                                                 const wb_int8_t* serviceName,
+                                                 const wb_int8_t* fieldName
+                                            );
+
+//从ElementValue中某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能设定叶子节点的值
+int SOMEIPFORDY_EXPORT getElementValueFromRaw(HANDLE handle,
+                                                const wb_int8_t* namePath,//每一级间使用.连接
+                                                const FieldValue*  fieldValue,//必须为读取到的值
+                                                ElementValue* value
+                                                );
 
 //interface for C++
 int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);

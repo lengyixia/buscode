@@ -32,8 +32,9 @@ struct SdDestAddressInfo{
     }
 };
 
-typedef pair<ElementValue,ByteArray> FieldValue;
-
+ByteArray makeByteArrFromFieldValue(const FieldValue& v);
+ByteArray makeByteArrFromFieldValue(const MethodFieldValueOut& v);
+FieldValue makeFieldValueFromByteArr(const ByteArray& v);
 struct OptionReferenced{
     uint8_t option1index;
     uint8_t option2index;
@@ -101,14 +102,10 @@ public:
     } ttlTime; //单位s
     OptionReferenced optionRefer;
 
-    bool decodeValueFromRaw(FieldValue& field);
-    bool encodeValueToRaw(FieldValue& field);
-    ByteArray encodeValueToRaw(const ElementValue& value);
-    mutex valueMutex;
 protected:
     //在生成SD数据时，要先调用此函数
     virtual void dealOptionData(vector<POption>& optionUsedList)=0;
-    void notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId,const char* name, const ElementValue &);
+    void notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char* name, const FieldValue &);
 
 };
 
@@ -118,7 +115,7 @@ typedef set<uint16_t> Events;
 struct FieldParamitForServer{
     string fieldName;
     NotifierId notifierId;
-    FieldValue fieldValue;
+    ByteArray fieldValue;
 };
 typedef shared_ptr<FieldParamitForServer> PFieldParamitServer;
 
@@ -126,7 +123,7 @@ struct FieldParamitForClient{
     string fieldName;
     MethodId setterId;
     MethodId getterId;
-    FieldValue fieldValue;
+    ByteArray fieldValue;
 };
 typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
 typedef map<string,ByteArray> AllSdMsg;
@@ -145,8 +142,8 @@ public:
 
     void setServiceMethodCallRunObj(MethodId,MethodCallRunObj);
     //用于用户层设定和读取值
-    int getEventValuePhy(const char* name,ElementValue& value);
-    int setEventValuePhy(const char* name, const ElementValue &value);
+    int getEventValuePhy(const char* name,FieldValue& value);
+    int setEventValuePhy(const char* name, const FieldValue &value);
     string OfferSdAddress;
 private:
     vector<POption> m_optionList;//提供服务时的选项列表
@@ -197,10 +194,10 @@ public:
     void setEventValueByNotifier(EventId e/*event ID*/,ByteArray value);
 
     //用于发送远程调用函数
-    int sendRemoteCallMethod(MethodId id,const ElementValue *value);
+    int sendRemoteCallMethod(MethodId id,const FieldValue *value);
     //用于用户层设定和读取值
-    int getEventValuePhy(const char* e,ElementValue& value);
-    int setEventValuePhy(const char* e, const ElementValue &value);
+    int getEventValuePhy(const char* e,FieldValue& value);
+    int setEventValuePhy(const char* e, const FieldValue &value);
     //订阅时告诉对方的ip地址，用于需要地址转换的情形
     P_EndPoint endPiontIpWillUse=nullptr;
     string RequiredSdAddress;

@@ -472,9 +472,13 @@ ICommunication::~ICommunication()
 void ICommunication::closeIengineComm()
 {
     std::unique_lock<std::mutex> lock(initMutex);
-    /// @date: 2025.04.23 change by mahg
-    /// @brief:在关闭的时候有时候发送线程关不掉，改为原子变量
-    SendEnable=false;
+    /// @date: 2025.04.24 change by mahg
+    /// @brief:在此处加锁保护SendEnable，在send线程中不使用 waitfor，改为wait 提高效率
+    {
+        std::unique_lock<mutex> lock(writeMutex);
+        SendEnable=false;
+    }
+
     writeCv.notify_all();
     if(sendthread.joinable()) //停止发送线程
       sendthread.join();
@@ -505,12 +509,11 @@ void ICommunication::SendData()
             continue;
         }
         std::unique_lock<std::mutex> lock(writeMutex);
-        writeCv.wait_for(lock,std::chrono::milliseconds(500));
-
         if(!SendEnable)
         {
             break;
         }
+        writeCv.wait(lock);
     }
 }
 

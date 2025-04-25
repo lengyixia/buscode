@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include "SomeIpDefine.h"
 
 using namespace std;
 //CppImplementationDataType相关
@@ -384,7 +385,7 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
-typedef std::vector<wb_uint8_t> wbByteArray;
+typedef ByteArray wbByteArray;
 
 enum Type
 {
@@ -422,27 +423,52 @@ struct SubElement
 
 struct Cpp
 {
-    const wb_int8_t * shortName;
+    Cpp()=default;
+    Cpp(const Cpp& other){
+        shortName=other.shortName;
+        categry=other.categry;
+        for(auto& sub:*other.subElements)
+        {
+            std::shared_ptr<Cpp> ncpp(new Cpp(*sub));
+            subElements->emplace_back(ncpp);
+        }
+        elementTemplate=std::shared_ptr<Cpp>(new Cpp(*other.elementTemplate));
+        computhed=other.computhed;
+        dataConstrs=other.dataConstrs;
+        type=other.type;
+        arraySize=other.arraySize;
+        vectorMaxSize=other.vectorMaxSize;
+        string=other.string;
+        currntValue=other.currntValue;
+    }
+    std::string shortName;
     FieldCategory categry;
-    std::shared_ptr<std::vector<std::shared_ptr<Cpp>>> temArgument;
-    std::shared_ptr<std::vector<std::shared_ptr<SubElement>>> subElement;
+    /// @date: 2025.04.25 change by mahg
+    /// @brief:所有子元素存储在subElement，当为Array 或者vector时，有几个元素就有几个SubElement
+    std::shared_ptr<std::vector<std::shared_ptr<Cpp>>> subElements;
+    std::shared_ptr<Cpp> elementTemplate;//当为 vector类型时，存储元素的模板原型
+    // std::shared_ptr<std::vector<std::shared_ptr<SubElement>>> subElement; //存structure的 元素
     std::shared_ptr<CompuMethod>  computhed;
     std::shared_ptr<DataConstrs>  dataConstrs;
     Type  type;
     //array类型长度
-    wb_int32_t arraySize;
+    wb_int32_t arraySize; //无用
     //vector类型最大长度
     wb_int32_t vectorMaxSize;
-    wb_int32_t vectorSize=0;
+    wb_int32_t vectorSize=0; //无用
     //string类型
     std::string string;
     // uint32_t stringSize;
     double currntValue;//dataConstrs下限
+
 };
 
 struct FieldInfo
 {
-    std::string shortName;
+    wbByteArray makeFieldData()const{
+        return  wbByteArray();
+    }
+    std::string shortName;    
     std::shared_ptr<Cpp> Cpp;
     //按照get,set,notifier的顺序排列，0代表没有该函数，1代表有该函数。
     uint8_t hasGetSetNotifier;
@@ -450,6 +476,7 @@ struct FieldInfo
     std::shared_ptr<Setting> setting;
     std::shared_ptr<Notifier> notifier;
 };
+
 struct ArgumentData
 {
     std::string shortName;
@@ -643,15 +670,14 @@ struct CppTag
     int arraySize;
     int vectorMaxSize;
     int vectorSize=0;
-    char string[255];
-    unsigned int stringSize;
+    char* string;
     double currntValue;//dataConstrs下限;
 };
 
 struct Field
 {
     const wb_int8_t *shortName;
-    CppTag* cpp;
+    FieldCategory categry;
     //按照get,set,notifier的顺序排列，0代表没有该函数，1代表有该函数。
     wb_int8_t hasGetSetNotifier;
     Get *getting;
@@ -662,7 +688,7 @@ struct Field
 struct Argument
 {
     const wb_int8_t * shortName;
-    CppTag* cpp;
+    FieldCategory categry;
     const wb_int8_t * direction;
 };
 struct Method
@@ -807,6 +833,13 @@ struct InterfaceInfo
 
     //传输相关设置
     TransformationPropSetInfo transformationPropSet;
-
 };
+
+#define MAX_NAME_LEN 120
+struct CppValueTemplateInfo{
+    char name[MAX_NAME_LEN];
+    FieldCategory categorgy;
+};
+
+
 #endif // ARXMLDEFINE_H

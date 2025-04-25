@@ -9,19 +9,6 @@
 // 2:空指针异常
 // 3：解析出错
 
-//数据类型定义
-typedef char wb_int8_t;
-typedef unsigned char wb_uint8_t;
-typedef short wb_int16_t;
-typedef unsigned short wb_uint16_t;
-typedef int wb_int32_t;                 ///< 32-bit integer
-typedef unsigned int wb_uint32_t;       ///< 32-bit unsigned integer
-typedef long long wb_int64_t;
-typedef unsigned long long wb_uint64_t;
-typedef float wb_float32_t;
-typedef void* WB_HANDLE;
-
-typedef std::vector<wb_uint8_t> wbByteArray;
 class  LibArxml;
 
 class LIBARXML_EXPORT ArxmlFile

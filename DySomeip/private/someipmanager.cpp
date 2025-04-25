@@ -181,9 +181,8 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     for(auto i=0;i<serviceInfo.fieldNumber;i++){
         PFieldParamitServer pa(new FieldParamitForServer);
         pa->fieldName=string(serviceInfo.field[i].fieldName);
-        pa->fieldValue.first=serviceInfo.field[i].fieldValue;
+        pa->fieldValue=makeByteArrFromFieldValue(serviceInfo.field[i].fieldValue);
         pa->notifierId=serviceInfo.field[i].fieldFunction.notify;
-        newEntry->encodeValueToRaw(pa->fieldValue);
         if(serviceInfo.field[i].fieldFunction.getter!=65535)
             newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
         if(serviceInfo.field[i].fieldFunction.setter!=65535)
@@ -295,10 +294,9 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
     for(auto i=0;i<required.fieldNumber;i++){
         PFieldParamitClient pa(new FieldParamitForClient);
         pa->fieldName=string(required.field[i].fieldName);
-        pa->fieldValue.first=required.field[i].fieldValue;
+        pa->fieldValue=makeByteArrFromFieldValue(required.field[i].fieldValue);
         pa->setterId=required.field[i].fieldFunction.setter;
         pa->getterId=required.field[i].fieldFunction.getter;
-        info->encodeValueToRaw(pa->fieldValue);
 
         if(required.field[i].fieldFunction.notify!=65535)
             info->eventValueMap[required.field[i].fieldFunction.notify]=pa;
@@ -347,7 +345,7 @@ void SomeIpManager::stopSomeIp()
     }
 }
 
-int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue *paramit)
+int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit)
 {
     try{
         auto& service=someIpSd.entryes.findService.at(serviceId);
@@ -387,7 +385,7 @@ int SomeIpManager::getServiceRole(ServiceId serviceId, ServiceRole *role)
     return SERVICE_NOT_FOUND;
 }
 
-int SomeIpManager::readServiceFieldValue(ServiceId serviceId, const char *fieldName, ElementValue &value)
+int SomeIpManager::readServiceFieldValue(ServiceId serviceId, const char *fieldName, FieldValue &value)
 {
     try{
         auto& offer=someIpSd.entryes.offerService.at(serviceId);
@@ -405,7 +403,7 @@ int SomeIpManager::readServiceFieldValue(ServiceId serviceId, const char *fieldN
 
 }
 
-int SomeIpManager::setServiceFieldValue(ServiceId serviceId, const char *fieldName, const ElementValue &value)
+int SomeIpManager::setServiceFieldValue(ServiceId serviceId, const char *fieldName, const FieldValue &value)
 {
     try{
         auto& offer=someIpSd.entryes.offerService.at(serviceId);
@@ -910,7 +908,7 @@ void SomeIpManager::sendNotifierDataMsgToOneSubscirptor(uint32_t eventKey,uint8_
     }
 }
 
-void SomeIpManager::notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char *name, const ElementValue & v)
+void SomeIpManager::notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char *name, const FieldValue & v)
 {
     if(methodCallCallback)
     {

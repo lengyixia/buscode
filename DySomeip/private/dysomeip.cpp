@@ -8,7 +8,36 @@
 #include "libarxml.h"
 using namespace DySomeIp;
 typedef set<string> AdapterIps;
+
+std::shared_mutex handleMutex;
 std::unordered_map<ArxmlFile*,PArxmlFile> RecvHandleMap;
+
+#define WRITELOCKMAP std::unique_lock<shared_mutex>lock(handleMutex)
+#define READLOCKMAP std::shared_lock<shared_mutex>lock(handleMutex)
+
+std::vector<std::string> Stringsplit(const std::string& str, const std::string& split)
+{
+    std::vector<std::string> res;
+    size_t curpos=0;
+    size_t pos=str.find(split,curpos);
+    int step = split.size();
+    while(pos!=str.npos)
+    {
+        auto mid=str.substr(curpos,pos-curpos);
+        curpos=(pos+step);
+        pos=str.find(split,curpos);
+        if(mid.empty())
+            continue;
+        res.emplace_back(mid);
+    }
+    if(curpos==str.size()) //以分隔符结尾
+        return res;
+
+    std::string last=str.substr(curpos,str.size()-curpos);
+    if(!last.empty())
+        res.emplace_back(last);
+    return res;
+}
 
 int  creatArxmlParser(HANDLE *h,wb_int8_t * filePath)
 {
@@ -16,7 +45,10 @@ int  creatArxmlParser(HANDLE *h,wb_int8_t * filePath)
     int ret=handle->parse();
     if(ret)
         return ret;
-    RecvHandleMap.insert(std::make_pair(handle,PArxmlFile(handle)));
+    {
+        WRITELOCKMAP;
+        RecvHandleMap.insert(std::make_pair(handle,PArxmlFile(handle)));
+    }
     *h=handle;
     return 0;
 }
@@ -26,9 +58,10 @@ int getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t l
     int ret=0;
     std::vector<std::string> serviceInterfaceNames;
     auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
-        return 4;
+        return INVALID_ARXML_HANDLE;
     ret=us->getAllServiceInterfaceNames(serviceInterfaceNames);
     std::cout<<"n: "<<ret<<std::endl;
     if(ret != 0)
@@ -43,16 +76,17 @@ int getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t l
         str.append(s);
     }
     if(length<str.size()+1)
-        return 5;
+        return NEED_MORE_SPACE;
     strncpy(msgsName,str.c_str(),length);
     return 0;
 }
 
-int getAllRequiredServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length)
+int getAllRequiredServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length)
 {
     int ret=0;
     std::vector<std::string> requiredServiceInstanceNames;
     auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
         return 4;
@@ -74,10 +108,11 @@ int getAllRequiredServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint1
     return ret;
 }
 
-int getAllProvidedServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length)
+int getAllProvidedServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length)
 {
     std::vector<std::string> providedServiceInstanceNames;
     auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
         return 4;
@@ -99,9 +134,16 @@ int getAllProvidedServiceInstaceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint1
     return res;
 }
 
+/*
 int makeCppTag(HANDLE handle,std::shared_ptr<CppTag> cppTag, std::shared_ptr<Cpp> cpp)
 {
     auto us=static_cast<ArxmlFile*>(handle);
+    {
+        READLOCKMAP;
+        auto index=RecvHandleMap.find(us);
+        if(index==RecvHandleMap.end())
+            return 4;
+    }
     auto mp=us->getArxml()->getCppTagMap();
     auto it=mp->find(cpp->shortName);
     if(it != mp->end())
@@ -112,7 +154,7 @@ int makeCppTag(HANDLE handle,std::shared_ptr<CppTag> cppTag, std::shared_ptr<Cpp
     {
         cppTag =std::make_shared<CppTag>();
     }
-    cppTag->shortName=const_cast<char*>(cpp->shortName);
+    cppTag->shortName=const_cast<char*>(cpp->shortName.c_str());
     cppTag->categry=cpp->categry;
     cppTag->type=cpp->type;
     cppTag->arraySize=cpp->arraySize;
@@ -122,7 +164,7 @@ int makeCppTag(HANDLE handle,std::shared_ptr<CppTag> cppTag, std::shared_ptr<Cpp
     cppTag->vectorSize=cpp->vectorSize;
     cppTag->currntValue=cpp->currntValue;
 
-    int len=cpp->temArgument->size();
+    // int len=cpp->temArgument->size();
 
     std::shared_ptr<CppTag []> pt =std::shared_ptr<CppTag[]>(new CppTag[len]);
     for(int i=0;i<len;i++)
@@ -147,6 +189,7 @@ int makeCppTag(HANDLE handle,std::shared_ptr<CppTag> cppTag, std::shared_ptr<Cpp
     mp->insert(std::make_pair(cppTag->shortName,cppTag));
     return 0;
 }
+*/
 
 int EndpointToEndpointInfo(std::shared_ptr<Endpoint> endpoint,EndpointInfo &endpointinfo)
 {
@@ -198,6 +241,7 @@ int ServerConfigToServerTimerConfig(std::shared_ptr<ServerConfig> config,ServerT
 int getServiceRequiredInstance(HANDLE handle,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *number)
 {
     auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
         return 4;
@@ -234,6 +278,7 @@ int getServiceRequiredInstance(HANDLE handle,const wb_int8_t * interfaceName,Req
 int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t *number)
 {
     auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
         return 4;
@@ -267,9 +312,12 @@ int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,Pro
 int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo)
 {
     auto us=static_cast<ArxmlFile*>(handle);
+    {
+    READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
         return 4;
+    }
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceName);
     int len=InterfaceInformationMap->size();
@@ -326,10 +374,7 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
 
             pt[i].shortName=const_cast<char*>(it->second->field->at(i)->shortName.c_str());
             pt[i].hasGetSetNotifier=it->second->field->at(i)->hasGetSetNotifier;
-            //cp
-            std::shared_ptr<CppTag> cp =std::make_shared<CppTag>();
-            makeCppTag(handle,cp,it->second->field->at(i)->Cpp);
-            pt[i].cpp=cp.get();
+            pt[i].categry=it->second->field->at(i)->Cpp->categry;
         }
 
         us->getArxml()->GetFieldMap()->insert(std::make_pair(interfaceName,pt));
@@ -363,9 +408,7 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
                 std::shared_ptr<Argument []> pt3 =std::shared_ptr<Argument[]>(new Argument[len3]);
                 for(int j=0;j<len3;j++)
                 {
-                    std::shared_ptr<CppTag> cp3 =std::make_shared<CppTag>();
-                    makeCppTag(handle,cp3,it->second->field->at(j)->Cpp);
-                    pt3[j].cpp=cp3.get();
+                    pt3[j].categry=it->second->field->at(j)->Cpp->categry;
                     pt3[j].shortName=const_cast<char*>(it->second->method->at(j)->ArgumentData->at(j)->shortName.c_str());
                     pt3[j].direction=const_cast<char*>(it->second->method->at(j)->ArgumentData->at(j)->direction.c_str());
                 }
@@ -428,6 +471,7 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
 int  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName)
 {
     auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
         return 4;
@@ -446,6 +490,7 @@ int  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName)
 int destroyArxmlParser(HANDLE handle)
 {
     auto us=static_cast<ArxmlFile*>(handle);
+    WRITELOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index!=RecvHandleMap.end())
     {
@@ -459,6 +504,7 @@ int destroyArxmlParser(HANDLE handle)
 
 int destroyAllParser()
 {
+    WRITELOCKMAP;
     RecvHandleMap.clear();
     return 0;
 }
@@ -567,7 +613,7 @@ AdapterIps getAllComputerAdapterInterface()
 
 SomeipForDy::SomeipForDy() {}
 
-int libSomeIpInit(int clientId, const char *netWorkInterface, int udpPort, int tcpServerPort, int SdPort)
+int libStartSomeIp(int clientId, const char *netWorkInterface, int udpPort, int tcpServerPort, int SdPort)
 {
     if(SomeIpMng)
         return SUCCESS;
@@ -582,7 +628,7 @@ int libSomeIpInit(int clientId, const char *netWorkInterface, int udpPort, int t
     return SUCCESS;
 }
 
-int libSomeIpExit()
+int libStopSomeIp()
 {
     if(SomeIpMng)
         SomeIpMng->stopSomeIp();
@@ -595,15 +641,15 @@ int libSomeIpExit()
 int addOfferService(const OfferServiceInfo *serviceInfo, DataTransmitProtocol protocol, const char *SdIpAddr,const EndPoint *GateWayMappedipAddr)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     SomeIpMng->addOfferService(*serviceInfo,SdIpAddr,protocol,GateWayMappedipAddr);
     return SUCCESS;
 }
 
-int stopOfferService(ServiceId serviceId)
+int removeOfferService(ServiceId serviceId)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     SomeIpMng->removeOfferService(serviceId);
     return SUCCESS;
 }
@@ -611,7 +657,7 @@ int stopOfferService(ServiceId serviceId)
 int addRequiredService(const RequiredServiceInfo *info, const char *SdIpAddr, const EndPoint *ipAddr)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     SomeIpMng->addRequestServiceInfo(*info,SdIpAddr,ipAddr);
     return SUCCESS;
 }
@@ -619,22 +665,22 @@ int addRequiredService(const RequiredServiceInfo *info, const char *SdIpAddr, co
 int removeRequiredService(ServiceId serviceId)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     SomeIpMng->removeRequestService(serviceId);
     return SUCCESS;
 }
 
-int readServiceFieldValue(ServiceId serviceId, const char *fieldName, ElementValue *value)
+int readServiceFieldValue(ServiceId serviceId, const char *fieldName, FieldValue *value)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     return SomeIpMng->readServiceFieldValue(serviceId,fieldName,*value);
 }
 
-int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const ElementValue *value)
+int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const FieldValue *value)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     return SomeIpMng->setServiceFieldValue(serviceId,fieldName,*value);
 }
 
@@ -643,7 +689,7 @@ int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const Eleme
 int setServiceFieldValueCallBackObj(FiedValueCallBackObj obj)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     SomeIpMng->setServiceMethodCallCallBackObj(obj);
     return SUCCESS;
 }
@@ -658,24 +704,24 @@ int setLibSomeIpLogLevel()
 int getServiceRole(ServiceId serviceId, ServiceRole *role)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     return SomeIpMng->getServiceRole(serviceId,role);
 }
 
 int setServiceFiledValueCallBack(ValueCallBack cb)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     using namespace std::placeholders;
     auto obj=std::bind(cb,_1,_2,_3,_4);
     SomeIpMng->setServiceMethodCallCallBackObj(obj);
     return SUCCESS;
 }
 
-int callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue *paramit)
+int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     return SomeIpMng->callServiceMethod(serviceId,methodId,paramit);
 }
 
@@ -683,7 +729,7 @@ int callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue
 int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId, MethodCallRunObj obj)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_NOT_START;
     return SomeIpMng->setServiceMethodCallRunObj(serviceId,methodId,obj);
 }
 
@@ -691,6 +737,544 @@ int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId, MethodCal
 int setServiceMethodCallRun(ServiceId serviceId, MethodId methodId, MethodRun function)
 {
     using namespace std::placeholders;
-    auto f=std::bind(function,_1,_2,_3,_4,_5);
+    auto f=std::bind(function,_1,_2,_3,_4);
     return setServiceMethodCallRunObj(serviceId,methodId,f);
+}
+
+bool isFieldHasGetting(uint8_t state)
+{
+    return state & 0x04;
+}
+
+bool isFieldHasSetting(uint8_t state)
+{
+    return state & 0x02;
+}
+
+bool isFieldHasNotifier(uint8_t state)
+{
+    return state & 0x01;
+}
+
+int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const EndPoint *GateWayMappedipAddr)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(instanceName));
+    if(iface == nullptr)
+        return SERVICE_NAME_NOT_FOUND;
+    auto fields = iface->field;
+    int fieldSize = fields->size();
+    vector<ServiceField> serviceFields;
+    serviceFields.resize(fieldSize);
+    int inx = 0;
+    for(auto& fd : *fields)
+    {
+        auto status = fd->hasGetSetNotifier;
+        if(isFieldHasGetting(status))
+        {
+            serviceFields[inx].fieldFunction.getter=fd->getting->methodId;
+        }
+        if(isFieldHasSetting(status))
+        {
+            serviceFields[inx].fieldFunction.setter=fd->setting->methodId;
+        }
+        if(isFieldHasNotifier(status))
+        {
+            serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
+        }
+        serviceFields[inx].fieldName=fd->shortName.c_str();
+        inx++;
+    }
+    std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaces;
+    auto ret=us->getProvidedInstanceByProvidedInstance(instanceName,providedServiceInstaces);
+    if(ret==SUCCESS)
+    {
+
+        OfferServiceInfo offer;
+        offer.serviceId=iface->serviceInterfaceId;
+        offer.instanceId=providedServiceInstaces->serviceInstanceId;
+        offer.majorVersion=iface->interfaceMajorversion;
+        offer.minorVersion=iface->interfaceMinorVersion;
+        offer.ttl=providedServiceInstaces->sd->endpoint->ttl;
+        offer.field=serviceFields.data();
+        offer.fieldNumber=serviceFields.size();
+        auto eventGrp = iface->eventGroup;
+        vector<EventGroupInfo> eventGroups;
+        eventGroups.resize(eventGrp->size());
+        int index=0;
+        for(auto& egrp : *eventGrp)
+        {
+            eventGroups[index].eventGroupId=egrp->eventGroupId;
+            vector<uint16_t> events;
+            auto notifiers=egrp->notifier;
+            for(auto& event : *notifiers)
+            {
+                events.push_back(event->eventId);
+            }
+            eventGroups[index].notifierId=events.data();
+            eventGroups[index].idNumber=events.size();
+            index++;
+        }
+        offer.eventGroup=eventGroups.data();
+        offer.eventGroupNumber=eventGroups.size();
+        addOfferService(&offer, UseUdpOnly, providedServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
+        return SUCCESS;
+    }
+    else{
+        std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstaces;
+        ret=us->getRequiredInstanceByRequiredInstance(instanceName,requiredServiceInstaces);
+        if(ret==SUCCESS){
+            OfferServiceInfo offer;
+            offer.serviceId=iface->serviceInterfaceId;
+            offer.instanceId=requiredServiceInstaces->requiredServiceInstanceId;
+            offer.majorVersion=iface->interfaceMajorversion;
+            offer.minorVersion=iface->interfaceMinorVersion;
+            offer.ttl=requiredServiceInstaces->sd->endpoint->ttl;
+            offer.field=serviceFields.data();
+            offer.fieldNumber=serviceFields.size();
+            auto eventGrp = iface->eventGroup;
+            vector<EventGroupInfo> eventGroups;
+            eventGroups.resize(eventGrp->size());
+            int index=0;
+            for(auto& egrp : *eventGrp)
+            {
+                eventGroups[index].eventGroupId=egrp->eventGroupId;
+                vector<uint16_t> events;
+                auto notifiers=egrp->notifier;
+                for(auto& event : *notifiers)
+                {
+                    events.push_back(event->eventId);
+                }
+                eventGroups[index].notifierId=events.data();
+                eventGroups[index].idNumber=events.size();
+                index++;
+            }
+            offer.eventGroup=eventGroups.data();
+            offer.eventGroupNumber=eventGroups.size();
+            addOfferService(&offer, UseUdpOnly, requiredServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
+            return SUCCESS;
+        }
+        else
+            return SERVICE_NAME_NOT_FOUND;
+    }
+}
+
+int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(instanceName));
+    if(iface == nullptr)
+        return SERVICE_NAME_NOT_FOUND;
+    auto fields = iface->field;
+    int fieldSize = fields->size();
+    vector<ServiceField> serviceFields;
+    serviceFields.resize(fieldSize);
+    int inx = 0;
+    for(auto& fd : *fields)
+    {
+        auto status = fd->hasGetSetNotifier;
+        if(isFieldHasGetting(status))
+        {
+            serviceFields[inx].fieldFunction.getter=fd->getting->methodId;
+        }
+        if(isFieldHasSetting(status))
+        {
+            serviceFields[inx].fieldFunction.setter=fd->setting->methodId;
+        }
+        if(isFieldHasNotifier(status))
+        {
+            serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
+        }
+        serviceFields[inx].fieldName=fd->shortName.c_str();
+        inx++;
+    }
+    std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaces;
+    auto ret=us->getProvidedInstanceByProvidedInstance(instanceName,providedServiceInstaces);
+    if(ret==SUCCESS)
+    {
+        struct RequiredServiceInfo rqsInfo;
+        rqsInfo.serviceId = iface->serviceInterfaceId;
+        rqsInfo.instanceId = providedServiceInstaces->serviceInstanceId;
+        rqsInfo.majorVersion = iface->interfaceMajorversion;
+        rqsInfo.minorVersion = iface->interfaceMinorVersion;
+        rqsInfo.ttl = providedServiceInstaces->sd->endpoint->ttl;
+        rqsInfo.field=serviceFields.data();
+        rqsInfo.fieldNumber=serviceFields.size();
+        auto eventGrps = iface->eventGroup;
+        vector<uint16_t> eventGrpVec;
+        if(groupToSubcript.eventGroupNum == 0)
+        {
+            for(auto &eventGrp : *eventGrps)
+            {
+                eventGrpVec.push_back(eventGrp->eventGroupId);
+            }
+            groupToSubcript.eventGroupId=eventGrpVec.data();
+            groupToSubcript.eventGroupNum = eventGrpVec.size();
+        }
+        rqsInfo.groupToSubscript=groupToSubcript;
+        addRequiredService(&rqsInfo, providedServiceInstaces->sd->endpoint->address.data(),GateWayMappedipAddr);
+        return SUCCESS;
+    }
+    else
+    {
+        std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstaces;
+        ret=us->getRequiredInstanceByRequiredInstance(instanceName,requiredServiceInstaces);
+        if(ret==0){
+            struct RequiredServiceInfo rqsInfo;
+            rqsInfo.serviceId = iface->serviceInterfaceId;
+            rqsInfo.instanceId = requiredServiceInstaces->requiredServiceInstanceId;
+            rqsInfo.majorVersion = iface->interfaceMajorversion;
+            rqsInfo.minorVersion = iface->interfaceMinorVersion;
+            rqsInfo.ttl = providedServiceInstaces->sd->endpoint->ttl;
+            rqsInfo.field=serviceFields.data();
+            rqsInfo.fieldNumber=serviceFields.size();
+            auto eventGrps = iface->eventGroup;
+            vector<uint16_t> eventGrpVec;
+            if(groupToSubcript.eventGroupNum == 0)
+            {
+                for(auto &eventGrp : *eventGrps)
+                {
+                    eventGrpVec.push_back(eventGrp->eventGroupId);
+                }
+                groupToSubcript.eventGroupId=eventGrpVec.data();
+                groupToSubcript.eventGroupNum = eventGrpVec.size();
+            }
+            rqsInfo.groupToSubscript=groupToSubcript;
+
+
+            addRequiredService(&rqsInfo, requiredServiceInstaces->sd->endpoint->address.data(),GateWayMappedipAddr);
+            return SUCCESS;
+        }
+        else
+            return SERVICE_NAME_NOT_FOUND;
+
+    }
+}
+
+std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const string& name)
+{
+    switch (cpp->categry) {
+    case TYPE_REFERENCE:
+    case VALUE:
+    case STRING:
+        return nullptr;
+        break;
+    case VECTOR:
+    case ARRAY:
+    {
+        if(cpp->subElements->empty())
+            return nullptr;
+        auto iter=name.find("[");
+        if(iter==string::npos)
+        {
+            return cpp->subElements->at(0);
+        }
+        else
+        {
+            string sub(name.begin()+iter+1,name.end());
+            int index=atoi(sub.c_str());
+            if(index>=cpp->subElements->size())
+            {
+                return nullptr;
+            }
+            return cpp->subElements->at(index);
+        }
+
+    }
+    break;
+    case STRUCTURE:
+    {
+        for(auto& emp:*cpp->subElements)
+        {
+            if(emp->shortName==name)
+                return emp;
+        }
+    }
+    default:
+        break;
+    }
+    return nullptr;
+}
+
+int getElementInfoInFieldPath(HANDLE handle, const wb_int8_t *namePath, CppValueTemplateInfo *info, wb_uint32_t infoNumber, wb_uint32_t *realNumber)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    string pth(namePath);
+    auto strvec=Stringsplit(pth,".");
+    if(strvec.empty())
+        return PATH_IS_INVALID;
+    if(strvec.size()==1){ //路径只到service 层，返回 所有field信息
+        std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
+        int ret=us->getServiceInterfaceFiled(strvec.at(0).c_str(),interfaceFiled);
+        if(ret)
+            return ret;
+        *realNumber=interfaceFiled.size();
+        if(interfaceFiled.size()>infoNumber)
+        {
+
+            return NEED_MORE_SPACE;
+        }
+        for(auto& vec:interfaceFiled)
+        {
+            strncpy(info->name,vec->shortName.c_str(),MAX_NAME_LEN);
+            info->categorgy=vec->Cpp->categry;
+        }
+        return SUCCESS;
+    }
+    else //路径到field 层
+    {
+        strvec.erase(strvec.begin()); //service
+        std::shared_ptr<FieldInfo> fieldInfo;
+        int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+        if(ret)
+            return ret;
+        auto cpp=fieldInfo->Cpp;
+        strvec.erase(strvec.begin());//field
+        for(auto& name:strvec)  //从cpp 开始一级级向下找
+        {
+            cpp=findNextLevelCppByName(cpp,name);
+            if(!cpp)
+                break;
+        }
+        if(!cpp)
+            return PATH_IS_INVALID;
+        auto size=cpp->subElements->size();
+        *realNumber=size;
+        if(size>infoNumber)
+            return NEED_MORE_SPACE;
+        int i=0;
+        for(auto& emp:*cpp->subElements)
+        {
+            strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
+            info[i].categorgy=emp->categry;
+            i++;
+        }
+        return SUCCESS;
+    }
+}
+
+int getServiceInterfaceFieldNames(HANDLE handle, const wb_int8_t *serviceName, char *name, wb_uint32_t nameLen)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
+    int ret=us->getServiceInterfaceFiled(serviceName,interfaceFiled);
+    if(ret)
+        return ret;
+    string nameStr;
+    for(auto& f:interfaceFiled)
+    {
+        if(!nameStr.empty())
+            nameStr.append(",");
+        nameStr.append(f->shortName);
+    }
+    if(nameStr.size()>=nameLen)
+        return NEED_MORE_SPACE;
+    strncpy(name,nameStr.c_str(),nameLen);
+    return SUCCESS;
+}
+
+std::shared_ptr<Cpp> makeCppFromTemplate(std::shared_ptr<Cpp>& temp){
+    if(!temp)
+        return nullptr;
+    return std::shared_ptr<Cpp>(new Cpp(*temp));
+}
+
+int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> cppRet)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    string pth(namePath);
+    auto strvec=Stringsplit(pth,".");
+    if(strvec.size()<2) //必须到field层
+        return PATH_IS_INVALID;
+    strvec.erase(strvec.begin()); //service
+    std::shared_ptr<FieldInfo> fieldInfo;
+    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+    if(ret)
+        return ret;
+    strvec.erase(strvec.begin()); //field
+    auto cpp=fieldInfo->Cpp;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    for(auto& str:strvec)
+        cpp=findNextLevelCppByName(cpp,str);
+    cppRet=cpp;
+    return SUCCESS;
+}
+
+int setServiceValueVectorSize(HANDLE handle, const wb_int8_t *namePath, wb_uint32_t size)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+
+    if(!cpp)
+        return PATH_IS_INVALID;
+    if(cpp->categry!=VECTOR)
+        return ELEMENT_IS_NOT_VECTOR;
+    if(size>=cpp->vectorMaxSize)
+        return OVER_MAX_VECTOR_SIZE;
+    if(size==0)
+    {
+        if(!cpp->subElements->empty())
+        {
+            cpp->elementTemplate=std::move(cpp->subElements->at(0));
+            cpp->subElements->clear();
+        }
+        return SUCCESS;
+    }
+    while(cpp->subElements->size()<size)
+    {
+        cpp->subElements->emplace_back(makeCppFromTemplate(cpp->elementTemplate));
+    }
+    cpp->subElements->resize(size);
+    return SUCCESS;
+}
+
+int getCppPhyType(std::shared_ptr<Cpp>& cpp){
+    switch (cpp->categry) {
+    case VECTOR:
+    case STRUCTURE:
+    case ARRAY:
+        return 3;
+        break;
+    case TYPE_REFERENCE:
+    case VALUE:
+        return 1;
+        break;
+    case STRING:
+        return 2;
+    default:
+        return 0;
+        break;
+    }
+}
+
+int getElementPhysicalType(HANDLE handle, const wb_int8_t *namePath, wb_uint8_t *type)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    *type=getCppPhyType(cpp);
+    return SUCCESS;
+}
+
+
+int setElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, double value)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    if(getCppPhyType(cpp)!=1)
+        return VALUE_TYPE_NOT_MATCH;
+    cpp->currntValue=value;
+    return SUCCESS;
+}
+
+int setElementPhysicalValueString(HANDLE handle, const wb_int8_t *namePath, const char *value)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    if(getCppPhyType(cpp)==1)
+    {
+        cpp->currntValue=atof(value);
+        return SUCCESS;
+    }
+    if(getCppPhyType(cpp)==2)
+    {
+        cpp->string=string(value);
+        return SUCCESS;
+    }
+    return VALUE_TYPE_NOT_MATCH;
+}
+
+int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, double *value)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    if(getCppPhyType(cpp)==1)
+    {
+        *value=cpp->currntValue;
+        return SUCCESS;
+    }
+    return VALUE_TYPE_NOT_MATCH;
+}
+
+int getElementPhysicalValueString(HANDLE handle, const wb_int8_t *namePath, char *value, wb_uint32_t len)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    if(getCppPhyType(cpp)==1)
+    {
+        char buf[100];
+        gcvt(cpp->currntValue,6,buf);
+        if(len<=strlen(buf))
+            return NEED_MORE_SPACE;
+        strcpy(value,buf);
+        return SUCCESS;
+    }
+    if(getCppPhyType(cpp)==2){
+        if(len<=cpp->string.size())
+            return  NEED_MORE_SPACE ;
+         strcpy(value,cpp->string.c_str());
+    }
+    return VALUE_TYPE_NOT_MATCH;
+}
+
+int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<FieldInfo> fieldInfo=nullptr;
+    std::shared_ptr<InterfaceInformation> info;
+    int ret=us->getServiceInterfaceInformation(serviceName,info);
+    if(ret)
+        return ret;
+    ret=us->getFieldInfoByName(fieldName,fieldInfo);
+    if(ret)
+        return ret;
+    wbByteArray data=fieldInfo->makeFieldData();
+    FieldValue value=makeFieldValueFromByteArr(data);
+    return setServiceFieldValue(info->serviceInterfaceId,fieldName,&value);
 }
