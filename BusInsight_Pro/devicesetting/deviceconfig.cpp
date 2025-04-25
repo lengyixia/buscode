@@ -35,6 +35,7 @@
 #include <iostream>
 #include <iomanip>
 #include <QRegularExpression>
+#include <algorithm>
 
 struct FrItemInfo {
     FrItemInfo()
@@ -3180,6 +3181,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         if(v6VlanIdList.size() != tabNumV6) return;
         if((tabNumV6 != v6MaskList.size()) || (tabNumV6 != specifyIpList.size()) || (tabNumV6 != lanIpv6List.size()))
             return;
+        gateWaySettingPageStateChangeIpv6(tabNumV6);
         switch (tabNumV6)
         {
         case 8:
@@ -3634,89 +3636,69 @@ void DeviceConfig::queryEthSettings(int chnIdx)
             break;
         }
         ui->stackedWidget_4->setCurrentIndex(2);
-        QStringList specifyIpv6List;
-        QStringList lanIpv6List;
         QStringList dutIpv6List;
         QList<wb_int8_t> v6MaskList;
         QList<unsigned short> v6VlanIdList;
-        ret = getSpecifyIPv6Address(rChnName, specifyIpv6List);
-        int tabNumV6 = specifyIpv6List.size();
+        ret = getTargetEcuIpv6(rChnName, dutIpv6List, v6MaskList);
+        ret = getEcuVlanIdIpv6(rChnName, v6VlanIdList);
+        int tabNumV6 = dutIpv6List.size();
         if(tabNumV6 > ui->tabWidget_2->count())
         {
             tabNumV6 = ui->tabWidget_2->count();
         }
-        ret = getEthChnLanIpv6(rChnName, lanIpv6List);
-        ret = getTargetEcuIpv6(rChnName, dutIpv6List, v6MaskList);
-        ret = getEcuVlanIdIpv6(rChnName, v6VlanIdList);
-        if((specifyIpv6List.size() != tabNumV6) || (lanIpv6List.size() != tabNumV6)
-                || (dutIpv6List.size() != tabNumV6)|| (v6MaskList.size() != tabNumV6)
+        if((dutIpv6List.size() != tabNumV6) || (v6MaskList.size() != tabNumV6)
                 || (v6VlanIdList.size() != tabNumV6))
         {
             return;
         }
+        switchInterfaceSettingStateChange(tabNumV6);
         switch (tabNumV6)
         {
         case 8:
         {
-            ui->leInterfaceIpv6_sw8->setText(lanIpv6List[7]);
             ui->leDutIpv6_sw8->setText(dutIpv6List[7]);
-            ui->lineIpV6Specfy_sw8->setText(specifyIpv6List[7]);
             ui->spPrefix_sw8->setValue(v6MaskList[7]);
             ui->sp_Ipv6Vlansw8->setValue(v6VlanIdList[7]);
         }
         case 7:
         {
-            ui->leInterfaceIpv6_sw7->setText(lanIpv6List[6]);
             ui->leDutIpv6_sw7->setText(dutIpv6List[6]);
-            ui->lineIpV6Specfy_sw7->setText(specifyIpv6List[6]);
             ui->spPrefix_sw7->setValue(v6MaskList[6]);
             ui->sp_Ipv6Vlansw7->setValue(v6VlanIdList[6]);
         }
         case 6:
         {
-            ui->leInterfaceIpv6_sw6->setText(lanIpv6List[5]);
             ui->leDutIpv6_sw6->setText(dutIpv6List[5]);
-            ui->lineIpV6Specfy_sw6->setText(specifyIpv6List[5]);
             ui->spPrefix_sw6->setValue(v6MaskList[5]);
             ui->sp_Ipv6Vlansw6->setValue(v6VlanIdList[5]);
         }
         case 5:
         {
-            ui->leInterfaceIpv6_sw5->setText(lanIpv6List[4]);
             ui->leDutIpv6_sw5->setText(dutIpv6List[4]);
-            ui->lineIpV6Specfy_sw5->setText(specifyIpv6List[4]);
             ui->spPrefix_sw5->setValue(v6MaskList[4]);
             ui->sp_Ipv6Vlansw5->setValue(v6VlanIdList[4]);
         }
         case 4:
         {
-            ui->leInterfaceIpv6_sw4->setText(lanIpv6List[3]);
             ui->leDutIpv6_sw4->setText(dutIpv6List[3]);
-            ui->lineIpV6Specfy_sw4->setText(specifyIpv6List[3]);
             ui->spPrefix_sw4->setValue(v6MaskList[3]);
             ui->sp_Ipv6Vlansw4->setValue(v6VlanIdList[3]);
         }
         case 3:
         {
-            ui->leInterfaceIpv6_sw3->setText(lanIpv6List[2]);
             ui->leDutIpv6_sw3->setText(dutIpv6List[2]);
-            ui->lineIpV6Specfy_sw3->setText(specifyIpv6List[2]);
             ui->spPrefix_sw3->setValue(v6MaskList[2]);
             ui->sp_Ipv6Vlansw3->setValue(v6VlanIdList[2]);
         }
         case 2:
         {
-            ui->leInterfaceIpv6_sw2->setText(lanIpv6List[1]);
             ui->leDutIpv6_sw2->setText(dutIpv6List[1]);
-            ui->lineIpV6Specfy_sw2->setText(specifyIpv6List[1]);
             ui->spPrefix_sw2->setValue(v6MaskList[1]);
             ui->sp_Ipv6Vlansw2->setValue(v6VlanIdList[1]);
         }
         case 1:
         {
-            ui->leInterfaceIpv6_sw1->setText(lanIpv6List[0]);
             ui->leDutIpv6_sw1->setText(dutIpv6List[0]);
-            ui->lineIpV6Specfy_sw1->setText(specifyIpv6List[0]);
             ui->spPrefix_sw1->setValue(v6MaskList[0]);
             ui->sp_Ipv6Vlansw1->setValue(v6VlanIdList[0]);
             break;
@@ -3912,10 +3894,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask_37, ui->lineMask_38, ui->lineMask_39, ui->lineMask_40);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_37, ui->lineSpeciIp_38, ui->lineSpeciIp_39, ui->lineSpeciIp_40);
             QString laniIpString = fixedAddressString(ui->lineIp_37, ui->lineIp_38, ui->lineIp_39, ui->lineIp_40);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 7, laniIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 7, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 7, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 7, ui->spinBox_17->value());
+            ret = setInterfaceIPv4Address(rChnName, 7, laniIpString);
+            ret = setSpecifyIpV4Address(rChnName, 7, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 7, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 7, ui->spinBox_17->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 7, laniIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 7, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 7, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 7, ui->spinBox_17->value());
         }
         case 7:
         {
@@ -3923,10 +3909,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask_33, ui->lineMask_34, ui->lineMask_35, ui->lineMask_36);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_33, ui->lineSpeciIp_34, ui->lineSpeciIp_35, ui->lineSpeciIp_36);
             QString laniIpString = fixedAddressString(ui->lineIp_33, ui->lineIp_34, ui->lineIp_35, ui->lineIp_36);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 6, laniIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 6, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 6, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 6, ui->spinBox_16->value());
+            ret = setInterfaceIPv4Address(rChnName, 6, laniIpString);
+            ret = setSpecifyIpV4Address(rChnName, 6, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 6, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 6, ui->spinBox_16->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 6, laniIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 6, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 6, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 6, ui->spinBox_16->value());
         }
         case 6:
         {
@@ -3934,10 +3924,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask_21, ui->lineMask_22, ui->lineMask_23, ui->lineMask_24);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_21, ui->lineSpeciIp_22, ui->lineSpeciIp_23, ui->lineSpeciIp_24);
             QString laniIpString = fixedAddressString(ui->lineIp_21, ui->lineIp_22, ui->lineIp_23, ui->lineIp_24);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 5, laniIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 5, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 5, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 5, ui->spinBox_13->value());
+            ret = setInterfaceIPv4Address(rChnName, 5, laniIpString);
+            ret = setSpecifyIpV4Address(rChnName, 5, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 5, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 5, ui->spinBox_13->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 5, laniIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 5, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 5, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 5, ui->spinBox_13->value());
         }
         case 5:
         {
@@ -3945,10 +3939,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask_17, ui->lineMask_18, ui->lineMask_19, ui->lineMask_20);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_17, ui->lineSpeciIp_18, ui->lineSpeciIp_19, ui->lineSpeciIp_20);
             QString laniIpString = fixedAddressString(ui->lineIp_17, ui->lineIp_18, ui->lineIp_19, ui->lineIp_20);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 4, laniIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 4, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 4, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 4, ui->spinBox_12->value());
+            ret = setInterfaceIPv4Address(rChnName, 4, laniIpString);
+            ret = setSpecifyIpV4Address(rChnName, 4, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 4, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 4, ui->spinBox_12->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 4, laniIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 4, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 4, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 4, ui->spinBox_12->value());
         }
         case 4:
         {
@@ -3956,10 +3954,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask_13, ui->lineMask_14, ui->lineMask_15, ui->lineMask_16);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_13, ui->lineSpeciIp_14, ui->lineSpeciIp_15, ui->lineSpeciIp_16);
             QString laniIpString = fixedAddressString(ui->lineIp_13, ui->lineIp_14, ui->lineIp_15, ui->lineIp_16);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 3, laniIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 3, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 3, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 3, ui->spinBox_11->value());
+            ret = setInterfaceIPv4Address(rChnName, 3, laniIpString);
+            ret = setSpecifyIpV4Address(rChnName, 3, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 3, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 3, ui->spinBox_11->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 3, laniIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 3, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 3, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 3, ui->spinBox_11->value());
         }
         case 3:
         {
@@ -3967,10 +3969,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask_9, ui->lineMask_10, ui->lineMask_11, ui->lineMask_12);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_9, ui->lineSpeciIp_10, ui->lineSpeciIp_11, ui->lineSpeciIp_12);
             QString lanIpString = fixedAddressString(ui->lineIp_9, ui->lineIp_10, ui->lineIp_11, ui->lineIp_12);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 2, lanIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 2, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 2, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 2, ui->spinBox_9->value());
+            ret = setInterfaceIPv4Address(rChnName, 2, lanIpString);
+            ret = setSpecifyIpV4Address(rChnName, 2, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 2, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 2, ui->spinBox_9->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 2, lanIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 2, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 2, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 2, ui->spinBox_9->value());
         }
         case 2:
         {
@@ -3978,10 +3984,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask_5, ui->lineMask_6, ui->lineMask_7, ui->lineMask_8);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_5, ui->lineSpeciIp_6, ui->lineSpeciIp_7, ui->lineSpeciIp_8);
             QString lanIpString = fixedAddressString(ui->lineIp_5, ui->lineIp_6, ui->lineIp_7, ui->lineIp_8);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 1, lanIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 1, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 1, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 1, ui->spinBox_8->value());
+            ret = setInterfaceIPv4Address(rChnName, 1, lanIpString);
+            ret = setSpecifyIpV4Address(rChnName, 1, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 1, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 1, ui->spinBox_8->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 1, lanIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 1, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 1, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 1, ui->spinBox_8->value());
         }
         case 1:
         {
@@ -3989,10 +3999,14 @@ void DeviceConfig::configureEthSettings()
             QString maskString = fixedAddressString(ui->lineMask, ui->lineMask_2, ui->lineMask_3, ui->lineMask_4);
             QString ipv4SpecIp = fixedAddressString(ui->lineSpeciIp_1, ui->lineSpeciIp_2, ui->lineSpeciIp_3, ui->lineSpeciIp_4);
             QString lanIpString = fixedAddressString(ui->lineIp, ui->lineIp_2, ui->lineIp_3, ui->lineIp_4);
-            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 0, lanIpString.toLatin1().data());
-            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 0, ipv4SpecIp.toLatin1().data());
-            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data(), maskString.toLatin1().data());
-            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBox_7->value());
+            ret = setInterfaceIPv4Address(rChnName, 0, lanIpString);
+            ret = setSpecifyIpV4Address(rChnName, 0, ipv4SpecIp);
+            ret = setDutAddressMask(rChnName, 0, ipString, maskString);
+            ret = setEcuVlanId(rChnName, 0, ui->spinBox_7->value());
+//            ret = wbSetEthChnLanIpv4(rChnName.toLatin1().data(), 0, lanIpString.toLatin1().data());
+//            ret = wbSetSpecifyDeviceIpV4(rChnName.toLatin1().data(), 0, ipv4SpecIp.toLatin1().data());
+//            ret = wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 0, ipString.toLatin1().data(), maskString.toLatin1().data());
+//            ret = wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBox_7->value());
             break;
         }
         default:
@@ -4003,59 +4017,91 @@ void DeviceConfig::configureEthSettings()
         {
         case 8:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 7, ui->leDutIpv6_8->text().toLatin1().data(), ui->spPrefix_8->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 7, ui->lineIpV6Specfy_8->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 7, ui->leInterfaceIpv6_8->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 7, ui->sp_VlanIpv6_8->value());
+            ret = setTargetEcuIpv6(rChnName, 7, ui->leDutIpv6_8->text(), ui->spPrefix_8->value());
+            ret = setSpecifyIPv6Address(rChnName, 7, ui->lineIpV6Specfy_8->text());
+            ret = setEthChnLanIpv6(rChnName, 7, ui->leInterfaceIpv6_8->text());
+            ret = setEcuVlanIdIpv6(rChnName, 7, ui->sp_VlanIpv6_8->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 7, ui->leDutIpv6_8->text().toLatin1().data(), ui->spPrefix_8->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 7, ui->lineIpV6Specfy_8->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 7, ui->leInterfaceIpv6_8->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 7, ui->sp_VlanIpv6_8->value());
         }
         case 7:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 6, ui->leDutIpv6_7->text().toLatin1().data(), ui->spPrefix_7->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 6, ui->lineIpV6Specfy_7->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 6, ui->leInterfaceIpv6_7->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 6, ui->sp_VlanIpv6_7->value());
+            ret = setTargetEcuIpv6(rChnName, 6, ui->leDutIpv6_7->text(), ui->spPrefix_7->value());
+            ret = setSpecifyIPv6Address(rChnName, 6, ui->lineIpV6Specfy_7->text());
+            ret = setEthChnLanIpv6(rChnName, 6, ui->leInterfaceIpv6_7->text());
+            ret = setEcuVlanIdIpv6(rChnName, 6, ui->sp_VlanIpv6_7->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 6, ui->leDutIpv6_7->text().toLatin1().data(), ui->spPrefix_7->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 6, ui->lineIpV6Specfy_7->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 6, ui->leInterfaceIpv6_7->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 6, ui->sp_VlanIpv6_7->value());
         }
         case 6:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 5, ui->leDutIpv6_6->text().toLatin1().data(), ui->spPrefix_6->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 5, ui->lineIpV6Specfy_6->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 5, ui->leInterfaceIpv6_6->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 5, ui->sp_VlanIpv6_6->value());
+            ret = setTargetEcuIpv6(rChnName, 5, ui->leDutIpv6_6->text(), ui->spPrefix_6->value());
+            ret = setSpecifyIPv6Address(rChnName, 5, ui->lineIpV6Specfy_6->text());
+            ret = setEthChnLanIpv6(rChnName, 5, ui->leInterfaceIpv6_6->text());
+            ret = setEcuVlanIdIpv6(rChnName, 5, ui->sp_VlanIpv6_6->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 5, ui->leDutIpv6_6->text().toLatin1().data(), ui->spPrefix_6->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 5, ui->lineIpV6Specfy_6->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 5, ui->leInterfaceIpv6_6->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 5, ui->sp_VlanIpv6_6->value());
         }
         case 5:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 4, ui->leDutIpv6_5->text().toLatin1().data(), ui->spPrefix_5->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 4, ui->lineIpV6Specfy_5->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 4, ui->leInterfaceIpv6_5->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 4, ui->sp_VlanIpv6_5->value());
+            ret = setTargetEcuIpv6(rChnName, 4, ui->leDutIpv6_5->text(), ui->spPrefix_5->value());
+            ret = setSpecifyIPv6Address(rChnName, 4, ui->lineIpV6Specfy_5->text());
+            ret = setEthChnLanIpv6(rChnName, 4, ui->leInterfaceIpv6_5->text());
+            ret = setEcuVlanIdIpv6(rChnName, 4, ui->sp_VlanIpv6_5->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 4, ui->leDutIpv6_5->text().toLatin1().data(), ui->spPrefix_5->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 4, ui->lineIpV6Specfy_5->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 4, ui->leInterfaceIpv6_5->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 4, ui->sp_VlanIpv6_5->value());
         }
         case 4:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 3, ui->leDutIpv6_4->text().toLatin1().data(), ui->spPrefix_4->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 3, ui->lineIpV6Specfy_4->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 3, ui->leInterfaceIpv6_4->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 3, ui->sp_VlanIpv6_4->value());
+            ret = setTargetEcuIpv6(rChnName, 3, ui->leDutIpv6_4->text(), ui->spPrefix_4->value());
+            ret = setSpecifyIPv6Address(rChnName, 3, ui->lineIpV6Specfy_4->text());
+            ret = setEthChnLanIpv6(rChnName, 3, ui->leInterfaceIpv6_4->text());
+            ret = setEcuVlanIdIpv6(rChnName, 3, ui->sp_VlanIpv6_4->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 3, ui->leDutIpv6_4->text().toLatin1().data(), ui->spPrefix_4->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 3, ui->lineIpV6Specfy_4->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 3, ui->leInterfaceIpv6_4->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 3, ui->sp_VlanIpv6_4->value());
         }
         case 3:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 2, ui->leDutIpv6_3->text().toLatin1().data(), ui->spPrefix_3->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 2, ui->lineIpV6Specfy_3->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 2, ui->leInterfaceIpv6_3->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 2, ui->sp_VlanIpv6_3->value());
+            ret = setTargetEcuIpv6(rChnName, 2, ui->leDutIpv6_3->text(), ui->spPrefix_3->value());
+            ret = setSpecifyIPv6Address(rChnName, 2, ui->lineIpV6Specfy_3->text());
+            ret = setEthChnLanIpv6(rChnName, 2, ui->leInterfaceIpv6_3->text());
+            ret = setEcuVlanIdIpv6(rChnName, 2, ui->sp_VlanIpv6_3->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 2, ui->leDutIpv6_3->text().toLatin1().data(), ui->spPrefix_3->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 2, ui->lineIpV6Specfy_3->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 2, ui->leInterfaceIpv6_3->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 2, ui->sp_VlanIpv6_3->value());
         }
         case 2:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->leDutIpv6_2->text().toLatin1().data(), ui->spPrefix_2->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 1, ui->lineIpV6Specfy_2->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 1, ui->leInterfaceIpv6_2->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 1, ui->sp_VlanIpv6_2->value());
+            ret = setTargetEcuIpv6(rChnName, 1, ui->leDutIpv6_2->text(), ui->spPrefix_2->value());
+            ret = setSpecifyIPv6Address(rChnName, 1, ui->lineIpV6Specfy_2->text());
+            ret = setEthChnLanIpv6(rChnName, 1, ui->leInterfaceIpv6_2->text());
+            ret = setEcuVlanIdIpv6(rChnName, 1, ui->sp_VlanIpv6_2->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->leDutIpv6_2->text().toLatin1().data(), ui->spPrefix_2->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 1, ui->lineIpV6Specfy_2->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 1, ui->leInterfaceIpv6_2->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 1, ui->sp_VlanIpv6_2->value());
         }
         case 1:
         {
-            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_1->text().toLatin1().data(), ui->spPrefix_1->value());
-            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_1->text().toLatin1().data());
-            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_1->text().toLatin1().data());
-            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 0, ui->sp_VlanIpv6_1->value());
+            ret = setTargetEcuIpv6(rChnName, 0, ui->leDutIpv6_1->text(), ui->spPrefix_1->value());
+            ret = setSpecifyIPv6Address(rChnName, 0, ui->lineIpV6Specfy_1->text());
+            ret = setEthChnLanIpv6(rChnName, 0, ui->leInterfaceIpv6_1->text());
+            ret = setEcuVlanIdIpv6(rChnName, 0, ui->sp_VlanIpv6_1->value());
+//            ret = wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_1->text().toLatin1().data(), ui->spPrefix_1->value());
+//            ret = wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_1->text().toLatin1().data());
+//            ret = wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_1->text().toLatin1().data());
+//            ret = wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 0, ui->sp_VlanIpv6_1->value());
             break;
         }
         default:
@@ -4100,57 +4146,73 @@ void DeviceConfig::configureEthSettings()
         {
             QString swIp = fixedAddressString(ui->lineswIp_29, ui->lineswIp_30, ui->lineswIp_31, ui->lineswIp_32);
             QString swMask = fixedAddressString(ui->lineswMask_29, ui->lineswMask_30, ui->lineswMask_31, ui->lineswMask_32);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 7, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 7, ui->spinBoxsw_8->value());
+            setDutAddressMask(rChnName, 7, swIp, swMask);
+            setEcuVlanId(rChnName, 7, ui->spinBoxsw_8->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 7, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 7, ui->spinBoxsw_8->value());
         }
         case 7:
         {
             QString swIp = fixedAddressString(ui->lineswIp_25, ui->lineswIp_26, ui->lineswIp_27, ui->lineswIp_28);
             QString swMask = fixedAddressString(ui->lineswMask_25, ui->lineswMask_26, ui->lineswMask_27, ui->lineswMask_28);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 6, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 6, ui->spinBoxsw_7->value());
+            setDutAddressMask(rChnName, 6, swIp, swMask);
+            setEcuVlanId(rChnName, 6, ui->spinBoxsw_7->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 6, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 6, ui->spinBoxsw_7->value());
         }
         case 6:
         {
             QString swIp = fixedAddressString(ui->lineswIp_21, ui->lineswIp_22, ui->lineswIp_23, ui->lineswIp_24);
             QString swMask = fixedAddressString(ui->lineswMask_21, ui->lineswMask_22, ui->lineswMask_23, ui->lineswMask_24);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 5, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 5, ui->spinBoxsw_6->value());
+            setDutAddressMask(rChnName, 5, swIp, swMask);
+            setEcuVlanId(rChnName, 5, ui->spinBoxsw_6->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 5, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 5, ui->spinBoxsw_6->value());
         }
         case 5:
         {
             QString swIp = fixedAddressString(ui->lineswIp_17, ui->lineswIp_18, ui->lineswIp_19, ui->lineswIp_20);
             QString swMask = fixedAddressString(ui->lineswMask_17, ui->lineswMask_18, ui->lineswMask_19, ui->lineswMask_20);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 4, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 4, ui->spinBoxsw_5->value());
+            setDutAddressMask(rChnName, 4, swIp, swMask);
+            setEcuVlanId(rChnName, 4, ui->spinBoxsw_5->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 4, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 4, ui->spinBoxsw_5->value());
         }
         case 4:
         {
             QString swIp = fixedAddressString(ui->lineswIp_13, ui->lineswIp_14, ui->lineswIp_15, ui->lineswIp_16);
             QString swMask = fixedAddressString(ui->lineswMask_13, ui->lineswMask_14, ui->lineswMask_15, ui->lineswMask_16);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 3, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 3, ui->spinBoxsw_4->value());
+            setDutAddressMask(rChnName, 3, swIp, swMask);
+            setEcuVlanId(rChnName, 3, ui->spinBoxsw_4->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 3, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 3, ui->spinBoxsw_4->value());
         }
         case 3:
         {
             QString swIp = fixedAddressString(ui->lineswIp_9, ui->lineswIp_10, ui->lineswIp_11, ui->lineswIp_12);
             QString swMask = fixedAddressString(ui->lineswMask_9, ui->lineswMask_10, ui->lineswMask_11, ui->lineswMask_12);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 2, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 2, ui->spinBoxsw_3->value());
+            setDutAddressMask(rChnName, 2, swIp, swMask);
+            setEcuVlanId(rChnName, 2, ui->spinBoxsw_3->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 2, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 2, ui->spinBoxsw_3->value());
         }
         case 2:
         {
             QString swIp = fixedAddressString(ui->lineswIp_5, ui->lineswIp_6, ui->lineswIp_7, ui->lineswIp_8);
             QString swMask = fixedAddressString(ui->lineswMask_5, ui->lineswMask_6, ui->lineswMask_7, ui->lineswMask_8);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 1, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 1, ui->spinBoxsw_2->value());
+            setDutAddressMask(rChnName, 1, swIp, swMask);
+            setEcuVlanId(rChnName, 1, ui->spinBoxsw_2->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 1, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 1, ui->spinBoxsw_2->value());
         }
         case 1:
         {
             QString swIp = fixedAddressString(ui->lineswIp_1, ui->lineswIp_2, ui->lineswIp_3, ui->lineswIp_4);
             QString swMask = fixedAddressString(ui->lineswMask_1, ui->lineswMask_2, ui->lineswMask_3, ui->lineswMask_4);
-            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 0, swIp.toLatin1().data(), swMask.toLatin1().data());
-            wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBoxsw_1->value());
+            setDutAddressMask(rChnName, 0, swIp, swMask);
+            setEcuVlanId(rChnName, 0, ui->spinBoxsw_1->value());
+//            wbSetTargetEcuIpv4(rChnName.toLatin1().data(), 0, swIp.toLatin1().data(), swMask.toLatin1().data());
+//            wbSetEcuVlanId(rChnName.toLatin1().data(), 0, ui->spinBoxsw_1->value());
             break;
         }
         default:
@@ -4161,59 +4223,59 @@ void DeviceConfig::configureEthSettings()
         {
         case 8:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 7, ui->leInterfaceIpv6_sw8->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 7, ui->leDutIpv6_sw8->text().toLatin1().data(), ui->spPrefix_sw8->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 7, ui->lineIpV6Specfy_sw8->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 7, ui->sp_Ipv6Vlansw8->value());
+            setTargetEcuIpv6(rChnName, 7, ui->leDutIpv6_sw8->text(), ui->spPrefix_sw8->value());
+            setEcuVlanIdIpv6(rChnName, 7, ui->sp_Ipv6Vlansw8->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 7, ui->leDutIpv6_sw8->text().toLatin1().data(), ui->spPrefix_sw8->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 7, ui->sp_Ipv6Vlansw8->value());
         }
         case 7:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 6, ui->leInterfaceIpv6_sw7->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 6, ui->leDutIpv6_sw7->text().toLatin1().data(), ui->spPrefix_sw7->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 6, ui->lineIpV6Specfy_sw7->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 6, ui->sp_Ipv6Vlansw7->value());
+            setTargetEcuIpv6(rChnName, 6, ui->leDutIpv6_sw7->text(), ui->spPrefix_sw7->value());
+            setEcuVlanIdIpv6(rChnName, 6, ui->sp_Ipv6Vlansw7->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 6, ui->leDutIpv6_sw7->text().toLatin1().data(), ui->spPrefix_sw7->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 6, ui->sp_Ipv6Vlansw7->value());
         }
         case 6:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 5, ui->leInterfaceIpv6_sw6->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 5, ui->leDutIpv6_sw6->text().toLatin1().data(), ui->spPrefix_sw6->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 5, ui->lineIpV6Specfy_sw6->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 5, ui->sp_Ipv6Vlansw6->value());
+            setTargetEcuIpv6(rChnName, 5, ui->leDutIpv6_sw6->text(), ui->spPrefix_sw6->value());
+            setEcuVlanIdIpv6(rChnName, 5, ui->sp_Ipv6Vlansw6->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 5, ui->leDutIpv6_sw6->text().toLatin1().data(), ui->spPrefix_sw6->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 5, ui->sp_Ipv6Vlansw6->value());
         }
         case 5:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 4, ui->leInterfaceIpv6_sw5->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 4, ui->leDutIpv6_sw5->text().toLatin1().data(), ui->spPrefix_sw5->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 4, ui->lineIpV6Specfy_sw5->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 4, ui->sp_Ipv6Vlansw5->value());
+            setTargetEcuIpv6(rChnName, 4, ui->leDutIpv6_sw5->text(), ui->spPrefix_sw5->value());
+            setEcuVlanIdIpv6(rChnName, 4, ui->sp_Ipv6Vlansw5->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 4, ui->leDutIpv6_sw5->text().toLatin1().data(), ui->spPrefix_sw5->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 4, ui->sp_Ipv6Vlansw5->value());
         }
         case 4:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 3, ui->leInterfaceIpv6_sw4->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 3, ui->leDutIpv6_sw4->text().toLatin1().data(), ui->spPrefix_sw4->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 3, ui->lineIpV6Specfy_sw4->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 3, ui->sp_Ipv6Vlansw4->value());
+            setTargetEcuIpv6(rChnName, 3, ui->leDutIpv6_sw4->text(), ui->spPrefix_sw4->value());
+            setEcuVlanIdIpv6(rChnName, 3, ui->sp_Ipv6Vlansw4->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 3, ui->leDutIpv6_sw4->text().toLatin1().data(), ui->spPrefix_sw4->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 3, ui->sp_Ipv6Vlansw4->value());
         }
         case 3:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 2, ui->leInterfaceIpv6_sw3->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 2, ui->leDutIpv6_sw3->text().toLatin1().data(), ui->spPrefix_sw3->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 2, ui->lineIpV6Specfy_sw3->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 2, ui->sp_Ipv6Vlansw3->value());
+            setTargetEcuIpv6(rChnName, 2, ui->leDutIpv6_sw3->text(), ui->spPrefix_sw3->value());
+            setEcuVlanIdIpv6(rChnName, 2, ui->sp_Ipv6Vlansw3->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 2, ui->leDutIpv6_sw3->text().toLatin1().data(), ui->spPrefix_sw3->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 2, ui->sp_Ipv6Vlansw3->value());
         }
         case 2:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 1, ui->leInterfaceIpv6_sw2->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->leDutIpv6_sw2->text().toLatin1().data(), ui->spPrefix_sw2->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 1, ui->lineIpV6Specfy_sw2->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 1, ui->sp_Ipv6Vlansw2->value());
+            setTargetEcuIpv6(rChnName, 1, ui->leDutIpv6_sw2->text(), ui->spPrefix_sw2->value());
+            setEcuVlanIdIpv6(rChnName, 1, ui->sp_Ipv6Vlansw2->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->leDutIpv6_sw2->text().toLatin1().data(), ui->spPrefix_sw2->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 1, ui->sp_Ipv6Vlansw2->value());
         }
         case 1:
         {
-            wbSetEthChnLanIpv6(rChnName.toLatin1().data(), 0, ui->leInterfaceIpv6_sw1->text().toLatin1().data());
-            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_sw1->text().toLatin1().data(), ui->spPrefix_sw1->value());
-            wbSetSpecifyDeviceIpV6(rChnName.toLatin1().data(), 0, ui->lineIpV6Specfy_sw1->text().toLatin1().data());
-            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 0, ui->sp_Ipv6Vlansw1->value());
+            setTargetEcuIpv6(rChnName, 0, ui->leDutIpv6_sw1->text(), ui->spPrefix_sw1->value());
+            setEcuVlanIdIpv6(rChnName, 0, ui->sp_Ipv6Vlansw1->value());
+//            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_sw1->text().toLatin1().data(), ui->spPrefix_sw1->value());
+//            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 0, ui->sp_Ipv6Vlansw1->value());
             break;
         }
         default:
@@ -4631,6 +4693,120 @@ int DeviceConfig::getTargetEcuIpv6(const QString &vChnName, QStringList &ipList,
             response.erase(response.begin(), response.begin() + 17);
         }
     }
+    return ret;
+}
+
+int DeviceConfig::setDutAddressMask(const QString &vChnName, int index, const QString &ip, const QString &mask)
+{
+    wbByteArray arr{0x05};
+    arr.emplace_back(index);
+    int ipArray[8];
+    //"192.168.1.1"
+    sscanf(ip.toUtf8().data(),"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    sscanf(mask.toUtf8().data(),"%d.%d.%d.%d",
+            &ipArray[4],&ipArray[5],&ipArray[6],&ipArray[7]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+    arr.emplace_back(ipArray[4]);
+    arr.emplace_back(ipArray[5]);
+    arr.emplace_back(ipArray[6]);
+    arr.emplace_back(ipArray[7]);
+    int ret= wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    return ret;
+}
+
+int DeviceConfig::setInterfaceIPv4Address(const QString &vChnName, int index, const QString &ip)
+{
+    wbByteArray arr{0x01};
+    arr.emplace_back(index);
+    int ipArray[4];
+    //"192.168.1.1"
+    sscanf(ip.toUtf8().data(),"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+    int ret= wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    return ret;
+}
+
+int DeviceConfig::setSpecifyIpV4Address(const QString &vChnName, int index, const QString &ip)
+{
+    wbByteArray arr{0x08};
+    arr.emplace_back(index);
+    int ipArray[4];
+    //"192.168.1.1"
+    sscanf(ip.toUtf8().data(),"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
+    arr.emplace_back(ipArray[0]);
+    arr.emplace_back(ipArray[1]);
+    arr.emplace_back(ipArray[2]);
+    arr.emplace_back(ipArray[3]);
+    int ret= wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    return ret;
+}
+
+int DeviceConfig::setSpecifyIPv6Address(const QString &vChnName, int index, const QString &ip)
+{
+    wbByteArray ipv6Addr=unCompressIpv6(ip.toUtf8().data());
+    // 将解析后的IPv6地址放入到wbByteArray数组中
+    wbByteArray arr={0x09};
+    arr.emplace_back(index);
+    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
+    int ret=wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    return ret;
+}
+
+int DeviceConfig::setEthChnLanIpv6(const QString &vChnName, int index, const QString &ip)
+{
+    wbByteArray ipv6Addr=unCompressIpv6(ip.toUtf8().data());
+    // 将解析后的IPv6地址放入到wbByteArray数组中
+    wbByteArray arr={0x04};
+    arr.emplace_back(index);
+    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
+    int ret=wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    return ret;
+}
+
+int DeviceConfig::setEcuVlanId(const QString &vChnName, int index, wb_uint16_t vlanId)
+{
+    wbByteArray arr{0x07};
+    arr.emplace_back(index);
+    wbByteArray tmpArr;
+    tmpArr.resize(2);
+    memcpy(tmpArr.data(), &vlanId, sizeof(vlanId));
+    std::reverse(tmpArr.begin(), tmpArr.end());
+    arr.emplace_back(tmpArr[0]);
+    arr.emplace_back(tmpArr[1]);
+    int ret=wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    return ret;
+}
+
+int DeviceConfig::setEcuVlanIdIpv6(const QString &vChnName, int index, wb_uint16_t vlanId)
+{
+    wbByteArray arr{0x17};
+    arr.emplace_back(index);
+    wbByteArray tmpArr;
+    tmpArr.resize(2);
+    memcpy(tmpArr.data(), &vlanId, sizeof(vlanId));
+    std::reverse(tmpArr.begin(), tmpArr.end());
+    arr.emplace_back(tmpArr[0]);
+    arr.emplace_back(tmpArr[1]);
+    int ret=wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    return ret;
+}
+
+int DeviceConfig::setTargetEcuIpv6(const QString &vChnName, int index, const QString &ip, wb_int8_t mask)
+{
+    // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
+    wbByteArray ipv6Addr=unCompressIpv6(ip.toUtf8().data());
+    // 将解析后的IPv6地址放入到wbByteArray数组中
+    wbByteArray arr{0x06};
+    arr.emplace_back(index);
+    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
+    arr.emplace_back(mask);
+    int ret=wbSendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 

@@ -69,7 +69,7 @@ WB_SHARED_EXPORT int    clearCommWithIengineStateCallBack();
  * \param@in level: log level,range:0-7.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetLogLevel(wb_uint8_t level);
+WB_SHARED_EXPORT int    wbSetLogLevel(wb_uint8_t level,const char* logDir="");
 
 /*!
  *  Get the current version of the SDK and return a string.

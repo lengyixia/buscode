@@ -28,6 +28,7 @@ HEADERS += \
     public/ErrorDefine.h \
     public/SomeIpDefine.h \
     private/someipsd.h \
+    public/arxmldefine.h \
     public/dysomeip.h
 
 # Default rules for deployment.
@@ -44,3 +45,7 @@ LIBS += -lws2_32 \
         -liphlpapi
 
 include(../common.pri)
+LIBS += -L$$lib_out_dir \
+        -llibArxml      \
+
+INCLUDEPATH += $$PWD/../libArxml

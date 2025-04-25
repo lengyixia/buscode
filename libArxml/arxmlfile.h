@@ -1,7 +1,7 @@
 #ifndef ARXMLFILE_H
 #define ARXMLFILE_H
-#include "libarxml.h"
-#include <memory.h>
+#include "arxmldefine.h"
+#include "libArxml_global.h"
 
 //函数返回码
 // 0:正常
@@ -9,28 +9,14 @@
 // 2:空指针异常
 // 3：解析出错
 
-//数据类型定义
-typedef char wb_int8_t;
-typedef unsigned char wb_uint8_t;
-typedef short wb_int16_t;
-typedef unsigned short wb_uint16_t;
-typedef int wb_int32_t;                 ///< 32-bit integer
-typedef unsigned int wb_uint32_t;       ///< 32-bit unsigned integer
-typedef long long wb_int64_t;
-typedef unsigned long long wb_uint64_t;
-typedef float wb_float32_t;
-typedef void* WB_HANDLE;
+class  LibArxml;
 
-typedef std::vector<wb_uint8_t> wbByteArray;
-
-//namespace DingYuArxml {
-
-class LIBARXML_EXPORT ArxmlFile :public LibArxml
+class LIBARXML_EXPORT ArxmlFile
 {
 public:
-    ArxmlFile();
     ArxmlFile(const char * filePath);
-    int init();
+    LibArxml* getArxml()const;
+    int parse();
     //获取服务的所有名称
     int getAllServiceInterfaceNames(std::vector<std::string> &serviceInterfaceNames);
     //获取所有client服务实例的名称
@@ -70,6 +56,8 @@ public:
     //通过RequiredInstance名字获取RequiredInstance
     int getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
 
+private:
+    unique_ptr<LibArxml> libArxml=nullptr;
 };
 
 typedef std::shared_ptr<ArxmlFile> PArxmlFile;

@@ -284,7 +284,7 @@ ArxmlParse::~ArxmlParse()
 
 }
 //init函数解析所有标签
-int ArxmlParse::init()
+int ArxmlParse::parseFile()
 {
 
     this->parseCompuMethod(this->compuMethodMap);

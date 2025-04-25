@@ -32,7 +32,7 @@ public:
     int startSomeIp();
     void stopSomeIp();
 
-    int callServiceMethod(ServiceId serviceId, MethodId methodId, const ElementValue* paramit);
+    int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit);
     int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId,MethodCallRunObj);
     int getServiceRole(ServiceId serviceId, ServiceRole *role);
   //SomeIp Service Sd Offer
@@ -43,8 +43,8 @@ public:
     int addRequestServiceInfo(const RequiredServiceInfo& required,const char* addr,const EndPoint *ipAddr);
     void removeRequestService(const ServiceId& e);
 
-    int readServiceFieldValue(ServiceId serviceId,const char* fieldName,ElementValue& value);
-    int setServiceFieldValue(ServiceId serviceId,const char* fieldName,const ElementValue& value);
+    int readServiceFieldValue(ServiceId serviceId, const char* fieldName, FieldValue &value);
+    int setServiceFieldValue(ServiceId serviceId, const char* fieldName, const FieldValue &value);
     void setServiceMethodCallCallBackObj(FiedValueCallBackObj);
 
     //用我们作为客户端场景
@@ -67,7 +67,7 @@ public:
     void sendNotifierDataMsgToOneSubscirptor(uint32_t serviceId, uint8_t serviceVersion, const vector<EventValuePair>&values, POption option);
     const string& getInterfaceIp()const{return interFaceIp;}
 
-    void notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char* name, const ElementValue &);
+    void notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char* name, const FieldValue &);
     //组装Someip 数据类型消息
     ByteArray makeNotifierDataMsg(ServiceId,MethodId,uint8_t serviceversion,const ByteArray& data);
     //组装SomeIp request 数据类型消息：用于getter和setter

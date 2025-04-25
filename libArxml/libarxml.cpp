@@ -1,8 +1,8 @@
 #include "libarxml.h"
 
-int LibArxml::init()
+int LibArxml::parse()
 {
-    ArxmlParse::init();
+    parseFile();
     this->makeInterfaceInformation(this->interfaceInformationMap);
    // makefieldMap();
     return 0;
@@ -48,8 +48,6 @@ LibArxml:: LibArxml(const char* filePath ):ArxmlParse(filePath)
     this->notifiedListMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<Notified[]>>>();
     this->requiredServiceInstaceInformationMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<RequiredServiceInstaceInformation[]>>>();
     this->providedServiceInstaceInformationMap=std::make_shared<std::unordered_map<std::string, std::shared_ptr<ProvidedServiceInstaceInformation[]>>>();
-
-
 
 }
 
@@ -387,8 +385,10 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
 
     cpp->arraySize=cppImplementationDataType->arraySize;
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
-    //cpp->stringSize=cppImplementationDataType->stringSize;
-    cpp->shortName=cppImplementationDataType->shortName.c_str();
+    /// @date: 2025.04.25 change by mahg
+    /// @brief:mahg修改
+    // cpp->shortName=cppImplementationDataType->shortName.c_str();
+    cpp->shortName=cppImplementationDataType->shortName;
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
 
     if(cppImplementationDataType->swDataDefPropsConditional!=nullptr &&cppImplementationDataType->swDataDefPropsConditional->size()>0)
@@ -453,36 +453,45 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
     }
     if(cppImplementationDataType->cppTemplateArgument!=nullptr )
     {
-        if(cpp->temArgument ==nullptr)
-        {
-            std::shared_ptr<std::vector<std::shared_ptr<Cpp>>>temArgument =std::make_shared<std::vector<std::shared_ptr<Cpp>>>();
-            cpp->temArgument=temArgument;
-        }
+        /// @date: 2025.04.25 change by mahg
+        /// @brief:结构体中取消temArgument，所有子元素存储在
+        // if(cpp->temArgument ==nullptr)
+        // {
+        //     std::shared_ptr<std::vector<std::shared_ptr<Cpp>>>temArgument =std::make_shared<std::vector<std::shared_ptr<Cpp>>>();
+        //     cpp->temArgument=temArgument;
+        // }
        for(int i=0;i<cppImplementationDataType->cppTemplateArgument->size();i++)
        {
            std::shared_ptr<Cpp> cpp2= std::make_shared<Cpp>();
-           std::shared_ptr<std::vector<std::shared_ptr<Cpp>>>temArgument =std::make_shared<std::vector<std::shared_ptr<Cpp>>>();
-           cpp2->temArgument=temArgument;
+           // std::shared_ptr<std::vector<std::shared_ptr<Cpp>>>temArgument =std::make_shared<std::vector<std::shared_ptr<Cpp>>>();
+           // cpp2->temArgument=temArgument;
            makeCppStruct(cpp2,cppImplementationDataType->cppTemplateArgument->at(i));
-           cpp->temArgument->push_back(cpp2);
+           /// @date: 2025.04.25 change by mahg
+           /// @brief:修改
+           // cpp->temArgument->push_back(cpp2);
+           cpp->subElements->push_back(cpp2);
        }
     }
     if(cppImplementationDataType->cppImplementationDataTypeElement!=nullptr )
     {
-        if(cpp->subElement ==nullptr)
-        {
-            std::shared_ptr<std::vector<std::shared_ptr<SubElement>>>subElement =std::make_shared<std::vector<std::shared_ptr<SubElement>>>();
-            cpp->subElement=subElement;
-        }
-       std::shared_ptr<std::vector<std::shared_ptr<SubElement>>>subElement =std::make_shared<std::vector<std::shared_ptr<SubElement>>>();
+        /// @date: 2025.04.25 change by mahg
+        /// @brief:修改
+        // if(cpp->subElement ==nullptr)
+        // {
+        //     std::shared_ptr<std::vector<std::shared_ptr<SubElement>>>subElement =std::make_shared<std::vector<std::shared_ptr<SubElement>>>();
+        //     cpp->subElement=subElement;
+        // }
+       // std::shared_ptr<std::vector<std::shared_ptr<SubElement>>>subElement =std::make_shared<std::vector<std::shared_ptr<SubElement>>>();
        for(int i=0;i<cppImplementationDataType->cppImplementationDataTypeElement->size();i++)
        {
-           std::shared_ptr<SubElement> subElement= std::make_shared<SubElement>();
+            /// @date: 2025.04.25 change by mahg
+            /// @brief:修改
+           // std::shared_ptr<SubElement> subElement= std::make_shared<SubElement>();
            std::shared_ptr<Cpp> subcpp = std::make_shared<Cpp>();
            makeCppStruct(subcpp,cppImplementationDataType->cppImplementationDataTypeElement->at(i)->cppImplementationDataType);
-           subElement->shortName=cppImplementationDataType->cppImplementationDataTypeElement->at(i)->shortName;
-           subElement->subCpp=subcpp;
-           cpp->subElement->push_back(subElement);
+           // subElement->shortName=cppImplementationDataType->cppImplementationDataTypeElement->at(i)->shortName;
+           // subElement->subCpp=subcpp;
+           cpp->subElements->push_back(subcpp);
        }
     }
     return 0;
@@ -515,7 +524,6 @@ int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 
 int LibArxml::makefieldMap()
 {
-    //std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap;
     for (auto it = this->interfaceInformationMap->begin(); it != this->interfaceInformationMap->end(); ++it) {
             std::cout << "Key: " << it->first << ", Value: " << it->second << std::endl;
             std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> fieldInfo=it->second->field;
@@ -547,6 +555,7 @@ int LibArxml::makefieldMap()
             }
            // this->fieldMap->insert(std::make_pair(it->first,field));
         }
+    return 0;
 }
 
 

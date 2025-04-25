@@ -68,8 +68,6 @@ RadioButton::RadioButton(QWidget *parent) :
             {
                 QString(compumethod->phyToRawString(QString(m_value).toUtf8().data()).data()).toLongLong();
             }
-            TextTable_Type, //映射为文本
-            Identical_Type, //raw和物理值完全相同
             }
         }
     });

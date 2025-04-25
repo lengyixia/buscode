@@ -282,6 +282,14 @@ private:
     int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getEcuVlanIdIpv6(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
+    int setDutAddressMask(const QString &vChnName, int index, const QString &ip, const QString &mask);
+    int setInterfaceIPv4Address(const QString &vChnName, int index, const QString &ip);
+    int setSpecifyIpV4Address(const QString &vChnName, int index, const QString &ip);
+    int setSpecifyIPv6Address(const QString &vChnName, int index, const QString &ip);
+    int setEthChnLanIpv6(const QString &vChnName, int index, const QString &ip);
+    int setEcuVlanId(const QString &vChnName, int index, wb_uint16_t vlanId);
+    int setEcuVlanIdIpv6(const QString &vChnName, int index, wb_uint16_t vlanId);
+    int setTargetEcuIpv6(const QString &vChnName, int index, const QString &ip, wb_int8_t mask);
     QString compressIpv6(const QString &ipV6Str);
     quint32 ipStrConvertToInt(const QString &ipStr);
     bool processCharacter(QString &macStr);

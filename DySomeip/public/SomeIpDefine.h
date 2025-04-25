@@ -280,6 +280,16 @@ typedef MethodId EventId;
 
 typedef std::vector<char> ByteArray;
 
+struct FieldValue{
+    char* value;
+    uint32_t len;
+};
+
+struct MethodFieldValueOut{
+    char value[4096];
+    uint32_t realValueLen;
+};
+
 struct FieldFunction{
     MethodId getter = 65535;
     MethodId setter = 65535;
@@ -288,7 +298,7 @@ struct FieldFunction{
 
 struct ServiceField{
     const char* fieldName;
-    ElementValue fieldValue;
+    FieldValue fieldValue;
     FieldFunction fieldFunction;
 };
 struct EventGroupInfo
@@ -336,6 +346,14 @@ struct RequiredServiceInfo{
 
 };
 
+enum ElementPhyValueType{
+    TYPE_UNKNOWN = 0,
+    TYPE_VALUE,
+    TYPE_STRING,
+    TYPE_COMPLEX
+};
+
+
 
 template<typename T>
 ByteArray changeEndian(T& t){
@@ -354,7 +372,7 @@ constexpr uint32_t someIpMsgLen=sizeof(uint16_t) //clinetId
                                   +1/*interface version byte*/
                                   +1/*message type*/
                                   +1/*return code*/;
-typedef std::function<void(ServiceId serviceId,MethodId methodId,const ElementValue* value,const char* fieldName)> FiedValueCallBackObj;
-typedef std::function<int(ServiceId serviceId,MethodId methodId,const int8_t* in,uint32_t inLen,ElementValue* output)> MethodCallRunObj;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
+typedef std::function<int(ServiceId serviceId,MethodId methodId,const FieldValue* in,MethodFieldValueOut* output)> MethodCallRunObj;
 
 #endif // SOMEIPDEFINE_H

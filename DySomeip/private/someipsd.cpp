@@ -713,7 +713,7 @@ void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArra
 {
     try{
         auto & val=eventValueMap.at(e);
-        ret=val->fieldValue.second;
+        ret=val->fieldValue;
         rcode=E_OK;
     }
     catch(std::out_of_range)
@@ -721,9 +721,9 @@ void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArra
         try{
             shared_lock<shared_mutex> lock(MethodCallRunMapMutex);
             auto f=MethodCallRunMap.at(e);
-            ElementValue value;
-            rcode=(SomeIpReturnCode)f(serviceId,e,nullptr,0,&value);
-            ret=encodeValueToRaw(value);
+            MethodFieldValueOut value;
+            rcode=(SomeIpReturnCode)f(serviceId,e,nullptr,&value);
+            ret=makeByteArrFromFieldValue(value);
 
         }
             catch(std::out_of_range)
@@ -738,9 +738,9 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
 {
     try {
         auto& filed=eventValueMap.at(e);
-        filed->fieldValue.second=inParamit;
-        decodeValueFromRaw(filed->fieldValue);
-        notifierEventValueToUser(serviceId,e,filed->fieldName.c_str(),filed->fieldValue.first); //通知应用层
+        filed->fieldValue=inParamit;
+        FieldValue value=makeFieldValueFromByteArr(filed->fieldValue);
+        notifierEventValueToUser(serviceId,e,filed->fieldName.c_str(),value); //通知应用层
 
         //通知其他订阅了该事件的客户端
         vector<int> groups;
@@ -751,7 +751,7 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
         }
         //通知订阅了该事件的客户端
         for(auto &g:groups)
-            SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue.second);
+            SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue);
         rcode=E_OK;
         ret=ByteArray();
         return;
@@ -760,9 +760,10 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
     {
         try{
             auto f=MethodCallRunMap.at(e);
-            ElementValue value;
-            rcode=SomeIpReturnCode(f(serviceId,e,(int8_t*)inParamit.data(),(uint32_t)inParamit.size(),&value));
-            ret=encodeValueToRaw(value);
+            FieldValue in=makeFieldValueFromByteArr(inParamit);
+            MethodFieldValueOut value;
+            rcode=SomeIpReturnCode(f(serviceId,e,&in,&value));
+            ret=makeByteArrFromFieldValue(value);
             return;
 
         }
@@ -780,7 +781,7 @@ void ProvideServiceEntryInfo::setServiceMethodCallRunObj(MethodId id, MethodCall
     MethodCallRunMap[id]=obj;
 }
 
-int ProvideServiceEntryInfo::getEventValuePhy(const char *name, ElementValue &value)
+int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &value)
 {
     string nm(name);
     if(nm.empty())
@@ -789,7 +790,7 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, ElementValue &va
     {
         if(v.second->fieldName==nm)
         {
-            value=v.second->fieldValue.first;
+            value=makeFieldValueFromByteArr(v.second->fieldValue);
             return  SUCCESS;
         }
     }
@@ -860,6 +861,7 @@ void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
     }
 }
 
+/*
 bool decodeValueFromRawNoLock(FieldValue &field)
 {
     DataStream stream(field.second);
@@ -909,57 +911,58 @@ bool decodeValueFromRawNoLock(FieldValue &field)
     }
     return true;
 }
+*/
 
-bool encodeVlaueToRawNoLock(FieldValue &field)
-{
-    field.second.clear();
-    DataStream stream(field.second);
-    auto& value=field.first;
-    switch (value.elementType) {
-    case E_UNKOWN_TYPE:
-        return false;
-    case E_BOOL:
-    case E_CHAR:
-    case E_UCHAR:
-        stream<<value.Data.uchData;
-        break;
-    case E_WORD:
-    case E_UWORD:
-        stream<<value.Data.ushData;
-        break;
-    case E_INT:
-    case E_UINT:
-        stream<<value.Data.inData;
-        break;
-    case E_FLOAT:
-        stream<<value.Data.flData;
-        break;
-    case E_LONGLONG:
-    case E_ULONGLONG:
-        stream<<value.Data.llData;
-        break;
-    case E_DOUBLE:
-        stream<<value.Data.dbData;
-        break;
-    case E_STRING:
-        stream<<value.Data.stringData;
-        break;
-//在极氪看，light为结构体，数据为 长度（4字节）+结构体数据,不清楚是否为通用格式
-    case E_COMPLEX_TYPE:
-    case E_STRUCTURE:
-    case E_VECTOR:
-    case E_ARRAY:
-    {
-        stream<<value.complexDataLen;
-        ByteArray dt((char*)value.Data.complexData,(char*)value.Data.complexData+value.complexDataLen);
-        stream<<dt;
-    }
-    break;
-    default:
-        break;
-    }
-    return true;
-}
+// bool encodeVlaueToRawNoLock(FieldValue &field)
+// {
+//     field.second.clear();
+//     DataStream stream(field.second);
+//     auto& value=field.first;
+//     switch (value.elementType) {
+//     case E_UNKOWN_TYPE:
+//         return false;
+//     case E_BOOL:
+//     case E_CHAR:
+//     case E_UCHAR:
+//         stream<<value.Data.uchData;
+//         break;
+//     case E_WORD:
+//     case E_UWORD:
+//         stream<<value.Data.ushData;
+//         break;
+//     case E_INT:
+//     case E_UINT:
+//         stream<<value.Data.inData;
+//         break;
+//     case E_FLOAT:
+//         stream<<value.Data.flData;
+//         break;
+//     case E_LONGLONG:
+//     case E_ULONGLONG:
+//         stream<<value.Data.llData;
+//         break;
+//     case E_DOUBLE:
+//         stream<<value.Data.dbData;
+//         break;
+//     case E_STRING:
+//         stream<<value.Data.stringData;
+//         break;
+// //在极氪看，light为结构体，数据为 长度（4字节）+结构体数据,不清楚是否为通用格式
+//     case E_COMPLEX_TYPE:
+//     case E_STRUCTURE:
+//     case E_VECTOR:
+//     case E_ARRAY:
+//     {
+//         stream<<value.complexDataLen;
+//         ByteArray dt((char*)value.Data.complexData,(char*)value.Data.complexData+value.complexDataLen);
+//         stream<<dt;
+//     }
+//     break;
+//     default:
+//         break;
+//     }
+//     return true;
+// }
 
 void RequiredServiceEventEntryInfo::makeFindEntryDataFromThis(AllSdMsg &msgMap)
 {
@@ -1028,9 +1031,9 @@ void RequiredServiceEventEntryInfo::setEventValueByNotifier(EventId e, ByteArray
 {
     try{
         auto& fieldV=eventValueMap.at(e);
-        fieldV->fieldValue.second=value;
-        decodeValueFromRaw(fieldV->fieldValue);
-        notifierEventValueToUser((int)serviceId,e,fieldV->fieldName.c_str(),fieldV->fieldValue.first);
+        fieldV->fieldValue=value;
+        FieldValue val=makeFieldValueFromByteArr(fieldV->fieldValue);
+        notifierEventValueToUser((int)serviceId,e,fieldV->fieldName.c_str(),val);
     }
     catch(std::out_of_range)
     {
@@ -1038,16 +1041,16 @@ void RequiredServiceEventEntryInfo::setEventValueByNotifier(EventId e, ByteArray
     }
 }
 
-int RequiredServiceEventEntryInfo::sendRemoteCallMethod(MethodId id, const ElementValue *value)
+int RequiredServiceEventEntryInfo::sendRemoteCallMethod(MethodId id, const FieldValue *value)
 {
     ByteArray data;
     if(value)
-        data=encodeValueToRaw(*value);
+        data=makeByteArrFromFieldValue(*value);
     return sendMethodCallMsg(id,data,false);
 }
 
 
-int RequiredServiceEventEntryInfo::getEventValuePhy(const char *e, ElementValue &value)
+int RequiredServiceEventEntryInfo::getEventValuePhy(const char *e, FieldValue &value)
 {
     string name(e);
     if(name.empty())
@@ -1056,14 +1059,14 @@ int RequiredServiceEventEntryInfo::getEventValuePhy(const char *e, ElementValue 
     {
         if(v.second->fieldName==name)
         {
-            value=v.second->fieldValue.first;
+            value=makeFieldValueFromByteArr(v.second->fieldValue);
             return SUCCESS;
         }
     }
     return METHOD_NOT_FOUND;
 }
 
-int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const ElementValue &value)
+int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const FieldValue &value)
 {
     string name(e);
     if(name.empty())
@@ -1071,10 +1074,9 @@ int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const Element
     for(auto& v:eventValueMap)
     {
         if(v.second->fieldName==name){
-            v.second->fieldValue.first=value;
-            encodeValueToRaw(v.second->fieldValue);
+            v.second->fieldValue=makeByteArrFromFieldValue(value);
             if(v.second->setterId>0)
-                sendMethodCallMsg(v.second->setterId,v.second->fieldValue.second,true);
+                sendMethodCallMsg(v.second->setterId,v.second->fieldValue,true);
             return SUCCESS;
         }
     }
@@ -1321,75 +1323,66 @@ void SubcriptServiceEventEntryInfo::dealOptionData(vector<POption> &optionUsedLi
     optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2=0;
 }
 
-bool SdEntryBase::decodeValueFromRaw(FieldValue &field)
-{
-    unique_lock<mutex> lock(valueMutex);
-    return decodeValueFromRawNoLock(field);
-}
 
-bool SdEntryBase::encodeValueToRaw(FieldValue &field)
-{
-    unique_lock<mutex> lock(valueMutex);
-    return encodeVlaueToRawNoLock(field);
-}
 
-ByteArray SdEntryBase::encodeValueToRaw(const ElementValue &value)
-{
-    ByteArray ret;
-    DataStream stream(ret);
-    switch (value.elementType) {
-    case E_UNKOWN_TYPE:
-        return ret;
-    case E_BOOL:
-    case E_CHAR:
-    case E_UCHAR:
-        stream<<value.Data.uchData;
-        break;
-    case E_WORD:
-    case E_UWORD:
-        stream<<value.Data.ushData;
-        break;
-    case E_INT:
-    case E_UINT:
-        stream<<value.Data.inData;
-        break;
-    case E_FLOAT:
-        stream<<value.Data.flData;
-        break;
-    case E_LONGLONG:
-    case E_ULONGLONG:
-        stream<<value.Data.llData;
-        break;
-    case E_DOUBLE:
-        stream<<value.Data.dbData;
-        break;
-    case E_STRING:
-        stream<<value.Data.stringData;
-        break;
-    //在极氪看，light为结构体，数据为 长度（4字节）+结构体数据,不清楚是否为通用格式
-    case E_COMPLEX_TYPE:
-    case E_STRUCTURE:
-    case E_VECTOR:
-    case E_ARRAY:
-    {
-        stream<<value.complexDataLen;
-        ByteArray dt((char*)value.Data.complexData,(char*)value.Data.complexData+value.complexDataLen);
-        stream<<dt;
-    }
-    break;
-    default:
-        break;
-    }
-    return ret;
-}
 
-void SdEntryBase::notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char *name, const ElementValue& value)
+// ByteArray SdEntryBase::encodeValueToRaw(const ElementValue &value)
+// {
+//     ByteArray ret;
+//     DataStream stream(ret);
+//     switch (value.elementType) {
+//     case E_UNKOWN_TYPE:
+//         return ret;
+//     case E_BOOL:
+//     case E_CHAR:
+//     case E_UCHAR:
+//         stream<<value.Data.uchData;
+//         break;
+//     case E_WORD:
+//     case E_UWORD:
+//         stream<<value.Data.ushData;
+//         break;
+//     case E_INT:
+//     case E_UINT:
+//         stream<<value.Data.inData;
+//         break;
+//     case E_FLOAT:
+//         stream<<value.Data.flData;
+//         break;
+//     case E_LONGLONG:
+//     case E_ULONGLONG:
+//         stream<<value.Data.llData;
+//         break;
+//     case E_DOUBLE:
+//         stream<<value.Data.dbData;
+//         break;
+//     case E_STRING:
+//         stream<<value.Data.stringData;
+//         break;
+//     //在极氪看，light为结构体，数据为 长度（4字节）+结构体数据,不清楚是否为通用格式
+//     case E_COMPLEX_TYPE:
+//     case E_STRUCTURE:
+//     case E_VECTOR:
+//     case E_ARRAY:
+//     {
+//         stream<<value.complexDataLen;
+//         ByteArray dt((char*)value.Data.complexData,(char*)value.Data.complexData+value.complexDataLen);
+//         stream<<dt;
+//     }
+//     break;
+//     default:
+//         break;
+//     }
+//     return ret;
+// }
+
+void SdEntryBase::notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char *name, const FieldValue& value)
 {
     SomeIpMng->notifierEventValueToUser(serviceId,eventId,name,value);
 }
 
 
-int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const ElementValue &value)
+int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const FieldValue &value)
 {
     string nm(name);
     if(nm.empty())
@@ -1398,8 +1391,7 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
     {
         if(v.second->fieldName==nm)
         {
-            v.second->fieldValue.first=value;
-            encodeValueToRaw(v.second->fieldValue);
+            v.second->fieldValue=makeByteArrFromFieldValue(value);
             //通知其他订阅了该事件的客户端
             vector<int> groups;
             auto range=eventOfGroup.equal_range(v.second->notifierId);
@@ -1409,11 +1401,27 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
             }
             //通知订阅了该事件的客户端
             for(auto &g:groups)
-                SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v.second->notifierId,majorVersion,v.second->fieldValue.second);
+                SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v.second->notifierId,majorVersion,v.second->fieldValue);
             return SUCCESS;
         }
     }
     return METHOD_NOT_FOUND;
 
 }
+
+ByteArray makeByteArrFromFieldValue(const FieldValue &v)
+{
+    return ByteArray(v.value,v.value+v.len);
+}
+
+ByteArray makeByteArrFromFieldValue(const MethodFieldValueOut &v)
+{
+   return ByteArray(v.value,v.value+v.realValueLen);
+}
+
+FieldValue makeFieldValueFromByteArr(const ByteArray &v)
+{
+    return FieldValue{(char*)v.data(),(uint32_t)v.size()};
+}
+
 }//namespace

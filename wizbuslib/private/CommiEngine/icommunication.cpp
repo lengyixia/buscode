@@ -11,7 +11,7 @@
 #elif defined(__linux__)
 
 #endif
-
+#include "log.h"
 #define OneTimeSendCount 20
 PROTOCOL_T getLineNumFromProtocolType(WizbusProtocol pType)
 {
@@ -472,7 +472,13 @@ ICommunication::~ICommunication()
 void ICommunication::closeIengineComm()
 {
     std::unique_lock<std::mutex> lock(initMutex);
-    SendEnable=false;
+    /// @date: 2025.04.24 change by mahg
+    /// @brief:在此处加锁保护SendEnable，在send线程中不使用 waitfor，改为wait 提高效率
+    {
+        std::unique_lock<mutex> lock(writeMutex);
+        SendEnable=false;
+    }
+
     writeCv.notify_all();
     if(sendthread.joinable()) //停止发送线程
       sendthread.join();
@@ -496,16 +502,17 @@ void ICommunication::SendData()
     moodycamel::ConsumerToken ctok(dataToTxDev);
     while(true)
     {
-        if(!SendEnable)
-        {
-            break;
-        }
+
         if((dequeNum=dataToTxDev.try_dequeue_bulk(ctok,dataToTx.begin(),OneTimeSendCount))>0)
         {
             sendDataToIengine(dataToTx,dequeNum);
             continue;
         }
         std::unique_lock<std::mutex> lock(writeMutex);
+        if(!SendEnable)
+        {
+            break;
+        }
         writeCv.wait(lock);
     }
 }
