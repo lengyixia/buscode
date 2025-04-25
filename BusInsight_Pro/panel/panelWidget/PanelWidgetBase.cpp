@@ -655,16 +655,19 @@ void PanelWidgetBase::openPanelSiganelSelect()
     if(ItemType::TextEditor==m_ItemType)
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::String);
+//        selectSymbolDialog.setSomeIpShowType(SysVarType::String);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
     }
     else if(ItemType::DisplayValue==m_ItemType)
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::All);
+//        selectSymbolDialog.setSomeIpShowType(SysVarType::All);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
     }
     else
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::Number);
+//        selectSymbolDialog.setSomeIpShowType(SysVarType::Number);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
     }
 
@@ -682,6 +685,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
             if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
+            }
+            if(!m_sig.m_fieldName.isEmpty() && m_type == component::SendData)
+            {
+                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fileName + ":" + m_sig.m_fieldName);
             }
             if(m_sysVar!=nullptr)
             {
@@ -705,6 +712,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sig.m_sigName.clear();
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
+            if(!m_sig.m_fieldName.isEmpty() && m_type == component::SendData)
+            {
+                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fileName + ":" + m_sig.m_fieldName);
+                m_sig.m_fieldName.clear();
+            }
             if(!m_sig.m_sigName.isEmpty())
             {
                 m_sig.reset();
@@ -727,6 +739,31 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sysVar->m_displayComponentList.append(this);
             }
             updateAppearanceBySysVar();
+            addPropToEditor(m_editor);
+            resizeEditor(m_editor);
+            m_editor->activateWindow();
+        }
+        else if(!sig.m_fieldName.isEmpty()) //选择了someip
+        {
+            if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
+            {
+                emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
+            }
+            if(!m_sig.m_fieldName.isEmpty() && m_type == component::SendData)
+            {
+                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fileName + ":" + m_sig.m_fieldName);
+            }
+            if(m_sysVar!=nullptr)
+            {
+                if(component::Display==m_type)
+                {
+                    m_sysVar->m_displayComponentList.removeAll(this);
+                }
+                m_sysVar=nullptr;
+            }
+            m_sig=sig;
+            setText(m_sig.m_fieldName);
+            updateAppearanceBySignal(m_sig);
             addPropToEditor(m_editor);
             resizeEditor(m_editor);
             m_editor->activateWindow();
@@ -1507,6 +1544,10 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             else if(!m_sig.m_sigName.isEmpty())
             {
                 editor->editStrByChoose("Symbol",tr("Symbol"),m_sig.m_sigName,true,false);
+            }
+            else if(!m_sig.m_fieldName.isEmpty())
+            {
+                editor->editStrByChoose("Symbol",tr("Symbol"), m_sig.m_fieldName, true, false);
             }
             else
             {

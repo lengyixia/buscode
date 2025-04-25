@@ -8,6 +8,10 @@
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include <DBCHelper.h>
+#include <QVariant>
+
+Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
+
 
 PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
@@ -105,7 +109,35 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         sigInfo.decimalNumber = getDecimalPlaces(phy);
     }
 
-    return;
+                return;
+    }
+
+void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStandardItem *item)
+{
+    auto fieldItem = getFieldItem(item);
+    auto fileName = fieldItem->data(Qt::UserRole + 3).toString();
+    auto itemInfo = item->data(Qt::UserRole + 5).toString();
+    sigInfo.m_fieldName = itemInfo;
+    sigInfo.m_fileName = fileName;
+    auto cpp = item->data(Qt::UserRole + 22).value<std::shared_ptr<Cpp>>();
+    auto compumethod = cpp->computhed;
+    auto availValues = compumethod->table->compuScales;
+    sigInfo.m_cpp = cpp;
+    QStringList valueList;
+    for(auto &value : availValues)
+    {
+        QString valueStr = QString("[%1]%2").arg(value.LowerLimit.value).arg(value.text.data());
+        valueList.append(valueStr);
+    }
+    if(valueList.size() != 0)
+    {
+        sigInfo.m_valueList =valueList;
+    }
+    sigInfo.m_minPhyValue = cpp->dataConstrs->lowerLimit;
+    sigInfo.m_maxPhyValue = cpp->dataConstrs->upperLimit;
+    sigInfo.defaultValue = cpp->currntValue;
+    sigInfo.defaultText = cpp->string.data();
+    sigInfo.m_instanceName = itemInfo.split('.').at(0);
 }
 
 void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo> > &sigGroup,QString groupName ,QString vname, quint32 id)
@@ -214,6 +246,22 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
         //显示所有...
         break;
     }
+    if(nullptr == m_ethRootItem) return;
+    switch (m_fieldShowType)
+    {
+    case SysVarType::All:
+        setAllSomeipItemVisibility(m_ethRootItem);
+        break;
+    case SysVarType::Number:
+        setSomeipItemVisibility(m_ethRootItem, "Number");
+        break;
+    case SysVarType::String:
+        setSomeipItemVisibility(m_ethRootItem, "String");
+        break;
+    default:
+        //显示所有...
+        break;
+    }
 }
 
 void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signalType type)
@@ -285,9 +333,63 @@ void PanelSiganalDisplayDialog::setItemVisibilityFlags(QStandardItem *item, bool
     }
 }
 
+void PanelSiganalDisplayDialog::setSomeipItemVisibility(QStandardItem *item, const QString &target)
+{
+    if(nullptr == item) return;
+    if(item->rowCount() == 0)
+    {
+        QVariant value = item->data(Qt::UserRole + 21);
+        if(value.type() == QVariant::String && value.toString() == target)
+        {
+            setItemVisibilityFlags(item, true);
+        }
+        else
+        {
+            setItemVisibilityFlags(item, false);
+        }
+    }
+    else
+    {
+        for(int i = 0; i < item->rowCount(); ++i)
+        {
+            for(int j = 0; j < item->columnCount(); ++j)
+            {
+                QStandardItem *child = item->child(i, j);
+                if(child) setSomeipItemVisibility(child, target);
+            }
+        }
+    }
+}
+
+void PanelSiganalDisplayDialog::setAllSomeipItemVisibility(QStandardItem *item)
+{
+    if(nullptr == item) return;
+    if(item->rowCount() == 0)
+    {
+
+        setItemVisibilityFlags(item, true);
+    }
+    else
+    {
+        for(int i = 0; i < item->rowCount(); ++i)
+        {
+            for(int j = 0; j < item->columnCount(); ++j)
+            {
+                QStandardItem *child = item->child(i, j);
+                if(child) setAllSomeipItemVisibility(child);
+            }
+        }
+    }
+}
+
 void PanelSiganalDisplayDialog::setSysVarShowType(const SysVarType &showType)
 {
     m_sysVarShowType=showType;
+}
+
+void PanelSiganalDisplayDialog::setSomeIpShowType(const SysVarType &showType)
+{
+    m_fieldShowType = showType;
 }
 
 int PanelSiganalDisplayDialog::getDecimalPlaces(double factor) const
@@ -359,6 +461,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
     if(hasEth)
     {
         QStandardItem *chnNameItem = new QStandardItem("Eth");
+        m_ethRootItem = chnNameItem;
         m_model->appendRow(chnNameItem);
         createSomeIpMessageItem(chnNameItem);
     }
@@ -637,6 +740,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
                 QStandardItem *psvItem = new QStandardItem(psvInstanceNm);
                 psvItem->setData(fileNm, Qt::UserRole + 3);
                 psvItem->setData(interfaceNm, Qt::UserRole + 4);
+                psvItem->setData(psvInstanceNm, Qt::UserRole + 5);
                 fileNmItem->appendRow(psvItem);
                 expandSomeIpInstanceItem(psvItem);
             }
@@ -646,6 +750,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
                 QStandardItem *rsvItem = new QStandardItem(rsvInstanceNm);
                 rsvItem->setData(fileNm, Qt::UserRole + 3);
                 rsvItem->setData(interfaceNm, Qt::UserRole + 4);
+                rsvItem->setData(rsvInstanceNm, Qt::UserRole + 5);
                 fileNmItem->appendRow(rsvItem);
                 expandSomeIpInstanceItem(rsvItem);
             }
@@ -662,6 +767,7 @@ void PanelSiganalDisplayDialog::expandSomeIpInstanceItem(QStandardItem *instance
     {
         auto fieldItem = new QStandardItem(fieldNm);
         instanceItem->appendRow(fieldItem);
+        makeItemFieldInfo(fieldItem, instanceItem, fieldNm);
         fieldItem->setData(fileNm, Qt::UserRole + 3);
         expandSomeIpFieldItem(fieldItem);
     }
@@ -674,7 +780,6 @@ void PanelSiganalDisplayDialog::expandSomeIpFieldItem(QStandardItem *fieldItem)
     auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileNm, fieldNm);
     auto cpptype = fieldInfo->Cpp;
     if(cpptype == nullptr) return;
-    fieldItem->setData(fieldNm, Qt::UserRole + 5);
     makeItemByCategory(cpptype, fieldItem);
 }
 
@@ -719,7 +824,10 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         {
             auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
             auto typeItem_2 = new QStandardItem(eleCpp->shortName);
+            setTypeReferenceItemType(typeItem_1, eleCpp);
+            setTypeReferenceItemType(typeItem_2, eleCpp);
             makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName + QString("[%1]").arg(i));
+            typeItem_1->setData(24, Qt::UserRole + 20);
             vectorEle2_1->appendRow({typeItem_1, typeItem_2});
             break;
         }
@@ -793,7 +901,10 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         {
             auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
             auto typeItem_2 = new QStandardItem(eleCpp->shortName);
+            setTypeReferenceItemType(typeItem_1, eleCpp);
+            setTypeReferenceItemType(typeItem_2, eleCpp);
             makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName);
+            typeItem_1->setData(24, Qt::UserRole + 20);
             arrayEle2_1->appendRow({typeItem_1, typeItem_2});
             break;
         }
@@ -857,7 +968,9 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
         case TYPE_REFERENCE:
         {
             auto typeItem_1 = new QStandardItem(subEle->shortName.data());
+            setTypeReferenceItemType(typeItem_1, subEle->subCpp);
             makeItemFieldInfo(typeItem_1, parentItem, subEle->shortName.data());
+            typeItem_1->setData(24, Qt::UserRole + 20);
             structItem_1->appendRow(typeItem_1);
             break;
         }
@@ -900,6 +1013,8 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
     {
         auto typeItem = new QStandardItem(cpp->shortName);
         makeItemFieldInfo(typeItem, parentItem, cpp->shortName);
+        typeItem->setData(24, Qt::UserRole + 20);
+        setTypeReferenceItemType(typeItem, cpp);
         parentItem->appendRow(typeItem);
         break;
     }
@@ -1035,7 +1150,33 @@ void PanelSiganalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp, QStri
 void PanelSiganalDisplayDialog::makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info)
 {
     QString parentItemInfo = parentItem->data(Qt::UserRole + 5).toString();
-    item->setData(parentItemInfo + "." + info);
+    item->setData(parentItemInfo + "." + info, Qt::UserRole + 5);
+}
+
+void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp)
+{
+    auto method = cpp->computhed;
+    auto methodType = method->category;
+    switch (methodType)
+    {
+    case Identical_Type:
+    case Linear_Type:
+    {
+        item->setData(signalType::signalContinuous, Qt::UserRole + 2);
+        break;
+    }
+    case TextTable_Type:
+    {
+        item->setData(signalType::signalDiscrete, Qt::UserRole + 2);
+        break;
+    }
+    default:
+    {
+        item->setData(signalType::noSiganl, Qt::UserRole + 2);
+        break;
+    }
+    }
+    item->setData(QVariant::fromValue(cpp), Qt::UserRole + 22);
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllResult()
@@ -1068,6 +1209,11 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult()
         {
 
             sigInfo.m_sysVarName=item->text();
+            return std::make_pair(true,sigInfo);
+        }
+        else if(24 == item->data(Qt::UserRole + 20).toInt())
+        {
+            fillSomeIpFieldInfo(sigInfo, item);
             return std::make_pair(true,sigInfo);
         }
         else

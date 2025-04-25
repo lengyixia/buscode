@@ -57,6 +57,21 @@ RadioButton::RadioButton(QWidget *parent) :
 
             m_sysVar->setValue(m_value);
         }
+        if(!m_sig.m_fieldName.isEmpty())
+        {
+            auto cpp = m_sig.m_cpp;
+            auto compumethod = cpp->computhed;
+            auto compuCategory = compumethod->category;
+            switch(compuCategory)
+            {
+            case Linear_Type:
+            {
+                QString(compumethod->phyToRawString(QString(m_value).toUtf8().data()).data()).toLongLong();
+            }
+            TextTable_Type, //映射为文本
+            Identical_Type, //raw和物理值完全相同
+            }
+        }
     });
 }
 void RadioButton::setText(const QString &text)

@@ -43,6 +43,7 @@ protected:
     virtual StateMap buildModels() = 0;
     QList<Channel> getProtocolChannels(ChannelFlag flag);//获取一个protocol的所有接口
     void resetChnList(const QList<Channel> &chnList);
+    QStandardItem* getFieldItem(QStandardItem* item);
 
 protected:
     Ui::DbDisplayDialog *ui;
@@ -50,6 +51,10 @@ protected:
     QStandardItemModel *m_model;
     QSortFilterProxyModel *m_sortModel;
     QList<Channel> m_chnList;
+
+private:
+    void clearFieldItemChilds(QStandardItem* item);
+    virtual void expandSomeIpFieldItem(QStandardItem *fieldItem);
 };
 
 #endif // DBDISPLAYDIALOG_H

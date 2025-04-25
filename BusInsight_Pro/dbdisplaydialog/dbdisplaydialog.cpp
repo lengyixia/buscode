@@ -145,13 +145,20 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
         int vectorSize = dialog.getSpinBoxValue();
         if(vectorSize != -1)
         {
-            qDebug() << "dialog.getSpinBoxValue()";
+            auto fieldItem = getFieldItem(sourceItem);
+            clearFieldItemChilds(fieldItem);
+            expandSomeIpFieldItem(fieldItem);
+            return;
         }
     }
-    if(index.column()!=0) return;
-    if(!(index.flags()&Qt::ItemIsEnabled))
+    if(sourceIndex.column()!=0) return;
+    if(!(sourceIndex.flags()&Qt::ItemIsEnabled))
         return;
-    if(index.isValid() && !index.child(0, 0).isValid()) accept();
+    if(!sourceItem->hasChildren()) accept();
+//    if(index.column()!=0) return;
+//    if(!(index.flags()&Qt::ItemIsEnabled))
+//        return;
+//    if(index.isValid() && !index.child(0, 0).isValid()) accept();
 }
 
 QList<Channel> DbDisplayDialog::getProtocolChannels(ChannelFlag flag)
@@ -214,4 +221,28 @@ void DbDisplayDialog::resetChnList(const QList<Channel> &chnList)
 
     if(listUpdate) m_needUpdate = true;
     m_chnList = chnList;
+}
+
+QStandardItem *DbDisplayDialog::getFieldItem(QStandardItem *item)
+{
+    QStandardItem *parentItem = nullptr;
+    while(item->parent() != nullptr)
+    {
+        parentItem = item->parent();
+        auto fieldItemInfo = parentItem->data(Qt::UserRole + 5).toString();
+        if(!fieldItemInfo.isEmpty()) break;
+        item = item->parent();
+    }
+    return parentItem;
+}
+
+void DbDisplayDialog::clearFieldItemChilds(QStandardItem *item)
+{
+    if(item == nullptr) return;
+    item->removeRow(0);
+}
+
+void DbDisplayDialog::expandSomeIpFieldItem(QStandardItem *fieldItem)
+{
+    Q_UNUSED(fieldItem);
 }

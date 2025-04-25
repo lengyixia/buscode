@@ -37,6 +37,7 @@ public:
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据选择的信号进行数据库查询信息，返回相应结构体
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
+    void fillSomeIpFieldInfo(signalInfo &sigInfo, QStandardItem *item);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据选择的信号组进行数据库查询信息，返回相应信号组list
@@ -49,7 +50,10 @@ public:
     void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
     void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
+    void setSomeipItemVisibility(QStandardItem *item, const QString &target);
+    void setAllSomeipItemVisibility(QStandardItem *item);
     void setSysVarShowType(const SysVarType& showType);
+    void setSomeIpShowType(const SysVarType& showType);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:计算数据库默认值的小数点位数
@@ -90,6 +94,7 @@ private:
     void makeItemByCategory(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
     void getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName);
     void makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info);
+    void setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
@@ -98,7 +103,9 @@ private:
 
     signalType m_type;
     SysVarType m_sysVarShowType{SysVarType::All};
+    SysVarType m_fieldShowType{SysVarType::All};
     QStandardItem *m_sysVarRootItem{nullptr};
+    QStandardItem *m_ethRootItem{nullptr};
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H

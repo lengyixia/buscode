@@ -4,6 +4,8 @@
 #include"FibexKey.h"
 #define DYColor QColor(0,128,128)
 
+struct Cpp;
+
 /// @date: 2024.08.23 change by jyq
 /// @brief:组件类型
 enum class ItemType
@@ -100,6 +102,10 @@ struct signalInfo
     qint16 m_cycleRepetition;
     int decimalNumber;
     QString m_sysVarName;
+    QString m_fieldName;
+    QString m_fileName;
+    QString m_instanceName;
+    std::shared_ptr<Cpp> m_cpp;
 public:
     void reset();
     void printSignalInfo();

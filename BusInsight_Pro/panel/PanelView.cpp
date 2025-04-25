@@ -31,6 +31,7 @@
 #include"canconfigurationwidget.h"
 #include"canperiodicmessage.h"
 #include"VerticalTrackBar.h"
+#include"someipmanager.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -862,6 +863,21 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
 //每当panelWidgetBase中绑定新的信号时，会将原来绑定的信号删除
 void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString &signalName)
 {
+    if(chnName == "Eth")
+    {
+        auto fileName = signalName.split(":").at(0);
+        auto instanceName = signalName.split(":").at(1).split(".").at(0);
+        auto someIpManager = SomeIpManager::Instance();
+        auto instanceRole = someIpManager->getInstanceRole(winId(), fileName, instanceName);
+        if(instanceRole == Server)
+        {
+            someIpManager->rmOfferService(winId(), id);
+        }
+        else
+        {
+            someIpManager->rmRequiredService(winId(), id);
+        }
+    }
     if (m_signal.contains(chnName))
     {
         if (m_signal[chnName].contains(id))
