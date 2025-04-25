@@ -50,6 +50,11 @@ const QMap<int,QPair<QString,QString>> ResponseMappingModel::m_responseList
     {36,{"7f2822","conditionsNotCorrect"}},
     {37,{"7f2831","requestOutOfRange"}},
 
+    //3e
+    {38,{"7e00","TesterPresent positive response"}},
+    {39,{"7f3e12","sub-functionNotSupported"}},
+    {40,{"7f3e13","incorrectMessageLengthOrInvalidFormat"}},
+
 };
 
 const QMultiMap<QString,QPair<QString,QString>> ResponseMappingModel::m_mapping
@@ -177,7 +182,6 @@ const QMultiMap<QString,QPair<QString,QString>> ResponseMappingModel::m_mapping
     {"280501",m_responseList.value(36)},
     {"280501",m_responseList.value(37)},
 
-    //
     {"280002",m_responseList.value(28)},
     {"280002",m_responseList.value(34)},
     {"280002",m_responseList.value(35)},
@@ -250,6 +254,12 @@ const QMultiMap<QString,QPair<QString,QString>> ResponseMappingModel::m_mapping
     {"280503",m_responseList.value(36)},
     {"280503",m_responseList.value(37)},
 
+    //3e
+    {"3e00",m_responseList.value(38)},
+    {"3e00",m_responseList.value(39)},
+    {"3e00",m_responseList.value(40)},
+    {"3e80",m_responseList.value(39)},
+    {"3e80",m_responseList.value(40)},
 };
 
 ResponseMappingModel::ResponseMappingModel(QObject *parent):

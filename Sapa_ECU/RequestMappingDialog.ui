@@ -6,12 +6,12 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>496</width>
-    <height>610</height>
+    <width>850</width>
+    <height>1000</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string>Request Data</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">

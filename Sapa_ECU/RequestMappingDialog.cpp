@@ -7,7 +7,6 @@ RequestMappingDialog::RequestMappingDialog(QWidget *parent) :
     ui(new Ui::RequestMappingDialog)
 {
     ui->setupUi(this);
-    //setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlags(windowFlags()& ~Qt::WindowContextHelpButtonHint);
     initUi();
 }

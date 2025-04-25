@@ -129,25 +129,28 @@ void RequestMappingModel::initMapping()
     m_mapping.insert("2704","sendKey2");
     //28服务
     m_mapping.insert("280001","enableRxAndTx,normalCommunicationMessages");
-    m_mapping.insert("280101","enableRxAndDisableTx, normalCommunicationMessages");
-    m_mapping.insert("280201","disableRxAndEnableTx, normalCommunicationMessages");
-    m_mapping.insert("280301","disableRxAndTx, normalCommunicationMessages");
+    m_mapping.insert("280101","enableRxAndDisableTx,normalCommunicationMessages");
+    m_mapping.insert("280201","disableRxAndEnableTx,normalCommunicationMessages");
+    m_mapping.insert("280301","disableRxAndTx,normalCommunicationMessages");
     m_mapping.insert("280401","enableRxAndDisableTxWithEnhancedAddressInformation,normalCommunicationMessages");
-    m_mapping.insert("280501","enableRxAndTxWithEnhancedAddressInformation, normalCommunicationMessages");
+    m_mapping.insert("280501","enableRxAndTxWithEnhancedAddressInformation,normalCommunicationMessages");
 
     m_mapping.insert("280002","enableRxAndTx,networkManagementCommunicationMessages");
-    m_mapping.insert("280102","enableRxAndDisableTx, networkManagementCommunicationMessages");
-    m_mapping.insert("280202","disableRxAndEnableTx, networkManagementCommunicationMessages");
-    m_mapping.insert("280302","disableRxAndTx, networkManagementCommunicationMessages");
+    m_mapping.insert("280102","enableRxAndDisableTx,networkManagementCommunicationMessages");
+    m_mapping.insert("280202","disableRxAndEnableTx,networkManagementCommunicationMessages");
+    m_mapping.insert("280302","disableRxAndTx,networkManagementCommunicationMessages");
     m_mapping.insert("280402","enableRxAndDisableTxWithEnhancedAddressInformation,networkManagementCommunicationMessages");
-    m_mapping.insert("280502","enableRxAndTxWithEnhancedAddressInformation, networkManagementCommunicationMessages");
+    m_mapping.insert("280502","enableRxAndTxWithEnhancedAddressInformation,networkManagementCommunicationMessages");
 
     m_mapping.insert("280003","enableRxAndTx,networkManagementCommunicationMessages and normalCommunicationMessages");
-    m_mapping.insert("280103","enableRxAndDisableTx, networkManagementCommunicationMessages and normalCommunicationMessages");
-    m_mapping.insert("280203","disableRxAndEnableTx, networkManagementCommunicationMessages and normalCommunicationMessages");
-    m_mapping.insert("280303","disableRxAndTx, networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280103","enableRxAndDisableTx,networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280203","disableRxAndEnableTx,networkManagementCommunicationMessages and normalCommunicationMessages");
+    m_mapping.insert("280303","disableRxAndTx,networkManagementCommunicationMessages and normalCommunicationMessages");
     m_mapping.insert("280403","enableRxAndDisableTxWithEnhancedAddressInformation,networkManagementCommunicationMessages and normalCommunicationMessages");
     m_mapping.insert("280503","enableRxAndTxWithEnhancedAddressInformation, networkManagementCommunicationMessages and normalCommunicationMessages");
+    //3e
+    m_mapping.insert("3e00","TesterPresent,suppressPosRspMsgIndicationBit=false");
+    m_mapping.insert("3e80","TesterPresent,suppressPosRspMsgIndicationBit=true");
 }
 
 
