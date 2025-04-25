@@ -5,6 +5,7 @@
 #include "krecursivefilterproxymodel.h"
 #include "databasemanager.h"
 #include "projectobject.h"
+#include "configvectorsizedialog.h"
 #include "utils.h"
 #include <QStandardItemModel>
 
@@ -134,7 +135,19 @@ void DbDisplayDialog::on_lineEdit_textChanged(const QString &text)
 
 void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
 {
-
+    QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+    if (!sourceIndex.isValid()) return;
+    QStandardItem *sourceItem = static_cast<QStandardItem*>(m_model->itemFromIndex(sourceIndex));
+    QString itemInfo = sourceItem->data(Qt::UserRole + 10).toString();
+    if(itemInfo == "VECTOR_SIZE")
+    {
+        ConfigVectorSizeDialog dialog;
+        int vectorSize = dialog.getSpinBoxValue();
+        if(vectorSize != -1)
+        {
+            qDebug() << "dialog.getSpinBoxValue()";
+        }
+    }
     if(index.column()!=0) return;
     if(!(index.flags()&Qt::ItemIsEnabled))
         return;

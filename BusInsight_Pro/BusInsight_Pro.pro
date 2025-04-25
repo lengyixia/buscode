@@ -25,6 +25,7 @@ FORMS += \
     configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
     dbdisplaydialog/arxmlfiledialog.ui \
+    dbdisplaydialog/configvectorsizedialog.ui \
     dbdisplaydialog/dbdisplaydialog.ui \
     dbdisplaydialog/servicepropertiesdialog.ui \
     devicesetting/deviceconfig.ui \
@@ -146,6 +147,7 @@ HEADERS += \
     customaction.h \
     dbdisplaydialog/arxmlfiledialog.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
+    dbdisplaydialog/configvectorsizedialog.h \
     dbdisplaydialog/dbdisplaydialog.h \
     dbdisplaydialog/ethernetmsgdisplaydialog.h \
     dbdisplaydialog/fxrmsgdisplaydialog.h \
@@ -403,6 +405,7 @@ SOURCES += \
     customaction.cpp \
     dbdisplaydialog/arxmlfiledialog.cpp \
     dbdisplaydialog/canmsgdisplaydialog.cpp \
+    dbdisplaydialog/configvectorsizedialog.cpp \
     dbdisplaydialog/dbdisplaydialog.cpp \
     dbdisplaydialog/ethernetmsgdisplaydialog.cpp \
     dbdisplaydialog/fxrmsgdisplaydialog.cpp \
