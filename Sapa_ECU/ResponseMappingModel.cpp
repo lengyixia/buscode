@@ -55,6 +55,16 @@ const QMap<int,QPair<QString,QString>> ResponseMappingModel::m_responseList
     {39,{"7f3e12","sub-functionNotSupported"}},
     {40,{"7f3e13","incorrectMessageLengthOrInvalidFormat"}},
 
+    //83
+    {41,{"c3010a","readExtendedTimingParameterSet positive response,time=10"}},
+    {42,{"c302","setTimingParametersToDefaultValues positive response"}},
+    {43,{"c3030a","readCurrentlyActiveTimingParameters positive response,time=10"}},
+    {44,{"c304","setTimingParametersToGivenValues positive response"}},
+    {45,{"7f8312","sub-functionNotSupported"}},
+    {46,{"7f8313","incorrectMessageLengthOrInvalidFormat"}},
+    {47,{"7f8322","conditionsNotCorrect"}},
+    {48,{"7f8331","requestOutOfRange"}},
+
 };
 
 const QMultiMap<QString,QPair<QString,QString>> ResponseMappingModel::m_mapping
@@ -260,6 +270,31 @@ const QMultiMap<QString,QPair<QString,QString>> ResponseMappingModel::m_mapping
     {"3e00",m_responseList.value(40)},
     {"3e80",m_responseList.value(39)},
     {"3e80",m_responseList.value(40)},
+
+    //83
+    {"8301",m_responseList.value(41)},
+    {"8301",m_responseList.value(45)},
+    {"8301",m_responseList.value(46)},
+    {"8301",m_responseList.value(47)},
+    {"8301",m_responseList.value(48)},
+
+    {"8302",m_responseList.value(42)},
+    {"8302",m_responseList.value(45)},
+    {"8302",m_responseList.value(46)},
+    {"8302",m_responseList.value(47)},
+    {"8302",m_responseList.value(48)},
+
+    {"8303",m_responseList.value(43)},
+    {"8303",m_responseList.value(45)},
+    {"8303",m_responseList.value(46)},
+    {"8303",m_responseList.value(47)},
+    {"8303",m_responseList.value(48)},
+
+    {"8304",m_responseList.value(44)},
+    {"8304",m_responseList.value(45)},
+    {"8304",m_responseList.value(46)},
+    {"8304",m_responseList.value(47)},
+    {"8304",m_responseList.value(48)},
 };
 
 ResponseMappingModel::ResponseMappingModel(QObject *parent):

@@ -151,6 +151,11 @@ void RequestMappingModel::initMapping()
     //3e
     m_mapping.insert("3e00","TesterPresent,suppressPosRspMsgIndicationBit=false");
     m_mapping.insert("3e80","TesterPresent,suppressPosRspMsgIndicationBit=true");
+    //3e
+    m_mapping.insert("8301","readExtendedTimingParameterSet");
+    m_mapping.insert("8302","setTimingParametersToDefaultValues");
+    m_mapping.insert("8303","readCurrentlyActiveTimingParameters");
+    m_mapping.insert("83040a","setTimingParametersToGivenValues,given time=10");
 }
 
 
