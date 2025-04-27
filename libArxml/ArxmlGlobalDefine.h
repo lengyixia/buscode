@@ -347,8 +347,8 @@ struct TransformationPropSet
 class Cpp;
 struct FieldInfo
 {
-    wbByteArray makeFieldData()const{
-        return  wbByteArray();
+    ByteArray makeFieldData()const{
+        return  ByteArray();
     }
     std::string shortName;
     std::shared_ptr<Cpp> Cpp;

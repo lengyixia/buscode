@@ -410,8 +410,3 @@ std::shared_ptr<ProvidedServiceInstaceInfo> ArxmlServiceInfo::getProvidedInstanc
     return std::shared_ptr<ProvidedServiceInstaceInfo>(nullptr);
 }
 
-bool ArxmlServiceInfo::dySomeIpInit(ArxmlFile *arxml)
-{
-    return true;
-}
-

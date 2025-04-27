@@ -117,7 +117,7 @@ ByteArray ConfigrationOption::makeOptionData() const{
     ByteArray ret;
     DataStream stream(ret);
     stream.reserve(1024);
-    stream<<type<<reserved;
+    stream<<(char)type<<reserved;
     for(auto& str:configData)
         stream<<str;
     stream<<char('\0');

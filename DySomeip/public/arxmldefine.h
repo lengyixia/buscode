@@ -20,8 +20,6 @@ typedef unsigned long long wb_uint64_t;
 typedef float wb_float32_t;
 typedef void* WB_HANDLE;
 
-typedef ByteArray wbByteArray;
-
 struct Linear {
     double slope; //斜率
     double intercept;

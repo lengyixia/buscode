@@ -56,9 +56,6 @@ public:
     std::shared_ptr<RequiredServiceInstaceInfo> getRequiredInstanceByRIName(const QString &fileNm, const QString &name);
     std::shared_ptr<ProvidedServiceInstaceInfo> getProvidedInstanceByPIName(const QString &fileNm, const QString &name);
 
-public:
-    bool dySomeIpInit(ArxmlFile *arxml);
-
 signals:
     void arxmlFileUpdate();
 
@@ -67,7 +64,7 @@ private:
     QMap<QString, ServiceInterface> m_SerivceInterfaceMp;
     QMap<QString, ArxmlFile*> m_ArxmlMp;
     QList<QString> m_FileList;
-    QMap<QString, QPair<DataBaseLoadState, PArxmlFile>> m_FileLdSt;
+    QMap<QString, QPair<DataBaseLoadState, ArxmlFile*>> m_FileLdSt;
 
 };
 

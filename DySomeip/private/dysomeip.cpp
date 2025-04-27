@@ -1274,7 +1274,7 @@ int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const
     ret=us->getFieldInfoByName(fieldName,fieldInfo);
     if(ret)
         return ret;
-    wbByteArray data=fieldInfo->makeFieldData();
+    ByteArray data=fieldInfo->makeFieldData();
     FieldValue value=makeFieldValueFromByteArr(data);
     return setServiceFieldValue(info->serviceInterfaceId,fieldName,&value);
 }
