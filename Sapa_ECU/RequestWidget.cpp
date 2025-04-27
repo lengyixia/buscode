@@ -24,7 +24,7 @@ void RequestWidget::on_toolButton_clicked()
 {
     if(nullptr==m_mappingDialog)
     {
-        m_mappingDialog=new RequestMappingDialog;
+        m_mappingDialog=new RequestMappingDialog{this};
     }
     if(QDialog::Accepted==m_mappingDialog->exec())
     {

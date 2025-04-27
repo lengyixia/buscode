@@ -254,6 +254,7 @@ private:
     void recvDaqCanDataCallBack(PRxMsg msg);
     void adjusttableWidget_canDataColumnWidth();
     void addNewDoipLine(ResponseTableData *data);
+    QString findSecondFromPairList(const QString &key,const QList<QPair<QString,QString>> &pairList);
     int m_daqNumber;
     int m_odtNumber;
     int m_entryNumber;

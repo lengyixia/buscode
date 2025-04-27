@@ -37,7 +37,6 @@ const QMap<int,QPair<QString,QString>> ResponseMappingModel::m_responseList
     {25,{"7f2735","invalidKey"}},
     {26,{"7f2736","exceededNumberOfAttempts"}},
     {27,{"7f2737","requiredTimeDelayNotExpired"}},
-
     //28
     {28,{"6800","enableRxAndTx positive response"}},
     {29,{"6801","enableRxAndDisableTx positive response"}},
@@ -49,12 +48,10 @@ const QMap<int,QPair<QString,QString>> ResponseMappingModel::m_responseList
     {35,{"7f2813","incorrectMessageLengthOrInvalidFormat"}},
     {36,{"7f2822","conditionsNotCorrect"}},
     {37,{"7f2831","requestOutOfRange"}},
-
     //3e
     {38,{"7e00","TesterPresent positive response"}},
     {39,{"7f3e12","sub-functionNotSupported"}},
     {40,{"7f3e13","incorrectMessageLengthOrInvalidFormat"}},
-
     //83
     {41,{"c3010a","readExtendedTimingParameterSet positive response,time=10"}},
     {42,{"c302","setTimingParametersToDefaultValues positive response"}},
@@ -64,7 +61,50 @@ const QMap<int,QPair<QString,QString>> ResponseMappingModel::m_responseList
     {46,{"7f8313","incorrectMessageLengthOrInvalidFormat"}},
     {47,{"7f8322","conditionsNotCorrect"}},
     {48,{"7f8331","requestOutOfRange"}},
-
+    //84
+    {49,{"c4ffff","SecuredDataTransmission positive response,data=ffff"}},
+    {50,{"7f8413","incorrectMessageLengthOrInvalidFormat"}},
+    //85
+    {51,{"c501","ControlDTCSetting on  positive response"}},
+    {52,{"c502","ControlDTCSetting off positive response"}},
+    {53,{"7f8512","sub-functionNotSupported"}},
+    {54,{"7f8513","incorrectMessageLengthOrInvalidFormat"}},
+    {55,{"7f8522","conditionsNotCorrect"}},
+    {56,{"7f8531","requestOutOfRange"}},
+    //86
+    {57,{"C601000801190101","ResponseOnEvent positive response,numberOfIdentifiedEvents=0,eventWindowTime=80s,eventTypeRecord=testFailed,[ReadDTCInformation,reportNumberOfDTCByStatusMask,testFailed]"}},
+    {58,{"C6010008","startResponseOnEvent positive response,numberOfIdentifiedEvents=0,eventWindowTime=80s"}},
+    {59,{"C60401010801190101","reportActivatedEvents positive response,numberOfIdentifiedEvents=1"}},
+    {60,{"C601000201190101","ResponseOnEvent positive response,numberOfIdentifiedEvents=0,eventWindowTime=infinite,eventTypeRecord=testFailed,[ReadDTCInformation,reportNumberOfDTCByStatusMask,testFailed]"}},
+    {61,{"C6010002","startResponseOnEvent positive response,numberOfIdentifiedEvents=0,eventWindowTime=infinite"}},
+    {62,{"7f8612","sub-functionNotSupported"}},
+    {63,{"7f8613","incorrectMessageLengthOrInvalidFormat"}},
+    {64,{"7f8622","conditionsNotCorrect"}},
+    {65,{"7f8631","requestOutOfRange"}},
+    //87
+    {66,{"C701","verifyModeTransitionWithFixedParameter  positive response"}},
+    {67,{"C702","verifyModeTransitionWithSpecificParameter positive response"}},
+    {68,{"7f8712","sub-functionNotSupported"}},
+    {69,{"7f8713","incorrectMessageLengthOrInvalidFormat"}},
+    {70,{"7f8722","conditionsNotCorrect"}},
+    {71,{"7f8724","requestSequenceError"}},
+    {72,{"7f8731","requestOutOfRange"}},
+    {73,{"C703","transitionMode  positive response"}},
+    //22
+    {74,{"62f19057304c3030303034334d42353431333236","ReadDataByIdentifier  positive response,VIN=W0L000043MB541326"}},
+    {75,{"7f2213","incorrectMessageLengthOrInvalidFormat"}},
+    {76,{"7f2214","responseTooLong"}},
+    {77,{"7f2222","conditionsNotCorrect"}},
+    {78,{"7f2231","requestOutOfRange"}},
+    {79,{"7f2233","securityAccessDenied"}},
+    //23
+    {80,{"63eedd","ReadMemoryByAddress(32bit)  positive response,data=eedd"}},
+    {81,{"6300018c","ReadMemoryByAddress(24bit)  positive response,data=00018c"}},
+    {82,{"63432a072a55","ReadMemoryByAddress(16bit)  positive response,data=432a072a55"}},
+    {83,{"7f2313","incorrectMessageLengthOrInvalidFormat"}},
+    {84,{"7f2322","conditionsNotCorrect"}},
+    {85,{"7f2331","requestOutOfRange"}},
+    {86,{"7f2333","securityAccessDenied"}},
 };
 
 const QMultiMap<QString,QPair<QString,QString>> ResponseMappingModel::m_mapping
@@ -295,6 +335,98 @@ const QMultiMap<QString,QPair<QString,QString>> ResponseMappingModel::m_mapping
     {"8304",m_responseList.value(46)},
     {"8304",m_responseList.value(47)},
     {"8304",m_responseList.value(48)},
+    //84
+    {"840000",m_responseList.value(49)},
+    {"840000",m_responseList.value(50)},
+    //85
+    {"8501",m_responseList.value(51)},
+    {"8501",m_responseList.value(53)},
+    {"8501",m_responseList.value(54)},
+    {"8501",m_responseList.value(55)},
+    {"8501",m_responseList.value(56)},
+
+    {"8502",m_responseList.value(52)},
+    {"8502",m_responseList.value(53)},
+    {"8502",m_responseList.value(54)},
+    {"8502",m_responseList.value(55)},
+    {"8502",m_responseList.value(56)},
+    //86
+    {"86010801190101",m_responseList.value(57)},
+    {"86010801190101",m_responseList.value(62)},
+    {"86010801190101",m_responseList.value(63)},
+    {"86010801190101",m_responseList.value(64)},
+    {"86010801190101",m_responseList.value(65)},
+
+    {"860508",m_responseList.value(58)},
+    {"860508",m_responseList.value(62)},
+    {"860508",m_responseList.value(63)},
+    {"860508",m_responseList.value(64)},
+    {"860508",m_responseList.value(65)},
+
+    {"860408",m_responseList.value(59)},
+    {"860408",m_responseList.value(62)},
+    {"860408",m_responseList.value(63)},
+    {"860408",m_responseList.value(64)},
+    {"860408",m_responseList.value(65)},
+
+    {"86010201190101",m_responseList.value(60)},
+    {"86010201190101",m_responseList.value(62)},
+    {"86010201190101",m_responseList.value(63)},
+    {"86010201190101",m_responseList.value(64)},
+    {"86010201190101",m_responseList.value(65)},
+
+    {"860502",m_responseList.value(61)},
+    {"860502",m_responseList.value(62)},
+    {"860502",m_responseList.value(63)},
+    {"860502",m_responseList.value(64)},
+    {"860502",m_responseList.value(65)},
+    //86
+    {"870105",m_responseList.value(66)},
+    {"870105",m_responseList.value(68)},
+    {"870105",m_responseList.value(69)},
+    {"870105",m_responseList.value(70)},
+    {"870105",m_responseList.value(71)},
+    {"870105",m_responseList.value(72)},
+
+    {"87020249F0",m_responseList.value(67)},
+    {"87020249F0",m_responseList.value(68)},
+    {"87020249F0",m_responseList.value(69)},
+    {"87020249F0",m_responseList.value(70)},
+    {"87020249F0",m_responseList.value(71)},
+    {"87020249F0",m_responseList.value(72)},
+
+    {"8703",m_responseList.value(73)},
+    {"8703",m_responseList.value(68)},
+    {"8703",m_responseList.value(69)},
+    {"8703",m_responseList.value(70)},
+    {"8703",m_responseList.value(71)},
+    {"8703",m_responseList.value(72)},
+    //22
+    {"22f190",m_responseList.value(74)},
+    {"22f190",m_responseList.value(75)},
+    {"22f190",m_responseList.value(76)},
+    {"22f190",m_responseList.value(77)},
+    {"22f190",m_responseList.value(78)},
+    {"22f190",m_responseList.value(79)},
+    //23
+    {"2324204813920002",m_responseList.value(80)},
+    {"2324204813920002",m_responseList.value(83)},
+    {"2324204813920002",m_responseList.value(84)},
+    {"2324204813920002",m_responseList.value(85)},
+    {"2324204813920002",m_responseList.value(86)},
+
+    {"23232048130003",m_responseList.value(81)},
+    {"23232048130003",m_responseList.value(83)},
+    {"23232048130003",m_responseList.value(84)},
+    {"23232048130003",m_responseList.value(85)},
+    {"23232048130003",m_responseList.value(86)},
+
+    {"2312481305",m_responseList.value(82)},
+    {"2312481305",m_responseList.value(83)},
+    {"2312481305",m_responseList.value(84)},
+    {"2312481305",m_responseList.value(85)},
+    {"2312481305",m_responseList.value(86)},
+
 };
 
 ResponseMappingModel::ResponseMappingModel(QObject *parent):

@@ -580,7 +580,7 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
     ui->tableWidget_canData->blockSignals(true);
     ui->tableWidget_canData->insertRow(ui->tableWidget_canData->rowCount());
     auto column0item=new QTableWidgetItem{data->request};
-    column0item->setToolTip("switch to safety System diagnostic session");
+    column0item->setToolTip(RequestMappingModel::m_mapping.value(data->request));
     ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,0,column0item);
     auto column1Widget{new RequestWidget};
     column1Widget->setRequestData(data->request);
@@ -591,7 +591,8 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
         column0item->setToolTip(data.second);
     });
     auto column2item=new QTableWidgetItem{data->Resonse};
-    column2item->setToolTip("switch to safety System diagnostic session");
+
+    column2item->setToolTip(findSecondFromPairList(data->Resonse,ResponseMappingModel::m_mapping.values(data->request)));
     ui->tableWidget_canData->setItem(ui->tableWidget_canData->rowCount()-1,2,column2item);
     auto column3Wdiget{new ResponseWidget};
     column3Wdiget->setResponseData(data->Resonse);
@@ -633,6 +634,18 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
         //column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
     });
     ui->tableWidget_canData->blockSignals(false);
+}
+
+QString EcuWidget::findSecondFromPairList(const QString &key, const QList<QPair<QString, QString> > &pairList)
+{
+    for(auto const &pair:pairList)
+    {
+        if(key==pair.first)
+        {
+            return pair.second;
+        }
+    }
+    return "";
 }
 
 void EcuWidget::resizeEvent(QResizeEvent *event)

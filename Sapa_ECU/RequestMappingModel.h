@@ -12,6 +12,7 @@ public:
         Value,
         Description
     };
+    static QMap<QString,QString> m_mapping;
     explicit RequestMappingModel(QObject *parent=nullptr);
     int rowCount(const QModelIndex &parent=QModelIndex{}) const override;
     int columnCount(const QModelIndex &parent=QModelIndex{}) const override;
@@ -25,6 +26,6 @@ public:
 private:
     void initMapping();
     const int m_columnCount{2};
-    QMap<QString,QString> m_mapping;
+
 
 };
