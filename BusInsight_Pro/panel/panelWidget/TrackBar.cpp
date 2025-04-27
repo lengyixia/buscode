@@ -5,6 +5,8 @@
 #include"lasaLog.h"
 #include"globalconstants.h"
 #include<QSizePolicy>
+#include<QDir>
+#include<QSettings>
 
 int TrackBar::sm_widgetCount=-1;
 TrackBar::TrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::TrackBar)

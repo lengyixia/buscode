@@ -137,7 +137,7 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     ui->propertiesView->expandAll();
 }
 
-void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const ElementValue *value)
+void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const FieldValue *value)
 {
     if(p_CurrentClickItem == nullptr) return;
     auto currentFieldName = p_CurrentClickItem->text();
@@ -147,33 +147,18 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
     auto fileName = fileNameItem->text();
     auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
     p_FieldModel->removeAllData();
-    if(value->elementType == E_UNKOWN_TYPE)
+    RawDataType rawData;
+    QString showInfo;
+    getTraceData(rawData, showInfo);
+    rawData.resize(value->len);
+    memcpy(rawData.data(), value->value, value->len);
+    if(buildItemsByRawData(rawData, filedInfo))
     {
-        p_FieldModel->appendData(filedInfo);
-        p_FieldModel->expandAllItems();
-        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Offer Not Exist", "");
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
     }
     else
     {
-        auto cpp = filedInfo->Cpp;
-        FieldRawDataType rawData;
-        QString showInfo;
-        getTraceData(rawData, showInfo);
-        bool errorFlag = false;
-        makeRawDataByElementValue(rawData, cpp, *value);
-        p_FieldModel->appendData(filedInfo, rawData, errorFlag);
-        p_FieldModel->expandAllItemsExt(rawData, errorFlag);
-        if(errorFlag)
-        {
-            p_FieldModel->removeAllData();
-            p_FieldModel->appendData(filedInfo);
-            p_FieldModel->expandAllItems();
-            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
-        }
-        else
-        {
-            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
-        }
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
     }
     ui->propertiesView->expandAll();
 }
@@ -270,12 +255,11 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     }
     else
     {
-        FieldRawDataType rawdata;
         QString showInfo;
         rawData.resize(fieldValue.len);
-        memcpy(rawdata.data(), fieldValue.value, fieldValue.len);
+        memcpy(rawData.data(), fieldValue.value, fieldValue.len);
         getTraceData(rawData, showInfo);
-        if(buildItemsByRawData(rawdata, filedInfo))
+        if(buildItemsByRawData(rawData, filedInfo))
         {
             addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
         }
@@ -378,7 +362,9 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
     auto fldx = interfaceInfomation->field;
     int fdSz = fldx->size();
     vector<ServiceField> fields;
+    vector<RawDataType> rawDatas;
     fields.resize(fdSz);
+    rawDatas.resize(fdSz);
     int index = 0;
     for(auto& fd : *fldx)
     {
@@ -396,8 +382,7 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
             fields[index].fieldFunction.notify=fd->notifier->eventId;
         }
         fields[index].fieldName=fd->shortName.c_str();
-        RawDataType rawData;
-        setFileInfoValue(fields[index], fd->Cpp, rawData);
+        setFileInfoValue(fields[index], fd->Cpp, rawDatas[index]);
         index++;
     }
     if(type == REQUIRED_INSTANCE)

@@ -7,6 +7,7 @@
 #include "projectobject.h"
 #include "configvectorsizedialog.h"
 #include "utils.h"
+#include"bscore.h"
 #include <QStandardItemModel>
 
 DbDisplayDialog::DbDisplayDialog(QWidget *parent)

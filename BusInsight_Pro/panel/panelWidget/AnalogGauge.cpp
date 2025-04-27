@@ -2,6 +2,8 @@
 #include "ui_AnalogGauge.h"
 #include"lasaLog.h"
 #include"globalconstants.h"
+#include<QDir>
+#include<QSettings>
 
 int AnalogGauge::sm_widgetCount=-1;
 AnalogGauge::AnalogGauge(QWidget *parent) :

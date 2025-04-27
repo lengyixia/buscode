@@ -3,6 +3,7 @@
 #include "arxmldefine.h"
 #include "libArxml_global.h"
 #include "ArxmlGlobalDefine.h"
+#include "libarxml.h"
 
 //函数返回码
 // 0:正常
@@ -13,8 +14,9 @@
 class LIBARXML_EXPORT Cpp
 {
 public:
-    Cpp()=default;
+    Cpp();
     Cpp(const Cpp& other);
+    int makeRawData(vector<char> &rawData);
 
     std::string shortName;
     FieldCategory categry;
@@ -33,9 +35,17 @@ public:
     wb_int32_t vectorSize=0; //无用
     //string类型
     std::string string;
+    std::string structEleName;
     // uint32_t stringSize;
     double currntValue;//dataConstrs下限
-
+private:
+    int makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInArray(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInStructure(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataInString(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    int makeRawDataByCategory(vector<char> &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category);
+    void insertLengthData(vector<char> &rawData, int len);
 };
 
 class  LibArxml;

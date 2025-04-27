@@ -7,6 +7,9 @@
 #include"globalconstants.h"
 #include<QToolBar>
 #include<QTreeWidgetItem>
+#include<QMessageBox>
+#include<QToolButton>
+#include<QDir>
 
 QStringList PanelWindow::sm_componentNameList;
 

@@ -137,6 +137,42 @@ void FieldModel::resetItemChilds(const QModelIndex &index, int count)
         if(count > vectorSize)
         {
             auto newVectorEle = std::shared_ptr<Cpp>(templateVectorEle);
+//            auto ctg = newVectorEle->categry;
+//            switch (ctg)
+//            {
+//            case TYPE_REFERENCE:
+//            {
+//               FieldItem *newItem = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, newVectorEle->type, item);
+//               item->appendChild(newItem);
+//               break;
+//            }
+//            case VECTOR:
+//            {
+//                FieldItem *newItem = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, childCppType, item);
+//                item->appendChild(newItem);
+//                expandVector(newItem);
+//                break;
+//            }
+//            case STRUCTURE:
+//            {
+//                FieldItem *newItem = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, childCppType, item);
+//                item->appendChild(newItem);
+//                expandStructure(newItem);
+//                break;
+//            }
+//            case ARRAY:
+//            {
+//                FieldItem *newItem = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, childCppType, item);
+//                item->appendChild(newItem);
+//                expandArray(newItem);
+//                break;
+//            }
+//            default:
+//            {
+//                break;
+//            }
+//            }
+
             vectorEleCpp->subElements->push_back(newVectorEle);
         }
         else if(count > vectorSize)

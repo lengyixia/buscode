@@ -1147,19 +1147,8 @@ int FieldItem::getRawDataInString(FieldItem *item, FieldRawDataType &rawData)
 
 QVariant FieldItem::valueConvert()
 {
-    std::shared_ptr<Cpp> cpp;
-    if(m_ItemType == TYPEREFERENCE_IN_STRUCTURE)
-    {
-        if(m_SubElePtr == nullptr) return QVariant();
-        cpp = m_SubElePtr->subCpp;
-    }
-    else
-    {
-        if(m_CppPtr == nullptr) return QVariant();
-        cpp = m_CppPtr;
-    }
-    auto tmpVal = getDataExt(cpp);
-    auto compuMethod = cpp->computhed;
+    auto tmpVal = getDataExt(m_CppPtr);
+    auto compuMethod = m_CppPtr->computhed;
     auto compuMethodType = compuMethod->category;
     if(compuMethodType == Identical_Type)
     {

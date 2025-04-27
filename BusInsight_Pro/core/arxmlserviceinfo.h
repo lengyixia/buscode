@@ -65,6 +65,7 @@ private:
     QMap<QString, ArxmlFile*> m_ArxmlMp;
     QList<QString> m_FileList;
     QMap<QString, QPair<DataBaseLoadState, ArxmlFile*>> m_FileLdSt;
+    ArxmlFile* arxml=nullptr;
 
 };
 

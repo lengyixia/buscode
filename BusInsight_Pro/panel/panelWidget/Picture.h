@@ -1,6 +1,7 @@
 #pragma once
 #include"PanelWidgetBase.h"
 #include <QWidget>
+#include <QFileInfo>
 
 namespace Ui {
 class Picture;

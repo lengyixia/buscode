@@ -2,6 +2,8 @@
 #include "ui_DisplayValue.h"
 #include "lasaLog.h"
 #include"globalconstants.h"
+#include<QDir>
+#include<QSettings>
 
 int DisplayValue::sm_widgetCount=-1;
 

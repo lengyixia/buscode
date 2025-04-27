@@ -5,6 +5,8 @@
 #include"lasaLog.h"
 #include"globalconstants.h"
 #include<QSizePolicy>
+#include<QDir>
+#include<QSettings>
 
 int VerticalTrackBar::sm_widgetCount=-1;
 VerticalTrackBar::VerticalTrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::VerticalTrackBar)

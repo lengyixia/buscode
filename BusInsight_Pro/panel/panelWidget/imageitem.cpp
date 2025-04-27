@@ -1,6 +1,12 @@
 #include "imageitem.h"
 #include "ui_imageitem.h"
+#include "projectmanager.h"
+#include "projectobject.h"
+#include "projectsavehelper.h"
+#include <QFileInfo>
+#include<QDir>
 #include<QPixmap>
+
 int ImageItem::sm_widgetCount=-1;
 ImageItem::ImageItem(QWidget *parent) :
     PanelWidgetBase(parent),

@@ -1,6 +1,11 @@
 #include "arxmlfile.h"
 #include "libarxml.h"
 
+void swapEndian(std::vector<char>& data)
+{
+    std::reverse(data.begin(), data.end());
+}
+
 ArxmlFile::ArxmlFile(const char * filePath)
 {
     libArxml.reset(new LibArxml(filePath));
@@ -363,9 +368,21 @@ int ArxmlFile:: getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceI
 
 }
 
+Cpp::Cpp()
+{
+    if(subElements == nullptr)
+    {
+        subElements = make_shared<std::vector<std::shared_ptr<Cpp>>>();
+    }
+}
+
 Cpp::Cpp(const Cpp &other){
     shortName=other.shortName;
     categry=other.categry;
+    if(subElements == nullptr)
+    {
+        subElements = make_shared<std::vector<std::shared_ptr<Cpp>>>();
+    }
     for(auto& sub:*other.subElements)
     {
         std::shared_ptr<Cpp> ncpp(new Cpp(*sub));
@@ -380,3 +397,321 @@ Cpp::Cpp(const Cpp &other){
     string=other.string;
     currntValue=other.currntValue;
 }
+
+int Cpp::makeRawData(vector<char> &rawData)
+{
+    auto category = this->categry;
+    int ret = -1;
+    switch (category)
+    {
+    case VECTOR:
+    {
+        ret = makeRawDataInVector(rawData, std::shared_ptr<Cpp>(this));
+        break;
+    }
+    case STRUCTURE:
+    {
+        ret = makeRawDataInStructure(rawData, std::shared_ptr<Cpp>(this));
+        break;
+    }
+    case ARRAY:
+    {
+        ret = makeRawDataInArray(rawData, std::shared_ptr<Cpp>(this));
+        break;
+    }
+    case TYPE_REFERENCE:
+    {
+        auto type = this->type;
+        switch (type)
+        {
+        case bool_type:
+        {
+            bool tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = this->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+    }
+    default:
+        ret = -1;
+        break;
+    }
+    return ret == -1 ? -1 : 0;
+}
+
+int Cpp::makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
+{
+    auto vectorEles = cpp->subElements;
+    int ret = 0;
+    for(auto &vectorEle : *vectorEles)
+    {
+        auto vectorEleCategory = vectorEle->categry;
+        int len = makeRawDataByCategory(rawData, vectorEle, vectorEleCategory);
+        if(len == -1) return -1;
+        ret += len;
+    }
+    insertLengthData(rawData, ret);
+    return ret + 4;
+}
+
+int Cpp::makeRawDataInArray(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
+{
+    auto arrayEles = cpp->subElements;
+    int ret = 0;
+    for(auto &arrEle : *arrayEles)
+    {
+        auto arrCategory = arrEle->categry;
+        int len = makeRawDataByCategory(rawData, arrEle, arrCategory);
+        if(len == -1) return -1;
+        ret += len;
+    }
+    insertLengthData(rawData, ret);
+    return ret + 4;
+}
+
+int Cpp::makeRawDataInStructure(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
+{
+    auto elements = cpp->subElements;
+    int ret = 0;
+    for(auto element : *elements)
+    {
+        auto subCategory = element->categry;
+        int len = makeRawDataByCategory(rawData, element, subCategory);
+        if(len == -1) return -1;
+        ret += len;
+    }
+    insertLengthData(rawData, ret);
+    return ret + 4;
+}
+
+int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
+{
+    vector<char> tmpData;
+    auto cppType = cpp->type;
+    switch (cppType)
+    {
+    case bool_type:
+    {
+        bool tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(bool));
+        memcpy(tmpData.data(), &tmpVal, sizeof(bool));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint8_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint8_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int8_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int8_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint16_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint16_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int16_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int16_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint32_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint32_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int32_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int32_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(uint64_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(uint64_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(int64_t));
+        memcpy(tmpData.data(), &tmpVal, sizeof(int64_t));
+        swapEndian(tmpData);
+        break;
+    }
+    case float_type:
+    {
+        float tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(float));
+        memcpy(tmpData.data(), &tmpVal, sizeof(float));
+        swapEndian(tmpData);
+        break;
+    }
+    case double_type:
+    {
+        double tmpVal = cpp->currntValue;
+        tmpData.resize(sizeof(double));
+        memcpy(tmpData.data(), &tmpVal, sizeof(double));
+        swapEndian(tmpData);
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
+    return tmpData.size() == 0 ? -1 : tmpData.size();
+}
+
+int Cpp::makeRawDataInString(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
+{
+    return -1;
+}
+
+int Cpp::makeRawDataByCategory(vector<char> &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category)
+{
+    int len = 0;
+    switch (category)
+    {
+    case TYPE_REFERENCE:
+    {
+        len = makeRawDataInTypeReference(rawData, cpp);
+        break;
+    }
+    case VECTOR:
+    {
+        len = makeRawDataInVector(rawData, cpp);
+        break;
+    }
+    case STRUCTURE:
+    {
+        len = makeRawDataInStructure(rawData, cpp);
+        break;
+    }
+    case ARRAY:
+    {
+        len = makeRawDataInArray(rawData, cpp);
+        break;
+    }
+    case STRING:
+    {
+        len = makeRawDataInString(rawData, cpp);
+        break;
+    }
+    default:
+    {
+        len = -1;
+        break;
+    }
+    }
+    return len;
+}
+
+void Cpp::insertLengthData(vector<char> &rawData, int len)
+{
+    vector<char> sizeData;
+    sizeData.resize(4);
+    memcpy(sizeData.data(), &len, sizeof(int));
+    swapEndian(sizeData);
+    rawData.insert(rawData.begin(), sizeData.begin(), sizeData.end());
+}
+
