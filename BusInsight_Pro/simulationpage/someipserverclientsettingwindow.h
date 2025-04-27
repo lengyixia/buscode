@@ -20,7 +20,7 @@ class EventGroupModel;
 class FieldItem;
 class FieldModel;
 
-typedef std::vector<unsigned char> RawByteArray;
+typedef std::vector<char> RawByteArray;
 
 
 namespace Ui {
@@ -79,9 +79,9 @@ private:
     void removeInstance(const QString &fileNm, const QString &instanceNm);
     void getTraceData(RawByteArray &rawData, QString &showInfo);
     void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
-    void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp);
+    void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp, RawDataType &rawData);
     void fillCbEventGroupInfo(const QString &fileName, const QString &instanceName);
-    void setValueByCategory(FieldCategory ct, ElementValue &value, RawDataType &rawData);
+    bool buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

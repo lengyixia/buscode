@@ -5,6 +5,7 @@
 #include <QtConcurrent>
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
+#include "dysomeip.h"
 
 ArxmlServiceInfo::ArxmlServiceInfo(QObject *parent) : QObject(parent)
 {
@@ -24,10 +25,11 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     {
         noticeFunction(2);
     }
-    PArxmlFile arxml(new ArxmlFile(name.toUtf8().data()));
+
+    ArxmlFile* arxml=nullptr;
     if(isSync)
     {
-        if(!arxml->init())
+        if(!creatArxmlParser((void**)&arxml, name.toUtf8().data()))
         {
             noticeFunction(1);
             m_FileLdSt[name] = qMakePair(Loaded, arxml);
@@ -43,7 +45,7 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     else
     {
         m_FileLdSt[name] = qMakePair(IsLoding, arxml);
-        auto func=std::bind(&ArxmlFile::init, arxml);
+        auto func=std::bind(&creatArxmlParser, (void**)&arxml, name.toUtf8().data());
         QFuture<int> result=QtConcurrent::run(func);
         QFutureWatcher<int>* watch(new QFutureWatcher<int>());
         connect(watch,&QFutureWatcher<int>::finished,this,[=](){

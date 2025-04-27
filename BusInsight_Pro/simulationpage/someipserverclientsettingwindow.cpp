@@ -259,8 +259,8 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
-    ElementValue value;
-    int ret = someIpManger->readFieldValue(serviceId, fieldName.toLatin1().data(), &value);
+    FieldValue fieldValue;
+    int ret = someIpManger->readFieldValue(serviceId, fieldName.toLatin1().data(), &fieldValue);
     p_FieldModel->removeAllData();
     if(ret != 0)
     {
@@ -270,31 +270,18 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     }
     else
     {
-        if(value.elementType==E_UNKOWN_TYPE)
+        FieldRawDataType rawdata;
+        QString showInfo;
+        rawData.resize(fieldValue.len);
+        memcpy(rawdata.data(), fieldValue.value, fieldValue.len);
+        getTraceData(rawData, showInfo);
+        if(buildItemsByRawData(rawdata, filedInfo))
         {
-            p_FieldModel->appendData(filedInfo);
-            p_FieldModel->expandAllItems();
-            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Offer Not Exist", "");
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
         }
         else
         {
-            makeRawDataByElementValue(rawData, cpp, value);
-            bool errorFlag = false;
-            p_FieldModel->appendData(filedInfo, rawData, errorFlag);
-            p_FieldModel->expandAllItemsExt(rawData ,errorFlag);
-            QString showInfo;
-            getTraceData(rawData, showInfo);
-            if(errorFlag)
-            {
-                p_FieldModel->removeAllData();
-                p_FieldModel->appendData(filedInfo);
-                p_FieldModel->expandAllItems();
-                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
-            }
-            else
-            {
-                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
-            }
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
         }
     }
     auto instanceRole = someIpManger->getInstanceRole(winId(), fileNm, instanceNm);
@@ -409,7 +396,8 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
             fields[index].fieldFunction.notify=fd->notifier->eventId;
         }
         fields[index].fieldName=fd->shortName.c_str();
-        setFileInfoValue(fields[index], fd->Cpp);
+        RawDataType rawData;
+        setFileInfoValue(fields[index], fd->Cpp, rawData);
         index++;
     }
     if(type == REQUIRED_INSTANCE)
@@ -502,7 +490,7 @@ void SomeipServerClientSettingWindow::getTraceData(RawByteArray &rawData, QStrin
     showInfo.clear();
     for(size_t i = 0; i < rawData.size(); ++i)
     {
-        showInfo += QString("%1").arg(static_cast<unsigned char>(rawData[i]), 2, 16, QChar('0'));
+        showInfo += QString("%1").arg(static_cast<char>(rawData[i]), 2, 16, QChar('0'));
         if (i < rawData.size() - 1)
         {
             showInfo += " ";
@@ -615,98 +603,17 @@ void SomeipServerClientSettingWindow::makeRawDataByElementValue(RawByteArray &ra
     }
 }
 
-void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp)
+void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp, RawDataType &rawData)
 {
     if(cpp == nullptr) return;
-    auto category = cpp->categry;
-    if(category == TYPE_REFERENCE)
+    int ret = someIpManger->makeRawData(rawData, cpp);
+    if(ret == -1)
     {
-        auto type = cpp->type;
-        switch (type)
-        {
-        case bool_type:
-        {
-            bool tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_CHAR, tmpVal);
-            break;
-        }
-        case uint8_t_type:
-        {
-            uint8_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_UCHAR, tmpVal);
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_CHAR, tmpVal);
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_USHORT, tmpVal);
-            break;
-        }
-        case int16_t_type:
-        {
-            int16_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_SHORT, tmpVal);
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_UINT, tmpVal);
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_INT, tmpVal);
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_LONGLONG, tmpVal);
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_LONGLONG, tmpVal);
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_FLOAT, tmpVal);
-            break;
-        }
-        case double_type:
-        {
-            double tmpVal = cpp->currntValue;
-            serviceField.fieldValue.setValue(ElementValueType::E_DOUBLE, tmpVal);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
+        qDebug() << __LINE__;
+        return;
     }
-    else
-    {
-        RawDataType rawData;
-        int ret = someIpManger->makeRawData(rawData, cpp);
-        if(ret == -1)
-        {
-            qDebug() << __LINE__;
-            return;
-        }
-        setValueByCategory(category, serviceField.fieldValue, rawData);
-    }
+    serviceField.fieldValue.value = rawData.data();
+    serviceField.fieldValue.len = rawData.size();
 }
 
 void SomeipServerClientSettingWindow::fillCbEventGroupInfo(const QString &fileName, const QString &instanceName)
@@ -720,25 +627,18 @@ void SomeipServerClientSettingWindow::fillCbEventGroupInfo(const QString &fileNa
     }
 }
 
-void SomeipServerClientSettingWindow::setValueByCategory(FieldCategory ct, ElementValue &value, RawDataType &rawData)
+bool SomeipServerClientSettingWindow::buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo)
 {
-    if(ct == VECTOR)
+    bool errorFlag = false;
+    p_FieldModel->appendData(fieldInfo, rawData, errorFlag);
+    p_FieldModel->expandAllItemsExt(rawData ,errorFlag);
+    if(errorFlag)
     {
-        value.setComplexValue(E_VECTOR, rawData.data(), rawData.size());
+        p_FieldModel->removeAllData();
+        p_FieldModel->appendData(fieldInfo);
+        p_FieldModel->expandAllItems();
     }
-    else if(ct == ARRAY)
-    {
-        value.setComplexValue(E_ARRAY, rawData.data(), rawData.size());
-    }
-    else if(ct == STRUCTURE)
-    {
-        value.setComplexValue(E_STRUCTURE, rawData.data(), rawData.size());
-    }
-    else if(ct == STRING)
-    {
-        value.setComplexValue(E_STRING, rawData.data(), rawData.size());
-    }
-    else return;
+    return errorFlag;
 }
 
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
@@ -756,115 +656,18 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     auto cpp = filedInfo->Cpp;
     auto category = cpp->categry;
     int ret = 0;
+    FieldValue fieldValue;
     if(category == TYPE_REFERENCE)
     {
-        ElementValue value;
-        auto dataType = cpp->type;
-        switch (dataType)
-        {
-        case bool_type:
-        {
-            bool tmpVal = topItem->getDataExt(cpp).toBool();
-            value.setValue(ElementValueType::E_CHAR, tmpVal);
-            rawData.resize(1);
-            memcpy(rawData.data(), &tmpVal, sizeof(bool));
-            break;
-        }
-        case uint8_t_type:
-        {
-            uint8_t tmpVal = topItem->getDataExt(cpp).toUInt();
-            value.setValue(ElementValueType::E_UCHAR, tmpVal);
-            rawData.resize(1);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint8_t));
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = topItem->getDataExt(cpp).toInt();
-            value.setValue(ElementValueType::E_CHAR, tmpVal);
-            rawData.resize(1);
-            memcpy(rawData.data(), &tmpVal, sizeof(int8_t));
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = topItem->getDataExt(cpp).toUInt();
-            value.setValue(ElementValueType::E_USHORT, tmpVal);
-            rawData.resize(2);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint16_t));
-            break;
-        }
-        case int16_t_type:
-        {
-            int16_t tmpVal = topItem->getDataExt(cpp).toInt();
-            value.setValue(ElementValueType::E_SHORT, tmpVal);
-            rawData.resize(2);
-            memcpy(rawData.data(), &tmpVal, sizeof(int16_t));
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = topItem->getDataExt(cpp).toUInt();
-            value.setValue(ElementValueType::E_UINT, tmpVal);
-            rawData.resize(4);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint32_t));
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = topItem->getDataExt(cpp).toInt();
-            value.setValue(ElementValueType::E_INT, tmpVal);
-            rawData.resize(4);
-            memcpy(rawData.data(), &tmpVal, sizeof(int32_t));
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = topItem->getDataExt(cpp).toULongLong();
-            value.setValue(ElementValueType::E_LONGLONG, tmpVal);
-            rawData.resize(8);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint64_t));
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = topItem->getDataExt(cpp).toLongLong();
-            value.setValue(ElementValueType::E_LONGLONG, tmpVal);
-            rawData.resize(8);
-            memcpy(rawData.data(), &tmpVal, sizeof(int64_t));
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = topItem->getDataExt(cpp).toFloat();
-            value.setValue(ElementValueType::E_FLOAT, tmpVal);
-            rawData.resize(sizeof(float));
-            memcpy(rawData.data(), &tmpVal, sizeof(float));
-            break;
-        }
-        case double_type:
-        {
-            double tmpVal = topItem->getDataExt(cpp).toDouble();
-            value.setValue(ElementValueType::E_DOUBLE, tmpVal);
-            rawData.resize(sizeof(double));
-            memcpy(rawData.data(), &tmpVal, sizeof(double));
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-        if(p_CurrentClickItem == nullptr) return;
-        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
+        someIpManger->makeRawData(rawData, cpp);
     }
     else
     {
-        ElementValue value;
         topItem->getRawData(rawData);
-        setValueByCategory(category, value, rawData);
-        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
     }
+    fieldValue.value = rawData.data();
+    fieldValue.len = rawData.size();
+    ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &fieldValue);
     int rawDataSize = rawData.size();
     RawByteArray tmpData;
     tmpData.resize(4);
@@ -895,8 +698,8 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
     p_FieldModel->removeAllData();
-    ElementValue value;
-    int ret = someIpManger->readFieldValue(serviceId, filedInfo->shortName.data(), &value);
+    FieldValue fieldValue;
+    int ret = someIpManger->readFieldValue(serviceId, filedInfo->shortName.data(), &fieldValue);
     if(ret != 0)
     {
         p_FieldModel->appendData(filedInfo);
@@ -905,32 +708,18 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     }
     else
     {
-        if(value.elementType==E_UNKOWN_TYPE)
+        FieldRawDataType rawdata;
+        QString showInfo;
+        rawdata.resize(fieldValue.len);
+        memcpy(rawdata.data(), fieldValue.value, fieldValue.len);
+        getTraceData(rawdata, showInfo);
+        if(buildItemsByRawData(rawdata, filedInfo))
         {
-            p_FieldModel->appendData(filedInfo);
-            p_FieldModel->expandAllItems();
-            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Offer Not Exist", "");
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
         }
         else
         {
-            FieldRawDataType rawData;
-            makeRawDataByElementValue(rawData, cpp, value);
-            bool errorFlag = false;
-            p_FieldModel->appendData(filedInfo, rawData, errorFlag);
-            p_FieldModel->expandAllItemsExt(rawData ,errorFlag);
-            QString showInfo;
-            getTraceData(rawData, showInfo);
-            if(errorFlag)
-            {
-                p_FieldModel->removeAllData();
-                p_FieldModel->appendData(filedInfo);
-                p_FieldModel->expandAllItems();
-                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
-            }
-            else
-            {
-                addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
-            }
+            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
         }
     }
     ui->propertiesView->expandAll();
@@ -949,117 +738,12 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
-    auto category = cpp->categry;
     int ret = 0;
-    if(category == TYPE_REFERENCE)
-    {
-        ElementValue value;
-        auto dataType = cpp->type;
-        switch (dataType)
-        {
-        case bool_type:
-        {
-            bool tmpVal = topItem->getDataExt(cpp).toBool();
-            value.setValue(ElementValueType::E_CHAR, tmpVal);
-            rawData.resize(1);
-            memcpy(rawData.data(), &tmpVal, sizeof(bool));
-            break;
-        }
-        case uint8_t_type:
-        {
-            uint8_t tmpVal = topItem->getDataExt(cpp).toUInt();
-            value.setValue(ElementValueType::E_UCHAR, tmpVal);
-            rawData.resize(1);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint8_t));
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = topItem->getDataExt(cpp).toInt();
-            value.setValue(ElementValueType::E_CHAR, tmpVal);
-            rawData.resize(1);
-            memcpy(rawData.data(), &tmpVal, sizeof(int8_t));
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = topItem->getDataExt(cpp).toUInt();
-            value.setValue(ElementValueType::E_USHORT, tmpVal);
-            rawData.resize(2);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint16_t));
-            break;
-        }
-        case int16_t_type:
-        {
-            int16_t tmpVal = topItem->getDataExt(cpp).toInt();
-            value.setValue(ElementValueType::E_SHORT, tmpVal);
-            rawData.resize(2);
-            memcpy(rawData.data(), &tmpVal, sizeof(int16_t));
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = topItem->getDataExt(cpp).toUInt();
-            value.setValue(ElementValueType::E_UINT, tmpVal);
-            rawData.resize(4);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint32_t));
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = topItem->getDataExt(cpp).toInt();
-            value.setValue(ElementValueType::E_INT, tmpVal);
-            rawData.resize(4);
-            memcpy(rawData.data(), &tmpVal, sizeof(int32_t));
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = topItem->getDataExt(cpp).toULongLong();
-            value.setValue(ElementValueType::E_LONGLONG, tmpVal);
-            rawData.resize(8);
-            memcpy(rawData.data(), &tmpVal, sizeof(uint64_t));
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = topItem->getDataExt(cpp).toLongLong();
-            value.setValue(ElementValueType::E_LONGLONG, tmpVal);
-            rawData.resize(8);
-            memcpy(rawData.data(), &tmpVal, sizeof(int64_t));
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = topItem->getDataExt(cpp).toFloat();
-            value.setValue(ElementValueType::E_FLOAT, tmpVal);
-            rawData.resize(sizeof(float));
-            memcpy(rawData.data(), &tmpVal, sizeof(float));
-            break;
-        }
-        case double_type:
-        {
-            double tmpVal = topItem->getDataExt(cpp).toDouble();
-            value.setValue(ElementValueType::E_DOUBLE, tmpVal);
-            rawData.resize(sizeof(double));
-            memcpy(rawData.data(), &tmpVal, sizeof(double));
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-        if(p_CurrentClickItem == nullptr) return;
-        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
-    }
-    else
-    {
-        ElementValue value;
-        topItem->getRawData(rawData);
-        setValueByCategory(category, value, rawData);
-        ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &value);
-    }
+    topItem->getRawData(rawData);
+    FieldValue fieldValue;
+    fieldValue.value = rawData.data();
+    fieldValue.len = rawData.size();
+    ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &fieldValue);
     int rawDataSize = rawData.size();
     RawByteArray tmpData;
     tmpData.resize(4);

@@ -29,11 +29,11 @@ public:
     void expandedExt(const QModelIndex &index, FieldRawDataType &rawData, bool &errorFlag);
     void expandAllItems();
     void expandAllItemsExt(FieldRawDataType &rawData, bool &errorFlag);
-    int expandStructure(FieldItem *structItem);
+    void expandStructure(FieldItem *structItem);
     int expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData, bool &errorFlag);
-    int expandVector(FieldItem *vectorItem);
+    void expandVector(FieldItem *vectorItem);
     int expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData, bool &errorFlag);
-    int expandArray(FieldItem *arrayItem);
+    void expandArray(FieldItem *arrayItem);
     int expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, bool &errorFlag);
     FieldItem *getRootItem() { return p_RootItem; }
     int getLenByType(Type type);

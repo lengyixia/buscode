@@ -9,7 +9,7 @@
 #include <memory>
 #include "libarxml.h"
 
-typedef std::vector<unsigned char> RawDataType;
+typedef std::vector<char> RawDataType;
 
 enum InstanceRole
 {
@@ -46,22 +46,22 @@ public:
     int rmOfferService(WindowId winid,ServiceId id);
     int addRequiredService(WindowId winid,const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* ipAddr=nullptr);
     int rmRequiredService(WindowId Winid,ServiceId id);
-    int readFieldValue(ServiceId serviceId,const char* fieldName,ElementValue* value);
-    int setFielValue(ServiceId serviceId,const char* fieldName,const ElementValue* value);
+    int readFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
+    int setFielValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
     int makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id);
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id);
     InstanceRole getInstanceRole(WindowId Winid, const QString &fileName, const QString &instanceName);
 
 signals:
-    void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const ElementValue* value);
+    void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const FieldValue* value);
 private:
     static SomeIpManager* self;
     static QMutex mutex;
     explicit SomeIpManager(QObject *parent = nullptr);
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
-    void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const ElementValue* value,const char* fieldName);
+    void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const FieldValue* value,const char* fieldName);
     int makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp);

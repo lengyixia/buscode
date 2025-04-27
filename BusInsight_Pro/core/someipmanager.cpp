@@ -7,7 +7,7 @@
 SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
 
-void swapEndian(std::vector<unsigned char>& data)
+void swapEndian(std::vector<char>& data)
 {
     std::reverse(data.begin(), data.end());
 }
@@ -19,7 +19,7 @@ SomeIpManager::SomeIpManager(QObject *parent)
     qRegisterMetaType<ServiceId>("ServiceId");
     qRegisterMetaType<MethodId>("MethodId");
     auto set=SettingsManager::instance()->getSettings();
-    libSomeIpInit(set->value("ClientId",10).toInt(),
+    libStartSomeIp(set->value("ClientId",10).toInt(),
                   set->value("InterfaceForSomeIp","192.168.99.100").toString().toLatin1().data(),
                   set->value("UdpPortForTransdata",31400).toInt(),
                   set->value("TcpServerPort",32400).toInt());
@@ -43,7 +43,7 @@ int SomeIpManager::rmOfferService(WindowId winid, ServiceId id)
     auto& vec=OfferedServiceInfo[id];
     vec.removeOne(winid);
     if(vec.empty())
-        return ::stopOfferService(id);
+        return ::removeOfferService(id);
     return 0;
 }
 
@@ -65,12 +65,12 @@ int SomeIpManager::rmRequiredService(WindowId Winid, ServiceId id)
     return 0;
 }
 
-int SomeIpManager::readFieldValue(ServiceId serviceId, const char *fieldName, ElementValue *value)
+int SomeIpManager::readFieldValue(ServiceId serviceId, const char *fieldName, FieldValue* value)
 {
     return readServiceFieldValue(serviceId,fieldName,value);
 }
 
-int SomeIpManager::setFielValue(ServiceId serviceId, const char *fieldName, const ElementValue *value)
+int SomeIpManager::setFielValue(ServiceId serviceId, const char *fieldName, const FieldValue *value)
 {
     return setServiceFieldValue(serviceId,fieldName,value);
 }
@@ -96,6 +96,94 @@ int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
     {
         ret = makeRawDataInArray(rawData, cpp);
         break;
+    }
+    case TYPE_REFERENCE:
+    {
+        auto type = cpp->type;
+        switch (type)
+        {
+        case bool_type:
+        {
+            bool tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case float_type:
+        {
+            float tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        case double_type:
+        {
+            double tmpVal = cpp->currntValue;
+            rawData.resize(sizeof(tmpVal));
+            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
     }
     default:
         ret = -1;
@@ -346,65 +434,57 @@ InstanceRole SomeIpManager::getInstanceRole(WindowId Winid, const QString &fileN
 void SomeIpManager::WillStopSomeIP()
 {
     if(self)
-        libSomeIpExit();
+        libStopSomeIp();
 }
 
-void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const ElementValue *value, const char *fieldName)
+void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value, const char *fieldName)
 {
     emit sigRecvFieldValue(serviceId,method,QString(fieldName),value);
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
 {
-    auto arguments = cpp->temArgument;
-    if(arguments->size() == 0) return -1;
-    auto vectorSize = cpp->vectorSize;
+    auto vectorEles = cpp->subElements;
     int ret = 0;
-    for(int i = 0; i < vectorSize; i++)
+    for(auto &vectorEle : *vectorEles)
     {
-        auto arguCpp = arguments->at(0);
-        auto arguCategory = arguCpp->categry;
-        int len = makeRawDataByCategory(rawData, arguCpp, arguCategory);
+        auto vectorEleCategory = vectorEle->categry;
+        int len = makeRawDataByCategory(rawData, vectorEle, vectorEleCategory);
         if(len == -1) return -1;
         ret += len;
     }
     insertLengthData(rawData, ret);
-    return ret;
+    return ret + 4;
 }
 
 int SomeIpManager::makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
 {
-    auto arrayEles = cpp->temArgument;
-    if(arrayEles->size() == 0) return -1;
-    auto arraySize = cpp->arraySize;
+    auto arrayEles = cpp->subElements;
     int ret = 0;
-    for(int i = 0 ; i < arraySize; i++)
+    for(auto &arrEle : *arrayEles)
     {
-        auto arrEle = arrayEles->at(0);
         auto arrCategory = arrEle->categry;
         int len = makeRawDataByCategory(rawData, arrEle, arrCategory);
         if(len == -1) return -1;
         ret += len;
     }
     insertLengthData(rawData, ret);
-    return ret;
+    return ret + 4;
 }
 
 int SomeIpManager::makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
 {
-    auto elements = cpp->subElement;
-    if(elements->size() == 0) return -1;
+    auto elements = cpp->subElements;
     int ret = 0;
     for(auto element : *elements)
     {
-        auto subCpp = element->subCpp;
-        auto subCategory = subCpp->categry;
-        int len = makeRawDataByCategory(rawData, subCpp, subCategory);
+        auto subCategory = element->categry;
+        int len = makeRawDataByCategory(rawData, element, subCategory);
         if(len == -1) return -1;
         ret += len;
     }
     insertLengthData(rawData, ret);
-    return ret;
+    return ret + 4;
 }
 
 int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

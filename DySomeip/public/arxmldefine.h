@@ -441,6 +441,7 @@ struct Cpp
         string=other.string;
         currntValue=other.currntValue;
     }
+    std::string structEleName;
     std::string shortName;
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg

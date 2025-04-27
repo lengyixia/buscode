@@ -30,7 +30,7 @@ enum SomeipItemType
     TREE_ROOT
 };
 
-typedef std::vector<unsigned char> FieldRawDataType;
+typedef std::vector<char> FieldRawDataType;
 
 FieldRawDataType convertToBigEndian(const FieldRawDataType& data);
 FieldRawDataType convertToLittleEndian(const FieldRawDataType& data);

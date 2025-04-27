@@ -128,56 +128,22 @@ Qt::ItemFlags FieldModel::flags(const QModelIndex &index) const
 void FieldModel::resetItemChilds(const QModelIndex &index, int count)
 {
     FieldItem *item = static_cast<FieldItem*>(index.internalPointer());
-    auto childItems = item->getChildItems();
-    int childNum = childItems.size();
+    auto vectorEleCpp = item->getCppStructure();
+    auto templateVectorEle = vectorEleCpp->elementTemplate;
     auto cppType = item->getCppStructure();
-    if(count > childNum)
+    int vectorSize = cppType->subElements->size();
+    while(count != vectorSize)
     {
-        auto childCppType = cppType->temArgument->at(0);
-        childCppType->currntValue = 0;
-        auto ctg = childCppType->categry;
-        for(int i = 0; i < count - childNum; i++)
+        if(count > vectorSize)
         {
-            switch (ctg)
-            {
-            case TYPE_REFERENCE:
-            {
-               FieldItem *newItem = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, childCppType, item);
-               item->appendChild(newItem);
-               break;
-            }
-            case VECTOR:
-            {
-                FieldItem *newItem = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, childCppType, item);
-                item->appendChild(newItem);
-                expandVector(newItem);
-                break;
-            }
-            case STRUCTURE:
-            {
-                FieldItem *newItem = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, childCppType, item);
-                item->appendChild(newItem);
-                expandStructure(newItem);
-                break;
-            }
-            case ARRAY:
-            {
-                FieldItem *newItem = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, childCppType, item);
-                item->appendChild(newItem);
-                expandArray(newItem);
-                break;
-            }
-            default:
-            {
-                break;
-            }
-            }
-
+            auto newVectorEle = std::shared_ptr<Cpp>(templateVectorEle);
+            vectorEleCpp->subElements->push_back(newVectorEle);
         }
-    }
-    else
-    {
-        item->removeChilds(count, childNum - count);
+        else if(count > vectorSize)
+        {
+            vectorEleCpp->subElements->pop_back();
+        }
+        vectorSize = cppType->subElements->size();
     }
 }
 
@@ -359,94 +325,69 @@ void FieldModel::expandAllItemsExt(FieldRawDataType &rawData, bool &errorFlag)
     }
 }
 
-int FieldModel::expandStructure(FieldItem *structItem)
+void FieldModel::expandStructure(FieldItem *structItem)
 {
-    auto itemType = structItem->getItemType();
-    std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType == STRUCTURE_IN_STRUCTURE)
+    std::shared_ptr<Cpp> structureCpp = structItem->getCppStructure();
+    if(structureCpp == nullptr) return;
+    auto structureEles = structureCpp->subElements;
+    for(auto &structureEle : *structureEles)
     {
-        cppStructure = structItem->getSubElement()->subCpp;
-    }
-    else
-    {
-        cppStructure = structItem->getCppStructure();
-    }
-    if(cppStructure == nullptr) return 0;
-    int itemSize = 0;
-    auto elements = cppStructure->subElement;
-    for(auto ele : *elements)
-    {
-        auto cppSt = ele->subCpp;
-        auto childCag = ele->subCpp->categry;
+        auto childCag = structureEle->categry;
         switch (childCag)
         {
         case TYPE_REFERENCE:
         {
-            FieldItem *item = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, ele, structItem);
+            FieldItem *item = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, structureEle, structItem);
             structItem->appendChild(item);
-            itemSize += getLenByType(cppSt->type);
             break;
         }
         case VECTOR:
         {
-            FieldItem *item = new FieldItem(SomeipItemType::VECTOR_IN_STRUCTURE, ele, VECTOR, structItem);
+            FieldItem *item = new FieldItem(SomeipItemType::VECTOR_IN_STRUCTURE, structureEle, VECTOR, structItem);
             structItem->appendChild(item);
-            itemSize += expandVector(item);
+            expandVector(item);
             break;
         }
         case ARRAY:
         {
-            FieldItem *item = new FieldItem(SomeipItemType::ARRAY_IN_STRUCTURE, ele, ARRAY, structItem);
+            FieldItem *item = new FieldItem(SomeipItemType::ARRAY_IN_STRUCTURE, structureEle, ARRAY, structItem);
             structItem->appendChild(item);
-            itemSize += expandArray(item);
+            expandArray(item);
             break;
         }
         case STRUCTURE:
         {
-            FieldItem *item = new FieldItem(SomeipItemType::STRUCTURE_IN_STRUCTURE, ele, STRUCTURE, structItem);
+            FieldItem *item = new FieldItem(SomeipItemType::STRUCTURE_IN_STRUCTURE, structureEle, STRUCTURE, structItem);
             structItem->appendChild(item);
-            itemSize += expandStructure(item);
+            expandStructure(item);
             break;
         }
         case STRING:
         {
-            FieldItem *item = new FieldItem(SomeipItemType::STRING_IN_STRUCTURE, ele, STRING, structItem);
+            FieldItem *item = new FieldItem(SomeipItemType::STRING_IN_STRUCTURE, structureEle, STRING, structItem);
             structItem->appendChild(item);
-            itemSize += ele->subCpp->string.size();
             break;
         }
         default:
             break;
         }
     }
-    structItem->setItemSize(itemSize);
-    return itemSize;
 }
 
 int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData, bool &errorFlag)
 {
-    auto itemType = vectorItem->getItemType();
-    std::shared_ptr<Cpp> cppStructure = nullptr;
+    std::shared_ptr<Cpp> vectorStructure = vectorItem->getCppStructure();
     auto vectorSize = getTypeSize(rawData);
-    if(vectorSize == -1)
+    if(vectorSize == -1 || vectorStructure == nullptr)
     {
         errorFlag = true;
         return 0;
     }
-    if(itemType == VECTOR_IN_STRUCTURE)
-    {
-        cppStructure = vectorItem->getSubElement()->subCpp;
-    }
-    else
-    {
-        cppStructure = vectorItem->getCppStructure();
-    }
-    if(cppStructure == nullptr) return 0;
-    auto vectorItems = cppStructure->temArgument;
-    FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, cppStructure, VECTOR, vectorItem);
+    auto vectorItems = vectorStructure->subElements;
+    auto templateVectorEle = vectorStructure->elementTemplate;
+    FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, vectorStructure, VECTOR, vectorItem);
     vectorItem->appendChild(itemEle1dx);
     int itemSize = 0;
-    int realVecSize = 0;
     for(int i = 0; i < vectorSize; i++)
     {
         if(itemSize == vectorSize) break;
@@ -456,28 +397,26 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
             return 0;
         }
         if(rawData.size() == 0) break;
-        realVecSize++;
-        auto vecItem = vectorItems->at(0);
-        auto cagry = vecItem->categry;
+        auto cagry = templateVectorEle->categry;
         switch (cagry)
         {
         case TYPE_REFERENCE:
         {
             FieldRawDataType retData;
-            bool flag = setTypeReferenceData(vecItem, rawData, retData);
+            bool flag = setTypeReferenceData(templateVectorEle, rawData, retData);
             if(!flag)
             {
                 errorFlag = true;
                 return 0;
             }
-            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vecItem, retData, itemEle1dx);
+            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, templateVectorEle, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
-            itemSize += getLenByType(vecItem->type);
+            itemSize += getLenByType(templateVectorEle->type);
             break;
         }
         case VECTOR:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, vecItem, VECTOR, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, templateVectorEle, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandVectorExt(itemVec, rawData, errorFlag);
             itemSize += 4;
@@ -485,7 +424,7 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         }
         case STRUCTURE:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, vecItem, STRUCTURE, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, templateVectorEle, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandStructureExt(itemVec,rawData, errorFlag);
             itemSize += 4;
@@ -493,7 +432,7 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         }
         case ARRAY:
         {
-            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, vecItem, ARRAY, itemEle1dx);
+            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, templateVectorEle, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandArrayExt(itemArray, rawData, errorFlag);
             itemSize += 4;
@@ -508,7 +447,7 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
                 errorFlag = true;
                 return 0;
             }
-            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_VECTOR, vecItem, retData, itemEle1dx);
+            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_VECTOR, templateVectorEle, retData, itemEle1dx);
             itemEle1dx->appendChild(itemString);
             itemSize += retData.size();
             break;
@@ -518,109 +457,80 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         }
     }
     itemEle1dx->setItemSize(itemSize);
-    cppStructure->vectorSize = realVecSize;
     return itemSize;
 }
 
-int FieldModel::expandVector(FieldItem *vectorItem)
+void FieldModel::expandVector(FieldItem *vectorItem)
 {
-    auto itemType = vectorItem->getItemType();
-    std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType == VECTOR_IN_STRUCTURE)
-    {
-        cppStructure = vectorItem->getSubElement()->subCpp;
-    }
-    else
-    {
-        cppStructure = vectorItem->getCppStructure();
-    }
-    if(cppStructure == nullptr) return 0;
-    auto vectorItems = cppStructure->temArgument;
-    auto vectorSize = cppStructure->vectorSize;
-    FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, cppStructure, VECTOR, vectorItem);
+    auto vectorCpp = vectorItem->getCppStructure();
+    if(vectorCpp == nullptr) return;
+    auto vectorItems = vectorCpp->subElements;
+    FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, vectorCpp, VECTOR, vectorItem);
     vectorItem->appendChild(itemEle1dx);
-    int itemSize = 0;
-    for(int i = 0; i < vectorSize; i++)
+    for(auto &vectorItem : *vectorItems)
     {
-        auto vecItem = vectorItems->at(0);
-        auto cagry = vecItem->categry;
+        auto cagry = vectorItem->categry;
         switch (cagry)
         {
         case TYPE_REFERENCE:
         {
-            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vecItem, itemEle1dx);
+            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vectorItem, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
-            itemSize += getLenByType(vecItem->type);
             break;
         }
         case VECTOR:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, vecItem, VECTOR, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_VECTOR, vectorItem, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandVector(itemVec);
+            expandVector(itemVec);
             break;
         }
         case STRUCTURE:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, vecItem, STRUCTURE, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_VECTOR, vectorItem, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandStructure(itemVec);
+            expandStructure(itemVec);
             break;
         }
         case ARRAY:
         {
-            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, vecItem, ARRAY, itemEle1dx);
+            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_VECTOR, vectorItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
-            itemSize += expandArray(itemArray);
+            expandArray(itemArray);
             break;
         }
         case STRING:
         {
-            FieldItem *itemStr = new FieldItem(SomeipItemType::STRING_IN_VECTOR, vecItem, STRING, itemEle1dx);
+            FieldItem *itemStr = new FieldItem(SomeipItemType::STRING_IN_VECTOR, vectorItem, STRING, itemEle1dx);
             itemEle1dx->appendChild(itemStr);
-            itemSize += vecItem->string.size();
             break;
         }
         default:
             break;
         }
     }
-    itemEle1dx->setItemSize(itemSize);
-    return itemSize;
 }
 
 int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData, bool &errorFlag)
 {
     auto structSize = getTypeSize(rawData);
-    if(structSize == -1)
+    auto structCpp = structItem->getCppStructure();
+    if(structSize == -1 || structCpp == nullptr)
     {
         errorFlag = true;
         return 0;
     }
-    structItem->setItemSize(structSize);
-    auto itemType = structItem->getItemType();
-    std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType == STRUCTURE_IN_STRUCTURE)
-    {
-        cppStructure = structItem->getSubElement()->subCpp;
-    }
-    else
-    {
-        cppStructure = structItem->getCppStructure();
-    }
-    if(cppStructure == nullptr) return 0;
     int itemSize = 0;
-    auto elements = cppStructure->subElement;
+    auto elements = structCpp->subElements;
     for(auto ele : *elements)
     {
-        auto cppSt = ele->subCpp;
-        auto childCag = ele->subCpp->categry;
+        auto childCag = ele->categry;
         switch (childCag)
         {
         case TYPE_REFERENCE:
         {
             FieldRawDataType retData;
-            bool flag = setTypeReferenceData(cppSt, rawData, retData);
+            bool flag = setTypeReferenceData(ele, rawData, retData);
             if(!flag)
             {
                 errorFlag = true;
@@ -628,7 +538,7 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
             }
             FieldItem *item = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, ele, retData, structItem);
             structItem->appendChild(item);
-            itemSize += getLenByType(cppSt->type);
+            itemSize += getLenByType(ele->type);
             break;
         }
         case VECTOR:
@@ -664,7 +574,7 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
                 errorFlag = true;
                 return 0;
             }
-            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_STRUCTURE, cppSt, retData, structItem);
+            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_STRUCTURE, ele, retData, structItem);
             structItem->appendChild(itemString);
             itemSize += retData.size();
             break;
@@ -673,128 +583,96 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
             break;
         }
     }
-    structItem->setItemSize(itemSize);
     return itemSize;
 }
 
-int FieldModel::expandArray(FieldItem *arrayItem)
+void FieldModel::expandArray(FieldItem *arrayItem)
 {
-    auto itemType = arrayItem->getItemType();
-    std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType == ARRAY_IN_STRUCTURE)
-    {
-        cppStructure = arrayItem->getSubElement()->subCpp;
-    }
-    else
-    {
-        cppStructure = arrayItem->getCppStructure();
-    }
-    if(cppStructure == nullptr) return 0;
-    auto arrayItems = cppStructure->temArgument;
-    auto arraySize = cppStructure->arraySize;
-    FieldItem *itemEle1dx = new FieldItem(SomeipItemType::ARRAY_ELE1, cppStructure, ARRAY, arrayItem);
+    auto arrayCpp = arrayItem->getCppStructure();
+    if(arrayCpp == nullptr) return;
+    auto arrayItems = arrayCpp->subElements;
+    FieldItem *itemEle1dx = new FieldItem(SomeipItemType::ARRAY_ELE1, arrayCpp, ARRAY, arrayItem);
     arrayItem->appendChild(itemEle1dx);
-    int itemSize = 0;
-    for(int i = 0; i < arraySize; i++)
+    for(auto &arrayItem : *arrayItems)
     {
-        auto vecItem = arrayItems->at(0);
-        auto cagry = vecItem->categry;
+        auto cagry = arrayItem->categry;
         switch (cagry)
         {
         case TYPE_REFERENCE:
         {
-            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, vecItem, itemEle1dx);
+            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
-            itemSize += getLenByType(vecItem->type);
             break;
         }
         case VECTOR:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_ARRAY, vecItem, VECTOR, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_ARRAY, arrayItem, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandVector(itemVec);
+            expandVector(itemVec);
             break;
         }
         case STRUCTURE:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_ARRAY, vecItem, STRUCTURE, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_ARRAY, arrayItem, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
-            itemSize += expandStructure(itemVec);
+            expandStructure(itemVec);
             break;
         }
         case ARRAY:
         {
-            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_ARRAY, vecItem, ARRAY, itemEle1dx);
+            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_ARRAY, arrayItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
-            itemSize += expandArray(itemArray);
+            expandArray(itemArray);
             break;
         }
         case STRING:
         {
-            FieldItem *itemStr = new FieldItem(SomeipItemType::STRING_IN_ARRAY, vecItem, STRING, itemEle1dx);
+            FieldItem *itemStr = new FieldItem(SomeipItemType::STRING_IN_ARRAY, arrayItem, STRING, itemEle1dx);
             itemEle1dx->appendChild(itemStr);
-            itemSize += vecItem->string.size();
             break;
         }
         default:
             break;
         }
     }
-    itemEle1dx->setItemSize(itemSize);
-    return itemSize;
 }
 
 int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, bool &errorFlag)
 {
-    auto itemType = arrayItem->getItemType();
-    std::shared_ptr<Cpp> cppStructure = nullptr;
-    if(itemType == ARRAY_IN_STRUCTURE)
-    {
-        cppStructure = arrayItem->getSubElement()->subCpp;
-    }
-    else
-    {
-        cppStructure = arrayItem->getCppStructure();
-    }
-    if(cppStructure == nullptr) return 0;
     int arsize = getTypeSize(rawData);
-    if(arsize == -1)
+    auto cppStructure = arrayItem->getCppStructure();
+    if(arsize == -1 || cppStructure == nullptr)
     {
         errorFlag = true;
         return 0;
     }
-    auto arrayItems = cppStructure->temArgument;
-    auto arraySize = cppStructure->arraySize;
-    if(arraySize != arsize)
-    {
-        qDebug() << "Error";
-    }
+    auto arrayItems = cppStructure->subElements;
     FieldItem *itemEle1dx = new FieldItem(SomeipItemType::ARRAY_ELE1, cppStructure, ARRAY, arrayItem);
     arrayItem->appendChild(itemEle1dx);
     int itemSize = 0;
-    for(int i = 0; i < arraySize; i++)
+    for(auto &arrayItem : *arrayItems)
+
     {
-        auto vecItem = arrayItems->at(0);
-        auto cagry = vecItem->categry;
+        auto cagry = arrayItem->categry;
         switch (cagry)
         {
         case TYPE_REFERENCE:
         {
             FieldRawDataType retData;
-            bool flag = setTypeReferenceData(vecItem, rawData, retData);
+            bool flag = setTypeReferenceData(arrayItem, rawData, retData);
             if(!flag)
             {
                 errorFlag = true;
                 return 0;
             }
-            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, vecItem, retData, itemEle1dx);
+            FieldItem *itemTpRf = new FieldItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, arrayItem, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
-            itemSize += getLenByType(vecItem->type);
+            itemSize += getLenByType(arrayItem->type);
             break;
         }
         case VECTOR:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_ARRAY, vecItem, VECTOR, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::VECTOR_IN_ARRAY, arrayItem, VECTOR, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandVectorExt(itemVec, rawData, errorFlag);
             itemSize += 4;
@@ -802,7 +680,7 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
         }
         case STRUCTURE:
         {
-            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_ARRAY, vecItem, STRUCTURE, itemEle1dx);
+            FieldItem *itemVec = new FieldItem(SomeipItemType::STRUCTURE_IN_ARRAY, arrayItem, STRUCTURE, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandStructureExt(itemVec, rawData, errorFlag);
             itemSize += 4;
@@ -810,7 +688,7 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
         }
         case ARRAY:
         {
-            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_ARRAY, vecItem, ARRAY, itemEle1dx);
+            FieldItem *itemArray = new FieldItem(SomeipItemType::ARRAY_IN_ARRAY, arrayItem, ARRAY, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandArrayExt(itemArray, rawData, errorFlag);
             itemSize += 4;
@@ -825,7 +703,7 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
                 errorFlag = true;
                 return 0;
             }
-            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_ARRAY, vecItem, retData, itemEle1dx);
+            FieldItem *itemString = new FieldItem(SomeipItemType::STRING_IN_ARRAY, arrayItem, retData, itemEle1dx);
             itemEle1dx->appendChild(itemString);
             itemSize += retData.size();
         }
@@ -833,7 +711,6 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
             break;
         }
     }
-    itemEle1dx->setItemSize(itemSize);
     return itemSize;
 }
 

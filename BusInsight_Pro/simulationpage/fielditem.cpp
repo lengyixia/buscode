@@ -11,19 +11,6 @@ FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, Fi
 
 }
 
-FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, FieldItem *pItem)
-    : QObject(pItem)
-    , m_ItemType(type)
-    , m_SubElePtr(subElePtr)
-    , m_Categry(categry)
-    , p_ParentItem(pItem)
-{
-    if(categry == STRING)
-    {
-        setDataExt(subElePtr->subCpp->string.data());
-    }
-}
-
 FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
     : QObject(pItem)
     , m_ItemType(type)
@@ -36,17 +23,6 @@ FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, Fi
         setDataExt(cppPtr->string.data());
 }
 
-FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
-    : QObject(pItem)
-    , m_ItemType(type)
-    , m_SubElePtr(subElePtr)
-    , m_Categry(categry)
-    , m_fieldInfo(fieldInfo)
-    , p_ParentItem(pItem)
-{
-
-}
-
 FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldItem *pItem)
     : QObject(pItem)
     , m_ItemType(type)
@@ -54,16 +30,6 @@ FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, Fi
     , p_ParentItem(pItem)
 {
     setDataExt(cppPtr);
-}
-
-FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, FieldItem *pItem)
-    : QObject(pItem)
-    , m_ItemType(type)
-    , m_SubElePtr(subElePtr)
-    , p_ParentItem(pItem)
-{
-    if(subElePtr != nullptr)
-        setDataExt(subElePtr->subCpp);
 }
 
 FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem)
@@ -82,16 +48,6 @@ FieldItem::FieldItem(SomeipItemType type, FieldItem *pItem)
     , p_ParentItem(pItem)
 {
 
-}
-
-FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<SubElement> &subElePtr, const FieldRawDataType &rawData, FieldItem *pItem)
-    : QObject(pItem)
-    , m_ItemType(type)
-    , m_SubElePtr(subElePtr)
-    , p_ParentItem(pItem)
-{
-    m_FieldRawData.resize(rawData.size());
-    memcpy(m_FieldRawData.data(), rawData.data(), rawData.size());
 }
 
 FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, const FieldRawDataType &rawData, FieldItem *pItem)
@@ -183,7 +139,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return "Value";
         case 1:
-            return m_CppPtr->shortName;
+            return m_CppPtr->shortName.data();
         default:
             return QVariant();
         }
@@ -194,7 +150,7 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_SubElePtr->shortName.data() + QString(" ") + QString("(") + getTypeStr(m_SubElePtr->subCpp->type) + QString(")");
+            return m_CppPtr->structEleName.data() + QString(" ") + QString("(") + getTypeStr(m_CppPtr->type) + QString(")");
         case 1:
             return valueConvert();
         default:
@@ -207,7 +163,7 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_SubElePtr->shortName.data();
+            return m_CppPtr->structEleName.data();
         case 1:
             return valueConvertString();
         default:
@@ -220,9 +176,9 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_SubElePtr->shortName.data();
+            return m_CppPtr->structEleName.data();
         case 1:
-            return m_SubElePtr->subCpp->shortName;
+            return m_CppPtr->shortName.data();
         default:
             return QVariant();
         }
@@ -233,9 +189,9 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_SubElePtr->shortName.data();
+            return m_CppPtr->structEleName.data();
         case 1:
-            return m_SubElePtr->subCpp->shortName + QString("[%1]").arg(m_SubElePtr->subCpp->arraySize);
+            return m_CppPtr->shortName.data() + QString("[%1]").arg(m_CppPtr->subElements->size());
         default:
             return QVariant();
         }
@@ -246,9 +202,9 @@ QVariant FieldItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_SubElePtr->shortName.data() + QString("{min=0,max=%1}").arg(m_SubElePtr->subCpp->vectorMaxSize);
+            return m_CppPtr->structEleName.data() + QString("{min=0,max=%1}").arg(m_CppPtr->vectorMaxSize);
         case 1:
-            return m_SubElePtr->subCpp->shortName + QString("[%1]").arg(m_SubElePtr->subCpp->arraySize);
+            return m_CppPtr->shortName.data() + QString("[%1]").arg(m_CppPtr->arraySize);
         default:
             return QVariant();
         }
@@ -261,7 +217,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return "Values" + QString("{min=0,max=%1}").arg(m_CppPtr->vectorMaxSize);
         case 1:
-            return m_CppPtr->shortName;
+            return m_CppPtr->shortName.data();
         default:
             return QVariant();
         }
@@ -313,7 +269,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]").arg(m_row);
         case 1:
-            return m_CppPtr->shortName;
+            return m_CppPtr->shortName.data();
         default:
             return QVariant();
         }
@@ -326,7 +282,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]").arg(m_row);
         case 1:
-            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->arraySize);
+            return m_CppPtr->shortName.data() + QString("[%1]").arg(m_CppPtr->subElements->size());
         default:
             return QVariant();
         }
@@ -339,7 +295,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]{min=0,max=%1}").arg(m_row).arg(m_CppPtr->vectorMaxSize);
         case 1:
-            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->vectorMaxSize);
+            return m_CppPtr->shortName.data() + QString("[%1]").arg(m_CppPtr->vectorMaxSize);
         default:
             return QVariant();
         }
@@ -352,7 +308,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return "Values" + QString("{min=0,max=%1}").arg(m_CppPtr->arraySize);
         case 1:
-            return m_CppPtr->shortName;
+            return m_CppPtr->shortName.data();
         default:
             return QVariant();
         }
@@ -404,7 +360,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]").arg(m_row);
         case 1:
-            return m_CppPtr->shortName;
+            return m_CppPtr->shortName.data();
         default:
             return QVariant();
         }
@@ -417,7 +373,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]").arg(m_row);
         case 1:
-            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->arraySize);
+            return m_CppPtr->shortName.data() + QString("[%1]").arg(m_CppPtr->subElements->size());
         default:
             return QVariant();
         }
@@ -430,7 +386,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return QString("Item[%1]{min=0,max=%1}").arg(m_row).arg(m_CppPtr->vectorMaxSize);
         case 1:
-            return m_CppPtr->shortName + QString("[%1]").arg(m_CppPtr->arraySize);
+            return m_CppPtr->shortName.data() + QString("[%1]").arg(m_CppPtr->subElements->size());
         default:
             return QVariant();
         }
@@ -464,13 +420,9 @@ void FieldItem::setData(int column, const QVariant &value)
     case TYPEREFERENCE_ROOT:
     case TYPEREFERENCE_IN_ARRAY:
     case TYPEREFERENCE_IN_VECTOR:
-    {
-        setDataExt(m_CppPtr, value);
-        break;
-    }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        setDataExt(m_SubElePtr->subCpp, value);
+        setDataExt(m_CppPtr, value);
         break;
     }
     case STRING_ROOT:
