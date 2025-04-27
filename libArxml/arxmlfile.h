@@ -2,12 +2,43 @@
 #define ARXMLFILE_H
 #include "arxmldefine.h"
 #include "libArxml_global.h"
+#include "ArxmlGlobalDefine.h"
 
 //函数返回码
 // 0:正常
 // 1:未找到信息
 // 2:空指针异常
 // 3：解析出错
+
+class LIBARXML_EXPORT Cpp
+{
+public:
+    Cpp()=default;
+    Cpp(const Cpp& other);
+
+    std::string shortName;
+    FieldCategory categry;
+    /// @date: 2025.04.25 change by mahg
+    /// @brief:所有子元素存储在subElement，当为Array 或者vector时，有几个元素就有几个SubElement
+    std::shared_ptr<std::vector<std::shared_ptr<Cpp>>> subElements;
+    std::shared_ptr<Cpp> elementTemplate;//当为 vector类型时，存储元素的模板原型
+    // std::shared_ptr<std::vector<std::shared_ptr<SubElement>>> subElement; //存structure的 元素
+    std::shared_ptr<CompuMethod>  computhed;
+    std::shared_ptr<DataConstrs>  dataConstrs;
+    Type  type;
+    //array类型长度
+    wb_int32_t arraySize; //无用
+    //vector类型最大长度
+    wb_int32_t vectorMaxSize;
+    wb_int32_t vectorSize=0; //无用
+    //string类型
+    std::string string;
+    // uint32_t stringSize;
+    double currntValue;//dataConstrs下限
+
+};
+
+
 
 class  LibArxml;
 

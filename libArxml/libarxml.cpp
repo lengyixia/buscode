@@ -1,4 +1,5 @@
 #include "libarxml.h"
+#include "arxmlfile.h"
 
 int LibArxml::parse()
 {

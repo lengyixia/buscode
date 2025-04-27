@@ -2,7 +2,7 @@
 #define LIBARXML_H
 #include "arxmlparse.h"
 #include "libArxml_global.h"
-
+#include "ArxmlGlobalDefine.h"
 class LIBARXML_EXPORT LibArxml :public ArxmlParse
 {
 private:

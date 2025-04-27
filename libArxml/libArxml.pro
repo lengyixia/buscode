@@ -22,6 +22,7 @@ SOURCES += \
     libarxml.cpp
 
 HEADERS += \
+    ArxmlGlobalDefine.h \
     arxmldefine.h \
     arxmlfile.h \
     arxmlparse.h \
