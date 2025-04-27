@@ -134,7 +134,7 @@ bool QtLocalPeer::isClient()
 }
 
 
-bool QtLocalPeer::sendMessage(const QString &message, int timeout)
+bool QtLocalPeer::sendMessage(const QString &message,bool showPage, int timeout)
 {
     if (!isClient())
         return false;
@@ -158,7 +158,9 @@ bool QtLocalPeer::sendMessage(const QString &message, int timeout)
     if (!connOk)
         return false;
 
-    QByteArray uMsg(message.toUtf8());
+    auto msgToSend=message+(showPage?'1':'0');
+    QByteArray uMsg(msgToSend.toUtf8());
+
     QDataStream ds(&socket);
     ds.writeBytes(uMsg.constData(), uMsg.size());
     bool res = socket.waitForBytesWritten(timeout);
@@ -205,10 +207,9 @@ void QtLocalPeer::receiveConnection()
         delete socket;
         return;
     }
-    QString message(QString::fromUtf8(uMsg));
     socket->write(ack, qstrlen(ack));
     socket->waitForBytesWritten(1000);
     socket->waitForDisconnected(1000); // make sure client reads ack
     delete socket;
-    emit messageReceived(message); //### (might take a long time to return)
+    emit messageReceived(uMsg); //### (might take a long time to return)
 }
