@@ -186,7 +186,7 @@ void DoipManager::reBuildUdpIpv4()
     SOCKADDR_IN addr_Server;
     memset(&addr_Server,0,sizeof(SOCKADDR_IN));
     addr_Server.sin_family = AF_INET;
-    addr_Server.sin_port = htons(13400);
+    addr_Server.sin_port = htons(13200);
     addr_Server.sin_addr.S_un.S_addr = INADDR_ANY;
     int timeout=1;
     setsockopt(m_udpSocket_ipv4,SOL_SOCKET,SO_BROADCAST,(char*)&timeout,sizeof(timeout));

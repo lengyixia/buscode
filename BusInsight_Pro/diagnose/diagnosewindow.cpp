@@ -1702,6 +1702,7 @@ IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
 
 void DiagnoseWindow::vehicleInfoCb(const tagVehicleInfo *info)
 {
+    sabug<<"info->VIN:"<<info->VIN;
     QMetaObject::invokeMethod(this,"updateVehicleInfo",Q_ARG(tagVehicleInfo,*info));
 }
 

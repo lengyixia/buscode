@@ -1929,7 +1929,7 @@
                           <x>0</x>
                           <y>0</y>
                           <width>666</width>
-                          <height>296</height>
+                          <height>275</height>
                          </rect>
                         </property>
                         <layout class="QGridLayout" name="gridLayout_9">
@@ -1954,7 +1954,7 @@
                             <string notr="true"/>
                            </property>
                            <property name="currentIndex">
-                            <number>1</number>
+                            <number>0</number>
                            </property>
                            <widget class="QWidget" name="page">
                             <layout class="QGridLayout" name="gridLayout_11">
@@ -1987,8 +1987,8 @@ QGroupBox::title { margin-left: 0px; }</string>
                                  <rect>
                                   <x>0</x>
                                   <y>0</y>
-                                  <width>452</width>
-                                  <height>344</height>
+                                  <width>629</width>
+                                  <height>366</height>
                                  </rect>
                                 </property>
                                 <layout class="QGridLayout" name="gridLayout_4">
@@ -3554,7 +3554,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                   <x>0</x>
                                   <y>0</y>
                                   <width>646</width>
-                                  <height>54</height>
+                                  <height>56</height>
                                  </rect>
                                 </property>
                                 <property name="sizePolicy">
@@ -3608,7 +3608,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                     <number>0</number>
                                    </property>
                                    <property name="currentIndex">
-                                    <number>0</number>
+                                    <number>1</number>
                                    </property>
                                    <widget class="QWidget" name="page_15">
                                     <property name="sizePolicy">
