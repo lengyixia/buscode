@@ -102,6 +102,11 @@ void FieldItem::removeChilds(int position, int count)
         delete m_childItems.takeAt(position);
 }
 
+void FieldItem::popChildItem()
+{
+    delete m_childItems.takeAt(m_childItems.size() - 1);
+}
+
 QVariant FieldItem::data(int column)
 {
     switch (m_ItemType)
@@ -952,6 +957,10 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             }
             rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         }
+    }
+    if(m_ItemType == TYPEREFERENCE_ROOT)
+    {
+        getRawDataInTypeReference(this, rawData);
     }
 }
 

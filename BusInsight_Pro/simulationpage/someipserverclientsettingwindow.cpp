@@ -475,7 +475,7 @@ void SomeipServerClientSettingWindow::getTraceData(RawByteArray &rawData, QStrin
     showInfo.clear();
     for(size_t i = 0; i < rawData.size(); ++i)
     {
-        showInfo += QString("%1").arg(static_cast<char>(rawData[i]), 2, 16, QChar('0'));
+        showInfo += QString("%1").arg(static_cast<unsigned char>(rawData[i]), 2, 16, QChar('0'));
         if (i < rawData.size() - 1)
         {
             showInfo += " ";

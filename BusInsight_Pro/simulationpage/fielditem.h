@@ -27,6 +27,7 @@ public:
     void insertChild(FieldItem *child,int row);
     void removeChilds();
     void removeChilds(int position,int count);
+    void popChildItem();
     void resetChilds(int count);
     std::shared_ptr<Cpp> getCppStructure() { return m_CppPtr; }
     QVariant data(int column);
