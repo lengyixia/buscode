@@ -3,7 +3,7 @@
 #include "pycontainer.h"
 #include "msgfilter.h"
 #include "eventThread.h"
-#include "projectsavehelper.h"
+
 #include "simulationarea.h"
 #include "simulationpage.h"
 #include "canpredefinednode.h"

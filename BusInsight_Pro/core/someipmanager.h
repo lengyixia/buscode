@@ -8,6 +8,7 @@
 #include <vector>
 #include <memory>
 #include "libarxml.h"
+#include "arxmlfile.h"
 
 typedef std::vector<char> RawDataType;
 

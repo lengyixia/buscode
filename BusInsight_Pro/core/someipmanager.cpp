@@ -4,6 +4,7 @@
 #include "appsingleton.h"
 #include "arxmlserviceinfo.h"
 
+
 SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
 

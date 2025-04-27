@@ -38,8 +38,6 @@ public:
 
 };
 
-
-
 class  LibArxml;
 
 class LIBARXML_EXPORT ArxmlFile

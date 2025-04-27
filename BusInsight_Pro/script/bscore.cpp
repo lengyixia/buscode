@@ -20,6 +20,7 @@
 #include "periodicmsgreceiver.h"
 #include "busdataframe.h"
 #include "fxrperiodicmessage.h"
+#include "projectsavehelper.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {

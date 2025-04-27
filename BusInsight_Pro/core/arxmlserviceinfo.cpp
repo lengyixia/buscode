@@ -6,6 +6,7 @@
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
 #include "dysomeip.h"
+#include "libarxml.h"
 
 ArxmlServiceInfo::ArxmlServiceInfo(QObject *parent) : QObject(parent)
 {

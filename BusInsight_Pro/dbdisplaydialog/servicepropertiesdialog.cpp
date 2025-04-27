@@ -5,6 +5,7 @@
 #include <QTimer>
 #include "arxmlserviceinfo.h"
 #include "appsingleton.h"
+#include "libarxml.h"
 
 ServicePropertiesDialog::ServicePropertiesDialog(const QString &fileNm, const QString &serviceName, QWidget *parent)
     : QDialog(parent),

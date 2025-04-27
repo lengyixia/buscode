@@ -28,6 +28,7 @@
 #include "tracepage.h"
 #include "appsingleton.h"
 #include "bscore.h"
+#include "PanelWindow.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;

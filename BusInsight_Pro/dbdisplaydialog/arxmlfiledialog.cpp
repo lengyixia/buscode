@@ -1,6 +1,6 @@
 #include "arxmlfiledialog.h"
 #include "ui_arxmlfiledialog.h"
-
+#include "libarxml.h"
 #include <QStandardItemModel>
 #include <QDebug>
 #include <QMenu>

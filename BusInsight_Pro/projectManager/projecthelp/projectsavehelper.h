@@ -6,7 +6,7 @@
 #include <QMenu>
 
 #include <QList>
-#include "PanelWindow.h"
+
 #include "xmodule.h"
 #include "projectmanager.h"
 #include "mainwindow.h"
