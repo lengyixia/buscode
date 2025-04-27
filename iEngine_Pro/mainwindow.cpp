@@ -75,7 +75,6 @@ struct ITEMDATA{
 
 Q_DECLARE_METATYPE(ITEMDATA)
 
-extern bool showWindow;
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
@@ -142,8 +141,10 @@ MainWindow::MainWindow(QWidget *parent) :
     //客户端断开连接时，刷新port连接状态
     connect(m_userManager,&UserClientManager::reFreshPortConnectState,this,&MainWindow::refreshDisplay);
 
-    if(showWindow)
-        initializeTrayIcon();
+    /// @date: 2025.04.27 change by mahg
+    /// @brief: iengine 改为在后台运行，所以不需要系统托盘小图标
+    // if(showWindow)
+        // initializeTrayIcon();
     registerWinEvent();
 
     QObject::connect(m_connMgr, &CANConnManager::errorChangeAliasToExsitNanme, this, &MainWindow::errorSetAlias);
@@ -160,7 +161,10 @@ MainWindow::MainWindow(QWidget *parent) :
     statusDisTimer=new QTimer(this);
     connect(statusDisTimer,&QTimer::timeout,this,[&](){
         if(!m_staServer)
+            {
             ui->statusBar->showMessage(tr("Create TCP Server fail!"),0);
+            return;
+        }
         if(m_staServer->isListening())
         {
             auto port=m_staServer->serverPort();
@@ -229,7 +233,10 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
     auto devType=data.dev->devType;
     switch (data.type) {
     case DEVICE:
-        if(devType==DevType::EthGateWay||ctype==CANCon::Connect_Type::XILINX_ZYNQ_USB)
+        /// @date: 2025.04.27 change by mahg
+        /// @brief:根据下位机需求，所有设备都可以用UDP升级程序
+        // if(devType==DevType::EthGateWay||ctype==CANCon::Connect_Type::XILINX_ZYNQ_USB)
+        if(ctype==CANCon::Connect_Type::NET_UDP||ctype==CANCon::Connect_Type::XILINX_ZYNQ_USB)
         {
             m_multiFuncAction = m_contexMenu->addAction("update dev rom");
             connect(m_multiFuncAction, &QAction::triggered,this,[=](){
@@ -310,6 +317,9 @@ void MainWindow::changeEvent(QEvent *event)
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
+    /// @date: 2025.04.27 change by mahg
+    /// @brief:关闭时 ，隐藏界面，在后台运行
+    /*
     int ret = QMessageBox::question(this, tr("Quit"),
             tr("iEngine_Pro is to be shut down, and all running applications connecting to it will no longer work. "
                 "Are you sure to close?"),
@@ -340,6 +350,9 @@ void MainWindow::closeEvent(QCloseEvent *event)
     default:
         break;
     }
+    */
+    this->hide();
+    event->ignore();
 }
 
 void MainWindow::registerWinEvent()
@@ -645,23 +658,21 @@ void MainWindow::errorSetAlias(const QString &)
     QMessageBox::warning(this,"Error","can not change alias to a already exist name");
 }
 
-void MainWindow::qsaMessageReceived(const QString &msg)
+void MainWindow::qsaMessageReceived(const QByteArray &msg)
 {
-    if(!showWindow)
+
+    if(msg.back()=='0')
         return;
+
     Qt::WindowFlags flags = windowFlags();
     flags |= Qt::WindowStaysOnTopHint;
     setWindowFlags(flags);
     show();
-    flags &= ~Qt::WindowStaysOnTopHint;
-    setWindowFlags(flags);
-    showNormal();
-    /// @date: 2024.12.24 change by mahg
-    /// @brief:解决有弹窗时，不点击弹窗，会导致多开的问题
-    // if(msg != qApp->applicationFilePath()) {
-    //     const QString& warnStr(tr("Only one instance is allowed. Close running application first."));
-    //     QMessageBox::warning(this, tr("Warning"), warnStr, QMessageBox::Ok);
-    // }
+
+    // flags &= ~Qt::WindowStaysOnTopHint;
+    // setWindowFlags(flags);
+    // showNormal();
+
 }
 
 void MainWindow::on_actionQuit_triggered()

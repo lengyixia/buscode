@@ -721,7 +721,7 @@ void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArra
         try{
             shared_lock<shared_mutex> lock(MethodCallRunMapMutex);
             auto f=MethodCallRunMap.at(e);
-            MethodFieldValueOut value;
+            FieldValue value;
             rcode=(SomeIpReturnCode)f(serviceId,e,nullptr,&value);
             ret=makeByteArrFromFieldValue(value);
 
@@ -761,7 +761,7 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
         try{
             auto f=MethodCallRunMap.at(e);
             FieldValue in=makeFieldValueFromByteArr(inParamit);
-            MethodFieldValueOut value;
+            FieldValue value;
             rcode=SomeIpReturnCode(f(serviceId,e,&in,&value));
             ret=makeByteArrFromFieldValue(value);
             return;
@@ -1412,11 +1412,6 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
 ByteArray makeByteArrFromFieldValue(const FieldValue &v)
 {
     return ByteArray(v.value,v.value+v.len);
-}
-
-ByteArray makeByteArrFromFieldValue(const MethodFieldValueOut &v)
-{
-   return ByteArray(v.value,v.value+v.realValueLen);
 }
 
 FieldValue makeFieldValueFromByteArr(const ByteArray &v)

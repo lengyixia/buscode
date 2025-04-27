@@ -18,7 +18,6 @@ using namespace QsLogging;
 
 #include <QMessageBox>
 
-bool showWindow=true;
 int main(int argc, char *argv[])
 {
 
@@ -34,9 +33,10 @@ int main(int argc, char *argv[])
 
     QStringList argvList=QCoreApplication::arguments();
     qDebug()<<"argvList:"<<argvList;
+    bool showWindow=true;
     if(argvList.size()>=2&&argvList.at(1)=="-hide")
         showWindow=false;
-    if (a.sendMessage(a.applicationFilePath())) {
+    if (a.sendMessage(a.applicationFilePath(),showWindow)) {
         return -1;
     }
 #ifdef __WIN32__

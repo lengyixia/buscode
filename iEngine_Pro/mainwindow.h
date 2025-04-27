@@ -39,7 +39,7 @@ public:
     ~MainWindow();
 
 public slots:
-    void qsaMessageReceived(const QString &msg);
+    void qsaMessageReceived(const QByteArray &msg);
 
 signals:
     void ftdi_usbDevRemoved();

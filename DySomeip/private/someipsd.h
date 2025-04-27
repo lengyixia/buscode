@@ -33,7 +33,6 @@ struct SdDestAddressInfo{
 };
 
 ByteArray makeByteArrFromFieldValue(const FieldValue& v);
-ByteArray makeByteArrFromFieldValue(const MethodFieldValueOut& v);
 FieldValue makeFieldValueFromByteArr(const ByteArray& v);
 struct OptionReferenced{
     uint8_t option1index;
