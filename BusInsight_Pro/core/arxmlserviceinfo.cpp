@@ -8,6 +8,14 @@
 #include "dysomeip.h"
 #include "libarxml.h"
 
+int arxmlFileInit(HANDLE* h, std::string name)
+{
+    int ret =  creatArxmlParser(h, name.c_str());
+    ArxmlFile* arxml=(ArxmlFile*)*h;
+    qDebug() << (arxml == nullptr) << "arxmlFileInit";
+    return ret;
+}
+
 ArxmlServiceInfo::ArxmlServiceInfo(QObject *parent) : QObject(parent)
 {
     auto &arxmlDialog = AppSingleton<ArxmlFileDialog>::instance();
@@ -27,9 +35,9 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
         noticeFunction(2);
     }
 
-    ArxmlFile* arxml=nullptr;
     if(isSync)
     {
+        ArxmlFile* arxml=nullptr;
         if(!creatArxmlParser((void**)&arxml, name.toUtf8().data()))
         {
             noticeFunction(1);
@@ -45,23 +53,26 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     }
     else
     {
+        std::string fileName = name.toStdString();
         m_FileLdSt[name] = qMakePair(IsLoding, arxml);
-        auto func=std::bind(&creatArxmlParser, (void**)&arxml, name.toUtf8().data());
+        void** h=new HANDLE;
+        auto func=std::bind(arxmlFileInit, h, fileName);
         QFuture<int> result=QtConcurrent::run(func);
         QFutureWatcher<int>* watch(new QFutureWatcher<int>());
         connect(watch,&QFutureWatcher<int>::finished,this,[=](){
             if(!result.result())
             {
                 noticeFunction(1);
-                m_FileLdSt[name] = qMakePair(Loaded, arxml);
+                m_FileLdSt[name] = qMakePair(Loaded, *(ArxmlFile**)h);
                 m_FileList.append(name);
-                m_ArxmlMp.insert(name, arxml);
+                m_ArxmlMp.insert(name, *(ArxmlFile**)h);
                 emit arxmlFileUpdate();
             }
             else
             {
                 noticeFunction(0);
             }
+            delete h;
             watch->deleteLater();
         });
         watch->setFuture(result);

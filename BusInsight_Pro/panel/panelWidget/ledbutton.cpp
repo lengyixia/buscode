@@ -5,6 +5,8 @@
 #include <QMouseEvent>
 #include <QMenu>
 #include <QPainter>
+#include <QDir>
+#include <QSettings>
 
 int LEDButton::sm_widgetCount=-1;
 LEDButton::LEDButton(QWidget *parent) :

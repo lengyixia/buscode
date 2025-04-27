@@ -4,6 +4,8 @@
 #include"globalconstants.h"
 #include<QMenu>
 #include<QMouseEvent>
+#include<QDir>
+#include<QSettings>
 int ProgressBar::sm_widgetCount=-1;
 ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     ui(new Ui::ProgressBar)

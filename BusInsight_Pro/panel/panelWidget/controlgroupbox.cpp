@@ -4,6 +4,8 @@
 #include"lasaLog.h"
 #include"globalconstants.h"
 #include<QPainter>
+#include <QDir>
+#include <QSettings>
 
 
 int ControlGroupBox::m_GroupBoxNumber = -1;

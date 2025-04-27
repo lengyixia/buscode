@@ -2,6 +2,8 @@
 #include "ui_TextEditor.h"
 #include"lasaLog.h"
 #include"globalconstants.h"
+#include<QDir>
+#include<QSettings>
 
 int TextEditor::sm_widgetCount=-1;
 TextEditor::TextEditor(QWidget *parent) :

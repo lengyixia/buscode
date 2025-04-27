@@ -792,19 +792,19 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
     if(pItemType == PARENT_IS_NULL)
     {
         vectorEle1_1 = new QStandardItem(QString("Value{min=0,max=%1}").arg(vectorMaxSize));
-        itemInfo = cpp->shortName;
+        itemInfo = cpp->shortName.data();
     }
     else if(pItemType == PARENT_IS_VECTOR || pItemType == PARENT_IS_ARRAY)
     {
         vectorEle1_1 = new QStandardItem(QString("Item[%1]{min=0,max=%2}").arg(index).arg(vectorMaxSize));
-        itemInfo = cpp->shortName;
+        itemInfo = cpp->shortName.data();
     }
     else
     {
         vectorEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize));
         itemInfo = cppName;
     }
-    auto eleCppList= cpp->temArgument;
+    auto eleCppList= cpp->subElements;
     if(eleCppList->size() == 0) return;
     auto eleCpp = eleCppList->at(0);
     QString vectorInfo2St;
@@ -823,10 +823,10 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         case TYPE_REFERENCE:
         {
             auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
-            auto typeItem_2 = new QStandardItem(eleCpp->shortName);
+            auto typeItem_2 = new QStandardItem(eleCpp->shortName.data());
             setTypeReferenceItemType(typeItem_1, eleCpp);
             setTypeReferenceItemType(typeItem_2, eleCpp);
-            makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName + QString("[%1]").arg(i));
+            makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName.data() + QString("[%1]").arg(i));
             typeItem_1->setData(24, Qt::UserRole + 20);
             vectorEle2_1->appendRow({typeItem_1, typeItem_2});
             break;
@@ -870,19 +870,19 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
     if(pItemType == PARENT_IS_NULL)
     {
         arrayEle1_1 = new QStandardItem(QString("Value{min=0,max=%1}").arg(arraySize));
-        itemInfo = cpp->shortName;
+        itemInfo = cpp->shortName.data();
     }
     else if(pItemType == PARENT_IS_VECTOR || pItemType == PARENT_IS_ARRAY)
     {
         arrayEle1_1 = new QStandardItem(QString("Item[%1]{min=0,max=%2}").arg(index).arg(arraySize));
-        itemInfo = cpp->shortName;
+        itemInfo = cpp->shortName.data();
     }
     else
     {
         arrayEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(arraySize));
         itemInfo = cppName;
     }
-    auto eleCppList= cpp->temArgument;
+    auto eleCppList= cpp->subElements;
     if(eleCppList->size() == 0) return;
     auto eleCpp = eleCppList->at(0);
     QString vectorInfo2St;
@@ -892,18 +892,19 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
     auto arrayEle2_1 = new QStandardItem("Items");
     auto arrayEle2_2 = new QStandardItem(QString("0...%1").arg(arraySize));
     arrayEle1_1->appendRow({arrayEle2_1, arrayEle2_2});
-    for(int i = 0; i < arraySize; i++)
+    int i = 0;
+    for(auto &arrayEle : *eleCppList)
     {
-        auto vecItemCategry = eleCpp->categry;
+        auto vecItemCategry = arrayEle->categry;
         switch (vecItemCategry)
         {
         case TYPE_REFERENCE:
         {
             auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
-            auto typeItem_2 = new QStandardItem(eleCpp->shortName);
+            auto typeItem_2 = new QStandardItem(eleCpp->shortName.data());
             setTypeReferenceItemType(typeItem_1, eleCpp);
             setTypeReferenceItemType(typeItem_2, eleCpp);
-            makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName);
+            makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName.data());
             typeItem_1->setData(24, Qt::UserRole + 20);
             arrayEle2_1->appendRow({typeItem_1, typeItem_2});
             break;
@@ -911,19 +912,19 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         case VECTOR:
         {
             makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
-            makeVectorItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i);
+            makeVectorItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case STRUCTURE:
         {
             makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
-            makeStructureItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i);
+            makeStructureItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case ARRAY:
         {
             makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
-            makeArrayItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i);
+            makeArrayItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
         }
         case STRING:
         {
@@ -945,30 +946,30 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
     if(pItemType == PARENT_IS_NULL)
     {
         structItem_1 = new QStandardItem("Value");
-        itemInfo = cpp->shortName;
+        itemInfo = cpp->shortName.data();
     }
     else if(pItemType == PARENT_IS_ARRAY || pItemType == PARENT_IS_VECTOR)
     {
         structItem_1 = new QStandardItem(QString("Item[%1]").arg(index));
-        itemInfo = cpp->shortName;
+        itemInfo = cpp->shortName.data();
     }
     else
     {
         structItem_1 = new QStandardItem(cppName);
         itemInfo = cppName;
     }
-    QStandardItem *structItem_2 = new QStandardItem(cpp->shortName);
+    QStandardItem *structItem_2 = new QStandardItem(cpp->shortName.data());
     parentItem->appendRow({structItem_1, structItem_2});
-    auto subElements = cpp->subElement;
+    auto subElements = cpp->subElements;
     for(auto &subEle : *subElements)
     {
-        auto vecItemCategry = subEle->subCpp->categry;
+        auto vecItemCategry = subEle->categry;
         switch (vecItemCategry)
         {
         case TYPE_REFERENCE:
         {
             auto typeItem_1 = new QStandardItem(subEle->shortName.data());
-            setTypeReferenceItemType(typeItem_1, subEle->subCpp);
+            setTypeReferenceItemType(typeItem_1, subEle);
             makeItemFieldInfo(typeItem_1, parentItem, subEle->shortName.data());
             typeItem_1->setData(24, Qt::UserRole + 20);
             structItem_1->appendRow(typeItem_1);
@@ -977,19 +978,19 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
         case VECTOR:
         {
             makeItemFieldInfo(structItem_1, parentItem, itemInfo);
-            makeVectorItem(subEle->subCpp, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
+            makeVectorItem(subEle, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
             break;
         }
         case STRUCTURE:
         {
             makeItemFieldInfo(structItem_1, parentItem, itemInfo);
-            makeStructureItem(subEle->subCpp, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
+            makeStructureItem(subEle, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
             break;
         }
         case ARRAY:
         {
             makeItemFieldInfo(structItem_1, parentItem, itemInfo);
-            makeArrayItem(subEle->subCpp, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
+            makeArrayItem(subEle, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
         }
         case STRING:
         {
@@ -1011,8 +1012,8 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
     {
     case TYPE_REFERENCE:
     {
-        auto typeItem = new QStandardItem(cpp->shortName);
-        makeItemFieldInfo(typeItem, parentItem, cpp->shortName);
+        auto typeItem = new QStandardItem(cpp->shortName.data());
+        makeItemFieldInfo(typeItem, parentItem, cpp->shortName.data());
         typeItem->setData(24, Qt::UserRole + 20);
         setTypeReferenceItemType(typeItem, cpp);
         parentItem->appendRow(typeItem);
@@ -1046,9 +1047,7 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
 
 void PanelSiganalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName)
 {
-    auto temCpps = cpp->temArgument;
-    if(temCpps->size() == 0) return;
-    auto temCpp = temCpps->at(0);
+    auto temCpp = cpp->elementTemplate;
     auto temCppCategory = temCpp->categry;
     switch (temCppCategory)
     {
@@ -1122,22 +1121,22 @@ void PanelSiganalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp, QStri
     }
     case VECTOR:
     {
-        scName = temCpp->shortName;
+        scName = temCpp->shortName.data();
         break;
     }
     case STRUCTURE:
     {
-        scName = temCpp->shortName;
+        scName = temCpp->shortName.data();
         break;
     }
     case ARRAY:
     {
-        scName = temCpp->shortName;
+        scName = temCpp->shortName.data();
         break;
     }
     case STRING:
     {
-        scName = temCpp->shortName;
+        scName = temCpp->shortName.data();
         break;
     }
     default:

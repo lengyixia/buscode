@@ -37,14 +37,13 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto subEle = fieldItem->getSubElement();
-        auto cppType = subEle->subCpp;
+        auto cppType = fieldItem->getCppStructure();
         edit = makeEditorData(parent, cppType, fieldItem);
         break;
     }
     case VECTOR_ELE1:
     {
-        int vectorSize = fieldItem->getVectorSize();
+        int vectorSize = fieldItem->childCount();
         auto cppType = fieldItem->getCppStructure();
         QSpinBox *sp = new QSpinBox(parent);
         auto maxSize = cppType->vectorMaxSize;
@@ -63,8 +62,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     }
     case STRING_IN_STRUCTURE:
     {
-        auto subEle = fieldItem->getSubElement();
-        auto cppType = subEle->subCpp;
+        auto cppType = fieldItem->getCppStructure();
         QLineEdit *le = new QLineEdit(parent);
         le->setText(cppType->string.data());
         edit = le;
@@ -112,8 +110,7 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto subEle = fieldItem->getSubElement();
-        auto cppType = subEle->subCpp;
+        auto cppType = fieldItem->getCppStructure();
         setEditorDataExt(editor, value, cppType);
         break;
     }
@@ -161,8 +158,7 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto subEle = dataItem->getSubElement();
-        auto cppType = subEle->subCpp;
+        auto cppType = dataItem->getCppStructure();
         setModelDataExt(editor, cppType, value);
         break;
     }

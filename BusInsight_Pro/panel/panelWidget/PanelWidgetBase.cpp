@@ -17,6 +17,10 @@
 #include<QDesktopWidget>
 #include<QtMath>
 #include<QRegularExpression>
+#include"PanelWindow.h"
+#include<QDir>
+#include<QSettings>
+#include<QMessageBox>
 
 QList<PanelWidgetBase*> PanelWidgetBase::m_allPanelWidget;
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)

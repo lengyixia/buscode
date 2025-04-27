@@ -39,7 +39,7 @@ std::vector<std::string> Stringsplit(const std::string& str, const std::string& 
     return res;
 }
 
-int  creatArxmlParser(HANDLE *h,wb_int8_t * filePath)
+int  creatArxmlParser(HANDLE *h,const wb_int8_t * filePath)
 {
     ArxmlFile *handle=new ArxmlFile(filePath);
     int ret=handle->parse();

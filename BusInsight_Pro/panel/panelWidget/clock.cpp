@@ -3,6 +3,8 @@
 #include"globalconstants.h"
 #include<QMouseEvent>
 #include<QMenu>
+#include<QDir>
+#include<QSettings>
 int Clock::sm_widgetCount=-1;
 Clock::Clock(QWidget *parent) :
     PanelWidgetBase(parent),

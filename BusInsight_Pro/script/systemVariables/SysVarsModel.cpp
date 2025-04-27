@@ -2,6 +2,11 @@
 #include"lasaLog.h"
 #include<QColor>
 #include"bscore.h"
+#include<QCoreApplication>
+#include<QMessageBox>
+#include<QFileInfo>
+#include<QDir>
+#include<QSettings>
 
 SysVarsModel::SysVarsModel(const quint8 &filterState,QObject *parent):
     QAbstractTableModel{parent},

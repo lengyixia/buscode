@@ -86,10 +86,10 @@ QVariant MethodItem::data(int column)
         }
         else if(column == 1)
         {
-            if(m_ArgumentPtr->cpp->subElement->size() == 0)
+            if(m_ArgumentPtr->cpp->subElements->size() == 0)
                 return 0;
             else
-                return m_ArgumentPtr->cpp->shortName;
+                return m_ArgumentPtr->cpp->shortName.data();
         }
         else if(column == 2)
         {
@@ -101,7 +101,7 @@ QVariant MethodItem::data(int column)
     {
         if(column == 0)
         {
-            return m_CppPtr->shortName;
+            return m_CppPtr->shortName.data();
         }
         else if(column == 1)
         {

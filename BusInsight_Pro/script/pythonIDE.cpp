@@ -14,6 +14,7 @@
 #include "appsingleton.h"
 #include "qsciscintilla.h"
 #include "appmessagebox.h"
+#include "GlobalDefine.h"
 #include "krecursivefilterproxymodel.h"
 #include <QMessageBox>
 #include <QFileDialog>
@@ -27,6 +28,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QMenu>
 
 extern bool isChinese;
 pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
