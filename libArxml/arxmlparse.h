@@ -17,7 +17,7 @@
 #include <libxml/xpath.h>
 
 #include "arxmldefine.h"
-
+#include "ArxmlGlobalDefine.h"
  class  ArxmlParse
 {
 private:

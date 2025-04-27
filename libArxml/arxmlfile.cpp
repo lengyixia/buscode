@@ -362,3 +362,21 @@ int ArxmlFile:: getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceI
     return 1;
 
 }
+
+Cpp::Cpp(const Cpp &other){
+    shortName=other.shortName;
+    categry=other.categry;
+    for(auto& sub:*other.subElements)
+    {
+        std::shared_ptr<Cpp> ncpp(new Cpp(*sub));
+        subElements->emplace_back(ncpp);
+    }
+    elementTemplate=std::shared_ptr<Cpp>(new Cpp(*other.elementTemplate));
+    computhed=other.computhed;
+    dataConstrs=other.dataConstrs;
+    type=other.type;
+    arraySize=other.arraySize;
+    vectorMaxSize=other.vectorMaxSize;
+    string=other.string;
+    currntValue=other.currntValue;
+}

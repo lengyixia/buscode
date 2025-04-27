@@ -217,7 +217,9 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
     makeIengineFuncData(RequestPort,txarr);
     addDataToTxList(txarr);
     std::unique_lock<std::mutex> lock(getInfoMutex);
-    getPortInfoCv.wait_for(lock,std::chrono::milliseconds(1000));
+    auto cvret=getPortInfoCv.wait_for(lock,std::chrono::milliseconds(3000));
+    if(cvret==std::cv_status::timeout)
+        SPDLOG_DEBUG("getPortInfoCv ret:{}","TimeOut");
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
     if(type==WizbusUNKNOWN)
     {
