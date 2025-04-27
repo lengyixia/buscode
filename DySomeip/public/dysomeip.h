@@ -65,7 +65,9 @@ int SOMEIPFORDY_EXPORT setServiceFiledValueCallBack(ValueCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
 int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
-typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const FieldValue* in,const MethodFieldValueOut* out);
+//对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
+//在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能在栈上）
+typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const FieldValue* in,const FieldValue* out);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
 
 //通过数据库添加服务
@@ -101,45 +103,46 @@ int SOMEIPFORDY_EXPORT setServiceValueVectorSize(HANDLE handle,
                                                  );
 
 //获取field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个
-//type: 定义在ElementPhyValueType中
+//type: 定义在ElementValueType中
 int SOMEIPFORDY_EXPORT getElementPhysicalType(HANDLE handle,
                                             const wb_int8_t* namePath,//每一级间使用.连接
                                             wb_uint8_t*  type
                                                       );
 
-//设定field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，
-//只能设定叶子节点（该节点没有子节点）的值
-int SOMEIPFORDY_EXPORT setElementPhysicalValue(HANDLE handle,
-                                               const wb_int8_t* namePath,//每一级间使用.连接
-                                               double  value
-                                               );
-//同 setElementPhysicalValue,设定value类型值时需转为字符串
-int SOMEIPFORDY_EXPORT setElementPhysicalValueString(HANDLE handle,
-                                               const wb_int8_t* namePath,//每一级间使用.连接
-                                               const char*  value
-                                               );
-
+//读取数据库field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，
 int SOMEIPFORDY_EXPORT getElementPhysicalValue(HANDLE handle,
                                                const wb_int8_t* namePath,//每一级间使用.连接
-                                               double*  value
-                                               );
-int SOMEIPFORDY_EXPORT getElementPhysicalValueString(HANDLE handle,
-                                               const wb_int8_t* namePath,//每一级间使用.连接
-                                               char*  value,  //用户分配的存放string 的空间
-                                               wb_uint32_t len
+                                               ElementValue*  value
                                                );
 
-int SOMEIPFORDY_EXPORT modifyFieldValueToNetWork(HANDLE handle,
-                                                 const wb_int8_t* serviceName,
-                                                 const wb_int8_t* fieldName
-                                            );
+int SOMEIPFORDY_EXPORT makeDataArrayFromDb(HANDLE handle,
+                                           const wb_int8_t* serviceName,//每一级间使用.连接,
+                                           const wb_int8_t* fieldName,//每一级间使用.连接,
+                                           char* buffer,
+                                           wb_uint32_t bufferSize,
+                                           wb_uint32_t* realSize
+                                           );
+int SOMEIPFORDY_EXPORT setElementValueToRaw(HANDLE handle,
+                                           const wb_int8_t* namePath,//每一级间使用.连接
+                                           char* rawData,
+                                           wb_uint32_t rawDataSize,
+                                           ElementValue elementValue
+                                           );
 
 //从ElementValue中某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能设定叶子节点的值
 int SOMEIPFORDY_EXPORT getElementValueFromRaw(HANDLE handle,
-                                                const wb_int8_t* namePath,//每一级间使用.连接
-                                                const FieldValue*  fieldValue,//必须为读取到的值
-                                                ElementValue* value
-                                                );
+                                              const wb_int8_t* namePath,//每一级间使用.连接
+                                              const FieldValue*  fieldValue,//必须为读取到的值
+                                              ElementValue* value
+                                              );
+
+int SOMEIPFORDY_EXPORT modifyFieldValueToNetWork(HANDLE handle,
+                                                 const wb_int8_t* serviceName,
+                                                 const wb_int8_t* fieldName,
+                                                 const FieldValue* value
+                                            );
+
+
 
 //interface for C++
 int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);

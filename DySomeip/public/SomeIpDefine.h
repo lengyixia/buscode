@@ -1,6 +1,7 @@
 #ifndef SOMEIPDEFINE_H
 #define SOMEIPDEFINE_H
 
+#include <cstring>
 #include <stdint.h>
 #include <vector>
 #include <algorithm>
@@ -103,18 +104,14 @@ enum ElementValueType:char{
     E_LONGLONG=9,
     E_FLOAT=10,
     E_DOUBLE=11,
-
-    //以下为复杂类型，采用指针+长度存储
-    E_COMPLEX_TYPE = 12,
-    E_STRING=13, //string类型
-    E_ARRAY=14,
-    E_VECTOR=15,
-    E_STRUCTURE //结构体类型
+    E_STRING=12, //string类型
+    E_COMPLEX_TYPE=13, //复合类型类型
 };
 
 struct ElementValue{
     ElementValueType elementType=E_UNKOWN_TYPE;
     union{
+        int8_t boolData;
         int8_t chData;
         uint8_t uchData;
         int16_t shData;
@@ -126,15 +123,17 @@ struct ElementValue{
         uint64_t ullData=0;
         double   dbData;
         uint8_t  rawData[8];
-        int8_t*  stringData;
+        const char*  stringData;
         int8_t*  complexData;
     } Data;
     uint32_t complexDataLen=0; //复合类型
     int getTypeLen()const{
         if(elementType==E_UNKOWN_TYPE)
             return -1;
-        if(elementType>=E_COMPLEX_TYPE)
+        if(elementType==E_COMPLEX_TYPE)
             return complexDataLen;
+        if(elementType==E_STRING)
+            return strlen((const char*)Data.stringData);
         return getTypeLen(elementType);
     }
     static int getTypeLen(ElementValueType type){
@@ -154,11 +153,9 @@ struct ElementValue{
         case E_ULONGLONG:
         case E_DOUBLE:
             return 8;
-        case E_STRUCTURE:
         case E_STRING:
         case E_UNKOWN_TYPE:
-        case E_ARRAY:
-        case E_VECTOR:
+        case E_COMPLEX_TYPE:
             return -1;
 
             break;
@@ -285,11 +282,6 @@ struct FieldValue{
     uint32_t len;
 };
 
-struct MethodFieldValueOut{
-    char value[4096];
-    uint32_t realValueLen;
-};
-
 struct FieldFunction{
     MethodId getter = 65535;
     MethodId setter = 65535;
@@ -346,14 +338,6 @@ struct RequiredServiceInfo{
 
 };
 
-enum ElementPhyValueType{
-    TYPE_UNKNOWN = 0,
-    TYPE_VALUE,
-    TYPE_STRING,
-    TYPE_COMPLEX
-};
-
-
 
 template<typename T>
 ByteArray changeEndian(T& t){
@@ -373,6 +357,6 @@ constexpr uint32_t someIpMsgLen=sizeof(uint16_t) //clinetId
                                   +1/*message type*/
                                   +1/*return code*/;
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
-typedef std::function<int(ServiceId serviceId,MethodId methodId,const FieldValue* in,MethodFieldValueOut* output)> MethodCallRunObj;
+typedef std::function<int(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* output)> MethodCallRunObj;
 
 #endif // SOMEIPDEFINE_H

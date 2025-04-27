@@ -17,7 +17,7 @@ public:
     Cpp();
     Cpp(const Cpp& other);
     int makeRawData(vector<char> &rawData);
-
+    int modifyRawDataByName(vector<char> &rawData,char* namePath,ElementValue value);
     std::string shortName;
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg

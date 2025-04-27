@@ -1156,16 +1156,60 @@ int getCppPhyType(std::shared_ptr<Cpp>& cpp){
     case VECTOR:
     case STRUCTURE:
     case ARRAY:
-        return 3;
+        return E_COMPLEX_TYPE;
         break;
     case TYPE_REFERENCE:
     case VALUE:
+    {
+        switch (cpp->type) {
+        case bool_type:
+            return E_BOOL;
+            break;
+        case uint8_t_type:
+            return E_UCHAR;
+            break;
+        case int8_t_type:
+            return E_CHAR;
+            break;
+        case uint16_t_type:
+            return E_USHORT;
+            break;
+        case int16_t_type:
+            return E_SHORT;
+            break;
+        case uint32_t_type:
+            return E_UINT;
+            break;
+        case int32_t_type:
+            return E_INT;
+            break;
+        case uint64_t_type:
+            return E_ULONGLONG;
+            break;
+        case int64_t_type:
+            return E_LONGLONG;
+            break;
+        case float_type:
+            return E_FLOAT;
+            break;
+        case double_type:
+            return E_DOUBLE;
+            break;
+        case string_type:
+            return E_STRING;
+            break;
+        default:
+            return E_UNKOWN_TYPE;
+            break;
+        }
+
         return 1;
+    }
         break;
     case STRING:
-        return 2;
+        return E_STRING;
     default:
-        return 0;
+        return E_UNKOWN_TYPE;
         break;
     }
 }
@@ -1183,7 +1227,7 @@ int getElementPhysicalType(HANDLE handle, const wb_int8_t *namePath, wb_uint8_t 
 }
 
 
-int setElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, double value)
+int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementValue *value)
 {
     std::shared_ptr<Cpp> cpp;
     int ret=getPathCpp(handle,namePath,cpp);
@@ -1191,75 +1235,53 @@ int setElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, double val
         return ret;
     if(!cpp)
         return PATH_IS_INVALID;
-    if(getCppPhyType(cpp)!=1)
-        return VALUE_TYPE_NOT_MATCH;
-    cpp->currntValue=value;
-    return SUCCESS;
-}
-
-int setElementPhysicalValueString(HANDLE handle, const wb_int8_t *namePath, const char *value)
-{
-    std::shared_ptr<Cpp> cpp;
-    int ret=getPathCpp(handle,namePath,cpp);
-    if(ret)
-        return ret;
-    if(!cpp)
-        return PATH_IS_INVALID;
-    if(getCppPhyType(cpp)==1)
-    {
-        cpp->currntValue=atof(value);
-        return SUCCESS;
-    }
-    if(getCppPhyType(cpp)==2)
-    {
-        cpp->string=string(value);
-        return SUCCESS;
+    value->elementType=(ElementValueType)getCppPhyType(cpp);
+    switch (value->elementType) {
+    case E_BOOL:
+        value->Data.boolData=cpp->currntValue;
+        break;
+    case E_UCHAR:
+        value->Data.uchData=cpp->currntValue;
+        break;
+    case E_CHAR:
+        value->Data.chData=cpp->currntValue;
+        break;
+    case E_UWORD:
+        value->Data.ushData=cpp->currntValue;
+        break;
+    case E_WORD:
+        value->Data.shData=cpp->currntValue;
+        break;
+    case E_UDWORD:
+        value->Data.uinData=cpp->currntValue;
+        break;
+    case E_DWORD:
+        value->Data.inData=cpp->currntValue;
+        break;
+    case E_ULONGLONG:
+        value->Data.ullData=cpp->currntValue;
+        break;
+    case E_LONGLONG:
+        value->Data.llData=cpp->currntValue;
+        break;
+    case E_FLOAT:
+        value->Data.flData=cpp->currntValue;
+        break;
+    case E_DOUBLE:
+        value->Data.dbData=cpp->currntValue;
+        break;
+    case E_STRING:
+        value->Data.stringData=cpp->string.c_str();
+        break;
+    default:
+        break;
     }
     return VALUE_TYPE_NOT_MATCH;
 }
 
-int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, double *value)
-{
-    std::shared_ptr<Cpp> cpp;
-    int ret=getPathCpp(handle,namePath,cpp);
-    if(ret)
-        return ret;
-    if(!cpp)
-        return PATH_IS_INVALID;
-    if(getCppPhyType(cpp)==1)
-    {
-        *value=cpp->currntValue;
-        return SUCCESS;
-    }
-    return VALUE_TYPE_NOT_MATCH;
-}
 
-int getElementPhysicalValueString(HANDLE handle, const wb_int8_t *namePath, char *value, wb_uint32_t len)
-{
-    std::shared_ptr<Cpp> cpp;
-    int ret=getPathCpp(handle,namePath,cpp);
-    if(ret)
-        return ret;
-    if(!cpp)
-        return PATH_IS_INVALID;
-    if(getCppPhyType(cpp)==1)
-    {
-        char buf[100];
-        gcvt(cpp->currntValue,6,buf);
-        if(len<=strlen(buf))
-            return NEED_MORE_SPACE;
-        strcpy(value,buf);
-        return SUCCESS;
-    }
-    if(getCppPhyType(cpp)==2){
-        if(len<=cpp->string.size())
-            return  NEED_MORE_SPACE ;
-         strcpy(value,cpp->string.c_str());
-    }
-    return VALUE_TYPE_NOT_MATCH;
-}
 
-int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName)
+int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName,const FieldValue* value)
 {
     auto us=static_cast<ArxmlFile*>(handle);
     READLOCKMAP;
@@ -1274,7 +1296,34 @@ int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const
     ret=us->getFieldInfoByName(fieldName,fieldInfo);
     if(ret)
         return ret;
-    ByteArray data=fieldInfo->makeFieldData();
-    FieldValue value=makeFieldValueFromByteArr(data);
-    return setServiceFieldValue(info->serviceInterfaceId,fieldName,&value);
+    return setServiceFieldValue(info->serviceInterfaceId,fieldName,value);
+}
+
+
+int makeDataArrayFromDb(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName, char *buffer, wb_uint32_t bufferSize, wb_uint32_t *realSize)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<FieldInfo> fieldInfo=nullptr;
+    std::shared_ptr<InterfaceInformation> info;
+    int ret=us->getServiceInterfaceInformation(serviceName,info);
+    if(ret)
+        return ret;
+    ret=us->getFieldInfoByName(fieldName,fieldInfo);
+    if(ret)
+        return ret;
+    auto cpp=fieldInfo->Cpp;
+    ByteArray rawData;
+    ret=cpp->makeRawData(rawData);
+    if(ret)
+        return ret;
+    *realSize=rawData.size();
+    if(rawData.size()>bufferSize)
+        return NEED_MORE_SPACE;
+    memcpy(buffer,rawData.data(),rawData.size());
+    return SUCCESS;
+
 }
