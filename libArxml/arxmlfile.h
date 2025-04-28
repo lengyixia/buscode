@@ -17,7 +17,8 @@ public:
     Cpp();
     Cpp(const Cpp& other);
     int makeRawData(vector<char> &rawData);
-    int modifyRawDataByName(vector<char> &rawData,char* namePath,ElementValue value);
+    int modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePath, ElementValue value);
+    int getElementValueByName(const FieldValue* fieldValue, const wb_int8_t* namePath, ElementValue* value);
     std::string shortName;
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg
@@ -45,7 +46,27 @@ private:
     int makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInString(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataByCategory(vector<char> &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category);
+    int configCppByRawData(vector<char> &rawData);
+    int configCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, vector<char> &rawData);
+    int configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
+    int configCppInVector(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
+    int configCppInArray(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
+    int configCppInStructure(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
+    int configCppInString(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
+    int modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value);
+    int modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    int modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    int modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    int modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    int modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    int getRawDataByCategory(char* rawData, int len, std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue *value);
+    int getRawDataInVector(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
+    int getRawDataInArray(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
+    int getRawDataInStructure(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
+    int getRawDataInTypeReference(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
+    int getRawDataInString(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
     void insertLengthData(vector<char> &rawData, int len);
+    bool getLengthData(vector<char> &rawData, int &len);
 };
 
 class  LibArxml;

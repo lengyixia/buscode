@@ -1,6 +1,30 @@
 #include "arxmlfile.h"
 #include "libarxml.h"
 
+std::vector<std::string> Stringsplit(const std::string& str, const std::string& split)
+{
+    std::vector<std::string> res;
+    size_t curpos=0;
+    size_t pos=str.find(split,curpos);
+    int step = split.size();
+    while(pos!=str.npos)
+    {
+        auto mid=str.substr(curpos,pos-curpos);
+        curpos=(pos+step);
+        pos=str.find(split,curpos);
+        if(mid.empty())
+            continue;
+        res.emplace_back(mid);
+    }
+    if(curpos==str.size()) //以分隔符结尾
+        return res;
+
+    std::string last=str.substr(curpos,str.size()-curpos);
+    if(!last.empty())
+        res.emplace_back(last);
+    return res;
+}
+
 void swapEndian(std::vector<char>& data)
 {
     std::reverse(data.begin(), data.end());
@@ -514,6 +538,24 @@ int Cpp::makeRawData(vector<char> &rawData)
     return ret == -1 ? -1 : 0;
 }
 
+int Cpp::modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePath, ElementValue value)
+{
+    auto elementType = value.elementType;
+    vector<char> tmpData;
+    tmpData.resize(rawData->len);
+    memcpy(tmpData.data(), rawData->value, rawData->len);
+    std::shared_ptr<Cpp> tmpCpp(new Cpp(*this));
+    tmpCpp->configCppByRawData(tmpData);
+    if(elementType == E_COMPLEX_TYPE) return -1;
+    auto pathList = Stringsplit(std::string(namePath), ".");
+    return modifyCppByCategory(std::shared_ptr<Cpp>(this), categry, pathList, value);
+}
+
+int Cpp::getElementValueByName(const FieldValue *fieldValue, const wb_int8_t *namePath, ElementValue *value)
+{
+
+}
+
 int Cpp::makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 {
     auto vectorEles = cpp->subElements;
@@ -706,6 +748,432 @@ int Cpp::makeRawDataByCategory(vector<char> &rawData, std::shared_ptr<Cpp> cpp, 
     return len;
 }
 
+int Cpp::configCppByRawData(vector<char> &rawData)
+{
+    auto category = this->categry;
+    return configCppByCategory(std::shared_ptr<Cpp>(this), category, rawData);
+}
+
+int Cpp::configCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, vector<char> &rawData)
+{
+    switch (category)
+    {
+    case TYPE_REFERENCE:
+    {
+        return configCppInTypeReference(cpp, rawData);
+    }
+    case VECTOR:
+    {
+        return configCppInVector(cpp, rawData);
+    }
+    case STRUCTURE:
+    {
+        return configCppInStructure(cpp, rawData);
+    }
+    case ARRAY:
+    {
+        return configCppInArray(cpp, rawData);
+    }
+    case STRING:
+    {
+        return configCppInString(cpp, rawData);
+    }
+    default:
+        return -1;
+    }
+    return 0;
+}
+
+int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
+{
+    if(rawData.size() == 0) return -2; // rawData Invalid
+    auto type = cpp->type;
+    int typeLen = 0;
+    switch (type)
+    {
+    case bool_type:
+    {
+        bool tmpVal;
+        typeLen = sizeof(bool);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t tmpVal;
+        typeLen = sizeof(uint8_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t tmpVal;
+        typeLen = sizeof(int8_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t tmpVal;
+        typeLen = sizeof(uint16_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t tmpVal;
+        typeLen = sizeof(int16_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t tmpVal;
+        typeLen = sizeof(uint32_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t tmpVal;
+        typeLen = sizeof(int32_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t tmpVal;
+        typeLen = sizeof(uint64_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t tmpVal;
+        typeLen = sizeof(int64_t);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case float_type:
+    {
+        float tmpVal;
+        typeLen = sizeof(float);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case double_type:
+    {
+        double tmpVal;
+        typeLen = sizeof(double);
+        memcpy(&tmpVal, rawData.data(), typeLen);
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    default:
+    {
+        return -1; // type error
+    }
+    }
+    if(int(rawData.size()) < typeLen) return -2; //rawData Invalid
+    rawData.erase(rawData.begin(), rawData.begin() + typeLen);
+    return 0; // success
+}
+
+int Cpp::configCppInVector(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
+{
+    int vectorSize = 0;
+    if(!getLengthData(rawData, vectorSize)) return -2; // rawDataInvalid
+    if(cpp->categry != VECTOR) return -1; // type error
+    auto vectorEles = cpp->subElements;
+    for(auto &vectorEle : *vectorEles)
+    {
+        auto vecEleCt = vectorEle->categry;
+        int ret = configCppByCategory(vectorEle, vecEleCt, rawData);
+        if(ret) return ret;
+    }
+    return 0;
+}
+
+int Cpp::configCppInArray(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
+{
+    int arraySize = 0;
+    if(!getLengthData(rawData, arraySize)) return -2; // rawDataInvalid
+    if(cpp->categry != ARRAY) return -1; // type error
+    auto arrayEles = cpp->subElements;
+    for(auto &arrayEle : *arrayEles)
+    {
+        auto arrayEleCt = arrayEle->categry;
+        int ret = configCppByCategory(arrayEle, arrayEleCt, rawData);
+        if(ret) return ret;
+    }
+    return 0;
+}
+
+int Cpp::configCppInStructure(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
+{
+    int structSize = 0;
+    if(!getLengthData(rawData, structSize)) return -2; // rawDataInvalid
+    if(cpp->categry != STRUCTURE) return -1; // type error
+    auto structEles = cpp->subElements;
+    for(auto &structEle : *structEles)
+    {
+        auto structEleCt = structEle->categry;
+        int ret = configCppByCategory(structEle, structEleCt, rawData);
+        if(ret) return ret;
+    }
+    return 0;
+}
+
+int Cpp::configCppInString(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
+{
+    int stringSize = 0;
+    if(!getLengthData(rawData, stringSize)) return -2; // rawDataInvalid
+    if(cpp->categry != STRING) return -1; // type error
+    if(stringSize > int(rawData.size())) return -2; // rawDataInvalid
+    cpp->string.resize(stringSize);
+    memcpy(cpp->string.data(), rawData.data(), stringSize);
+    rawData.erase(rawData.begin(), rawData.begin() + stringSize);
+    return 0;
+}
+
+int Cpp::modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value)
+{
+    if(pathList.size() == 0) return -1; // 格式错误
+    switch (category)
+    {
+    case VECTOR:
+    {
+        return modifyCppInVector(cpp, pathList, value);
+    }
+    case STRUCTURE:
+    {
+        return modifyCppInStructure(cpp, pathList, value);
+    }
+    case ARRAY:
+    {
+        return modifyCppInArray(cpp, pathList, value);
+    }
+    case TYPE_REFERENCE:
+    {
+        return modifyCppInTypeReference(cpp, pathList, value);
+    }
+    default:
+        return -1;
+    }
+}
+
+int Cpp::modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
+{
+    if(pathList.size() == 0) return -1;
+    auto vectorStr = pathList[0];
+    auto vectorNumIndexl = vectorStr.find('[');
+    auto vectorNumIndexr = vectorStr.find(']');
+    size_t vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl));
+    if(vectorIndex >= (cpp->subElements->size() - 1)) return -2; // index 越界
+    auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
+    auto vectorEleCategory = vectrorEleCpp->categry;
+    return modifyCppByCategory(vectrorEleCpp, vectorEleCategory, pathList, value);
+}
+
+int Cpp::modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
+{
+    if(pathList.size() == 0) return -1;
+    auto arrayStr = pathList[0];
+    pathList.erase(pathList.begin());
+    auto arrayNumIndexl = arrayStr.find('[');
+    auto arrayNumIndexr = arrayStr.find(']');
+    size_t arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl));
+    if(arrayIndex >= (cpp->subElements->size() - 1)) return -2; // index 越界
+    auto arrayEleCpp = cpp->subElements->at(arrayIndex);
+    auto arrayEleCategory = arrayEleCpp->categry;
+    return modifyCppByCategory(arrayEleCpp, arrayEleCategory, pathList, value);
+}
+
+int Cpp::modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
+{
+    if(pathList.size() == 0) return -1;
+    auto structName = pathList[0];
+    pathList.erase(pathList.begin());
+    auto leftPos = structName.find('[');
+    if(leftPos == std::string::npos)
+    {
+        structName = structName.substr(0, leftPos);
+    }
+    if(structName != cpp->shortName) return -1;
+    auto structEleName = pathList[0];
+    pathList.erase(pathList.begin());
+    auto structEles = cpp->subElements;
+    for(auto &structEle : *structEles)
+    {
+        if(structEle->structEleName == structEleName)
+        {
+            auto structEleCt = structEle->categry;
+            return modifyCppByCategory(structEle, structEleCt, pathList, value);
+        }
+    }
+    return -1;
+}
+
+int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
+{
+    if(pathList.size() == 0) return -1;
+    auto typeReferenceName = pathList[0];
+    auto leftPos = typeReferenceName.find('[');
+    if(leftPos != std::string::npos)
+    {
+        typeReferenceName = typeReferenceName.substr(0, leftPos);
+    }
+    pathList.erase(pathList.begin());
+    if(cpp->shortName != typeReferenceName) return -1;
+    auto typeReferenceType = cpp->type;
+    switch (typeReferenceType)
+    {
+    case bool_type:
+    {
+        bool tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint8_t_type:
+    {
+        uint8_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int8_t_type:
+    {
+        int8_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint16_t_type:
+    {
+        uint16_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int16_t_type:
+    {
+        int16_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint32_t_type:
+    {
+        uint32_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int32_t_type:
+    {
+        int32_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case uint64_t_type:
+    {
+        uint64_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case int64_t_type:
+    {
+        int64_t tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case float_type:
+    {
+        float tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    case double_type:
+    {
+        double tmpVal = value.value();
+        cpp->currntValue = tmpVal;
+        break;
+    }
+    default:
+    {
+        return -1;
+    }
+    }
+    return 0;
+}
+
+int Cpp::modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue value)
+{
+    if(pathList.size() == 0) return -1;
+    int valueLen = strlen(value.Data.stringData);
+    auto stringName = pathList[0];
+    if(stringName != cpp->shortName) return -1;
+    cpp->string.resize(valueLen);
+    memcpy(cpp->string.data(), value.Data.stringData, valueLen);
+    return 0;
+}
+
+int Cpp::getRawDataByCategory(char *rawData, int len, std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string> &pathList, ElementValue *value)
+{
+    if(pathList.size() == 0) return -1; // 格式错误
+    switch (category)
+    {
+    case VECTOR:
+    {
+        return getRawDataInVector(rawData + 4, len - 4, cpp, pathList, value);
+    }
+    case STRUCTURE:
+    {
+        return getRawDataInStructure(rawData + 4, len - 4, cpp, pathList, value);
+    }
+    case ARRAY:
+    {
+        return getRawDataInArray(rawData + 4, len - 4, cpp, pathList, value);
+    }
+    case TYPE_REFERENCE:
+    {
+        return getRawDataInTypeReference(rawData, len, cpp, pathList, value);
+    }
+    default:
+        return -1;
+    }
+}
+
+int Cpp::getRawDataInVector(char *rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue *value)
+{
+
+}
+
+int Cpp::getRawDataInArray(char *rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue *value)
+{
+
+}
+
+int Cpp::getRawDataInStructure(char *rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue *value)
+{
+
+}
+
+int Cpp::getRawDataInTypeReference(char *rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue *value)
+{
+
+}
+
+int Cpp::getRawDataInString(char *rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue *value)
+{
+
+}
+
 void Cpp::insertLengthData(vector<char> &rawData, int len)
 {
     vector<char> sizeData;
@@ -713,5 +1181,16 @@ void Cpp::insertLengthData(vector<char> &rawData, int len)
     memcpy(sizeData.data(), &len, sizeof(int));
     swapEndian(sizeData);
     rawData.insert(rawData.begin(), sizeData.begin(), sizeData.end());
+}
+
+bool Cpp::getLengthData(vector<char> &rawData, int &len)
+{
+    if(rawData.size() < 4) return false;
+    vector<char> tmpData;
+    tmpData.resize(4);
+    memcpy(tmpData.data(), rawData.data(), tmpData.size());
+    rawData.erase(rawData.begin(), rawData.begin() + 4);
+    tmpData = changeEndian(tmpData);
+    memcpy(&len, tmpData.data(), tmpData.size());
 }
 
