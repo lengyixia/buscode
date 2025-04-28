@@ -548,7 +548,12 @@ int Cpp::modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePat
     tmpCpp->configCppByRawData(tmpData);
     if(elementType == E_COMPLEX_TYPE) return -1;
     auto pathList = Stringsplit(std::string(namePath), ".");
-    return modifyCppByCategory(std::shared_ptr<Cpp>(this), categry, pathList, value);
+    int ret = modifyCppByCategory(tmpCpp, categry, pathList, value);
+    if(ret) return ret;
+    vector<char> cppRawData;
+    tmpCpp->makeRawData(cppRawData);
+    if(cppRawData.size() != rawData->len) return -1;
+    memcpy(rawData->value, cppRawData.data(), cppRawData.size());
 }
 
 int Cpp::getElementValueByName(const FieldValue *fieldValue, const wb_int8_t *namePath, ElementValue *value)
