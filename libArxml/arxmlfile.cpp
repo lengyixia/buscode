@@ -554,6 +554,7 @@ int Cpp::modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePat
     tmpCpp->makeRawData(cppRawData);
     if(cppRawData.size() != rawData->len) return -1;
     memcpy(rawData->value, cppRawData.data(), cppRawData.size());
+    return 0;
 }
 
 int Cpp::getElementValueByName(const FieldValue *fieldValue, const wb_int8_t *namePath, ElementValue *value)
@@ -1014,9 +1015,8 @@ int Cpp::modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>
     {
         structName = structName.substr(0, leftPos);
     }
-    if(structName != cpp->shortName) return -1;
+    if(structName != cpp->structEleName) return -1;
     auto structEleName = pathList[0];
-    pathList.erase(pathList.begin());
     auto structEles = cpp->subElements;
     for(auto &structEle : *structEles)
     {
