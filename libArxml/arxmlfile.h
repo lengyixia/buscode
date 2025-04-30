@@ -22,8 +22,8 @@ public:
     Cpp();
     Cpp(const Cpp& other);
     int makeRawData(vector<char> &rawData);
-    int modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePath, ElementValue value);
-    int getElementValueByName(const FieldValue* fieldValue, const wb_int8_t* namePath, ElementValue* value);
+    int modifyRawDataByName(const FieldValue* rawData, vector<std::string>& path, ElementValue value);
+    int getElementValueByName(const FieldValue* fieldValue, vector<std::string>& namePath, ElementValue* value);
     std::string shortName;
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg

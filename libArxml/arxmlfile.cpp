@@ -1,6 +1,7 @@
 #include "arxmlfile.h"
 #include "libarxml.h"
-
+#include <string>
+using namespace std;
 std::vector<std::string> Stringsplit(const std::string& str, const std::string& split)
 {
     std::vector<std::string> res;
@@ -530,6 +531,8 @@ int Cpp::makeRawData(vector<char> &rawData)
             break;
         }
         }
+
+        break;
     }
     default:
         ret = -1;
@@ -538,17 +541,14 @@ int Cpp::makeRawData(vector<char> &rawData)
     return ret == -1 ? -1 : 0;
 }
 
-int Cpp::modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePath, ElementValue value)
+int Cpp::modifyRawDataByName(const FieldValue* rawData, vector<std::string> &path, ElementValue value)
 {
     auto elementType = value.elementType;
-    vector<char> tmpData;
-    tmpData.resize(rawData->len);
-    memcpy(tmpData.data(), rawData->value, rawData->len);
+    vector<char> tmpData(rawData->value,rawData->value+rawData->len);
     std::shared_ptr<Cpp> tmpCpp(new Cpp(*this));
     tmpCpp->configCppByRawData(tmpData);
     if(elementType == E_COMPLEX_TYPE) return -1;
-    auto pathList = Stringsplit(std::string(namePath), ".");
-    int ret = modifyCppByCategory(tmpCpp, categry, pathList, value, nullptr);
+    int ret = modifyCppByCategory(tmpCpp, categry, path, value, nullptr);
     if(ret) return ret;
     vector<char> cppRawData;
     tmpCpp->makeRawData(cppRawData);
@@ -557,15 +557,13 @@ int Cpp::modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePat
     return 0;
 }
 
-int Cpp::getElementValueByName(const FieldValue *fieldValue, const wb_int8_t *namePath, ElementValue *value)
+int Cpp::getElementValueByName(const FieldValue *fieldValue, vector<std::string> &namePath, ElementValue *value)
 {
-    std::vector<char> valueData;
-    valueData.resize(fieldValue->len);
-    memcpy(valueData.data(), fieldValue->value, fieldValue->len);
-    auto pathList = Stringsplit(std::string(namePath), ".");
+    std::vector<char> valueData(fieldValue->value,fieldValue->value+fieldValue->len);
+
     std::shared_ptr<Cpp> tmpCpp(new Cpp(*this));
     tmpCpp->configCppByRawData(valueData);
-    return getElementValueByCategory(tmpCpp, categry, pathList, *value, nullptr);
+    return getElementValueByCategory(tmpCpp, categry, namePath, *value, nullptr);
 }
 
 int Cpp::makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
@@ -602,7 +600,7 @@ int Cpp::makeRawDataInStructure(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 {
     auto elements = cpp->subElements;
     int ret = 0;
-    for(auto element : *elements)
+    for(auto& element : *elements)
     {
         auto subCategory = element->categry;
         int len = makeRawDataByCategory(rawData, element, subCategory);
