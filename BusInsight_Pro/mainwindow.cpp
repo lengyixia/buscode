@@ -165,7 +165,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     this->setWindowIcon(QIcon(":/resource/mainwindow/carToy_48x48.png"));
-    ui->stackedWidget_main->setCurrentIndex(STARTPAGE);
+    ui->stackedWidget_main->setCurrentIndex(WORKPAGE);
     QFont font;
     font.setFamily("等线");
 
@@ -173,7 +173,7 @@ MainWindow::MainWindow(QWidget *parent)
     initbutton();
     ui->projectBt->setChecked(true);
     ui->stackedWidget->setCurrentWidget(ui->projectPage);
-
+    ui->projectStartBtn->installEventFilter(this);
     // ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid #D2DEE7;background:#F2F2F2;}");
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
     m_tabMenu = new QMenu(this);
@@ -1022,70 +1022,72 @@ void MainWindow::on_logToCsvBt_clicked()
 
 void MainWindow::on_projectStartBtn_clicked()
 {
-    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    if(proObj.isRunning()) //停止项目
-    {
-        proObj.setRunning(false);
-        emit pMsgReciever->stopRecv(5000);
-        BsCore &bscore = AppSingleton<BsCore>::instance();
-        if(PythonQt::self())
-            emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
-        // ui->projectStartBtn->setText(isChinese ? "开始" : "START");
-    }
-    else //开始项目
-    {
-        /// @date: 2024.06.24 change by mahg
-        /// @brief:添加一个端口都没绑定和只绑定部分端口提示
-        if(AppSingleton<DeviceLinkManager>::instance().getValidChnNum()==0)
-        {
-            QString title = "Confirm";
-            QString content = "No real port mapped in the project. Do you want to continue??";
-            ButtonNames list;
-            if(isChinese)
-            {
-                title = "确认";
-                content = "没有映射到任何真实端口,您要继续启动该项目吗？";
-                list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+    /// @date: 2025.04.30 change by mahg
+    /// @brief:放在 eventfilter函数中了
+    // ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    // if(proObj.isRunning()) //停止项目
+    // {
+    //     proObj.setRunning(false);
+    //     emit pMsgReciever->stopRecv(5000);
+    //     BsCore &bscore = AppSingleton<BsCore>::instance();
+    //     if(PythonQt::self())
+    //         emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+    //     // ui->projectStartBtn->setText(isChinese ? "开始" : "START");
+    // }
+    // else //开始项目
+    // {
+    //     /// @date: 2024.06.24 change by mahg
+    //     /// @brief:添加一个端口都没绑定和只绑定部分端口提示
+    //     if(AppSingleton<DeviceLinkManager>::instance().getValidChnNum()==0)
+    //     {
+    //         QString title = "Confirm";
+    //         QString content = "No real port mapped in the project. Do you want to continue??";
+    //         ButtonNames list;
+    //         if(isChinese)
+    //         {
+    //             title = "确认";
+    //             content = "没有映射到任何真实端口,您要继续启动该项目吗？";
+    //             list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
 
-            }
-            else
-                list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+    //         }
+    //         else
+    //             list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
 
-            auto ret = AppMessageBox::question(this,title,content,list);
-            if(ret != ButtonValue::Yes) return;
-        }else
-            //如果绑定的channel数量不等于项目的channel数量，需要提示
-            if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
-            {
-                QString title = "Confirm";
-                QString content = "Some channels did not map to real port. Do you want to continue??";
-                ButtonNames list;
-                if(isChinese)
-                {
-                    title = "确认";
-                    content = "有些通道没映射到真实端口,您要继续启动该项目吗？";
-                    list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+    //         auto ret = AppMessageBox::question(this,title,content,list);
+    //         if(ret != ButtonValue::Yes) return;
+    //     }else
+    //         //如果绑定的channel数量不等于项目的channel数量，需要提示
+    //         if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
+    //         {
+    //             QString title = "Confirm";
+    //             QString content = "Some channels did not map to real port. Do you want to continue??";
+    //             ButtonNames list;
+    //             if(isChinese)
+    //             {
+    //                 title = "确认";
+    //                 content = "有些通道没映射到真实端口,您要继续启动该项目吗？";
+    //                 list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
 
-                }
-                else
-                    list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+    //             }
+    //             else
+    //                 list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
 
-                auto ret = AppMessageBox::question(this,title,content,list);
-                if(ret != ButtonValue::Yes) return;
-            }
-        proObj.setRunning(true);
-        emit pMsgReciever->startRecv();
+    //             auto ret = AppMessageBox::question(this,title,content,list);
+    //             if(ret != ButtonValue::Yes) return;
+    //         }
+    //     proObj.setRunning(true);
+    //     emit pMsgReciever->startRecv();
 
-        /// @date: 2024.03.06 change by jyq
-        /// @brief:保存项目开始时间
-        QDateTime currentDateTime = QDateTime::currentDateTime();
-        qint64 timeStart = currentDateTime.toMSecsSinceEpoch();
-        AppSingleton<ProjectObject>::instance().setTimeStart(timeStart);
+    //     /// @date: 2024.03.06 change by jyq
+    //     /// @brief:保存项目开始时间
+    //     QDateTime currentDateTime = QDateTime::currentDateTime();
+    //     qint64 timeStart = currentDateTime.toMSecsSinceEpoch();
+    //     AppSingleton<ProjectObject>::instance().setTimeStart(timeStart);
 
-        if(PythonQt::self())
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
-        // ui->projectStartBtn->setText(isChinese ? "停止" : "STOP");
-    }
+    //     if(PythonQt::self())
+    //         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
+
+    // }
 }
 
 
@@ -1477,6 +1479,83 @@ void MainWindow::resizeEvent(QResizeEvent *event)
         if(ui->tileorcas->isChecked())
             area->tileSubWindows();
     }
+}
+
+bool MainWindow::eventFilter(QObject *obj, QEvent *event)
+{
+    if(obj==ui->projectStartBtn){
+        if(event->type()==QEvent::MouseButtonRelease){
+            ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+            if(proObj.isRunning()) //停止项目
+            {
+                proObj.setRunning(false);
+                emit pMsgReciever->stopRecv(5000);
+                BsCore &bscore = AppSingleton<BsCore>::instance();
+                if(PythonQt::self())
+                    emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+                // ui->projectStartBtn->setText(isChinese ? "开始" : "START");
+                return obj->event(event);
+            }
+            else //开始项目
+            {
+                /// @date: 2024.06.24 change by mahg
+                /// @brief:添加一个端口都没绑定和只绑定部分端口提示
+                if(AppSingleton<DeviceLinkManager>::instance().getValidChnNum()==0)
+                {
+                    QString title = "Confirm";
+                    QString content = "No real port mapped in the project. Do you want to continue??";
+                    ButtonNames list;
+                    if(isChinese)
+                    {
+                        title = "确认";
+                        content = "没有映射到任何真实端口,您要继续启动该项目吗？";
+                        list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+
+                    }
+                    else
+                        list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+
+                    auto ret = AppMessageBox::question(this,title,content,list);
+                    if(ret != ButtonValue::Yes)
+                        return true;
+                }else
+                    //如果绑定的channel数量不等于项目的channel数量，需要提示
+                    if(proObj.getAllProjectChnNum() != AppSingleton<DeviceLinkManager>::instance().getValidChnNum())
+                    {
+                        QString title = "Confirm";
+                        QString content = "Some channels did not map to real port. Do you want to continue??";
+                        ButtonNames list;
+                        if(isChinese)
+                        {
+                            title = "确认";
+                            content = "有些通道没映射到真实端口,您要继续启动该项目吗？";
+                            list<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::No);
+
+                        }
+                        else
+                            list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+
+                        auto ret = AppMessageBox::question(this,title,content,list);
+                        if(ret != ButtonValue::Yes)
+                            return true;
+                    }
+                proObj.setRunning(true);
+                emit pMsgReciever->startRecv();
+
+                /// @date: 2024.03.06 change by jyq
+                /// @brief:保存项目开始时间
+                QDateTime currentDateTime = QDateTime::currentDateTime();
+                qint64 timeStart = currentDateTime.toMSecsSinceEpoch();
+                AppSingleton<ProjectObject>::instance().setTimeStart(timeStart);
+
+                if(PythonQt::self())
+                    emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
+                return QMainWindow::eventFilter(obj,event);
+            }
+        }
+    }
+
+    return QMainWindow::eventFilter(obj,event);
 }
 
 void MainWindow::on_tileorcas_clicked(bool checked)

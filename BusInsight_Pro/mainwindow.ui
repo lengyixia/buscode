@@ -462,7 +462,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newproject.png</normaloff>:/resource/mainwindow/newproject.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/newProject.svg</normaloff>:/resource/mainwindow/newIcon/newProject.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -513,7 +513,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/openproject.png</normaloff>:/resource/mainwindow/openproject.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/open_pro.svg</normaloff>:/resource/mainwindow/newIcon/open_pro.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -523,6 +523,9 @@ border: none;
           </property>
           <property name="toolButtonStyle">
            <enum>Qt::ToolButtonTextUnderIcon</enum>
+          </property>
+          <property name="arrowType">
+           <enum>Qt::NoArrow</enum>
           </property>
          </widget>
         </item>
@@ -561,7 +564,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/save.png</normaloff>:/resource/mainwindow/save.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/save.svg</normaloff>:/resource/mainwindow/newIcon/save.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -609,7 +612,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/SMS.png</normaloff>:/resource/mainwindow/SMS.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/export.svg</normaloff>:/resource/mainwindow/newIcon/export.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -712,7 +715,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newproject.png</normaloff>:/resource/mainwindow/newproject.png</iconset>
+            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -880,7 +883,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/hwsetting.png</normaloff>:/resource/mainwindow/hwsetting.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/IOControl.svg</normaloff>:/resource/mainwindow/newIcon/IOControl.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -928,7 +931,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/hwsetting.png</normaloff>:/resource/mainwindow/hwsetting.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/device_mgt.svg</normaloff>:/resource/mainwindow/newIcon/device_mgt.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1197,7 +1200,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/logWin.png</normaloff>:/resource/mainwindow/logWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1262,7 +1265,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/openDBC.svg</normaloff>:/resource/mainwindow/newIcon/openDBC.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1310,7 +1313,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/openLdf.svg</normaloff>:/resource/mainwindow/newIcon/openLdf.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1358,7 +1361,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/convert.png</normaloff>:/resource/mainwindow/convert.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1406,7 +1409,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/frCarConfig.svg</normaloff>:/resource/mainwindow/newIcon/frCarConfig.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1471,7 +1474,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/canE2E.svg</normaloff>:/resource/mainwindow/newIcon/canE2E.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1519,7 +1522,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/SOMEIP.svg</normaloff>:/resource/mainwindow/newIcon/SOMEIP.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1567,7 +1570,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/MPIS-Upgrade.svg</normaloff>:/resource/mainwindow/newIcon/MPIS-Upgrade.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1615,7 +1618,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/language.svg</normaloff>:/resource/mainwindow/newIcon/language.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1663,7 +1666,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/about.svg</normaloff>:/resource/mainwindow/newIcon/about.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1955,7 +1958,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/diagnoseWin.png</normaloff>:/resource/mainwindow/diagnoseWin.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/diagnose.svg</normaloff>:/resource/mainwindow/newIcon/diagnose.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2039,7 +2042,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/pythonWin.png</normaloff>:/resource/mainwindow/pythonWin.png</iconset>
+            <normaloff>:/resource/mainwindow/newIcon/python (2).svg</normaloff>:/resource/mainwindow/newIcon/python (2).svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2371,7 +2374,7 @@ border: none;
             <number>1</number>
            </property>
            <property name="currentIndex">
-            <number>1</number>
+            <number>0</number>
            </property>
            <widget class="QWidget" name="page_worksapce">
             <layout class="QVBoxLayout" name="verticalLayout_4">
