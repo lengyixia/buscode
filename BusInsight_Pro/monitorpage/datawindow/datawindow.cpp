@@ -66,7 +66,6 @@ DataWindow::DataWindow(QWidget *parent)
     time=new QTimer(this);
     time->callOnTimeout(this,[&](){
         auto iter=delayTimeMap.begin();
-        qDebug()<<"delayTimeMap:"<<delayTimeMap;
         for(;iter != delayTimeMap.end();iter++)
         {
             auto & pair=iter.value();

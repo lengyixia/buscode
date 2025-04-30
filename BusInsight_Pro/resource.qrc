@@ -220,5 +220,6 @@
         <file>resource/python/function.svg</file>
         <file>resource/python/help.svg</file>
         <file>resource/SapaPyLib_Jedi/help.html</file>
+        <file>resource/mainwindow/newWorkSpace.svg</file>
     </qresource>
 </RCC>
