@@ -1132,7 +1132,7 @@ int setServiceValueVectorSize(HANDLE handle, const wb_int8_t *namePath, wb_uint3
         return PATH_IS_INVALID;
     if(cpp->categry!=VECTOR)
         return ELEMENT_IS_NOT_VECTOR;
-    if(size>=cpp->vectorMaxSize)
+    if(size>cpp->vectorMaxSize)
         return OVER_MAX_VECTOR_SIZE;
     if(size==0)
     {
@@ -1279,8 +1279,6 @@ int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementVal
     return VALUE_TYPE_NOT_MATCH;
 }
 
-
-
 int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName,const FieldValue* value)
 {
     auto us=static_cast<ArxmlFile*>(handle);
@@ -1346,4 +1344,31 @@ int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const Field
         return ret;
     strvec.erase(strvec.begin()); //field
     auto cpp=fieldInfo->Cpp;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    return cpp->getElementValueByName(fieldValue,strvec,value);
+}
+
+int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawData, wb_uint32_t rawDataSize, ElementValue elementValue)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    string pth(namePath);
+    auto strvec=Stringsplit(pth,".");
+    if(strvec.size()<2) //必须到field层
+        return PATH_IS_INVALID;
+    strvec.erase(strvec.begin()); //service
+    std::shared_ptr<FieldInfo> fieldInfo;
+    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+    if(ret)
+        return ret;
+    strvec.erase(strvec.begin()); //field
+    auto cpp=fieldInfo->Cpp;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    FieldValue fv{rawData,rawDataSize};
+    return cpp->modifyRawDataByName(&fv,strvec,elementValue);
 }

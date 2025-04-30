@@ -11,14 +11,19 @@
 // 2:空指针异常
 // 3：解析出错
 
+enum CppError
+{
+
+};
+
 class LIBARXML_EXPORT Cpp
 {
 public:
     Cpp();
     Cpp(const Cpp& other);
     int makeRawData(vector<char> &rawData);
-    int modifyRawDataByName(const FieldValue* rawData, const wb_int8_t* namePath, ElementValue value);
-    int getElementValueByName(const FieldValue* fieldValue, const wb_int8_t* namePath, ElementValue* value);
+    int modifyRawDataByName(const FieldValue* rawData, vector<std::string>& path, ElementValue value);
+    int getElementValueByName(const FieldValue* fieldValue, vector<std::string>& namePath, ElementValue* value);
     std::string shortName;
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg
@@ -53,18 +58,18 @@ private:
     int configCppInArray(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
     int configCppInStructure(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
     int configCppInString(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    int modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value);
-    int modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
-    int modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
-    int modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
-    int modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
-    int modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
-    int getRawDataByCategory(char* rawData, int len, std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue *value);
-    int getRawDataInVector(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
-    int getRawDataInArray(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
-    int getRawDataInStructure(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
-    int getRawDataInTypeReference(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
-    int getRawDataInString(char* rawData, int len, std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue *value);
+    int modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
+    int modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
+    int modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
+    int modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
+    int modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
+    int modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
+    int getElementValueByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
+    int getElementValueInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
+    int getElementValueInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
+    int getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
+    int getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
+    int getElementValueInString(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
     void insertLengthData(vector<char> &rawData, int len);
     bool getLengthData(vector<char> &rawData, int &len);
 };
