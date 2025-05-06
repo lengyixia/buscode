@@ -72,6 +72,35 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
         editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
     }
+    else if(!m_sig.m_fieldName.isEmpty())
+    {
+        if(preFieldName != m_sig.m_fieldName || preFieldName == "")
+        {
+            preFieldName = m_sig.m_fieldName;
+            itemColors.clear();
+            editor->insertSplitLine(tr("Module Setting"));
+            int colorIndex = 0;
+            int numColors = colors.size();
+            for (const auto& item : m_sig.m_valueList)
+            {
+                QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
+                editor->editColor(item,item, color);
+                itemColors.append(qMakePair(item, color));
+                colorIndex++;
+            }
+        }
+        else
+        {
+            editor->insertSplitLine(tr("Module Setting"));
+            for (auto it = itemColors.begin(); it != itemColors.end(); ++it)
+            {
+                editor->editColor(it->first,it->first, it->second);
+            }
+        }
+
+        editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
+        editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
+    }
     else if(nullptr!=m_sysVar)
     {
         itemColors.clear();
@@ -117,6 +146,7 @@ void LEDButton::setTextFont(const QFont &font)
     m_label->setFont(font);
     PanelWidgetBase::setTextFont(font);
 }
+
 int LEDButton::getBorderShape() const
 {
     return m_BorderShape;
@@ -129,6 +159,19 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
     for(auto &p:itemColors)
     {
         if(p.first==key)
+        {
+            m_light->setBgColor(p.second);
+            break;
+        }
+    }
+}
+
+void LEDButton::setSomeipvalue(const double val)
+{
+    QString key = QString("[%1]").arg(val);
+    for(auto &p:itemColors)
+    {
+        if(p.first.contains(key))
         {
             m_light->setBgColor(p.second);
             break;
@@ -263,6 +306,11 @@ void LEDButton::copyControl(PanelWidgetBase *control)
     {
         preSigName = this->m_sig.m_sigName;
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        preFieldName = this->m_sig.m_fieldName;
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
     }
     this->setText(dynamic_cast<LEDButton*>(control)->getText());
     this->setTextColor(dynamic_cast<LEDButton*>(control)->getTextColor());

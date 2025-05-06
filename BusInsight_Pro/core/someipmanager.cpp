@@ -431,6 +431,20 @@ InstanceRole SomeIpManager::getInstanceRole(WindowId Winid, const QString &fileN
     return Server;
 }
 
+int SomeIpManager::getElementValueByRaw(const QString &fileName, const QString &pathName, const FieldValue *value, ElementValue *elevalue)
+{
+    auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
+    /*if(arxml == nullptr) */return -1;
+    //    return getElementValueFromRaw(arxml, pathName.toLatin1().data(), value, elevalue);
+}
+
+int SomeIpManager::setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue)
+{
+    auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
+    /*if(arxml == nullptr)*/ return -100;
+//    return setElementValueToRaw(arxml, pathName.toStdString().data(), rawData.data(), rawData.size(), elementValue);
+}
+
 
 void SomeIpManager::WillStopSomeIP()
 {

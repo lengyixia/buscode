@@ -26,7 +26,7 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
 
 SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
-    resetChnList(getProtocolChannels(kAllFlag));
+    resetChnList(getProtocolChannels(flag));
     return getAllResult();
 }
 
@@ -114,30 +114,69 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
 
 void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStandardItem *item)
 {
+    double defaultValue = 0.0;
     auto fieldItem = getFieldItem(item);
     auto fileName = fieldItem->data(Qt::UserRole + 3).toString();
     auto itemInfo = item->data(Qt::UserRole + 5).toString();
-    sigInfo.m_fieldName = itemInfo;
+    sigInfo.m_instanceName = itemInfo.split('.').at(0);
+    sigInfo.m_fieldName = fieldItem->text();
     sigInfo.m_fileName = fileName;
+    QStringList pathList = itemInfo.split('.');
+    pathList.pop_front();
+    sigInfo.m_interfaceName = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(sigInfo.m_fileName, sigInfo.m_instanceName);
+    pathList.push_front(sigInfo.m_interfaceName);
+    sigInfo.m_pathName = pathList.join('.');
     auto cpp = item->data(Qt::UserRole + 22).value<std::shared_ptr<Cpp>>();
     auto compumethod = cpp->computhed;
-    auto availValues = compumethod->table->compuScales;
-    sigInfo.m_cpp = cpp;
-    QStringList valueList;
-    for(auto &value : availValues)
+    auto methodCategory = compumethod->category;
+    if(methodCategory == TextTable_Type)
     {
-        QString valueStr = QString("[%1]%2").arg(value.LowerLimit.value).arg(value.text.data());
-        valueList.append(valueStr);
+        auto availValues = compumethod->table->compuScales;
+        sigInfo.m_cpp = cpp;
+        QStringList valueList;
+        for(auto &value : availValues)
+        {
+            QString valueStr = QString("[%1]%2").arg(value.LowerLimit.value).arg(value.text.data());
+            valueList.append(valueStr);
+        }
+        if(valueList.size() != 0)
+        {
+            sigInfo.m_valueList =valueList;
+        }
     }
-    if(valueList.size() != 0)
+    auto instanceType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, itemInfo.split('.').at(0));
+    if(instanceType == PROVIDED_INSTANCE)
     {
-        sigInfo.m_valueList =valueList;
+        auto pInstancee = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, itemInfo.split('.').at(0));
+        if(pInstancee == nullptr) return;
+        sigInfo.m_serviceInstanceId = pInstancee->serviceInstanceId;
+    }
+    else if(instanceType == REQUIRED_INSTANCE)
+    {
+        auto rInstancee = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, itemInfo.split('.').at(0));
+        if(rInstancee == nullptr) return;
+        sigInfo.m_serviceInstanceId = rInstancee->requiredServiceInstanceId;
+    }
+    else
+    {
+        sigInfo.m_fieldName.clear();
+        return;
     }
     sigInfo.m_minPhyValue = cpp->dataConstrs->lowerLimit;
     sigInfo.m_maxPhyValue = cpp->dataConstrs->upperLimit;
     sigInfo.defaultValue = cpp->currntValue;
     sigInfo.defaultText = cpp->string.data();
-    sigInfo.m_instanceName = itemInfo.split('.').at(0);
+    sigInfo.m_vname = "Eth";
+    if(sigInfo.m_valueList.empty())
+    {
+        sigInfo.type = signalType::signalContinuous;
+        QString tmp = QString::number(defaultValue, 'f', 6);
+        sigInfo.m_valueList.append(tmp);
+    }
+    else
+    {
+        sigInfo.type = signalType::signalDiscrete;
+    }
 }
 
 void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo> > &sigGroup,QString groupName ,QString vname, quint32 id)
@@ -730,6 +769,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
     for(auto &fileNm : fileNmList)
     {
         QStandardItem *fileNmItem = new QStandardItem(fileNm);
+        fileNmItem->setData("File", Qt::UserRole + 6);
         chnNameItem->appendRow(fileNmItem);
         auto interfaceNmList{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fileNm)};
         for(auto &interfaceNm : interfaceNmList)
@@ -738,9 +778,10 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
             for(auto &psvInstanceNm : pvsvInstanceList)
             {
                 QStandardItem *psvItem = new QStandardItem(psvInstanceNm);
-                psvItem->setData(fileNm, Qt::UserRole + 3);
-                psvItem->setData(interfaceNm, Qt::UserRole + 4);
-                psvItem->setData(psvInstanceNm, Qt::UserRole + 5);
+                psvItem->setData(fileNm, Qt::UserRole + 3); // 存储文件名
+                psvItem->setData(interfaceNm, Qt::UserRole + 4); // 存储interfaceName
+                psvItem->setData(psvInstanceNm, Qt::UserRole + 5); // 存储使用.连接而成的instanceName
+                psvItem->setData("Instance", Qt::UserRole + 6);
                 fileNmItem->appendRow(psvItem);
                 expandSomeIpInstanceItem(psvItem);
             }
@@ -751,6 +792,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
                 rsvItem->setData(fileNm, Qt::UserRole + 3);
                 rsvItem->setData(interfaceNm, Qt::UserRole + 4);
                 rsvItem->setData(rsvInstanceNm, Qt::UserRole + 5);
+                rsvItem->setData("Instance", Qt::UserRole + 6);
                 fileNmItem->appendRow(rsvItem);
                 expandSomeIpInstanceItem(rsvItem);
             }
@@ -781,12 +823,12 @@ void PanelSiganalDisplayDialog::expandSomeIpFieldItem(QStandardItem *fieldItem)
     auto cpptype = fieldInfo->Cpp;
     if(cpptype == nullptr) return;
     makeItemByCategory(cpptype, fieldItem);
+    fieldItem->setData("Field", Qt::UserRole + 6);
 }
 
 void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName, int index)
 {
     auto vectorMaxSize = cpp->vectorMaxSize;
-    auto vectorSize = cpp->vectorSize;
     QStandardItem *vectorEle1_1 = nullptr;
     QString itemInfo;
     if(pItemType == PARENT_IS_NULL)
@@ -804,29 +846,30 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         vectorEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize));
         itemInfo = cppName;
     }
-    auto eleCppList= cpp->subElements;
-    if(eleCppList->size() == 0) return;
-    auto eleCpp = eleCppList->at(0);
     QString vectorInfo2St;
-    getVector2StName(eleCpp, vectorInfo2St);
+    getVector2StName(cpp, vectorInfo2St);
     auto vectorEle1_2 = new QStandardItem(vectorInfo2St + QString("[%1]").arg(vectorMaxSize));
     parentItem->appendRow({vectorEle1_1, vectorEle1_2});
     auto vectorEle2_1 = new QStandardItem("Items");
-    auto vectorEle2_2 = new QStandardItem(QString("0...%1").arg(vectorSize));
+    auto eleCppList= cpp->subElements;
+    auto vectorEle2_2 = new QStandardItem(QString("0...%1").arg(eleCppList->size()));
+    makeItemFieldInfo(vectorEle2_2, parentItem, cpp->shortName.data());
     vectorEle2_2->setData("VECTOR_SIZE", Qt::UserRole + 10);
     vectorEle1_1->appendRow({vectorEle2_1, vectorEle2_2});
-    for(int i = 0; i < vectorSize; i++)
+    if(eleCppList->size() == 0) return;
+    int i = 0;
+    for(auto &vectorEle : *eleCppList)
     {
-        auto vecItemCategry = eleCpp->categry;
+        auto vecItemCategry = vectorEle->categry;
         switch (vecItemCategry)
         {
         case TYPE_REFERENCE:
         {
             auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
-            auto typeItem_2 = new QStandardItem(eleCpp->shortName.data());
-            setTypeReferenceItemType(typeItem_1, eleCpp);
-            setTypeReferenceItemType(typeItem_2, eleCpp);
-            makeItemFieldInfo(typeItem_1, parentItem, eleCpp->shortName.data() + QString("[%1]").arg(i));
+            auto typeItem_2 = new QStandardItem(vectorEle->shortName.data());
+            setTypeReferenceItemType(typeItem_1, vectorEle);
+            setTypeReferenceItemType(typeItem_2, vectorEle);
+            makeItemFieldInfo(typeItem_1, parentItem, vectorEle->shortName.data() + QString("[%1]").arg(i++));
             typeItem_1->setData(24, Qt::UserRole + 20);
             vectorEle2_1->appendRow({typeItem_1, typeItem_2});
             break;
@@ -834,19 +877,19 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         case VECTOR:
         {
             makeItemFieldInfo(vectorEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
-            makeVectorItem(eleCpp, vectorEle2_1, PARENT_IS_VECTOR, "", i);
+            makeVectorItem(vectorEle, vectorEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case STRUCTURE:
         {
             makeItemFieldInfo(vectorEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
-            makeStructureItem(eleCpp, vectorEle2_1, PARENT_IS_VECTOR, "", i);
+            makeStructureItem(vectorEle, vectorEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case ARRAY:
         {
             makeItemFieldInfo(vectorEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
-            makeArrayItem(eleCpp, vectorEle2_1, PARENT_IS_VECTOR, "", i);
+            makeArrayItem(vectorEle, vectorEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case STRING:
@@ -886,7 +929,7 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
     if(eleCppList->size() == 0) return;
     auto eleCpp = eleCppList->at(0);
     QString vectorInfo2St;
-    getVector2StName(eleCpp, vectorInfo2St);
+    getVector2StName(cpp, vectorInfo2St);
     auto arrayEle1_2 = new QStandardItem(vectorInfo2St + QString("[%1]").arg(arraySize));
     parentItem->appendRow({arrayEle1_1, arrayEle1_2});
     auto arrayEle2_1 = new QStandardItem("Items");
@@ -900,7 +943,7 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         {
         case TYPE_REFERENCE:
         {
-            auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
+            auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i++));
             auto typeItem_2 = new QStandardItem(eleCpp->shortName.data());
             setTypeReferenceItemType(typeItem_1, eleCpp);
             setTypeReferenceItemType(typeItem_2, eleCpp);
@@ -911,19 +954,19 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         }
         case VECTOR:
         {
-            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i++));
             makeVectorItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case STRUCTURE:
         {
-            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i++));
             makeStructureItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case ARRAY:
         {
-            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i));
+            makeItemFieldInfo(arrayEle2_1, parentItem, itemInfo + QString("[%1]").arg(i++));
             makeArrayItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
         }
         case STRING:
@@ -1014,7 +1057,7 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
     {
         auto typeItem = new QStandardItem(cpp->shortName.data());
         makeItemFieldInfo(typeItem, parentItem, cpp->shortName.data());
-        typeItem->setData(24, Qt::UserRole + 20);
+        typeItem->setData(24, Qt::UserRole + 20); // 表示该节点是someip类型的消息，与can等做区分
         setTypeReferenceItemType(typeItem, cpp);
         parentItem->appendRow(typeItem);
         break;
@@ -1161,7 +1204,7 @@ void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, st
     case Identical_Type:
     case Linear_Type:
     {
-        item->setData(signalType::signalContinuous, Qt::UserRole + 2);
+        item->setData(signalType::signalContinuous, Qt::UserRole + 2); // 用作过滤
         break;
     }
     case TextTable_Type:

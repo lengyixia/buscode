@@ -470,8 +470,15 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
            /// @date: 2025.04.25 change by mahg
            /// @brief:修改
            // cpp->temArgument->push_back(cpp2);
-           if(cpp->categry == ARRAY) cpp->subElements->push_back(cpp2);
            cpp->elementTemplate=cpp2;
+       }
+       if(cpp->categry == ARRAY && cpp->elementTemplate != nullptr)
+       {
+           for(int i = 0; i < cpp->arraySize; i++)
+           {
+               auto templateCpp = std::shared_ptr<Cpp>(new Cpp(*cpp->elementTemplate));
+               cpp->subElements->push_back(templateCpp);
+           }
        }
     }
     if(cppImplementationDataType->cppImplementationDataTypeElement!=nullptr )

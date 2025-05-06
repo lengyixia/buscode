@@ -196,9 +196,17 @@ void DisplayValue::updateLabel()
 
 void DisplayValue::updateAppearanceBySignal(const signalInfo &signal)
 {
-    setText(signal.m_sigName);
-    ui->label_text->setText(signal.m_sigName);
-    ui->label_unit->setText(signal.m_unit);
+    if(!signal.m_sigName.isEmpty())
+    {
+        setText(signal.m_sigName);
+        ui->label_text->setText(signal.m_sigName);
+        ui->label_unit->setText(signal.m_unit);
+    }
+    else if(!signal.m_fieldName.isEmpty())
+    {
+        setText(signal.m_fieldName);
+        ui->label_text->setText(signal.m_fieldName);
+    }
     if(m_sig.type==signalType::signalDiscrete)
     {
         m_signalValueListMap=splitSignalValueList(m_sig.m_valueList);
@@ -237,6 +245,24 @@ void DisplayValue::setvalue(const SigValueInfo &value)
     }
 
     //setLabelText(value.phyValue);
+}
+
+void DisplayValue::setSomeipvalue(const double val)
+{
+    if(m_sig.type==signalType::signalDiscrete&&m_signalValueListMap!=nullptr)
+    {
+        ui->label->setText(m_signalValueListMap->value((qRound(val))));
+    }
+    else
+    {
+        ui->label->setText(QString::number(val,'f',m_sig.decimalNumber));
+    }
+
+}
+
+void DisplayValue::setSomeipTextValue(const QString &value)
+{
+    ui->label->setText(value);
 }
 
 void DisplayValue::decreaseModuleCount(const int &subtrahend)

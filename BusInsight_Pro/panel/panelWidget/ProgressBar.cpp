@@ -287,6 +287,15 @@ void ProgressBar::setvalue(const SigValueInfo &value)
     }
 }
 
+void ProgressBar::setSomeipvalue(const double val)
+{
+    ui->progressBar->setValue(val);
+    if(m_decimalPlace!=0)
+    {
+     ui->progressBar->setFormat(QString("%1").arg(QString::number(val,'f',m_decimalPlace)));
+    }
+}
+
 void ProgressBar::refreshBySysVar()
 {
     ui->progressBar->setValue(m_sysVar->value().toDouble());

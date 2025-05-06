@@ -422,3 +422,9 @@ std::shared_ptr<ProvidedServiceInstaceInfo> ArxmlServiceInfo::getProvidedInstanc
     return std::shared_ptr<ProvidedServiceInstaceInfo>(nullptr);
 }
 
+ArxmlFile *ArxmlServiceInfo::getArxmlFileByFName(const QString &fileNm)
+{
+    if(!m_ArxmlMp.contains(fileNm)) return nullptr;
+    return m_ArxmlMp[fileNm];
+}
+

@@ -107,10 +107,7 @@ private slots:
     void newFxrMsgWindow();
     void newEthMsgWindow();
     void newReplayWindow();
-    void newCanPanelDesigner();
-    void newCanPanelWindow();
-    void newFxrPanelDesigner();
-    void newFxrPanelWindow();
+    void newPanelDesigner();
     void newEthernetWindow();
     void on_interfaceBtn_clicked();
     void on_mappingBtn_clicked();

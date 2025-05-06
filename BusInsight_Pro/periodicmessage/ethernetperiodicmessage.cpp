@@ -1,53 +1,28 @@
 #include "ethernetperiodicmessage.h"
 #include "wizbus_basic.h"
+#include "appsingleton.h"
+#include "arxmlserviceinfo.h"
+#include "someipmanager.h"
 
 QMutex EthernetPeriodicMessage::m_allMsgMutex=QMutex();
 QList<EthernetPeriodicMessage*> EthernetPeriodicMessage::m_allCycleMessage;
 
-EthernetPeriodicMessage::EthernetPeriodicMessage(quint32 id, const QString &chnName, const QByteArray &message, const EthernertWorkMode &workMode, const QString &vlan, const QString &detinationIp, short port, bool enable, int period, int delay, int times, bool isSubscribe, const QString &comment)
-    : m_id(id)
-    , m_WorkMode(workMode)
-    , m_Vlan(vlan)
-    , m_DestationIp(detinationIp)
-    , m_DestationPort(port)
-    , m_enable(enable)
-    , m_period(period)
-    , m_times(times)
-    , m_IsSubscribe(isSubscribe)
-    , m_finishTimes(0)
-    , m_message(message)
-    , m_comment(comment)
-    , m_elapsed(0)
-    , m_completeDelay(false)
-    , m_delayProgress(0)
-    , m_active(true)
+EthernetPeriodicMessage::EthernetPeriodicMessage(const QString &fileName, const QString &instanceName, quint16 serviceId, quint16 instanceId, quint16 portNumber, const QString &sdAddress, const QString &protocolVersion)
+    : m_fileName(fileName)
+    , m_instanceNm(instanceName)
+    , m_serviceId(serviceId)
+    , m_instanceId(instanceId)
+    , m_portNumber(portNumber)
+    , m_sdAddress(sdAddress)
+    , m_protocolVersion(protocolVersion)
 {
-    setChnName(chnName);
     QMutexLocker locker(&m_allMsgMutex);
     m_allCycleMessage.push_back(this);
 }
 
-EthernetPeriodicMessage::EthernetPeriodicMessage(const EthernetPeriodicMessage &msg)
-    : m_id(msg.m_id)
-    , m_WorkMode(msg.m_WorkMode)
-    , m_Vlan(msg.m_Vlan)
-    , m_DestationIp(msg.m_DestationIp)
-    , m_DestationPort(msg.m_DestationPort)
-    , m_enable(msg.m_enable)
-    , m_period(msg.m_period)
-    , m_times(msg.m_times)
-    , m_IsSubscribe(msg.m_IsSubscribe)
-    , m_finishTimes(msg.m_finishTimes)
-    , m_message(msg.m_message)
-    , m_comment(msg.m_comment)
-    , m_elapsed(msg.m_elapsed)
-    , m_completeDelay(msg.m_completeDelay)
-    , m_delayProgress(msg.m_delayProgress)
-    , m_active(msg.m_active)
+EthernetPeriodicMessage::EthernetPeriodicMessage()
 {
-    setChnName(msg.m_chnName);
-    QMutexLocker locker(&m_allMsgMutex);
-    m_allCycleMessage.push_back(this);
+
 }
 
 EthernetPeriodicMessage::~EthernetPeriodicMessage()
@@ -57,101 +32,104 @@ EthernetPeriodicMessage::~EthernetPeriodicMessage()
     m_allMsgMutex.unlock();
 }
 
-void EthernetPeriodicMessage::setChnName(const QString &chnName)
+EthernertWorkMode EthernetPeriodicMessage::getInstanceWorkMode()
 {
-    m_chnName = chnName;
-    QStringList list = chnName.split("-");
-    Q_ASSERT(list.size() == 2);
-    m_ethIdx = list[1].toInt() - 1;
+    auto someIpManager = SomeIpManager::Instance();
+    auto role = someIpManager->getInstanceRole(WindowId(), m_fileName, m_instanceNm);
+    return role == InstanceRole::Client ? EthernertWorkMode::CLIENT : EthernertWorkMode::SERVER;
 }
 
-void EthernetPeriodicMessage::setEnable(bool enable)
+void EthernetPeriodicMessage::configInstanceByArxml(const QString &fileName, const QString &instanceName)
 {
-    m_enable = enable;
-
-    m_finishTimes = 0;
-    m_completeDelay = false;
-    m_delayProgress = 0;
-}
-
-void EthernetPeriodicMessage::setPeriod(int period)
-{
-    if(period == 0) m_times = 1;
-    if(m_period == 0 && period != 0) m_times = 0;   //零 -> 非零
-    m_period = period;
-}
-
-void EthernetPeriodicMessage::setWorkMode(const EthernertWorkMode &workMode)
-{
-    m_WorkMode = workMode;
-}
-
-void EthernetPeriodicMessage::setVlan(const QString &vlan)
-{
-    m_Vlan = vlan;
-}
-
-void EthernetPeriodicMessage::setDestinationIp(const QString &ip)
-{
-    m_DestationIp = ip;
-}
-
-void EthernetPeriodicMessage::setDestinationPort(short port)
-{
-    m_DestationPort = port;
-}
-
-bool EthernetPeriodicMessage::addElapsed(int elapsed)
-{
-    if(!m_enable || !m_active) return false;
-
-    //处理延迟
-    if(!m_completeDelay)
+    auto instanceType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
+    std::shared_ptr<ProvidedServiceInstaceInfo> providedService = nullptr;
+    std::shared_ptr<RequiredServiceInstaceInfo> requiredService = nullptr;
+    if(instanceType == PROVIDED_INSTANCE)
     {
-        m_delayProgress += elapsed;
-        if(m_delayProgress >= m_delay)
+        providedService = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, instanceName);
+    }
+    else if(instanceType == REQUIRED_INSTANCE)
+    {
+        requiredService = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
+    }
+    else return;
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    if(interface == nullptr) return;
+    setInstanceName(instanceName);
+    setServiceId(interface->serviceInterfaceId);
+    if(providedService == nullptr && requiredService == nullptr) return;
+    setInstanceId(providedService != nullptr ? providedService->serviceInstanceId : requiredService->requiredServiceInstanceId);
+    setPortNumber(providedService != nullptr ? providedService->port : requiredService->port);
+    setSdAddress(providedService != nullptr ? providedService->sd->endpoint->address.data() : requiredService->sd->endpoint->address.data());
+    setProtocolVersion(QString::number(interface->interfaceMajorversion));
+    setFileName(fileName);
+    auto someIpManager = SomeIpManager::Instance();
+    /// @date: 2025.04.30 change by wtf
+    /// @brief: realInstanceType用于指示当前运行环境下，instance实际的角色，如果返回值为unknow，
+    /// 就代表没有添加过按照数据库的role对instance进行添加
+    auto realInstanceType = someIpManager->getInstanceRole(WindowId(), fileName, instanceName);
+    if(realInstanceType == UnKnown)
+    {
+        if(instanceType == PROVIDED_INSTANCE)
         {
-            elapsed = m_delayProgress - m_elapsed;
-            m_completeDelay = true;
+            someIpManager->configInstance(WindowId(), fileName, providedService, Client, AllGroup, 0);
+        }
+        else if(instanceType == REQUIRED_INSTANCE)
+        {
+            someIpManager->configInstance(WindowId(), fileName, requiredService, Server, AllGroup, 0);
+        }
+    }
+    else if(realInstanceType == Server)
+    {
+        if(instanceType == PROVIDED_INSTANCE)
+        {
+            someIpManager->configInstance(WindowId(), fileName, providedService, Server, AllGroup, 0);
+        }
+        else if(instanceType == REQUIRED_INSTANCE)
+        {
+            someIpManager->configInstance(WindowId(), fileName, requiredService, Server, AllGroup, 0);
+        }
+    }
+    else if(realInstanceType == Client)
+    {
+        if(instanceType == PROVIDED_INSTANCE)
+        {
+            someIpManager->configInstance(WindowId(), fileName, providedService, Client, AllGroup, 0);
+        }
+        else if(instanceType == REQUIRED_INSTANCE)
+        {
+            someIpManager->configInstance(WindowId(), fileName, requiredService, Client, AllGroup, 0);
+        }
+    }
+}
+
+void EthernetPeriodicMessage::removeInstanceByArxml(const QString &fileName, const QString &instanceName)
+{
+    /// @date: 2025.04.30 change by wtf
+    /// @brief: 首先获取配置的intance实际运行的角色，去决定调用rmRequired还是rmOffer
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    auto instanceRole = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
+    if(instanceRole == UNKNOW_INSTANCE) return;
+    if(interface == nullptr) return;
+    auto someIpManager = SomeIpManager::Instance();
+    auto realInstanceRole = someIpManager->getInstanceRole(WindowId(), fileName, instanceName);
+    if(realInstanceRole == UnKnown)
+    {
+        if(instanceRole == REQUIRED_INSTANCE)
+        {
+            someIpManager->rmOfferService(WindowId(), interface->serviceInterfaceId);
         }
         else
         {
-            return false;
+            someIpManager->rmRequiredService(WindowId(), interface->serviceInterfaceId);
         }
     }
-
-    m_elapsed += elapsed;
-    if(m_elapsed >= m_period)
+    else if(realInstanceRole == Server)
     {
-        m_elapsed = 0;
-        return true;
+        someIpManager->rmOfferService(WindowId(), interface->serviceInterfaceId);
     }
-    return false;
-}
-
-void EthernetPeriodicMessage::sendMessage()
-{
-    TxDataMessage message;
-    // 设置ethernet的ServiceId
-    // 通过DeviceLinkManager获取真实channel名字
-
-
-    message.data = (wb_uint8_t*)m_message.data();
-    message.dataLen = m_message.count();
-//    wbSendMsg(realChannel.toLatin1().data(),&message);
-
-//    ++CanStatisticsData::allSendCounts[m_canIdx];
-
-//    if(m_times != 0 && ++m_finishTimes >= m_times)
-//    {
-//        setEnable(false);
-//        emit AppSingleton<ProjectObject>::instance().updateMsgModel(this,false);
-    //    }
-}
-
-void EthernetPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
-{
-    // 根据network配置EthernetPeriodMessage中的message
-    Q_UNUSED(chnName);
-    Q_UNUSED(id);
+    else if(realInstanceRole == Client)
+    {
+        someIpManager->rmRequiredService(WindowId(), interface->serviceInterfaceId);
+    }
 }

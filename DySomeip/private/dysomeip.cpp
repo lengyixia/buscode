@@ -1095,7 +1095,7 @@ std::shared_ptr<Cpp> makeCppFromTemplate(std::shared_ptr<Cpp>& temp){
     return std::shared_ptr<Cpp>(new Cpp(*temp));
 }
 
-int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> cppRet)
+int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> &cppRet)
 {
     auto us=static_cast<ArxmlFile*>(handle);
     READLOCKMAP;
@@ -1104,7 +1104,7 @@ int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> cpp
         return INVALID_ARXML_HANDLE;
     string pth(namePath);
     auto strvec=Stringsplit(pth,".");
-    if(strvec.size()<2) //必须到field层
+    if(strvec.size()<3) //必须到field层
         return PATH_IS_INVALID;
     strvec.erase(strvec.begin()); //service
     std::shared_ptr<FieldInfo> fieldInfo;
@@ -1113,10 +1113,16 @@ int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> cpp
         return ret;
     strvec.erase(strvec.begin()); //field
     auto cpp=fieldInfo->Cpp;
+     strvec.erase(strvec.begin()); //最顶级的cpp
     if(!cpp)
         return PATH_IS_INVALID;
     for(auto& str:strvec)
+    {
         cpp=findNextLevelCppByName(cpp,str);
+        if(!cpp)
+            return PATH_IS_INVALID;
+
+    }
     cppRet=cpp;
     return SUCCESS;
 }

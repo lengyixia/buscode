@@ -647,13 +647,7 @@ void PanelWidgetBase::destroyPanelWidget()
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag{DbDisplayDialog::kCanFlag};
-    if(m_Msgtype == msgType::canMsg)
-    {
-        flag = DbDisplayDialog::kCanFlag;
-    }else if(m_Msgtype == msgType::FlexMsg)
-    {
-        flag = DbDisplayDialog::kFxrFlag;
-    }
+    flag = DbDisplayDialog::kAllFlag;
     auto &selectSymbolDialog{AppSingleton<PanelSiganalDisplayDialog>::instance()};
 
     if(ItemType::TextEditor==m_ItemType)
@@ -692,7 +686,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             }
             if(!m_sig.m_fieldName.isEmpty() && m_type == component::SendData)
             {
-                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fileName + ":" + m_sig.m_fieldName);
+                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fieldName);
             }
             if(m_sysVar!=nullptr)
             {
@@ -848,6 +842,71 @@ void PanelWidgetBase::getSysVarByName(const QString &sysVarName, SysVar *&target
         }
     }
     targetSysVar=nullptr;
+}
+
+void PanelWidgetBase::setElementValue(ElementValue &value, std::shared_ptr<Cpp> cpp, double val)
+{
+    auto type = cpp->type;
+    switch (type)
+    {
+    case bool_type:
+    {
+        value.setValue(ElementValueType::E_BOOL, val);
+        break;
+    }
+    case uint8_t_type:
+    {
+        value.setValue(ElementValueType::E_UCHAR, val);
+        break;
+    }
+    case int8_t_type:
+    {
+        value.setValue(ElementValueType::E_CHAR, val);
+        break;
+    }
+    case uint16_t_type:
+    {
+        value.setValue(ElementValueType::E_USHORT, val);
+        break;
+    }
+    case int16_t_type:
+    {
+        value.setValue(ElementValueType::E_SHORT, val);
+        break;
+    }
+    case uint32_t_type:
+    {
+        value.setValue(ElementValueType::E_UINT, val);
+        break;
+    }
+    case int32_t_type:
+    {
+        value.setValue(ElementValueType::E_INT, val);
+        break;
+    }
+    case uint64_t_type:
+    {
+        value.setValue(ElementValueType::E_ULONGLONG, val);
+        break;
+    }
+    case int64_t_type:
+    {
+        value.setValue(ElementValueType::E_LONGLONG, val);
+        break;
+    }
+    case float_type:
+    {
+        value.setValue(ElementValueType::E_FLOAT, val);
+        break;
+    }
+    case double_type:
+    {
+        value.setValue(ElementValueType::E_DOUBLE, val);
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
@@ -1571,6 +1630,24 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             }
         }
         if(!m_sig.m_sigName.isEmpty())
+        {
+            editor->editStr("Channel",tr("Channel"),m_sig.m_vname,true);
+            if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
+            {
+                editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
+                auto splitted{splitSignalValueList(m_sig.m_valueList)};
+                editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
+            }
+            if(m_sig.type == signalType::signalContinuous)
+            {
+                editor->editStr("Unit",tr("Unit"),m_sig.m_unit,true);
+                editor->editStr("Minimum",tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
+                editor->editStr("Maximum",tr("Maximum"),QString::number(m_sig.m_maxPhyValue,'f',6),true);
+                editor->editStr("Default",tr("Default"),QString::number(m_sig.defaultValue,'f',6),true);
+            }
+
+        }
+        else if(!m_sig.m_fieldName.isEmpty())
         {
             editor->editStr("Channel",tr("Channel"),m_sig.m_vname,true);
             if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))

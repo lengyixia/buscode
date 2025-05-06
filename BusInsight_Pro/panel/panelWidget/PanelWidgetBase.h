@@ -16,10 +16,12 @@
 #include<QMenu>
 #include<QGridLayout>
 
+
 using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
 class PanelView;
 class SysVar;
+class ElementValue;
 class PanelWidgetBase: public QFrame
 {
     Q_OBJECT
@@ -38,10 +40,6 @@ public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
     virtual ~PanelWidgetBase();
 
-    /// @date: 2024.08.23 change by jyq
-    /// @brief:设置组件的消息类型(can/flexray)
-    void setMsgTYpe(msgType type) {m_Msgtype = type;}
-    msgType getMsgType() const{return m_Msgtype;}
 
     QString getText() const{return m_text;}
     QString getModuleName() const{return m_moduleName;}
@@ -100,6 +98,8 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
+    virtual void setSomeipvalue(const double val){Q_UNUSED(val);};
+    virtual void setSomeipTextValue(const QString &value){Q_UNUSED(value);}
     virtual void refreshBySysVar(){};
     virtual void setRunningMode(bool mode);
     virtual void setUserMode(bool mode);
@@ -118,7 +118,6 @@ private slots:
 
 private:
     //property data
-    msgType m_Msgtype;  //区分CAN或Flexray
     QString m_moduleName;
     QString m_text;
     QColor m_textColor=QColor(Qt::black);
@@ -184,6 +183,7 @@ protected:
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
+    void setElementValue(ElementValue &value, std::shared_ptr<Cpp> cpp, double val);
     QWidget* p_CenterWidget = nullptr;
     PanelView* p_BelongPanelView = nullptr;
     PanelWidgetBase* p_BelongingGb = nullptr;
@@ -193,9 +193,12 @@ protected:
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue); //发送组件修改值发出的信号
+    void sigValueChanged(quint16 serviceId, const QString &fileName, const QString &pathName, const QString &fieldName, const ElementValue &eleValue);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item); //组件绑定信号
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName); //解除绑定信号
+    void sigSendBand(const QString &fileName,const QString &interfaceName,const QString &instanceName); //解除绑定信号
     void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName); //每当panelWidgetBase中绑定新的信号时，会将原来绑定的信号删除
+    void deleSigHasBand(const QString &fileName,const QString &interfaceName,const QString &instanceName); //解除绑定信号
     //clock组件使用的信号
     void StartSendData(bool);
     void sigReloadCustomComponent();

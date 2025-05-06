@@ -59,15 +59,21 @@ RadioButton::RadioButton(QWidget *parent) :
         }
         if(!m_sig.m_fieldName.isEmpty())
         {
-            auto cpp = m_sig.m_cpp;
-            auto compumethod = cpp->computhed;
-            auto compuCategory = compumethod->category;
-            switch(compuCategory)
+            if(m_sig.m_cpp == nullptr) return;
+            auto compumethod = m_sig.m_cpp->computhed;
+            auto compuMethodType = compumethod->category;
+            if(compuMethodType == Linear_Type)
             {
-            case Linear_Type:
-            {
-                QString(compumethod->phyToRawString(QString(m_value).toUtf8().data()).data()).toLongLong();
+                ElementValue eleValue;
+                double val = QString::fromStdString(compumethod->phyToRawString(QString::number(value).toStdString())).toDouble();
+                setElementValue(eleValue, m_sig.m_cpp, val);
+                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
             }
+            else
+            {
+                ElementValue eleValue;
+                setElementValue(eleValue, m_sig.m_cpp, value);
+                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
             }
         }
     });
@@ -181,8 +187,16 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
     m_type=signal.type;
     m_analog=signal.m_valueList;
     if(!m_sig.m_sigName.isEmpty())
+    {
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-    p_BelongPanelView->establishSignalControlAssociation(m_sig.m_sigName, this);
+        p_BelongPanelView->establishSignalControlAssociation(m_sig.m_sigName, this);
+    }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        p_BelongPanelView->establishSignalControlAssociation(m_sig.m_fieldName, this);
+    }
+
 }
 
 void RadioButton::updateAppearanceBySysVar()

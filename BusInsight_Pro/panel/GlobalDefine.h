@@ -105,6 +105,10 @@ struct signalInfo
     QString m_fieldName;
     QString m_fileName;
     QString m_instanceName;
+    QString m_interfaceName;
+    QString m_pathName;
+    std::uint16_t m_serviceInstanceId;
+    std::uint16_t m_serviceId;
     std::shared_ptr<Cpp> m_cpp;
 public:
     void reset();
@@ -131,7 +135,8 @@ enum class TimingType{
 /// @brief:组件修改信号帧类型
 enum class msgType{
     canMsg=0,
-    FlexMsg
+    FlexMsg,
+    AllMsg
 };
 
 QString color2rgb(const QColor &color,const QString &colorFormat="rgb");

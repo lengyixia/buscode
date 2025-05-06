@@ -40,6 +40,12 @@ public:
     bool setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
     bool setStringData(FieldRawDataType &rawData, FieldRawDataType &retData);
     int getTypeSize(FieldRawDataType &rawData);
+
+    /// @date: 2025.04.29 change by Wtf
+    /// @brief: 专为Panel中SomeIp显示界面使用
+    void makePanelSomeIpMessgaeItem(const QString &fileName, const QString &InstanceName);
+    void updateUi();
+
 private:
     QStringList m_headerList;
     FieldItem *p_RootItem = nullptr;

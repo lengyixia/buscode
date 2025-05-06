@@ -85,6 +85,12 @@ void Lcd::setvalue(const SigValueInfo &value)
     numbershow(m_decimalPlace);
 }
 
+void Lcd::setSomeipvalue(const double val)
+{
+    m_pi=val;
+    numbershow(m_decimalPlace);
+}
+
 void Lcd::decreaseModuleCount(const int &subtrahend)
 {
     sm_widgetCount-=subtrahend;

@@ -71,6 +71,24 @@ FieldItem::FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, co
     memcpy(m_FieldRawData.data(), rawData.data(), rawData.size());
 }
 
+FieldItem::FieldItem(SomeipItemType type, std::shared_ptr<InterfaceInformation> interface, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_interface(interface)
+    , p_ParentItem(pItem)
+{
+
+}
+
+FieldItem::FieldItem(SomeipItemType type, std::shared_ptr<FieldInfo> fieldInfo, FieldItem *pItem)
+    : QObject(pItem)
+    , m_ItemType(type)
+    , m_fieldInfo(fieldInfo)
+    , p_ParentItem(pItem)
+{
+
+}
+
 FieldItem::~FieldItem()
 {
     qDeleteAll(m_childItems);
@@ -396,6 +414,27 @@ QVariant FieldItem::data(int column)
             return QVariant();
         }
         break;
+    }
+    case INSTANCE_ROOT:
+    {
+        switch (column)
+        {
+        case 0:
+            return m_interface->shortName.data();
+        default:
+            return QVariant();
+        }
+        break;
+    }
+    case FIELD_ROOT:
+    {
+        switch (column)
+        {
+        case 0:
+            return m_fieldInfo->shortName.data();
+        default:
+            return QVariant();
+        }
     }
     default:
     {

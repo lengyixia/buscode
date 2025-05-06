@@ -201,6 +201,11 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
     ui->widget->setUnit(value.unit);
 }
 
+void AnalogGauge::setSomeipvalue(const double val)
+{
+    ui->widget->setValue(val);
+}
+
 void AnalogGauge::copyControl(PanelWidgetBase *control)
 {
     this->m_sig = dynamic_cast<AnalogGauge*>(control)->getSigInfo();

@@ -6,8 +6,10 @@
 #include "databasemanager.h"
 #include "projectobject.h"
 #include "configvectorsizedialog.h"
+#include "arxmlserviceinfo.h"
 #include "utils.h"
 #include"bscore.h"
+#include "dysomeip.h"
 #include <QStandardItemModel>
 
 DbDisplayDialog::DbDisplayDialog(QWidget *parent)
@@ -146,6 +148,14 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
         int vectorSize = dialog.getSpinBoxValue();
         if(vectorSize != -1)
         {
+            auto fileName = getFileItem(sourceItem)->text();
+            auto instanceName = getInstanceItem(sourceItem)->data(Qt::UserRole + 4).toString();
+            auto vectorItemInfo = sourceItem->data(Qt::UserRole + 5).toString();
+            QStringList vectorItemInfList = vectorItemInfo.split('.');
+            vectorItemInfList[0] = instanceName;
+            vectorItemInfo = vectorItemInfList.join('.');
+            auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
+            setServiceValueVectorSize(arxml, vectorItemInfo.toLatin1().data(), vectorSize);
             auto fieldItem = getFieldItem(sourceItem);
             clearFieldItemChilds(fieldItem);
             expandSomeIpFieldItem(fieldItem);
@@ -230,8 +240,34 @@ QStandardItem *DbDisplayDialog::getFieldItem(QStandardItem *item)
     while(item->parent() != nullptr)
     {
         parentItem = item->parent();
-        auto fieldItemInfo = parentItem->data(Qt::UserRole + 5).toString();
-        if(!fieldItemInfo.isEmpty()) break;
+        auto fieldItemInfo = parentItem->data(Qt::UserRole + 6).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
+        if(!fieldItemInfo.isEmpty() && fieldItemInfo == "Field") break;
+        item = item->parent();
+    }
+    return parentItem;
+}
+
+QStandardItem *DbDisplayDialog::getFileItem(QStandardItem *item)
+{
+    QStandardItem *parentItem = nullptr;
+    while(item->parent() != nullptr)
+    {
+        parentItem = item->parent();
+        auto fieldItemInfo = parentItem->data(Qt::UserRole + 6).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
+        if(!fieldItemInfo.isEmpty() && fieldItemInfo == "File") break;
+        item = item->parent();
+    }
+    return parentItem;
+}
+
+QStandardItem *DbDisplayDialog::getInstanceItem(QStandardItem *item)
+{
+    QStandardItem *parentItem = nullptr;
+    while(item->parent() != nullptr)
+    {
+        parentItem = item->parent();
+        auto fieldItemInfo = parentItem->data(Qt::UserRole + 6).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
+        if(!fieldItemInfo.isEmpty() && fieldItemInfo == "Instance") break;
         item = item->parent();
     }
     return parentItem;

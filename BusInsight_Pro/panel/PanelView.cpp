@@ -59,28 +59,23 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);  //注册bscore python脚本
     connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc); //删除bscore 中的python脚本
     QTimer::singleShot(5,this,[&](){
-        if(m_type == msgType::canMsg)
-        {
-            //初始化can收发消息类
-            m_configWidget->setGeometry(this->geometry());
-        }else if(m_type == msgType::FlexMsg)
-        {
-            //初始化flexray收发消息类
-            m_FlexconfigWidget->setGeometry(this->geometry());
-        }
+        m_tabWidget->setGeometry(this->geometry());
+        m_tabWidget->hide();
     });
+
+    /// @date: 2025.04.30 change by wtf
+    /// @brief: 绑定someip消息回调函数，在槽函数中遍历panelList比对回调函数的field与panel控件的field名称
+    /// 如果相同就更新控件的值
+    auto someIpManager = SomeIpManager::Instance();
+    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &PanelView::updatePanelValueBySomeipMsg);
 
     initShortCut();
 }
 
 PanelView::~PanelView()
 {
-    if(m_type == msgType::canMsg)
-        m_configWidget->panelDisbale();
-    else if(m_type == msgType::FlexMsg)
-        m_FlexconfigWidget->panelDisbale();
-    else
-        sawarn<<tr("Wrong message type");
+    m_configWidget->panelDisbale();
+    m_FlexconfigWidget->panelDisbale();
 }
 
 PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
@@ -340,6 +335,19 @@ void PanelView::processCachedData()
 
         processSignal(sigInfo, item);
     }
+}
+
+void PanelView::sigSendBand(const QString &fileName, const QString &interfaceName, const QString &instanceName)
+{
+    if(!m_someipSignal.contains(fileName))
+    {
+        m_someipSignal.insert(fileName, QMap<QString, QList<QString>>());
+    }
+    if(!m_someipSignal[fileName].contains(interfaceName))
+    {
+        m_someipConfigWidget->addMessage(fileName, instanceName.split('.').at(0));
+    }
+    m_someipSignal[fileName][interfaceName].append(instanceName);
 }
 
 void PanelView::dragEnterEvent(QDragEnterEvent *event)
@@ -721,7 +729,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
     //信号修改
     //    if(!isRunning()) return;
 
-    if(m_type == msgType::canMsg)
+    if(vName.contains("CAN"))
     {
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
         if(!network) return;
@@ -757,7 +765,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
                     pmsg->setEnable(true);
             }
         }
-    }else if(m_type == msgType::FlexMsg)
+    }else if(vName.contains("FlexRay"))
     {
         auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
         if(!network) return;
@@ -802,6 +810,31 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
             }
         }
     }
+
+}
+
+void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const ElementValue &eleValue)
+{
+    auto someIpManager = SomeIpManager::Instance();
+    auto field = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
+    if(field == nullptr) return;
+    FieldValue value;
+    auto ret = someIpManager->readFieldValue(serviceId, fieldName.toStdString().data(), &value);
+    RawDataType rawData;
+    if(ret)
+    {
+        auto cpp = field->Cpp;
+        someIpManager->makeRawData(rawData, cpp);
+    }
+    else
+    {
+        rawData.resize(value.len);
+        memcpy(rawData.data(), value.value, rawData.size());
+    }
+    if(rawData.size() == 0) return;
+
+    someIpManager->setElementValueInRaw(fileName, pathName, rawData, eleValue);
+    someIpManager->setFielValue(serviceId, fieldName.toStdString().data(), &value);
 }
 
 void PanelView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
@@ -832,12 +865,12 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
     if(!m_signal[chnName].contains(id))
     {
         m_signal[chnName].insert(id,QList<QString>());
-        if(m_type == msgType::canMsg)
+        if(chnName.contains("CAN"))
         {
             //在can发送类中添加绑定的该帧消息
             m_configWidget->addMessage(chnName,id);
         }
-        else if(m_type == msgType::FlexMsg)
+        else if(chnName.contains("FlexRay"))
         {
             //不频繁调用，对性能影响不大，通过存储通道名+id+信号名应该可以确定一帧flexray消息
             auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
@@ -855,6 +888,29 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
             //在Flexray发送类中添加绑定的该帧消息
             m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
         }
+//        if(m_type == msgType::canMsg)
+//        {
+//            //在can发送类中添加绑定的该帧消息
+//            m_configWidget->addMessage(chnName,id);
+//        }
+//        else if(m_type == msgType::FlexMsg)
+//        {
+//            //不频繁调用，对性能影响不大，通过存储通道名+id+信号名应该可以确定一帧flexray消息
+//            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+//            if(!network)
+//                return;
+
+//            const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+//                    const ASAM::FIBEX::FBFrame* framePtr = frame;
+//                    if (!sig) {
+//                framePtr = network->getFrameByName(signalName);
+//                if (!framePtr)
+//                    return;
+//            }
+
+//            //在Flexray发送类中添加绑定的该帧消息
+//            m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
+//        }
     }
     m_signal[chnName][id].append(signalName);
 }
@@ -863,21 +919,22 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
 //每当panelWidgetBase中绑定新的信号时，会将原来绑定的信号删除
 void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString &signalName)
 {
-    if(chnName == "Eth")
-    {
-        auto fileName = signalName.split(":").at(0);
-        auto instanceName = signalName.split(":").at(1).split(".").at(0);
-        auto someIpManager = SomeIpManager::Instance();
-        auto instanceRole = someIpManager->getInstanceRole(winId(), fileName, instanceName);
-        if(instanceRole == Server)
-        {
-            someIpManager->rmOfferService(winId(), id);
-        }
-        else
-        {
-            someIpManager->rmRequiredService(winId(), id);
-        }
-    }
+//    if(chnName == "Eth")
+//    {
+//        auto fileName = signalName.split(":").at(0);
+//        auto instanceName = signalName.split(":").at(1).split(".").at(0);
+//        m_someipConfigWidget->delMessage(fileName, instanceName);
+//        auto someIpManager = SomeIpManager::Instance();
+//        auto instanceRole = someIpManager->getInstanceRole(winId(), fileName, instanceName);
+//        if(instanceRole == Server)
+//        {
+//            someIpManager->rmOfferService(winId(), id);
+//        }
+//        else
+//        {
+//            someIpManager->rmRequiredService(winId(), id);
+//        }
+//    }
     if (m_signal.contains(chnName))
     {
         if (m_signal[chnName].contains(id))
@@ -888,11 +945,14 @@ void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString
             if (m_signal[chnName][id].isEmpty())
             {
                 m_signal[chnName].remove(id);
-
-                if(m_type == msgType::canMsg)
+                if(chnName.contains("CAN"))
+                {
                     m_configWidget->delesignal(chnName,id);
-                else if(m_type == msgType::FlexMsg)
+                }
+                else if(chnName.contains("FlexRay"))
+                {
                     m_FlexconfigWidget->delesignal(chnName,id,signalName);
+                }
             }
 
             // 如果没有更多的 id，删除该 chnName
@@ -904,21 +964,37 @@ void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString
     }
 }
 
+void PanelView::deleSigHasBand(const QString &fileName, const QString &interfaceName, const QString &instanceName)
+{
+    if(m_someipSignal.contains(fileName))
+    {
+        if(m_someipSignal[fileName].contains(interfaceName))
+        {
+            m_someipSignal[fileName][interfaceName].removeOne(instanceName);
+            if(m_someipSignal[fileName][interfaceName].isEmpty())
+            {
+                m_someipConfigWidget->delMessage(fileName, instanceName);
+                m_someipSignal[fileName].remove(interfaceName);
+            }
+        }
+        if(m_someipSignal[fileName].isEmpty())
+        {
+            m_someipSignal.remove(fileName);
+        }
+    }
+}
+
 void PanelView::StartSendData(bool mode)
 {
     if(mode)
     {
-        if(m_type == msgType::canMsg)
-            m_configWidget->penelEnable();
-        else if(m_type == msgType::FlexMsg)
-            m_FlexconfigWidget->panelEnable();
+        m_configWidget->penelEnable();
+        m_FlexconfigWidget->panelEnable();
     }
     else
     {
-        if(m_type == msgType::canMsg)
-            m_configWidget->panelDisbale();
-        else if(m_type == msgType::FlexMsg)
-            m_FlexconfigWidget->panelDisbale();
+        m_configWidget->panelDisbale();
+        m_FlexconfigWidget->panelDisbale();
         emit StopchangePicture();
     }
 }
@@ -999,21 +1075,15 @@ void PanelView::startTimer(bool enable)
         }
         if(!hasTimer || !isStartClock)
         {
-            if(m_type == msgType::canMsg)
-                m_configWidget->penelEnable();
-            else if(m_type == msgType::FlexMsg)
-                m_FlexconfigWidget->panelEnable();
+            m_configWidget->penelEnable();
+            m_FlexconfigWidget->panelEnable();
         }
     }else
     {
         m_running = false;
         m_timer.stop();
-        if(m_type == msgType::canMsg)
-            m_configWidget->panelDisbale();
-        else if(m_type == msgType::FlexMsg)
-            m_FlexconfigWidget->panelDisbale();
-
-
+        m_configWidget->panelDisbale();
+        m_FlexconfigWidget->panelDisbale();
         for (PanelWidgetBase* item : m_moduleList)
         {
             if(item->getItemType() == ItemType::Clock)
@@ -1045,18 +1115,11 @@ void PanelView::showDataSending(bool state)
         {
             item->hide();
         }
-        if(m_type == msgType::canMsg)
-            m_configWidget->show();
-        else if(m_type == msgType::FlexMsg)
-            m_FlexconfigWidget->show();
+        m_tabWidget->show();
     }
     else
     {
-        if(m_type == msgType::canMsg)
-            m_configWidget->hide();
-        else if(m_type == msgType::FlexMsg)
-            m_FlexconfigWidget->hide();
-
+        m_tabWidget->hide();
         for(auto item : m_moduleList)
         {
             item->show();
@@ -1066,19 +1129,7 @@ void PanelView::showDataSending(bool state)
 
 bool PanelView::sendDataWidgetIsVisible()
 {
-    if(m_type == msgType::canMsg)
-    {
-        return m_configWidget->isVisible();
-    }
-    else if(m_type == msgType::FlexMsg)
-    {
-        return  m_FlexconfigWidget->isVisible();
-    }
-    else
-    {
-        sawarn<<"Wrong messge type.";
-        return true;
-    }
+    return m_tabWidget->isVisible();
 }
 
 void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
@@ -1237,15 +1288,7 @@ void PanelView::paintEvent(QPaintEvent *event)
 
 void PanelView::resizeEvent(QResizeEvent *event)
 {
-    if(m_type == msgType::canMsg)
-    {
-        //初始化can收发消息类
-        m_configWidget->setGeometry(this->geometry());
-    }else if(m_type == msgType::FlexMsg)
-    {
-        //初始化flexray收发消息类
-        m_FlexconfigWidget->setGeometry(this->geometry());
-    }
+    m_tabWidget->setGeometry(this->geometry());
     QWidget::resizeEvent(event);
 }
 
@@ -1427,26 +1470,15 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
 }
 
 //设置panel是使用can收发消息还是使用flexray收发消息
-void PanelView::setMsgtype(msgType type)
+void PanelView::configMsgWidget()
 {
-    m_type = type;
-    if(m_type == msgType::canMsg)
-    {
-        //初始化can收发消息类
-        m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
-        m_configWidget->hide();
-        m_configWidget->hideSomeAction();
-        m_configWidget->panelDisbale();
-    }else if(m_type == msgType::FlexMsg)
-    {
-        //初始化flexray收发消息类
-        m_FlexconfigWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,"FlexRay-1"),m_flexPeriodicMessages,false,this);
-        m_FlexconfigWidget->setGeometry(0,0,this->width()-5,this->height()-5);
-        m_FlexconfigWidget->hide();
-        m_FlexconfigWidget->hideSomeAction();
-        m_FlexconfigWidget->panelDisbale();
-    }
-
+    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
+    m_FlexconfigWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,"FlexRay-1"),m_flexPeriodicMessages,false,this);
+    m_someipConfigWidget = new EthernetConfigurationWidget(m_someipPeriodicMessages, this);
+    m_tabWidget = new QTabWidget(this);
+    m_tabWidget->addTab(m_configWidget, "CAN");
+    m_tabWidget->addTab(m_FlexconfigWidget, "Flexray");
+    m_tabWidget->addTab(m_someipConfigWidget, "SomeIp");
     qApp->installEventFilter(this);
 }
 
@@ -1668,8 +1700,6 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         m_moduleList.append(widget);
     }
 
-    //设置Msg是CAN或者Flexray类型
-    widget->setMsgTYpe(m_type);
 
     //删除组件时，删除其绑定的相应的信号
     connect(widget,&PanelWidgetBase::sigRemoveItem,[&](PanelWidgetBase *item)
@@ -1678,6 +1708,11 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         {
             QString vname = item->getSigInfo().m_vname;
             QString signame = item->getSigInfo().m_sigName;
+            auto sig = item->getSigInfo();
+            QString fileName = sig.m_fileName;
+            QString interfaceName = QString("%1-%2").arg(sig.m_serviceId).arg(sig.m_serviceInstanceId);
+            QString fieldName = sig.m_fieldName;
+            QString instanceName = sig.m_instanceName;
             if(item->getItemType() == ItemType::GroupBox)
             {
                 vname = item->getSignalGroupVname();
@@ -1692,10 +1727,18 @@ void PanelView::initConnect(PanelWidgetBase *widget)
                     {
                         if(it.value().size() == 1)
                         {
-                            if(m_type == msgType::canMsg)
+                            if(vname.contains("CAN"))
+                            {
                                 m_configWidget->delesignal(vname,it.key());
-                            else if(m_type == msgType::FlexMsg)
+                            }
+                            else if(vname.contains("FlexRay"))
+                            {
                                 m_FlexconfigWidget->delesignal(vname,it.key(),signame);
+                            }
+//                            if(m_type == msgType::canMsg)
+//                                m_configWidget->delesignal(vname,it.key());
+//                            else if(m_type == msgType::FlexMsg)
+//                                m_FlexconfigWidget->delesignal(vname,it.key(),signame);
                             it = m_signal[vname].erase(it);
                         }else
                         {
@@ -1705,6 +1748,22 @@ void PanelView::initConnect(PanelWidgetBase *widget)
                     }else
                     {
                         ++it;
+                    }
+                }
+            }
+            if(m_someipSignal.contains(fileName))
+            {
+                if(m_someipSignal[fileName].contains(interfaceName))
+                {
+                    m_someipSignal[fileName][interfaceName].pop_back();
+                    if(m_someipSignal[fileName][interfaceName].isEmpty())
+                    {
+                        m_someipConfigWidget->delMessage(fileName, instanceName);
+                        m_someipSignal[fileName].remove(interfaceName);
+                    }
+                    if(m_someipSignal[fileName].isEmpty())
+                    {
+                        m_someipSignal.remove(fileName);
                     }
                 }
             }
@@ -1744,9 +1803,12 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         //mp_scene->removeItem(mp_scene->focusItem());
     });
 
-    connect(widget, &PanelWidgetBase::sigValueChanged, this, &PanelView::sendModuleValue);
-    connect(widget, &PanelWidgetBase::sigSendBand, this, &PanelView::sigSendBand);
-    connect(widget, &PanelWidgetBase::deleSigHasBand,this, &PanelView::deleSigHasBand);
+    connect(widget, SIGNAL(sigValueChanged(quint16, const QString &, const QString &, const QString &, const ElementValue &)), this, SLOT(sendModuleValue(quint16,const QString &, const QString &,const QString &,const ElementValue &)));
+    connect(widget, SIGNAL(sigValueChanged(quint32,const QString &,const QString &,const QString &)), this, SLOT(sendModuleValue(quint32,const QString &,const QString &,const QString &)));
+    connect(widget, SIGNAL(sigSendBand(const QString &,quint32,const QString &)), this, SLOT(sigSendBand(const QString &,quint32,const QString &)));
+    connect(widget, SIGNAL(sigSendBand(const QString &,const QString &,const QString &)), this, SLOT(sigSendBand(const QString &,const QString &,const QString &)));
+    connect(widget, SIGNAL(deleSigHasBand(const QString &,quint32,const QString &)),this, SLOT(deleSigHasBand(const QString &,quint32,const QString &)));
+    connect(widget, SIGNAL(deleSigHasBand(const QString &,const QString &,const QString &)), this, SLOT(deleSigHasBand(const QString &,const QString &,const QString &)));
     connect(widget, &PanelWidgetBase::sigReloadCustomComponent,this, &PanelView::sigReloadCustomComponent);
     widget->raise();
 }
@@ -2103,6 +2165,27 @@ void PanelView::setControlLayBottom(PanelWidgetBase *control)
     control->lower();
 }
 
+void PanelView::setSomeIpPanelValue(const ElementValue &eleValue, std::shared_ptr<Cpp> cpp, PanelWidgetBase *panelControl)
+{
+    auto categoty = cpp->categry;
+    if(categoty == STRING)
+    {
+        QString strData = eleValue.Data.stringData;
+        panelControl->setSomeipTextValue(strData);
+    }
+    else if(categoty == TYPE_REFERENCE)
+    {
+        double val = eleValue.value();
+        auto compuMethod = cpp->computhed;
+        auto compuType = compuMethod->category;
+        if(compuType == Linear_Type)
+        {
+            val = QString::fromStdString(compuMethod->rawToPhyString(val)).toDouble();
+        }
+        panelControl->setSomeipvalue(val);
+    }
+}
+
 void PanelView::addNewControlGroupBox()
 {
     ControlGroupBox* gb = new ControlGroupBox(this);
@@ -2146,6 +2229,23 @@ void PanelView::addCopyControls(PanelWidgetBase *control)
 void PanelView::setLastClickControl(PanelWidgetBase *control)
 {
     p_LastClickControl = control;
+}
+
+void PanelView::updatePanelValueBySomeipMsg(ServiceId serviceId, MethodId method, const QString &fieldName, const FieldValue *value)
+{
+    for(auto &panelControl : m_moduleList)
+    {
+        auto sigInfo = panelControl->getSigInfo();
+        auto fm = sigInfo.m_fieldName;
+        auto fileName = sigInfo.m_fileName;
+        QString pathName = sigInfo.m_pathName;
+        if(fm == fieldName && sigInfo.m_serviceId == serviceId)
+        {
+            ElementValue elementValue;
+            SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, value, &elementValue);
+            setSomeIpPanelValue(elementValue, sigInfo.m_cpp, panelControl);
+        }
+    }
 }
 
 

@@ -728,17 +728,8 @@ void MainWindow::initbutton()
 
     //panel [can,flexRay]
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
-    pAct = new CustomAction(tr("New CAN Panel Designer"));
-    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelDesigner);
-    m_panelMenu->addAction(pAct);
-    pAct = new CustomAction(tr("New FlexRay Panel Designer"));
-    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelDesigner);
-    m_panelMenu->addAction(pAct);
-    pAct = new CustomAction(tr("New CAN Panel Window"));
-    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newCanPanelWindow);
-    m_panelMenu->addAction(pAct);
-    pAct = new CustomAction(tr("New FlexRay Panel Window"));
-    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFxrPanelWindow);
+    pAct = new CustomAction(tr("New Panel Designer"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newPanelDesigner);
     m_panelMenu->addAction(pAct);
 
     //replay
@@ -1085,40 +1076,14 @@ void MainWindow::newReplayWindow()
     r->init();
 }
 
-void MainWindow::newCanPanelDesigner()
+void MainWindow::newPanelDesigner()
 {
     QString windowName = tr("CAN Panel Designer %1").arg(m_panelNum);
     //auto c = new CanPanelWidget;
-    auto c=new PanelWindow(msgType::canMsg);
+    auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
     //subWindow->setStyleSheet("background-color:rgb(0,0,0);");
-}
-
-void MainWindow::newCanPanelWindow()
-{
-    QString windowName = tr("CAN Panel Window %1").arg(m_panelNum);
-    auto c = new CanPanelWidget;
-    //auto c=new PanelWindow;
-    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
-    auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
-
-}
-
-void MainWindow::newFxrPanelDesigner()
-{
-    QString windowName = tr("FlexRay Panel Designer %1").arg(m_panelNum);
-    auto f = new PanelWindow(msgType::FlexMsg);
-    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
-    createWorkWidnow(m_panelMenu,f,windowName,m_panelNum);
-}
-
-void MainWindow::newFxrPanelWindow()
-{
-    QString windowName = tr("FlexRay Panel Window %1").arg(m_panelNum);
-    FxrPanelWidget *f = new FxrPanelWidget;
-    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
-    createWorkWidnow(m_panelMenu,f,windowName,m_panelNum);
 }
 
 void MainWindow::newEthernetWindow()

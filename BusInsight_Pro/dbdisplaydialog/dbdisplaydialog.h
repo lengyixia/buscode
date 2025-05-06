@@ -44,6 +44,8 @@ protected:
     QList<Channel> getProtocolChannels(ChannelFlag flag);//获取一个protocol的所有接口
     void resetChnList(const QList<Channel> &chnList);
     QStandardItem* getFieldItem(QStandardItem* item);
+    QStandardItem* getFileItem(QStandardItem* item);
+    QStandardItem* getInstanceItem(QStandardItem* item);
 
 protected:
     Ui::DbDisplayDialog *ui;

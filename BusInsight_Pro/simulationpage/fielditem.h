@@ -21,6 +21,10 @@ public:
     FieldItem(SomeipItemType type, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
     FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
+    /// @date: 2025.04.29 change by Wtf
+    /// @brief: 专门为panel中someip消息显示界面定义，在panelsomip消息显示页面下面要有field节点与instance节点
+    FieldItem(SomeipItemType type, std::shared_ptr<InterfaceInformation> interface, FieldItem *pItem = nullptr);
+    FieldItem(SomeipItemType type, std::shared_ptr<FieldInfo> fieldINfo, FieldItem *pItem = nullptr);
     ~FieldItem();
 
     void appendChild(FieldItem *child);
@@ -57,11 +61,14 @@ public:
     QVariant valueConvert();
     QString valueConvertString();
     QString getTypeStr(Type type);
+
+    std::shared_ptr<InterfaceInformation> getInterfaceInformation() { return m_interface; }
 private:
     SomeipItemType m_ItemType;
     std::shared_ptr<Cpp> m_CppPtr;
     FieldCategory m_Categry;
     std::shared_ptr<FieldInfo> m_fieldInfo;
+    std::shared_ptr<InterfaceInformation> m_interface;
     FieldItem *p_ParentItem = nullptr;
     QList<FieldItem*> m_childItems;
     FieldRawDataType m_FieldRawData;

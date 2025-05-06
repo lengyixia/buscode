@@ -4,6 +4,8 @@
 #include"periodicmsgreceiver.h"
 #include"fxrconfigurationwidget.h"
 #include"fxrperiodicmessage.h"
+#include"ethernet/ecu/ethernetconfigurationwidget.h"
+#include"ethernetperiodicmessage.h"
 #include<QScrollBar>
 
 class PanelWidgetBase;
@@ -35,7 +37,7 @@ public:
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:设置panel数据收发类型(can/flexray)
-    void setMsgtype(msgType type);
+    void configMsgWidget();
     QList<PanelWidgetBase*> getModuleUnderCursor(const QPoint& p);
     void setModuleZValue(PanelWidgetBase *module);
     void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
@@ -58,7 +60,9 @@ public slots:
     /// @date: 2024.08.22 change by jyq
     /// @brief:接收组件的信号值修改信号，并进行相应值修改
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);  //发送组件修改的信号值
-
+    /// @date: 2025.04.30 change by wtf
+    /// @brief: 接收组件someip信号值，并进行相应值修改
+    void sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName,const QString &fieldName,const ElementValue &eleValue);  //发送组件修改的信号值
     /// @date: 2024.08.22 change by jyq
     /// @brief:储存总线接收到的信号,将其存储到m_cacheMap中，以便周期性从m_cacheMap中查找新的信号值进行对组件进行下发
     void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
@@ -69,8 +73,10 @@ public slots:
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:组件信号绑定或删除，存储到m_signal中
+    void sigSendBand(const QString &fileName,const QString &interfaceName,const QString &instanceName);
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName);
     void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName);
+    void deleSigHasBand(const QString &fileName,const QString &interfaceName,const QString &instanceName);
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:clock控制数据发送
@@ -86,6 +92,10 @@ public slots:
     void copyControls();
     void addCopyControls(PanelWidgetBase* control);
     void setLastClickControl(PanelWidgetBase* control);
+
+    /// @date: 2025.04.30 change by wtf
+    /// @brief: 根据someip消息更新控件的值
+    void updatePanelValueBySomeipMsg(ServiceId serviceId,MethodId method,const QString& fieldName,const FieldValue* value);
 
 signals:
     /// @date: 2024.08.23 change by jyq
@@ -122,7 +132,6 @@ private:
     bool m_isCtrlPressed=false;
 
     //通信
-    msgType m_type = msgType::canMsg;
     bool m_running = false;
     bool m_isUserMode{false};
     QMap<QString ,QMap<QString ,std::shared_ptr<BusDataFrame>>> m_cacheMap; //<通道，<id,BusDataFrame>>
@@ -133,10 +142,15 @@ private:
     QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
     QMap<QString ,QMap<quint32,QList<QString>>> m_signal;  //<通道,<id,信号名>>  存储发送帧
-
+    QMap<QString ,QMap<QString, QList<QString>>> m_someipSignal;  //<文件名,<interfaceid-instanceid,instance名称>>
     //flexray通信
     QList<FxrPeriodicMessage*> m_flexPeriodicMessages;
     FxrConfigurationWidget *m_FlexconfigWidget = nullptr;
+
+    QList<EthernetPeriodicMessage*> m_someipPeriodicMessages;
+    EthernetConfigurationWidget *m_someipConfigWidget = nullptr;
+
+    QTabWidget *m_tabWidget = nullptr;
 
 
     void initConnect(PanelWidgetBase* widget);
@@ -196,6 +210,7 @@ private:
     void initShortCut();
     void convertControlType(PanelWidgetBase* control, ItemType type);
     void setControlLayBottom(PanelWidgetBase* control);
+    void setSomeIpPanelValue(const ElementValue &eleValue, std::shared_ptr<Cpp> cpp, PanelWidgetBase *panelControl);
 
 
 signals:

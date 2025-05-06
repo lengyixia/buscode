@@ -23,6 +23,7 @@ public:
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray& attri) override;
     void setvalue(const SigValueInfo& value) override;
+    void setSomeipvalue(const double val) override;
     //voisetRunningModede(bool mode) override {Q_UNUSED(mode)};
     virtual void copyControl(PanelWidgetBase* control) override;
     int getLowerRange(){return m_LowerRange;}

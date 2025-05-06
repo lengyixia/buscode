@@ -241,6 +241,8 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
     ui->label->setText(m_sig.m_unit);
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    if(!m_sig.m_fieldName.isEmpty())
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
 }
 
 void TrackBar::updateAppearanceBySysVar()
@@ -293,6 +295,25 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
+    }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        if(m_sig.m_cpp == nullptr) return;
+        auto compumethod = m_sig.m_cpp->computhed;
+        auto compuMethodType = compumethod->category;
+        if(compuMethodType == Linear_Type)
+        {
+            ElementValue eleValue;
+            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+            setElementValue(eleValue, m_sig.m_cpp, val);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
+        else
+        {
+            ElementValue eleValue;
+            setElementValue(eleValue, m_sig.m_cpp, trueValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
     }
     else if(m_sysVar!=nullptr)
     {

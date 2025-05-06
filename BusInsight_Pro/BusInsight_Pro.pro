@@ -236,10 +236,8 @@ HEADERS += \
     nodeconfiguration/can/ecu/cansigmodel.h \
     nodeconfiguration/can/panel/canpanelwidget.h \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.h \
-    nodeconfiguration/ethernet/ecu/ethernetpropertiesdelegate.h \
-    nodeconfiguration/ethernet/ecu/ethernetpropertiesmodel.h \
-    nodeconfiguration/ethernet/ecu/ethernetservicedelegate.h \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.h \
+    nodeconfiguration/ethernet/panel/someippanelwidget.h \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.h \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.h \
@@ -490,10 +488,8 @@ SOURCES += \
     nodeconfiguration/can/ecu/cansigmodel.cpp \
     nodeconfiguration/can/panel/canpanelwidget.cpp \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.cpp \
-    nodeconfiguration/ethernet/ecu/ethernetpropertiesdelegate.cpp \
-    nodeconfiguration/ethernet/ecu/ethernetpropertiesmodel.cpp \
-    nodeconfiguration/ethernet/ecu/ethernetservicedelegate.cpp \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp \
+    nodeconfiguration/ethernet/panel/someippanelwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp \

@@ -56,7 +56,7 @@ void GroupBox::updateAppearanceBySignal(const signalInfo &)
 void GroupBox::addItem(PanelSignalForm *psf)
 {
     scrollAreaLayout->addWidget(psf);
-    connect(psf, &PanelSignalForm::sigValueChanged, this, &GroupBox::sigValueChanged);
+    connect(psf, SIGNAL(sigValueChanged(quint32,const QString &,const QString &,const QString &)), this, SLOT(sigValueChanged(quint32,const QString &,const QString &,const QString &)));
 }
 
 void GroupBox::removeAllItems()
@@ -140,11 +140,12 @@ void GroupBox::addItemToGroupBox()
             addItem(sigForm);
         }
         
-        if(getMsgType() == msgType::canMsg)
+        if(vname.contains("CAN"))
         {
             //一个信号组为同一帧信号
             emit sigSendBand(vname,id,m_groupBox.keys().first());
-        }else if(getMsgType() == msgType::FlexMsg)
+        }
+        else if(vname.contains("FlexRay"))
         {
             //flexray组直接发送帧名称
             emit sigSendBand(vname,id,framename);

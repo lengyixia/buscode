@@ -167,6 +167,7 @@ public:
     }
     int getBorderShape() const;
     void setvalue(const SigValueInfo&sigvalue) override;
+    void setSomeipvalue(const double val) override;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     void saveCustomComponentPara(const QString &customComponentName) override;
@@ -202,6 +203,7 @@ private:
     QLabel *m_label = nullptr;
     static int sm_widgetCount;
     QString preSigName = "";
+    QString preFieldName = "";
 
     std::vector<QColor> colors = {
         QColor(Qt::red),

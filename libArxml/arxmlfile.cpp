@@ -412,7 +412,10 @@ Cpp::Cpp(const Cpp &other){
         std::shared_ptr<Cpp> ncpp(new Cpp(*sub));
         subElements->emplace_back(ncpp);
     }
-    elementTemplate=std::shared_ptr<Cpp>(new Cpp(*other.elementTemplate));
+    if(other.elementTemplate != nullptr)
+    {
+        elementTemplate=std::shared_ptr<Cpp>(new Cpp(*other.elementTemplate));
+    }
     computhed=other.computhed;
     dataConstrs=other.dataConstrs;
     type=other.type;

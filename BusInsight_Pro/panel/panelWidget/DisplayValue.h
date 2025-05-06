@@ -56,6 +56,8 @@ private:
     void updateAppearanceBySignal(const signalInfo &signal) override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     void setvalue(const SigValueInfo& value) override;
+    void setSomeipvalue(const double val) override;
+    void setSomeipTextValue(const QString &value) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
     virtual void updateAppearanceBySysVar() override;
     virtual void refreshBySysVar() override;

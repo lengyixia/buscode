@@ -1,5 +1,6 @@
 #include "Button.h"
 #include "ui_Button.h"
+#include "someipmanager.h"
 
 int Button::sm_widgetCount=-1;
 Button::Button(QWidget *parent):PanelWidgetBase(parent),
@@ -198,6 +199,25 @@ void Button::on_pushButton_pressed()
         auto phyvalue =  sig->rawToPhysicalValue(m_pressedValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
     }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        if(m_sig.m_cpp == nullptr) return;
+        auto compumethod = m_sig.m_cpp->computhed;
+        auto compuMethodType = compumethod->category;
+        if(compuMethodType == Linear_Type)
+        {
+            ElementValue eleValue;
+            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_pressedValue).toStdString())).toDouble();
+            setElementValue(eleValue, m_sig.m_cpp, val);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
+        else
+        {
+            ElementValue eleValue;
+            setElementValue(eleValue, m_sig.m_cpp, m_pressedValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
+    }
     else if(m_sysVar!=nullptr)
     {
         if(!m_isRunningMode)
@@ -220,6 +240,25 @@ void Button::on_pushButton_released()
                if(!sig) return;
         auto phyvalue =  sig->rawToPhysicalValue(m_releasedValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
+    }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        if(m_sig.m_cpp == nullptr) return;
+        auto compumethod = m_sig.m_cpp->computhed;
+        auto compuMethodType = compumethod->category;
+        if(compuMethodType == Linear_Type)
+        {
+            ElementValue eleValue;
+            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_releasedValue).toStdString())).toDouble();
+            setElementValue(eleValue, m_sig.m_cpp, val);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
+        else
+        {
+            ElementValue eleValue;
+            setElementValue(eleValue, m_sig.m_cpp, m_releasedValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
     }
     else if(m_sysVar!=nullptr)
     {
@@ -252,6 +291,8 @@ void Button::updateAppearanceBySignal(const signalInfo &signal)
     }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    if(!m_sig.m_fieldName.isEmpty())
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
 }
 
 void Button::updateAppearanceBySysVar()

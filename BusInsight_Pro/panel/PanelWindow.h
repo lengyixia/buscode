@@ -27,7 +27,7 @@ class PanelWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    explicit PanelWindow(msgType type,QWidget *parent = nullptr);
+    explicit PanelWindow(QWidget *parent = nullptr);
     ~PanelWindow();
 
     const QList<PanelViewInfo> &getPanelViewInfoList()const;
@@ -67,7 +67,6 @@ private:
     int m_tabSeriaNumber{0};
     QList<PanelViewInfo> m_viewInfoList;
     PanelViewInfo *mp_currentViewInfo{nullptr};
-    msgType m_msgType;
     QMenu *m_tabMenu{nullptr};
     int m_tabPressedIndex{-1};
     bool m_isUserMode{false};

@@ -55,7 +55,7 @@ public:
     InstanceType getInstanceType(const QString &fileNm, const QString &name);
     std::shared_ptr<RequiredServiceInstaceInfo> getRequiredInstanceByRIName(const QString &fileNm, const QString &name);
     std::shared_ptr<ProvidedServiceInstaceInfo> getProvidedInstanceByPIName(const QString &fileNm, const QString &name);
-
+    ArxmlFile* getArxmlFileByFName(const QString &fileNm);
 signals:
     void arxmlFileUpdate();
 

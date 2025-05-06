@@ -1,6 +1,10 @@
 #include "fieldmodel.h"
 #include "fielditem.h"
 
+#include "someipmanager.h"
+#include "appsingleton.h"
+#include "arxmlserviceinfo.h"
+
 #include <QDebug>
 
 FieldModel::FieldModel(QTreeView *view, QObject *parent)
@@ -919,4 +923,120 @@ int FieldModel::getTypeSize(FieldRawDataType &rawData)
     memcpy(&retSize, tmpData.data(), sizeof(int));
     rawData.erase(rawData.begin(), rawData.begin() + 4);
     return retSize;
+}
+
+void FieldModel::makePanelSomeIpMessgaeItem(const QString &fileName, const QString &InstanceName)
+{
+    bool errorFlag = false;
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, InstanceName);
+    auto interfaceItem = new FieldItem(SomeipItemType::INSTANCE_ROOT, interface, p_RootItem);
+    p_RootItem->appendChild(interfaceItem);
+    if(interface == nullptr) return;
+    auto fields = interface->field;
+    for(auto &field : *fields)
+    {
+        FieldItem *fieldItem = new FieldItem(SomeipItemType::FIELD_ROOT, field, interfaceItem);
+        interfaceItem->appendChild(fieldItem);
+        FieldValue fieldValue;
+        auto ret = SomeIpManager::Instance()->readFieldValue(interface->serviceInterfaceId, field->shortName.data(), &fieldValue);
+        auto cpp = field->Cpp;
+        auto category = cpp->categry;
+        if(!ret)
+        {
+            FieldRawDataType rawData;
+            rawData.resize(fieldValue.len);
+            memcpy(rawData.data(), fieldValue.value, fieldValue.len);
+            switch (category)
+            {
+            case TYPE_REFERENCE:
+            {
+                FieldRawDataType retData;
+                bool flag = setTypeReferenceData(cpp, rawData, retData);
+                if(flag)
+                {
+                    errorFlag = true;
+                    return;
+                }
+                fieldItem->appendChild(new FieldItem(TYPEREFERENCE_ROOT, cpp, field, retData, fieldItem));
+                break;
+            }
+            case VECTOR:
+            {
+                auto vectorItem = new FieldItem(VECTOR_ROOT, cpp, field, fieldItem);
+                expandVectorExt(vectorItem, rawData, errorFlag);
+                fieldItem->appendChild(vectorItem);
+                break;
+            }
+            case STRUCTURE:
+            {
+                auto structItem = new FieldItem(STRUCTURE_ROOT, cpp, category, field, fieldItem);
+                expandStructureExt(structItem, rawData, errorFlag);
+                fieldItem->appendChild(structItem);
+                break;
+            }
+            case ARRAY:
+            {
+                auto arrayItem = new FieldItem(ARRAY_ROOT, cpp, category, field, fieldItem);
+                expandStructureExt(arrayItem, rawData, errorFlag);
+                fieldItem->appendChild(arrayItem);
+                break;
+            }
+            case STRING:
+            {
+                auto stringItem = new FieldItem(STRING_ROOT, cpp, category, field, fieldItem);
+                expandStructureExt(stringItem, rawData, errorFlag);
+                fieldItem->appendChild(stringItem);
+                break;
+            }
+            default:
+                break;
+            }
+        }
+        else
+        {
+            switch (category)
+            {
+            case TYPE_REFERENCE:
+            {
+                fieldItem->appendChild(new FieldItem(TYPEREFERENCE_ROOT, cpp, field, fieldItem));
+                break;
+            }
+            case VECTOR:
+            {
+                auto vectItem = new FieldItem(VECTOR_ROOT, cpp, category, field, fieldItem);
+                fieldItem->appendChild(vectItem);
+                expandVector(vectItem);
+                break;
+            }
+            case STRUCTURE:
+            {
+                auto structItem = new FieldItem(STRUCTURE_ROOT, cpp, category, field, fieldItem);
+                fieldItem->appendChild(structItem);
+                expandVector(structItem);
+                break;
+            }
+            case ARRAY:
+            {
+                auto arrayItem = new FieldItem(ARRAY_ROOT, cpp, category, field, fieldItem);
+                fieldItem->appendChild(arrayItem);
+                expandArray(arrayItem);
+                break;
+            }
+            case STRING:
+            {
+                fieldItem->appendChild(new FieldItem(STRING_ROOT, cpp, category, field, fieldItem));
+                break;
+            }
+            default:
+                break;
+            }
+        }
+
+    }
+}
+
+void FieldModel::updateUi()
+{
+    beginResetModel();
+    endResetModel();
 }

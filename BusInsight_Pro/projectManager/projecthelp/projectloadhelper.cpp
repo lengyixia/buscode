@@ -553,31 +553,26 @@ void ProjectLoadHelper::loadPanelWindow()
     for(auto &panelDesigner:module->getAttriMap())//Panel designer
     {
         QString windowNm=panelDesigner.first;
-        PanelWindow * canPanel{nullptr};
-        //暂时根据panel名称确定panel msg类型，后期有问题再改（jyq）
-        if(windowNm.contains("FlexRay"))
-            canPanel = new PanelWindow(msgType::FlexMsg);
-        else
-            canPanel = new PanelWindow(msgType::canMsg);
-
+        PanelWindow * panel{nullptr};
+        panel = new PanelWindow;
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
-                                                                  canPanel,
+                                                                  panel,
                                                                   windowNm,
                                                                   m_mainWindow.m_panelNum);
-        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(canPanel);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(panel);
         auto amp=panelDesigner.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
 
         if(amp.contains("isMultiWorkspace"))
         {
-            canPanel->cleanContent();
+            panel->cleanContent();
             /// @date: 2024.07.30 change by lasa
             /// @brief:添加组件放在前面组件里的部件风格会受mdiSbubWindow影响，比如默认外观的QSlider
             auto viewList=panelDesigner.second.get()->getChildren();//PanelView==Panel Page
             for(auto &view:viewList)
             {
                 auto viewName{view.first};
-                auto viewObject{canPanel->appendPanelView(viewName)};
+                auto viewObject{panel->appendPanelView(viewName)};
                 auto moduleList{view.second->getChildren()};
                 for(auto &module:moduleList)
                 {
@@ -597,7 +592,7 @@ void ProjectLoadHelper::loadPanelWindow()
             }
             if(amp.contains("m_tabSeriaNumber"))
             {
-                canPanel->setTabSerialNumber(amp["m_tabSeriaNumber"].toInt());
+                panel->setTabSerialNumber(amp["m_tabSeriaNumber"].toInt());
             }
 //            auto& atti=child.second.get()->getAttriMap();
 //            if(atti.isEmpty()) continue;
@@ -608,7 +603,7 @@ void ProjectLoadHelper::loadPanelWindow()
         else
         {
                 auto moduleList{panelDesigner.second.get()->getChildren()};
-                auto viewObject{canPanel->getPanelView()};
+                auto viewObject{panel->getPanelView()};
                 for(auto &module:moduleList)
                 {
                     auto& moduleAttri=module.second.get()->getAttriMap();
@@ -625,7 +620,7 @@ void ProjectLoadHelper::loadPanelWindow()
                     }
                 }
         }
-       canPanel->setUserModeEnabled(false);
+       panel->setUserModeEnabled(false);
     }
 }
 

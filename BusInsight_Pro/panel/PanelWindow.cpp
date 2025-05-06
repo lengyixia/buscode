@@ -13,11 +13,10 @@
 
 QStringList PanelWindow::sm_componentNameList;
 
-PanelWindow::PanelWindow(msgType type,QWidget *parent):QMainWindow(parent),
+PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
     ui(new Ui::PanelWindow)
 {
     ui->setupUi(this);
-    m_msgType=type;
     initToolBar();
     initDockWidget();
     onLoadCustomComponent();
@@ -387,7 +386,7 @@ void PanelWindow::addTabWidgetPage(int idx, const QString &name)
     }
     auto newView{new PanelView{ui->tabWidget_main}};
     newView->setWindowTitle(workSpaceName);
-    newView->setMsgtype(m_msgType);
+    newView->configMsgWidget();
     connect(newView,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);
     connect(newView,&PanelView::sigReloadCustomComponent,this,&PanelWindow::onLoadCustomComponent);
     PanelViewInfo info;

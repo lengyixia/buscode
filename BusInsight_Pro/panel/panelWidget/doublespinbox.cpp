@@ -235,6 +235,25 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
         emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
         displayRealValue(m_currentValue);
     }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        if(m_sig.m_cpp == nullptr) return;
+        auto compumethod = m_sig.m_cpp->computhed;
+        auto compuMethodType = compumethod->category;
+        if(compuMethodType == Linear_Type)
+        {
+            ElementValue eleValue;
+            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_currentValue).toStdString())).toDouble();
+            setElementValue(eleValue, m_sig.m_cpp, val);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
+        else
+        {
+            ElementValue eleValue;
+            setElementValue(eleValue, m_sig.m_cpp, m_currentValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+        }
+    }
     else if(nullptr!=m_sysVar)
     {
         if(!m_isRunningMode)
@@ -274,7 +293,31 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
 
 
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-    }else
+    }
+    else if(!m_sig.m_fieldName.isEmpty())
+    {
+        if(m_sig.type == signalType::signalDiscrete)
+        {
+            m_SingleStep = m_SingleStep > 1 ? m_SingleStep : 1;
+            auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
+            m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
+        }
+        else
+        {
+            m_SingleStep = m_SingleStep > 0.1 ? m_SingleStep : 0.1;
+            auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
+            m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
+        }
+
+        ui->label_2->setText(m_sig.m_unit);
+        ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
+        ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
+        ui->doubleSpinBox->setDecimals(m_digit);
+        ui->doubleSpinBox->setValue(m_sig.defaultValue);
+
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+    }
+    else
     {
         ui->doubleSpinBox->setMaximum(m_MaximumValue);
         ui->doubleSpinBox->setMinimum(m_MinimumValue);
