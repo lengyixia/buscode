@@ -20,10 +20,12 @@ SomeIpManager::SomeIpManager(QObject *parent)
     qRegisterMetaType<ServiceId>("ServiceId");
     qRegisterMetaType<MethodId>("MethodId");
     auto set=SettingsManager::instance()->getSettings();
+    set->beginGroup(SomeIpGroup);
     libStartSomeIp(set->value("ClientId",10).toInt(),
                   set->value("InterfaceForSomeIp","192.168.99.100").toString().toLatin1().data(),
                   set->value("UdpPortForTransdata",31400).toInt(),
                   set->value("TcpServerPort",32400).toInt());
+    set->endGroup();
     auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
                           std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
     setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
@@ -255,6 +257,11 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         }
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
+        auto set=SettingsManager::instance()->getSettings();
+        set->beginGroup(SomeIpGroup);
+        bool useMap=set->value("EnableOptionMap",true).toBool();
+        set->endGroup();
+        if(useMap){
         std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
         auto string=QString::fromStdString(endpoint->address);
         auto lastp=string.lastIndexOf(".");
@@ -265,6 +272,12 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         first.IpString=arr.data();
         first.family=IpV4;
         addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+        }
+        else
+        {
+            rmRequiredService(Winid, offer.serviceId);
+            addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(),nullptr);
+        }
     }
     else
     {
@@ -299,7 +312,12 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
         rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
         rqsInfo.groupToSubscript.subscritptWhenFound = false;
-
+        auto set=SettingsManager::instance()->getSettings();
+        set->beginGroup(SomeIpGroup);
+        bool useMap=set->value("EnableOptionMap",true).toBool();
+        set->endGroup();
+        if(useMap)
+        {
         std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
         auto string=QString::fromStdString(endpoint->address);
         auto index=string.lastIndexOf(".");
@@ -309,7 +327,14 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
+        rmOfferService(Winid,rqsInfo.serviceId);
         addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
+        }
+        else
+        {
+            rmOfferService(Winid,rqsInfo.serviceId);
+            addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
+        }
     }
 }
 
@@ -375,16 +400,29 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         }
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
-        std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
-        auto string=QString::fromStdString(endpoint->address);
-        auto lastp=string.lastIndexOf(".");
-        string.remove(lastp+1,string.size());
-        string.append("1");
-        EndPoint first;
-        QByteArray arr=string.toLatin1();
-        first.IpString=arr.data();
-        first.family=IpV4;
-        addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
+        auto set=SettingsManager::instance()->getSettings();
+        set->beginGroup(SomeIpGroup);
+        bool useMap=set->value("EnableOptionMap",true).toBool();
+        set->endGroup();
+        if(useMap)
+        {
+            std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
+            auto string=QString::fromStdString(endpoint->address);
+            auto lastp=string.lastIndexOf(".");
+            string.remove(lastp+1,string.size());
+            string.append("1");
+            EndPoint first;
+            QByteArray arr=string.toLatin1();
+            first.IpString=arr.data();
+            first.family=IpV4;
+            rmRequiredService(Winid, offer.serviceId);
+            addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
+        }
+        else
+        {
+            rmRequiredService(Winid, offer.serviceId);
+            addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+        }
     }
     else
     {
@@ -420,16 +458,30 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
         rqsInfo.groupToSubscript.subscritptWhenFound = false;
 
-        std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
-        auto string=QString::fromStdString(endpoint->address);
-        auto index=string.lastIndexOf(".");
-        string.remove(index+1,string.size());
-        string.append("1");
-        EndPoint first;
-        QByteArray arr=string.toLatin1();
-        first.IpString=arr.data();
-        first.family=IpV4;
-        addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), &first);
+        auto set=SettingsManager::instance()->getSettings();
+        set->beginGroup(SomeIpGroup);
+        bool useMap=set->value("EnableOptionMap",true).toBool();
+        set->endGroup();
+        if(useMap)
+        {
+            std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
+            auto string=QString::fromStdString(endpoint->address);
+            auto index=string.lastIndexOf(".");
+            string.remove(index+1,string.size());
+            string.append("1");
+            EndPoint first;
+            QByteArray arr=string.toLatin1();
+            first.IpString=arr.data();
+            first.family=IpV4;
+            rmOfferService(Winid,rqsInfo.serviceId);
+            addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), &first);
+        }
+        else
+        {
+            rmOfferService(Winid,rqsInfo.serviceId);
+            addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), nullptr);
+        }
+
     }
 
 }
