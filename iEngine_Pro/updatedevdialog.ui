@@ -41,7 +41,7 @@
     </font>
    </property>
    <property name="text">
-    <string>upgrade file path:</string>
+    <string>Upgrade file path:</string>
    </property>
   </widget>
   <widget class="QLabel" name="label_2">
@@ -112,7 +112,7 @@
           </font>
          </property>
          <property name="text">
-          <string>Check file integrity</string>
+          <string>Checking file integrity</string>
          </property>
         </widget>
        </item>
@@ -155,7 +155,7 @@
           </font>
          </property>
          <property name="text">
-          <string>connect device</string>
+          <string>Connecting to device</string>
          </property>
         </widget>
        </item>
@@ -186,7 +186,7 @@
           </font>
          </property>
          <property name="text">
-          <string>up loading file:</string>
+          <string>Uploading file:</string>
          </property>
         </widget>
        </item>
@@ -250,7 +250,7 @@
           </font>
          </property>
          <property name="text">
-          <string>calculate checksum</string>
+          <string>Calculate checksum</string>
          </property>
         </widget>
        </item>
@@ -287,7 +287,7 @@
           </sizepolicy>
          </property>
          <property name="text">
-          <string>write flash:</string>
+          <string>Writing flash:</string>
          </property>
         </widget>
        </item>
@@ -340,7 +340,7 @@
           </font>
          </property>
          <property name="text">
-          <string>upgrade finish</string>
+          <string>Upgrade finished</string>
          </property>
         </widget>
        </item>

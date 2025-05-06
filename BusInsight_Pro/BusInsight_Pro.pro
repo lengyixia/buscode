@@ -3,6 +3,8 @@ QT += core gui xml printsupport concurrent multimedia multimediawidgets
 QT += network
 QT += xlsx
 
+ TARGET = CarLinkAnalyzer
+
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
@@ -18,6 +20,7 @@ CONFIG += c++17
 FORMS += \
     Log2CsvConvertor/log2csv.ui \
     PWMSetting/iopwm.ui \
+    aboutdialog/languagesetdialog.ui \
     busyindicator/busyindicator.ui \
     canE2eSetting/cane2e.ui \
     carconfig/carconfigwindow.ui \
@@ -122,6 +125,7 @@ HEADERS += \
     Log2CsvConvertor/logparser.h \
     PWMSetting/iopwm.h \
     aboutdialog/aboutdialog.h \
+    aboutdialog/languagesetdialog.h \
     app_version.h \
     Log2CsvConvertor/log2csv.h \
     Log2CsvConvertor/logtocsvconvertor.h \
@@ -383,6 +387,7 @@ SOURCES += \
     aboutdialog/aboutdialog.cpp \
     Log2CsvConvertor/log2csv.cpp \
     Log2CsvConvertor/logtocsvconvertor.cpp \
+    aboutdialog/languagesetdialog.cpp \
     appconfig.cpp \
     busyindicator/QProgressIndicator.cpp \
     busyindicator/busyindicator.cpp \

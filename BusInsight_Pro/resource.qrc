@@ -220,5 +220,25 @@
         <file>resource/python/function.svg</file>
         <file>resource/python/help.svg</file>
         <file>resource/SapaPyLib_Jedi/help.html</file>
+        <file>resource/mainwindow/newWorkSpace.svg</file>
+        <file>resource/mainwindow/newIcon/canE2E.svg</file>
+        <file>resource/mainwindow/newIcon/device_mgt.svg</file>
+        <file>resource/mainwindow/newIcon/devicelink.svg</file>
+        <file>resource/mainwindow/newIcon/diagnose.svg</file>
+        <file>resource/mainwindow/newIcon/frCarConfig.svg</file>
+        <file>resource/mainwindow/newIcon/iconClassConsole.svg</file>
+        <file>resource/mainwindow/newIcon/IOControl.svg</file>
+        <file>resource/mainwindow/newIcon/openDBC.svg</file>
+        <file>resource/mainwindow/newIcon/openLdf.svg</file>
+        <file>resource/mainwindow/newIcon/python (2).svg</file>
+        <file>resource/mainwindow/newIcon/python.svg</file>
+        <file>resource/mainwindow/newIcon/MPIS-Upgrade.svg</file>
+        <file>resource/mainwindow/newIcon/SOMEIP.svg</file>
+        <file>resource/mainwindow/newIcon/language.svg</file>
+        <file>resource/mainwindow/newIcon/about.svg</file>
+        <file>resource/mainwindow/newIcon/export.svg</file>
+        <file>resource/mainwindow/newIcon/newProject.svg</file>
+        <file>resource/mainwindow/newIcon/open_pro.svg</file>
+        <file>resource/mainwindow/newIcon/save.svg</file>
     </qresource>
 </RCC>

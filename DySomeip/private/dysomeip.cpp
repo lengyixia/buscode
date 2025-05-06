@@ -1285,8 +1285,6 @@ int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementVal
     return VALUE_TYPE_NOT_MATCH;
 }
 
-
-
 int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName,const FieldValue* value)
 {
     auto us=static_cast<ArxmlFile*>(handle);

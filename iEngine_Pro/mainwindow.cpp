@@ -238,7 +238,7 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
         // if(devType==DevType::EthGateWay||ctype==CANCon::Connect_Type::XILINX_ZYNQ_USB)
         if(ctype==CANCon::Connect_Type::NET_UDP||ctype==CANCon::Connect_Type::XILINX_ZYNQ_USB)
         {
-            m_multiFuncAction = m_contexMenu->addAction("update dev rom");
+            m_multiFuncAction = m_contexMenu->addAction("Upgrade Device Firmware");
             connect(m_multiFuncAction, &QAction::triggered,this,[=](){
             showUpdateDevRomWindow(name,ctype);
             });
