@@ -188,13 +188,14 @@ int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
         }
         }
     }
+    break;
     default:
         ret = -1;
         break;
     }
     return ret == -1 ? -1 : 0;
 }
-
+typedef std::shared_ptr<RawDataType> Pdt;
 void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
     auto instanceName = requiredInfo->shortName.data();
@@ -205,6 +206,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
     int inx = 0;
+    QList<Pdt> rawDataList;
     for(auto& fd : *fields)
     {
         auto status = fd->hasGetSetNotifier;
@@ -221,13 +223,16 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
         }
         serviceFields[inx].fieldName=fd->shortName.c_str();
-        RawDataType tmpRawData;
-        auto ret = makeRawData(tmpRawData, fd->Cpp);
+        Pdt tmpRawData(new RawDataType) ;
+
+        auto ret = makeRawData(*tmpRawData, fd->Cpp);
         if(ret == -1) continue;
-        serviceFields[inx].fieldValue.value = tmpRawData.data();
-        serviceFields[inx].fieldValue.len = tmpRawData.size();
+        serviceFields[inx].fieldValue.value = tmpRawData->data();
+        serviceFields[inx].fieldValue.len = tmpRawData->size();
         inx++;
+        rawDataList.append(std::move(tmpRawData));
     }
+
     if(role == Server)
     {
         OfferServiceInfo offer;
@@ -281,6 +286,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
     }
     else
     {
+        qDebug()<<"sssssssssssssssssss";
         struct RequiredServiceInfo rqsInfo;
         rqsInfo.serviceId = interface->serviceInterfaceId;
         rqsInfo.instanceId = requiredInfo->requiredServiceInstanceId;
@@ -290,6 +296,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         rqsInfo.field=serviceFields.data();
         rqsInfo.fieldNumber=serviceFields.size();
         auto eventGrps = interface->eventGroup;
+        qDebug()<<"bbbbbbbbbbbbbbbbbb";
         vector<uint16_t> eventGrpVec;
         if(mode == AllGroup)
         {
@@ -333,9 +340,13 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         }
         else
         {
+            qDebug()<<"dddddddddddddddd";
             rmOfferService(Winid,rqsInfo.serviceId);
+            qDebug()<<"eeeeeeeeeeeeeeee";
             addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
+            qDebug()<<"fffffffffffffff";
         }
+        qDebug()<<"aaaaaaaaaaaaaaaaaaaaa";
     }
 }
 
@@ -349,6 +360,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
     int inx = 0;
+    QList<Pdt> rawDataList;
     for(auto& fd : *fields)
     {
         auto status = fd->hasGetSetNotifier;
@@ -365,12 +377,13 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
         }
         serviceFields[inx].fieldName=fd->shortName.c_str();
-        RawDataType tmpRawData;
-        auto ret = makeRawData(tmpRawData, fd->Cpp);
+        Pdt tmpRawData(new RawDataType);
+        auto ret = makeRawData(*tmpRawData, fd->Cpp);
         if(ret == -1) continue;
-        serviceFields[inx].fieldValue.value = tmpRawData.data();
-        serviceFields[inx].fieldValue.len = tmpRawData.size();
+        serviceFields[inx].fieldValue.value = tmpRawData->data();
+        serviceFields[inx].fieldValue.len = tmpRawData->size();
         inx++;
+        rawDataList.append(std::move(tmpRawData));
     }
     if(role == Server)
     {

@@ -273,6 +273,7 @@ void SomeIpManager::removeOfferService(const ServiceId &serviceId)
 
 int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, const char *addr,const EndPoint* ipAddr)
 {
+    cout<<"aaa:"<<__LINE__<<endl;
     string address(addr);
     if(!udpForSd->jionMulticast(address))
         return UDP_JOIN_MULTICAST_FAIL;
@@ -311,7 +312,7 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
 
     unique_lock<shared_mutex> lock(sdMutex);
     someIpSd.entryes.findService[required.serviceId]=RequiredServiceEntry(info);
-
+    cout<<"bbbbb:"<<__LINE__<<endl;
     return SUCCESS;
 
 }
