@@ -102,6 +102,7 @@ FORMS += \
     panel/panelWidget/ledbutton.ui \
     panel/panelWidget/radiobutton.ui \
     panel/panelWidget/thermometer.ui \
+    requiredinstanceeventgroupiddialog.ui \
     script/HelpDialog.ui \
     script/pythonConsoleWindow.ui \
     script/pythonIDE.ui \
@@ -310,6 +311,7 @@ HEADERS += \
     projectManager/projecthelp/workwindowmanager.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
+    requiredinstanceeventgroupiddialog.h \
     script/HelpDialog.h \
     script/bscore.h \
     script/eventThread.h \
@@ -563,6 +565,7 @@ SOURCES += \
     projectManager/projecthelp/workwindowmanager.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
+    requiredinstanceeventgroupiddialog.cpp \
     script/HelpDialog.cpp \
     script/bscore.cpp \
     script/eventThread.cpp \

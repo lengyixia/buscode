@@ -219,6 +219,11 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
         }
         serviceFields[inx].fieldName=fd->shortName.c_str();
+        RawDataType tmpRawData;
+        auto ret = makeRawData(tmpRawData, fd->Cpp);
+        if(ret == -1) continue;
+        serviceFields[inx].fieldValue.value = tmpRawData.data();
+        serviceFields[inx].fieldValue.len = tmpRawData.size();
         inx++;
     }
     if(role == Server)
@@ -259,7 +264,6 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
-        rmRequiredService(Winid, offer.serviceId);
         addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
     }
     else
@@ -309,7 +313,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
     }
 }
 
-void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode = AllGroup, EventGroupId id = 0)
+void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
     auto instanceName = provideInfo->shortName.data();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
@@ -335,6 +339,11 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
         }
         serviceFields[inx].fieldName=fd->shortName.c_str();
+        RawDataType tmpRawData;
+        auto ret = makeRawData(tmpRawData, fd->Cpp);
+        if(ret == -1) continue;
+        serviceFields[inx].fieldValue.value = tmpRawData.data();
+        serviceFields[inx].fieldValue.len = tmpRawData.size();
         inx++;
     }
     if(role == Server)
@@ -375,7 +384,6 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
-        rmRequiredService(Winid, offer.serviceId);
         addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
     }
     else

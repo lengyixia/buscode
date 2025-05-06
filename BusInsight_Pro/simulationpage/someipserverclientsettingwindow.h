@@ -49,11 +49,7 @@ private slots:
     void on_pb_Get_clicked();
     void on_pb_Set_clicked();
     void on_pushButton_clicked();
-    void on_cb_CounterPart_currentIndexChanged(int index);
     void on_serviceView_customContextMenuRequested(const QPoint &pos);
-    void on_pushButton_2_clicked();
-
-    void on_cb_EventGroup_currentIndexChanged(const QString &arg1);
 
 private:
     Ui::SomeipServerClientSettingWindow *ui;
@@ -80,7 +76,6 @@ private:
     void getTraceData(RawByteArray &rawData, QString &showInfo);
     void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp, RawDataType &rawData);
-    void fillCbEventGroupInfo(const QString &fileName, const QString &instanceName);
     bool buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
