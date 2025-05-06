@@ -594,7 +594,6 @@ void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceFiel
     int ret = someIpManger->makeRawData(rawData, cpp);
     if(ret == -1)
     {
-        qDebug() << __LINE__;
         return;
     }
     serviceField.fieldValue.value = rawData.data();
@@ -829,7 +828,7 @@ void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
     if(parentItem == nullptr) return;
     auto fileName = parentItem->data(Qt::UserRole + 3).toString();
     auto instanceName = parentItem->text();
-    auto instanceType = someIpManger->getInstanceRole(winId(), fileName, instanceName);
+    auto instanceType = ui->cb_CounterPart->currentIndex()==0?InstanceRole::Server:InstanceRole::Client;
     auto insType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
     auto roleStr = ui->cb_EventGroup->currentText();
     EventGroupMode mode;
@@ -842,11 +841,14 @@ void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
     {
         mode = SingleGroup;
         int index = roleStr.indexOf('(');
-        if(index == -1) return;
-        roleStr.remove(roleStr.size() - 1, 1);
+        if(index == -1)
+            return;
+        auto len=roleStr.size()-1-index-1;
+        roleStr=roleStr.mid(index+1, len);
         bool flag;
         id = roleStr.toUInt(&flag, 16);
-        if(flag == false) return;
+        if(flag == false)
+            return;
     }
     if(insType == PROVIDED_INSTANCE)
     {
