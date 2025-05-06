@@ -102,6 +102,7 @@ int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
     }
     case TYPE_REFERENCE:
     {
+        ret = 0;
         auto type = cpp->type;
         switch (type)
         {
@@ -184,6 +185,7 @@ int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
         }
         default:
         {
+            ret = -1;
             break;
         }
         }
