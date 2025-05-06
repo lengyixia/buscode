@@ -316,6 +316,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         set->beginGroup(SomeIpGroup);
         bool useMap=set->value("EnableOptionMap",true).toBool();
         set->endGroup();
+         qDebug() << "getComboxStraaaaa";
         if(useMap)
         {
         std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;

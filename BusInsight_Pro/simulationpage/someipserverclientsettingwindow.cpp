@@ -812,6 +812,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
         if(ret == -1) return;
         if(insType == REQUIRED_INSTANCE)
         {
+            qDebug() << "getComboxStr";
             auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
             someIpManger->rmOfferService(winId(), service->serviceInterfaceId);
             if(selEventGrpStr == "All EventGroup")
