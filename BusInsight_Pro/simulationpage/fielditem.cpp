@@ -939,11 +939,22 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             }
             rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         }
+        FieldRawDataType lengthRawData;
+        lengthRawData.resize(4);
+        memcpy(lengthRawData.data(), &itemSize, sizeof(int));
+        lengthRawData = convertToBigEndian(lengthRawData);
+        rawData.insert(rawData.begin(), lengthRawData.begin(), lengthRawData.end());
     }
     if(m_ItemType == STRING_ROOT)
     {
         FieldRawDataType fieldRawData = this->getFieldRawData();
         rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+        FieldRawDataType lengthRawData;
+        int strLen = fieldRawData.size();
+        lengthRawData.resize(4);
+        memcpy(lengthRawData.data(), &strLen, sizeof(int));
+        lengthRawData = convertToBigEndian(lengthRawData);
+        rawData.insert(rawData.begin(), lengthRawData.begin(), lengthRawData.end());
         return;
     }
     if(m_ItemType == VECTOR_ROOT || m_ItemType == ARRAY_ROOT)
@@ -996,6 +1007,11 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             }
             rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         }
+        FieldRawDataType lengthRawData;
+        lengthRawData.resize(4);
+        memcpy(lengthRawData.data(), &itemSize, sizeof(int));
+        lengthRawData = convertToBigEndian(lengthRawData);
+        rawData.insert(rawData.begin(), lengthRawData.begin(), lengthRawData.end());
     }
     if(m_ItemType == TYPEREFERENCE_ROOT)
     {

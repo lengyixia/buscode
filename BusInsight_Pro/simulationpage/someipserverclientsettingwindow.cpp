@@ -138,22 +138,22 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     ui->propertiesView->expandAll();
 }
 
-void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const FieldValue *value)
+void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
 {
     if(p_CurrentClickItem == nullptr) return;
     auto currentFieldName = p_CurrentClickItem->text();
     if(currentFieldName != fieldName) return;
     auto fileNameItem = p_CurrentClickItem->parent();
     if(fileNameItem == nullptr) return;
-    auto fileName = fileNameItem->text();
+    auto fileName = fileNameItem->data(Qt::UserRole + 3).toString();
     auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
     p_FieldModel->removeAllData();
     RawDataType rawData;
     QString showInfo;
+    rawData.resize(bytes.length());
+    memcpy(rawData.data(), bytes.data(), bytes.length());
     getTraceData(rawData, showInfo);
-    rawData.resize(value->len);
-    memcpy(rawData.data(), value->value, value->len);
-    if(buildItemsByRawData(rawData, filedInfo))
+    if(!buildItemsByRawData(rawData, filedInfo))
     {
         addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
     }
@@ -250,7 +250,7 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
         rawData.resize(fieldValue.len);
         memcpy(rawData.data(), fieldValue.value, fieldValue.len);
         getTraceData(rawData, showInfo);
-        if(buildItemsByRawData(rawData, filedInfo))
+        if(!buildItemsByRawData(rawData, filedInfo))
         {
             addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
         }
@@ -378,68 +378,77 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
     if(type == REQUIRED_INSTANCE)
     {
         auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, insName);
-        OfferServiceInfo offer;
-        offer.serviceId=interfaceInfomation->serviceInterfaceId;
-        offer.instanceId=providedInstance->requiredServiceInstanceId;
-        offer.majorVersion=interfaceInfomation->interfaceMajorversion;
-        offer.minorVersion=interfaceInfomation->interfaceMinorVersion;
-        offer.ttl=providedInstance->sd->endpoint->ttl;
-        offer.field=fields.data();
-        offer.fieldNumber=fields.size();
-        auto eventGrp = interfaceInfomation->eventGroup;
-        vector<EventGroupInfo> eventGroups;
-        eventGroups.resize(eventGrp->size());
-        int index=0;
-        QList<PVecUint16> PVecUint16List;
-        for(auto& egrp : *eventGrp)
-        {
-            eventGroups[index].eventGroupId=egrp->eventGroupId;
-            PVecUint16 events(new VecUint16);
-            auto notifiers=egrp->notifier;
-            for(auto& event : *notifiers)
-            {
-                events->push_back(event->eventId);
-            }
-            eventGroups[index].notifierId=events->data();
-            eventGroups[index].idNumber=events->size();
-            index++;
-            PVecUint16List.append(events);
-        }
-        offer.eventGroup=eventGroups.data();
-        offer.eventGroupNumber=eventGroups.size();
-        std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
-        auto string=QString::fromStdString(endpoint->address);
-        auto lastp=string.lastIndexOf(".");
-        string.remove(lastp+1,string.size());
-        string.append("1");
-        EndPoint first;
-        QByteArray arr=string.toLatin1();
-        first.IpString=arr.data();
-        first.family=IpV4;
-        someIpManger->addOfferService(this->winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
+        someIpManger->configInstance(winId(), fileName, providedInstance, Server);
+//        OfferServiceInfo offer;
+//        offer.serviceId=interfaceInfomation->serviceInterfaceId;
+//        offer.instanceId=providedInstance->requiredServiceInstanceId;
+//        offer.majorVersion=interfaceInfomation->interfaceMajorversion;
+//        offer.minorVersion=interfaceInfomation->interfaceMinorVersion;
+//        offer.ttl=providedInstance->sd->endpoint->ttl;
+//        offer.field=fields.data();
+//        offer.fieldNumber=fields.size();
+//        auto eventGrp = interfaceInfomation->eventGroup;
+//        vector<EventGroupInfo> eventGroups;
+//        eventGroups.resize(eventGrp->size());
+//        int index=0;
+//        QList<PVecUint16> PVecUint16List;
+//        for(auto& egrp : *eventGrp)
+//        {
+//            eventGroups[index].eventGroupId=egrp->eventGroupId;
+//            PVecUint16 events(new VecUint16);
+//            auto notifiers=egrp->notifier;
+//            for(auto& event : *notifiers)
+//            {
+//                events->push_back(event->eventId);
+//            }
+//            eventGroups[index].notifierId=events->data();
+//            eventGroups[index].idNumber=events->size();
+//            index++;
+//            PVecUint16List.append(events);
+//        }
+//        offer.eventGroup=eventGroups.data();
+//        offer.eventGroupNumber=eventGroups.size();
+//        std::shared_ptr<Endpoint> endpoint=providedInstance->unicastEndpoint;
+//        auto string=QString::fromStdString(endpoint->address);
+//        auto lastp=string.lastIndexOf(".");
+//        string.remove(lastp+1,string.size());
+//        string.append("1");
+//        EndPoint first;
+//        QByteArray arr=string.toLatin1();
+//        first.IpString=arr.data();
+//        first.family=IpV4;
+//        someIpManger->addOfferService(this->winId(),&offer, UseUdpOnly, providedInstance->sd->endpoint->address.data(), &first);
     }
     else if(type == PROVIDED_INSTANCE)
     {
         auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, insName);
-        RequiredServiceInfo rqsInfo;
-        rqsInfo.serviceId = interfaceInfomation->serviceInterfaceId;
-        rqsInfo.instanceId = requiredInstance->serviceInstanceId;
-        rqsInfo.majorVersion = interfaceInfomation->interfaceMajorversion;
-        rqsInfo.minorVersion = interfaceInfomation->interfaceMinorVersion;
-        rqsInfo.ttl = requiredInstance->sd->endpoint->ttl;
-        rqsInfo.field=fields.data();
-        rqsInfo.fieldNumber=fields.size();
+        someIpManger->configInstance(winId(), fileName, requiredInstance, Client, AllGroup);
+//        RequiredServiceInfo rqsInfo;
+//        rqsInfo.serviceId = interfaceInfomation->serviceInterfaceId;
+//        rqsInfo.instanceId = requiredInstance->serviceInstanceId;
+//        rqsInfo.majorVersion = interfaceInfomation->interfaceMajorversion;
+//        rqsInfo.minorVersion = interfaceInfomation->interfaceMinorVersion;
+//        rqsInfo.ttl = requiredInstance->sd->endpoint->ttl;
+//        rqsInfo.field=fields.data();
+//        rqsInfo.fieldNumber=fields.size();
+//        rqsInfo.groupToSubscript.ttl = rqsInfo.ttl;
+//        rqsInfo.groupToSubscript.isReliable = requiredInstance->protocol == "UDP" ? false : true;
+//        rqsInfo.groupToSubscript.initialData = true;
+//        rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
+//        rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
+//        rqsInfo.groupToSubscript.subscritptWhenFound = true;
 
-        std::shared_ptr<Endpoint> endpoint=requiredInstance->unicastEndpoint;
-        auto string=QString::fromStdString(endpoint->address);
-        auto index=string.lastIndexOf(".");
-        string.remove(index+1,string.size());
-        string.append("1");
-        EndPoint first;
-        QByteArray arr=string.toLatin1();
-        first.IpString=arr.data();
-        first.family=IpV4;
-        someIpManger->addRequiredService(this->winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
+
+//        std::shared_ptr<Endpoint> endpoint=requiredInstance->unicastEndpoint;
+//        auto string=QString::fromStdString(endpoint->address);
+//        auto index=string.lastIndexOf(".");
+//        string.remove(index+1,string.size());
+//        string.append("1");
+//        EndPoint first;
+//        QByteArray arr=string.toLatin1();
+//        first.IpString=arr.data();
+//        first.family=IpV4;
+//        someIpManger->addRequiredService(this->winId(),&rqsInfo, requiredInstance->sd->endpoint->address.data(), &first);
     }
 
 }
@@ -457,6 +466,10 @@ void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, cons
     else
     {
         someIpManger->rmRequiredService(winId(), serviceId);
+    }
+    if(m_InstanceList.contains({instanceNm, fileNm}))
+    {
+        m_InstanceList.removeOne({instanceNm, fileNm});
     }
 }
 
@@ -590,6 +603,8 @@ void SomeipServerClientSettingWindow::setFileInfoValue(ServiceField &serviceFiel
     serviceField.fieldValue.len = rawData.size();
 }
 
+/// @date: 2025.05.07 change by wtf
+/// @brief: 根据接收到的报文，创建节点，false代表成功
 bool SomeipServerClientSettingWindow::buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo)
 {
     bool errorFlag = false;
@@ -660,32 +675,9 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
-    p_FieldModel->removeAllData();
-    FieldValue fieldValue;
-    int ret = someIpManger->readFieldValue(serviceId, filedInfo->shortName.data(), &fieldValue);
-    if(ret != 0)
-    {
-        p_FieldModel->appendData(filedInfo);
-        p_FieldModel->expandAllItems();
-        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", "");
-    }
-    else
-    {
-        FieldRawDataType rawdata;
-        QString showInfo;
-        rawdata.resize(fieldValue.len);
-        memcpy(rawdata.data(), fieldValue.value, fieldValue.len);
-        getTraceData(rawdata, showInfo);
-        if(buildItemsByRawData(rawdata, filedInfo))
-        {
-            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", showInfo);
-        }
-        else
-        {
-            addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
-        }
-    }
-    ui->propertiesView->expandAll();
+    /// @date: 2025.05.07 change by wtf
+    /// @brief: 点击get按钮调用get方法，调用get方法后会立即发送一条someip数据，然后在回调函数中对界面进行更新
+    someIpManger->callServiceMethodByDll(serviceId, filedInfo->getting->methodId, nullptr);
 }
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()
@@ -824,7 +816,8 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 auto leftIndex = selEventGrpStr.indexOf("(");
                 int len = selEventGrpStr.size() - leftIndex - 2;
                 selEventGrpStr = selEventGrpStr.mid(leftIndex + 1, len);
-                someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt());
+                bool ok;
+                someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt(&ok, 16));
             }
         }
         else
@@ -840,7 +833,8 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 auto leftIndex = selEventGrpStr.indexOf("(");
                 int len = selEventGrpStr.size() - leftIndex - 2;
                 selEventGrpStr = selEventGrpStr.mid(leftIndex + 1, len);
-                someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt());
+                bool ok;
+                someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt(&ok, 16));
             }
         }
 

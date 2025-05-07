@@ -242,7 +242,7 @@ void FieldModel::appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRa
     {
         FieldRawDataType retData;
         bool flag = setTypeReferenceData(cppStructure, rawData, retData);
-        if(flag)
+        if(!flag)
         {
             errorFlag = true;
             return;

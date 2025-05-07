@@ -684,9 +684,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_fieldName.isEmpty() && m_type == component::SendData)
+            if(!m_sig.m_pathName.isEmpty() && m_type == component::SendData)
             {
-                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fieldName);
+                emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
             }
             if(m_sysVar!=nullptr)
             {
@@ -710,9 +710,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sig.m_sigName.clear();
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_fieldName.isEmpty() && m_type == component::SendData)
+            if(!m_sig.m_pathName.isEmpty() && m_type == component::SendData)
             {
-                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fileName + ":" + m_sig.m_fieldName);
+                emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
                 m_sig.m_fieldName.clear();
             }
             if(!m_sig.m_sigName.isEmpty())
@@ -741,15 +741,15 @@ void PanelWidgetBase::openPanelSiganelSelect()
             resizeEditor(m_editor);
             m_editor->activateWindow();
         }
-        else if(!sig.m_fieldName.isEmpty()) //选择了someip
+        else if(!sig.m_pathName.isEmpty()) //选择了someip
         {
             if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_fieldName.isEmpty() && m_type == component::SendData)
+            if(!m_sig.m_pathName.isEmpty() && m_type == component::SendData)
             {
-                emit deleSigHasBand(m_sig.m_vname, m_sig.m_msgId, m_sig.m_fileName + ":" + m_sig.m_fieldName);
+                emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
             }
             if(m_sysVar!=nullptr)
             {
@@ -760,7 +760,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sysVar=nullptr;
             }
             m_sig=sig;
-            setText(m_sig.m_fieldName);
+            setText(m_sig.m_pathName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor(m_editor);
             resizeEditor(m_editor);

@@ -317,10 +317,10 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         }
         rqsInfo.groupToSubscript.ttl = rqsInfo.ttl;
         rqsInfo.groupToSubscript.isReliable = requiredInfo->protocol == "UDP" ? false : true;
-        rqsInfo.groupToSubscript.initialData = true;
+        rqsInfo.groupToSubscript.initialData = false;
         rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
         rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
-        rqsInfo.groupToSubscript.subscritptWhenFound = false;
+        rqsInfo.groupToSubscript.subscritptWhenFound = true;
         auto set=SettingsManager::instance()->getSettings();
         set->beginGroup(SomeIpGroup);
         bool useMap=set->value("EnableOptionMap",true).toBool();
@@ -469,10 +469,10 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         }
         rqsInfo.groupToSubscript.ttl = rqsInfo.ttl;
         rqsInfo.groupToSubscript.isReliable = provideInfo->protocol == "UDP" ? false : true;
-        rqsInfo.groupToSubscript.initialData = true;
+        rqsInfo.groupToSubscript.initialData = false;
         rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
         rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
-        rqsInfo.groupToSubscript.subscritptWhenFound = false;
+        rqsInfo.groupToSubscript.subscritptWhenFound = true;
 
         auto set=SettingsManager::instance()->getSettings();
         set->beginGroup(SomeIpGroup);
@@ -518,7 +518,12 @@ int SomeIpManager::setElementValueInRaw(const QString &fileName, const QString &
 {
     auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
     /*if(arxml == nullptr)*/ return -100;
-//    return setElementValueToRaw(arxml, pathName.toStdString().data(), rawData.data(), rawData.size(), elementValue);
+    //    return setElementValueToRaw(arxml, pathName.toStdString().data(), rawData.data(), rawData.size(), elementValue);
+}
+
+int SomeIpManager::callServiceMethodByDll(ServiceId serviceId, MethodId methodId, const FieldValue *paramit)
+{
+    return callServiceMethod(serviceId, methodId, paramit);
 }
 
 
@@ -530,7 +535,8 @@ void SomeIpManager::WillStopSomeIP()
 
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value, const char *fieldName)
 {
-    emit sigRecvFieldValue(serviceId,method,QString(fieldName),value);
+    QByteArray bytes(value->value, value->len);
+    emit sigRecvFieldValue(serviceId,method,QString(fieldName),bytes);
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

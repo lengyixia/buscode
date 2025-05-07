@@ -1037,7 +1037,7 @@ void RequiredServiceEventEntryInfo::setEventValueByNotifier(EventId e, ByteArray
     }
     catch(std::out_of_range)
     {
-        cerr<<"Event Not find!"<<endl;
+        cerr<<"Event Not find!"<<e<<endl;
     }
 }
 

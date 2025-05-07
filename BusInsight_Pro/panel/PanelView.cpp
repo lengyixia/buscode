@@ -67,7 +67,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     /// @brief: 绑定someip消息回调函数，在槽函数中遍历panelList比对回调函数的field与panel控件的field名称
     /// 如果相同就更新控件的值
     auto someIpManager = SomeIpManager::Instance();
-    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &PanelView::updatePanelValueBySomeipMsg);
+//    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &PanelView::updatePanelValueBySomeipMsg);
 
     initShortCut();
 }

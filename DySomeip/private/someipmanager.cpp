@@ -954,17 +954,13 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
             {
                 //把对方提供服务的端点信息更新到本地发现服务的列表中
                 nedService.at(entry.first)->setRemoteServerOption(entry.second->getOptions());
-
+                nedService.at(entry.first)->findState= SERVICE_FOUND;
                 if(nedService.at(entry.first)->subscritptWhenFound)
                 {
                     /// @date: 2025.04.03 change by mahg
                     /// @brief:从wireshark看，设备在每次收到offer都会订阅
                     // if(nedService.at(entry.first)->subcriptState!=SUBSCRIPT_SUCCESS) //已经订阅完成就不需要再订阅了
                         required.push_back(nedService.at(entry.first));
-                }
-                else
-                {
-                    nedService.at(entry.first)->findState= SERVICE_FOUND;
                 }
             }
         }

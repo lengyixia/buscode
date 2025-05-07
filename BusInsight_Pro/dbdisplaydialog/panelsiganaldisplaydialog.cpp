@@ -1219,6 +1219,7 @@ void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, st
     }
     }
     item->setData(QVariant::fromValue(cpp), Qt::UserRole + 22);
+    item->setData("Number", Qt::UserRole + 21);
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllResult()

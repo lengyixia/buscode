@@ -41,7 +41,7 @@ public:
 
 public slots:
     void onUpdateVectorData();
-    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const FieldValue* value);
+    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
 
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
