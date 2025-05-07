@@ -63,7 +63,7 @@ int SOMEIPFORDY_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fiel
 typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName);
 int SOMEIPFORDY_EXPORT setServiceFiledValueCallBack(ValueCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
-int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit);
+int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit,bool needResp);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
 //对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
 //在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能在栈上）

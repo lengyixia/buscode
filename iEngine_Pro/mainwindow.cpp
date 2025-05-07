@@ -228,9 +228,8 @@ void MainWindow::tvCustomContextMenu(const QPoint &point)
     ITEMDATA data=item->data().value<ITEMDATA>();
     if(!data.dev)
         return;
-    auto name=data.dev->deviceName;
+    auto name=data.dev->connectKey.getConnectName();
     auto ctype=data.dev->connectKey.getConnectType();
-    auto devType=data.dev->devType;
     switch (data.type) {
     case DEVICE:
         /// @date: 2025.04.27 change by mahg

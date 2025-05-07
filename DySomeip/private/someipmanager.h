@@ -32,7 +32,7 @@ public:
     int startSomeIp();
     void stopSomeIp();
 
-    int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit);
+    int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit, bool needResp);
     int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId,MethodCallRunObj);
     int getServiceRole(ServiceId serviceId, ServiceRole *role);
   //SomeIp Service Sd Offer

@@ -330,7 +330,6 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
                     auto arr=makeSomeIpMsgData(msg,ByteArray(),ret);
                     writeUdpData(arr,src);
                 }
-
             }
         }
     }
