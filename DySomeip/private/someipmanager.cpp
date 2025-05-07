@@ -346,11 +346,11 @@ void SomeIpManager::stopSomeIp()
     }
 }
 
-int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit)
+int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit,bool needResp)
 {
     try{
         auto& service=someIpSd.entryes.findService.at(serviceId);
-        return service->sendRemoteCallMethod(methodId,paramit);
+        return service->sendRemoteCallMethod(methodId,paramit,needResp);
     }
     catch(std::out_of_range){
         return SERVICE_NOT_FOUND;

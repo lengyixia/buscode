@@ -685,7 +685,6 @@ int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const Field
 }
 
 
-
 int setServiceFieldValueCallBackObj(FiedValueCallBackObj obj)
 {
     if(!SomeIpMng)
@@ -693,8 +692,6 @@ int setServiceFieldValueCallBackObj(FiedValueCallBackObj obj)
     SomeIpMng->setServiceMethodCallCallBackObj(obj);
     return SUCCESS;
 }
-
-
 
 int setLibSomeIpLogLevel()
 {
@@ -718,11 +715,11 @@ int setServiceFiledValueCallBack(ValueCallBack cb)
     return SUCCESS;
 }
 
-int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit)
+int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit, bool needResp)
 {
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
-    return SomeIpMng->callServiceMethod(serviceId,methodId,paramit);
+    return SomeIpMng->callServiceMethod(serviceId,methodId,paramit,needResp);
 }
 
 

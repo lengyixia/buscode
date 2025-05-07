@@ -193,7 +193,7 @@ public:
     void setEventValueByNotifier(EventId e/*event ID*/,ByteArray value);
 
     //用于发送远程调用函数
-    int sendRemoteCallMethod(MethodId id,const FieldValue *value);
+    int sendRemoteCallMethod(MethodId id, const FieldValue *value, bool needResp);
     //用于用户层设定和读取值
     int getEventValuePhy(const char* e,FieldValue& value);
     int setEventValuePhy(const char* e, const FieldValue &value);

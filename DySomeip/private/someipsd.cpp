@@ -1041,12 +1041,12 @@ void RequiredServiceEventEntryInfo::setEventValueByNotifier(EventId e, ByteArray
     }
 }
 
-int RequiredServiceEventEntryInfo::sendRemoteCallMethod(MethodId id, const FieldValue *value)
+int RequiredServiceEventEntryInfo::sendRemoteCallMethod(MethodId id, const FieldValue *value,bool needResp)
 {
     ByteArray data;
     if(value)
         data=makeByteArrFromFieldValue(*value);
-    return sendMethodCallMsg(id,data,false);
+    return sendMethodCallMsg(id,data,needResp);
 }
 
 
