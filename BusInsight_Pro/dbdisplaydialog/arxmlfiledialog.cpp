@@ -27,8 +27,6 @@ ArxmlFileDialog::ArxmlFileDialog(QWidget *parent) :
     ui->treeView->setHeaderHidden(true);
     ui->treeView->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->treeView->setEditTriggers(QAbstractItemView::NoEditTriggers);
-
-
 }
 
 ArxmlFileDialog::~ArxmlFileDialog()

@@ -199,6 +199,7 @@ int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
     return ret == -1 ? -1 : 0;
 }
 typedef std::shared_ptr<RawDataType> Pdt;
+typedef std::shared_ptr<vector<uint16_t>> pVec16;
 void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
     auto instanceName = requiredInfo->shortName.data();
@@ -250,18 +251,20 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
         int index=0;
+        QList<pVec16> eventsList;
         for(auto& egrp : *eventGrp)
         {
             eventGroups[index].eventGroupId=egrp->eventGroupId;
-            vector<uint16_t> events;
+            pVec16 events(new vector<uint16_t>);
             auto notifiers=egrp->notifier;
             for(auto& event : *notifiers)
             {
-                events.push_back(event->eventId);
+                events->push_back(event->eventId);
             }
-            eventGroups[index].notifierId=events.data();
-            eventGroups[index].idNumber=events.size();
+            eventGroups[index].notifierId=events->data();
+            eventGroups[index].idNumber=events->size();
             index++;
+            eventsList.append(std::move(events));
         }
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
@@ -396,18 +399,20 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
         int index=0;
+        QList<pVec16> eventsList;
         for(auto& egrp : *eventGrp)
         {
             eventGroups[index].eventGroupId=egrp->eventGroupId;
-            vector<uint16_t> events;
+            pVec16 events(new vector<uint16_t>);
             auto notifiers=egrp->notifier;
             for(auto& event : *notifiers)
             {
-                events.push_back(event->eventId);
+                events->push_back(event->eventId);
             }
-            eventGroups[index].notifierId=events.data();
-            eventGroups[index].idNumber=events.size();
+            eventGroups[index].notifierId=events->data();
+            eventGroups[index].idNumber=events->size();
             index++;
+            eventsList.append(std::move(events));
         }
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();

@@ -79,6 +79,14 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     }
 }
 
+void ArxmlServiceInfo::loadArxmlFiles(const QStringList &fileNames)
+{
+    for(auto &filePath : fileNames)
+    {
+        loadArxmlFile(filePath, loadResultNotice(), false);
+    }
+}
+
 void ArxmlServiceInfo::unloadArxmlFile(const QString &name)
 {
     m_ArxmlMp.remove(name);
