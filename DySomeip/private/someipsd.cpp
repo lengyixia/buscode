@@ -708,7 +708,7 @@ bool ProvideServiceEntryInfo::addOption(const POption &opt)
 void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArray &ret, SomeIpReturnCode& rcode)
 {
     try{
-        auto & val=eventValueMap.at(e);
+        auto & val=getterValueMap.at(e);
         ret=val->fieldValue;
         rcode=E_OK;
     }
@@ -733,7 +733,7 @@ void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArra
 void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray &inParamit, ByteArray &ret, SomeIpReturnCode &rcode)
 {
     try {
-        auto& filed=eventValueMap.at(e);
+        auto& filed=setterValueMap.at(e);
         filed->fieldValue=inParamit;
         FieldValue value=makeFieldValueFromByteArr(filed->fieldValue);
         notifierEventValueToUser(serviceId,e,filed->fieldName.c_str(),value); //通知应用层
@@ -777,7 +777,7 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
     string nm(name);
     if(nm.empty())
         return METHOD_NOT_FOUND;
-    for(auto & v:eventValueMap)
+    for(auto & v:notifierValueMap)
     {
         if(v.second->fieldName==nm)
         {
@@ -1021,7 +1021,7 @@ POption RequiredServiceEventEntryInfo::creatSubsCriptOption()
 void RequiredServiceEventEntryInfo::setEventValueByNotifier(EventId e, ByteArray value)
 {
     try{
-        auto& fieldV=eventValueMap.at(e);
+        auto& fieldV=notifierValueMap.at(e);
         fieldV->fieldValue=value;
         FieldValue val=makeFieldValueFromByteArr(fieldV->fieldValue);
         notifierEventValueToUser((int)serviceId,e,fieldV->fieldName.c_str(),val);
@@ -1030,6 +1030,29 @@ void RequiredServiceEventEntryInfo::setEventValueByNotifier(EventId e, ByteArray
     {
         cerr<<"Event Not find!"<<e<<endl;
     }
+}
+
+void RequiredServiceEventEntryInfo::dealMethodCallResp(MethodId id, const ByteArray &value, char returnCode)
+{
+    if(!value.empty())
+    {
+        try{
+            auto& fieldV=getterValueMap.at(id);
+            fieldV->fieldValue=value;
+            FieldValue val=makeFieldValueFromByteArr(fieldV->fieldValue);
+            notifierEventValueToUser((int)serviceId,id,fieldV->fieldName.c_str(),val);
+        }
+        catch(std::out_of_range){
+            auto filedvalue=makeFieldValueFromByteArr(value);
+            SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode);
+        }
+    }
+    else
+    {
+        auto filedvalue=makeFieldValueFromByteArr(value);
+        SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode);
+    }
+
 }
 
 int RequiredServiceEventEntryInfo::sendRemoteCallMethod(MethodId id, const FieldValue *value,bool needResp)
@@ -1046,7 +1069,7 @@ int RequiredServiceEventEntryInfo::getEventValuePhy(const char *e, FieldValue &v
     string name(e);
     if(name.empty())
         return METHOD_NOT_FOUND;
-    for(auto& v:eventValueMap )
+    for(auto& v:notifierValueMap )
     {
         if(v.second->fieldName==name)
         {
@@ -1062,7 +1085,7 @@ int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const FieldVa
     string name(e);
     if(name.empty())
         return METHOD_NOT_FOUND;
-    for(auto& v:eventValueMap)
+    for(auto& v:setterValueMap)
     {
         if(v.second->fieldName==name){
             v.second->fieldValue=makeByteArrFromFieldValue(value);
@@ -1315,58 +1338,6 @@ void SubcriptServiceEventEntryInfo::dealOptionData(vector<POption> &optionUsedLi
 }
 
 
-
-
-// ByteArray SdEntryBase::encodeValueToRaw(const ElementValue &value)
-// {
-//     ByteArray ret;
-//     DataStream stream(ret);
-//     switch (value.elementType) {
-//     case E_UNKOWN_TYPE:
-//         return ret;
-//     case E_BOOL:
-//     case E_CHAR:
-//     case E_UCHAR:
-//         stream<<value.Data.uchData;
-//         break;
-//     case E_WORD:
-//     case E_UWORD:
-//         stream<<value.Data.ushData;
-//         break;
-//     case E_INT:
-//     case E_UINT:
-//         stream<<value.Data.inData;
-//         break;
-//     case E_FLOAT:
-//         stream<<value.Data.flData;
-//         break;
-//     case E_LONGLONG:
-//     case E_ULONGLONG:
-//         stream<<value.Data.llData;
-//         break;
-//     case E_DOUBLE:
-//         stream<<value.Data.dbData;
-//         break;
-//     case E_STRING:
-//         stream<<value.Data.stringData;
-//         break;
-//     //在极氪看，light为结构体，数据为 长度（4字节）+结构体数据,不清楚是否为通用格式
-//     case E_COMPLEX_TYPE:
-//     case E_STRUCTURE:
-//     case E_VECTOR:
-//     case E_ARRAY:
-//     {
-//         stream<<value.complexDataLen;
-//         ByteArray dt((char*)value.Data.complexData,(char*)value.Data.complexData+value.complexDataLen);
-//         stream<<dt;
-//     }
-//     break;
-//     default:
-//         break;
-//     }
-//     return ret;
-// }
-
 void SdEntryBase::notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char *name, const FieldValue& value)
 {
     SomeIpMng->notifierEventValueToUser(serviceId,eventId,name,value);
@@ -1378,7 +1349,7 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
     string nm(name);
     if(nm.empty())
         return METHOD_NOT_FOUND;
-    for(auto& v:eventValueMap)
+    for(auto& v:notifierValueMap)
     {
         if(v.second->fieldName==nm)
         {

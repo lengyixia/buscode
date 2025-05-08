@@ -294,8 +294,12 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
         if(msgHead.messageType==RESPONSE) //是服务器的回复
         {
             if(msgHead.returnCode!=E_OK)
+            {
                 cerr<<"Rx someip error:"<<(int)msgHead.returnCode<<endl;
-            continue;
+                continue;
+            }
+            //方法的回复
+            SomeIpMng->ServerRespForMethodCall(msgHead,msgData);
         }
 
         if(msgHead.messageType==NOTIFYCATION)

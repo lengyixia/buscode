@@ -184,11 +184,11 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
         pa->fieldValue=makeByteArrFromFieldValue(serviceInfo.field[i].fieldValue);
         pa->notifierId=serviceInfo.field[i].fieldFunction.notify;
         if(serviceInfo.field[i].fieldFunction.getter!=65535)
-            newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
+            newEntry->getterValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
         if(serviceInfo.field[i].fieldFunction.setter!=65535)
-            newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.setter]=pa;
+            newEntry->setterValueMap[serviceInfo.field[i].fieldFunction.setter]=pa;
         if(serviceInfo.field[i].fieldFunction.notify!=65535)
-            newEntry->eventValueMap[serviceInfo.field[i].fieldFunction.notify]=pa;
+            newEntry->notifierValueMap[serviceInfo.field[i].fieldFunction.notify]=pa;
     }
 
     //添加通知事件和事件组对应关系
@@ -276,7 +276,6 @@ void SomeIpManager::removeOfferService(const ServiceId &serviceId)
 
 int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, const char *addr,const EndPoint* ipAddr)
 {
-    cout<<"aaa:"<<__LINE__<<endl;
     string address(addr);
     if(!udpForSd->jionMulticast(address))
         return UDP_JOIN_MULTICAST_FAIL;
@@ -303,7 +302,11 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
         pa->getterId=required.field[i].fieldFunction.getter;
 
         if(required.field[i].fieldFunction.notify!=65535)
-            info->eventValueMap[required.field[i].fieldFunction.notify]=pa;
+            info->notifierValueMap[required.field[i].fieldFunction.notify]=pa;
+        if(required.field[i].fieldFunction.getter!=65535)
+            info->getterValueMap[required.field[i].fieldFunction.getter]=pa;
+        if(required.field[i].fieldFunction.setter!=65535)
+            info->setterValueMap[required.field[i].fieldFunction.setter]=pa;
     }
 
     if(ipAddr)
@@ -315,7 +318,6 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
 
     unique_lock<shared_mutex> lock(sdMutex);
     someIpSd.entryes.findService[required.serviceId]=RequiredServiceEntry(info);
-    cout<<"bbbbb:"<<__LINE__<<endl;
     return SUCCESS;
 
 }
@@ -430,6 +432,17 @@ void SomeIpManager::setServiceMethodCallCallBackObj(FiedValueCallBackObj obj)
     return;
 }
 
+void SomeIpManager::setServiceMethodCallRespCallBackObj(MethodCallRespCallbackObj obj)
+{
+    methodCallRespCallback=obj;
+    return;
+}
+
+void SomeIpManager::notifierMethodCallRespToUser(const uint16_t &serviceId, const MethodId &eventId, const FieldValue & v, char returnCode)
+{
+    if(methodCallRespCallback)
+        methodCallRespCallback(serviceId,eventId,&v,returnCode);
+}
 
 
 PComEndPiont SomeIpManager::makeCommunicationEndPoint(POption serverOption)
@@ -583,6 +596,19 @@ ByteArray SomeIpManager::clientCallMethodWithParamit(const SomeIpMessageHead &he
         rcode=E_UNKNOWN_SERVICE;
         return ByteArray();
     }
+}
+
+void SomeIpManager::ServerRespForMethodCall(const SomeIpMessageHead &head, ByteArray &result)
+{
+    try{
+        someIpSd.entryes.findService.at(head.serviceId)->dealMethodCallResp(head.methodId,result,head.returnCode);
+        return;
+    }
+    catch(std::out_of_range)
+    {
+        cerr<<"no Service Serverd"<<endl;
+    }
+    return;
 }
 
 void SomeIpManager::ServerNotifierEventData(const SomeIpMessageHead &head, ByteArray &data)
