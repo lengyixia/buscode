@@ -24,6 +24,7 @@
 #include "tracepage.h"
 #include <QFileInfo>
 #include "controlgroupbox.h"
+#include "arxmlfiledialog.h"
 
 using namespace WizbusPorject;
 extern bool isChinese;
@@ -158,6 +159,12 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
         pathMap.insert(chnName,dbName);
     }
     m_mainWindow.databasepage->resetDbFilePath(pathMap);
+
+    /// @date: 2025.05.08 change by wtf
+    /// @brief: 获取保存的someip数据库
+    PAttriArray pathArraysp = module->getAttribudeArray("SomeIpPath");
+    QStringList pathList = pathArraysp->getAttriValue("pathList").toStringList();
+    AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFiles(pathList);
 }
 
 void ProjectLoadHelper::loadHardwareWindow()

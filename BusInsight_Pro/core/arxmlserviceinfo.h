@@ -24,6 +24,7 @@ class ArxmlServiceInfo : public QObject
 public:
     explicit ArxmlServiceInfo(QObject *parent = nullptr);
     void loadArxmlFile(const QString &name, loadResultNotice noticeFunction, bool isSync);
+    void loadArxmlFiles(const QStringList &fileNames);
     void unloadArxmlFile(const QString &name);
     QList<QString> getFileListLoaded();
     bool isFieldHasGetting(uint8_t state);

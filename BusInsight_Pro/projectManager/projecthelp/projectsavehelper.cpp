@@ -29,6 +29,7 @@
 #include "appsingleton.h"
 #include "bscore.h"
 #include "PanelWindow.h"
+#include "arxmlserviceinfo.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -479,6 +480,9 @@ void ProjectSaveHelper::saveDatabaseWindow()
     {
         pathArray->setAttribute(it.key(),it.value());
     }
+    PAttriArray pathArraysp = module->creatAttribudeArray("SomeIpPath");
+    QStringList pathList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+    pathArraysp->setAttribute("pathList", pathList);
 }
 
 void ProjectSaveHelper::saveHardwareWindow()
