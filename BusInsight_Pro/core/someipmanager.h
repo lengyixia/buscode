@@ -55,7 +55,7 @@ public:
     InstanceRole getInstanceRole(WindowId Winid, const QString &fileName, const QString &instanceName);
     int getElementValueByRaw(const QString &fileName, const QString &pathName, const FieldValue* value, ElementValue *elevalue);
     int setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue);
-    int callServiceMethodByDll(ServiceId serviceId,MethodId methodId,const FieldValue* paramit);
+    int callServiceMethodByDll(ServiceId serviceId,MethodId methodId,const FieldValue* paramit, bool needResp);
 
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);

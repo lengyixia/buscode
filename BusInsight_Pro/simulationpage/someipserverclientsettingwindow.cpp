@@ -125,12 +125,6 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     if(fieldInfo == nullptr) return;
     FieldRawDataType rawData;
     p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
-    int rawLen = rawData.size();
-    FieldRawDataType tmpData;
-    tmpData.resize(4);
-    memcpy(tmpData.data(), &rawLen, sizeof(int));
-    tmpData = convertToBigEndian(tmpData);
-    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     p_FieldModel->removeAllData();
     bool flag;
     p_FieldModel->appendData(fieldInfo, rawData, flag);
@@ -646,12 +640,6 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     fieldValue.value = rawData.data();
     fieldValue.len = rawData.size();
     ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &fieldValue);
-    int rawDataSize = rawData.size();
-    RawByteArray tmpData;
-    tmpData.resize(4);
-    memcpy(tmpData.data(), &rawDataSize, sizeof(rawDataSize));
-    tmpData = convertToLittleEndian(tmpData);
-    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     QString showData;
     getTraceData(rawData, showData);
     if(ret == 0)
@@ -677,7 +665,7 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     auto serviceId = interface->serviceInterfaceId;
     /// @date: 2025.05.07 change by wtf
     /// @brief: 点击get按钮调用get方法，调用get方法后会立即发送一条someip数据，然后在回调函数中对界面进行更新
-    someIpManger->callServiceMethodByDll(serviceId, filedInfo->getting->methodId, nullptr);
+    someIpManger->callServiceMethodByDll(serviceId, filedInfo->getting->methodId, nullptr, true);
 }
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()
@@ -699,12 +687,6 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     fieldValue.value = rawData.data();
     fieldValue.len = rawData.size();
     ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &fieldValue);
-    int rawDataSize = rawData.size();
-    RawByteArray tmpData;
-    tmpData.resize(4);
-    memcpy(tmpData.data(), &rawDataSize, sizeof(rawDataSize));
-    tmpData = convertToLittleEndian(tmpData);
-    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
     QString showData;
     getTraceData(rawData, showData);
     if(ret == 0)

@@ -189,6 +189,7 @@ int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
             break;
         }
         }
+        swapEndian(rawData);
     }
     break;
     default:
@@ -288,7 +289,6 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
     }
     else
     {
-        qDebug()<<"sssssssssssssssssss";
         struct RequiredServiceInfo rqsInfo;
         rqsInfo.serviceId = interface->serviceInterfaceId;
         rqsInfo.instanceId = requiredInfo->requiredServiceInstanceId;
@@ -298,7 +298,6 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         rqsInfo.field=serviceFields.data();
         rqsInfo.fieldNumber=serviceFields.size();
         auto eventGrps = interface->eventGroup;
-        qDebug()<<"bbbbbbbbbbbbbbbbbb";
         vector<uint16_t> eventGrpVec;
         if(mode == AllGroup)
         {
@@ -342,13 +341,9 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         }
         else
         {
-            qDebug()<<"dddddddddddddddd";
             rmOfferService(Winid,rqsInfo.serviceId);
-            qDebug()<<"eeeeeeeeeeeeeeee";
             addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
-            qDebug()<<"fffffffffffffff";
         }
-        qDebug()<<"aaaaaaaaaaaaaaaaaaaaa";
     }
 }
 
@@ -521,9 +516,9 @@ int SomeIpManager::setElementValueInRaw(const QString &fileName, const QString &
     //    return setElementValueToRaw(arxml, pathName.toStdString().data(), rawData.data(), rawData.size(), elementValue);
 }
 
-int SomeIpManager::callServiceMethodByDll(ServiceId serviceId, MethodId methodId, const FieldValue *paramit)
+int SomeIpManager::callServiceMethodByDll(ServiceId serviceId, MethodId methodId, const FieldValue *paramit, bool needResp)
 {
-    return callServiceMethod(serviceId, methodId, paramit);
+    return callServiceMethod(serviceId, methodId, paramit, needResp);
 }
 
 
