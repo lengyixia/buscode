@@ -234,9 +234,8 @@ ByteArray ServieEntryData::makeSubcpriptRequestAck(SubscriptServiceEntry& entry,
         if(offer->instanceId==entry->instanceId)
         {
             info.ttlTime.ttlRaw.ttl=0;
-            auto& groups=offer->eventOfGroup;
-            for(auto g:groups)
-                if(g.second==entry->eventGroupIdToSubscript)
+            auto& groups=offer->eventGroups;
+            if(groups.find(entry->eventGroupIdToSubscript)!=groups.end())
                 {                   
                     //找到group了，才把端点信息添加到列表
                     auto key=offer->makeEventKey(entry->eventGroupIdToSubscript);
@@ -250,18 +249,15 @@ ByteArray ServieEntryData::makeSubcpriptRequestAck(SubscriptServiceEntry& entry,
                     }
                     if(needSendInit)//如果需要发送初始值
                     {
-                        for(auto gr:groups)//查找该事件组的所有事件
+                        auto& es=groups.at(entry->eventGroupIdToSubscript);
+                        for(auto e:es)//遍历所有事件
                         {
-                            if(gr.second==entry->eventGroupIdToSubscript)
-                            {
-                                ByteArray arr;
-                                SomeIpReturnCode rcode;
-                                offer->clientCallMethodWithNoParamit(gr.first,arr,rcode);
-                                evalues.emplace_back(gr.first,arr);
-                            }
+                            ByteArray arr;
+                            SomeIpReturnCode rcode;
+                            offer->clientCallMethodWithNoParamit(e,arr,rcode);
+                            evalues.emplace_back(e,arr);
                         }
                     }
-                    break;
                 }
         }
         else //没找到服务实例或者事件组
@@ -743,12 +739,7 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
         notifierEventValueToUser(serviceId,e,filed->fieldName.c_str(),value); //通知应用层
 
         //通知其他订阅了该事件的客户端
-        vector<int> groups;
-        auto range=eventOfGroup.equal_range(e);
-        for(auto iter=range.first;iter!=range.second;iter++)
-        {
-            groups.push_back(iter->second);
-        }
+        auto& groups=eventOfGroup[e];
         //通知订阅了该事件的客户端
         for(auto &g:groups)
             SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue);
@@ -1393,12 +1384,8 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
         {
             v.second->fieldValue=makeByteArrFromFieldValue(value);
             //通知其他订阅了该事件的客户端
-            vector<int> groups;
-            auto range=eventOfGroup.equal_range(v.second->notifierId);
-            for(auto iter=range.first;iter!=range.second;iter++)
-            {
-                groups.push_back(iter->second);
-            }
+            auto& groups=eventOfGroup[v.second->notifierId];
+
             //通知订阅了该事件的客户端
             for(auto &g:groups)
                 SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v.second->notifierId,majorVersion,v.second->fieldValue);

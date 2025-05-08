@@ -126,6 +126,8 @@ struct FieldParamitForClient{
 };
 typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
 typedef map<string,ByteArray> AllSdMsg;
+typedef std::set<EventGroupId> EventGroups;
+typedef std::set<EventId> Events;
 class ProvideServiceEntryInfo:public SdEntryBase{
 
 public:
@@ -149,8 +151,8 @@ private:
     void dealOptionData(vector<POption>& optionUsedList);
     //存储 getter、setter,notifier,事件对应的值
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> eventValueMap; //事件/属性值列表
-    multimap<EventId/*event*/,EventGroupId/*event group*/> eventOfGroup; //只存储了notifier事件对应的组    
-
+    map<EventId/*event*/,EventGroups/*event groups*/> eventOfGroup; //只存储了notifier事件对应的组
+    map<EventGroupId/*event*/,Events/*event groups*/> eventGroups; //提供了哪些事件组
     //用于客户端的远程调用
     shared_mutex MethodCallRunMapMutex;
     map<MethodId,MethodCallRunObj> MethodCallRunMap;

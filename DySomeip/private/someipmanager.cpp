@@ -195,7 +195,10 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     for(auto i=0;i<serviceInfo.eventGroupNumber;i++){
         auto & group=serviceInfo.eventGroup[i];
         for(auto g=0;g<group.idNumber;g++)
-            newEntry->eventOfGroup.insert(make_pair(group.notifierId[g],group.eventGroupId));
+        {
+            newEntry->eventGroups[group.eventGroupId].emplace(group.notifierId[g]);
+            newEntry->eventOfGroup[group.notifierId[g]].emplace(group.eventGroupId);
+        }
     }
 
     //处理选项列表
