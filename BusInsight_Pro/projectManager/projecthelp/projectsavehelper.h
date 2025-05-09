@@ -126,6 +126,10 @@ private:
     /// @brief:新pannel界面保存功能
     void savePanelWindow();
     void saveSysVar();
+    /// @date: 2025.05.08 change by wtf
+    /// @brief: someip仿真界面保存功能
+    void saveSomeIpSimulationWindow();
+
 
     void saveWorkWindowGeometry(WizbusPorject::PAttriArray &array,QWidget *w);
 

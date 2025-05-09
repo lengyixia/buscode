@@ -772,7 +772,7 @@ void MainWindow::newReplayWindow()
 
 void MainWindow::newPanelDesigner()
 {
-    QString windowName = tr("CAN Panel Designer %1").arg(m_panelNum);
+    QString windowName = tr("Panel Designer %1").arg(m_panelNum);
     //auto c = new CanPanelWidget;
     auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);

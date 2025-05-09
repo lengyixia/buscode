@@ -83,7 +83,7 @@ void ArxmlServiceInfo::loadArxmlFiles(const QStringList &fileNames)
 {
     for(auto &filePath : fileNames)
     {
-        loadArxmlFile(filePath, loadResultNotice(), false);
+        loadArxmlFile(filePath, [](int result){},false);
     }
 }
 

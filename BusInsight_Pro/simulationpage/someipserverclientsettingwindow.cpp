@@ -119,6 +119,90 @@ void SomeipServerClientSettingWindow::addCallProcess(const QString &name, Direct
     p_TraceModel->appendData(std::move(st));
 }
 
+void SomeipServerClientSettingWindow::getInstanceList(QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result)
+{
+    for(auto &instancePair : m_InstanceList)
+    {
+        auto instanceRole = someIpManger->getInstanceRole(winId(), instancePair.first, instancePair.second);
+        if(instanceRole == Server)
+        {
+            result.append({"Server", {instancePair.first, {instancePair.second, QStringList()}}});
+        }
+        else if(instanceRole == Client)
+        {
+            QList<quint16> egrpIds = someIpManger->getInstanceUsingEventGroupIds(instancePair.second, instancePair.first);;
+            result.append({"Client", {instancePair.first, {instancePair.second, QStringList()}}});
+        }
+        else
+        {
+            result.append({"UnKnow", {instancePair.first, {instancePair.second, QStringList()}}});
+        }
+    }
+}
+
+void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result)
+{
+    for(auto &instancePair : result)
+    {
+        auto fileName = instancePair.second.second.first;
+        auto intsanceName = instancePair.second.first;
+        auto role = instancePair.first;
+        auto eventIds = instancePair.second.second.second;
+        auto roleInArxml = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, intsanceName);
+        auto instanceRoleEnum = convertTypeStrToEnum(role);
+        if(roleInArxml == REQUIRED_INSTANCE)
+        {
+            auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, intsanceName);
+            if(instanceRoleEnum == InstanceRole::Server)
+            {
+                someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum);
+            }
+            else if(instanceRoleEnum == InstanceRole::Client)
+            {
+                if(eventIds.size() == 0) return;
+                else if(eventIds.size() == 1)
+                {
+                    someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum, EventGroupMode::SingleGroup, eventIds[0].toUInt());
+                }
+                else if(eventIds.size() > 1)
+                {
+                    someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum, EventGroupMode::AllGroup);
+                }
+            }
+            else
+            {
+                someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
+            }
+        }
+        else if(roleInArxml == PROVIDED_INSTANCE)
+        {
+            auto provideInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, intsanceName);
+            if(instanceRoleEnum == InstanceRole::Server)
+            {
+                someIpManger->configInstance(winId(), fileName, provideInstance, instanceRoleEnum);
+            }
+            else if(instanceRoleEnum == InstanceRole::Client)
+            {
+                if(eventIds.size() == 0) return;
+                else if(eventIds.size() == 1)
+                {
+                    someIpManger->configInstance(winId(), fileName, provideInstance, instanceRoleEnum, EventGroupMode::SingleGroup, eventIds[0].toUInt());
+                }
+                else if(eventIds.size() > 1)
+                {
+                    someIpManger->configInstance(winId(), fileName, provideInstance, instanceRoleEnum, EventGroupMode::AllGroup);
+                }
+            }
+            else
+            {
+                someIpManger->configInstance(winId(), fileName, provideInstance, InstanceRole::Server);
+            }
+            someIpManger->configInstance(winId(), fileName, provideInstance, InstanceRole::Server);
+        }
+        else return;
+    }
+}
+
 void SomeipServerClientSettingWindow::onUpdateVectorData()
 {
     auto fieldInfo = p_FieldModel->getRootItem()->child(0)->getFieldInfo();
@@ -611,6 +695,16 @@ bool SomeipServerClientSettingWindow::buildItemsByRawData(RawDataType &rawData, 
         p_FieldModel->expandAllItems();
     }
     return errorFlag;
+}
+
+InstanceRole SomeipServerClientSettingWindow::convertTypeStrToEnum(const QString &typeName)
+{
+    if(typeName == "Server")
+        return InstanceRole::Server;
+    else if(typeName == "Client")
+        return InstanceRole::Client;
+    else
+        return InstanceRole::UnKnown;
 }
 
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()

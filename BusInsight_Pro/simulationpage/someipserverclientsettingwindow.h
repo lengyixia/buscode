@@ -38,6 +38,8 @@ public:
 public:
     void initServiceView();
     void addCallProcess(const QString& name, Direction_ENUM direction, const QString &status, const QString& data);
+    void getInstanceList(QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result);
+    void loadConfigInstance(const QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result);
 
 public slots:
     void onUpdateVectorData();
@@ -77,6 +79,7 @@ private:
     void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
     void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp, RawDataType &rawData);
     bool buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo);
+    InstanceRole convertTypeStrToEnum(const QString &typeName);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

@@ -30,6 +30,7 @@
 #include "bscore.h"
 #include "PanelWindow.h"
 #include "arxmlserviceinfo.h"
+#include "someipserverclientsettingwindow.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -153,6 +154,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveDiagnoseWindow();
     savePanelWindow();
     saveSysVar();
+    saveSomeIpSimulationWindow();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -482,7 +484,11 @@ void ProjectSaveHelper::saveDatabaseWindow()
     }
     PAttriArray pathArraysp = module->creatAttribudeArray("SomeIpPath");
     QStringList pathList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
-    pathArraysp->setAttribute("pathList", pathList);
+    int index = 0;
+    for(auto &path : pathList)
+    {
+        pathArraysp->setAttribute(QString("file%1").arg(index++), path);
+    }
 }
 
 void ProjectSaveHelper::saveHardwareWindow()
@@ -883,6 +889,32 @@ void ProjectSaveHelper::saveSysVar()
         sysVarNode->setAttribute("mappingNameList",nameList.join(','));
         sysVarNode->setAttribute("mappingValueList",valueList.join(','));
     }
+}
+
+void ProjectSaveHelper::saveSomeIpSimulationWindow()
+{
+    PModule module = ProjectManager::instance()->creatModule("someIpSimulationPage",NoTypeModule);
+    for(auto &someipWindow : m_someipList)
+    {
+        const QString pageName=someipWindow->windowTitle();
+        PAttriArray pageArray = module->creatAttribudeArray(pageName);
+        saveWorkWindowGeometry(pageArray,someipWindow);
+        QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> result;
+        someipWindow->getInstanceList(result);
+        for(auto &instancePair : result)
+        {
+            auto instanceRole = instancePair.first;
+            auto instanceName = instancePair.second.first;
+            auto fileName = instancePair.second.second.first;
+            auto egrpIds =  instancePair.second.second.second;
+            auto child=pageArray->addChild(instanceName);
+            child->setAttribute("role", instanceRole);
+            child->setAttribute("instanceName", instanceName);
+            child->setAttribute("fileName", fileName);
+            child->setAttribute("egrpIds", egrpIds.join(','));
+        }
+    }
+
 }
 
 void ProjectSaveHelper::saveWorkWindowGeometry(PAttriArray &array,QWidget *w)

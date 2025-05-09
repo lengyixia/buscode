@@ -25,6 +25,7 @@
 #include <QFileInfo>
 #include "controlgroupbox.h"
 #include "arxmlfiledialog.h"
+#include "someipserverclientsettingwindow.h"
 
 using namespace WizbusPorject;
 extern bool isChinese;
@@ -61,6 +62,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadDiagnoseWindow();
     loadPanelWindow();
     loadSysVar();
+    loadSomeIpSimulationWindow();
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
@@ -163,8 +165,25 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
     /// @date: 2025.05.08 change by wtf
     /// @brief: 获取保存的someip数据库
     PAttriArray pathArraysp = module->getAttribudeArray("SomeIpPath");
-    QStringList pathList = pathArraysp->getAttriValue("pathList").toStringList();
-    AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFiles(pathList);
+    const QVariantMap &pathMapsp = pathArraysp->getAttriMap();
+    QStringList fileList;
+    for(auto it = pathMapsp.cbegin();it!=pathMapsp.cend();++it)
+    {
+        QString path = it.value().toString();
+        QString dbName;
+        if(QFileInfo(path).isFile()) { dbName = path;}
+        if(dbName.isEmpty())//没有找到数据库的话，在项目所在路径再找一次数据库
+        {
+            path = QString("%1/%2").arg(QFileInfo(proPath).path())
+                    .arg(QFileInfo(path).fileName());
+            if(QFileInfo(path).isFile()) { dbName = path;}
+        }
+        if(!dbName.isEmpty())
+        {
+            fileList.append(dbName);
+        }
+    }
+    AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFiles(fileList);
 }
 
 void ProjectLoadHelper::loadHardwareWindow()
@@ -697,5 +716,33 @@ void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkM
     else
     {
         sub->close();
+    }
+}
+
+void ProjectLoadHelper::loadSomeIpSimulationWindow()
+{
+    PModule module{ProjectManager::instance()->getModule(NoTypeModule,"someIpSimulationPage")};
+    for(auto &item:module->getAttriMap())
+    {
+        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;
+        QString windowNm=item.first;
+        auto children=item.second.get()->getChildren();
+        QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> result;
+        for(auto &child:children)
+        {
+            auto instanceName{child.second->getName()};
+            auto& atti=child.second.get()->getAttriMap();
+            auto fileName{atti.value("fileName").toString()};
+            auto role{atti.value("role").toString()};
+            auto egrps{atti.value("egrpIds").toString().split(',')};
+            result.append({role, {instanceName, {fileName, egrps}}});
+        }
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
+                                                                  csWindow,
+                                                                  windowNm,
+                                                                  m_mainWindow.m_panelNum);
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(csWindow);
+        auto amp=item.second->getAttriMap();
+        loadWorkWindowGeometry(amp,workSub);
     }
 }

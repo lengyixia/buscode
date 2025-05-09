@@ -36,6 +36,7 @@ private:
     void loadPanelWindow();
     void loadSysVar();
     void loadWorkWindowGeometry(const QVariantMap &pageMap,WorkMdiSubWindow *sub);
+    void loadSomeIpSimulationWindow();
 
 private:
     MainWindow &m_mainWindow;

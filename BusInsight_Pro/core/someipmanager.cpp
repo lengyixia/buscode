@@ -526,6 +526,11 @@ int SomeIpManager::callServiceMethodByDll(ServiceId serviceId, MethodId methodId
     return callServiceMethod(serviceId, methodId, paramit, needResp);
 }
 
+QList<quint16> SomeIpManager::getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName)
+{
+    return QList<quint16>();
+}
+
 
 void SomeIpManager::WillStopSomeIP()
 {
