@@ -46,7 +46,8 @@ public:
     int readServiceFieldValue(ServiceId serviceId, const char* fieldName, FieldValue &value);
     int setServiceFieldValue(ServiceId serviceId, const char* fieldName, const FieldValue &value);
     void setServiceMethodCallCallBackObj(FiedValueCallBackObj);
-
+    void setServiceMethodCallRespCallBackObj(MethodCallRespCallbackObj);
+    void notifierMethodCallRespToUser(const uint16_t &serviceId, const MethodId &eventId, const FieldValue &,char returnCode);
     //用我们作为客户端场景
     PComEndPiont makeCommunicationEndPoint(POption serverOption);
 
@@ -56,7 +57,7 @@ public:
 
     ByteArray clientCallMethodNoParamit(const SomeIpMessageHead& head, SomeIpReturnCode &);
     ByteArray clientCallMethodWithParamit(const SomeIpMessageHead& head, ByteArray& in, SomeIpReturnCode &rcode);
-
+    void ServerRespForMethodCall(const SomeIpMessageHead& head, ByteArray& result);
 
     void ServerNotifierEventData(const SomeIpMessageHead& head,ByteArray& data);
 
@@ -108,7 +109,7 @@ private:
     map<uint32_t/*服务16位+事件组16位*/,vector<CommInfo>> EventGroupSubcriptedMap;
 
     FiedValueCallBackObj methodCallCallback=nullptr;
-
+    MethodCallRespCallbackObj methodCallRespCallback=nullptr;
     shared_mutex SbuscriptSessionIdMutex;//保护SbuscriptSessionId
     map<string,uint16_t> SbuscriptSessionId;//用于订阅回复的sessionId 的计算
 private://functions

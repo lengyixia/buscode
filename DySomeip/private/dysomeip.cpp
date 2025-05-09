@@ -1375,3 +1375,20 @@ int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawData
     FieldValue fv{rawData,rawDataSize};
     return cpp->modifyRawDataByName(&fv,strvec,elementValue);
 }
+
+int setMethodCallRespCallbackObj(MethodCallRespCallbackObj obj)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    SomeIpMng->setServiceMethodCallRespCallBackObj(obj);
+    return SUCCESS;
+}
+
+int setMethodCallRespCallback(MethodCallRespCallBack cb)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    auto f=std::bind(cb,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
+    SomeIpMng->setServiceMethodCallRespCallBackObj(f);
+    return SUCCESS;
+}

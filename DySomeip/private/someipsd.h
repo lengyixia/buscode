@@ -126,6 +126,8 @@ struct FieldParamitForClient{
 };
 typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
 typedef map<string,ByteArray> AllSdMsg;
+typedef std::set<EventGroupId> EventGroups;
+typedef std::set<EventId> Events;
 class ProvideServiceEntryInfo:public SdEntryBase{
 
 public:
@@ -147,10 +149,13 @@ public:
 private:
     vector<POption> m_optionList;//提供服务时的选项列表
     void dealOptionData(vector<POption>& optionUsedList);
-    //存储 getter、setter,notifier,事件对应的值
-    map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> eventValueMap; //事件/属性值列表
-    multimap<EventId/*event*/,EventGroupId/*event group*/> eventOfGroup; //只存储了notifier事件对应的组    
+    //存储 getter、setter,notifier,事件对应的值，getter 和 notifier和setter可能指向同一个值
+    map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
+    map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> getterValueMap; //事件/属性值列表
+    map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> setterValueMap; //事件/属性值列表
 
+    map<EventId/*event*/,EventGroups/*event groups*/> eventOfGroup; //只存储了notifier事件对应的组
+    map<EventGroupId/*event*/,Events/*event groups*/> eventGroups; //提供了哪些事件组,和事件组中包含的事件
     //用于客户端的远程调用
     shared_mutex MethodCallRunMapMutex;
     map<MethodId,MethodCallRunObj> MethodCallRunMap;
@@ -191,6 +196,7 @@ public:
 
     //用于软件内部接收和发送
     void setEventValueByNotifier(EventId e/*event ID*/,ByteArray value);
+    void dealMethodCallResp(MethodId id, const ByteArray& value, char returnCode);
 
     //用于发送远程调用函数
     int sendRemoteCallMethod(MethodId id, const FieldValue *value, bool needResp);
@@ -206,7 +212,9 @@ private:
 
     mutex remoteOptionListMutex;
     vector<POption> remoteServerOptionList;
-    map<EventId/*事件*/,PFieldParamitClient/*对应的属性值，可能多个事件对应一个值*/> eventValueMap; //事件/属性值列表
+    map<EventId/*事件*/,PFieldParamitClient/*对应的属性值，可能多个事件对应一个值*/> setterValueMap; //事件/属性值列表
+    map<EventId/*事件*/,PFieldParamitClient/*对应的属性值，可能多个事件对应一个值*/> getterValueMap; //事件/属性值列表
+    map<EventId/*事件*/,PFieldParamitClient/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
 
     PComEndPiont endPointForSubscript=nullptr;
     //发送method call 数据（setter也属于methodcall），
