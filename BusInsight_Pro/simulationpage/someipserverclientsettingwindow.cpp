@@ -68,6 +68,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
     someIpManger=SomeIpManager::Instance();
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
+    connect(this, &SomeipServerClientSettingWindow::updateVectorSize, someIpManger, &SomeIpManager::updateVectorSize);
 }
 
 SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
@@ -207,6 +208,10 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
 {
     auto fieldInfo = p_FieldModel->getRootItem()->child(0)->getFieldInfo();
     if(fieldInfo == nullptr) return;
+    if(p_CurrentClickItem == nullptr) return;
+    auto fieldName = p_CurrentClickItem->text();
+    if(p_CurrentClickItem->parent() == nullptr) return;
+    auto fileName = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
     FieldRawDataType rawData;
     p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
     p_FieldModel->removeAllData();
@@ -214,6 +219,7 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     p_FieldModel->appendData(fieldInfo, rawData, flag);
     p_FieldModel->expandAllItemsExt(rawData, flag);
     ui->propertiesView->expandAll();
+    emit updateVectorSize(fileName, fieldName);
 }
 
 void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)

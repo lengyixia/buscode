@@ -59,6 +59,7 @@ public:
     QList<quint16> getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName);
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void updateVectorSize(const QString &fileName, const QString &fieldName);
 private:
     static SomeIpManager* self;
     static QMutex mutex;

@@ -5,6 +5,7 @@
 #include "lasaLog.h"
 #include "bscore.h"
 #include "arxmlserviceinfo.h"
+#include "someipmanager.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include <DBCHelper.h>
@@ -22,6 +23,9 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
     setWindowTitle(tr("Signal Select"));
+    m_someipManager = SomeIpManager::Instance();
+
+
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)

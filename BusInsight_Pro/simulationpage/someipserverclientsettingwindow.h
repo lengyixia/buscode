@@ -41,6 +41,9 @@ public:
     void getInstanceList(QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result);
     void loadConfigInstance(const QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result);
 
+signals:
+    void updateVectorSize(const QString &fileName, const QString &fieldName);
+
 public slots:
     void onUpdateVectorData();
     void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);

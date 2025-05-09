@@ -21,6 +21,7 @@ enum ParentItemType
     PARENT_IS_ARRAY,
     PARENT_IS_STRUCTURE,
 };
+class SomeIpManager;
 
 //panel信号选择窗口
 class PanelSiganalDisplayDialog : public DbDisplayDialog
@@ -106,6 +107,7 @@ private:
     SysVarType m_fieldShowType{SysVarType::All};
     QStandardItem *m_sysVarRootItem{nullptr};
     QStandardItem *m_ethRootItem{nullptr};
+    SomeIpManager *m_someipManager{nullptr};
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H

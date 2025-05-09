@@ -548,14 +548,16 @@ int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp
 {
     auto vectorEles = cpp->subElements;
     int ret = 0;
+    RawDataType tmpData;
     for(auto &vectorEle : *vectorEles)
     {
         auto vectorEleCategory = vectorEle->categry;
-        int len = makeRawDataByCategory(rawData, vectorEle, vectorEleCategory);
+        int len = makeRawDataByCategory(tmpData, vectorEle, vectorEleCategory);
         if(len == -1) return -1;
         ret += len;
     }
-    insertLengthData(rawData, ret);
+    insertLengthData(tmpData, ret);
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return ret + 4;
 }
 
@@ -563,14 +565,16 @@ int SomeIpManager::makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp>
 {
     auto arrayEles = cpp->subElements;
     int ret = 0;
+    RawDataType tmpData;
     for(auto &arrEle : *arrayEles)
     {
         auto arrCategory = arrEle->categry;
-        int len = makeRawDataByCategory(rawData, arrEle, arrCategory);
+        int len = makeRawDataByCategory(tmpData, arrEle, arrCategory);
         if(len == -1) return -1;
         ret += len;
     }
-    insertLengthData(rawData, ret);
+    insertLengthData(tmpData, ret);
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return ret + 4;
 }
 
@@ -578,14 +582,16 @@ int SomeIpManager::makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<
 {
     auto elements = cpp->subElements;
     int ret = 0;
+    RawDataType tmpData;
     for(auto element : *elements)
     {
         auto subCategory = element->categry;
-        int len = makeRawDataByCategory(rawData, element, subCategory);
+        int len = makeRawDataByCategory(tmpData, element, subCategory);
         if(len == -1) return -1;
         ret += len;
     }
-    insertLengthData(rawData, ret);
+    insertLengthData(tmpData, ret);
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return ret + 4;
 }
 
@@ -688,7 +694,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         break;
     }
     }
-    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return tmpData.size() == 0 ? -1 : tmpData.size();
 }
 

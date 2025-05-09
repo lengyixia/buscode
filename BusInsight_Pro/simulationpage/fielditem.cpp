@@ -903,10 +903,8 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             case VECTOR_IN_ARRAY:
             case VECTOR_IN_VECTOR:
             {
-                int vecSize = getRawDataInVector(childItem, tmpData);
-                itemSize += vecSize;
-                if(vecSize > 0)
-                    itemSize += 4;
+                itemSize += getRawDataInVector(childItem, tmpData);
+                itemSize += 4;
                 break;
             }
             case ARRAY_IN_STRUCTURE:
@@ -979,10 +977,8 @@ void FieldItem::getRawData(FieldRawDataType &rawData)
             case VECTOR_IN_ARRAY:
             case VECTOR_IN_VECTOR:
             {
-                int vecSize = getRawDataInVector(childItem, tmpData);
-                itemSize += vecSize;
-                if(vecSize > 0)
-                    itemSize += 4;
+                itemSize += getRawDataInVector(childItem, tmpData);
+                itemSize += 4;
                 break;
             }
             case ARRAY_IN_STRUCTURE:
@@ -1042,10 +1038,8 @@ int FieldItem::getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData)
         }
         case VECTOR_IN_STRUCTURE:
         {
-            int vecSize = getRawDataInVector(childItem, tmpData);
-            itemSize += vecSize;
-            if(vecSize > 0)
-                itemSize += 4;
+            itemSize += getRawDataInVector(childItem, tmpData);
+            itemSize += 4;
             break;
         }
         case ARRAY_IN_STRUCTURE:
@@ -1112,10 +1106,8 @@ int FieldItem::getRawDataInVector(FieldItem *item, FieldRawDataType &rawData)
             }
             case VECTOR_IN_VECTOR:
             {
-                int vecSize = getRawDataInVector(vecChildItem, tmpRawData);
-                itemSize += vecSize;
-                if(vecSize > 0)
-                    itemSize += 4;
+                itemSize += getRawDataInVector(vecChildItem, tmpRawData);
+                itemSize += 4;
                 break;
             }
             case STRING_IN_VECTOR:
@@ -1170,10 +1162,8 @@ int FieldItem::getRawDataInArray(FieldItem *item, FieldRawDataType &rawData)
             }
             case VECTOR_IN_ARRAY:
             {
-                int vecSize = getRawDataInVector(vecChildItem, tmpData);
-                itemSize += vecSize;
-                if(vecSize > 0)
-                    itemSize += 4;
+                itemSize += getRawDataInVector(vecChildItem, tmpData);
+                itemSize += 4;
                 break;
             }
             case STRING_IN_ARRAY:
