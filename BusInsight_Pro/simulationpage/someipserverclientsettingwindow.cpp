@@ -101,6 +101,7 @@ void SomeipServerClientSettingWindow::initServiceView()
         {
             QStandardItem *methodItem = new QStandardItem(method);
             methodItem->setData("method", Qt::UserRole + 2);
+
             item->appendRow(methodItem);
         }
         for(auto& eventGrp : eventGrps)
@@ -307,12 +308,14 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     {
         QStandardItem *fieldItem = new QStandardItem(field);
         fieldItem->setData("field", Qt::UserRole + 2);
+        fieldItem->setIcon(QIcon(":/resource/someip/field.svg"));
         item->appendRow(fieldItem);
     }
     for(auto& method : methods)
     {
         QStandardItem *methodItem = new QStandardItem(method);
         methodItem->setData("method", Qt::UserRole + 2);
+        methodItem->setIcon(QIcon(":/resource/someip/function.svg"));
         item->appendRow(methodItem);
     }
 //    for(auto& eventGrp : eventGrps)

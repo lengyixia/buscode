@@ -1392,3 +1392,10 @@ int setMethodCallRespCallback(MethodCallRespCallBack cb)
     SomeIpMng->setServiceMethodCallRespCallBackObj(f);
     return SUCCESS;
 }
+
+int getEventGroupsSubscripted(ServiceId serviceId, vector<EventGroupId> &ret)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    return SomeIpMng->getEventGroupsHasBeenSubscripted(serviceId,ret);
+}
