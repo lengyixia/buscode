@@ -95,7 +95,7 @@ public slots:
 
     /// @date: 2025.04.30 change by wtf
     /// @brief: 根据someip消息更新控件的值
-    void updatePanelValueBySomeipMsg(ServiceId serviceId,MethodId method,const QString& fieldName,const FieldValue* value);
+    void updatePanelValueBySomeipMsg(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
 
 signals:
     /// @date: 2024.08.23 change by jyq

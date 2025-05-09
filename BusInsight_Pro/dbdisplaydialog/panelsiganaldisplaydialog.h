@@ -21,6 +21,12 @@ enum ParentItemType
     PARENT_IS_ARRAY,
     PARENT_IS_STRUCTURE,
 };
+enum UserRoleType
+{
+    FILE_ROLE=Qt::UserRole + 6,
+
+};
+
 class SomeIpManager;
 
 //panel信号选择窗口

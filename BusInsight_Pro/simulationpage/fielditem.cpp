@@ -253,7 +253,7 @@ QVariant FieldItem::data(int column)
         case 0:
             return "Items";
         case 1:
-            return QString("0...%1").arg(m_CppPtr->vectorSize);
+            return QString("0...%1").arg(m_CppPtr->subElements->size());
         default:
             return QVariant();
         }

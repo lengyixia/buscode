@@ -500,6 +500,7 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
            makeCppStruct(subcpp,cppImplementationDataType->cppImplementationDataTypeElement->at(i)->cppImplementationDataType);
            // subElement->shortName=cppImplementationDataType->cppImplementationDataTypeElement->at(i)->shortName;
            // subElement->subCpp=subcpp;
+           subcpp->structEleName = cppImplementationDataType->cppImplementationDataTypeElement->at(i)->shortName;
            cpp->subElements->push_back(subcpp);
        }
     }

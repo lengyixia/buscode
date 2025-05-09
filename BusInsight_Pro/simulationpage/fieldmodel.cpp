@@ -425,9 +425,12 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         return 0;
     }
     auto vectorItems = vectorStructure->subElements;
+    vectorItems->clear();
     auto templateVectorEle = vectorStructure->elementTemplate;
     FieldItem *itemEle1dx = new FieldItem(SomeipItemType::VECTOR_ELE1, vectorStructure, VECTOR, vectorItem);
     vectorItem->appendChild(itemEle1dx);
+    /// @date: 2025.05.09 change by wtf
+    /// @brief: 创建的vector节点的size以接收到的字节数据为准，同时根据收到的字节数据对vectorSize进行更改
     int itemSize = 0;
     for(int i = 0; i < vectorSize; i++)
     {
@@ -496,6 +499,8 @@ int FieldModel::expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData
         default:
             break;
         }
+        auto newVectorEle = std::shared_ptr<Cpp>(templateVectorEle);
+        vectorItems->push_back(newVectorEle);
     }
     itemEle1dx->setItemSize(itemSize);
     return itemSize;

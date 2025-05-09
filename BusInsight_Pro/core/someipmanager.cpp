@@ -507,18 +507,21 @@ InstanceRole SomeIpManager::getInstanceRole(WindowId Winid, const QString &fileN
     return Server;
 }
 
-int SomeIpManager::getElementValueByRaw(const QString &fileName, const QString &pathName, const FieldValue *value, ElementValue *elevalue)
+int SomeIpManager::getElementValueByRaw(const QString &fileName, const QString &pathName, const QByteArray &bytes, ElementValue *elevalue)
 {
     auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
-    /*if(arxml == nullptr) */return -1;
-    //    return getElementValueFromRaw(arxml, pathName.toLatin1().data(), value, elevalue);
+    FieldValue value;
+    value.len = bytes.size();
+    value.value = const_cast<char *>(bytes.data());
+    if(arxml == nullptr) return -1;
+    return getElementValueFromRaw(arxml, pathName.toLatin1().data(), &value, elevalue);
 }
 
 int SomeIpManager::setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue)
 {
     auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
-    /*if(arxml == nullptr)*/ return -100;
-    //    return setElementValueToRaw(arxml, pathName.toStdString().data(), rawData.data(), rawData.size(), elementValue);
+    if(arxml == nullptr) return -100;
+    return setElementValueToRaw(arxml, pathName.toStdString().data(), rawData.data(), rawData.size(), elementValue);
 }
 
 int SomeIpManager::callServiceMethodByDll(ServiceId serviceId, MethodId methodId, const FieldValue *paramit, bool needResp)

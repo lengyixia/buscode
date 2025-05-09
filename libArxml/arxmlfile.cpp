@@ -1042,7 +1042,7 @@ int Cpp::modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pa
 int Cpp::modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
 {
     if(pathList.size() == 0) return -1;
-    if(parentCpp->categry != ARRAY || parentCpp->categry != VECTOR)
+    if(parentCpp == nullptr || (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR))
     {
         auto structName = pathList[0];
         pathList.erase(pathList.begin());

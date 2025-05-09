@@ -53,7 +53,7 @@ public:
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
     InstanceRole getInstanceRole(WindowId Winid, const QString &fileName, const QString &instanceName);
-    int getElementValueByRaw(const QString &fileName, const QString &pathName, const FieldValue* value, ElementValue *elevalue);
+    int getElementValueByRaw(const QString &fileName, const QString &pathName, const QByteArray &bytes, ElementValue *elevalue);
     int setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue);
     int callServiceMethodByDll(ServiceId serviceId,MethodId methodId,const FieldValue* paramit, bool needResp);
     QList<quint16> getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName);
