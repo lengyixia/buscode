@@ -240,5 +240,7 @@
         <file>resource/mainwindow/newIcon/newProject.svg</file>
         <file>resource/mainwindow/newIcon/open_pro.svg</file>
         <file>resource/mainwindow/newIcon/save.svg</file>
+        <file>resource/someip/field.svg</file>
+        <file>resource/someip/function.svg</file>
     </qresource>
 </RCC>

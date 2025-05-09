@@ -54,6 +54,7 @@ int SOMEIPFORDY_EXPORT removeOfferService(ServiceId serviceId);
 int SOMEIPFORDY_EXPORT addRequiredService(const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* GateWayMappedipAddr=nullptr);
 int SOMEIPFORDY_EXPORT removeRequiredService(ServiceId serviceId);
 
+
 //读取已经配置的一个service是作为提供者还是消费者
 int SOMEIPFORDY_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
 //读取值
@@ -151,7 +152,8 @@ int SOMEIPFORDY_EXPORT modifyFieldValueToNetWork(HANDLE handle,
 int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
 int SOMEIPFORDY_EXPORT setMethodCallRespCallbackObj(MethodCallRespCallbackObj);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
-
+//查询当前服务订阅了哪些事件组
+int SOMEIPFORDY_EXPORT getEventGroupsSubscripted(ServiceId serviceId,vector<EventGroupId>& ret);
 class SOMEIPFORDY_EXPORT SomeipForDy
 {
 public:

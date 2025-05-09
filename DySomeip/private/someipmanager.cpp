@@ -328,6 +328,18 @@ void SomeIpManager::removeRequestService(const ServiceId &e)
     someIpSd.entryes.findService.erase(e);
 }
 
+int SomeIpManager::getEventGroupsHasBeenSubscripted(const ServiceId &e, vector<EventGroupId> &ids)
+{
+    try{
+        auto service=someIpSd.entryes.findService.at(e);
+        ids=service->eventGroupIdsToSubscript;
+        return SUCCESS;
+    }
+    catch(std::out_of_range){
+        return SERVICE_NOT_FOUND;
+    }
+}
+
 
 int SomeIpManager::startSomeIp()
 {  

@@ -42,6 +42,7 @@ public:
     //SomeIp Event Group Sd Subcript
     int addRequestServiceInfo(const RequiredServiceInfo& required,const char* addr,const EndPoint *ipAddr);
     void removeRequestService(const ServiceId& e);
+    int getEventGroupsHasBeenSubscripted(const ServiceId& e,vector<EventGroupId>& ids);
 
     int readServiceFieldValue(ServiceId serviceId, const char* fieldName, FieldValue &value);
     int setServiceFieldValue(ServiceId serviceId, const char* fieldName, const FieldValue &value);
