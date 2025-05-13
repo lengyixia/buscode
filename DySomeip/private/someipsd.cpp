@@ -333,7 +333,7 @@ AllSdMsg SomeIpSd::makeSdMessage(){
         auto arr3=changeEndian(len);
         msg.second.insert(msg.second.end(),arr3.begin(),arr3.end());
         msg.second.insert(msg.second.end(),bytes.begin(),bytes.end());
-        msg.second=someIpMsgHead.makeSomeIpMsgData(ByteArray(),msg.second);
+        msg.second=someIpMsgHead.makeSomeIpSdData(msg.second);
     }
     someIpMsgHead.sessionId++;
     return arr;
@@ -355,7 +355,7 @@ ByteArray SomeIpSd::makeSdMessage(const ServiceId &id)
     arr.insert(arr.end(),arr3.begin(),arr3.end());
     arr.insert(arr.end(),arr2.begin(),arr2.end());
     someIpMsgHead.sessionId++;
-    return someIpMsgHead.makeSomeIpMsgData(ByteArray(),arr);
+    return someIpMsgHead.makeSomeIpSdData(arr);
 }
 
 ByteArray SomeIpSd::makeSdMessageForRespFind()
@@ -373,7 +373,7 @@ ByteArray SomeIpSd::makeSdMessageForRespFind()
     arr3=changeEndian(len);
     arr.insert(arr.end(),arr3.begin(),arr3.end());
     arr.insert(arr.end(),arr2.begin(),arr2.end());
-    arr=someIpMsgHead.makeSomeIpMsgData(ByteArray(),arr);
+    arr=someIpMsgHead.makeSomeIpSdData(arr);
     return arr;
 }
 
@@ -392,7 +392,7 @@ ByteArray SomeIpSd::makeSubscriptData()
 
     byteArray.insert(byteArray.end(),arr3.begin(),arr3.end());
     byteArray.insert(byteArray.end(),arr2.begin(),arr2.end());
-    return someIpMsgHead.makeSomeIpMsgData(ByteArray(),byteArray);
+    return someIpMsgHead.makeSomeIpSdData(byteArray);
 }
 
 
@@ -1090,7 +1090,7 @@ int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const FieldVa
         if(v.second->fieldName==name){
             v.second->fieldValue=makeByteArrFromFieldValue(value);
             if(v.second->setterId>0)
-                sendMethodCallMsg(v.second->setterId,v.second->fieldValue,true);
+                sendFieldData(v.second->setterId,v.second->fieldValue,true);
             return SUCCESS;
         }
     }
@@ -1103,12 +1103,12 @@ void RequiredServiceEventEntryInfo::dealOptionData(vector<POption> &)
     //nothing to do  :服务发现时不需要附带 option
 }
 
-int RequiredServiceEventEntryInfo::sendMethodCallMsg(MethodId id, ByteArray &data, bool needResp)
+int RequiredServiceEventEntryInfo::sendMethodCallMsg(MethodId id, ByteArray& data, bool needResp)
 {
     auto option=getSuiltableRemoteOption(true);
     if(!option)
         return NO_OFFER_SERVICE_ENDPOINT_FOUND;
-    auto arr=SomeIpMng->makeSetterDataMsg(serviceId,id,majorVersion,data,needResp);
+
     PComEndPiont pEnd=nullptr;
     if(endPointForSubscript)//已经订阅
     {
@@ -1120,11 +1120,12 @@ int RequiredServiceEventEntryInfo::sendMethodCallMsg(MethodId id, ByteArray &dat
     }
     if(!pEnd)
         return CREAT_ENDPOINT_TO_SENDDATA_FAIL;
-
+    auto&& arr=SomeIpMng->makeSetterDataMsg(serviceId,id,majorVersion,data,needResp,pEnd->isTcp());
     if(pEnd->isTcp())
     {
         PTcpEndPoint ep=static_pointer_cast<TcpEndPoint>(pEnd);
-        ep->writeTcpData(arr);
+        for(auto& v:arr)
+            ep->writeTcpData(v);
     }
     else{
         //Ipv4
@@ -1141,7 +1142,8 @@ int RequiredServiceEventEntryInfo::sendMethodCallMsg(MethodId id, ByteArray &dat
                 changeEndianSelf(ap);
                 addr.sin_addr.S_un.S_addr=ap;
                 PUdpEndPoint uep=static_pointer_cast<UdpEndPoint>(pEnd);
-                uep->writeUdpData(arr,&addr);
+                for(auto& v:arr)
+                    uep->writeUdpData(v,&addr);
             }
         }
         //Ipv6
@@ -1153,12 +1155,17 @@ int RequiredServiceEventEntryInfo::sendMethodCallMsg(MethodId id, ByteArray &dat
     return SUCCESS;
 }
 
+int RequiredServiceEventEntryInfo::sendFieldData(MethodId id, ByteArray data, bool needResp)
+{
+    return sendMethodCallMsg(id,data,needResp);
+}
+
 void RequiredServiceEventEntryInfo::sendGetterDataMsg(MethodId method)
 {
     auto option=getSuiltableRemoteOption(true);
     if(!option)
         return;
-    auto arr=SomeIpMng->makeGetterDataMsg(serviceId,method,majorVersion);
+
     PComEndPiont pEnd=nullptr;
     if(endPointForSubscript)//已经订阅
     {
@@ -1170,11 +1177,12 @@ void RequiredServiceEventEntryInfo::sendGetterDataMsg(MethodId method)
     }
     if(!pEnd)
         return;
-
+    auto &&arr=SomeIpMng->makeGetterDataMsg(serviceId,method,majorVersion);
     if(pEnd->isTcp())
     {
         PTcpEndPoint ep=static_pointer_cast<TcpEndPoint>(pEnd);
-        ep->writeTcpData(arr);
+        for(auto& v:arr)
+            ep->writeTcpData(v);
     }
     else{
         //Ipv4
@@ -1191,7 +1199,8 @@ void RequiredServiceEventEntryInfo::sendGetterDataMsg(MethodId method)
                 changeEndianSelf(ap);
                 addr.sin_addr.S_un.S_addr=ap;
                 PUdpEndPoint uep=static_pointer_cast<UdpEndPoint>(pEnd);
-                uep->writeUdpData(arr,&addr);
+                for(auto& v:arr)
+                    uep->writeUdpData(v,&addr);
             }
         }
         //Ipv6

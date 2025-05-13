@@ -1,4 +1,5 @@
 #include "someipdatamsg.h"
+/*
 #include "datastream.h"
 namespace DySomeIp{
 SomeIpDataMsg::SomeIpDataMsg() {}
@@ -10,9 +11,10 @@ SomeIpDataMsg::SomeIpDataMsg(SomeIpMessageHead &head, const ByteArray &data):msg
 
 ByteArray SomeIpDataMsg::encodeDataMsg() const
 {
-    return msgHead.makeSomeIpMsgData(ByteArray(),msgData);
+    return msgHead.makeSomeIpMsgData(msgData);
 }
 
 }
+*/
 
 

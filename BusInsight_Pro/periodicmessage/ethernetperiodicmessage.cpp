@@ -35,7 +35,7 @@ EthernetPeriodicMessage::~EthernetPeriodicMessage()
 EthernertWorkMode EthernetPeriodicMessage::getInstanceWorkMode()
 {
     auto someIpManager = SomeIpManager::Instance();
-    auto role = someIpManager->getInstanceRole(WindowId(), m_fileName, m_instanceNm);
+    auto role = someIpManager->getInstanceRole(m_fileName, m_instanceNm);
     return role == InstanceRole::Client ? EthernertWorkMode::CLIENT : EthernertWorkMode::SERVER;
 }
 
@@ -67,7 +67,7 @@ void EthernetPeriodicMessage::configInstanceByArxml(const QString &fileName, con
     /// @date: 2025.04.30 change by wtf
     /// @brief: realInstanceType用于指示当前运行环境下，instance实际的角色，如果返回值为unknow，
     /// 就代表没有添加过按照数据库的role对instance进行添加
-    auto realInstanceType = someIpManager->getInstanceRole(WindowId(), fileName, instanceName);
+    auto realInstanceType = someIpManager->getInstanceRole(fileName, instanceName);
     if(realInstanceType == UnKnown)
     {
         if(instanceType == PROVIDED_INSTANCE)
@@ -112,7 +112,7 @@ void EthernetPeriodicMessage::removeInstanceByArxml(const QString &fileName, con
     if(instanceRole == UNKNOW_INSTANCE) return;
     if(interface == nullptr) return;
     auto someIpManager = SomeIpManager::Instance();
-    auto realInstanceRole = someIpManager->getInstanceRole(WindowId(), fileName, instanceName);
+    auto realInstanceRole = someIpManager->getInstanceRole(fileName, instanceName);
     if(realInstanceRole == UnKnown)
     {
         if(instanceRole == REQUIRED_INSTANCE)

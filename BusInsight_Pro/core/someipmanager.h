@@ -14,7 +14,7 @@ typedef std::vector<char> RawDataType;
 
 enum InstanceRole
 {
-    Server, Client, UnKnown
+    UnKnown,Server, Client
 };
 
 enum EventGroupMode
@@ -52,7 +52,7 @@ public:
     int makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
     void configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
-    InstanceRole getInstanceRole(WindowId Winid, const QString &fileName, const QString &instanceName);
+    InstanceRole getInstanceRole(const QString &fileName,const QString &instanceName);
     int getElementValueByRaw(const QString &fileName, const QString &pathName, const QByteArray &bytes, ElementValue *elevalue);
     int setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue);
     int callServiceMethodByDll(ServiceId serviceId,MethodId methodId,const FieldValue* paramit, bool needResp);

@@ -5,7 +5,7 @@
 #include <ws2tcpip.h>
 namespace DySomeIp {
 
-
+typedef std::map<uint64_t,ByteArray> SomeIpTpData_V4;
 PComEndPiont makeTcpClientEndPoint(const string &serverAddr, int port)
 {
     TcpEndPoint* ptr=new TcpEndPoint(serverAddr,port);
@@ -198,8 +198,9 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
                 respHead.returnCode=reCode;
-                data=makeSomeIpMsgData(respHead,ByteArray(),data);
-                writeTcpData(data);
+                auto&& dataarr=makeSomeIpMsgData(respHead,data,true);
+                for(auto& d:dataarr)
+                    writeTcpData(d);
             }
             else //setter
             {
@@ -210,8 +211,9 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
                     msg.returnCode=reCode;
-                    auto arr=makeSomeIpMsgData(msg,ByteArray(),ret);
-                    writeTcpData(arr);
+                    auto&& arr=makeSomeIpMsgData(msg,ret,true);
+                    for(auto& a:arr)
+                    writeTcpData(a);
                 }
             }
         }
@@ -283,12 +285,33 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
     coutVectorData(data,"udp recieve msg data:");
     SomeIpMessageHead msgHead;
     ByteArray e2e,msgData;
-
+    static SomeIpTpData_V4 someIpTpDataBuffer;
     while(makeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
     {
         if(msgHead.serviceId==0xffff&&msgHead.methodId==0x8100)//SD数据
         {
             continue;
+        }
+
+        if(msgHead.messageType&0x20)//someip tp 分片包
+        {
+            uint64_t key=(src->sin_addr.S_un.S_addr<<16)+src->sin_port;
+            if(msgHead.SomeIpTpInfo.someIpTpBit.bytesHasTx==someIpTpDataBuffer[key].size())//长度无误
+            {
+                someIpTpDataBuffer[key].insert(someIpTpDataBuffer[key].end(),msgData.begin(),msgData.end());
+            }
+            else//长度错误
+            {
+                someIpTpDataBuffer[key].clear();
+                continue;
+            }
+            if(msgHead.SomeIpTpInfo.someIpTpBit.moreSegFlag) //还有分片数据,把当前的数据暂存
+                continue;
+            else
+            {
+                msgHead.messageType=SomeIpMsgType(uint8_t(msgHead.messageType)&(~0x20));
+                msgData=std::move(someIpTpDataBuffer[key]);
+            }
         }
 
         if(msgHead.messageType==RESPONSE) //是服务器的回复
@@ -319,8 +342,9 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
                 respHead.returnCode=rcode;
-                data=makeSomeIpMsgData(respHead,ByteArray(),data);
-                writeUdpData(data,src);
+                auto &&dataArr=makeSomeIpMsgData(respHead,data,false);
+                for(auto& vec:dataArr)
+                    writeUdpData(vec,src);
             }
             else //setter
             {
@@ -331,8 +355,9 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
                     msg.returnCode=rcode;
-                    auto arr=makeSomeIpMsgData(msg,ByteArray(),ret);
-                    writeUdpData(arr,src);
+                    auto &&dataArr=makeSomeIpMsgData(msg,data,false);
+                    for(auto& vec:dataArr)
+                        writeUdpData(vec,src);
                 }
             }
         }
@@ -356,7 +381,12 @@ void UdpEndPoint::readingUdpData()
             analysisSomeIpDataMsgFromUdp(buffer,&in);
             continue;
         }
-        cout<<"recv udp data error:"<<WSAGetLastError()<<endl;
+        else{
+            auto err=WSAGetLastError();
+            cout<<"recv udp data error:"<<err<<endl;
+            if(err==WSAEINTR||err==WSAEMSGSIZE)
+                continue;
+        }
 
         close();
         break;

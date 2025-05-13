@@ -3,22 +3,45 @@
 #include "iostream"
 #include "someipmanager.h"
 
+constexpr uint32_t someIpMsgLen=sizeof(uint16_t) //clinetId
+                                  +sizeof(uint16_t)//sessionId
+                                  +1/*SomeIp Version byte*/
+                                  +1/*interface version byte*/
+                                  +1/*message type*/
+                                  +1/*return code*/;
+
+//someip tp要求一帧<1400字节
+constexpr uint32_t MaxSomeipTpInOneUdp=1392;
 SomeIpMessageHead::SomeIpMessageHead() {
 
 }
 
-ByteArray SomeIpMessageHead::makeSomeIpMsgData(const ByteArray &e2eData, const ByteArray &messageData) const
+std::vector<ByteArray> SomeIpMessageHead::makeSomeIpMsgData(ByteArray &messageData, bool isTcp)
+{
+    auto&& vec=makeSubDataFromClientId(messageData,isTcp);
+    std::vector<ByteArray> ret;
+    for(auto& v:vec)
+    {
+        ByteArray msg;
+        msg.reserve(2048);
+        auto arr=changeEndian(serviceId);
+        msg.insert(msg.end(),arr.begin(),arr.end());
+        arr=changeEndian(methodId);
+        msg.insert(msg.end(),arr.begin(),arr.end());
+        uint32_t len=v.size();
+        ByteArray arr2=changeEndian(len);
+        msg.insert(msg.end(),arr2.begin(),arr2.end());
+        msg.insert(msg.end(),v.begin(),v.end());
+        ret.emplace_back(std::move(msg));
+    }
+    return ret;
+}
+
+ByteArray SomeIpMessageHead::makeSomeIpSdData(ByteArray &msgData)
 {
     ByteArray msg;
     msg.reserve(2048);
-    auto arr=changeEndian(serviceId);
-    msg.insert(msg.end(),arr.begin(),arr.end());
-    arr=changeEndian(methodId);
-    msg.insert(msg.end(),arr.begin(),arr.end());
-    uint32_t len=someIpMsgLen+messageData.size()+e2eData.size();
-    ByteArray arr2=changeEndian(len);
-    msg.insert(msg.end(),arr2.begin(),arr2.end());
-    arr2=changeEndian(clientId);
+    auto arr2=changeEndian(clientId);
     msg.insert(msg.end(),arr2.begin(),arr2.end());
     arr2=changeEndian(sessionId);
     msg.insert(msg.end(),arr2.begin(),arr2.end());
@@ -26,11 +49,19 @@ ByteArray SomeIpMessageHead::makeSomeIpMsgData(const ByteArray &e2eData, const B
     msg.emplace_back(interfaceVersion);
     msg.emplace_back((uint8_t)messageType);
     msg.emplace_back((uint8_t)returnCode);
-    if(!e2eData.empty())
-        msg.insert(msg.end(),e2eData.begin(),e2eData.end());
+    msg.insert(msg.end(),msgData.begin(),msgData.end());
 
-    msg.insert(msg.end(),messageData.begin(),messageData.end());
-    return msg;
+    ByteArray ret;
+    ret.reserve(2048);
+    auto arr=changeEndian(serviceId);
+    ret.insert(ret.end(),arr.begin(),arr.end());
+    arr=changeEndian(methodId);
+    ret.insert(ret.end(),arr.begin(),arr.end());
+    uint32_t len=msg.size();
+    arr2=changeEndian(len);
+    ret.insert(ret.end(),arr2.begin(),arr2.end());
+    ret.insert(ret.end(),msg.begin(),msg.end());
+    return ret;
 }
 
 ByteArray SomeIpMessageHead::creatErrorMsg(uint8_t errorCode)
@@ -62,7 +93,7 @@ bool SomeIpMessageHead::makeSomeIpMessageFromRaw(ByteArray& raw, ByteArray &msgD
     stream>>serviceId;
     stream>>methodId;
     stream>>len;
-    if(len>rawLen-8) //长度错误
+    if(len>stream.leftSize()) //长度错误
     {
         return false;
     }
@@ -74,15 +105,104 @@ bool SomeIpMessageHead::makeSomeIpMessageFromRaw(ByteArray& raw, ByteArray &msgD
     stream>>type;
     messageType=(SomeIpMsgType)type;
     stream>>returnCode;
-    msgData.resize(len-8);
+    char SomeIpTpInfoLen=0;
+    if(type&0x20)//someip tp
+    {
+        stream>>SomeIpTpInfo.someIpTpRaw;
+        SomeIpTpInfoLen=4;
+    }
+    msgData.resize(len-8-SomeIpTpInfoLen);
     stream>>msgData;
     return true;
 }
 
-
-ByteArray makeSomeIpMsgData(const SomeIpMessageHead &head, const ByteArray &e2e, const ByteArray &msgData)
+std::vector<ByteArray> SomeIpMessageHead::makeSubDataFromClientId(ByteArray &msgData, bool isTcp)
 {
-    return head.makeSomeIpMsgData(e2e,msgData);
+    std::vector<ByteArray> ret;
+    if(isTcp)
+    {
+        ByteArray msg;
+        msg.reserve(2048);
+        auto arr2=changeEndian(clientId);
+        msg.insert(msg.end(),arr2.begin(),arr2.end());
+        arr2=changeEndian(sessionId);
+        msg.insert(msg.end(),arr2.begin(),arr2.end());
+        msg.emplace_back(protocolVersion);
+        msg.emplace_back(interfaceVersion);
+        msg.emplace_back((uint8_t)messageType);
+        msg.emplace_back((uint8_t)returnCode);
+        msg.insert(msg.end(),msgData.begin(),msgData.end());
+        ret.emplace_back(std::move(msg));
+        return ret;
+    }
+
+    if(msgData.size()<=MaxSomeipTpInOneUdp)
+    {
+    ByteArray msg;
+    msg.reserve(2048);
+    auto arr2=changeEndian(clientId);
+    msg.insert(msg.end(),arr2.begin(),arr2.end());
+    arr2=changeEndian(sessionId);
+    msg.insert(msg.end(),arr2.begin(),arr2.end());
+    msg.emplace_back(protocolVersion);
+    msg.emplace_back(interfaceVersion);
+    msg.emplace_back((uint8_t)messageType);
+    msg.emplace_back((uint8_t)returnCode);
+    msg.insert(msg.end(),msgData.begin(),msgData.end());
+
+    ret.emplace_back(std::move(msg));
+    }
+    else //根据someip tp 协议分包
+    {
+        uint32_t bytesTxd=0;
+        while(!msgData.empty()){
+            ByteArray msg;
+            msg.reserve(2048);
+            auto arr2=changeEndian(clientId);
+            msg.insert(msg.end(),arr2.begin(),arr2.end());
+            arr2=changeEndian(sessionId);
+            msg.insert(msg.end(),arr2.begin(),arr2.end());
+            msg.emplace_back(protocolVersion);
+            msg.emplace_back(interfaceVersion);
+            messageType=SomeIpMsgType((uint8_t)messageType|0x20);
+            msg.emplace_back((uint8_t)messageType);
+            msg.emplace_back((uint8_t)returnCode);
+            if(msgData.size()>MaxSomeipTpInOneUdp)
+            {
+                ByteArray lmsg(msgData.begin(),msgData.begin()+MaxSomeipTpInOneUdp);
+                msgData.erase(msgData.begin(),msgData.begin()+MaxSomeipTpInOneUdp);
+                SomeIpTpInfo.someIpTpBit.bytesHasTx=bytesTxd/16;
+                SomeIpTpInfo.someIpTpBit.moreSegFlag=1;
+                SomeIpTpInfo.someIpTpBit.reserved=0;
+                bytesTxd+=lmsg.size();
+                arr2=changeEndian(SomeIpTpInfo.someIpTpRaw);
+                msg.insert(msg.end(),arr2.begin(),arr2.end());
+                msg.insert(msg.end(),lmsg.begin(),lmsg.end());
+                ret.emplace_back(std::move(msg));
+            }
+            else
+            {
+                //最后一帧
+                SomeIpTpInfo.someIpTpBit.bytesHasTx=bytesTxd/16;
+                SomeIpTpInfo.someIpTpBit.moreSegFlag=0;
+                SomeIpTpInfo.someIpTpBit.reserved=0;
+                arr2=changeEndian(SomeIpTpInfo.someIpTpRaw);
+                msg.insert(msg.end(),arr2.begin(),arr2.end());
+                msg.insert(msg.end(),msgData.begin(),msgData.end());
+                msgData.clear();
+                ret.emplace_back(std::move(msg));
+            }
+
+        }
+    }
+    return ret;
+}
+
+
+std::vector<ByteArray> makeSomeIpMsgData(SomeIpMessageHead &head, const ByteArray &msgData, bool isTcp)
+{
+    ByteArray data(msgData);
+    return head.makeSomeIpMsgData(data,isTcp);
 }
 
 bool makeSomeIpMessageFromRaw(ByteArray &raw, SomeIpMessageHead &msg, ByteArray &e2e, ByteArray& msgData)

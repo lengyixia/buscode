@@ -27,9 +27,9 @@ public:
     void loadArxmlFiles(const QStringList &fileNames);
     void unloadArxmlFile(const QString &name);
     QList<QString> getFileListLoaded();
-    bool isFieldHasGetting(uint8_t state);
-    bool isFieldHasSetting(uint8_t state);
-    bool isFieldHasNotifier(uint8_t state);
+    static bool isFieldHasGetting(uint8_t state);
+    static bool isFieldHasSetting(uint8_t state);
+    static bool isFieldHasNotifier(uint8_t state);
     bool isInterfaceProvide(const QString &name);
     QString getVlanIdStrByInstanceNm(const QString &fileNm, const QString &name);
     QList<std::shared_ptr<ProvidedServiceInstaceInfo>> getPsvcByIName(const QString &fileNm, const QString &name);

@@ -1,6 +1,7 @@
 #ifndef SOMEIPDATAMSG_H
 #define SOMEIPDATAMSG_H
 
+/*
 #include "SomeIpDefine.h"
 #include "someipmessagehead.h"
 #include <memory>
@@ -21,4 +22,5 @@ private:
 
 typedef std::shared_ptr<SomeIpDataMsg> PSomeIpDataMsg;
 }
+*/
 #endif // SOMEIPDATAMSG_H

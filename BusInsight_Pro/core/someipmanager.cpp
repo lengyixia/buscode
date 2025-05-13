@@ -502,9 +502,12 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
 
 }
 
-InstanceRole SomeIpManager::getInstanceRole(WindowId Winid, const QString &fileName, const QString &instanceName)
+InstanceRole SomeIpManager::getInstanceRole(const QString &fileName, const QString &instanceName)
 {
-    return Server;
+    auto info = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+    ServiceRole role;
+    int ret=::getServiceRole(info->serviceInterfaceId,&role);
+    return InstanceRole(role);
 }
 
 int SomeIpManager::getElementValueByRaw(const QString &fileName, const QString &pathName, const QByteArray &bytes, ElementValue *elevalue)

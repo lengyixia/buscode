@@ -65,16 +65,16 @@ public:
     bool addNewSubcripted(uint32_t eventKey,POption option);
     void clientStopSubcript(uint32_t eventKey,POption option);
 
-    void sendNotifierDataMsg(uint32_t eventKey/*serviceId和事件组id*/, uint16_t method, uint8_t serviceVersion, const ByteArray& data);
+    void sendNotifierDataMsg(uint32_t eventKey/*serviceId和事件组id*/, uint16_t method, uint8_t serviceVersion, ByteArray data);
     void sendNotifierDataMsgToOneSubscirptor(uint32_t serviceId, uint8_t serviceVersion, const vector<EventValuePair>&values, POption option);
     const string& getInterfaceIp()const{return interFaceIp;}
 
     void notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char* name, const FieldValue &);
     //组装Someip 数据类型消息
-    ByteArray makeNotifierDataMsg(ServiceId,MethodId,uint8_t serviceversion,const ByteArray& data);
+    vector<ByteArray> makeNotifierDataMsg(ServiceId,MethodId,uint8_t serviceversion,ByteArray& data,bool isTcp);
     //组装SomeIp request 数据类型消息：用于getter和setter
-    ByteArray makeSetterDataMsg(ServiceId,MethodId,uint8_t serviceversion,const ByteArray& data,bool needResponse);
-    ByteArray makeGetterDataMsg(ServiceId, MethodId, uint8_t serviceVersion);
+    vector<ByteArray> makeSetterDataMsg(ServiceId, MethodId, uint8_t serviceversion, ByteArray &data, bool needResponse, bool isTcp);
+    vector<ByteArray> makeGetterDataMsg(ServiceId, MethodId, uint8_t serviceVersion);
 private:
     shared_mutex sdMutex;
 
@@ -126,6 +126,8 @@ private://functions
     void creatUdpForTransferData();
     bool isMultiAddr(const string& addr);
     uint16_t getSubscriptRespSessionId(const string& addr);
+
+
 };
 
 typedef std::unique_ptr<SomeIpManager> PSMng;
