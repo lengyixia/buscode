@@ -17,6 +17,7 @@
 #include<QLineEdit>
 #include<QSpinBox>
 #include<QComboBox>
+#include<QTimer>
 //ECU
 struct ResponseTableData
 {
@@ -42,9 +43,6 @@ struct CTOTableData{
     ~CTOTableData()=default;
 };
 
-
-
-
 struct Entry{
     int m_entryNumber;//存放当前entry序号
     QString m_adress;
@@ -54,14 +52,11 @@ struct Entry{
 
 };
 
-
 struct Odt{
     std::vector<Entry> entries;
     int m_odtNumber;  //存放当前odt序号
     void createentrys(int entryCount);
 };
-
-
 
 //DAQ
 struct DAQTableData{
@@ -76,8 +71,6 @@ struct DAQTableData{
     m_daqNumber(other.m_daqNumber),m_isEnable(other.m_isEnable){}
 
 };
-
-
 
 Q_DECLARE_METATYPE(ResponseTableData)
 Q_DECLARE_METATYPE(ResponseTableData*)
@@ -183,6 +176,10 @@ private:
      QList<ResponseTableData*>  ResponseDataList;//ECU
      QList<CTOTableData*> CtodataList; //Calibration
      QList<DAQTableData*> DaqdataList;//DAQ
+     QTimer m_timer;
+     quint32 m_responseValue{0};
+     QTimer m_clearLogTimer;
+
 private slots:
     void onChNamesChanged(const char* nameList);//端口变化处理
     void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
@@ -234,6 +231,7 @@ private slots:
     void controlsendDaqenable(); //DD
     void controlsendDaqnumber(); //DE
     void sendDaqData();
+    void clearCalibrationLog();
     void on_pushButton_listen_clicked();
 
 private:

@@ -54,7 +54,13 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->label_19->setEnabled(false);
     connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
     QTimer::singleShot(50,this,[&](){adjusttableWidget_canDataColumnWidth();});
-
+    m_timer.setTimerType(Qt::PreciseTimer);
+    m_timer.setInterval(5);
+    connect(&m_timer,&QTimer::timeout,this,&EcuWidget::sendDaqData);
+    m_clearLogTimer.setTimerType(Qt::PreciseTimer);
+    m_clearLogTimer.setInterval(60*1000*5);
+    connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
+    m_clearLogTimer.start();
 }
 
 EcuWidget::~EcuWidget()
@@ -97,6 +103,16 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
             hasUserRespose=true;
         }
     }
+
+    if(requestData=="dd01")
+    {
+        m_timer.start();
+    }
+    else if(requestData=="dd00")
+    {
+       m_timer.stop();
+    }
+
     if(!hasUserRespose)
     {
         if(requestData.left(2).toUpper()=="F4")
@@ -282,15 +298,34 @@ void EcuWidget::controlsendDaqnumber()
 
 void EcuWidget::sendDaqData()
 {
-
+    ++m_responseValue;
+    auto responseStr{QString::number(m_responseValue,16)};
+    if(responseStr.length()%2!=0)
+    {
+        responseStr.prepend('0');
+    }
+    QString targetStr;
+    while (responseStr.length()>0)
+    {
+        targetStr.append(responseStr.right(2));
+        responseStr.chop(2);
+    }
+    while(targetStr.length()<8)
+    {
+        targetStr.append('0');
+    }
+    QString trueResponse{"00b5b8"};
+    trueResponse.append(targetStr);
+    sendCtoResponseData(trueResponse);
 }
 
-
-
+void EcuWidget::clearCalibrationLog()
+{
+    ui->textBrowser_canData_4->clear();
+}
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
-
     sabug<<"requestDatalin:"<<requestData;
     for(auto data:ResponseDataList)
     {
@@ -782,7 +817,7 @@ void EcuWidget::sendCtoResponseData(const QString &resp)
                               (wb_uint8_t*)tx.data(),
                               tx.size(),
                               false);
-    sainfo<<"wbSendCanDataMsg:"<<ret;
+    //sainfo<<"wbSendCanDataMsg:"<<ret;
     if(ret==SUCCESS)
     {
         ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
@@ -1219,10 +1254,10 @@ void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
         ResponseDataList.at(row)->request=item->text();
         auto &&hasValidRespose{ResponseMappingModel::m_mapping.contains(item->text())};
         ui->tableWidget_canData->cellWidget(row,(int)UdsTableColumn::SelectResponseData)->setEnabled(hasValidRespose);
-//        if(!hasValidRespose)
-//        {
-//            ui->tableWidget_canData->item(row,(int)UdsTableColumn::ResponseData)->setText("");
-//        }
+        //        if(!hasValidRespose)
+        //        {
+        //            ui->tableWidget_canData->item(row,(int)UdsTableColumn::ResponseData)->setText("");
+        //        }
         break;
     }
     case UdsTableColumn::ResponseData:
@@ -1827,7 +1862,7 @@ void EcuWidget::onUdpReadyRead()
     ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     auto&& senderIP{datagram.senderAddress()};
     auto&& senderPort{datagram.senderPort()};
-sabug<<"senderPort:"<<senderPort<<"data:"<<data.toHex(' ');
+    sabug<<"senderPort:"<<senderPort<<"data:"<<data.toHex(' ');
     if(data.length()<8)
     {
         QString formatErrorStr{"02FD000000000100"};
@@ -2325,11 +2360,6 @@ void EcuWidget::on_lineEdit_gid_editingFinished()
         QMessageBox::information(this,tr("GID information"),tr("GID too Short!!!"));
     }
 }
-
-
-
-
-
 
 
 void EcuWidget::on_pushButton_clearLinRecv_4_clicked()
