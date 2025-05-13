@@ -284,6 +284,7 @@ QWidget *FieldDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &cp
         for(auto &val : avails)
         {
             cb->addItem(compuMethod->rawToPhyString(val.LowerLimit.value).data());
+            qDebug() << compuMethod->rawToPhyString(val.LowerLimit.value).data();
             cb->setItemData(index++, val.LowerLimit.value, Qt::UserRole + 1);
         }
         auto type = cpp->type;

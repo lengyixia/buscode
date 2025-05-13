@@ -424,9 +424,10 @@ Cpp::Cpp(const Cpp &other){
     vectorMaxSize=other.vectorMaxSize;
     string=other.string;
     currntValue=other.currntValue;
+    structEleName=other.structEleName;
 }
 
-int Cpp::makeRawData(vector<char> &rawData)
+int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
 {
     auto category = this->categry;
     int ret = -1;
@@ -434,97 +435,97 @@ int Cpp::makeRawData(vector<char> &rawData)
     {
     case VECTOR:
     {
-        ret = makeRawDataInVector(rawData, std::shared_ptr<Cpp>(this));
+        ret = makeRawDataInVector(rawData, cpp);
         break;
     }
     case STRUCTURE:
     {
-        ret = makeRawDataInStructure(rawData, std::shared_ptr<Cpp>(this));
+        ret = makeRawDataInStructure(rawData, cpp);
         break;
     }
     case ARRAY:
     {
-        ret = makeRawDataInArray(rawData, std::shared_ptr<Cpp>(this));
+        ret = makeRawDataInArray(rawData, cpp);
         break;
     }
     case TYPE_REFERENCE:
     {
-        auto type = this->type;
+        auto type = cpp->type;
         switch (type)
         {
         case bool_type:
         {
-            bool tmpVal = this->currntValue;
+            bool tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case uint8_t_type:
         {
-            uint8_t tmpVal = this->currntValue;
+            uint8_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case int8_t_type:
         {
-            int8_t tmpVal = this->currntValue;
+            int8_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case uint16_t_type:
         {
-            uint16_t tmpVal = this->currntValue;
+            uint16_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case int16_t_type:
         {
-            int16_t tmpVal = this->currntValue;
+            int16_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case uint32_t_type:
         {
-            uint32_t tmpVal = this->currntValue;
+            uint32_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case int32_t_type:
         {
-            int32_t tmpVal = this->currntValue;
+            int32_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case uint64_t_type:
         {
-            uint64_t tmpVal = this->currntValue;
+            uint64_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case int64_t_type:
         {
-            int64_t tmpVal = this->currntValue;
+            int64_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case float_type:
         {
-            float tmpVal = this->currntValue;
+            float tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
         case double_type:
         {
-            double tmpVal = this->currntValue;
+            double tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
@@ -544,19 +545,19 @@ int Cpp::makeRawData(vector<char> &rawData)
     return ret == -1 ? -1 : 0;
 }
 
-int Cpp::modifyRawDataByName(const FieldValue* rawData, vector<std::string> &path, ElementValue value)
+int Cpp::modifyRawDataByName(FieldValue* rawData, vector<std::string> &path, ElementValue value)
 {
     auto elementType = value.elementType;
     vector<char> tmpData(rawData->value,rawData->value+rawData->len);
-    std::shared_ptr<Cpp> tmpCpp(new Cpp(*this));
-    tmpCpp->configCppByRawData(tmpData);
+    std::shared_ptr<Cpp> tmpCpp = std::make_shared<Cpp>(*this);
+    configCppByRawData(tmpCpp, tmpData);
     if(elementType == E_COMPLEX_TYPE) return -1;
     int ret = modifyCppByCategory(tmpCpp, categry, path, value, nullptr);
     if(ret) return ret;
     vector<char> cppRawData;
-    tmpCpp->makeRawData(cppRawData);
+    makeRawData(tmpCpp, cppRawData);
     if(cppRawData.size() != rawData->len) return -1;
-    memcpy(rawData->value, cppRawData.data(), cppRawData.size());
+    memcpy(rawData->value, cppRawData.data(), rawData->len);
     return 0;
 }
 
@@ -565,7 +566,7 @@ int Cpp::getElementValueByName(const FieldValue *fieldValue, vector<std::string>
     std::vector<char> valueData(fieldValue->value,fieldValue->value+fieldValue->len);
 
     std::shared_ptr<Cpp> tmpCpp(new Cpp(*this));
-    tmpCpp->configCppByRawData(valueData);
+    configCppByRawData(tmpCpp, valueData);
     return getElementValueByCategory(tmpCpp, categry, namePath, *value, nullptr);
 }
 
@@ -713,7 +714,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         break;
     }
     }
-    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return tmpData.size() == 0 ? -1 : tmpData.size();
 }
 
@@ -766,10 +767,10 @@ int Cpp::makeRawDataByCategory(vector<char> &rawData, std::shared_ptr<Cpp> cpp, 
     return len;
 }
 
-int Cpp::configCppByRawData(vector<char> &rawData)
+int Cpp::configCppByRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
 {
-    auto category = this->categry;
-    return configCppByCategory(std::shared_ptr<Cpp>(this), category, rawData);
+    auto category = cpp->categry;
+    return configCppByCategory(cpp, category, rawData);
 }
 
 int Cpp::configCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, vector<char> &rawData)
@@ -812,88 +813,110 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
     case bool_type:
     {
         bool tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 1);
+        swapEndian(tmpData);
         typeLen = sizeof(bool);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case uint8_t_type:
     {
         uint8_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 1);
+        swapEndian(tmpData);
         typeLen = sizeof(uint8_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case int8_t_type:
     {
         int8_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 1);
+        swapEndian(tmpData);
         typeLen = sizeof(int8_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case uint16_t_type:
     {
         uint16_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 2);
+        swapEndian(tmpData);
         typeLen = sizeof(uint16_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case int16_t_type:
     {
         int16_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 2);
+        swapEndian(tmpData);
         typeLen = sizeof(int16_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case uint32_t_type:
     {
         uint32_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 4);
+        swapEndian(tmpData);
         typeLen = sizeof(uint32_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case int32_t_type:
     {
         int32_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 4);
+        swapEndian(tmpData);
         typeLen = sizeof(int32_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case uint64_t_type:
     {
         uint64_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 8);
+        swapEndian(tmpData);
         typeLen = sizeof(uint64_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case int64_t_type:
     {
         int64_t tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 8);
+        swapEndian(tmpData);
         typeLen = sizeof(int64_t);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case float_type:
     {
         float tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 4);
+        swapEndian(tmpData);
         typeLen = sizeof(float);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
     case double_type:
     {
         double tmpVal;
+        vector<char> tmpData(rawData.begin(), rawData.begin() + 8);
+        swapEndian(tmpData);
         typeLen = sizeof(double);
-        memcpy(&tmpVal, rawData.data(), typeLen);
+        memcpy(&tmpVal, tmpData.data(), typeLen);
         cpp->currntValue = tmpVal;
         break;
     }
@@ -915,17 +938,16 @@ int Cpp::configCppInVector(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
     vector<char> tmpData(rawData.begin(), rawData.begin() + vectorSize);
     rawData.erase(rawData.begin(), rawData.begin() + vectorSize);
     auto vectorEles = cpp->subElements;
-    vectorEles->erase(vectorEles->begin(), vectorEles->end());
+    size_t index = 0;
     auto templateVec = cpp->elementTemplate;
     while(tmpData.size())
     {
-        std::shared_ptr<Cpp> subElement(new Cpp(*templateVec));
-        auto vecEleCt = subElement->categry;
-        int ret = configCppByCategory(subElement, vecEleCt, tmpData);
+        if(index > (tmpData.size() - 1)) break;
+        auto vecEleCt = vectorEles->at(index)->categry;
+        int ret = configCppByCategory(vectorEles->at(index++), vecEleCt, tmpData);
         if(ret) return ret;
-        vectorEles->push_back(subElement);
     }
-    return !(tmpData.size() == 0);
+    return 0;
 }
 
 int Cpp::configCppInArray(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
@@ -976,7 +998,6 @@ int Cpp::configCppInString(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
 
 int Cpp::modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0) return -1; // 格式错误
     switch (category)
     {
     case VECTOR:
@@ -1010,9 +1031,8 @@ int Cpp::modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& p
     auto vectorNumIndexr = vectorStr.find(']');
     size_t vectorIndex = 0;
     if(vectorNumIndexl == std::string::npos || vectorNumIndexr == std::string::npos)
-    {
-        vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl));
-    }
+        return -1;
+    vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl - 1));
     pathList.erase(pathList.begin());
     if(vectorIndex >= (cpp->subElements->size() - 1)) return -1; // index 越界
     auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
@@ -1024,14 +1044,12 @@ int Cpp::modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pa
 {
     if(pathList.size() == 0) return -1;
     auto arrayStr = pathList[0];
-    pathList.erase(pathList.begin());
     auto arrayNumIndexl = arrayStr.find('[');
     auto arrayNumIndexr = arrayStr.find(']');
     size_t arrayIndex = 0;
     if(arrayNumIndexl == std::string::npos || arrayNumIndexr == std::string::npos)
-    {
-        arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl));
-    }
+        return -1;
+    arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl - 1));
     pathList.erase(pathList.begin());
     if(arrayIndex >= (cpp->subElements->size() - 1)) return -1; // index 越界
     auto arrayEleCpp = cpp->subElements->at(arrayIndex);
@@ -1062,8 +1080,10 @@ int Cpp::modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>
 
 int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0 && (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY)) return -1;
-    if(parentCpp->categry != ARRAY || parentCpp->categry != VECTOR)
+    /// @date: 2025.05.09 change by wtf
+    /// @brief: 由于vector元素直接使用vector名字+下标表示，因此在上一层就会将pathList处理掉
+    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
+    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
     {
         auto typeReferenceName = pathList[0];
         pathList.erase(pathList.begin());
@@ -1142,6 +1162,7 @@ int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::str
         return -1;
     }
     }
+    size_t pathSize = pathList.size();
     if(pathList.size() != 0) return -1;
     return 0;
 }
@@ -1163,7 +1184,6 @@ int Cpp::modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &p
 
 int Cpp::getElementValueByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0) return -1;
     switch (category)
     {
     case TYPE_REFERENCE:
@@ -1220,10 +1240,8 @@ int Cpp::getElementValueInArray(std::shared_ptr<Cpp> cpp, std::vector<std::strin
     auto arrayNumIndexr = arrayStr.find(']');
     size_t arrayIndex = 0;
     if(arrayNumIndexl == std::string::npos || arrayNumIndexr == std::string::npos)
-    {
-        arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl));
-    }
-    pathList.erase(pathList.begin());
+        return -1;
+    arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl));
     if(arrayIndex >= (cpp->subElements->size() - 1)) return -1; // index 越界
     auto arrayEleCpp = cpp->subElements->at(arrayIndex);
     auto arrayEleCategory = arrayEleCpp->categry;
@@ -1253,8 +1271,8 @@ int Cpp::getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::s
 
 int Cpp::getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0 && (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY)) return -1;
-    if(parentCpp->categry != ARRAY || parentCpp->categry != VECTOR)
+    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
+    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
     {
         auto typeReferenceName = pathList[0];
         pathList.erase(pathList.begin());

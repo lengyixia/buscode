@@ -346,6 +346,13 @@ ByteArray changeEndian(T& t){
     return arr;
 }
 
+template<>
+inline ByteArray changeEndian<std::vector<char>>(std::vector<char>& t){
+    ByteArray arr=ByteArray(t);
+    reverse(arr.begin(), arr.end());
+    return arr;
+}
+
 template<typename T>
 void changeEndianSelf(T& t){
     std::reverse((char*)&t,(char*)&t+sizeof(t));

@@ -57,6 +57,7 @@ protected:
 private:
     void clearFieldItemChilds(QStandardItem* item);
     virtual void expandSomeIpFieldItem(QStandardItem *fieldItem);
+    virtual void updateItemVisable();
 };
 
 #endif // DBDISPLAYDIALOG_H

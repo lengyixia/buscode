@@ -364,7 +364,6 @@ void PanelWidgetBase::setBelongingGb(PanelWidgetBase *belongingGb)
     this->p_BelongingGb = belongingGb;
 }
 
-
 void PanelWidgetBase::setModuleName(const QString &moduleName)
 {
     setObjectName(moduleName);
@@ -655,18 +654,21 @@ void PanelWidgetBase::openPanelSiganelSelect()
         selectSymbolDialog.setSysVarShowType(SysVarType::String);
 //        selectSymbolDialog.setSomeIpShowType(SysVarType::String);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
+        selectSymbolDialog.setSomeipItemVisivilityType(m_signalType);
     }
     else if(ItemType::DisplayValue==m_ItemType)
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::All);
 //        selectSymbolDialog.setSomeIpShowType(SysVarType::All);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
+        selectSymbolDialog.setSomeipItemVisivilityType(m_signalType);
     }
     else
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::Number);
 //        selectSymbolDialog.setSomeIpShowType(SysVarType::Number);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
+        selectSymbolDialog.setSomeipItemVisivilityType(m_signalType);
     }
 
     if(m_signalType != signalType::signalGroup)

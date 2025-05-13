@@ -159,6 +159,7 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
             auto fieldItem = getFieldItem(sourceItem);
             clearFieldItemChilds(fieldItem);
             expandSomeIpFieldItem(fieldItem);
+            updateItemVisable();
             return;
         }
     }
@@ -282,4 +283,9 @@ void DbDisplayDialog::clearFieldItemChilds(QStandardItem *item)
 void DbDisplayDialog::expandSomeIpFieldItem(QStandardItem *fieldItem)
 {
     Q_UNUSED(fieldItem);
+}
+
+void DbDisplayDialog::updateItemVisable()
+{
+
 }

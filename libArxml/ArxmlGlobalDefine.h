@@ -12,6 +12,8 @@ struct CompuScale {
     bool isValueIn(long long v)
     {
         bool b1, b2;
+        if((LowerLimit.value == UpperLimit.value) && (LowerLimit.value == v))
+            return true;
         if(LowerLimit.type==UpperLimit.type&& v== LowerLimit.value)
             return true;
         if (LowerLimit.type == CLOSED)

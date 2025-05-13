@@ -34,6 +34,9 @@ public:
     /// @date: 2024.08.22 change by jyq
     /// @brief:处理接收到的消息，并进行相应信号值到绑定组件的下发
     void processSignal(const signalInfo &sigInfo, PanelWidgetBase* item);
+    /// @date: 2025.05.13 change by wtf
+    /// @brief: 处理接收到的someip消息
+    void processSomeipSignal(const signalInfo &sigInfo, PanelWidgetBase* item);
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:设置panel数据收发类型(can/flexray)
@@ -92,10 +95,6 @@ public slots:
     void copyControls();
     void addCopyControls(PanelWidgetBase* control);
     void setLastClickControl(PanelWidgetBase* control);
-
-    /// @date: 2025.04.30 change by wtf
-    /// @brief: 根据someip消息更新控件的值
-    void updatePanelValueBySomeipMsg(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
 
 signals:
     /// @date: 2024.08.23 change by jyq

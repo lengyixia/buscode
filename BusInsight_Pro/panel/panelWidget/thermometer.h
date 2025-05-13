@@ -24,6 +24,7 @@ public:
     virtual void copyControl(PanelWidgetBase* control) override;
     int getminValue()const;
     int getmaxValue()const;
+    void setSomeipvalue(const double val) override;
 
 
 private slots:

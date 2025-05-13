@@ -61,6 +61,7 @@ public:
     void setAllSomeipItemVisibility(QStandardItem *item);
     void setSysVarShowType(const SysVarType& showType);
     void setSomeIpShowType(const SysVarType& showType);
+    void setSomeipItemVisivilityType(signalType type);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:计算数据库默认值的小数点位数
@@ -93,7 +94,7 @@ private:
 
     void createSomeIpMessageItem(QStandardItem *chnNameItem);
     void expandSomeIpInstanceItem(QStandardItem *instanceItem);
-    void expandSomeIpFieldItem(QStandardItem *fieldItem);
+    void expandSomeIpFieldItem(QStandardItem *fieldItem) override;
     void makeTypeReferenceItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
     void makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
     void makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
@@ -102,6 +103,8 @@ private:
     void getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName);
     void makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info);
     void setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp);
+    void updateItemVisable() override;
+    void setItemFlagsRecursively(QStandardItem* rootItem, signalType type, bool enableItem);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组

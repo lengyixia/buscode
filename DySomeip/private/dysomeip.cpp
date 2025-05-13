@@ -1318,7 +1318,7 @@ int makeDataArrayFromDb(HANDLE handle, const wb_int8_t *serviceName, const wb_in
         return ret;
     auto cpp=fieldInfo->Cpp;
     ByteArray rawData;
-    ret=cpp->makeRawData(rawData);
+    ret=cpp->makeRawData(cpp, rawData);
     if(ret)
         return ret;
     *realSize=rawData.size();
@@ -1352,7 +1352,7 @@ int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const Field
     return cpp->getElementValueByName(fieldValue,strvec,value);
 }
 
-int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawfData, wb_uint32_t rawDataSize, ElementValue elementValue)
+int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawData, wb_uint32_t rawDataSize, ElementValue elementValue)
 {
     auto us=static_cast<ArxmlFile*>(handle);
     READLOCKMAP;

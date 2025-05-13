@@ -63,12 +63,6 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
         m_tabWidget->hide();
     });
 
-    /// @date: 2025.04.30 change by wtf
-    /// @brief: 绑定someip消息回调函数，在槽函数中遍历panelList比对回调函数的field与panel控件的field名称
-    /// 如果相同就更新控件的值
-    auto someIpManager = SomeIpManager::Instance();
-    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &PanelView::updatePanelValueBySomeipMsg);
-
     initShortCut();
 }
 
@@ -330,9 +324,12 @@ void PanelView::processCachedData()
 
         const signalInfo &sigInfo = item->getSigInfo();
 
+        if (!sigInfo.m_fieldName.isEmpty())
+        {
+            processSomeipSignal(sigInfo, item);
+        }
         // 跳过信号名为空的项
         if (sigInfo.m_sigName.isEmpty()) continue;
-
         processSignal(sigInfo, item);
     }
 }
@@ -834,6 +831,8 @@ void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const
     if(rawData.size() == 0) return;
 
     someIpManager->setElementValueInRaw(fileName, pathName, rawData, eleValue);
+    value.value = rawData.data();
+    value.len = rawData.size();
     someIpManager->setFielValue(serviceId, fieldName.toStdString().data(), &value);
 }
 
@@ -1167,6 +1166,22 @@ void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
         }
 
     }
+}
+
+void PanelView::processSomeipSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
+{
+    auto someIpMananger = SomeIpManager::Instance();
+    auto fieldName = sigInfo.m_fieldName;
+    auto serviceId = sigInfo.m_serviceId;
+    auto fileName = sigInfo.m_fileName;
+    auto pathName = sigInfo.m_pathName;
+    FieldValue readValue;
+    auto ret = someIpMananger->readFieldValue(serviceId, fieldName.toStdString().data(), &readValue);
+    if(ret) return;
+    ElementValue elementValue;
+    QByteArray bytes(readValue.value, readValue.len);
+    SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
+    setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
 }
 
 void PanelView::keyPressEvent(QKeyEvent *event)
@@ -2231,21 +2246,5 @@ void PanelView::setLastClickControl(PanelWidgetBase *control)
     p_LastClickControl = control;
 }
 
-void PanelView::updatePanelValueBySomeipMsg(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes)
-{
-    for(auto &panelControl : m_moduleList)
-    {
-        auto sigInfo = panelControl->getSigInfo();
-        auto fm = sigInfo.m_fieldName;
-        auto fileName = sigInfo.m_fileName;
-        QString pathName = sigInfo.m_pathName;
-        if(fm == fieldName && sigInfo.m_serviceId == serviceId)
-        {
-            ElementValue elementValue;
-            SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
-            setSomeIpPanelValue(elementValue, sigInfo.m_cpp, panelControl);
-        }
-    }
-}
 
 

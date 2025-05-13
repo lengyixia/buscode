@@ -83,6 +83,11 @@ int Thermometer::getmaxValue() const
     return ui->widget->getMaxValue();
 }
 
+void Thermometer::setSomeipvalue(const double val)
+{
+    ui->widget->setValue(val);
+}
+
 void Thermometer::initForm()
 {
     ui->widget->setTickPosition(RulerTemp::TickPosition_Right);
@@ -126,6 +131,12 @@ void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
     Q_UNUSED(signal)
 //    if(!m_sig.m_sigName.isEmpty())
     //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        ui->widget->setMinValue(m_sig.m_minPhyValue);
+        ui->widget->setMaxValue(m_sig.m_maxPhyValue);
+        ui->widget->setValue(m_sig.defaultValue);
+    }
 }
 
 void Thermometer::updateAppearanceBySysVar()

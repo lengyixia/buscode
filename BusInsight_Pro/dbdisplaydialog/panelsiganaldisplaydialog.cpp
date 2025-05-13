@@ -26,6 +26,7 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     m_someipManager = SomeIpManager::Instance();
 
 
+
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
@@ -130,10 +131,19 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     sigInfo.m_interfaceName = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(sigInfo.m_fileName, sigInfo.m_instanceName);
     pathList.push_front(sigInfo.m_interfaceName);
     sigInfo.m_pathName = pathList.join('.');
+    sigInfo.m_serviceId = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)->serviceInterfaceId;
     auto cpp = item->data(Qt::UserRole + 22).value<std::shared_ptr<Cpp>>();
     sigInfo.m_cpp = cpp;
     auto compumethod = cpp->computhed;
     auto methodCategory = compumethod->category;
+    if(cpp->type == double_type)
+    {
+        sigInfo.decimalNumber = 6;
+    }
+    else if(cpp->type == float_type)
+    {
+        sigInfo.decimalNumber = 2;
+    }
     if(methodCategory == TextTable_Type)
     {
         auto availValues = compumethod->table->compuScales;
@@ -435,6 +445,33 @@ void PanelSiganalDisplayDialog::setSomeIpShowType(const SysVarType &showType)
     m_fieldShowType = showType;
 }
 
+void PanelSiganalDisplayDialog::setSomeipItemVisivilityType(signalType type)
+{
+    if(m_ethRootItem == nullptr) return;
+    switch (type)
+    {
+    case signalType::signalAll:
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, true);
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, true);
+        break;
+    case signalType::signalDiscrete:
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, false);  //把模拟量置灰
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, true);  //把模拟量置灰
+        break;
+    case signalType::signalContinuous:
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, true);
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, false);
+        break;
+    case signalType::noSiganl:
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, false);
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, false);
+        break;
+    default:
+        //显示所有...
+        break;
+    }
+}
+
 int PanelSiganalDisplayDialog::getDecimalPlaces(double factor) const
 {
     // 将 double 转换为字符串
@@ -476,6 +513,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         if(chn.type==Channel::EthChannel)
         {
             hasEth = true;
+            mp[chn]=DataBaseLoadState::Loaded;
             continue;
         }
         DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
@@ -898,7 +936,7 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         }
         case STRING:
         {
-
+            break;
         }
         default:
         {
@@ -947,35 +985,36 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         {
         case TYPE_REFERENCE:
         {
-            auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i++));
+            auto typeItem_1 = new QStandardItem(QString("Item[%1]").arg(i));
             auto typeItem_2 = new QStandardItem(eleCpp->shortName.data());
             setTypeReferenceItemType(typeItem_1, eleCpp);
             setTypeReferenceItemType(typeItem_2, eleCpp);
-            makeItemFieldInfo(typeItem_1, parentItem, cpp->shortName.data());
+            makeItemFieldInfo(typeItem_1, parentItem, cpp->shortName.data() + QString("[%1]").arg(i++));
             typeItem_1->setData(24, Qt::UserRole + 20);
             arrayEle2_1->appendRow({typeItem_1, typeItem_2});
             break;
         }
         case VECTOR:
         {
-            makeItemFieldInfo(arrayEle2_1, parentItem, cpp->shortName.data() + QString("[%1]").arg(i++));
+            makeItemFieldInfo(arrayEle2_1, parentItem, cpp->shortName.data() + QString("[%1]").arg(i));
             makeVectorItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case STRUCTURE:
         {
-            makeItemFieldInfo(arrayEle2_1, parentItem, cpp->shortName.data() + QString("[%1]").arg(i++));
+            makeItemFieldInfo(arrayEle2_1, parentItem, cpp->shortName.data() + QString("[%1]").arg(i));
             makeStructureItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case ARRAY:
         {
-            makeItemFieldInfo(arrayEle2_1, parentItem, cpp->shortName.data() + QString("[%1]").arg(i++));
+            makeItemFieldInfo(arrayEle2_1, parentItem, cpp->shortName.data() + QString("[%1]").arg(i));
             makeArrayItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
+            break;
         }
         case STRING:
         {
-
+            break;
         }
         default:
         {
@@ -993,19 +1032,21 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
     if(pItemType == PARENT_IS_NULL)
     {
         structItem_1 = new QStandardItem("Value");
+        makeItemFieldInfo(structItem_1, parentItem, cpp->shortName.data());
         itemInfo = cpp->shortName.data();
     }
     else if(pItemType == PARENT_IS_ARRAY || pItemType == PARENT_IS_VECTOR)
     {
         structItem_1 = new QStandardItem(QString("Item[%1]").arg(index));
+        structItem_1->setData(parentItem->data(Qt::UserRole + 5), Qt::UserRole + 5);
         itemInfo = cpp->shortName.data();
     }
     else
     {
         structItem_1 = new QStandardItem(cppName);
+        makeItemFieldInfo(structItem_1, parentItem, cpp->shortName.data());
         itemInfo = cppName;
     }
-    makeItemFieldInfo(structItem_1, parentItem, cpp->shortName.data());
     QStandardItem *structItem_2 = new QStandardItem(cpp->shortName.data());
     parentItem->appendRow({structItem_1, structItem_2});
     auto subElements = cpp->subElements;
@@ -1039,10 +1080,11 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
         {
             makeItemFieldInfo(structItem_1, parentItem, itemInfo);
             makeArrayItem(subEle, structItem_1, PARENT_IS_STRUCTURE, subEle->shortName.data());
+            break;
         }
         case STRING:
         {
-
+            break;
         }
         default:
         {
@@ -1225,6 +1267,59 @@ void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, st
     }
     item->setData(QVariant::fromValue(cpp), Qt::UserRole + 22);
     item->setData("Number", Qt::UserRole + 21);
+}
+
+void PanelSiganalDisplayDialog::updateItemVisable()
+{
+    showEsPanelSiganelDisDialog(m_type);
+}
+
+void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem, signalType type, bool enableItem)
+{
+    if (!rootItem) return; // 安全检查，防止空指针
+
+    // 检查当前节点的Qt::UserRole+2值是否与目标值匹配
+    bool valueMatches = (rootItem->data(Qt::UserRole + 2).toInt() == type);
+    if(rootItem->data(Qt::UserRole + 2).toString() == "VECTOR_SIZE")
+    {
+        valueMatches = false;
+    }
+
+    // 递归处理所有子节点
+    for (int row = 0; row < rootItem->rowCount(); ++row) {
+        for (int col = 0; col < rootItem->columnCount(); ++col) {
+            QStandardItem* childItem = rootItem->child(row, col);
+            if (childItem) {
+                setItemFlagsRecursively(childItem, type, enableItem);
+            }
+        }
+    }
+
+    // 仅当当前节点是叶子节点且值匹配时才设置标志
+    if (valueMatches && rootItem->rowCount() == 0 && rootItem->column() == 0) {
+        // 获取当前行的父节点
+        QStandardItem* parent = rootItem->parent();
+        if (!parent) return; // 如果没有父节点，直接返回
+
+        // 获取当前项所在的行
+        int row = rootItem->row();
+
+        // 对同一行的所有列项设置相同的标志和样式
+        for (int col = 0; col < parent->columnCount(); ++col) {
+            QStandardItem* siblingItem = parent->child(row, col);
+            if (siblingItem) {
+                if (enableItem) {
+                    // 启用节点并允许选择
+                    siblingItem->setFlags(siblingItem->flags() | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+                    siblingItem->setData(QVariant(), Qt::ForegroundRole); // 恢复默认文本颜色
+                } else {
+                    // 禁用节点并禁止选择
+                    siblingItem->setFlags(siblingItem->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
+                    siblingItem->setData(QColor(Qt::gray), Qt::ForegroundRole); // 设置灰色文本
+                }
+            }
+        }
+    }
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllResult()
