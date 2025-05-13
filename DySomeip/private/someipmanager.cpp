@@ -636,8 +636,9 @@ void SomeIpManager::ServerNotifierEventData(const SomeIpMessageHead &head, ByteA
     return;
 }
 
-ByteArray SomeIpManager::makeNotifierDataMsg(ServiceId sid, MethodId mid, uint8_t serviceversion, const ByteArray &data)
+vector<ByteArray> SomeIpManager::makeNotifierDataMsg(ServiceId sid, MethodId mid, uint8_t serviceversion, ByteArray &data, bool isTcp)
 {
+    vector<ByteArray> ret;
     SomeIpMessageHead msg;
     msg.serviceId=sid;
     msg.methodId=mid|0x8000;
@@ -647,10 +648,10 @@ ByteArray SomeIpManager::makeNotifierDataMsg(ServiceId sid, MethodId mid, uint8_
     msg.interfaceVersion=serviceversion;
     msg.messageType=NOTIFYCATION;
     msg.returnCode=0;
-    return msg.makeSomeIpMsgData(ByteArray(),data);
+    return msg.makeSomeIpMsgData(data,isTcp);
 }
 
-ByteArray SomeIpManager::makeSetterDataMsg(ServiceId sid, MethodId mid, uint8_t serviceversion, const ByteArray &data, bool needResponse)
+vector<ByteArray> SomeIpManager::makeSetterDataMsg(ServiceId sid, MethodId mid, uint8_t serviceversion, ByteArray& data, bool needResponse, bool isTcp)
 {
     SomeIpMessageHead msg;
     msg.serviceId=sid;
@@ -664,10 +665,10 @@ ByteArray SomeIpManager::makeSetterDataMsg(ServiceId sid, MethodId mid, uint8_t 
     else
         msg.messageType=REQUEST_NO_RETURN;
     msg.returnCode=0;
-    return msg.makeSomeIpMsgData(ByteArray(),data);
+    return msg.makeSomeIpMsgData(data,isTcp);
 }
 
-ByteArray SomeIpManager::makeGetterDataMsg(ServiceId sid, MethodId mid,uint8_t serviceVersion)
+vector<ByteArray> SomeIpManager::makeGetterDataMsg(ServiceId sid, MethodId mid,uint8_t serviceVersion)
 {
     SomeIpMessageHead msg;
     msg.serviceId=sid;
@@ -678,7 +679,8 @@ ByteArray SomeIpManager::makeGetterDataMsg(ServiceId sid, MethodId mid,uint8_t s
     msg.interfaceVersion=serviceVersion;
     msg.messageType=REQUEST;
     msg.returnCode=0;
-    return msg.makeSomeIpMsgData(ByteArray(),ByteArray());
+    ByteArray arr;
+    return msg.makeSomeIpMsgData(arr,false);
 }
 
 void SomeIpManager::startTcpServer()
@@ -849,22 +851,24 @@ void SomeIpManager::clientStopSubcript(uint32_t eventKey, POption option)
     }
 }
 
-void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint16_t method,uint8_t serviceVersion, const ByteArray &data)
+void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint16_t method, uint8_t serviceVersion, ByteArray data)
 {
     try{
         std::shared_lock<shared_mutex> lock(EventGroupSubcriptedMapMutex);
         auto &vec=EventGroupSubcriptedMap.at(eventKey);
         if(!vec.empty())
         {
-            auto servece=(eventKey>>16)&0xffff;
-            auto arr=makeNotifierDataMsg(servece,method,serviceVersion,data);
+            auto servece=(eventKey>>16)&0xffff;            
             for(auto &v:vec){
                 if(v.second->isTcp()){
+                    auto&& arr=makeNotifierDataMsg(servece,method,serviceVersion,data,true);
                     PTcpEndPoint ep=static_pointer_cast<TcpEndPoint>(v.second);
-                    ep->writeTcpData(arr);
+                    for(auto& v:arr)
+                        ep->writeTcpData(v);
                 }
                 else
                 {
+                    auto&& arr=makeNotifierDataMsg(servece,method,serviceVersion,data,false);
                     //Ipv4
                     if(v.first->type==Ipv4EndPointOption_Tp)
                     {
@@ -879,7 +883,8 @@ void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint16_t method,uint8
                             changeEndianSelf(ap);
                             addr.sin_addr.s_addr = ap;
                             PUdpEndPoint uep=static_pointer_cast<UdpEndPoint>(v.second);
-                            uep->writeUdpData(arr,&addr);
+                            for(auto& v:arr)
+                                uep->writeUdpData(v,&addr);
                         }
                     }
                     //Ipv6
@@ -906,14 +911,15 @@ void SomeIpManager::sendNotifierDataMsgToOneSubscirptor(uint32_t eventKey,uint8_
         for(auto& v:vec){
         if(*v.first==*option)
             {
+                if(v.second->isTcp()){
                 ByteArray data;
                 for(auto& ev:values)
                 {
-                    auto arr=makeNotifierDataMsg(servece,ev.first,serviceVersion,ev.second);
-                    data.insert(data.end(),arr.begin(),arr.end());
+                    auto bytearr=ev.second;
+                    auto&& arr=makeNotifierDataMsg(servece,ev.first,serviceVersion,bytearr,true);
+                    for(auto& v:arr)
+                        data.insert(data.end(),v.begin(),v.end());
                 }
-
-                if(v.second->isTcp()){
                     PTcpEndPoint ep=static_pointer_cast<TcpEndPoint>(v.second);
                     ep->writeTcpData(data);
                 }
@@ -922,6 +928,14 @@ void SomeIpManager::sendNotifierDataMsgToOneSubscirptor(uint32_t eventKey,uint8_
                     //Ipv4
                     if(v.first->type==Ipv4EndPointOption_Tp)
                     {
+                        ByteArray data;
+                        for(auto& ev:values)
+                        {
+                            auto bytearr=ev.second;
+                            auto&& arr=makeNotifierDataMsg(servece,ev.first,serviceVersion,bytearr,true);
+                            for(auto& v:arr)
+                                data.insert(data.end(),v.begin(),v.end());
+                        }
                         auto p=static_pointer_cast<Ipv4EndPointOption>(v.first);
                         if(p)
                         {
@@ -1102,10 +1116,9 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
             sdResp.emplace_back(0);
 
             //--------------------------
-
                 auto head=someIpSd.getHead();
                 head.sessionId=getSubscriptRespSessionId(addr);
-                auto resp= head.makeSomeIpMsgData(ByteArray(),sdResp);
+                auto resp= head.makeSomeIpSdData(sdResp);
                 writeSdData(resp,addr,port);
             }
     }

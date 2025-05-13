@@ -218,7 +218,8 @@ private:
 
     PComEndPiont endPointForSubscript=nullptr;
     //发送method call 数据（setter也属于methodcall），
-    int sendMethodCallMsg(MethodId id,ByteArray& data,bool needResp);
+    int sendMethodCallMsg(MethodId id, ByteArray &data, bool needResp);
+    int sendFieldData(MethodId id, ByteArray data, bool needResp);
     void sendGetterDataMsg(MethodId method);
 
     POption getSuiltableRemoteOption(bool towrite)const;//寻找合适的远端端点

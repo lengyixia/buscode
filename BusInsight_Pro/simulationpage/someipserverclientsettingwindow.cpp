@@ -24,6 +24,9 @@
 typedef vector<uint16_t> VecUint16;
 typedef shared_ptr<VecUint16> PVecUint16;
 
+#define FILE_NAME_ROLE Qt::UserRole + 3
+#define ITEM_FUNCTION_ROLE Qt::UserRole + 2
+
 SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::SomeipServerClientSettingWindow)
@@ -53,7 +56,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     ui->tableView->setColumnWidth(SomeipTraceModel::Status, 200);
     QHeaderView *header = ui->tableView->horizontalHeader();
     header->setDefaultAlignment(Qt::AlignLeft);
-    ui->pb_Apply->setEnabled(false);
+    ui->pb_Apply->setEnabled(true);
 
     p_FieldModel = new FieldModel(ui->propertiesView);
     connect(p_FieldModel, &FieldModel::updateVectorData, this, &SomeipServerClientSettingWindow::onUpdateVectorData);
@@ -86,7 +89,7 @@ void SomeipServerClientSettingWindow::initServiceView()
         QString instanceNm = sv.first;
         QString fileNm = sv.second;
         QStandardItem *item = new QStandardItem(instanceNm);
-        item->setData(fileNm, Qt::UserRole + 3);
+        item->setData(fileNm, FILE_NAME_ROLE);
         p_TopInstanceItem->appendRow(item);
         auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(fileNm, instanceNm);
         auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(fileNm, inif);
@@ -95,20 +98,20 @@ void SomeipServerClientSettingWindow::initServiceView()
         for(auto& field : fields)
         {
             QStandardItem *fieldItem = new QStandardItem(field);
-            fieldItem->setData("field", Qt::UserRole + 2);
+            fieldItem->setData("field", ITEM_FUNCTION_ROLE);
             item->appendRow(fieldItem);
         }
         for(auto& method : methods)
         {
             QStandardItem *methodItem = new QStandardItem(method);
-            methodItem->setData("method", Qt::UserRole + 2);
+            methodItem->setData("method", ITEM_FUNCTION_ROLE);
 
             item->appendRow(methodItem);
         }
         for(auto& eventGrp : eventGrps)
         {
             QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
-            eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
+            eventGrpItem->setData("eventGrp", ITEM_FUNCTION_ROLE);
             item->appendRow(eventGrpItem);
         }
     }
@@ -125,7 +128,7 @@ void SomeipServerClientSettingWindow::getInstanceList(QList<QPair<QString, QPair
 {
     for(auto &instancePair : m_InstanceList)
     {
-        auto instanceRole = someIpManger->getInstanceRole(winId(), instancePair.first, instancePair.second);
+        auto instanceRole = someIpManger->getInstanceRole(instancePair.first, instancePair.second);
         if(instanceRole == Server)
         {
             result.append({"Server", {instancePair.first, {instancePair.second, QStringList()}}});
@@ -212,7 +215,7 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     if(p_CurrentClickItem == nullptr) return;
     auto fieldName = p_CurrentClickItem->text();
     if(p_CurrentClickItem->parent() == nullptr) return;
-    auto fileName = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
+    auto fileName = p_CurrentClickItem->parent()->data(FILE_NAME_ROLE).toString();
     FieldRawDataType rawData;
     p_FieldModel->getRootItem()->child(0)->getRawData(rawData);
     p_FieldModel->removeAllData();
@@ -230,7 +233,7 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
     if(currentFieldName != fieldName) return;
     auto fileNameItem = p_CurrentClickItem->parent();
     if(fileNameItem == nullptr) return;
-    auto fileName = fileNameItem->data(Qt::UserRole + 3).toString();
+    auto fileName = fileNameItem->data(FILE_NAME_ROLE).toString();
     auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
     p_FieldModel->removeAllData();
     RawDataType rawData;
@@ -260,9 +263,8 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
     {
     case 1:
     {
-        QString fileNm = item->data(Qt::UserRole + 3).toString();
+        QString fileNm = item->data(FILE_NAME_ROLE).toString();
         QString vlanId = AppSingleton<ArxmlServiceInfo>::instance().getVlanIdStrByInstanceNm(fileNm, item->text());
-        auto instanceNm = item->text();
         ui->lb_Vlan->setText(vlanId);
         break;
     }
@@ -270,22 +272,36 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
     {
         p_CurrentClickItem = item;
         QStandardItem *itemParent = item->parent();
-        QString fileNm = itemParent->data(Qt::UserRole + 3).toString();
-        if(item->data(Qt::UserRole + 2) == "field")
+        QString fileNm = itemParent->data(FILE_NAME_ROLE).toString();
+        if(item->data(ITEM_FUNCTION_ROLE) == "field")
         {
+            auto instanceRole = someIpManger->getInstanceRole(fileNm, itemParent->text());
+            if(instanceRole==InstanceRole::Client)
+            {
+                ui->buttonStackWidget->setCurrentIndex(1);
+                auto fieldInfo=AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileNm, item->text());
+                ui->pb_Get->setEnabled(ArxmlServiceInfo::isFieldHasGetting(fieldInfo->hasGetSetNotifier));
+                ui->pb_Set->setEnabled(ArxmlServiceInfo::isFieldHasSetting(fieldInfo->hasGetSetNotifier));
+
+            }
+            else
+                ui->buttonStackWidget->setCurrentIndex(0);
             showFiledInfo(item->text());
         }
-        else if(item->data(Qt::UserRole + 2) == "method")
+        else if(item->data(ITEM_FUNCTION_ROLE) == "method")
         {
+            ui->buttonStackWidget->setCurrentIndex(2);
+            auto instanceRole = someIpManger->getInstanceRole(fileNm, itemParent->text());
+            ui->methodCall->setEnabled(instanceRole==InstanceRole::Client);
             showMethodInfo(item->text());
         }
-        else if(item->data(Qt::UserRole + 2) == "eventGrp")
+        else if(item->data(ITEM_FUNCTION_ROLE) == "eventGrp")
         {
             showEventGroupInfo(item->text());
         }
         QString vlanId = AppSingleton<ArxmlServiceInfo>::instance().getVlanIdStrByInstanceNm(fileNm, itemParent->text());
+
         ui->lb_Vlan->setText(vlanId);
-        ui->pb_Apply->setEnabled(true);
         break;
     }
     default:
@@ -312,7 +328,7 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
     FieldRawDataType rawData;
     FieldDelegate *delegate = new FieldDelegate(this);
     auto instanceItem = p_CurrentClickItem->parent();
-    QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
+    QString fileNm = instanceItem->data(FILE_NAME_ROLE).toString();
     ui->propertiesView->setItemDelegate(delegate);
     auto filedInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileNm, fieldName);
     auto cppType = AppSingleton<ArxmlServiceInfo>::instance().getCppTypeByFieldName(fileNm, fieldName);
@@ -344,7 +360,7 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
             addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
         }
     }
-    auto instanceRole = someIpManger->getInstanceRole(winId(), fileNm, instanceNm);
+    auto instanceRole = someIpManger->getInstanceRole(fileNm, instanceNm);
     ui->propertiesView->expandAll();
 }
 
@@ -354,7 +370,7 @@ void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
     ui->propertiesView->setModel(p_MethodModel);
     MethodDelegate *delegate = new MethodDelegate(this);
     auto instanceItem = p_CurrentClickItem->parent();
-    QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
+    QString fileNm = instanceItem->data(FILE_NAME_ROLE).toString();
     ui->propertiesView->setItemDelegate(delegate);
     auto methodInfo = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(fileNm, methodName);
     p_MethodModel->removeAllData();
@@ -368,7 +384,7 @@ void SomeipServerClientSettingWindow::showEventGroupInfo(const QString &eventGro
     ui->propertiesView->setModel(p_EventGrpModel);
     if(p_CurrentClickItem == nullptr) return;
     auto instanceItem = p_CurrentClickItem->parent();
-    QString fileNm = instanceItem->data(Qt::UserRole + 3).toString();
+    QString fileNm = instanceItem->data(FILE_NAME_ROLE).toString();
     auto eventGrp = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupByIName(fileNm, eventGroupName);
     p_EventGrpModel->removeAllData();
     p_EventGrpModel->expandAllItems();
@@ -388,7 +404,7 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     QString instanceName = instanceList.first;
     QString fileName = instanceList.second;
     QStandardItem *item = new QStandardItem(instanceName);
-    item->setData(fileName, Qt::UserRole + 3);
+    item->setData(fileName, FILE_NAME_ROLE);
     p_TopInstanceItem->appendRow(item);
     auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(fileName, instanceName);
     auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(fileName, inif);
@@ -397,21 +413,21 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     for(auto& field : fields)
     {
         QStandardItem *fieldItem = new QStandardItem(field);
-        fieldItem->setData("field", Qt::UserRole + 2);
+        fieldItem->setData("field", ITEM_FUNCTION_ROLE);
         fieldItem->setIcon(QIcon(":/resource/someip/field.svg"));
         item->appendRow(fieldItem);
     }
     for(auto& method : methods)
     {
         QStandardItem *methodItem = new QStandardItem(method);
-        methodItem->setData("method", Qt::UserRole + 2);
+        methodItem->setData("method", ITEM_FUNCTION_ROLE);
         methodItem->setIcon(QIcon(":/resource/someip/function.svg"));
         item->appendRow(methodItem);
     }
 //    for(auto& eventGrp : eventGrps)
 //    {
 //        QStandardItem *eventGrpItem = new QStandardItem(eventGrp);
-//        eventGrpItem->setData("eventGrp", Qt::UserRole + 2);
+//        eventGrpItem->setData("eventGrp", ITEM_FUNCTION_ROLE);
 //        item->appendRow(eventGrpItem);
 //    }
     ui->serviceView->expand(item->index());
@@ -433,7 +449,7 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
 void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
 {
     QString insName = item->text();
-    QString fileName = item->data(Qt::UserRole + 3).toString();
+    QString fileName = item->data(FILE_NAME_ROLE).toString();
     auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, insName);
     auto interfaceInfomation = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, insName);
     auto fldx = interfaceInfomation->field;
@@ -545,7 +561,7 @@ void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, cons
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
-    auto role = someIpManger->getInstanceRole(winId(), fileNm, instanceNm);
+    auto role = someIpManger->getInstanceRole(fileNm, instanceNm);
     if(role == Server)
     {
         someIpManger->rmOfferService(winId(), serviceId);
@@ -724,22 +740,14 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     if(filedInfo == nullptr) return;
     if(p_CurrentClickItem == nullptr) return;
     auto instanceNm = p_CurrentClickItem->parent()->text();
-    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
+    auto fileNm = p_CurrentClickItem->parent()->data(FILE_NAME_ROLE).toString();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
     auto cpp = filedInfo->Cpp;
-    auto category = cpp->categry;
     int ret = 0;
+    topItem->getRawData(rawData);
     FieldValue fieldValue;
-    if(category == TYPE_REFERENCE)
-    {
-        someIpManger->makeRawData(rawData, cpp);
-    }
-    else
-    {
-        topItem->getRawData(rawData);
-    }
     fieldValue.value = rawData.data();
     fieldValue.len = rawData.size();
     ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &fieldValue);
@@ -762,7 +770,7 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     auto cpp = filedInfo->Cpp;
     if(p_CurrentClickItem == nullptr) return;
     auto instanceNm = p_CurrentClickItem->parent()->text();
-    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
+    auto fileNm = p_CurrentClickItem->parent()->data(FILE_NAME_ROLE).toString();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
     if(interface == nullptr) return;
     auto serviceId = interface->serviceInterfaceId;
@@ -773,33 +781,7 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()
 {
-    RawByteArray rawData;
-    auto topItem = p_FieldModel->getRootItem()->child(0);
-    auto filedInfo = topItem->getFieldInfo();
-    if(filedInfo == nullptr) return;
-    if(p_CurrentClickItem == nullptr) return;
-    auto instanceNm = p_CurrentClickItem->parent()->text();
-    auto fileNm = p_CurrentClickItem->parent()->data(Qt::UserRole + 3).toString();
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
-    if(interface == nullptr) return;
-    auto serviceId = interface->serviceInterfaceId;
-    auto cpp = filedInfo->Cpp;
-    int ret = 0;
-    topItem->getRawData(rawData);
-    FieldValue fieldValue;
-    fieldValue.value = rawData.data();
-    fieldValue.len = rawData.size();
-    ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &fieldValue);
-    QString showData;
-    getTraceData(rawData, showData);
-    if(ret == 0)
-    {
-        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Success", showData);
-    }
-    else
-    {
-        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Fail", showData);
-    }
+
 }
 
 void SomeipServerClientSettingWindow::on_pushButton_clicked()
@@ -829,7 +811,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
     connect(&actRemove, &QAction::triggered, [=](){
         int row = item->row();
         QString instanceNm = item->text();
-        QString fileNm = item->data(Qt::UserRole + 3).toString();
+        QString fileNm = item->data(FILE_NAME_ROLE).toString();
         removeInstance(fileNm, instanceNm);
         auto parentItem = item->parent();
         if(parentItem != nullptr)
@@ -844,7 +826,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
     actProperties.setText(tr("Properties"));
     connect(&actProperties, &QAction::triggered, [=](){
         QString instanceNm = item->text();
-        QString fileNm = item->data(Qt::UserRole + 3).toString();
+        QString fileNm = item->data(FILE_NAME_ROLE).toString();
         InstanceProperties instanceProperties(fileNm, instanceNm);
         instanceProperties.exec();
     });
@@ -853,7 +835,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
     actSetAsProvider.setText(tr("Set this Instance as Provider"));
     connect(&actSetAsProvider, &QAction::triggered, [=](){
         auto instanceName = item->text();
-        auto fileName = item->data(Qt::UserRole + 3).toString();
+        auto fileName = item->data(FILE_NAME_ROLE).toString();
         auto insType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
         auto service = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
         if(insType == REQUIRED_INSTANCE)
@@ -874,7 +856,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
     actSetAsRequired.setText(tr("Set this Instance as Required"));
     connect(&actSetAsRequired, &QAction::triggered, [=](){
         auto instanceName = item->text();
-        auto fileName = item->data(Qt::UserRole + 3).toString();
+        auto fileName = item->data(FILE_NAME_ROLE).toString();
         auto insType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
         auto service = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
         auto egrps = service->eventGroup;
@@ -930,3 +912,9 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
     p_instanceMenu->exec();
 
 }
+
+void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
+{
+    p_TraceModel->clearData();
+}
+

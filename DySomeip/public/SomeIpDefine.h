@@ -24,7 +24,14 @@ enum SomeIpMsgType:uint8_t{
     RESPONSE =0x80,
     ERROR_SM= 0x81,
     RESPONSE_ACK =0xc0,
-    ERROR_ACK =0xc1
+    ERROR_ACK =0xc1,
+
+    //SOMEIP TP(分包处理)
+    TP_REQUEST =0x20,
+    TP_REQUEST_NORETURN =0x21,
+    TP_NOTIFYCATION =0x22,
+    TP_RESSPONSE =0xA0,
+    TP_ERROR =0xA1,
 };
 
 enum ServiceRole{
@@ -44,7 +51,12 @@ E_TIMEOUT =	0x06,//	操作超时。
 E_WRONG_PROTOCOL_VERSION =	0x07,//	协议版本不匹配。
 E_WRONG_INTERFACE_VERSION =	0x08,//	接口版本不匹配。
 E_MALFORMED_MESSAGE =	0x09,//	消息格式错误。
-E_WRONG_MESSAGE_TYPE =	0x0A //	消息类型错误。
+E_WRONG_MESSAGE_TYPE =	0x0A, //	消息类型错误。
+E_E2E_REPEATED =	0x0B, //	E2E重复。
+E_E2E_WRONG_SEQUENCE =	0x0C, //	E2E重复。
+E_E2E =	0x0D, //	没有进一步的E2E。
+E_E2E_NOT_AVALIABLE =	0x0E, //	没有进一步的E2E。
+E_E2E_NO_NEW_DATA =	0x0F, //	没有进一步的E2E。
 
 };
 
@@ -357,12 +369,7 @@ template<typename T>
 void changeEndianSelf(T& t){
     std::reverse((char*)&t,(char*)&t+sizeof(t));
 }
-constexpr uint32_t someIpMsgLen=sizeof(uint16_t) //clinetId
-                                  +sizeof(uint16_t)//sessionId
-                                  +1/*SomeIp Version byte*/
-                                  +1/*interface version byte*/
-                                  +1/*message type*/
-                                  +1/*return code*/;
+
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
 typedef std::function<int(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* output)> MethodCallRunObj;
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* result,char returnCode)> MethodCallRespCallbackObj;
