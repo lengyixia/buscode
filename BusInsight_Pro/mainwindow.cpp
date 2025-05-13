@@ -223,6 +223,8 @@ MainWindow::MainWindow(QWidget *parent)
             ui->stackedWidget->setCurrentWidget(ui->toolsPage);
         if(button==ui->aboutBt)
             ui->stackedWidget->setCurrentWidget(ui->aboutPage);
+        if(button==ui->configrateBt)
+            ui->stackedWidget->setCurrentWidget(ui->configratePage);
     });
 
     //读取历史使用的项目
