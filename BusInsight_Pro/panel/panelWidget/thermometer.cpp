@@ -133,9 +133,9 @@ void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
     //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     if(!m_sig.m_fieldName.isEmpty())
     {
-        ui->widget->setMinValue(m_sig.m_minPhyValue);
-        ui->widget->setMaxValue(m_sig.m_maxPhyValue);
-        ui->widget->setValue(m_sig.defaultValue);
+        ui->widget->setRange(-1.0, 100.0);
+        qDebug() << m_sig.m_minPhyValue << m_sig.m_maxPhyValue;
+//        ui->widget->setValue(m_sig.defaultValue);
     }
 }
 

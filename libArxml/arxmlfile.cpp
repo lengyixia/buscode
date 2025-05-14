@@ -1250,10 +1250,10 @@ int Cpp::getElementValueInArray(std::shared_ptr<Cpp> cpp, std::vector<std::strin
 
 int Cpp::getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0) return -1;
-    if(parentCpp->categry != ARRAY || parentCpp->categry != VECTOR)
+    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
+    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
     {
-        auto structName = pathList[0];
+        auto typeReferenceName = pathList[0];
         pathList.erase(pathList.begin());
     }
     auto structEleName = pathList[0];

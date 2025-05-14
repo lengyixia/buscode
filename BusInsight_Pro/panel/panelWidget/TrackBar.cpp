@@ -289,9 +289,6 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     if(!m_sig.m_sigName.isEmpty() || !m_sig.m_fieldName.isEmpty())
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
-        ui->doubleSpinBox->blockSignals(true);
-        ui->doubleSpinBox->setValue(trueValue);
-        ui->doubleSpinBox->blockSignals(false);
     }
     ui->horizontalSlider1->setCurValue(value);
     if(!m_sig.m_sigName.isEmpty())
@@ -299,8 +296,11 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
     }
-    if(!m_sig.m_fieldName.isEmpty())
+    else if(!m_sig.m_fieldName.isEmpty())
     {
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(trueValue);
+        ui->doubleSpinBox->blockSignals(false);
         if(m_sig.m_cpp == nullptr) return;
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;
@@ -341,26 +341,6 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
-        displayRealValue(trueValue);
-    }
-    if(!m_sig.m_fieldName.isEmpty())
-    {
-        if(m_sig.m_cpp == nullptr) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
-        {
-            ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
-        }
-        else
-        {
-            ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, trueValue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
-        }
         displayRealValue(trueValue);
     }
     else if(m_sysVar!=nullptr)
