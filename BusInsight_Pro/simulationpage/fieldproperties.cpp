@@ -32,6 +32,7 @@ FieldProperties::~FieldProperties()
 void FieldProperties::configFieldPropertiesInfo()
 {
     auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(m_fileName, m_fieldName);
+    if(fieldInfo == nullptr) return;
     auto status = fieldInfo->hasGetSetNotifier;
     auto gettingId = fieldInfo->getting->methodId;
     auto settingId = fieldInfo->setting->methodId;
