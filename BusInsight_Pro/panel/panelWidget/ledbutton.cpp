@@ -100,6 +100,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 
         editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
         editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
     }
     else if(nullptr!=m_sysVar)
     {

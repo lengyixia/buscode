@@ -431,21 +431,25 @@ int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
 {
     auto category = this->categry;
     int ret = -1;
+    vector<char> tmpData;
     switch (category)
     {
     case VECTOR:
     {
-        ret = makeRawDataInVector(rawData, cpp);
+        ret = makeRawDataInVector(tmpData, cpp);
+        rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         break;
     }
     case STRUCTURE:
     {
-        ret = makeRawDataInStructure(rawData, cpp);
+        ret = makeRawDataInStructure(tmpData, cpp);
+        rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         break;
     }
     case ARRAY:
     {
-        ret = makeRawDataInArray(rawData, cpp);
+        ret = makeRawDataInArray(tmpData, cpp);
+        rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
         break;
     }
     case TYPE_REFERENCE:
@@ -575,14 +579,16 @@ int Cpp::makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 {
     auto vectorEles = cpp->subElements;
     int ret = 0;
+    vector<char> tmpData;
     for(auto &vectorEle : *vectorEles)
     {
         auto vectorEleCategory = vectorEle->categry;
-        int len = makeRawDataByCategory(rawData, vectorEle, vectorEleCategory);
+        int len = makeRawDataByCategory(tmpData, vectorEle, vectorEleCategory);
         if(len == -1) return -1;
         ret += len;
     }
-    insertLengthData(rawData, ret);
+    insertLengthData(tmpData, ret);
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return ret + 4;
 }
 
@@ -590,14 +596,16 @@ int Cpp::makeRawDataInArray(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 {
     auto arrayEles = cpp->subElements;
     int ret = 0;
+    vector<char> tmpData;
     for(auto &arrEle : *arrayEles)
     {
         auto arrCategory = arrEle->categry;
-        int len = makeRawDataByCategory(rawData, arrEle, arrCategory);
+        int len = makeRawDataByCategory(tmpData, arrEle, arrCategory);
         if(len == -1) return -1;
         ret += len;
     }
-    insertLengthData(rawData, ret);
+    insertLengthData(tmpData, ret);
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return ret + 4;
 }
 
@@ -605,14 +613,16 @@ int Cpp::makeRawDataInStructure(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 {
     auto elements = cpp->subElements;
     int ret = 0;
+    vector<char> tmpData;
     for(auto& element : *elements)
     {
         auto subCategory = element->categry;
-        int len = makeRawDataByCategory(rawData, element, subCategory);
+        int len = makeRawDataByCategory(tmpData, element, subCategory);
         if(len == -1) return -1;
         ret += len;
     }
-    insertLengthData(rawData, ret);
+    insertLengthData(tmpData, ret);
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
     return ret + 4;
 }
 
@@ -943,11 +953,18 @@ int Cpp::configCppInVector(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
     auto templateVec = cpp->elementTemplate;
     while(tmpData.size())
     {
-        if(index > (tmpData.size() - 1)) break;
+        if(index > (vectorEles->size() - 1))
+        {
+            auto newVectorEle = std::shared_ptr<Cpp>(templateVec);
+            vectorEles->push_back(newVectorEle);
+            index++;
+            continue;
+        }
         auto vecEleCt = vectorEles->at(index)->categry;
         int ret = configCppByCategory(vectorEles->at(index++), vecEleCt, tmpData);
         if(ret) return ret;
     }
+    cpp->subElements->resize(index);
     return 0;
 }
 
@@ -1039,7 +1056,7 @@ int Cpp::modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& p
         return -1;
     vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl - 1));
     pathList.erase(pathList.begin());
-    if(vectorIndex >= (cpp->subElements->size() - 1)) return -1; // index 越界
+    if(vectorIndex > (cpp->subElements->size() - 1)) return -1; // index 越界
     auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
     auto vectorEleCategory = vectrorEleCpp->categry;
     return modifyCppByCategory(vectrorEleCpp, vectorEleCategory, pathList, value, cpp);
@@ -1056,7 +1073,7 @@ int Cpp::modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pa
         return -1;
     arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl - 1));
     pathList.erase(pathList.begin());
-    if(arrayIndex >= (cpp->subElements->size() - 1)) return -1; // index 越界
+    if(arrayIndex > (cpp->subElements->size() - 1)) return -1; // index 越界
     auto arrayEleCpp = cpp->subElements->at(arrayIndex);
     auto arrayEleCategory = arrayEleCpp->categry;
     return modifyCppByCategory(arrayEleCpp, arrayEleCategory, pathList, value, cpp);
