@@ -204,6 +204,7 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
 void AnalogGauge::setSomeipvalue(const double val)
 {
     ui->widget->setValue(val);
+    qDebug() << val;
 }
 
 void AnalogGauge::copyControl(PanelWidgetBase *control)

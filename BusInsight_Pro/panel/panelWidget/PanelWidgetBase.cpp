@@ -635,6 +635,11 @@ void PanelWidgetBase::destroyPanelWidget()
     this->deleteLater();
 }
 
+void PanelWidgetBase::setPanelToolTips(const QString &tips)
+{
+    this->setToolTip(tips);
+}
+
 //void PanelWidgetBase::setSysVar(SysVar *newSyaVar)
 //{
 //    m_sig.reset();
@@ -762,7 +767,8 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sysVar=nullptr;
             }
             m_sig=sig;
-            setText(m_sig.m_pathName);
+            setText(m_sig.m_fieldName);
+            setPanelToolTips(m_sig.m_pathName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor(m_editor);
             resizeEditor(m_editor);

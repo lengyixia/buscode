@@ -88,6 +88,7 @@ public:
     void destroyPanelWidget();
     //void setSysVar(SysVar *newSyaVar);
     static QList<PanelWidgetBase*> m_allPanelWidget;
+    void setPanelToolTips(const QString &tips);
 
 public slots:
     void setModuleName(const QString &moduleName);

@@ -8,6 +8,9 @@
 #include "usermanager.h"
 #include "icommunication.h"
 #include "factoryglobal.h"
+#include <iostream>
+#include <fstream>
+#include <string>
 
 #if defined(__WIN32__)
 #include "binlog_objects.h"
@@ -24,6 +27,8 @@
 
 //#define API_DEBUG
 using namespace wizbus;
+std::string projectDir{"D:/sapaproject"};
+std::string logfile{projectDir +  "/" + "sapalog.txt"};
 
 
 #define LOG_FILE_SIZE       (64*1024*1024)
@@ -138,6 +143,8 @@ int wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t length)
 int wbOpenChn(const wb_int8_t *portname, wb_uint16_t maxBuffer)
 {
     std::string port(portname);
+    std::cout << "wbOpenChn:" << portname << endl;
+    std::cout << "wbOpenChn:" << port << endl;
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
     return Usermanager->OpenPort(port,maxBuffer);
@@ -210,10 +217,13 @@ int wbClearRecvQueue(const wb_int8_t *portname)
 
 int wbLibInit()
 {
+    std::cout << "wbLibInit wbLibInit" << endl;
   if(!Usermanager)
         Usermanager=std::make_shared<UserManager>();
+  std::cout << "wbLibInit Success1"<< endl;
   if(!CommInstance)
     CommInstance=std::make_shared<ICommunication>(Usermanager.get());
+  std::cout << "wbLibInit Success2"<< endl;
   return SUCCESS;
 }
 
