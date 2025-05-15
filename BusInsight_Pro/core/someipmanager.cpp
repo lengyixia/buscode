@@ -282,6 +282,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
+        rmRequiredService(Winid, offer.serviceId);
         if(requiredInfo->protocol=="TCP")
         {
             addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), &first);
