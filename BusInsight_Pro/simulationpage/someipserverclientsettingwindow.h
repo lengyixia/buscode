@@ -92,6 +92,7 @@ private:
     MethodModel *p_MethodModel = nullptr;
     EventGroupModel *p_EventGrpModel = nullptr;
     QMenu *p_instanceMenu = nullptr;
+    QMenu *p_fieldMenu = nullptr;
     SomeIpManager* someIpManger;
 };
 

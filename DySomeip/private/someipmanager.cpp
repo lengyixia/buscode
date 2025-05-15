@@ -465,6 +465,28 @@ PComEndPiont SomeIpManager::makeCommunicationEndPoint(POption serverOption)
 PComEndPiont SomeIpManager::checkCommunicationEndPoint(uint32_t eventInfo, POption clientOption)
 {
     {
+        std::unique_lock<shared_mutex> lock(EventGroupSubcriptedMapMutex);
+        auto& vec=EventGroupSubcriptedMap[eventInfo];
+        for(auto& ep:vec)
+        {
+            if(*ep.first==*clientOption) //之前已经定阅过
+                return ep.second;
+        }
+        //没找到，可能之前用其他服务建立过连接
+        for(auto &val:EventGroupSubcriptedMap)
+        {
+            for(auto& op:val.second)
+            {
+                if(*op.first==*clientOption&&op.second->isValid())//已经建立过端点
+                {
+                    EventGroupSubcriptedMap[eventInfo].emplace_back(std::make_pair(op.first,op.second));
+                    return  op.second;
+                }
+            }
+        }
+    }
+
+    {
         std::unique_lock<shared_mutex> lock(TcpPointCreatMutex);
         //理论上这时候应该建立TCP连接了
         for(auto iter=TcpPointJustCreatByClient.begin();iter!=TcpPointJustCreatByClient.end();iter++){
@@ -475,26 +497,6 @@ PComEndPiont SomeIpManager::checkCommunicationEndPoint(uint32_t eventInfo, POpti
                 EventGroupSubcriptedMap[eventInfo].emplace_back(make_pair(iter->first,iter->second));
                 TcpPointJustCreatByClient.erase(iter);
                 return p;
-            }
-        }
-    }
-
-    std::unique_lock<shared_mutex> lock(EventGroupSubcriptedMapMutex);
-    auto& vec=EventGroupSubcriptedMap[eventInfo];
-    for(auto& ep:vec)
-    {
-        if(*ep.first==*clientOption) //之前已经定阅过
-            return ep.second;
-    }
-    //没找到，可能之前用其他服务建立过连接
-    for(auto &val:EventGroupSubcriptedMap)
-    {
-        for(auto& op:val.second)
-        {
-            if(*op.first==*clientOption&&op.second->isValid())//已经建立过端点
-            {
-                EventGroupSubcriptedMap[eventInfo].emplace_back(std::make_pair(op.first,op.second));
-                return  op.second;
             }
         }
     }

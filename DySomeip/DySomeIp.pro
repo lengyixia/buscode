@@ -13,7 +13,6 @@ SOURCES += \
     private/CommunicationEndPoint.cpp \
     private/datastream.cpp \
     private/dysomeip.cpp \
-    private/someipdatamsg.cpp \
     private/someipmanager.cpp \
     private/someipmessagehead.cpp \
     private/someipsd.cpp
@@ -22,7 +21,6 @@ HEADERS += \
     SomeipForDy_global.h \
     private/CommunicationEndPoint.h \
     private/datastream.h \
-    private/someipdatamsg.h \
     private/someipmanager.h \
     private/someipmessagehead.h \
     public/ErrorDefine.h \

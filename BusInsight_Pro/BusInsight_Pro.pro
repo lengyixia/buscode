@@ -114,6 +114,7 @@ FORMS += \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
+    simulationpage/fieldproperties.ui \
     simulationpage/instanceproperties.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
     simulationpage/someipserverclientsettingwindow.ui \
@@ -349,6 +350,7 @@ HEADERS += \
     simulationpage/fielddelegate.h \
     simulationpage/fielditem.h \
     simulationpage/fieldmodel.h \
+    simulationpage/fieldproperties.h \
     simulationpage/instanceproperties.h \
     simulationpage/methoddelegate.h \
     simulationpage/methoditem.h \
@@ -601,6 +603,7 @@ SOURCES += \
     simulationpage/fielddelegate.cpp \
     simulationpage/fielditem.cpp \
     simulationpage/fieldmodel.cpp \
+    simulationpage/fieldproperties.cpp \
     simulationpage/instanceproperties.cpp \
     simulationpage/methoddelegate.cpp \
     simulationpage/methoditem.cpp \

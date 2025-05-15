@@ -8,9 +8,6 @@
 #include "usermanager.h"
 #include "icommunication.h"
 #include "factoryglobal.h"
-#include <iostream>
-#include <fstream>
-#include <string>
 
 #if defined(__WIN32__)
 #include "binlog_objects.h"
@@ -27,8 +24,6 @@
 
 //#define API_DEBUG
 using namespace wizbus;
-std::string projectDir{"D:/sapaproject"};
-std::string logfile{projectDir +  "/" + "sapalog.txt"};
 
 
 #define LOG_FILE_SIZE       (64*1024*1024)

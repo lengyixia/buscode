@@ -1017,6 +1017,10 @@ int Cpp::modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, s
     {
         return modifyCppInTypeReference(cpp, pathList, value, parentCpp);
     }
+    case STRING:
+    {
+        return modifyCppInString(cpp, pathList, value, parentCpp);
+    }
     default:
         return -1;
     }
@@ -1170,8 +1174,8 @@ int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::str
 
 int Cpp::modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0 && (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY)) return -1;
-    if(parentCpp->categry != ARRAY || parentCpp->categry != VECTOR)
+    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
+    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
     {
         auto typeReferenceName = pathList[0];
         pathList.erase(pathList.begin());
@@ -1358,8 +1362,8 @@ int Cpp::getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<st
 
 int Cpp::getElementValueInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0 && (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY)) return -1;
-    if(parentCpp->categry != ARRAY || parentCpp->categry != VECTOR)
+    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
+    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
     {
         auto typeReferenceName = pathList[0];
         pathList.erase(pathList.begin());
