@@ -536,6 +536,7 @@ int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
         }
         }
 
+        swapEndian(rawData);
         break;
     }
     default:

@@ -234,6 +234,12 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
       ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
       ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
     }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        ui->horizontalSlider1->blockSignals(true);
+        ui->horizontalSlider1->setValue(m_sig.defaultValue);
+        ui->horizontalSlider1->blockSignals(false);
+    }
     ui->horizontalSlider1->setUnit(m_sig.m_unit);
     ui->doubleSpinBox->setValue(m_sig.defaultValue);
     ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
@@ -298,9 +304,6 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        ui->doubleSpinBox->blockSignals(true);
-        ui->doubleSpinBox->setValue(trueValue);
-        ui->doubleSpinBox->blockSignals(false);
         if(m_sig.m_cpp == nullptr) return;
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;
@@ -317,6 +320,10 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
             setElementValue(eleValue, m_sig.m_cpp, trueValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
         }
+        ui->horizontalSlider1->setCurValue(trueValue);
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(trueValue);
+        ui->doubleSpinBox->blockSignals(false);
     }
     else if(m_sysVar!=nullptr)
     {

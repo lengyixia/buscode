@@ -282,12 +282,34 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         QByteArray arr=string.toLatin1();
         first.IpString=arr.data();
         first.family=IpV4;
-        addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+        if(requiredInfo->protocol=="TCP")
+        {
+            addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+        }
+        else if(requiredInfo->protocol=="UDP")
+        {
+            addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+        }
+        else
+        {
+            addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), &first);
+        }
         }
         else
         {
             rmRequiredService(Winid, offer.serviceId);
-            addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(),nullptr);
+            if(requiredInfo->protocol=="TCP")
+            {
+                addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
+            }
+            else if(requiredInfo->protocol=="UDP")
+            {
+                addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
+            }
+            else
+            {
+                addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), nullptr);
+            }
         }
     }
     else
@@ -432,12 +454,34 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             first.IpString=arr.data();
             first.family=IpV4;
             rmRequiredService(Winid, offer.serviceId);
-            addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
+            if(provideInfo->protocol=="TCP")
+            {
+                addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), &first);
+            }
+            else if(provideInfo->protocol=="UDP")
+            {
+                addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
+            }
+            else
+            {
+                addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), &first);
+            }
         }
         else
         {
             rmRequiredService(Winid, offer.serviceId);
-            addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+            if(provideInfo->protocol=="TCP")
+            {
+                addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+            }
+            else if(provideInfo->protocol=="UDP")
+            {
+                addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+            }
+            else
+            {
+                addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), nullptr);
+            }
         }
     }
     else

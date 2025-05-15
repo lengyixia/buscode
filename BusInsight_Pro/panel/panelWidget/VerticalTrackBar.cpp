@@ -212,7 +212,6 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
-    ui->horizontalSlider1->setCurValue(value);
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
@@ -220,6 +219,7 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
+        qDebug() << trueValue;
         if(m_sig.m_cpp == nullptr) return;
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;
@@ -236,8 +236,9 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
             setElementValue(eleValue, m_sig.m_cpp, trueValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
         }
+        ui->horizontalSlider1->setCurValue(trueValue);
         ui->doubleSpinBox->blockSignals(true);
-        ui->doubleSpinBox->setValue(value);
+        ui->doubleSpinBox->setValue(trueValue);
         ui->doubleSpinBox->blockSignals(false);
     }
     else if(m_sysVar!=nullptr)
