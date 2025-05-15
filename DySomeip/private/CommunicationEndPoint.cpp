@@ -224,7 +224,7 @@ void TcpEndPoint::readingTcpData()
 {
     while(true)
     {
-        ByteArray buffer(2048,'\0');
+        ByteArray buffer(1024*16,'\0');
         int ret=0;
             ret=recv(m_socket,buffer.data(),buffer.size(),0);
             if(ret>0)
@@ -368,7 +368,7 @@ void UdpEndPoint::readingUdpData()
 {
     while(true)
     {
-        ByteArray buffer(2048,'\0');
+        ByteArray buffer(1024*16,'\0');
         int ret=0;
         sockaddr_in in;
         int socklen = sizeof(struct sockaddr_in);
@@ -377,7 +377,6 @@ void UdpEndPoint::readingUdpData()
         {
 
             buffer.resize(ret);
-            // coutVectorData(buffer,"recieve sd data:");
             analysisSomeIpDataMsgFromUdp(buffer,&in);
             continue;
         }
