@@ -155,6 +155,10 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     ui->widget->setUnit(signal.m_unit);
     setLowerRange(signal.m_maxPhyValue*0.2);
     setUpperRange(signal.m_maxPhyValue*0.8);
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+    }
     ui->widget->repaint();
 }
 

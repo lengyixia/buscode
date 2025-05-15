@@ -496,12 +496,12 @@ void RulerTemp::setValue(double value)
         return;
     }
 
-    //值小于最小值则取最小值,大于最大值则取最大值
-    if (value < minValue) {
-        value = minValue;
-    } else if (value > maxValue) {
-        value = maxValue;
-    }
+//    //值小于最小值则取最小值,大于最大值则取最大值
+//    if (value < minValue) {
+//        value = minValue;
+//    } else if (value > maxValue) {
+//        value = maxValue;
+//    }
 
     if (value > this->value) {
         reverse = false;
