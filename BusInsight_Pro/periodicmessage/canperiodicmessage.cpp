@@ -55,7 +55,6 @@ CanPeriodicMessage::CanPeriodicMessage(const CanPeriodicMessage &msg)
 
 CanPeriodicMessage::~CanPeriodicMessage()
 {
-    qDebug() << __func__;
     m_allMsgMutex.lock();
     m_allCycleMessage.removeOne(this);
     m_allMsgMutex.unlock();

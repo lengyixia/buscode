@@ -1830,7 +1830,6 @@ void PanelView::initConnect(PanelWidgetBase *widget)
 
 void PanelView::handleSelection()
 {
-    qDebug() << "handleSelection()";
     selectedFrames.clear();
 
     for(auto item : m_moduleList)

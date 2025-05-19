@@ -39,6 +39,8 @@ public:
 
     //在程序的最后调用
     static void WillStopSomeIP();
+    static QString vectorToHexString(const std::vector<char>& data);
+    static vector<char> hexStringToVector(const QString &hexString);
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,
                          DataTransmitProtocol protocolType,
@@ -56,7 +58,8 @@ public:
     int getElementValueByRaw(const QString &fileName, const QString &pathName, const QByteArray &bytes, ElementValue *elevalue);
     int setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue);
     int callServiceMethodByDll(ServiceId serviceId,MethodId methodId,const FieldValue* paramit, bool needResp);
-    QList<quint16> getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName);
+    int getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName, QStringList& retList);
+    int modifyVectorCppByRawData(const QString &fileName, const QString &pathName, const QByteArray &bytes);
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void updateVectorSize(const QString &fileName, const QString &fieldName);

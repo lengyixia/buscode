@@ -110,7 +110,9 @@ int DbDisplayDialog::exec()
         m_sortModel->setFilterKeyColumn(-1);
         ui->treeView->setModel(m_sortModel);
         QHeaderView *header = ui->treeView->header();
-        for(int i =0;i<header->count();++i)
+        header->setSectionResizeMode(0, QHeaderView::Fixed);
+        header->resizeSection(0, 300);
+        for(int i =1;i<header->count();++i)
         {
             header->setSectionResizeMode(i,QHeaderView::ResizeToContents);
         }

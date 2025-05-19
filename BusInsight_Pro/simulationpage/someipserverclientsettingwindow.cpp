@@ -126,37 +126,93 @@ void SomeipServerClientSettingWindow::addCallProcess(const QString &name, Direct
     p_TraceModel->appendData(std::move(st));
 }
 
-void SomeipServerClientSettingWindow::getInstanceList(QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result)
+void SomeipServerClientSettingWindow::getInstanceList(QList<QMap<QString, QVariant>> &result)
 {
     for(auto &instancePair : m_InstanceList)
     {
-        auto instanceRole = someIpManger->getInstanceRole(instancePair.first, instancePair.second);
-        if(instanceRole == Server)
+        QMap<QString, QVariant> mp;
+        auto fileName{instancePair.second};
+        auto instanceName{instancePair.first};
+        auto instanceRole = someIpManger->getInstanceRole(fileName, instanceName);
+        QString instanceRoleStr;
+        if(instanceRole == 0)
         {
-            result.append({"Server", {instancePair.first, {instancePair.second, QStringList()}}});
+            instanceRoleStr = "UnKnow";
         }
-        else if(instanceRole == Client)
+        else if(instanceRole == 1)
         {
-            QList<quint16> egrpIds = someIpManger->getInstanceUsingEventGroupIds(instancePair.second, instancePair.first);;
-            result.append({"Client", {instancePair.first, {instancePair.second, QStringList()}}});
+            instanceRoleStr = "Server";
         }
         else
         {
-            result.append({"UnKnow", {instancePair.first, {instancePair.second, QStringList()}}});
+            instanceRoleStr = "Client";
         }
+        mp.insert("fileName", fileName);
+        mp.insert("instanceName", instanceName);
+        mp.insert("instanceRole", instanceRoleStr);
+        if(instanceRole == Client)
+        {
+            QStringList eventGroupIds;
+            someIpManger->getInstanceUsingEventGroupIds(fileName, instanceName, eventGroupIds);
+                mp.insert("egrpIds", eventGroupIds);
+        }
+        auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+        if(interface == nullptr) return;
+        auto fields = interface->field;
+        for(auto &field : *fields)
+        {
+            auto serviceId = interface->serviceInterfaceId;
+            FieldValue fValue;
+            auto ret = someIpManger->readFieldValue(serviceId, field->shortName.data(), &fValue);
+            RawDataType rawData;
+            if(!ret)
+            {
+                rawData.resize(fValue.len);
+                memcpy(rawData.data(), fValue.value, fValue.len);
+            }
+            else
+            {
+                someIpManger->makeRawData(rawData, field->Cpp);
+            }
+            mp.insert(instanceName + "." + field->shortName.data(), vectorToHexString(rawData));
+        }
+        result.push_back(mp);
     }
+
 }
 
-void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> &result)
+void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QString, QVariant>> &mpList)
 {
-    for(auto &instancePair : result)
+    for(auto &mp : mpList)
     {
-        auto fileName = instancePair.second.second.first;
-        auto intsanceName = instancePair.second.first;
-        auto role = instancePair.first;
-        auto eventIds = instancePair.second.second.second;
+        auto fileName{mp["fileName"].toString()};
+        auto intsanceName{mp["instanceName"].toString()};
+        auto role{mp["instanceRole"].toString()};
+        auto eventIds{mp["egrpIds"].toStringList()};
         auto roleInArxml = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, intsanceName);
         auto instanceRoleEnum = convertTypeStrToEnum(role);
+        QStandardItem *item = new QStandardItem(intsanceName);
+        item->setData(fileName, FILE_NAME_ROLE);
+        p_TopInstanceItem->appendRow(item);
+        auto inif = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(fileName, intsanceName);
+        auto fields = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoStrByIName(fileName, inif);
+        auto methods = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoStrByIName(fileName, inif);
+        auto eventGrps = AppSingleton<ArxmlServiceInfo>::instance().getEventGroupStrByIName(fileName, inif);
+        for(auto& field : fields)
+        {
+            QStandardItem *fieldItem = new QStandardItem(field);
+            fieldItem->setData("field", ITEM_FUNCTION_ROLE);
+            fieldItem->setIcon(QIcon(":/resource/someip/field.svg"));
+            item->appendRow(fieldItem);
+        }
+        for(auto& method : methods)
+        {
+            QStandardItem *methodItem = new QStandardItem(method);
+            methodItem->setData("method", ITEM_FUNCTION_ROLE);
+            methodItem->setIcon(QIcon(":/resource/someip/function.svg"));
+            item->appendRow(methodItem);
+        }
+        ui->serviceView->expand(item->index());
         if(roleInArxml == REQUIRED_INSTANCE)
         {
             auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, intsanceName);
@@ -207,6 +263,20 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QPair<QStri
             someIpManger->configInstance(winId(), fileName, provideInstance, InstanceRole::Server);
         }
         else return;
+        auto service = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, intsanceName);
+        if(service == nullptr) return;
+        for(auto &fieldValueMpKey : mp.keys())
+        {
+            if(fieldValueMpKey.contains('.'))
+            {
+                auto fieldName{fieldValueMpKey.split('.').last()};
+                RawDataType tmpRawData{hexStringToVector(mp[fieldValueMpKey].toString())};
+                FieldValue configValue;
+                configValue.value = tmpRawData.data();
+                configValue.len = tmpRawData.size();
+                someIpManger->setFielValue(service->serviceInterfaceId, fieldName.toStdString().data(), &configValue);
+            }
+        }
     }
 }
 
@@ -734,6 +804,39 @@ InstanceRole SomeipServerClientSettingWindow::convertTypeStrToEnum(const QString
         return InstanceRole::UnKnown;
 }
 
+QString SomeipServerClientSettingWindow::vectorToHexString(const std::vector<char>& data)
+{
+    QString hexString;
+    for (char c : data)
+    {
+        hexString.append(QString("%1").arg(static_cast<uchar>(c), 2, 16, QChar('0')).toUpper());
+    }
+    return hexString;
+}
+
+vector<char> SomeipServerClientSettingWindow::hexStringToVector(const QString &hexString)
+{
+    vector<char> result;
+
+    // 确保十六进制字符串长度为偶数
+    if (hexString.length() % 2 != 0)
+    {
+        return result;
+    }
+
+    // 处理每两个字符（一个字节）
+    for (int i = 0; i < hexString.length(); i += 2) {
+        bool ok;
+        char byte = static_cast<char>(hexString.mid(i, 2).toUShort(&ok, 16));
+        if (!ok) {
+            return vector<char>(); // 转换失败时返回空向量
+        }
+        result.push_back(byte);
+    }
+
+    return result;
+}
+
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
 {
     RawByteArray rawData;
@@ -874,7 +977,6 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             if(ret == -1) return;
             if(insType == REQUIRED_INSTANCE)
             {
-                qDebug() << "getComboxStr";
                 auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
                 someIpManger->rmOfferService(winId(), service->serviceInterfaceId);
                 if(selEventGrpStr == "All EventGroup")

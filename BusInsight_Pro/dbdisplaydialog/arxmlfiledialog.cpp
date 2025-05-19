@@ -55,7 +55,6 @@ void ArxmlFileDialog::buildModels()
 {
     for(auto file : m_ArxmlFileList)
     {
-        qDebug() << file;
         QStandardItem *fileNameItem = new QStandardItem(file);
         m_model->appendRow(fileNameItem);
         createInterfaceItem(fileNameItem);
@@ -68,7 +67,6 @@ void ArxmlFileDialog::createInterfaceItem(QStandardItem *fileNameItem)
     QStandardItem *interfanceItem = new QStandardItem("Interfaces");
     for(auto interface : m_InterfaceList)
     {
-        qDebug() << interface;
         QStandardItem *ifItem = new QStandardItem(interface);
         QStringList serviceNames = m_ServiceMap[interface];
         for(auto service : serviceNames)
@@ -86,7 +84,6 @@ void ArxmlFileDialog::createPdusItem(QStandardItem *fileNameItem)
     QStandardItem *pdusItem = new QStandardItem("Pdus");
     for(auto pdu : m_PdusList)
     {
-        qDebug() << pdu;
         QStandardItem *pduItem = new QStandardItem(pdu);
         QStringList serviceNames = m_ServiceMap[pdu];
         for(auto service : serviceNames)

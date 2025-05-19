@@ -41,6 +41,8 @@ public:
     SelectSignalGroupResult  getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     SelectedResult getAllSignalInfo(const Channel &chn);
 
+    QStandardItem *getSomeipItem(const QString &itemInfo);
+
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据选择的信号进行数据库查询信息，返回相应结构体
     void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
@@ -105,6 +107,7 @@ private:
     void setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp);
     void updateItemVisable() override;
     void setItemFlagsRecursively(QStandardItem* rootItem, signalType type, bool enableItem);
+    QStandardItem* findItemByUserRoleData(QStandardItem *item, const QString &itemInfo);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组

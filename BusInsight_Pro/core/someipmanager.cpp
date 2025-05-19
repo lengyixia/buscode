@@ -8,6 +8,40 @@
 SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
 
+QString SomeIpManager::vectorToHexString(const std::vector<char>& data)
+{
+    QString hexString;
+    for (char c : data)
+    {
+        hexString.append(QString("%1").arg(static_cast<uchar>(c), 2, 16, QChar('0')).toUpper());
+    }
+    return hexString;
+}
+
+vector<char> SomeIpManager::hexStringToVector(const QString &hexString)
+{
+    vector<char> result;
+
+    // 确保十六进制字符串长度为偶数
+    if (hexString.length() % 2 != 0)
+    {
+        return result;
+    }
+
+    // 处理每两个字符（一个字节）
+    for (int i = 0; i < hexString.length(); i += 2) {
+        bool ok;
+        char byte = static_cast<char>(hexString.mid(i, 2).toUShort(&ok, 16));
+        if (!ok) {
+            return vector<char>(); // 转换失败时返回空向量
+        }
+        result.push_back(byte);
+    }
+
+    return result;
+}
+
+
 void swapEndian(std::vector<char>& data)
 {
     std::reverse(data.begin(), data.end());
@@ -350,7 +384,6 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         set->beginGroup(SomeIpGroup);
         bool useMap=set->value("EnableOptionMap",true).toBool();
         set->endGroup();
-         qDebug() << "getComboxStraaaaa";
         if(useMap)
         {
         std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
@@ -577,9 +610,27 @@ int SomeIpManager::callServiceMethodByDll(ServiceId serviceId, MethodId methodId
     return callServiceMethod(serviceId, methodId, paramit, needResp);
 }
 
-QList<quint16> SomeIpManager::getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName)
+int SomeIpManager::getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName, QStringList& retList)
 {
-    return QList<quint16>();
+    vector<EventGroupId> eventGroupIds;
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    if(interface == nullptr) return -1;
+    ::getEventGroupsSubscripted(interface->serviceInterfaceId, eventGroupIds);
+    for(auto &eventGroupId : eventGroupIds)
+    {
+        retList << QString::number(eventGroupId);
+    }
+    return 0;
+}
+
+int SomeIpManager::modifyVectorCppByRawData(const QString &fileName, const QString &pathName, const QByteArray &bytes)
+{
+    auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
+    FieldValue value;
+    value.len = bytes.size();
+    value.value = const_cast<char *>(bytes.data());
+    if(arxml == nullptr) return -1;
+    return ::modifyVectorCppByRawData(arxml, pathName.toStdString().data(), &value);
 }
 
 

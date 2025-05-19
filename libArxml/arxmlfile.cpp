@@ -575,6 +575,197 @@ int Cpp::getElementValueByName(const FieldValue *fieldValue, vector<std::string>
     return getElementValueByCategory(tmpCpp, categry, namePath, *value, nullptr);
 }
 
+int Cpp::modifyVectorCppByRawData(const FieldValue *fieldValue)
+{
+    std::vector<char> valueData(fieldValue->value,fieldValue->value+fieldValue->len);
+
+    auto ct = this->categry;
+    return configCppByCategory(ct, valueData);
+}
+
+int Cpp::configCppByRawData(vector<char> &rawData)
+{
+    auto category = this->categry;
+    return this->configCppByCategory(category, rawData);
+}
+
+int Cpp::configCppByCategory(FieldCategory category, vector<char> &rawData)
+{
+    switch (category)
+    {
+    case TYPE_REFERENCE:
+    {
+        return this->configCppInTypeReference(rawData);
+    }
+    case VECTOR:
+    {
+        return this->configCppInVector(rawData);
+    }
+    case STRUCTURE:
+    {
+        return this->configCppInStructure(rawData);
+    }
+    case ARRAY:
+    {
+        return this->configCppInArray(rawData);
+    }
+    case STRING:
+    {
+        return this->configCppInString(rawData);
+    }
+    default:
+        return -1;
+    }
+    return !(rawData.size() == 0);
+}
+
+int Cpp::configCppInTypeReference(vector<char> &rawData)
+{
+    if(rawData.size() == 0) return -2; // rawData Invalid
+    auto type = this->type;
+    int typeLen = 0;
+    switch (type)
+    {
+    case bool_type:
+    {
+        typeLen = sizeof(bool);
+        break;
+    }
+    case uint8_t_type:
+    {
+        typeLen = sizeof(uint8_t);
+        break;
+    }
+    case int8_t_type:
+    {
+        typeLen = sizeof(int8_t);
+        break;
+    }
+    case uint16_t_type:
+    {
+        typeLen = sizeof(uint16_t);
+        break;
+    }
+    case int16_t_type:
+    {
+        typeLen = sizeof(int16_t);
+        break;
+    }
+    case uint32_t_type:
+    {
+        typeLen = sizeof(uint32_t);
+        break;
+    }
+    case int32_t_type:
+    {
+        typeLen = sizeof(int32_t);
+        break;
+    }
+    case uint64_t_type:
+    {
+        typeLen = sizeof(uint64_t);
+        break;
+    }
+    case int64_t_type:
+    {
+        typeLen = sizeof(int64_t);
+        break;
+    }
+    case float_type:
+    {
+        typeLen = sizeof(float);
+        break;
+    }
+    case double_type:
+    {
+        typeLen = sizeof(double);
+        break;
+    }
+    default:
+    {
+        return -1; // type error
+    }
+    }
+    if(int(rawData.size()) < typeLen) return -2; //rawData Invalid
+    rawData.erase(rawData.begin(), rawData.begin() + typeLen);
+    return 0; // success
+}
+
+int Cpp::configCppInVector(vector<char> &rawData)
+{
+    int vectorSize = 0;
+    if(!getLengthData(rawData, vectorSize)) return -2; // rawDataInvalid
+    if(this->categry != VECTOR) return -1; // type error
+    vector<char> tmpData(rawData.begin(), rawData.begin() + vectorSize);
+    rawData.erase(rawData.begin(), rawData.begin() + vectorSize);
+    auto vectorEles = this->subElements;
+    size_t index = 0;
+    auto templateVec = this->elementTemplate;
+    while(tmpData.size())
+    {
+        if(vectorEles->size() == 0 || index > (vectorEles->size() - 1))
+        {
+            auto newVectorEle = std::shared_ptr<Cpp>(templateVec);
+            vectorEles->push_back(newVectorEle);
+        }
+        auto vecEleCt = vectorEles->at(index)->categry;
+        int ret = vectorEles->at(index)->configCppByCategory(vecEleCt, tmpData);
+        if(ret) return ret;
+        index++;
+    }
+    if(index < this->subElements->size())
+    {
+        this->subElements->resize(index);
+    }
+    return 0;
+}
+
+int Cpp::configCppInArray(vector<char> &rawData)
+{
+    int arraySize = 0;
+    if(!getLengthData(rawData, arraySize)) return -2; // rawDataInvalid
+    if(this->categry != ARRAY) return -1; // type error
+    vector<char> tmpData(rawData.begin(), rawData.begin() + arraySize);
+    rawData.erase(rawData.begin(), rawData.begin() + arraySize);
+    auto arrayEles = this->subElements;
+    for(auto &arrayEle : *arrayEles)
+    {
+        auto arrayEleCt = arrayEle->categry;
+        int ret = arrayEle->configCppByCategory(arrayEleCt, tmpData);
+        if(ret) return ret;
+    }
+    return !(tmpData.size() == 0);
+}
+
+int Cpp::configCppInStructure(vector<char> &rawData)
+{
+    int structSize = 0;
+    if(!getLengthData(rawData, structSize)) return -2; // rawDataInvalid
+    if(this->categry != STRUCTURE) return -1; // type error
+    vector<char> tmpData(rawData.begin(), rawData.begin() + structSize);
+    rawData.erase(rawData.begin(), rawData.begin() + structSize);
+    auto structEles = this->subElements;
+    for(auto &structEle : *structEles)
+    {
+        auto structEleCt = structEle->categry;
+        int ret = structEle->configCppByCategory(structEleCt, tmpData);
+        if(ret) return ret;
+    }
+    return !(tmpData.size() == 0);
+}
+
+int Cpp::configCppInString(vector<char> &rawData)
+{
+    int stringSize = 0;
+    if(!getLengthData(rawData, stringSize)) return -2; // rawDataInvalid
+    if(this->categry != STRING) return -1; // type error
+    if(stringSize > int(rawData.size())) return -2; // rawDataInvalid
+    this->string.resize(stringSize);
+    memcpy(this->string.data(), rawData.data(), stringSize);
+    rawData.erase(rawData.begin(), rawData.begin() + stringSize);
+    return 0;
+}
+
 int Cpp::makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 {
     auto vectorEles = cpp->subElements;
@@ -953,18 +1144,19 @@ int Cpp::configCppInVector(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
     auto templateVec = cpp->elementTemplate;
     while(tmpData.size())
     {
-        if(index > (vectorEles->size() - 1))
+        if(vectorEles->size() == 0 || index > (vectorEles->size() - 1))
         {
             auto newVectorEle = std::shared_ptr<Cpp>(templateVec);
             vectorEles->push_back(newVectorEle);
-            index++;
-            continue;
         }
         auto vecEleCt = vectorEles->at(index)->categry;
         int ret = configCppByCategory(vectorEles->at(index++), vecEleCt, tmpData);
         if(ret) return ret;
     }
-    cpp->subElements->resize(index);
+    if(index < cpp->subElements->size())
+    {
+        cpp->subElements->resize(index);
+    }
     return 0;
 }
 

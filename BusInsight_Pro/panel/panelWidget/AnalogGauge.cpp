@@ -131,6 +131,11 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     /// @date: 2024.07.24 change by mahg
     /// @brief:根据数据库中不同的范围设定每大格不同的计数单位
     int maxPhyValue=signal.m_maxPhyValue;
+    int minPhyValue=signal.m_minPhyValue;
+    if(maxPhyValue > 50000)
+    {
+        maxPhyValue = 50000;
+    }
     if(maxPhyValue>=10000) //以千计数
     {
        int v= maxPhyValue/10; //一共10格
@@ -150,11 +155,25 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
         maxPhyValue=n*10;
     }
 
-    ui->widget->setRange(signal.m_minPhyValue,maxPhyValue);
-    ui->widget->setValue(signal.defaultValue);
+    if(minPhyValue < 0)
+    {
+        minPhyValue = 0;
+    }
+    int value = signal.defaultValue;
+    if(value > maxPhyValue)
+    {
+        value = maxPhyValue;
+    }
+    if(value < minPhyValue)
+    {
+        value = minPhyValue;
+    }
+
+    ui->widget->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+    ui->widget->setValue(value);
     ui->widget->setUnit(signal.m_unit);
-    setLowerRange(signal.m_maxPhyValue*0.2);
-    setUpperRange(signal.m_maxPhyValue*0.8);
+    setLowerRange(m_sig.m_minPhyValue*0.2);
+    setUpperRange(m_sig.m_maxPhyValue*0.8);
     if(!m_sig.m_fieldName.isEmpty())
     {
         emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
@@ -208,13 +227,12 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
 void AnalogGauge::setSomeipvalue(const double val)
 {
     ui->widget->setValue(val);
-    qDebug() << val;
 }
 
 void AnalogGauge::copyControl(PanelWidgetBase *control)
 {
     this->m_sig = dynamic_cast<AnalogGauge*>(control)->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }

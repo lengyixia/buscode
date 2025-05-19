@@ -10,6 +10,7 @@
 #include <QSortFilterProxyModel>
 #include <DBCHelper.h>
 #include <QVariant>
+#include <QTimer>
 
 Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
@@ -45,6 +46,51 @@ SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
 {
     resetChnList(QList<Channel>()<<chn);
     return getAllResult();
+}
+
+QStandardItem *PanelSiganalDisplayDialog::getSomeipItem(const QString &itemInfo)
+{
+    m_model->clear();
+    m_sortModel->clear();
+    ui->lineEdit->clear();
+    bool loadFlag = false;
+    do
+    {
+        resetChnList(getProtocolChannels(kAllFlag));
+        auto ret=buildModels();
+        if(ret.size()==1)
+        {
+            auto s=ret.begin().value();
+            if(s!=Loaded && !ret.begin().key().name.contains("CAN"))
+            {
+                loadFlag = true;
+                continue;
+            }
+        }
+        else
+        {
+            if(ret.size()>1)
+            {
+             DataBaseLoadState st=NotLoad;
+             DataBaseLoadState st2=NotLoad;
+             for(auto& sss:ret)
+             {
+                 if(sss>st)
+                     st=sss;
+                 if(sss==IsLoding) //还有数据库在加载
+                    st2=IsLoding;
+             }
+              if(st==IsLoding||(st==Loaded&&st2==IsLoding))
+              {
+                  loadFlag = true;
+                  continue;
+              }
+            }
+        }
+        loadFlag = false;
+    }while(loadFlag);
+    m_needUpdate = false;
+    return findItemByUserRoleData(m_ethRootItem, itemInfo);
 }
 
 void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id)
@@ -123,6 +169,7 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     auto fieldItem = getFieldItem(item);
     auto fileName = fieldItem->data(Qt::UserRole + 3).toString();
     auto itemInfo = item->data(Qt::UserRole + 5).toString();
+    sigInfo.m_itemInfo = itemInfo;
     sigInfo.m_instanceName = itemInfo.split('.').at(0);
     sigInfo.m_fieldName = fieldItem->text();
     sigInfo.m_fileName = fileName;
@@ -546,6 +593,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         m_model->appendRow(chnNameItem);
         createSomeIpMessageItem(chnNameItem);
     }
+    setSomeipItemVisivilityType(m_type);
     showEsPanelSiganelDisDialog(m_type);
     return mp;
 }
@@ -811,6 +859,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
     for(auto &fileNm : fileNmList)
     {
         QStandardItem *fileNmItem = new QStandardItem(fileNm);
+        fileNmItem->setToolTip(fileNm);
         fileNmItem->setData("File", Qt::UserRole + 6);
         chnNameItem->appendRow(fileNmItem);
         auto interfaceNmList{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fileNm)};
@@ -820,6 +869,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
             for(auto &psvInstanceNm : pvsvInstanceList)
             {
                 QStandardItem *psvItem = new QStandardItem(psvInstanceNm);
+                psvItem->setToolTip(psvInstanceNm);
                 psvItem->setData(fileNm, Qt::UserRole + 3); // 存储文件名
                 psvItem->setData(interfaceNm, Qt::UserRole + 4); // 存储interfaceName
                 psvItem->setData(psvInstanceNm, Qt::UserRole + 5); // 存储使用.连接而成的instanceName
@@ -831,6 +881,7 @@ void PanelSiganalDisplayDialog::createSomeIpMessageItem(QStandardItem *chnNameIt
             for(auto &rsvInstanceNm : rvsvInstanceList)
             {
                 QStandardItem *rsvItem = new QStandardItem(rsvInstanceNm);
+                rsvItem->setToolTip(rsvInstanceNm);
                 rsvItem->setData(fileNm, Qt::UserRole + 3);
                 rsvItem->setData(interfaceNm, Qt::UserRole + 4);
                 rsvItem->setData(rsvInstanceNm, Qt::UserRole + 5);
@@ -850,6 +901,7 @@ void PanelSiganalDisplayDialog::expandSomeIpInstanceItem(QStandardItem *instance
     for(auto &fieldNm : fieldNmList)
     {
         auto fieldItem = new QStandardItem(fieldNm);
+        fieldItem->setToolTip(fieldNm);
         instanceItem->appendRow(fieldItem);
         makeItemFieldInfo(fieldItem, instanceItem, fieldNm);
         fieldItem->setData(fileNm, Qt::UserRole + 3);
@@ -888,15 +940,19 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         vectorEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize));
         itemInfo = cppName;
     }
+    vectorEle1_1->setToolTip(vectorEle1_1->text());
     QString vectorInfo2St;
     getVector2StName(cpp, vectorInfo2St);
     auto vectorEle1_2 = new QStandardItem(vectorInfo2St + QString("[%1]").arg(vectorMaxSize));
+    vectorEle1_2->setToolTip(vectorEle1_2->text());
     parentItem->appendRow({vectorEle1_1, vectorEle1_2});
     auto vectorEle2_1 = new QStandardItem("Items");
+    vectorEle2_1->setToolTip(vectorEle2_1->text());
     auto eleCppList= cpp->subElements;
     auto vectorEle2_2 = new QStandardItem(QString("0...%1").arg(eleCppList->size()));
     makeItemFieldInfo(vectorEle2_2, parentItem, cpp->shortName.data());
     vectorEle2_2->setData("VECTOR_SIZE", Qt::UserRole + 10);
+    vectorEle2_2->setToolTip(vectorEle2_2->text());
     vectorEle1_1->appendRow({vectorEle2_1, vectorEle2_2});
     if(eleCppList->size() == 0) return;
     int i = 0;
@@ -967,15 +1023,19 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         arrayEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(arraySize));
         itemInfo = cppName;
     }
+    arrayEle1_1->setToolTip(arrayEle1_1->text());
     auto eleCppList= cpp->subElements;
     if(eleCppList->size() == 0) return;
     auto eleCpp = eleCppList->at(0);
     QString vectorInfo2St;
     getVector2StName(cpp, vectorInfo2St);
     auto arrayEle1_2 = new QStandardItem(vectorInfo2St + QString("[%1]").arg(arraySize));
+    arrayEle1_2->setToolTip(arrayEle1_2->text());
     parentItem->appendRow({arrayEle1_1, arrayEle1_2});
     auto arrayEle2_1 = new QStandardItem("Items");
+    arrayEle2_1->setToolTip(arrayEle2_1->text());
     auto arrayEle2_2 = new QStandardItem(QString("0...%1").arg(arraySize));
+    arrayEle2_2->setToolTip(arrayEle2_2->text());
     arrayEle1_1->appendRow({arrayEle2_1, arrayEle2_2});
     int i = 0;
     for(auto &arrayEle : *eleCppList)
@@ -1047,7 +1107,9 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
         makeItemFieldInfo(structItem_1, parentItem, cpp->shortName.data());
         itemInfo = cppName;
     }
+    structItem_1->setToolTip(structItem_1->text());
     QStandardItem *structItem_2 = new QStandardItem(cpp->shortName.data());
+    structItem_2->setToolTip(structItem_2->text());
     parentItem->appendRow({structItem_1, structItem_2});
     auto subElements = cpp->subElements;
     for(auto &subEle : *subElements)
@@ -1244,6 +1306,7 @@ void PanelSiganalDisplayDialog::makeItemFieldInfo(QStandardItem *item, QStandard
 
 void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp)
 {
+    item->setToolTip(item->text());
     auto method = cpp->computhed;
     auto methodType = method->category;
     switch (methodType)
@@ -1318,8 +1381,40 @@ void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem,
                     siblingItem->setData(QColor(Qt::gray), Qt::ForegroundRole); // 设置灰色文本
                 }
             }
+            QModelIndex index = siblingItem->index();
+            emit m_model->dataChanged(index, index, {Qt::ForegroundRole});
         }
     }
+}
+
+QStandardItem *PanelSiganalDisplayDialog::findItemByUserRoleData(QStandardItem *item, const QString &itemInfo)
+{
+    // 检查当前节点
+        if (item && item->data(Qt::UserRole + 5).toString() == itemInfo)
+        {
+            return item;
+        }
+        // 当前节点不匹配，递归检查子节点
+        if (item && item->hasChildren())
+        {
+            for (int row = 0; row < item->rowCount(); ++row)
+            {
+                for (int col = 0; col < item->columnCount(); ++col)
+                {
+                    QStandardItem *child = item->child(row, col);
+                    if (child)
+                    {
+                        QStandardItem *result = findItemByUserRoleData(child, itemInfo);
+                        if (result)
+                        {
+                            return result; // 找到匹配的子节点，立即返回
+                        }
+                    }
+                }
+            }
+        }
+        // 未找到匹配节点
+        return nullptr;
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllResult()

@@ -24,6 +24,7 @@ public:
     int makeRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
     int modifyRawDataByName(FieldValue* rawData, vector<std::string>& path, ElementValue value);
     int getElementValueByName(const FieldValue* fieldValue, vector<std::string>& namePath, ElementValue* value);
+    int modifyVectorCppByRawData(const FieldValue* fieldValue);
     std::string shortName;
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg
@@ -44,6 +45,13 @@ public:
     std::string structEleName;
     // uint32_t stringSize;
     double currntValue;//dataConstrs下限
+    int configCppByRawData(vector<char> &rawData);
+    int configCppByCategory(FieldCategory category, vector<char> &rawData);
+    int configCppInTypeReference(vector<char> &rawData);
+    int configCppInVector(vector<char> &rawData);
+    int configCppInArray(vector<char> &rawData);
+    int configCppInStructure(vector<char> &rawData);
+    int configCppInString(vector<char> &rawData);
 private:
     static int makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
     static int makeRawDataInArray(vector<char> &rawData, std::shared_ptr<Cpp> cpp);

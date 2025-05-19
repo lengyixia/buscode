@@ -196,7 +196,7 @@ void ProgressBar::copyControl(PanelWidgetBase *control)
     this->setFormat(dynamic_cast<ProgressBar*>(control)->getFormat());
     this->setIndicatorColor(dynamic_cast<ProgressBar*>(control)->getIndicatorColor());
     this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }

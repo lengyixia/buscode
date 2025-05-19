@@ -34,8 +34,10 @@ public:
 
     int exec() override;
 
-private slots:
+public slots:
     void onDatabaseUpdate();
+
+private slots:
     void on_lineEdit_textChanged(const QString &text);
     void on_treeView_doubleClicked(const QModelIndex &index);
 

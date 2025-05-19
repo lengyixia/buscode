@@ -159,16 +159,13 @@ bool EthernetMsgDisplayDialog::eventFilter(QObject *obj, QEvent *event)
     {
         if (event->type() == QEvent::MouseButtonPress)
         {
-            qDebug() << "cccccccccccccccccccccccccccccccccccc";
             QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent*>(event);
             if(mouseEvent == nullptr) return true;
             if (mouseEvent->button() == Qt::LeftButton)
             {
-                qDebug() << "ddddddddddddddddddddddddddddddddddddddddddd";
                 QModelIndex index = ui->treeView->indexAt(mouseEvent->pos());
                 if (index.isValid())
                 {
-                    qDebug() << "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
                     startDepth = getNodeDepth(index);
                     isDragging = true;
                 }
@@ -176,22 +173,17 @@ bool EthernetMsgDisplayDialog::eventFilter(QObject *obj, QEvent *event)
         }
         else if (event->type() == QEvent::MouseMove)
         {
-            qDebug() << "ffffffffffffffffffffffffffffffffffffffff";
             if (isDragging)
             {
-                qDebug() << "ggggggggggggggggggggggggggggggggggggggg";
                 QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
                 QModelIndex index = ui->treeView->indexAt(mouseEvent->pos());
                 if (index.isValid())
                 {
-                    qDebug() << "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh";
                     int currentDepth = getNodeDepth(index);
                     if (currentDepth != startDepth)
                     {
-                        qDebug() << "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii";
                         if(m_selectionModel != nullptr)
                         {
-                            qDebug() << "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj";
                             m_selectionModel->clearSelection();
                             startDepth = currentDepth;
                         }
