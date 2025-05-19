@@ -307,28 +307,28 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         bool useMap=set->value("EnableOptionMap",true).toBool();
         set->endGroup();
         if(useMap){
-        std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
-        auto string=QString::fromStdString(endpoint->address);
-        auto lastp=string.lastIndexOf(".");
-        string.remove(lastp+1,string.size());
-        string.append("1");
-        EndPoint first;
-        QByteArray arr=string.toLatin1();
-        first.IpString=arr.data();
-        first.family=IpV4;
-        rmRequiredService(Winid, offer.serviceId);
-        if(requiredInfo->protocol=="TCP")
-        {
-            addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), &first);
-        }
-        else if(requiredInfo->protocol=="UDP")
-        {
-            addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
-        }
-        else
-        {
-            addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), &first);
-        }
+            std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
+            auto string=QString::fromStdString(endpoint->address);
+            auto lastp=string.lastIndexOf(".");
+            string.remove(lastp+1,string.size());
+            string.append("1");
+            EndPoint first;
+            QByteArray arr=string.toLatin1();
+            first.IpString=arr.data();
+            first.family=IpV4;
+            rmRequiredService(Winid, offer.serviceId);
+            if(requiredInfo->protocol=="TCP")
+            {
+                addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+            }
+            else if(requiredInfo->protocol=="UDP")
+            {
+                addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+            }
+            else
+            {
+                addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), &first);
+            }
         }
         else
         {

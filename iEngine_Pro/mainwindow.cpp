@@ -518,6 +518,7 @@ StaServer *MainWindow::creatServer(int port, bool chooseOther)
         while (!server->listen(QHostAddress::LocalHost, ++port));
 
     }
+    QLOG_INFO()<<"Create TCP Server success!";
     creatMMapWritePort(port);
     ui->statusBar->showMessage(tr("Server start listen on port %1").arg(port), 0);
     return server;
