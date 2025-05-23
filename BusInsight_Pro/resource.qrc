@@ -242,5 +242,7 @@
         <file>resource/mainwindow/newIcon/save.svg</file>
         <file>resource/someip/field.svg</file>
         <file>resource/someip/function.svg</file>
+        <file>resource/mainwindow/newIcon/HideToolBar.svg</file>
+        <file>resource/mainwindow/newIcon/ShowToolBar.svg</file>
     </qresource>
 </RCC>
