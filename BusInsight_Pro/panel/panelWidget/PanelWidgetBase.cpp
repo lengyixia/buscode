@@ -21,6 +21,8 @@
 #include<QDir>
 #include<QSettings>
 #include<QMessageBox>
+#include "someipmanager.h"
+#include "arxmlserviceinfo.h"
 
 QList<PanelWidgetBase*> PanelWidgetBase::m_allPanelWidget;
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
@@ -468,6 +470,48 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
                 }
             });
         }
+        else if(attri->getAttriMap().contains("bindItemInfo"))
+        {
+            auto itemInfo{attri->getAttriValue("bindItemInfo").toString()};
+            auto fileName{attri->getAttriValue("fileName").toString()};
+            auto instanceName = itemInfo.split('.').at(0);
+            auto fieldName = itemInfo.split('.').at(1);
+            auto instanceRole = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
+            if(instanceRole == InstanceType::PROVIDED_INSTANCE)
+            {
+                auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, instanceName);
+                SomeIpManager::Instance()->configInstance(winId(), fileName, providedInstance, InstanceRole::Client);
+            }
+            else
+            {
+                auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
+                SomeIpManager::Instance()->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
+            }
+            auto interfacePtr = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+            if(interfacePtr == nullptr) return;
+            auto someIpData{attri->getAttriValue("someipData").toString()};
+            RawDataType tmpData = SomeIpManager::hexStringToVector(someIpData);
+            FieldValue tmpValue;
+            tmpValue.len = tmpData.size();
+            tmpValue.value = tmpData.data();
+            SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId, fieldName.toStdString().data(), &tmpValue);
+            SomeIpManager::Instance()->modifyVectorCppByRawData(fileName, itemInfo, QByteArray(tmpData.data(), tmpData.size()));
+            auto item = AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
+            if(item != nullptr)
+            {
+                AppSingleton<PanelSiganalDisplayDialog>::instance().fillSomeIpFieldInfo(m_sig, item);
+                if(!m_sig.m_fieldName.isEmpty())
+                {
+                    updateAppearanceBySignal(m_sig);
+//                    auto someIpData{attri->getAttriValue("someipData").toString()};
+//                    RawDataType tmpData = SomeIpManager::hexStringToVector(someIpData);
+//                    FieldValue tmpValue;
+//                    tmpValue.len = tmpData.size();
+//                    tmpValue.value = tmpData.data();
+//                    SomeIpManager::Instance()->setFielValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
+                }
+            }
+        }
         else
         {
             signalInfo tmp;
@@ -523,14 +567,37 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("itemType",(int)m_ItemType);
     attri->setAttribute("signalType",(int)m_signalType);
     attri->setAttribute("comType",(int)m_type);
-    //信号参数
-    if(nullptr==m_sysVar)
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        attri->setAttribute("bindItemInfo", m_sig.m_itemInfo);
+        attri->setAttribute("fileName", m_sig.m_fileName);
+        FieldValue tmpValue;
+        RawDataType tmpData;
+        auto ret = SomeIpManager::Instance()->readFieldValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
+        if(ret)
+        {
+            auto field = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(m_sig.m_fileName, m_sig.m_fieldName);
+            if(field != nullptr)
+            {
+                SomeIpManager::Instance()->makeRawData(tmpData, field->Cpp);
+            }
+        }
+        else
+        {
+            tmpData.resize(tmpValue.len);
+            memcpy(tmpData.data(), tmpValue.value, tmpData.size());
+        }
+        QString dataStr = SomeIpManager::vectorToHexString(tmpData);
+        attri->setAttribute("someipData", dataStr);
+    }
+    else if(!m_sig.m_sigName.isEmpty())
     {
         attri->setAttribute("bindSignal",m_sig.m_sigName);
         attri->setAttribute("chnName",m_sig.m_vname);
         attri->setAttribute("signalID",m_sig.m_msgId);
     }
-    else
+    //信号参数
+    if(nullptr!=m_sysVar)
     {
         attri->setAttribute("sysVarName",m_sysVar->m_name);
     }
@@ -767,7 +834,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sysVar=nullptr;
             }
             m_sig=sig;
-            setText(m_sig.m_fieldName);
+            setText(m_sig.m_fieldName + "." + m_sig.m_pathName.split('.').last());
             setPanelToolTips(m_sig.m_pathName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor(m_editor);

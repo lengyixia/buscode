@@ -193,7 +193,7 @@ void TrackBar::copyControl(PanelWidgetBase *control)
 {
     this->setOrientation(dynamic_cast<TrackBar*>(control)->getOrientation());
     this->m_sig = dynamic_cast<TrackBar*>(control)->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }

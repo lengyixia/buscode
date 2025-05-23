@@ -21,7 +21,15 @@ RadioButton::RadioButton(QWidget *parent) :
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
 
     connect(ui->radioButton,&QRadioButton::clicked,[=](){
-        auto panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_sigName);
+        QList<PanelWidgetBase *> panelList;
+        if(!m_sig.m_sigName.isEmpty())
+        {
+            panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_sigName);
+        }
+        if(!m_sig.m_fieldName.isEmpty())
+        {
+            panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_fieldName);
+        }
         for(auto panel:panelList)
         {
             if(panel != this)
@@ -149,13 +157,12 @@ void RadioButton::copyControl(PanelWidgetBase *control)
 {
     this->setButtonValue(dynamic_cast<RadioButton*>(control)->getButtonValue());
     this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
     this->setText(dynamic_cast<RadioButton*>(control)->getText());
     this->setTextColor(dynamic_cast<RadioButton*>(control)->getTextColor());
-    qDebug() << dynamic_cast<RadioButton*>(control)->getTextColor();
     this->setTextFont(dynamic_cast<RadioButton*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<RadioButton*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);

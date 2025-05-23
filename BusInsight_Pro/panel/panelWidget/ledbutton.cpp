@@ -303,7 +303,7 @@ void LEDButton::copyControl(PanelWidgetBase *control)
     this->setBorderShape(dynamic_cast<LEDButton*>(control)->getBorderShape());
     this->setEDColor(dynamic_cast<LEDButton*>(control)->getLedColor());
     this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         preSigName = this->m_sig.m_sigName;
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);

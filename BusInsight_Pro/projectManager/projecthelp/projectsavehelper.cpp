@@ -899,20 +899,41 @@ void ProjectSaveHelper::saveSomeIpSimulationWindow()
         const QString pageName=someipWindow->windowTitle();
         PAttriArray pageArray = module->creatAttribudeArray(pageName);
         saveWorkWindowGeometry(pageArray,someipWindow);
-        QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> result;
+        QList<QMap<QString, QVariant>> result;
         someipWindow->getInstanceList(result);
-        for(auto &instancePair : result)
+        for(auto &instanceProperty : result)
         {
-            auto instanceRole = instancePair.first;
-            auto instanceName = instancePair.second.first;
-            auto fileName = instancePair.second.second.first;
-            auto egrpIds =  instancePair.second.second.second;
+            auto instanceName{instanceProperty["instanceName"].toString()};
+            auto instanceRole{instanceProperty["instanceRole"].toString()};
+            auto fileName{instanceProperty["fileName"].toString()};
+            auto egrpIds{instanceProperty["egrpIds"].toStringList()};
             auto child=pageArray->addChild(instanceName);
-            child->setAttribute("role", instanceRole);
+            child->setAttribute("instanceRole", instanceRole);
             child->setAttribute("instanceName", instanceName);
             child->setAttribute("fileName", fileName);
             child->setAttribute("egrpIds", egrpIds.join(','));
+            for(auto it = instanceProperty.begin(); it != instanceProperty.end(); it++)
+            {
+                if(it.key().contains("."))
+                {
+                    auto fieldName{it.key()};
+                    auto fieldData{it.value().toString()};
+                    child->setAttribute(fieldName, fieldData);
+                }
+            }
         }
+//        for(auto &instancePair : result)
+//        {
+//            auto instanceRole = instancePair.first;
+//            auto instanceName = instancePair.second.first;
+//            auto fileName = instancePair.second.second.first;
+//            auto egrpIds =  instancePair.second.second.second;
+//            auto child=pageArray->addChild(instanceName);
+//            child->setAttribute("role", instanceRole);
+//            child->setAttribute("instanceName", instanceName);
+//            child->setAttribute("fileName", fileName);
+//            child->setAttribute("egrpIds", egrpIds.join(','));
+//        }
     }
 
 }

@@ -727,20 +727,34 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow()
         SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;
         QString windowNm=item.first;
         auto children=item.second.get()->getChildren();
-        QList<QPair<QString, QPair<QString, QPair<QString, QStringList>>>> result;
+        QList<QMap<QString, QVariant>> mpList;
         for(auto &child:children)
         {
+            QMap<QString, QVariant> mp;
             auto instanceName{child.second->getName()};
             auto& atti=child.second.get()->getAttriMap();
             auto fileName{atti.value("fileName").toString()};
-            auto role{atti.value("role").toString()};
+            auto role{atti.value("instanceRole").toString()};
             auto egrps{atti.value("egrpIds").toString().split(',')};
-            result.append({role, {instanceName, {fileName, egrps}}});
+            mp.insert("instanceName", instanceName);
+            mp.insert("fileName", fileName);
+            mp.insert("instanceRole", role);
+            mp.insert("egrpIds", egrps);
+            auto atKeys = atti.keys();
+            for(auto &atKey : atKeys)
+            {
+                if(atKey.contains("."))
+                {
+                    mp.insert(atKey, atti.value(atKey).toString());
+                }
+            }
+            mpList.push_back(mp);
         }
-        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
+        csWindow->loadConfigInstance(mpList);
+        WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
                                                                   csWindow,
                                                                   windowNm,
-                                                                  m_mainWindow.m_panelNum);
+                                                                  m_mainWindow.m_ecuNum);
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(csWindow);
         auto amp=item.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);

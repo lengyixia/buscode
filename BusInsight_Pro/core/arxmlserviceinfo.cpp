@@ -7,12 +7,12 @@
 #include "arxmlfiledialog.h"
 #include "dysomeip.h"
 #include "libarxml.h"
+#include "panelsiganaldisplaydialog.h"
 
 int arxmlFileInit(HANDLE* h, std::string name)
 {
     int ret =  creatArxmlParser(h, name.c_str());
     ArxmlFile* arxml=(ArxmlFile*)*h;
-    qDebug() << (arxml == nullptr) << "arxmlFileInit";
     return ret;
 }
 
@@ -20,6 +20,8 @@ ArxmlServiceInfo::ArxmlServiceInfo(QObject *parent) : QObject(parent)
 {
     auto &arxmlDialog = AppSingleton<ArxmlFileDialog>::instance();
     connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &arxmlDialog, &ArxmlFileDialog::updateDialog);
+    auto &panelDialog = AppSingleton<PanelSiganalDisplayDialog>::instance();
+    connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &panelDialog, &DbDisplayDialog::onDatabaseUpdate);
 }
 
 QString getLastDirectoryName(const QString& path)
@@ -83,7 +85,7 @@ void ArxmlServiceInfo::loadArxmlFiles(const QStringList &fileNames)
 {
     for(auto &filePath : fileNames)
     {
-        loadArxmlFile(filePath, [](int result){},false);
+        loadArxmlFile(filePath, [](int result){},true);
     }
 }
 

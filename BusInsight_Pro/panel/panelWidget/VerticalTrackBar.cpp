@@ -130,7 +130,7 @@ void VerticalTrackBar::displayRealValue(double trueValue)
 void VerticalTrackBar::copyControl(PanelWidgetBase *control)
 {
     this->m_sig = dynamic_cast<VerticalTrackBar*>(control)->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
@@ -219,7 +219,6 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        qDebug() << trueValue;
         if(m_sig.m_cpp == nullptr) return;
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;

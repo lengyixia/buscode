@@ -1399,3 +1399,28 @@ int getEventGroupsSubscripted(ServiceId serviceId, vector<EventGroupId> &ret)
         return SOMEIP_NOT_START;
     return SomeIpMng->getEventGroupsHasBeenSubscripted(serviceId,ret);
 }
+
+int modifyVectorCppByRawData(HANDLE handle, const wb_int8_t *namePath, const FieldValue *fieldValue)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    string pth(namePath);
+    auto strvec=Stringsplit(pth,".");
+    if(strvec.size()<2) //必须到field层
+        return PATH_IS_INVALID;
+    strvec.erase(strvec.begin()); //service
+    std::shared_ptr<FieldInfo> fieldInfo;
+    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+    if(ret)
+        return ret;
+    strvec.erase(strvec.begin()); //field
+    auto cpp=fieldInfo->Cpp;
+    if(cpp->categry != VECTOR)
+        return SUCCESS;
+    if(!cpp)
+        return PATH_IS_INVALID;
+    return cpp->modifyVectorCppByRawData(fieldValue);
+}

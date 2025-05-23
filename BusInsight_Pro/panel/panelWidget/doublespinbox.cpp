@@ -128,7 +128,7 @@ void DoubleSpinBox::displayRealValue(double trueValue)
 void DoubleSpinBox::copyControl(PanelWidgetBase *control)
 {
     this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
@@ -140,7 +140,6 @@ void DoubleSpinBox::copyControl(PanelWidgetBase *control)
     this->setTextColor(dynamic_cast<DoubleSpinBox*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<DoubleSpinBox*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<DoubleSpinBox*>(control)->getBackgroundColor());
-    qDebug() << dynamic_cast<DoubleSpinBox*>(control)->getBackgroundColor();
     PanelWidgetBase::copyControl(control);
 }
 

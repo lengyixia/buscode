@@ -98,7 +98,7 @@ void Button::copyControl(PanelWidgetBase *control)
 {
 
     this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }

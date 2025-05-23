@@ -146,6 +146,10 @@ int SOMEIPFORDY_EXPORT modifyFieldValueToNetWork(HANDLE handle,
                                                  const FieldValue* value
                                             );
 
+int SOMEIPFORDY_EXPORT modifyVectorCppByRawData(HANDLE handle,
+                                                const wb_int8_t* namePath,//每一级间使用.连接
+                                                const FieldValue*  fieldValue//必须为读取到的值
+                                                );
 
 
 //interface for C++

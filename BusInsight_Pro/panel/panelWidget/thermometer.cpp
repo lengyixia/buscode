@@ -60,7 +60,7 @@ void Thermometer::setTextFont(const QFont &font)
 void Thermometer::copyControl(PanelWidgetBase *control)
 {
     this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
@@ -134,7 +134,7 @@ void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
     if(!m_sig.m_fieldName.isEmpty())
     {
         int minPhyValue = -50;
-        int maxPhyValue = 800;
+        int maxPhyValue = 300;
         if(m_sig.m_minPhyValue > minPhyValue)
         {
             minPhyValue = m_sig.m_minPhyValue;
