@@ -103,7 +103,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
 
     QApplication a(argc, argv);
-    a.setStyle(QStyleFactory::create("fusion"));
+    //a.setStyle(QStyleFactory::create("fusion"));
         qRegisterMetaType<SysVar>("SysVar");
         qRegisterMetaType<SysVar*>("SysVar*");
     QString path=getConfigPath()+a.applicationName() + ".RPT";
