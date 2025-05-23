@@ -1,6 +1,6 @@
 #ifndef ECUWIDGET_H
 #define ECUWIDGET_H
-#define MAX_LOG_COUNT 50
+#define MAX_LOG_COUNT 5000
 #include"wizbus_types.h"
 #include"wizbus_basic_c++.h"
 #include"CellEditorDialog.h"
@@ -144,6 +144,7 @@ private:
     };
      QUdpSocket m_udpSocket;
      QPointer<QTcpSocket> m_tcpSocket{nullptr};
+     //QPointer<QTcpSocket> m_tcpSocket0{nullptr};
      QTcpServer m_tcpServer;
      enum class FrameType:quint16
      {
@@ -165,6 +166,8 @@ private:
      QHash<QString,QString> m_ipResponseDataHash;
      QSet<QString> activeSourceId;
      QList<quint8> m_validProtocolVersionList{0x00,0x01,0x02,0x03,0xff};
+     QTimer m_announceVinTimer;
+     quint64 m_announceTime{3};
      bool isAvailableFrameType( const quint16& frameType);
      QStringList getAvailableIP();
      bool isValidHeader(const QByteArray &wholeFrame,QPointer<QTcpSocket> &tcpSocket);
@@ -172,6 +175,8 @@ private:
      bool isSupportedProtocolVersion(const quint8 &protocolVersion);
      void headerNegativeResponse(QPointer<QTcpSocket> &tcpSocket,const QString &nackCode);
      bool isPayloadLengthRight(const qint32 &length,const QByteArray &payload) const;
+     bool announceVin(const QHostAddress &targetAddr,const int &targetPort);
+     bool broadInfo(const QHostAddress &targetAddr,const int &targetPort);
      //calibration
      QList<ResponseTableData*>  ResponseDataList;//ECU
      QList<CTOTableData*> CtodataList; //Calibration

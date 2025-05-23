@@ -56,6 +56,20 @@ EcuWidget::EcuWidget(QWidget *parent)
     QTimer::singleShot(50,this,[&](){adjusttableWidget_canDataColumnWidth();});
     m_timer.setTimerType(Qt::PreciseTimer);
     m_timer.setInterval(5);
+    m_announceVinTimer.setTimerType(Qt::PreciseTimer);
+    m_announceVinTimer.setInterval(1000);
+    connect(&m_announceVinTimer,&QTimer::timeout,this,[&]()
+    {
+        QHostAddress targetAddress{"192.168.99.255"};
+        auto ret{this->announceVin(targetAddress,13400)};
+        sabug<<"ret:"<<ret;
+        //--m_announceTime;
+        if(0==m_announceTime)
+        {
+            m_announceVinTimer.stop();
+        }
+    });
+    //m_announceVinTimer.start();
     connect(&m_timer,&QTimer::timeout,this,&EcuWidget::sendDaqData);
     m_clearLogTimer.setTimerType(Qt::PreciseTimer);
     m_clearLogTimer.setInterval(60*1000*5);
@@ -110,7 +124,7 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
     }
     else if(requestData=="dd00")
     {
-       m_timer.stop();
+        m_timer.stop();
     }
 
     if(!hasUserRespose)
@@ -465,8 +479,8 @@ void EcuWidget::loadSetting()
     //ip
     auto ipID{mp_setting->value("m_ipResponseDataHashID").toStringList()};
     auto ipData{mp_setting->value("m_ipResponseDataHashData").toStringList()};
-
-
+    ui->lineEdit_sourceAddress->setText(mp_setting->value("sourceAddress","0002").toString());
+    ui->lineEdit_targetAddress->setText(mp_setting->value("targetAddress","0001").toString());
     //Calibration
 
     int sp=mp_setting->beginReadArray("CTODataArray");
@@ -537,7 +551,8 @@ void EcuWidget::saveSetting()
     mp_setting->setValue("canFlowPadding",ui->lineEdit_canFlowPadding->text());
     mp_setting->setValue("canBlockSize",ui->lineEdit_blockSize->text());
     mp_setting->setValue("canSTmin",ui->lineEdit_STmin->text());
-
+    mp_setting->setValue("sourceAddress",ui->lineEdit_sourceAddress->text());
+    mp_setting->setValue("targetAddress",ui->lineEdit_targetAddress->text());
     mp_setting->beginWriteArray("ResponseDataArray");
     for(int i=0;i<ResponseDataList.size();i++)
     {
@@ -725,6 +740,44 @@ void EcuWidget::headerNegativeResponse(QPointer<QTcpSocket> &tcpSocket,const QSt
 bool EcuWidget::isPayloadLengthRight(const qint32 &length, const QByteArray &payload) const
 {
     return payload.length()==length;
+}
+
+bool EcuWidget::announceVin(const QHostAddress &targetAddr, const int &targetPort)
+{
+    auto response{QByteArray::fromHex("02fd000400000020")};
+    auto vin{ui->textEdit_vin->toPlainText()};
+    vin.remove('\n');
+    response.append(vin);
+    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toUtf8()));
+    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toUtf8()));
+    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toUtf8()));
+    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toUtf8()));
+    auto sendNum{m_udpSocket.writeDatagram(response,targetAddr,targetPort)};
+    if(sendNum==response.length())
+    {
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        return true;
+    }
+    return false;
+}
+
+bool EcuWidget::broadInfo(const QHostAddress &targetAddr, const int &targetPort)
+{
+    auto response{QByteArray::fromHex("ffffff010000000cff01061f0306010001000000")};
+    //    auto vin{ui->textEdit_vin->toPlainText()};
+    //    vin.remove('\n');
+    //    response.append(vin);
+    //    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toUtf8()));
+    //    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toUtf8()));
+    //    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toUtf8()));
+    //    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toUtf8()));
+    auto sendNum{m_udpSocket.writeDatagram(response,targetAddr,targetPort)};
+    if(sendNum==response.length())
+    {
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        return true;
+    }
+    return false;
 }
 
 void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen,int error)
@@ -1947,24 +2000,17 @@ void EcuWidget::onUdpReadyRead()
         }
         break;
     }
+    case (quint16)FrameType::VResponseType:
+    {
+        return;
+        break;
+    }
     default:
     {
     }
     }
-    auto response{QByteArray::fromHex("02fd000400000020")};
-    auto vin{ui->textEdit_vin->toPlainText()};
-    vin.remove('\n');
-    response.append(vin);
-    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toUtf8()));
-    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toUtf8()));
-    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toUtf8()));
-    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toUtf8()));
-    //sabug<<"response:"<<response;
-    auto sendNum{m_udpSocket.writeDatagram(response,datagram.senderAddress(),datagram.senderPort())};
-    if(sendNum==response.length())
-    {
-        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
-    }
+    announceVin(datagram.senderAddress(),datagram.senderPort());
+
 }
 
 void EcuWidget::onTcpReadyRead()
@@ -2022,6 +2068,7 @@ void EcuWidget::onTcpReadyRead()
 
 void EcuWidget::onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState)
 {
+    sabug<<"socketState:"<<socketState;
     if(socketState==QAbstractSocket::UnconnectedState)
     {
         ui->label_connectedIP->setText(tr("Listening..."));
@@ -2125,9 +2172,13 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
 
     //源逻辑地址
     auto &&externalSA{frame.mid(8,2)};
+    activeSourceId.insert(externalSA);
+    sabug<<"externalSA:"<<externalSA;
     QDataStream in0{externalSA};
     quint16 externalSAInt{256};
     in0>>externalSAInt;
+    sabug<<"externalSAInt:"<<externalSAInt;
+    sabug<<"activeSourceId:"<<activeSourceId;
 
     //目标逻辑地址
     auto &&externalTA{frame.mid(10,2)};
@@ -2205,6 +2256,11 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
 
 void EcuWidget::onNewConnection()
 {
+    sabug;
+    if(nullptr!=m_tcpSocket)
+    {
+        delete m_tcpSocket;
+    }
     m_tcpSocket=m_tcpServer.nextPendingConnection();
     connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
     connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
@@ -2284,12 +2340,12 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
 {
     if(checked)
     {
-        if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
-        {
-            QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
-            ui->pushButton_listen->setChecked(false);
-            return;
-        }
+//        if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
+//        {
+//            QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
+//            ui->pushButton_listen->setChecked(false);
+//            return;
+//        }
         if (!m_tcpServer.listen(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Listen TCP port 13400 failed.\n")+m_tcpServer.errorString());
@@ -2299,6 +2355,16 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
         ui->label_connectedIP->setText(tr("Listening..."));
         ui->comboBox_curIP->setEnabled(false);
         ui->lineEdit_port->setEnabled(false);
+        //m_announceTime=3;
+        //m_announceVinTimer.start();
+        m_tcpSocket=new QTcpSocket{this};
+       // m_tcpSocket0->bind(QHostAddress{"198.168.99.100"},13400);
+        m_tcpSocket->connectToHost("198.18.36.1",13400);
+        QTimer::singleShot(2*1000,this,[&](){sabug<<"m_tcpSocket->state():"<<m_tcpSocket->state();});
+        connect(m_tcpSocket,&QTcpSocket::connected,this,[](){sabug<<"connected";});
+        connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
+        connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
+
     }
     else
     {
