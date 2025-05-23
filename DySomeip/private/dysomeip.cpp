@@ -381,10 +381,10 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
         interfaceInfo->field=pt.get();
         //std::cout<<"cpp:"<<interfaceInfo->field->cpp->shortName<<std::endl;
         //  std::cout<<"CPP.category:"<<interfaceInfo->field->cpp->categry<<std::endl;
-
         //method
         int len2=it->second->method->size();
         interfaceInfo->methodNumber=len2;
+        std::cout << "getServiceInterfaceInformation" << len2 << endl;
         if(len2==0)
         {
             interfaceInfo->method=nullptr;
@@ -406,11 +406,13 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
                 //Argument
                 int len3=it->second->method->size();
                 std::shared_ptr<Argument []> pt3 =std::shared_ptr<Argument[]>(new Argument[len3]);
+
                 for(int j=0;j<len3;j++)
                 {
-                    pt3[j].categry=it->second->field->at(j)->Cpp->categry;
-                    pt3[j].shortName=const_cast<char*>(it->second->method->at(j)->ArgumentData->at(j)->shortName.c_str());
-                    pt3[j].direction=const_cast<char*>(it->second->method->at(j)->ArgumentData->at(j)->direction.c_str());
+                    pt3[j].categry=it->second->method->at(i)->ArgumentData->at(j)->cpp->categry;
+
+                    pt3[j].shortName=const_cast<char*>(it->second->method->at(i)->ArgumentData->at(j)->shortName.c_str());
+                    pt3[j].direction=const_cast<char*>(it->second->method->at(i)->ArgumentData->at(j)->direction.c_str());
                 }
                 pt2[i].argumentData=pt3.get();
                 us->getArxml()->getArgumentMap()->insert(std::make_pair(pt2[i].shortName,pt3));
@@ -753,14 +755,14 @@ bool isFieldHasNotifier(uint8_t state)
     return state & 0x01;
 }
 
-int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const EndPoint *GateWayMappedipAddr)
+int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const wb_int8_t *interfaceName, const EndPoint *GateWayMappedipAddr)
 {
     auto us=static_cast<ArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(instanceName));
+    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(interfaceName));
     if(iface == nullptr)
         return SERVICE_NAME_NOT_FOUND;
     auto fields = iface->field;
@@ -860,14 +862,15 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
     }
 }
 
-int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
+int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const wb_int8_t *interfaceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
 {
     auto us=static_cast<ArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(instanceName));
+    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(interfaceName));
+    std::cout << string(instanceName) << endl;
     if(iface == nullptr)
         return SERVICE_NAME_NOT_FOUND;
     auto fields = iface->field;
@@ -930,7 +933,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName,
             rqsInfo.instanceId = requiredServiceInstaces->requiredServiceInstanceId;
             rqsInfo.majorVersion = iface->interfaceMajorversion;
             rqsInfo.minorVersion = iface->interfaceMinorVersion;
-            rqsInfo.ttl = providedServiceInstaces->sd->endpoint->ttl;
+            rqsInfo.ttl = requiredServiceInstaces->sd->endpoint->ttl;
             rqsInfo.field=serviceFields.data();
             rqsInfo.fieldNumber=serviceFields.size();
             auto eventGrps = iface->eventGroup;
@@ -945,7 +948,6 @@ int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName,
                 groupToSubcript.eventGroupNum = eventGrpVec.size();
             }
             rqsInfo.groupToSubscript=groupToSubcript;
-
 
             addRequiredService(&rqsInfo, requiredServiceInstaces->sd->endpoint->address.data(),GateWayMappedipAddr);
             return SUCCESS;
@@ -991,7 +993,7 @@ std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const strin
     {
         for(auto& emp:*cpp->subElements)
         {
-            if(emp->shortName==name)
+            if(emp->structEleName==name)
                 return emp;
         }
     }
@@ -1101,7 +1103,7 @@ int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> &cp
         return INVALID_ARXML_HANDLE;
     string pth(namePath);
     auto strvec=Stringsplit(pth,".");
-    if(strvec.size()<3) //必须到field层
+    if(strvec.size()<2) //必须到field层
         return PATH_IS_INVALID;
     strvec.erase(strvec.begin()); //service
     std::shared_ptr<FieldInfo> fieldInfo;
@@ -1110,7 +1112,6 @@ int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> &cp
         return ret;
     strvec.erase(strvec.begin()); //field
     auto cpp=fieldInfo->Cpp;
-     strvec.erase(strvec.begin()); //最顶级的cpp
     if(!cpp)
         return PATH_IS_INVALID;
     for(auto& str:strvec)
@@ -1238,43 +1239,56 @@ int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementVal
         return ret;
     if(!cpp)
         return PATH_IS_INVALID;
+    std::cout << cpp->shortName.data() << (int)getCppPhyType(cpp) << endl;
     value->elementType=(ElementValueType)getCppPhyType(cpp);
     switch (value->elementType) {
     case E_BOOL:
         value->Data.boolData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_UCHAR:
         value->Data.uchData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_CHAR:
         value->Data.chData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_UWORD:
         value->Data.ushData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_WORD:
         value->Data.shData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_UDWORD:
         value->Data.uinData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_DWORD:
         value->Data.inData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_ULONGLONG:
         value->Data.ullData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_LONGLONG:
         value->Data.llData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_FLOAT:
         value->Data.flData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_DOUBLE:
         value->Data.dbData=cpp->currntValue;
+        return SUCCESS;
         break;
     case E_STRING:
         value->Data.stringData=cpp->string.c_str();
+        return SUCCESS;
         break;
     default:
         break;
@@ -1342,10 +1356,19 @@ int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const Field
         return PATH_IS_INVALID;
     strvec.erase(strvec.begin()); //service
     std::shared_ptr<FieldInfo> fieldInfo;
-    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+    std::string fieldName = strvec.at(0);
+    auto lIndex = fieldName.find('[');
+    if(lIndex != std::string::npos)
+    {
+        fieldName = fieldName.substr(0, lIndex);
+    }
+    else
+    {
+        strvec.erase(strvec.begin()); //field
+    }
+    int ret=us->getFieldInfoByName(fieldName.c_str(),fieldInfo);
     if(ret)
         return ret;
-    strvec.erase(strvec.begin()); //field
     auto cpp=fieldInfo->Cpp;
     if(!cpp)
         return PATH_IS_INVALID;
@@ -1365,10 +1388,19 @@ int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawData
         return PATH_IS_INVALID;
     strvec.erase(strvec.begin()); //service
     std::shared_ptr<FieldInfo> fieldInfo;
-    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+    std::string fieldName = strvec.at(0);
+    auto lIndex = fieldName.find('[');
+    if(lIndex != std::string::npos)
+    {
+        fieldName = fieldName.substr(0, lIndex);
+    }
+    else
+    {
+        strvec.erase(strvec.begin()); //field
+    }
+    int ret=us->getFieldInfoByName(fieldName.c_str(),fieldInfo);
     if(ret)
         return ret;
-    strvec.erase(strvec.begin()); //field
     auto cpp=fieldInfo->Cpp;
     if(!cpp)
         return PATH_IS_INVALID;
@@ -1413,10 +1445,19 @@ int modifyVectorCppByRawData(HANDLE handle, const wb_int8_t *namePath, const Fie
         return PATH_IS_INVALID;
     strvec.erase(strvec.begin()); //service
     std::shared_ptr<FieldInfo> fieldInfo;
-    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+    std::string fieldName = strvec.at(0);
+    auto lIndex = fieldName.find('[');
+    if(lIndex != std::string::npos)
+    {
+        fieldName = fieldName.substr(0, lIndex);
+    }
+    else
+    {
+        strvec.erase(strvec.begin()); //field
+    }
+    int ret=us->getFieldInfoByName(fieldName.c_str(),fieldInfo);
     if(ret)
         return ret;
-    strvec.erase(strvec.begin()); //field
     auto cpp=fieldInfo->Cpp;
     if(cpp->categry != VECTOR)
         return SUCCESS;

@@ -34,9 +34,21 @@ void FieldProperties::configFieldPropertiesInfo()
     auto fieldInfo = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(m_fileName, m_fieldName);
     if(fieldInfo == nullptr) return;
     auto status = fieldInfo->hasGetSetNotifier;
-    auto gettingId = fieldInfo->getting->methodId;
-    auto settingId = fieldInfo->setting->methodId;
-    auto notifierId = fieldInfo->notifier->eventId;
+    quint16 gettingId = -1;
+    quint16 settingId = -1;
+    quint16 notifierId = -1;
+    if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasGetting(status))
+    {
+        gettingId = fieldInfo->getting->methodId;
+    }
+    if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasSetting(status))
+    {
+        settingId = fieldInfo->setting->methodId;
+    }
+    if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(status))
+    {
+        notifierId = fieldInfo->notifier->eventId;
+    }
     auto fieldName1 = new QTableWidgetItem("Name");
     auto fieldName2 = new QTableWidgetItem(m_fieldName);
     ui->tableWidget->setItem(0, 0, fieldName1);

@@ -556,12 +556,12 @@ int Cpp::modifyRawDataByName(FieldValue* rawData, vector<std::string> &path, Ele
     vector<char> tmpData(rawData->value,rawData->value+rawData->len);
     std::shared_ptr<Cpp> tmpCpp = std::make_shared<Cpp>(*this);
     configCppByRawData(tmpCpp, tmpData);
-    if(elementType == E_COMPLEX_TYPE) return -1;
-    int ret = modifyCppByCategory(tmpCpp, categry, path, value, nullptr);
+    if(elementType == E_COMPLEX_TYPE) return -104;
+    int ret = modifyCppByCategory(tmpCpp, categry, path, value);
     if(ret) return ret;
     vector<char> cppRawData;
     makeRawData(tmpCpp, cppRawData);
-    if(cppRawData.size() != rawData->len) return -1;
+    if(cppRawData.size() != rawData->len) return -104;
     memcpy(rawData->value, cppRawData.data(), rawData->len);
     return 0;
 }
@@ -1206,102 +1206,101 @@ int Cpp::configCppInString(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
     return 0;
 }
 
-int Cpp::modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
+int Cpp::modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value)
 {
     switch (category)
     {
     case VECTOR:
     {
-        return modifyCppInVector(cpp, pathList, value, parentCpp);
+        return modifyCppInVector(cpp, pathList, value);
     }
     case STRUCTURE:
     {
-        return modifyCppInStructure(cpp, pathList, value, parentCpp);
+        return modifyCppInStructure(cpp, pathList, value);
     }
     case ARRAY:
     {
-        return modifyCppInArray(cpp, pathList, value, parentCpp);
+        return modifyCppInArray(cpp, pathList, value);
     }
     case TYPE_REFERENCE:
     {
-        return modifyCppInTypeReference(cpp, pathList, value, parentCpp);
+        return modifyCppInTypeReference(cpp, pathList, value);
     }
     case STRING:
     {
-        return modifyCppInString(cpp, pathList, value, parentCpp);
+        return modifyCppInString(cpp, pathList, value);
     }
     default:
-        return -1;
+        return -104;
     }
-    if(pathList.size() != 0) return -1;
+    if(pathList.size() != 0) return -104;
     return 0;
 }
 
-int Cpp::modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
+int Cpp::modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
 {
-    if(pathList.size() == 0) return -1; // 路径Error
+    if(pathList.size() == 0) return -104; // 路径Error
     auto vectorStr = pathList[0];
+    pathList.erase(pathList.begin());
     auto vectorNumIndexl = vectorStr.find('[');
     auto vectorNumIndexr = vectorStr.find(']');
     size_t vectorIndex = 0;
     if(vectorNumIndexl == std::string::npos || vectorNumIndexr == std::string::npos)
-        return -1;
+        return -104;
     vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl - 1));
-    pathList.erase(pathList.begin());
     if(vectorIndex > (cpp->subElements->size() - 1)) return -1; // index 越界
     auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
     auto vectorEleCategory = vectrorEleCpp->categry;
-    return modifyCppByCategory(vectrorEleCpp, vectorEleCategory, pathList, value, cpp);
+    return modifyCppByCategory(vectrorEleCpp, vectorEleCategory, pathList, value);
 }
 
-int Cpp::modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
+int Cpp::modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
 {
-    if(pathList.size() == 0) return -1;
+    if(pathList.size() == 0) return -104;
     auto arrayStr = pathList[0];
+    pathList.erase(pathList.begin());
     auto arrayNumIndexl = arrayStr.find('[');
     auto arrayNumIndexr = arrayStr.find(']');
     size_t arrayIndex = 0;
     if(arrayNumIndexl == std::string::npos || arrayNumIndexr == std::string::npos)
         return -1;
     arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl - 1));
-    pathList.erase(pathList.begin());
-    if(arrayIndex > (cpp->subElements->size() - 1)) return -1; // index 越界
+    if(arrayIndex > (cpp->subElements->size() - 1)) return -104; // index 越界
     auto arrayEleCpp = cpp->subElements->at(arrayIndex);
     auto arrayEleCategory = arrayEleCpp->categry;
-    return modifyCppByCategory(arrayEleCpp, arrayEleCategory, pathList, value, cpp);
+    return modifyCppByCategory(arrayEleCpp, arrayEleCategory, pathList, value);
 }
 
-int Cpp::modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
+int Cpp::modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
 {
-    if(pathList.size() == 0) return -1;
-    if(parentCpp == nullptr || (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR))
-    {
-        auto structName = pathList[0];
-        pathList.erase(pathList.begin());
-    }
+    if(pathList.size() == 0) return -104;
     auto structEleName = pathList[0];
     auto structEles = cpp->subElements;
+    auto lIndex = structEleName.find('[');
+    if(lIndex != std::string::npos)
+    {
+        structEleName = structEleName.substr(0, lIndex);
+    }
+    else
+    {
+        pathList.erase(pathList.begin());
+    }
     for(auto &structEle : *structEles)
     {
         if(structEle->structEleName == structEleName)
         {
             auto structEleCt = structEle->categry;
-            return modifyCppByCategory(structEle, structEleCt, pathList, value, cpp);
+            return modifyCppByCategory(structEle, structEleCt, pathList, value);
         }
     }
-    return -1;
+    return -104;
 }
 
-int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
+int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value)
 {
     /// @date: 2025.05.09 change by wtf
     /// @brief: 由于vector元素直接使用vector名字+下标表示，因此在上一层就会将pathList处理掉
-    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
-    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
-    {
-        auto typeReferenceName = pathList[0];
-        pathList.erase(pathList.begin());
-    }
+    if(pathList.size() != 0) return -104;
     auto typeReferenceType = cpp->type;
     switch (typeReferenceType)
     {
@@ -1373,26 +1372,19 @@ int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::str
     }
     default:
     {
-        return -1;
+        return -104;
     }
     }
-    size_t pathSize = pathList.size();
-    if(pathList.size() != 0) return -1;
     return 0;
 }
 
-int Cpp::modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp)
+int Cpp::modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue value)
 {
-    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
-    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
-    {
-        auto typeReferenceName = pathList[0];
-        pathList.erase(pathList.begin());
-    }
+    if(pathList.size() != 0) return -104;
     int valueLen = strlen(value.Data.stringData);
     cpp->string.resize(valueLen);
     memcpy(cpp->string.data(), value.Data.stringData, valueLen);
-    if(pathList.size() != 0) return -1;
+    if(pathList.size() != 0) return -104;
     return 0;
 }
 
@@ -1429,17 +1421,16 @@ int Cpp::getElementValueByCategory(std::shared_ptr<Cpp> cpp, FieldCategory categ
 
 int Cpp::getElementValueInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0) return -1; // 路径Error
+    if(pathList.size() == 0) return -104; // 路径Error
     auto vectorStr = pathList[0];
+    pathList.erase(pathList.begin());
     auto vectorNumIndexl = vectorStr.find('[');
     auto vectorNumIndexr = vectorStr.find(']');
     size_t vectorIndex = 0;
     if(vectorNumIndexl == std::string::npos || vectorNumIndexr == std::string::npos)
-    {
-        vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl));
-    }
-    pathList.erase(pathList.begin());
-    if(vectorIndex >= (cpp->subElements->size() - 1)) return -1; // index 越界
+        return -104;
+    vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl));
+    if(vectorIndex >= (cpp->subElements->size() - 1)) return -104; // index 越界
     auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
     auto vectorEleCategory = vectrorEleCpp->categry;
     return getElementValueByCategory(vectrorEleCpp, vectorEleCategory, pathList, value, cpp);
@@ -1447,16 +1438,16 @@ int Cpp::getElementValueInVector(std::shared_ptr<Cpp> cpp, std::vector<std::stri
 
 int Cpp::getElementValueInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0) return -1;
+    if(pathList.size() == 0) return -104;
     auto arrayStr = pathList[0];
     pathList.erase(pathList.begin());
     auto arrayNumIndexl = arrayStr.find('[');
     auto arrayNumIndexr = arrayStr.find(']');
     size_t arrayIndex = 0;
     if(arrayNumIndexl == std::string::npos || arrayNumIndexr == std::string::npos)
-        return -1;
+        return -104;
     arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl));
-    if(arrayIndex >= (cpp->subElements->size() - 1)) return -1; // index 越界
+    if(arrayIndex >= (cpp->subElements->size() - 1)) return -104; // index 越界
     auto arrayEleCpp = cpp->subElements->at(arrayIndex);
     auto arrayEleCategory = arrayEleCpp->categry;
     return getElementValueByCategory(arrayEleCpp, arrayEleCategory, pathList, value, cpp);
@@ -1464,14 +1455,18 @@ int Cpp::getElementValueInArray(std::shared_ptr<Cpp> cpp, std::vector<std::strin
 
 int Cpp::getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
-    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
-    {
-        auto typeReferenceName = pathList[0];
-        pathList.erase(pathList.begin());
-    }
+    if(pathList.size() == 0) return -104;
     auto structEleName = pathList[0];
     auto structEles = cpp->subElements;
+    auto lIndex = structEleName.find('[');
+    if(lIndex != std::string::npos)
+    {
+        structEleName = structEleName.substr(0, lIndex);
+    }
+    else
+    {
+        pathList.erase(pathList.begin());
+    }
     for(auto &structEle : *structEles)
     {
         if(structEle->structEleName == structEleName)
@@ -1480,17 +1475,14 @@ int Cpp::getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::s
             return getElementValueByCategory(structEle, structEleCt, pathList, value, cpp);
         }
     }
-    return -1;
+    return -104;
 }
 
 int Cpp::getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
-    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
-    {
-        auto typeReferenceName = pathList[0];
-        pathList.erase(pathList.begin());
-    }
+    /// @date: 2025.05.21 change by name
+    /// @brief: 如果field的第一级就是Typereference，即pathList.size() == 0，正常进行处理不需要判断路径有效性
+    if(pathList.size() != 0) return -104;
     auto typeReferenceType = cpp->type;
     switch (typeReferenceType)
     {
@@ -1562,23 +1554,17 @@ int Cpp::getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<st
     }
     default:
     {
-        return -1;
+        return -104;
     }
     }
-    if(pathList.size() != 0) return -1;
     return 0;
 }
 
 int Cpp::getElementValueInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    if(pathList.size() == 0 && (parentCpp == nullptr || (parentCpp->categry != VECTOR && parentCpp->categry != ARRAY))) return -1;
-    if(parentCpp == nullptr || (parentCpp != nullptr && (parentCpp->categry != ARRAY && parentCpp->categry != VECTOR)))
-    {
-        auto typeReferenceName = pathList[0];
-        pathList.erase(pathList.begin());
-    }
+    if(pathList.size() != 0) return -104;
     value.setComplexValue(ElementValueType::E_STRING, cpp->string.data(), cpp->string.size());
-    if(pathList.size() != 0) return -1;
+    if(pathList.size() != 0) return -104;
     return 0;
 }
 

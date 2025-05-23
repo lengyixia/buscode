@@ -366,6 +366,7 @@ void SomeIpManager::stopSomeIp()
 int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit,bool needResp)
 {
     try{
+        std::cout << "service=someIpSd.entryes.findService.at(serviceId)" << serviceId << endl;
         auto& service=someIpSd.entryes.findService.at(serviceId);
         return service->sendRemoteCallMethod(methodId,paramit,needResp);
     }
@@ -856,6 +857,7 @@ void SomeIpManager::clientStopSubcript(uint32_t eventKey, POption option)
 
 void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint16_t method, uint8_t serviceVersion, ByteArray data)
 {
+    std::cout << "sendNotifierDataMsg" << method << endl;
     try{
         std::shared_lock<shared_mutex> lock(EventGroupSubcriptedMapMutex);
         auto &vec=EventGroupSubcriptedMap.at(eventKey);
@@ -971,6 +973,7 @@ void SomeIpManager::notifierEventValueToUser(const uint16_t &serviceId, const Ev
 {
     if(methodCallCallback)
     {
+        std::cout << "notifierEventValueToUser" << endl;
         methodCallCallback(serviceId,eventId,&v,name) ;
     }
 }
