@@ -21,6 +21,7 @@ void EthernetPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArr
 
 }
 
+
 wbByteArray EthernetPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
 {
     packDataHead(dest);

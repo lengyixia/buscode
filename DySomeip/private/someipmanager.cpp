@@ -360,7 +360,9 @@ void SomeIpManager::stopSomeIp()
         if(sendSdThread.joinable())
             sendSdThread.join();
         cout<<"stop sd udp"<<endl;
+
     }
+    udpForSd.reset();
 }
 
 int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit,bool needResp)
