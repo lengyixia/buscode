@@ -121,6 +121,8 @@ typedef std::function<void(bool /*connection state*/)> CommStateCallBackObj;
 typedef std::function<void(const wb_uint8_t*/*data*/,wb_uint16_t/*data len*/)> DevRawDataRecvCallBackObj;
 
 typedef std::function<void(int)> DIInputCallBackObj;
+
+typedef std::function<void(wb_uint32_t canId,int rollingCounter,char* data,wb_uint32_t dataLen)> CalcCanE2eCallbackFuncObj;
 #ifdef __cplusplus
 extern "C" {
 #endif

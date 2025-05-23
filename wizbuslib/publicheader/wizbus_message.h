@@ -203,6 +203,8 @@ typedef void (*BusErrorCallBack)(wb_uint8_t rxnum,wb_uint8_t txnum,wb_uint32_t l
 typedef void (*CommStateCallBack)(bool);
 //接收DI状态的回调函数
 typedef void (*DIInputCallBack)(int);
+//计算e2e,并把CRC和 counter 填充到数据的回调函数
+typedef void (*updateE2eCallbackFunc)(const char* frameName,wb_uint32_t canID,int rollingCounter,wb_uint8_t* data,wb_uint32_t dataLen);
 }
 
 typedef struct{
@@ -221,5 +223,7 @@ enum EthDevWorkMode{
     Switch =1,
     Router =2
 };
+
+
 
 #endif // MESSAGE_H

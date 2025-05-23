@@ -647,8 +647,30 @@ WB_SHARED_EXPORT int wbGetCanSignalsInFrame(const char* chnName,
                                            int *length);
 
 
+//CAN E2E和发送带有E2E校验的CAN Msg相关函数
+WB_SHARED_EXPORT int  wbSendCanFrameHasE2E(const char* chnName,
+                                    const char *frameName,
+                                    wb_uint8_t  option,
+                                    int rollingCounter,
+                                    updateE2eCallbackFunc f);
+
+WB_SHARED_EXPORT int wbMakeDataFromDBC(const char* chnName,
+                                       const char* frameName,
+                                       wb_uint32_t* canId,
+                                       wb_uint8_t* data,
+                                       wb_uint32_t dataLen,
+                                       wb_uint32_t* realDataLen
+                                       );
+WB_SHARED_EXPORT int calE2eToData(const char* frameName,
+                                  wb_uint32_t canId,
+                                  wb_uint8_t* data,
+                                  wb_uint32_t dataLen,
+                                  int rollingCounter,
+                                  updateE2eCallbackFunc f
+                                  );
 
 #ifdef __cplusplus
 }
 #endif
+
 #endif // WIZBUS_CAN_H

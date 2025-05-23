@@ -125,6 +125,9 @@ public:
 
    MODULE_HANDLE getBinLogHandle();
    IdCalcFunc getCalIdFunc(const string& name);
+
+   void setCalcCanE2eCallback(const string& name,CalcCanE2eCallbackFuncObj);
+   CalcCanE2eCallbackFuncObj getCalcCanE2eCallback(const string& name);
 private:
 
     //接收到的所有消息列表
@@ -177,6 +180,10 @@ private:
     //数据库加载的管理
     std::shared_mutex CalcIdMutex;
     std::map<string,IdCalcFunc> IdCalFuncMap;
+
+    //计算CAN E2E的回调函数
+    std::shared_mutex CalcCanE2EFunctionMutex;
+    std::map<string,CalcCanE2eCallbackFuncObj> CalcCanE2eFuncMap;
 
 };
 using OpenedPort=UserManager::ProPortl;

@@ -103,8 +103,7 @@ public:
     void setRoatingActiveType(UINT8 tp);
     int sendKeepCheckResponse();
 
-private:
-
+private: //funcitons
     void destructTCPSocket();
     bool buildTcpSocket();
 
@@ -117,24 +116,29 @@ private:
     int tryReadyForDiagnose();
     int writeTcpData(const ByteArray& data);
 
+    bool connectToDevice(SOCKADDR *serverAddr, size_t addrSize, bool blockConnect);
+private:
+
     SOCKET m_tcpSocket = INVALID_SOCKET;
     std::thread ReadDataThread;
+    UINT8 roatingActiveType=0;
+    bool m_UseUserIp=false;
+    bool isTcpConnect=false;
+    bool isDiagnosticReady=false; //当建立tcp连接并进行路由激活后为真
+    bool recvEnable=true;
+    bool isBlockConnect=true;
+    //是否指定源地址和端口
+    bool ifUseUserSrcAddress=false;
     UINT16 m_sourceAddress = 0x0e80;
     UINT16 m_targetAddress = 0x104f;
     UINT16 m_payLoadType = 0;
+    UINT16 m_remotePort=DOIP_PORT_TCP_DATA;
     UINT32 m_payLoadLen = 0;
-
+    int userPort=0xECA7;
     /// @date: 2022.11.30 change by mahg
     /// @brief:add manuset Remote Ip addr
-    bool m_UseUserIp=false;
+
     string m_remoteIp;
-    UINT16 m_remotePort=DOIP_PORT_TCP_DATA;
-
-
-
-    bool isTcpConnect=false;
-    bool isDiagnosticReady=false; //当建立tcp连接并进行路由激活后为真
-
     ByteArray tcpRecvBuffer;
 
     IpAddressType ipType=Neither;
@@ -143,24 +147,14 @@ private:
     UdsState state;
     AckNolegeType acknowledgeType; //响应类型
     RepsonseData responseData;  //诊断回复数据
-
-    bool recvEnable=true;
     chrono::milliseconds maxWaitTimeMs{1000};
-    bool isBlockConnect=true;
-
-    //是否指定源地址和端口
-    bool ifUseUserSrcAddress=false;
     string userSrcAddress="FD53:7CB8:383:4::107";
-    int userPort=0xECA7;
-
     string detectRemoteIp; //自动监测到的ip
     UINT16 detectRemotePort;//自动监测到的port
-
-    bool connectToDevice(SOCKADDR *serverAddr, size_t addrSize, bool blockConnect);
     mutex diagnoseMutex;
     mutex writeMutex;
 
-    UINT8 roatingActiveType=0;
+
 
 };
 

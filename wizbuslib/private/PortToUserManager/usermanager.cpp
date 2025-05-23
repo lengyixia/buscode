@@ -895,6 +895,25 @@ IdCalcFunc UserManager::getCalIdFunc(const string &name)
     return IdCalFuncMap[name];
 }
 
+void UserManager::setCalcCanE2eCallback(const string &name, CalcCanE2eCallbackFuncObj obj)
+{
+    std::unique_lock<std::shared_mutex> lock(CalcCanE2EFunctionMutex);
+    CalcCanE2eFuncMap.emplace(std::make_pair(name,obj));
+}
+
+CalcCanE2eCallbackFuncObj UserManager::getCalcCanE2eCallback(const string &name)
+{
+    try{
+        std::shared_lock<std::shared_mutex> lock(CalcCanE2EFunctionMutex);
+        auto obj=CalcCanE2eFuncMap.at(name);
+        return obj;
+    }
+    catch(std::out_of_range)
+    {
+        return nullptr;
+    }
+}
+
 int UserManager::ClosePort(const std::string &port)
 {
   {
