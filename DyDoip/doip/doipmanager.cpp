@@ -58,7 +58,6 @@ void DoipManager::requestVehicleIdInBroadCast(bool inIpv6Interface, int port)
 
 int DoipManager::requestVehicleIdInUniqueAddr(char *addr, int port)
 {
-    printf("addr:%s, port:%d\n",addr,port);
     auto type=DOIPAdu::validIPAddress(string(addr));
     if(type==Neither)
         return WriteDataFail;
@@ -88,7 +87,7 @@ int DoipManager::getVehicleInfo(VehicleInfo *info, int number, int *realNumber)
         *realNumber=0;
         return -1;
     }
-    if(vihecleInfos.size()>number)
+    if(vihecleInfos.size()>(size_t)number)
     {
       *realNumber= vihecleInfos.size();
       for(int i=0;i<number;i++)
@@ -98,7 +97,7 @@ int DoipManager::getVehicleInfo(VehicleInfo *info, int number, int *realNumber)
           memcpy(info[i].VIN,ref.m_VIN.data(),ref.m_VIN.size());
           memcpy(info[i].EID,ref.m_EID.data(),ref.m_EID.size());
           memcpy(info[i].GID,ref.m_GID.data(),ref.m_GID.size());
-          strcpy(info[i].ecuIpAddr,ref.udpdetectedAddr.c_str());
+          strncpy(info[i].ecuIpAddr,ref.udpdetectedAddr.c_str(),128);
           memcpy(&info[i].logicAddress,ref.m_logicAddress.data(),ref.m_logicAddress.size());
           info[i].ecuPort=vihecleInfos.at(i).udpDetectedPort;
       }
@@ -106,14 +105,14 @@ int DoipManager::getVehicleInfo(VehicleInfo *info, int number, int *realNumber)
     }else
     {
         *realNumber= vihecleInfos.size();
-        for(int i=0;i<vihecleInfos.size();i++)
+        for(size_t i=0;i<vihecleInfos.size();i++)
         {
             auto& ref=vihecleInfos.at(i);
             memset(&info[i],0,sizeof(VehicleInfo));
             memcpy(info[i].VIN,ref.m_VIN.data(),ref.m_VIN.size());
             memcpy(info[i].EID,ref.m_EID.data(),ref.m_EID.size());
             memcpy(info[i].GID,ref.m_GID.data(),ref.m_GID.size());
-            strcpy(info[i].ecuIpAddr,ref.udpdetectedAddr.c_str());
+            strncpy(info[i].ecuIpAddr,ref.udpdetectedAddr.c_str(),128);
             memcpy(&info[i].logicAddress,ref.m_logicAddress.data(),ref.m_logicAddress.size());
             info[i].ecuPort=vihecleInfos.at(i).udpDetectedPort;
         }
@@ -374,7 +373,7 @@ void DoipManager::parseRecvUdpData(const ByteArray &data)
 
         vihecleInfos.push_back(vihecle);
 
-        for(auto func:callbackMap)
+        for(auto& func:callbackMap)
         {
             if(func.second)
             {

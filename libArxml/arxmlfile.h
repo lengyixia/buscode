@@ -66,12 +66,12 @@ private:
     static int configCppInArray(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
     static int configCppInStructure(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
     static int configCppInString(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    static int modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
-    static int modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
-    static int modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
-    static int modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
-    static int modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
-    static int modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value, std::shared_ptr<Cpp> parentCpp);
+    static int modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value);
+    static int modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    static int modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    static int modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    static int modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
+    static int modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
     static int getElementValueByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
     static int getElementValueInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
     static int getElementValueInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);

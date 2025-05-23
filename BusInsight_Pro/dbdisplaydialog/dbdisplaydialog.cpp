@@ -239,6 +239,10 @@ void DbDisplayDialog::resetChnList(const QList<Channel> &chnList)
 
 QStandardItem *DbDisplayDialog::getFieldItem(QStandardItem *item)
 {
+    if(item->data(Qt::UserRole + 6).toString() == "Field")
+    {
+        return item;
+    }
     QStandardItem *parentItem = nullptr;
     while(item->parent() != nullptr)
     {

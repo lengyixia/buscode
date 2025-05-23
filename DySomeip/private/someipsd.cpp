@@ -742,7 +742,11 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
         auto& groups=eventOfGroup[e];
         //通知订阅了该事件的客户端
         for(auto &g:groups)
+        {
+            std::cout<<"sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue)" << endl;
             SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue);
+        }
+
         rcode=E_OK;
         ret=ByteArray();
         return;
@@ -782,6 +786,7 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
         if(v.second->fieldName==nm)
         {
             value=makeFieldValueFromByteArr(v.second->fieldValue);
+            std::cout << "value.len" << value.len << endl;
             return  SUCCESS;
         }
     }

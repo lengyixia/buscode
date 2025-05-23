@@ -1240,3 +1240,54 @@ int wbSetCanSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, w
     int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
     return ret;
 }
+
+
+int wbSendCanFrameHasE2E(const char *chnName, const char *frameName, wb_uint8_t option, int rollingCounter, updateE2eCallbackFunc f)
+{
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray data;
+    int ret=func(chnName,frameName,id,data);
+    if(ret==SUCCESS)
+    {
+        if(f)
+            f(frameName,id.canId,rollingCounter,data.data(),data.size());
+        ret=wbSendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
+    }
+    return ret;
+}
+
+int wbMakeDataFromDBC(const char *chnName, const char *frameName, wb_uint32_t* canId,wb_uint8_t *data, wb_uint32_t dataLen, wb_uint32_t *realDataLen)
+{
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray middata;
+    int ret=func(chnName,frameName,id,middata);
+    if(ret==SUCCESS)
+    {
+        if(middata.size()>dataLen)
+            return ERR_NO_ENOUGH_SPACE;
+        *canId=id.canId;
+        memcpy(data,middata.data(),middata.size());
+        *realDataLen=middata.size();
+    }
+    return ret;
+}
+
+int calE2eToData(const char* frameName,wb_uint32_t canId,wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter, updateE2eCallbackFunc f)
+{
+    if(f)
+    {
+        f(frameName,canId,rollingCounter,data,dataLen);
+        return SUCCESS;
+    }
+    return ERR_FUNCTION_WRONG_PARAMIT;
+}
