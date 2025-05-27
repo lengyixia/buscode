@@ -719,8 +719,8 @@ void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArra
             auto& para=MethodCallRunParamitMap.at(e);
             auto f=para.methodCallback;
             FieldValue value;
-
-            f(serviceId,e,nullptr,&value);
+            if(f)
+                f(serviceId,e,nullptr,&value);
             ret=makeByteArrFromFieldValue(value);
             para.lastCallInfo.outParamit=ret;
             para.lastCallInfo.returnCode=E_OK;
@@ -764,7 +764,8 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
             para.lastCallInfo.inParamit=inParamit;
             FieldValue in=makeFieldValueFromByteArr(inParamit);
             FieldValue value;
-            f(serviceId,e,&in,&value);
+            if(f)
+                f(serviceId,e,&in,&value);
             ret=makeByteArrFromFieldValue(value);
             para.lastCallInfo.outParamit=ret;
             para.lastCallInfo.returnCode=E_OK;

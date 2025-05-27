@@ -291,7 +291,7 @@ typedef std::vector<char> ByteArray;
 
 struct FieldValue{
     char* value;
-    uint32_t len;
+    uint32_t len=0;
 };
 
 typedef FieldValue MethodParamit;
@@ -327,6 +327,8 @@ struct OfferServiceInfo{
     uint16_t fieldNumber;
     EventGroupInfo* eventGroup;
     uint16_t eventGroupNumber;
+    MethodId* methodId;
+    uint16_t methodIdNumber;
 };
 
 //用于订阅服务
