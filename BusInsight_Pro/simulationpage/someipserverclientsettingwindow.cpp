@@ -886,7 +886,33 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
 
 void SomeipServerClientSettingWindow::on_pb_Set_clicked()
 {
-
+    RawByteArray rawData;
+    auto topItem = p_FieldModel->getRootItem()->child(0);
+    auto filedInfo = topItem->getFieldInfo();
+    if(filedInfo == nullptr) return;
+    if(p_CurrentClickItem == nullptr) return;
+    auto instanceNm = p_CurrentClickItem->parent()->text();
+    auto fileNm = p_CurrentClickItem->parent()->data(FILE_NAME_ROLE).toString();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
+    if(interface == nullptr) return;
+    auto serviceId = interface->serviceInterfaceId;
+    auto cpp = filedInfo->Cpp;
+    int ret = 0;
+    topItem->getRawData(rawData);
+    FieldValue fieldValue;
+    fieldValue.value = rawData.data();
+    fieldValue.len = rawData.size();
+    ret = someIpManger->setFielValue(serviceId, filedInfo->shortName.data(), &fieldValue);
+    QString showData;
+    getTraceData(rawData, showData);
+    if(ret == 0)
+    {
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Success", showData);
+    }
+    else
+    {
+        addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Fail", showData);
+    }
 }
 
 void SomeipServerClientSettingWindow::on_pushButton_clicked()

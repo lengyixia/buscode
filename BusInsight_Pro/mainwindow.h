@@ -157,6 +157,8 @@ private slots:
     void on_saveproject_clicked();
     void on_languageBt_clicked();
 
+    void on_toolButtonHideToolBar_clicked();
+
 private:
     Ui::MainWindow *ui;
     DeviceConfig *m_devConfig = nullptr;
@@ -215,5 +217,6 @@ private:
     QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
     void setLangToChinese();
     void setLangToEnglish();
+    void hideToolBar(const bool &hide);
 };
 #endif // MAINWINDOW_H

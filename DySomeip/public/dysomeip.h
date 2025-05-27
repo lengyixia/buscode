@@ -79,10 +79,12 @@ int SOMEIPFORDY_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId metho
 //通过数据库添加服务
 int SOMEIPFORDY_EXPORT addOfferServiceFromDatabase(HANDLE handle,
                                                    const wb_int8_t* instanceName,
+                                                   const wb_int8_t *interfaceName,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
 int SOMEIPFORDY_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
                                                    const wb_int8_t* instanceName,
+                                                   const wb_int8_t *interfaceName,
                                                    EventGroupInfoForSuscript groupToSubcript,//当eventGroupNum==0时为订阅所有
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
