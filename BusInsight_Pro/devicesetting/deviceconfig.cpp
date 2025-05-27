@@ -2882,6 +2882,17 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     ui->ethnetSet->setTitle(title);
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
+    // 获取mirror状态
+    wb_int8_t txEna = false;
+    wb_int8_t rxEna = false;
+    ret = wbGetMirrorOption(rChnName.toLatin1().constData(), &txEna, &rxEna);
+    if(ret != SUCCESS)
+    {
+        return;
+    }
+    ui->txMirrorEnable->setCheckState(txEna?Qt::CheckState::Checked:Qt::CheckState::Unchecked);
+    ui->rxMirrorEnable->setCheckState(rxEna?Qt::CheckState::Checked:Qt::CheckState::Unchecked);
+
     switch(workMode)
     {
     case 0:
@@ -3713,32 +3724,6 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     }
     case 2:
     {
-        // 获取mirror状态
-        wb_int8_t txEna = false;
-        wb_int8_t rxEna = false;
-        int ret = wbGetMirrorOption(rChnName.toLatin1().constData(), &txEna, &rxEna);
-        if(ret != SUCCESS)
-        {
-            qDebug() << __LINE__ << ret;
-            return;
-        }
-        if(txEna)
-        {
-            ui->checkBox->setCheckState(Qt::CheckState::Checked);
-        }
-        else
-        {
-            ui->checkBox->setCheckState(Qt::CheckState::Unchecked);
-        }
-        if(rxEna)
-        {
-            ui->checkBox_2->setCheckState(Qt::CheckState::Checked);
-        }
-        else
-        {
-            ui->checkBox_2->setCheckState(Qt::CheckState::Unchecked);
-        }
-
         // 获取DUTip、DUTmask
         wb_int32_t ip, mask;
         wb_int16_t vlanid;
@@ -3870,6 +3855,13 @@ void DeviceConfig::configureEthSettings()
         return;
     }
     if(!((workMode >= 0) && (workMode <= 2))) return;
+    wb_int8_t txEna = ui->txMirrorEnable->isChecked();
+    wb_int8_t rxEna = ui->rxMirrorEnable->isChecked();
+    ret = wbSetMirrorOption(rChnName.toLatin1().data(), txEna, rxEna);
+    if(ret)
+    {
+        qDebug() << __LINE__;
+    }
     switch(workMode)
     {
     case 0:
@@ -4285,13 +4277,6 @@ void DeviceConfig::configureEthSettings()
     }
     case 2:
     {
-        wb_int8_t txEna = ui->checkBox->isChecked();
-        wb_int8_t rxEna = ui->checkBox_2->isChecked();
-        int ret = wbSetMirrorOption(rChnName.toLatin1().data(), txEna, rxEna);
-        if(ret)
-        {
-            qDebug() << __LINE__;
-        }
         QString dutIpv4 =
                 (ui->le_DUT_IP1->text()==""?"0":ui->le_DUT_IP1->text()) + "."
                 + (ui->le_DUT_IP2->text()==""?"0":ui->le_DUT_IP2->text()) + "."

@@ -1424,3 +1424,10 @@ int modifyVectorCppByRawData(HANDLE handle, const wb_int8_t *namePath, const Fie
         return PATH_IS_INVALID;
     return cpp->modifyVectorCppByRawData(fieldValue);
 }
+
+int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue *in, FieldValue *out, char *returnCode)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    return SomeIpMng->readLastCallInfomation(serviceId,methodId,in,out,returnCode);
+}

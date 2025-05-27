@@ -405,6 +405,25 @@ int SomeIpManager::getServiceRole(ServiceId serviceId, ServiceRole *role)
     return SERVICE_NOT_FOUND;
 }
 
+int SomeIpManager::readLastCallInfomation(ServiceId serviceId, MethodId methodId, FieldValue *in, FieldValue *out, char *returnCode)
+{
+    try{
+        auto& service=someIpSd.entryes.findService.at(serviceId);
+        return service->readLastMethodCallInfo(methodId,*in,*out,*returnCode);
+
+    }
+    catch(std::out_of_range){
+        try{
+            auto& offer=someIpSd.entryes.offerService.at(serviceId);
+            return offer->readLastMethodCallInfo(methodId,*in,*out,*returnCode);
+        }
+        catch(std::out_of_range)
+        {
+            return SERVICE_NOT_FOUND;
+        }
+    }
+}
+
 int SomeIpManager::readServiceFieldValue(ServiceId serviceId, const char *fieldName, FieldValue &value)
 {
     try{

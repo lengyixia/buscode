@@ -294,6 +294,8 @@ struct FieldValue{
     uint32_t len;
 };
 
+typedef FieldValue MethodParamit;
+
 struct FieldFunction{
     MethodId getter = 65535;
     MethodId setter = 65535;
