@@ -3,6 +3,7 @@
 #include "settingsmanager.h"
 #include <QDir>
 
+extern bool showWindow;
 SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logdest, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::SettingsDialog)
@@ -12,6 +13,7 @@ SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logde
     ui->spinBox_2->setValue(udpport);
     ui->cbLogLevel->setCurrentIndex(loglevel);
     ui->cbLogOutput->setCurrentIndex(logdest);
+    ui->asUi->setChecked(showWindow);
 }
 
 SettingsDialog::~SettingsDialog()
@@ -27,6 +29,7 @@ void SettingsDialog::saveSettings()
         settings.setValue(QStringLiteral("logOutput"), ui->cbLogOutput->currentIndex());
         settings.setValue(QStringLiteral("logLevel"), ui->cbLogLevel->currentIndex());
     }
+    settings.setValue("LaunchMode",ui->asUi->isChecked());
 }
 
 void SettingsDialog::on_buttonBox_accepted()

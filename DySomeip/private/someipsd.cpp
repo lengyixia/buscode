@@ -720,10 +720,10 @@ void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArra
             auto f=para.methodCallback;
             FieldValue value;
 
-            rcode=(SomeIpReturnCode)f(serviceId,e,nullptr,&value);
+            f(serviceId,e,nullptr,&value);
             ret=makeByteArrFromFieldValue(value);
             para.lastCallInfo.outParamit=ret;
-            para.lastCallInfo.returnCode=rcode;
+            para.lastCallInfo.returnCode=E_OK;
 
         }
             catch(std::out_of_range)
@@ -764,10 +764,10 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
             para.lastCallInfo.inParamit=inParamit;
             FieldValue in=makeFieldValueFromByteArr(inParamit);
             FieldValue value;
-            rcode=SomeIpReturnCode(f(serviceId,e,&in,&value));
+            f(serviceId,e,&in,&value);
             ret=makeByteArrFromFieldValue(value);
             para.lastCallInfo.outParamit=ret;
-            para.lastCallInfo.returnCode=rcode;
+            para.lastCallInfo.returnCode=E_OK;
             return;
 
         }
