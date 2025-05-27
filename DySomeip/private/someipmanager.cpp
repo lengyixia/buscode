@@ -177,12 +177,15 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     newEntry->ttlTime.ttlRaw.ttl=serviceInfo.ttl;
     newEntry->instanceId=serviceInfo.instanceId;
     newEntry->OfferSdAddress=address;
+    std::cout << "serviceInfo.fieldNumber" << serviceInfo.fieldNumber << endl;
     //添加事件和值
     for(auto i=0;i<serviceInfo.fieldNumber;i++){
         PFieldParamitServer pa(new FieldParamitForServer);
         pa->fieldName=string(serviceInfo.field[i].fieldName);
+        std::cout << pa->fieldName << endl;
         pa->fieldValue=makeByteArrFromFieldValue(serviceInfo.field[i].fieldValue);
         pa->notifierId=serviceInfo.field[i].fieldFunction.notify;
+        std::cout << pa->notifierId << endl;
         if(serviceInfo.field[i].fieldFunction.getter!=65535)
             newEntry->getterValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
         if(serviceInfo.field[i].fieldFunction.setter!=65535)
@@ -287,6 +290,7 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
     info->eventGroupIdsToSubscript=vector<EventGroupId>(required.groupToSubscript.eventGroupId,required.groupToSubscript.eventGroupId+required.groupToSubscript.eventGroupNum);
     info->majorVersion=required.majorVersion;
     info->ttlTime.ttlRaw.ttl=required.ttl;
+    std::cout << "info->ttlTime.ttlRaw.ttl" << info->ttlTime.ttlRaw.ttl << endl;
     info->flags.flag.initialDataRequestFlag=required.groupToSubscript.initialData;
     info->flags.flag.counter=0;
     info->flags.flag.reserved2=0;
