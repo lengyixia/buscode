@@ -74,6 +74,8 @@ int SOMEIPFORDY_EXPORT setMethodCallRespCallback(MethodCallRespCallBack cb);
 typedef char (*MethodRun)(ServiceId serviceId,MethodId methodId,const FieldValue* in,const FieldValue* out);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
 
+//读取最后一次函数调用的结果，可读取服务端或客户端的调用历史结果
+int SOMEIPFORDY_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId methodId,FieldValue* in,FieldValue* out,char* returnCode);
 //通过数据库添加服务
 int SOMEIPFORDY_EXPORT addOfferServiceFromDatabase(HANDLE handle,
                                                    const wb_int8_t* instanceName,

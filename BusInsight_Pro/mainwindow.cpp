@@ -207,6 +207,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(ui->menuGroup,QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),this,[this](QAbstractButton* bt){
         auto button=qobject_cast<QToolButton*>(bt);
+        hideToolBar(false);
         if(button==ui->projectBt)
             ui->stackedWidget->setCurrentWidget(ui->projectPage);
         if(button==ui->simulationBt)
@@ -1282,6 +1283,22 @@ void MainWindow::setLangToEnglish()
     }
 }
 
+void MainWindow::hideToolBar(const bool &hide)
+{
+    if(hide&&ui->stackedWidget->isVisible())
+    {
+        ui->stackedWidget->hide();
+        ui->toolButtonHideToolBar->setIcon(QIcon{":/resource/mainwindow/newIcon/ShowToolBar.svg"});
+        ui->toolButtonHideToolBar->setToolTip(tr("Show Toolbar"));
+    }
+    else if(ui->stackedWidget->isHidden())
+    {
+        ui->stackedWidget->show();
+        ui->toolButtonHideToolBar->setIcon(QIcon{":/resource/mainwindow/newIcon/HideToolBar.svg"});
+        ui->toolButtonHideToolBar->setToolTip(tr("Hide Toolbar"));
+    }
+}
+
 void MainWindow::on_checkVersionBt_clicked()
 {
     upgrade=new UpdateDialog(this);
@@ -1571,6 +1588,7 @@ void MainWindow::on_IOController_clicked()
     if (iocontrol == nullptr)
     {
         iocontrol = new IOPWM(this);
+        iocontrol->setWindowTitle(tr("IO Controller"));
     }
 
     iocontrol->showNormal();
@@ -1612,3 +1630,15 @@ void MainWindow::on_languageBt_clicked()
 }
 
 
+
+void MainWindow::on_toolButtonHideToolBar_clicked()
+{
+    if(ui->stackedWidget->isVisible())
+    {
+        hideToolBar(true);
+    }
+    else
+    {
+        hideToolBar(false);
+    }
+}

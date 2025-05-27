@@ -118,7 +118,7 @@ void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layo
     }
 }
 
-void DatabasePage::on_pushButton_clicked()
+void DatabasePage::on_loadArxmlBt_clicked()
 {
     auto &dialog = AppSingleton<ArxmlFileDialog>::instance();
     dialog.exec();

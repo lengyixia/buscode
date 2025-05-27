@@ -27,7 +27,7 @@ private slots:
     void onFxrNumChange(int num);
     void on_closeBtn_clicked();
 
-    void on_pushButton_clicked();
+    void on_loadArxmlBt_clicked();
 
 private:
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);
