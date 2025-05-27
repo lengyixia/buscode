@@ -247,7 +247,7 @@ int getServiceRequiredInstance(HANDLE handle,const wb_int8_t * interfaceName,Req
         return 4;
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()-> getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceName);
-    int len=InterfaceInformationMap->size();
+    int len=it->second->requiredServiceInstaceInfo->size();
     if(*number<len)
     {
         return 5;
@@ -284,8 +284,7 @@ int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,Pro
         return 4;
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceName);
-    int len=InterfaceInformationMap->size();
-    std::cout<<*number<<std::endl;
+    int len=it->second->providedServiceInstaceInfo->size();
     if(*number<len)
     {
         return 5;
@@ -295,12 +294,12 @@ int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,Pro
     {
         for(int i=0;i<it->second->providedServiceInstaceInfo->size();i++)
         {
-            providedServiceInstaces[i].protocol=const_cast<char*>(it->second->requiredServiceInstaceInfo->at(i)->protocol.data());
-            providedServiceInstaces[i].shortName=const_cast<char*>(it->second->requiredServiceInstaceInfo->at(i)->shortName.data());
-            providedServiceInstaces[i].port=it->second->requiredServiceInstaceInfo->at(i)->port;
-            EndpointToEndpointInfo(it->second->requiredServiceInstaceInfo->at(i)->unicastEndpoint, providedServiceInstaces[i].unicastEndpoint);
-            providedServiceInstaces[i].sd.SDPort=const_cast<char*>(it->second->requiredServiceInstaceInfo->at(i)->sd->serviceDiscoveryPort.data());
-            EndpointToEndpointInfo(it->second->requiredServiceInstaceInfo->at(i)->sd->endpoint, providedServiceInstaces[i].sd.endpoint);
+            providedServiceInstaces[i].protocol=const_cast<char*>(it->second->providedServiceInstaceInfo->at(i)->protocol.data());
+            providedServiceInstaces[i].shortName=const_cast<char*>(it->second->providedServiceInstaceInfo->at(i)->shortName.data());
+            providedServiceInstaces[i].port=it->second->providedServiceInstaceInfo->at(i)->port;
+            EndpointToEndpointInfo(it->second->providedServiceInstaceInfo->at(i)->unicastEndpoint, providedServiceInstaces[i].unicastEndpoint);
+            providedServiceInstaces[i].sd.SDPort=const_cast<char*>(it->second->providedServiceInstaceInfo->at(i)->sd->serviceDiscoveryPort.data());
+            EndpointToEndpointInfo(it->second->providedServiceInstaceInfo->at(i)->sd->endpoint, providedServiceInstaces[i].sd.endpoint);
             ServerConfigToServerTimerConfig(it->second->providedServiceInstaceInfo->at(i)->config,providedServiceInstaces[i].config);
         }
     }
@@ -384,7 +383,6 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
         //method
         int len2=it->second->method->size();
         interfaceInfo->methodNumber=len2;
-        std::cout << "getServiceInterfaceInformation" << len2 << endl;
         if(len2==0)
         {
             interfaceInfo->method=nullptr;
@@ -404,13 +402,12 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
 
                 pt2[i].transportProtocol=const_cast<char*>(it->second->method->at(i)->transportProtocol.c_str());
                 //Argument
-                int len3=it->second->method->size();
+                int len3=it->second->method->at(i)->ArgumentData->size();
                 std::shared_ptr<Argument []> pt3 =std::shared_ptr<Argument[]>(new Argument[len3]);
 
                 for(int j=0;j<len3;j++)
                 {
                     pt3[j].categry=it->second->method->at(i)->ArgumentData->at(j)->cpp->categry;
-
                     pt3[j].shortName=const_cast<char*>(it->second->method->at(i)->ArgumentData->at(j)->shortName.c_str());
                     pt3[j].direction=const_cast<char*>(it->second->method->at(i)->ArgumentData->at(j)->direction.c_str());
                 }
@@ -420,7 +417,6 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
             interfaceInfo->method=pt2.get();
             us->getArxml()->getMethodMap()->insert(std::make_pair(interfaceName,pt2));
         }
-
         //eventGroup
         int len4=it->second->eventGroup->size();
         interfaceInfo->eventGroupNumber=len4;
@@ -466,7 +462,7 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
             interfaceInfo->providedServiceInstaceInfo=pt.get();
             us->getArxml()->GetProvidedServiceInstaceInformation()->insert(std::make_pair(interfaceName,pt));
         }
-    }
+    }    
     return 0;
 }
 
@@ -644,8 +640,7 @@ int addOfferService(const OfferServiceInfo *serviceInfo, DataTransmitProtocol pr
 {
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
-    SomeIpMng->addOfferService(*serviceInfo,SdIpAddr,protocol,GateWayMappedipAddr);
-    return SUCCESS;
+    return SomeIpMng->addOfferService(*serviceInfo,SdIpAddr,protocol,GateWayMappedipAddr);
 }
 
 int removeOfferService(ServiceId serviceId)
@@ -1372,7 +1367,10 @@ int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const Field
     auto cpp=fieldInfo->Cpp;
     if(!cpp)
         return PATH_IS_INVALID;
-    return cpp->getElementValueByName(fieldValue,strvec,value);
+    cpp->getElementValueByName(fieldValue,strvec,value);
+    std::cout << "value->elementType" << value->elementType << endl;
+//    return cpp->getElementValueByName(fieldValue,strvec,value);
+    return 0;
 }
 
 int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawData, wb_uint32_t rawDataSize, ElementValue elementValue)

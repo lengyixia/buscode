@@ -29,7 +29,10 @@ enum SomeipItemType
     STRING_ROOT,
     TREE_ROOT,
     INSTANCE_ROOT,
-    FIELD_ROOT
+    FIELD_ROOT,
+    METHOD_NAME,
+    METHOD_ARGUMENT_IN,
+    METHOD_ARGUMENT_OUT
 };
 
 typedef std::vector<char> FieldRawDataType;
