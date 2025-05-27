@@ -1,5 +1,19 @@
 #include "methodmodel.h"
 
+bool hasSameNodeInParentPath(const MethodItem* node, const MethodItem* targetNode)
+{
+    const MethodItem* current = node->parentItem();
+    while (current != nullptr)
+    {
+        if (current == targetNode)
+        {
+            return true;
+        }
+        current = current->parentItem();
+    }
+    return false;
+}
+
 MethodModel::MethodModel(QTreeView *view, QObject *parent)
     : QAbstractItemModel(parent)
     , m_view(view)
@@ -26,10 +40,14 @@ QVariant MethodModel::data(const QModelIndex &index, int role) const
         return QVariant();
 
     MethodItem *item = static_cast<MethodItem*>(index.internalPointer());
-    if (role == Qt::DisplayRole)
+    if (role == Qt::DisplayRole || role == Qt::EditRole)
     {
         const int col = index.column();
         return item->data(col);
+    }
+    else if (role == Qt::SizeHintRole)
+    {
+        return QSize(100, 15); // 设置条目高度为 30 像素
     }
     return QVariant();
 }
@@ -113,9 +131,19 @@ bool MethodModel::hasChildren(const QModelIndex &parent) const
 Qt::ItemFlags MethodModel::flags(const QModelIndex &index) const
 {
     Qt::ItemFlags defaultFlags = QAbstractItemModel::flags(index);
+    MethodItem *item = static_cast<MethodItem*>(index.internalPointer());
     int column = index.column();
     if(column == 1 && !hasChildren(index)) return defaultFlags | Qt::ItemIsEditable;
-    return defaultFlags & ~Qt::ItemIsEditable;
+    bool editFlag = true;
+    for(auto &argItemOut : m_argItemOutList)
+    {
+        if(hasSameNodeInParentPath(item, argItemOut))
+        {
+            editFlag = false;
+        }
+    }
+    if(!editFlag) return defaultFlags & ~Qt::ItemIsEditable;
+    return defaultFlags;
 }
 
 void MethodModel::resetItemChilds(const QModelIndex &index, int count)
@@ -177,6 +205,30 @@ void MethodModel::resetItemChilds(const QModelIndex &index, int count)
     }
 }
 
+void MethodModel::getParameterInData(FieldRawDataType &rawData)
+{
+    for(auto &argumentInItem : m_argItemInList)
+    {
+        FieldRawDataType tmpData;
+        int childCount = argumentInItem->childCount();
+        for(int i  = 0; i < childCount; i++)
+        {
+            argumentInItem->child(0)->getRawData(tmpData);
+        }
+        rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
+    }
+}
+
+void MethodModel::getParameterOutData(FieldRawDataType &rawData)
+{
+    for(auto &argumentOutItem : m_argItemOutList)
+    {
+        FieldRawDataType tmpData;
+        argumentOutItem->getRawData(tmpData);
+        rawData.insert(rawData.end(), rawData.begin(), rawData.end());
+    }
+}
+
 void MethodModel::setViewColumnWidth()
 {
     for(int i = 0; i < m_headerList.size(); ++i)
@@ -187,179 +239,59 @@ void MethodModel::setViewColumnWidth()
 
 void MethodModel::appendData(const std::shared_ptr<MethodInfo> &methodInfo)
 {
-    p_RootItem->appendChild(new MethodItem(SomeipItemType::METHOD_NAME, methodInfo, p_RootItem));
+    auto methodItem = new MethodItem(SomeipItemType::METHOD_NAME, methodInfo, p_RootItem);
+    p_RootItem->appendChild(methodItem);
+    auto argumentPtr = methodInfo->ArgumentData;
+    if(argumentPtr == nullptr) return;
+    for(auto &argument : *argumentPtr)
+    {
+        auto direction = argument->direction;
+        MethodItem *argItem = nullptr;
+        if(direction == "IN")
+        {
+            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_IN, argument->cpp, argument->shortName.data(), methodItem);
+            m_argItemInList.push_back(argItem);
+        }
+        else if(direction == "OUT")
+        {
+            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_OUT, argument->cpp, argument->shortName.data(), methodItem);
+            m_argItemOutList.push_back(argItem);
+        }
+        methodItem->appendChild(argItem);
+    }
 }
 
 void MethodModel::removeAllData()
 {
     beginResetModel();
     p_RootItem->removeChilds();
+    m_argItemInList.clear();
+    m_argItemOutList.clear();
     endResetModel();
 }
 
-void MethodModel::expanded(const QModelIndex &index)
+void MethodModel::fillInputNode()
 {
-    MethodItem *curItem = static_cast<MethodItem*>(index.internalPointer());
-    if(curItem->childCount() != 0) return;
-    auto methodInfoPtr = curItem->getMethodInfoPtr();
-    if(methodInfoPtr == nullptr) return;
-    auto argumentPtr = methodInfoPtr->ArgumentData;
-    if(argumentPtr == nullptr) return;
-    beginInsertRows(index, 0, 0);
-    for(auto &argument : *argumentPtr)
+    for(auto argItem : m_argItemInList)
     {
-        auto direction = argument->direction;
-        MethodItem *argItem = nullptr;
-        if(direction == "IN")
-        {
-            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_IN, argument->cpp, argument->shortName.data(), curItem);
-        }
-        else if(direction == "OUT")
-        {
-            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_OUT, argument->cpp, argument->shortName.data(), curItem);
-            curItem->appendChild(argItem);
-            continue;
-        }
-        if(argItem != nullptr)
-        {
-            curItem->appendChild(argItem);
-        }
-        auto cpp = argument->cpp;
-        switch (cpp->categry)
-        {
-        case TYPE_REFERENCE:
-        {
-            MethodItem *argCppItem = new MethodItem(SomeipItemType::TYPEREFERENCE_ROOT, cpp, argItem);
-            argItem->appendChild(argCppItem);
-            break;
-        }
-        case VECTOR:
-        {
-            expandMethodVectorItem(argItem);
-            break;
-        }
-        case ARRAY:
-        {
-            expandMethodArrayItem(argItem);
-            break;
-        }
-        case STRUCTURE:
-        {
-            expandMethodStructureItem(argItem);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-    endInsertRows();
-}
-
-void MethodModel::expanded(const QModelIndex &index, FieldRawDataType &rawData)
-{
-    MethodItem *curItem = static_cast<MethodItem*>(index.internalPointer());
-    if(curItem->childCount() != 0) return;
-    auto methodInfoPtr = curItem->getMethodInfoPtr();
-    if(methodInfoPtr == nullptr) return;
-    auto argumentPtr = methodInfoPtr->ArgumentData;
-    if(argumentPtr == nullptr) return;
-    beginInsertRows(index, 0, 0);
-    for(auto &argument : *argumentPtr)
-    {
-        auto direction = argument->direction;
-        MethodItem *argItem = nullptr;
-        if(direction == "IN")
-        {
-            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_IN, argument->cpp, argument->shortName.data(), curItem);
-        }
-        else if(direction == "OUT")
-        {
-            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_OUT, argument->cpp, argument->shortName.data(), curItem);
-            curItem->appendChild(argItem);
-            continue;
-        }
-        if(argItem != nullptr)
-        {
-            curItem->appendChild(argItem);
-        }
-        auto cpp = argument->cpp;
-        switch (cpp->categry)
-        {
-        case TYPE_REFERENCE:
-        {
-            FieldRawDataType tmpData;
-            if(setTypeReferenceData(cpp, tmpData, rawData))
-            {
-                MethodItem *argCppItem = new MethodItem(SomeipItemType::TYPEREFERENCE_ROOT, cpp, rawData, argItem);
-                argItem->appendChild(argCppItem);
-            }
-            else
-            {
-                return;
-            }
-            break;
-        }
-        case VECTOR:
-        {
-            expandMethodVectorItem(argItem);
-            break;
-        }
-        case ARRAY:
-        {
-            expandMethodArrayItem(argItem);
-            break;
-        }
-        case STRUCTURE:
-        {
-            expandMethodStructureItem(argItem);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-    endInsertRows();
-}
-
-void MethodModel::expandAllItems()
-{
-    int rowCount = this->rowCount();
-    QModelIndex index = this->index(0, 0);
-    for(int row = 0; row < rowCount; ++row)
-    {
-        QModelIndex Index = index.sibling(row,0);
-        if (Index.isValid()) // 如果父项无效，即没有父项
-        {
-            expanded(Index); // 展开该行
-            this->updateUi();
-            rowCount = this->rowCount(); // 重新获取 rowCount
-        }
+        expandMethodArgumentItem(argItem);
     }
 }
 
-void MethodModel::expandAllItemsExt(FieldRawDataType &rawData)
+void MethodModel::fillInputNodeByData(FieldRawDataType &rawData)
 {
-    int rowCount = this->rowCount();
-    QModelIndex index = this->index(0, 0);
-    for(int row = 0; row < rowCount; ++row)
+    for(auto argItem : m_argItemInList)
     {
-        QModelIndex Index = index.sibling(row,0);
-        if (Index.isValid()) // 如果父项无效，即没有父项
-        {
-            expanded(Index, rawData); // 展开该行
-            this->updateUi();
-            rowCount = this->rowCount(); // 重新获取 rowCount
-        }
+        expandMethodArgumentItemExt(argItem, rawData);
     }
 }
 
-void MethodModel::updateUi()
+void MethodModel::fillOutputNodeByData(FieldRawDataType &rawData)
 {
-
+    for(auto argItem : m_argItemOutList)
+    {
+        expandMethodArgumentItemExt(argItem, rawData);
+    }
 }
 
 void MethodModel::expandMethodArgumentItem(MethodItem *argumentItem)
@@ -371,17 +303,73 @@ void MethodModel::expandMethodArgumentItem(MethodItem *argumentItem)
     {
     case VECTOR:
     {
-        expandMethodVectorItem(argumentItem);
+        auto vectorItem = new MethodItem(VECTOR_ROOT, argumentCpp, argumentItem);
+        argumentItem->appendChild(vectorItem);
+        expandMethodVectorItem(vectorItem);
         break;
     }
     case STRUCTURE:
     {
-        expandMethodStructureItem(argumentItem);
+        auto structItem = new MethodItem(STRUCTURE_ROOT, argumentCpp, argumentItem);
+        argumentItem->appendChild(structItem);
+        expandMethodStructureItem(structItem);
         break;
     }
     case ARRAY:
     {
-        expandMethodArrayItem(argumentItem);
+        auto arrayItem = new MethodItem(ARRAY_ROOT, argumentCpp, argumentItem);
+        argumentItem->appendChild(arrayItem);
+        expandMethodArrayItem(arrayItem);
+        break;
+    }
+    case TYPE_REFERENCE:
+    {
+        MethodItem *argCppItem = new MethodItem(SomeipItemType::TYPEREFERENCE_ROOT, argumentCpp, argumentItem);
+        argumentItem->appendChild(argCppItem);
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+void MethodModel::expandMethodArgumentItemExt(MethodItem *argumentItem, FieldRawDataType &rawData)
+{
+    auto argumentCpp = argumentItem->getCppPtr();
+    if(argumentCpp == nullptr) return;
+    auto arguCategory = argumentCpp->categry;
+    switch (arguCategory)
+    {
+    case VECTOR:
+    {
+        auto vectorItem = new MethodItem(VECTOR_ROOT, argumentCpp, argumentItem);
+        argumentItem->appendChild(vectorItem);
+        expandMethodVectorItemExt(vectorItem, rawData);
+        break;
+    }
+    case STRUCTURE:
+    {
+        auto structItem = new MethodItem(STRUCTURE_ROOT, argumentCpp, argumentItem);
+        argumentItem->appendChild(structItem);
+        expandMethodStructureItemExt(structItem, rawData);
+        break;
+    }
+    case ARRAY:
+    {
+        auto arrayItem = new MethodItem(ARRAY_ROOT, argumentCpp, argumentItem);
+        argumentItem->appendChild(arrayItem);
+        expandMethodArrayItemExt(arrayItem, rawData);
+        break;
+    }
+    case TYPE_REFERENCE:
+    {
+        FieldRawDataType tmpData;
+        if(setTypeReferenceData(argumentCpp, tmpData, rawData))
+        {
+            MethodItem *argCppItem = new MethodItem(SomeipItemType::TYPEREFERENCE_ROOT, argumentCpp, tmpData, argumentItem);
+            argumentItem->appendChild(argCppItem);
+        }
+
         break;
     }
     default:
@@ -450,6 +438,7 @@ int MethodModel::expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataT
     auto vecTemplate = vectorCpp->elementTemplate;
     MethodItem *itemEle1dx = new MethodItem(SomeipItemType::VECTOR_ELE1, vectorCpp, methodItem);
     methodItem->appendChild(itemEle1dx);
+    int vectIndex = 0;
     for(int i = 0; i < vectorSize; i++)
     {
         if(itemSize == vectorSize) break;
@@ -515,8 +504,11 @@ int MethodModel::expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataT
         default:
             break;
         }
-        auto newVectorEle = std::shared_ptr<Cpp>(vecTemplate);
-        vectorItems->push_back(newVectorEle);
+        if(vectIndex > ((int)(vectorItems->size()) - 1))
+        {
+            auto newVectorEle = std::shared_ptr<Cpp>(vecTemplate);
+            vectorItems->push_back(newVectorEle);
+        }
     }
     return itemSize;
 }

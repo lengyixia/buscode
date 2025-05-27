@@ -46,8 +46,9 @@ signals:
 
 public slots:
     void onUpdateVectorData();
+    void onUpdateVectorDataMethod();
     void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
-
+    void onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode);
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
     void on_pb_Apply_clicked();
@@ -55,8 +56,12 @@ private slots:
     void on_pb_Set_clicked();
     void on_pushButton_clicked();
     void on_serviceView_customContextMenuRequested(const QPoint &pos);
-
     void on_pushButton_2_clicked();
+    void on_pushButton_3_clicked();
+
+    void on_methodCall_clicked();
+
+    void on_propertiesView_customContextMenuRequested(const QPoint &pos);
 
 private:
     Ui::SomeipServerClientSettingWindow *ui;

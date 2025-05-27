@@ -25,14 +25,17 @@ public:
     QVariant data(int column);
     void setData(int column,const QVariant &value);
     MethodItem *child(int row) { return m_childItems.value(row); }
-    MethodItem *parentItem() { return p_ParentItem; }
+    MethodItem *parentItem() const { return p_ParentItem; }
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
     SomeipItemType getItemType() { return m_methodItemType; }
+    FieldRawDataType getFieldRawData() const { return m_MethodRawData; }
 
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
+    QList<MethodItem*> getChildItems() { return m_childItems; }
 
     void popChildItem();
+    void getRawData(FieldRawDataType &rawData);
 private:
     SomeipItemType m_methodItemType;
     std::shared_ptr<MethodInfo> m_MethodPtr;
@@ -50,6 +53,11 @@ private:
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
     void setDataExt(const QVariant &value);
+    int getRawDataInStructure(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInTypeReference(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInVector(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInArray(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInString(MethodItem *item, FieldRawDataType &rawData);
 };
 
 #endif // METHODITEM_H

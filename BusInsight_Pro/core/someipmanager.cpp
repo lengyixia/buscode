@@ -63,6 +63,9 @@ SomeIpManager::SomeIpManager(QObject *parent)
     auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
                           std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
     setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
+    auto func1 = std::bind(&SomeIpManager::recvSomeIpMethodNotifier, this, std::placeholders::_1,
+                          std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+    setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
 }
 
 
@@ -644,6 +647,12 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 {
     QByteArray bytes(value->value, value->len);
     emit sigRecvFieldValue(serviceId,method,QString(fieldName),bytes);
+}
+
+void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue *result, char returnCode)
+{
+    QByteArray bytes(result->value, result->len);
+    emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

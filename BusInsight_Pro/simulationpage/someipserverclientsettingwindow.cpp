@@ -13,6 +13,7 @@
 #include "instanceproperties.h"
 #include "fieldproperties.h"
 #include "requiredinstanceeventgroupiddialog.h"
+#include <QFileDialog>
 
 #include <QStandardItemModel>
 #include <QTreeWidgetItem>
@@ -62,6 +63,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_FieldModel = new FieldModel(ui->propertiesView);
     connect(p_FieldModel, &FieldModel::updateVectorData, this, &SomeipServerClientSettingWindow::onUpdateVectorData);
     p_MethodModel = new MethodModel(ui->propertiesView);
+    connect(p_MethodModel, &MethodModel::updateVectorData, this, &SomeipServerClientSettingWindow::onUpdateVectorDataMethod);
     p_EventGrpModel = new EventGroupModel(ui->propertiesView);
 
     p_TopInstanceItem = new QStandardItem("Eth");
@@ -73,7 +75,9 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
     someIpManger=SomeIpManager::Instance();
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
+    connect(someIpManger, &SomeIpManager::sigRecvMethodValue, this, &SomeipServerClientSettingWindow::onSigRecvMethodValue);
     connect(this, &SomeipServerClientSettingWindow::updateVectorSize, someIpManger, &SomeIpManager::updateVectorSize);
+
 }
 
 SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
@@ -298,6 +302,19 @@ void SomeipServerClientSettingWindow::onUpdateVectorData()
     emit updateVectorSize(fileName, fieldName);
 }
 
+void SomeipServerClientSettingWindow::onUpdateVectorDataMethod()
+{
+    auto methodInfo = p_MethodModel->getRootItem()->child(0)->getMethodInfoPtr();
+    if(methodInfo == nullptr) return;
+    if(p_CurrentClickItem == nullptr) return;
+    FieldRawDataType rawData;
+    p_MethodModel->getParameterInData(rawData);
+    p_MethodModel->removeAllData();
+    p_MethodModel->appendData(methodInfo);
+    p_MethodModel->fillInputNodeByData(rawData);
+    ui->propertiesView->expandAll();
+}
+
 void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
 {
     if(p_CurrentClickItem == nullptr) return;
@@ -321,6 +338,22 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
     {
         addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
     }
+    ui->propertiesView->expandAll();
+}
+
+void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode)
+{
+    if(p_CurrentClickItem == nullptr) return;
+    auto currentMethodName = p_CurrentClickItem->text();
+    auto methodInfo = p_MethodModel->getRootItem()->child(0)->getMethodInfoPtr();
+    if(methodInfo == nullptr) return;
+    if(methodInfo->shortName.data() != currentMethodName) return;
+    FieldRawDataType rawData;
+    rawData.resize(bytes.size());
+    memcpy(rawData.data(), bytes.data(), rawData.size());
+    p_MethodModel->removeAllData();
+    p_MethodModel->appendData(methodInfo);
+    p_MethodModel->fillInputNodeByData(rawData);
     ui->propertiesView->expandAll();
 }
 
@@ -447,7 +480,7 @@ void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
     auto methodInfo = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(fileNm, methodName);
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(methodInfo);
-    p_MethodModel->expandAllItems();
+    p_MethodModel->fillInputNode();
     ui->propertiesView->expandAll();
 }
 
@@ -1071,3 +1104,49 @@ void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
     p_TraceModel->clearData();
 }
 
+
+void SomeipServerClientSettingWindow::on_pushButton_3_clicked()
+{
+    FieldRawDataType tmpData;
+    p_MethodModel->getParameterInData(tmpData);
+    QString infoStr = vectorToHexString(tmpData);
+    qDebug() << infoStr << endl;
+}
+
+void SomeipServerClientSettingWindow::on_methodCall_clicked()
+{
+    RawByteArray rawData;
+    auto topItem = p_MethodModel->getRootItem()->child(0);
+    auto methodInfo = topItem->getMethodInfoPtr();
+    if(methodInfo == nullptr) return;
+    if(p_CurrentClickItem == nullptr) return;
+    auto instanceNm = p_CurrentClickItem->parent()->text();
+    auto fileNm = p_CurrentClickItem->parent()->data(FILE_NAME_ROLE).toString();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
+    if(interface == nullptr) return;
+    p_MethodModel->getParameterInData(rawData);
+    auto serviceId = interface->serviceInterfaceId;
+    auto fieldValue = FieldValue();
+    fieldValue.value = rawData.data();
+    fieldValue.len = rawData.size();
+    someIpManger->callServiceMethodByDll(serviceId, methodInfo->methodId, &fieldValue, true);
+}
+
+void SomeipServerClientSettingWindow::on_propertiesView_customContextMenuRequested(const QPoint &pos)
+{
+    auto index = ui->propertiesView->indexAt(pos);
+    if(!index.isValid()) return;
+    MethodItem *methodItem=static_cast<MethodItem*>(index.internalPointer());
+    if(methodItem->getItemType() == METHOD_NAME)
+    {
+        QMenu menu;
+        auto act = menu.addAction("Load Python File");
+        connect(act, &QAction::triggered, [=](){
+            QString fileName{QFileDialog::getOpenFileName(this, tr("select python file"), QDir::currentPath(), "*.py")};
+            qDebug() << fileName;
+
+        });
+        menu.exec(ui->propertiesView->mapToGlobal(pos));
+
+    }
+}
