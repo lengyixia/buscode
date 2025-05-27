@@ -75,6 +75,7 @@ struct ITEMDATA{
 
 Q_DECLARE_METATYPE(ITEMDATA)
 
+extern bool showWindow;
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
@@ -129,7 +130,7 @@ MainWindow::MainWindow(QWidget *parent) :
     view->header()->setFont(font);
     connect(view, &QWidget::customContextMenuRequested, this, &MainWindow::tvCustomContextMenu);
     model=new QStandardItemModel(view);
-    model->setHorizontalHeaderLabels(QStringList()<<"Devcie Name"<<"Firmware"<<"Connect");
+    model->setHorizontalHeaderLabels(QStringList()<<"Device Name"<<"Firmware"<<"Connect Type");
     view->setModel(model);
     view->setColumnWidth(0,150);
     view->setColumnWidth(1,100);
@@ -143,8 +144,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /// @date: 2025.04.27 change by mahg
     /// @brief: iengine 改为在后台运行，所以不需要系统托盘小图标
-    // if(showWindow)
-        // initializeTrayIcon();
+    if(showWindow)
+        initializeTrayIcon();
     registerWinEvent();
 
     QObject::connect(m_connMgr, &CANConnManager::errorChangeAliasToExsitNanme, this, &MainWindow::errorSetAlias);
@@ -660,7 +661,6 @@ void MainWindow::errorSetAlias(const QString &)
 
 void MainWindow::qsaMessageReceived(const QByteArray &msg)
 {
-
     if(msg.back()=='0')
         return;
 
@@ -668,11 +668,6 @@ void MainWindow::qsaMessageReceived(const QByteArray &msg)
     flags |= Qt::WindowStaysOnTopHint;
     setWindowFlags(flags);
     show();
-
-    // flags &= ~Qt::WindowStaysOnTopHint;
-    // setWindowFlags(flags);
-    // showNormal();
-
 }
 
 void MainWindow::on_actionQuit_triggered()
@@ -916,5 +911,11 @@ void MainWindow::on_actionsync_device_Time_triggered()
     QMetaObject::invokeMethod(m_connMgr,"syncAllDevTime");
 
     QMessageBox::information(this,"info","Sync all device time success!");
+}
+
+
+void MainWindow::on_actionExit_triggered()
+{
+    on_actionQuit_triggered();
 }
 

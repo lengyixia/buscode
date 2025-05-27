@@ -74,6 +74,8 @@ private slots:
 
     void on_actionsync_device_Time_triggered();
 
+    void on_actionExit_triggered();
+
 private:
 	void initializeTrayIcon();
     void registerWinEvent();
