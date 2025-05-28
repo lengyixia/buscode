@@ -483,8 +483,13 @@ void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
     MethodDelegate *delegate = new MethodDelegate(this);
     auto instanceItem = p_CurrentClickItem->parent();
     QString fileNm = instanceItem->data(FILE_NAME_ROLE).toString();
+    auto instanceName = instanceItem->text();
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceName);
+    if(interface == nullptr) return;
     ui->propertiesView->setItemDelegate(delegate);
     auto methodInfo = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(fileNm, methodName);
+    if(methodInfo == nullptr) return;
+    someIpManger->setServiceMethodCallRun(interface->serviceInterfaceId, methodInfo->methodId);
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(methodInfo);
     p_MethodModel->fillInputNode();

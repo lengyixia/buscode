@@ -14,6 +14,7 @@ SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logde
     ui->cbLogLevel->setCurrentIndex(loglevel);
     ui->cbLogOutput->setCurrentIndex(logdest);
     ui->asUi->setChecked(showWindow);
+    ui->asService->setChecked(!showWindow);
 }
 
 SettingsDialog::~SettingsDialog()

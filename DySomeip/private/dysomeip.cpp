@@ -783,6 +783,12 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
         serviceFields[inx].fieldName=fd->shortName.c_str();
         inx++;
     }
+    vector<MethodId> serviceMethods;
+    auto & meths=iface->method;
+    for(auto& m:*meths)
+    {
+        serviceMethods.emplace_back((MethodId)m->methodId);
+    }
     std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaces;
     auto ret=us->getProvidedInstanceByProvidedInstance(instanceName,providedServiceInstaces);
     if(ret==SUCCESS)
@@ -796,6 +802,8 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
         offer.ttl=providedServiceInstaces->sd->endpoint->ttl;
         offer.field=serviceFields.data();
         offer.fieldNumber=serviceFields.size();
+        offer.methodId=serviceMethods.data();
+        offer.methodIdNumber=serviceMethods.size();
         auto eventGrp = iface->eventGroup;
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
@@ -813,6 +821,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
             eventGroups[index].idNumber=events.size();
             index++;
         }
+
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
         addOfferService(&offer, UseUdpOnly, providedServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
@@ -830,6 +839,8 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
             offer.ttl=requiredServiceInstaces->sd->endpoint->ttl;
             offer.field=serviceFields.data();
             offer.fieldNumber=serviceFields.size();
+            offer.methodId=serviceMethods.data();
+            offer.methodIdNumber=serviceMethods.size();
             auto eventGrp = iface->eventGroup;
             vector<EventGroupInfo> eventGroups;
             eventGroups.resize(eventGrp->size());

@@ -73,7 +73,7 @@ private:
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
     void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const FieldValue* value,const char* fieldName);
     void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
-    void MethodRun(ServiceId serviceId,MethodId methodId,FieldValue in,FieldValue* out);
+    void MethodRun(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);
     int makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp);

@@ -640,7 +640,7 @@ int SomeIpManager::modifyVectorCppByRawData(const QString &fileName, const QStri
 void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId methodId)
 {
     auto func = std::bind(&SomeIpManager::MethodRun, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
-    auto ret = ::setServiceMethodCallRun(serviceId, methodId, MethodCallRunObj(func));
+    auto ret = ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
 }
 
 
@@ -662,10 +662,10 @@ void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId metho
     emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
 }
 
-void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, FieldValue in, FieldValue *out)
+void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
-    QByteArray valueArray(in.value, in.len);
-    QVariant retVariant;
+    QByteArray valueArray(in->value, in->len);
+     QVariant retVariant;
     auto ret = AppSingleton<PythonHandler>::instance().callPythonFunction(QVariant::fromValue(valueArray), retVariant);
     if(ret)
     {

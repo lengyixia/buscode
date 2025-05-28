@@ -291,7 +291,7 @@ typedef std::vector<char> ByteArray;
 
 struct FieldValue{
     char* value;
-    uint32_t len;
+    uint32_t len=0;
 };
 
 typedef FieldValue MethodParamit;
@@ -327,6 +327,8 @@ struct OfferServiceInfo{
     uint16_t fieldNumber;
     EventGroupInfo* eventGroup;
     uint16_t eventGroupNumber;
+    MethodId* methodId;
+    uint16_t methodIdNumber;
 };
 
 //用于订阅服务
@@ -373,6 +375,6 @@ void changeEndianSelf(T& t){
 }
 
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
-typedef std::function<void(ServiceId serviceId,MethodId methodId,FieldValue in,FieldValue* output)> MethodCallRunObj;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* output)> MethodCallRunObj;
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* result,char returnCode)> MethodCallRespCallbackObj;
 #endif // SOMEIPDEFINE_H

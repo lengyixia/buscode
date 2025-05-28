@@ -136,7 +136,7 @@ struct MethodCallParamit{
 };
 
 struct ServerMethodCallForClient{
-   MethodCallRunObj methodCallback;
+   MethodCallRunObj methodCallback=nullptr;
    MethodCallParamit lastCallInfo;
 };
 

@@ -204,6 +204,11 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
         }
     }
 
+    //添加method列表
+    for(auto i=0;i<serviceInfo.methodIdNumber;i++){
+        newEntry->MethodCallRunParamitMap.insert(std::make_pair(serviceInfo.methodId[i],ServerMethodCallForClient()));
+    }
+
     //处理选项列表
     if(type==UseUdpOrTcp)
     {

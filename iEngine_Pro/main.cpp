@@ -39,13 +39,15 @@ int main(int argc, char *argv[])
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
     showWindow = settings.value("LaunchMode",true).toBool();
 
-    bool showWindowThisTime;
+    bool startBySDK;
     if(argvList.size()>=2&&argvList.at(1)=="-hide") //用户指定了启动方式，一般是由SDK启动的
-        showWindowThisTime=false;
+        startBySDK=true;
     else
-        showWindowThisTime=true;
+        startBySDK=false;
 
-    if (a.sendMessage(a.applicationFilePath(),showWindowThisTime)) {
+    bool showThisTime=startBySDK?false:true;
+
+    if (a.sendMessage(a.applicationFilePath(),showThisTime)) {    //iengine 已存在
         return -1;
     }
 #ifdef __WIN32__
@@ -54,7 +56,13 @@ int main(int argc, char *argv[])
 #endif
     MainWindow w;
     QObject::connect(&a, &QtSingleApplication::messageReceived, &w, &MainWindow::qsaMessageReceived);
-    if(showWindow)
+    //iengine 之前不存在
+    if(startBySDK)
+    {
+        if(showWindow)
+            w.show();
+    }
+    else
         w.show();
 
     int ret=a.exec();
