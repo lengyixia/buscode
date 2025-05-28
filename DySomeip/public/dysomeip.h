@@ -70,8 +70,8 @@ typedef void (*MethodCallRespCallBack)(ServiceId serviceId,MethodId methodId,con
 int SOMEIPFORDY_EXPORT setMethodCallRespCallback(MethodCallRespCallBack cb);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
 //对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
-//在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能在栈上）
-typedef  void(*MethodRun)(ServiceId serviceId,MethodId methodId,const FieldValue* in,const FieldValue* out);
+//在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能为回调函数内部的局部变量），可以为静态变量或全局变量
+typedef  void(*MethodRun)(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
 
 //读取最后一次函数调用的结果，可读取服务端或客户端的调用历史结果
