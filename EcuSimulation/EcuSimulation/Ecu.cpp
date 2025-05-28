@@ -1,39 +1,58 @@
 #include "Ecu.h"
 #include "lasaLog.h"
 #include <QHostAddress>
+#include <QObject>
+#include <QCoreApplication>
+#include <iostream>
 
-Ecu::Ecu(QObject *parent) :
-    QObject(parent)
+using namespace  std;
+Ecu::Ecu()
 {
+}
 
+Ecu::~Ecu()
+{
+    sabug<<"~Ecu()";
 }
 
 EcuError Ecu::setEcuIpAndPort(const QString &ip, const quint16 &port)
 {
+    sabug<<"ip:"<<ip;
+    sabug<<"port:"<<port;
     if(ip.isEmpty())
     {
         sawarn<<"ip:"<<ip;
         return EcuError::ECU_INVALID_ARGUMENT;
     }
-    QHostAddress addr{ip};
-    m_tcpSocket->bind(addr,port);
+    m_tcpSocket->bindToLocal(ip.toStdString(),port);
     return EcuError::ECU_SUCCECUS;
 }
 
-EcuError Ecu::connectToHost(const QString &ip, const quint16 &port)
+EcuError Ecu::connectToHost(const string &ip, const quint16 &port)
 {
-    if(ip.isEmpty())
+    if(ip.empty())
     {
-        sawarn<<"ip:"<<ip;
+        cout<<"ip:"<<ip;
         return EcuError::ECU_INVALID_ARGUMENT;
     }
-    QHostAddress addr{ip};
-    m_tcpSocket->connectToHost(addr,port);
+    m_hostAddress=ip;
+    m_port=port;
+    auto ret{m_tcpSocket->connectToServer(ip,port)};
+    sabug<<"connect to server:"<<ret;
+    ret=m_tcpSocket->sendData("Hello, Server555555555555!");
+    sabug<<"send data:"<<ret;
+    return EcuError::ECU_SUCCECUS;
+}
+
+EcuError Ecu::disconnectFromHost()
+{
+    m_tcpSocket->disconnect();
     return EcuError::ECU_SUCCECUS;
 }
 
 EcuError Ecu::setLogicSourceAddress(const quint16 &sa)
 {
+    sabug<<"sa:"<<sa;
     m_logicSourceAddress=sa;
     return EcuError::ECU_SUCCECUS;
 }
@@ -97,3 +116,84 @@ QString Ecu::vin()
 {
     return m_vin;
 }
+
+EcuError Ecu::setRequestCallback(doipRequestCallBack requestCallBack)
+{
+    m_requestCallBack=requestCallBack;
+    //    m_tcpSocket->setOnDataReceivedCallback([=](const std::string& data)
+    //    {
+    //        sabug<<"data:"<<QString{data.c_str()};
+    //        if(nullptr!=m_requestCallBack)
+    //        {
+    //            m_requestCallBack(data.c_str(),data.length());
+    //        }
+    //    });
+    m_tcpSocket->setOnDataReceivedCallback([](const std::string& data)
+    {
+        sabug << "Received: " << QString{data.c_str()};
+    });
+    return EcuError::ECU_SUCCECUS;
+}
+
+EcuError Ecu::sendResponse(const char *responseData, const int64_t dataLen)
+{
+    std::string data{responseData};
+    auto writeBytes{m_tcpSocket->sendData(data)};
+
+    if(writeBytes)
+    {
+        return EcuError::ECU_SUCCECUS;
+    }
+    else
+    {
+        sawarn<<"Write response failed";
+        return EcuError::ECU_FAILED;
+    }
+}
+
+EcuError Ecu::sendVehicleAnnounce(const QString &ip,const quint16 &port)
+{
+    sabug<<"ip:"<<ip;
+    sabug<<"port:"<<port;
+
+    auto response{QByteArray::fromHex("02fd000400000020")};
+    response.append(QByteArray::fromHex(m_vin.toUtf8()));
+    response.append(m_logicSourceAddress);
+    response.append(QByteArray::fromHex(m_eid.toUtf8()));
+    response.append(QByteArray::fromHex(m_gid.toUtf8()));
+    response.append(m_furtherAction);
+
+//    auto bytesWrite{m_udpSocket->writeDatagram(response,QHostAddress{ip},port)};
+//    if(bytesWrite<1)
+//    {
+//        return EcuError::ECU_SUCCECUS;
+//    }
+//    else
+//    {
+//        sawarn<<"Write announce failed:"<<m_udpSocket->errorString();
+//        return EcuError::ECU_FAILED;
+//    }
+}
+
+void Ecu::processEvent()
+{
+    QCoreApplication::processEvents();
+    sabug;
+}
+
+//void Ecu::onTcpReadyRead()
+//{
+//    auto data{m_tcpSocket->readAll()};
+//    sabug<<"data:"<<data;
+//    if(data.length()<1)
+//    {
+//        sawarn<<"Empty Tcp data.";
+//        return;
+//    }
+//    m_requestCallBack(data.data(),data.length());
+//}
+
+//void Ecu::onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState)
+//{
+//    sainfo<<"Tcp Socket State:"<<socketState;
+//}

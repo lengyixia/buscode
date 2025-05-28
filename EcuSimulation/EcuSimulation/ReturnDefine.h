@@ -1,6 +1,7 @@
 #pragma once
 
 typedef enum EcuError {
+    ECU_FAILED=-1,
     ECU_SUCCECUS                = 0,    // 操作成功
     ECU_INVALID_ARGUMENT       = 1,    // 无效参数
     ECU_OUT_OF_MEMORY          = 2,    // 内存不足

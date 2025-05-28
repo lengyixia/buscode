@@ -18,14 +18,12 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    ../EcuSimulation/EcuSimulation/Ecu.cpp \
     doip/doipadu.cpp \
     doip/doipmanager.cpp \
     doip/prot_iso13400.cpp \
     dydoip.cpp
 
 HEADERS += \
-    ../EcuSimulation/EcuSimulation/Ecu.h \
     DyDoip_global.h \
     doip/doipadu.h \
     doip/doipmanager.h \

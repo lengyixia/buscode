@@ -20,6 +20,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     Ecu.cpp \
     EcuSimulation.cpp \
+    TcpClient.cpp \
     utility/lasaLog.cpp
 
 HEADERS += \
@@ -27,6 +28,7 @@ HEADERS += \
     EcuSimulation_global.h \
     EcuSimulation.h \
     ReturnDefine.h \
+    TcpClient.h \
     utility/lasaLog.h
 
 INCLUDEPATH+=$$PWD/utility/
@@ -38,3 +40,5 @@ unix {
 !isEmpty(target.path): INSTALLS += target
 
 include($$PWD/../../common.pri)
+
+LIBS += -lws2_32
