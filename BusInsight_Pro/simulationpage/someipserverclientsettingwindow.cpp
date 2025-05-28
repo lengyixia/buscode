@@ -13,7 +13,9 @@
 #include "instanceproperties.h"
 #include "fieldproperties.h"
 #include "requiredinstanceeventgroupiddialog.h"
+#include "pythonhandler.h"
 #include <QFileDialog>
+#include <QFileInfo>
 
 #include <QStandardItemModel>
 #include <QTreeWidgetItem>
@@ -77,6 +79,11 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
     connect(someIpManger, &SomeIpManager::sigRecvMethodValue, this, &SomeipServerClientSettingWindow::onSigRecvMethodValue);
     connect(this, &SomeipServerClientSettingWindow::updateVectorSize, someIpManger, &SomeIpManager::updateVectorSize);
+    auto &pythonHandler = AppSingleton<PythonHandler>::instance();
+    if(pythonHandler.initialize())
+    {
+        m_pythonHandler = &pythonHandler;
+    }
 
 }
 
@@ -1107,10 +1114,10 @@ void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
 
 void SomeipServerClientSettingWindow::on_pushButton_3_clicked()
 {
-    FieldRawDataType tmpData;
-    p_MethodModel->getParameterInData(tmpData);
-    QString infoStr = vectorToHexString(tmpData);
-    qDebug() << infoStr << endl;
+    QVariant var = QByteArray("12345");
+    QVariant retVariant;
+    m_pythonHandler->callPythonFunction(var, retVariant);
+    qDebug() << "retVariant.toByteArray()" << retVariant.toByteArray();
 }
 
 void SomeipServerClientSettingWindow::on_methodCall_clicked()
@@ -1137,14 +1144,18 @@ void SomeipServerClientSettingWindow::on_propertiesView_customContextMenuRequest
     auto index = ui->propertiesView->indexAt(pos);
     if(!index.isValid()) return;
     MethodItem *methodItem=static_cast<MethodItem*>(index.internalPointer());
+    if(methodItem == nullptr) return;
+    auto methodInfo = methodItem->getMethodInfoPtr();
+    if(methodInfo == nullptr) return;
+    QString methodName = methodInfo->shortName.data();
     if(methodItem->getItemType() == METHOD_NAME)
     {
         QMenu menu;
         auto act = menu.addAction("Load Python File");
         connect(act, &QAction::triggered, [=](){
             QString fileName{QFileDialog::getOpenFileName(this, tr("select python file"), QDir::currentPath(), "*.py")};
-            qDebug() << fileName;
-
+            bool configFlag = m_pythonHandler->configPythonFunction(QFileInfo(fileName).absolutePath(), QFileInfo(fileName).baseName(), methodName);
+            qDebug() << "configFlag" << configFlag;
         });
         menu.exec(ui->propertiesView->mapToGlobal(pos));
 

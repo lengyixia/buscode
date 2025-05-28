@@ -3,6 +3,7 @@
 #include "dysomeip.h"
 #include "appsingleton.h"
 #include "arxmlserviceinfo.h"
+#include "pythonhandler.h"
 
 
 SomeIpManager* SomeIpManager::self=nullptr;
@@ -636,6 +637,12 @@ int SomeIpManager::modifyVectorCppByRawData(const QString &fileName, const QStri
     return ::modifyVectorCppByRawData(arxml, pathName.toStdString().data(), &value);
 }
 
+void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId methodId)
+{
+    auto func = std::bind(&SomeIpManager::MethodRun, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+    auto ret = ::setServiceMethodCallRun(serviceId, methodId, MethodCallRunObj(func));
+}
+
 
 void SomeIpManager::WillStopSomeIP()
 {
@@ -653,6 +660,18 @@ void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId metho
 {
     QByteArray bytes(result->value, result->len);
     emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
+}
+
+void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, FieldValue in, FieldValue *out)
+{
+    QByteArray valueArray(in.value, in.len);
+    QVariant retVariant;
+    auto ret = AppSingleton<PythonHandler>::instance().callPythonFunction(QVariant::fromValue(valueArray), retVariant);
+    if(ret)
+    {
+        out->value = retVariant.toByteArray().data();
+        out->len = retVariant.toByteArray().size();
+    }
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

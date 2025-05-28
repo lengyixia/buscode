@@ -60,6 +60,7 @@ public:
     int callServiceMethodByDll(ServiceId serviceId,MethodId methodId,const FieldValue* paramit, bool needResp);
     int getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName, QStringList& retList);
     int modifyVectorCppByRawData(const QString &fileName, const QString &pathName, const QByteArray &bytes);
+    void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);
@@ -72,6 +73,7 @@ private:
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
     void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const FieldValue* value,const char* fieldName);
     void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
+    void MethodRun(ServiceId serviceId,MethodId methodId,FieldValue in,FieldValue* out);
     int makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp);

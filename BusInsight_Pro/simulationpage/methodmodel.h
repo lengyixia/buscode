@@ -33,6 +33,7 @@ public:
     void expandAllItemsExt(FieldRawDataType &rawData);
     void expanded(const QModelIndex &index, FieldRawDataType &rawData);
     void getParameterInData(FieldRawDataType &rawData);
+    QList<FieldRawDataType> getParameterInDataList();
     void getParameterOutData(FieldRawDataType &rawData);
     MethodItem *getRootItem() { return p_RootItem; }
     QList<MethodItem*> getMethodItemInList() { return m_argItemInList; }

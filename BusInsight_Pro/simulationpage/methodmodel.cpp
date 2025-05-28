@@ -219,6 +219,22 @@ void MethodModel::getParameterInData(FieldRawDataType &rawData)
     }
 }
 
+QList<FieldRawDataType> MethodModel::getParameterInDataList()
+{
+    QList<FieldRawDataType> retList;
+    for(auto &argumentInItem : m_argItemInList)
+    {
+        FieldRawDataType tmpData;
+        int childCount = argumentInItem->childCount();
+        for(int i = 0; i < childCount; i++)
+        {
+            argumentInItem->child(0)->getRawData(tmpData);
+        }
+        retList.push_back(tmpData);
+    }
+    return retList;
+}
+
 void MethodModel::getParameterOutData(FieldRawDataType &rawData)
 {
     for(auto &argumentOutItem : m_argItemOutList)

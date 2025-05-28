@@ -148,6 +148,7 @@ HEADERS += \
     core/databasemanager.h \
     core/devicelinkmanager.h \
     core/projectobject.h \
+    core/pythonhandler.h \
     core/settingsmanager.h \
     core/someipmanager.h \
     customaction.h \
@@ -407,6 +408,7 @@ SOURCES += \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
+    core/pythonhandler.cpp \
     core/settingsmanager.cpp \
     core/someipmanager.cpp \
     customaction.cpp \

@@ -19,6 +19,7 @@ class MethodModel;
 class EventGroupModel;
 class FieldItem;
 class FieldModel;
+class PythonHandler;
 
 typedef std::vector<char> RawByteArray;
 
@@ -101,6 +102,7 @@ private:
     QMenu *p_instanceMenu = nullptr;
     QMenu *p_fieldMenu = nullptr;
     SomeIpManager* someIpManger;
+    PythonHandler* m_pythonHandler;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H
