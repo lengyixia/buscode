@@ -61,10 +61,12 @@ public:
     int getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName, QStringList& retList);
     int modifyVectorCppByRawData(const QString &fileName, const QString &pathName, const QByteArray &bytes);
     void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
+    int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue &in, FieldValue &out, char &returnCode);
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);
     void updateVectorSize(const QString &fileName, const QString &fieldName);
+    void updataMethodOutValueItem(ServiceId serviceId, MethodId methodId, RawDataType inData, RawDataType outData);
 private:
     static SomeIpManager* self;
     static QMutex mutex;

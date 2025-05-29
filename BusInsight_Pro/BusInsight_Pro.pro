@@ -313,6 +313,7 @@ HEADERS += \
     projectManager/projecthelp/workwindowmanager.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
+    pythonhandlercontrol.h \
     requiredinstanceeventgroupiddialog.h \
     script/HelpDialog.h \
     script/bscore.h \
@@ -569,6 +570,7 @@ SOURCES += \
     projectManager/projecthelp/workwindowmanager.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
+    pythonhandlercontrol.cpp \
     requiredinstanceeventgroupiddialog.cpp \
     script/HelpDialog.cpp \
     script/bscore.cpp \

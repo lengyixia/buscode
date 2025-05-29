@@ -2,19 +2,15 @@
 #include <QDebug>
 #include <QMessageBox>
 
-PythonHandler::PythonHandler(QObject *parent) : QObject(parent), m_initialized(false) {
-    m_pythonThread = new QThread(this);
-    moveToThread(m_pythonThread);
-    connect(m_pythonThread, &QThread::started, this, [this]() {
-        m_initialized = initialize();
-    });
-    m_pythonThread->start();
+PythonHandler::PythonHandler(QObject *parent) : QObject(parent), m_initialized(false)
+{
+     m_initialized = initialize();
 }
 
 PythonHandler::~PythonHandler() {
-    m_pythonThread->quit();
-    m_pythonThread->wait();
-    if (m_initialized) {
+    clearPythonFunction(); // 确保释放函数对象
+    if (m_initialized)
+    {
         Py_Finalize();
     }
 }
@@ -29,57 +25,120 @@ bool PythonHandler::initialize() {
     return true;
 }
 
-bool PythonHandler::configPythonFunction(const QString& pathName, const QString &moduleName, const QString &functionName)
+bool PythonHandler::configPythonFunction(const QString& pathName, const QString &moduleName, const QList<QPair<QString, quint16>> &funcPairList)
 {
+    clearPythonFunction();
     setSystemPath(pathName);
     // 导入模块
     PyObject *pName = PyUnicode_DecodeFSDefault(moduleName.toUtf8().constData());
     PyObject *pModule = PyImport_Import(pName);
     Py_DECREF(pName);
     if (!pModule) return false;
-    // 获取函数对象
-    p_func = PyObject_GetAttrString(pModule, functionName.toUtf8().constData());
-    if (!p_func || !PyCallable_Check(p_func)) return false;
+    PyObject *reloadedModule = PyImport_ReloadModule(pModule);
+    if(!reloadedModule)
+    {
+        Py_DECREF(pModule);
+        return false;
+    }
+    Py_DECREF(pModule); // 释放旧模块引用
+    pModule = reloadedModule; // 使用重新加载后的模块
+
+    for(auto &funcPair : funcPairList)
+    {
+        auto funcName = funcPair.first;
+        auto funcId = funcPair.second;
+        PyObject *pFunc = PyObject_GetAttrString(pModule, funcName.toUtf8().constData());
+        if(pFunc)
+        {
+            m_funcMap.insert(funcId, pFunc);
+        }
+        else
+        {
+            m_funcMap.insert(funcId, nullptr);
+        }
+    }
     // python函数导入成功
     return true;
 }
 
-bool PythonHandler::callPythonFunction(const QVariant &parameter, QVariant &retParameter)
+void PythonHandler::clearPythonFunction()
+{
+    if (p_func)
+    {
+        Py_DECREF(p_func);
+        p_func = nullptr;
+    }
+}
+
+bool PythonHandler::callPythonFunction(quint16 methodId, const QVariant &parameter, QVariant &retParameter)
 {
     if (!m_initialized) return false;
-    if(!p_func) return false;
+    PyObject* pFunc = m_funcMap[methodId];
+    if(!pFunc) return false;
+    qDebug() << "aaaaaaaaaaaaaaaaaaaaaaaa";
+
     PyObject *pArgs = PyTuple_New(1);
     if (!pArgs) return false;
+
+    qDebug() << "bbbbbbbbbbbbbbbbbbbbbbbb";
     PyObject *pValue = nullptr;
-    if(parameter.type() == QVariant::ByteArray)
+    if(parameter.type() == QVariant::String)
     {
-        QByteArray utf8 = parameter.toByteArray();
+        // 使用PyUnicode_FromStringAndSize以确保UTF-8编码
+        QByteArray utf8 = parameter.toString().toUtf8();
         pValue = PyUnicode_DecodeUTF8(utf8.constData(), utf8.size(), nullptr);
     }
     else
     {
-        Py_INCREF(Py_None);
-        pValue = Py_None;
+        pValue = Py_None; // 不需要增加引用计数，Py_None是单例
     }
-    if (!pValue || PyTuple_SetItem(pArgs, 0, pValue) != 0) return false;
-    PyObject *pResult = PyObject_CallObject(p_func, pArgs);
-    Py_DECREF(pArgs);
-    if (!pResult) return false;
-    Py_DECREF(pResult); // 使用完返回值后释放
+
+    // 设置元组元素
+    if (PyTuple_SetItem(pArgs, 0, pValue) != 0) {
+        // 设置失败，需要释放资源
+        Py_DECREF(pArgs);
+        if (pValue != Py_None) { // 只有当pValue不是Py_None时才需要减少引用计数
+            Py_DECREF(pValue);
+        }
+        return false;
+    }
+    qDebug() << "ccccccccccccccccccccccc";
+
+    // 调用Python函数
+    PyObject *pResult = PyObject_CallObject(pFunc, pArgs);
+    Py_DECREF(pArgs); // 总是释放元组
+
+    if (!pResult) {
+        // 调用失败，检查Python错误
+        PyErr_Print();
+        return false;
+    }
+    qDebug() << "dddddddddddddddddddddddd";
+
+
     // 转换Python结果为QVariant
     QVariant result;
     if (PyUnicode_Check(pResult)) {
         PyObject *pStr = PyUnicode_AsUTF8String(pResult);
-        result = QByteArray(PyBytes_AsString(pStr));
-        Py_DECREF(pStr);
+        if (pStr) {
+            result = QString(PyBytes_AsString(pStr));
+            Py_DECREF(pStr);
+        } else {
+            PyErr_Print();
+        }
     }
-    retParameter = result.toByteArray();
-    Py_DECREF(pResult);
+
+    retParameter = result.toString();
+    qDebug() << "retParameter" << retParameter.toString();
+
+    Py_DECREF(pResult); // 只释放一次
     return true;
 }
 
 void PythonHandler::setSystemPath(const QString &pathName)
 {
+    QString checkPath = QString("if '%1' not in sys.path: sys.path.append('%1')")
+                           .arg(pathName.toStdString().data());
     PyRun_SimpleString("import sys");
-    PyRun_SimpleString(QString("sys.path.append('%1')").arg(pathName).toStdString().data());
+    PyRun_SimpleString(checkPath.toStdString().data());
 }

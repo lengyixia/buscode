@@ -298,6 +298,7 @@ void MethodModel::fillInputNodeByData(FieldRawDataType &rawData)
 {
     for(auto argItem : m_argItemInList)
     {
+        argItem->removeChilds();
         expandMethodArgumentItemExt(argItem, rawData);
     }
 }
@@ -306,6 +307,7 @@ void MethodModel::fillOutputNodeByData(FieldRawDataType &rawData)
 {
     for(auto argItem : m_argItemOutList)
     {
+        argItem->removeChilds();
         expandMethodArgumentItemExt(argItem, rawData);
     }
 }
@@ -380,7 +382,7 @@ void MethodModel::expandMethodArgumentItemExt(MethodItem *argumentItem, FieldRaw
     case TYPE_REFERENCE:
     {
         FieldRawDataType tmpData;
-        if(setTypeReferenceData(argumentCpp, tmpData, rawData))
+        if(setTypeReferenceData(argumentCpp, rawData, tmpData))
         {
             MethodItem *argCppItem = new MethodItem(SomeipItemType::TYPEREFERENCE_ROOT, argumentCpp, tmpData, argumentItem);
             argumentItem->appendChild(argCppItem);

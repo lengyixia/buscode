@@ -8,7 +8,6 @@ extern "C" {
 #define slots Q_SLOTS
 
 #include <QObject>
-#include <QThread>
 #include <QString>
 #include <QVariant>
 
@@ -19,8 +18,8 @@ public:
     ~PythonHandler();
 
     bool initialize();
-    bool callPythonFunction(const QVariant &arg, QVariant &retParameter);
-    bool configPythonFunction(const QString& pathName, const QString &moduleName, const QString &functionName);
+    bool callPythonFunction(quint16 methodId, const QVariant &arg, QVariant &retParameter);
+    bool configPythonFunction(const QString& pathName, const QString &moduleName, const QList<QPair<QString, quint16>> &funcPairList);
     void clearPythonFunction();
 
 signals:
@@ -30,10 +29,10 @@ private:
     void setSystemPath(const QString &pathName);
 
 private:
-    QThread *m_pythonThread;
     bool m_initialized;
     QString m_moduleName;
     QString m_functionName;
+    QMap<quint16, PyObject*> m_funcMap;
     PyObject *p_func = nullptr;
 };
 
