@@ -82,7 +82,7 @@ private:
 
 private slots:
     void onReplayOver(bool isPause);
-    void onLogDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onLogDataReadyRead(const PDataFrames &dataframes);
     void onCanNumChange(int canNum);
     void onLinNumChange(int linNum);
     void onFxrNumChange(int fxrNum);

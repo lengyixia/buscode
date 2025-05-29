@@ -10,7 +10,7 @@
 
 #include "qcustomplot.h"
 #include "databasemanager.h"
-#include "periodicmsgreceiver.h"
+
 #include "busdataframe.h"
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
@@ -1182,9 +1182,9 @@ void GraphicWidget::onTableWidgetClicked(const QModelIndex &index)
     updateCursor();
 }
 
-void GraphicWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+void GraphicWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
-    for(const auto &frame : dataframes)
+    for(const auto &frame : *dataframes)
     {
         auto & mp=frame->getSigMap();
         for(auto it = mp.cbegin();it!=mp.cend();++it)

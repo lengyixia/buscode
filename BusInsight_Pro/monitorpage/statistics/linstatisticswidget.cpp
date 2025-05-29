@@ -4,7 +4,7 @@
 #include "devicelinkmanager.h"
 #include "appmessagebox.h"
 #include "busdataframe.h"
-#include "periodicmsgreceiver.h"
+
 
 #include <QDebug>
 #include <QTimer>
@@ -228,9 +228,9 @@ void LinStatisticsWidget::onUpdateDiscardFrame(const QString &rname, int discard
     m_linDataVec[pair.second].discardFrameCount += discardNum;
 }
 
-void LinStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)
+void LinStatisticsWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
-    for(const auto &frame : dataframes)
+    for(const auto &frame : *dataframes)
     {
         if(!m_startBoxMap.contains(frame->vChnName) || !m_startBoxMap[frame->vChnName]->isChecked()) continue;
         auto pair = parseVirtualName(frame->vChnName);

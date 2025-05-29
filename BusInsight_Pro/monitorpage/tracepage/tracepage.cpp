@@ -410,24 +410,24 @@ void TracePage::onProStatusChange(bool isRunning)
     }
 }
 
-void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+void TracePage::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
     if(m_pauseAct->isChecked()) return;
-    for(int i =0;i<dataframes.size();++i)
+    for(int i =0;i<dataframes->size();++i)
     {
         //如果该数据被过滤了，仅仅修改统计页面的值
-        if(!m_filterData.isNeedShow(dataframes[i]))
+        if(!m_filterData.isNeedShow((*dataframes)[i]))
         {
-            m_filterTreeWidget->appendData(dataframes[i],true);
+            m_filterTreeWidget->appendData((*dataframes)[i],true);
             continue;
         }
 
         //添加到模型、统计、日志
-        getCurModel()->appendData(dataframes[i]);
-        m_filterTreeWidget->appendData(dataframes[i]);
+        getCurModel()->appendData((*dataframes)[i]);
+        m_filterTreeWidget->appendData((*dataframes)[i]);
         if(m_blfLogger)
         {
-            if(!m_blfLogger->appendNewFrame(dataframes[i]))
+            if(!m_blfLogger->appendNewFrame((*dataframes)[i]))
             {
                 stopRecording();
             }
@@ -435,7 +435,7 @@ void TracePage::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFr
 
         if(m_ascLogger)
         {
-            if(!m_ascLogger->appendNewFrame(dataframes[i]))
+            if(!m_ascLogger->appendNewFrame((*dataframes)[i]))
             {
                 stopRecording();
             }

@@ -12,7 +12,7 @@
 #include <QTimer>
 #include <QHeaderView>
 #include "appmessagebox.h"
-#include "periodicmsgreceiver.h"
+
 #define  ROW_HEIGHT 30
 
 
@@ -356,23 +356,23 @@ void DataWindow::customMenuRequested(QPoint pos)
     menu->popup(tableWidget->mapToGlobal(pos));
 }
 
-void DataWindow::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+void DataWindow::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
     this->dataframes = dataframes;
 }
 
 void DataWindow::processData()
 {
-    for(size_t i =0;i<dataframes.size();++i)
+    for(size_t i =0;i<dataframes->size();++i)
     {
-        auto& mp=dataframes[i]->getSigMap();
+        auto& mp=(*dataframes)[i]->getSigMap();
         for(auto it = mp.begin();it!=mp.end();++it)
         {
-            appendOneSignal(QString("%1:%2").arg(dataframes[i]->vChnName,it.key()),it.value());
+            appendOneSignal(QString("%1:%2").arg((*dataframes)[i]->vChnName,it.key()),it.value());
         }
     }
 
-    dataframes.clear();
+    dataframes->clear();
 }
 
 void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sigInfo)
