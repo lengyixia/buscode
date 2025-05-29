@@ -836,9 +836,9 @@ void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const
     someIpManager->setFielValue(serviceId, fieldName.toStdString().data(), &value);
 }
 
-void PanelView::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+void PanelView::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
-    for (const auto& frame : dataframes)
+    for (const auto& frame : *dataframes)
     {
         // 获取通道名和帧ID字符串
         const QString& vChnName = frame->vChnName;

@@ -4,6 +4,7 @@
 #include <QWidget>
 #include <QMap>
 #include "wizbus_message.h"
+#include "periodicmsgreceiver.h"
 class QCheckBox;
 class QTableWidgetItem;
 class BusDataFrame;
@@ -58,7 +59,7 @@ private slots:
 
     void onUpdateDiscardFrame(const QString &rname,int discardNum);
 
-    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onDataFrameReadyRead(const PDataFrames &dataframes);
     void onRealChnNumChange();
 
 private:

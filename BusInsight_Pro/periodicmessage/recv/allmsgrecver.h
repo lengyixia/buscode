@@ -11,6 +11,7 @@ class QTimer;
 
 //在接收消息的线程中使用
 //主要功能：负责接收所有来自sdk的周期性消息
+typedef QSharedPointer<std::vector<std::shared_ptr<wizbus::RxDataMessage>>> PRxhMsg;
 class AllMsgRecver : public QObject
 {
     Q_OBJECT
@@ -21,7 +22,9 @@ public:
     void unbindChn(char* chn);
 
 signals:
-    void recvNewMsg(const std::vector<std::shared_ptr<wizbus::RxDataMessage>> &msgs);
+    /// @date: 2025.05.29 change by mahg
+    /// @brief:改为传递一个智能指针，提升效率
+    void recvNewMsg(const PRxhMsg &msgs);
 
 public slots:
     void onStartRecv();

@@ -215,10 +215,10 @@ public slots:
     int setActivedFilter(int t, const QString &moduleName);
 
     //接收总线消息
-    void recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void recvRawMsg(const PDataFrames &dataframes);
     void processMessage(const std::shared_ptr<BusDataFrame>& msg);
     void processSignal(const std::shared_ptr<BusDataFrame>& msg,const QString signame);
-    void logRawMsg(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void logRawMsg(const PDataFrames &dataframes);
 
     QString formatHexNumber(uint64_t input);
     QString formatByteArray(const QByteArray *pba);

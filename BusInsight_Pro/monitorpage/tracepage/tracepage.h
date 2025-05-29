@@ -46,7 +46,7 @@ private:
 
 private slots:
     void onProStatusChange(bool isRunning);
-    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onDataFrameReadyRead(const PDataFrames &dataframes);
     void onFilterDataChange();
     void onUpdateTimerTimeout();
     void onFoldActTriggered(bool checked);

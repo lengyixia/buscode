@@ -1065,7 +1065,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
     return 0;
 }
 
-void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+void BsCore::recvRawMsg(const PDataFrames &dataframes)
 {
     for(auto node : m_modulesInfo)
     {
@@ -1073,7 +1073,7 @@ void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataf
             it != node.registerFucs[eMessage].end();
             it++)
         {
-            for(auto &msg : dataframes)
+            for(auto &msg : *dataframes)
             {
                 if(it.key()==msg->getIdStr())
                 {
@@ -1086,7 +1086,7 @@ void BsCore::recvRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataf
             it != node.registerFucs[eSignal].end();
             it++)
         {
-            for(auto &msg : dataframes)
+            for(auto &msg : *dataframes)
             {
                 if(msg->getSigMap().contains(it.key()))
                 {
@@ -1151,14 +1151,14 @@ void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QStrin
     m_container->callByModuleName(msg->vChnName, fucName,  QVariantList() << QVariant::fromValue(&msg1));
 }
 
-void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+void BsCore::logRawMsg(const PDataFrames &dataframes)
 {
     if(!m_isLogging) return;
-    for(uint i =0;i<dataframes.size();++i)
+    for(uint i =0;i<dataframes->size();++i)
     {
         if(m_blfLogger)
         {
-            if(!m_blfLogger->appendNewFrame(dataframes[i]))
+            if(!m_blfLogger->appendNewFrame((*dataframes)[i]))
             {
                 stopLogging("");
             }
@@ -1166,7 +1166,7 @@ void BsCore::logRawMsg(const std::vector<std::shared_ptr<BusDataFrame> > &datafr
 
         if(m_ascLogger)
         {
-            if(!m_ascLogger->appendNewFrame(dataframes[i]))
+            if(!m_ascLogger->appendNewFrame((*dataframes)[i]))
             {
                 stopLogging("");
             }

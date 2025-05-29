@@ -68,7 +68,7 @@ public slots:
     void sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName,const QString &fieldName,const ElementValue &eleValue);  //发送组件修改的信号值
     /// @date: 2024.08.22 change by jyq
     /// @brief:储存总线接收到的信号,将其存储到m_cacheMap中，以便周期性从m_cacheMap中查找新的信号值进行对组件进行下发
-    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onDataFrameReadyRead(const PDataFrames &dataframes);
 
     /// @date: 2024.08.22 change by jyq
     /// @brief:周期性的对存储的帧进行信号下发，下发给相对应的组件

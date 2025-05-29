@@ -5,7 +5,7 @@
 #include "timecurve.h"
 #include "appmessagebox.h"
 #include "busdataframe.h"
-#include "periodicmsgreceiver.h"
+
 #include "wizbus_error.h"
 #include "wizbus_can.h"
 #include "wizbus_basic_c++.h"
@@ -365,9 +365,9 @@ void CanStatisticsWidget::onUpdateDiscardFrame(const QString &rname,quint8 rxNum
     m_canDataVec[idx].discardFrameCount += discardNum;
 }
 
-void CanStatisticsWidget::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes)
+void CanStatisticsWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
-    for(const auto &frame : dataframes)
+    for(const auto &frame : *dataframes)
     {
         if(!m_startBoxMap.contains(frame->vChnName) || !m_startBoxMap[frame->vChnName]->isChecked()) continue;
         auto pair = parseVirtualName(frame->vChnName);

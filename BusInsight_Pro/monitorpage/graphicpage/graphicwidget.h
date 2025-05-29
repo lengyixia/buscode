@@ -5,6 +5,7 @@
 #include <QMap>
 #include <QLabel>
 #include <qcustomplot.h>
+#include "periodicmsgreceiver.h"
 
 class QTableWidget;
 class QStackedWidget;
@@ -80,7 +81,7 @@ private slots:
     void onTableWidgetCustomContextMenu(const QPoint &pos);
     void onTableWidgetClicked(const QModelIndex &index);
 
-    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onDataFrameReadyRead(const PDataFrames &dataframes);
 
 private:
     QTableWidget *m_tableWidget;
