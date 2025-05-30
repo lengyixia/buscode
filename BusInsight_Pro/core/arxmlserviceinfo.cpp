@@ -94,6 +94,7 @@ void ArxmlServiceInfo::unloadArxmlFile(const QString &name)
     m_ArxmlMp.remove(name);
     m_FileList.removeAll(name);
     m_FileLdSt.remove(name);
+    emit arxmlFileUpdate();
 }
 
 QList<QString> ArxmlServiceInfo::getFileListLoaded()

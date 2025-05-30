@@ -132,6 +132,10 @@ Qt::ItemFlags MethodModel::flags(const QModelIndex &index) const
 {
     Qt::ItemFlags defaultFlags = QAbstractItemModel::flags(index);
     MethodItem *item = static_cast<MethodItem*>(index.internalPointer());
+    if(m_editEnable == false)
+    {
+        return defaultFlags & ~Qt::ItemIsEditable;
+    }
     int column = index.column();
     if(column == 1 && !hasChildren(index)) return defaultFlags | Qt::ItemIsEditable;
     bool editFlag = true;
@@ -243,6 +247,13 @@ void MethodModel::getParameterOutData(FieldRawDataType &rawData)
         argumentOutItem->getRawData(tmpData);
         rawData.insert(rawData.end(), rawData.begin(), rawData.end());
     }
+}
+
+void MethodModel::setEditEnable(bool editStatus)
+{
+    beginResetModel();
+    m_editEnable = editStatus;
+    endResetModel();
 }
 
 void MethodModel::setViewColumnWidth()

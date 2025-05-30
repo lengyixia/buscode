@@ -37,6 +37,7 @@ public:
     void getParameterOutData(FieldRawDataType &rawData);
     MethodItem *getRootItem() { return p_RootItem; }
     QList<MethodItem*> getMethodItemInList() { return m_argItemInList; }
+    void setEditEnable(bool editStatus);
 
 private:
     QStringList m_headerList;
@@ -45,6 +46,7 @@ private:
     QTreeView *m_view;
     QList<MethodItem*> m_argItemInList;
     QList<MethodItem*> m_argItemOutList;
+    bool m_editEnable = true;
 
     void expandMethodArgumentItem(MethodItem *methodItem);
     void expandMethodArgumentItemExt(MethodItem *argumentItem, FieldRawDataType &rawData);

@@ -697,14 +697,16 @@ void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId metho
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
     RawDataType rawData;
-    rawData.resize(in->len);
-    memcpy(rawData.data(), in->value, in->len);
+    if(in != nullptr)
+    {
+        rawData.resize(in->len);
+        memcpy(rawData.data(), in->value, in->len);
+    }
     static QString hexString;
     hexString = vectorToHexString(rawData);
+    QVariant inVariant;
+    if(!hexString.isEmpty()) inVariant = hexString;
     static QVariant retVariant;
-    RawDataType inData;
-    inData.resize(in->len);
-    memcpy(inData.data(), in->value, inData.size());
     auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
     if(ret)
     {
@@ -712,7 +714,7 @@ void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const Fiel
         stRawData = hexStringToVector(retVariant.toString());
         out->value = stRawData.data();
         out->len = stRawData.size();
-        emit updataMethodOutValueItem(serviceId, methodId, inData, stRawData);
+        emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
     }
 
 }
