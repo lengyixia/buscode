@@ -7,7 +7,7 @@
 
 enum Direction_ENUM
 {
-    Tx, Rx, Unknow
+    Tx, Rx, Method_Call, Method_Response
 };
 
 struct SomeipTraceData{

@@ -403,11 +403,7 @@ QVariant MethodItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_argumentName;
-        case 1:
-        {
-            return "IN";
-        }
+            return m_argumentName + ("(IN)");
         default:
             return QVariant();
         }
@@ -417,11 +413,7 @@ QVariant MethodItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_argumentName;
-        case 1:
-        {
-            return "OUT";
-        }
+            return m_argumentName + ("(OUT)");
         default:
             return QVariant();
         }
@@ -915,6 +907,324 @@ QString MethodItem::getTypeStr(Type type)
     }
 }
 
+void MethodItem::getRawData(FieldRawDataType &rawData)
+{
+    if(m_methodItemType == STRUCTURE_ROOT)
+    {
+        int itemSize = 0;
+        for(auto childItem : m_childItems)
+        {
+            FieldRawDataType tmpData;
+            auto fieldItemType = childItem->getItemType();
+            switch (fieldItemType)
+            {
+            case STRUCTURE_IN_STRUCTURE:
+            case STRUCTURE_IN_ARRAY:
+            case STRUCTURE_IN_VECTOR:
+            {
+                itemSize += getRawDataInStructure(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case VECTOR_IN_STRUCTURE:
+            case VECTOR_IN_ARRAY:
+            case VECTOR_IN_VECTOR:
+            case VECTOR_ELE1:
+            {
+                itemSize += getRawDataInVector(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case ARRAY_IN_STRUCTURE:
+            case ARRAY_IN_ARRAY:
+            case ARRAY_IN_VECTOR:
+            {
+                itemSize += getRawDataInArray(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case TYPEREFERENCE_IN_STRUCTURE:
+            case TYPEREFERENCE_IN_ARRAY:
+            case TYPEREFERENCE_IN_VECTOR:
+            {
+                itemSize += getRawDataInTypeReference(childItem, tmpData);
+                break;
+            }
+            case STRING_IN_STRUCTURE:
+            case STRING_IN_ARRAY:
+            case STRING_IN_VECTOR:
+            {
+                itemSize += getRawDataInString(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            default:
+            {
+                break;
+            }
+            }
+            rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
+        }
+        FieldRawDataType lengthRawData;
+        lengthRawData.resize(4);
+        memcpy(lengthRawData.data(), &itemSize, sizeof(int));
+        lengthRawData = convertToBigEndian(lengthRawData);
+        rawData.insert(rawData.begin(), lengthRawData.begin(), lengthRawData.end());
+    }
+    if(m_methodItemType == STRING_ROOT)
+    {
+        FieldRawDataType fieldRawData = this->getFieldRawData();
+        rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+        FieldRawDataType lengthRawData;
+        int strLen = fieldRawData.size();
+        lengthRawData.resize(4);
+        memcpy(lengthRawData.data(), &strLen, sizeof(int));
+        lengthRawData = convertToBigEndian(lengthRawData);
+        rawData.insert(rawData.begin(), lengthRawData.begin(), lengthRawData.end());
+        return;
+    }
+    if(m_methodItemType == VECTOR_ROOT || m_methodItemType == ARRAY_ROOT)
+    {
+        auto childItems = m_childItems.at(0)->getChildItems();
+        int itemSize = 0;
+        for(auto &childItem : childItems)
+        {
+            FieldRawDataType tmpData;
+            auto fieldItemType = childItem->getItemType();
+            switch (fieldItemType)
+            {
+            case STRUCTURE_IN_STRUCTURE:
+            case STRUCTURE_IN_ARRAY:
+            case STRUCTURE_IN_VECTOR:
+            {
+                itemSize += getRawDataInStructure(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case VECTOR_IN_STRUCTURE:
+            case VECTOR_IN_ARRAY:
+            case VECTOR_IN_VECTOR:
+            {
+                itemSize += getRawDataInVector(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case ARRAY_IN_STRUCTURE:
+            case ARRAY_IN_ARRAY:
+            case ARRAY_IN_VECTOR:
+            {
+                itemSize += getRawDataInArray(childItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case TYPEREFERENCE_IN_STRUCTURE:
+            case TYPEREFERENCE_IN_ARRAY:
+            case TYPEREFERENCE_IN_VECTOR:
+            {
+                itemSize += getRawDataInTypeReference(childItem, tmpData);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+            }
+            rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
+        }
+        FieldRawDataType lengthRawData;
+        lengthRawData.resize(4);
+        memcpy(lengthRawData.data(), &itemSize, sizeof(int));
+        lengthRawData = convertToBigEndian(lengthRawData);
+        rawData.insert(rawData.begin(), lengthRawData.begin(), lengthRawData.end());
+    }
+    if(m_methodItemType == TYPEREFERENCE_ROOT)
+    {
+        getRawDataInTypeReference(this, rawData);
+    }
+}
 
+int MethodItem::getRawDataInStructure(MethodItem *item, FieldRawDataType &rawData)
+{
+    int itemSize = 0;
+    FieldRawDataType tmpData;
+    auto childs = item->getChildItems();
+    for(auto childItem : childs)
+    {
+        auto fieldItemType = childItem->getItemType();
+        switch (fieldItemType)
+        {
+        case STRUCTURE_IN_STRUCTURE:
+        {
+            itemSize += getRawDataInStructure(childItem, tmpData);
+            itemSize += 4;
+            break;
+        }
+        case TYPEREFERENCE_IN_STRUCTURE:
+        {
+            itemSize += getRawDataInTypeReference(childItem, tmpData);
+            break;
+        }
+        case VECTOR_IN_STRUCTURE:
+        {
+            itemSize += getRawDataInVector(childItem, tmpData);
+            itemSize += 4;
+            break;
+        }
+        case ARRAY_IN_STRUCTURE:
+        {
+            itemSize += getRawDataInArray(childItem, tmpData);
+            itemSize += 4;
+            break;
+        }
+        case STRING_IN_STRUCTURE:
+        {
+            itemSize += getRawDataInString(childItem, tmpData);
+            itemSize += 4;
+            break;
+        }
+        default:
+            break;
+        }
+    }
+    FieldRawDataType sizeRawData;
+    sizeRawData.resize(4);
+    memcpy(sizeRawData.data(), &itemSize, sizeof(itemSize));
+    sizeRawData = convertToBigEndian(sizeRawData);
+    tmpData.insert(tmpData.begin(), sizeRawData.begin(), sizeRawData.end());
+    rawData.insert(rawData.begin(), tmpData.begin(), tmpData.end());
+    return itemSize;
+}
+
+int MethodItem::getRawDataInTypeReference(MethodItem *item, FieldRawDataType &rawData)
+{
+    FieldRawDataType fieldRawData = item->getFieldRawData();
+    rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+    return fieldRawData.size();
+}
+
+int MethodItem::getRawDataInVector(MethodItem *item, FieldRawDataType &rawData)
+{
+    FieldRawDataType tmpRawData;
+    int itemSize = 0;
+    auto childs = item->getChildItems();
+    for(auto child : childs)
+    {
+        auto vecChilds = child->getChildItems();
+        for(auto vecChildItem : vecChilds)
+        {
+            auto fieldItemType = vecChildItem->getItemType();
+            switch (fieldItemType)
+            {
+            case STRUCTURE_IN_VECTOR:
+            {
+                itemSize += getRawDataInStructure(vecChildItem, tmpRawData);
+                itemSize += 4;
+                break;
+            }
+            case ARRAY_IN_VECTOR:
+            {
+                itemSize += getRawDataInArray(vecChildItem, tmpRawData);
+                itemSize += 4;
+                break;
+            }
+            case TYPEREFERENCE_IN_VECTOR:
+            {
+                itemSize += getRawDataInTypeReference(vecChildItem, tmpRawData);
+                break;
+            }
+            case VECTOR_IN_VECTOR:
+            {
+                itemSize += getRawDataInVector(vecChildItem, tmpRawData);
+                itemSize += 4;
+                break;
+            }
+            case STRING_IN_VECTOR:
+            {
+                itemSize += getRawDataInString(vecChildItem, tmpRawData);
+                itemSize += 4;
+                break;
+            }
+            default:
+                break;
+            }
+        }
+        rawData.insert(rawData.end(), tmpRawData.begin(), tmpRawData.end());
+    }
+    FieldRawDataType sizeRawData;
+    sizeRawData.resize(4);
+    memcpy(sizeRawData.data(), &itemSize, sizeof(itemSize));
+    sizeRawData = convertToBigEndian(sizeRawData);
+    rawData.insert(rawData.begin(), sizeRawData.begin(), sizeRawData.end());
+    return itemSize;
+}
+
+int MethodItem::getRawDataInArray(MethodItem *item, FieldRawDataType &rawData)
+{
+    auto childs = item->getChildItems();
+    FieldRawDataType tmpData;
+    int itemSize = 0;
+    for(auto child : childs)
+    {
+        auto vecChilds = child->getChildItems();
+        for(auto vecChildItem : vecChilds)
+        {
+            auto fieldItemType = vecChildItem->getItemType();
+            switch (fieldItemType)
+            {
+            case STRUCTURE_IN_ARRAY:
+            {
+                itemSize += getRawDataInStructure(vecChildItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case ARRAY_IN_ARRAY:
+            {
+                itemSize += getRawDataInArray(vecChildItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case TYPEREFERENCE_IN_ARRAY:
+            {
+                itemSize += getRawDataInTypeReference(vecChildItem, tmpData);
+                break;
+            }
+            case VECTOR_IN_ARRAY:
+            {
+                itemSize += getRawDataInVector(vecChildItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            case STRING_IN_ARRAY:
+            {
+                itemSize += getRawDataInString(vecChildItem, tmpData);
+                itemSize += 4;
+                break;
+            }
+            default:
+                break;
+            }
+        }
+    }
+    FieldRawDataType sizeRawData;
+    sizeRawData.resize(4);
+    memcpy(sizeRawData.data(), &itemSize, sizeof(itemSize));
+    sizeRawData = convertToBigEndian(sizeRawData);
+    tmpData.insert(tmpData.begin(), sizeRawData.begin(), sizeRawData.end());
+    rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());
+    return itemSize;
+}
+
+int MethodItem::getRawDataInString(MethodItem *item, FieldRawDataType &rawData)
+{
+    FieldRawDataType fieldRawData = item->getFieldRawData();
+    int strSize = fieldRawData.size();
+    FieldRawDataType sizeData;
+    sizeData.resize(4);
+    memcpy(sizeData.data(), &strSize, sizeof(int));
+    sizeData = convertToBigEndian(sizeData);
+    fieldRawData.insert(fieldRawData.begin(), sizeData.begin(), sizeData.end());
+    rawData.insert(rawData.end(), fieldRawData.begin(), fieldRawData.end());
+    return strSize;
+}
 
 

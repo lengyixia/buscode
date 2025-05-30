@@ -22,6 +22,9 @@ public:
     void setViewColumnWidth();
     virtual void appendData(const std::shared_ptr<MethodInfo> &methodInfo);
     virtual void removeAllData();
+    void fillInputNode();
+    void fillInputNodeByData(FieldRawDataType &rawData);
+    void fillOutputNodeByData(FieldRawDataType &rawData);
     void expanded(const QModelIndex &index);
     void expandAllItems();
     void updateUi();
@@ -29,15 +32,22 @@ public:
     void resetItemChilds(const QModelIndex &index, int count);
     void expandAllItemsExt(FieldRawDataType &rawData);
     void expanded(const QModelIndex &index, FieldRawDataType &rawData);
+    void getParameterInData(FieldRawDataType &rawData);
+    QList<FieldRawDataType> getParameterInDataList();
+    void getParameterOutData(FieldRawDataType &rawData);
+    MethodItem *getRootItem() { return p_RootItem; }
+    QList<MethodItem*> getMethodItemInList() { return m_argItemInList; }
+
 private:
     QStringList m_headerList;
     MethodItem *p_RootItem = nullptr;
     QTreeView *p_TreeView = nullptr;
     QTreeView *m_view;
-    MethodItem *p_argItemIn = nullptr;
-    MethodItem *p_argItemOut = nullptr;
+    QList<MethodItem*> m_argItemInList;
+    QList<MethodItem*> m_argItemOutList;
 
     void expandMethodArgumentItem(MethodItem *methodItem);
+    void expandMethodArgumentItemExt(MethodItem *argumentItem, FieldRawDataType &rawData);
     void expandMethodVectorItem(MethodItem *methodItem);
     int expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataType &rawData);
     void expandMethodStructureItem(MethodItem *methodItem);

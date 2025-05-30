@@ -148,6 +148,7 @@ HEADERS += \
     core/databasemanager.h \
     core/devicelinkmanager.h \
     core/projectobject.h \
+    core/pythonhandler.h \
     core/settingsmanager.h \
     core/someipmanager.h \
     customaction.h \
@@ -312,6 +313,7 @@ HEADERS += \
     projectManager/projecthelp/workwindowmanager.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
+    pythonhandlercontrol.h \
     requiredinstanceeventgroupiddialog.h \
     script/HelpDialog.h \
     script/bscore.h \
@@ -407,6 +409,7 @@ SOURCES += \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
+    core/pythonhandler.cpp \
     core/settingsmanager.cpp \
     core/someipmanager.cpp \
     customaction.cpp \
@@ -567,6 +570,7 @@ SOURCES += \
     projectManager/projecthelp/workwindowmanager.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
+    pythonhandlercontrol.cpp \
     requiredinstanceeventgroupiddialog.cpp \
     script/HelpDialog.cpp \
     script/bscore.cpp \

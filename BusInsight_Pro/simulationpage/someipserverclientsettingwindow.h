@@ -5,6 +5,7 @@
 #include <QList>
 #include <QMap>
 #include <QStandardItem>
+#include <QSet>
 
 #include "someiptracemodel.h"
 #include "arxmlfile.h"
@@ -19,6 +20,7 @@ class MethodModel;
 class EventGroupModel;
 class FieldItem;
 class FieldModel;
+class PythonHandlerControl;
 
 typedef std::vector<char> RawByteArray;
 
@@ -46,8 +48,10 @@ signals:
 
 public slots:
     void onUpdateVectorData();
+    void onUpdateVectorDataMethod();
     void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
-
+    void onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode);
+    void onUpdateMethodOutValueItem(ServiceId serviceId, MethodId method, RawDataType inData, RawDataType outData);
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
     void on_pb_Apply_clicked();
@@ -55,8 +59,9 @@ private slots:
     void on_pb_Set_clicked();
     void on_pushButton_clicked();
     void on_serviceView_customContextMenuRequested(const QPoint &pos);
-
     void on_pushButton_2_clicked();
+    void on_methodCall_clicked();
+
 
 private:
     Ui::SomeipServerClientSettingWindow *ui;
@@ -95,7 +100,10 @@ private:
     EventGroupModel *p_EventGrpModel = nullptr;
     QMenu *p_instanceMenu = nullptr;
     QMenu *p_fieldMenu = nullptr;
+    QMenu *p_methodMenu = nullptr;
     SomeIpManager* someIpManger;
+    PythonHandlerControl* m_pythonHandler;
+    QSet<QString> m_pythonLoadStsSet;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

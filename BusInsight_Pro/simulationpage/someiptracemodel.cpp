@@ -62,8 +62,10 @@ QVariant SomeipTraceModel::data(const QModelIndex &index, int role) const
                 return QString("Tx");
             case Direction_ENUM::Rx:
                 return QString("Rx");
-            case Direction_ENUM::Unknow:
-                return QString("Unknow");
+            case Direction_ENUM::Method_Call:
+                return QString("Method Call");
+            case Direction_ENUM::Method_Response:
+                return QString("Method Response");
             default:
                 return QString("Unknow");
             }
