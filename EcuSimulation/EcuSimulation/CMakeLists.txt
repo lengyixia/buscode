@@ -34,3 +34,6 @@ target_link_libraries(EcuSimulation PRIVATE ws2_32)
 
 target_compile_definitions(EcuSimulation PRIVATE ECUSIMULATION_LIBRARY)
 
+set_target_properties(EcuSimulation PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/../../../../EcuSimulation
+)

@@ -130,7 +130,7 @@ EcuReturn vin(char *vinBuffer, const int bufferLen)
 
 EcuReturn sendResponse(const char *responseData, const int64_t dataLen)
 {
-   return g_ecuObj->sendUdpRawData(responseData,dataLen);
+   return g_ecuObj->sendTcpRawData(responseData,dataLen);
 }
 
 EcuReturn sendVehicleAnnounce()

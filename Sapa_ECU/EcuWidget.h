@@ -42,9 +42,6 @@ struct CTOTableData{
     ~CTOTableData()=default;
 };
 
-
-
-
 struct Entry{
     int m_entryNumber;//存放当前entry序号
     QString m_adress;

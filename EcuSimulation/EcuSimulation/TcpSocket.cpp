@@ -14,6 +14,7 @@ TcpSocket::TcpSocket()
 
 TcpSocket::~TcpSocket()
 {
+    std::cout<<"~TcpSocket()"<<std::endl;
     disconnect();
     WSACleanup();
 }

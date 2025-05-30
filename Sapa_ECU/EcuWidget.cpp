@@ -1827,7 +1827,7 @@ void EcuWidget::onUdpReadyRead()
     ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     auto&& senderIP{datagram.senderAddress()};
     auto&& senderPort{datagram.senderPort()};
-sabug<<"senderPort:"<<senderPort<<"data:"<<data.toHex(' ');
+    sabug<<"senderPort:"<<senderPort<<"data:"<<data.toHex(' ');
     if(data.length()<8)
     {
         QString formatErrorStr{"02FD000000000100"};

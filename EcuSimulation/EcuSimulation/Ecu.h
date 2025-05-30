@@ -35,7 +35,6 @@ public:
 
 private:
     static std::vector<uint8_t> fromHex(const std::string &hexStr);
-
     std::shared_ptr<TcpSocket> m_tcpSocket{new TcpSocket};
     std::shared_ptr<UdpSocket> m_udpSocket{new UdpSocket};
     std::string m_hostAddress;
