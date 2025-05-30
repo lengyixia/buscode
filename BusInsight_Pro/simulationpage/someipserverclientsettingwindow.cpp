@@ -560,6 +560,15 @@ void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
     ui->propertiesView->setItemDelegate(delegate);
     auto methodInfo = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(fileNm, methodName);
     if(methodInfo == nullptr) return;
+    auto instanceRole = someIpManger->getInstanceRole(fileNm, instanceName);
+    if(instanceRole == Server)
+    {
+        p_MethodModel->setEditEnable(false);
+    }
+    else
+    {
+        p_MethodModel->setEditEnable(true);
+    }
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(methodInfo);
     FieldValue fieldInValue;
@@ -1143,6 +1152,11 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
         {
             p_instanceMenu->addAction(&actSetAsRequired);
             p_instanceMenu->addAction(&actLoadPythonFile);
+        }
+        else
+        {
+            p_instanceMenu->addAction(&actSetAsProvider);
+            p_instanceMenu->addAction(&actSetAsRequired);
         }
         auto globalPoint = ui->serviceView->viewport()->mapToGlobal(pos);
         p_instanceMenu->move(globalPoint);

@@ -188,6 +188,7 @@ void ArxmlFileDialog::on_load_Btn_clicked()
         auto notify = std::bind(&ArxmlFileDialog::loadArxmlResult, this, std::placeholders::_1);
         AppSingleton<ArxmlServiceInfo>::instance().loadArxmlFile(fileName, notify, false);
     }
+    emit ArxmlFileChanged();
 }
 
 void ArxmlFileDialog::on_filter_lineEdit_textChanged(const QString &arg1)

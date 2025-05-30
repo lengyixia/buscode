@@ -2,6 +2,7 @@
 #define DATABASEPAGE_H
 
 #include <QDialog>
+#include <QStringListModel>
 #include "channel.h"
 
 namespace Ui {
@@ -35,6 +36,7 @@ private:
 private:
     Ui::DatabasePage *ui;
     QList<DatabaseLoadRow*> m_dbLoadRowList;
+    QStringListModel *m_arxmlFileModel;
 };
 
 #endif // DATABASEPAGE_H
