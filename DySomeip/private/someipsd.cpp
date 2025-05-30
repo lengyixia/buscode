@@ -388,7 +388,10 @@ ByteArray SomeIpSd::makeSubscriptData()
         arr2.insert(arr2.end(),arr3.begin(),arr3.end());
     }
     uint32_t len=arr2.size();
-    arr3=changeEndian(len);
+    if(len)
+        arr3=changeEndian(len);
+    else
+        arr3.clear();
 
     byteArray.insert(byteArray.end(),arr3.begin(),arr3.end());
     byteArray.insert(byteArray.end(),arr2.begin(),arr2.end());

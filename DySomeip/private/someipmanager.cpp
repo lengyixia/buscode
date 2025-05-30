@@ -598,16 +598,19 @@ void SomeIpManager::analysisSomeIpSdData(ByteArray &data, const string& addr,int
     ByteArray e2e,msgData;
 
     vector<PSomeIpSd> SdList;
-
     while(makeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
     {
         if(msgHead.serviceId==0xffff&&msgHead.methodId==0x8100)//SD数据
         {
+            if(msgData.size()<8) //SD数据至少要有8字节
+                continue;
             PSomeIpSd SdData(new SomeIpSd(msgHead));
             SdData->deCodeSdDataFromRaw(msgData);
             SdList.emplace_back(std::move(SdData));
         }
+
     }
+
     dealSdEntried(SdList,addr,port);
 }
 
@@ -1014,6 +1017,7 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
     std::shared_lock<std::shared_mutex> lock(sdMutex);
     for(auto& sd:list)
     {
+
         vector<ProviceServiceEntry> servers;
         for(auto& entry:sd->entryes.findService) //对方发发现服务
         {

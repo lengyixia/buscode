@@ -375,9 +375,9 @@ void UdpEndPoint::readingUdpData()
         ret=recvfrom(m_socket,buffer.data(),buffer.size(),0,(sockaddr*)&in,&socklen);
         if(ret>0)
         {
-
             buffer.resize(ret);
             analysisSomeIpDataMsgFromUdp(buffer,&in);
+
             continue;
         }
         else{
