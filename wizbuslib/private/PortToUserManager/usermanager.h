@@ -39,8 +39,8 @@ public:
     typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
     ProPortl getOpendPort(const std::string& portName);
     int sendMessage(const std::string& port, WizbusProtocol_T p, TxDataMessage* message, bool isDiagnose,uint32_t diagnoseWaitTime=1000);//向某个端口发送数据
-    int readMessage(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint16_t* realread, int maxtime);
-    int readMessage(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, wb_uint16_t* realread, int maxtime);
+    int readMessage(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint32_t *realread, int maxtime);
+    int readMessage(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, wb_uint32_t* realread, int maxtime);
     int readOneDiagnoseMessage(const std::string& port, wbByteArray& message, int maxtime);
 
     //发送端口配置数据
@@ -90,8 +90,8 @@ public:
     int setHandleRxCallBack(WB_HANDLE,RECV_FUNCITON_OBJECT);
     int clearHandleRxCallBack(WB_HANDLE);
     int getHandleRxMsgNum(WB_HANDLE,wb_uint32_t*);
-    int readMessage(WB_HANDLE handle, RxDataMessage* message, wb_uint16_t *realread, int maxtime);
-    int readMessage(WB_HANDLE handle, PRxMsgVec& vec,wb_uint16_t *realread,int maxtime);
+    int readMessage(WB_HANDLE handle, RxDataMessage* message, wb_uint32_t *realread, int maxtime);
+    int readMessage(WB_HANDLE handle, PRxMsgVec& vec,wb_uint32_t *realread,int maxtime);
     int setHandleRecvBusLoadCallback(WB_HANDLE handle,BUSLOAD_FUNCTION_OBJ);
     int clearHandleRecvBusLoadCallback(WB_HANDLE handle);
 

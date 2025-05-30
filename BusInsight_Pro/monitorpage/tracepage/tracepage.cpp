@@ -185,6 +185,7 @@ void TracePage::initTraceMVD()
     m_unfoldProxyModel->setSourceModel(m_unfoldModel);
 
     m_foldProxyModel = new TraceProxyModel(m_filterData,this);
+    m_foldProxyModel->setIsFolder(true);
     m_foldModel = new TraceFoldModel(ui->treeView,m_foldProxyModel,this,true);
     m_foldProxyModel->setSourceModel(m_foldModel);
 

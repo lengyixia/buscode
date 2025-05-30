@@ -217,7 +217,7 @@ void PortBasic::recvBusErrorMessage(const SPData &data, const std::string &portN
         return;
 }
 
-int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint32_t *realnum, uint64_t waitTime)
 {
     if(!msg||!realnum||*realnum==0)
             return ERR_FUNCTION_WRONG_PARAMIT;
@@ -301,7 +301,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint16_t *realnum, uint64
     return NO_MESSAGE_RECIEVED;
 }
 
-int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint16_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint32_t *realnum, uint64_t waitTime)
 {
     if(*realnum==0)
     *realnum=1;

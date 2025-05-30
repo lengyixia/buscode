@@ -85,8 +85,8 @@ public:
     RecvResult recvDataMessage(const SPData& data,const std::string& portName);
     void recvBusLoadMessage(const SPData& data,const std::string& portName);
     void recvBusErrorMessage(const SPData& data,const std::string& portName);
-    int readDataMessages(RxDataMessage* msg, wb_uint16_t *realnum,uint64_t waitTime);//读取数据
-    int readDataMessages(PRxMsgVec& vec,wb_uint16_t *realnum,uint64_t waitTime);//读取数据
+    int readDataMessages(RxDataMessage* msg, wb_uint32_t *realnum, uint64_t waitTime);//读取数据
+    int readDataMessages(PRxMsgVec& vec,wb_uint32_t *realnum,uint64_t waitTime);//读取数据
     int getMsgNum()const;
     void regesterRecvCallBack(RECV_FUNCITON_OBJECT obj);
     void clearRecvCallBack();

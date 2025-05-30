@@ -317,15 +317,19 @@ QVariant TraceModel::getTimeStamp(const QModelIndex &index,TraceItem *item) cons
     {
         /// @date: 2024.05.16 change by jyq
         /// @brief:非折叠模式下，相对时间为trace中下一帧较上一帧得时间。
-        quint64 tsPrev = 0;
-        QModelIndex prevIndex = index.sibling(index.row()-1, index.column());
-        if (prevIndex.isValid()) {
-            TraceItem *prevItem = static_cast<TraceItem*>(prevIndex.internalPointer());
-            tsPrev = prevItem->getDataFrame()->absolutTime;
-            showTime = frame->absolutTime - tsPrev;
-        }else{
-            showTime = 0;
-        }
+        /// @date: 2025.05.29 change by mahg
+        /// @brief:当有过滤时，应该显示过滤后的上下2行相差的时间
+    //     quint64 tsPrev = 0;
+    //     QModelIndex prevIndex = index.sibling(index.row()-1, index.column());
+    //     if (prevIndex.isValid()) {
+    //         TraceItem *prevItem = static_cast<TraceItem*>(prevIndex.internalPointer());
+    //         tsPrev = prevItem->getDataFrame()->absolutTime;
+    //         showTime = frame->absolutTime - tsPrev;
+    //     }else{
+    //         showTime = 0;
+    //     }
+        //改为 直接返回时间，在代理  model中处理此情形
+        return frame->absolutTime;
     }
 
     if(showTime != -1)

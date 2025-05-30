@@ -79,7 +79,7 @@ int UserManager::sendMessage(const std::string &port,
       return p->sendData(message);
 }
 
-int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDataMessage *message, wb_uint16_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
 {
   if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -100,7 +100,7 @@ int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDa
   return p->readDataMessages(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, PRxMsgVec &vec, wb_uint16_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -554,7 +554,7 @@ int UserManager::getHandleRxMsgNum(WB_HANDLE handle, wb_uint32_t * num)
     return SUCCESS;
 }
 
-int UserManager::readMessage(WB_HANDLE handle, RxDataMessage *message, wb_uint16_t *realread, int maxtime)
+int UserManager::readMessage(WB_HANDLE handle, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -563,7 +563,7 @@ int UserManager::readMessage(WB_HANDLE handle, RxDataMessage *message, wb_uint16
   return us->readDataMessages(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessage(WB_HANDLE handle, PRxMsgVec &vec, wb_uint16_t *realread, int maxtime)
+int UserManager::readMessage(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);

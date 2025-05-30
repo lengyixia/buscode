@@ -333,7 +333,7 @@ QTreeWidget {
       </size>
      </property>
      <property name="currentIndex">
-      <number>5</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -1853,7 +1853,7 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>641</width>
+               <width>857</width>
                <height>957</height>
               </rect>
              </property>
@@ -3947,7 +3947,7 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>244</width>
+               <width>857</width>
                <height>1072</height>
               </rect>
              </property>
@@ -4973,7 +4973,7 @@ QTreeWidget {
       </layout>
      </widget>
      <widget class="QWidget" name="EthSettings">
-      <layout class="QGridLayout" name="gridLayout_11" rowstretch="60,0">
+      <layout class="QGridLayout" name="gridLayout_11" rowstretch="60">
        <item row="0" column="0">
         <widget class="QGroupBox" name="ethnetSet">
          <property name="minimumSize">
@@ -16216,8 +16216,8 @@ QTreeWidget {
                      <rect>
                       <x>0</x>
                       <y>0</y>
-                      <width>856</width>
-                      <height>347</height>
+                      <width>429</width>
+                      <height>200</height>
                      </rect>
                     </property>
                     <layout class="QVBoxLayout" name="verticalLayout_31">
@@ -16918,6 +16918,7 @@ QTreeWidget {
                    <property name="font">
                     <font>
                      <family>等线</family>
+                     <italic>false</italic>
                      <bold>true</bold>
                     </font>
                    </property>
@@ -16944,6 +16945,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <italic>false</italic>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -16963,6 +16965,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <italic>false</italic>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -16998,6 +17001,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <italic>false</italic>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -17033,6 +17037,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <italic>false</italic>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -17068,6 +17073,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <italic>false</italic>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -17101,6 +17107,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <italic>false</italic>
                           <bold>false</bold>
                          </font>
                         </property>
@@ -17114,6 +17121,7 @@ QTreeWidget {
                         <property name="font">
                          <font>
                           <family>等线</family>
+                          <italic>false</italic>
                           <bold>false</bold>
                          </font>
                         </property>

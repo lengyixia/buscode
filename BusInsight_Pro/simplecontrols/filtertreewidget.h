@@ -5,12 +5,19 @@
 class BusDataFrame;
 class TraceFilterData;
 
+struct ChnItermFilterItem{
+    quint64 number=0;
+    QTreeWidgetItem* chnItem=nullptr;
+    QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_idMap;
+};
+
 //用于trace中过滤数据的控件
 class FilterTreeWidget : public QTreeWidget
 {
     Q_OBJECT
-    enum FilterColumns { CHN,FRAMETYPE,DIR,ID };
+
 public:
+    enum FilterColumns { CHN,FRAMETYPE,DIR,ID};
     FilterTreeWidget(TraceFilterData &filterData,QWidget *parent = nullptr);
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe,bool isFiltered = false);
@@ -34,10 +41,12 @@ private slots:
 private:
     TraceFilterData &m_filterData;
     QList<QTreeWidgetItem*> m_parentItemList;
-    QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_chnMap;
+    /// @date: 2025.05.30 change by mahg
+    /// @brief:把ID过滤选择放在 Chnnel 里面
+    QMap<QString,ChnItermFilterItem> m_chnMap;
     QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_typeMap;
     QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_dirMap;
-    QMap<QString,QPair<quint64,QTreeWidgetItem*>> m_idMap;
+
 };
 
 #endif // FILTERTREEWIDGET_H

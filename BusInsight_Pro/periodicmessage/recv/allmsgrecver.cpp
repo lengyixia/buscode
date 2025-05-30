@@ -58,8 +58,7 @@ void AllMsgRecver::onRecvTimerTimeout()
     /// @date: 2025.05.29 change by mahg
     /// @brief:根据当前队列中有多少个数据进行读取
     wbGetMsgNumInRecvQueueByHandle(m_handle,&msglen);
-    wb_uint16_t readNum=msglen;
-    ret = wbRecvHandleMsg(m_handle,*rxMsgVec,&readNum,10);
+    ret = wbRecvHandleMsg(m_handle,*rxMsgVec,&msglen,10);
     if(ret==SUCCESS)
     {
         emit recvNewMsg(rxMsgVec);

@@ -2049,6 +2049,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                   &sample,
                                   0);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+        qDebug()<<"sample:"<<sample.sample;
         /// @date: 2024.05.20 change by mahg
         /// @brief:写的不好，改为
         // if(option&0x01)
@@ -2237,7 +2238,9 @@ void DeviceConfig::configureCanSettings()
 void DeviceConfig::initCanPage()
 {
     QList<QPair<QString,CanBaudrate>> listStrRate;
-    listStrRate << qMakePair(QString("100K"),BAUDRATE_100000)
+    listStrRate
+                << qMakePair(QString("50K"),BAUDRATE_50000)
+                << qMakePair(QString("100K"),BAUDRATE_100000)
                 << qMakePair(QString("125K"),BAUDRATE_125000)
                 << qMakePair(QString("160K"),BAUDRATE_160000)
                 << qMakePair(QString("200K"),BAUDRATE_200000)

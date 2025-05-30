@@ -375,9 +375,11 @@ WB_SHARED_EXPORT int    wbSendMsg(const wb_int8_t *chnName, TxDataMessage* msg);
  * \param@in maxWaitTime：Maximum waiting time (in ms), infinite when 0
  * \return Function execution result，see wizbus_error.h defined.
  * */
+/// @date: 2025.05.29 change by mahg
+/// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
 WB_SHARED_EXPORT int    wbRecvMsg(const wb_int8_t *chnName,
                                        RxDataMessage* msg,
-                                       wb_uint16_t *msgNum,
+                                       wb_uint32_t *msgNum,
                                        wb_uint32_t maxWaitTime
                                     );
 
@@ -504,11 +506,13 @@ WB_SHARED_EXPORT int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
  * \param@in maxWaitTime：Maximum waiting time (in ms), infinite when 0
  * \return Function execution result，see wizbus_error.h defined.
  * */
+/// @date: 2025.05.29 change by mahg
+/// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
 WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
-                                   RxDataMessage* msg,
-                                   wb_uint16_t* msgNum,
-                                   wb_uint32_t maxWaitTime
-                                   );
+                                       RxDataMessage* msg,
+                                       wb_uint32_t *msgNum,
+                                       wb_uint32_t maxWaitTime
+                                       );
 
 #if defined(WIN32)
 
