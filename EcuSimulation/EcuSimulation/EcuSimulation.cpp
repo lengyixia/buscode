@@ -3,55 +3,53 @@
 
 Ecu *g_ecuObj=NULL;
 
-EcuError ecuInit()
+EcuReturn ecuInit()
 {
     if(nullptr==g_ecuObj)
     {
         g_ecuObj=new Ecu;
     }
-    return EcuError::ECU_SUCCECUS;
+    return EcuReturn::ECU_SUCCECUS;
 }
 
-EcuError setEcuIpAndPort(const char *ip, const uint32_t port)
+EcuReturn setTcpBind(const char *ip, const uint32_t port)
 {
-    g_ecuObj->setEcuIpAndPort(QString{ip},port);
-    return EcuError::ECU_SUCCECUS;
+    return g_ecuObj->setTcpBind(std::string{ip},port);
 }
 
-EcuError setRequestCallback(doipRequestCallBack callBack)
+EcuReturn setTcpRequestCallback(doipRequestCallBack callBack)
 {
-    g_ecuObj->setRequestCallback(callBack);
-    return EcuError::ECU_SUCCECUS;
+    return g_ecuObj->setTcpRequestCallback(callBack);
 }
 
-EcuError ecuExit()
+EcuReturn ecuExit()
 {
     delete g_ecuObj;
     g_ecuObj=NULL;
-    return EcuError::ECU_SUCCECUS;
+    return EcuReturn::ECU_SUCCECUS;
 }
 
-EcuError connectToHost(const char *ip, const uint32_t port)
+EcuReturn connectToHost(const char *ip, const uint32_t port)
 {
     return g_ecuObj->connectToHost(std::string{ip},port);
 }
 
-EcuError disconnectFromHost()
+EcuReturn disconnectFromHost()
 {
     return g_ecuObj->disconnectFromHost();
 }
 
-EcuError setLogicSourceAddress(const uint16_t sa)
+EcuReturn setLogicSourceAddress(const uint16_t sa)
 {
     return g_ecuObj->setLogicSourceAddress(sa);
 }
 
-quint16 logicSourceAddress()
+uint16_t logicSourceAddress()
 {
     return g_ecuObj->logicSourceAddress();
 }
 
-EcuError setLogicTargetAddress(const uint16_t ta)
+EcuReturn setLogicTargetAddress(const uint16_t ta)
 {
     return g_ecuObj->setLogicTargetAddress(ta);
 }
@@ -61,7 +59,7 @@ uint16_t logicTargetAddress()
     return g_ecuObj->logicTargetAddress();
 }
 
-EcuError setFurtherAction(const uint8_t fa)
+EcuReturn setFurtherAction(const uint8_t fa)
 {
     return g_ecuObj->setFurtherAction(fa);
 }
@@ -71,76 +69,96 @@ uint8_t furtherAction()
     return g_ecuObj->furtherAction();
 }
 
-EcuError setEid(const char *eidData, const int dataLen)
+EcuReturn setEid(const char *eidData, const int dataLen)
 {
-    return g_ecuObj->setEid(QString{eidData});
+    return g_ecuObj->setEid(std::string{eidData});
 }
 
-EcuError eid(char *eidBuffer, const int bufferLen)
+EcuReturn eid(char *eidBuffer, const int bufferLen)
 {
     auto eid{g_ecuObj->eid()};
-    if(eid.isEmpty())
+    if(eid.empty())
     {
-        return EcuError::ECU_FAILED;
+        return EcuReturn::ECU_FAILED;
     }
     if(bufferLen<=eid.length())
     {
-        return EcuError::ECU_OUT_OF_MEMORY;
+        return EcuReturn::ECU_OUT_OF_MEMORY;
     }
-    memcpy(eidBuffer,eid.toUtf8(),eid.length());
-    return EcuError::ECU_SUCCECUS;
+    memcpy(eidBuffer,eid.c_str(),eid.length());
+    return EcuReturn::ECU_SUCCECUS;
 }
-EcuError setGid(const char *gidData, const int dataLen)
+EcuReturn setGid(const char *gidData, const int dataLen)
 {
-    return g_ecuObj->setGid(QString{gidData});
+    return g_ecuObj->setGid(std::string{gidData});
 }
 
-EcuError gid(char *gidBuffer, const int bufferLen)
+EcuReturn gid(char *gidBuffer, const int bufferLen)
 {
     auto gidData{g_ecuObj->gid()};
-    if(gidData.isEmpty())
+    if(gidData.empty())
     {
-        return EcuError::ECU_FAILED;
+        return EcuReturn::ECU_FAILED;
     }
     if(bufferLen<=gidData.length())
     {
-        return EcuError::ECU_OUT_OF_MEMORY;
+        return EcuReturn::ECU_OUT_OF_MEMORY;
     }
-    memcpy(gidBuffer,gidData.toUtf8(),gidData.length());
-    return EcuError::ECU_SUCCECUS;
+    memcpy(gidBuffer,gidData.c_str(),gidData.length());
+    return EcuReturn::ECU_SUCCECUS;
 }
 
-EcuError setVin(const char *vinData, const int dataLen)
+EcuReturn setVin(const char *vinData, const int dataLen)
 {
-    return g_ecuObj->setVin(QString{vinData});
+    return g_ecuObj->setVin(std::string{vinData});
 }
 
-EcuError vin(char *vinBuffer, const int bufferLen)
+EcuReturn vin(char *vinBuffer, const int bufferLen)
 {
-    auto vinData{g_ecuObj->gid()};
-    if(vinData.isEmpty())
+    auto vinData{g_ecuObj->vin()};
+    if(vinData.empty())
     {
-        return EcuError::ECU_FAILED;
+        return EcuReturn::ECU_FAILED;
     }
     if(bufferLen<=vinData.length())
     {
-        return EcuError::ECU_OUT_OF_MEMORY;
+        return EcuReturn::ECU_OUT_OF_MEMORY;
     }
-    memcpy(vinBuffer,vinData.toUtf8(),vinData.length());
-    return EcuError::ECU_SUCCECUS;
+    memcpy(vinBuffer,vinData.c_str(),vinData.length());
+    return EcuReturn::ECU_SUCCECUS;
 }
 
-EcuError sendResponse(const char *responseData, const int64_t dataLen)
+EcuReturn sendResponse(const char *responseData, const int64_t dataLen)
 {
-   return g_ecuObj->sendResponse(responseData,dataLen);
+   return g_ecuObj->sendUdpRawData(responseData,dataLen);
 }
 
-EcuError sendVehicleAnnounce( const char *ip, const uint32_t port)
+EcuReturn sendVehicleAnnounce()
 {
-    return g_ecuObj->sendVehicleAnnounce(QString{ip},port);
+    return g_ecuObj->sendVehicleAnnounce();
 }
 
-void processEvent()
+EcuReturn sendTcpRawData(const char *rawData, const int64_t dataLen)
 {
-    g_ecuObj->processEvent();
+    return g_ecuObj->sendTcpRawData(rawData,dataLen);
+}
+
+EcuReturn setUdpBind(const char *ip, const uint32_t port)
+{
+    return g_ecuObj->setUdpBind(std::string{ip},port);
+}
+
+EcuReturn setUdpHost(const char *ip, const uint32_t port)
+{
+    return g_ecuObj->setUdpHost(std::string{ip},port);
+}
+
+EcuReturn sendUdpRawData(const char *rawData, const int64_t dataLen)
+{
+    return g_ecuObj->sendUdpRawData(rawData,dataLen);
+}
+
+EcuReturn setUdpRequestCallback(udpRequestCallBack requestCallBack)
+{
+return g_ecuObj->setUdpRequestCallback(requestCallBack);
 }

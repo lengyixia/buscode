@@ -1,7 +1,7 @@
-#include "TcpClient.h"
+#include "TcpSocket.h"
 #include <iostream>
 
-TcpClient::TcpClient()
+TcpSocket::TcpSocket()
     : m_socket(INVALID_SOCKET),
       m_running(false)
 {
@@ -12,20 +12,20 @@ TcpClient::TcpClient()
     }
 }
 
-TcpClient::~TcpClient()
+TcpSocket::~TcpSocket()
 {
     disconnect();
     WSACleanup();
 }
 
-bool TcpClient::bindToLocal(const std::string &ip, const uint16_t &port)
+bool TcpSocket::bindToLocal(const std::string &ip, const uint16_t &port)
 {
-    m_localIp=ip;
-    m_localPort=port;
+    m_bindIp=ip;
+    m_bindPort=port;
     return true;
 }
 
-bool TcpClient::connectToServer(const std::string& host, unsigned short port)
+bool TcpSocket::connectToServer(const std::string& host, unsigned short port)
 {
     if (m_running)
     {
@@ -42,8 +42,8 @@ bool TcpClient::connectToServer(const std::string& host, unsigned short port)
     // 设置本地地址和端口
     sockaddr_in localAddr;
     localAddr.sin_family = AF_INET;
-    localAddr.sin_port = htons(m_localPort);
-    InetPton(AF_INET, m_localIp.c_str(), &localAddr.sin_addr);
+    localAddr.sin_port = htons(m_bindPort);
+    InetPton(AF_INET, m_bindIp.c_str(), &localAddr.sin_addr);
     // 绑定本地地址
     auto result = bind(m_socket, (sockaddr*)&localAddr, sizeof(localAddr));
     if (result == SOCKET_ERROR)
@@ -68,12 +68,12 @@ bool TcpClient::connectToServer(const std::string& host, unsigned short port)
     }
 
     m_running = true;
-    m_receiveThread = std::thread(&TcpClient::receiveThreadFunc, this);
+    m_receiveThread = std::thread(&TcpSocket::receiveThreadFunc, this);
 
     return true;
 }
 
-void TcpClient::disconnect()
+void TcpSocket::disconnect()
 {
     if (!m_running)
     {
@@ -90,36 +90,36 @@ void TcpClient::disconnect()
     }
 }
 
-bool TcpClient::sendData(const std::string& data)
+bool TcpSocket::sendData(const char* data,const int32_t &dataLen)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-
     if (m_socket == INVALID_SOCKET)
     {
         return false;
     }
 
-    int bytesSent = send(m_socket, data.c_str(), static_cast<int>(data.size()), 0);
+    auto bytesSent = send(m_socket, data, dataLen, 0);
     return (bytesSent != SOCKET_ERROR);
 }
 
-bool TcpClient::isConnected() const
+bool TcpSocket::isConnected() const
 {
     return (m_socket != INVALID_SOCKET) && m_running;
 }
 
-void TcpClient::setOnDataReceivedCallback(std::function<void(const std::string&)> callback)
+void TcpSocket::setOnDataReceivedCallback(doipRequestCallBack callback)
 {
     m_dataCallback = callback;
 }
 
-void TcpClient::receiveThreadFunc()
+void TcpSocket::receiveThreadFunc()
 {
     char buffer[4096];
 
     while (m_running)
     {
         int bytesRead = recv(m_socket, buffer, sizeof(buffer), 0);
+
         if (bytesRead <= 0)
         {
             std::cerr << "Connection closed or error occurred!" << std::endl;
@@ -127,10 +127,12 @@ void TcpClient::receiveThreadFunc()
             break;
         }
 
-        std::string receivedData(buffer, bytesRead);
+        std::string receivedData(buffer);
         if (m_dataCallback)
         {
-            m_dataCallback(receivedData);
+            std::cout<<"bytesRead0:"<<bytesRead<<std::endl;
+            m_dataCallback(receivedData.c_str(),receivedData.length());
+            std::cout<<"bytesRead1:"<<bytesRead<<std::endl;
         }
     }
 }
