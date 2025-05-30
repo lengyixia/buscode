@@ -910,7 +910,7 @@ void DiagnoseWindow::on_applySettings_clicked()
         auto ret{wbEnableDoCanByChn(name.data(),true)};
         if(ret==DEVICE_NOT_SUPORT)
         {
-//            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
+            //            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
             return;
         }
         wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
@@ -1141,8 +1141,8 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
         menu.addAction(tr("Delete Diagnostic Task"),this,[=]() {
             if(item->m_parent->child.size()==2)
             {
-              QMessageBox::warning(this,tr("Warning"),"You can not delete the last Service Group!");
-              return;
+                QMessageBox::warning(this,tr("Warning"),"You can not delete the last Service Group!");
+                return;
             }
             if(!item->state)
             {
@@ -1153,8 +1153,8 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             if(bt!=QMessageBox::Yes)
                 return;
             if(currentShowitem==item){
-            auto nextItem=model->getItemSiblin(item);
-            showItemInfo(nextItem);
+                auto nextItem=model->getItemSiblin(item);
+                showItemInfo(nextItem);
             }
             model->deleteItem(item);
             delete item;
@@ -1170,8 +1170,8 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             if(bt!=QMessageBox::Yes)
                 return;
             if(currentShowitem==item){
-            auto nextItem=model->getItemSiblin(item);
-            showItemInfo(nextItem);
+                auto nextItem=model->getItemSiblin(item);
+                showItemInfo(nextItem);
             }
             model->deleteItem(item);
             expandTreeView();
@@ -1494,7 +1494,7 @@ void DiagnoseWindow::on_cmbSubFunction0x3E_Cyclic_currentIndexChanged(int index)
 
 void DiagnoseWindow::on_ckSuppressPosRes0x3E_Cyclic_toggled(bool checked)
 {
-   presentSetting.isPositive= checked;
+    presentSetting.isPositive= checked;
 }
 
 void DiagnoseWindow::on_pushButton_clicked()
@@ -1642,9 +1642,9 @@ bool DiagnoseWindow::checkV6(QString s){
                 }
             //出现非法字符
         } else if(!(  (s.at(i)<='9' && s.at(i)>='0')
-                     ||(s.at(i)<='F' && s.at(i)>='A')
-                     ||(s.at(i)<='f' && s.at(i)>='a')
-                     )){
+                      ||(s.at(i)<='F' && s.at(i)>='A')
+                      ||(s.at(i)<='f' && s.at(i)>='a')
+                      )){
             return false;
         }
         else
@@ -1664,29 +1664,59 @@ bool DiagnoseWindow::checkV6(QString s){
     return false;
 }
 
-bool DiagnoseWindow::checkV4(QString s){
-    int k=0;        //记录每个segment起始位置
-    int pCnt=0;     //记录'.'的个数
-    s.push_back('.');   //方便atoi使用
-    for(int i=0; i<s.size(); ++i){
-        if(s[i] == '.'){
-            s[i] = '\0';    //方便atoi使用
-            if( s[k]=='\0'                                //连续..或第一个为.的情况
-                || (s[k]=='0' && ((s+k).length())>1)         //以0开头的情况
-                || !(atoi((s+k).toLatin1().constData())<=255 && atoi((s+k).toLatin1().constData())>=0)) //不符合区间范围
-            {
-                return false;
-            }
-            k = i+1;
-            ++pCnt;
-        } else if(!(s[i]>='0' && s[i]<='9')) {            //包含非 0-9或'.' 的情况
+bool DiagnoseWindow::checkV4(QString ip){
+    //    int k=0;        //记录每个segment起始位置
+    //    int pCnt=0;     //记录'.'的个数
+    //    s.push_back('.');   //方便atoi使用
+    //    for(int i=0; i<s.size(); ++i){
+    //        if(s[i] == '.'){
+    //            s[i] = '\0';    //方便atoi使用
+    //            if( s[k]=='\0'                                //连续..或第一个为.的情况
+    //                || (s[k]=='0' && ((s+k).length())>1)         //以0开头的情况
+    //                || !(atoi((s+k).toLatin1().constData())<=255 && atoi((s+k).toLatin1().constData())>=0)) //不符合区间范围
+    //            {
+    //                return false;
+    //            }
+    //            k = i+1;
+    //            ++pCnt;
+    //        } else if(!(s[i]>='0' && s[i]<='9')) {            //包含非 0-9或'.' 的情况
+    //            return false;
+    //        }
+    //    }
+
+    //    if(pCnt != 3+1) return false;     //'.'不是3段,最后一个1是自己加的
+
+    //    return true;
+    // 使用正则表达式进行初步格式验证
+    QRegularExpression ipRegex("^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$");
+    QRegularExpressionMatch match = ipRegex.match(ip);
+
+    if (!match.hasMatch()) {
+        return false;
+    }
+
+    // 进一步拆分验证每个部分
+    QStringList parts = ip.split('.');
+    if (parts.size() != 4) {
+        return false;
+    }
+
+    for (const QString &part : parts) {
+        bool ok;
+        int num = part.toInt(&ok);
+
+        if (!ok || num < 0 || num > 255) {
+            return false;
+        }
+
+        // 检查前导零（如"01"或"00"）
+        if (part.size() > 1 && part.startsWith('0')) {
             return false;
         }
     }
 
-    if(pCnt != 3+1) return false;     //'.'不是3段,最后一个1是自己加的
-
     return true;
+
 }
 IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
 {
@@ -1724,34 +1754,34 @@ ModelItem* DiagnoseWindow::getCurrRunItem()const
 
 bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &key)
 {
-      QProcess process;
-      QString exePath=qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe";
-      QByteArray arr=QByteArray::fromRawData((char*)&seed,sizeof(tagCalSeedInfo));
-      QString hexArr=arr.toHex();
-      QEventLoop loop;
-      QTimer checkTime;
-      checkTime.setInterval(3000);
-      bool ret=false;
-      connect(&checkTime,&QTimer::timeout,&loop,&QEventLoop::quit);
-      connect(&process,&QProcess::started,&checkTime,QOverload<>::of(&QTimer::start));
-      connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
-         QByteArray keyarr= process.readAllStandardOutput();
-         QByteArray keydata=QByteArray::fromHex(keyarr);
-         qDebug()<<"keyarr1"<<keyarr;
-         memcpy(&key,keydata,sizeof(tagCalKeyResult));
-         checkTime.stop();
-         ret=true;
-         loop.quit();
-      });
-      connect(&process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),&loop,&QEventLoop::quit);
-      process.start(exePath, QStringList()<<hexArr);
-      loop.exec();
-      qDebug()<<"key.calRet"<<key.calRet;
-      qDebug()<<"key.realkeySize"<<key.realkeySize;
-      qDebug()<<"read key ret:"<<ret;
-      qDebug()<<key.realkeySize<<key.calRet<<QByteArray((char*)key.key,64).toHex(' ');
-      process.waitForFinished(500);
-      return ret;
+    QProcess process;
+    QString exePath=qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe";
+    QByteArray arr=QByteArray::fromRawData((char*)&seed,sizeof(tagCalSeedInfo));
+    QString hexArr=arr.toHex();
+    QEventLoop loop;
+    QTimer checkTime;
+    checkTime.setInterval(3000);
+    bool ret=false;
+    connect(&checkTime,&QTimer::timeout,&loop,&QEventLoop::quit);
+    connect(&process,&QProcess::started,&checkTime,QOverload<>::of(&QTimer::start));
+    connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
+        QByteArray keyarr= process.readAllStandardOutput();
+        QByteArray keydata=QByteArray::fromHex(keyarr);
+        qDebug()<<"keyarr1"<<keyarr;
+        memcpy(&key,keydata,sizeof(tagCalKeyResult));
+        checkTime.stop();
+        ret=true;
+        loop.quit();
+    });
+    connect(&process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),&loop,&QEventLoop::quit);
+    process.start(exePath, QStringList()<<hexArr);
+    loop.exec();
+    qDebug()<<"key.calRet"<<key.calRet;
+    qDebug()<<"key.realkeySize"<<key.realkeySize;
+    qDebug()<<"read key ret:"<<ret;
+    qDebug()<<key.realkeySize<<key.calRet<<QByteArray((char*)key.key,64).toHex(' ');
+    process.waitForFinished(500);
+    return ret;
 }
 
 void DiagnoseWindow::on_pb_requestVid_clicked()
