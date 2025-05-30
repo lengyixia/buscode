@@ -54,4 +54,10 @@ bool PythonHandlerControl::callPythonFunction(const quint16 &serviceId, quint16 
     return m_pythonMap[serviceId]->callPythonFunction(methodId, arg, retParameter);
 }
 
+bool PythonHandlerControl::getInstanceBindPython(const quint16 &serviceId, QString &pythonPath)
+{
+    if(!m_pythonMap.contains(serviceId)) return false;
+    return m_pythonMap[serviceId]->getBindPythonFilePath(pythonPath);
+}
+
 

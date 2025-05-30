@@ -21,6 +21,7 @@ public:
     bool callPythonFunction(quint16 methodId, const QVariant &arg, QVariant &retParameter);
     bool configPythonFunction(const QString& pathName, const QString &moduleName, const QList<QPair<QString, quint16>> &funcPairList);
     void clearPythonFunction();
+    bool getBindPythonFilePath(QString &pythonPath);
 
 signals:
     void functionCallSucceeded(const QString &funRetData);
@@ -32,6 +33,7 @@ private:
     bool m_initialized;
     QString m_moduleName;
     QString m_functionName;
+    QString m_pythonPath;
     QMap<quint16, PyObject*> m_funcMap;
     PyObject *p_func = nullptr;
 };

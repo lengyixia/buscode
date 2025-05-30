@@ -16,6 +16,7 @@
 #include "pythonhandlercontrol.h"
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QClipboard>
 
 #include <QStandardItemModel>
 #include <QTreeWidgetItem>
@@ -57,7 +58,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     ui->tableView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->tableView->horizontalHeader()->setStretchLastSection(true);
     ui->tableView->setColumnWidth(SomeipTraceModel::Name, 200);
-    ui->tableView->setColumnWidth(SomeipTraceModel::Direction, 70);
+    ui->tableView->setColumnWidth(SomeipTraceModel::Direction, 140);
     ui->tableView->setColumnWidth(SomeipTraceModel::Status, 200);
     QHeaderView *header = ui->tableView->horizontalHeader();
     header->setDefaultAlignment(Qt::AlignLeft);
@@ -75,6 +76,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
 
     p_instanceMenu = new QMenu(this);
     p_fieldMenu = new QMenu(this);
+    p_methodMenu = new QMenu(this);
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
     someIpManger=SomeIpManager::Instance();
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
@@ -168,6 +170,12 @@ void SomeipServerClientSettingWindow::getInstanceList(QList<QMap<QString, QVaria
         }
         auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
         if(interface == nullptr) return;
+        QString pythonPath;
+        if(m_pythonHandler->getInstanceBindPython(interface->serviceInterfaceId, pythonPath))
+        {
+            mp.insert("pythonFilePython", pythonPath);
+        }
+        QMap<QString, QString> fieldDataMap;
         auto fields = interface->field;
         for(auto &field : *fields)
         {
@@ -184,8 +192,26 @@ void SomeipServerClientSettingWindow::getInstanceList(QList<QMap<QString, QVaria
             {
                 someIpManger->makeRawData(rawData, field->Cpp);
             }
-            mp.insert(instanceName + "." + field->shortName.data(), vectorToHexString(rawData));
+            fieldDataMap.insert(field->shortName.data(), vectorToHexString(rawData));
         }
+        mp.insert("FieldData", QVariant::fromValue(fieldDataMap));
+        QMap<quint16, QString> methodDataMap;
+        auto methods = interface->method;
+        for(auto &method : *methods)
+        {
+            FieldValue fieldInValue, fieldOutValue;
+            RawDataType fieldInRawData;
+            char returnCode;
+            auto serviceId = interface->serviceInterfaceId;
+            auto ret = someIpManger->readLastMethodCallInfo(serviceId, method->methodId, fieldInValue, fieldOutValue, returnCode);
+            if(!ret)
+            {
+                fieldInRawData.resize(fieldInValue.len);
+                memcpy(fieldInRawData.data(), fieldInValue.value, fieldInRawData.size());
+            }
+            methodDataMap.insert(method->methodId, vectorToHexString(fieldInRawData));
+        }
+        mp.insert("MethodData", QVariant::fromValue(methodDataMap));
         result.push_back(mp);
     }
 
@@ -197,6 +223,7 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
     {
         auto fileName{mp["fileName"].toString()};
         auto intsanceName{mp["instanceName"].toString()};
+        auto pythonFilePath{mp["pythonPath"].toString()};
         auto role{mp["instanceRole"].toString()};
         auto eventIds{mp["egrpIds"].toStringList()};
         auto roleInArxml = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, intsanceName);
@@ -275,17 +302,37 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
         else return;
         auto service = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, intsanceName);
         if(service == nullptr) return;
-        for(auto &fieldValueMpKey : mp.keys())
+        auto fieldDataMap = mp["FieldData"].value<QMap<QString, QString>>();
+        for(auto fieldIt = fieldDataMap.begin(); fieldIt != fieldDataMap.end(); fieldIt++)
         {
-            if(fieldValueMpKey.contains('.'))
+            auto fieldName = fieldIt.key();
+            auto fieldData = fieldIt.value();
+            FieldValue fieldValue;
+            fieldValue.value = hexStringToVector(fieldData).data();
+            fieldValue.len = hexStringToVector(fieldData).size();
+            someIpManger->setFielValue(service->serviceInterfaceId, fieldName.toStdString().data(), &fieldValue);
+        }
+        if(instanceRoleEnum == InstanceRole::Client)
+        {
+            auto methodDataMap = mp["MethodData"].value<QMap<quint16, QString>>();
+            for(auto methodIt = methodDataMap.begin(); methodIt != methodDataMap.end(); methodIt++)
             {
-                auto fieldName{fieldValueMpKey.split('.').last()};
-                RawDataType tmpRawData{hexStringToVector(mp[fieldValueMpKey].toString())};
-                FieldValue configValue;
-                configValue.value = tmpRawData.data();
-                configValue.len = tmpRawData.size();
-                someIpManger->setFielValue(service->serviceInterfaceId, fieldName.toStdString().data(), &configValue);
+                auto methodId = methodIt.key();
+                auto methodData = methodIt.value();
+                FieldValue fieldValue;
+                fieldValue.value = hexStringToVector(methodData).data();
+                fieldValue.len = hexStringToVector(methodData).size();
+                someIpManger->callServiceMethodByDll(service->serviceInterfaceId, methodId, &fieldValue, true);
             }
+        }
+        QList<QPair<QString, quint16>> funcPairList;
+        for(auto &interfaceMethod : *service->method)
+        {
+            funcPairList.append({interfaceMethod->shortName.data(), interfaceMethod->methodId});
+        }
+        if(instanceRoleEnum == InstanceRole::Server)
+        {
+            m_pythonHandler->configPythonHandler(service->serviceInterfaceId, QFileInfo(pythonFilePath).absolutePath(), QFileInfo(pythonFilePath).baseName(), funcPairList);
         }
     }
 }
@@ -353,11 +400,14 @@ void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, 
     auto currentMethodName = p_CurrentClickItem->text();
     auto methodInfo = p_MethodModel->getRootItem()->child(0)->getMethodInfoPtr();
     if(methodInfo == nullptr) return;
-    if(methodInfo->shortName.data() != currentMethodName) return;
+    if(methodInfo->methodId != method) return;
     FieldRawDataType rawData;
     rawData.resize(bytes.size());
     memcpy(rawData.data(), bytes.data(), rawData.size());
+    QString showData;
+    getTraceData(rawData, showData);
     p_MethodModel->fillOutputNodeByData(rawData);
+    addCallProcess(methodInfo->shortName.data(), Direction_ENUM::Method_Response, QString::number(returnCode), showData);
     ui->propertiesView->expandAll();
 }
 
@@ -374,6 +424,11 @@ void SomeipServerClientSettingWindow::onUpdateMethodOutValueItem(ServiceId servi
     if(interface->serviceInterfaceId != serviceId || methodInfo->methodId != method) return;
     auto serviceRole = someIpManger->getInstanceRole(fileName, instanceItem->text());
     if(serviceRole != Server) return;
+    QString inShowString, outShowString;
+    getTraceData(inData, inShowString);
+    getTraceData(outData, outShowString);
+    addCallProcess(methodInfo->shortName.data(), Direction_ENUM::Method_Call, "Success", inShowString);
+    addCallProcess(methodInfo->shortName.data(), Direction_ENUM::Method_Response, "Success", outShowString);
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(methodInfo);
     p_MethodModel->fillInputNodeByData(inData);
@@ -489,7 +544,6 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
             addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Fail", showInfo);
         }
     }
-    auto instanceRole = someIpManger->getInstanceRole(fileNm, instanceNm);
     ui->propertiesView->expandAll();
 }
 
@@ -506,14 +560,27 @@ void SomeipServerClientSettingWindow::showMethodInfo(const QString &methodName)
     ui->propertiesView->setItemDelegate(delegate);
     auto methodInfo = AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(fileNm, methodName);
     if(methodInfo == nullptr) return;
-    FieldValue fieldInValue;
-    FieldValue fieldOutValue;
-    char returnCode;
-    auto ret = someIpManger->readLastMethodCallInfo(interface->serviceInterfaceId, methodInfo->methodId, fieldInValue, fieldOutValue, returnCode);
-    if(!ret) addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Rx, "Success", QString(returnCode));
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(methodInfo);
-    p_MethodModel->fillInputNode();
+    FieldValue fieldInValue;
+    FieldValue fieldOutValue;
+    RawDataType fieldInRawData;
+    RawDataType fieldOutRawData;
+    char returnCode;
+    auto ret = someIpManger->readLastMethodCallInfo(interface->serviceInterfaceId, methodInfo->methodId, fieldInValue, fieldOutValue, returnCode);
+    if(!ret)
+    {
+        fieldInRawData.resize(fieldInValue.len);
+        memcpy(fieldInRawData.data(), fieldInValue.value, fieldInRawData.size());
+        fieldOutRawData.resize(fieldOutValue.len);
+        memcpy(fieldOutRawData.data(), fieldOutValue.value, fieldOutRawData.size());
+        p_MethodModel->fillInputNodeByData(fieldInRawData);
+        p_MethodModel->fillOutputNodeByData(fieldOutRawData);
+    }
+    else
+    {
+        p_MethodModel->fillInputNode();
+    }
     ui->propertiesView->expandAll();
 }
 
@@ -965,6 +1032,9 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             instanceProperties.exec();
         });
         p_instanceMenu->addAction(&actProperties);
+        auto fileName = item->data(FILE_NAME_ROLE).toString();
+        auto instanceName = item->text();
+        auto instanceRole = someIpManger->getInstanceRole(fileName, instanceName);
         QAction actSetAsProvider;
         actSetAsProvider.setText(tr("Set this Instance as Provider"));
         connect(&actSetAsProvider, &QAction::triggered, [=](){
@@ -985,7 +1055,6 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Server);
             }
         });
-        p_instanceMenu->addAction(&actSetAsProvider);
         QAction actSetAsRequired;
         actSetAsRequired.setText(tr("Set this Instance as Required"));
         connect(&actSetAsRequired, &QAction::triggered, [=](){
@@ -1037,13 +1106,9 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                     someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt(&ok, 16));
                 }
             }
-
         });
-        p_instanceMenu->addAction(&actSetAsRequired);
         QAction actLoadPythonFile;
         actLoadPythonFile.setCheckable(true);
-        auto fileName = item->data(FILE_NAME_ROLE).toString();
-        auto instanceName = item->text();
         auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
         if(interface == nullptr) return;
         auto serviceId = interface->serviceInterfaceId;
@@ -1070,7 +1135,15 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
 
             }
         });
-        p_instanceMenu->addAction(&actLoadPythonFile);
+        if(instanceRole == Client)
+        {
+            p_instanceMenu->addAction(&actSetAsProvider);
+        }
+        else if(instanceRole == Server)
+        {
+            p_instanceMenu->addAction(&actSetAsRequired);
+            p_instanceMenu->addAction(&actLoadPythonFile);
+        }
         auto globalPoint = ui->serviceView->viewport()->mapToGlobal(pos);
         p_instanceMenu->move(globalPoint);
         p_instanceMenu->exec();
@@ -1094,6 +1167,22 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             p_fieldMenu->move(globalPoint);
             p_fieldMenu->exec();
         }
+        else if(item->data(ITEM_FUNCTION_ROLE) == "method")
+        {
+            QAction methodCopy;
+            methodCopy.setText("Copy Text");
+            connect(&methodCopy, &QAction::triggered, [=](){
+                QString copyText = item->text();
+
+                // 复制到剪贴板
+                QClipboard *clipboard = QApplication::clipboard();
+                clipboard->setText(copyText);
+            });
+            p_methodMenu->addAction(&methodCopy);
+            auto globalPoint = ui->serviceView->viewport()->mapToGlobal(pos);
+            p_methodMenu->move(globalPoint);
+            p_methodMenu->exec();
+        }
     }
 
 
@@ -1107,10 +1196,10 @@ void SomeipServerClientSettingWindow::on_pushButton_2_clicked()
 void SomeipServerClientSettingWindow::on_methodCall_clicked()
 {
     RawByteArray rawData;
+    if(p_CurrentClickItem == nullptr) return;
     auto topItem = p_MethodModel->getRootItem()->child(0);
     auto methodInfo = topItem->getMethodInfoPtr();
     if(methodInfo == nullptr) return;
-    if(p_CurrentClickItem == nullptr) return;
     auto instanceNm = p_CurrentClickItem->parent()->text();
     auto fileNm = p_CurrentClickItem->parent()->data(FILE_NAME_ROLE).toString();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileNm, instanceNm);
@@ -1120,5 +1209,15 @@ void SomeipServerClientSettingWindow::on_methodCall_clicked()
     auto fieldValue = FieldValue();
     fieldValue.value = rawData.data();
     fieldValue.len = rawData.size();
-    someIpManger->callServiceMethodByDll(serviceId, methodInfo->methodId, &fieldValue, true);
+    auto ret = someIpManger->callServiceMethodByDll(serviceId, methodInfo->methodId, &fieldValue, true);
+    if(!ret)
+    {
+        QString showData;
+        getTraceData(rawData, showData);
+        addCallProcess(methodInfo->shortName.data(), Direction_ENUM::Method_Call, "Success", showData);
+    }
+    else
+    {
+        addCallProcess(methodInfo->shortName.data(), Direction_ENUM::Method_Call, "Failed", "");
+    }
 }

@@ -14,6 +14,7 @@ public:
     void removePythonHandler(const quint16 &serviceId);
     bool getInstancePythonLoadStatus(const quint16 &serviceId);
     bool callPythonFunction(const quint16 &serviceId, quint16 methodId, const QVariant &arg, QVariant &retParameter);
+    bool getInstanceBindPython(const quint16 &serviceId, QString &pythonPath);
 signals:
 
 private:

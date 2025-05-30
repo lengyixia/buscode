@@ -188,13 +188,6 @@
            </spacer>
           </item>
           <item>
-           <widget class="QPushButton" name="pushButton_3">
-            <property name="text">
-             <string>PushButton</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QPushButton" name="methodCall">
             <property name="text">
              <string>Call</string>

@@ -100,6 +100,7 @@ private:
     EventGroupModel *p_EventGrpModel = nullptr;
     QMenu *p_instanceMenu = nullptr;
     QMenu *p_fieldMenu = nullptr;
+    QMenu *p_methodMenu = nullptr;
     SomeIpManager* someIpManger;
     PythonHandlerControl* m_pythonHandler;
     QSet<QString> m_pythonLoadStsSet;
