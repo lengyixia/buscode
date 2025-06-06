@@ -11,7 +11,30 @@ ConnectInfoDialog::ConnectInfoDialog(const QMap<qintptr, QStringList>& portInfoM
     p_topLevelItem = ui->treeWidget->invisibleRootItem();
     this->setWindowFlags(this->windowFlags() & ~Qt::WindowContextHelpButtonHint);
     this->setWindowTitle("Connect Info Dialog");
-    for (QMap<qintptr, QStringList>::const_iterator it = m_portInfoMap.constBegin(); it != m_portInfoMap.constEnd(); ++it)
+    updateConnectInfoDialog(portInfoMap);
+}
+
+ConnectInfoDialog::~ConnectInfoDialog()
+{
+    delete ui;
+}
+
+void removeChildrenRecursively(QTreeWidgetItem *parent)
+{
+    for (int i = 0; i < parent->childCount(); ++i) {
+        removeChildrenRecursively(parent->child(i));
+    }
+    qDeleteAll(parent->takeChildren()); // takeChildren() 返回所有子节点并清空父节点
+}
+
+void ConnectInfoDialog::updateConnectInfoDialog(const QMap<qintptr, QStringList> &portInfoMap)
+{
+    if(p_topLevelItem == nullptr)
+    {
+         p_topLevelItem = ui->treeWidget->invisibleRootItem();
+    }
+    removeChildrenRecursively(p_topLevelItem);
+    for (QMap<qintptr, QStringList>::const_iterator it = portInfoMap.constBegin(); it != portInfoMap.constEnd(); ++it)
     {
         qintptr socketId = it.key();
         QStringList portList = it.value();
@@ -25,9 +48,4 @@ ConnectInfoDialog::ConnectInfoDialog(const QMap<qintptr, QStringList>& portInfoM
             socketItem->addChild(portItem);
         }
     }
-}
-
-ConnectInfoDialog::~ConnectInfoDialog()
-{
-    delete ui;
 }

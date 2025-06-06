@@ -50,6 +50,7 @@ signals:
     void willFinishedManager();
     void reFreshPortConnectState();
     void deviceChanged(bool isPortChang,bool isBootloader);
+    void updateConnectInfoDialog();
 public slots:
     void newClientConnect(qintptr socketDescriptor);
     void writeToSocketErr(qintptr id);

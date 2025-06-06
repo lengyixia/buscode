@@ -8,6 +8,7 @@
 #include "userclientmanager.h"
 #include <QSharedMemory>
 #include <QStandardItemModel>
+#include <QPointer>
 
 struct DevExpadState{
     bool isExpade;
@@ -21,6 +22,7 @@ struct DevExpadState{
 class CANConnManager;
 class StaServer;
 class AliasDialog;
+class ConnectInfoDialog;
 
 #ifdef __linux__
 struct udev;
@@ -109,6 +111,7 @@ private:
     /// @date: 2024.06.26 change by mahg
     /// @brief:添加状态栏动态显示功能
     QTimer* statusDisTimer;
+    QPointer<ConnectInfoDialog> m_dialog;
 
 #ifdef __linux__
     struct udev* usbwatch=nullptr;

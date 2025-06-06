@@ -16,6 +16,7 @@ class ConnectInfoDialog : public QDialog
 public:
     explicit ConnectInfoDialog(const QMap<qintptr, QStringList>& portInfoMap, QWidget *parent = nullptr);
     ~ConnectInfoDialog();
+    void updateConnectInfoDialog(const QMap<qintptr, QStringList>& portInfoMap);
 
 private:
     Ui::ConnectInfoDialog *ui;

@@ -64,6 +64,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     clinet->moveToThread(thread);
     thread->start();
     QTimer::singleShot(3000,clinet,&StaClient::freshDevWhenConnect);
+    emit updateConnectInfoDialog();
 }
 
 void UserClientManager::writeToSocketErr(qintptr id)
@@ -112,6 +113,7 @@ void UserClientManager::addLinkPort(const QString & port, int client)
     else
        PortLinkedInfo[port].append(client);
     emit reFreshPortConnectState();
+    emit updateConnectInfoDialog();
 }
 
 void UserClientManager::removeLinkPort(const QList<PortClient> po)
@@ -121,6 +123,7 @@ void UserClientManager::removeLinkPort(const QList<PortClient> po)
         PortLinkedInfo[port.first].removeOne(port.second);
     }
     emit reFreshPortConnectState();
+    emit updateConnectInfoDialog();
 }
 
 void UserClientManager::rxDevDIPortData(const QString& devname, const PByteArr &data)
