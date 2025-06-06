@@ -49,6 +49,7 @@ CONFIG(release, debug|release): {
 SOURCES += \
     WbChnMessage.cpp \
     busnessdatapacket.cpp \
+    connectinfodialog.cpp \
     devclient.cpp \
     iEngineCommprotocol.cpp \
     main.cpp \
@@ -75,6 +76,7 @@ HEADERS += \
     WbChnMessage.h \
     app_version.h \
     busnessdatapacket.h \
+    connectinfodialog.h \
     devclient.h \
     iEngineCommprotocol.h \
     mainwindow.h \
@@ -101,6 +103,7 @@ HEADERS += \
     xilinxusbbackend.h
 
 FORMS += \
+    connectinfodialog.ui \
     mainwindow.ui \
     settingsdialog.ui \
     aliasdialog.ui \

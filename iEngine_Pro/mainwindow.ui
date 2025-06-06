@@ -24,8 +24,8 @@
      <pointsize>8</pointsize>
     </font>
    </property>
-   <layout class="QGridLayout" name="gridLayout_2">
-    <item row="0" column="0">
+   <layout class="QHBoxLayout" name="horizontalLayout">
+    <item>
      <widget class="QTreeView" name="DeviceListInfoTree">
       <property name="styleSheet">
        <string notr="true">QTreeView::branch:has-children:!has-siblings:closed,
@@ -56,7 +56,7 @@ QTreeView::branch:open:has-children:has-siblings  {
      <x>0</x>
      <y>0</y>
      <width>370</width>
-     <height>20</height>
+     <height>23</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
@@ -73,8 +73,15 @@ QTreeView::branch:open:has-children:has-siblings  {
     </property>
     <addaction name="actionAbout"/>
    </widget>
+   <widget class="QMenu" name="menuConnect_Info">
+    <property name="title">
+     <string>Connect Info</string>
+    </property>
+    <addaction name="actionConnect_Info"/>
+   </widget>
    <addaction name="menuFile"/>
    <addaction name="menuHelp"/>
+   <addaction name="menuConnect_Info"/>
   </widget>
   <widget class="QToolBar" name="mainToolBar">
    <attribute name="toolBarArea">
@@ -107,7 +114,8 @@ QTreeView::branch:open:has-children:has-siblings  {
   </action>
   <action name="actionQuit">
    <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::ApplicationExit"/>
+    <iconset theme="QIcon::ThemeIcon::ApplicationExit">
+     <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
     <string>Quit</string>
@@ -117,6 +125,11 @@ QTreeView::branch:open:has-children:has-siblings  {
    </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionConnect_Info">
+   <property name="text">
+    <string>Connect Info</string>
    </property>
   </action>
  </widget>

@@ -10,7 +10,6 @@ UserClientManager::UserClientManager(QObject *parent)
     : QObject{parent}
 {
     qRegisterMetaType<QAbstractSocket::SocketError>();
-
     //每2分钟检查一次申请的队列
     thowAwayMsg.resize(deleteSize);
     checkMsgExisteTimer=new QTimer(this);

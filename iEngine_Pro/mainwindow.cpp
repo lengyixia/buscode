@@ -10,6 +10,7 @@
 #include "QsLog.h"
 #include <QDebug>
 #include "updatedevdialog.h"
+#include "connectinfodialog.h"
 
 //LOG
 #include "globalconstants.h"
@@ -699,6 +700,21 @@ void MainWindow::on_actionQuit_triggered()
     default:
         break;
     }
+}
+
+void MainWindow::on_actionConnect_Info_triggered()
+{
+    QMap<qintptr, QStringList> socketIdAndPort;
+    auto userClientList = m_userManager->getUserClientList();
+    for(auto &userClient : userClientList)
+    {
+        qintptr socketId = userClient.first;
+        QStringList portList = userClient.second->getListenPortList();
+        socketIdAndPort[socketId] = portList;
+    }
+    ConnectInfoDialog *dialog = new ConnectInfoDialog(socketIdAndPort, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->show();
 }
 
 

@@ -58,6 +58,7 @@ private slots:
     void tvCustomContextMenu(const QPoint &point);
     void onSystemTrayIconClicked(QSystemTrayIcon::ActivationReason reason);
     void on_actionQuit_triggered();
+    void on_actionConnect_Info_triggered();
     void on_actionAbout_triggered();
     void on_actionSettings_triggered();
 

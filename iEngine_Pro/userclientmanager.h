@@ -33,6 +33,7 @@ public:
     UserList getPortListener(const QString& port);
     bool tryGetMsg(PChMessage&);
     void tryPushMsg(PChMessage &);
+    std::map<qintptr,StaClient*> getUserClientList() { return userClientList; }
 
     template<typename T>
     void tryPushMsgs(T& msgs,int size)

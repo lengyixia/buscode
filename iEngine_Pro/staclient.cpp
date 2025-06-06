@@ -260,6 +260,11 @@ void StaClient::sendFrameToUser(PChMessage msg)
     checkTxBufferSize();
 }
 
+QStringList StaClient::getListenPortList()
+{
+    return listenPortList;
+}
+
 void StaClient::sendBufferToUser()
 {
     int num=0;

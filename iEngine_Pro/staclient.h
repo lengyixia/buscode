@@ -33,6 +33,7 @@ public slots:
     void sendPortListToUser(const QByteArray &arr);
     void sendDeviceListToUser(const QByteArray &arr);
     void sendFrameToUser(PChMessage);
+    QStringList getListenPortList();
 
 private slots:
     void sendBufferToUser();
