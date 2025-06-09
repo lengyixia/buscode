@@ -1219,10 +1219,10 @@ void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
         ResponseDataList.at(row)->request=item->text();
         auto &&hasValidRespose{ResponseMappingModel::m_mapping.contains(item->text())};
         ui->tableWidget_canData->cellWidget(row,(int)UdsTableColumn::SelectResponseData)->setEnabled(hasValidRespose);
-//        if(!hasValidRespose)
-//        {
-//            ui->tableWidget_canData->item(row,(int)UdsTableColumn::ResponseData)->setText("");
-//        }
+        //        if(!hasValidRespose)
+        //        {
+        //            ui->tableWidget_canData->item(row,(int)UdsTableColumn::ResponseData)->setText("");
+        //        }
         break;
     }
     case UdsTableColumn::ResponseData:
@@ -1987,6 +1987,7 @@ void EcuWidget::onTcpReadyRead()
 
 void EcuWidget::onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState)
 {
+    sabug<<socketState;
     if(socketState==QAbstractSocket::UnconnectedState)
     {
         ui->label_connectedIP->setText(tr("Listening..."));
@@ -2247,6 +2248,7 @@ void EcuWidget::on_pushButton_clearIpRecv_clicked()
 
 void EcuWidget::on_pushButton_listen_clicked(bool checked)
 {
+
     if(checked)
     {
         if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
@@ -2264,6 +2266,16 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
         ui->label_connectedIP->setText(tr("Listening..."));
         ui->comboBox_curIP->setEnabled(false);
         ui->lineEdit_port->setEnabled(false);
+        //        m_tcpSocket=new QTcpSocket{this};
+        //        connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
+        //        connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
+        //        ui->label_connectedIP->setText(tr("Connected IP:")+m_tcpSocket->peerAddress().toString());
+        //        auto ret{m_tcpSocket->bind(QHostAddress{"192.168.99.100"})};
+        //        sabug<<"bind ret:"<<ret;
+        //        m_tcpSocket->connectToHost("198.18.36.1",13400);
+        //        m_tcpSocket->waitForConnected();
+        //        sabug<<"errorString:"<<m_tcpSocket->errorString();
+
     }
     else
     {

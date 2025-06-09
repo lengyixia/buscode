@@ -78,7 +78,7 @@ bool UdpSocket::sendTo(const char *data,const int32_t &dataLen)
     inet_pton(AF_INET, m_hostIp.c_str(), &destAddr.sin_addr);
 
     int sentBytes = sendto(m_socket,data,dataLen,0,reinterpret_cast<sockaddr*>(&destAddr),sizeof(destAddr));
-
+    //std::cout<<"sentBytes:"<<sentBytes<<std::endl;
     if (sentBytes == SOCKET_ERROR)
     {
         std::cerr << "Send failed: " << WSAGetLastError() << std::endl;
@@ -137,12 +137,11 @@ void UdpSocket::receiveThreadFunc()
             inet_ntop(AF_INET, &senderAddr.sin_addr, ipStr, INET_ADDRSTRLEN);
             std::string senderIp(ipStr);
             unsigned short senderPort = ntohs(senderAddr.sin_port);
-            std::string data(buffer, receivedBytes);
-
+            std::vector<uint8_t> vec{buffer,buffer+receivedBytes};
             std::lock_guard<std::mutex> lock(m_callbackMutex);
             if (m_callback)
             {
-                m_callback(senderIp.c_str(), senderIp.size(), senderPort,data.c_str(),data.length());
+                m_callback(senderIp.c_str(), senderIp.size(), senderPort,buffer,receivedBytes);
             }
         }
     }

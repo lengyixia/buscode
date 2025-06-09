@@ -3,6 +3,7 @@
 #include "EcuSimulation.h"
 #include "TcpSocket.h"
 #include "UdpSocket.h"
+#include <map>
 
 class Ecu
 {
@@ -32,6 +33,8 @@ public:
     EcuReturn sendVehicleAnnounce();
     EcuReturn sendTcpRawData(const char *rawData,const int32_t dataLen);
     EcuReturn sendUdpRawData(const char *rawData,const int32_t dataLen);
+    bool hasAutoResponse(const char *diagnosticData,const int64_t &dataLen);
+    EcuReturn  getAutoResponse(const char *diagnosticData,const int64_t &diagnosticLen, char *responseData,int64_t *responseLen);
 
 private:
     static std::vector<uint8_t> fromHex(const std::string &hexStr);
@@ -45,5 +48,8 @@ private:
     std::string m_eid{"DDDDDDDDDDDD"};
     std::string m_gid{"CCCCCCCCCCCC"};
     std::string m_vin{"11112222333344445"};
+    static std::map<std::string,std::string> m_mapping;
+    static const std::map<int,std::pair<std::string,std::string>> m_responseList;
+    static const std::multimap<std::string,std::pair<std::string,std::string>> m_responseMapping;
 };
 

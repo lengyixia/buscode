@@ -7,6 +7,7 @@ typedef void (*udpRequestCallBack)(const char* hostIp,const int32_t &hostIpLen,c
 #ifdef __cplusplus
 extern "C" {
 #endif
+
 EcuReturn ECUSIMULATION_EXPORT ecuInit();
 EcuReturn ECUSIMULATION_EXPORT setTcpBind(const char *ip,const uint32_t port);
 EcuReturn ECUSIMULATION_EXPORT setUdpBind(const char *ip,const uint32_t port);
@@ -32,6 +33,9 @@ EcuReturn ECUSIMULATION_EXPORT sendVehicleAnnounce();
 EcuReturn ECUSIMULATION_EXPORT sendUdpRawData(const char *rawData,const int64_t dataLen);
 EcuReturn ECUSIMULATION_EXPORT sendTcpRawData(const char *rawData,const int64_t dataLen);
 EcuReturn ECUSIMULATION_EXPORT ecuExit();
+bool ECUSIMULATION_EXPORT hasAutoResponse(const char *diagnosticData,const int64_t dataLen);
+EcuReturn ECUSIMULATION_EXPORT getAutoResponse(const char *diagnosticData,const int64_t diagnosticLen, char *responseData, int64_t *responseLen);
+
 #ifdef __cplusplus
 }
 #endif

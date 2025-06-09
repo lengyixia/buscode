@@ -1,5 +1,6 @@
 #include "TcpSocket.h"
 #include <iostream>
+#include <iomanip>
 
 TcpSocket::TcpSocket()
     : m_socket(INVALID_SOCKET),
@@ -128,12 +129,14 @@ void TcpSocket::receiveThreadFunc()
             break;
         }
 
-        std::string receivedData(buffer);
+//        for(int i{0};i!=bytesRead;++i)
+//        {
+//            std::cout << "data[" << i << "] = 0x"<< std::hex << std::setw(2) << std::setfill('0')
+//                              << (int)(unsigned char)buffer[i] << std::endl;
+//        }
         if (m_dataCallback)
         {
-            std::cout<<"bytesRead0:"<<bytesRead<<std::endl;
-            m_dataCallback(receivedData.c_str(),receivedData.length());
-            std::cout<<"bytesRead1:"<<bytesRead<<std::endl;
+            m_dataCallback(buffer,bytesRead);
         }
     }
 }

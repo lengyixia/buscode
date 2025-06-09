@@ -162,3 +162,14 @@ EcuReturn setUdpRequestCallback(udpRequestCallBack requestCallBack)
 {
 return g_ecuObj->setUdpRequestCallback(requestCallBack);
 }
+
+bool hasAutoResponse(const char *diagnosticData, const int64_t dataLen)
+{
+    return g_ecuObj->hasAutoResponse(diagnosticData,dataLen);
+}
+
+EcuReturn getAutoResponse(const char *diagnosticData, const int64_t diagnosticLen, char *responseData, int64_t *responseLen)
+{
+    return g_ecuObj->getAutoResponse(diagnosticData,diagnosticLen,responseData,responseLen);
+}
+
