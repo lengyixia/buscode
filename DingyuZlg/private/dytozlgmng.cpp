@@ -166,14 +166,14 @@ CHANNEL_HANDLE DyToZlgMng::openLinChannel(UINT chn, PZCAN_LIN_INIT_CONFIG lincon
     return c;
 }
 
-int DyToZlgMng::updateDevcie(char *, uint16_t)
+int DyToZlgMng::updateDevcie(char *name, uint16_t len)
 {
     int ret;
     wb_int8_t nameList[100];
     ret = wbGetDevNames(nameList,sizeof (nameList));
     if(ret != 0 )
         return 0;
-
+    memcpy(name, nameList, sizeof (nameList));
     char* token = std::strtok(nameList, ",");
     size_t deviceIndex = 0;
     while (token != nullptr && deviceIndex < 10) {
@@ -507,7 +507,7 @@ int DyToZlgMng::transmit(const WzConfig &config, CustomTxDataMessage *msg, int l
 int DyToZlgMng::recvmsg(const WzConfig &config, RxDataMessage *recvMsg, int len, int wait_time, bool )
 {
     int ret;
-     wb_uint16_t num=len;
+     wb_uint32_t num=len;
      wb_uint32_t maxWaitTime = (uint32_t)wait_time;
 
      if(config.type == 0)
@@ -530,7 +530,7 @@ int DyToZlgMng::recvmsg(const WzConfig &config, RxDataMessage *recvMsg, int len,
 
 int DyToZlgMng::recvDevicemsg(const WzConfig& ,RxDataMessage *recvMsg, int len, int wait_time)
 {
-    wb_uint16_t num=len;
+    wb_uint32_t num=len;
     wb_uint32_t maxWaitTime = (uint32_t)wait_time;
 
     int ret = wbRecvMsgByHandle(handle,recvMsg,&num,maxWaitTime);

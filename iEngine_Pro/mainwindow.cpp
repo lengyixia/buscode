@@ -10,6 +10,7 @@
 #include "QsLog.h"
 #include <QDebug>
 #include "updatedevdialog.h"
+#include "connectinfodialog.h"
 
 //LOG
 #include "globalconstants.h"
@@ -110,6 +111,20 @@ MainWindow::MainWindow(QWidget *parent) :
     thread= new QThread;
     m_userManager->moveToThread(thread);
     connect(m_userManager,&UserClientManager::willFinishedManager,thread,&QThread::quit);
+    connect(m_userManager, &UserClientManager::updateConnectInfoDialog, this, [this]() {
+        if (!m_dialog.isNull())
+        {
+            QMap<qintptr, QStringList> socketIdAndPort;
+            auto userClientList = m_userManager->getUserClientList();
+            for(auto &userClient : userClientList)
+            {
+                qintptr socketId = userClient.first;
+                QStringList portList = userClient.second->getListenPortList();
+                socketIdAndPort[socketId] = portList;
+            }
+            m_dialog->updateConnectInfoDialog(socketIdAndPort);
+        }
+    });
     connect(thread,&QThread::finished,&QThread::deleteLater);
     thread->start();
     //初始化服务器端
@@ -699,6 +714,26 @@ void MainWindow::on_actionQuit_triggered()
     default:
         break;
     }
+}
+
+void MainWindow::on_actionConnect_Info_triggered()
+{
+    if (!m_dialog.isNull())
+    {
+        m_dialog->activateWindow();
+        return;
+    }
+    QMap<qintptr, QStringList> socketIdAndPort;
+    auto userClientList = m_userManager->getUserClientList();
+    for(auto &userClient : userClientList)
+    {
+        qintptr socketId = userClient.first;
+        QStringList portList = userClient.second->getListenPortList();
+        socketIdAndPort[socketId] = portList;
+    }
+    m_dialog = new ConnectInfoDialog(socketIdAndPort, this);
+    m_dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_dialog->show();
 }
 
 

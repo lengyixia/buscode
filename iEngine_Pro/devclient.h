@@ -49,6 +49,7 @@ public:
     void setWizbusVersion(const QString& wizbusV){wizbusVersion=wizbusV;}
     QString getWizbusVersion()const{return wizbusVersion;}
     int getDeviceFunction()const{return devFunction;}
+    QString getDeviceModelStr()const;
     TagDeviceType getDevType()const{return devType;}
     void startWatchDog();
     void stopWatchDog();

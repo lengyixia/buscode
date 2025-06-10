@@ -385,7 +385,7 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
         auto& protoMap= client->getProtocolAliasList();
         DeviceChannelInfo info(client->getConnectKey());
         info.deviceName=client->getDeviceName();
-        info.wizbusVersion=client->getWizbusVersion();
+        info.wizbusVersion=QString("%1(%2)").arg(client->getWizbusVersion(),client->getDeviceModelStr());
         info.devType=client->getDevType();
         foreach (auto& key, protoMap.keys()) {
             //不管CAN/LIN/FLEXRAY 所有别名都不可以重复

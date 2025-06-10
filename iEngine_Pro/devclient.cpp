@@ -52,6 +52,19 @@ DevClient::~DevClient()
 
 }
 
+QString DevClient::getDeviceModelStr() const
+{
+    QByteArray func((char*)&devFunction,4);
+    if(func=="\x30\x30\x30\x30")
+        return "AT";
+    if(func=="\x30\x30\x30\x31")
+        return "Pro";
+    if(func=="\x30\x30\x30\x32")
+        return "CL";
+    return "Unknown";
+
+}
+
 bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
 {
     if(alis.isEmpty())
