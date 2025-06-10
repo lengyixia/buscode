@@ -2068,7 +2068,6 @@ void EcuWidget::onTcpReadyRead()
 
 void EcuWidget::onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState)
 {
-    sabug<<"socketState:"<<socketState;
     if(socketState==QAbstractSocket::UnconnectedState)
     {
         ui->label_connectedIP->setText(tr("Listening..."));
@@ -2338,14 +2337,15 @@ void EcuWidget::on_pushButton_clearIpRecv_clicked()
 
 void EcuWidget::on_pushButton_listen_clicked(bool checked)
 {
+
     if(checked)
     {
-//        if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
-//        {
-//            QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
-//            ui->pushButton_listen->setChecked(false);
-//            return;
-//        }
+        if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
+        {
+            QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
+            ui->pushButton_listen->setChecked(false);
+            return;
+        }
         if (!m_tcpServer.listen(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Listen TCP port 13400 failed.\n")+m_tcpServer.errorString());
@@ -2355,15 +2355,17 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
         ui->label_connectedIP->setText(tr("Listening..."));
         ui->comboBox_curIP->setEnabled(false);
         ui->lineEdit_port->setEnabled(false);
-        //m_announceTime=3;
-        //m_announceVinTimer.start();
-        m_tcpSocket=new QTcpSocket{this};
-       // m_tcpSocket0->bind(QHostAddress{"198.168.99.100"},13400);
-        m_tcpSocket->connectToHost("198.18.36.1",13400);
-        QTimer::singleShot(2*1000,this,[&](){sabug<<"m_tcpSocket->state():"<<m_tcpSocket->state();});
-        connect(m_tcpSocket,&QTcpSocket::connected,this,[](){sabug<<"connected";});
-        connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
-        connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
+
+        //        m_tcpSocket=new QTcpSocket{this};
+        //        connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
+        //        connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
+        //        ui->label_connectedIP->setText(tr("Connected IP:")+m_tcpSocket->peerAddress().toString());
+        //        auto ret{m_tcpSocket->bind(QHostAddress{"192.168.99.100"})};
+        //        sabug<<"bind ret:"<<ret;
+        //        m_tcpSocket->connectToHost("198.18.36.1",13400);
+        //        m_tcpSocket->waitForConnected();
+        //        sabug<<"errorString:"<<m_tcpSocket->errorString();
+
 
     }
     else
