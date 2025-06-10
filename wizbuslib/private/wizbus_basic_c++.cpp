@@ -118,12 +118,12 @@ int wbSetHandleRecvCallBackObj(WB_HANDLE handle, RECV_FUNCITON_OBJECT obj)
     return Usermanager->setHandleRxCallBack(handle,obj);
 }
 
-int wbRecvHandleMsg(WB_HANDLE handle, PRxMsgVec& vec, wb_uint16_t* readNum, wb_uint16_t maxwaittime)
+int wbRecvHandleMsg(WB_HANDLE handle, PRxMsgVec& vec, wb_uint32_t* readNum, wb_uint16_t maxwaittime)
 {
     return Usermanager->readMessage(handle,vec,readNum,maxwaittime);
 }
 
-int wbReadPortMsg(const wb_int8_t *portName, PRxMsgVec& vec, wb_uint16_t* readNum, wb_uint16_t maxwaittime)
+int wbReadPortMsg(const wb_int8_t *portName, PRxMsgVec& vec, wb_uint32_t* readNum, wb_uint16_t maxwaittime)
 {
     std::string port(portName);
     return Usermanager->readMessage(port,NOT_CERTAIN,vec,readNum,maxwaittime);

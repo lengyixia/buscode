@@ -1,6 +1,5 @@
 #include "periodicmsgreceiver.h"
 #include "allmsgrecver.h"
-#include "busdataframe.h"
 
 #include <QDebug>
 #include <QThread>
@@ -39,13 +38,13 @@ void PeriodicMsgReceiver::unbindChn(char *chn)
    m_allMsgRecver->unbindChn(chn);
 }
 
-void PeriodicMsgReceiver::onRecvNewMsg(const std::vector<std::shared_ptr<wizbus::RxDataMessage> > &msgs)
+void PeriodicMsgReceiver::onRecvNewMsg(const PRxhMsg &msgs)
 {
-    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
-    dataframes.reserve(msgs.size());
-    for(auto &msg : msgs)
+    PDataFrames dataframes(new std::vector<std::shared_ptr<BusDataFrame>>());
+    dataframes->reserve(msgs->size());
+    for(auto &msg : *msgs)
     {
-        dataframes.push_back(std::make_shared<BusDataFrame>(msg));
+        dataframes->push_back(std::make_shared<BusDataFrame>(msg));
     }
     emit readyRead(dataframes);
 }

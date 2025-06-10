@@ -10,6 +10,7 @@
 #include "QsLog.h"
 #include <QDebug>
 #include "updatedevdialog.h"
+#include "connectinfodialog.h"
 
 //LOG
 #include "globalconstants.h"
@@ -75,6 +76,7 @@ struct ITEMDATA{
 
 Q_DECLARE_METATYPE(ITEMDATA)
 
+extern bool showWindow;
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
@@ -109,6 +111,20 @@ MainWindow::MainWindow(QWidget *parent) :
     thread= new QThread;
     m_userManager->moveToThread(thread);
     connect(m_userManager,&UserClientManager::willFinishedManager,thread,&QThread::quit);
+    connect(m_userManager, &UserClientManager::updateConnectInfoDialog, this, [this]() {
+        if (!m_dialog.isNull())
+        {
+            QMap<qintptr, QStringList> socketIdAndPort;
+            auto userClientList = m_userManager->getUserClientList();
+            for(auto &userClient : userClientList)
+            {
+                qintptr socketId = userClient.first;
+                QStringList portList = userClient.second->getListenPortList();
+                socketIdAndPort[socketId] = portList;
+            }
+            m_dialog->updateConnectInfoDialog(socketIdAndPort);
+        }
+    });
     connect(thread,&QThread::finished,&QThread::deleteLater);
     thread->start();
     //初始化服务器端
@@ -129,7 +145,7 @@ MainWindow::MainWindow(QWidget *parent) :
     view->header()->setFont(font);
     connect(view, &QWidget::customContextMenuRequested, this, &MainWindow::tvCustomContextMenu);
     model=new QStandardItemModel(view);
-    model->setHorizontalHeaderLabels(QStringList()<<"Devcie Name"<<"Firmware"<<"Connect");
+    model->setHorizontalHeaderLabels(QStringList()<<"Device Name"<<"Firmware"<<"Connect Type");
     view->setModel(model);
     view->setColumnWidth(0,150);
     view->setColumnWidth(1,100);
@@ -143,8 +159,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /// @date: 2025.04.27 change by mahg
     /// @brief: iengine 改为在后台运行，所以不需要系统托盘小图标
-    // if(showWindow)
-        // initializeTrayIcon();
+    if(showWindow)
+        initializeTrayIcon();
     registerWinEvent();
 
     QObject::connect(m_connMgr, &CANConnManager::errorChangeAliasToExsitNanme, this, &MainWindow::errorSetAlias);
@@ -660,7 +676,6 @@ void MainWindow::errorSetAlias(const QString &)
 
 void MainWindow::qsaMessageReceived(const QByteArray &msg)
 {
-
     if(msg.back()=='0')
         return;
 
@@ -668,11 +683,6 @@ void MainWindow::qsaMessageReceived(const QByteArray &msg)
     flags |= Qt::WindowStaysOnTopHint;
     setWindowFlags(flags);
     show();
-
-    // flags &= ~Qt::WindowStaysOnTopHint;
-    // setWindowFlags(flags);
-    // showNormal();
-
 }
 
 void MainWindow::on_actionQuit_triggered()
@@ -704,6 +714,26 @@ void MainWindow::on_actionQuit_triggered()
     default:
         break;
     }
+}
+
+void MainWindow::on_actionConnect_Info_triggered()
+{
+    if (!m_dialog.isNull())
+    {
+        m_dialog->activateWindow();
+        return;
+    }
+    QMap<qintptr, QStringList> socketIdAndPort;
+    auto userClientList = m_userManager->getUserClientList();
+    for(auto &userClient : userClientList)
+    {
+        qintptr socketId = userClient.first;
+        QStringList portList = userClient.second->getListenPortList();
+        socketIdAndPort[socketId] = portList;
+    }
+    m_dialog = new ConnectInfoDialog(socketIdAndPort, this);
+    m_dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_dialog->show();
 }
 
 
@@ -916,5 +946,11 @@ void MainWindow::on_actionsync_device_Time_triggered()
     QMetaObject::invokeMethod(m_connMgr,"syncAllDevTime");
 
     QMessageBox::information(this,"info","Sync all device time success!");
+}
+
+
+void MainWindow::on_actionExit_triggered()
+{
+    on_actionQuit_triggered();
 }
 

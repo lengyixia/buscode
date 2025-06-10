@@ -26,7 +26,7 @@ QVariant TraceFoldModel::getTimeStamp(const QModelIndex &index, TraceItem *item)
     }
     else if(m_timeMode == TraceTimeMode::Relative)
     {
-        showTime = frame->relativeTime;
+         showTime = frame->relativeTime;
     }
 
     if(showTime != -1)

@@ -177,12 +177,15 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     newEntry->ttlTime.ttlRaw.ttl=serviceInfo.ttl;
     newEntry->instanceId=serviceInfo.instanceId;
     newEntry->OfferSdAddress=address;
+    std::cout << "serviceInfo.fieldNumber" << serviceInfo.fieldNumber << endl;
     //添加事件和值
     for(auto i=0;i<serviceInfo.fieldNumber;i++){
         PFieldParamitServer pa(new FieldParamitForServer);
         pa->fieldName=string(serviceInfo.field[i].fieldName);
+        std::cout << pa->fieldName << endl;
         pa->fieldValue=makeByteArrFromFieldValue(serviceInfo.field[i].fieldValue);
         pa->notifierId=serviceInfo.field[i].fieldFunction.notify;
+        std::cout << pa->notifierId << endl;
         if(serviceInfo.field[i].fieldFunction.getter!=65535)
             newEntry->getterValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
         if(serviceInfo.field[i].fieldFunction.setter!=65535)
@@ -199,6 +202,11 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
             newEntry->eventGroups[group.eventGroupId].emplace(group.notifierId[g]);
             newEntry->eventOfGroup[group.notifierId[g]].emplace(group.eventGroupId);
         }
+    }
+
+    //添加method列表
+    for(auto i=0;i<serviceInfo.methodIdNumber;i++){
+        newEntry->MethodCallRunParamitMap.insert(std::make_pair(serviceInfo.methodId[i],ServerMethodCallForClient()));
     }
 
     //处理选项列表
@@ -287,6 +295,7 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
     info->eventGroupIdsToSubscript=vector<EventGroupId>(required.groupToSubscript.eventGroupId,required.groupToSubscript.eventGroupId+required.groupToSubscript.eventGroupNum);
     info->majorVersion=required.majorVersion;
     info->ttlTime.ttlRaw.ttl=required.ttl;
+    std::cout << "info->ttlTime.ttlRaw.ttl" << info->ttlTime.ttlRaw.ttl << endl;
     info->flags.flag.initialDataRequestFlag=required.groupToSubscript.initialData;
     info->flags.flag.counter=0;
     info->flags.flag.reserved2=0;
@@ -404,6 +413,25 @@ int SomeIpManager::getServiceRole(ServiceId serviceId, ServiceRole *role)
     }
 
     return SERVICE_NOT_FOUND;
+}
+
+int SomeIpManager::readLastCallInfomation(ServiceId serviceId, MethodId methodId, FieldValue *in, FieldValue *out, char *returnCode)
+{
+    try{
+        auto& service=someIpSd.entryes.findService.at(serviceId);
+        return service->readLastMethodCallInfo(methodId,*in,*out,*returnCode);
+
+    }
+    catch(std::out_of_range){
+        try{
+            auto& offer=someIpSd.entryes.offerService.at(serviceId);
+            return offer->readLastMethodCallInfo(methodId,*in,*out,*returnCode);
+        }
+        catch(std::out_of_range)
+        {
+            return SERVICE_NOT_FOUND;
+        }
+    }
 }
 
 int SomeIpManager::readServiceFieldValue(ServiceId serviceId, const char *fieldName, FieldValue &value)
@@ -570,16 +598,19 @@ void SomeIpManager::analysisSomeIpSdData(ByteArray &data, const string& addr,int
     ByteArray e2e,msgData;
 
     vector<PSomeIpSd> SdList;
-
     while(makeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
     {
         if(msgHead.serviceId==0xffff&&msgHead.methodId==0x8100)//SD数据
         {
+            if(msgData.size()<8) //SD数据至少要有8字节
+                continue;
             PSomeIpSd SdData(new SomeIpSd(msgHead));
             SdData->deCodeSdDataFromRaw(msgData);
             SdList.emplace_back(std::move(SdData));
         }
+
     }
+
     dealSdEntried(SdList,addr,port);
 }
 
@@ -986,6 +1017,7 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
     std::shared_lock<std::shared_mutex> lock(sdMutex);
     for(auto& sd:list)
     {
+
         vector<ProviceServiceEntry> servers;
         for(auto& entry:sd->entryes.findService) //对方发发现服务
         {

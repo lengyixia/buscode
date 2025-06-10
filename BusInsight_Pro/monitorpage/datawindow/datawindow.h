@@ -9,6 +9,7 @@
 
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
+#include "periodicmsgreceiver.h"
 
 class QVBoxLayout;
 
@@ -58,7 +59,7 @@ public slots:
 
 private slots:
     void customMenuRequested(QPoint pos);
-    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
+    void onDataFrameReadyRead(const PDataFrames &dataframes);
     void processData();
 
 private:
@@ -70,7 +71,7 @@ private:
 
     QTimer* time;
     QTimer refreshTimer;
-    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
+    PDataFrames dataframes;
 
     typedef QSharedPointer<QElapsedTimer> QSTime;
     typedef QPair<QSTime,QWidget*> Witem;

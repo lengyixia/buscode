@@ -53,10 +53,12 @@ void AllMsgRecver::onStopRecv(bool delay)
 void AllMsgRecver::onRecvTimerTimeout()
 {
     int ret = 0;
-    PRxMsgVec rxMsgVec;
-    wb_uint16_t msglen = 10000;
-
-    ret = wbRecvHandleMsg(m_handle,rxMsgVec,&msglen,10);
+    PRxhMsg rxMsgVec(new PRxMsgVec);
+    wb_uint32_t msglen;
+    /// @date: 2025.05.29 change by mahg
+    /// @brief:根据当前队列中有多少个数据进行读取
+    wbGetMsgNumInRecvQueueByHandle(m_handle,&msglen);
+    ret = wbRecvHandleMsg(m_handle,*rxMsgVec,&msglen,10);
     if(ret==SUCCESS)
     {
         emit recvNewMsg(rxMsgVec);

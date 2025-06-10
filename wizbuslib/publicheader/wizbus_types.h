@@ -59,6 +59,7 @@ typedef std::vector<wb_uint8_t> wbByteArray;
 //CAN 波特率定义
 enum CanBaudrate:wb_uint64_t{
     //仲裁段和数据段可设置的波特率
+    BAUDRATE_50000 =50000,   //50k
     BAUDRATE_100000 =100000,   //100k
     BAUDRATE_125000 =125000,   //125k
     BAUDRATE_160000 =160000,   //160k

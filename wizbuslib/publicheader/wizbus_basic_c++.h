@@ -223,9 +223,11 @@ WB_SHARED_EXPORT int wbSetDIInputChangeCallBackObj(const wb_int8_t *devname,DIIn
 *These functions do not clear the array, and the data read is placed at the end of the vector.
 *If a global vector is used to receive data, the user needs to clear the data received in the vector after the date has been used.
 **/
+/// @date: 2025.05.29 change by mahg
+/// @brief:为保持接口参数一致，readNum 类型由wb_uint16_t 改为 wb_uint32_t
 typedef std::vector<PRxMsg> PRxMsgVec;
-WB_SHARED_EXPORT int wbRecvHandleMsg(WB_HANDLE handle,PRxMsgVec& vec,wb_uint16_t* readNum,wb_uint16_t maxwaittime);
-WB_SHARED_EXPORT int wbReadPortMsg(const wb_int8_t *chnName,PRxMsgVec& vec,wb_uint16_t* readNum,wb_uint16_t maxwaittime);
+WB_SHARED_EXPORT int wbRecvHandleMsg(WB_HANDLE handle,PRxMsgVec& vec,wb_uint32_t* readNum,wb_uint16_t maxwaittime);
+WB_SHARED_EXPORT int wbReadPortMsg(const wb_int8_t *chnName, PRxMsgVec& vec, wb_uint32_t *readNum, wb_uint16_t maxwaittime);
 
 #ifdef __cplusplus
 } // extern "C"

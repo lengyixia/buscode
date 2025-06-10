@@ -158,7 +158,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
     std::string port(portname);
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
-    wb_uint16_t leng=1;
+    wb_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,WizbusFLEXRAY,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
@@ -308,7 +308,7 @@ int wbRecvMsgByFrHandle(const WB_HANDLE handle,
                             )
 {
     RxDataMessage rxMess;
-    wb_uint16_t leng=1;
+    wb_uint32_t leng=1;
     int ret=Usermanager->readMessage(handle,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;

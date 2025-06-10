@@ -194,24 +194,24 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
             if(msgData.empty())//getter
             {
                 SomeIpReturnCode reCode(E_OK);
-                ByteArray data=SomeIpMng->clientCallMethodNoParamit(msgHead,reCode);
+                ByteArray outdata=SomeIpMng->clientCallMethodNoParamit(msgHead,reCode);
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
                 respHead.returnCode=reCode;
-                auto&& dataarr=makeSomeIpMsgData(respHead,data,true);
+                auto&& dataarr=makeSomeIpMsgData(respHead,outdata,true);
                 for(auto& d:dataarr)
                     writeTcpData(d);
             }
             else //setter
             {
                 SomeIpReturnCode reCode(E_OK);
-                auto ret=SomeIpMng->clientCallMethodWithParamit(msgHead,msgData,reCode);
+                auto outdata=SomeIpMng->clientCallMethodWithParamit(msgHead,msgData,reCode);
                 if(msgHead.messageType==REQUEST)
                 {
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
                     msg.returnCode=reCode;
-                    auto&& arr=makeSomeIpMsgData(msg,ret,true);
+                    auto&& arr=makeSomeIpMsgData(msg,outdata,true);
                     for(auto& a:arr)
                     writeTcpData(a);
                 }
@@ -335,27 +335,27 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
 
         if(msgHead.messageType==REQUEST)
         {
-            if(msgData.empty())//getter
+            if(msgData.empty())
             {
                 SomeIpReturnCode rcode(E_OK);
-                ByteArray data=SomeIpMng->clientCallMethodNoParamit(msgHead,rcode);
+                ByteArray outdata=SomeIpMng->clientCallMethodNoParamit(msgHead,rcode);
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
                 respHead.returnCode=rcode;
-                auto &&dataArr=makeSomeIpMsgData(respHead,data,false);
+                auto &&dataArr=makeSomeIpMsgData(respHead,outdata,false);
                 for(auto& vec:dataArr)
                     writeUdpData(vec,src);
             }
-            else //setter
+            else
             {
                 SomeIpReturnCode rcode(E_OK);
-                auto ret=SomeIpMng->clientCallMethodWithParamit(msgHead,msgData,rcode);
+                auto outdata=SomeIpMng->clientCallMethodWithParamit(msgHead,msgData,rcode);
                 if(msgHead.messageType==REQUEST)
                 {
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
                     msg.returnCode=rcode;
-                    auto &&dataArr=makeSomeIpMsgData(msg,data,false);
+                    auto &&dataArr=makeSomeIpMsgData(msg,outdata,false);
                     for(auto& vec:dataArr)
                         writeUdpData(vec,src);
                 }
@@ -375,9 +375,9 @@ void UdpEndPoint::readingUdpData()
         ret=recvfrom(m_socket,buffer.data(),buffer.size(),0,(sockaddr*)&in,&socklen);
         if(ret>0)
         {
-
             buffer.resize(ret);
             analysisSomeIpDataMsgFromUdp(buffer,&in);
+
             continue;
         }
         else{

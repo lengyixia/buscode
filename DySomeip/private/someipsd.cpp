@@ -388,7 +388,10 @@ ByteArray SomeIpSd::makeSubscriptData()
         arr2.insert(arr2.end(),arr3.begin(),arr3.end());
     }
     uint32_t len=arr2.size();
-    arr3=changeEndian(len);
+    if(len)
+        arr3=changeEndian(len);
+    else
+        arr3.clear();
 
     byteArray.insert(byteArray.end(),arr3.begin(),arr3.end());
     byteArray.insert(byteArray.end(),arr2.begin(),arr2.end());
@@ -715,11 +718,15 @@ void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArra
     catch(std::out_of_range)
     {
         try{
-            shared_lock<shared_mutex> lock(MethodCallRunMapMutex);
-            auto f=MethodCallRunMap.at(e);
+            WriteLock lock(MethodCallRunMapMutex);
+            auto& para=MethodCallRunParamitMap.at(e);
+            auto f=para.methodCallback;
             FieldValue value;
-            rcode=(SomeIpReturnCode)f(serviceId,e,nullptr,&value);
+            if(f)
+                f(serviceId,e,nullptr,&value);
             ret=makeByteArrFromFieldValue(value);
+            para.lastCallInfo.outParamit=ret;
+            para.lastCallInfo.returnCode=E_OK;
 
         }
             catch(std::out_of_range)
@@ -754,11 +761,17 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
     catch(std::out_of_range)
     {
         try{
-            auto f=MethodCallRunMap.at(e);
+            WriteLock lock(MethodCallRunMapMutex);
+            auto& para=MethodCallRunParamitMap.at(e);
+            auto f=para.methodCallback;
+            para.lastCallInfo.inParamit=inParamit;
             FieldValue in=makeFieldValueFromByteArr(inParamit);
             FieldValue value;
-            rcode=SomeIpReturnCode(f(serviceId,e,&in,&value));
+            if(f)
+                f(serviceId,e,&in,&value);
             ret=makeByteArrFromFieldValue(value);
+            para.lastCallInfo.outParamit=ret;
+            para.lastCallInfo.returnCode=E_OK;
             return;
 
         }
@@ -772,8 +785,10 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
 
 void ProvideServiceEntryInfo::setServiceMethodCallRunObj(MethodId id, MethodCallRunObj obj)
 {
-    unique_lock<shared_mutex> lock(MethodCallRunMapMutex);
-    MethodCallRunMap[id]=obj;
+    WriteLock lock(MethodCallRunMapMutex);
+    ServerMethodCallForClient ssx;
+    ssx.methodCallback=obj;
+    MethodCallRunParamitMap[id]=ssx;
 }
 
 int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &value)
@@ -1048,12 +1063,18 @@ void RequiredServiceEventEntryInfo::dealMethodCallResp(MethodId id, const ByteAr
             notifierEventValueToUser((int)serviceId,id,fieldV->fieldName.c_str(),val);
         }
         catch(std::out_of_range){
+            WriteLock lock(MethodCallHistoryMapMutex);
+            MethodCallHistory[id].outParamit=value;
+            MethodCallHistory[id].returnCode=returnCode;
             auto filedvalue=makeFieldValueFromByteArr(value);
             SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode);
         }
     }
     else
     {
+        WriteLock lock(MethodCallHistoryMapMutex);
+        MethodCallHistory[id].outParamit=value;
+        MethodCallHistory[id].returnCode=returnCode;
         auto filedvalue=makeFieldValueFromByteArr(value);
         SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode);
     }
@@ -1065,6 +1086,8 @@ int RequiredServiceEventEntryInfo::sendRemoteCallMethod(MethodId id, const Field
     ByteArray data;
     if(value)
         data=makeByteArrFromFieldValue(*value);
+    WriteLock lock(MethodCallHistoryMapMutex);
+    MethodCallHistory[id].inParamit=data;
     return sendMethodCallMsg(id,data,needResp);
 }
 
@@ -1101,6 +1124,22 @@ int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const FieldVa
     }
 
     return METHOD_NOT_FOUND;
+}
+
+int RequiredServiceEventEntryInfo::readLastMethodCallInfo(MethodId id, FieldValue &in, FieldValue &out, char &returnCode)
+{
+    try{
+        ReadLock lock(MethodCallHistoryMapMutex);
+        auto& para=MethodCallHistory.at(id);
+        in=makeFieldValueFromByteArr(para.inParamit);
+        out=makeFieldValueFromByteArr(para.outParamit);
+        returnCode=para.returnCode;
+        return SUCCESS;
+    }
+    catch(std::out_of_range)
+    {
+        return METHOD_NOT_FOUND;
+    }
 }
 
 void RequiredServiceEventEntryInfo::dealOptionData(vector<POption> &)
@@ -1379,6 +1418,22 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
     }
     return METHOD_NOT_FOUND;
 
+}
+
+int ProvideServiceEntryInfo::readLastMethodCallInfo(MethodId id, FieldValue &in, FieldValue &out, char &returnCode)
+{
+    try{
+        ReadLock lock(MethodCallRunMapMutex);
+        auto& para=MethodCallRunParamitMap.at(id);
+        in=makeFieldValueFromByteArr(para.lastCallInfo.inParamit);
+        out=makeFieldValueFromByteArr(para.lastCallInfo.outParamit);
+        returnCode=para.lastCallInfo.returnCode;
+        return SUCCESS;
+    }
+    catch(std::out_of_range)
+    {
+        return METHOD_NOT_FOUND;
+    }
 }
 
 ByteArray makeByteArrFromFieldValue(const FieldValue &v)

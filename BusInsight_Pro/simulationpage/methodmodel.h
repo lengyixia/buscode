@@ -22,18 +22,47 @@ public:
     void setViewColumnWidth();
     virtual void appendData(const std::shared_ptr<MethodInfo> &methodInfo);
     virtual void removeAllData();
-    void collapsed(const QModelIndex &index);
+    void fillInputNode();
+    void fillInputNodeByData(FieldRawDataType &rawData);
+    void fillOutputNodeByData(FieldRawDataType &rawData);
     void expanded(const QModelIndex &index);
     void expandAllItems();
     void updateUi();
+    bool setData(const QModelIndex &index, const QVariant &value, int role) override;
+    void resetItemChilds(const QModelIndex &index, int count);
+    void expandAllItemsExt(FieldRawDataType &rawData);
+    void expanded(const QModelIndex &index, FieldRawDataType &rawData);
+    void getParameterInData(FieldRawDataType &rawData);
+    QList<FieldRawDataType> getParameterInDataList();
+    void getParameterOutData(FieldRawDataType &rawData);
+    MethodItem *getRootItem() { return p_RootItem; }
+    QList<MethodItem*> getMethodItemInList() { return m_argItemInList; }
+    void setEditEnable(bool editStatus);
+
 private:
     QStringList m_headerList;
     MethodItem *p_RootItem = nullptr;
     QTreeView *p_TreeView = nullptr;
     QTreeView *m_view;
+    QList<MethodItem*> m_argItemInList;
+    QList<MethodItem*> m_argItemOutList;
+    bool m_editEnable = true;
 
+    void expandMethodArgumentItem(MethodItem *methodItem);
+    void expandMethodArgumentItemExt(MethodItem *argumentItem, FieldRawDataType &rawData);
+    void expandMethodVectorItem(MethodItem *methodItem);
+    int expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataType &rawData);
+    void expandMethodStructureItem(MethodItem *methodItem);
+    int expandMethodStructureItemExt(MethodItem *methodItem, FieldRawDataType &rawData);
+    void expandMethodArrayItem(MethodItem *methodItem);
+    int expandMethodArrayItemExt(MethodItem *methodItem, FieldRawDataType &rawData);
+    bool parseDataSize(FieldRawDataType &rawData, int &size);
+
+    bool setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
+
+    int getLenByType(Type type);
 signals:
-
+    void updateVectorData();
 };
 
 #endif // METHODMODEL_H

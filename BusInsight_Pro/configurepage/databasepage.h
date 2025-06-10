@@ -2,6 +2,7 @@
 #define DATABASEPAGE_H
 
 #include <QDialog>
+#include <QStringListModel>
 #include "channel.h"
 
 namespace Ui {
@@ -27,7 +28,7 @@ private slots:
     void onFxrNumChange(int num);
     void on_closeBtn_clicked();
 
-    void on_pushButton_clicked();
+    void on_loadArxmlBt_clicked();
 
 private:
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);
@@ -35,6 +36,7 @@ private:
 private:
     Ui::DatabasePage *ui;
     QList<DatabaseLoadRow*> m_dbLoadRowList;
+    QStringListModel *m_arxmlFileModel;
 };
 
 #endif // DATABASEPAGE_H

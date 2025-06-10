@@ -33,6 +33,7 @@ public:
     UserList getPortListener(const QString& port);
     bool tryGetMsg(PChMessage&);
     void tryPushMsg(PChMessage &);
+    std::map<qintptr,StaClient*> getUserClientList() { return userClientList; }
 
     template<typename T>
     void tryPushMsgs(T& msgs,int size)
@@ -49,6 +50,7 @@ signals:
     void willFinishedManager();
     void reFreshPortConnectState();
     void deviceChanged(bool isPortChang,bool isBootloader);
+    void updateConnectInfoDialog();
 public slots:
     void newClientConnect(qintptr socketDescriptor);
     void writeToSocketErr(qintptr id);

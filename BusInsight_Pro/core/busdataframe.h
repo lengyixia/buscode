@@ -30,6 +30,7 @@ public:
     std::shared_ptr<RxDataMessage> rxMsg;
     //时间都精确到微秒
     qint64 absolutTime;         //项目的时间
+    //用于 folder模式
     qint64 relativeTime;        //相对上一个id相同帧的时间间隔
     qint64 currentTime = 0;     //下位机回上来的时间戳
     wb_uint8_t m_linChecksum{0};
@@ -55,6 +56,7 @@ private:
     bool sigMapHasAnlysis=false;
 };
 typedef BusDataFrame* BusDataFrameptr;
+typedef QSharedPointer<std::vector<std::shared_ptr<BusDataFrame>>> PDataFrames;
 Q_DECLARE_METATYPE(BusDataFrame);
 Q_DECLARE_METATYPE(BusDataFrameptr);
 

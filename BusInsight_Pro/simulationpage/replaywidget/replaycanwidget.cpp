@@ -332,7 +332,7 @@ void ReplayCanWidget::onReplayOver(bool isPause)
 /// @date: 2024.04.03 change by whm
 /// @brief:目前只有离线数据才会进入该槽
 /// 待到DataBaseManager改为线程安全的类后，将在回放线程中直接处理
-void ReplayCanWidget::onLogDataReadyRead(const std::vector<std::shared_ptr<BusDataFrame> > &dataframes)
+void ReplayCanWidget::onLogDataReadyRead(const PDataFrames &dataframes)
 {
     /// @date: 2024.08.07 change by mahg
     /// @brief:在需要时解析信号

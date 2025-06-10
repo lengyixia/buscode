@@ -2,15 +2,17 @@
 #define METHODITEM_H
 
 #include "arxmlfile.h"
+#include "SomeipItemType.h"
 #include <QVariant>
 
 class MethodItem
 {
 public:
-    MethodItem(int level, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem = nullptr);
-    MethodItem(int level, const std::shared_ptr<ArgumentData> &argumentPtr, MethodItem *pItem = nullptr);
-    MethodItem(int level, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem = nullptr);
-    MethodItem(int level, MethodItem *pItem = nullptr);
+    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem = nullptr);
+    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const QString &argumenName, MethodItem *pItem = nullptr);
+    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem = nullptr);
+    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, MethodItem *pItem = nullptr);
+    MethodItem(SomeipItemType methodItemType, MethodItem *pItem = nullptr);
     ~MethodItem();
 
     void appendChild(MethodItem *child);
@@ -23,20 +25,39 @@ public:
     QVariant data(int column);
     void setData(int column,const QVariant &value);
     MethodItem *child(int row) { return m_childItems.value(row); }
-    MethodItem *parentItem() { return p_ParentItem; }
+    MethodItem *parentItem() const { return p_ParentItem; }
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
-    int getLevel() {return m_Level;}
+    SomeipItemType getItemType() { return m_methodItemType; }
+    FieldRawDataType getFieldRawData() const { return m_MethodRawData; }
 
+    QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
+    QList<MethodItem*> getChildItems() { return m_childItems; }
+
+    void popChildItem();
+    void getRawData(FieldRawDataType &rawData);
 private:
-    int m_Level;
+    SomeipItemType m_methodItemType;
     std::shared_ptr<MethodInfo> m_MethodPtr;
     shared_ptr<ArgumentData> m_ArgumentPtr;
     std::shared_ptr<Cpp> m_CppPtr;
     MethodItem *p_ParentItem = nullptr;
     QList<MethodItem*> m_childItems;
+    QString m_argumentName;
     int m_row = 0;
+    std::vector<char> m_MethodRawData;
 
+    QVariant valueConvert();
+    QString valueConvertString();
+    QString getTypeStr(Type type);
+    void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
+    void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
+    void setDataExt(const QVariant &value);
+    int getRawDataInStructure(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInTypeReference(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInVector(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInArray(MethodItem *item, FieldRawDataType &rawData);
+    int getRawDataInString(MethodItem *item, FieldRawDataType &rawData);
 };
 
 #endif // METHODITEM_H

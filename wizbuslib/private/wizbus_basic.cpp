@@ -138,8 +138,6 @@ int wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t length)
 int wbOpenChn(const wb_int8_t *portname, wb_uint16_t maxBuffer)
 {
     std::string port(portname);
-    std::cout << "wbOpenChn:" << portname << endl;
-    std::cout << "wbOpenChn:" << port << endl;
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
     return Usermanager->OpenPort(port,maxBuffer);
@@ -222,7 +220,7 @@ int wbLibInit()
   return SUCCESS;
 }
 
-int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint16_t *realReadNum, wb_uint32_t maxWaitTime)
+int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint32_t *realReadNum, wb_uint32_t maxWaitTime)
 {
     std::string port(portname);
   return Usermanager->readMessage(port,NOT_CERTAIN,message,realReadNum,maxWaitTime);
@@ -322,7 +320,7 @@ int wbClearRecvCallBackFromHandle(const WB_HANDLE handle)
 
 int wbRecvMsgByHandle(const WB_HANDLE handle,
                         RxDataMessage* message, /*接收消息的数组*/
-                        wb_uint16_t *bufferlen, /*接收数组长度*/
+                        wb_uint32_t *bufferlen, /*接收数组长度*/
                         wb_uint32_t maxWaitTime /*最长等待时间，为0时读取10ms*/
                         )
 {
@@ -1125,4 +1123,10 @@ int encodeDataByPhy(wb_uint8_t *dest, wb_uint32_t startBit, wb_uint8_t bitSize, 
     wb_uint64_t raw=(phy-offset)/factor;
     return encodeDataByRaw(dest,startBit,bitSize,isBigEndian,raw);
 
+}
+
+int wbRecvMsgBlocked(const wb_int8_t *chnName, RxDataMessage *msg, wb_uint32_t *msgNum, wb_uint32_t maxWaitTime)
+{
+    std::string port(chnName);
+    return Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
 }

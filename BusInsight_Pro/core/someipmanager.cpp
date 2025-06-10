@@ -3,6 +3,7 @@
 #include "dysomeip.h"
 #include "appsingleton.h"
 #include "arxmlserviceinfo.h"
+#include "pythonhandlercontrol.h"
 
 
 SomeIpManager* SomeIpManager::self=nullptr;
@@ -63,6 +64,9 @@ SomeIpManager::SomeIpManager(QObject *parent)
     auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
                           std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
     setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
+    auto func1 = std::bind(&SomeIpManager::recvSomeIpMethodNotifier, this, std::placeholders::_1,
+                          std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+    setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
 }
 
 
@@ -270,6 +274,13 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         inx++;
         rawDataList.append(std::move(tmpRawData));
     }
+    auto methods = interface->method;
+    vector<uint16_t> methodVec;
+    for(auto &method : *methods)
+    {
+        methodVec.push_back(method->methodId);
+        setServiceMethodCallRun(interface->serviceInterfaceId, method->methodId);
+    }
 
     if(role == Server)
     {
@@ -281,6 +292,8 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         offer.ttl=requiredInfo->sd->endpoint->ttl;
         offer.field=serviceFields.data();
         offer.fieldNumber=serviceFields.size();
+        offer.methodId=methodVec.data();
+        offer.methodIdNumber=methodVec.size();
         auto eventGrp = interface->eventGroup;
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
@@ -345,6 +358,10 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             {
                 addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), nullptr);
             }
+        }
+        for(auto methodId : methodVec)
+        {
+            setServiceMethodCallRun(interface->serviceInterfaceId, methodId);
         }
     }
     else
@@ -441,6 +458,7 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         inx++;
         rawDataList.append(std::move(tmpRawData));
     }
+
     if(role == Server)
     {
         OfferServiceInfo offer;
@@ -451,6 +469,14 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         offer.ttl=provideInfo->sd->endpoint->ttl;
         offer.field=serviceFields.data();
         offer.fieldNumber=serviceFields.size();
+        auto methods = interface->method;
+        vector<uint16_t> methodVec;
+        for(auto &method : *methods)
+        {
+            methodVec.push_back(method->methodId);
+        }
+        offer.methodId=methodVec.data();
+        offer.methodIdNumber=methodVec.size();
         auto eventGrp = interface->eventGroup;
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
@@ -516,6 +542,10 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             {
                 addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), nullptr);
             }
+        }
+        for(auto methodId : methodVec)
+        {
+            setServiceMethodCallRun(interface->serviceInterfaceId, methodId);
         }
     }
     else
@@ -633,6 +663,17 @@ int SomeIpManager::modifyVectorCppByRawData(const QString &fileName, const QStri
     return ::modifyVectorCppByRawData(arxml, pathName.toStdString().data(), &value);
 }
 
+void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId methodId)
+{
+    auto func = std::bind(&SomeIpManager::MethodRun, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+    auto ret = ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
+}
+
+int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue &in, FieldValue &out, char &returnCode)
+{
+    return ::readLastMethodCallInfo(serviceId, methodId, &in, &out, &returnCode);
+}
+
 
 void SomeIpManager::WillStopSomeIP()
 {
@@ -644,6 +685,38 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 {
     QByteArray bytes(value->value, value->len);
     emit sigRecvFieldValue(serviceId,method,QString(fieldName),bytes);
+}
+
+void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue *result, char returnCode)
+{
+    QByteArray bytes(result->value, result->len);
+    qDebug() << "result->len" << result->len;
+    emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
+}
+
+void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
+{
+    RawDataType rawData;
+    if(in != nullptr)
+    {
+        rawData.resize(in->len);
+        memcpy(rawData.data(), in->value, in->len);
+    }
+    static QString hexString;
+    hexString = vectorToHexString(rawData);
+    QVariant inVariant;
+    if(!hexString.isEmpty()) inVariant = hexString;
+    static QVariant retVariant;
+    auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
+    if(ret)
+    {
+        static RawDataType stRawData;
+        stRawData = hexStringToVector(retVariant.toString());
+        out->value = stRawData.data();
+        out->len = stRawData.size();
+        emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
+    }
+
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

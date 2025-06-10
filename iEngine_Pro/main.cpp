@@ -17,7 +17,7 @@ extern "C" void ExcHndlInit(const char *pCrashFileName);
 using namespace QsLogging;
 
 #include <QMessageBox>
-
+bool showWindow=true;
 int main(int argc, char *argv[])
 {
 
@@ -33,10 +33,21 @@ int main(int argc, char *argv[])
 
     QStringList argvList=QCoreApplication::arguments();
     qDebug()<<"argvList:"<<argvList;
-    bool showWindow=true;
-    if(argvList.size()>=2&&argvList.at(1)=="-hide")
-        showWindow=false;
-    if (a.sendMessage(a.applicationFilePath(),showWindow)) {
+
+    //iengine启动逻辑：由配置文件决定iengine 的启动方式
+    //再根据用户的启动参数确定此次是否显示页面
+    QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
+    showWindow = settings.value("LaunchMode",true).toBool();
+
+    bool startBySDK;
+    if(argvList.size()>=2&&argvList.at(1)=="-hide") //用户指定了启动方式，一般是由SDK启动的
+        startBySDK=true;
+    else
+        startBySDK=false;
+
+    bool showThisTime=startBySDK?false:true;
+
+    if (a.sendMessage(a.applicationFilePath(),showThisTime)) {    //iengine 已存在
         return -1;
     }
 #ifdef __WIN32__
@@ -45,7 +56,13 @@ int main(int argc, char *argv[])
 #endif
     MainWindow w;
     QObject::connect(&a, &QtSingleApplication::messageReceived, &w, &MainWindow::qsaMessageReceived);
-    if(showWindow)
+    //iengine 之前不存在
+    if(startBySDK)
+    {
+        if(showWindow)
+            w.show();
+    }
+    else
         w.show();
 
     int ret=a.exec();

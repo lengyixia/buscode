@@ -13,6 +13,9 @@
 using namespace std;
 namespace DySomeIp {
 
+typedef shared_lock<shared_mutex>  ReadLock;
+typedef unique_lock<shared_mutex>  WriteLock;
+
 struct SdDestAddressInfo{
     string addr;
     int port;
@@ -124,6 +127,19 @@ struct FieldParamitForClient{
     MethodId getterId;
     ByteArray fieldValue;
 };
+
+struct MethodCallParamit{
+    //用于记录最后一次调用的记录
+    ByteArray inParamit;
+    ByteArray outParamit;
+    char returnCode;
+};
+
+struct ServerMethodCallForClient{
+   MethodCallRunObj methodCallback=nullptr;
+   MethodCallParamit lastCallInfo;
+};
+
 typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
 typedef map<string,ByteArray> AllSdMsg;
 typedef std::set<EventGroupId> EventGroups;
@@ -146,19 +162,22 @@ public:
     int getEventValuePhy(const char* name,FieldValue& value);
     int setEventValuePhy(const char* name, const FieldValue &value);
     string OfferSdAddress;
+    int readLastMethodCallInfo(MethodId id,FieldValue& in,FieldValue& out,char& returnCode);
 private:
     vector<POption> m_optionList;//提供服务时的选项列表
     void dealOptionData(vector<POption>& optionUsedList);
     //存储 getter、setter,notifier,事件对应的值，getter 和 notifier和setter可能指向同一个值
+    //因为此处3个map值在添加服务时就添加了，所以不需要加锁
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> getterValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> setterValueMap; //事件/属性值列表
 
     map<EventId/*event*/,EventGroups/*event groups*/> eventOfGroup; //只存储了notifier事件对应的组
     map<EventGroupId/*event*/,Events/*event groups*/> eventGroups; //提供了哪些事件组,和事件组中包含的事件
-    //用于客户端的远程调用
+    //用于处理客户端的远程调用，方法可以在程序运行中添加，所以需要加锁
     shared_mutex MethodCallRunMapMutex;
-    map<MethodId,MethodCallRunObj> MethodCallRunMap;
+    map<MethodId,ServerMethodCallForClient> MethodCallRunParamitMap;
+
     friend class SomeIpSd;
     friend class ServieEntryData;
     friend class SomeIpManager;
@@ -206,6 +225,7 @@ public:
     //订阅时告诉对方的ip地址，用于需要地址转换的情形
     P_EndPoint endPiontIpWillUse=nullptr;
     string RequiredSdAddress;
+    int readLastMethodCallInfo(MethodId id,FieldValue& in,FieldValue& out,char& returnCode);
 private:
     void dealOptionData(vector<POption>&);
     //服务端提供此服务的接口信息，远端提供此服务的端口信息，用于 getter和setter时发信息
@@ -221,6 +241,10 @@ private:
     int sendMethodCallMsg(MethodId id, ByteArray &data, bool needResp);
     int sendFieldData(MethodId id, ByteArray data, bool needResp);
     void sendGetterDataMsg(MethodId method);
+
+    //用于记录客户端的远程调用结果
+    shared_mutex MethodCallHistoryMapMutex;
+    map<MethodId,MethodCallParamit> MethodCallHistory;
 
     POption getSuiltableRemoteOption(bool towrite)const;//寻找合适的远端端点
     friend class SomeIpSd;

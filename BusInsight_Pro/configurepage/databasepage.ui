@@ -65,7 +65,6 @@
          <property name="font">
           <font>
            <family>等线</family>
-           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -84,7 +83,6 @@
          <property name="font">
           <font>
            <family>等线</family>
-           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -103,7 +101,6 @@
          <property name="font">
           <font>
            <family>等线</family>
-           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -122,7 +119,6 @@
          <property name="font">
           <font>
            <family>等线</family>
-           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -131,20 +127,10 @@
          </property>
          <layout class="QHBoxLayout" name="horizontalLayout_2">
           <item>
-           <spacer name="horizontalSpacer_2">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
+           <widget class="QListView" name="listView"/>
           </item>
           <item>
-           <widget class="QPushButton" name="pushButton">
+           <widget class="QPushButton" name="loadArxmlBt">
             <property name="text">
              <string>Setting</string>
             </property>

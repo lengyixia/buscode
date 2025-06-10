@@ -5,6 +5,7 @@
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "arxmlfiledialog.h"
+#include "arxmlserviceinfo.h"
 
 DatabasePage::DatabasePage(QWidget *parent) :
     QDialog(parent),
@@ -18,6 +19,9 @@ DatabasePage::DatabasePage(QWidget *parent) :
     connect(&obj,&ProjectObject::canNumChange,this,&DatabasePage::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DatabasePage::onLinNumChange);
     connect(&obj,&ProjectObject::fxrNumChange,this,&DatabasePage::onFxrNumChange);
+    m_arxmlFileModel = new QStringListModel(this);
+    ui->listView->setModel(m_arxmlFileModel);
+    ui->listView->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     //ethernet暂时不需要绑定数据库
 //    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
@@ -118,8 +122,13 @@ void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layo
     }
 }
 
-void DatabasePage::on_pushButton_clicked()
+void DatabasePage::on_loadArxmlBt_clicked()
 {
+    ArxmlServiceInfo &arxmlObj = AppSingleton<ArxmlServiceInfo>::instance();
+    connect(&arxmlObj, &ArxmlServiceInfo::arxmlFileUpdate, [=](){
+       QStringList arxmlFileList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+       m_arxmlFileModel->setStringList(arxmlFileList);
+    });
     auto &dialog = AppSingleton<ArxmlFileDialog>::instance();
     dialog.exec();
     dialog.raise();

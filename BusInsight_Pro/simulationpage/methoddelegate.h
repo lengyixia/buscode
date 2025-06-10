@@ -2,6 +2,8 @@
 #define METHODDELEGATE_H
 
 #include <QItemDelegate>
+class MethodItem;
+class Cpp;
 
 class MethodDelegate : public QItemDelegate
 {
@@ -15,6 +17,10 @@ public:
     void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const override;
     void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
+    QWidget *makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &cpp,  MethodItem *item) const;
+    void setEditorDataExt(QWidget *editor, QVariant value, std::shared_ptr<Cpp> &cpp) const;
+    void setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp, QVariant &variant) const;
+    void judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, QVariant &variant, const QString &text) const;
 signals:
 
 };

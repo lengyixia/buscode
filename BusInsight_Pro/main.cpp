@@ -22,10 +22,10 @@ bool isChinese = false;
 static const char ICITS_ENGINE_NAME[] = "iEngine_Pro.exe";
 void registerAll()
 {
-    qRegisterMetaType<std::vector<std::shared_ptr<wizbus::RxDataMessage>>>("std::vector<std::shared_ptr<wizbus::RxDataMessage>>");
+    qRegisterMetaType<PRxhMsg>("PRxhMsg");
     qRegisterMetaType<QList<Channel>>("QList<Channel>");
     qRegisterMetaType<Channel>("Channel");
-    qRegisterMetaType<std::vector<std::shared_ptr<BusDataFrame>>>("std::vector<std::shared_ptr<BusDataFrame>>");
+    qRegisterMetaType<PDataFrames>("PDataFrames");
     qRegisterMetaType<SysVar>("SysVar");
     qRegisterMetaType<SysVar*>("SysVar*");
 }

@@ -9,7 +9,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
-
+# CONFIG += console
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
@@ -148,6 +148,7 @@ HEADERS += \
     core/databasemanager.h \
     core/devicelinkmanager.h \
     core/projectobject.h \
+    core/pythonhandler.h \
     core/settingsmanager.h \
     core/someipmanager.h \
     customaction.h \
@@ -312,6 +313,7 @@ HEADERS += \
     projectManager/projecthelp/workwindowmanager.h \
     projectManager/projectmanager.h \
     projectManager/xmodule.h \
+    pythonhandlercontrol.h \
     requiredinstanceeventgroupiddialog.h \
     script/HelpDialog.h \
     script/bscore.h \
@@ -407,6 +409,7 @@ SOURCES += \
     core/databasemanager.cpp \
     core/devicelinkmanager.cpp \
     core/projectobject.cpp \
+    core/pythonhandler.cpp \
     core/settingsmanager.cpp \
     core/someipmanager.cpp \
     customaction.cpp \
@@ -567,6 +570,7 @@ SOURCES += \
     projectManager/projecthelp/workwindowmanager.cpp \
     projectManager/projectmanager.cpp \
     projectManager/xmodule.cpp \
+    pythonhandlercontrol.cpp \
     requiredinstanceeventgroupiddialog.cpp \
     script/HelpDialog.cpp \
     script/bscore.cpp \

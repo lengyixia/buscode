@@ -16,11 +16,18 @@ static void setItemData(QTreeWidgetItem *item, const QStringList &datas,bool che
     item->setFlags(Qt::ItemIsUserCheckable|Qt::ItemIsEnabled|Qt::ItemIsSelectable);
     item->setCheckState(0,checked ? Qt::Checked : Qt::Unchecked);
 }
+static void setRootItemData(QTreeWidgetItem *item, const QStringList &datas)
+{
+    for(int i =0;i<datas.size();++i)
+    {
+        item->setText(i,datas.at(i));
+    }
+}
 
 void appendDataHelp(QMap<QString,QPair<quint64,QTreeWidgetItem*>> &m,const QString &key,bool isFiltered)
 {
     if(!m.contains(key)) m.insert(key,qMakePair(0,nullptr));
-    if(!isFiltered) ++m[key].first;
+     ++m[key].first;
 }
 
 static void sortInsert(QTreeWidgetItem *pItem,QTreeWidgetItem *item)
@@ -44,6 +51,8 @@ static void sortInsert(QTreeWidgetItem *pItem,QTreeWidgetItem *item)
 
 void setParentItemChecked(QTreeWidgetItem *pItem)
 {
+    if(!(pItem->flags()&Qt::ItemIsUserCheckable))
+        return;
     int count = pItem->childCount();
     int cur = 0;
     for(int i =0;i<count;++i)
@@ -72,9 +81,37 @@ static void updateUiHelp(QMap<QString,QPair<quint64,QTreeWidgetItem*>> &m,QTreeW
             sortInsert(pItem,item);
             pItem->setHidden(false);
             it->second = item;
-            setParentItemChecked(pItem);
         }
         it->second->setText(1,QString::number(it->first));
+    }
+}
+static void updateChnUI(QMap<QString,ChnItermFilterItem>& m,QTreeWidgetItem *pItem,int idx,TraceFilterData &data)
+{
+    for(auto it = m.begin();it!=m.end();++it)
+    {
+        if(it->chnItem == nullptr)
+        {
+            QTreeWidgetItem *item = new QTreeWidgetItem();
+            setItemData(item,QStringList()<<it.key(),!data.has(idx,it.key()));
+            sortInsert(pItem,item);
+            pItem->setHidden(false);
+            it->chnItem = item;
+        }
+        it->chnItem->setText(1,QString::number(it->number));
+
+        //添加 ID并设定个数
+        auto &idMp=it->m_idMap;
+        for(auto iter=idMp.begin();iter!=idMp.end();iter++){
+            if(iter->second==nullptr)
+            {
+             QTreeWidgetItem *idItem = new QTreeWidgetItem();
+             setItemData(idItem,QStringList()<<iter.key(),!data.has((int)FilterTreeWidget::ID,it.key()+iter.key()));
+             sortInsert(it->chnItem,idItem);
+             iter->second = idItem;
+             setParentItemChecked(it->chnItem);
+            }
+            iter->second->setText(1,QString::number(iter->first));
+        }
     }
 }
 
@@ -91,14 +128,16 @@ FilterTreeWidget::FilterTreeWidget(TraceFilterData &filterData,QWidget *parent)
 
     //添加父节点
     QTreeWidgetItem *m_chnItem = new QTreeWidgetItem(this);
-    setItemData(m_chnItem,QStringList()<<tr("Chn"));
+    setRootItemData(m_chnItem,QStringList()<<tr("Chn"));
     QTreeWidgetItem *m_typeItem = new QTreeWidgetItem(this);
-    setItemData(m_typeItem,QStringList()<<tr("Frame Type"));
+    setRootItemData(m_typeItem,QStringList()<<tr("Frame Type"));
     QTreeWidgetItem *m_dirItem = new QTreeWidgetItem(this);
-    setItemData(m_dirItem,QStringList()<<tr("Dir"));
-    QTreeWidgetItem *m_idItem = new QTreeWidgetItem(this);
-    setItemData(m_idItem,QStringList()<<tr("ID"));
-    m_parentItemList << m_chnItem << m_typeItem << m_dirItem << m_idItem;
+
+    setRootItemData(m_dirItem,QStringList()<<tr("Dir"));
+    // QTreeWidgetItem *m_idItem = new QTreeWidgetItem(this);
+    // setItemData(m_idItem,QStringList()<<tr("ID"));
+    m_parentItemList << m_chnItem << m_typeItem << m_dirItem;
+                     // << m_idItem;
     initParentItem();
 
     //连接选中的信号
@@ -107,12 +146,20 @@ FilterTreeWidget::FilterTreeWidget(TraceFilterData &filterData,QWidget *parent)
 
 void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe,bool isFiltered)
 {
-    appendDataHelp(m_chnMap,dataframe->vChnName,isFiltered);
+    if(!m_chnMap.contains(dataframe->vChnName))
+        m_chnMap.insert(dataframe->vChnName,ChnItermFilterItem{});
+    m_chnMap[dataframe->vChnName].number++;
+    auto& idmp=m_chnMap[dataframe->vChnName].m_idMap;
+    if(!idmp.contains(dataframe->getIdStr()))
+        idmp.insert(dataframe->getIdStr(),qMakePair(0,nullptr));
+    idmp[dataframe->getIdStr()].first++;
+    //     if(!isFiltered) ++m[key].first;
+
+    // appendDataHelp(m_chnMap,dataframe->vChnName,isFiltered);
     appendDataHelp(m_typeMap,dataframe->getFrameTypeStr(),isFiltered);
     appendDataHelp(m_dirMap,dataframe->rxMsg->isTx ? "Tx" : "Rx",isFiltered);
-//    appendDataHelp(m_idMap,Utils::Base::formatHexNum(dataframe->getId()),isFiltered);
 
-    appendDataHelp(m_idMap,dataframe->vChnName+" "+dataframe->getIdStr(),isFiltered);
+    // appendDataHelp(m_idMap,dataframe->vChnName+" "+dataframe->getIdStr(),isFiltered);
 }
 
 void FilterTreeWidget::removeAllData()
@@ -120,16 +167,16 @@ void FilterTreeWidget::removeAllData()
     m_chnMap.clear();
     m_typeMap.clear();
     m_dirMap.clear();
-    m_idMap.clear();
+    // m_idMap.clear();
     initParentItem();
 }
 
 void FilterTreeWidget::updateUi()
 {
-    updateUiHelp(m_chnMap,m_parentItemList[CHN],0,m_filterData);
+    updateChnUI(m_chnMap,m_parentItemList[CHN],0,m_filterData);
     updateUiHelp(m_typeMap,m_parentItemList[FRAMETYPE],1,m_filterData);
     updateUiHelp(m_dirMap,m_parentItemList[DIR],2,m_filterData);
-    updateUiHelp(m_idMap,m_parentItemList[ID],3,m_filterData);
+   // updateUiHelp(m_idMap,m_parentItemList[ID],3,m_filterData);
 }
 
 void FilterTreeWidget::pythonSetFilter(const QString &data)
@@ -149,6 +196,7 @@ void FilterTreeWidget::initParentItem()
         QTreeWidgetItem *pItem = m_parentItemList[i];
         qDeleteAll(pItem->takeChildren());
         pItem->setHidden(true);
+        pItem->setFlags(pItem->flags() & ~Qt::ItemIsUserCheckable);
     }
 }
 
@@ -202,17 +250,36 @@ void FilterTreeWidget::delDataToFilter(const QString &data, FilterColumns col)
 void FilterTreeWidget::onItemClicked(QTreeWidgetItem *item, int column)
 {
     //Unchecked,PartiallyChecked,Checked
-    if(column != 0) return;
-    if(item->parent())
+    auto parent=item->parent();
+    if(parent)
     {
-        int idx = indexOfTopLevelItem(item->parent());
+        int idx;
+        QString text;
+        bool isIdClicked=false;
+        if(parent->parent()) //ID层
+        {
+            idx=3;
+            text=parent->text(0)+" "+item->text(0);
+            isIdClicked=true;
+
+        }
+        else
+        {
+          idx= indexOfTopLevelItem(item->parent());
+          text=item->text(0);
+        }
         if(item->checkState(0)==Qt::Unchecked)
         {
-            addDataToFilter(item->text(0),FilterColumns(idx));
+            addDataToFilter(text,FilterColumns(idx));
+
         }
         else if(item->checkState(0)==Qt::Checked)
         {
-            delDataToFilter(item->text(0),FilterColumns(idx));
+            delDataToFilter(text,FilterColumns(idx));
+            if(isIdClicked)
+                //当CHN为不选中状态时，点击ID，使能该通道显示
+                delDataToFilter(parent->text(0),CHN);
+
         }
         setParentItemChecked(item->parent());
     }

@@ -736,17 +736,36 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow()
             auto fileName{atti.value("fileName").toString()};
             auto role{atti.value("instanceRole").toString()};
             auto egrps{atti.value("egrpIds").toString().split(',')};
+            auto pythonPath{atti.value("pythonPath").toString()};
             mp.insert("instanceName", instanceName);
             mp.insert("fileName", fileName);
             mp.insert("instanceRole", role);
             mp.insert("egrpIds", egrps);
-            auto atKeys = atti.keys();
-            for(auto &atKey : atKeys)
+            mp.insert("pythonPath", pythonPath);
+            auto subChildren=child.second.get()->getChildren();
+            if(subChildren.size() == 2)
             {
-                if(atKey.contains("."))
+                auto methodAtti = subChildren.at(1).second->getAttriMap();
+                QMap<quint16, QString> methodDataMap;
+                for(auto methodIt = methodAtti.begin(); methodIt != methodAtti.end(); methodIt++)
                 {
-                    mp.insert(atKey, atti.value(atKey).toString());
+                    auto methodIds = methodIt.key().split('-');
+                    if(methodIds.size() < 2) continue;
+                    quint16 methodId = methodIds.at(1).toUInt();
+                    auto methodData = methodIt.value().toString();
+                    methodDataMap.insert(methodId, methodData);
                 }
+                mp.insert("MethodData", QVariant::fromValue(methodDataMap));
+                auto fieldAtti = subChildren.at(0).second->getAttriMap();
+                QMap<QString, QString> fieldDataMap;
+                for(auto fieldIt = fieldAtti.begin(); fieldIt != fieldAtti.end(); fieldIt++)
+                {
+
+                    auto fieldName = fieldIt.key();
+                    auto fieldData = fieldIt.value().toString();
+                    fieldDataMap.insert(fieldName, fieldData);
+                }
+                mp.insert("FieldData", QVariant::fromValue(fieldDataMap));
             }
             mpList.push_back(mp);
         }

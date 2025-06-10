@@ -35,6 +35,7 @@ public:
     int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit, bool needResp);
     int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId,MethodCallRunObj);
     int getServiceRole(ServiceId serviceId, ServiceRole *role);
+    int readLastCallInfomation(ServiceId serviceId,MethodId methodId,FieldValue* in,FieldValue* out,char* returnCode);
   //SomeIp Service Sd Offer
     int addOfferService(const OfferServiceInfo& serviceInfo,const char* addr,DataTransmitProtocol,const EndPoint *optionIp);
     void removeOfferService(const ServiceId& serviceId);

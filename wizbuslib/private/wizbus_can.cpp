@@ -8,6 +8,7 @@
 #include "icommunication.h"
 
 std::map<CanBaudrate,wb_uint8_t> CanRateMap{
+    {BAUDRATE_50000,15},
     {BAUDRATE_100000,14},
     {BAUDRATE_125000,13},
     {BAUDRATE_160000,12},
@@ -710,7 +711,7 @@ int    wbRecvCanMsg(const wb_int8_t *portname,
     std::string port(portname);
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
-    wb_uint16_t leng=1;
+    wb_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
@@ -865,7 +866,7 @@ int    wbRecvMsgByCanHandle(const WB_HANDLE h,
                              )
 {
     RxDataMessage rxMess;
-    wb_uint16_t leng=1;
+    wb_uint32_t leng=1;
     int ret=Usermanager->readMessage(h,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
@@ -1175,7 +1176,7 @@ int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id
     std::string port(portname);
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
-    wb_uint16_t leng=1;
+    wb_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
@@ -1200,7 +1201,7 @@ int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id
 int wbRecvMsgByCanHandleExt(const WB_HANDLE h, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *data, wb_uint8_t *dataLen, wb_uint64_t *timeStamp, wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t msgName[], wb_int8_t portName[])
 {
     RxDataMessage rxMess;
-    wb_uint16_t leng=1;
+    wb_uint32_t leng=1;
     int ret=Usermanager->readMessage(h,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
