@@ -11,6 +11,7 @@
 #define DEVICE_NOT_SUPORT                   -6             //下位机不支持此功能
 #define LAUCH_IENGINE_FAIL                  -7             //下位机不支持此功能
 #define INIT_SPDLOG_FAIL                    -8             //
+#define NOT_ENOUGH_MSG_RECV_IN_TIME         -9             //在等待时间内没收取到足够的消息
 
 //ERROR
 #define ERR_OPERATE_NOT_MATCH_PROTOCOL      -100              //打开（或操作）端口时，端口和协议不匹配

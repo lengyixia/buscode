@@ -41,6 +41,8 @@ public:
     int sendMessage(const std::string& port, WizbusProtocol_T p, TxDataMessage* message, bool isDiagnose,uint32_t diagnoseWaitTime=1000);//向某个端口发送数据
     int readMessage(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint32_t *realread, int maxtime);
     int readMessage(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, wb_uint32_t* realread, int maxtime);
+    int readMessageBlocked(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint32_t *realread, int maxtime);
+    int readMessageBlocked(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, wb_uint32_t* realread, int maxtime);
     int readOneDiagnoseMessage(const std::string& port, wbByteArray& message, int maxtime);
 
     //发送端口配置数据

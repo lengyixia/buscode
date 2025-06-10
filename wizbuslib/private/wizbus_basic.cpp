@@ -1124,3 +1124,9 @@ int encodeDataByPhy(wb_uint8_t *dest, wb_uint32_t startBit, wb_uint8_t bitSize, 
     return encodeDataByRaw(dest,startBit,bitSize,isBigEndian,raw);
 
 }
+
+int wbRecvMsgBlocked(const wb_int8_t *chnName, RxDataMessage *msg, wb_uint32_t *msgNum, wb_uint32_t maxWaitTime)
+{
+    std::string port(chnName);
+    return Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
+}
