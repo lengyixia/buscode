@@ -1,5 +1,6 @@
 ../../../../make-out/x64/mid/iEngine_Pro/debug/WbChnMessage.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/busnessdatapacket.o
+../../../../make-out/x64/mid/iEngine_Pro/debug/connectinfodialog.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/devclient.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/iEngineCommprotocol.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/main.o
@@ -30,6 +31,7 @@
 ../../../../make-out/x64/mid/iEngine_Pro/debug/QsLogMessage.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/QsLogLevel.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/qrc_app.o
+../../../../make-out/x64/mid/iEngine_Pro/debug/moc_connectinfodialog.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/moc_devclient.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/moc_mainwindow.o
 ../../../../make-out/x64/mid/iEngine_Pro/debug/moc_canconnmanager.o

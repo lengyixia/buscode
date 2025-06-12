@@ -119,6 +119,46 @@ int UserManager::readMessage(const std::string &port, WizbusProtocol_T prtc, PRx
   return p->readDataMessages(vec,realread,maxtime*1000);
 }
 
+int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
+{
+    if(!message)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    ListenAndSendPort p=nullptr;
+    {
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            if(prtc&&prtc!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range&)
+        {
+            return PORT_NOT_OPEN;
+        }
+    }
+    return p->readDataMessagesBlocked(message,realread,maxtime);
+}
+
+int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            if(prtc&&prtc!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range&)
+        {
+            return PORT_NOT_OPEN;
+        }
+    }
+    return p->readDataMessagesBlocked(vec,realread,maxtime);
+}
+
 int UserManager::readOneDiagnoseMessage(const std::string &port, wbByteArray &message, int maxtime)
 {
   ListenAndSendPort p=nullptr;
@@ -563,6 +603,15 @@ int UserManager::readMessage(WB_HANDLE handle, RxDataMessage *message, wb_uint32
   return us->readDataMessages(message,realread,maxtime*1000);
 }
 
+int UserManager::readMessageBlocked(WB_HANDLE handle, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
+{
+    auto us=static_cast<PortBasic*>(handle);
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return ERR_INVALID_HANDLE;
+    return us->readDataMessagesBlocked(message,realread,maxtime*1000);
+}
+
 int UserManager::readMessage(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
@@ -570,6 +619,15 @@ int UserManager::readMessage(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *real
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
   return us->readDataMessages(vec,realread,maxtime*1000);
+}
+
+int UserManager::readMessageBlocked(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
+{
+    auto us=static_cast<PortBasic*>(handle);
+    auto iter=RecvHandleMap.find(us);
+    if(iter==RecvHandleMap.end())
+        return ERR_INVALID_HANDLE;
+    return us->readDataMessagesBlocked(vec,realread,maxtime*1000);
 }
 
 int UserManager::setHandleRecvBusLoadCallback(WB_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj)

@@ -1,5 +1,6 @@
 ../../../../make-out/x64/mid/iEngine_Pro/release/WbChnMessage.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/busnessdatapacket.o
+../../../../make-out/x64/mid/iEngine_Pro/release/connectinfodialog.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/devclient.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/iEngineCommprotocol.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/main.o
@@ -30,6 +31,7 @@
 ../../../../make-out/x64/mid/iEngine_Pro/release/QsLogMessage.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/QsLogLevel.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/qrc_app.o
+../../../../make-out/x64/mid/iEngine_Pro/release/moc_connectinfodialog.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/moc_devclient.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/moc_mainwindow.o
 ../../../../make-out/x64/mid/iEngine_Pro/release/moc_canconnmanager.o

@@ -472,7 +472,27 @@ void MainWindow::runread2()
      }
 }
 
+void MainWindow::runread3()
+{
+    QString portName=ui->comboBox_2->currentText();
 
+    while(reading)
+    {
+        RxDataMessage rx[1024];
+        wb_uint32_t rxnum=1024;
+        int ret=wbRecvMsgBlocked(portName.toLatin1().data(),rx,&rxnum,1000);
+        std::vector<PData> ddd;
+        if(ret==SUCCESS){
+            qDebug()<<"rx success"<<rxnum;
+
+        }
+        else
+        {
+            qDebug()<<"rettttt:"<<ret<<rxnum;
+            QThread::msleep(1);
+        }
+    }
+}
 
 void MainWindow::on_pushButton_28_clicked()
 {
@@ -2270,10 +2290,12 @@ void MainWindow::on_pushButton_153_clicked()
 
 void MainWindow::on_pushButton_155_clicked()
 {
-    RxDataMessage message[1024];
-    wb_uint32_t readNum = 1024;
-    auto ret = wbRecvMsg(ui->comboBox_2->currentText().toLatin1().data(), message, &readNum, 1000000);
-    qDebug() << "on_pushButton_155";
-    qDebug() << "readNum" << readNum;
-    qDebug() << "ret" << ret;
+    reading=true;
+    readingThread3=QThread::create(&MainWindow::runread3,this);
+    connect(readingThread3,&QThread::finished,this,[&](){
+        readingThread3->deleteLater();
+        readingThread3=nullptr;
+    });
+    readingThread3->start();
 }
+
