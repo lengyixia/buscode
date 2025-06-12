@@ -1256,7 +1256,9 @@ int wbSendCanFrameHasE2E(const char *chnName, const char *frameName, wb_uint8_t 
     if(ret==SUCCESS)
     {
         if(f)
+        {
             f(frameName,id.canId,rollingCounter,data.data(),data.size());
+        }
         ret=wbSendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
     }
     return ret;

@@ -389,7 +389,7 @@ void MainWindow::runRead()
      while(reading)
      {
         vec.clear();
-        wb_uint16_t readnum=READNUM;
+        wb_uint32_t readnum=READNUM;
         int ret=wbRecvHandleMsg(recvHandle,vec,&readnum,1);
         int ok=0;int ng=0;
         if(ret==SUCCESS)
@@ -472,7 +472,27 @@ void MainWindow::runread2()
      }
 }
 
+void MainWindow::runread3()
+{
+    QString portName=ui->comboBox_2->currentText();
 
+    while(reading)
+    {
+        RxDataMessage rx[1024];
+        wb_uint32_t rxnum=1024;
+        int ret=wbRecvMsgBlocked(portName.toLatin1().data(),rx,&rxnum,1000);
+        std::vector<PData> ddd;
+        if(ret==SUCCESS){
+            qDebug()<<"rx success"<<rxnum;
+
+        }
+        else
+        {
+            qDebug()<<"rettttt:"<<ret<<rxnum;
+            QThread::msleep(1);
+        }
+    }
+}
 
 void MainWindow::on_pushButton_28_clicked()
 {
@@ -1809,7 +1829,7 @@ void MainWindow::recvFrMsg()
 {
     RxDataMessage msg[100];
     while(readfr) {
-         wb_uint16_t num=100;
+         wb_uint32_t num=100;
         int ret=wbRecvMsg(FRCHANEL,msg,&num,100);
         if(ret==SUCCESS)
         {
@@ -2079,7 +2099,7 @@ void MainWindow::on_pushButton_135_clicked()
 void MainWindow::on_pushButton_136_clicked()
 {
     RxDataMessage msg;
-    wb_uint16_t num=1;
+    wb_uint32_t num=1;
     wbRecvMsg(LINMASTERCHN,&msg,&num,1000);
     double value;
     wbGetLinSignalPhyValueFromRaw(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
@@ -2267,3 +2287,15 @@ void MainWindow::on_pushButton_153_clicked()
     int ret = wbSetSpecifyDeviceIpV6(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data());
     qDebug() << __LINE__ << ret;
 }
+
+void MainWindow::on_pushButton_155_clicked()
+{
+    reading=true;
+    readingThread3=QThread::create(&MainWindow::runread3,this);
+    connect(readingThread3,&QThread::finished,this,[&](){
+        readingThread3->deleteLater();
+        readingThread3=nullptr;
+    });
+    readingThread3->start();
+}
+

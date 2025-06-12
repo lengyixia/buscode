@@ -398,18 +398,19 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum,
 {
     if(!msg||!realnum||*realnum==0)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    std::vector<PPortNameData> data(*realnum);
+    std::vector<PPortNameData> databufer(*realnum);
     size_t truenumber=0;
     std::chrono::time_point<chrono::steady_clock> startTime=std::chrono::steady_clock::now();
     while(truenumber<*realnum)
     {
-        int read=DeviceRawData.try_dequeue_bulk(data.begin(),data.size()-truenumber);
+        int read=DeviceRawData.try_dequeue_bulk(databufer.begin(),databufer.size()-truenumber);
         if(read)
         {
             int thisread=0;
             for(int m=0;m<read;m++)
             {
-                auto& pdt=data[m]->second;
+                auto& pda=databufer[m];
+                auto& pdt=pda->second;
                 if(pdt->size()<17) //数据不符合规则，丢弃
                     continue;
                 wb_uint64_t time_Us;
@@ -445,7 +446,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum,
                 }
 
 
-                auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[index]->first);
+                auto&& IdCalcFunction=Usermanager->getCalIdFunc(pda->first);
                 if(IdCalcFunction)
                 {
 
@@ -454,7 +455,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum,
                     strncpy(msg[index].frameName,msgName.c_str(),120);
                 }
 
-                strncpy((char*)msg[index].chnName,data[index]->first.c_str(),MAX_PORTNAME_LEN);
+                strncpy((char*)msg[index].chnName,pda->first.c_str(),MAX_PORTNAME_LEN);
                 msg[index].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
                 msg[index].m_timestamp.stamp.time_t=time_Us/1000000;
                 msg[index].m_timestamp.stamp.microsecond=time_Us%1000;
@@ -482,6 +483,8 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum,
             *realnum=truenumber;
             return  NOT_ENOUGH_MSG_RECV_IN_TIME;
         }
+        if(!read)//没读到数据，休眠1ms
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     return SUCCESS;
 }
@@ -582,6 +585,8 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, wb_uint32_t *realnum, uin
             *realnum=truenumber;
             return  NOT_ENOUGH_MSG_RECV_IN_TIME;
         }
+        if(!num) //没读到数据，休眠1ms
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     return SUCCESS;
 }

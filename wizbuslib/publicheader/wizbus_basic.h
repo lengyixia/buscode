@@ -520,6 +520,11 @@ WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
                                        wb_uint32_t *msgNum,
                                        wb_uint32_t maxWaitTime
                                        );
+WB_SHARED_EXPORT int    wbRecvMsgBlockedByHandle(const WB_HANDLE handle,
+                                       RxDataMessage* msg,
+                                       wb_uint32_t *msgNum,
+                                       wb_uint32_t maxWaitTime
+                                       );
 
 #if defined(WIN32)
 
