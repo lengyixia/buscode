@@ -389,7 +389,7 @@ void MainWindow::runRead()
      while(reading)
      {
         vec.clear();
-        wb_uint16_t readnum=READNUM;
+        wb_uint32_t readnum=READNUM;
         int ret=wbRecvHandleMsg(recvHandle,vec,&readnum,1);
         int ok=0;int ng=0;
         if(ret==SUCCESS)
@@ -1809,7 +1809,7 @@ void MainWindow::recvFrMsg()
 {
     RxDataMessage msg[100];
     while(readfr) {
-         wb_uint16_t num=100;
+         wb_uint32_t num=100;
         int ret=wbRecvMsg(FRCHANEL,msg,&num,100);
         if(ret==SUCCESS)
         {
@@ -2079,7 +2079,7 @@ void MainWindow::on_pushButton_135_clicked()
 void MainWindow::on_pushButton_136_clicked()
 {
     RxDataMessage msg;
-    wb_uint16_t num=1;
+    wb_uint32_t num=1;
     wbRecvMsg(LINMASTERCHN,&msg,&num,1000);
     double value;
     wbGetLinSignalPhyValueFromRaw(LINMASTERCHN,ui->comboBox_24->currentText().toLatin1().data()
@@ -2266,4 +2266,14 @@ void MainWindow::on_pushButton_153_clicked()
     QString IpStr = ui->lineEdit_36->text();
     int ret = wbSetSpecifyDeviceIpV6(ui->comboBox_27->currentText().toLatin1().data(), index, IpStr.toLatin1().data());
     qDebug() << __LINE__ << ret;
+}
+
+void MainWindow::on_pushButton_155_clicked()
+{
+    RxDataMessage message[1024];
+    wb_uint32_t readNum = 1024;
+    auto ret = wbRecvMsg(ui->comboBox_2->currentText().toLatin1().data(), message, &readNum, 1000000);
+    qDebug() << "on_pushButton_155";
+    qDebug() << "readNum" << readNum;
+    qDebug() << "ret" << ret;
 }
