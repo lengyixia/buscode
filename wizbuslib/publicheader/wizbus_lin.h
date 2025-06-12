@@ -249,6 +249,21 @@ WB_SHARED_EXPORT int  wbRecvLinMsg(const wb_int8_t *chnName,
                                          wb_uint32_t maxWaitTime
                                          );
 
+/*!
+ *  Read a LIN message, which is stored in a simple data type (non structured)
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out flag：Other identifiers for this message, bit7: canfd indication, bit6: brs indication, bit0: tx indication)
+ * \param@in/out id：msg id
+ * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
+ * \param@in/out dataLen：When calling, the length of the data array is passed in,
+ * and when returning, the actual length of the data read is passed out
+ * \param@in/out checkSum：lin msg's checksum
+ * \param@in/out timeStamp：msg's timestamp
+ * \param@in/out errCode：error code
+ * \param@in msgName：the message name in database
+ * \param@in maxWaitTime：max read time(ms)
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbRecvLinMsgExt(const wb_int8_t *chnName,
                                   wb_uint8_t* flag,
                                   wb_uint8_t* id,
@@ -371,6 +386,23 @@ WB_SHARED_EXPORT int  wbRecvMsgByLinHandle(const WB_HANDLE handle,
                                               wb_uint32_t maxWaitTime , //最长读取时间 ms
                                               wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
                                               );
+
+/*!
+ *  Read a LIN message by handle, which is stored in a simple data type (non structured)
+ * \param@in handle：a handle object
+ * \param@in/out flag：Other identifiers for this message, bit7: canfd indication, bit6: brs indication, bit0: tx indication)
+ * \param@in/out id：msg id
+ * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
+ * \param@in/out dataLen：When calling, the length of the data array is passed in,
+ * and when returning, the actual length of the data read is passed out
+ * \param@in/out checkSum：lin msg's checksum
+ * \param@in/out timeStamp：msg's timestamp
+ * \param@in/out errCode：error code
+ * \param@in maxWaitTime：max read time(ms)
+ * \param@out msgName：the message name in ldf database
+ * \param@in chnName：channel name,for example:LIN1
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbRecvMsgByLinHandleExt(const WB_HANDLE handle,
                                           wb_uint8_t* flag, //bit0:1 tx
                                           wb_uint8_t* id, //LIN消息Id
@@ -386,15 +418,52 @@ WB_SHARED_EXPORT int  wbRecvMsgByLinHandleExt(const WB_HANDLE handle,
 
 
 typedef void* PLdf;
-
+/**
+ * @brief wbLoadLdfFile：加载ldf数据库
+ * @param chnName：LIN通道名
+ * @param ldfPath：ldf数据库文件路径
+ * @return
+ */
 WB_SHARED_EXPORT int wbLoadLdfFile(const char* chnName,const char* ldfPath);
+/**
+ * @brief wbUnloadLdfFile：清空加载解析好的数据库，解除与通道的绑定
+ * @param chnName：LIN通道名
+ * @return
+ */
 WB_SHARED_EXPORT int wbUnloadLdfFile(const char* chnName);
+/**
+ * @brief wbGetLdfEcuList：获取数据库中所有ECU名称
+ * @param chnName：通道名
+ * @param ecuName：名称缓存，由用户分配好足够大的空间
+ * @param length：缓存大小
+ * @return
+ */
 WB_SHARED_EXPORT int wbGetLdfEcuList(const char* chnName,
                                      char* ecuName,
                                      wb_uint16_t length);
+/**
+ * @brief wbSetLdfHandle：LIN通道与handle建立连接
+ * @param chnName：通道名
+ * @param handle：与一个通道或者一个数据库相关的句柄
+ * @return
+ */
 WB_SHARED_EXPORT int wbSetLdfHandle(const char* chnName,PLdf handle);
+/**
+ * @brief wbGetLdfHandle：获取某个通道相关的句柄
+ * @param chnName：通道名
+ * @param handle：句柄
+ * @return
+ */
 WB_SHARED_EXPORT int wbGetLdfHandle(const char* chnName,PLdf* handle);
 
+/**
+ * @brief wbChangeLinSignalRawValue：修改某个信号的原始值
+ * @param chnName：通道名
+ * @param frameName：消息名
+ * @param signalName：信号名
+ * @param rawValue：新值
+ * @return
+ */
 WB_SHARED_EXPORT int wbChangeLinSignalRawValue(const char* chnName,
                                                const char *frameName,
                                                const char *signalName,
@@ -412,23 +481,61 @@ WB_SHARED_EXPORT int   wbChangeLinSignalPhyValue(const char* chnName,
                                                const char *frameName,
                                                const char *signalName,
                                                double phyNalue);
+/**
+ * @brief wbLinMasterSendFrameId：master发送帧头
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @return
+ */
 WB_SHARED_EXPORT int  wbLinMasterSendFrameId(const char* chnName,
                                           const char *frameName
                                           );
+
+/**
+ * @brief wbLinMasterSendFrame：master 发送一帧完整帧
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @param autoCheckSum：使用下位机自动计算校验值
+ * @param userChecksum：使用用户填充的校验值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbLinMasterSendFrame(const char* chnName,
                                     const char *frameName,
                                     wb_uint8_t  autoCheckSum=1,
                                     wb_uint8_t  userChecksum=0
                                           );
+/**
+ * @brief wbLinSlaveSetFrame：给slave添加一帧消息
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @param autoCheckSum：使用下位机自动计算校验值
+ * @param userChecksum：使用用户填充的校验值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbLinSlaveSetFrame(const char* chnName,
                                           const char *frameName,
                                           wb_uint8_t  autoCheckSum=1,
                                           wb_uint8_t  userChecksum=0
                                             );
+
+/**
+ * @brief wbLinSlaveDelFrame：从slave中删除一帧已经配置好的消息
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @return
+ */
 WB_SHARED_EXPORT int  wbLinSlaveDelFrame(const char* chnName,
                                         const char *frameName
                                         );
 
+/**
+ * @brief wbGetLinSignalRawValue：获取某个信号的原始值
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @param signalName：信号名
+ * @param rawValue：信号原始值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbGetLinSignalRawValue(const char* chnName,
                                             const char *frameName,
                                             const char *signalName,
@@ -446,6 +553,16 @@ WB_SHARED_EXPORT int  wbGetLinSignalPhyValue(const char* chnName,
                                             const char *signalName,
                                             double* phyValue);
 
+/**
+ * @brief wbGetLinSignalPhyValueFromRaw:将某个信号的原始值转换为对应物理值
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @param signalName：信号名
+ * @param rawData：原始值
+ * @param rawDataLen：原始值字节数
+ * @param phyValue：得到的物理值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbGetLinSignalPhyValueFromRaw(const char* chnName,
                                                    const char *frameName,
                                                    const char *signalName,
@@ -453,12 +570,33 @@ WB_SHARED_EXPORT int  wbGetLinSignalPhyValueFromRaw(const char* chnName,
                                                    wb_uint16_t rawDataLen,
                                                    double* phyValue);
 
+/**
+ * @brief wbSetLinSignalPhyValueToFrameRaw：使用物理值更新某一个信号的原始值
+ * @param chnName：通道名
+ * @param rawData：原始值
+ * @param dataLen：原始值字节数
+ * @param frameName：帧名
+ * @param signalName：信号名
+ * @param phyValue：物理值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbSetLinSignalPhyValueToFrameRaw(const char* chnName,
                                                       wb_uint8_t* rawData,
                                                       wb_uint16_t dataLen,
                                                       const char *frameName,
                                                       const char *signalName,
                                                       double phyValue);
+
+/**
+ * @brief wbSetLinSignalRawValueToFrameRaw：更新某个信号原始值
+ * @param chnName：通道名
+ * @param rawData：被修改原始值
+ * @param dataLen：被修改原始值字节数
+ * @param frameName：帧名
+ * @param signalName：信号名
+ * @param rawValue：新原始值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbSetLinSignalRawValueToFrameRaw(const char* chnName,
                                                       wb_uint8_t* rawData,
                                                       wb_uint16_t dataLen,
@@ -466,16 +604,39 @@ WB_SHARED_EXPORT int  wbSetLinSignalRawValueToFrameRaw(const char* chnName,
                                                       const char *signalName,
                                                       wb_uint64_t rawValue);
 
+/**
+ * @brief wbGetAllLinFrameNames：获取所有LIN消息帧名
+ * @param chnName：通道名
+ * @param msgsName：帧名缓冲
+ * @param number：帧数
+ * @return
+ */
 WB_SHARED_EXPORT int wbGetAllLinFrameNames(const char* chnName,
                                            char msgsName[][120],
                                            int *number);
-
+/**
+ * @brief wbGetAllLinFrameNamesInEcu：获取某个ECU相关所有消息名称
+ * @param chnName：通道名
+ * @param ecuName：ECU名称
+ * @param msgsName：消息名称缓冲
+ * @param number：实际获取到的帧数
+ * @param getOutputFrame：true=只要发送帧，false=读取所有帧
+ * @return
+ */
 WB_SHARED_EXPORT int wbGetAllLinFrameNamesInEcu(const char* chnName,
                                                 const char* ecuName,
                                                 char msgsName[][120],
                                                 int *number,
                                                 bool getOutputFrame
                                                 );
+
+/**
+ * @brief wbGetAllLinSignalNames：读取所有信号名
+ * @param chnName：通道名
+ * @param signalNames：名称缓冲区
+ * @param number：实际填充到缓冲区的名称个数
+ * @return
+ */
 WB_SHARED_EXPORT int wbGetAllLinSignalNames(const char* chnName,
                                             char signalNames[][120],
                                             int *number);
@@ -496,14 +657,52 @@ WB_SHARED_EXPORT int wbGetLinSignalsInFrame(const char* chnName,
 
 
 //LIN schedule table
+/**
+ * @brief wbCreateScheduleTable：创建LIN调度表
+ * @param chnName：通道名
+ * @param scheduleTableName：调度表名称
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbCreateScheduleTable(const char* chnName,const char* scheduleTableName);
+
+/**
+ * @brief wbDestroyScheduleTable：销毁LIN调度表
+ * @param chnName：通道名
+ * @param scheduleTableName：调度表名称
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbDestroyScheduleTable(const char* chnName,const char* scheduleTableName);
+
+/**
+ * @brief wbAddScheduleData：向调度表添加数据
+ * @param chnName：通道名
+ * @param scheduleTableName：调度表名称
+ * @param id：帧ID
+ * @param data：数据指针
+ * @param dataLen：数据长度
+ * @param autoCheckSum：是否让下位机自动计算校验和
+ * @param checkSumData：用户自定义校验和数据
+ * @param delayTime：延迟时间（ms）
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,const char* scheduleTableName,wb_uint8_t id,
-                                                    wb_uint8_t* data=nullptr,
-                                                    wb_uint8_t dataLen=0,
-                                                    wb_uint8_t autoCheckSum=true,
-                                                    wb_uint8_t checkSumData=0,
-                                                    wb_uint32_t delayTime=30);
+                                        wb_uint8_t* data=nullptr,
+                                        wb_uint8_t dataLen=0,
+                                        wb_uint8_t autoCheckSum=true,
+                                        wb_uint8_t checkSumData=0,
+                                        wb_uint32_t delayTime=30);
+
+/**
+ * @brief wbAddScheduleLdfFrame：向调度表添加LDF数据库中的帧
+ * @param chnName：通道名
+ * @param scheduleTableName：调度表名称
+ * @param frameName：帧名称
+ * @param sendData：发送数据
+ * @param useUserChecksum：是否使用用户校验和
+ * @param userCheckSum：用户自定义校验和
+ * @param delayTime：延迟时间（ms）
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbAddScheduleLdfFrame(const char* chnName,
                                            const char* scheduleTableName,
                                            const char* frameName,
@@ -511,9 +710,38 @@ WB_SHARED_EXPORT int wbAddScheduleLdfFrame(const char* chnName,
                                            wb_uint8_t useUserChecksum=0,
                                            wb_uint8_t userCheckSum=0,
                                            wb_uint32_t delayTime=30);
+
+/**
+ * @brief wbRemoveScheduleData：使用帧ID从调度表移除数据
+ * @param chnName：通道名
+ * @param scheduleTableName：调度表名称
+ * @param id：帧ID
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbRemoveScheduleData(const char* chnName,const char* scheduleTableName,wb_uint8_t id);
+
+/**
+ * @brief wbRemoveScheduleLdfFrame：使用帧名从调度表移除帧
+ * @param chnName：通道名
+ * @param scheduleTableName：调度表名称
+ * @param frameName：帧名称
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbRemoveScheduleLdfFrame(const char* chnName,const char* scheduleTableName,const char* frameName);
+
+/**
+ * @brief wbStartScheduleTable：启动调度表
+ * @param chnName：通道名
+ * @param scheduleTableName：调度表名称
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbStartScheduleTable(const char* chnName,const char* scheduleTableName);
+
+/**
+ * @brief wbStopScheduleTable：停止调度表
+ * @param chnName：通道名
+ * @return 执行结果
+ */
 WB_SHARED_EXPORT int wbStopScheduleTable(const char* chnName);
 
 
