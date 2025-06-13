@@ -368,6 +368,8 @@ private slots:
 
     void on_pushButton_153_clicked();
 
+    void on_pushButton_155_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();
@@ -377,11 +379,13 @@ private:
     Ui::MainWindow *ui;
     void runRead();
     void runread2();
+    void runread3();
     QMap<QString,SendObject*> sending;
     bool reading;
     WB_HANDLE recvHandle=nullptr;
     QThread* readingThread=nullptr;
     QThread* readingThread2=nullptr;
+    QThread* readingThread3=nullptr;
     LibDemoDataModel* canTestmodel;
     LibDemoDataModel* linTestModel;
     LibDemoDataModel* linSlaveTestModel;

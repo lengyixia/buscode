@@ -573,10 +573,23 @@ WB_SHARED_EXPORT int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
 WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
-                                          RxDataMessage* msg,
-                                          wb_uint32_t *msgNum,
-                                          wb_uint32_t maxWaitTime
-                                          );
+                                       RxDataMessage* msg,
+                                       wb_uint32_t *msgNum,
+                                       wb_uint32_t maxWaitTime
+                                       );
+/**
+ * @brief wbRecvMsgBlockedByHandle：从句柄接收固定个数消息
+ * @param handle：句柄
+ * @param msg：消息缓冲
+ * @param msgNum：消息个数
+ * @param maxWaitTime：最长等待时间
+ * @return
+ */
+WB_SHARED_EXPORT int    wbRecvMsgBlockedByHandle(const WB_HANDLE handle,
+                                       RxDataMessage* msg,
+                                       wb_uint32_t *msgNum,
+                                       wb_uint32_t maxWaitTime
+                                       );
 
 #if defined(WIN32)
 

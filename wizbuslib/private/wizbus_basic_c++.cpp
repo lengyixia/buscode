@@ -165,3 +165,14 @@ int wbSetDIInputChangeCallBackObj(const wb_int8_t *devname,DIInputCallBackObj ob
 {
     return Usermanager->setDiInputCallBack(string(devname),obj);
 }
+
+int wbRecvHandleMsgBlocked(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *readNum, wb_uint16_t maxwaittime)
+{
+   return Usermanager->readMessageBlocked(handle,vec,readNum,maxwaittime);
+}
+
+int wbReadPortMsgBlocked(const wb_int8_t *chnName, PRxMsgVec &vec, wb_uint32_t *readNum, wb_uint16_t maxwaittime)
+{
+    std::string port(chnName);
+    return Usermanager->readMessageBlocked(port,NOT_CERTAIN,vec,readNum,maxwaittime);
+}

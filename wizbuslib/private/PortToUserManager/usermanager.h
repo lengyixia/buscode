@@ -93,7 +93,9 @@ public:
     int clearHandleRxCallBack(WB_HANDLE);
     int getHandleRxMsgNum(WB_HANDLE,wb_uint32_t*);
     int readMessage(WB_HANDLE handle, RxDataMessage* message, wb_uint32_t *realread, int maxtime);
+    int readMessageBlocked(WB_HANDLE handle, RxDataMessage* message, wb_uint32_t *realread, int maxtime);
     int readMessage(WB_HANDLE handle, PRxMsgVec& vec,wb_uint32_t *realread,int maxtime);
+    int readMessageBlocked(WB_HANDLE handle, PRxMsgVec& vec,wb_uint32_t *realread,int maxtime);
     int setHandleRecvBusLoadCallback(WB_HANDLE handle,BUSLOAD_FUNCTION_OBJ);
     int clearHandleRecvBusLoadCallback(WB_HANDLE handle);
 

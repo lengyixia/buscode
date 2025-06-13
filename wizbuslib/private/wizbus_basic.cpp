@@ -1130,3 +1130,8 @@ int wbRecvMsgBlocked(const wb_int8_t *chnName, RxDataMessage *msg, wb_uint32_t *
     std::string port(chnName);
     return Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
 }
+
+int wbRecvMsgBlockedByHandle(const WB_HANDLE handle, RxDataMessage *msg, wb_uint32_t *msgNum, wb_uint32_t maxWaitTime)
+{
+    return Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
+}
