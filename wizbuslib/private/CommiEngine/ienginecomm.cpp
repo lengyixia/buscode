@@ -274,7 +274,7 @@ void IEngineConnect::connectEngineWhenStart()
     serverAddr.sin_family = AF_INET;
     ret=readPortFromShanm(m_usedServerPort);
     if(!ret){
-        std::cout << "readPortFromShanm" << "m_usedServerPort";
+        std::cout << "readPortFromShanm fail" <<endl;
         connectState.store(ConnectFail,std::memory_order_relaxed);
         goto CERROR;
     }
@@ -282,7 +282,6 @@ void IEngineConnect::connectEngineWhenStart()
     serverAddr.sin_addr.s_addr = inet_addr(m_serverIp.c_str());
     status = connect(m_socket, reinterpret_cast<SOCKADDR *>(&serverAddr), sizeof(serverAddr));
     if (status != 0) {
-        std::cout << "connect(m_socket";
         connectState.store(ConnectFail,std::memory_order_relaxed);
         goto CERROR;
     }

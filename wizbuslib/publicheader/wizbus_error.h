@@ -49,4 +49,9 @@
 #define SCHEDULE_NOT_FOUND       -201
 #define SCHEDULE_IS_EMPTY       -202
 
+//E2E
+#define FRAME_E2E_OPTION_NOT_CONFIG   -301             //E2E参数没配置
+#define FRAME_E2ESIG_NAME_NOT_FOUND   -302             //E2E参数没配置
+#define FRAME_ROLLSIG_NAME_NOT_FOUND   -302             //E2E参数没配置
+
 #endif // WIZBUS_ERROR_H

@@ -28,6 +28,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    qDebug()<<"aaaaaaaaaaaaa";
     wbCreateRecvHandle(&recvHandle,50000);
 
     canTestmodel=new LibDemoDataModel(this);
@@ -56,9 +57,10 @@ MainWindow::MainWindow(QWidget *parent)
     qRegisterMetaType<PDataPoter>("PDataPoter");
 
     freshPageTime=new QTimer(this);
-    freshPageTime->start(200);
+    // freshPageTime->start(200);
     freshPageTime->callOnTimeout(this,[&]()
                                  {
+        qDebug()<<"cccccccccccccccc";
         ui->label_29->setText(QString::number(allsendnum));
         ui->label_30->setText(QString::number(allrecvOKnum));
         ui->label_44->setText(QString::number(allSendLinNum));
@@ -85,13 +87,15 @@ MainWindow::MainWindow(QWidget *parent)
             ui->label_32->setText(QString::number(txErrNum));
             ui->label_34->setText(QString::number(lostNum));
         }
+        qDebug()<<"ddddddddddd";
 
     });
 
+    e2eSendTime.callOnTimeout(this,&MainWindow::runread4);
+
     ui->listView->setModel(&masterDataModel);
     ui->listView_2->setModel(&slaveDataModel);
-
-
+    qDebug()<<"bbbbbbbbbbbbbbbbb";
 
 }
 
@@ -493,6 +497,19 @@ void MainWindow::runread3()
         }
     }
 }
+
+void MainWindow::runread4()
+{
+   QString portName=ui->comboBox_2->currentText();
+    for(auto& str:FNameList)
+   {
+       auto c=rollCounter.value(str,0);
+       int ret=wbSendCanFrameHasE2eExt(portName.toLatin1().data(),str.toLatin1().data(),0xc0,c);
+       rollCounter[str]= ++c;
+    }
+}
+
+
 
 void MainWindow::on_pushButton_28_clicked()
 {
@@ -2297,5 +2314,74 @@ void MainWindow::on_pushButton_155_clicked()
         readingThread3=nullptr;
     });
     readingThread3->start();
+}
+
+
+void MainWindow::on_pushButton_156_clicked()
+{
+    QString portName=ui->comboBox_2->currentText();
+    CanE2EOption e2eOption;
+    e2eOption.e2eType=E2E_CRC8;
+    e2eOption.e2eOption.e2eCrc8Option.startValue=0xff;
+    e2eOption.e2eOption.e2eCrc8Option.endXorValue=0xff;
+    e2eOption.e2eOption.e2eCrc8Option.poly=0x1d;
+    e2eOption.e2eSignalName="C_IPB_APBSysStCRC8Checksum";
+    e2eOption.rollCounterSignalName="C_IPB_APBSysStMsgCounter";
+    wbAddCalcE2eOption(portName.toLatin1().data(),"C_IPB_APBSysSt",&e2eOption);
+    FNameList<<"C_IPB_APBSysSt";
+
+    e2eOption.e2eType=E2E_XOR;
+    e2eOption.e2eOption.e2eXorOption.startValue=0x00;
+    e2eOption.e2eOption.e2eXorOption.endXorValue=0xff;
+    e2eOption.e2eSignalName="C_IPB_AccelOffsetChecksum";
+    e2eOption.rollCounterSignalName="C_IPB_AccelOffsetMsgCounter";
+    wbAddCalcE2eOption(portName.toLatin1().data(),"C_IPB_AccelOffset",&e2eOption);
+    FNameList<<"C_IPB_AccelOffset";
+
+    e2eOption.e2eType=E2E_CRC16;
+    e2eOption.e2eOption.e2eCrc16Option.startValue=0xffff;
+    e2eOption.e2eOption.e2eCrc16Option.endXorValue=0x0000;
+    e2eOption.e2eOption.e2eCrc16Option.poly=0x1021;
+    e2eOption.e2eSignalName="I_CDCU_LDCU_Ctrl_CRC16Checksum";
+    e2eOption.rollCounterSignalName="I_CDCU_LDCU_Ctrl_ctRoll";
+    wbAddCalcE2eOption(portName.toLatin1().data(),"I_CDCU_LDCU_Ctrl",&e2eOption);
+    FNameList<<"I_CDCU_LDCU_Ctrl";
+
+    e2eOption.e2eType=E2E_PROFILE;
+    e2eOption.e2eOption.e2eProfileOption.crcType=PROFILE_CRC8;
+    e2eOption.e2eOption.e2eProfileOption.dataIdPosittion=AtHead;
+    e2eOption.e2eOption.e2eProfileOption.dataIdUsedType=DependOnRollCounterLow;
+    e2eOption.e2eOption.e2eProfileOption.dataIdLow=0x01;
+    e2eOption.e2eOption.e2eProfileOption.dataIdHigh=0x07;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.startValue=0xff;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.endXorValue=0xff;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.poly=0x1d;
+
+    e2eOption.e2eSignalName="C_LDCU_FTorqInfoE2EChecksum";
+    e2eOption.rollCounterSignalName="C_LDCU_FTorqInfoMsgCounter";
+    wbAddCalcE2eOption(portName.toLatin1().data(),"C_LDCU_FTorqInfo",&e2eOption);
+    FNameList<<"C_LDCU_FTorqInfo";
+
+    e2eOption.e2eType=E2E_PROFILE;
+    e2eOption.e2eOption.e2eProfileOption.crcType=PROFILE_CRC8;
+    e2eOption.e2eOption.e2eProfileOption.dataIdPosittion=AtHead;
+    e2eOption.e2eOption.e2eProfileOption.dataIdUsedType=DependOnRollCounterLow;
+    e2eOption.e2eOption.e2eProfileOption.dataIdLow=0x01;
+    e2eOption.e2eOption.e2eProfileOption.dataIdHigh=0x07;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.startValue=0xff;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.endXorValue=0xff;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.poly=0x1d;
+
+    e2eOption.e2eSignalName="C_IPB_SysSt_E2EChecksum";
+    e2eOption.rollCounterSignalName="C_IPB_SysSt_E2EMsgCounter";
+    wbAddCalcE2eOption(portName.toLatin1().data(),"C_IPB_SysSt_E2E",&e2eOption);
+    FNameList<<"C_IPB_SysSt_E2E";
+
+}
+
+
+void MainWindow::on_pushButton_157_clicked()
+{
+    e2eSendTime.start(100);
 }
 
