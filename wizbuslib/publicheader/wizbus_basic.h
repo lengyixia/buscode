@@ -17,7 +17,12 @@ using namespace wizbus;
 extern "C" {
 #endif
 
-
+/*!
+ * \brief getDllPath get dll file path
+ * \param path buffer
+ * \param len buffer length
+ * \return
+ */
 WB_SHARED_EXPORT int    getDllPath(char* path,wb_uint16_t len);
 /*!
  *  Initialize the library, which must be called before starting to use the library function, otherwise the program will report an error.
@@ -98,6 +103,13 @@ WB_SHARED_EXPORT int    wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t*
  * */
 WB_SHARED_EXPORT int    wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t len);
 
+/*!
+ * \brief wbGetDeviceNameByChn Get the device name to which a certain channel belongs
+ * \param ChnName the channel name
+ * \param DevName divice name buffer
+ * \param devNameLen buffer length
+ * \return
+ */
 WB_SHARED_EXPORT int    wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t* DevName,wb_uint8_t devNameLen);
 
 /*!
@@ -132,8 +144,8 @@ WB_SHARED_EXPORT int    wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint
  * */
 
 WB_SHARED_EXPORT int    wbOpenChn(const wb_int8_t *chnName,
-                                         wb_uint16_t rxQueueSize
-                                    );
+                                  wb_uint16_t rxQueueSize
+                                  );
 /*!
  *  Get if a channel is open
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -141,7 +153,7 @@ WB_SHARED_EXPORT int    wbOpenChn(const wb_int8_t *chnName,
  * */
 
 WB_SHARED_EXPORT bool    wbGetChnOpenState(const wb_int8_t *chnName
-                                    );
+                                           );
 /*!
  *  Set whether data can be received through chn's name
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -149,7 +161,7 @@ WB_SHARED_EXPORT bool    wbGetChnOpenState(const wb_int8_t *chnName
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbEnableRecvByChn(const wb_int8_t *chnName,
-                                              wb_int8_t enable );
+                                          wb_int8_t enable );
 
 /*!
  *  Close an already opened chn
@@ -166,9 +178,9 @@ WB_SHARED_EXPORT int    wbCloseChn(const wb_int8_t *chnName);
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSendChnSetCmd(const wb_int8_t *chnName,
-                                               const wb_uint8_t* cmd,
-                                               wb_uint32_t cmdLen
-                                               );
+                                        const wb_uint8_t* cmd,
+                                        wb_uint32_t cmdLen
+                                        );
 /*!
  *  send a channel setting cmd and wait response
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -179,12 +191,12 @@ WB_SHARED_EXPORT int    wbSendChnSetCmd(const wb_int8_t *chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
-                                                 const wb_uint8_t* cmd,
-                                                 wb_uint32_t cmdLen,
-                                                 wb_uint8_t* resp,
-                                                 wb_uint32_t *respLen,
-                                                 wb_uint32_t maxWaitTime
-                                                 );
+                                                    const wb_uint8_t* cmd,
+                                                    wb_uint32_t cmdLen,
+                                                    wb_uint8_t* resp,
+                                                    wb_uint32_t *respLen,
+                                                    wb_uint32_t maxWaitTime
+                                                    );
 /*!
  *  Set/modify periodic messages that can be stored in hardware.
  *  After setting the periodic messages, the wbSaveUserConfiguration function needs to be called
@@ -196,6 +208,7 @@ WB_SHARED_EXPORT int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
  * \param@in message：A pointer of a TxDataMessage that contains the periodic message details
  * \return Function execution result，see wizbus_error.h defined.
  * */
+
 WB_SHARED_EXPORT int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
                                           wb_int16_t  index,
                                           wb_uint16_t cycle,
@@ -203,15 +216,29 @@ WB_SHARED_EXPORT int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
                                           TxDataMessage* message
                                           );
 
+/*!
+ *  Set/modify periodic messages that can be stored in hardware by message id.
+ *  After setting the periodic messages, the wbSaveUserConfiguration function needs to be called
+ *  for the lower computer to store the current settings
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in index：index of message , range 0-15
+ * \param@in cycle：The repetition interval of periodic messages, in milliseconds
+ * \param@in delay：The delay time of the first periodic message frame, in milliseconds
+ * \param id message id
+ * \param dataLen data byte count
+ * \param dataPtr data content
+ * \param option message type(CAN LIN or FlexRay)
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
-                                          wb_int16_t  index,
-                                          wb_uint16_t cycle,
-                                          wb_uint16_t delay,
-                                          MessageID  id,
-                                          wb_uint16_t  dataLen,
-                                          wb_uint8_t* dataPtr,
-                                          OPTION option
-                                          );
+                                            wb_int16_t  index,
+                                            wb_uint16_t cycle,
+                                            wb_uint16_t delay,
+                                            MessageID  id,
+                                            wb_uint16_t  dataLen,
+                                            wb_uint8_t* dataPtr,
+                                            OPTION option
+                                            );
 
 /**
  * @brief wbSetCycleMsgE2EInHw ,this function only used for CAN message
@@ -222,15 +249,22 @@ WB_SHARED_EXPORT int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
  * @return
  */
 WB_SHARED_EXPORT int    wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
-                                          wb_int16_t  index,
-                                          wb_uint8_t  enable,
-                                          wb_uint8_t* crcValue
-                                          );
+                                                   wb_int16_t  index,
+                                                   wb_uint8_t  enable,
+                                                   wb_uint8_t* crcValue
+                                                   );
 
+/**
+ * @brief wbSetCycleMsgE2EInHw ,this function only used for CAN message
+ * @param chnName:chnName：the chn's name to operate,which is a string end with '\0'
+ * @param index :index of cycle message
+ * @param enable : e2e option buffer(0: disable,1:enable)
+ * @return
+ */
 WB_SHARED_EXPORT int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
-                                          wb_int16_t  index,
-                                          wb_uint8_t*  enable
-                                          );
+                                                   wb_int16_t  index,
+                                                   wb_uint8_t*  enable
+                                                   );
 
 /*!
  *  Enable periodic messages
@@ -241,9 +275,9 @@ WB_SHARED_EXPORT int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbEnableCycleMsgInHw(const wb_int8_t *chnName,
-                                          wb_int16_t  index,
-                                          wb_uint8_t enable
-                                          );
+                                             wb_int16_t  index,
+                                             wb_uint8_t enable
+                                             );
 
 
 /*!
@@ -269,23 +303,35 @@ WB_SHARED_EXPORT int    wbDelCycleMsgInHw(const wb_int8_t *chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbGetCycleMsgInHw(const wb_int8_t *portname,
-                                       wb_int16_t  index,                                  
-                                       wb_uint8_t* enable,
-                                       wb_uint16_t *cycle,
-                                       wb_uint16_t *delay,
-                                       RxDataMessage* msg
-                                       );
+                                          wb_int16_t  index,
+                                          wb_uint8_t* enable,
+                                          wb_uint16_t *cycle,
+                                          wb_uint16_t *delay,
+                                          RxDataMessage* msg
+                                          );
 
+/*!
+ *  Get periodic messages that has been stored in hardware by index.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in index：index of message , range 0-15
+ * \param@in cycle：The repetition interval of periodic messages, in milliseconds
+ * \param@in delay：The delay time of the first periodic message frame, in milliseconds
+ * \param id message id
+ * \param dataLen data byte count
+ * \param dataPtr data content
+ * \param option message type(CAN LIN or FlexRay)
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
-                                       wb_int16_t  index,
-                                       wb_uint8_t* enable,
-                                       wb_uint16_t *cycle,
-                                       wb_uint16_t *delay,
-                                       MessageID* id,
-                                       wb_uint8_t* data,
-                                       wb_uint16_t* dataLen,
-                                       OPTION* option
-                                       );
+                                            wb_int16_t  index,
+                                            wb_uint8_t* enable,
+                                            wb_uint16_t *cycle,
+                                            wb_uint16_t *delay,
+                                            MessageID* id,
+                                            wb_uint8_t* data,
+                                            wb_uint16_t* dataLen,
+                                            OPTION* option
+                                            );
 
 /*!
  *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,
@@ -295,7 +341,7 @@ WB_SHARED_EXPORT int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetRecvFilter(const wb_int8_t *chnName,
-                                     const wbMessageFilter *filter);
+                                        const wbMessageFilter *filter);
 
 /*!
  *  Set the filtering parameters in wizbus for a port to receive messages. Only one filter can be set for each port at the same time,
@@ -305,7 +351,7 @@ WB_SHARED_EXPORT int    wbSetRecvFilter(const wb_int8_t *chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetRecvFilterInHw(const wb_int8_t *chnName,
-                                     const wbMessageFilter *filter);
+                                            const wbMessageFilter *filter);
 
 /*!
  *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,
@@ -315,13 +361,13 @@ WB_SHARED_EXPORT int    wbSetRecvFilterInHw(const wb_int8_t *chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetRecvFilterParamit(const wb_int8_t *chnName,
-                                                wb_uint8_t direction,
-                                                wb_uint8_t filterType,
-                                                wb_uint8_t filterMode,
-                                                MessageID* idList,
-                                                wb_uint32_t idLen,
-                                                wb_uint8_t protocol
-                                          );
+                                               wb_uint8_t direction,
+                                               wb_uint8_t filterType,
+                                               wb_uint8_t filterMode,
+                                               MessageID* idList,
+                                               wb_uint32_t idLen,
+                                               wb_uint8_t protocol
+                                               );
 
 /*!
  *  Obtain filter information for a port that has already been configured
@@ -332,6 +378,12 @@ WB_SHARED_EXPORT int    wbSetRecvFilterParamit(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int    wbGetRecvFilter(const wb_int8_t *chnName,wbMessageFilter* filter);
 
 
+/*!
+ *  Obtain filter information for a port that has already been configured in hardware
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbGetRecvFilterInHw(const wb_int8_t *chnName,wbMessageFilter* filter);
 
 /*!
@@ -341,6 +393,11 @@ WB_SHARED_EXPORT int    wbGetRecvFilterInHw(const wb_int8_t *chnName,wbMessageFi
  * */
 WB_SHARED_EXPORT int    wbClearRecvFilter(const wb_int8_t *chnName); //清除过滤
 
+/*!
+ *  Clear the filter function of a port that has been installed in hardware
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbClearRecvFilterInHw(const wb_int8_t *chnName); //清除过滤
 
 /*!
@@ -378,17 +435,17 @@ WB_SHARED_EXPORT int    wbSendMsg(const wb_int8_t *chnName, TxDataMessage* msg);
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
 WB_SHARED_EXPORT int    wbRecvMsg(const wb_int8_t *chnName,
-                                       RxDataMessage* msg,
-                                       wb_uint32_t *msgNum,
-                                       wb_uint32_t maxWaitTime
-                                    );
+                                  RxDataMessage* msg,
+                                  wb_uint32_t *msgNum,
+                                  wb_uint32_t maxWaitTime
+                                  );
 /// @date: 2025.06.09 change by mahg
 /// @brief:block to recv max *msgNum msg or overtime.
 WB_SHARED_EXPORT int    wbRecvMsgBlocked(const wb_int8_t *chnName,
-                               RxDataMessage* msg,
-                               wb_uint32_t *msgNum,
-                               wb_uint32_t maxWaitTime
-                               );
+                                         RxDataMessage* msg,
+                                         wb_uint32_t *msgNum,
+                                         wb_uint32_t maxWaitTime
+                                         );
 
 /*!
  *  By registering callback functions to receive messages, the same port can only register one callback function at a time.
@@ -398,7 +455,7 @@ WB_SHARED_EXPORT int    wbRecvMsgBlocked(const wb_int8_t *chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetMsgRecvCallBack(const wb_int8_t *chnName,
-                                            FUNCTIONCALLBACK callback);
+                                             FUNCTIONCALLBACK callback);
 
 /*!
  *  Clear the receive callback function of a port
@@ -416,7 +473,7 @@ WB_SHARED_EXPORT int    wbClearMsgRecvCallBack(const wb_int8_t *chnName);
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbCreateRecvHandle(WB_HANDLE* recvHandle,
-                                          wb_uint16_t rxQueueSize);
+                                           wb_uint16_t rxQueueSize);
 
 /*!
  *  Destroy a created handle
@@ -439,7 +496,7 @@ WB_SHARED_EXPORT int    wbDestroyAllRecvHandle();
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbBindChnToHandle(const WB_HANDLE handle,
-                                        const wb_int8_t *chnName);
+                                          const wb_int8_t *chnName);
 WB_SHARED_EXPORT int    wbUnbindChnFromHandle(const WB_HANDLE handle,
                                               const wb_int8_t *chnName);
 
@@ -452,9 +509,9 @@ WB_SHARED_EXPORT int    wbUnbindChnFromHandle(const WB_HANDLE handle,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
-                                              PROTOCOL p,
-                                              const wbMessageFilter *filter
-                                         );
+                                             PROTOCOL p,
+                                             const wbMessageFilter *filter
+                                             );
 
 /*!
  *Set the filtering parameters for a handle to receive messages. Only one filter can be set for each handle at the same time,
@@ -464,14 +521,14 @@ WB_SHARED_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
-                                             PROTOCOL p,
-                                       wb_uint8_t direction,
-                                       wb_uint8_t filterType,
-                                       wb_uint8_t filterMode,
-                                       MessageID* idList,
-                                       wb_uint32_t idLen,
-                                       wb_uint8_t protocol
-                                       );
+                                                PROTOCOL p,
+                                                wb_uint8_t direction,
+                                                wb_uint8_t filterType,
+                                                wb_uint8_t filterMode,
+                                                MessageID* idList,
+                                                wb_uint32_t idLen,
+                                                wb_uint8_t protocol
+                                                );
 
 /*!
  *  Clear the filter function of a handle
@@ -500,7 +557,7 @@ WB_SHARED_EXPORT int    wbClearRecvQueueByHandle(const WB_HANDLE handle);
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int    wbSetRecvCallBackToHandle(const WB_HANDLE handle,
-                                       FUNCTIONCALLBACK callback);
+                                                  FUNCTIONCALLBACK callback);
 WB_SHARED_EXPORT int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
 
 
@@ -520,6 +577,14 @@ WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
                                        wb_uint32_t *msgNum,
                                        wb_uint32_t maxWaitTime
                                        );
+/**
+ * @brief wbRecvMsgBlockedByHandle：从句柄接收固定个数消息
+ * @param handle：句柄
+ * @param msg：消息缓冲
+ * @param msgNum：消息个数
+ * @param maxWaitTime：最长等待时间
+ * @return
+ */
 WB_SHARED_EXPORT int    wbRecvMsgBlockedByHandle(const WB_HANDLE handle,
                                        RxDataMessage* msg,
                                        wb_uint32_t *msgNum,
@@ -530,16 +595,42 @@ WB_SHARED_EXPORT int    wbRecvMsgBlockedByHandle(const WB_HANDLE handle,
 
 typedef void* BLF_FILE_HANDLE;
 
-//creat blf file
+
+/*!
+ * \brief wbCreatBlfLog creat blf file
+ * \param filePath blf file path
+ * \param fileHandle blf file handle for operating file
+ * \return
+ */
 WB_SHARED_EXPORT int    wbCreatBlfLog(const wb_int8_t *filePath,
-                                   BLF_FILE_HANDLE *fileHandle
-                                   );
-//write blf log
+                                      BLF_FILE_HANDLE *fileHandle
+                                      );
+
+/*!
+ * \brief wbWriteBlfLog write frame to blf file
+ * \param fileHandle blf file handle from wbCreatBlfLog
+ * \param msg the recorded message frame
+ * \param chnIndex channel index,for example:CAN1=1
+ * \return
+ */
 WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
 //write blf logEs
 
+/*!
+ * \brief wbWriteBlfLogEx write frame to blf file by frame id
+ * \param fileHandle blf file handle from wbCreatBlfLog
+ * \param id the recorded message frame
+ * \param data frame data
+ * \param dataLen data length
+ * \param time receive or send time stamp
+ * \param isTx mark of direction
+ * \param option bus parameter
+ * \param protocol bus type
+ * \param chnIndex channel index,for example:CAN1=1
+ * \return
+ */
 WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
                                         wb_uint32_t id,
                                         wb_uint8_t* data,
@@ -550,14 +641,37 @@ WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
                                         wb_uint8_t protocol,
                                         int chnIndex);
 
-//close blf log
+
+/*!
+ * \brief wbCloseBlfLog close blf log
+ * \param fileHandle blf file handle from wbCreatBlfLog
+ * \return
+ */
 WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
 #endif
 
-
+/*!
+ * \brief encodeDataByRaw modify message data from raw data
+ * \param dest:目标要编码的数据首地址
+ * \param startBit:起始bit位（信号的起始bit）
+ * \param bitSize :要编码的长度（信号的bit数）
+ * \param isBigEndian:大端还是小端字节序
+ * \param rawData :信号值
+ * \return
+ */
 WB_SHARED_EXPORT int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,wb_uint64_t rawData);
-WB_SHARED_EXPORT int encodeDataByPhy(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,
-                                     double factor,double offset,double phy);
+/*!
+ * \brief encodeDataByPhy modify message data from physical value
+ * \param dest :目标要编码的数据首地址
+ * \param startBit:起始bit位（信号的起始bit）
+ * \param bitSize:要编码的长度（信号的bit数）
+ * \param isBigEndian:大端还是小端字节序
+ * \param factor 系数
+ * \param offset 偏移
+ * \param phy physical value
+ * \return
+ */
+WB_SHARED_EXPORT int encodeDataByPhy(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,double factor,double offset,double phy);
 
 #ifdef __cplusplus
 } // extern "C"

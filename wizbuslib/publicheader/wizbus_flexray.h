@@ -71,11 +71,21 @@ WB_SHARED_EXPORT int  wbCloseFrChn(const wb_int8_t *chnName);
 WB_SHARED_EXPORT int  wbEnableRecvByFrChn(const wb_int8_t *chnName,
                                        wb_int8_t enable);
 
-/*!
- * set the flexray inside node enable or not.
+
+/**
+ * @brief wbSetInsideAssistNodeEnable：set the flexray inside node enable or not.
+ * @param chnName：channel name
+ * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
+ * @return
  */
 WB_SHARED_EXPORT int  wbSetInsideAssistNodeEnable(const wb_int8_t *chnName,
                                          wb_int8_t enable);
+/**
+ * @brief wbGetInsideAssistNodeEnable：get the flexray inside node enable or not.
+ * @param chnName：channel name
+ * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
+ * @return
+ */
 WB_SHARED_EXPORT int  wbGetInsideAssistNodeEnable(const wb_int8_t *chnName,
                                                  wb_int8_t* enable);
 
@@ -463,6 +473,17 @@ WB_SHARED_EXPORT int   wbSetFrProtocolPara( const char *chnName,
                                             const char* ecuName,
                                             wb_uint8_t toSlave //0：设定主机参数，1：设定从机参数
                                          );
+
+/*!
+ * set FR controller paramitor to wizbus
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in para: bus parameter struct
+ * \param@in ecuname: target paramitor name
+ * \param@in toSlave: Is it configured to the slave? For 5282, there are 2 Felxrays inside,
+ * and the slave is only used as a cold start node and cannot communicate with the outside;
+ * For 5252, there is only one internal flexray, which is set to false
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int   wbSetFrProtocolParaExt(const char* chnName,
                                               const Fr_ControllerParamit* para,
                                               const char* ecuName,
@@ -498,6 +519,7 @@ WB_SHARED_EXPORT int   wbChangeFrSignalPhyValue(const char* chnName,
  * send a frame in database one time.
  * \param portname the chn's name to operate,which is a string end with '\0'
  * \param frameName: frame in the fibex.
+ * \param @in option：是否为冷启动帧，正常设置为0
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbSendFrFrameOnce(const char* chnName,
@@ -508,6 +530,7 @@ WB_SHARED_EXPORT int  wbSendFrFrameOnce(const char* chnName,
  *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in the fibex.
+ * \param@in option：是否为冷启动帧，正常设置为0
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbStartSendFrFrame(const char* chnName,
@@ -563,21 +586,48 @@ WB_SHARED_EXPORT int  wbGetFrSignalPhyValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            double* phyValue);
-
+/**
+ * @brief wbGetFrSignalPhyValueFromRaw：将某个FlexRay信号的原始值转换为物理值
+ * @param chnName：通道名，比如fr1
+ * @param frameName：帧名
+ * @param signalName：信号名
+ * @param rawData：原始值
+ * @param rawDataLen：原始值字节数
+ * @param phyValue：转换得到的物理值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbGetFrSignalPhyValueFromRaw(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            const char* rawData,
                                            wb_uint16_t rawDataLen,
                                            double* phyValue);
-
+/**
+ * @brief wbSetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
+ * @param chnName：通道名
+ * @param rawData：被修改原始值
+ * @param dataLen：被修改原始值字节数
+ * @param frameName：帧名
+ * @param signalName：信号名
+ * @param phyValue：物理值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbSetFrSignalPhyValueToFrameRaw(const char* chnName,
                                                       wb_uint8_t* rawData,
                                                       wb_uint16_t dataLen,
                                                       const char *frameName,
                                                       const char *signalName,
                                                       double phyValue);
-
+/**
+ * @brief wbSetFrSignalRawValueToFrameRaw：设置一个信号的原始值
+ * @param chnName：通道名
+ * @param rawData：被修改原始值
+ * @param dataLen：被修改原始值字节数
+ * @param frameName：帧名
+ * @param signalName：信号名
+ * @param rawValue：新值
+ * @return
+ */
 WB_SHARED_EXPORT int  wbSetFrSignalRawValueToFrameRaw(const char* chnName,
                                                       wb_uint8_t* rawData,
                                                       wb_uint16_t dataLen,
@@ -596,7 +646,15 @@ WB_SHARED_EXPORT int wbGetAllFrFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
 
-//Get the all msges in the fibex in one ECU called ecuName.
+/**
+ * @brief wbGetAllFrFrameNamesInEcu：Get the all msges in the fibex in one ECU called ecuName.
+ * @param chnName：通道名
+ * @param ecuName：ECU名称
+ * @param msgsName：帧名缓冲区
+ * @param number：填充到缓冲的实际帧名
+ * @param getOutputFrame：是否只读取发送帧名，true:值读取发送帧名，false:读取所有类型
+ * @return
+ */
 WB_SHARED_EXPORT int wbGetAllFrFrameNamesInEcu(const char* chnName,
                                                const char* ecuName,
                                           char msgsName[][120],

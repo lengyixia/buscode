@@ -188,8 +188,19 @@ WB_SHARED_EXPORT int  wbGetTrggerInEnable(const wb_int8_t *devName,wb_uint8_t* s
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbReadTriggerInState(const wb_int8_t *devName,wb_uint32_t* state);
+
+/**
+ * @brief wbSetTriggerInStateChangeCallback：注册/清除设备电平采集口状态改变时调用的回调函数
+ * @param devName：设备名
+ * @param cb：回调函数
+ * @return
+ */
 WB_SHARED_EXPORT int  wbSetTriggerInStateChangeCallback(const wb_int8_t *devName,DIInputCallBack cb);
 WB_SHARED_EXPORT int  wbClearTriggerInStateChangeCallback(const wb_int8_t *devName);
+/**
+ * @brief wbClearAllTriggerInStateChangeCallback：清除所有电平改变回调函数
+ * @return
+ */
 WB_SHARED_EXPORT int  wbClearAllTriggerInStateChangeCallback();
 
 /*!
@@ -305,12 +316,18 @@ WB_SHARED_EXPORT int  wbGetModelName(const wb_int8_t *devName, wb_uint8_t* model
 WB_SHARED_EXPORT int  wbGetCustomName(const wb_int8_t *devName, wb_uint8_t* customName, wb_uint8_t* len);
 
 /*!
- *  Get function list of a device.
+ *  Get function list of a device from iEngine.
  * \param@in devName: the device's name to be operate
  * \param@in/out function: a pointer of wb_uint32_t and function will put the result in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
 WB_SHARED_EXPORT int  wbGetDeviceFunction(const wb_int8_t *devName, wb_uint32_t* function);
+/*!
+ *  Get function list of a device from slave.
+ * \param@in devName: the device's name to be operate
+ * \param@in/out function: a pointer of wb_uint32_t and function will put the result in it.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int  wbGetDeviceFunctionFromDevice(const wb_int8_t *devName, wb_uint32_t* function);
 
 /*!
