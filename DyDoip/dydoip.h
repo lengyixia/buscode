@@ -124,7 +124,7 @@ int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info, int number, int* realNumber);
  * @param cb：用户自定义回调函数
  * @return
  */
-int DYDOIP_EXPORT setFoundVehicleCallback(uint64_t, foundVehicleCallback cb);
+int DYDOIP_EXPORT setFoundVehicleCallback(uint64_t id, foundVehicleCallback cb);
 
 /**
  * @brief sendRequestWaitResponse：发送诊断消息，阻塞等待诊断响应
