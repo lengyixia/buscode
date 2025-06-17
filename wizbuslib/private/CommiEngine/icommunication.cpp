@@ -419,7 +419,7 @@ void ICommunication::getDevChnInfo(const std::string &devName, std::vector<Chann
             ChannelInfo minfo;
             minfo.index=std::get<1>(port.second);
             minfo.protocol=getBusFromProtocol(std::get<0>(port.second));
-            strcpy(minfo.name,port.first.c_str());
+            strncpy(minfo.name,port.first.c_str(),MAX_PORTNAME_LEN);
             info.emplace_back(minfo);
         }
     }
@@ -435,8 +435,8 @@ int ICommunication::setiEngineDeviceHighSpeedEnable(const string &devName, bool 
 
 ICommunication::ICommunication(UserManager * mna):dataToTxDev(1000),m_usermanager(mna)
 {
-    m_EngConnect=new IEngineConnect(this);
     dataToTx.resize(OneTimeSendCount);
+    m_EngConnect=new IEngineConnect(this);    
 }
 
 int ICommunication::sendDataToIengine(const TxDataArray &data)
@@ -445,7 +445,7 @@ int ICommunication::sendDataToIengine(const TxDataArray &data)
     arr.reserve(1024);
     IengineCommProtocol::packDataToEngine(*data,arr);
 
-    txBytes+= m_EngConnect->writeData(arr);
+    m_EngConnect->writeData(arr);
     return SUCCESS;
 }
 
@@ -457,7 +457,7 @@ int ICommunication::sendDataToIengine(const std::vector<TxDataArray> &data, int 
         {
             IengineCommProtocol::packDataToEngine(*(data[i]),arr);
         }
-    txBytes+= m_EngConnect->writeData(arr);
+    m_EngConnect->writeData(arr);
     return SUCCESS;
 }
 

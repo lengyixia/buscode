@@ -1672,3 +1672,21 @@ int SetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uin
     int ret= pf->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
     return ret;
 }
+
+
+
+int setCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
+{
+    auto pf=ChnDbcMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->setFrameE2eOption(QString(frameName),option);
+}
+
+int calCanE2eData(const char *chnName, const char *frameName, wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter)
+{
+    auto pf=ChnDbcMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->calcFrameE2eData(QString(frameName),rollingCounter,data,dataLen);
+}

@@ -208,6 +208,7 @@ extern "C" {
                                                                    const char *signalName,
                                                                    wb_uint64_t phyValue);
 
+
      //LIN
      int  WB_WIZBUSDATABASE_EXPORT LoadLdfFile(const char* chnName,const char* ldfPath);
      int  WB_WIZBUSDATABASE_EXPORT UnloadLdfFile(const char* chnName);
@@ -307,6 +308,16 @@ extern "C" {
                                                    );
 
 
+    //E2E相关函数
+    int WB_WIZBUSDATABASE_EXPORT setCalcE2eOption(const char* chnName,
+                                                         const char *frameName,
+                                                         const CanE2EOption* option);
+
+    int WB_WIZBUSDATABASE_EXPORT calCanE2eData(const char* chnName,
+                                               const char *frameName,
+                                               wb_uint8_t* data,
+                                               wb_uint32_t dataLen,
+                                               int rollingCounter);
 
 #ifdef __cplusplus
     } // extern "C"

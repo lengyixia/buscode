@@ -767,10 +767,8 @@ WB_SHARED_EXPORT int wbGetCanSignalsInFrame(const char* chnName,
                                            char signalNames[][120],
                                            int *length);
 
-
-
 /*!
- * \brief wbSendCanFrameHasE2E 发送带有E2E校验的CAN Msg
+ * \brief wbSendCanFrameHasE2E 发送带有E2E校验的CAN Msg，由用户自定义的E2E函数来计算E2E,当内置的E2E计算方法无法满足需求时使用
  * \param chnName CAN 通道名 CAN1
  * \param frameName 消息名
  * \param option 是否使用CAN FD和BRS
@@ -802,7 +800,7 @@ WB_SHARED_EXPORT int wbMakeDataFromDBC(const char* chnName,
                                        );
 
 /**
- * @brief calE2eToData 使用用户自定义的回调函数计算e2e值
+ * @brief calE2eToData 使用用户自定义的回调函数计算e2e值，并发送
  * @param frameName 帧名
  * @param canId 帧ID
  * @param data 帧数据
@@ -811,13 +809,36 @@ WB_SHARED_EXPORT int wbMakeDataFromDBC(const char* chnName,
  * @param f 用户定义的计算e2e值回调函数
  * @return
  */
-WB_SHARED_EXPORT int calE2eToData(const char* frameName,
+WB_SHARED_EXPORT int  wbSendCanDataHasE2E(const char* chnName,
+                                  const char* frameName,
                                   wb_uint32_t canId,
-                                  wb_uint8_t* data,
+                                  wb_uint8_t  option,
+                                  const wb_uint8_t* data,
                                   wb_uint32_t dataLen,
                                   int rollingCounter,
                                   updateE2eCallbackFunc f
                                   );
+
+//CAN E2E和发送带有E2E校验的CAN Msg相关函数，由SDK内部的E2E函数计算
+
+//添加用于计算E2E的参数
+WB_SHARED_EXPORT int  wbAddCalcE2eOption(const char* chnName,
+                                        const char* frameName,
+                                        const CanE2EOption* option);
+
+WB_SHARED_EXPORT int  wbSendCanFrameHasE2eExt(const char* chnName,
+                                          const char *frameName,
+                                          wb_uint8_t  option,
+                                          int rollingCounter);
+
+WB_SHARED_EXPORT int  wbSendCanDataHasE2eExt(const char* chnName,
+                                         const char* frameName,
+                                         wb_uint32_t canId,
+                                         wb_uint8_t  option,
+                                         const wb_uint8_t* data,
+                                         wb_uint32_t dataLen,
+                                         int rollingCounter
+                                         );
 
 #ifdef __cplusplus
 }
