@@ -538,6 +538,21 @@ WB_SHARED_EXPORT int    wbRecvMsgByCanHandle(const WB_HANDLE handle,
                                          );
 /// @date: 2025.01.14 change by mahg
 /// @brief:add msgName para
+/*!
+ *  Read a CAN message by handle, which is stored in a simple data type (non structured)
+ * \param@in handle: a handle object
+ * \param@in/out flag：Other identifiers for this message, bit7: canfd indication, bit6: brs indication, bit0: tx indication)
+ * \param@in/out id：msg id
+ * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
+ * \param@in/out dataLen：When calling, the length of the data array is passed in,
+ * and when returning, the actual length of the data read is passed out
+ * \param@in/out timeStamp：msg's timestamp
+ * \param@in/out errCode：error code
+ * \param@in maxWaitTime：max read time(ms)
+ * \param@in/out msgName：dbc中的帧名
+ * \param@in portName：加载了dbc的端口名，比如CAN1
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
 WB_SHARED_EXPORT int    wbRecvMsgByCanHandleExt(const WB_HANDLE handle,
                                           wb_uint8_t* flag,
                                           wb_uint32_t* id,
@@ -555,15 +570,53 @@ WB_SHARED_EXPORT int    wbRecvMsgByCanHandleExt(const WB_HANDLE handle,
 
 //CAN DBC
 typedef void* PDbc;
-
+/*!
+ * \brief wbLoadDbcFile 加载解析dbc文件
+ * \param chnName CAN通道名，比如CAN1
+ * \param dbcPath dbc 文件路径
+ * \return Function execution result，see wizbus_error.h defined.
+ */
 WB_SHARED_EXPORT int wbLoadDbcFile(const char* chnName,const char* dbcPath);
+/*!
+ * \brief wbUnloadDbcFile 清空加载解析好的dbc文件
+ * \param chnName CAN通道名，比如CAN1
+ * \return Function execution result，see wizbus_error.h defined.
+ */
 WB_SHARED_EXPORT int wbUnloadDbcFile(const char* chnName);
+/*!
+ * \brief wbGetDbcEcuList 获取dbc里的ECU名称列表，不同名称使用','隔开
+ * \param chnName CAN 通道名 CAN1
+ * \param ecuName 缓冲区，名称
+ * \param length 缓冲大小，单位字节
+ * \return Function execution result，see wizbus_error.h defined.
+ */
 WB_SHARED_EXPORT int wbGetDbcEcuList(const char* chnName,
                                        char* ecuName,
                                        wb_uint16_t length);
+/*!
+ * \brief wbSetDbcHandle 创建通道与DBC句柄的对应关系
+ * \param chnName CAN 通道名 CAN1
+ * \param handle DBC 句柄，与某个通道对应
+ * \return Function execution result，see wizbus_error.h defined.
+ */
 WB_SHARED_EXPORT int wbSetDbcHandle(const char* chnName,PDbc handle);
+
+/*!
+ * \brief wbGetDbcHandle 通过通道名获取对应的句柄
+ * \param chnName CAN 通道名 CAN1
+ * \param handle DBC 句柄，与某个通道对应
+ * \return Function execution result，see wizbus_error.h defined.
+ */
 WB_SHARED_EXPORT int wbGetDbcHandle(const char* chnName,PDbc* handle);
 
+/*!
+ * \brief wbChangeCanSignalRawValue 修改解析后内存中某个信号的值
+ * \param chnName CAN 通道名 CAN1
+ * \param frameName 帧名
+ * \param signalName 信号名
+ * \param rawValue 新值
+ * \return
+ */
 WB_SHARED_EXPORT int wbChangeCanSignalRawValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
@@ -582,10 +635,25 @@ WB_SHARED_EXPORT int   wbChangeCanSignalPhyValue(const char* chnName,
                                               const char *signalName,
                                               double phyNalue);
 
+/*!
+ * \brief wbSendCanFrame 使用dbc发送一帧消息
+ * \param chnName CAN 通道名 CAN1
+ * \param frameName 帧名
+ * \param option 配置是否启用CAN FD和BRS
+ * \return
+ */
 WB_SHARED_EXPORT int  wbSendCanFrame(const char* chnName,
                                         const char *frameName,
                                         wb_uint8_t  option);
 
+/*!
+ * \brief wbGetCanSignalRawValue 获取DBC中某个信号的值
+ * \param chnName CAN 通道名 CAN1
+ * \param frameName 帧名
+ * \param signalName 信号名
+ * \param rawValue 信号值
+ * \return
+ */
 WB_SHARED_EXPORT int  wbGetCanSignalRawValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
@@ -603,32 +671,85 @@ WB_SHARED_EXPORT int  wbGetCanSignalPhyValue(const char* chnName,
                                            const char *signalName,
                                            double* phyValue);
 
+/*!
+ * \brief wbGetCanSignalPhyValueFromRaw 将某个信号的原始值转换为物理值
+ * \param chnName CAN 通道名 CAN1
+ * \param frameName 帧名
+ * \param signalName 信号名
+ * \param rawData 原始值
+ * \param dataLen 原始值字节数
+ * \param phyValue 物理值
+ * \return
+ */
 WB_SHARED_EXPORT int  wbGetCanSignalPhyValueFromRaw(const char* chnName,
                                                   const char *frameName,
                                                   const char *signalName,
                                                   const char* rawData,
                                                   wb_uint16_t dataLen,
                                                   double* phyValue);
+/*!
+ * \brief wbSetCanSignalPhyValueToFrameRaw 使用新的物理值更新某一帧消息中一个信号的值
+ * \param chnName CAN 通道名 CAN1
+ * \param rawData 原始值
+ * \param dataLen 原始值字节数
+ * \param frameName 被更新帧名
+ * \param signalName 被更新信号名
+ * \param phyValue 新物理值
+ * \return
+ */
 WB_SHARED_EXPORT int  wbSetCanSignalPhyValueToFrameRaw(const char* chnName,
                                                       wb_uint8_t* rawData,
                                                       wb_uint16_t dataLen,
                                                       const char *frameName,
                                                       const char *signalName,
                                                       double phyValue);
+/*!
+ * \brief wbSetCanSignalRawValueToFrameRaw
+ * \param chnName CAN 通道名 CAN1
+ * \param rawData 原始值
+ * \param dataLen 原始值字节数
+ * \param frameName 被更新帧名
+ * \param signalName 被更新信号名
+ * \param rawValue 新原始值
+ * \return
+ */
 WB_SHARED_EXPORT int  wbSetCanSignalRawValueToFrameRaw(const char* chnName,
                                                       wb_uint8_t* rawData,
                                                       wb_uint16_t dataLen,
                                                       const char *frameName,
                                                       const char *signalName,
                                                       wb_uint64_t rawValue);
+
+/*!
+ * \brief wbGetAllCanFrameNames 获取所有消息名称，使用','分隔
+ * \param chnName CAN 通道名 CAN1
+ * \param msgsName 消息名缓存
+ * \param number 消息数
+ * \return
+ */
 WB_SHARED_EXPORT int wbGetAllCanFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
 
+/*!
+ * \brief wbGetAllCanFrameNamesInEcu 获取某个ECU相关的所有消息名，使用','分隔
+ * \param chnName CAN 通道名 CAN1
+ * \param ecuName ECU名称
+ * \param msgsNames 消息名称缓冲区
+ * \param number 消息帧数
+ * \return
+ */
 WB_SHARED_EXPORT int wbGetAllCanFrameNamesInEcu(const char* chnName,
                                                 const char* ecuName,
                                                 char msgsName[][120],
                                                 int *number);
+/*!
+ * \brief wbGetAllCanSignalNames 获取一个dbc中所有信号的名称，使用','分隔
+ * \param chnName CAN 通道名 CAN1
+ * \param signalNames 信号名缓冲区
+ * \param number 信号数目
+ * \return
+ */
 WB_SHARED_EXPORT int wbGetAllCanSignalNames(const char* chnName,
                                            char signalNames[][120],
                                            int *number);
@@ -646,14 +767,30 @@ WB_SHARED_EXPORT int wbGetCanSignalsInFrame(const char* chnName,
                                            char signalNames[][120],
                                            int *length);
 
-
-//CAN E2E和发送带有E2E校验的CAN Msg相关函数
+/*!
+ * \brief wbSendCanFrameHasE2E 发送带有E2E校验的CAN Msg，由用户自定义的E2E函数来计算E2E,当内置的E2E计算方法无法满足需求时使用
+ * \param chnName CAN 通道名 CAN1
+ * \param frameName 消息名
+ * \param option 是否使用CAN FD和BRS
+ * \param rollingCounter 自增校验值
+ * \param f 回调函数,用户传入的计算E2E的函数指针，SDK调用此函数计算E2E并填充数据
+ * \return
+ */
 WB_SHARED_EXPORT int  wbSendCanFrameHasE2E(const char* chnName,
                                     const char *frameName,
                                     wb_uint8_t  option,
                                     int rollingCounter,
                                     updateE2eCallbackFunc f);
-
+/**
+ * @brief wbMakeDataFromDBC 从dbc帧中获取数据帧参数
+ * @param chnName CAN 通道名 CAN1
+ * @param frameName 帧名
+ * @param canId 帧ID
+ * @param data 帧数据缓冲
+ * @param dataLen 缓冲字节数
+ * @param realDataLen 实际填充到缓冲区的字节数
+ * @return
+ */
 WB_SHARED_EXPORT int wbMakeDataFromDBC(const char* chnName,
                                        const char* frameName,
                                        wb_uint32_t* canId,
@@ -661,13 +798,47 @@ WB_SHARED_EXPORT int wbMakeDataFromDBC(const char* chnName,
                                        wb_uint32_t dataLen,
                                        wb_uint32_t* realDataLen
                                        );
-WB_SHARED_EXPORT int calE2eToData(const char* frameName,
+
+/**
+ * @brief calE2eToData 使用用户自定义的回调函数计算e2e值，并发送
+ * @param frameName 帧名
+ * @param canId 帧ID
+ * @param data 帧数据
+ * @param dataLen 数据长度
+ * @param rollingCounter 滚动计数器
+ * @param f 用户定义的计算e2e值回调函数
+ * @return
+ */
+WB_SHARED_EXPORT int  wbSendCanDataHasE2E(const char* chnName,
+                                  const char* frameName,
                                   wb_uint32_t canId,
-                                  wb_uint8_t* data,
+                                  wb_uint8_t  option,
+                                  const wb_uint8_t* data,
                                   wb_uint32_t dataLen,
                                   int rollingCounter,
                                   updateE2eCallbackFunc f
                                   );
+
+//CAN E2E和发送带有E2E校验的CAN Msg相关函数，由SDK内部的E2E函数计算
+
+//添加用于计算E2E的参数
+WB_SHARED_EXPORT int  wbAddCalcE2eOption(const char* chnName,
+                                        const char* frameName,
+                                        const CanE2EOption* option);
+
+WB_SHARED_EXPORT int  wbSendCanFrameHasE2eExt(const char* chnName,
+                                          const char *frameName,
+                                          wb_uint8_t  option,
+                                          int rollingCounter);
+
+WB_SHARED_EXPORT int  wbSendCanDataHasE2eExt(const char* chnName,
+                                         const char* frameName,
+                                         wb_uint32_t canId,
+                                         wb_uint8_t  option,
+                                         const wb_uint8_t* data,
+                                         wb_uint32_t dataLen,
+                                         int rollingCounter
+                                         );
 
 #ifdef __cplusplus
 }

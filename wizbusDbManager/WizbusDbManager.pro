@@ -18,6 +18,7 @@ INCLUDEPATH += $$PWD   \
                $$PWD/private \
 
 SOURCES += \
+    private/CalcChecksum.cpp \
     private/dbcframes.cpp \
     private/fbframes.cpp \
     private/ldfframes.cpp \
@@ -25,6 +26,7 @@ SOURCES += \
     wizbusDbMng.cpp
 
 HEADERS += \
+    private/CalcChecksum.h \
     private/dbcframes.h \
     private/fbframes.h \
     private/ldfframes.h \

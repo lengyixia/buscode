@@ -225,5 +225,71 @@ enum EthDevWorkMode{
 };
 
 
+//E2E相关
+enum E2EType{
+    E2E_XOR,
+    E2E_CRC8,
+    E2E_CRC16,
+    E2E_PROFILE
+};
+
+enum E2E_PROFILE_CRC_TYPE{
+    PROFILE_CRC8,
+    PROFILE_CRC16,
+};
+
+enum DataIdUsedType{
+    UseAll,
+    DependOnRollCounterLow, //rollCounter%2==0,用低字节
+    DependOnRollCounterHigh,//rollCounter%2==0,用高字节
+    UseLow, //只使用低字节
+    UseHigh //只使用高字节
+};
+enum DataIdPosition{ //计算校验码时DataID在数据中的位置
+    AtHead, //放在数据头部
+    AtTail  //放在数据尾部
+};
+struct E2eXor_Option{
+    wb_int8_t startValue;
+    wb_int8_t endXorValue;
+};
+struct E2eCrc8_Option{
+    wb_int8_t startValue;
+    wb_int8_t poly;
+    wb_int8_t endXorValue;
+};
+typedef struct{
+    wb_int16_t startValue;
+    wb_int16_t poly;
+    wb_int16_t endXorValue;
+}E2eCrc16_Option;
+
+typedef struct{
+    wb_int8_t dataIdLow;
+    wb_int8_t dataIdHigh;
+    DataIdUsedType dataIdUsedType;
+    DataIdPosition dataIdPosittion;
+    E2E_PROFILE_CRC_TYPE crcType;
+    union{
+        E2eCrc8_Option profileCrc8_Option;
+        E2eCrc16_Option profileCrc16_option;
+    }ProfileCrcOption;
+}E2eProfile_Option;
+
+typedef union{
+    E2eXor_Option e2eXorOption;
+    E2eCrc8_Option e2eCrc8Option;
+    E2eCrc16_Option e2eCrc16Option;
+    E2eProfile_Option e2eProfileOption;
+}E2eOption;
+
+struct CanE2EOption{
+    const char* e2eSignalName;  //E2E信号的名字
+    const char* rollCounterSignalName; //E2E roll counter 信号的名字
+    E2EType e2eType;
+    E2eOption e2eOption;
+};
+
+
 
 #endif // MESSAGE_H

@@ -75,7 +75,6 @@ private:
     /// @brief:在关闭的时候有时候发送线程关不掉，改为原子变量
     bool SendEnable=true;
     void SendData();
-    uint64_t txBytes=0;
     void startSend();
     std::thread sendthread;
     void dealRecievedData(wbByteArray& data,int start,int dataLen,wbByteArray& left);

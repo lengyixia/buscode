@@ -78,6 +78,19 @@ WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
                                         wb_uint32_t  maxTime=1000
                                         );
 
+/**
+ * @brief wbSendDoLinDataExtWhen：in master mode,send 3C+data，when dataLen is bigger than 0,or send 3D when dataLen is 0.
+ *  When user send a request and need response,you may need to call this function twice,first time to send 3C+data,
+ *  second to send 3D
+ * @param chnName: chn's name to operate,which is a string end with '\0
+ * @param data：the data array value to be set.
+ * @param dataLen：the data array's size.
+ * @param maxTimeBeforeSend3D：the max time wait for 3c response
+ * @param alsoSend3D：send 3d after 3c response
+ * @param send3DDelay：the time between 3c response and 3d
+ * @param maxTimeSend3D：the max time wait for 3d response
+ * @return
+ */
 WB_SHARED_EXPORT int wbSendDoLinDataExt(const wb_int8_t *chnName,
                                      wb_uint8_t*  data,
                                      wb_uint16_t  dataLen,

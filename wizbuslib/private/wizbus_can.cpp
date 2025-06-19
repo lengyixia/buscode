@@ -1171,7 +1171,7 @@ int wbGetCanSignalsInFrame(const char *chnName, const char *frameName, char sign
     return ret;
 }
 
-int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *dataptr, wb_uint8_t *readDataLen, wb_uint64_t *timeinfo, wb_uint16_t *errCode, wb_int8_t msgName[], wb_uint32_t maxWaitTime)
+int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *dataptr, wb_uint8_t *readDataLen, wb_uint64_t *timeinfo, wb_uint16_t *errCode, wb_int8_t msgName[120], wb_uint32_t maxWaitTime)
 {
     std::string port(portname);
     RxDataMessage rxMess;
@@ -1198,7 +1198,7 @@ int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id
     return SUCCESS;
 }
 
-int wbRecvMsgByCanHandleExt(const WB_HANDLE h, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *data, wb_uint8_t *dataLen, wb_uint64_t *timeStamp, wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t msgName[], wb_int8_t portName[])
+int wbRecvMsgByCanHandleExt(const WB_HANDLE h, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *data, wb_uint8_t *dataLen, wb_uint64_t *timeStamp, wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t msgName[120], wb_int8_t portName[20])
 {
     RxDataMessage rxMess;
     wb_uint32_t leng=1;
@@ -1285,12 +1285,61 @@ int wbMakeDataFromDBC(const char *chnName, const char *frameName, wb_uint32_t* c
     return ret;
 }
 
-int calE2eToData(const char* frameName,wb_uint32_t canId,wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter, updateE2eCallbackFunc f)
+int wbSendCanDataHasE2E(const char* chnName,const char* frameName,wb_uint32_t canId,wb_uint8_t  option,const wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter, updateE2eCallbackFunc f)
 {
-    if(f)
+    if(!f)
+       return ERR_FUNCTION_WRONG_PARAMIT;
+    wbByteArray middata(data,data+dataLen);
+    f(frameName,canId,rollingCounter,middata.data(),middata.size());
+    return wbSendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
+}
+
+int wbAddCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
+{
+    typedef int(*FUNC)(const char *, const char*,const CanE2EOption*);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("setCalcE2eOption");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    return func(chnName,frameName,option);
+}
+
+int wbSendCanFrameHasE2eExt(const char *chnName, const char *frameName, wb_uint8_t option, int rollingCounter)
+{
+    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
+                        wbByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    wbByteArray middata;
+    int ret=func(chnName,frameName,id,middata);
+    if(ret==SUCCESS)
     {
-        f(frameName,canId,rollingCounter,data,dataLen);
-        return SUCCESS;
+        typedef int(*FUNC2)(const char *, const char*, wb_uint8_t*,
+                             wb_uint32_t,
+                             int);
+        FUNC2 f=(FUNC2)Usermanager->getDatabaseFuncAddr("calCanE2eData");
+        if(!f)
+            return  GET_DLL_FUNC_ERROR;
+        ret=f(chnName,frameName,middata.data(),middata.size(),rollingCounter);
+        if(ret)
+            return ret;
+        return wbSendCanDataMsg(chnName,id.canId,middata.data(),middata.size(),option);
     }
-    return ERR_FUNCTION_WRONG_PARAMIT;
+    return ret;
+}
+
+int wbSendCanDataHasE2eExt(const char *chnName, const char *frameName, wb_uint32_t canId, wb_uint8_t option, const wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter)
+{
+    typedef int(*FUNC2)(const char *, const char*, wb_uint8_t*,
+                         wb_uint32_t,
+                         int);
+    FUNC2 f=(FUNC2)Usermanager->getDatabaseFuncAddr("calCanE2eData");
+    if(!f)
+        return  GET_DLL_FUNC_ERROR;
+    wbByteArray middata(data,data+dataLen);
+    int ret=f(chnName,frameName,middata.data(),middata.size(),rollingCounter);
+    if(ret)
+        return ret;
+    return wbSendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
 }

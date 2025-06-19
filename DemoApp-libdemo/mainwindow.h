@@ -370,16 +370,22 @@ private slots:
 
     void on_pushButton_155_clicked();
 
+    void on_pushButton_156_clicked();
+
+    void on_pushButton_157_clicked();
+    void runread4();
 signals:
     void stopTestLin();
     void stopTestRecvLin();
     void stopTestRecvLinSlave();
+
 
 private:
     Ui::MainWindow *ui;
     void runRead();
     void runread2();
     void runread3();
+
     QMap<QString,SendObject*> sending;
     bool reading;
     WB_HANDLE recvHandle=nullptr;
@@ -420,6 +426,10 @@ private:
     void recvFrMsg();
 
     bool readfr=false;
+    QStringList FNameList;
+    QMap<QString,int> rollCounter;
+
+    QTimer e2eSendTime;
 
 //    QList<long long> recvNum;
 };

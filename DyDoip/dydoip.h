@@ -6,44 +6,164 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-//初始化
+/**
+ * @brief doIpInit：初始化库，先初始化再调用其他函数
+ */
 void DYDOIP_EXPORT doIpInit();
+
+/**
+ * @brief doIpSetLogLevel：设置日志级别
+ * @param level：0~6,分别对应trace debug info warn err critical off
+ */
 void DYDOIP_EXPORT doIpSetLogLevel(int level);
-//程序结束时调用
+
+/**
+ * @brief dopIpExit：退出库，最后调用
+ */
 void DYDOIP_EXPORT dopIpExit();
 
+/**
+ * @brief createDoipInstance：创建一个doip实例
+ * @param ins：指向实例的指针
+ */
 void DYDOIP_EXPORT createDoipInstance(Instance* ins);
+
+/**
+ * @brief setInternetProtocolversion：设置是否使用IPV6
+ * @param ins：要设置的实例指针
+ * @param ipv6：true=使用IPV6，false=使用IPV4
+ */
 void DYDOIP_EXPORT setInternetProtocolversion(Instance ins, bool ipv6);
+
+/**
+ * @brief destroyDoipInstance：销毁某个创建好的实例，释放内存
+ * @param ins：指向被销毁实例的指针
+ */
 void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
+
+/**
+ * @brief setMaxRespTime：设置诊断响应超时时间
+ * @param ins：设置DOIP实例对象
+ * @param ms：响应超时时间，单位毫秒
+ * @return
+ */
 int DYDOIP_EXPORT setMaxRespTime(Instance ins,int ms);
 
+/**
+ * @brief setDoipAddress：设置诊断实例逻辑目标地址和逻辑源地址
+ * @param ins：实例指针
+ * @param srcAddr：逻辑源地址
+ * @param targetAddr：逻辑目标地址
+ * @return
+ */
 int DYDOIP_EXPORT setDoipAddress(Instance ins,int srcAddr,int targetAddr);
+
+/**
+ * @brief setConnectTcpType：设置TCP建立连接模式，
+ * @param ins：实例指针
+ * @param isBlocked：true=阻塞连接，false=不阻塞
+ * @return
+ */
 int DYDOIP_EXPORT setConnectTcpType(Instance ins,bool isBlocked);
+
+/**
+ * @brief setUserSrcIp：设置Tester 绑定的本地IP和端口
+ * @param ins：实例指针
+ * @param enable：是否使能
+ * @param ip：IP地址
+ * @param port：端口
+ * @return
+ */
 int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port);
+
+/**
+ * @brief setRoatingActiveType：设置路由激活类型
+ * @param ins：实例指针
+ * @param type：0=默认类型，1=WWH-OBD类型
+ * @return
+ */
 int DYDOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
 
+/**
+ * @brief setECUForDiagnostic：设置要诊断的ECU VIN码
+ * @param ins：实例指针
+ * @param VIN：车辆识别号
+ * @return
+ */
 int DYDOIP_EXPORT setECUForDiagnostic(Instance ins,const char* VIN);
+
+/**
+ * @brief setConnectECUDirectly：设置直连模式，跳过车辆发现过程
+ * @param ins：实例指针
+ * @param enable：是否使能
+ * @param ip：IPV4或者IPV6
+ * @param port：端口号
+ * @return
+ */
 int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);
 
+/**
+ * @brief requestVehicle：请求车辆信息
+ * @param addr：目标IP
+ * @param port：目标端口
+ * @return
+ */
 int DYDOIP_EXPORT requestVehicle(char* addr,int port=13400);
 
+/**
+ * @brief getDeviceInfo：获取诊断实体信息
+ * @param info：诊断实体信息缓冲区
+ * @param number：缓冲区VehicleInfo对象长度
+ * @param realNumber：实际填充到缓冲区的VehicleInfo个数
+ * @return
+ */
 int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info, int number, int* realNumber);
 
-int DYDOIP_EXPORT setFoundVehicleCallback(uint64_t, foundVehicleCallback cb);
+/**
+ * @brief setFoundVehicleCallback：注册发现车辆后处理车辆信息的回调函数
+ * @param cb：用户自定义回调函数
+ * @return
+ */
+int DYDOIP_EXPORT setFoundVehicleCallback(uint64_t id, foundVehicleCallback cb);
 
+/**
+ * @brief sendRequestWaitResponse：发送诊断消息，阻塞等待诊断响应
+ * @param ins：实例指针
+ * @param serviceId：诊断服务ID
+ * @param requestData：诊断数据
+ * @param requestDataLen：诊断数据字节数
+ * @param ackType:0:正响应，1：负响应
+ * @param nackCode：负响应码
+ * @param response：响应数据缓冲区
+ * @param responseLen：响应数据缓冲区字节数
+ * @param realResponseLen：实际填充到响应数据缓冲区的字节数
+ * @return
+ */
 int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
-                                          int serviceId,//服务id
-                                          char* requestData,//请求的数据
-                                          int requestDataLen,//请求的数据长度
-                                          int * ackType, //响应类型
-                                          int * nackCode,//响应类型
-                                          char* response,//接收回复数据的数组
-                                          int responseLen,//数组长度
-                                          int* realResponseLen//实际回复的长度
+                                          int serviceId,
+                                          char* requestData,
+                                          int requestDataLen,
+                                          int * ackType,
+                                          int * nackCode,
+                                          char* response,
+                                          int responseLen,
+                                          int* realResponseLen
                                           );
+
+/**
+ * @brief sendKeepAliveResponse：发送Tester保持在线消息
+ * @param ins：实例指针
+ * @return
+ */
 int DYDOIP_EXPORT sendKeepAliveResponse(Instance ins);
 
 //interface for C++
+/**
+ * @brief setFoundVehicleCallbackObj：用于处理车辆信息的回调函数
+ * @param id：Instance值
+ * @param cb：回调函数
+ * @return
+ */
 int DYDOIP_EXPORT setFoundVehicleCallbackObj(uint64_t id,VehicleInfoCallbakObj cb);
 
 #ifdef __cplusplus
