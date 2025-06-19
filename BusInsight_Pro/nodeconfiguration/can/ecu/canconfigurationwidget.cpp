@@ -307,7 +307,7 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         case CanMsgColumn::Add:
         {
             if(m_periodicMessages.count() <= index.row()) return;
-            HexEditDialog dialog(&m_periodicMessages[index.row()]->getMessageRef(), this);
+            HexEditDialog dialog(&m_periodicMessages[index.row()]->getMessageRef(),ChannelType::CAN,m_periodicMessages[index.row()]->isFd(),this);
             dialog.exec();
             break;
         }

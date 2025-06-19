@@ -90,6 +90,11 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         editor = le;
         break;
     }
+    case LinMsgColumn::Add:
+    {
+        editor = new QLineEdit(parent);
+        break;
+    }
     case LinMsgColumn::Comment:
     {
         editor = new QPlainTextEdit(parent);

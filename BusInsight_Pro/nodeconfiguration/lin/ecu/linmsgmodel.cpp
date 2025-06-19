@@ -131,7 +131,6 @@ Qt::ItemFlags LinMsgModel::flags(const QModelIndex &index) const
     if(!index.isValid()) return flags;
     const int curRow = index.row();
     const int curCol = index.column();
-
     QString id = index.sibling(curRow,static_cast<int>(LinMsgColumn::Id)).data().toString();
     if(id.isEmpty() && m_linPeriodicMsgs.size()<=curRow)
     {
@@ -146,6 +145,9 @@ Qt::ItemFlags LinMsgModel::flags(const QModelIndex &index) const
         break;
     case LinMsgColumn::Enable:
         flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+        break;
+    case LinMsgColumn::Add:
+        flags &= (~Qt::ItemIsEditable);
         break;
     case LinMsgColumn::UseUserChecksum:
         flags |= (Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
@@ -290,6 +292,15 @@ void LinMsgModel::addNewRow(int row,bool active)
 
     LinPeriodicMessage *linMsg = new LinPeriodicMessage(m_isMaster,0,m_chnName,false);
     linMsg->setActive(active);
+    if(m_linPeriodicMsgs.size()>0)
+    {
+        LinPeriodicMessage *copyLinMsg{m_linPeriodicMsgs.last()};
+        linMsg->setChnName(copyLinMsg->getChnName());
+        linMsg->setDelay(copyLinMsg->getDelay());
+        linMsg->setTimes(copyLinMsg->getTimes());
+        linMsg->setUseUserChecksum(copyLinMsg->isUseUserChecksum());
+        linMsg->setChecksumData(copyLinMsg->getChecksumData());
+    }
     m_linPeriodicMsgs.append(linMsg);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 }
@@ -356,8 +367,10 @@ void LinMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
         l.push_back(new QStandardItem(QString::number(i)));
         rootItem->appendColumn(l);
     }
+    l.clear();
+    l.push_back(new QStandardItem("+"));
+    rootItem->appendColumn(l);
     headerModel.setItem(0,3,rootItem);
-
     rootItem = new QStandardItem(tr("Checksum"));
     headerModel.setItem(0,4,rootItem);
     l.clear();

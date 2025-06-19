@@ -15,7 +15,9 @@ public:
     Qt::ItemFlags flags(const QModelIndex &index) const;
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole);
     int position(const QModelIndex &index) const;
-
+    QByteArray* getByteArraySource() { return m_byteSource; }
+public slots:
+    void modelSourceArrayChanged();
 private:
     int m_hexColumnCount;
     QByteArray *m_byteSource;

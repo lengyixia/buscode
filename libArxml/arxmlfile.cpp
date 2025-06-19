@@ -1436,7 +1436,7 @@ int Cpp::getElementValueInVector(std::shared_ptr<Cpp> cpp, std::vector<std::stri
     if(vectorNumIndexl == std::string::npos || vectorNumIndexr == std::string::npos)
         return -104;
     vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl));
-    std::cout << "getElementValueInVector" << vectorIndex << cpp->subElements->size() - 1 << endl;
+    std::cout << "getElementValueInVector" << cpp->subElements->size() - 1 << endl;
     if(vectorIndex > (cpp->subElements->size() - 1)) return -104; // index 越界
     auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
     auto vectorEleCategory = vectrorEleCpp->categry;

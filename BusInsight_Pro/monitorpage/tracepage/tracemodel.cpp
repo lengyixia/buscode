@@ -16,8 +16,8 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     , m_timeMode(TraceTimeMode::Absoule)
 {
     m_headerList << tr("Time") << tr("Name") << tr("Chn") << tr("ID") << tr("Cycle") << tr("Frame Type")
-                 << tr("Brs") << tr("Dir")  << tr("Data Len")<<tr("Checksum") << tr("Info") << tr("Data");
-    m_rootItem = new TraceItem(0,QList<QVariant>(),nullptr);
+                 << tr("Brs") << tr("Dir")  << tr("Data Len")<<tr("Checksum") << tr("Error Info") << tr("Data");
+    m_rootItem = new TraceItem( 0,QList<QVariant>(),nullptr);
 
     //进度条释放鼠标事件
     connect(m_view->verticalScrollBar(), &QScrollBar::sliderReleased, this, [this]() {
@@ -28,7 +28,6 @@ TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
     connect(m_view->verticalScrollBar(), &QScrollBar::sliderPressed, this, [this]() {
         isSliderInBottom=false;
     });
-    //鼠标滚轮事件
 
 }
 

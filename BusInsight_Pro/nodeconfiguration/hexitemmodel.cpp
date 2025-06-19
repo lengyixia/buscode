@@ -136,3 +136,10 @@ int HexItemModel::position(const QModelIndex &index) const
         return INVALID_POSITION;
     }
 }
+
+void HexItemModel::modelSourceArrayChanged()
+{
+    m_hexColumnCount=m_byteSource->size();
+    beginResetModel();
+    endResetModel();
+}

@@ -357,6 +357,17 @@ void FxrMsgModel::addNewRow(int row,bool active)
 
     FxrPeriodicMessage *fpm = new FxrPeriodicMessage;
     fpm->setActive(active);
+    if(m_fxrPeriodicMsgs.size()>0)
+    {
+        FxrPeriodicMessage *copyFpm{m_fxrPeriodicMsgs.last()};
+        fpm->setOffset(copyFpm->getOffset());
+        fpm->setRepetition(copyFpm->getRepetition());
+        fpm->setChnName(copyFpm->getChnName());
+        fpm->setSync(copyFpm->getSync());
+        fpm->setNF(copyFpm->isNF());
+        fpm->setPP(copyFpm->isPP());
+        fpm->setTxFlag(copyFpm->getTxFlag());
+    }
     m_fxrPeriodicMsgs.append(fpm);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 }
