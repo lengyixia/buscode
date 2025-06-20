@@ -319,7 +319,6 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
     }
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceName);
-    int len=InterfaceInformationMap->size();
     if(it!=InterfaceInformationMap->end())
     {
 
@@ -1480,4 +1479,25 @@ int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue *i
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
     return SomeIpMng->readLastCallInfomation(serviceId,methodId,in,out,returnCode);
+}
+
+
+
+int getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName, ServiceId *id)
+{
+    auto us=static_cast<ArxmlFile*>(handle);
+    {
+        READLOCKMAP;
+        auto index=RecvHandleMap.find(us);
+        if(index==RecvHandleMap.end())
+            return 4;
+    }
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
+    auto it=InterfaceInformationMap->find(interfaceName);
+    if(it!=InterfaceInformationMap->end()){
+      *id=it->second->serviceInterfaceId;
+        return SUCCESS;
+    }
+    return SERVICE_NAME_NOT_FOUND;
+
 }

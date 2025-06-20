@@ -25,15 +25,10 @@ void DYDOIP_EXPORT dopIpExit();
 /**
  * @brief createDoipInstance：创建一个doip实例
  * @param ins：指向实例的指针
+ * @param reserved：保持和老接口兼容，无用
  */
-void DYDOIP_EXPORT createDoipInstance(Instance* ins);
+void DYDOIP_EXPORT createDoipInstance(Instance* ins,bool reserved=false);
 
-/**
- * @brief setInternetProtocolversion：设置是否使用IPV6
- * @param ins：要设置的实例指针
- * @param ipv6：true=使用IPV6，false=使用IPV4
- */
-void DYDOIP_EXPORT setInternetProtocolversion(Instance ins, bool ipv6);
 
 /**
  * @brief destroyDoipInstance：销毁某个创建好的实例，释放内存

@@ -21,7 +21,6 @@
        <property name="font">
         <font>
          <family>等线</family>
-         <weight>75</weight>
          <bold>true</bold>
         </font>
        </property>
@@ -58,7 +57,6 @@
      </property>
      <property name="font">
       <font>
-       <weight>75</weight>
        <bold>true</bold>
       </font>
      </property>
@@ -66,6 +64,62 @@
       <property name="topMargin">
        <number>4</number>
       </property>
+      <item>
+       <widget class="QFrame" name="frame_2">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QHBoxLayout" name="horizontalLayout_16">
+         <property name="topMargin">
+          <number>2</number>
+         </property>
+         <property name="bottomMargin">
+          <number>2</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="label_2">
+           <property name="font">
+            <font>
+             <bold>false</bold>
+            </font>
+           </property>
+           <property name="text">
+            <string>Enable Trigger In:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox">
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_12">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>604</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
       <item>
        <widget class="QTabWidget" name="tabWidget">
         <property name="sizePolicy">
@@ -77,7 +131,6 @@
         <property name="font">
          <font>
           <family>等线</family>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -110,24 +163,30 @@
           <string>Chn 0</string>
          </attribute>
          <layout class="QVBoxLayout" name="verticalLayout">
+          <property name="topMargin">
+           <number>2</number>
+          </property>
+          <property name="bottomMargin">
+           <number>2</number>
+          </property>
           <item>
-           <widget class="QGroupBox" name="groupBox">
+           <widget class="QFrame" name="frame">
             <property name="minimumSize">
              <size>
               <width>0</width>
               <height>0</height>
              </size>
             </property>
-            <property name="title">
-             <string>Enable Trigger In</string>
-            </property>
-            <property name="checkable">
-             <bool>true</bool>
-            </property>
-            <property name="checked">
-             <bool>false</bool>
-            </property>
             <layout class="QVBoxLayout" name="verticalLayout_3">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <property name="topMargin">
+              <number>2</number>
+             </property>
+             <property name="bottomMargin">
+              <number>2</number>
+             </property>
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_2">
                <item>
@@ -135,7 +194,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -149,7 +207,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -203,7 +260,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -223,7 +279,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -243,7 +298,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -284,7 +338,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -298,7 +351,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -317,7 +369,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -331,7 +382,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -348,7 +398,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -391,7 +440,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -437,6 +485,9 @@
                 <property name="topMargin">
                  <number>4</number>
                 </property>
+                <property name="bottomMargin">
+                 <number>2</number>
+                </property>
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_14">
                   <item>
@@ -450,7 +501,6 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
-                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -473,7 +523,6 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
-                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -493,7 +542,6 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
-                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -580,24 +628,27 @@
           <string>Chn 1</string>
          </attribute>
          <layout class="QVBoxLayout" name="verticalLayout_2">
+          <property name="topMargin">
+           <number>2</number>
+          </property>
+          <property name="bottomMargin">
+           <number>2</number>
+          </property>
           <item>
-           <widget class="QGroupBox" name="groupBox_3">
+           <widget class="QFrame" name="frame_3">
             <property name="minimumSize">
              <size>
               <width>0</width>
               <height>0</height>
              </size>
             </property>
-            <property name="title">
-             <string>Enable Trigger In</string>
-            </property>
-            <property name="checkable">
-             <bool>true</bool>
-            </property>
-            <property name="checked">
-             <bool>false</bool>
-            </property>
             <layout class="QVBoxLayout" name="verticalLayout_7">
+             <property name="topMargin">
+              <number>2</number>
+             </property>
+             <property name="bottomMargin">
+              <number>2</number>
+             </property>
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_6">
                <item>
@@ -605,7 +656,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -619,7 +669,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -673,7 +722,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -693,7 +741,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -713,7 +760,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -754,7 +800,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -768,7 +813,6 @@
                    <property name="font">
                     <font>
                      <family>等线</family>
-                     <weight>50</weight>
                      <bold>false</bold>
                     </font>
                    </property>
@@ -787,12 +831,11 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
                  <property name="text">
-                  <string>      PWM Frequency:   </string>
+                  <string>   PWM Frequency:   </string>
                  </property>
                 </widget>
                </item>
@@ -801,7 +844,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -818,7 +860,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -861,7 +902,6 @@
                  <property name="font">
                   <font>
                    <family>等线</family>
-                   <weight>50</weight>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -901,6 +941,9 @@
                 <property name="topMargin">
                  <number>4</number>
                 </property>
+                <property name="bottomMargin">
+                 <number>2</number>
+                </property>
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_15">
                   <item>
@@ -914,7 +957,6 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
-                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -937,7 +979,6 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
-                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -957,7 +998,6 @@
                     <property name="font">
                      <font>
                       <family>等线</family>
-                      <weight>50</weight>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1061,7 +1101,6 @@
           <property name="font">
            <font>
             <family>等线</family>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1075,7 +1114,6 @@
           <property name="font">
            <font>
             <family>等线</family>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1089,7 +1127,6 @@
           <property name="font">
            <font>
             <family>等线</family>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>

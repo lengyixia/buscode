@@ -1343,3 +1343,9 @@ int wbSendCanDataHasE2eExt(const char *chnName, const char *frameName, wb_uint32
         return ret;
     return wbSendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
 }
+
+void setE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName, const char *rollCounterSignalName)
+{
+    option->e2eSignalName=  e2eSigName;
+    option->rollCounterSignalName=rollCounterSignalName;
+}

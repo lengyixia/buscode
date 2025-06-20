@@ -88,9 +88,8 @@ private slots:
     void on_tableWidget_2_itemChanged(QTableWidgetItem *item);
 
 
-    void on_groupBox_3_clicked(bool checked);
 
-    void on_groupBox_clicked(bool checked);
+    void on_checkBox_clicked(bool checked);
 
 signals:
     void deviceNumChanged(const QString  names);

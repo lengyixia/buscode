@@ -226,47 +226,49 @@ enum EthDevWorkMode{
 
 
 //E2E相关
-enum E2EType{
+enum E2EType{ //4字节
     E2E_XOR,
     E2E_CRC8,
     E2E_CRC16,
     E2E_PROFILE
 };
 
-enum E2E_PROFILE_CRC_TYPE{
+enum E2E_PROFILE_CRC_TYPE{ //4字节
     PROFILE_CRC8,
     PROFILE_CRC16,
 };
 
-enum DataIdUsedType{
+enum DataIdUsedType{ //4字节
     UseAll,
     DependOnRollCounterLow, //rollCounter%2==0,用低字节
     DependOnRollCounterHigh,//rollCounter%2==0,用高字节
     UseLow, //只使用低字节
     UseHigh //只使用高字节
 };
-enum DataIdPosition{ //计算校验码时DataID在数据中的位置
+enum DataIdPosition{ //计算校验码时DataID在数据中的位置    //4字节
     AtHead, //放在数据头部
     AtTail  //放在数据尾部
 };
-struct E2eXor_Option{
+struct E2eXor_Option{ //2字节
     wb_int8_t startValue;
     wb_int8_t endXorValue;
 };
-struct E2eCrc8_Option{
+struct E2eCrc8_Option{ //3字节
     wb_int8_t startValue;
     wb_int8_t poly;
     wb_int8_t endXorValue;
 };
-typedef struct{
+typedef struct{ //6字节
     wb_int16_t startValue;
     wb_int16_t poly;
     wb_int16_t endXorValue;
 }E2eCrc16_Option;
 
-typedef struct{
+typedef struct{ //一共占24字节
     wb_int8_t dataIdLow;
     wb_int8_t dataIdHigh;
+    wb_int8_t reserved1; //保留
+    wb_int8_t reserved2; //保留
     DataIdUsedType dataIdUsedType;
     DataIdPosition dataIdPosittion;
     E2E_PROFILE_CRC_TYPE crcType;
@@ -274,6 +276,7 @@ typedef struct{
         E2eCrc8_Option profileCrc8_Option;
         E2eCrc16_Option profileCrc16_option;
     }ProfileCrcOption;
+    wb_int16_t reserved3;
 }E2eProfile_Option;
 
 typedef union{
@@ -283,11 +286,12 @@ typedef union{
     E2eProfile_Option e2eProfileOption;
 }E2eOption;
 
-struct CanE2EOption{
+struct CanE2EOption{ //X86:40字节 ,X64:48字节
     const char* e2eSignalName;  //E2E信号的名字
     const char* rollCounterSignalName; //E2E roll counter 信号的名字
     E2EType e2eType;
-    E2eOption e2eOption;
+    E2eOption e2eOption;   
+    wb_uint32_t reserved;
 };
 
 

@@ -840,6 +840,13 @@ WB_SHARED_EXPORT int  wbSendCanDataHasE2eExt(const char* chnName,
                                          int rollingCounter
                                          );
 
+//for labview
+WB_SHARED_EXPORT void  setE2EOptionE2ESigName(
+                                         CanE2EOption* option,
+                                         const char* e2eSigName,
+                                         const char* rollCounterSignalName
+                                        );
+
 #ifdef __cplusplus
 }
 #endif

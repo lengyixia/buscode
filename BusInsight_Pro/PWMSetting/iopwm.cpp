@@ -169,8 +169,7 @@ void IOPWM::initSettings()
     //trigger in
     outMode=false;
     wbGetTrggerInEnable(devName.toLatin1().data(),&outMode);
-    ui->groupBox->setChecked(outMode&0x1);
-    ui->groupBox_3->setChecked(outMode&0x2);
+    ui->checkBox->setChecked(outMode);
 
     wb_uint32_t sts=0;
     wbReadTriggerInState(devName.toLatin1().data(),&sts);
@@ -791,18 +790,8 @@ void IOPWM::on_tableWidget_2_itemChanged(QTableWidgetItem *item)
     }
 }
 
-void IOPWM::on_groupBox_3_clicked(bool checked)
+void IOPWM::on_checkBox_clicked(bool checked)
 {
-    wb_uint8_t outMode=false;
-    wbGetTrggerInEnable(devName.toLatin1().data(),&outMode);
-    outMode=outMode&0x01;
-    wbSetTrggerInEnable(devName.toLatin1().data(),outMode|(checked<<1));
+   wbSetTrggerInEnable(devName.toLatin1().data(),checked);
 }
 
-void IOPWM::on_groupBox_clicked(bool checked)
-{
-    wb_uint8_t outMode=false;
-    wbGetTrggerInEnable(devName.toLatin1().data(),&outMode);
-    outMode=outMode&0x10;
-    wbSetTrggerInEnable(devName.toLatin1().data(),outMode|checked);
-}
