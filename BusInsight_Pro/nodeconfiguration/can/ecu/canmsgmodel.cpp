@@ -298,6 +298,15 @@ void CanMsgModel::addNewRow(int row, bool active, bool isenable)
     CanPeriodicMessage *cpm = new CanPeriodicMessage;
     cpm->setActive(active);
     cpm->setEnable(isenable);
+    if(m_periodicMessages.size()>0)
+    {
+        CanPeriodicMessage *copyCpm{m_periodicMessages.last()};
+        cpm->setFd(copyCpm->isFd());
+        cpm->setBrs(copyCpm->isBrs());
+        cpm->setPeriod(copyCpm->getPeriod());
+        cpm->setDelay(copyCpm->getDelay());
+        cpm->setTimes(copyCpm->getTimes());
+    }
     m_periodicMessages.append(cpm);
     emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 }

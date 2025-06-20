@@ -643,8 +643,26 @@ void DeviceConfig::handleCellDoubleClicked(int row, int column)
         QTableWidgetItem *dataItem = ui->tblPeriodicMsg->item(row, column);
         if (dataItem)
         {
+            const QString vChnName = ui->cycMsgListGb->title();
+            Channel::ChannelType type = Channel::getTypeByStr(vChnName);
+            bool isFd{false};
+            if(type==ChannelType::CAN)
+            {
+                QWidget *typeWidget{ui->tblPeriodicMsg->cellWidget(row,3)};
+                if(typeWidget==nullptr) return;
+                QComboBox *combox{dynamic_cast<QComboBox*>(typeWidget)};
+                if(combox==nullptr) return;
+                isFd=combox->currentText()=="CAN STD"?false:true;
+            }
             QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
-            HexEditDialog dialog(&byteArray, this);
+            HexEditDialog dialog(&byteArray,(ChannelType)type,isFd,this);
+            connect(&dialog,&HexEditDialog::modelSourceArraySizeChanged,[=](int size){
+                QWidget *dataLenWidget{ui->tblPeriodicMsg->cellWidget(row,7)};
+                if(dataLenWidget==nullptr) return;
+                QComboBox *combox{dynamic_cast<QComboBox*>(dataLenWidget)};
+                if(combox==nullptr) return;
+                combox->setCurrentText(QString::number(size));
+            });
             dialog.setWindowTitle(tr("Data Setting"));
 
             if (dialog.exec() == QDialog::Rejected) {

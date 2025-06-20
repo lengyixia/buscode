@@ -422,8 +422,16 @@ void IOPWM::handleCellDoubleClicked(int row, int column)
         if (dataItem)
         {
             QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
-            HexEditDialog dialog(&byteArray, this);
-
+            QWidget *frameType=ui->tableWidget_2->cellWidget(row, 0);
+            if(frameType==nullptr) return;
+            HexEditDialog dialog(&byteArray,ChannelType::CAN,dynamic_cast<QComboBox*>(frameType)->currentText()=="CAN STD"?false:true,this);
+            connect(&dialog,&HexEditDialog::modelSourceArraySizeChanged,[=](int size){
+                QWidget *dataLenCombox{ui->tableWidget_2->cellWidget(0,4)};
+                if(dataLenCombox==nullptr) return;
+                QComboBox *combox{dynamic_cast<QComboBox*>(dataLenCombox)};
+                if(combox==nullptr) return;
+                combox->setCurrentText(QString::number(size));
+            });
             if (dialog.exec() == QDialog::Rejected) {
                 QString editedText = QString::fromUtf8(byteArray.toHex().toUpper());
                 dataItem->setText(editedText);
@@ -440,8 +448,16 @@ void IOPWM::handleCellDoubleClicked2(int row, int column)
         if (dataItem)
         {
             QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
-            HexEditDialog dialog(&byteArray, this);
-
+            QWidget *frameType=ui->tableWidget_3->cellWidget(row, 0);
+            if(frameType==nullptr) return;
+            HexEditDialog dialog(&byteArray,ChannelType::CAN,dynamic_cast<QComboBox*>(frameType)->currentText()=="CAN STD"?false:true,this);
+            connect(&dialog,&HexEditDialog::modelSourceArraySizeChanged,[=](int size){
+                QWidget *dataLenCombox{ui->tableWidget_3->cellWidget(0,4)};
+                if(dataLenCombox==nullptr) return;
+                QComboBox *combox{dynamic_cast<QComboBox*>(dataLenCombox)};
+                if(combox==nullptr) return;
+                combox->setCurrentText(QString::number(size));
+            });
             if (dialog.exec() == QDialog::Rejected) {
                 QString editedText = QString::fromUtf8(byteArray.toHex().toUpper());
                 dataItem->setText(editedText);

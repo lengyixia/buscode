@@ -99,7 +99,7 @@ struct EndPoint{
     char* IpString;
 };
 
-enum ElementValueType:char{
+enum ElementValueType:int{
     E_UNKOWN_TYPE=0,
     E_BOOL=1,
     E_UCHAR=2,
@@ -121,7 +121,6 @@ enum ElementValueType:char{
 };
 
 struct ElementValue{
-    ElementValueType elementType=E_UNKOWN_TYPE;
     union{
         int8_t boolData;
         int8_t chData;
@@ -139,6 +138,7 @@ struct ElementValue{
         int8_t*  complexData;
     } Data;
     uint32_t complexDataLen=0; //复合类型
+    ElementValueType elementType=E_UNKOWN_TYPE;
     int getTypeLen()const{
         if(elementType==E_UNKOWN_TYPE)
             return -1;
@@ -309,9 +309,9 @@ struct ServiceField{
 };
 struct EventGroupInfo
 {
-    EventGroupId eventGroupId;
     NotifierId *notifierId;
     uint16_t idNumber;
+    EventGroupId eventGroupId;
 };
 
 
@@ -320,38 +320,36 @@ struct OfferServiceInfo{
     ServiceId serviceId;
     ServiceInsId instanceId;
     uint16_t majorVersion;
-    uint32_t ttl;
-    uint32_t minorVersion;
-
-    ServiceField* field;
     uint16_t fieldNumber;
-    EventGroupInfo* eventGroup;
+    ServiceField* field;
+    uint32_t ttl;
+    uint16_t reserved;
     uint16_t eventGroupNumber;
+    EventGroupInfo* eventGroup;
+    uint32_t minorVersion;
+    uint32_t methodIdNumber;
     MethodId* methodId;
-    uint16_t methodIdNumber;
-};
+    };
 
 //用于订阅服务
 struct EventGroupInfoForSuscript{
-    uint32_t ttl;
-    bool initialData;
-    bool subscritptWhenFound=true; //当发现服务时是否需要订阅
-    bool isReliable=false; //是否必须可信;如果为真，当远端提供TCP选项时，使用TCP连接
-
     uint16_t* eventGroupId;
+    uint32_t ttl;
     uint16_t eventGroupNum;
+    uint16_t initialData: 1;
+    uint16_t subscritptWhenFound: 1;
+    uint16_t isReliable: 1;
 };
 struct RequiredServiceInfo{
     ServiceId serviceId;
     ServiceInsId instanceId;
     uint16_t majorVersion;
-    uint32_t ttl;
-    uint32_t minorVersion;
-
-    ServiceField* field;
     uint16_t fieldNumber;
+    ServiceField* field;
     EventGroupInfoForSuscript groupToSubscript;
-
+    uint32_t ttl; 
+    uint32_t minorVersion;
+    uint64_t reserved;
 };
 
 

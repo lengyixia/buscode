@@ -169,8 +169,7 @@ void TracePage::initToolBar()
     {
         QAction *act = m_showColumnMenu->addAction(header->model()->headerData(i, header->orientation()).toString());
         act->setCheckable(true);
-        act->setChecked(true);
-
+        act->setChecked(!ui->treeView->isColumnHidden(i));
         connect(act,&QAction::triggered,[i,header](bool checked){
             header->setSectionHidden(i,!checked);
         });
@@ -201,6 +200,8 @@ void TracePage::initTraceMVD()
 
     ui->treeView->setModel(m_unfoldProxyModel);
     m_unfoldModel->setViewColumnWidth();
+    ui->treeView->setColumnHidden(5, true);
+    ui->treeView->setColumnHidden(9, true);
 
     //delegate
     connect(this,&TracePage::continueAppendData,m_unfoldModel,&TraceModel::continueAppendData);
