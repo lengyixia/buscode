@@ -142,7 +142,7 @@ void FxrConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
             if(m_fxrPeriodicMsgs.count() <= index.row()) return;
             FxrPeriodicMessage *fpm = m_fxrPeriodicMsgs[index.row()];
             QByteArray ba = fpm->getMessage();
-            HexEditDialog dialog(&ba, this);
+            HexEditDialog dialog(&ba,ChannelType::FLEXRAY,false,this);
             connect(&dialog,&HexEditDialog::dataChanged,[&ba,fpm](){
                 fpm->setMessage(ba);
             });

@@ -7,7 +7,7 @@
 enum class LinMsgColumn
 {
     Name,Id,Channel,DataLen,Enable,Delay,Times,
-    Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
+    Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,Add,
     UseUserChecksum,Checksum,Comment,
 };
 
@@ -43,6 +43,7 @@ public:
     int getDelay() const { return m_delay; }
     int getTimes() const { return m_times; }
     QByteArray getMessage() const { return m_message; }
+    QByteArray &getMessageRef() { return m_message; }
     int getMessageLen() const { return m_message.size(); }
     quint8 getBitData(int column) const { return m_message[column]; }
     QString getComment() const { return m_comment; }

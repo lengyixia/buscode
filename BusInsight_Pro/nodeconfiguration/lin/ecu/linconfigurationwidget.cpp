@@ -15,6 +15,7 @@
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
 #include "linmsgdisplaydialog.h"
+#include "hexeditdialog.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
@@ -277,6 +278,13 @@ void LinConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         {
             if(!m_isMaster && !m_isCustom) return;
             m_msgModel->addNewRow(index.row(),m_active);
+            break;
+        }
+        case LinMsgColumn::Add:
+        {
+            if(m_linPeriodicMsgs.count() <= index.row()) return;
+            HexEditDialog dialog(&m_linPeriodicMsgs[index.row()]->getMessageRef(),ChannelType::LIN,false, this);
+            dialog.exec();
             break;
         }
         default:
