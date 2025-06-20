@@ -39,7 +39,7 @@ typedef struct{
     std::string devKey; //设备的key，包括名称和通信类型
     char commType; //通信类型
     std::string fmversion/*固件版本*/;
-    int funciton/*function*/;
+    int funciton{0}/*function*/;
     TagDeviceType tp/*设备种类*/;
 }DevInfo; //存储设备相关信息
 

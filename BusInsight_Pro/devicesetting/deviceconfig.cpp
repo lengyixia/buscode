@@ -488,32 +488,18 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     QByteArray custom{(char*)customCashArr,customCashLen};
     if(custom.isEmpty())
         return;
+
     //获取功能配置
-    QByteArray getFcunctionCmd;
-    getFcunctionCmd.append(0xaf);
-    getFcunctionCmd.append(0x80);
-    getFcunctionCmd.append(0xb8);
-    wb_uint8_t functionCashArr[100]{0};
-    wb_uint32_t functionCashLen{100};
-    ret=wbSendCommandWaitResponse(deviceName.toLatin1().data(),
-                                  (wb_uint8_t*)getFcunctionCmd.data(),
-                                  getFcunctionCmd.size(),
-                                  functionCashArr,
-                                  &functionCashLen,
-                                  1000);
+    wb_uint32_t functionInt{100};
+    ret=wbGetDeviceFunctionFromDevice(deviceName.toLatin1().data(),&functionInt);
     if(ret!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Get device functions failed!!!\nError code：%1").arg(ret));
         return;
     }
-    QByteArray function{(char*)functionCashArr,(int)functionCashLen};
-    function.chop(10);
-    function.remove(0,3);
-    if(function.isEmpty())
-        return;
+    QByteArray function{reinterpret_cast<char*>(&functionInt),4};
 
     //读取本地保存的配置
-
     QString fileName = QFileDialog::getOpenFileName(this, tr("Save Config File"), QDir::currentPath(), tr("Document files (*.cfg);;All files(*.*)"));
     if (fileName.isEmpty())
         return;
@@ -540,19 +526,20 @@ void DeviceConfig::on_btnLoadConfig_clicked()
         QMessageBox::information(this,tr("Upload information"),tr("File custom different from device custom!!!"));
         return;
     }
+    sabug<<"function:"<<function;
+    sabug<<"fileFunction:"<<fileFunction;
     if(fileFunction!=function)
     {
+
         QMessageBox::information(this,tr("Upload information"),tr("File function different from device function!!!"));
         return;
     }
-    qDebug()<<"data.length():"<<data.length();
 
     QByteArray cmd1;
     cmd1.append(0xaf);
     cmd1.append(0x80);
     cmd1.append(0xcc);
     cmd1.append(data);
-    qDebug()<<"sz:"<<cmd1.size();
     constexpr wb_uint32_t ARRAY_LEN{128*1024};
     wb_uint8_t callbackArray1[ARRAY_LEN]{0};
     wb_uint32_t arrayLen1{ARRAY_LEN};

@@ -801,6 +801,7 @@ WB_SHARED_EXPORT int wbMakeDataFromDBC(const char* chnName,
 
 /**
  * @brief calE2eToData 使用用户自定义的回调函数计算e2e值，并发送
+ * @param chnName 通道名
  * @param frameName 帧名
  * @param canId 帧ID
  * @param data 帧数据
@@ -822,15 +823,39 @@ WB_SHARED_EXPORT int  wbSendCanDataHasE2E(const char* chnName,
 //CAN E2E和发送带有E2E校验的CAN Msg相关函数，由SDK内部的E2E函数计算
 
 //添加用于计算E2E的参数
+/**
+ * @brief wbAddCalcE2eOption：设定计算e2e所需参数
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @param option：指明使用哪种方式计算e2e
+ * @return
+ */
 WB_SHARED_EXPORT int  wbAddCalcE2eOption(const char* chnName,
                                         const char* frameName,
                                         const CanE2EOption* option);
-
+/**
+ * @brief wbSendCanFrameHasE2eExt：使用数据库发送有e2e的CAN帧
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @param option：是否启用CANFD和BRS
+ * @param rollingCounter：滚动计数器
+ * @return
+ */
 WB_SHARED_EXPORT int  wbSendCanFrameHasE2eExt(const char* chnName,
                                           const char *frameName,
                                           wb_uint8_t  option,
                                           int rollingCounter);
-
+/**
+ * @brief wbSendCanDataHasE2eExt：使用发送带有e2e的自定义CAN帧,需用户自行在data中添加e2e
+ * @param chnName：通道名
+ * @param frameName：帧名
+ * @param canId：帧ID
+ * @param option：是否启用CANFD和BRS
+ * @param data：数据
+ * @param dataLen：数据字节数
+ * @param rollingCounter：滚动计数器
+ * @return
+ */
 WB_SHARED_EXPORT int  wbSendCanDataHasE2eExt(const char* chnName,
                                          const char* frameName,
                                          wb_uint32_t canId,
