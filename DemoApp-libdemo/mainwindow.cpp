@@ -2325,27 +2325,27 @@ void MainWindow::on_pushButton_156_clicked()
     e2eOption.e2eOption.e2eCrc8Option.startValue=0xff;
     e2eOption.e2eOption.e2eCrc8Option.endXorValue=0xff;
     e2eOption.e2eOption.e2eCrc8Option.poly=0x1d;
-    e2eOption.e2eSignalName="C_IPB_APBSysStCRC8Checksum";
-    e2eOption.rollCounterSignalName="C_IPB_APBSysStMsgCounter";
+    e2eOption.e2eSignalName="Checksum";
+    e2eOption.calE2eSignalsKey=nullptr;
     wbAddCalcE2eOption(portName.toLatin1().data(),"C_IPB_APBSysSt",&e2eOption);
-    FNameList<<"C_IPB_APBSysSt";
+    // FNameList<<"C_IPB_APBSysSt";
 
     e2eOption.e2eType=E2E_XOR;
     e2eOption.e2eOption.e2eXorOption.startValue=0x00;
     e2eOption.e2eOption.e2eXorOption.endXorValue=0xff;
-    e2eOption.e2eSignalName="C_IPB_AccelOffsetChecksum";
-    e2eOption.rollCounterSignalName="C_IPB_AccelOffsetMsgCounter";
+    e2eOption.e2eSignalName="Checksum";
+    e2eOption.calE2eSignalsKey=nullptr;
     wbAddCalcE2eOption(portName.toLatin1().data(),"C_IPB_AccelOffset",&e2eOption);
-    FNameList<<"C_IPB_AccelOffset";
+    // FNameList<<"C_IPB_AccelOffset";
 
     e2eOption.e2eType=E2E_CRC16;
     e2eOption.e2eOption.e2eCrc16Option.startValue=0xffff;
     e2eOption.e2eOption.e2eCrc16Option.endXorValue=0x0000;
     e2eOption.e2eOption.e2eCrc16Option.poly=0x1021;
-    e2eOption.e2eSignalName="I_CDCU_LDCU_Ctrl_CRC16Checksum";
-    e2eOption.rollCounterSignalName="I_CDCU_LDCU_Ctrl_ctRoll";
+    e2eOption.e2eSignalName="Checksum";
+    e2eOption.calE2eSignalsKey=nullptr;
     wbAddCalcE2eOption(portName.toLatin1().data(),"I_CDCU_LDCU_Ctrl",&e2eOption);
-    FNameList<<"I_CDCU_LDCU_Ctrl";
+    // FNameList<<"I_CDCU_LDCU_Ctrl";
 
     e2eOption.e2eType=E2E_PROFILE;
     e2eOption.e2eOption.e2eProfileOption.crcType=PROFILE_CRC8;
@@ -2353,29 +2353,44 @@ void MainWindow::on_pushButton_156_clicked()
     e2eOption.e2eOption.e2eProfileOption.dataIdUsedType=DependOnRollCounterLow;
     e2eOption.e2eOption.e2eProfileOption.dataIdLow=0x01;
     e2eOption.e2eOption.e2eProfileOption.dataIdHigh=0x07;
-    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.startValue=0xff;
-    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.endXorValue=0xff;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.startValue=0x00;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.endXorValue=0x00;
     e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.poly=0x1d;
 
-    e2eOption.e2eSignalName="C_LDCU_FTorqInfoE2EChecksum";
-    e2eOption.rollCounterSignalName="C_LDCU_FTorqInfoMsgCounter";
+    e2eOption.e2eSignalName="Checksum";
+    e2eOption.calE2eSignalsKey="E2E_Order";
     wbAddCalcE2eOption(portName.toLatin1().data(),"C_LDCU_FTorqInfo",&e2eOption);
-    FNameList<<"C_LDCU_FTorqInfo";
+    // FNameList<<"C_LDCU_FTorqInfo";
 
     e2eOption.e2eType=E2E_PROFILE;
     e2eOption.e2eOption.e2eProfileOption.crcType=PROFILE_CRC8;
     e2eOption.e2eOption.e2eProfileOption.dataIdPosittion=AtHead;
     e2eOption.e2eOption.e2eProfileOption.dataIdUsedType=DependOnRollCounterLow;
-    e2eOption.e2eOption.e2eProfileOption.dataIdLow=0x01;
-    e2eOption.e2eOption.e2eProfileOption.dataIdHigh=0x07;
-    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.startValue=0xff;
-    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.endXorValue=0xff;
+    e2eOption.e2eOption.e2eProfileOption.dataIdLow=0x11;
+    e2eOption.e2eOption.e2eProfileOption.dataIdHigh=0x03;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.startValue=0x00;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.endXorValue=0x00;
     e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.poly=0x1d;
 
-    e2eOption.e2eSignalName="C_IPB_SysSt_E2EChecksum";
-    e2eOption.rollCounterSignalName="C_IPB_SysSt_E2EMsgCounter";
-    wbAddCalcE2eOption(portName.toLatin1().data(),"C_IPB_SysSt_E2E",&e2eOption);
-    FNameList<<"C_IPB_SysSt_E2E";
+    e2eOption.e2eSignalName="Checksum";
+    e2eOption.calE2eSignalsKey="E2E_Order";
+    wbAddCalcE2eOption(portName.toLatin1().data(),"C_EPS_SASInfo_E2E",&e2eOption);
+    FNameList<<"C_EPS_SASInfo_E2E";
+
+    e2eOption.e2eType=E2E_PROFILE;
+    e2eOption.e2eOption.e2eProfileOption.crcType=PROFILE_CRC8;
+    e2eOption.e2eOption.e2eProfileOption.dataIdPosittion=AtHead;
+    e2eOption.e2eOption.e2eProfileOption.dataIdUsedType=DependOnRollCounterLow;
+    e2eOption.e2eOption.e2eProfileOption.dataIdLow=0xB1;
+    e2eOption.e2eOption.e2eProfileOption.dataIdHigh=0x01;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.startValue=0x00;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.endXorValue=0x00;
+    e2eOption.e2eOption.e2eProfileOption.ProfileCrcOption.profileCrc8_Option.poly=0x1d;
+
+    e2eOption.e2eSignalName="Checksum";
+    e2eOption.calE2eSignalsKey="E2E_Order";
+    wbAddCalcE2eOption(portName.toLatin1().data(),"C_EPS_MotorInfo",&e2eOption);
+    // FNameList<<"C_EPS_MotorInfo";
 
 }
 

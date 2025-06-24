@@ -600,8 +600,12 @@ int wbRecvDoCanData(const wb_int8_t *portname,
         if(data.at(1)) //下位机返回错误
         {
           *requestLen=0;
-           return data.at(1);
+        /// @date: 2025.06.23 change by mahg
+        /// @brief:有错误时不只返回错误，也会返回错误模块
+           // return data.at(1);
+           return changeEndian(*(wb_uint16_t*)(data.data()));
         }
+
         arr.erase(arr.begin(),
                                arr.begin()+2/*协议头和实例*/+1/*控制字节*/+4/*id字段*/);
         arr.erase(arr.end()-8/*时间戳*/-2/*故障码*/,arr.end());
@@ -1344,8 +1348,10 @@ int wbSendCanDataHasE2eExt(const char *chnName, const char *frameName, wb_uint32
     return wbSendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
 }
 
-void setE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName, const char *rollCounterSignalName)
+void setE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName,
+                            const char *sigsToCalE2e,const char* sigsPosition)
 {
     option->e2eSignalName=  e2eSigName;
-    option->rollCounterSignalName=rollCounterSignalName;
+    option->calE2eSignalsKey=sigsToCalE2e;
+    option->e2eSignalKeyPosition=sigsPosition;
 }

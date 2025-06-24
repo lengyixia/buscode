@@ -1,7 +1,7 @@
 #ifndef SOMEIPFORDY_GLOBAL_H
 #define SOMEIPFORDY_GLOBAL_H
 
-#  ifdef __WIN32__
+#  ifdef _WIN32
 #    define Q_DECL_EXPORT     __declspec(dllexport)
 #    define Q_DECL_IMPORT     __declspec(dllimport)
 #  elif __linux__

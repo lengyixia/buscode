@@ -11,7 +11,7 @@ InstanceWidget::InstanceWidget(QWidget *parent) :
     ui(new Ui::InstanceWidget)
 {
     ui->setupUi(this);
-    createDoipInstance(true,&instance);
+    createDoipInstance(&instance,true);
     testpresnetTimer=new QTimer(this);
     testpresnetTimer->setInterval(1000);
     testpresnetTimer->callOnTimeout(this,[this](){
@@ -105,7 +105,7 @@ int InstanceWidget::sendDiag(int service, const QByteArray &sdata)
     info.txTime=QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
     int ret=sendRequestWaitResponse(instance,service,(char*)sdata.data(),sdata.size(),&ackType,&ackCode,resp,4096,&respLen);
         switch (ret) {
-        case SUCCESS:
+        case DOIP_SUCCESS:
             info.ret="SUCCESS!";
             info.rxData=QByteArray(resp,respLen);
             break;

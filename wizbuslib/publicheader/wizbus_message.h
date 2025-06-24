@@ -287,8 +287,9 @@ typedef union{
 }E2eOption;
 
 struct CanE2EOption{ //X86:40字节 ,X64:48字节
-    const char* e2eSignalName;  //E2E信号的名字
-    const char* rollCounterSignalName; //E2E roll counter 信号的名字
+    const char* e2eSignalName;  //E2E信号的名字或部分，如E2E信号为C_LDC_StChecksum,可以只传递Checksum
+    const char* calE2eSignalsKey; //标识参与计算Profile E2E信号的关键字
+    const char* e2eSignalKeyPosition="Comment"; //标识Profile E2E信号的关键字从哪里找
     E2EType e2eType;
     E2eOption e2eOption;   
     wb_uint32_t reserved;

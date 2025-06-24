@@ -844,7 +844,8 @@ WB_SHARED_EXPORT int  wbSendCanDataHasE2eExt(const char* chnName,
 WB_SHARED_EXPORT void  setE2EOptionE2ESigName(
                                          CanE2EOption* option,
                                          const char* e2eSigName,
-                                         const char* rollCounterSignalName
+                                         const char* sigsToCalE2e,
+                                         const char* sigsPosition
                                         );
 
 #ifdef __cplusplus
