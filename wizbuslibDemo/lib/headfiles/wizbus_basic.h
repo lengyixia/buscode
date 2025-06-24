@@ -23,26 +23,26 @@ extern "C" {
  * \param len buffer length
  * \return
  */
-__declspec(dllexport) int    getDllPath(char* path,wb_uint16_t len);
+WB_SHARED_EXPORT int    getDllPath(char* path,wb_uint16_t len);
 /*!
  *  Initialize the library, which must be called before starting to use the library function, otherwise the program will report an error.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbLibInit();
+WB_SHARED_EXPORT int    wbLibInit();
 /*!
  *  Initialize the library and start the iengine programme, which must be called before starting to use the library function, otherwise the program will report an error.
  * \param ienginePath the iEngine_Pro programe path,the SDK will open iEngine_pro if the ienginePath is valid.
  * \param asWindService if true,start iengine as a windows service and did not show iengine window.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbLibInitAndStartIengine(const char* ienginePath,bool asWinService);
+WB_SHARED_EXPORT int    wbLibInitAndStartIengine(const char* ienginePath,bool asWinService);
 
 /*!
  *  Call this function before the end of the program running to clear the connection and end the background thread.
  * \param none.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbLibExit();
+WB_SHARED_EXPORT int    wbLibExit();
 
 
 
@@ -52,7 +52,7 @@ __declspec(dllexport) int    wbLibExit();
  * \param@in/out state:  user input a pointer of a wb_uint8_t and function will put the result \state here.1:connect,0:unconnect
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetPortCommWithIengine(wb_uint16_t *port,
+WB_SHARED_EXPORT int    wbGetPortCommWithIengine(wb_uint16_t *port,
                                                  wb_uint8_t* state);
 
 /*!
@@ -60,21 +60,21 @@ __declspec(dllexport) int    wbGetPortCommWithIengine(wb_uint16_t *port,
  * \param@in cb:  a pointer of a callback
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    setCommWithIengineStateCallBack(CommStateCallBack cb);
+WB_SHARED_EXPORT int    setCommWithIengineStateCallBack(CommStateCallBack cb);
 
 /*!
  *  Clear the callback function called when the connection state of the engine changes.
  * \param none.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    clearCommWithIengineStateCallBack();
+WB_SHARED_EXPORT int    clearCommWithIengineStateCallBack();
 
 /*!
  *  Set the logging level of the SDK.
  * \param@in level: log level,range:0-7.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetLogLevel(wb_uint8_t level,const char* logDir="");
+WB_SHARED_EXPORT int    wbSetLogLevel(wb_uint8_t level,const char* logDir="");
 
 /*!
  *  Get the current version of the SDK and return a string.
@@ -82,7 +82,7 @@ __declspec(dllexport) int    wbSetLogLevel(wb_uint8_t level,const char* logDir="
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetLibVersion(wb_int8_t *version, wb_uint16_t len);
+WB_SHARED_EXPORT int    wbGetLibVersion(wb_int8_t *version, wb_uint16_t len);
 
 /*!
  *  Obtain the last error when executing a command on the lower computer, when the command returns DEVICE_ EXEC_ COMMAND
@@ -91,7 +91,7 @@ __declspec(dllexport) int    wbGetLibVersion(wb_int8_t *version, wb_uint16_t len
  * \param@in/out errorL: user input a pointer of a wb_int8_t and function will put the result \errorH here. the low byte of error code.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t* errorL);
+WB_SHARED_EXPORT int    wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t* errorL);
 
 /*!
  *  Retrieve all interfaces of the current bus,
@@ -101,7 +101,7 @@ __declspec(dllexport) int    wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uin
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t len);
+WB_SHARED_EXPORT int    wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t len);
 
 /*!
  * \brief wbGetDeviceNameByChn Get the device name to which a certain channel belongs
@@ -110,21 +110,21 @@ __declspec(dllexport) int    wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t len
  * \param devNameLen buffer length
  * \return
  */
-__declspec(dllexport) int    wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t* DevName,wb_uint8_t devNameLen);
+WB_SHARED_EXPORT int    wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t* DevName,wb_uint8_t devNameLen);
 
 /*!
  *  Set the callback function that actively notifies when the bus port changes, and users can set it according to their needs.
  * \param@in callback: @in a pointer of a callback
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetChnsChangeCallBack(PortInfoCallBack callback);
+WB_SHARED_EXPORT int    wbSetChnsChangeCallBack(PortInfoCallBack callback);
 
 /*!
  *  clear the callback that had been set.
  * \param none.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbClearChnsChangeCallBack();
+WB_SHARED_EXPORT int    wbClearChnsChangeCallBack();
 
 
 /*!
@@ -133,7 +133,7 @@ __declspec(dllexport) int    wbClearChnsChangeCallBack();
  * \param@in/out protocol：user input a pointer of a wb_int8_t and function will put the result \protocol here.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint8_t* protocol);
+WB_SHARED_EXPORT int    wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint8_t* protocol);
 
 
 /*!
@@ -143,7 +143,7 @@ __declspec(dllexport) int    wbGetProtocolByChnName(const wb_int8_t *chnName, wb
  * \return Function execution result，see wizbus_error.h defined.
  * */
 
-__declspec(dllexport) int    wbOpenChn(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbOpenChn(const wb_int8_t *chnName,
                                   wb_uint16_t rxQueueSize
                                   );
 /*!
@@ -152,7 +152,7 @@ __declspec(dllexport) int    wbOpenChn(const wb_int8_t *chnName,
  * \return true: is open,false: no open.
  * */
 
-__declspec(dllexport) bool    wbGetChnOpenState(const wb_int8_t *chnName
+WB_SHARED_EXPORT bool    wbGetChnOpenState(const wb_int8_t *chnName
                                            );
 /*!
  *  Set whether data can be received through chn's name
@@ -160,7 +160,7 @@ __declspec(dllexport) bool    wbGetChnOpenState(const wb_int8_t *chnName
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbEnableRecvByChn(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbEnableRecvByChn(const wb_int8_t *chnName,
                                           wb_int8_t enable );
 
 /*!
@@ -168,7 +168,7 @@ __declspec(dllexport) int    wbEnableRecvByChn(const wb_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbCloseChn(const wb_int8_t *chnName);
+WB_SHARED_EXPORT int    wbCloseChn(const wb_int8_t *chnName);
 
 
 /*!
@@ -177,7 +177,7 @@ __declspec(dllexport) int    wbCloseChn(const wb_int8_t *chnName);
  * \param@in cmdLen：cmd len to be send
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSendChnSetCmd(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSendChnSetCmd(const wb_int8_t *chnName,
                                         const wb_uint8_t* cmd,
                                         wb_uint32_t cmdLen
                                         );
@@ -190,7 +190,7 @@ __declspec(dllexport) int    wbSendChnSetCmd(const wb_int8_t *chnName,
  * \param@in maxWaitTime len to be send
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
                                                     const wb_uint8_t* cmd,
                                                     wb_uint32_t cmdLen,
                                                     wb_uint8_t* resp,
@@ -209,7 +209,7 @@ __declspec(dllexport) int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnNam
  * \return Function execution result，see wizbus_error.h defined.
  * */
 
-__declspec(dllexport) int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
                                           wb_int16_t  index,
                                           wb_uint16_t cycle,
                                           wb_uint16_t delay,
@@ -230,7 +230,7 @@ __declspec(dllexport) int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
  * \param option message type(CAN LIN or FlexRay)
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
                                             wb_int16_t  index,
                                             wb_uint16_t cycle,
                                             wb_uint16_t delay,
@@ -248,7 +248,7 @@ __declspec(dllexport) int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
  * @param crcValue  :the pointer of crc, which is a 512 byte array. the value can be nullptr when enable = 0
  * @return
  */
-__declspec(dllexport) int    wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
                                                    wb_int16_t  index,
                                                    wb_uint8_t  enable,
                                                    wb_uint8_t* crcValue
@@ -261,7 +261,7 @@ __declspec(dllexport) int    wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName
  * @param enable : e2e option buffer(0: disable,1:enable)
  * @return
  */
-__declspec(dllexport) int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
                                                    wb_int16_t  index,
                                                    wb_uint8_t*  enable
                                                    );
@@ -274,7 +274,7 @@ __declspec(dllexport) int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName
  * \param@in enable：value to be set,0: diable, 1: enable
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbEnableCycleMsgInHw(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbEnableCycleMsgInHw(const wb_int8_t *chnName,
                                              wb_int16_t  index,
                                              wb_uint8_t enable
                                              );
@@ -287,7 +287,7 @@ __declspec(dllexport) int    wbEnableCycleMsgInHw(const wb_int8_t *chnName,
  * When 0-15, delete the corresponding index message. Other values return errors
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbDelCycleMsgInHw(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbDelCycleMsgInHw(const wb_int8_t *chnName,
                                           wb_int16_t  index);
 /*!
  *  Read configuration information for a periodic message
@@ -302,7 +302,7 @@ __declspec(dllexport) int    wbDelCycleMsgInHw(const wb_int8_t *chnName,
  * \param@in/out message：user input a pointer of a RxDataMessage and function will put msg's detail to it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetCycleMsgInHw(const wb_int8_t *portname,
+WB_SHARED_EXPORT int    wbGetCycleMsgInHw(const wb_int8_t *portname,
                                           wb_int16_t  index,
                                           wb_uint8_t* enable,
                                           wb_uint16_t *cycle,
@@ -322,7 +322,7 @@ __declspec(dllexport) int    wbGetCycleMsgInHw(const wb_int8_t *portname,
  * \param option message type(CAN LIN or FlexRay)
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
+WB_SHARED_EXPORT int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
                                             wb_int16_t  index,
                                             wb_uint8_t* enable,
                                             wb_uint16_t *cycle,
@@ -340,7 +340,7 @@ __declspec(dllexport) int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetRecvFilter(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSetRecvFilter(const wb_int8_t *chnName,
                                         const wbMessageFilter *filter);
 
 /*!
@@ -350,7 +350,7 @@ __declspec(dllexport) int    wbSetRecvFilter(const wb_int8_t *chnName,
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetRecvFilterInHw(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSetRecvFilterInHw(const wb_int8_t *chnName,
                                             const wbMessageFilter *filter);
 
 /*!
@@ -360,7 +360,7 @@ __declspec(dllexport) int    wbSetRecvFilterInHw(const wb_int8_t *chnName,
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetRecvFilterParamit(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSetRecvFilterParamit(const wb_int8_t *chnName,
                                                wb_uint8_t direction,
                                                wb_uint8_t filterType,
                                                wb_uint8_t filterMode,
@@ -375,7 +375,7 @@ __declspec(dllexport) int    wbSetRecvFilterParamit(const wb_int8_t *chnName,
  * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetRecvFilter(const wb_int8_t *chnName,wbMessageFilter* filter);
+WB_SHARED_EXPORT int    wbGetRecvFilter(const wb_int8_t *chnName,wbMessageFilter* filter);
 
 
 /*!
@@ -384,35 +384,35 @@ __declspec(dllexport) int    wbGetRecvFilter(const wb_int8_t *chnName,wbMessageF
  * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetRecvFilterInHw(const wb_int8_t *chnName,wbMessageFilter* filter);
+WB_SHARED_EXPORT int    wbGetRecvFilterInHw(const wb_int8_t *chnName,wbMessageFilter* filter);
 
 /*!
  *  Clear the filter function of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbClearRecvFilter(const wb_int8_t *chnName); //清除过滤
+WB_SHARED_EXPORT int    wbClearRecvFilter(const wb_int8_t *chnName); //清除过滤
 
 /*!
  *  Clear the filter function of a port that has been installed in hardware
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbClearRecvFilterInHw(const wb_int8_t *chnName); //清除过滤
+WB_SHARED_EXPORT int    wbClearRecvFilterInHw(const wb_int8_t *chnName); //清除过滤
 
 /*!
  *  Clear the receive buffer data of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetMsgNumInRecvQueue(const wb_int8_t *chnName,wb_uint32_t* number);
+WB_SHARED_EXPORT int    wbGetMsgNumInRecvQueue(const wb_int8_t *chnName,wb_uint32_t* number);
 
 /*!
  *  Clear the receive buffer data of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbClearRecvQueue(const wb_int8_t *chnName);
+WB_SHARED_EXPORT int    wbClearRecvQueue(const wb_int8_t *chnName);
 
 
 /*!
@@ -421,7 +421,7 @@ __declspec(dllexport) int    wbClearRecvQueue(const wb_int8_t *chnName);
  * \param@in msg：A pointer of a TxDataMessage whitch contains the msg's details paramitor.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSendMsg(const wb_int8_t *chnName, TxDataMessage* msg);
+WB_SHARED_EXPORT int    wbSendMsg(const wb_int8_t *chnName, TxDataMessage* msg);
 
 /*!
  *  Read received messages
@@ -434,14 +434,14 @@ __declspec(dllexport) int    wbSendMsg(const wb_int8_t *chnName, TxDataMessage* 
  * */
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
-__declspec(dllexport) int    wbRecvMsg(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbRecvMsg(const wb_int8_t *chnName,
                                   RxDataMessage* msg,
                                   wb_uint32_t *msgNum,
                                   wb_uint32_t maxWaitTime
                                   );
 /// @date: 2025.06.09 change by mahg
 /// @brief:block to recv max *msgNum msg or overtime.
-__declspec(dllexport) int    wbRecvMsgBlocked(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbRecvMsgBlocked(const wb_int8_t *chnName,
                                          RxDataMessage* msg,
                                          wb_uint32_t *msgNum,
                                          wb_uint32_t maxWaitTime
@@ -454,7 +454,7 @@ __declspec(dllexport) int    wbRecvMsgBlocked(const wb_int8_t *chnName,
  * \param@in callback：A pointer of a callback.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetMsgRecvCallBack(const wb_int8_t *chnName,
+WB_SHARED_EXPORT int    wbSetMsgRecvCallBack(const wb_int8_t *chnName,
                                              FUNCTIONCALLBACK callback);
 
 /*!
@@ -462,7 +462,7 @@ __declspec(dllexport) int    wbSetMsgRecvCallBack(const wb_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbClearMsgRecvCallBack(const wb_int8_t *chnName);
+WB_SHARED_EXPORT int    wbClearMsgRecvCallBack(const wb_int8_t *chnName);
 
 
 /*!
@@ -472,7 +472,7 @@ __declspec(dllexport) int    wbClearMsgRecvCallBack(const wb_int8_t *chnName);
  * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbCreateRecvHandle(WB_HANDLE* recvHandle,
+WB_SHARED_EXPORT int    wbCreateRecvHandle(WB_HANDLE* recvHandle,
                                            wb_uint16_t rxQueueSize);
 
 /*!
@@ -480,14 +480,14 @@ __declspec(dllexport) int    wbCreateRecvHandle(WB_HANDLE* recvHandle,
  * \param@in handle：a handle object
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbDestroyRecvHandle(const WB_HANDLE handle);
+WB_SHARED_EXPORT int    wbDestroyRecvHandle(const WB_HANDLE handle);
 
 /*!
  *  Destroy all created handles
  * \param none
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbDestroyAllRecvHandle();
+WB_SHARED_EXPORT int    wbDestroyAllRecvHandle();
 
 /*!
  *  Add/Remove Listening Ports to Handle
@@ -495,9 +495,9 @@ __declspec(dllexport) int    wbDestroyAllRecvHandle();
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbBindChnToHandle(const WB_HANDLE handle,
+WB_SHARED_EXPORT int    wbBindChnToHandle(const WB_HANDLE handle,
                                           const wb_int8_t *chnName);
-__declspec(dllexport) int    wbUnbindChnFromHandle(const WB_HANDLE handle,
+WB_SHARED_EXPORT int    wbUnbindChnFromHandle(const WB_HANDLE handle,
                                               const wb_int8_t *chnName);
 
 
@@ -508,7 +508,7 @@ __declspec(dllexport) int    wbUnbindChnFromHandle(const WB_HANDLE handle,
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbBindFilterToHandle(const WB_HANDLE handle,
+WB_SHARED_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
                                              PROTOCOL p,
                                              const wbMessageFilter *filter
                                              );
@@ -520,7 +520,7 @@ __declspec(dllexport) int    wbBindFilterToHandle(const WB_HANDLE handle,
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
+WB_SHARED_EXPORT int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
                                                 PROTOCOL p,
                                                 wb_uint8_t direction,
                                                 wb_uint8_t filterType,
@@ -535,20 +535,20 @@ __declspec(dllexport) int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
  * \param@in handle：a handle object
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbUnbindFilterFromHandle(const WB_HANDLE handle);
+WB_SHARED_EXPORT int    wbUnbindFilterFromHandle(const WB_HANDLE handle);
 
 /*!
  *  get current msg number in queue
  * \param@in handle：a handle object
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle,wb_uint32_t* num);
+WB_SHARED_EXPORT int    wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle,wb_uint32_t* num);
 /*!
  *  Clear the current data in the Handle buffer
  * \param@in handle：a handle object
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbClearRecvQueueByHandle(const WB_HANDLE handle);
+WB_SHARED_EXPORT int    wbClearRecvQueueByHandle(const WB_HANDLE handle);
 
 /*!
  *  Register/clear receive callback function for handle
@@ -556,9 +556,9 @@ __declspec(dllexport) int    wbClearRecvQueueByHandle(const WB_HANDLE handle);
  * \param@in callback：A pointer of callback
  * \return Function execution result，see wizbus_error.h defined.
  * */
-__declspec(dllexport) int    wbSetRecvCallBackToHandle(const WB_HANDLE handle,
+WB_SHARED_EXPORT int    wbSetRecvCallBackToHandle(const WB_HANDLE handle,
                                                   FUNCTIONCALLBACK callback);
-__declspec(dllexport) int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
+WB_SHARED_EXPORT int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
 
 
 /*!
@@ -572,7 +572,7 @@ __declspec(dllexport) int    wbClearRecvCallBackFromHandle(const WB_HANDLE handl
  * */
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
-__declspec(dllexport) int    wbRecvMsgByHandle(const WB_HANDLE handle,
+WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
                                        RxDataMessage* msg,
                                        wb_uint32_t *msgNum,
                                        wb_uint32_t maxWaitTime
@@ -585,7 +585,7 @@ __declspec(dllexport) int    wbRecvMsgByHandle(const WB_HANDLE handle,
  * @param maxWaitTime：最长等待时间
  * @return
  */
-__declspec(dllexport) int    wbRecvMsgBlockedByHandle(const WB_HANDLE handle,
+WB_SHARED_EXPORT int    wbRecvMsgBlockedByHandle(const WB_HANDLE handle,
                                        RxDataMessage* msg,
                                        wb_uint32_t *msgNum,
                                        wb_uint32_t maxWaitTime
@@ -602,7 +602,7 @@ typedef void* BLF_FILE_HANDLE;
  * \param fileHandle blf file handle for operating file
  * \return
  */
-__declspec(dllexport) int    wbCreatBlfLog(const wb_int8_t *filePath,
+WB_SHARED_EXPORT int    wbCreatBlfLog(const wb_int8_t *filePath,
                                       BLF_FILE_HANDLE *fileHandle
                                       );
 
@@ -613,7 +613,7 @@ __declspec(dllexport) int    wbCreatBlfLog(const wb_int8_t *filePath,
  * \param chnIndex channel index,for example:CAN1=1
  * \return
  */
-__declspec(dllexport) int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
+WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
 //write blf logEs
@@ -631,7 +631,7 @@ __declspec(dllexport) int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
  * \param chnIndex channel index,for example:CAN1=1
  * \return
  */
-__declspec(dllexport) int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
+WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
                                         wb_uint32_t id,
                                         wb_uint8_t* data,
                                         wb_uint16_t dataLen,
@@ -647,7 +647,7 @@ __declspec(dllexport) int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
  * \param fileHandle blf file handle from wbCreatBlfLog
  * \return
  */
-__declspec(dllexport) int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
+WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
 #endif
 
 /*!
@@ -659,7 +659,7 @@ __declspec(dllexport) int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
  * \param rawData :信号值
  * \return
  */
-__declspec(dllexport) int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,wb_uint64_t rawData);
+WB_SHARED_EXPORT int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,wb_uint64_t rawData);
 /*!
  * \brief encodeDataByPhy modify message data from physical value
  * \param dest :目标要编码的数据首地址
@@ -671,7 +671,7 @@ __declspec(dllexport) int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,
  * \param phy physical value
  * \return
  */
-__declspec(dllexport) int encodeDataByPhy(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,double factor,double offset,double phy);
+WB_SHARED_EXPORT int encodeDataByPhy(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,double factor,double offset,double phy);
 
 #ifdef __cplusplus
 } // extern "C"
