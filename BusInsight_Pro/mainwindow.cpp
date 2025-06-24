@@ -63,6 +63,9 @@
 
 //someip
 #include "dysomeip.h"
+#include <QtWinExtras/QtWin>
+#include <windows.h>
+#include <tlhelp32.h>
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -564,7 +567,21 @@ MainWindow::~MainWindow()
     {
         delete m_sysVarTableDialog;
     }
+
+    if(nullptr!=m_udsEcuSimulationProcess)
+    {
+        if(m_udsEcuSimulationProcess->state()==QProcess::Running)
+        {
+            m_udsEcuSimulationProcess->terminate();
+            if(!m_udsEcuSimulationProcess->waitForFinished(3000))
+            {
+                m_udsEcuSimulationProcess->kill();
+            }
+        }
+        delete m_udsEcuSimulationProcess;
+    }
     delete ui;
+
 }
 
 void MainWindow::onAddPagebtnClicked()
@@ -1613,7 +1630,7 @@ void MainWindow::on_myButton_systemVariables_clicked()
 
 void MainWindow::on_saveproject_clicked()
 {
-  saveProject();
+    saveProject();
 }
 
 void MainWindow::on_languageBt_clicked()
@@ -1640,5 +1657,60 @@ void MainWindow::on_toolButtonHideToolBar_clicked()
     else
     {
         hideToolBar(false);
+    }
+}
+
+HWND findWindowHandleByPid(DWORD pid)
+{
+    struct HandleData
+    {
+        DWORD pid;
+        HWND hwnd;
+    };
+    HandleData data{pid, nullptr};
+
+    //遍历所有顶层窗口，获取对应的pid与UDS ECU Simulation pid对比，从而获取到UDS ECU Simulation的HWND
+    auto enumWindowsCallback = [](HWND hwnd, LPARAM lParam) -> BOOL
+    {
+        HandleData* data = reinterpret_cast<HandleData*>(lParam);//我要查找的顶层窗口pid
+        DWORD windowPid = 0;
+        GetWindowThreadProcessId(hwnd, &windowPid);
+        if (windowPid == data->pid && GetWindow(hwnd, GW_OWNER) == nullptr && IsWindowVisible(hwnd))
+        {
+            data->hwnd = hwnd;
+            return FALSE;
+        }
+        return TRUE;
+    };
+
+    EnumWindows(enumWindowsCallback, reinterpret_cast<LPARAM>(&data));//遍历所有顶层窗口
+    return data.hwnd;
+}
+
+void MainWindow::on_toolButtonUdsEcuSimulation_clicked()
+{
+    auto udsEcuSimulationPath{QApplication::applicationDirPath()+"/UdsEcuSimulation.exe"};
+    if(nullptr==m_udsEcuSimulationProcess)
+    {
+        m_udsEcuSimulationProcess=new QProcess{this};
+    }
+    else if(QProcess::Running==m_udsEcuSimulationProcess->state())
+    {
+        DWORD pid = m_udsEcuSimulationProcess->processId();
+        if (pid == 0)
+            return;
+
+        HWND hwnd =findWindowHandleByPid(pid);
+        if (hwnd)
+        {
+            SetForegroundWindow(hwnd);
+            ShowWindow(hwnd, SW_RESTORE);
+        }
+        return;
+    }
+    m_udsEcuSimulationProcess->start(udsEcuSimulationPath);
+    if(!m_udsEcuSimulationProcess->waitForStarted(5000))
+    {
+        QMessageBox::information(this,tr("Information"),tr("Start UDS ECU Simulation Failed.\n%1").arg(m_udsEcuSimulationProcess->errorString()));
     }
 }
