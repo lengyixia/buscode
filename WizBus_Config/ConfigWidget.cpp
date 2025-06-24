@@ -257,12 +257,8 @@ bool ConfigWidget::getCustom()
 
 bool ConfigWidget::getFunctions()
 {
-    QByteArray cmd;
-    cmd.append(0xaf);
-    cmd.append(0x80);
-    cmd.append(0xb8);
     wb_uint8_t callbackArray[ARRAY_LEN]{0};
-    auto ret{wbGetDeviceFunctionFromDevice(ui->comboBox_name->currentText().toLatin1().data(),(wb_uint32_t*)callbackArray)};
+    auto ret{wbGetDeviceFunctionFromDevice(ui->comboBox_name->currentText().toUtf8().data(),(wb_uint32_t*)callbackArray)};
     if(ret!=SUCCESS)
     {
         sawarn<<"getFunctions:"<<ret;
