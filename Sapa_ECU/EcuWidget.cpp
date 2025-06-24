@@ -30,7 +30,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     ,mp_setting{new QSettings{QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini",QSettings::IniFormat,this}}
 {
     ui->setupUi(this);
-    setWindowTitle(tr("Sapa_ECU"));
+    setWindowTitle(tr("UDS ECU Simulation"));
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_CalibrationcanData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_DAQcanData->setContextMenuPolicy(Qt::CustomContextMenu);
