@@ -357,35 +357,34 @@ QCanE2EOption::QCanE2EOption(const char *sname,
                              const E2eOption &op,
                              Vector::DBC::Message* Msg, int &ret):
     e2eType(tp),e2eOption(op){
+    QString pos(sigPos);
+    QString ckSigName(sname);
+    QString sKey(sigkey);
+    auto&& sigList=Msg->m_signals.values();
+    //找到 roll 和E2E信号，roll为E2E的前一个
+    std::sort(sigList.begin(),sigList.end(),isSigEarlier); //给信号排序
+    QString rollName;
+    QString realE2eSigName;
+    for(auto& sig:sigList)
+    {
+        if(sig.name.contains(ckSigName))
+        {
+            realE2eSigName=sig.name;
+            break;
+        }
+        rollName=sig.name;
+    }
+    if(realE2eSigName.isEmpty())
+    {
+        ret=FRAME_E2ESIG_NAME_NOT_FOUND;
+        return;
+    }
+    rollCounterSig=Msg->findSignalByName(rollName);
+    checkSumSignal=Msg->findSignalByName(realE2eSigName);
+
     //根据key和position来确定要参与计算E2E的信号
     if(e2eType==E2E_PROFILE)
     {
-        QString pos(sigPos);
-        QString ckSigName(sname);
-        QString sKey(sigkey);
-
-        //找到 roll 和E2E信号，roll为E2E的前一个
-        auto&& sigList=Msg->m_signals.values();
-        std::sort(sigList.begin(),sigList.end(),isSigEarlier); //给信号排序
-        QString rollName;
-        QString realE2eSigName;
-        for(auto& sig:sigList)
-        {
-            if(sig.name.contains(ckSigName))
-            {
-                realE2eSigName=sig.name;
-                break;
-            }
-            rollName=sig.name;
-        }
-        if(realE2eSigName.isEmpty())
-        {
-            ret=FRAME_E2ESIG_NAME_NOT_FOUND;
-            return;
-        }
-        rollCounterSig=Msg->findSignalByName(rollName);
-        checkSumSignal=Msg->findSignalByName(realE2eSigName);
-
         //找要参与计算E2E的信号
         if(pos=="Comment") //从comment中找
         {
