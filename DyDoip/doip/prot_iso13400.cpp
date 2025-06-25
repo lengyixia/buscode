@@ -275,6 +275,7 @@ int DoIPClient::sendKeepCheckResponse()
     return ret;
 }
 
+
 void DoIPClient::parseReceivedData(const ByteArray &data)
 {
     UINT8 doipVersion;

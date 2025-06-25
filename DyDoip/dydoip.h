@@ -152,6 +152,9 @@ int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
  */
 int DYDOIP_EXPORT sendKeepAliveResponse(Instance ins);
 
+//设定接收原始数据的回调函数
+int DYDOIP_EXPORT setDoIpRawDataCallBack(DoIpRawDataCb cb);
+
 //interface for C++
 /**
  * @brief setFoundVehicleCallbackObj：用于处理车辆信息的回调函数
@@ -160,6 +163,7 @@ int DYDOIP_EXPORT sendKeepAliveResponse(Instance ins);
  * @return
  */
 int DYDOIP_EXPORT setFoundVehicleCallbackObj(uint64_t id,VehicleInfoCallbakObj cb);
+int DYDOIP_EXPORT setDoIpRawDataCallBackObj(DoIpRawDataCbObj cb);
 
 #ifdef __cplusplus
 } // extern "C"

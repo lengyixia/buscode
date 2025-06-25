@@ -11,6 +11,29 @@ DoipManager::DoipManager()
     ReadUdpDataThread=std::thread(&DoipManager::readUdpData,this);
 }
 
+
+string print_ip(const sockaddr* addr) {
+    char ip_str[INET6_ADDRSTRLEN];
+    const void* addr_ptr;
+    socklen_t addr_len;
+
+    if (addr->sa_family == AF_INET) {  // IPv4
+        auto* ipv4 = reinterpret_cast<const sockaddr_in*>(addr);
+        addr_ptr = &(ipv4->sin_addr);
+        inet_ntop(AF_INET,const_cast<void*>(addr_ptr), ip_str, INET_ADDRSTRLEN);
+    }
+    else if (addr->sa_family == AF_INET6) {  // IPv6
+        auto* ipv6 = reinterpret_cast<const sockaddr_in6*>(addr);
+        addr_ptr = &(ipv6->sin6_addr);
+        inet_ntop(AF_INET6, const_cast<void*>(addr_ptr), ip_str, INET6_ADDRSTRLEN);
+    }
+    else {
+        std::cerr << "Unsupported address family" << std::endl;
+        return "";
+    }
+    return string(ip_str);
+}
+
 DoipManager::~DoipManager()
 {
     recvEnable=false;
@@ -146,6 +169,11 @@ int DoipManager::setTartgetECUForDgn(Instance ins, const char *VIN)
     return VehicleNotFounde;
 }
 
+void DoipManager::setRawDataCallBackObj(DoIpRawDataCbObj obj)
+{
+    rawDataCallBackObj=obj;
+}
+
 void DoipManager::buildUdpSocket()
 {
     reBuildUdpIpv4();
@@ -238,7 +266,7 @@ int DoipManager::writeUdpData(bool isIpv6, const ByteArray &data, sockaddr *addr
       if(m_udpSocket_ipv4!=INVALID_SOCKET)
         ret=sendto(m_udpSocket_ipv4,data.data(),data.size(),0,addr,addrLen);
   }
-  cout<<"errno:"<<errno<<"last error:"<<GetLastError()<<endl;
+
   return ret;
 }
 
