@@ -6,6 +6,7 @@
 #include <QTimer>
 #include "busdataframe.h"
 #include "utils.h"
+#include "DiagnosticParser.h"
 #include <QtMath>
 #include <QScrollBar>
 
@@ -162,6 +163,10 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     QByteArray data((char*)dataframe->rxMsg->data,dataframe->rxMsg->dataLeng);
     qDebug()<<"data:"<<data.toHex(' ').toUpper();
+    DiagnosticParser parser;
+    DiagnosticData diagnosticData{data,dataframe->getProtocol(),QString{}};
+    parser.parse(diagnosticData);
+    qDebug()<<"diagnosticData.m_parseResult:"<<diagnosticData.m_parseResult;
     /// @date: 2024.06.28 change by jyq
     /// @brief:鼠标滚轮上滑下拉相应操作
     ///

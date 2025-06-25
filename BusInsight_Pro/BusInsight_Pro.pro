@@ -224,6 +224,7 @@ HEADERS += \
     monitorpage/graphicpage/indexallocater.h \
     monitorpage/statistics/canstatisticswidget.h \
     monitorpage/statistics/linstatisticswidget.h \
+    monitorpage/tracepage/DiagnosticParser.h \
     monitorpage/tracepage/blflogwritter.h \
     monitorpage/tracepage/someiptraceitem.h \
     monitorpage/tracepage/tracefilterdata.h \
@@ -482,6 +483,7 @@ SOURCES += \
     monitorpage/graphicpage/indexallocater.cpp \
     monitorpage/statistics/canstatisticswidget.cpp \
     monitorpage/statistics/linstatisticswidget.cpp \
+    monitorpage/tracepage/DiagnosticParser.cpp \
     monitorpage/tracepage/blflogwritter.cpp \
     monitorpage/tracepage/someiptraceitem.cpp \
     monitorpage/tracepage/tracefoldmodel.cpp \
