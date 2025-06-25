@@ -1,6 +1,8 @@
 #pragma once
 #include "wizbus_types.h"
 #include <QObject>
+#include <QMap>
+
 struct DiagnosticData
 {
     QByteArray m_rawData;
@@ -18,6 +20,8 @@ public:
 private:
     bool parseCanProtocol(DiagnosticData &data);
     bool parseUds(DiagnosticData &data);
+
+    static const QMap<QString,QString> m_mapping;
 
 signals:
 
