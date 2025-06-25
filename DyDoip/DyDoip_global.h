@@ -56,11 +56,21 @@ typedef struct tagVehicleInfo{
 
 }VehicleInfo;
 
+typedef struct tagDoIpRawData{
+    char* srcIp;
+    char* destIp;
+    char* rawData;
+    int rawDataLen;
+    bool isTx;
+}DoIpRawData;
+
 typedef void (*foundVehicleCallback)(const VehicleInfo*);
+typedef void (*DoIpRawDataCb)(const DoIpRawData*);
 
 #include <functional>
 
 typedef std::function<void(const tagVehicleInfo* info)> VehicleInfoCallbakObj;
+typedef std::function<void(const DoIpRawData* rawData)> DoIpRawDataCbObj;
 
 typedef unsigned char UINT8;
 typedef unsigned int UINT32;

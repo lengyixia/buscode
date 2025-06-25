@@ -2375,7 +2375,7 @@ void MainWindow::on_pushButton_156_clicked()
     e2eOption.e2eSignalName="Checksum";
     e2eOption.calE2eSignalsKey="E2E_Order";
     wbAddCalcE2eOption(portName.toLatin1().data(),"C_EPS_SASInfo_E2E",&e2eOption);
-    FNameList<<"C_EPS_SASInfo_E2E";
+    // FNameList<<"C_EPS_SASInfo_E2E";
 
     e2eOption.e2eType=E2E_PROFILE;
     e2eOption.e2eOption.e2eProfileOption.crcType=PROFILE_CRC8;
@@ -2390,7 +2390,7 @@ void MainWindow::on_pushButton_156_clicked()
     e2eOption.e2eSignalName="Checksum";
     e2eOption.calE2eSignalsKey="E2E_Order";
     wbAddCalcE2eOption(portName.toLatin1().data(),"C_EPS_MotorInfo",&e2eOption);
-    // FNameList<<"C_EPS_MotorInfo";
+    FNameList<<"C_EPS_MotorInfo";
 
 }
 

@@ -103,6 +103,8 @@ public:
     void setRoatingActiveType(UINT8 tp);
     int sendKeepCheckResponse();
 
+
+
 private: //funcitons
     void destructTCPSocket();
     bool buildTcpSocket();

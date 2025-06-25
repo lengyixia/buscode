@@ -27,6 +27,8 @@ public:
 
     int setTartgetECUForDgn(Instance ins, const char* VIN);
 
+    void setRawDataCallBackObj(DoIpRawDataCbObj obj);
+
 private:
     std::map<Instance,PCliet> DoipInstanceMap;
     void buildUdpSocket();
@@ -51,6 +53,8 @@ private:
 
     std::mutex socketMutex;
     std::map<uint64_t /*Thread id or window id*/,VehicleInfoCallbakObj> callbackMap;
+
+    DoIpRawDataCbObj rawDataCallBackObj=nullptr;
 };
 
 typedef std::shared_ptr<DoipManager> PDoipMng;

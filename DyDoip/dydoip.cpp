@@ -197,14 +197,29 @@ int setFoundVehicleCallback(uint64_t id,foundVehicleCallback cb)
 
     auto func=std::bind(cb,std::placeholders::_1);
     doipManager->setVehicleCallback(id,func);
+    return DOIP_SUCCESS;
 }
 
 int setFoundVehicleCallbackObj(uint64_t id,VehicleInfoCallbakObj cb)
 {
   doipManager->setVehicleCallback(id,cb);
+  return DOIP_SUCCESS;
 }
 
 int setECUForDiagnostic(Instance ins, const char *VIN)
 {
     return doipManager->setTartgetECUForDgn(ins,VIN);
+}
+
+int setDoIpRawDataCallBack(DoIpRawDataCb cb)
+{
+    auto f=std::bind(cb,std::placeholders::_1);
+    doipManager->setRawDataCallBackObj(f);
+    return DOIP_SUCCESS;
+}
+
+int setDoIpRawDataCallBackObj(DoIpRawDataCbObj cb)
+{
+    doipManager->setRawDataCallBackObj(cb);
+    return DOIP_SUCCESS;
 }

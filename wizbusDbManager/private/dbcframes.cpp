@@ -189,9 +189,15 @@ int DbcFrames::setFrameE2eOption(const QString & fname, const CanE2EOption * opt
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
-    if(QString(option->e2eSignalName).isEmpty()||QString(option->calE2eSignalsKey).isEmpty()
-        ||QString(option->e2eSignalKeyPosition).isEmpty())
+
+    if(QString(option->e2eSignalName).isEmpty())
         return ERR_FUNCTION_WRONG_PARAMIT;
+    //当为E2E_PROFILE 信号列表和comment不能为空
+    if(option->e2eType==E2E_PROFILE)
+      if(QString(option->calE2eSignalsKey).isEmpty()
+        ||QString(option->e2eSignalKeyPosition).isEmpty())
+            return ERR_FUNCTION_WRONG_PARAMIT;
+
     auto Msg=pDbcFile->network()->findMsgByName(fname);
     if(!Msg)
         return NAME_NOT_FOUND_IN_DATABASE;
@@ -208,21 +214,23 @@ int DbcFrames::setFrameE2eOption(const QString & fname, const CanE2EOption * opt
     return SUCCESS;
 }
 
-bool isSigEarlier(const DyDbcSignal& a,const DyDbcSignal& b){
-    //在同一个字节时，起始bit高的在前面,降序
-    if(a.getSignalRealStartBit()/8==b.getSignalRealStartBit()/8)
-        return a.getSignalRealStartBit()>b.getSignalRealStartBit();
-    else  //不在同一个字节时，bit高的在后面,升序
-        return a.getSignalRealStartBit()/8<b.getSignalRealStartBit()/8;
-}
-
-bool isSigEarlierP(const DyDbcSignal* a,const DyDbcSignal* b){
-    //在同一个字节时，起始bit高的在前面,降序
-    if(a->getSignalRealStartBit()/8==b->getSignalRealStartBit()/8)
-        return a->getSignalRealStartBit()>b->getSignalRealStartBit();
-    else  //不在同一个字节时，bit高的在后面,升序
-        return a->getSignalRealStartBit()/8<b->getSignalRealStartBit()/8;
-}
+struct Comparer{
+    bool operator()(const DyDbcSignal& a,const DyDbcSignal& b){
+        //在同一个字节时，起始bit高的在前面,降序
+        if(a.getSignalRealStartBit()/8==b.getSignalRealStartBit()/8)
+            return a.getSignalRealStartBit()>b.getSignalRealStartBit();
+        else  //不在同一个字节时，bit高的在后面,升序
+            return a.getSignalRealStartBit()/8<b.getSignalRealStartBit()/8;
+    }
+    bool operator()(const DyDbcSignal* a,const DyDbcSignal* b)
+    {
+        //在同一个字节时，起始bit高的在前面,降序
+        if(a->getSignalRealStartBit()/8==b->getSignalRealStartBit()/8)
+            return a->getSignalRealStartBit()>b->getSignalRealStartBit();
+        else  //不在同一个字节时，bit高的在后面,升序
+            return a->getSignalRealStartBit()/8<b->getSignalRealStartBit()/8;
+    }
+};
 
 QByteArray sigValueToByte(uint64_t value,int bitSize){
     int bytes=bitSize/8+((bitSize%8==0)?0:1); //信号一共占几字节
@@ -361,8 +369,8 @@ QCanE2EOption::QCanE2EOption(const char *sname,
     QString ckSigName(sname);
     QString sKey(sigkey);
     auto&& sigList=Msg->m_signals.values();
-    //找到 roll 和E2E信号，roll为E2E的前一个
-    std::sort(sigList.begin(),sigList.end(),isSigEarlier); //给信号排序
+
+    std::sort(sigList.begin(),sigList.end(),Comparer()); //给信号排序
     QString rollName;
     QString realE2eSigName;
     for(auto& sig:sigList)
@@ -400,7 +408,7 @@ QCanE2EOption::QCanE2EOption(const char *sname,
         else
         {
           ret=FIND_SIGS_TO_CAL_FAIL;
-            return;
+          return;
         }
     }
     ret= SUCCESS;
