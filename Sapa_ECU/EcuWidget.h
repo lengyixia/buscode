@@ -18,11 +18,13 @@
 #include<QSpinBox>
 #include<QComboBox>
 //ECU
-struct ResponseTableData{
-    ResponseTableData():request("1001"),
-        Resonse("2233"),isEnable(true){}
+struct ResponseTableData
+{
+    ResponseTableData():request("1001"),Resonse("2233"),isEnable(true){}
     ResponseTableData(const ResponseTableData& other):
-    request(other.request),Resonse(other.Resonse),isEnable(other.isEnable){}
+    request(other.request),
+      Resonse(other.Resonse),
+      isEnable(other.isEnable){}
     ~ResponseTableData()=default;
     QString request;
     QString Resonse;
@@ -39,9 +41,6 @@ struct CTOTableData{
     request(other.request),Resonse(other.Resonse),isEnable(other.isEnable){}
     ~CTOTableData()=default;
 };
-
-
-
 
 struct Entry{
     int m_entryNumber;//存放当前entry序号
@@ -138,6 +137,15 @@ private:
     void setDoLinStMin(const char* chnName);
     void setSlaveNad(const char* chnName);
      //doip
+    enum class UdsTableColumn:int
+    {
+        RequestData=0,
+        SelectRequestData,
+        ResponseData,
+        SelectResponseData,
+        LoadDataFromFile,
+        Enable
+    };
      QUdpSocket m_udpSocket;
      QPointer<QTcpSocket> m_tcpSocket{nullptr};
      QTcpServer m_tcpServer;
@@ -241,10 +249,16 @@ private:
     QByteArray ms;
     void recvCalibrationCanDataCallBack(PRxMsg msg);
     void recvDaqCanDataCallBack(PRxMsg msg);
+    void adjusttableWidget_canDataColumnWidth();
+    void addNewDoipLine(ResponseTableData *data);
+    QString findSecondFromPairList(const QString &key,const QList<QPair<QString,QString>> &pairList);
     int m_daqNumber;
     int m_odtNumber;
     int m_entryNumber;
     QString currentOpenchn;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 signals:
     void sigGetCanData(const QString &data);
