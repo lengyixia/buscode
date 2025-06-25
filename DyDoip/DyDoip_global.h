@@ -57,11 +57,13 @@ typedef struct tagVehicleInfo{
 }VehicleInfo;
 
 typedef struct tagDoIpRawData{
-    char* srcIp;
-    char* destIp;
-    char* rawData;
+    const char* srcIp;
+    const char* destIp;
+    const char* rawData;
     int rawDataLen;
+    short port;
     bool isTx;
+    bool isTcp;
 }DoIpRawData;
 
 typedef void (*foundVehicleCallback)(const VehicleInfo*);

@@ -124,7 +124,6 @@ private:
     SOCKET m_tcpSocket = INVALID_SOCKET;
     std::thread ReadDataThread;
     UINT8 roatingActiveType=0;
-    bool m_UseUserIp=false;
     bool isTcpConnect=false;
     bool isDiagnosticReady=false; //当建立tcp连接并进行路由激活后为真
     bool recvEnable=true;
@@ -151,8 +150,6 @@ private:
     RepsonseData responseData;  //诊断回复数据
     chrono::milliseconds maxWaitTimeMs{1000};
     string userSrcAddress="FD53:7CB8:383:4::107";
-    string detectRemoteIp; //自动监测到的ip
-    UINT16 detectRemotePort;//自动监测到的port
     mutex diagnoseMutex;
     mutex writeMutex;
 

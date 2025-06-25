@@ -12,10 +12,9 @@ DoipManager::DoipManager()
 }
 
 
-string print_ip(const sockaddr* addr) {
+string ipAddrToStr(const sockaddr* addr) {
     char ip_str[INET6_ADDRSTRLEN];
     const void* addr_ptr;
-    socklen_t addr_len;
 
     if (addr->sa_family == AF_INET) {  // IPv4
         auto* ipv4 = reinterpret_cast<const sockaddr_in*>(addr);
@@ -266,6 +265,20 @@ int DoipManager::writeUdpData(bool isIpv6, const ByteArray &data, sockaddr *addr
       if(m_udpSocket_ipv4!=INVALID_SOCKET)
         ret=sendto(m_udpSocket_ipv4,data.data(),data.size(),0,addr,addrLen);
   }
+  if(ret>0&&rawDataCallBackObj)
+  {
+    auto str=ipAddrToStr(addr);
+    tagDoIpRawData raw;
+    raw.srcIp="";
+    raw.destIp=str.c_str();
+    raw.isTx=true;
+    raw.isTcp=false;
+    auto* ipv4 = reinterpret_cast<const sockaddr_in*>(addr);
+    raw.port=htons(ipv4->sin_port);
+    raw.rawData=data.data();
+    raw.rawDataLen=data.size();
+    rawDataCallBackObj(&raw);
+  }
 
   return ret;
 }
@@ -297,8 +310,17 @@ void DoipManager::readUdpData()
 
                 if(bytesRecved>0)
                 {
-                    cout<<"recv UDP data:";
-                    print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                    if(rawDataCallBackObj)
+                    {
+                        auto str=ipAddrToStr(reinterpret_cast<const sockaddr*>(&remoteAddr));
+                        tagDoIpRawData raw;
+                        raw.srcIp=str.c_str();
+                        raw.destIp="";
+                        raw.isTx=false;
+                        raw.rawData=udpRecvBuffer.data();
+                        raw.rawDataLen=bytesRecved;
+                        rawDataCallBackObj(&raw);
+                    }
                     parseRecvUdpData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
                 }
                 else  //读取数据出错
@@ -317,8 +339,19 @@ void DoipManager::readUdpData()
                 remotePort=ntohs(remoteAddr.sin_port);
                 if(bytesRecved>0)
                 {
-                    cout<<"recv UDP data:";
-                    print_vec(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
+                    if(rawDataCallBackObj)
+                    {
+                        auto str=ipAddrToStr(reinterpret_cast<const sockaddr*>(&remoteAddr));
+                        tagDoIpRawData raw;
+                        raw.srcIp=str.c_str();
+                        raw.destIp="";
+                        raw.isTx=false;
+                        raw.isTcp=false;
+                        raw.port=htons(remoteAddr.sin_port);
+                        raw.rawData=udpRecvBuffer.data();
+                        raw.rawDataLen=bytesRecved;
+                        rawDataCallBackObj(&raw);
+                    }
                     parseRecvUdpData(ByteArray(udpRecvBuffer.begin(),udpRecvBuffer.begin()+bytesRecved));
                 }
                 else  //读取数据出错

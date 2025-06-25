@@ -249,14 +249,19 @@ enum DataIdPosition{ //计算校验码时DataID在数据中的位置    //4字�
     AtHead, //放在数据头部
     AtTail  //放在数据尾部
 };
-struct E2eXor_Option{ //2字节
+struct E2eXor_Option{ //6字节
     wb_int8_t startValue;
+    wb_int8_t reserved;
     wb_int8_t endXorValue;
+    wb_int8_t reserved2[3];
 };
-struct E2eCrc8_Option{ //3字节
+struct E2eCrc8_Option{ //6字节
     wb_int8_t startValue;
+    wb_int8_t reserved;
     wb_int8_t poly;
+    wb_int8_t reserved2;
     wb_int8_t endXorValue;
+    wb_int8_t reserved3;
 };
 typedef struct{ //6字节
     wb_int16_t startValue;
@@ -264,19 +269,17 @@ typedef struct{ //6字节
     wb_int16_t endXorValue;
 }E2eCrc16_Option;
 
-typedef struct{ //一共占24字节
-    wb_int8_t dataIdLow;
-    wb_int8_t dataIdHigh;
-    wb_int8_t reserved1; //保留
-    wb_int8_t reserved2; //保留
-    DataIdUsedType dataIdUsedType;
-    DataIdPosition dataIdPosittion;
-    E2E_PROFILE_CRC_TYPE crcType;
+typedef struct{ //一共占20字节
     union{
         E2eCrc8_Option profileCrc8_Option;
         E2eCrc16_Option profileCrc16_option;
     }ProfileCrcOption;
-    wb_int16_t reserved3;
+    wb_int8_t dataIdLow;
+    wb_int8_t dataIdHigh;
+    DataIdUsedType dataIdUsedType;
+    DataIdPosition dataIdPosittion;
+    E2E_PROFILE_CRC_TYPE crcType;
+
 }E2eProfile_Option;
 
 typedef union{
@@ -286,7 +289,7 @@ typedef union{
     E2eProfile_Option e2eProfileOption;
 }E2eOption;
 
-struct CanE2EOption{ //X86:40字节 ,X64:48字节
+struct CanE2EOption{ //X86:40字节 ,X64:52字节
     const char* e2eSignalName;  //E2E信号的名字或部分，如E2E信号为C_LDC_StChecksum,可以只传递Checksum
     const char* calE2eSignalsKey; //标识参与计算Profile E2E信号的关键字
     const char* e2eSignalKeyPosition="Comment"; //标识Profile E2E信号的关键字从哪里找

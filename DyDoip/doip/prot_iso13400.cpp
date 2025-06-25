@@ -8,6 +8,7 @@
 #include <iomanip>
 #include "log.h"
 #include <iostream>
+#include "doipmanager.h"
 
 
 DoIPClient::DoIPClient()
@@ -50,16 +51,8 @@ bool DoIPClient::buildTcpSocket()
         SOCKADDR_IN6  serverAddr;
         ZeroMemory(&serverAddr,sizeof(SOCKADDR_IN6));
         serverAddr.sin6_family=AF_INET6;
-        if(m_UseUserIp)
-        {
-            inet_pton(AF_INET6, m_remoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
-            serverAddr.sin6_port = htons(m_remotePort);
-        }
-        else
-        {
-            serverAddr.sin6_port = htons(detectRemotePort);
-            inet_pton(AF_INET6, detectRemoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
-        }
+        inet_pton(AF_INET6, m_remoteIp.c_str(), &serverAddr.sin6_addr);//绑定指定地址， ipv6
+        serverAddr.sin6_port = htons(m_remotePort);
 
         //绑定源地止和端口
         if(ifUseUserSrcAddress)
@@ -99,16 +92,9 @@ bool DoIPClient::buildTcpSocket()
         SOCKADDR_IN serverAddr;
         ZeroMemory(&serverAddr,sizeof(SOCKADDR_IN));
         serverAddr.sin_family = AF_INET;
-        if(m_UseUserIp)
-        {
-            serverAddr.sin_port = htons(m_remotePort);
-            serverAddr.sin_addr.s_addr = inet_addr(m_remoteIp.c_str());
-        }
-        else
-        {
-            serverAddr.sin_port = htons(detectRemotePort);
-            serverAddr.sin_addr.s_addr = inet_addr(detectRemoteIp.c_str());
-        }
+        serverAddr.sin_port = htons(m_remotePort);
+        serverAddr.sin_addr.s_addr = inet_addr(m_remoteIp.c_str());
+
         //绑定源地止和端口
         if(ifUseUserSrcAddress)
         {
@@ -171,6 +157,19 @@ void DoIPClient::recvData()
                         int bytesRecved=recv(m_tcpSocket,tcpRecvBuffer.data(),tcpRecvBuffer.size(),0);
                         if(bytesRecved>0)
                         {
+                            auto f=doipManager->getRawDataCbObj();
+                            if(f)
+                            {
+                                tagDoIpRawData raw;
+                                raw.srcIp=m_remoteIp.c_str();
+                                raw.destIp="";
+                                raw.isTx=false;
+                                raw.isTcp=true;
+                                raw.port=m_remotePort;
+                                raw.rawData=tcpRecvBuffer.data();
+                                raw.rawDataLen=bytesRecved;
+                                f(&raw);
+                            }
                             parseReceivedData(ByteArray(tcpRecvBuffer.begin(),tcpRecvBuffer.begin()+bytesRecved));
 
                         }
@@ -205,7 +204,6 @@ void DoIPClient::recvData()
 
 void DoIPClient::setUserConnectInfo(bool enable, char *ip, int port)
 {
-    m_UseUserIp=enable;
     m_remoteIp=string(ip);
     m_remotePort=port;
     ipType=DOIPAdu::validIPAddress(m_remoteIp);
@@ -215,10 +213,9 @@ void DoIPClient::setUserConnectInfo(bool enable, char *ip, int port)
 
 void DoIPClient::setTargetECUAddr(const string &addr, int port)
 {
-    m_UseUserIp=false;
-    detectRemoteIp=addr;
-    detectRemotePort=port;
-    ipType=DOIPAdu::validIPAddress(detectRemoteIp);
+    m_remoteIp=addr;
+    m_remotePort=port;
+    ipType=DOIPAdu::validIPAddress(m_remoteIp);
 }
 
 void DoIPClient::setSrcIpUsed(bool enable, const char *ip, int port)
@@ -421,7 +418,19 @@ int DoIPClient::writeTcpData(const ByteArray &data)
     int ret=send(m_tcpSocket,data.data(),data.size(),0);
     if(ret==SOCKET_ERROR)
         return WriteDataFail;
-    coutVectorData(data,"write data success:");
+    auto f=doipManager->getRawDataCbObj();
+    if(f)
+    {
+        tagDoIpRawData raw;
+        raw.srcIp="";
+        raw.destIp=m_remoteIp.c_str();
+        raw.isTx=true;
+        raw.isTcp=true;
+        raw.port=m_remotePort;
+        raw.rawData=data.data();
+        raw.rawDataLen=data.size();
+        f(&raw);
+    }
     return DOIP_SUCCESS;
 }
 

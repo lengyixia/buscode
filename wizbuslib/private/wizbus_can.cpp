@@ -727,9 +727,9 @@ int    wbRecvCanMsg(const wb_int8_t *portname,
     ff=rxMess.option.CanOption.option;
     rxMess.isTx?SET_BIT(ff,0):ff;
     *flag=ff;
-    * id=rxMess.m_Id.canId;
+    *id=rxMess.m_Id.canId;
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
-    * readDataLen=rxMess.dataLeng;
+    *readDataLen=rxMess.dataLeng;
 
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
     *errcode=rxMess.m_errCode.errCodeRaw;
@@ -759,7 +759,7 @@ int   wbReadCanBusLoad(const wb_int8_t *chnName, wb_uint16_t* percent, wb_uint64
 }
 
 
-int    wbSetCanRecvCallBack(wb_int8_t *portname,
+int wbSetCanRecvCallBack(wb_int8_t *portname,
                          CanRecvCallBack callback)
 {
     std::string port(portname);
@@ -767,12 +767,12 @@ int    wbSetCanRecvCallBack(wb_int8_t *portname,
     return Usermanager->setRxMessageCallBack(port,WizbusCAN,func);
 }
 
-int    wbCreateCanRecvHandle(WB_HANDLE* handle,wb_uint16_t buffersize)
+int wbCreateCanRecvHandle(WB_HANDLE* handle,wb_uint16_t buffersize)
 {
     return Usermanager->creatRecvHandel(handle,buffersize);
 }
 
-int    wbDestroyCanRecvHandle(WB_HANDLE handle)
+int wbDestroyCanRecvHandle(WB_HANDLE handle)
 {
     Usermanager->removeRecvHandle(handle);
     return SUCCESS;
@@ -790,24 +790,24 @@ int    wbUnbindChnFromCanHandle(const WB_HANDLE handle, const wb_int8_t *portnam
     return Usermanager->removeListenPort(handle,port);
 }
 
-int    wbBindFilterToCanHandle(const WB_HANDLE handle,
+int wbBindFilterToCanHandle(const WB_HANDLE handle,
                                const wbMessageFilter *filter
                                )
 {
     return Usermanager->setHandleMessageFilter(handle,WizbusCAN,filter);
 }
 
-int    wbUnbindFilterFromCanHandle(const WB_HANDLE hanel)
+int wbUnbindFilterFromCanHandle(const WB_HANDLE hanel)
 {
     return Usermanager->clearHandleMessageFilter(hanel);
 }
 
-int    wbClearRecvQueueByCanHandle(const WB_HANDLE h)
+int wbClearRecvQueueByCanHandle(const WB_HANDLE h)
 {
     return Usermanager->clearHandleRxBuffer(h);
 }
 
-int    wbClearCanRecvCallBack(wb_int8_t *portname)
+int wbClearCanRecvCallBack(wb_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRxMessageCallBack(port,WizbusCAN);
@@ -821,13 +821,13 @@ int  wbSetCanBusloadCallback(const wb_int8_t *portname,
     return Usermanager->setRecvBusLoadCallback(port,func);
 }
 
-int  wbClearCanBusloadCallback(const wb_int8_t *portname)
+int wbClearCanBusloadCallback(const wb_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRecvBusLoadCallback(port);
 }
 
-int    wbSetCanErrorCallback(const wb_int8_t *chnName,
+int wbSetCanErrorCallback(const wb_int8_t *chnName,
                      BusErrorCallBack callback)
 {
     std::string port(chnName);
@@ -840,25 +840,25 @@ int    wbSetCanErrorCallback(const wb_int8_t *chnName,
     return Usermanager->setRecvErrCallback(port,WizbusCAN,func);
 }
 
-int    wbClearCanErrorCallback(const wb_int8_t *chnName)
+int wbClearCanErrorCallback(const wb_int8_t *chnName)
 {
     std::string port(chnName);
     return Usermanager->clearRecvErrCallback(port);
 }
 
-int    wbSetRecvCallBackToCanHandle(const WB_HANDLE handle,
+int wbSetRecvCallBackToCanHandle(const WB_HANDLE handle,
                                  CanRecvCallBack callback)
 {
     auto func=std::bind(analysisCandata,callback,std::placeholders::_1);
     return Usermanager->setHandleRxCallBack(handle,func);
 }
 
-int    wbClearRecvCallBackFromCanHandle(const WB_HANDLE h)
+int wbClearRecvCallBackFromCanHandle(const WB_HANDLE h)
 {
     return Usermanager->clearHandleRxCallBack(h);
 }
 
-int    wbRecvMsgByCanHandle(const WB_HANDLE h,
+int wbRecvMsgByCanHandle(const WB_HANDLE h,
                              wb_uint8_t* flag,//bit0:canfd,bit1:remote frame,bit2:txframe
                              wb_uint32_t* id, //can消息Id
                              wb_uint8_t* dataptr,//接收数据的数组

@@ -28,7 +28,7 @@ public:
     int setTartgetECUForDgn(Instance ins, const char* VIN);
 
     void setRawDataCallBackObj(DoIpRawDataCbObj obj);
-
+    DoIpRawDataCbObj getRawDataCbObj()const{return rawDataCallBackObj;}
 private:
     std::map<Instance,PCliet> DoipInstanceMap;
     void buildUdpSocket();
