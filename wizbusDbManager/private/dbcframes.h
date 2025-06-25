@@ -4,18 +4,30 @@
 #include "DbcFile.h"
 #include "wizbus_message.h"
 #include <QString>
+#include <QSharedPointer>
 
-struct QCanE2EOption{
-    QCanE2EOption(const char* sname,const char* rname,const E2EType& tp,const E2eOption& op):
-        e2eSignalName(sname),rollSignalName(rname),e2eType(tp),e2eOption(op){
+typedef Vector::DBC::Signal DyDbcSignal;
 
-    }
+class QCanE2EOption{
+public:
+    QCanE2EOption(const char* sname,
+                  const char* sigkey,
+                  const char* sigPos,
+                  const E2EType& tp,
+                  const E2eOption& op,
+                  Vector::DBC::Message* msg,
+                  int& ret);
     QCanE2EOption()= default;
-    QString e2eSignalName;
-    QString rollSignalName;
+    QList<DyDbcSignal*> calSigsList;
+    DyDbcSignal* rollCounterSig;
+    DyDbcSignal* checkSumSignal;
     E2EType e2eType;
     E2eOption e2eOption;
+private:
+
 };
+
+typedef QSharedPointer<QCanE2EOption> PQCanE2EOption;
 
 class DbcFrames
 {
@@ -52,7 +64,7 @@ private:
     bool isUserDbc=false;
 
     void CalcCanMsgById(int,const wizbus::MessageID &, std::string & msgName);
-    QMap<QString/*frameName*/,QCanE2EOption> FrameE2eOption;
+    QMap<QString/*frameName*/,PQCanE2EOption> FrameE2eOption;
 };
 
 #endif // DBCFRAMES_H

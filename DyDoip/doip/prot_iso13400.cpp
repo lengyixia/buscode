@@ -368,8 +368,11 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         if ((udsData.at(0) == 0x50 && udsData.at(1) == 0x02) || udsData.at(0) == 0x51) {
             destructTCPSocket();
         }
+        {
+        unique_lock<mutex> lock(diagnoseMutex);
         responseData.data = udsData;
         state=RespRecvieved;
+        }
         waitResponseCv.notify_all();
         break;
     }        
@@ -556,7 +559,7 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
         return ret;
     SPDLOG_DEBUG("Send request {:n} success!",spdlog::to_hex(req.begin(),req.end()));
     unique_lock<mutex> lock(diagnoseMutex);
-    auto waitret=waitResponseCv.wait_for(lock,maxWaitTimeMs);
+    waitResponseCv.wait_for(lock,maxWaitTimeMs);
     if(state==SendReqWaitResp)
         return ResonseTimeout;
 

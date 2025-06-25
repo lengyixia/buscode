@@ -22,7 +22,6 @@ QMAKE_CXXFLAGS_WARN_ON += -Wno-unused-function
 msvc {
 DEFINES += _WINSOCK_DEPRECATED_NO_WARNINGS
 
-
 #stdcall
 QMAKE_CXXFLAGS += /Zi
 QMAKE_LFLAGS += /DEBUG /OPT:REF
@@ -56,4 +55,5 @@ HEADERS += \
     third-party/log.h
 
 INCLUDEPATH += $$PWD/third-party/
+
 

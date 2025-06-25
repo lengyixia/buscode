@@ -632,7 +632,10 @@ int wbRecvDoLinData(const wb_int8_t *chnName,
         if(data.at(1)) //下位机返回错误
         {
           *leng=0;
-           return data.at(1);
+            /// @date: 2025.06.23 change by mahg
+            /// @brief:有错误时不只返回错误，也会返回错误模块
+            // return data.at(1);
+            return changeEndian(*(wb_uint16_t*)(data.data()));
         }
         *linId=arr.at(5);
         *nad=arr.at(6);

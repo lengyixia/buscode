@@ -125,7 +125,7 @@ void doIpSetLogLevel(int level)
     return;
 }
 
-void createDoipInstance(Instance * ins)
+void createDoipInstance(Instance * ins, bool)
 {
   *ins=doipManager->creatDoipIns();
 }

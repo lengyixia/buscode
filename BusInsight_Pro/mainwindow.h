@@ -23,6 +23,7 @@
 #include "pythonIDE.h"
 //#include "SystemVariablesDialog.h"
 #include "SysVarTableDialog.h"
+#include <QProcess>
 
 class QButtonGroup;
 class WorkMdiSubWindow;
@@ -159,6 +160,8 @@ private slots:
 
     void on_toolButtonHideToolBar_clicked();
 
+    void on_toolButtonUdsEcuSimulation_clicked();
+
 private:
     Ui::MainWindow *ui;
     DeviceConfig *m_devConfig = nullptr;
@@ -218,5 +221,7 @@ private:
     void setLangToChinese();
     void setLangToEnglish();
     void hideToolBar(const bool &hide);
+    //UDS ECU Simulation related
+    QPointer<QProcess> m_udsEcuSimulationProcess{nullptr};
 };
 #endif // MAINWINDOW_H

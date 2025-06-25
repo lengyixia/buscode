@@ -3,7 +3,7 @@
 #include "SignalDbc.h"
 #include "CalcChecksum.h"
 
-typedef Vector::DBC::Signal DyDbcSignal;
+
 DbcFrames::DbcFrames(const QString &chnName):m_chnName(chnName)
 {
 
@@ -187,22 +187,43 @@ int DbcFrames::setSigRawValueToFrameRaw(const QString &frameName, const QString 
 
 int DbcFrames::setFrameE2eOption(const QString & fname, const CanE2EOption * option)
 {
-    FrameE2eOption.insert(fname,QCanE2EOption{option->e2eSignalName,
-                                               option->rollCounterSignalName,
-                                               option->e2eType,
-                                               option->e2eOption});
+    if(!pDbcFile)
+        return DATABASE_NOT_LOADED;
+    if(QString(option->e2eSignalName).isEmpty()||QString(option->calE2eSignalsKey).isEmpty()
+        ||QString(option->e2eSignalKeyPosition).isEmpty())
+        return ERR_FUNCTION_WRONG_PARAMIT;
+    auto Msg=pDbcFile->network()->findMsgByName(fname);
+    if(!Msg)
+        return NAME_NOT_FOUND_IN_DATABASE;
+    int ret=0;
+    PQCanE2EOption op(new QCanE2EOption{option->e2eSignalName,
+                                        option->calE2eSignalsKey,
+                                        option->e2eSignalKeyPosition,
+                                        option->e2eType,
+                                        option->e2eOption,Msg,ret});
+    if(ret)
+        return ret;
+
+    FrameE2eOption.insert(fname,op);
     return SUCCESS;
 }
 
-bool isSigEarlier(DyDbcSignal a,DyDbcSignal b){
+bool isSigEarlier(const DyDbcSignal& a,const DyDbcSignal& b){
     //在同一个字节时，起始bit高的在前面,降序
     if(a.getSignalRealStartBit()/8==b.getSignalRealStartBit()/8)
         return a.getSignalRealStartBit()>b.getSignalRealStartBit();
     else  //不在同一个字节时，bit高的在后面,升序
         return a.getSignalRealStartBit()/8<b.getSignalRealStartBit()/8;
-
-
 }
+
+bool isSigEarlierP(const DyDbcSignal* a,const DyDbcSignal* b){
+    //在同一个字节时，起始bit高的在前面,降序
+    if(a->getSignalRealStartBit()/8==b->getSignalRealStartBit()/8)
+        return a->getSignalRealStartBit()>b->getSignalRealStartBit();
+    else  //不在同一个字节时，bit高的在后面,升序
+        return a->getSignalRealStartBit()/8<b->getSignalRealStartBit()/8;
+}
+
 QByteArray sigValueToByte(uint64_t value,int bitSize){
     int bytes=bitSize/8+((bitSize%8==0)?0:1); //信号一共占几字节
     QByteArray ret;
@@ -218,52 +239,43 @@ int DbcFrames::calcFrameE2eData(const QString & fname, int rollCount, uint8_t *d
         return DATABASE_NOT_LOADED;
     if(!FrameE2eOption.contains(fname))
         return FRAME_E2E_OPTION_NOT_CONFIG;
-    const auto& option=FrameE2eOption[fname];
-    auto Msg=pDbcFile->network()->findMsgByName(fname);
-    if(!Msg)
-        return NAME_NOT_FOUND_IN_DATABASE;
-    auto checkSumSig=Msg->findSignalByName(option.e2eSignalName);
-    if(!checkSumSig)
-        return FRAME_E2ESIG_NAME_NOT_FOUND;
-    auto rollSig=Msg->findSignalByName(option.rollSignalName);
-    if(!rollSig)
-        return FRAME_ROLLSIG_NAME_NOT_FOUND;
+    auto& option=FrameE2eOption[fname];
+
     //计算CRC字段在那个字节
-    int crcPos=checkSumSig->getSignalRealStartBit()/8;
+    int crcPos=option->checkSumSignal->getSignalRealStartBit()/8;
     //更新 Rolling couter 值
-    setSigRawValueToFrameRaw(fname,option.rollSignalName,rollCount,data,dataLen);
-    switch (option.e2eType) {
+    setSigRawValueToFrameRaw(fname,option->rollCounterSig->name,rollCount,data,dataLen);
+    switch (option->e2eType) {
     case E2E_XOR:
     {
         //CRC字节前面的所有数据参与计算,得到校验值
-        auto csum=calcXorValue(option.e2eOption.e2eXorOption.startValue,data,crcPos,option.e2eOption.e2eXorOption.endXorValue);
+        auto csum=calcXorValue(option->e2eOption.e2eXorOption.startValue,data,crcPos,option->e2eOption.e2eXorOption.endXorValue);
         //把校验值填充到数据中
-        setSigRawValueToFrameRaw(fname,option.e2eSignalName,csum,data,dataLen);
+        setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,csum,data,dataLen);
     }
         break;
     case E2E_CRC8:
     {
-        auto& op=option.e2eOption.e2eCrc8Option;
+        auto& op=option->e2eOption.e2eCrc8Option;
         auto crc8=calcCRC8Value(op.startValue,op.poly,data,crcPos,op.endXorValue);
-        setSigRawValueToFrameRaw(fname,option.e2eSignalName,crc8,data,dataLen);
+        setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,crc8,data,dataLen);
     }
 
         break;
     case E2E_CRC16:
     {
-        auto &op=option.e2eOption.e2eCrc16Option;
+        auto &op=option->e2eOption.e2eCrc16Option;
         //CRC16 校验码占2个字节
         auto cec16=calcCRC16Value(op.startValue,op.poly,data,crcPos-1,op.endXorValue);
-        setSigRawValueToFrameRaw(fname,option.e2eSignalName,cec16,data,dataLen);
+        setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,cec16,data,dataLen);
     }
 
         break;
     case E2E_PROFILE:
     {
-        auto&& sigList=Msg->m_signals.values();
-        std::sort(sigList.begin(),sigList.end(),isSigEarlier); //给信号排序
+
         QByteArray srcData,dataIdUsed;
-        auto &op=option.e2eOption.e2eProfileOption;
+        auto &op=option->e2eOption.e2eProfileOption;
         switch (op.dataIdUsedType) {
         case UseAll:
             dataIdUsed.append(op.dataIdHigh).append(op.dataIdLow);
@@ -290,13 +302,15 @@ int DbcFrames::calcFrameE2eData(const QString & fname, int rollCount, uint8_t *d
             break;
         }
 
-        for(auto& sig:sigList) //数据使用到 checksum 前面的信号
+        auto& calsiglist=option->calSigsList;
+        for(auto& sig:calsiglist)
         {
-            if(sig.name==option.e2eSignalName)
-                break;
-            auto value=sig.decode(data);
-            srcData.append(sigValueToByte(value,sig.bitSize));//把需要计算信号的值生成字节序
+            auto value=sig->decode(data);
+            srcData.append(sigValueToByte(value,sig->bitSize));//把需要计算信号的值生成字节序
         }
+        //rollcounter
+        srcData.append(sigValueToByte(option->rollCounterSig->decode(data),option->rollCounterSig->bitSize));
+
         if(op.dataIdPosittion==AtHead)
             srcData.prepend(dataIdUsed);
         else
@@ -317,7 +331,7 @@ int DbcFrames::calcFrameE2eData(const QString & fname, int rollCount, uint8_t *d
                                            srcData.size(),
                                            op.ProfileCrcOption.profileCrc16_option.endXorValue
                                            );
-        setSigRawValueToFrameRaw(fname,option.e2eSignalName,checksumValue,data,dataLen);
+        setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,checksumValue,data,dataLen);
     }
 
         break;
@@ -335,3 +349,59 @@ void DbcFrames::CalcCanMsgById(int,const wizbus::MessageID & id, std::string &ms
     msgName=frm.name.toStdString();
 }
 
+
+QCanE2EOption::QCanE2EOption(const char *sname,
+                             const char *sigkey,
+                             const char *sigPos,
+                             const E2EType &tp,
+                             const E2eOption &op,
+                             Vector::DBC::Message* Msg, int &ret):
+    e2eType(tp),e2eOption(op){
+    QString pos(sigPos);
+    QString ckSigName(sname);
+    QString sKey(sigkey);
+    auto&& sigList=Msg->m_signals.values();
+    //找到 roll 和E2E信号，roll为E2E的前一个
+    std::sort(sigList.begin(),sigList.end(),isSigEarlier); //给信号排序
+    QString rollName;
+    QString realE2eSigName;
+    for(auto& sig:sigList)
+    {
+        if(sig.name.contains(ckSigName))
+        {
+            realE2eSigName=sig.name;
+            break;
+        }
+        rollName=sig.name;
+    }
+    if(realE2eSigName.isEmpty())
+    {
+        ret=FRAME_E2ESIG_NAME_NOT_FOUND;
+        return;
+    }
+    rollCounterSig=Msg->findSignalByName(rollName);
+    checkSumSignal=Msg->findSignalByName(realE2eSigName);
+
+    //根据key和position来确定要参与计算E2E的信号
+    if(e2eType==E2E_PROFILE)
+    {
+        //找要参与计算E2E的信号
+        if(pos=="Comment") //从comment中找
+        {
+            for(auto& sig:sigList)
+            {
+                if(sig.comment.contains(sKey)) //包含key字段
+                {
+                    //把需要参与计算的信号存在列表里
+                    calSigsList.append(Msg->findSignalByName(sig.name));
+                }
+            }
+        }
+        else
+        {
+          ret=FIND_SIGS_TO_CAL_FAIL;
+            return;
+        }
+    }
+    ret= SUCCESS;
+}

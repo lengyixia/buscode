@@ -244,5 +244,6 @@
         <file>resource/someip/function.svg</file>
         <file>resource/mainwindow/newIcon/HideToolBar.svg</file>
         <file>resource/mainwindow/newIcon/ShowToolBar.svg</file>
+        <file>resource/mainwindow/ECU.svg</file>
     </qresource>
 </RCC>

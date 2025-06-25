@@ -37,6 +37,8 @@ int SOMEIPFORDY_EXPORT getServiceProvidedInstance(HANDLE handle,const wb_int8_t 
 //rwa到phy转化
 int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName);
 
+int SOMEIPFORDY_EXPORT  getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName,ServiceId* id);
+
 //someip 通信相关接口
 int SOMEIPFORDY_EXPORT libStartSomeIp(int clientId,const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
 int SOMEIPFORDY_EXPORT libStopSomeIp();
@@ -44,6 +46,8 @@ int SOMEIPFORDY_EXPORT setLibSomeIpLogLevel();
 
 //还未实现
 int SOMEIPFORDY_EXPORT setSomeIpSdEndPointOption(const char* ipAddr,int port);
+
+
 int SOMEIPFORDY_EXPORT addOfferService(const OfferServiceInfo* serviceInfo,
                                              DataTransmitProtocol protocolType,
                                              const char* SdIpAddr,                                            
@@ -81,6 +85,7 @@ int SOMEIPFORDY_EXPORT addOfferServiceFromDatabase(HANDLE handle,
                                                    const wb_int8_t* instanceName,
                                                    const wb_int8_t *interfaceName,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
+
 
 int SOMEIPFORDY_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
                                                    const wb_int8_t* instanceName,

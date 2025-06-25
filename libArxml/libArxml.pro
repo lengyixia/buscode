@@ -1,4 +1,4 @@
-QT -= gui
+QT -= gui core
 
 TEMPLATE = lib
 DEFINES += LIBARXML_LIBRARY
