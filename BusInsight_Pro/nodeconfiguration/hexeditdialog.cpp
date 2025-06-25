@@ -269,6 +269,7 @@ void HexEditDialog::fillLineEdit(QByteArray *byteArray)
 void HexEditDialog::on_lineEdit_returnPressed()
 {
     QString hexStr{ui->lineEdit->text()};
+    if(ui->lineEdit->text()==0) return;
     fillHexDataTable(hexStr);
     emit modelSourceArraySizeChanged(m_hexItemModel->columnCount());
 }
