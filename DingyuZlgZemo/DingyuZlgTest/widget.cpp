@@ -267,6 +267,7 @@ void Widget::on_pb_closeDevice_clicked()
 void Widget::on_pb_setValue_clicked()
 {
     ZCAN_AUTO_TRANSMIT_OBJ zcanAutoTransmitObj;
+    qDebug()<<ui->le_value->text();
     memset(&zcanAutoTransmitObj, 0, sizeof(zcanAutoTransmitObj));
     memcpy(zcanAutoTransmitObj.obj.frame.data, ui->le_value->text().toStdString().data(), ui->le_value->text().size());
     zcanAutoTransmitObj.obj.frame.can_id = 0x11;
@@ -298,14 +299,8 @@ void Widget::on_pb_setValue_clicked()
         return;
     }
     ZCAN_SetValue(p_handle, path.toStdString().data(), ui->le_value->text().toStdString().data());
-    // 周期性发送报文没有停止功能，clear时并没有将周期性报文disable掉
-    // get_device_available_tx_count尚不支持此功能
-    // 延迟发送队列不知道如何进行测试
-    // 设置序列号时，序列号没有在BusInsightPro上边生效
     // zlg_port与zlg_ip写的有问题
-    // zlg_sendtype还未实现
     // SetBaudRateCustom还未写完
-    // tx_timeout暂不支持
 
 }
 
@@ -488,7 +483,6 @@ void Widget::on_pb_readChannelStatus_clicked()
     uint result = ZCAN_ReadChannelStatus(p_channelHandle, &status);
     qDebug() << "ZCAN_ReadChannelStatus(p_channelHandle, &status)" << result;
     qDebug() << "status.regMode" << status.regEWLimit;
-    // 应该返回189，结果返回的是96
 }
 
 void Widget::on_pb_ZCAN_GetReceiveNum_clicked()
