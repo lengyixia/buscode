@@ -9,7 +9,6 @@
 
 #define DEVICE_DOUBLE_IPV6
 
-
 wbByteArray unCompressIpv6(const wb_int8_t *ipstr)
 {
     wbByteArray ipv6Addr;

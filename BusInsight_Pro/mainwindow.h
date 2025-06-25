@@ -21,9 +21,6 @@
 #include <QSharedPointer>
 #include "pythonConsoleWindow.h"
 #include "pythonIDE.h"
-//#include "SystemVariablesDialog.h"
-#include "SysVarTableDialog.h"
-#include <QProcess>
 
 class QButtonGroup;
 class WorkMdiSubWindow;
@@ -56,9 +53,8 @@ public:
     void openPorject(const QString &projectFileFullName);
 
 protected:
-    void closeEvent(QCloseEvent *event)override;
+    void closeEvent(QCloseEvent *event);
     void resizeEvent(QResizeEvent *event) override;
-    bool eventFilter(QObject *obj, QEvent *event)override;
 
 private:
     void initAllWinNum();
@@ -82,7 +78,8 @@ private:
     void setRecentProjectAction();
     void loadRecentOpenProject();
     void saveRecentOpenProject();
-    void keyPressEvent(QKeyEvent *event)override;
+    void keyPressEvent(QKeyEvent *event);
+
     bool saveProject();
     bool saveAsProject();
 
@@ -107,10 +104,8 @@ private slots:
     void newCanMsgWindow();
     void newLinMsgWindow();
     void newFxrMsgWindow();
-    void newEthMsgWindow();
     void newReplayWindow();
     void newPanelDesigner();
-    void newEthernetWindow();
     void on_interfaceBtn_clicked();
     void on_mappingBtn_clicked();
     void on_loadDatabaseBtn_clicked();
@@ -120,22 +115,27 @@ private slots:
     void setFRnum(int num);
     void onAddPagebtnClicked();
     void closeTab(const int& index);
-    void on_DeviceDataView_clicked();
+    void on_actionMessage_Sender_triggered();
     void slotDel();
     void reName();
     void showCustomMenu();
     void on_projectStartBtn_clicked();
-    void on_newProject_clicked();
-    void on_openProject_clicked();
-    void on_exportProject_clicked();
-    void on_logToCsvBt_clicked();
-    void on_AboutInfoBt_clicked();
-    void on_linDbBrowserBt_clicked();
-    void on_canDbBrowserBt_clicked();
+    void on_actionNew_Project_triggered();
+    void on_actionOpen_Project_triggered();
+    void on_actionSave_triggered();
+    void on_actionSave_As_triggered();
+    void on_actionExport_Project_triggered();
+    void on_actionImport_Project_triggered();
+    void on_actionExit_triggered();
+    void on_actionLog2Csv_triggered();
+    void on_actionabout_triggered();
+    void on_actionLIN_LDF_Browser_triggered();
+    void on_actionCAN_Db_Browser_triggered();
     void creatUpgradeWindow();
     void noticefyNewVersion();
-
-    void on_checkVersionBt_clicked();
+    void on_actionchinese_triggered();
+    void on_actionEnglish_triggered();
+    void on_actionNew_Version_triggered();
     void on_sapyide_clicked();
     void on_pythonWBtn_clicked();
     void on_diagnoseTask_clicked();
@@ -148,22 +148,14 @@ private slots:
     void on_sendMsgWBtn_clicked();
     void on_replayWBtn_clicked();
     void on_panelWBtn_clicked();
-    void on_tileorcas_clicked(bool checked);
-    void on_carConfigBt_clicked();
-    void on_canE2eSettingBt_clicked();
-    void on_IOController_clicked();
-    void on_someIpSetting_clicked();
-    void on_myButton_systemVariables_clicked();
-
-    void on_saveproject_clicked();
-    void on_languageBt_clicked();
-
-    void on_toolButtonHideToolBar_clicked();
-
-    void on_toolButtonUdsEcuSimulation_clicked();
+    void on_tileSubWindow_clicked(bool checked);
+    void on_actionCarConfigure_triggered();
+    void on_actionCAN_E2E_Settings_triggered();
+    void on_ioController_triggered();
 
 private:
     Ui::MainWindow *ui;
+    QButtonGroup *m_leftBtnGroup = nullptr;
     DeviceConfig *m_devConfig = nullptr;
     CarConfigWindow *m_carconfig = nullptr;
     CanE2e *m_e2eSetting = nullptr;
@@ -197,6 +189,7 @@ private:
     QMdiSubWindow *m_mappingmdiwindow = nullptr;
     QMdiSubWindow *m_loaddatamdiwindow = nullptr;
 
+    QPushButton *m_addPagebtn;
     QMenu *m_tabMenu = nullptr;
     QMdiArea *m_curMdiArea = nullptr;
     int m_clickedTabIdx;
@@ -215,13 +208,5 @@ private:
 
     QSettings *settings = NULL;
     QString curProPath;  //存储当前项目路径
-    //system variables related
-    //QPointer<SystemVariablesDialog> m_systemVariablesDialog{nullptr};
-    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
-    void setLangToChinese();
-    void setLangToEnglish();
-    void hideToolBar(const bool &hide);
-    //UDS ECU Simulation related
-    QPointer<QProcess> m_udsEcuSimulationProcess{nullptr};
 };
 #endif // MAINWINDOW_H

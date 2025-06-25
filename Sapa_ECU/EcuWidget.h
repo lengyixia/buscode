@@ -1,6 +1,6 @@
 #ifndef ECUWIDGET_H
 #define ECUWIDGET_H
-#define MAX_LOG_COUNT 50
+#define MAX_LOG_COUNT 5000
 #include"wizbus_types.h"
 #include"wizbus_basic_c++.h"
 #include"CellEditorDialog.h"
@@ -17,6 +17,7 @@
 #include<QLineEdit>
 #include<QSpinBox>
 #include<QComboBox>
+#include<QTimer>
 //ECU
 struct ResponseTableData
 {
@@ -51,14 +52,11 @@ struct Entry{
 
 };
 
-
 struct Odt{
     std::vector<Entry> entries;
     int m_odtNumber;  //存放当前odt序号
     void createentrys(int entryCount);
 };
-
-
 
 //DAQ
 struct DAQTableData{
@@ -73,8 +71,6 @@ struct DAQTableData{
     m_daqNumber(other.m_daqNumber),m_isEnable(other.m_isEnable){}
 
 };
-
-
 
 Q_DECLARE_METATYPE(ResponseTableData)
 Q_DECLARE_METATYPE(ResponseTableData*)
@@ -148,6 +144,7 @@ private:
     };
      QUdpSocket m_udpSocket;
      QPointer<QTcpSocket> m_tcpSocket{nullptr};
+     //QPointer<QTcpSocket> m_tcpSocket0{nullptr};
      QTcpServer m_tcpServer;
      enum class FrameType:quint16
      {
@@ -169,6 +166,8 @@ private:
      QHash<QString,QString> m_ipResponseDataHash;
      QSet<QString> activeSourceId;
      QList<quint8> m_validProtocolVersionList{0x00,0x01,0x02,0x03,0xff};
+     QTimer m_announceVinTimer;
+     quint64 m_announceTime{3};
      bool isAvailableFrameType( const quint16& frameType);
      QStringList getAvailableIP();
      bool isValidHeader(const QByteArray &wholeFrame,QPointer<QTcpSocket> &tcpSocket);
@@ -176,10 +175,16 @@ private:
      bool isSupportedProtocolVersion(const quint8 &protocolVersion);
      void headerNegativeResponse(QPointer<QTcpSocket> &tcpSocket,const QString &nackCode);
      bool isPayloadLengthRight(const qint32 &length,const QByteArray &payload) const;
+     bool announceVin(const QHostAddress &targetAddr,const int &targetPort);
+     bool broadInfo(const QHostAddress &targetAddr,const int &targetPort);
      //calibration
      QList<ResponseTableData*>  ResponseDataList;//ECU
      QList<CTOTableData*> CtodataList; //Calibration
      QList<DAQTableData*> DaqdataList;//DAQ
+     QTimer m_timer;
+     quint32 m_responseValue{0};
+     QTimer m_clearLogTimer;
+
 private slots:
     void onChNamesChanged(const char* nameList);//端口变化处理
     void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
@@ -231,6 +236,7 @@ private slots:
     void controlsendDaqenable(); //DD
     void controlsendDaqnumber(); //DE
     void sendDaqData();
+    void clearCalibrationLog();
     void on_pushButton_listen_clicked();
 
 private:

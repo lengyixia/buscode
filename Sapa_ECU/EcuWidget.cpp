@@ -54,7 +54,27 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->label_19->setEnabled(false);
     connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
     QTimer::singleShot(50,this,[&](){adjusttableWidget_canDataColumnWidth();});
-
+    m_timer.setTimerType(Qt::PreciseTimer);
+    m_timer.setInterval(5);
+    m_announceVinTimer.setTimerType(Qt::PreciseTimer);
+    m_announceVinTimer.setInterval(1000);
+    connect(&m_announceVinTimer,&QTimer::timeout,this,[&]()
+    {
+        QHostAddress targetAddress{"192.168.99.255"};
+        auto ret{this->announceVin(targetAddress,13400)};
+        sabug<<"ret:"<<ret;
+        //--m_announceTime;
+        if(0==m_announceTime)
+        {
+            m_announceVinTimer.stop();
+        }
+    });
+    //m_announceVinTimer.start();
+    connect(&m_timer,&QTimer::timeout,this,&EcuWidget::sendDaqData);
+    m_clearLogTimer.setTimerType(Qt::PreciseTimer);
+    m_clearLogTimer.setInterval(60*1000*5);
+    connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
+    m_clearLogTimer.start();
 }
 
 EcuWidget::~EcuWidget()
@@ -97,6 +117,16 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
             hasUserRespose=true;
         }
     }
+
+    if(requestData=="dd01")
+    {
+        m_timer.start();
+    }
+    else if(requestData=="dd00")
+    {
+        m_timer.stop();
+    }
+
     if(!hasUserRespose)
     {
         if(requestData.left(2).toUpper()=="F4")
@@ -282,15 +312,34 @@ void EcuWidget::controlsendDaqnumber()
 
 void EcuWidget::sendDaqData()
 {
-
+    ++m_responseValue;
+    auto responseStr{QString::number(m_responseValue,16)};
+    if(responseStr.length()%2!=0)
+    {
+        responseStr.prepend('0');
+    }
+    QString targetStr;
+    while (responseStr.length()>0)
+    {
+        targetStr.append(responseStr.right(2));
+        responseStr.chop(2);
+    }
+    while(targetStr.length()<8)
+    {
+        targetStr.append('0');
+    }
+    QString trueResponse{"00b5b8"};
+    trueResponse.append(targetStr);
+    sendCtoResponseData(trueResponse);
 }
 
-
-
+void EcuWidget::clearCalibrationLog()
+{
+    ui->textBrowser_canData_4->clear();
+}
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
-
     sabug<<"requestDatalin:"<<requestData;
     for(auto data:ResponseDataList)
     {
@@ -430,8 +479,8 @@ void EcuWidget::loadSetting()
     //ip
     auto ipID{mp_setting->value("m_ipResponseDataHashID").toStringList()};
     auto ipData{mp_setting->value("m_ipResponseDataHashData").toStringList()};
-
-
+    ui->lineEdit_sourceAddress->setText(mp_setting->value("sourceAddress","0002").toString());
+    ui->lineEdit_targetAddress->setText(mp_setting->value("targetAddress","0001").toString());
     //Calibration
 
     int sp=mp_setting->beginReadArray("CTODataArray");
@@ -502,7 +551,8 @@ void EcuWidget::saveSetting()
     mp_setting->setValue("canFlowPadding",ui->lineEdit_canFlowPadding->text());
     mp_setting->setValue("canBlockSize",ui->lineEdit_blockSize->text());
     mp_setting->setValue("canSTmin",ui->lineEdit_STmin->text());
-
+    mp_setting->setValue("sourceAddress",ui->lineEdit_sourceAddress->text());
+    mp_setting->setValue("targetAddress",ui->lineEdit_targetAddress->text());
     mp_setting->beginWriteArray("ResponseDataArray");
     for(int i=0;i<ResponseDataList.size();i++)
     {
@@ -692,6 +742,44 @@ bool EcuWidget::isPayloadLengthRight(const qint32 &length, const QByteArray &pay
     return payload.length()==length;
 }
 
+bool EcuWidget::announceVin(const QHostAddress &targetAddr, const int &targetPort)
+{
+    auto response{QByteArray::fromHex("02fd000400000020")};
+    auto vin{ui->textEdit_vin->toPlainText()};
+    vin.remove('\n');
+    response.append(vin);
+    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toUtf8()));
+    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toUtf8()));
+    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toUtf8()));
+    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toUtf8()));
+    auto sendNum{m_udpSocket.writeDatagram(response,targetAddr,targetPort)};
+    if(sendNum==response.length())
+    {
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        return true;
+    }
+    return false;
+}
+
+bool EcuWidget::broadInfo(const QHostAddress &targetAddr, const int &targetPort)
+{
+    auto response{QByteArray::fromHex("ffffff010000000cff01061f0306010001000000")};
+    //    auto vin{ui->textEdit_vin->toPlainText()};
+    //    vin.remove('\n');
+    //    response.append(vin);
+    //    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toUtf8()));
+    //    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toUtf8()));
+    //    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toUtf8()));
+    //    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toUtf8()));
+    auto sendNum{m_udpSocket.writeDatagram(response,targetAddr,targetPort)};
+    if(sendNum==response.length())
+    {
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
+        return true;
+    }
+    return false;
+}
+
 void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen,int error)
 {
     Q_UNUSED(id);
@@ -782,7 +870,7 @@ void EcuWidget::sendCtoResponseData(const QString &resp)
                               (wb_uint8_t*)tx.data(),
                               tx.size(),
                               false);
-    sainfo<<"wbSendCanDataMsg:"<<ret;
+    //sainfo<<"wbSendCanDataMsg:"<<ret;
     if(ret==SUCCESS)
     {
         ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
@@ -1912,24 +2000,17 @@ void EcuWidget::onUdpReadyRead()
         }
         break;
     }
+    case (quint16)FrameType::VResponseType:
+    {
+        return;
+        break;
+    }
     default:
     {
     }
     }
-    auto response{QByteArray::fromHex("02fd000400000020")};
-    auto vin{ui->textEdit_vin->toPlainText()};
-    vin.remove('\n');
-    response.append(vin);
-    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toUtf8()));
-    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toUtf8()));
-    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toUtf8()));
-    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toUtf8()));
-    //sabug<<"response:"<<response;
-    auto sendNum{m_udpSocket.writeDatagram(response,datagram.senderAddress(),datagram.senderPort())};
-    if(sendNum==response.length())
-    {
-        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' ')+'\n');
-    }
+    announceVin(datagram.senderAddress(),datagram.senderPort());
+
 }
 
 void EcuWidget::onTcpReadyRead()
@@ -2091,9 +2172,13 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
 
     //源逻辑地址
     auto &&externalSA{frame.mid(8,2)};
+    activeSourceId.insert(externalSA);
+    sabug<<"externalSA:"<<externalSA;
     QDataStream in0{externalSA};
     quint16 externalSAInt{256};
     in0>>externalSAInt;
+    sabug<<"externalSAInt:"<<externalSAInt;
+    sabug<<"activeSourceId:"<<activeSourceId;
 
     //目标逻辑地址
     auto &&externalTA{frame.mid(10,2)};
@@ -2171,6 +2256,11 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
 
 void EcuWidget::onNewConnection()
 {
+    sabug;
+    if(nullptr!=m_tcpSocket)
+    {
+        delete m_tcpSocket;
+    }
     m_tcpSocket=m_tcpServer.nextPendingConnection();
     connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
     connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
@@ -2266,15 +2356,6 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
         ui->label_connectedIP->setText(tr("Listening..."));
         ui->comboBox_curIP->setEnabled(false);
         ui->lineEdit_port->setEnabled(false);
-        //        m_tcpSocket=new QTcpSocket{this};
-        //        connect(m_tcpSocket,&QTcpSocket::readyRead,this,&EcuWidget::onTcpReadyRead);
-        //        connect(m_tcpSocket,&QTcpSocket::stateChanged,this,&EcuWidget::onTcpSocketStatusChanged);
-        //        ui->label_connectedIP->setText(tr("Connected IP:")+m_tcpSocket->peerAddress().toString());
-        //        auto ret{m_tcpSocket->bind(QHostAddress{"192.168.99.100"})};
-        //        sabug<<"bind ret:"<<ret;
-        //        m_tcpSocket->connectToHost("198.18.36.1",13400);
-        //        m_tcpSocket->waitForConnected();
-        //        sabug<<"errorString:"<<m_tcpSocket->errorString();
 
     }
     else
@@ -2337,11 +2418,6 @@ void EcuWidget::on_lineEdit_gid_editingFinished()
         QMessageBox::information(this,tr("GID information"),tr("GID too Short!!!"));
     }
 }
-
-
-
-
-
 
 
 void EcuWidget::on_pushButton_clearLinRecv_4_clicked()
