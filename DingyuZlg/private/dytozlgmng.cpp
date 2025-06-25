@@ -7,6 +7,93 @@
 #include "wizbus_basic.h"
 #include "wizbus_devsetting.h"
 #include <cstring>
+#include <vector>
+#include <algorithm>
+#include <cmath>
+
+void uint32_to_ipv4(uint32_t ip, char *buffer) {
+    // 提取IP地址的四个字节
+    unsigned char bytes[4];
+    bytes[0] = (ip >> 24) & 0xFF;
+    bytes[1] = (ip >> 16) & 0xFF;
+    bytes[2] = (ip >> 8) & 0xFF;
+    bytes[3] = ip & 0xFF;
+
+    // 格式化为点分十进制字符串
+    sprintf(buffer, "%u.%u.%u.%u", bytes[0], bytes[1], bytes[2], bytes[3]);
+}
+
+uint32_t ipv4_to_uint32(const char *ip_str) {
+    uint32_t result = 0;
+    char *copy = strdup(ip_str); // 复制字符串以便修改
+    if (!copy) return 0;         // 内存分配失败
+
+    char *token = strtok(copy, ".");
+    for (int i = 0; i < 4; i++) {
+        if (!token) {
+            free(copy);
+            return 0; // 格式错误：字段不足
+        }
+
+        unsigned long byte = strtoul(token, NULL, 10);
+        if (byte > 255) {
+            free(copy);
+            return 0; // 格式错误：字节超出范围
+        }
+
+        result = (result << 8) | byte;
+        token = strtok(NULL, ".");
+    }
+
+    // 检查是否有多余字段
+    if (token) {
+        free(copy);
+        return 0; // 格式错误：字段过多
+    }
+
+    free(copy);
+    return result;
+}
+
+// string转为vector<char>
+std::vector<std::string> Stringsplit(const std::string& str, const std::string& split)
+{
+    std::vector<std::string> res;
+    size_t curpos=0;
+    size_t pos=str.find(split,curpos);
+    int step = split.size();
+    while(pos!=str.npos)
+    {
+        auto mid=str.substr(curpos,pos-curpos);
+        curpos=(pos+step);
+        pos=str.find(split,curpos);
+        if(mid.empty())
+            continue;
+        res.emplace_back(mid);
+    }
+    if(curpos==str.size()) //以分隔符结尾
+        return res;
+
+    std::string last=str.substr(curpos,str.size()-curpos);
+    if(!last.empty())
+        res.emplace_back(last);
+    return res;
+}
+
+// vector<char>转换为string
+std::string StringJoin(const std::vector<std::string>& strs, const std::string& delimiter) {
+    if (strs.empty()) return "";  // 处理空向量
+
+    std::string result = strs[0];  // 初始化结果为第一个元素
+
+    // 从第二个元素开始，逐个添加分隔符和元素
+    for (size_t i = 1; i < strs.size(); ++i) {
+        result += delimiter + strs[i];
+    }
+
+    return result;
+}
+
 
 xl_device_t allDevice[10];
 size_t size=sizeof(allDevice)/sizeof(xl_device_t);
@@ -102,6 +189,7 @@ CHANNEL_HANDLE DyToZlgMng::openCanChannel(UINT chn, ZCAN_CHANNEL_INIT_CONFIG *co
     ret = wbOpenChn(canChnName[chn].c_str(),bufferSize);
     if(ret != 0)
         return 0;
+    wbBindChnToHandle(handle,canChnName[chn].c_str());
 
     if(config->can_type)
         ret = wbSetCanfdOption(canChnName[chn].c_str(),1,1); //使能brs 打开canfd
@@ -334,7 +422,6 @@ int DyToZlgMng::applyPeriodmessage(uint8_t chn)
 int DyToZlgMng::delperiodmessage(uint8_t instance)
 {
     int ret;
-
     ret = wbDelCycleMsgInHw(canChnName[instance].c_str(),-1);
     if(ret == 0)
         return 1;
@@ -443,10 +530,37 @@ void DyToZlgMng::readChnStatus(const WzConfig &, ZCAN_CHANNEL_STATUS *) const
     return;
 }
 
-int DyToZlgMng::setIP(uint32_t )
+int DyToZlgMng::setIP(uint32_t ip)
 {
+
 //    wbSetIpAddress(getDevName(),ip,)  //设置ip，子网掩码等
     //参数过少，暂不支持
+    char buffer[16];
+    uint32_to_ipv4(ip,buffer);
+    std::vector<std::string> ipVec=Stringsplit(buffer,".");
+    if(ipVec.size()!=4)
+        return 0;
+    ipVec.pop_back();
+    ipVec.push_back("1");
+    std::string gateWay=StringJoin(ipVec,".");
+    std::string mask="255.255.255.0";
+    uint32_t gateWayInt=0,maskInt=0;
+    int maskArray[4]={0},gateWayArray[4]={0};
+    sscanf(mask.c_str(),"%d.%d.%d.%d",&maskArray[3],&maskArray[2],&maskArray[1],&maskArray[0]);
+    sscanf(gateWay.c_str(),"%d.%d.%d.%d",&gateWayArray[3],&gateWayArray[2],&gateWayArray[1],&gateWayArray[0]);
+    std::vector<unsigned char> btMask;
+    std::vector<unsigned char> btGateWay;
+    btMask.push_back(maskArray[0]);
+    btMask.push_back(maskArray[1]);
+    btMask.push_back(maskArray[2]);
+    btMask.push_back(maskArray[3]);
+    memcpy(&maskInt,btMask.data(),btMask.size());
+    btGateWay.push_back(gateWayArray[0]);
+    btGateWay.push_back(gateWayArray[1]);
+    btGateWay.push_back(gateWayArray[2]);
+    btGateWay.push_back(gateWayArray[3]);
+    memcpy(&gateWayInt,btGateWay.data(),btGateWay.size());
+    wbSetIpAddress(getDevName(),ip,maskInt,gateWayInt);
     return 0;
 }
 
@@ -569,6 +683,88 @@ int DyToZlgMng::SetBaudrate(UINT channelIdx, UINT baudrate)
         return 1;
 
     return 0;
+}
+
+int DyToZlgMng::SetDataBaudrate(UINT channelIdx, UINT baudrate)
+{
+    wb_uint16_t bufferSize = 1000;
+    int ret;
+    ret = wbOpenChn(canChnName[channelIdx].c_str(),bufferSize);
+    if(ret != 0)
+        return 0;
+    ret = wbSetCanDataBaudrate(canChnName[channelIdx].c_str(),baudrate);
+    if(ret == 0)
+        return 1;
+
+    return 0;
+}
+
+int DyToZlgMng::setSamplePoint(UINT channelIdx, float sampling)
+{
+    wb_uint16_t bufferSize = 1000;
+    int ret;
+    ret = wbOpenChn(canChnName[channelIdx].c_str(),bufferSize);
+    if(ret != 0)
+        return 0;
+    uint64_t rate;
+    ret=wbGetCanBaudrate(canChnName[channelIdx].c_str(),&rate);
+    if(ret != 0)
+        return 0;
+    SamplePoint sampleArray[1024];
+    wb_uint16_t len=1024;
+    ret=wbGetCanSamplePointList(canChnName[channelIdx].c_str(),rate,sampleArray,&len,0);
+    if(ret != 0||len==0)
+        return 0;
+    // 获取采样点列表中与用户采样点相差最少的采样点信息
+    SamplePoint useSamplePoint;
+    int diff=INT_MAX;
+    for(int i=0;i<len;i++)
+    {
+        if(abs(sampleArray[i].sample-sampling)<diff)
+        {
+            diff=abs(sampleArray[i].sample-sampling);
+            useSamplePoint=sampleArray[i];
+        }
+    }
+    ret = wbSetCanSamplePoint(canChnName[channelIdx].c_str(),&useSamplePoint,0,0);
+    if(ret!=0)
+        return 0;
+
+    return 1;
+}
+
+int DyToZlgMng::setDataSamplePoint(UINT channelIdx, float sampling)
+{
+    wb_uint16_t bufferSize = 1000;
+    int ret;
+    ret = wbOpenChn(canChnName[channelIdx].c_str(),bufferSize);
+    if(ret != 0)
+        return 0;
+    uint64_t rate;
+    ret=wbGetCanBaudrate(canChnName[channelIdx].c_str(),&rate);
+    if(ret != 0)
+        return 0;
+    SamplePoint sampleArray[1024];
+    wb_uint16_t len=1024;
+    ret=wbGetCanSamplePointList(canChnName[channelIdx].c_str(),rate,sampleArray,&len,0);
+    if(ret != 0||len==0)
+        return 0;
+    // 获取采样点列表中与用户采样点相差最少的采样点信息
+    SamplePoint useSamplePoint;
+    int diff=INT_MAX;
+    for(int i=0;i<len;i++)
+    {
+        if(abs(sampleArray[i].sample-sampling)<diff)
+        {
+            diff=abs(sampleArray[i].sample-sampling);
+            useSamplePoint=sampleArray[i];
+        }
+    }
+    ret = wbSetCanSamplePoint(canChnName[channelIdx].c_str(),&useSamplePoint,0,1);
+    if(ret!=0)
+        return 0;
+
+    return 1;
 }
 
 int DyToZlgMng::set_cn(const std::string& cn)

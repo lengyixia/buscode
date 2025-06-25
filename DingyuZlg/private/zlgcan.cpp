@@ -4,6 +4,7 @@
 #include "wizbus_devsetting.h"
 #include "wizbus_message.h"
 #include "wizbus_basic.h"
+#include "wizbus_can.h"
 #include <algorithm>
 #include <stdlib.h>
 
@@ -192,8 +193,16 @@ UINT ZCAN_SetValue(DEVICE_HANDLE device_handle, const char *path, const void *va
 
     if(strvec.at(1) == ZLG_IP)
     {
-        int rate=atoi((char*)value);
-        int ret = p->setIP(rate);
+        int ip[4]={0};
+        sscanf((char*)value,"%d.%d.%d.%d",&ip[3],&ip[2],&ip[1],&ip[0]);
+        std::vector<unsigned char> ipVec;
+        ipVec.push_back(ip[0]);
+        ipVec.push_back(ip[1]);
+        ipVec.push_back(ip[2]);
+        ipVec.push_back(ip[3]);
+        uint32_t ipInt=0;
+        memcpy(&ipInt,ipVec.data(),ipVec.size());
+        int ret = p->setIP(ipInt);
         return ret;
     }
 
@@ -214,6 +223,17 @@ UINT WB_SetCanBaudrate(DEVICE_HANDLE hDev, UINT channelIdx, UINT baudrate)
     auto p=static_cast<DyToZlgMng*>(hDev);
 
     int ret = p->SetBaudrate(channelIdx,baudrate);
+
+    return ret;
+}
+
+UINT WB_SetCanDataBaudrate(DEVICE_HANDLE hDev, UINT channelIdx, UINT baudrate)
+{
+    if(!DyToZlgMng::checkHdValid(hDev))
+        return 0;
+    auto p=static_cast<DyToZlgMng*>(hDev);
+
+    int ret = p->SetDataBaudrate(channelIdx,baudrate);
 
     return ret;
 }
@@ -750,9 +770,71 @@ UINT ZCAN_SetDbitBaud(DEVICE_HANDLE hDev, UINT channelIdx, UINT dbitbaud)
     return info.second->setDBitRate(channelIdx,dbitbaud);
 }
 
-UINT ZCAN_SetBaudRateCustom(DEVICE_HANDLE , UINT , char *)
+UINT ZCAN_SetBaudRateCustom(DEVICE_HANDLE hDev, UINT channelIdx, char *absBaudRate)
 {
-//    auto rate=atoi(RateCustom);
+    try
+    {
+        std::string absBaudStr(absBaudRate);
+        std::vector<std::string> absBaudVec;
+        Stringsplit(absBaudStr,",",absBaudVec);
+        if(absBaudVec.size()<1)
+            return 0;
+        {
+            int knitIndex1=absBaudVec[0].find("Kbps");
+            int knitIndex2=absBaudVec[0].find("Mbps");
+            if(knitIndex1==-1&&knitIndex2==-1)
+                return 0;
+            if(knitIndex1!=-1&&knitIndex1!=0)
+            {
+                float baudRate=std::stof(absBaudVec[0].substr(0,knitIndex1+1))*1000;
+                WB_SetCanBaudrate(hDev,channelIdx,baudRate);
+            }
+            else if(knitIndex2!=-1&&knitIndex2!=0)
+            {
+                float baudRate=std::stof(absBaudVec[0].substr(0,knitIndex2+1))*1000000;
+                WB_SetCanBaudrate(hDev,channelIdx,baudRate);
+            }
+        }
+        {
+            int lIndex=absBaudVec[0].find("(");
+            int rIndex=absBaudVec[0].find(")");
+            if(lIndex==-1||rIndex==-1||(lIndex+1>=rIndex))
+                return 0;
+            float sampling=std::stof(absBaudVec[0].substr(lIndex+1,absBaudVec[0].size()-lIndex-1));
+            WB_SetCanSamplePoint(hDev,channelIdx,sampling);
+        }
+        if(absBaudVec.size()<2)
+            return 0;
+        {
+            int knitIndex1=absBaudVec[1].find("Kbps");
+            int knitIndex2=absBaudVec[1].find("Mbps");
+            if(knitIndex1==-1&&knitIndex2==-1)
+                return 0;
+            if(knitIndex1!=-1&&knitIndex1!=0)
+            {
+                float baudRate=std::stof(absBaudVec[1].substr(0,knitIndex1+1))*1000;
+                WB_SetCanBaudrate(hDev,channelIdx,baudRate);
+            }
+            else if(knitIndex2!=-1&&knitIndex2!=0)
+            {
+                float baudRate=std::stof(absBaudVec[1].substr(0,knitIndex2+1))*1000000;
+                WB_SetCanDataBaudrate(hDev,channelIdx,baudRate);
+            }
+        }
+        {
+            int lIndex=absBaudVec[1].find("(");
+            int rIndex=absBaudVec[1].find(")");
+            if(lIndex==-1||rIndex==-1||(lIndex+1>=rIndex))
+                return 0;
+            float sampling=std::stof(absBaudVec[1].substr(lIndex+1,absBaudVec[1].size()-lIndex-1));
+            std::cout<<absBaudVec[0].substr(lIndex+1,absBaudVec[0].size()-lIndex-1)<<std::endl;
+            WB_SetDataCanSamplePoint(hDev,channelIdx,sampling);
+        }
+    }
+    catch (...) {
+        return 0;
+    }
+
     //待完善
     return 1;
 }
@@ -883,4 +965,22 @@ UINT ZCAN_SetLINPublish(CHANNEL_HANDLE channel_handle, PZCAN_LIN_PUBLISH_CFG pSe
             return 0;
     }
     return 1;
+}
+
+UINT WB_SetCanSamplePoint(DEVICE_HANDLE hDev, UINT channelIdx, float samplePoint)
+{
+    if(!DyToZlgMng::checkHdValid(hDev))
+        return 0;
+    auto info= DyToZlgMng::getHandleInfo(hDev);
+    int ret= info.second->setSamplePoint(channelIdx,samplePoint);
+    return ret;
+}
+
+UINT WB_SetDataCanSamplePoint(DEVICE_HANDLE hDev, UINT channelIdx, float samplePoint)
+{
+    if(!DyToZlgMng::checkHdValid(hDev))
+        return 0;
+    auto info= DyToZlgMng::getHandleInfo(hDev);
+    int ret= info.second->setDataSamplePoint(channelIdx,samplePoint);
+    return ret;
 }

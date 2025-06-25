@@ -44,6 +44,9 @@ public:
     int setAbitRate(uint8_t chn,uint64_t rate);
     int setDBitRate(uint8_t chn,uint64_t rate);
     int SetBaudrate(UINT channelIdx, UINT baudrate);
+    int SetDataBaudrate(UINT channelIdx, UINT baudrate);
+    int setSamplePoint(UINT channelIdx, float sampling);
+    int setDataSamplePoint(UINT channelIdx, float sampling);
 
     //设置filter
     int setFilter(uint8_t chn);
