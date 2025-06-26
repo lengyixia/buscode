@@ -102,6 +102,7 @@ private slots:
     void newCanEcuWindow();
     void newLinEcuWindow();
     void newFlexRayEcuWindow();
+    void newEthernetWindow();
     void newCanMsgWindow();
     void newLinMsgWindow();
     void newFxrMsgWindow();
@@ -157,6 +158,8 @@ private slots:
     void on_actionUDS_ECU_Simulation_triggered();
 
     void on_pushButtonSystemVariables_clicked();
+
+    void on_actionSomeIpSetting_triggered();
 
 private:
     Ui::MainWindow *ui;

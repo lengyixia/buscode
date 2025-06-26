@@ -80,7 +80,6 @@ FORMS += \
     nodeconfiguration/hexeditdialog.ui \
     nodeconfiguration/lin/ecu/linconfigurationwidget.ui \
     nodeconfiguration/lin/schedule/linscheduledialog.ui \
-    nodeconfiguration/panelwidget.ui \
     panel/PanelPropertyEditorDialog.ui \
     panel/PanelWindow.ui \
     panel/panelWidget/AnalogGauge.ui \
@@ -242,17 +241,14 @@ HEADERS += \
     nodeconfiguration/can/ecu/canmsgmodel.h \
     nodeconfiguration/can/ecu/cansigdelegate.h \
     nodeconfiguration/can/ecu/cansigmodel.h \
-    nodeconfiguration/can/panel/canpanelwidget.h \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.h \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.h \
-    nodeconfiguration/ethernet/panel/someippanelwidget.h \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.h \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.h \
     nodeconfiguration/flexray/ecu/fxrsigdelegate.h \
     nodeconfiguration/flexray/ecu/fxrsigmodel.h \
     nodeconfiguration/doubleslider.h \
-    nodeconfiguration/flexray/panel/fxrpanelwidget.h \
     nodeconfiguration/panelsignalform.h \
     nodeconfiguration/hexeditdialog.h \
     nodeconfiguration/hexitemmodel.h \
@@ -264,7 +260,6 @@ HEADERS += \
     nodeconfiguration/lin/ecu/linsigdelegate.h \
     nodeconfiguration/lin/ecu/linsigmodel.h \
     nodeconfiguration/lin/schedule/linscheduledialog.h \
-    nodeconfiguration/panelwidget.h \
     panel/DragableTreeWidget.h \
     panel/GlobalDefine.h \
     panel/PanelPropertyEditorDialog.h \
@@ -500,17 +495,14 @@ SOURCES += \
     nodeconfiguration/can/ecu/canmsgmodel.cpp \
     nodeconfiguration/can/ecu/cansigdelegate.cpp \
     nodeconfiguration/can/ecu/cansigmodel.cpp \
-    nodeconfiguration/can/panel/canpanelwidget.cpp \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.cpp \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp \
-    nodeconfiguration/ethernet/panel/someippanelwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp \
     nodeconfiguration/flexray/ecu/fxrsigdelegate.cpp \
     nodeconfiguration/flexray/ecu/fxrsigmodel.cpp \
     nodeconfiguration/doubleslider.cpp \
-    nodeconfiguration/flexray/panel/fxrpanelwidget.cpp \
     nodeconfiguration/panelsignalform.cpp \
     nodeconfiguration/hexeditdialog.cpp \
     nodeconfiguration/hexitemmodel.cpp \
@@ -522,7 +514,6 @@ SOURCES += \
     nodeconfiguration/lin/ecu/linsigdelegate.cpp \
     nodeconfiguration/lin/ecu/linsigmodel.cpp \
     nodeconfiguration/lin/schedule/linscheduledialog.cpp \
-    nodeconfiguration/panelwidget.cpp \
     panel/DragableTreeWidget.cpp \
     panel/GlobalDefine.cpp \
     panel/PanelPropertyEditorDialog.cpp \

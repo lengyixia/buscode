@@ -3,7 +3,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include <functional>
 #include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
@@ -13,8 +12,6 @@
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "fxrpredefinednode.h"
-#include "canpanelwidget.h"
-#include "fxrpanelwidget.h"
 #include "linpredefinednode.h"
 #include "lincustomnode.h"
 #include "linschedulenode.h"
@@ -23,7 +20,6 @@
 #include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
-#include "panelsignalform.h"
 #include "PanelView.h"
 #include "tracepage.h"
 #include "appsingleton.h"
@@ -123,7 +119,6 @@ bool ProjectSaveHelper::checkSaveProject()
     m_ecuList.clear();
     m_sendCanMsgList.clear();
     m_sendLinMsgList.clear();
-    m_canPanelList.clear();
     m_replayList.clear();
     m_diagnoseList.clear();
 
@@ -148,8 +143,8 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveLoggingWindow();
     saveEcuWindow();
     saveMessagesWindow();
-    saveCanPanelWindow();
-    saveFxrPanelWindow();
+    // saveCanPanelWindow();
+    // saveFxrPanelWindow();
     saveReplayWindow();
     saveDiagnoseWindow();
     savePanelWindow();
@@ -302,16 +297,6 @@ void ProjectSaveHelper::addWidget(SendEthernetMsgWidget *w)
     m_sendEthMsgList.push_back(w);
 }
 
-void ProjectSaveHelper::addWidget(CanPanelWidget *w)
-{
-    m_canPanelList.push_back(w);
-}
-
-void ProjectSaveHelper::addWidget(FxrPanelWidget *w)
-{
-    m_fxrPanelList.push_back(w);
-}
-
 void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 {
     m_replayList.push_back(w);
@@ -389,15 +374,6 @@ void ProjectSaveHelper::removeWidget(SendEthernetMsgWidget *w)
     m_sendEthMsgList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(CanPanelWidget *w)
-{
-    m_canPanelList.removeOne(w);
-}
-
-void ProjectSaveHelper::removeWidget(FxrPanelWidget *w)
-{
-    m_fxrPanelList.removeOne(w);
-}
 
 void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
 {
@@ -706,6 +682,7 @@ void ProjectSaveHelper::saveMessagesWindow()
     }
 }
 
+/*
 void ProjectSaveHelper::saveCanPanelWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("CanPanel",NoTypeModule);
@@ -748,6 +725,7 @@ void ProjectSaveHelper::saveFxrPanelWindow()
         }
     }
 }
+*/
 
 void ProjectSaveHelper::saveReplayWindow()
 {

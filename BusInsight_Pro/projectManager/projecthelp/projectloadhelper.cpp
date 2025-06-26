@@ -12,8 +12,6 @@
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "fxrpredefinednode.h"
-#include "canpanelwidget.h"
-#include "fxrpanelwidget.h"
 #include "projectobject.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
@@ -56,8 +54,8 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadLoggingWindow();
     loadEcuWindow();
     loadMessagesWindow();
-    loadCanPanelWindow();
-    loadFxrPanelWindow();
+    // loadCanPanelWindow();
+    // loadFxrPanelWindow();
     loadReplayWindow();
     loadDiagnoseWindow();
     loadPanelWindow();
@@ -482,6 +480,7 @@ void ProjectLoadHelper::loadMessagesWindow()
     }
 }
 
+/*
 void ProjectLoadHelper::loadCanPanelWindow()
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"CanPanel");
@@ -548,7 +547,7 @@ void ProjectLoadHelper::loadFxrPanelWindow()
     }
 
 }
-
+*/
 void ProjectLoadHelper::loadReplayWindow()
 {
 

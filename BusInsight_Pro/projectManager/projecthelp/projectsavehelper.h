@@ -77,8 +77,6 @@ private:
     void addWidget(SendLinMsgWidget *w);
     void addWidget(SendFxrMsgWidget *w);
     void addWidget(SendEthernetMsgWidget *w);
-    void addWidget(CanPanelWidget *w);
-    void addWidget(FxrPanelWidget *w);
     void addWidget(ReplayCanWidget *w);
     void addWidget(DiagnoseWindow *w);
     void addWidget(PanelWindow *w);
@@ -95,8 +93,6 @@ private:
     void removeWidget(SendLinMsgWidget *w);
     void removeWidget(SendFxrMsgWidget *w);
     void removeWidget(SendEthernetMsgWidget *w);
-    void removeWidget(CanPanelWidget *w);
-    void removeWidget(FxrPanelWidget *w);
     void removeWidget(ReplayCanWidget *w);
     void removeWidget(DiagnoseWindow *w);
     void removeWidget(PanelWindow *w);
@@ -117,8 +113,8 @@ private:
     void saveLoggingWindow();
     void saveEcuWindow();
     void saveMessagesWindow();
-    void saveCanPanelWindow();
-    void saveFxrPanelWindow();
+    // void saveCanPanelWindow();
+    // void saveFxrPanelWindow();
     void saveReplayWindow();
     void saveDiagnoseWindow();
 
@@ -152,8 +148,6 @@ private:
     QList<SendLinMsgWidget*> m_sendLinMsgList;
     QList<SendFxrMsgWidget*> m_sendFxrMsgList;
     QList<SendEthernetMsgWidget*> m_sendEthMsgList;
-    QList<CanPanelWidget*> m_canPanelList;
-    QList<FxrPanelWidget*> m_fxrPanelList;
     QList<ReplayCanWidget*> m_replayList;
     QList<DiagnoseWindow*> m_diagnoseList;
     QList<PanelWindow*> m_panelList;
