@@ -1244,6 +1244,34 @@ Console</string>
                </widget>
               </item>
               <item>
+               <widget class="MyButton" name="pushButtonSystemVariables">
+                <property name="minimumSize">
+                 <size>
+                  <width>160</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="font">
+                 <font>
+                  <family>等线</family>
+                  <pointsize>12</pointsize>
+                  <weight>75</weight>
+                  <bold>true</bold>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>System
+Variables</string>
+                </property>
+               </widget>
+              </item>
+              <item>
                <spacer name="horizontalSpacer_5">
                 <property name="orientation">
                  <enum>Qt::Horizontal</enum>
@@ -1393,8 +1421,8 @@ QPushButton:checked{
      <rect>
       <x>329</x>
       <y>101</y>
-      <width>146</width>
-      <height>94</height>
+      <width>192</width>
+      <height>104</height>
      </rect>
     </property>
     <property name="minimumSize">
@@ -1448,6 +1476,7 @@ QPushButton:checked{
     <addaction name="actionCarConfigure"/>
     <addaction name="actionCAN_E2E_Settings"/>
     <addaction name="ioController"/>
+    <addaction name="actionUDS_ECU_Simulation"/>
    </widget>
    <widget class="QMenu" name="menuLanguange">
     <property name="minimumSize">
@@ -1717,6 +1746,11 @@ QPushButton:checked{
    </property>
    <property name="toolTip">
     <string>IO Controller</string>
+   </property>
+  </action>
+  <action name="actionUDS_ECU_Simulation">
+   <property name="text">
+    <string>UDS ECU Simulation</string>
    </property>
   </action>
  </widget>

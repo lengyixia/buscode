@@ -21,6 +21,7 @@
 #include <QSharedPointer>
 #include "pythonConsoleWindow.h"
 #include "pythonIDE.h"
+#include <QProcess>
 
 class QButtonGroup;
 class WorkMdiSubWindow;
@@ -154,6 +155,10 @@ private slots:
     void on_actionCAN_E2E_Settings_triggered();
     void on_ioController_triggered();
 
+    void on_actionUDS_ECU_Simulation_triggered();
+
+    void on_pushButtonSystemVariables_clicked();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;
@@ -209,5 +214,7 @@ private:
 
     QSettings *settings = NULL;
     QString curProPath;  //存储当前项目路径
+    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
+    QPointer<QProcess> m_udsEcuSimulationProcess{nullptr};
 };
 #endif // MAINWINDOW_H

@@ -250,6 +250,10 @@ MainWindow::MainWindow(QWidget *parent)
         ui->pythonWBtn->setImagePath(":/resource/mainwindow/sapyWin.png");
         ui->pythonWBtn->setImagePosition(5);
 
+        //系统变量
+        ui->pushButtonSystemVariables->setImagePath(":/resource/mainwindow/c8f390e133a6ca6859b12339b4aaca0d.png");
+        ui->pushButtonSystemVariables->setImagePosition(5);
+
         ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
         ui->sapyide->setImagePosition(25);
 
@@ -370,6 +374,10 @@ MainWindow::MainWindow(QWidget *parent)
         //自动测试
         ui->pythonWBtn->setImagePath(":/resource/mainwindow/sapyWin.png");
         ui->pythonWBtn->setImagePosition(30);
+
+        //自动测试
+        ui->pushButtonSystemVariables->setImagePath(":/resource/mainwindow/c8f390e133a6ca6859b12339b4aaca0d.png");
+        ui->pushButtonSystemVariables->setImagePosition(30);
 
         ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
         ui->sapyide->setImagePosition(32);
@@ -854,6 +862,24 @@ MainWindow::~MainWindow()
     m_canSendThread->wait();
     emit pMsgReciever->stopRecv(0);
     saveRecentOpenProject();
+
+    if(nullptr!=m_sysVarTableDialog)
+    {
+        delete m_sysVarTableDialog;
+    }
+
+    if(nullptr!=m_udsEcuSimulationProcess)
+    {
+        if(m_udsEcuSimulationProcess->state()==QProcess::Running)
+        {
+            m_udsEcuSimulationProcess->terminate();
+            if(!m_udsEcuSimulationProcess->waitForFinished(3000))
+            {
+                m_udsEcuSimulationProcess->kill();
+            }
+        }
+        delete m_udsEcuSimulationProcess;
+    }
 
     delete ui;
 }
@@ -1501,71 +1527,71 @@ void MainWindow::on_actionExport_Project_triggered()
 void MainWindow::on_actionImport_Project_triggered()
 {
     on_actionOpen_Project_triggered();
-//    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
-//    QString exeDir = QCoreApplication::applicationDirPath();
-//    QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
-//    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
-//    if(dir.isEmpty()) return;
+    //    if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
+    //    QString exeDir = QCoreApplication::applicationDirPath();
+    //    QString name = isChinese ? "选择项目所在文件夹" : "Select Dir of the project";
+    //    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+    //    if(dir.isEmpty()) return;
 
-//    QDir directory(dir);
+    //    QDir directory(dir);
 
-//    // 使用过滤器只获取XML文件
-//    directory.setNameFilters({"*.xml"});
+    //    // 使用过滤器只获取XML文件
+    //    directory.setNameFilters({"*.xml"});
 
-//    // 列出目录下所有的XML文件
-//    QStringList xmlFiles = directory.entryList();
+    //    // 列出目录下所有的XML文件
+    //    QStringList xmlFiles = directory.entryList();
 
-//    //    QString projectName = QDir(dir).dirName();
-//    //    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
-//    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
-//    {
-//        if (isChinese)
-//        {
-//            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{{"确定",ButtonValue::Yes}});
-//        }
-//        else
-//        {
-//            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{{"Yes",ButtonValue::Yes}});
-//        }
+    //    //    QString projectName = QDir(dir).dirName();
+    //    //    QString loadPath = QString("%1/%2.xml").arg(dir,projectName);
+    //    if(/*!QFileInfo(loadPath).isFile()*/xmlFiles.isEmpty())
+    //    {
+    //        if (isChinese)
+    //        {
+    //            AppMessageBox::critical(this,"导入项目失败","未找到当前路径下的项目。",{{"确定",ButtonValue::Yes}});
+    //        }
+    //        else
+    //        {
+    //            AppMessageBox::critical(this,"Import project failed","There are no project files in this path.",{{"Yes",ButtonValue::Yes}});
+    //        }
 
-//        return;
-//    }
-//    // 如果有多个XML文件，可以选择让用户选择一个
-//    QString selectedFile;
-//    if (xmlFiles.size() > 1)
-//    {
-//        selectedFile = QFileDialog::getOpenFileName(
-//                    this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
-//    } else
-//    {
-//        // 如果只有一个XML文件，直接使用这个文件
-//        selectedFile = dir + "/" + xmlFiles.first();
-//    }
+    //        return;
+    //    }
+    //    // 如果有多个XML文件，可以选择让用户选择一个
+    //    QString selectedFile;
+    //    if (xmlFiles.size() > 1)
+    //    {
+    //        selectedFile = QFileDialog::getOpenFileName(
+    //                    this,(isChinese ? "选择XML文件" : "Select XML File"),dir,"XML Files (*.xml)");
+    //    } else
+    //    {
+    //        // 如果只有一个XML文件，直接使用这个文件
+    //        selectedFile = dir + "/" + xmlFiles.first();
+    //    }
 
-//    // 检查用户是否取消了选择
-//    if (selectedFile.isEmpty()) {
-//        return;
-//    }
+    //    // 检查用户是否取消了选择
+    //    if (selectedFile.isEmpty()) {
+    //        return;
+    //    }
 
-//    // 使用选择的XML文件路径
-//    QString loadPath = selectedFile;
+    //    // 使用选择的XML文件路径
+    //    QString loadPath = selectedFile;
 
-//    if(!m_projectLoadHelper->loadProject(loadPath))
-//    {
-//        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
-//                                                             " Please make sure the file is saved by BusInsight_Pro!"));
-//        return;
-//    }
+    //    if(!m_projectLoadHelper->loadProject(loadPath))
+    //    {
+    //        AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
+    //                                                             " Please make sure the file is saved by BusInsight_Pro!"));
+    //        return;
+    //    }
 
-//    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
-//    // 计算居中位置
-//    int xPos = (this->width() - indicator->width()) / 2;
-//    int yPos = (this->height() - indicator->height()) / 2;
+    //    QScopedPointer<BusyIndicator> indicator(new BusyIndicator("Loading...",this));
+    //    // 计算居中位置
+    //    int xPos = (this->width() - indicator->width()) / 2;
+    //    int yPos = (this->height() - indicator->height()) / 2;
 
-//    // 移动Widget到居中位置
-//    indicator->move(xPos, yPos);
-//    indicator->show();
-//    m_projectLoadHelper->makeModuleFromConfig(loadPath);
+    //    // 移动Widget到居中位置
+    //    indicator->move(xPos, yPos);
+    //    indicator->show();
+    //    m_projectLoadHelper->makeModuleFromConfig(loadPath);
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -1858,8 +1884,66 @@ void MainWindow::on_ioController_triggered()
     iocontrol->showNormal();
 }
 
+HWND findWindowHandleByPid(DWORD pid)
+{
+    struct HandleData
+    {
+        DWORD pid;
+        HWND hwnd;
+    };
+    HandleData data{pid, nullptr};
 
+    //遍历所有顶层窗口，获取对应的pid与UDS ECU Simulation pid对比，从而获取到UDS ECU Simulation的HWND
+    auto enumWindowsCallback = [](HWND hwnd, LPARAM lParam) -> BOOL
+    {
+        HandleData* data = reinterpret_cast<HandleData*>(lParam);//我要查找的顶层窗口pid
+        DWORD windowPid = 0;
+        GetWindowThreadProcessId(hwnd, &windowPid);
+        if (windowPid == data->pid && GetWindow(hwnd, GW_OWNER) == nullptr && IsWindowVisible(hwnd))
+        {
+            data->hwnd = hwnd;
+            return FALSE;
+        }
+        return TRUE;
+    };
 
+    EnumWindows(enumWindowsCallback, reinterpret_cast<LPARAM>(&data));//遍历所有顶层窗口
+    return data.hwnd;
+}
 
+void MainWindow::on_actionUDS_ECU_Simulation_triggered()
+{
+    auto udsEcuSimulationPath{QApplication::applicationDirPath()+"/UdsEcuSimulation.exe"};
+    if(nullptr==m_udsEcuSimulationProcess)
+    {
+        m_udsEcuSimulationProcess=new QProcess{this};
+    }
+    else if(QProcess::Running==m_udsEcuSimulationProcess->state())
+    {
+        DWORD pid = m_udsEcuSimulationProcess->processId();
+        if (pid == 0)
+            return;
 
+        HWND hwnd =findWindowHandleByPid(pid);
+        if (hwnd)
+        {
+            SetForegroundWindow(hwnd);
+            ShowWindow(hwnd, SW_RESTORE);
+        }
+        return;
+    }
+    m_udsEcuSimulationProcess->start(udsEcuSimulationPath);
+    if(!m_udsEcuSimulationProcess->waitForStarted(5000))
+    {
+        QMessageBox::information(this,tr("Information"),tr("Start UDS ECU Simulation Failed.\n%1").arg(m_udsEcuSimulationProcess->errorString()));
+    }
+}
 
+void MainWindow::on_pushButtonSystemVariables_clicked()
+{
+    if(nullptr==m_sysVarTableDialog)
+    {
+        m_sysVarTableDialog=new SysVarTableDialog{this};
+    }
+    m_sysVarTableDialog->exec();
+}
