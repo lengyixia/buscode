@@ -371,6 +371,7 @@ void EcuWidget::initUi()
 
 void EcuWidget::initConnect()
 {
+    connect(this,&EcuWidget::sigGetLinData,this,&EcuWidget::onGetNewLinDiagData);
     connect(this,&EcuWidget::sigGetCanData,this,&EcuWidget::onGetNewDiagData);
     connect(this,&EcuWidget::sigGetCalibrationCanData,this,&EcuWidget::onGetNewCtoDiagData);
     connect(this,&EcuWidget::sigGetDaqCanData,this,&EcuWidget::onGetNewDaqData);
@@ -472,10 +473,18 @@ void EcuWidget::loadSetting()
     ui->lineEdit_linPadding->setText(linPadding);
     auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
     ui->lineEdit_linSTmin->setText(linSTmin);
-    auto slaveNad{mp_setting->value("slaveNad","DD").toString()};
-    ui->lineEdit_slaveNad->setText(linSTmin);
+    auto slaveNad{mp_setting->value("slaveNad","01").toString()};
+    sabug<<"slaveNad:"<<slaveNad;
+    ui->lineEdit_slaveNad->setText(slaveNad);
     auto enableLinPadding{mp_setting->value("enableLinPadding",false).toBool()};
     ui->checkBox_linPadding->setChecked(enableLinPadding);
+
+    auto linBaudrate{mp_setting->value("linBaudrate","19200").toString()};
+    ui->lineEdit_linBaudrate->setText(linBaudrate);
+
+    auto curLinPort{mp_setting->value("curLinPort","LIN3").toString()};
+    sabug<<"curLinPort:"<<curLinPort;
+    ui->comboBox_curLinPort->setCurrentText(curLinPort);
 
     //ip
     auto ipID{mp_setting->value("m_ipResponseDataHashID").toStringList()};
@@ -555,6 +564,9 @@ void EcuWidget::saveSetting()
     mp_setting->setValue("sourceAddress",ui->lineEdit_sourceAddress->text());
     mp_setting->setValue("targetAddress",ui->lineEdit_targetAddress->text());
     mp_setting->beginWriteArray("ResponseDataArray");
+
+
+
     for(int i=0;i<ResponseDataList.size();i++)
     {
         mp_setting->setArrayIndex(i);
@@ -563,6 +575,10 @@ void EcuWidget::saveSetting()
         mp_setting->setValue("Enable",ResponseDataList.at(i)->isEnable);
     }
     mp_setting->endArray();
+
+    mp_setting->setValue("linBaudrate",ui->lineEdit_linBaudrate->text());
+    mp_setting->setValue("slaveNad",ui->lineEdit_slaveNad->text());
+    mp_setting->setValue("curLinPort",ui->comboBox_curLinPort->currentText());
 
     mp_setting->beginWriteArray("CTODataArray");
     for(int i=0;i<CtodataList.size();i++)
@@ -786,7 +802,8 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(id);
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
-    onGetNewLinDiagData(byteArray.toHex());
+    emit sigGetLinData(byteArray.toHex());
+   // onGetNewLinDiagData(byteArray.toHex());
 }
 
 void EcuWidget::onIdChanged()
@@ -891,10 +908,10 @@ void EcuWidget::sendLinResponseData(const QString &resp)
     {
         sawarn<<"converting QString to QBtyeArray failed.";
     }
-    sainfo<<"(wb_uint8_t*)tx.data():"<<tx<<"tx.size():"<<tx.size();
     int ret{wbSendDoLinData(ui->comboBox_curLinPort->currentText().toUtf8().data(),
                             (wb_uint8_t*)tx.data(),
-                            tx.size())};
+                            tx.size(),
+                            2000)};
     sainfo<<"wbSendDoLinData:"<<ret;
     if(ret==SUCCESS)
     {
@@ -2566,4 +2583,19 @@ void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q,
 void EcuWidget::on_pushButton_listen_clicked()
 {
 
+}
+
+
+void EcuWidget::on_radioButton_master_toggled(bool checked)
+{
+    if(checked)//master mode
+    {
+        auto ret{wbSetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),0)};
+        sabug<<"wbSetDoLinMode:"<<ret;
+    }
+    else
+    {
+        auto ret{wbSetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),1)};
+        sabug<<"wbSetDoLinMode:"<<ret;
+    }
 }
