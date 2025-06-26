@@ -12,8 +12,6 @@
 #include "sendlinmsgwidget.h"
 #include "sendfxrmsgwidget.h"
 #include "replaycanwidget.h"
-#include "canpanelwidget.h"
-#include "fxrpanelwidget.h"
 #include "canstatisticswidget.h"
 #include "linstatisticswidget.h"
 #include "logviewwidget.h"
@@ -56,6 +54,7 @@
 //panel
 #include"PanelWindow.h"
 #include"globalconstants.h"
+#include "someipinterfacesettingdialog.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -1934,3 +1933,10 @@ void MainWindow::on_pushButtonSystemVariables_clicked()
     }
     m_sysVarTableDialog->exec();
 }
+
+void MainWindow::on_actionSomeIpSetting_triggered()
+{
+    SomeIpInterfaceSettingDialog dialog(this);
+    dialog.exec();
+}
+

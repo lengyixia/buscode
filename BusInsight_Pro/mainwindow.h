@@ -158,6 +158,8 @@ private slots:
 
     void on_pushButtonSystemVariables_clicked();
 
+    void on_actionSomeIpSetting_triggered();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

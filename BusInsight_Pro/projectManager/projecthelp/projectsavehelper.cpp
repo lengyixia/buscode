@@ -3,7 +3,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include <functional>
 #include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
@@ -13,8 +12,6 @@
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "fxrpredefinednode.h"
-#include "canpanelwidget.h"
-#include "fxrpanelwidget.h"
 #include "linpredefinednode.h"
 #include "lincustomnode.h"
 #include "linschedulenode.h"
@@ -23,7 +20,6 @@
 #include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
-#include "panelsignalform.h"
 #include "PanelView.h"
 #include "tracepage.h"
 #include "appsingleton.h"

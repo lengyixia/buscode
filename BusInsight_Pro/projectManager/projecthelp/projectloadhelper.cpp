@@ -12,8 +12,6 @@
 #include "simulationarea.h"
 #include "canpredefinednode.h"
 #include "fxrpredefinednode.h"
-#include "canpanelwidget.h"
-#include "fxrpanelwidget.h"
 #include "projectobject.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
