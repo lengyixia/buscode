@@ -120,7 +120,6 @@
              <font>
               <family>等线</family>
               <pointsize>13</pointsize>
-              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -184,7 +183,6 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -230,7 +228,6 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -273,7 +270,6 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -316,7 +312,6 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -359,7 +354,6 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -465,7 +459,7 @@
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>4</number>
+             <number>0</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QHBoxLayout" name="horizontalLayout">
@@ -499,7 +493,6 @@
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -549,7 +542,6 @@ Setting </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -596,7 +588,6 @@ Mapping</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -643,7 +634,6 @@ Loading</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -725,7 +715,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -774,7 +763,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -811,7 +799,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -848,7 +835,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -885,7 +871,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -948,7 +933,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -985,7 +969,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1022,7 +1005,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1059,7 +1041,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1122,7 +1103,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1185,7 +1165,6 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1223,7 +1202,6 @@ IDE</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1261,7 +1239,6 @@ Console</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
-                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1421,8 +1398,8 @@ QPushButton:checked{
      <rect>
       <x>329</x>
       <y>101</y>
-      <width>192</width>
-      <height>104</height>
+      <width>146</width>
+      <height>94</height>
      </rect>
     </property>
     <property name="minimumSize">
@@ -1474,7 +1451,6 @@ QPushButton:checked{
     <addaction name="actionMessage_Sender"/>
     <addaction name="actionLog2Csv"/>
     <addaction name="actionCarConfigure"/>
-    <addaction name="actionCAN_E2E_Settings"/>
     <addaction name="ioController"/>
     <addaction name="actionUDS_ECU_Simulation"/>
    </widget>
@@ -1528,10 +1504,18 @@ QPushButton:checked{
     <addaction name="actionabout"/>
     <addaction name="actionNew_Version"/>
    </widget>
+   <widget class="QMenu" name="menuSystem">
+    <property name="title">
+     <string>System Setting</string>
+    </property>
+    <addaction name="actionSomeIpSetting"/>
+    <addaction name="actionCAN_E2E_Settings"/>
+   </widget>
    <addaction name="menuProject"/>
    <addaction name="menuDatabase"/>
    <addaction name="menuTools"/>
    <addaction name="menuLanguange"/>
+   <addaction name="menuSystem"/>
    <addaction name="menuHelps"/>
   </widget>
   <action name="actionMessage_Sender">
@@ -1732,14 +1716,6 @@ QPushButton:checked{
     <string>Car Config Window</string>
    </property>
   </action>
-  <action name="actionCAN_E2E_Settings">
-   <property name="text">
-    <string>CAN E2E Settings</string>
-   </property>
-   <property name="toolTip">
-    <string>CAN E2E Settings</string>
-   </property>
-  </action>
   <action name="ioController">
    <property name="text">
     <string>IO Controller</string>
@@ -1751,6 +1727,16 @@ QPushButton:checked{
   <action name="actionUDS_ECU_Simulation">
    <property name="text">
     <string>UDS ECU Simulation</string>
+   </property>
+  </action>
+  <action name="actionSomeIpSetting">
+   <property name="text">
+    <string>SomeIp Setting</string>
+   </property>
+  </action>
+  <action name="actionCAN_E2E_Settings">
+   <property name="text">
+    <string>CAN E2E Setting</string>
    </property>
   </action>
  </widget>

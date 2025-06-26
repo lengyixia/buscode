@@ -8,7 +8,6 @@
 #include <QDebug>
 #include <QCheckBox>
 #include <QBoxLayout>
-#include <typeinfo>
 #include "appinputdialog.h"
 #include <databasemanager.h>
 
