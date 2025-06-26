@@ -245,5 +245,6 @@
         <file>resource/mainwindow/newIcon/HideToolBar.svg</file>
         <file>resource/mainwindow/newIcon/ShowToolBar.svg</file>
         <file>resource/mainwindow/ECU.svg</file>
+        <file>resource/mainwindow/c8f390e133a6ca6859b12339b4aaca0d.png</file>
     </qresource>
 </RCC>

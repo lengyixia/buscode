@@ -34,7 +34,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     ,mp_setting{new QSettings{QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini",QSettings::IniFormat,this}}
 {
     ui->setupUi(this);
-    setWindowTitle(tr("Sapa_ECU"));
+    setWindowTitle(tr("UDS ECU Simulation"));
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_CalibrationcanData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_DAQcanData->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -75,6 +75,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     m_clearLogTimer.setInterval(60*1000*5);
     connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
     m_clearLogTimer.start();
+    ui->tabWidget_0->removeTab(1);
 }
 
 EcuWidget::~EcuWidget()
