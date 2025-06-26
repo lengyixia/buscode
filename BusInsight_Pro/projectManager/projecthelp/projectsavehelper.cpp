@@ -123,7 +123,6 @@ bool ProjectSaveHelper::checkSaveProject()
     m_ecuList.clear();
     m_sendCanMsgList.clear();
     m_sendLinMsgList.clear();
-    m_canPanelList.clear();
     m_replayList.clear();
     m_diagnoseList.clear();
 
@@ -148,8 +147,8 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveLoggingWindow();
     saveEcuWindow();
     saveMessagesWindow();
-    saveCanPanelWindow();
-    saveFxrPanelWindow();
+    // saveCanPanelWindow();
+    // saveFxrPanelWindow();
     saveReplayWindow();
     saveDiagnoseWindow();
     savePanelWindow();
@@ -302,16 +301,6 @@ void ProjectSaveHelper::addWidget(SendEthernetMsgWidget *w)
     m_sendEthMsgList.push_back(w);
 }
 
-void ProjectSaveHelper::addWidget(CanPanelWidget *w)
-{
-    m_canPanelList.push_back(w);
-}
-
-void ProjectSaveHelper::addWidget(FxrPanelWidget *w)
-{
-    m_fxrPanelList.push_back(w);
-}
-
 void ProjectSaveHelper::addWidget(ReplayCanWidget *w)
 {
     m_replayList.push_back(w);
@@ -389,15 +378,6 @@ void ProjectSaveHelper::removeWidget(SendEthernetMsgWidget *w)
     m_sendEthMsgList.removeOne(w);
 }
 
-void ProjectSaveHelper::removeWidget(CanPanelWidget *w)
-{
-    m_canPanelList.removeOne(w);
-}
-
-void ProjectSaveHelper::removeWidget(FxrPanelWidget *w)
-{
-    m_fxrPanelList.removeOne(w);
-}
 
 void ProjectSaveHelper::removeWidget(ReplayCanWidget *w)
 {
@@ -706,6 +686,7 @@ void ProjectSaveHelper::saveMessagesWindow()
     }
 }
 
+/*
 void ProjectSaveHelper::saveCanPanelWindow()
 {
     PModule module = ProjectManager::instance()->creatModule("CanPanel",NoTypeModule);
@@ -748,6 +729,7 @@ void ProjectSaveHelper::saveFxrPanelWindow()
         }
     }
 }
+*/
 
 void ProjectSaveHelper::saveReplayWindow()
 {

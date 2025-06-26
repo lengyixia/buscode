@@ -29,8 +29,10 @@ private:
     void loadLoggingWindow();
     void loadEcuWindow();
     void loadMessagesWindow();
-    void loadCanPanelWindow();
-    void loadFxrPanelWindow();
+    /// @date: 2025.06.26 change by mahg
+    /// @brief:废弃不用
+    // void loadCanPanelWindow();
+    // void loadFxrPanelWindow();
     void loadReplayWindow();
     void loadDiagnoseWindow();
     void loadPanelWindow();
