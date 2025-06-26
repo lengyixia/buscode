@@ -48,6 +48,7 @@
 #include "wizbus_can.h"
 #include "wizbus_error.h"
 #include "wizbus_ethernet.h"
+#include "someipserverclientsettingwindow.h"
 
 #include <QFileDialog>
 #include <QDir>
@@ -602,6 +603,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     }
 
+
     /// @date: 2024.06.04 change by jyq
     /// @brief:增加ethernet端口
     ret=wbGetAvaliableEthChns(ch,2048);
@@ -699,6 +701,9 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New FlexRay ECU Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFlexRayEcuWindow);
     m_ecuMenu->addAction(pAct);
+    pAct = new CustomAction(tr("New Ethernet Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newEthernetWindow);
+    m_ecuMenu->addAction(pAct);
 
     //sendmessage   [can,lin,flexRay]
     if(!m_sendMsgMenu) m_sendMsgMenu = new QMenu(this);
@@ -716,6 +721,7 @@ void MainWindow::initbutton()
     if(!m_panelMenu) m_panelMenu = new QMenu(this);
     pAct = new CustomAction(tr("New Panel Designer"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newPanelDesigner);
+    m_panelMenu->addAction(pAct);
 
     //replay
     if(!m_replayMenu) m_replayMenu = new QMenu(this);
@@ -1017,6 +1023,13 @@ void MainWindow::newFlexRayEcuWindow()
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
 
+void MainWindow::newEthernetWindow()
+{
+    QString windowName = tr("Ethernet Window %1").arg(m_ecuNum);
+    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow;
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
+    createWorkWidnow(m_ecuMenu, f, windowName, m_ecuNum);
+}
 void MainWindow::newCanMsgWindow()
 {
     QString windowName = tr("Send CAN Message Window %1").arg(m_sendMsgNum);
@@ -1054,7 +1067,7 @@ void MainWindow::newPanelDesigner()
 {
     QString windowName = tr("Panel Designer %1").arg(m_panelNum);
     //auto c = new CanPanelWidget;
-    auto c=new PanelWindow();
+    auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
     //subWindow->setStyleSheet("background-color:rgb(0,0,0);");

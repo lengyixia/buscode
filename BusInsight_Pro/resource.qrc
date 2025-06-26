@@ -245,5 +245,7 @@
         <file>resource/mainwindow/newIcon/HideToolBar.svg</file>
         <file>resource/mainwindow/newIcon/ShowToolBar.svg</file>
         <file>resource/mainwindow/ECU.svg</file>
+        <file>resource/someip/customerservice.svg</file>
+        <file>resource/someip/offerservice.svg</file>
     </qresource>
 </RCC>

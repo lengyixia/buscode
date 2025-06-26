@@ -81,9 +81,9 @@ private:
     void showMethodInfo(const QString &methodName);
     void showEventGroupInfo(const QString &eventGroupName);
     void clearModelData(QStandardItemModel* model);
-    void addInstanceItem(const QPair<QString, QString> instanceList);
+    bool addInstanceItem(const QPair<QString, QString> instanceList);
     void expandInstanceItem(QStandardItem *item);
-    void configInstance(QStandardItem *itemParent, QStandardItem *curItem);
+    bool configInstance(QStandardItem *itemParent, QStandardItem *curItem);
     void removeInstance(const QString &fileNm, const QString &instanceNm);
     void getTraceData(RawByteArray &rawData, QString &showInfo);
     void makeRawDataByElementValue(RawByteArray &rawData, std::shared_ptr<Cpp> cppType, ElementValue value);
