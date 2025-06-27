@@ -8,6 +8,8 @@ struct DiagnosticData
     QByteArray m_rawData;
     PROTOCOL m_protocol{PROTOCOL::BusOTHER};
     QString m_parseResult;
+    QString m_frameType;
+    bool m_isRequst{false};
 };
 
 class DiagnosticParser : public QObject
@@ -15,13 +17,14 @@ class DiagnosticParser : public QObject
     Q_OBJECT
 public:
     explicit DiagnosticParser(QObject *parent = nullptr);
-    bool parse(DiagnosticData &data);
+    static bool parse(DiagnosticData &data);
 
 private:
-    bool parseCanProtocol(DiagnosticData &data);
-    bool parseUds(DiagnosticData &data);
+    static bool parseCanProtocol(DiagnosticData &data);
+    static bool parseLinProtocol(DiagnosticData &data);
+    static bool parseUds(DiagnosticData &data);
 
-    static const QMap<QString,QString> m_mapping;
+    static const QMap<QString,QPair<bool,QString>> m_mapping;
 
 signals:
 
