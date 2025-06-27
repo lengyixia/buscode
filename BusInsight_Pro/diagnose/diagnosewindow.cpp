@@ -9,7 +9,7 @@
 #include <QTime>
 #include <QMessageBox>
 #include <QMenu>
-#include<QClipboard>
+#include <QClipboard>
 #include "wizbus_docan.h"
 #include "wizbus_dolin.h"
 #include "service_84.h"
@@ -50,6 +50,7 @@
 #include <cstdlib>
 #include "utils.h"
 #include <QEventLoop>
+#include "periodicmsgreceiver.h"
 
 std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
 int DiagnoseWindow::windowNumbers=0;
@@ -67,9 +68,18 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 {
 
     qRegisterMetaType<tagVehicleInfo>("tagVehicleInfo");
+    qRegisterMetaType<PDgDoIpData>("PDgDoIpData");
     ui->setupUi(this);
     update();
-    doIpInit();
+    if(windowNumbers==0)
+    {
+        doIpInit();
+        auto cb=[this](const DoIpRawData* raw){
+            PDgDoIpData data(new DgDoIpData(*raw));
+            emit recvDoIpData(data);
+        };
+        setDoIpRawDataCallBackObj(cb);
+    }
 
     createDoipInstance(&doipInstance);
     windowNumbers++;
@@ -329,9 +339,20 @@ ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg,DiagnoseWindow* w
 DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget *parent): QWidget(parent)
   , ui(new Ui::DiagnoseWindow)
 {
+    qRegisterMetaType<tagVehicleInfo>("tagVehicleInfo");
+    qRegisterMetaType<PDgDoIpData>("PDgDoIpData");
     ui->setupUi(this);
     update();
-    doIpInit();
+    connect(this,&DiagnoseWindow::recvDoIpData,pMsgReciever,&PeriodicMsgReceiver::recvDoipRawData);
+    if(windowNumbers==0)
+    {
+        doIpInit();
+        auto cb=[this](const DoIpRawData* raw){
+            PDgDoIpData data(new DgDoIpData(*raw));
+            emit recvDoIpData(data);
+        };
+        setDoIpRawDataCallBackObj(cb);
+    }
 
     createDoipInstance(&doipInstance);
     windowNumbers++;
@@ -711,7 +732,10 @@ DiagnoseWindow::~DiagnoseWindow()
     setFoundVehicleCallbackObj(id,nullptr);
     destroyDoipInstance(doipInstance);
     if(--windowNumbers ==0)
+    {
+        setDoIpRawDataCallBackObj(nullptr);
         dopIpExit();
+    }
     delete ui;
 }
 

@@ -6,6 +6,7 @@
 #include "appsingleton.h"
 #include "allmsgrecver.h"
 #include "busdataframe.h"
+#include "diagnosewindow.h"
 
 //使用AppSingleton封装成单例对象
 //主要功能：创建一个接收消息的线程，并不断的通过AllMsgRecver对象来接收sdk收到的周期性消息
@@ -25,9 +26,11 @@ signals:
     /// @date: 2025.05.29 change by mahg
     /// @brief:改为传递一个智能指针，提升效率
     void readyRead(const PDataFrames &dataframes);
+    void recvDoipRawData(PDgDoIpData data);
 
 public slots:
     void onRecvNewMsg(const PRxhMsg &msgs);
+
 
 private:
     QThread *m_thread;
