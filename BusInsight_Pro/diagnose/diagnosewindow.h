@@ -126,6 +126,20 @@ enum IpVersion {
     Invalid
 };
 
+struct DgDoIpData{
+    DgDoIpData(const DoIpRawData& raw):srcIp(QString(raw.srcIp)),destIp(QString(raw.destIp)),
+        rawData(QByteArray(raw.rawData,raw.rawDataLen)),
+        port(raw.port),isTx(raw.isTx),isTcp(raw.isTcp){}
+    QString srcIp;
+    QString destIp;
+    QString rawData;
+    short port;
+    bool isTx;
+    bool isTcp;
+};
+
+typedef QSharedPointer<DgDoIpData> PDgDoIpData;
+
 namespace Ui {
 class DiagnoseWindow;
 }
@@ -173,6 +187,7 @@ public slots:
 signals:
     void showDiagnoseError(const QString& error);
     void flushGrpSerice();
+    void recvDoIpData(PDgDoIpData);
 
 
 private slots:
