@@ -23,6 +23,7 @@
 #include "datawindow.h"
 #include "appmessagebox.h"
 #include "periodicmsgreceiver.h"
+#include "DiagnosticParser.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -46,6 +47,8 @@ TracePage::TracePage(QWidget *parent) :
 
     //连接接收到数据的信号
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&TracePage::onDataFrameReadyRead);
+    //连接接收doip数据的信号
+    connect(pMsgReciever,&PeriodicMsgReceiver::recvDoipRawData,this,&TracePage::onDoipDataFrameReadyRead);
 
     //连接项目开始的状态
     connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,this,&TracePage::onProStatusChange);
@@ -443,6 +446,15 @@ void TracePage::onDataFrameReadyRead(const PDataFrames &dataframes)
             }
         }
     }
+    getCurModel()->removeExcessData();
+    m_needUpdate = true;
+}
+
+void TracePage::onDoipDataFrameReadyRead(PDgDoIpData dataframes)
+{
+    if(m_pauseAct->isChecked()) return;
+    //添加到模型、统计、日志
+    getCurModel()->appendData(dataframes);
     getCurModel()->removeExcessData();
     m_needUpdate = true;
 }

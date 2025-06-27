@@ -132,13 +132,13 @@ struct DgDoIpData{
         port(raw.port),isTx(raw.isTx),isTcp(raw.isTcp){}
     QString srcIp;
     QString destIp;
-    QString rawData;
+    QByteArray rawData;
     short port;
     bool isTx;
     bool isTcp;
 };
 
-typedef QSharedPointer<DgDoIpData> PDgDoIpData;
+typedef std::shared_ptr<DgDoIpData> PDgDoIpData;
 
 namespace Ui {
 class DiagnoseWindow;

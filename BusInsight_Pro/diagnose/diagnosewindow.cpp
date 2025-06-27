@@ -68,9 +68,14 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 {
 
     qRegisterMetaType<tagVehicleInfo>("tagVehicleInfo");
-    qRegisterMetaType<PDgDoIpData>("PDgDoIpData");
+
     ui->setupUi(this);
     update();
+    connect(this,&DiagnoseWindow::recvDoIpData,[=](PDgDoIpData data){
+        qDebug()<<"recvDoIpData";
+        emit pMsgReciever->recvDoipRawData(data);
+    });
+
     if(windowNumbers==0)
     {
         doIpInit();
@@ -340,10 +345,12 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
   , ui(new Ui::DiagnoseWindow)
 {
     qRegisterMetaType<tagVehicleInfo>("tagVehicleInfo");
-    qRegisterMetaType<PDgDoIpData>("PDgDoIpData");
     ui->setupUi(this);
     update();
-    connect(this,&DiagnoseWindow::recvDoIpData,pMsgReciever,&PeriodicMsgReceiver::recvDoipRawData);
+    connect(this,&DiagnoseWindow::recvDoIpData,[=](PDgDoIpData data){
+        qDebug()<<"recvDoIpData";
+        emit pMsgReciever->recvDoipRawData(data);
+    });
     if(windowNumbers==0)
     {
         doIpInit();

@@ -185,7 +185,7 @@ bool BusDataFrame::isDiagnoseData()
 {
     if(rxMsg->protocol==BusCAN)
     {
-        if((rxMsg->option.CanOption.option&0x02))
+        if((rxMsg->option.CanOption.option&0x04))
         {
             return true;
         }

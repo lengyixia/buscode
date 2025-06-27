@@ -7,6 +7,7 @@
 #include "busdataframe.h"
 #include "utils.h"
 #include "DiagnosticParser.h"
+#include "diagnosewindow.h"
 #include <QtMath>
 #include <QScrollBar>
 
@@ -180,6 +181,19 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
     }
 }
 
+void TraceModel::appendData(const std::shared_ptr<DgDoIpData> &dataframe)
+{
+    if (isSliderInBottom||m_rootItem->childCount()<m_maxRow)
+    {
+        m_lastSearchText.clear();
+        m_rootItem->appendChild(new TraceItem(1,dataframe,m_rootItem));
+
+    }else
+    {
+        return;
+    }
+}
+
 void TraceModel::removeExcessData()
 {
     int count = m_rootItem->childCount();
@@ -295,6 +309,42 @@ void TraceModel::expanded(const QModelIndex &index)
     else
     {
         // 对诊断数据进行解析
+        DiagnosticData diagnosticData;
+        auto dataframe=curItem->getDataFrame();
+        auto doipDataFrame=curItem->getDoipDataFrame();
+        if(dataframe)
+        {
+            diagnosticData.m_rawData.resize(dataframe->rxMsg->dataLeng);
+            memcpy(diagnosticData.m_rawData.data(),dataframe->rxMsg->data,dataframe->rxMsg->dataLeng);
+            diagnosticData.m_protocol=dataframe->rxMsg->protocol;
+        }
+        else if(doipDataFrame)
+        {
+            diagnosticData.m_rawData.resize(doipDataFrame->rawData.size());
+            memcpy(diagnosticData.m_rawData.data(),doipDataFrame->rawData.data(),diagnosticData.m_rawData.size());
+            diagnosticData.m_protocol=BusETHERNET;
+        }
+        else
+        {
+            return;
+        }
+        bool parseResult=DiagnosticParser::parse(diagnosticData);
+        if(parseResult==false)
+            return;
+        // 显示诊断消息的帧类型
+        QList<QVariant> frameTypeData;
+        frameTypeData<<QString("Frame Type : %1").arg(diagnosticData.m_frameType);
+        beginInsertRows(index,0,0);
+        TraceItem *lengthitem = new TraceItem(2,frameTypeData,curItem);
+        curItem->appendChild(lengthitem);
+        endInsertRows();
+        QList<QVariant> parseResultData;
+        parseResultData<<QString("Parse Result : %1").arg(diagnosticData.m_parseResult);
+        beginInsertRows(index,1,1);
+        TraceItem *parseItem = new TraceItem(2,parseResultData,curItem);
+        curItem->appendChild(parseItem);
+        endInsertRows();
+
         // 添加uds服务行
         QList<QVariant> lengthdata;
 //        lengthdata<<QString("Frame Type: %1").arg()
@@ -325,43 +375,52 @@ void TraceModel::expandAllItems()
 QVariant TraceModel::getTimeStamp(const QModelIndex &index,TraceItem *item) const
 {
     auto frame = item->getDataFrame();
-    qint64 showTime = -1;
-    if(m_timeMode == TraceTimeMode::Absoule)
+    auto doipFrame=item->getDoipDataFrame();
+    if(frame)
     {
-        showTime = frame->absolutTime;
-    }
-    else if(m_timeMode == TraceTimeMode::Relative)
-    {
-        /// @date: 2024.05.16 change by jyq
-        /// @brief:非折叠模式下，相对时间为trace中下一帧较上一帧得时间。
-        /// @date: 2025.05.29 change by mahg
-        /// @brief:当有过滤时，应该显示过滤后的上下2行相差的时间
-    //     quint64 tsPrev = 0;
-    //     QModelIndex prevIndex = index.sibling(index.row()-1, index.column());
-    //     if (prevIndex.isValid()) {
-    //         TraceItem *prevItem = static_cast<TraceItem*>(prevIndex.internalPointer());
-    //         tsPrev = prevItem->getDataFrame()->absolutTime;
-    //         showTime = frame->absolutTime - tsPrev;
-    //     }else{
-    //         showTime = 0;
-    //     }
-        //改为 直接返回时间，在代理  model中处理此情形
-        return frame->absolutTime;
-    }
+        qint64 showTime = -1;
+        if(m_timeMode == TraceTimeMode::Absoule)
+        {
+            showTime = frame->absolutTime;
+        }
+        else if(m_timeMode == TraceTimeMode::Relative)
+        {
+            /// @date: 2024.05.16 change by jyq
+            /// @brief:非折叠模式下，相对时间为trace中下一帧较上一帧得时间。
+            /// @date: 2025.05.29 change by mahg
+            /// @brief:当有过滤时，应该显示过滤后的上下2行相差的时间
+        //     quint64 tsPrev = 0;
+        //     QModelIndex prevIndex = index.sibling(index.row()-1, index.column());
+        //     if (prevIndex.isValid()) {
+        //         TraceItem *prevItem = static_cast<TraceItem*>(prevIndex.internalPointer());
+        //         tsPrev = prevItem->getDataFrame()->absolutTime;
+        //         showTime = frame->absolutTime - tsPrev;
+        //     }else{
+        //         showTime = 0;
+        //     }
+            //改为 直接返回时间，在代理  model中处理此情形
+            return frame->absolutTime;
+        }
 
-    if(showTime != -1)
-    {
-        return QString("%1.%2").arg(showTime/1000000).arg(qAbs(showTime%1000000),6,10,QChar('0'));
-    }
+        if(showTime != -1)
+        {
+            return QString("%1.%2").arg(showTime/1000000).arg(qAbs(showTime%1000000),6,10,QChar('0'));
+        }
 
-    //读取v1版本日志的数据，没有存系统时间，不显示该字段
-    if(frame->currentTime==0)
+        //读取v1版本日志的数据，没有存系统时间，不显示该字段
+        if(frame->currentTime==0)
+        {
+            return QVariant();
+        }
+
+        QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
+        return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString("%1").arg(frame->currentTime%1000,3,10,QChar('0'));
+    }
+    else if(doipFrame)
     {
         return QVariant();
     }
 
-    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(frame->currentTime/1000);
-    return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString("%1").arg(frame->currentTime%1000,3,10,QChar('0'));
 }
 
 QModelIndex TraceModel::searchText(const QString &text,bool findNext)
