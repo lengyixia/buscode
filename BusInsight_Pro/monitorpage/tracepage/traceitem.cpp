@@ -84,3 +84,8 @@ void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &datafra
     TraceItem *cItem = m_childItems[row];
     cItem->m_dataFrame = dataframe;
 }
+
+bool TraceItem::isDiagnoseItem()
+{
+    return m_dataFrame->isDiagnoseData();
+}

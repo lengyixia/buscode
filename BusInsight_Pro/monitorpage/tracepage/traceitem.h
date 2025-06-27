@@ -55,6 +55,7 @@ public:
     void setType(ItemType type) {m_type = type;}
     void changeText(int row,const std::shared_ptr<BusDataFrame> &dataframe);
     std::shared_ptr<BusDataFrame> getDataFrame() { return m_dataFrame; }
+    bool isDiagnoseItem();
 
 private:
     TraceItem *m_parentItem = nullptr;

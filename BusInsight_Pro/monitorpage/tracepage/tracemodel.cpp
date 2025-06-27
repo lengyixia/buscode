@@ -251,48 +251,59 @@ void TraceModel::expanded(const QModelIndex &index)
     TraceItem *curItem = static_cast<TraceItem*>(index.internalPointer());
     if(curItem->getLevel() != 1) return;
     if(curItem->childCount() != 0) return;
-    auto dataframe = curItem->getDataFrame();
-
-    //添加长度行
-    QList<QVariant> lengthdata;
-    lengthdata << QString("RAW DATA: length = %1").arg(dataframe->rxMsg->dataLeng);
-    beginInsertRows(index,0,0);
-    TraceItem *lengthitem = new TraceItem(2,lengthdata,curItem);
-    curItem->appendChild(lengthitem);
-    endInsertRows();
-
-    //添加详细数据行
-    const QModelIndex &lengthItemIdx = this->index(0,0,index);
-    int detailRowCount = qCeil(static_cast<double>(dataframe->rxMsg->dataLeng) / 16);
-    beginInsertRows(lengthItemIdx,0,detailRowCount-1);
-    for(int i =0;i<detailRowCount;++i)
+    if(!curItem->isDiagnoseItem())
     {
-        int startIdx = i * 16;
-        int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
-        QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
-        QList<QVariant> detaildata;
-        detaildata << QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
-        lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
-    }
-    endInsertRows();
+        auto dataframe = curItem->getDataFrame();
+        //添加长度行
+        QList<QVariant> lengthdata;
+        lengthdata << QString("RAW DATA: length = %1").arg(dataframe->rxMsg->dataLeng);
+        beginInsertRows(index,0,0);
+        TraceItem *lengthitem = new TraceItem(2,lengthdata,curItem);
+        curItem->appendChild(lengthitem);
+        endInsertRows();
+        //添加详细数据行
+        const QModelIndex &lengthItemIdx = this->index(0,0,index);
+        int detailRowCount = qCeil(static_cast<double>(dataframe->rxMsg->dataLeng) / 16);
+        beginInsertRows(lengthItemIdx,0,detailRowCount-1);
+        for(int i =0;i<detailRowCount;++i)
+        {
+            int startIdx = i * 16;
+            int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
+            QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
+            QList<QVariant> detaildata;
+            detaildata << QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
+            lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
+        }
+        endInsertRows();
+        //添加信号行
+        auto& mp=dataframe->getSigMap();
+        int sigRowCount = mp.size();
+        if(sigRowCount<=0) return;
+        beginInsertRows(index,1,sigRowCount);
+        for(auto it =mp.constBegin();it!=mp.constEnd();++it)
+        {
+            QList<QVariant> sigdata;
+            QString phyDataStr = buildValueStringStr(it.value());
+            QString rawDataStr = Utils::Base::formatNumber(static_cast<quint64>(it->rawValue)) + " " + it->description;
+            sigdata << it.key() << phyDataStr << rawDataStr;
 
-    //添加信号行
-    auto& mp=dataframe->getSigMap();
-    int sigRowCount = mp.size();
-    if(sigRowCount<=0) return;
-    beginInsertRows(index,1,sigRowCount);
-    for(auto it =mp.constBegin();it!=mp.constEnd();++it)
+            TraceItem *sig = new TraceItem(2,sigdata,curItem);
+            sig->setType(TraceItem::ItemType::eSignal);
+            curItem->appendChild(sig);
+        }
+        endInsertRows();
+    }
+    else
     {
-        QList<QVariant> sigdata;
-        QString phyDataStr = buildValueStringStr(it.value());
-        QString rawDataStr = Utils::Base::formatNumber(static_cast<quint64>(it->rawValue)) + " " + it->description;
-        sigdata << it.key() << phyDataStr << rawDataStr;
-
-        TraceItem *sig = new TraceItem(2,sigdata,curItem);
-        sig->setType(TraceItem::ItemType::eSignal);
-        curItem->appendChild(sig);
+        // 对诊断数据进行解析
+        // 添加uds服务行
+        QList<QVariant> lengthdata;
+//        lengthdata<<QString("Frame Type: %1").arg()
+        // 添加zlx
+        // 如果流控帧显示maxblock
+        //
     }
-    endInsertRows();
+
 }
 
 void TraceModel::expandAllItems()

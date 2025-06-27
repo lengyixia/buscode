@@ -20,6 +20,7 @@ public:
     QString getBrsStr();
     QString getCycleStr();
     QString getInfo();
+    bool isDiagnoseData();
     QString getFrameKey();
     PROTOCOL getProtocol()const;
     const QMap<QString, SigValueInfo> &getSigMap();
