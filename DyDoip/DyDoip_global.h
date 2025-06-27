@@ -57,6 +57,7 @@ typedef struct tagVehicleInfo{
 }VehicleInfo;
 
 typedef struct tagDoIpRawData{
+    unsigned long long time;//us
     const char* srcIp;
     const char* destIp;
     const char* rawData;
@@ -64,6 +65,7 @@ typedef struct tagDoIpRawData{
     short port;
     bool isTx;
     bool isTcp;
+
 }DoIpRawData;
 
 typedef void (*foundVehicleCallback)(const VehicleInfo*);
