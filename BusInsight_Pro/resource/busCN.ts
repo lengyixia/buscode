@@ -7255,21 +7255,18 @@ Loading</source>
         <location filename="../mainwindow.ui" line="1172"/>
         <source>Python
 IDE</source>
-        <translatorcomment>Python编辑器</translatorcomment>
-        <translation></translation>
+        <translation>Python编辑器</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1246"/>
         <source>System
 Variables</source>
-        <translatorcomment>系统变量</translatorcomment>
-        <translation></translation>
+        <translation>系统变量</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1509"/>
         <source>System Setting</source>
-        <translatorcomment>设置</translatorcomment>
-        <translation></translation>
+        <translation>设置</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1563"/>
@@ -14087,7 +14084,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../monitorpage/tracepage/tracemodel.cpp" line="20"/>
         <source>Error Info</source>
-        <translation type="unfinished"></translation>
+        <translation>错误信息</translation>
     </message>
     <message>
         <source>Info</source>
