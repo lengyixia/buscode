@@ -19,6 +19,7 @@
 #include <QClipboard>
 
 #include <QStandardItemModel>
+#include <QMessageBox>
 #include <QTreeWidgetItem>
 #include <QHeaderView>
 #include <QDebug>
@@ -221,6 +222,7 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
 {
     for(auto &mp : mpList)
     {
+        int ret=1;
         auto fileName{mp["fileName"].toString()};
         auto intsanceName{mp["instanceName"].toString()};
         auto pythonFilePath{mp["pythonPath"].toString()};
@@ -255,23 +257,35 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
             auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, intsanceName);
             if(instanceRoleEnum == InstanceRole::Server)
             {
-                someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum);
+                ret=someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum);
+                if(!ret)
+                {
+                    item->setIcon(QIcon(":/resource/someip/offerservice.svg"));
+                }
             }
             else if(instanceRoleEnum == InstanceRole::Client)
             {
                 if(eventIds.size() == 0) return;
                 else if(eventIds.size() == 1)
                 {
-                    someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum, EventGroupMode::SingleGroup, eventIds[0].toUInt());
+                    ret=someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum, EventGroupMode::SingleGroup, eventIds[0].toUInt());
                 }
                 else if(eventIds.size() > 1)
                 {
-                    someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum, EventGroupMode::AllGroup);
+                    ret=someIpManger->configInstance(winId(), fileName, requiredInstance, instanceRoleEnum, EventGroupMode::AllGroup);
+                }
+                if(!ret)
+                {
+                    item->setIcon(QIcon(":/resource/someip/customerservice.svg"));
                 }
             }
             else
             {
-                someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
+                ret=someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
+                if(!ret)
+                {
+                    item->setIcon(QIcon(":/resource/someip/offerservice.svg"));
+                }
             }
         }
         else if(roleInArxml == PROVIDED_INSTANCE)
@@ -286,18 +300,25 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
                 if(eventIds.size() == 0) return;
                 else if(eventIds.size() == 1)
                 {
-                    someIpManger->configInstance(winId(), fileName, provideInstance, instanceRoleEnum, EventGroupMode::SingleGroup, eventIds[0].toUInt());
+                    ret=someIpManger->configInstance(winId(), fileName, provideInstance, instanceRoleEnum, EventGroupMode::SingleGroup, eventIds[0].toUInt());
                 }
                 else if(eventIds.size() > 1)
                 {
-                    someIpManger->configInstance(winId(), fileName, provideInstance, instanceRoleEnum, EventGroupMode::AllGroup);
+                    ret=someIpManger->configInstance(winId(), fileName, provideInstance, instanceRoleEnum, EventGroupMode::AllGroup);
+                }
+                if(!ret)
+                {
+                    item->setIcon(QIcon(":/resource/someip/customerservice.svg"));
                 }
             }
             else
             {
-                someIpManger->configInstance(winId(), fileName, provideInstance, InstanceRole::Server);
+                ret=someIpManger->configInstance(winId(), fileName, provideInstance, InstanceRole::Server);
+                if(!ret)
+                {
+                    item->setIcon(QIcon(":/resource/someip/offerservice.svg"));
+                }
             }
-            someIpManger->configInstance(winId(), fileName, provideInstance, InstanceRole::Server);
         }
         else return;
         auto service = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, intsanceName);
@@ -613,7 +634,7 @@ void SomeipServerClientSettingWindow::clearModelData(QStandardItemModel *model)
     }
 }
 
-void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QString> instanceList)
+bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QString> instanceList)
 {
     QString instanceName = instanceList.first;
     QString fileName = instanceList.second;
@@ -645,7 +666,8 @@ void SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
 //        item->appendRow(eventGrpItem);
 //    }
     ui->serviceView->expand(item->index());
-    configInstance(item, nullptr);
+    bool flag=configInstance(item, nullptr);
+    return flag==true?true:false;
 }
 
 void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
@@ -660,8 +682,9 @@ void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
     }
 }
 
-void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
+bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStandardItem *curItem)
 {
+    int ret=0;
     QString insName = item->text();
     QString fileName = item->data(FILE_NAME_ROLE).toString();
     auto type = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, insName);
@@ -695,14 +718,18 @@ void SomeipServerClientSettingWindow::configInstance(QStandardItem *item, QStand
     if(type == REQUIRED_INSTANCE)
     {
         auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, insName);
-        someIpManger->configInstance(winId(), fileName, providedInstance, Server);
+        ret=someIpManger->configInstance(winId(), fileName, providedInstance, Server);
+        if(!ret)
+            item->setIcon(QIcon(":/resource/someip/offerservice.svg"));
     }
     else if(type == PROVIDED_INSTANCE)
     {
         auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, insName);
-        someIpManger->configInstance(winId(), fileName, requiredInstance, Client, AllGroup);
+        ret=someIpManger->configInstance(winId(), fileName, requiredInstance, Client, AllGroup);
+        if(!ret)
+            item->setIcon(QIcon(":/resource/someip/customerservice.svg"));
     }
-
+    return ret==0?true:false;
 }
 
 void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, const QString &instanceNm)
@@ -996,14 +1023,36 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
 void SomeipServerClientSettingWindow::on_pushButton_clicked()
 {
     auto selResults = AppSingleton<EthernetMsgDisplayDialog>::instance().getSelectResult();
+    bool flag=true;
+    QStringList eciList;
     for(auto& result : selResults)
     {
         if(m_InstanceList.contains(result))
         {
             continue;
         }
-        addInstanceItem(result);
+        if(addInstanceItem(result)==false)
+        {
+            flag=false;
+            eciList.append(result.first);
+        }
         m_InstanceList.append(result);
+    }
+    if(!flag)
+    {
+        QString waringInfo="Instance Config Error{";
+        for(int i=0;i<eciList.size();i++)
+        {
+            auto eci=eciList[i];
+            waringInfo.append(eci+",");
+            if(i!=(eciList.size()-1))
+            {
+                waringInfo.append(",");
+            }
+        }
+        waringInfo.append("}");
+        waringInfo.remove(waringInfo.size()-1);
+        QMessageBox::warning(this,"waring",waringInfo);
     }
 }
 
@@ -1047,6 +1096,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
         QAction actSetAsProvider;
         actSetAsProvider.setText(tr("Set this Instance as Provider"));
         connect(&actSetAsProvider, &QAction::triggered, [=](){
+            int ret=0;
             auto instanceName = item->text();
             auto fileName = item->data(FILE_NAME_ROLE).toString();
             auto insType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
@@ -1055,14 +1105,18 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             {
                 auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
                 someIpManger->rmOfferService(winId(), service->serviceInterfaceId);
-                someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
+                ret=someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
             }
             else
             {
                 auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, instanceName);
                 someIpManger->rmRequiredService(winId(), service->serviceInterfaceId);
-                someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Server);
+                ret=someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Server);
             }
+            if(!ret)
+                item->setIcon(QIcon(":/resource/someip/offerservice.svg"));
+            else
+                QMessageBox::warning(this,tr("Waring"),tr("Instance Config Error"));
         });
         QAction actSetAsRequired;
         actSetAsRequired.setText(tr("Set this Instance as Required"));
@@ -1087,7 +1141,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 someIpManger->rmOfferService(winId(), service->serviceInterfaceId);
                 if(selEventGrpStr == "All EventGroup")
                 {
-                    someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Client, EventGroupMode::AllGroup);
+                    ret=someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Client, EventGroupMode::AllGroup);
                 }
                 else
                 {
@@ -1095,7 +1149,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                     int len = selEventGrpStr.size() - leftIndex - 2;
                     selEventGrpStr = selEventGrpStr.mid(leftIndex + 1, len);
                     bool ok;
-                    someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt(&ok, 16));
+                    ret=someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt(&ok, 16));
                 }
             }
             else
@@ -1104,7 +1158,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 someIpManger->rmRequiredService(winId(), service->serviceInterfaceId);
                 if(selEventGrpStr == "All EventGroup")
                 {
-                    someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Client, EventGroupMode::AllGroup);
+                    ret=someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Client, EventGroupMode::AllGroup);
                 }
                 else
                 {
@@ -1112,9 +1166,13 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                     int len = selEventGrpStr.size() - leftIndex - 2;
                     selEventGrpStr = selEventGrpStr.mid(leftIndex + 1, len);
                     bool ok;
-                    someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt(&ok, 16));
+                    ret=someIpManger->configInstance(winId(), fileName, providedInstance, InstanceRole::Client, EventGroupMode::SingleGroup, selEventGrpStr.toUInt(&ok, 16));
                 }
             }
+            if(!ret)
+                item->setIcon(QIcon(":/resource/someip/customerservice.svg"));
+            else
+                QMessageBox::warning(this,tr("Waring"),tr("Instance Config Error"));
         });
         QAction actLoadPythonFile;
         actLoadPythonFile.setCheckable(true);

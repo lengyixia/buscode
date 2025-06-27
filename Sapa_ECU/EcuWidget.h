@@ -110,7 +110,7 @@ private:
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin
     void onGetNewDiagData(const QString &requestData);//往界面写收到的数据
-    void onGetNewLinDiagData(const QString &requestData);
+
     void on_comboBox_curLinPort_currentIndexChange(const QString &arg1);//使能端口DOLIN
     void on_comboBox_curCanPort_currentIndexChange(const QString &arg1);//CAN
     void on_tableWidget_canData_cellDoubleClicke(int row, int column);//弹出编辑单元格对话框
@@ -239,6 +239,9 @@ private slots:
     void clearCalibrationLog();
     void on_pushButton_listen_clicked();
 
+    void on_radioButton_master_toggled(bool checked);
+    void onGetNewLinDiagData(const QString &requestData);
+
 private:
     enum class DataType
     {
@@ -268,6 +271,7 @@ protected:
 
 signals:
     void sigGetCanData(const QString &data);
+    void sigGetLinData(const QString &data);
     void sigGetCalibrationCanData(const QString &data);
     void sigGetDaqCanData(PRxMsg msg);
 };

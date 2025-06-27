@@ -102,6 +102,7 @@ private slots:
     void newCanEcuWindow();
     void newLinEcuWindow();
     void newFlexRayEcuWindow();
+    void newEthernetWindow();
     void newCanMsgWindow();
     void newLinMsgWindow();
     void newFxrMsgWindow();

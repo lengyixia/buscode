@@ -238,11 +238,12 @@ int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
 }
 typedef std::shared_ptr<RawDataType> Pdt;
 typedef std::shared_ptr<vector<uint16_t>> pVec16;
-void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
+int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
+    int ret=1;
     auto instanceName = requiredInfo->shortName.data();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
-    if(interface == nullptr) return;
+    if(interface == nullptr) return ret;
     auto fields = interface->field;
     int fieldSize = fields->size();
     vector<ServiceField> serviceFields;
@@ -332,15 +333,15 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             rmRequiredService(Winid, offer.serviceId);
             if(requiredInfo->protocol=="TCP")
             {
-                addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), &first);
             }
             else if(requiredInfo->protocol=="UDP")
             {
-                addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
             }
             else
             {
-                addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), &first);
             }
         }
         else
@@ -348,15 +349,15 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             rmRequiredService(Winid, offer.serviceId);
             if(requiredInfo->protocol=="TCP")
             {
-                addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
             }
             else if(requiredInfo->protocol=="UDP")
             {
-                addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
             }
             else
             {
-                addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), nullptr);
             }
         }
         for(auto methodId : methodVec)
@@ -413,21 +414,23 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         first.IpString=arr.data();
         first.family=IpV4;
         rmOfferService(Winid,rqsInfo.serviceId);
-        addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
+        ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
         }
         else
         {
             rmOfferService(Winid,rqsInfo.serviceId);
-            addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
+            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
         }
     }
+    return ret;
 }
 
-void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
+int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
+    int ret=1;
     auto instanceName = provideInfo->shortName.data();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
-    if(interface == nullptr) return;
+    if(interface == nullptr) return ret;
     auto fields = interface->field;
     int fieldSize = fields->size();
     vector<ServiceField> serviceFields;
@@ -516,15 +519,15 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             rmRequiredService(Winid, offer.serviceId);
             if(provideInfo->protocol=="TCP")
             {
-                addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), &first);
             }
             else if(provideInfo->protocol=="UDP")
             {
-                addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
             }
             else
             {
-                addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), &first);
             }
         }
         else
@@ -532,15 +535,15 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             rmRequiredService(Winid, offer.serviceId);
             if(provideInfo->protocol=="TCP")
             {
-                addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
             }
             else if(provideInfo->protocol=="UDP")
             {
-                addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
             }
             else
             {
-                addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), nullptr);
             }
         }
         for(auto methodId : methodVec)
@@ -598,16 +601,16 @@ void SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
             first.IpString=arr.data();
             first.family=IpV4;
             rmOfferService(Winid,rqsInfo.serviceId);
-            addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), &first);
+            ret=addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), &first);
         }
         else
         {
             rmOfferService(Winid,rqsInfo.serviceId);
-            addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), nullptr);
+            ret=addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), nullptr);
         }
 
     }
-
+    return ret;
 }
 
 InstanceRole SomeIpManager::getInstanceRole(const QString &fileName, const QString &instanceName)
