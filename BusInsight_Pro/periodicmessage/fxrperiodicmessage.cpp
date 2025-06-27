@@ -203,7 +203,7 @@ void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKe
         setRepetition(frame->m_cycleRepetition);
 
         QByteArray rawData(frame->m_fxFrame->m_byteLength,0);
-        for(auto pSignal : frame->m_signals)
+        for(auto& pSignal : frame->m_signals)
         {
             double value = 0.0;
             pSignal->getSigCurRawValue(value);

@@ -64,9 +64,9 @@ bool checkV6(const string &s){
                         return false;
                 }
             //出现非法字符
-        } else if(!(  s[i]<='9' && s[i]>='0'
-                     ||s[i]<='F' && s[i]>='A'
-                     ||s[i]<='f' && s[i]>='a'
+        } else if(!(  (s[i]<='9' && s[i]>='0')
+                     ||(s[i]<='F' && s[i]>='A')
+                     ||(s[i]<='f' && s[i]>='a')
                      )){
             return false;
         }
@@ -90,7 +90,7 @@ bool checkV4(string &s){
     int k=0;        //记录每个segment起始位置
     int pCnt=0;     //记录'.'的个数
     s.push_back('.');   //方便atoi使用
-    for(int i=0; i<s.size(); ++i){
+    for(size_t i=0,j=s.size(); i<j; ++i){
         if(s[i] == '.'){
             s[i] = '\0';    //方便atoi使用
             if( s[k]=='\0'                                //连续..或第一个为.的情况
