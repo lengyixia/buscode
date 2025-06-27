@@ -1,7 +1,7 @@
 #include "RequestMappingModel.h"
-#include"lasaLog.h"
-#include"RequestWidget.h"
-#include<QColor>
+#include "lasaLog.h"
+#include "RequestWidget.h"
+#include <QColor>
 
 QMap<QString,QString> RequestMappingModel::m_mapping
 {
@@ -78,10 +78,10 @@ QMap<QString,QString> RequestMappingModel::m_mapping
     {"2a02e324","ReadDataByPeriodicIdentifier e3 and 24,transmissionMode =sendAtMediumRate"},
     {"2a04e3","Stop ReadDataByIdentifier e3,transmissionMode = stopSending"},
     //2c
-    {"2c01f30112340102567801019abc0104","DynamicallyDefineDataIdentifier f301,sourceDataIdentifier 0x1234 0x5678 0x9abc"},
-    {"2c01f302010a0201010a0402010a0b01050b0201","DynamicallyDefineDataIdentifier f302,sourceDataIdentifier 0x010a 0x050b"},
-    {"2c02f3021421091969012109196b021310199501","DynamicallyDefineDataIdentifier f302,memoryAddress 0x21091969 0x2109196b 0x13101995"},
-    {"2c03f303","DynamicallyDefineDataIdentifier,clear f303"},
+    {"2c01f30112340102567801019abc0104","DynamicallyDefineDataIdentifier defineByIdentifier f301,sourceDataIdentifier 0x1234 0x5678 0x9abc"},
+    {"2c01f302010a0201010a0402010a0b01050b0201","DynamicallyDefineDataIdentifier defineByIdentifier f302,sourceDataIdentifier 0x010a 0x050b"},
+    {"2c02f3021421091969012109196b021310199501","DynamicallyDefineDataIdentifier f302,defineByMemoryAddress memoryAddress 0x21091969 0x2109196b 0x13101995"},
+    {"2c03f303","clearDynamicallyDefinedDataIdentifier f303"},
     //2e
     {"2ef19057304c3030303034334d42353431333236","WriteDataByIdentifier,dataIdentifier=0xf190(VIN),value=W0L000043MB541326"},
     //3d
