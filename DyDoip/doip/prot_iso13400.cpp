@@ -11,6 +11,7 @@
 #include "doipmanager.h"
 
 
+
 DoIPClient::DoIPClient()
 {
     tcpRecvBuffer.resize(4096);
@@ -161,6 +162,8 @@ void DoIPClient::recvData()
                             if(f)
                             {
                                 tagDoIpRawData raw;
+                                std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+                                raw.time=std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
                                 raw.srcIp=m_remoteIp.c_str();
                                 raw.destIp="";
                                 raw.isTx=false;
@@ -422,6 +425,8 @@ int DoIPClient::writeTcpData(const ByteArray &data)
     if(f)
     {
         tagDoIpRawData raw;
+        std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+        raw.time=std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
         raw.srcIp="";
         raw.destIp=m_remoteIp.c_str();
         raw.isTx=true;

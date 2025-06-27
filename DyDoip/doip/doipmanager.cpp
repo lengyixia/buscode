@@ -269,6 +269,8 @@ int DoipManager::writeUdpData(bool isIpv6, const ByteArray &data, sockaddr *addr
   {
     auto str=ipAddrToStr(addr);
     tagDoIpRawData raw;
+    std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+    raw.time=std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
     raw.srcIp="";
     raw.destIp=str.c_str();
     raw.isTx=true;
@@ -314,6 +316,8 @@ void DoipManager::readUdpData()
                     {
                         auto str=ipAddrToStr(reinterpret_cast<const sockaddr*>(&remoteAddr));
                         tagDoIpRawData raw;
+                        std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+                        raw.time=std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
                         raw.srcIp=str.c_str();
                         raw.destIp="";
                         raw.isTx=false;
@@ -343,6 +347,8 @@ void DoipManager::readUdpData()
                     {
                         auto str=ipAddrToStr(reinterpret_cast<const sockaddr*>(&remoteAddr));
                         tagDoIpRawData raw;
+                        std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+                        raw.time=std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
                         raw.srcIp=str.c_str();
                         raw.destIp="";
                         raw.isTx=false;

@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QMap>
 #include <QTimer>
+#include "wizbus_message.h"
 
 struct BasicSetting{
     int protocol=0;
@@ -129,10 +130,15 @@ enum IpVersion {
 struct DgDoIpData{
     DgDoIpData(const DoIpRawData& raw):srcIp(QString(raw.srcIp)),destIp(QString(raw.destIp)),
         rawData(QByteArray(raw.rawData,raw.rawDataLen)),
-        port(raw.port),isTx(raw.isTx),isTcp(raw.isTcp){}
+        port(raw.port),isTx(raw.isTx),isTcp(raw.isTcp){
+        time.stamp.time_t=raw.time/1000000;
+        time.stamp.millisecond=raw.time%1000000/1000;
+        time.stamp.microsecond=raw.time%1000000%1000;
+    }
     QString srcIp;
     QString destIp;
     QByteArray rawData;
+    wizbus::TIMESTAMP time; //us时间戳
     short port;
     bool isTx;
     bool isTcp;

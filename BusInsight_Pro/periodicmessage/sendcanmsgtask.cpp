@@ -14,6 +14,7 @@ SendCanMsgTask::SendCanMsgTask(QObject *parent)
 
 void SendCanMsgTask::run()
 {
+
 }
 
 void SendCanMsgTask::onProStatusChange(bool isRunning)
