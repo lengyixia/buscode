@@ -548,16 +548,20 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
     }
     if(m_noSubfunctionServiceList.contains((quint8)udsData[0]))
     {
+        data.m_otherData=udsData.mid(1);
         udsData=udsData.left(1);
+
     }
     else if(0x7f!=(quint8)udsData[0])
     {
         if(0x28==(quint8)udsData[0])
         {
+            data.m_otherData=udsData.mid(3);
             udsData=udsData.left(3);
         }
         else
         {
+            data.m_otherData=udsData.mid(2);
             udsData=udsData.left(2);
         }
     }
