@@ -8,7 +8,8 @@ struct DiagnosticData
 {
     QByteArray m_rawData;
     PROTOCOL m_protocol{PROTOCOL::BusOTHER};
-    QString m_parseResult;
+    QString m_service;
+    QString m_subfunction;
     QString m_frameType;
     bool m_isRequst{false};
 };
