@@ -339,11 +339,16 @@ void TraceModel::expanded(const QModelIndex &index)
         TraceItem *lengthitem = new TraceItem(2,frameTypeData,curItem);
         curItem->appendChild(lengthitem);
         endInsertRows();
-        QList<QVariant> parseResultData;
-        parseResultData<<QString("Parse Result : %1").arg(diagnosticData.m_parseResult);
+        QList<QVariant> serviceData;
+        serviceData<<QString("Service : %1").arg(diagnosticData.m_service);
         beginInsertRows(index,1,1);
-        TraceItem *parseItem = new TraceItem(2,parseResultData,curItem);
-        curItem->appendChild(parseItem);
+        TraceItem *serviceItem = new TraceItem(2,serviceData,curItem);
+        curItem->appendChild(serviceItem);
+        QList<QVariant> subFunctionData;
+        subFunctionData<<QString("Sub Functiuon : %1").arg(diagnosticData.m_subfunction);
+        beginInsertRows(index,2,2);
+        TraceItem *subFunctionItem = new TraceItem(2,subFunctionData,curItem);
+        curItem->appendChild(subFunctionItem);
         endInsertRows();
 
         // 添加uds服务行
