@@ -452,6 +452,7 @@ void TracePage::onDataFrameReadyRead(const PDataFrames &dataframes)
 
 void TracePage::onDoipDataFrameReadyRead(PDgDoIpData dataframes)
 {
+    qDebug()<<"TracePage::onDoipDataFrameReadyRead";
     if(m_pauseAct->isChecked()) return;
     //添加到模型、统计、日志
     getCurModel()->appendData(dataframes);
