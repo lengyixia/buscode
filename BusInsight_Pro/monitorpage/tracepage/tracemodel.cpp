@@ -355,6 +355,13 @@ void TraceModel::expanded(const QModelIndex &index)
         curItem->appendChild(subFunctionItem);
         endInsertRows();
 
+        QList<QVariant> otherData;
+        otherData<<QString("Other Data : %1").arg(diagnosticData.m_otherData.toHex(' ').toUpper().toStdString().data());
+        beginInsertRows(index,3,3);
+        TraceItem *otherDataItem = new TraceItem(2,otherData,curItem);
+        curItem->appendChild(otherDataItem);
+        endInsertRows();
+
         // 添加uds服务行
         QList<QVariant> lengthdata;
 //        lengthdata<<QString("Frame Type: %1").arg()
