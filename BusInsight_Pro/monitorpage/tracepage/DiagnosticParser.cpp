@@ -462,12 +462,13 @@ bool DiagnosticParser::parse(DiagnosticData &data)
     }
     case PROTOCOL::BusETHERNET:
     {
+        parseIpProtocol(data);
+        parseUds(data);
         break;
     }
     default:
     {
         return false;
-        //error
     }
     }
     return true;
@@ -534,6 +535,106 @@ bool DiagnosticParser::parseLinProtocol(DiagnosticData &data)
     return true;
 }
 
+bool DiagnosticParser::parseIpProtocol(DiagnosticData &data)
+{
+    /* 0x01: DoIP ISO/IDS 13400-2:2010
+     * 0x02: DoIP ISO 13400-2:2012
+     * 0x03: DoIP ISO 13400-2:2019
+     * 0xFF:车辆识别请求报文默认值
+     */
+    data.m_protocolVersion=data.m_rawData.mid(0,1).toHex();
+
+    QByteArray frameType = data.m_rawData.mid(2, 2); // 提取payload type字段
+    switch (frameType.toUShort())
+    {
+    case 0x0000:
+    {
+        data.m_frameType = "Generic DoIP header negative acknowledge (0000)"; // 通用DoIP头部负响应
+        break;
+    }
+    case 0x0001:
+    {
+        data.m_frameType = "Vehicle identification request message (0001)"; // 车辆识别请求
+        break;
+    }
+    case 0x0002:
+    {
+        data.m_frameType = "Vehicle identification request with EID (0002)"; // 带EID的车辆识别请求
+        break;
+    }
+    case 0x0003:
+    {
+        data.m_frameType = "Vehicle identification request with VIN (0003)"; // 带VIN的车辆识别请求
+        break;
+    }
+    case 0x0004:
+    {
+        data.m_frameType = "Vehicle announcement message (0004)"; // 车辆公告消息
+        break;
+    }
+    case 0x0005:
+    {
+        data.m_frameType = "Routing activation request (0005)"; // 路由激活请求
+        break;
+    }
+    case 0x0006:
+    {
+        data.m_frameType = "Routing activation response (0006)"; // 路由激活响应
+        break;
+    }
+    case 0x0007:
+    {
+        data.m_frameType = "Alive check request (0007)"; // 活跃检测请求
+        break;
+    }
+    case 0x0008:
+    {
+        data.m_frameType = "Alive check response (0008)"; // 活跃检测响应
+        break;
+    }
+    case 0x4001:
+    {
+        data.m_frameType = "Diagnostic message (4001)"; // 诊断消息
+        break;
+    }
+    case 0x4002:
+    {
+        data.m_frameType = "Diagnostic message positive acknowledgment (4002)"; // 诊断消息正响应
+        break;
+    }
+    case 0x4003:
+    {
+        data.m_frameType = "Diagnostic message negative acknowledgment (4003)"; // 诊断消息负响应
+        break;
+    }
+    case 0x8001:
+    {
+        data.m_frameType = "Entity status request (8001)"; // 实体状态请求
+        break;
+    }
+    case 0x8002:
+    {
+        data.m_frameType = "Entity status response (8002)"; // 实体状态响应
+        break;
+    }
+    case 0x8003:
+    {
+        data.m_frameType = "Diagnostic power mode information request (8003)"; // 诊断电源模式信息请求
+        break;
+    }
+    case 0x8004:
+    {
+        data.m_frameType = "Diagnostic power mode information response (8004)"; // 诊断电源模式信息响应
+        break;
+    }
+    default:
+    {
+        return false; // 未知类型
+    }
+    }
+    return true;
+}
+
 bool DiagnosticParser::parseUds(DiagnosticData &data)
 {
 
@@ -545,6 +646,10 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
     else if(PROTOCOL::BusLIN==data.m_protocol)
     {
         udsData=data.m_rawData.mid(2);
+    }
+    else if(PROTOCOL::BusETHERNET==data.m_protocol)
+    {
+        udsData=data.m_rawData.mid(8);
     }
     if(m_noSubfunctionServiceList.contains((quint8)udsData[0]))
     {
