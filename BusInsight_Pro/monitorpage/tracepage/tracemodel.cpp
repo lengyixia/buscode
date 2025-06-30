@@ -187,6 +187,16 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 
 void TraceModel::appendData(const std::shared_ptr<DgDoIpData> &dataframe)
 {
+    QByteArray data((char*)dataframe->rawData.data(),dataframe->rawData.length());
+    qDebug()<<"data:"<<data.toHex(' ').toUpper();
+    DiagnosticData diagnosticData{data,PROTOCOL::BusETHERNET,QString{},QString{},QString{},false,QByteArray{}};
+    DiagnosticParser::parse(diagnosticData);
+    qDebug()<<"diagnosticData.m_frameType:"<<diagnosticData.m_frameType
+           <<"diagnosticData.m_service:"<<diagnosticData.m_service
+          <<"diagnosticData.m_subfunction:"<<diagnosticData.m_subfunction
+         <<" is request:"<<diagnosticData.m_isRequst
+        <<" m_otherData"<<diagnosticData.m_otherData.toHex();
+
     if (isSliderInBottom||m_rootItem->childCount()<m_maxRow)
     {
         m_lastSearchText.clear();

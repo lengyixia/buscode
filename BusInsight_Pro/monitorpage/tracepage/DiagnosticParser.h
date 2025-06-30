@@ -13,6 +13,8 @@ struct DiagnosticData
     QString m_frameType;
     bool m_isRequst{false};
     QByteArray m_otherData;
+
+    QString m_protocolVersion;//only for doip
 };
 
 class DiagnosticParser : public QObject
@@ -25,6 +27,7 @@ public:
 private:
     static bool parseCanProtocol(DiagnosticData &data);
     static bool parseLinProtocol(DiagnosticData &data);
+    static bool parseIpProtocol(DiagnosticData &data);
     static bool parseUds(DiagnosticData &data);
     static const QMap<QString,QPair<bool,QString>> m_mapping;
     static const QList<quint8> m_noSubfunctionServiceList;
