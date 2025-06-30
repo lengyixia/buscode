@@ -181,6 +181,34 @@ QString BusDataFrame::getInfo()
     return "Other Error";
 }
 
+bool BusDataFrame::isDiagnoseData()
+{
+    if(rxMsg->protocol==BusCAN)
+    {
+        if((rxMsg->option.CanOption.option&0x04))
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    else if(rxMsg->protocol==BusLIN)
+    {
+        wb_uint32_t linId=rxMsg->m_Id.linId.linId;
+        if(linId==0x3c||linId==0x3d)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    return false;
+}
+
 //返回帧对应的key，该key可以区分是否为同一帧。计算和上一帧间隔的时间会用到
 QString BusDataFrame::getFrameKey()
 {

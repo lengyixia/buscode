@@ -2,6 +2,7 @@
 #define TRACEPAGE_H
 #include "wizbus_basic.h"
 #include "tracefilterdata.h"
+#include "diagnosewindow.h"
 #include"xmodule.h"
 #include<QWidget>
 #include<QMenu>
@@ -22,6 +23,7 @@ class TracePage;
 using namespace WizbusPorject;
 //对应程序中的“消息监控窗口”
 //主要功能：显示从sdk中收到的数据
+
 class TracePage : public QWidget
 {
     Q_OBJECT
@@ -47,6 +49,7 @@ private:
 private slots:
     void onProStatusChange(bool isRunning);
     void onDataFrameReadyRead(const PDataFrames &dataframes);
+    void onDoipDataFrameReadyRead(PDgDoIpData dataframes);
     void onFilterDataChange();
     void onUpdateTimerTimeout();
     void onFoldActTriggered(bool checked);

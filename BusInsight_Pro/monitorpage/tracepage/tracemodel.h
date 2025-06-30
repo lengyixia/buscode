@@ -8,6 +8,7 @@ class SigValueInfo;
 class BusDataFrame;
 class TraceItem;
 class QTreeView;
+class DgDoIpData;
 
 enum class TraceTimeMode
 {
@@ -37,6 +38,7 @@ public:
     void setViewColumnWidth();
     void setMaxRow(int row);
     virtual void appendData(const std::shared_ptr<BusDataFrame> &dataframe);
+    virtual void appendData(const std::shared_ptr<DgDoIpData> &dataframe);
     void removeExcessData();
     virtual void removeAllData();
     virtual void updateUi();
