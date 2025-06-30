@@ -12,6 +12,7 @@ struct DiagnosticData
     QString m_subfunction;
     QString m_frameType;
     bool m_isRequst{false};
+    QByteArray m_otherData;
 };
 
 class DiagnosticParser : public QObject

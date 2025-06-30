@@ -163,9 +163,13 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     QByteArray data((char*)dataframe->rxMsg->data,dataframe->rxMsg->dataLeng);
     qDebug()<<"data:"<<data.toHex(' ').toUpper();
-    DiagnosticData diagnosticData{data,dataframe->getProtocol(),QString{},QString{}};
+    DiagnosticData diagnosticData{data,dataframe->getProtocol(),QString{},QString{},QString{},false,QByteArray{}};
     DiagnosticParser::parse(diagnosticData);
-    qDebug()<<"diagnosticData.m_frameType:"<<diagnosticData.m_frameType<<"diagnosticData.m_service:"<<diagnosticData.m_service<<"diagnosticData.m_subfunction:"<<diagnosticData.m_subfunction<<" is request:"<<diagnosticData.m_isRequst;
+    qDebug()<<"diagnosticData.m_frameType:"<<diagnosticData.m_frameType
+           <<"diagnosticData.m_service:"<<diagnosticData.m_service
+          <<"diagnosticData.m_subfunction:"<<diagnosticData.m_subfunction
+         <<" is request:"<<diagnosticData.m_isRequst
+        <<" m_otherData"<<diagnosticData.m_otherData.toHex();
     /// @date: 2024.06.28 change by jyq
     /// @brief:鼠标滚轮上滑下拉相应操作
     ///
