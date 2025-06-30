@@ -331,6 +331,7 @@ void TraceModel::expanded(const QModelIndex &index)
         bool parseResult=DiagnosticParser::parse(diagnosticData);
         if(parseResult==false)
             return;
+        // 诊断消息展开格式：服务名称  子服务名称  帧类型
         // 显示诊断消息的帧类型
         QList<QVariant> frameTypeData;
         frameTypeData<<QString("Frame Type : %1").arg(diagnosticData.m_frameType);
