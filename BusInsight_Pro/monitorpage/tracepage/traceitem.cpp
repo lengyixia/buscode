@@ -66,7 +66,14 @@ QVariant TraceItem::data(int column)
                 case 0: return "";
                 case 1: return m_dataFrame->getNodeName();
                 case 2: return m_dataFrame->vChnName;
-                case 3: return m_dataFrame->getIdStr();
+                case 3:
+                {
+                    if(isDiagnoseItem())
+                    {
+                        return m_dataFrame->getIdStr()+"(UDS)";
+                    }
+                    return m_dataFrame->getIdStr();
+                }
                 case 4: return m_dataFrame->getCycleStr();
                 case 5: return m_dataFrame->getFrameTypeStr();
                 case 6: return m_dataFrame->getBrsStr();
