@@ -138,7 +138,7 @@ struct DgDoIpData{
     QString srcIp;
     QString destIp;
     QString rawData;
-    wizbus::TIMESTAMP time; //us时间戳
+    wizbus::TIMESTAMP time; //时间戳
     short port;
     bool isTx;
     bool isTcp;

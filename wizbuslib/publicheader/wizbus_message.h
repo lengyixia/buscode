@@ -227,10 +227,11 @@ enum EthDevWorkMode{
 
 //E2E相关
 enum E2EType{ //4字节
-    E2E_XOR,
+    E2E_SUM, //求和
     E2E_CRC8,
     E2E_CRC16,
-    E2E_PROFILE
+    E2E_PROFILE,
+    E2E_XOR, //异或
 };
 
 enum E2E_PROFILE_CRC_TYPE{ //4字节
