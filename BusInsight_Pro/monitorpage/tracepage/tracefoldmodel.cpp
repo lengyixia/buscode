@@ -272,7 +272,14 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         if(!diagnosticData.m_subfunction.isEmpty())
         {
             QList<QVariant> subFunctionData;
-            subFunctionData<<QString("Sub Functiuon : %1").arg(diagnosticData.m_subfunction);
+            if(!diagnosticData.m_isRequst)
+            {
+                subFunctionData<<QString("Negative Ack Code : %1").arg(diagnosticData.m_subfunction);
+            }
+            else
+            {
+                subFunctionData<<QString("Sub Functiuon : %1").arg(diagnosticData.m_subfunction);
+            }
             beginInsertRows(curModlIdx,2,2);
             TraceItem *subFunctionItem = new TraceItem(2,subFunctionData,curItem);
             curItem->appendChild(subFunctionItem);
