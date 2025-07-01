@@ -11,9 +11,9 @@ const QMap<int,QPair<QString,QString>> ResponseMappingModel::m_responseList
     {1,{"5002009600c8","ProgrammingSession positive response.P2Server_max=150ms,P2*Server_max=2000ms"}},
     {2,{"5003009600c8","extendedDiagnosticSession positive response.(150ms,2000ms)"}},
     {3,{"5004","safetySystemDiagnosticSession positive response."}},
-    {4,{"7f0112","sub-functionNotSupported"}},
-    {5,{"7f0113","incorrectMessageLengthOrInvalidFormat"}},
-    {6,{"7f0122","conditionsNotCorrect"}},
+    {4,{"7f1012","sub-functionNotSupported"}},
+    {5,{"7f1013","incorrectMessageLengthOrInvalidFormat"}},
+    {6,{"7f1022","conditionsNotCorrect"}},
     //11
     {7,{"5101","hardReset positive response."}},
     {8,{"5102","keyOffOnReset positive response."}},

@@ -163,18 +163,10 @@ void TraceModel::setMaxRow(int row)
 void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
     QByteArray data((char*)dataframe->rxMsg->data,dataframe->rxMsg->dataLeng);
-    qDebug()<<"data:"<<data.toHex(' ').toUpper();
+
     DiagnosticData diagnosticData{data,dataframe->getProtocol(),dataframe->getId(),QString{},QString{},QString{},false,QByteArray{}};
     DiagnosticParser::parse(diagnosticData);
-    qDebug()<<"diagnosticData.m_frameType:"<<diagnosticData.m_frameType
-           <<"diagnosticData.m_service:"<<diagnosticData.m_service
-          <<"diagnosticData.m_subfunction:"<<diagnosticData.m_subfunction
-         <<" is request:"<<diagnosticData.m_isRequst
-        <<" m_otherData"<<diagnosticData.m_otherData.toHex()
-       <<" sa:"<<diagnosticData.m_doipLogicSourceAddress.toHex()
-      <<" ta:"<<diagnosticData.m_doipLogicTargetAddress.toHex()
-     <<" nad:"<<diagnosticData.m_nad.toHex()
-    <<"can ta:"<<Qt::hex<<diagnosticData.m_frameId<<Qt::dec;
+    diagnosticData.print();
     /// @date: 2024.06.28 change by jyq
     /// @brief:鼠标滚轮上滑下拉相应操作
     ///

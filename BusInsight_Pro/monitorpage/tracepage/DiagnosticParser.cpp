@@ -357,88 +357,88 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"3805",{true,"RequestFileTransfer(38)->ReadDir(05)"}},
 
     //response
-    {"5001",{false,"Positive response(50)->defaultSession(01)"}},
-    {"5002",{false,"Positive response(50)->ProgrammingSession positive response(02)"}},
-    {"5003",{false,"Positive response(50)->extendedDiagnosticSession positive response(03)"}},
-    {"5004",{false,"Positive response(01)->safetySystemDiagnosticSession positive response(04)"}},
-    {"7f0112",{false,"Negative response(01)->sub-functionNotSupported(12)"}},
-    {"7f0113",{false,"Negative response(01)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f0122",{false,"Negative response(01)->conditionsNotCorrect(22)"}},
-    {"5101",{false,"Positive response(51)->hardReset positive response(01)"}},
-    {"5102",{false,"Positive response(51)->keyOffOnReset positive response(02)"}},
-    {"5103",{false,"Positive response(51)->softReset positive response(03)"}},
-    {"5104",{false,"Positive response(51)->enableRapidPowerShutDown positive response(04)"}},
-    {"5105",{false,"Positive response(51)->disableRapidPowerShutDown positive response(05)"}},
-    {"7f1112",{false,"Negative response(11)->sub-functionNotSupported(12)"}},
-    {"7f1113",{false,"Negative response(11)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f1122",{false,"Negative response(11)->conditionsNotCorrect(22)"}},
-    {"7f1133",{false,"Negative response(11)->securityAccessDenied(33)"}},
-    {"6701",{false,"Positive response(67)->requestSeed1(01)"}},
-    {"6702",{false,"Positive response(67)->requestSeed1 positive response(02)"}},
-    {"6703",{false,"Positive response(67)->requestSeed2(03)"}},
-    {"6704",{false,"Positive response(67)->requestSeed2 positive response(04)"}},
-    {"7f2712",{false,"Negative response(27)->sub-functionNotSupported(12)"}},
-    {"7f2713",{false,"Negative response(27)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f2722",{false,"Negative response(27)->conditionsNotCorrect(22)"}},
-    {"7f2724",{false,"Negative response(27)->requestSequenceError(24)"}},
-    {"7f2731",{false,"Negative response(27)->requestOutOfRange(31)"}},
-    {"7f2735",{false,"Negative response(27)->invalidKey(35)"}},
-    {"7f2736",{false,"Negative response(27)->exceededNumberOfAttempts(36)"}},
-    {"7f2737",{false,"Negative response(27)->requiredTimeDelayNotExpired(37)"}},
-    {"6800",{false,"Positive response(68)->enableRxAndTx positive response(00)"}},
-    {"6801",{false,"Positive response(68)->enableRxAndDisableTx positive response(01)"}},
-    {"6802",{false,"Positive response(68)->disableRxAndEnableTx positive response(02)"}},
-    {"6803",{false,"Positive response(68)->disableRxAndTx positive response(03)"}},
-    {"6804",{false,"Positive response(68)->enableRxAndDisableTxWithEnhancedAddressInformation positive response(04)"}},
-    {"6805",{false,"Positive response(68)->enableRxAndTxWithEnhancedAddressInformation positive response(05)"}},
-    {"7f2812",{false,"Negative response(28)->sub-functionNotSupported(12)"}},
-    {"7f2813",{false,"Negative response(28)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f2822",{false,"Negative response(28)->conditionsNotCorrect(22)"}},
-    {"7f2831",{false,"Negative response(28)->requestOutOfRange(31)"}},
-    {"7e00",{false,"Positive response(7e)->TesterPresent positive response(00)"}},
-    {"7f3e12",{false,"Negative response(3e)->sub-functionNotSupported(12)"}},
-    {"7f3e13",{false,"Negative response(3e)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"c301",{false,"Positive response(c3)->readExtendedTimingParameterSet positive response(01)"}},
-    {"c302",{false,"Positive response(c3)->setTimingParametersToDefaultValues positive response(02)"}},
-    {"c303",{false,"Positive response(c3)->readCurrentlyActiveTimingParameters positive response(03)"}},
-    {"c304",{false,"Positive response(c3)->setTimingParametersToGivenValues positive response(04)"}},
-    {"7f8312",{false,"Negative response(83)->sub-functionNotSupported(12)"}},
-    {"7f8313",{false,"Negative response(83)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f8322",{false,"Negative response(83)->conditionsNotCorrect(22)"}},
-    {"7f8331",{false,"Negative response(83)->requestOutOfRange(31)"}},
-    {"c4",{false,"Positive response(c4)->SecuredDataTransmission positive response"}},
-    {"7f8413",{false,"Negative response(84)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"c501",{false,"Positive response(c5)->ControlDTCSetting on positive response(01)"}},
-    {"c502",{false,"Positive response(c5)->ControlDTCSetting off positive response(02)"}},
-    {"7f8512",{false,"Negative response(85)->sub-functionNotSupported(12)"}},
-    {"7f8513",{false,"Negative response(85)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f8522",{false,"Negative response(85)->conditionsNotCorrect(22)"}},
-    {"7f8531",{false,"Negative response(85)->requestOutOfRange(31)"}},
-    {"C601",{false,"Positive response(c6)->ResponseOnEvent positive response(01)"}},
-    {"C604",{false,"Positive response(c6)->reportActivatedEvents positive response(04)"}},
-    {"7f8612",{false,"Negative response(86)->sub-functionNotSupported(12)"}},
-    {"7f8613",{false,"Negative response(86)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f8622",{false,"Negative response(86)->conditionsNotCorrect(22)"}},
-    {"7f8631",{false,"Negative response(86)->requestOutOfRange(31)"}},
-    {"C701",{false,"Positive response(c7)->verifyModeTransitionWithFixedParameter positive response(01)"}},
-    {"C702",{false,"Positive response(c7)->verifyModeTransitionWithSpecificParameter positive response(02)"}},
-    {"7f8712",{false,"Negative response(87)->sub-functionNotSupported(12)"}},
-    {"7f8713",{false,"Negative response(87)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f8722",{false,"Negative response(87)->conditionsNotCorrect(22)"}},
-    {"7f8724",{false,"Negative response(87)->requestSequenceError(24)"}},
-    {"7f8731",{false,"Negative response(87)->requestOutOfRange(31)"}},
-    {"C703",{false,"Positive response(c7)->transitionMode positive response(03)"}},
-    {"62f1",{false,"Positive response(62)->ReadDataByIdentifier positive response"}},
-    {"7f2213",{false,"Negative response(22)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f2214",{false,"Negative response(22)->responseTooLong(14)"}},
-    {"7f2222",{false,"Negative response(22)->conditionsNotCorrect(22)"}},
-    {"7f2231",{false,"Negative response(22)->requestOutOfRange(31)"}},
-    {"7f2233",{false,"Negative response(22)->securityAccessDenied(33)"}},
-    {"63",{false,"Positive response(63)->ReadMemoryByAddress(32bit) positive response"}},
-    {"7f2313",{false,"Negative response(23)->incorrectMessageLengthOrInvalidFormat(13)"}},
-    {"7f2322",{false,"Negative response(23)->conditionsNotCorrect(22)"}},
-    {"7f2331",{false,"Negative response(23)->requestOutOfRange(31)"}},
-    {"7f2333",{false,"Negative response(23)->securityAccessDenied(33)"}}
+    {"5001",{false,"Positive Ack(50)->defaultSession(01)"}},
+    {"5002",{false,"Positive Ack(50)->ProgrammingSession positive response(02)"}},
+    {"5003",{false,"Positive Ack(50)->extendedDiagnosticSession positive response(03)"}},
+    {"5004",{false,"Positive Ack(01)->safetySystemDiagnosticSession positive response(04)"}},
+    {"7f1012",{false,"Negative Ack(10)->sub-functionNotSupported(12)"}},
+    {"7f1013",{false,"Negative Ack(10)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f1022",{false,"Negative Ack(10)->conditionsNotCorrect(22)"}},
+    {"5101",{false,"Positive Ack(51)->hardReset positive response(01)"}},
+    {"5102",{false,"Positive Ack(51)->keyOffOnReset positive response(02)"}},
+    {"5103",{false,"Positive Ack(51)->softReset positive response(03)"}},
+    {"5104",{false,"Positive Ack(51)->enableRapidPowerShutDown positive response(04)"}},
+    {"5105",{false,"Positive Ack(51)->disableRapidPowerShutDown positive response(05)"}},
+    {"7f1112",{false,"Negative Ack(11)->sub-functionNotSupported(12)"}},
+    {"7f1113",{false,"Negative Ack(11)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f1122",{false,"Negative Ack(11)->conditionsNotCorrect(22)"}},
+    {"7f1133",{false,"Negative Ack(11)->securityAccessDenied(33)"}},
+    {"6701",{false,"Positive Ack(67)->requestSeed1(01)"}},
+    {"6702",{false,"Positive Ack(67)->requestSeed1 positive response(02)"}},
+    {"6703",{false,"Positive Ack(67)->requestSeed2(03)"}},
+    {"6704",{false,"Positive Ack(67)->requestSeed2 positive response(04)"}},
+    {"7f2712",{false,"Negative Ack(27)->sub-functionNotSupported(12)"}},
+    {"7f2713",{false,"Negative Ack(27)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f2722",{false,"Negative Ack(27)->conditionsNotCorrect(22)"}},
+    {"7f2724",{false,"Negative Ack(27)->requestSequenceError(24)"}},
+    {"7f2731",{false,"Negative Ack(27)->requestOutOfRange(31)"}},
+    {"7f2735",{false,"Negative Ack(27)->invalidKey(35)"}},
+    {"7f2736",{false,"Negative Ack(27)->exceededNumberOfAttempts(36)"}},
+    {"7f2737",{false,"Negative Ack(27)->requiredTimeDelayNotExpired(37)"}},
+    {"6800",{false,"Positive Ack(68)->enableRxAndTx positive response(00)"}},
+    {"6801",{false,"Positive Ack(68)->enableRxAndDisableTx positive response(01)"}},
+    {"6802",{false,"Positive Ack(68)->disableRxAndEnableTx positive response(02)"}},
+    {"6803",{false,"Positive Ack(68)->disableRxAndTx positive response(03)"}},
+    {"6804",{false,"Positive Ack(68)->enableRxAndDisableTxWithEnhancedAddressInformation positive response(04)"}},
+    {"6805",{false,"Positive Ack(68)->enableRxAndTxWithEnhancedAddressInformation positive response(05)"}},
+    {"7f2812",{false,"Negative Ack(28)->sub-functionNotSupported(12)"}},
+    {"7f2813",{false,"Negative Ack(28)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f2822",{false,"Negative Ack(28)->conditionsNotCorrect(22)"}},
+    {"7f2831",{false,"Negative Ack(28)->requestOutOfRange(31)"}},
+    {"7e00",{false,"Positive Ack(7e)->TesterPresent positive response(00)"}},
+    {"7f3e12",{false,"Negative Ack(3e)->sub-functionNotSupported(12)"}},
+    {"7f3e13",{false,"Negative Ack(3e)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"c301",{false,"Positive Ack(c3)->readExtendedTimingParameterSet positive response(01)"}},
+    {"c302",{false,"Positive Ack(c3)->setTimingParametersToDefaultValues positive response(02)"}},
+    {"c303",{false,"Positive Ack(c3)->readCurrentlyActiveTimingParameters positive response(03)"}},
+    {"c304",{false,"Positive Ack(c3)->setTimingParametersToGivenValues positive response(04)"}},
+    {"7f8312",{false,"Negative Ack(83)->sub-functionNotSupported(12)"}},
+    {"7f8313",{false,"Negative Ack(83)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f8322",{false,"Negative Ack(83)->conditionsNotCorrect(22)"}},
+    {"7f8331",{false,"Negative Ack(83)->requestOutOfRange(31)"}},
+    {"c4",{false,"Positive Ack(c4)->SecuredDataTransmission positive response"}},
+    {"7f8413",{false,"Negative Ack(84)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"c501",{false,"Positive Ack(c5)->ControlDTCSetting on positive response(01)"}},
+    {"c502",{false,"Positive Ack(c5)->ControlDTCSetting off positive response(02)"}},
+    {"7f8512",{false,"Negative Ack(85)->sub-functionNotSupported(12)"}},
+    {"7f8513",{false,"Negative Ack(85)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f8522",{false,"Negative Ack(85)->conditionsNotCorrect(22)"}},
+    {"7f8531",{false,"Negative Ack(85)->requestOutOfRange(31)"}},
+    {"C601",{false,"Positive Ack(c6)->ResponseOnEvent positive response(01)"}},
+    {"C604",{false,"Positive Ack(c6)->reportActivatedEvents positive response(04)"}},
+    {"7f8612",{false,"Negative Ack(86)->sub-functionNotSupported(12)"}},
+    {"7f8613",{false,"Negative Ack(86)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f8622",{false,"Negative Ack(86)->conditionsNotCorrect(22)"}},
+    {"7f8631",{false,"Negative Ack(86)->requestOutOfRange(31)"}},
+    {"C701",{false,"Positive Ack(c7)->verifyModeTransitionWithFixedParameter positive response(01)"}},
+    {"C702",{false,"Positive Ack(c7)->verifyModeTransitionWithSpecificParameter positive response(02)"}},
+    {"7f8712",{false,"Negative Ack(87)->sub-functionNotSupported(12)"}},
+    {"7f8713",{false,"Negative Ack(87)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f8722",{false,"Negative Ack(87)->conditionsNotCorrect(22)"}},
+    {"7f8724",{false,"Negative Ack(87)->requestSequenceError(24)"}},
+    {"7f8731",{false,"Negative Ack(87)->requestOutOfRange(31)"}},
+    {"C703",{false,"Positive Ack(c7)->transitionMode positive response(03)"}},
+    {"62f1",{false,"Positive Ack(62)->ReadDataByIdentifier positive response"}},
+    {"7f2213",{false,"Negative Ack(22)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f2214",{false,"Negative Ack(22)->responseTooLong(14)"}},
+    {"7f2222",{false,"Negative Ack(22)->conditionsNotCorrect(22)"}},
+    {"7f2231",{false,"Negative Ack(22)->requestOutOfRange(31)"}},
+    {"7f2233",{false,"Negative Ack(22)->securityAccessDenied(33)"}},
+    {"63",{false,"Positive Ack(63)->ReadMemoryByAddress(32bit) positive response"}},
+    {"7f2313",{false,"Negative Ack(23)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f2322",{false,"Negative Ack(23)->conditionsNotCorrect(22)"}},
+    {"7f2331",{false,"Negative Ack(23)->requestOutOfRange(31)"}},
+    {"7f2333",{false,"Negative Ack(23)->securityAccessDenied(33)"}}
 };
 
 const QList<quint8> DiagnosticParser::m_noSubfunctionServiceList
@@ -689,12 +689,22 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
             data.m_otherData=udsData.mid(2);
             udsData=udsData.left(2);
         }
+        data.m_isPositiveAck=true;
     }
+    else
+    {
+        data.m_isPositiveAck=false;
+    }
+
     QString udsDataStr{udsData.toHex()};
     auto &&result{m_mapping.value(udsDataStr)};
     if(!result.second.isEmpty())
     {
         data.m_isRequst=result.first;
+        if(data.m_isPositiveAck&&data.m_isRequst)
+        {
+            data.m_isPositiveAck=false;
+        }
         auto &&strList{result.second.split("->",Qt::KeepEmptyParts)};
         if(strList.length()>1)
         {
@@ -711,4 +721,19 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
     {
         return false;
     }
+}
+
+void DiagnosticData::print()
+{
+    qDebug()<<"m_rawData:"<<m_rawData.toHex(' ').toUpper();
+    qDebug()<<"m_frameType:"<<m_frameType
+           <<"m_service:"<<m_service
+          <<"m_subfunction:"<<m_subfunction
+         <<" is request:"<<m_isRequst
+        <<" m_otherData:"<<m_otherData.toHex()
+       <<" sa:"<<m_doipLogicSourceAddress.toHex()
+      <<" ta:"<<m_doipLogicTargetAddress.toHex()
+     <<" nad:"<<m_nad.toHex()
+    <<"can ta:"<<Qt::hex<<m_frameId<<Qt::dec
+    <<" postive ack:"<<m_isPositiveAck;
 }
