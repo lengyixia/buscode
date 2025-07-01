@@ -137,23 +137,16 @@ struct DgDoIpData{
         time.stamp.time_t=raw.time/1000000;
         time.stamp.millisecond=raw.time%1000000/1000;
         time.stamp.microsecond=raw.time%1000000%1000;
-        uint64_t proSt=AppSingleton<ProjectObject>::instance().getTimeStart(); //保存项目开始时间（jyq）
-        if(proSt==0)
-        {
-            absoluteTime=getTimestampFromTSP(time.stamp);
-            AppSingleton<ProjectObject>::instance().setTimeStart(absoluteTime);
-        }
-        else
-        {
-            uint64_t currentTime=getTimestampFromTSP(time.stamp);
-            absoluteTime=currentTime-proSt;
-        }
+        absoluteTime=impl.calAbsoluteTime(raw.time);
+        QString ipAddress=srcIp.isEmpty()?destIp:srcIp;
+        relativeTime=impl.calRelativeTime(ipAddress,absoluteTime);
     }
     QString srcIp;
     QString destIp;
     QByteArray rawData;
     wizbus::TIMESTAMP time; //us时间戳
-    unsigned long long absoluteTime;
+    qint64 absoluteTime;
+    qint64 relativeTime;
     short port;
     bool isTx;
     bool isTcp;

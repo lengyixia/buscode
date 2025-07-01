@@ -14,6 +14,7 @@ public:
     TraceFoldModel(QTreeView *view,TraceProxyModel *prxModel,QObject *parent = nullptr,bool hasLimit = false);
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe) override;
+    void appendData(const std::shared_ptr<DgDoIpData> &dataframe) override;
     QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const override;
     void removeAllData() override;
     void updateUi() override;
@@ -27,6 +28,7 @@ private:
     TraceProxyModel *m_prxModel;    //为了判断model再view中是否展开
     QMap<QString,TraceItem*> m_itemMap;//<newitem,row>
     QMap<QString,std::shared_ptr<BusDataFrame>> m_cacheMap;
+    QMap<QString,std::shared_ptr<DgDoIpData>> m_cacheDoipMap;
 };
 
 #endif // TRACEFOLDMODEL_H

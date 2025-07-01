@@ -56,6 +56,7 @@ public:
     ItemType type() {return m_type;}
     void setType(ItemType type) {m_type = type;}
     void changeText(int row,const std::shared_ptr<BusDataFrame> &dataframe);
+    void changeText(int row,const std::shared_ptr<DgDoIpData> &dataframe);
     std::shared_ptr<BusDataFrame> getDataFrame() { return m_dataFrame; }
     std::shared_ptr<DgDoIpData> getDoipDataFrame() { return m_doipDataFrame; }
     bool isDiagnoseItem();

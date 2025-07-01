@@ -8,6 +8,7 @@
 class CanPeriodicMessage;
 class LinPeriodicMessage;
 
+
 #define MAX_CHN_NUM 512
 struct CanE2EParm
 {
@@ -76,5 +77,22 @@ private:
     //保存panel用到的图片路径
     QStringList m_imagePath;
 };
+
+//用于计算项目时间和间隔时间的类
+class BusDataFrameImpl
+{
+public:
+    BusDataFrameImpl();
+
+    qint64 calAbsoluteTime(qint64 curTime);
+
+    qint64 calRelativeTime(const QString &key,qint64 absolutTime);
+
+private:
+    qint64 m_startTime;                 //项目开始的时间(收到第一帧算开始)
+    QMap<QString,qint64> m_lastTimeMap; //<frameKey,time>
+};
+
+extern BusDataFrameImpl impl;
 
 #endif // PROJECTOBJECT_H

@@ -95,7 +95,7 @@ QVariant TraceItem::data(int column)
             case 0:return "";
             case 1:return "";
             case 2:return "Ethernet";
-            case 3:return m_doipDataFrame->srcIp.isEmpty()?m_doipDataFrame->destIp:m_doipDataFrame->srcIp;
+            case 3:return QString(m_doipDataFrame->srcIp.isEmpty()?m_doipDataFrame->destIp:m_doipDataFrame->srcIp)+"(UDS)";
             case 4:return "";
             case 5:return "Doip";
             case 6:return "";
@@ -122,6 +122,12 @@ void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &datafra
 {
     TraceItem *cItem = m_childItems[row];
     cItem->m_dataFrame = dataframe;
+}
+
+void TraceItem::changeText(int row, const std::shared_ptr<DgDoIpData> &dataframe)
+{
+    TraceItem *cItem=m_childItems[row];
+    cItem->m_doipDataFrame=dataframe;
 }
 
 bool TraceItem::isDiagnoseItem()

@@ -499,7 +499,7 @@ QVariant TraceModel::getTimeStamp(const QModelIndex &index,TraceItem *item) cons
         }
         else if(m_timeMode == TraceTimeMode::Relative)
         {
-            return (uint64_t)doipFrame->time.stamp.time_t*1000000+(uint64_t)doipFrame->time.stamp.millisecond*1000+doipFrame->time.stamp.microsecond;
+            return doipFrame->absoluteTime;
         }
         QDateTime curTime = QDateTime::fromMSecsSinceEpoch((uint64_t)doipFrame->time.stamp.time_t*1000+doipFrame->time.stamp.millisecond);
         return curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString("%1").arg(doipFrame->time.stamp.microsecond,3,10,QChar('0'));
