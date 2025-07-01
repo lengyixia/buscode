@@ -4204,26 +4204,24 @@ Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="85"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="102"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="116"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="129"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="143"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="151"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="161"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="170"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="93"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="106"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="127"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="141"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="149"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="159"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="168"/>
         <source>Waring</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="85"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="102"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="116"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="129"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="143"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="151"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="161"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="170"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="93"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="106"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="127"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="141"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="149"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="159"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="168"/>
         <source>The input message format is incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10653,32 +10651,32 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="531"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="532"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="531"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="532"/>
         <source>Log Files (*.blf);;ASC Files (*.asc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="624"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="625"/>
         <source>Add to Graphic Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="625"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="626"/>
         <source>Add to Data Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="631"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="632"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="632"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="633"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>

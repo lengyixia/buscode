@@ -80,32 +80,32 @@
     <message>
         <location filename="../dbdisplaydialog/arxmlfiledialog.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗体</translation>
+        <translation>窗体</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/arxmlfiledialog.ui" line="25"/>
         <source>Add Arxml File</source>
-        <translation type="unfinished"></translation>
+        <translation>添加Arxml文件</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/arxmlfiledialog.cpp" line="134"/>
         <source>Arxml Load Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Arxml文件加载失败</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/arxmlfiledialog.cpp" line="149"/>
         <source>Remove Arxml File</source>
-        <translation type="unfinished"></translation>
+        <translation>移除Arxml文件</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/arxmlfiledialog.cpp" line="160"/>
         <source>Properties</source>
-        <translation type="unfinished"></translation>
+        <translation>属性</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/arxmlfiledialog.cpp" line="184"/>
         <source>Load Arxml File.</source>
-        <translation type="unfinished"></translation>
+        <translation>加载Arxml文件</translation>
     </message>
 </context>
 <context>
@@ -1224,7 +1224,7 @@
     <message>
         <location filename="../configurepage/databasepage.ui" line="135"/>
         <source>Setting</source>
-        <translation type="unfinished">设置</translation>
+        <translation>设置</translation>
     </message>
     <message>
         <location filename="../configurepage/databasepage.ui" line="183"/>
@@ -5325,12 +5325,12 @@ Error code：%1</source>
     <message>
         <location filename="../dbdisplaydialog/ethernetmsgdisplaydialog.cpp" line="36"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名称</translation>
     </message>
     <message>
         <location filename="../dbdisplaydialog/ethernetmsgdisplaydialog.cpp" line="36"/>
         <source>Id</source>
-        <translation type="unfinished">标识符</translation>
+        <translation>标识符</translation>
     </message>
 </context>
 <context>
@@ -5381,42 +5381,42 @@ Error code：%1</source>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="136"/>
         <source>Instance Name</source>
-        <translation type="unfinished"></translation>
+        <translation>实例名称</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="139"/>
         <source>Instance Parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>实例参数</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="142"/>
         <source>Service Id</source>
-        <translation type="unfinished"></translation>
+        <translation>服务标识符</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="147"/>
         <source>Instance Id</source>
-        <translation type="unfinished"></translation>
+        <translation>实例标识符</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="152"/>
         <source>Sd Address</source>
-        <translation type="unfinished"></translation>
+        <translation>映射地址</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="157"/>
         <source>Port Number</source>
-        <translation type="unfinished"></translation>
+        <translation>端口号</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="162"/>
         <source>Protocol Version</source>
-        <translation type="unfinished"></translation>
+        <translation>协议版本</translation>
     </message>
     <message>
         <location filename="../nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp" line="167"/>
         <source>Instance Role</source>
-        <translation type="unfinished"></translation>
+        <translation>实例角色</translation>
     </message>
 </context>
 <context>
@@ -5998,26 +5998,24 @@ Error code：%1</source>
         <translation>会话</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="85"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="102"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="116"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="129"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="143"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="151"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="161"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="170"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="93"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="106"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="127"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="141"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="149"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="159"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="168"/>
         <source>Waring</source>
         <translation type="unfinished">警告</translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="85"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="102"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="116"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="129"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="143"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="151"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="161"/>
-        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="170"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="93"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="106"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="127"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="141"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="149"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="159"/>
+        <location filename="../nodeconfiguration/hexeditdialog.cpp" line="168"/>
         <source>The input message format is incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7321,7 +7319,7 @@ Variables</source>
     <message>
         <location filename="../mainwindow.ui" line="1734"/>
         <source>SomeIp Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>SomeIp设置</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="1739"/>
@@ -7539,7 +7537,7 @@ Variables</source>
     <message>
         <location filename="../mainwindow.cpp" line="711"/>
         <source>New Ethernet Window</source>
-        <translation type="unfinished"></translation>
+        <translation>新建Ethernet窗口</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="717"/>
@@ -7636,7 +7634,7 @@ Variables</source>
     <message>
         <location filename="../mainwindow.cpp" line="1053"/>
         <source>Ethernet Window %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ethernet窗口%1</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1060"/>
@@ -7656,7 +7654,7 @@ Variables</source>
     <message>
         <location filename="../mainwindow.cpp" line="1093"/>
         <source>Panel Designer %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Panel设计师界面%1</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1937"/>
@@ -7705,7 +7703,7 @@ Variables</source>
     <message>
         <location filename="../mainwindow.cpp" line="729"/>
         <source>New Panel Designer</source>
-        <translation type="unfinished"></translation>
+        <translation>新建Panel设计师界面</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="949"/>
@@ -13518,85 +13516,85 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="14"/>
         <source>MainWindow</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="57"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>清除</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="105"/>
         <source>Apply</source>
-        <translation type="unfinished">应用</translation>
+        <translation>应用</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="147"/>
         <source>Get</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="154"/>
         <source>Set</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="193"/>
         <source>Call</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="232"/>
         <source>Service Instances</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.ui" line="270"/>
         <source>Add ServiceInstance</source>
-        <translation type="unfinished"></translation>
+        <translation>添加服务实例</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1069"/>
         <source>Remove instance</source>
-        <translation type="unfinished"></translation>
+        <translation>移除服务实例</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1085"/>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1228"/>
         <source>Properties</source>
-        <translation type="unfinished"></translation>
+        <translation>属性</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1097"/>
         <source>Set this Instance as Provider</source>
-        <translation type="unfinished"></translation>
+        <translation>切换至服务提供者</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1119"/>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1175"/>
         <source>Waring</source>
-        <translation type="unfinished">警告</translation>
+        <translation>警告</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1119"/>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1175"/>
         <source>Instance Config Error</source>
-        <translation type="unfinished"></translation>
+        <translation>实例配置失败</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1122"/>
         <source>Set this Instance as Required</source>
-        <translation type="unfinished"></translation>
+        <translation>切换至服务请求者</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1186"/>
         <source>Load python file</source>
-        <translation type="unfinished"></translation>
+        <translation>加载python文件</translation>
     </message>
     <message>
         <location filename="../simulationpage/someipserverclientsettingwindow.cpp" line="1188"/>
         <source>select python file</source>
-        <translation type="unfinished"></translation>
+        <translation>选择python文件</translation>
     </message>
 </context>
 <context>
@@ -14102,7 +14100,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../monitorpage/tracepage/tracemodel.cpp" line="21"/>
         <source>Checksum</source>
-        <translation type="unfinished">校验和</translation>
+        <translation>校验和</translation>
     </message>
 </context>
 <context>
@@ -14219,12 +14217,12 @@ Please check the media service plugins are installed.</source>
         <translation>找不到包含“%1”的文本！</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="531"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="532"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="531"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="532"/>
         <source>Log Files (*.blf);;ASC Files (*.asc)</source>
         <translation>日志文件 (*.blf);;ASC Files (*.asc)</translation>
     </message>
@@ -14233,22 +14231,22 @@ Please check the media service plugins are installed.</source>
         <translation type="vanished">日志文件 (*.blf)</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="624"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="625"/>
         <source>Add to Graphic Windows</source>
         <translation>添加到图表窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="625"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="626"/>
         <source>Add to Data Windows</source>
         <translation>添加到数据窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="631"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="632"/>
         <source>New Graphic Window</source>
         <translation>新的图表窗口</translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="632"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="633"/>
         <source>New Data Window</source>
         <translation>新的数据窗口</translation>
     </message>
