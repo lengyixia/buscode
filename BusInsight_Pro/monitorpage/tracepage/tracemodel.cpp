@@ -356,31 +356,70 @@ void TraceModel::expanded(const QModelIndex &index)
             return;
         // 诊断消息展开格式：服务名称  子服务名称  帧类型
         // 显示诊断消息的帧类型
-        QList<QVariant> frameTypeData;
-        frameTypeData<<QString("Frame Type : %1").arg(diagnosticData.m_frameType);
-        beginInsertRows(index,0,0);
-        TraceItem *lengthitem = new TraceItem(2,frameTypeData,curItem);
-        curItem->appendChild(lengthitem);
-        endInsertRows();
-        QList<QVariant> serviceData;
-        serviceData<<QString("Service : %1").arg(diagnosticData.m_service);
-        beginInsertRows(index,1,1);
-        TraceItem *serviceItem = new TraceItem(2,serviceData,curItem);
-        curItem->appendChild(serviceItem);
-        QList<QVariant> subFunctionData;
-        subFunctionData<<QString("Sub Functiuon : %1").arg(diagnosticData.m_subfunction);
-        beginInsertRows(index,2,2);
-        TraceItem *subFunctionItem = new TraceItem(2,subFunctionData,curItem);
-        curItem->appendChild(subFunctionItem);
-        endInsertRows();
-
-        QList<QVariant> otherData;
-        otherData<<QString("Other Data : %1").arg(diagnosticData.m_otherData.toHex(' ').toUpper().toStdString().data());
-        beginInsertRows(index,3,3);
-        TraceItem *otherDataItem = new TraceItem(2,otherData,curItem);
-        curItem->appendChild(otherDataItem);
-        endInsertRows();
-
+        if(!diagnosticData.m_frameType.isEmpty())
+        {
+            QList<QVariant> frameTypeData;
+            frameTypeData<<QString("Frame Type : %1").arg(diagnosticData.m_frameType);
+            beginInsertRows(index,0,0);
+            TraceItem *lengthitem = new TraceItem(2,frameTypeData,curItem);
+            curItem->appendChild(lengthitem);
+            endInsertRows();
+        }
+        if(!diagnosticData.m_service.isEmpty())
+        {
+            QList<QVariant> serviceData;
+            serviceData<<QString("Service : %1").arg(diagnosticData.m_service);
+            beginInsertRows(index,1,1);
+            TraceItem *serviceItem = new TraceItem(2,serviceData,curItem);
+            curItem->appendChild(serviceItem);
+            endInsertRows();
+        }
+        if(!diagnosticData.m_subfunction.isEmpty())
+        {
+            QList<QVariant> subFunctionData;
+            subFunctionData<<QString("Sub Functiuon : %1").arg(diagnosticData.m_subfunction);
+            beginInsertRows(index,2,2);
+            TraceItem *subFunctionItem = new TraceItem(2,subFunctionData,curItem);
+            curItem->appendChild(subFunctionItem);
+            endInsertRows();
+        }
+        if(!diagnosticData.m_doipLogicSourceAddress.isEmpty())
+        {
+            QList<QVariant> logicSourceData;
+            logicSourceData<<QString("Source Address : %1").arg(diagnosticData.m_doipLogicSourceAddress.toHex().data());
+            beginInsertRows(index,3,3);
+            TraceItem *sourceAddressItem = new TraceItem(2,logicSourceData,curItem);
+            curItem->appendChild(sourceAddressItem);
+            endInsertRows();
+        }
+        if(!diagnosticData.m_doipLogicTargetAddress.isEmpty())
+        {
+            QList<QVariant> logicTargetData;
+            logicTargetData<<QString("Source Address : %1").arg(diagnosticData.m_doipLogicTargetAddress.toHex().data());
+            beginInsertRows(index,4,4);
+            TraceItem *targetAddressItem = new TraceItem(2,logicTargetData,curItem);
+            curItem->appendChild(targetAddressItem);
+            endInsertRows();
+        }
+        // nad信息仅lin诊断消息会存在该字段
+        if(!diagnosticData.m_nad.isEmpty())
+        {
+            QList<QVariant> nadData;
+            nadData<<QString("Source Address : %1").arg(diagnosticData.m_nad.toHex().data());
+            beginInsertRows(index,5,5);
+            TraceItem *nadItem = new TraceItem(2,nadData,curItem);
+            curItem->appendChild(nadItem);
+            endInsertRows();
+        }
+        if(!diagnosticData.m_otherData.isEmpty())
+        {
+            QList<QVariant> otherData;
+            otherData<<QString("Other Data : %1").arg(diagnosticData.m_otherData.toHex(' ').toUpper().toStdString().data());
+            beginInsertRows(index,6,6);
+            TraceItem *otherDataItem = new TraceItem(2,otherData,curItem);
+            curItem->appendChild(otherDataItem);
+            endInsertRows();
+        }
         // 添加uds服务行
         QList<QVariant> lengthdata;
 //        lengthdata<<QString("Frame Type: %1").arg()
