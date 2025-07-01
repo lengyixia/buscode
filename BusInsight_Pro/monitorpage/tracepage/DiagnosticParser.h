@@ -18,6 +18,8 @@ struct DiagnosticData
     QByteArray m_doipLogicTargetAddress;//only for doip
     QString m_protocolVersion;//only for doip
     QByteArray m_nad;//only for dolin
+    bool m_isPositiveAck{false};//m_isRequst=true时该字段无意义
+    void print();
 
 };
 
