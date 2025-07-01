@@ -8,13 +8,17 @@ struct DiagnosticData
 {
     QByteArray m_rawData;
     PROTOCOL m_protocol{PROTOCOL::BusOTHER};
+    quint32 m_frameId{0};//docan target logic address
     QString m_service;
     QString m_subfunction;
     QString m_frameType;
     bool m_isRequst{false};
     QByteArray m_otherData;
-
+    QByteArray m_doipLogicSourceAddress;//only for doip
+    QByteArray m_doipLogicTargetAddress;//only for doip
     QString m_protocolVersion;//only for doip
+    QByteArray m_nad;//only for dolin
+
 };
 
 class DiagnosticParser : public QObject

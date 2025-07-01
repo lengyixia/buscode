@@ -451,7 +451,10 @@ DiagnosticParser::DiagnosticParser(QObject *parent) : QObject(parent)
 
 bool DiagnosticParser::parse(DiagnosticData &data)
 {
-    qDebug()<<"DiagnosticParser::parse";
+    if(data.m_rawData.length()<2)
+    {
+        return false;
+    }
     switch (data.m_protocol)
     {
     case PROTOCOL::BusCAN:
@@ -469,7 +472,6 @@ bool DiagnosticParser::parse(DiagnosticData &data)
     case PROTOCOL::BusETHERNET:
     {
         parseIpProtocol(data);
-
         break;
     }
     default:
@@ -515,6 +517,7 @@ bool DiagnosticParser::parseCanProtocol(DiagnosticData &data)
 
 bool DiagnosticParser::parseLinProtocol(DiagnosticData &data)
 {
+    data.m_nad=data.m_rawData.mid(0,1);
     quint8 frameType=data.m_rawData[1]&0xF0;
     switch (frameType)
     {
@@ -548,99 +551,108 @@ bool DiagnosticParser::parseIpProtocol(DiagnosticData &data)
      * 0x03: DoIP ISO 13400-2:2019
      * 0xFF:车辆识别请求报文默认值
      */
-
+    if(data.m_rawData.length()<12)
+    {
+        return false;
+    }
     data.m_protocolVersion=data.m_rawData.mid(0,1).toHex();
 
     QByteArray frameType = data.m_rawData.mid(2, 2);  // 按16进制解析
     switch (qFromBigEndian<quint16>(frameType.constData()))
     {
-        case 0x0000:
-        {
-            data.m_frameType = "Generic DoIP header negative acknowledge (0000)";  // 通用 DoIP 头部否定确认（NACK）
-            break;
-        }
-        case 0x0001:
-        {
-            data.m_frameType = "Vehicle identification request message (0001)";  // 车辆识别请求消息（无参数）
-            break;
-        }
-        case 0x0002:
-        {
-            data.m_frameType = "Vehicle identification request message with EID (0002)";  // 带 EID（实体标识符）的车辆识别请求
-            break;
-        }
-        case 0x0003:
-        {
-            data.m_frameType = "Vehicle identification request message with VIN (0003)";  // 带 VIN（车辆识别号）的车辆识别请求
-            break;
-        }
-        case 0x0004:
-        {
-            data.m_frameType = "Vehicle identification response message (0004)";  // 车辆识别响应消息
-            break;
-        }
-        case 0x0005:
-        {
-            data.m_frameType = "Routing activation request (0005)";  // 路由激活请求（用于建立诊断会话）
-            break;
-        }
-        case 0x0006:
-        {
-            data.m_frameType = "Routing activation response (0006)";  // 路由激活响应
-            break;
-        }
-        case 0x0007:
-        {
-            data.m_frameType = "Alive check request (0007)";  // 存活检测请求（检查 DoIP 实体是否在线）
-            break;
-        }
-        case 0x0008:
-        {
-            data.m_frameType = "Alive check response (0008)";  // 存活检测响应
-            break;
-        }
-        case 0x4001:
-        {
-            data.m_frameType = "DoIP entity status request (4001)";  // DoIP 实体状态请求
-            break;
-        }
-        case 0x4002:
-        {
-            data.m_frameType = "DoIP entity status response (4002)";  // DoIP 实体状态响应
-            break;
-        }
-        case 0x4003:
-        {
-            data.m_frameType = "Diagnostic power mode information request (4003)";  // 诊断电源模式信息请求
-            break;
-        }
-        case 0x4004:
-        {
-            data.m_frameType = "Diagnostic power mode information response (4004)";  // 诊断电源模式信息响应
-            break;
-        }
-        case 0x8001:
-        {
-            data.m_frameType = "Diagnostic message (8001)";  // 诊断消息（如 UDS 报文）
-            parseUds(data);
-            break;
-        }
-        case 0x8002:
-        {
-            data.m_frameType = "Diagnostic message positive acknowledgment (8002)";  // 诊断消息肯定确认（ACK）
-            parseUds(data);
-            break;
-        }
-        case 0x8003:
-        {
-            data.m_frameType = "Diagnostic message negative acknowledgment (8003)";  // 诊断消息否定确认（NACK）
-            parseUds(data);
-            break;
-        }
-        default:
-        {
-            return false;  // 返回 false 表示解析失败
-        }
+    case 0x0000:
+    {
+        data.m_frameType = "Generic DoIP header negative acknowledge (0000)";  // 通用 DoIP 头部否定确认（NACK）
+        break;
+    }
+    case 0x0001:
+    {
+        data.m_frameType = "Vehicle identification request message (0001)";  // 车辆识别请求消息（无参数）
+        break;
+    }
+    case 0x0002:
+    {
+        data.m_frameType = "Vehicle identification request message with EID (0002)";  // 带 EID（实体标识符）的车辆识别请求
+        break;
+    }
+    case 0x0003:
+    {
+        data.m_frameType = "Vehicle identification request message with VIN (0003)";  // 带 VIN（车辆识别号）的车辆识别请求
+        break;
+    }
+    case 0x0004:
+    {
+        data.m_frameType = "Vehicle identification response message (0004)";  // 车辆识别响应消息
+        break;
+    }
+    case 0x0005:
+    {
+        data.m_frameType = "Routing activation request (0005)";  // 路由激活请求（用于建立诊断会话）
+        break;
+    }
+    case 0x0006:
+    {
+        data.m_frameType = "Routing activation response (0006)";  // 路由激活响应
+        break;
+    }
+    case 0x0007:
+    {
+        data.m_frameType = "Alive check request (0007)";  // 存活检测请求（检查 DoIP 实体是否在线）
+        break;
+    }
+    case 0x0008:
+    {
+        data.m_frameType = "Alive check response (0008)";  // 存活检测响应
+        break;
+    }
+    case 0x4001:
+    {
+        data.m_frameType = "DoIP entity status request (4001)";  // DoIP 实体状态请求
+        break;
+    }
+    case 0x4002:
+    {
+        data.m_frameType = "DoIP entity status response (4002)";  // DoIP 实体状态响应
+        break;
+    }
+    case 0x4003:
+    {
+        data.m_frameType = "Diagnostic power mode information request (4003)";  // 诊断电源模式信息请求
+        break;
+    }
+    case 0x4004:
+    {
+        data.m_frameType = "Diagnostic power mode information response (4004)";  // 诊断电源模式信息响应
+        break;
+    }
+    case 0x8001:
+    {
+        data.m_doipLogicSourceAddress=data.m_rawData.mid(8,2);
+        data.m_doipLogicTargetAddress=data.m_rawData.mid(10,2);
+        data.m_frameType = "Diagnostic message (8001)";  // 诊断消息（如 UDS 报文）
+        parseUds(data);
+        break;
+    }
+    case 0x8002:
+    {
+        data.m_doipLogicSourceAddress=data.m_rawData.mid(8,2);
+        data.m_doipLogicTargetAddress=data.m_rawData.mid(10,2);
+        data.m_frameType = "Diagnostic message positive acknowledgment (8002)";  // 诊断消息肯定确认（ACK）
+        parseUds(data);
+        break;
+    }
+    case 0x8003:
+    {
+        data.m_doipLogicSourceAddress=data.m_rawData.mid(8,2);
+        data.m_doipLogicTargetAddress=data.m_rawData.mid(10,2);
+        data.m_frameType = "Diagnostic message negative acknowledgment (8003)";  // 诊断消息否定确认（NACK）
+        parseUds(data);
+        break;
+    }
+    default:
+    {
+        return false;  // 返回 false 表示解析失败
+    }
     }
     return true;  // 返回 true 表示解析成功
 }
