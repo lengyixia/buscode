@@ -76,37 +76,27 @@ HexEditDialog::~HexEditDialog()
 
 void HexEditDialog::fillHexDataTable(const QString &data)
 {
+    //移除首尾的空格
     QString tmpData=data.trimmed();
     // 首先判断字符串中是否含有空格
     bool hasEs{tmpData.contains(' ')?true:false};
     bool hasDot{tmpData.contains(',')?true:false};
-    if(hasEs&&hasDot) //不允许又有空格又有逗号
-    {
-        QMessageBox::warning(this,tr("Waring"),tr("The input message format is incorrect."));
-        return;
-    }
     QByteArray byteArray;
-    if(!(hasEs||hasDot)) //不含有空格和逗号
+    if(hasDot) //含有逗号
     {
-        if(tmpData.startsWith("0x")||tmpData.startsWith("0X")){
-            tmpData=tmpData.right(tmpData.size()-2);
-        }
-        if(tmpData.size()%2)
-            tmpData.prepend("0");
-        //两两一组
-        for(size_t i=0,j=tmpData.size();i<j;i+=2){
+        auto list=tmpData.split(",",QString::SkipEmptyParts);
+        for(auto& str:list)
+        {
             bool ok;
-            auto num=tmpData.midRef(i,2).toUInt(&ok,16);
-            if(!ok)
-            {
+            int num=str.trimmed().toUInt(&ok,16);
+            if(!ok){
                 QMessageBox::warning(this,tr("Waring"),tr("The input message format is incorrect."));
                 return;
             }
             byteArray.append(num);
         }
     }
-    else if(hasEs) //含有空格
-    {
+    else if(hasEs){
         auto list=tmpData.split(QRegExp("\\s+"));
         for(auto& str:list)
         {
@@ -119,13 +109,21 @@ void HexEditDialog::fillHexDataTable(const QString &data)
             byteArray.append(num);
         }
     }
-    else{ //含有逗号
-        auto list=tmpData.split(",",QString::SkipEmptyParts);
-        for(auto& str:list)
-        {
+    else //不含空格和逗号
+    {
+        if(tmpData.startsWith("0x")||tmpData.startsWith("0X")){
+            tmpData=tmpData.right(tmpData.size()-2);
+        }
+        if(tmpData.isEmpty())
+            return;
+        if(tmpData.size()%2)
+            tmpData.prepend("0");
+        //两两一组
+        for(size_t i=0,j=tmpData.size();i<j;i+=2){
             bool ok;
-            int num=str.toUInt(&ok,16);
-            if(!ok){
+            auto num=tmpData.midRef(i,2).toUInt(&ok,16);
+            if(!ok)
+            {
                 QMessageBox::warning(this,tr("Waring"),tr("The input message format is incorrect."));
                 return;
             }
