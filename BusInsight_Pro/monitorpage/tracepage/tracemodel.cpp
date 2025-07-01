@@ -383,11 +383,39 @@ void TraceModel::expanded(const QModelIndex &index)
             curItem->appendChild(subFunctionItem);
             endInsertRows();
         }
+        if(!diagnosticData.m_doipLogicSourceAddress.isEmpty())
+        {
+            QList<QVariant> logicSourceData;
+            logicSourceData<<QString("Source Address : %1").arg(diagnosticData.m_doipLogicSourceAddress.toHex().data());
+            beginInsertRows(index,3,3);
+            TraceItem *sourceAddressItem = new TraceItem(2,logicSourceData,curItem);
+            curItem->appendChild(sourceAddressItem);
+            endInsertRows();
+        }
+        if(!diagnosticData.m_doipLogicTargetAddress.isEmpty())
+        {
+            QList<QVariant> logicTargetData;
+            logicTargetData<<QString("Source Address : %1").arg(diagnosticData.m_doipLogicTargetAddress.toHex().data());
+            beginInsertRows(index,4,4);
+            TraceItem *targetAddressItem = new TraceItem(2,logicTargetData,curItem);
+            curItem->appendChild(targetAddressItem);
+            endInsertRows();
+        }
+        // nad信息仅lin诊断消息会存在该字段
+        if(!diagnosticData.m_nad.isEmpty())
+        {
+            QList<QVariant> nadData;
+            nadData<<QString("Source Address : %1").arg(diagnosticData.m_nad.toHex().data());
+            beginInsertRows(index,5,5);
+            TraceItem *nadItem = new TraceItem(2,nadData,curItem);
+            curItem->appendChild(nadItem);
+            endInsertRows();
+        }
         if(!diagnosticData.m_otherData.isEmpty())
         {
             QList<QVariant> otherData;
             otherData<<QString("Other Data : %1").arg(diagnosticData.m_otherData.toHex(' ').toUpper().toStdString().data());
-            beginInsertRows(index,3,3);
+            beginInsertRows(index,6,6);
             TraceItem *otherDataItem = new TraceItem(2,otherData,curItem);
             curItem->appendChild(otherDataItem);
             endInsertRows();
