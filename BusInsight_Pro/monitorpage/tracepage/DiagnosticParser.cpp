@@ -659,7 +659,6 @@ bool DiagnosticParser::parseIpProtocol(DiagnosticData &data)
 
 bool DiagnosticParser::parseUds(DiagnosticData &data)
 {
-
     QByteArray udsData;
     if(PROTOCOL::BusCAN==data.m_protocol)
     {
@@ -673,12 +672,10 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
     {
         udsData=data.m_rawData.mid(12);
     }
-    sabug<<"udsData.toHex():"<<udsData.toHex();
     if(m_noSubfunctionServiceList.contains((quint8)udsData[0]))
     {
         data.m_otherData=udsData.mid(1);
         udsData=udsData.left(1);
-
     }
     else if(0x7f!=(quint8)udsData[0])
     {
