@@ -227,7 +227,10 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
     {
         // 对诊断数据进行解析
         DiagnosticData diagnosticData;
+        int extendRows=curItem->childCount();
+        beginInsertRows(curModlIdx,0,extendRows-1);
         curItem->removeChilds();
+        endInsertRows();
         auto dataframe=curItem->getDataFrame();
         auto doipDataFrame=curItem->getDoipDataFrame();
         if(dataframe)
@@ -272,7 +275,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         if(!diagnosticData.m_subfunction.isEmpty())
         {
             QList<QVariant> subFunctionData;
-            if(!diagnosticData.m_isRequst)
+            if(!diagnosticData.m_isRequst&&!diagnosticData.m_isPositiveAck)
             {
                 subFunctionData<<QString("Negative Ack Code : %1").arg(diagnosticData.m_subfunction);
             }
@@ -297,7 +300,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         if(!diagnosticData.m_doipLogicTargetAddress.isEmpty())
         {
             QList<QVariant> logicTargetData;
-            logicTargetData<<QString("Source Address : %1").arg(diagnosticData.m_doipLogicTargetAddress.toHex().data());
+            logicTargetData<<QString("Target Address : %1").arg(diagnosticData.m_doipLogicTargetAddress.toHex().data());
             beginInsertRows(curModlIdx,4,4);
             TraceItem *targetAddressItem = new TraceItem(2,logicTargetData,curItem);
             curItem->appendChild(targetAddressItem);
