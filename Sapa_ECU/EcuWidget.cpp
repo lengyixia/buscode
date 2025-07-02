@@ -375,6 +375,7 @@ void EcuWidget::initConnect()
     connect(this,&EcuWidget::sigGetCanData,this,&EcuWidget::onGetNewDiagData);
     connect(this,&EcuWidget::sigGetCalibrationCanData,this,&EcuWidget::onGetNewCtoDiagData);
     connect(this,&EcuWidget::sigGetDaqCanData,this,&EcuWidget::onGetNewDaqData);
+    connect(this,&EcuWidget::sigChNamesChanged,this,&EcuWidget::onChNamesChanged);
 }
 
 void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
@@ -593,7 +594,7 @@ void EcuWidget::saveSetting()
 
 void EcuWidget::initDevice()
 {
-    auto setChChangedCallBackRet{wbSetChnsChangeCallBackOBj([&](const char* nameList){onChNamesChanged(nameList);})};
+    auto setChChangedCallBackRet{wbSetChnsChangeCallBackOBj([&](const char* nameList){emit sigChNamesChanged(nameList);})};
     sainfo<<"wbSetChnsChangeCallBackOBj:"<<setChChangedCallBackRet;
     auto getAvaliabeChnsRet{wbGetAvaliableChns(nullptr,0)};
     sainfo<<"wbGetAvaliableChns:"<<getAvaliabeChnsRet;
@@ -802,6 +803,7 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(id);
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
+    qDebug()<<"recvDoLinDataCallBack";
     emit sigGetLinData(byteArray.toHex());
    // onGetNewLinDiagData(byteArray.toHex());
 }

@@ -53,5 +53,6 @@
 #define FRAME_E2E_OPTION_NOT_CONFIG   -301             //E2E参数没配置
 #define FRAME_E2ESIG_NAME_NOT_FOUND   -302             //E2E参数没配置
 #define FIND_SIGS_TO_CAL_FAIL   -303             //
+#define FRAME_ROLLSIG_NAME_NOT_FOUND   -304             //
 
 #endif // WIZBUS_ERROR_H

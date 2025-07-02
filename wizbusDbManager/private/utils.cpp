@@ -88,5 +88,27 @@ std::string serializeTimePoint(const std::chrono::system_clock::time_point& time
     return ss.str();
 }
 
+void Stringsplit(const std::string& str, const std::string& split, std::vector<std::string>& res)
+{
+    size_t curpos=0;
+    size_t pos=str.find(split,curpos);
+    int step = split.size();
+    while(pos!=str.npos)
+    {
+        auto mid=str.substr(curpos,pos-curpos);
+        curpos=(pos+step);
+        pos=str.find(split,curpos);
+        if(mid.empty())
+            continue;
+        res.emplace_back(mid);
+    }
+    if(curpos==str.size()) //以分隔符结尾
+        return;
+
+    std::string last=str.substr(curpos,str.size()-curpos);
+    if(!last.empty())
+        res.emplace_back(last);
+}
+
 } // namespace utils
 } // namespace sapa

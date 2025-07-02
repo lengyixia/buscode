@@ -37,6 +37,7 @@ private:
     static bool parseUds(DiagnosticData &data);
     static const QMap<QString,QPair<bool,QString>> m_mapping;
     static const QList<quint8> m_noSubfunctionServiceList;
+    static const QList<quint8> m_noSubfunctionResponseList;
 signals:
 
 };

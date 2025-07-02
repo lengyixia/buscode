@@ -23,6 +23,7 @@ public:
     DyDbcSignal* checkSumSignal;
     E2EType e2eType;
     E2eOption e2eOption;
+    int msgSize;
 private:
 
 };

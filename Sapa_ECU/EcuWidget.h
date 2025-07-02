@@ -274,6 +274,7 @@ signals:
     void sigGetLinData(const QString &data);
     void sigGetCalibrationCanData(const QString &data);
     void sigGetDaqCanData(PRxMsg msg);
+    void sigChNamesChanged(const char* nameList);
 };
 
 
