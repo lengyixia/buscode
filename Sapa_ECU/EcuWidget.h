@@ -186,7 +186,7 @@ private:
      QTimer m_clearLogTimer;
 
 private slots:
-    void onChNamesChanged(const char* nameList);//端口变化处理
+    void onChNamesChanged(const QString &nameList);//端口变化处理
     void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
     void on_tableWidget_canData_customContextMenuRequested(const QPoint &pos);//右击编辑表格弹出菜单
     void on_tableWidget_canData_cellChanged(int row, int column);//编辑表格后自动更新hash
@@ -274,7 +274,7 @@ signals:
     void sigGetLinData(const QString &data);
     void sigGetCalibrationCanData(const QString &data);
     void sigGetDaqCanData(PRxMsg msg);
-    void sigChNamesChanged(const char* nameList);
+    void sigChNamesChanged(const QString &nameList);
 };
 
 
