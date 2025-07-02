@@ -1262,4 +1262,11 @@ void ModelItem::assertRet(int retVal)
     }
 }
 
+void ModelItem::setRecvDiagData(const QByteArray &data)
+{
+    receivedDiagData=data;
+    if(recvDataCallBack)
+        recvDataCallBack(data);
+}
+
 

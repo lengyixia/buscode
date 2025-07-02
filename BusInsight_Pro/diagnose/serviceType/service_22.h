@@ -47,6 +47,7 @@ private:
 
     void addItemsList(const QStringList&);
     void collectDataToStrData(QtCSV::StringData &data);
+    void recvDiagnoseData(const QByteArray& data)override;
 };
 
 #endif // SERVICE_22_H
