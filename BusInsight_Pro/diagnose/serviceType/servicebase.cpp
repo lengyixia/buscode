@@ -6,7 +6,14 @@
 
 ServiceBase::ServiceBase(ModelItem * p, QWidget *parent):QWidget(parent),item(p)
 {
+    /// @date: 2025.07.02 change by mahg
+    /// @brief:绑定一个用于处理接收到的数据的虚函数，具体数据处理在每个服务中实现
+    item->recvDataCallBack=std::bind(&ServiceBase::recvDiagnoseData,this,std::placeholders::_1);
+}
 
+ServiceBase::~ServiceBase()
+{
+    item->recvDataCallBack=nullptr;
 }
 
 void ServiceBase::initPage()
@@ -36,6 +43,8 @@ void ServiceBase::initPage()
         rawdata->setPlainText(QString(item->userDefineData.toHex(' ')));
         connect(rawdata,&QPlainTextEdit::textChanged,this,&ServiceBase::setUserDefineData);
     }
+
+
 }
 
 void ServiceBase::noticfyChange()
@@ -149,5 +158,10 @@ void ServiceBase::launch()
 void ServiceBase::startDiagnose(int protocol, const QString &name, int option)
 {
   item->startDiagnose(protocol,name,option);
+}
+
+void ServiceBase::recvDiagnoseData(const QByteArray &data)
+{
+    //do nothing
 }
 

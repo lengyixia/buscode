@@ -7,16 +7,22 @@ Service_2C::Service_2C(ModelItem* item,QWidget *parent)
 {
     ui->setupUi(this);
 
+
+    ui->cmbDefineByIdentifier0x2C->blockSignals(true);
+    ui->cmbDefineByIdentifier0x2C->setCurrentIndex(item->serviceData.at(0)-1);
+    ui->cmbDefineByIdentifier0x2C->blockSignals(false);
+    ui->cmbDidNumberUpper0x2C->blockSignals(true);
+    ui->cmbDidNumberUpper0x2C->setCurrentIndex(uchar(item->serviceData.at(1))-0XF2);
+    ui->cmbDidNumberUpper0x2C->blockSignals(false);
+    ui->cmbDidNumberLower0x2C->blockSignals(true);
     for(int i=0;i<=0xff;i++)
     {
         QString ch=QString("%1").arg(i,2,10,QChar('0'));
         ch=ch.toUpper();
         ui->cmbDidNumberLower0x2C->addItem(ch);
     }
-    ui->cmbDefineByIdentifier0x2C->setCurrentIndex(item->serviceData.at(0)-1);
-    ui->cmbDidNumberUpper0x2C->setCurrentIndex(uchar(item->serviceData.at(1))-0XF2);
     ui->cmbDidNumberLower0x2C->setCurrentIndex(item->serviceData.at(2));
-
+    ui->cmbDidNumberLower0x2C->blockSignals(false);
     //初始化用户自定义数据
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);

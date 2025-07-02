@@ -114,6 +114,12 @@ void Service_22::collectDataToStrData(QtCSV::StringData &data)
     }
 }
 
+void Service_22::recvDiagnoseData(const QByteArray &data)
+{
+    qDebug()<<"Recv DID Data:"<<data.toHex(' ');
+    //要加载CDD后才能解析DID
+}
+
 
 void Service_22::on_pb_DeleteIdentifier_clicked()
 {

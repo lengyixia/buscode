@@ -122,5 +122,11 @@ public:
     QList<DIDData> m_didList;
     void assertRet(int retVal);
 
+    /// @date: 2025.07.02 change by mahg
+    /// @brief:添加用于与界面交互诊断结果的接收到的数据
+    QByteArray receivedDiagData;//接收到的诊断数据
+    std::function<void(const QByteArray& data)> recvDataCallBack=nullptr;
+    void setRecvDiagData(const QByteArray& data);
+
 };
 #endif // SERVICEINFO_H
