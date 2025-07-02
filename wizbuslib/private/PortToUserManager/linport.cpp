@@ -41,7 +41,8 @@ void LinPort::recvDiagnoseMessage(const SPData &data)
         wb_uint8_t nad=data->at(6);
         wb_uint8_t id=data->at(5);
         wbByteArray arr(data->begin()+7,data->end()-8-2);
-        doLinRecvCallBack(id,nad,arr.data(),arr.size(),arr.at(1));
+        wbByteArray err(data->end()-8-2,data->end()-8);
+        doLinRecvCallBack(id,nad,arr.data(),arr.size(),err.at(1));
         return;
     }
     PPortNameData dt(std::make_shared<PortNameData>("",data));
