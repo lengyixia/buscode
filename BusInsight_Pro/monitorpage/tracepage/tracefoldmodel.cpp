@@ -228,9 +228,9 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         // 对诊断数据进行解析
         DiagnosticData diagnosticData;
         int extendRows=curItem->childCount();
-        beginInsertRows(curModlIdx,0,extendRows-1);
+        beginRemoveRows(curModlIdx,0,extendRows-1);
         curItem->removeChilds();
-        endInsertRows();
+        endRemoveRows();
         auto dataframe=curItem->getDataFrame();
         auto doipDataFrame=curItem->getDoipDataFrame();
         if(dataframe)
