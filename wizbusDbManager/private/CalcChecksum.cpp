@@ -1,6 +1,6 @@
 #include "CalcChecksum.h"
 
-uint8_t calcXorValue(uint8_t start, uint8_t *data, int len, uint8_t endXor)
+uint8_t calcSumValue(uint8_t start, uint8_t *data, int len, uint8_t endXor)
 {
     for(int i=0;i<len;i++)
         start += data[i];
@@ -83,4 +83,12 @@ uint16_t calcCRC16Value(uint16_t start, uint16_t poly, uint8_t *data, int len, u
 {
     CalCrc16 crc1021(poly,endXor);
     return crc1021.calculateCrc16(data,len,start);
+}
+
+uint8_t calcXorValue(uint8_t start, uint8_t *data, int len, uint8_t endXor)
+{
+    for(int i=0;i<len;i++)
+        start ^= data[i];
+    start^= endXor;
+    return start;
 }

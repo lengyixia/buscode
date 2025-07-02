@@ -138,8 +138,10 @@ struct DgDoIpData{
         time.stamp.millisecond=raw.time%1000000/1000;
         time.stamp.microsecond=raw.time%1000000%1000;
         absoluteTime=impl.calAbsoluteTime(raw.time);
+        qDebug()<<"absoluteTime"<<absoluteTime;
         QString ipAddress=srcIp.isEmpty()?destIp:srcIp;
         relativeTime=impl.calRelativeTime(ipAddress,absoluteTime);
+        qDebug()<<"relativeTime"<<relativeTime;
     }
     QString srcIp;
     QString destIp;

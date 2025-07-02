@@ -2,7 +2,7 @@
 #include "wizbus_error.h"
 #include "SignalDbc.h"
 #include "CalcChecksum.h"
-
+#include "utils.h"
 
 DbcFrames::DbcFrames(const QString &chnName):m_chnName(chnName)
 {
@@ -254,27 +254,76 @@ int DbcFrames::calcFrameE2eData(const QString & fname, int rollCount, uint8_t *d
     //更新 Rolling couter 值
     setSigRawValueToFrameRaw(fname,option->rollCounterSig->name,rollCount,data,dataLen);
     switch (option->e2eType) {
-    case E2E_XOR:
+    case E2E_SUM:
     {
-        //CRC字节前面的所有数据参与计算,得到校验值
-        auto csum=calcXorValue(option->e2eOption.e2eXorOption.startValue,data,crcPos,option->e2eOption.e2eXorOption.endXorValue);
+        uint8_t csum;
+        if(crcPos==0) //crc在第一个字节
+        {
+            //CRC 后面的所有字节都参与计算
+            csum=calcSumValue(option->e2eOption.e2eSumOption.startValue,data+1,dataLen-1,option->e2eOption.e2eSumOption.endXorValue);
+        }
+        else{//CRC在后面的某字节
+            //CRC字节前面的所有数据参与计算,得到校验值
+            csum=calcSumValue(option->e2eOption.e2eSumOption.startValue,data,crcPos,option->e2eOption.e2eSumOption.endXorValue);
+
+        }
         //把校验值填充到数据中
         setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,csum,data,dataLen);
     }
         break;
+    case E2E_XOR:
+    {
+        uint8_t csum;
+        if(crcPos==0)
+        {
+            //CRC 后面的所有字节都参与计算
+            csum=calcXorValue(option->e2eOption.e2eSumOption.startValue,data+1,dataLen-1,option->e2eOption.e2eSumOption.endXorValue);
+        }
+        else
+        {
+        //CRC字节前面的所有数据参与计算,得到校验值
+        csum=calcXorValue(option->e2eOption.e2eXorOption.startValue,data,crcPos,option->e2eOption.e2eXorOption.endXorValue);
+        }
+        if(option->e2eOption.e2eXorOption.high4bit_xor_low4bit)
+            csum=(csum>>4)^csum;
+        csum^=(char)rollCount;
+        //把校验值填充到数据中
+        setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,csum,data,dataLen);
+    }
+    break;
     case E2E_CRC8:
     {
         auto& op=option->e2eOption.e2eCrc8Option;
-        auto crc8=calcCRC8Value(op.startValue,op.poly,data,crcPos,op.endXorValue);
+        uint8_t crc8=0;
+        if(crcPos==0)
+        {
+            //CRC后面的字节参与计算
+          crc8=calcCRC8Value(op.startValue,op.poly,data+1,dataLen-1,op.endXorValue);
+        }
+        else
+        {
+            crc8=calcCRC8Value(op.startValue,op.poly,data,crcPos,op.endXorValue);
+        }
         setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,crc8,data,dataLen);
     }
 
         break;
     case E2E_CRC16:
     {
+        /// @date: 2025.07.01 change by 有的公司crc在结尾，有的公司在头尾
+        /// @brief:
         auto &op=option->e2eOption.e2eCrc16Option;
+        uint16_t cec16;
+        if(crcPos==0)
+        {
+            //CRC16 校验码占2个字节
+            cec16=calcCRC16Value(op.startValue,op.poly,data+2,dataLen-2,op.endXorValue);
+        }
+        else
+        {
         //CRC16 校验码占2个字节
-        auto cec16=calcCRC16Value(op.startValue,op.poly,data,crcPos-1,op.endXorValue);
+            cec16=calcCRC16Value(op.startValue,op.poly,data,crcPos-1,op.endXorValue);
+        }
         setSigRawValueToFrameRaw(fname,option->checkSumSignal->name,cec16,data,dataLen);
     }
 
@@ -366,27 +415,61 @@ QCanE2EOption::QCanE2EOption(const char *sname,
                              Vector::DBC::Message* Msg, int &ret):
     e2eType(tp),e2eOption(op){
     QString pos(sigPos);
-    QString ckSigName(sname);
+    QStringList crc_count_sig=QString(sname).split("/",Qt::SkipEmptyParts);
+    if(crc_count_sig.empty())
+    {
+        ret= FRAME_E2ESIG_NAME_NOT_FOUND;
+        return;
+    }
     QString sKey(sigkey);
     auto&& sigList=Msg->m_signals.values();
 
     std::sort(sigList.begin(),sigList.end(),Comparer()); //给信号排序
     QString rollName;
     QString realE2eSigName;
-    for(auto& sig:sigList)
+    msgSize=Msg->size;
+    int checkSumSigIndex=0;
+
+    for(int i=0,j=sigList.size();i<j;i++)
     {
-        if(sig.name.contains(ckSigName))
+        if(sigList.at(i).name.contains(crc_count_sig.at(0)))
         {
-            realE2eSigName=sig.name;
+            realE2eSigName=sigList.at(i).name;
+            checkSumSigIndex=i; //checksum 信号是第几个
             break;
         }
-        rollName=sig.name;
     }
     if(realE2eSigName.isEmpty())
     {
         ret=FRAME_E2ESIG_NAME_NOT_FOUND;
         return;
     }
+    if(crc_count_sig.size()<2) //没配置Roll信号，找相邻的
+    {
+        if(checkSumSigIndex==0)
+        {
+            rollName= sigList.at(checkSumSigIndex+1).name;
+        }
+        else
+            rollName= sigList.at(checkSumSigIndex-1).name;
+    }
+    else
+    {
+        for(int i=0,j=sigList.size();i<j;i++)
+        {
+            if(sigList.at(i).name.contains(crc_count_sig.at(1)))
+            {
+                rollName=sigList.at(i).name;
+                break;
+            }
+        }
+        if(rollName.isEmpty())
+        {
+            ret=FRAME_ROLLSIG_NAME_NOT_FOUND;
+            return;
+        }
+    }
+
     rollCounterSig=Msg->findSignalByName(rollName);
     checkSumSignal=Msg->findSignalByName(realE2eSigName);
 
