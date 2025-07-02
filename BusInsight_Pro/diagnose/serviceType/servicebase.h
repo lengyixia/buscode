@@ -10,7 +10,7 @@ class ServiceBase : public QWidget
     Q_OBJECT
 public:
     explicit ServiceBase(ModelItem*,QWidget *parent = nullptr);
-
+    virtual ~ServiceBase();
     void initPage();
     void noticfyChange();
     ModelItem* getItem()const{return item;}
@@ -29,7 +29,10 @@ signals:
     void requestDiagnose();
     void sendDataChanged(const QString& arr);
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
-
+    /// @date: 2025.07.02 change by mahg
+    /// @brief: 添加一个用于处理接收到的诊断数据的回调函数
+private:
+    virtual void recvDiagnoseData(const QByteArray& data);
 protected:
     ModelItem* item;
 };

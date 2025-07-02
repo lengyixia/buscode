@@ -1589,7 +1589,6 @@ void DiagnoseWindow::updateVehicleInfo()
     int ret=getDeviceInfo(vecInfo,sizeof(vecInfo)/sizeof(VehicleInfo),&realNumber);
     if(ret!=0)
     {
-        qDebug()<<__LINE__<<"getDeviceInfo(vecInfo,sizeof(vecInfo)/sizeof(VehicleInfo),&realNumber)";
         return;
     }
     for(int i=0;i<realNumber;i++)

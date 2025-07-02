@@ -4,8 +4,8 @@
 
 
 ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *window, QWidget *parent)
-    : QWidget(parent),groupItem(GroupItem)
-    , ui(new Ui::ServiceGroupSetting),mWndow(window)
+    : QWidget(parent)
+    , ui(new Ui::ServiceGroupSetting),mWndow(window),groupItem(GroupItem)
 {
     ui->setupUi(this);
 
@@ -16,8 +16,7 @@ ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *w
 
 ServiceGroupSetting::~ServiceGroupSetting()
 {
-    this->disconnect(SIGNAL(DiagnoseWindow::flushGrpSerice()));
-    this->disconnect(SIGNAL(ServiceGroupSetting::onRunInThread(ModelItem*)()));
+    disconnect();
     delete ui;
 }
 

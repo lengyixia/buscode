@@ -594,19 +594,14 @@ void EcuWidget::saveSetting()
 
 void EcuWidget::initDevice()
 {
-    auto setChChangedCallBackRet{wbSetChnsChangeCallBackOBj([&](const char* nameList){emit sigChNamesChanged(nameList);})};
-    sainfo<<"wbSetChnsChangeCallBackOBj:"<<setChChangedCallBackRet;
-    auto getAvaliabeChnsRet{wbGetAvaliableChns(nullptr,0)};
-    sainfo<<"wbGetAvaliableChns:"<<getAvaliabeChnsRet;
-
-
-
+    wbSetChnsChangeCallBackOBj([&](const char* nameList)
+    {
+        QString nameListStr{nameList};
+        emit sigChNamesChanged(nameListStr);
+    });
 }
 
-
-
 void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen,int err)
-
 {
     QByteArray byteArray{(char*)data,dataLen};
     sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
@@ -922,17 +917,19 @@ void EcuWidget::sendLinResponseData(const QString &resp)
     }
 }
 
-void EcuWidget::onChNamesChanged(const char *nameList)
+void EcuWidget::onChNamesChanged(const QString &nameList)
 {
-    ui->comboBox_curCanPort->clear();
-    ui->comboBox_curCanPort_2->clear();
-    ui->comboBox_curLinPort->clear();
     QString portNamesStr{nameList};
+    sabug<<"portNamesStr:"<<portNamesStr;
     if(portNamesStr.isEmpty())
     {
         sawarn<<"no avaliable port";
         return;
     }
+    ui->comboBox_curCanPort->clear();
+    ui->comboBox_curCanPort_2->clear();
+    ui->comboBox_curLinPort->clear();
+
     auto portNameList{portNamesStr.split(',')};
     foreach(const auto& port,portNameList)
     {
@@ -997,8 +994,9 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
         {
             wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toUtf8().data());
         }
-        auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toUtf8().data(),
-                                                          [&](const wb_uint8_t* data,wb_uint16_t dataLen,int err){
+        auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toUtf8().data(),[=](const wb_uint8_t* data,wb_uint16_t dataLen,int err)
+            {
+                sabug<<"wbSetDoCanRecvDataCallBackObj";
                 recvDoCanDataCallBack(data,dataLen,err);
 
             })};
