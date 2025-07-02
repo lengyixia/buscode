@@ -14,7 +14,6 @@ Service_2A::Service_2A(ModelItem *item, QWidget *parent)
 
     Service2aModel->setHorizontalHeaderLabels(header);
     ui->tblPeriodicIdentifier0x2A->setModel(Service2aModel);
-    connect(Service2aModel,&QStandardItemModel::itemChanged,this,&Service_2A::itemDataChanged);
 
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);
@@ -23,22 +22,16 @@ Service_2A::Service_2A(ModelItem *item, QWidget *parent)
     ui->isFunctionalRequest->setChecked(item->isFunctionalRequest);
     connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
 
-    QStringList list;
-    for(int i=0;i<item->userDefineData.size();i++)
-    {
-        QString str=QString::number(item->userDefineData.at(i),16);
-        list<<str;
-    }
+    QStringList list=QString(item->userDefineData.toHex(',')).split(",");
     addItemsList(list);
+    connect(Service2aModel,&QStandardItemModel::itemChanged,this,&Service_2A::itemDataChanged);
+
 }
 
 Service_2A::~Service_2A()
 {
     delete ui;
 }
-
-
-
 
 void Service_2A::on_cmbTransmissionMode0x2A_currentIndexChanged(int index)
 {
