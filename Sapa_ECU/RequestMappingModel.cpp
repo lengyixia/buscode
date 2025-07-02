@@ -62,7 +62,7 @@ QMap<QString,QString> RequestMappingModel::m_mapping
     {"860502","startResponseOnEvent,infinite time"},
     //87
     {"870105","verifyModeTransitionWithFixedParameter,parameter=PC115200Baud"},
-    {"87020249F0","verifyModeTransitionWithSpecificParameter,modeParameter=0x0249F0"},
+    {"87020249f0","verifyModeTransitionWithSpecificParameter,modeParameter=0x0249F0"},
     {"8783","transitionMode,suppressPosRspMsgIndicationBit=True"},
     {"8703","transitionMode,suppressPosRspMsgIndicationBit=False"},
     //22

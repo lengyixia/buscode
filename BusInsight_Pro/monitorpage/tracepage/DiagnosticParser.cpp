@@ -4,229 +4,6 @@
 #include <QString>
 #include <QtEndian>
 
-//// ==================== Diagnostic and Communication Management ====================
-//const QHash<QString, QString> DiagnosticParser::m_10SubfunctionMapping // DiagnosticSessionControl
-//{
-//    {"01", "defaultSession"},
-//    {"02", "programmingSession"},
-//    {"03", "extendedDiagnosticSession"},
-//    {"04", "safetySystemDiagnosticSession"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_11SubfunctionMapping // ECUReset
-//{
-//    {"01", "hardReset"},
-//    {"02", "keyOffOnReset"},
-//    {"03", "softReset"},
-//    {"04", "enableRapidPowerShutDown"},
-//    {"05", "disableRapidPowerShutDown"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_27SubfunctionMapping // SecurityAccess
-//{
-//    {"01", "requestSeed"},
-//    {"02", "sendKey"},
-//    {"03", "requestSeedLevel3"},
-//    {"04", "sendKeyLevel3"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_28SubfunctionMapping // CommunicationControl
-//{
-//    {"00", "enableRxAndTx"},
-//    {"01", "disableRxAndTx"},
-//    {"02", "disableTxOnly"},
-//    {"03", "enableTxOnly"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_85SubfunctionMapping // ControlDTCSetting
-//{
-//    {"01", "on"},
-//    {"02", "off"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_86SubfunctionMapping // ResponseOnEvent
-//{
-//    {"01", "stopResponseOnEvent"},
-//    {"02", "startResponseOnEvent"},
-//    {"03", "clearResponseOnEvent"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_87SubfunctionMapping // LinkControl
-//{
-//    {"01", "verifyBaudrate"},
-//    {"02", "switchBaudrate"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_3ESubfunctionMapping // TesterPresent
-//{
-//    {"00", "suppressPosRspMsgIndicationBit = FALSE"},
-//    {"80", "suppressPosRspMsgIndicationBit = TRUE"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_83SubfunctionMapping // AccessTimingParameter
-//{
-//    {"01", "readExtendedTimingParameterSet"},
-//    {"02", "setTimingParametersToDefaultValues"},
-//    {"03", "readCurrentlyActiveTimingParameters"},
-//    {"04", "setTimingParametersToGivenValues"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_84SubfunctionMapping // SecuredDataTransmission
-//{
-//    {"00", "securedDataTransmission"}
-//};
-
-//// ==================== Data Transmission ====================
-//const QHash<QString, QString> DiagnosticParser::m_2FSubfunctionMapping // InputOutputControlByIdentifier
-//{
-//    {"00", "returnControlToECU"},
-//    {"01", "resetToDefault"},
-//    {"02", "freezeCurrentState"},
-//    {"03", "shortTermAdjustment"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_2ASubfunctionMapping // ReadDataPeriodicByIdentifier
-//{
-//    {"01", "stopPeriodicDataTransmission"},
-//    {"02", "transmitSingleDataIdentifier"},
-//    {"03", "transmitMultipleDataIdentifiers"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_2CSubfunctionMapping // DynamicallyDefineDataIdentifier
-//{
-//    {"01", "defineByIdentifier"},
-//    {"02", "defineByMemoryAddress"},
-//    {"03", "clearDynamicallyDefinedDataIdentifier"}
-//};
-
-//// ==================== Stored Data Transmission (DTC) ====================
-//const QHash<QString, QString> DiagnosticParser::m_19SubfunctionMapping // ReadDTCInformation
-//{
-//    {"01", "reportNumberOfDTCByStatusMask"},
-//    {"02", "reportDTCByStatusMask"},
-//    {"03", "reportDTCSnapshotIdentification"},
-//    {"04", "reportDTCSnapshotRecordByDTC"},
-//    {"06", "reportDTCExtDataRecordByDTC"},
-//    {"07", "reportNumberOfDTCBySeverityMask"},
-//    {"08", "reportDTCBySeverityMask"},
-//    {"0A", "reportSupportedDTC"},
-//    {"0B", "reportFirstTestFailedDTC"},
-//    {"0C", "reportFirstConfirmedDTC"},
-//    {"0F", "reportMirrorMemoryDTCByStatusMask"}
-//};
-
-//// ==================== Routine Control ====================
-//const QHash<QString, QString> DiagnosticParser::m_31SubfunctionMapping // RoutineControl
-//{
-//    {"01", "startRoutine"},
-//    {"02", "stopRoutine"},
-//    {"03", "requestRoutineResults"}
-//};
-
-//// ==================== Upload/Download ====================
-//const QHash<QString, QString> DiagnosticParser::m_34SubfunctionMapping // RequestDownload
-//{
-//    {"00", "downloadWithoutAddressAndLength"},
-//    {"01", "downloadWithAddressAndLength"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_35SubfunctionMapping // RequestUpload
-//{
-//    {"00", "uploadWithoutAddressAndLength"},
-//    {"01", "uploadWithAddressAndLength"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_36SubfunctionMapping // TransferData
-//{
-//    {"00", "transferData"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_37SubfunctionMapping // RequestTransferExit
-//{
-//    {"00", "exitWithoutChecksum"},
-//    {"01", "exitWithChecksum"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_38SubfunctionMapping // RequestFileTransfer
-//{
-//    {"00", "addFileToFileSystem"},
-//    {"01", "deleteFileFromFileSystem"},
-//    {"02", "replaceFileInFileSystem"}
-//};
-
-//// ==================== Programming and Extended Services ====================
-//const QHash<QString, QString> DiagnosticParser::m_A0SubfunctionMapping // ReportProgrammingState
-//{
-//    {"01", "reportProgrammingState"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_A2SubfunctionMapping // ReportProgrammedState
-//{
-//    {"01", "reportProgrammedState"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_A5SubfunctionMapping // ProgrammingActivation
-//{
-//    {"01", "enableProgrammingMode"},
-//    {"02", "enableDiagnosticMode"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_A9SubfunctionMapping // ReportNumberOfSessions
-//{
-//    {"01", "reportNumberOfSessions"}
-//};
-
-//const QHash<QString, QString> DiagnosticParser::m_AASubfunctionMapping // ReportNumberOfConfiguration
-//{
-//    {"01", "reportNumberOfConfiguration"}
-//};
-
-//const QHash<QString, QPair<bool, QPair<QString, QHash<QString, QString>>>> DiagnosticParser::m_serviceMapping
-//{
-//    // Diagnostic and communication management
-//    {"3E", {false, {"TesterPresent(3E)->", DiagnosticParser::m_3ESubfunctionMapping}}},
-//    {"10", {false, {"DiagnosticSessionControl(10)", DiagnosticParser::m_10SubfunctionMapping}}},
-//    {"11", {false, {"ECUReset(11)", DiagnosticParser::m_11SubfunctionMapping}}},
-//    {"27", {false, {"SecurityAccess(27)->", DiagnosticParser::m_27SubfunctionMapping}}},
-//    {"28", {false, {"CommunicationControl(28)->", DiagnosticParser::m_28SubfunctionMapping}}},
-//    {"83", {false, {"AccessTimingParameter(83)->", DiagnosticParser::m_83SubfunctionMapping}}},
-//    {"84", {false, {"SecuredDataTransmission(84)->", DiagnosticParser::m_84SubfunctionMapping}}},
-//    {"85", {false, {"ControlDTCSetting(85)->", DiagnosticParser::m_85SubfunctionMapping}}},
-//    {"86", {false, {"ResponseOnEvent(86)->", DiagnosticParser::m_86SubfunctionMapping}}},
-//    {"87", {false, {"LinkControl(87)->", DiagnosticParser::m_87SubfunctionMapping}}},
-
-//    // Data transmission
-//    {"22", {false, {"ReadDataByIdentifier(22)->", QHash<QString, QString>()}}},
-//    {"23", {false, {"ReadMemoryByAddress(23)->", QHash<QString, QString>()}}},
-//    {"24", {false, {"ReadScalingDataByIdentifier(24)->", QHash<QString, QString>()}}},
-//    {"2A", {false, {"ReadDataPeriodicByIdentifier(2A)->", DiagnosticParser::m_2ASubfunctionMapping}}},
-//    {"2C", {false, {"DynamicallyDefineDataIdentifier(2C)->", DiagnosticParser::m_2CSubfunctionMapping}}},
-//    {"2E", {false, {"WriteDataByIdentifier(2E)->", QHash<QString, QString>()}}},
-//    {"2F", {false, {"InputOutputControlByIdentifier(2F)->", DiagnosticParser::m_2FSubfunctionMapping}}},
-//    {"3D", {false, {"WriteMemoryByAddress(3D)->", QHash<QString, QString>()}}},
-
-//    // Stored data transmission (DTC-related)
-//    {"14", {false, {"ClearDiagnosticInformation(14)->", QHash<QString, QString>()}}},
-//    {"19", {false, {"ReadDTCInformation(19)->", DiagnosticParser::m_19SubfunctionMapping}}},
-
-//    // Routine control
-//    {"31", {false, {"RoutineControl(31)->", DiagnosticParser::m_31SubfunctionMapping}}},
-
-//    // Upload/Download
-//    {"34", {false, {"RequestDownload(34)->", DiagnosticParser::m_34SubfunctionMapping}}},
-//    {"35", {false, {"RequestUpload(35)->", DiagnosticParser::m_35SubfunctionMapping}}},
-//    {"36", {false, {"TransferData(36)->", DiagnosticParser::m_36SubfunctionMapping}}},
-//    {"37", {false, {"RequestTransferExit(37)->", DiagnosticParser::m_37SubfunctionMapping}}},
-//    {"38", {false, {"RequestFileTransfer(38)->", DiagnosticParser::m_38SubfunctionMapping}}},
-
-//    // Programming and extended services
-//    {"A0", {false, {"ReportProgrammingState(A0)->", DiagnosticParser::m_A0SubfunctionMapping}}},
-//    {"A2", {false, {"ReportProgrammedState(A2)->", DiagnosticParser::m_A2SubfunctionMapping}}},
-//    {"A5", {false, {"ProgrammingActivation(A5)->", DiagnosticParser::m_A5SubfunctionMapping}}},
-//    {"A9", {false, {"ReportNumberOfSessions(A9)->", DiagnosticParser::m_A9SubfunctionMapping}}},
-//    {"AA", {false, {"ReportNumberOfConfiguration(AA)->", DiagnosticParser::m_AASubfunctionMapping}}}
-//};
-
 const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
 {
     {"1001",{true,"DiagnosticSessionControl(10)->defaultSession(01)"}},
@@ -317,12 +94,12 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"1907",{true,"ReadDTCInformation(19)->reportNumberOfDTCBySeverityMaskRecord(07)"}},
     {"1908",{true,"ReadDTCInformation(19)->reportDTCBySeverityMaskRecord(08)"}},
     {"1909",{true,"ReadDTCInformation(19)->reportDTCSeverityInformation(09)"}},
-    {"190A",{true,"ReadDTCInformation(19)->reportSupportedDTC(0A)"}},
-    {"190B",{true,"ReadDTCInformation(19)->reportFirstTestFailedDTC(0B)"}},
-    {"190C",{true,"ReadDTCInformation(19)->reportFirstConfirmedDTC(0C)"}},
-    {"190D",{true,"ReadDTCInformation(19)->reportMostRecentTestFailedDTC(0D)"}},
-    {"190E",{true,"ReadDTCInformation(19)->reportMostRecentConfirmedDTC(0E)"}},
-    {"190F",{true,"ReadDTCInformation(19)->reportMirrorMemoryDTCByStatusMask(0F)"}},
+    {"190a",{true,"ReadDTCInformation(19)->reportSupportedDTC(0A)"}},
+    {"190b",{true,"ReadDTCInformation(19)->reportFirstTestFailedDTC(0B)"}},
+    {"190c",{true,"ReadDTCInformation(19)->reportFirstConfirmedDTC(0C)"}},
+    {"190d",{true,"ReadDTCInformation(19)->reportMostRecentTestFailedDTC(0D)"}},
+    {"190e",{true,"ReadDTCInformation(19)->reportMostRecentConfirmedDTC(0E)"}},
+    {"190f",{true,"ReadDTCInformation(19)->reportMirrorMemoryDTCByStatusMask(0F)"}},
     {"1910",{true,"ReadDTCInformation(19)->reportMirrorMemoryDTCExtendedDataRecordByDTCNumber(10)"}},
     {"1911",{true,"ReadDTCInformation(19)->reportNumberOfMirrorMemoryDTCByStatusMask(11)"}},
     {"1912",{true,"ReadDTCInformation(19)->reportNumberOfEmissionsRelatedOBDDTCByStatusMask(12)"}},
@@ -346,7 +123,7 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     //35
     {"35",{true,"RequestUpload(35)->RequestUpload"}},
     //36
-    {"3601",{true,"TransferData(36)->TransferData(01)"}},
+    {"36",{true,"TransferData(36)->TransferData"}},
     //37
     {"37",{true,"RequestTransferExit(37)->RequestTransferExit"}},
     //38
@@ -414,21 +191,21 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f8513",{false,"Negative Ack(85)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f8522",{false,"Negative Ack(85)->conditionsNotCorrect(22)"}},
     {"7f8531",{false,"Negative Ack(85)->requestOutOfRange(31)"}},
-    {"C601",{false,"Positive Ack(c6)->ResponseOnEvent positive response(01)"}},
-    {"C604",{false,"Positive Ack(c6)->reportActivatedEvents positive response(04)"}},
+    {"c601",{false,"Positive Ack(c6)->ResponseOnEvent positive response(01)"}},
+    {"c604",{false,"Positive Ack(c6)->reportActivatedEvents positive response(04)"}},
     {"7f8612",{false,"Negative Ack(86)->sub-functionNotSupported(12)"}},
     {"7f8613",{false,"Negative Ack(86)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f8622",{false,"Negative Ack(86)->conditionsNotCorrect(22)"}},
     {"7f8631",{false,"Negative Ack(86)->requestOutOfRange(31)"}},
-    {"C701",{false,"Positive Ack(c7)->verifyModeTransitionWithFixedParameter positive response(01)"}},
-    {"C702",{false,"Positive Ack(c7)->verifyModeTransitionWithSpecificParameter positive response(02)"}},
+    {"c701",{false,"Positive Ack(c7)->verifyModeTransitionWithFixedParameter positive response(01)"}},
+    {"c702",{false,"Positive Ack(c7)->verifyModeTransitionWithSpecificParameter positive response(02)"}},
     {"7f8712",{false,"Negative Ack(87)->sub-functionNotSupported(12)"}},
     {"7f8713",{false,"Negative Ack(87)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f8722",{false,"Negative Ack(87)->conditionsNotCorrect(22)"}},
     {"7f8724",{false,"Negative Ack(87)->requestSequenceError(24)"}},
     {"7f8731",{false,"Negative Ack(87)->requestOutOfRange(31)"}},
-    {"C703",{false,"Positive Ack(c7)->transitionMode positive response(03)"}},
-    {"62f1",{false,"Positive Ack(62)->ReadDataByIdentifier positive response"}},
+    {"c703",{false,"Positive Ack(c7)->transitionMode positive response(03)"}},
+    {"62",{false,"Positive Ack(62)->ReadDataByIdentifier positive response"}},
     {"7f2213",{false,"Negative Ack(22)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f2214",{false,"Negative Ack(22)->responseTooLong(14)"}},
     {"7f2222",{false,"Negative Ack(22)->conditionsNotCorrect(22)"}},
@@ -438,11 +215,98 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f2313",{false,"Negative Ack(23)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f2322",{false,"Negative Ack(23)->conditionsNotCorrect(22)"}},
     {"7f2331",{false,"Negative Ack(23)->requestOutOfRange(31)"}},
-    {"7f2333",{false,"Negative Ack(23)->securityAccessDenied(33)"}}
+    {"7f2333",{false,"Negative Ack(23)->securityAccessDenied(33)"}},
+    {"7f2a13",{false,"Negative Ack(2a)->incorrectMessageLengthOrInvalidFormat"}},
+    {"7f2a22",{false,"Negative Ack(2a)->conditionsNotCorrect"}},
+    {"7f2a31",{false,"Negative Ack(2a)->requestOutOfRange"}},
+    {"7f2a33",{false,"Negative Ack(2a)->securityAccessDenied"}},
+    //2c
+    {"6c01",{false,"Positive Ack(6c)->DynamicallyDefineDataIdentifier defineByIdentifier(01)"}},
+    {"6c02",{false,"Positive Ack(6c)->DynamicallyDefineDataIdentifier defineByMemoryAddress(02)"}},
+    {"6c03",{false,"Positive Ack(6c)->clearDynamicallyDefinedDataIdentifier(03)"}},
+    {"7f2c12",{false,"Negative Ack(2c)->sub-functionNotSupported(12)"}},
+    {"7f2c13",{false,"Negative Ack(2c)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f2c22",{false,"Negative Ack(2c)->conditionsNotCorrect(22)"}},
+    {"7f2c31",{false,"Negative Ack(2c)->requestOutOfRange(31)"}},
+    {"7f2c33",{false,"Negative Ack(2c)->securityAccessDenied(33)"}},
+    //2e------------------
+    {"6e",{false,"Positive Ack(6e)->WriteDataByIdentifier"}},
+    {"7f2e13",{false,"Negative Ack(2e)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f2e22",{false,"Negative Ack(2e)->conditionsNotCorrect(22)"}},
+    {"7f2e31",{false,"Negative Ack(2e)->requestOutOfRange(31)"}},
+    {"7f2e33",{false,"Negative Ack(2e)->securityAccessDenied(33)"}},
+    {"7f2e72",{false,"Negative Ack(2e)->generalProgrammingFailure(72)"}},
+    //3d
+    {"7d",{false,"Positive Ack(3d)->WriteMemoryByAddress"}},
+    {"7f3d13",{false,"Negative Ack(3d)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f3d22",{false,"Negative Ack(3d)->conditionsNotCorrect(22)"}},
+    {"7f3d31",{false,"Negative Ack(3d)->requestOutOfRange(31)"}},
+    {"7f3d33",{false,"Negative Ack(3d)->securityAccessDenied(33)"}},
+    {"7f3d72",{false,"Negative Ack(3d)->generalProgrammingFailure(72)"}},
+    //14
+    {"54",{false,"Positive Ack(14)->ClearDiagnosticInformation"}},
+    {"7f1413",{false,"Negative Ack(14)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f1422",{false,"Negative Ack(14)->conditionsNotCorrect(22)"}},
+    {"7f1431",{false,"Negative Ack(14)->requestOutOfRange(31)"}},
+    {"7f1472",{false,"Negative Ack(14)->generalProgrammingFailure(72)"}},
+    //2f
+    {"6f",{false,"Positive Ack(2F)->InputOutputControlByIdentifier"}},
+    {"7f2f13",{false,"Negative Ack(2f)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f2f22",{false,"Negative Ack(2f)->conditionsNotCorrect(22)"}},
+    {"7f2f31",{false,"Negative Ack(2f)->requestOutOfRange(31)"}},
+    {"7f2f33",{false,"Negative Ack(2f)->securityAccessDenied(33)"}},
+    //31
+    {"7101",{false,"Positive Ack(31)->RoutineControl startRoutine(01)"}},
+    {"7102",{false,"Positive Ack(31)->RoutineControl stopRoutine(02)"}},
+    {"7103",{false,"Positive Ack(31)->RoutineControl requestRoutineResults(03)"}},
+    {"7f3112",{false,"Negative Ack(31)->sub-functionNotSupported(12)"}},
+    {"7f3113",{false,"Negative Ack(31)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f3122",{false,"Negative Ack(31)->conditionsNotCorrect(22)"}},
+    {"7f3124",{false,"Negative Ack(31)->requestSequenceError(24)"}},
+    {"7f3131",{false,"Negative Ack(31)->requestOutOfRange(31)"}},
+    {"7f3133",{false,"Negative Ack(31)->securityAccessDenied(33)"}},
+    {"7f3172",{false,"Negative Ack(31)->GeneralProgrammingFailure(72)"}},
+    //34
+    {"74",{false,"Positive Ack(34)->RequestDownload"}},
+    {"7f3413",{false,"Negative Ack(34)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f3422",{false,"Negative Ack(34)->conditionsNotCorrect(22)"}},
+    {"7f3431",{false,"Negative Ack(34)->requestOutOfRange(31)"}},
+    {"7f3433",{false,"Negative Ack(34)->securityAccessDenied(33)"}},
+    {"7f3470",{false,"Negative Ack(34)->uploadDownloadNotAccepted(70)"}},
+    //35
+    {"75",{false,"Positive Ack(35)->RequestUpload"}},
+    {"7f3513",{false,"Negative Ack(35)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f3522",{false,"Negative Ack(35)->conditionsNotCorrect(22)"}},
+    {"7f3531",{false,"Negative Ack(35)->requestOutOfRange(31)"}},
+    {"7f3533",{false,"Negative Ack(35)->securityAccessDenied(33)"}},
+    {"7f3570",{false,"Negative Ack(35)->uploadDownloadNotAccepted(70)"}},
+    //36
+    {"76",{false,"Positive Ack(36)->TransferData"}},
+    {"7f3613",{false,"Negative Ack(36)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f3624",{false,"Negative Ack(36)->requestSequenceError(24)"}},
+    {"7f3631",{false,"Negative Ack(36)->requestOutOfRange(31)"}},
+    {"7f3671",{false,"Negative Ack(36)->transferDataSuspended(71)"}},
+    {"7f3672",{false,"Negative Ack(36)->GeneralProgrammingFailure(72)"}},
+    {"7f3673",{false,"Negative Ack(36)->wrongBlockSequenceCounter(73)"}},
+    {"7f3692",{false,"Negative Ack(36)->voltageTooHigh(92)"}},
+    {"7f3693",{false,"Negative Ack(36)->voltageTooLow(93)"}},
+    //37
+    {"77",{false,"Positive Ack(37)->RequestTransferExit"}},
+    {"7f3713",{false,"Negative Ack(37)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f3724",{false,"Negative Ack(37)->requestSequenceError(24)"}},
+    {"7f3731",{false,"Negative Ack(37)->requestOutOfRange(31)"}},
+    {"7f3772",{false,"Negative Ack(37)->GeneralProgrammingFailure(72)"}},
+    //38
+    {"78",{false,"Positive Ack(38)->RequestFileTransfer"}},
+    {"7f3813",{false,"Negative Ack(38)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    {"7f3822",{false,"Negative Ack(38)->conditionsNotCorrect(22)"}},
+    {"7f3831",{false,"Negative Ack(38)->requestOutOfRange(31)"}},
+    {"7f3833",{false,"Negative Ack(38)->securityAccessDenied(33)"}},
+    {"7f3870",{false,"Negative Ack(38)->uploadDownloadNotAccepted(70)"}},
 };
 
 const QList<quint8> DiagnosticParser::m_noSubfunctionServiceList
-{0x64,0xc4,0x84,0x22,0x24,0x2e,0x3d,0x14,0x2f,0x34,0x35,0x37};
+{0x64,0xc4,0x84,0x22,0x24,0x2e,0x3d,0x14,0x2f,0x34,0x35,0x36,0x37,0x63,0x62,0x6e,0x7d,0x54,0x6f,0x74,0x75,0x76,0x77};
 
 DiagnosticParser::DiagnosticParser(QObject *parent) : QObject(parent)
 {
@@ -459,19 +323,27 @@ bool DiagnosticParser::parse(DiagnosticData &data)
     {
     case PROTOCOL::BusCAN:
     {
-        parseCanProtocol(data);
-        parseUds(data);
+        return parseCanProtocol(data);
         break;
     }
     case PROTOCOL::BusLIN:
     {
-        parseLinProtocol(data);
-        parseUds(data);
+        if(!parseLinProtocol(data))
+        {
+            return false;
+        }
+        if(!parseUds(data))
+        {
+            return false;
+        }
         break;
     }
     case PROTOCOL::BusETHERNET:
     {
-        parseIpProtocol(data);
+        if(!parseIpProtocol(data))
+        {
+            return false;
+        }
         break;
     }
     default:
@@ -490,16 +362,20 @@ bool DiagnosticParser::parseCanProtocol(DiagnosticData &data)
     case 0x00:
     {
         data.m_frameType="SF";
+        parseUds(data);
         break;
     }
     case 0x10:
     {
         data.m_frameType="FF";
+        data.m_rawData=data.m_rawData.mid(1);
+        parseUds(data);
         break;
     }
     case 0x20:
     {
         data.m_frameType="CF";
+        data.m_otherData=data.m_rawData.mid(1);
         break;
     }
     case 0x30:
@@ -661,7 +537,7 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
 {
     QByteArray udsData;
     if(PROTOCOL::BusCAN==data.m_protocol)
-    {
+    {            
         udsData=data.m_rawData.mid(1);
     }
     else if(PROTOCOL::BusLIN==data.m_protocol)
@@ -697,6 +573,7 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
     }
 
     QString udsDataStr{udsData.toHex()};
+    sabug<<"udsDataStr:"<<udsDataStr;
     auto &&result{m_mapping.value(udsDataStr)};
     if(!result.second.isEmpty())
     {
