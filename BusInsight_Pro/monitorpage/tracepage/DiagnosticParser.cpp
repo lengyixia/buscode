@@ -66,9 +66,7 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     //22
     {"22",{true,"ReadDataByIdentifier(22)->ReadDataByIdentifier"}},
     //23
-    {"2324",{true,"ReadMemoryByAddress(23)->ReadMemoryByAddress(32bit)(24)"}},
-    {"2323",{true,"ReadMemoryByAddress(23)->ReadMemoryByAddress(24bit)(23)"}},
-    {"2312",{true,"ReadMemoryByAddress(23)->ReadMemoryByAddress(16bit)(12)"}},
+    {"23",{true,"ReadMemoryByAddress(23)->ReadMemoryByAddress"}},
     //24
     {"24",{true,"ReadScalingDataByIdentifier(24)->ReadScalingDataByIdentifier"}},
     //2a
@@ -134,6 +132,7 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"3805",{true,"RequestFileTransfer(38)->ReadDir(05)"}},
 
     //response
+    //10
     {"5001",{false,"Positive Ack(50)->defaultSession(01)"}},
     {"5002",{false,"Positive Ack(50)->ProgrammingSession positive response(02)"}},
     {"5003",{false,"Positive Ack(50)->extendedDiagnosticSession positive response(03)"}},
@@ -141,6 +140,7 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f1012",{false,"Negative Ack(10)->sub-functionNotSupported(12)"}},
     {"7f1013",{false,"Negative Ack(10)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f1022",{false,"Negative Ack(10)->conditionsNotCorrect(22)"}},
+    //11
     {"5101",{false,"Positive Ack(51)->hardReset positive response(01)"}},
     {"5102",{false,"Positive Ack(51)->keyOffOnReset positive response(02)"}},
     {"5103",{false,"Positive Ack(51)->softReset positive response(03)"}},
@@ -150,6 +150,7 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f1113",{false,"Negative Ack(11)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f1122",{false,"Negative Ack(11)->conditionsNotCorrect(22)"}},
     {"7f1133",{false,"Negative Ack(11)->securityAccessDenied(33)"}},
+    //27
     {"6701",{false,"Positive Ack(67)->requestSeed1(01)"}},
     {"6702",{false,"Positive Ack(67)->requestSeed1 positive response(02)"}},
     {"6703",{false,"Positive Ack(67)->requestSeed2(03)"}},
@@ -162,6 +163,7 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f2735",{false,"Negative Ack(27)->invalidKey(35)"}},
     {"7f2736",{false,"Negative Ack(27)->exceededNumberOfAttempts(36)"}},
     {"7f2737",{false,"Negative Ack(27)->requiredTimeDelayNotExpired(37)"}},
+    //28
     {"6800",{false,"Positive Ack(68)->enableRxAndTx positive response(00)"}},
     {"6801",{false,"Positive Ack(68)->enableRxAndDisableTx positive response(01)"}},
     {"6802",{false,"Positive Ack(68)->disableRxAndEnableTx positive response(02)"}},
@@ -172,9 +174,11 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f2813",{false,"Negative Ack(28)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f2822",{false,"Negative Ack(28)->conditionsNotCorrect(22)"}},
     {"7f2831",{false,"Negative Ack(28)->requestOutOfRange(31)"}},
+    //3e
     {"7e00",{false,"Positive Ack(7e)->TesterPresent positive response(00)"}},
     {"7f3e12",{false,"Negative Ack(3e)->sub-functionNotSupported(12)"}},
     {"7f3e13",{false,"Negative Ack(3e)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    //83
     {"c301",{false,"Positive Ack(c3)->readExtendedTimingParameterSet positive response(01)"}},
     {"c302",{false,"Positive Ack(c3)->setTimingParametersToDefaultValues positive response(02)"}},
     {"c303",{false,"Positive Ack(c3)->readCurrentlyActiveTimingParameters positive response(03)"}},
@@ -183,20 +187,24 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f8313",{false,"Negative Ack(83)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f8322",{false,"Negative Ack(83)->conditionsNotCorrect(22)"}},
     {"7f8331",{false,"Negative Ack(83)->requestOutOfRange(31)"}},
+    //84
     {"c4",{false,"Positive Ack(c4)->SecuredDataTransmission positive response"}},
     {"7f8413",{false,"Negative Ack(84)->incorrectMessageLengthOrInvalidFormat(13)"}},
+    //85
     {"c501",{false,"Positive Ack(c5)->ControlDTCSetting on positive response(01)"}},
     {"c502",{false,"Positive Ack(c5)->ControlDTCSetting off positive response(02)"}},
     {"7f8512",{false,"Negative Ack(85)->sub-functionNotSupported(12)"}},
     {"7f8513",{false,"Negative Ack(85)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f8522",{false,"Negative Ack(85)->conditionsNotCorrect(22)"}},
     {"7f8531",{false,"Negative Ack(85)->requestOutOfRange(31)"}},
+    //86
     {"c601",{false,"Positive Ack(c6)->ResponseOnEvent positive response(01)"}},
     {"c604",{false,"Positive Ack(c6)->reportActivatedEvents positive response(04)"}},
     {"7f8612",{false,"Negative Ack(86)->sub-functionNotSupported(12)"}},
     {"7f8613",{false,"Negative Ack(86)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f8622",{false,"Negative Ack(86)->conditionsNotCorrect(22)"}},
     {"7f8631",{false,"Negative Ack(86)->requestOutOfRange(31)"}},
+    //87
     {"c701",{false,"Positive Ack(c7)->verifyModeTransitionWithFixedParameter positive response(01)"}},
     {"c702",{false,"Positive Ack(c7)->verifyModeTransitionWithSpecificParameter positive response(02)"}},
     {"7f8712",{false,"Negative Ack(87)->sub-functionNotSupported(12)"}},
@@ -205,17 +213,21 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f8724",{false,"Negative Ack(87)->requestSequenceError(24)"}},
     {"7f8731",{false,"Negative Ack(87)->requestOutOfRange(31)"}},
     {"c703",{false,"Positive Ack(c7)->transitionMode positive response(03)"}},
+    //22
     {"62",{false,"Positive Ack(62)->ReadDataByIdentifier positive response"}},
     {"7f2213",{false,"Negative Ack(22)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f2214",{false,"Negative Ack(22)->responseTooLong(14)"}},
     {"7f2222",{false,"Negative Ack(22)->conditionsNotCorrect(22)"}},
     {"7f2231",{false,"Negative Ack(22)->requestOutOfRange(31)"}},
     {"7f2233",{false,"Negative Ack(22)->securityAccessDenied(33)"}},
+    //23
     {"63",{false,"Positive Ack(63)->ReadMemoryByAddress(32bit) positive response"}},
     {"7f2313",{false,"Negative Ack(23)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f2322",{false,"Negative Ack(23)->conditionsNotCorrect(22)"}},
     {"7f2331",{false,"Negative Ack(23)->requestOutOfRange(31)"}},
     {"7f2333",{false,"Negative Ack(23)->securityAccessDenied(33)"}},
+    //2a
+    {"6a",{false,"Positive Ack(6a)->ReadDataByPeriodicIdentifier"}},
     {"7f2a13",{false,"Negative Ack(2a)->incorrectMessageLengthOrInvalidFormat"}},
     {"7f2a22",{false,"Negative Ack(2a)->conditionsNotCorrect"}},
     {"7f2a31",{false,"Negative Ack(2a)->requestOutOfRange"}},
@@ -229,7 +241,7 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
     {"7f2c22",{false,"Negative Ack(2c)->conditionsNotCorrect(22)"}},
     {"7f2c31",{false,"Negative Ack(2c)->requestOutOfRange(31)"}},
     {"7f2c33",{false,"Negative Ack(2c)->securityAccessDenied(33)"}},
-    //2e------------------
+    //2e
     {"6e",{false,"Positive Ack(6e)->WriteDataByIdentifier"}},
     {"7f2e13",{false,"Negative Ack(2e)->incorrectMessageLengthOrInvalidFormat(13)"}},
     {"7f2e22",{false,"Negative Ack(2e)->conditionsNotCorrect(22)"}},
@@ -306,7 +318,9 @@ const QMap<QString,QPair<bool,QString>> DiagnosticParser::m_mapping
 };
 
 const QList<quint8> DiagnosticParser::m_noSubfunctionServiceList
-{0x64,0xc4,0x84,0x22,0x24,0x2e,0x3d,0x14,0x2f,0x34,0x35,0x36,0x37,0x63,0x62,0x6e,0x7d,0x54,0x6f,0x74,0x75,0x76,0x77};
+{0x84,0x22,0x23,0x24,0x2a,0x2e,0x3d,0x14,0x2f,0x34,0x35,0x36,0x37};
+const QList<quint8> DiagnosticParser::m_noSubfunctionResponseList
+{0x64,0xc4,0x63,0x62,0x6e,0x7d,0x54,0x6a,0x6f,0x74,0x75,0x76,0x77};
 
 DiagnosticParser::DiagnosticParser(QObject *parent) : QObject(parent)
 {
@@ -548,8 +562,15 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
     {
         udsData=data.m_rawData.mid(12);
     }
+
     if(m_noSubfunctionServiceList.contains((quint8)udsData[0]))
     {
+        data.m_otherData=udsData.mid(1);
+        udsData=udsData.left(1);
+    }
+    else if(m_noSubfunctionResponseList.contains((quint8)udsData[0]))
+    {
+        data.m_isPositiveAck=true;
         data.m_otherData=udsData.mid(1);
         udsData=udsData.left(1);
     }
