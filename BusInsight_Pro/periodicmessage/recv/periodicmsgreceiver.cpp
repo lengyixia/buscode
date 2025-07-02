@@ -10,6 +10,7 @@ PeriodicMsgReceiver::PeriodicMsgReceiver(QObject *parent)
     , m_thread(new QThread)
     , m_allMsgRecver(new AllMsgRecver)
 {
+    qRegisterMetaType<PDgDoIpData>("PDgDoIpData");
     m_allMsgRecver->moveToThread(m_thread);
     connect(this,&PeriodicMsgReceiver::startRecv,m_allMsgRecver,&AllMsgRecver::onStartRecv);
     connect(this,&PeriodicMsgReceiver::stopRecv,m_allMsgRecver,&AllMsgRecver::onStopRecv);

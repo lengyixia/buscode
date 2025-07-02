@@ -1,5 +1,7 @@
 #include "projectobject.h"
 
+
+
 CanE2EParm ProjectObject::e2ePram = {0x1021,0xFFFF,0x0000};
 QList<uint16_t> ProjectObject::CanNumList{2,4,6,8,10,12,24,48,96,192,384,576};
 QList<uint16_t> ProjectObject::LinNumList{0,2,4,6,8,10,12,24,48,96,192};
@@ -156,3 +158,35 @@ void ProjectObject::addPanelPicturePath(const QString &path)
 {
     m_imagePath.push_back(path);
 }
+
+BusDataFrameImpl::BusDataFrameImpl()
+    : m_startTime(0)
+{
+    QObject::connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,[this](bool running){
+        if(running)
+        {
+            m_startTime = 0;
+            m_lastTimeMap.clear();
+        }
+    });
+}
+
+qint64 BusDataFrameImpl::calAbsoluteTime(qint64 curTime)
+{
+    if(m_startTime == 0)
+    {
+        m_startTime = curTime;
+        AppSingleton<ProjectObject>::instance().setTimeStart(m_startTime); //保存项目开始时间（jyq）
+    }
+    return curTime - m_startTime;
+}
+
+qint64 BusDataFrameImpl::calRelativeTime(const QString &key, qint64 absolutTime)
+{
+    int lastTime = m_lastTimeMap.contains(key) ? m_lastTimeMap[key] : 0;
+    int ret = absolutTime - lastTime;
+    m_lastTimeMap[key] = absolutTime;
+    return ret;
+}
+
+BusDataFrameImpl impl;

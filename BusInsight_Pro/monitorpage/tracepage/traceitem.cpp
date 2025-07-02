@@ -2,11 +2,19 @@
 #include "busdataframe.h"
 #include "utils.h"
 #include "projectobject.h"
+#include "diagnosewindow.h"
 
 TraceItem::TraceItem(int level,const std::shared_ptr<BusDataFrame> &m_dataFrame,TraceItem *pItem)
     : m_parentItem(pItem)
     , m_level(level)
     , m_dataFrame(m_dataFrame)
+{
+}
+
+TraceItem::TraceItem(int level, const std::shared_ptr<DgDoIpData> &dataFrame, TraceItem *pItem)
+    : m_parentItem(pItem)
+    , m_level(level)
+    , m_doipDataFrame(dataFrame)
 {
 }
 
@@ -49,23 +57,54 @@ void TraceItem::removeChilds(int position, int count)
 
 QVariant TraceItem::data(int column)
 {
-    if(m_level == 1)
+    if(m_dataFrame)
     {
-        switch (column)
+        if(m_level == 1)
         {
-            case 0: return "";
-            case 1: return m_dataFrame->getNodeName();
-            case 2: return m_dataFrame->vChnName;
-            case 3: return m_dataFrame->getIdStr();
-            case 4: return m_dataFrame->getCycleStr();
-            case 5: return m_dataFrame->getFrameTypeStr();
-            case 6: return m_dataFrame->getBrsStr();
-            case 7: return m_dataFrame->rxMsg->isTx ? "Tx" : "Rx";
-            case 8: return m_dataFrame->rxMsg->dataLeng;
-            case 9: return m_dataFrame->getLinChecksum();
-            case 10: return m_dataFrame->getInfo();
-            case 11:return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng)
-                                                                        .toHex(' ').toUpper();
+            switch (column)
+            {
+                case 0: return "";
+                case 1: return m_dataFrame->getNodeName();
+                case 2: return m_dataFrame->vChnName;
+                case 3:
+                {
+                    if(isDiagnoseItem())
+                    {
+                        return m_dataFrame->getIdStr()+"(UDS)";
+                    }
+                    return m_dataFrame->getIdStr();
+                }
+                case 4: return m_dataFrame->getCycleStr();
+                case 5: return m_dataFrame->getFrameTypeStr();
+                case 6: return m_dataFrame->getBrsStr();
+                case 7: return m_dataFrame->rxMsg->isTx ? "Tx" : "Rx";
+                case 8: return m_dataFrame->rxMsg->dataLeng;
+                case 9: return m_dataFrame->getLinChecksum();
+                case 10: return m_dataFrame->getInfo();
+                case 11:return QByteArray((char*)m_dataFrame->rxMsg->data,m_dataFrame->rxMsg->dataLeng)
+                                                                            .toHex(' ').toUpper();
+            }
+        }
+    }
+    else if(m_doipDataFrame)
+    {
+        if(m_level==1)
+        {
+            switch (column)
+            {
+            case 0:return "";
+            case 1:return "";
+            case 2:return "Ethernet";
+            case 3:return QString(m_doipDataFrame->srcIp.isEmpty()?m_doipDataFrame->destIp:m_doipDataFrame->srcIp)+"(UDS)";
+            case 4:return "";
+            case 5:return "Doip";
+            case 6:return "";
+            case 7:return m_doipDataFrame->isTx?"Tx":"Rx";
+            case 8:return m_doipDataFrame->rawData.size();
+            case 9:return "";
+            case 10:return "";
+            case 11:return m_doipDataFrame->rawData.toHex(' ').toUpper();
+            }
         }
     }
     return column < m_data.size() ? m_data[column] : QVariant();
@@ -83,4 +122,17 @@ void TraceItem::changeText(int row, const std::shared_ptr<BusDataFrame> &datafra
 {
     TraceItem *cItem = m_childItems[row];
     cItem->m_dataFrame = dataframe;
+}
+
+void TraceItem::changeText(int row, const std::shared_ptr<DgDoIpData> &dataframe)
+{
+    TraceItem *cItem=m_childItems[row];
+    cItem->m_doipDataFrame=dataframe;
+}
+
+bool TraceItem::isDiagnoseItem()
+{
+    if(m_doipDataFrame)
+        return true;
+    return m_dataFrame->isDiagnoseData();
 }

@@ -254,6 +254,14 @@ struct E2eXor_Option{ //6字节
     wb_int8_t startValue;
     wb_int8_t reserved;
     wb_int8_t endXorValue;
+    wb_int8_t reserved2;
+    wb_int8_t high4bit_xor_low4bit;//为1时执行: 把计算得到的checksum右移4bit和低4bit异或，此种情形checksum为4bit
+    wb_int8_t reserved3;
+};
+struct E2eSum_Option{ //6字节
+    wb_int8_t startValue;
+    wb_int8_t reserved;
+    wb_int8_t endXorValue;
     wb_int8_t reserved2[3];
 };
 struct E2eCrc8_Option{ //6字节
@@ -284,14 +292,15 @@ typedef struct{ //一共占20字节
 }E2eProfile_Option;
 
 typedef union{
-    E2eXor_Option e2eXorOption;
+    E2eSum_Option e2eSumOption;
     E2eCrc8_Option e2eCrc8Option;
     E2eCrc16_Option e2eCrc16Option;
     E2eProfile_Option e2eProfileOption;
+    E2eXor_Option    e2eXorOption;
 }E2eOption;
 
 struct CanE2EOption{ //X86:40字节 ,X64:52字节
-    const char* e2eSignalName;  //E2E信号的名字或部分，如E2E信号为C_LDC_StChecksum,可以只传递Checksum
+    const char* e2eSignalName;  //E2E信号的名字或部分+"/"+Counter信号的名字部分，如E2E信号为C_LDC_StChecksum,可以只传递Checksum
     const char* calE2eSignalsKey; //标识参与计算Profile E2E信号的关键字
     const char* e2eSignalKeyPosition="Comment"; //标识Profile E2E信号的关键字从哪里找
     E2EType e2eType;

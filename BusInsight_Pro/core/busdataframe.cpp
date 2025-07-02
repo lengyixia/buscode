@@ -10,46 +10,6 @@
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
 
-//用于计算项目时间和间隔时间的类
-class BusDataFrameImpl
-{
-public:
-    BusDataFrameImpl()
-        : m_startTime(0)
-    {
-        QObject::connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,[this](bool running){
-            if(running)
-            {
-                m_startTime = 0;
-                m_lastTimeMap.clear();
-            }
-        });
-    }
-
-    qint64 calAbsoluteTime(qint64 curTime)
-    {
-        if(m_startTime == 0)
-        {
-          m_startTime = curTime;
-          AppSingleton<ProjectObject>::instance().setTimeStart(m_startTime); //保存项目开始时间（jyq）
-        }
-        return curTime - m_startTime;
-    }
-
-    qint64 calRelativeTime(const QString &key,qint64 absolutTime)
-    {
-        int lastTime = m_lastTimeMap.contains(key) ? m_lastTimeMap[key] : 0;
-        int ret = absolutTime - lastTime;
-        m_lastTimeMap[key] = absolutTime;
-        return ret;
-    }
-
-private:
-    qint64 m_startTime;                 //项目开始的时间(收到第一帧算开始)
-    QMap<QString,qint64> m_lastTimeMap; //<frameKey,time>
-};
-static BusDataFrameImpl impl;
-
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
     //can
@@ -179,6 +139,34 @@ QString BusDataFrame::getInfo()
         return errorMap[rxMsg->m_errCode.errCode.codeNumber];
     }
     return "Other Error";
+}
+
+bool BusDataFrame::isDiagnoseData()
+{
+    if(rxMsg->protocol==BusCAN)
+    {
+        if((rxMsg->option.CanOption.option&0x04))
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    else if(rxMsg->protocol==BusLIN)
+    {
+        wb_uint32_t linId=rxMsg->m_Id.linId.linId;
+        if(linId==0x3c||linId==0x3d)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    return false;
 }
 
 //返回帧对应的key，该key可以区分是否为同一帧。计算和上一帧间隔的时间会用到

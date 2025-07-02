@@ -13,6 +13,9 @@
 #include <QMap>
 #include <QTimer>
 #include "wizbus_message.h"
+#include "appsingleton.h"
+#include "projectobject.h"
+#include "conversion.h"
 
 struct BasicSetting{
     int protocol=0;
@@ -134,17 +137,22 @@ struct DgDoIpData{
         time.stamp.time_t=raw.time/1000000;
         time.stamp.millisecond=raw.time%1000000/1000;
         time.stamp.microsecond=raw.time%1000000%1000;
+        absoluteTime=impl.calAbsoluteTime(raw.time);
+        QString ipAddress=srcIp.isEmpty()?destIp:srcIp;
+        relativeTime=impl.calRelativeTime(ipAddress,absoluteTime);
     }
     QString srcIp;
     QString destIp;
-    QString rawData;
-    wizbus::TIMESTAMP time; //时间戳
+    QByteArray rawData;
+    wizbus::TIMESTAMP time; //us时间戳
+    qint64 absoluteTime;
+    qint64 relativeTime;
     short port;
     bool isTx;
     bool isTcp;
 };
 
-typedef QSharedPointer<DgDoIpData> PDgDoIpData;
+typedef std::shared_ptr<DgDoIpData> PDgDoIpData;
 
 namespace Ui {
 class DiagnoseWindow;
