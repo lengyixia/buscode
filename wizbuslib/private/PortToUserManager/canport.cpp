@@ -142,7 +142,8 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
     if(f_DiagnoseData)
     {
             wbByteArray arr(data->begin()+7,data->end()-8-2);
-            f_DiagnoseData(arr.data(),arr.size(),arr.at(1));
+            wbByteArray errcode(data->end()-8-2,data->end()-8);
+            f_DiagnoseData(arr.data(),arr.size(),errcode.at(1));
             return;
     }
     PPortNameData dt(std::make_shared<PortNameData>("",data));

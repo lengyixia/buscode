@@ -38,7 +38,6 @@ Service_2C::~Service_2C()
 }
 
 
-
 void Service_2C::on_cmbDefineByIdentifier0x2C_currentIndexChanged(int index)
 {
     DEFINITION_TYPE type = static_cast<DEFINITION_TYPE>(index + 1);
