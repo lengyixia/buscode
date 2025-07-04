@@ -28,6 +28,9 @@ void registerAll()
     qRegisterMetaType<PDataFrames>("PDataFrames");
     qRegisterMetaType<SysVar>("SysVar");
     qRegisterMetaType<SysVar*>("SysVar*");
+    qRegisterMetaType<UdsTraceData>("UdsTraceData");
+    qRegisterMetaType<UdsTraceData*>("UdsTraceData*");
+    qRegisterMetaType<pUTD>("pUTD");
 }
 
 //通过执行系统命令来检查任务是否存在

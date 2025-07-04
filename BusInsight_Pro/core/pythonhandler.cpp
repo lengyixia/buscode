@@ -22,8 +22,11 @@ bool PythonHandler::initialize() {
 bool PythonHandler::configPythonFunction(const QString& pathName, const QString &moduleName, const QList<QPair<QString, quint16>> &funcPairList)
 {
     clearPythonFunction();
+<<<<<<< HEAD
     if(pathName.isEmpty()||moduleName.isEmpty())
         return false;
+=======
+>>>>>>> 83a161fdf961d01f7bb0ad5fe56bec4d70ae39b6
     m_pythonPath = QString("%1/%2").arg(pathName,moduleName);
     qDebug() << m_pythonPath;
     setSystemPath(pathName);

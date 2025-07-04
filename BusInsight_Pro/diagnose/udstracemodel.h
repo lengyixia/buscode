@@ -11,6 +11,10 @@ struct UdsTraceData{
     QByteArray data;
 };
 typedef QSharedPointer<UdsTraceData> pUTD;
+Q_DECLARE_METATYPE(UdsTraceData);
+Q_DECLARE_METATYPE(UdsTraceData*);
+Q_DECLARE_METATYPE(pUTD);
+
 class UdsTraceModel : public QAbstractTableModel
 {
     Q_OBJECT
