@@ -50,6 +50,7 @@ BsCore::BsCore(QObject *parent)
     m_container->addBsCore(this);
     qRegisterMetaType<BsMessage>("BsMessage");
     qRegisterMetaType<BsMessage*>("BsMessage*");
+
     qRegisterMetaType<QList<BsMessage>>("QList<BsMessage>");
     initFucMap();
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
@@ -70,8 +71,10 @@ void BsCore::log(const QString &msg)
 
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 {
-    if (!m_registerFucMap.contains(static_cast<eventType>(type))) {
-        sawarn << "registerFuc fail" << fucName<< para;
+    sabug <<"type:"<<type<<"functin name:"<< fucName<<"para:"<< para;
+    if (!m_registerFucMap.contains(static_cast<eventType>(type)))
+    {
+        sawarn << "registerFuc fail." <<"type:"<<type<<"functin name:"<< fucName<<"para:"<< para;
         return -1;
     }
     m_registerFucMap.value(static_cast<eventType>(type))(type, fucName, para);
@@ -321,7 +324,8 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 
 void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 {
-    for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++) {
+    for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++)
+    {
         if(it->m_isInstalled)
         {
             eventOperationByModule(it.key(), type, para);
@@ -555,6 +559,7 @@ void BsCore::initFucMap()
     m_registerFucMap.insert(eSignalUpdate, std::bind(&BsCore::registerDefaultEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(ePanelValue, std::bind(&BsCore::registerPanelEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eSysVar, std::bind(&BsCore::registerSysVarChangedEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_registerFucMap.insert(eUds, std::bind(&BsCore::registerUdsDataProcessEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
     m_eventOperationMap.insert(eKey, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eMessage, std::bind(&BsCore::eventMessageOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
@@ -565,6 +570,7 @@ void BsCore::initFucMap()
     m_eventOperationMap.insert(eSignalUpdate, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(ePanelValue, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eSysVar, std::bind(&BsCore::eventSysVarOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_eventOperationMap.insert(eUds, std::bind(&BsCore::eventUdsDataOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }
 
 void BsCore::deleteModule(QString moduleName){
@@ -595,7 +601,8 @@ void BsCore::registerTimerEvent(int /*type*/, const QString &fucName, const QStr
 //! @param para formats example: "signalName", "signalName1, signalName2"
 void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QString &para)
 {
-    if (m_modulesInfo.contains(m_currentModuleName)) {
+    if (m_modulesInfo.contains(m_currentModuleName))
+    {
         QStringList msgIdList;
         QString paraTemp = para.simplified();
         msgIdList = paraTemp.split(',');
@@ -603,7 +610,8 @@ void BsCore::registerSignalEvent(int /*type*/, const QString &fucName , const QS
         //不需要存储帧的名字，以后有需要再加（by jyq）
         QString msgName = "dafault";
 
-        for(auto &elem : msgIdList) {
+        for(auto &elem : msgIdList)
+        {
             m_modulesInfo[m_currentModuleName].registerSignals[msgName].push_back(para);
             m_modulesInfo[m_currentModuleName].registerFucs[eSignal][elem] = fucName;
         }
@@ -662,6 +670,22 @@ void BsCore::registerSysVarChangedEvent(int type, const QString &fucName, const 
         for(auto &elem : sysVarList)
         {
             m_modulesInfo[m_currentModuleName].registerFucs[eSysVar][elem] = fucName;
+        }
+    }
+}
+
+void BsCore::registerUdsDataProcessEvent(int type, const QString &fucName, const QString &udsServiceName)
+{
+    Q_UNUSED(type);
+    if (m_modulesInfo.contains(m_currentModuleName))
+    {
+
+        auto paraTemp = udsServiceName.simplified();
+
+        auto serviceNameList = paraTemp.split(',');
+        for(auto &elem : serviceNameList)
+        {
+            m_modulesInfo[m_currentModuleName].registerFucs[eUds][elem] = fucName;
         }
     }
 }
@@ -744,9 +768,27 @@ void BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventType t
     m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(varPtr->value()));
 }
 
+void BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar)
+{
+    if (!m_modulesInfo.contains(moduleName))
+    {
+        return;
+    }
+    auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
+
+    QString fucName = "";
+    if (!getRegisterFucByModule(moduleName, type, "udsName0", fucName))
+    {
+        return;
+    }
+    auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
+    sabug<<"uds ret:"<<ret;
+}
+
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)
 {
-    for (auto binding:threadsManager[moduleName]) {
+    for (auto binding:threadsManager[moduleName])
+    {
         if (binding->functionName == funName)
             return binding->thread;
     }
@@ -766,6 +808,18 @@ QVariantList BsCore::syncDiaRequest(const QString &serviceName, int timeout)
 int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData)
 {
     return 0;
+}
+
+int BsCore::startUdsService(const QString &serviceName)
+{
+    sabug<<"serviceName:"<<serviceName;
+    emit sigStartUdsService(serviceName);
+    return true;
+}
+
+void BsCore::messageBox(const QString &title, const QString &text)
+{
+    QMessageBox::information(nullptr,title,text);
 }
 
 int BsCore::setLogFileName(const QString &filename, const QString &moduleName)

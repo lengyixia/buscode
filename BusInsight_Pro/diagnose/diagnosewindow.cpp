@@ -1797,6 +1797,7 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
     connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
         QByteArray keyarr= process.readAllStandardOutput();
         QByteArray keydata=QByteArray::fromHex(keyarr);
+
         qDebug()<<"keyarr1"<<keyarr;
         memcpy(&key,keydata,sizeof(tagCalKeyResult));
         checkTime.stop();
@@ -1812,6 +1813,11 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
     qDebug()<<key.realkeySize<<key.calRet<<QByteArray((char*)key.key,64).toHex(' ');
     process.waitForFinished(500);
     return ret;
+}
+
+void DiagnoseWindow::diagnosticMessageBox(const QString &title, const QString &text)
+{
+    QMessageBox::information(this,title,text);
 }
 
 void DiagnoseWindow::on_pb_requestVid_clicked()

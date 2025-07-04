@@ -12,13 +12,14 @@
 #include "SysVar.h"
 #include <QObject>
 #include <QList>
-#include <QDebug>
-#include <QTimer>
 #include "framedata.h"
+#include "udstracemodel.h"
 #include <QSharedPointer>
 #include <functional>
 #include <QMetaType>
 #include <algorithm>
+#include <QDebug>
+#include <QTimer>
 
 class BsMessage
 {
@@ -125,7 +126,8 @@ public:
         eSignal,
         eSignalUpdate,
         ePanelValue,
-        eSysVar
+        eSysVar,
+        eUds
     };
 
     struct ModuleInfo
@@ -186,7 +188,7 @@ public slots:
     int updateFlexraySignal(QString frName, QString sigName, double phyValue, QString moduleName);
     int updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QString sigName, double phyValue, QString moduleName);
 
-    void eventOperation(BsCore::eventType type, const QVariant &para);
+    void eventOperation(BsCore::eventType type, const QVariant &para);//所有注册函数调用入口
     int eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     int setCanFrequency(QString busName, int frequency);
     int setCanEnable(QString busName, bool enable);
@@ -198,6 +200,8 @@ public slots:
     //diagnostic fuctions
     QVariantList syncDiaRequest(const QString &serviceName, int timeout = 3000);
     int setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData);
+    int startUdsService(const QString &serviceName);
+    void messageBox(const QString &title,const QString &text);
 
     // log interface
     int setLogFileName(const QString &filename, const QString &moduleName);
@@ -292,6 +296,7 @@ signals:
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
     void sigSysVarUpdated();
+    void sigStartUdsService(const QString &serviceName);
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
@@ -316,11 +321,13 @@ private:
     void registerKeyEvent(int type, const QString &fucName, const QString &para);
     void registerPanelEvent(int type, const QString &fucName, const QString &para);
     void registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName);
+    void registerUdsDataProcessEvent(int type, const QString &fucName, const QString &udsServiceName);
 
     void eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     void eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr);
+    void eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();

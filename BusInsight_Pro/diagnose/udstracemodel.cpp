@@ -1,5 +1,8 @@
 #include "udstracemodel.h"
 #include "qdebug.h"
+#include "bscore.h"
+#include "appsingleton.h"
+
 UdsTraceModel::UdsTraceModel(QObject *parent)
     : QAbstractTableModel(parent)
 {
@@ -85,11 +88,13 @@ void UdsTraceModel::repaintPage()
 
 void UdsTraceModel::appendData(const pUTD &&data)
 {
-  beginResetModel();
-  if(modelData.size()>10000)
-     modelData.removeFirst();
-  modelData.append(data);
-  endResetModel();
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    emit bsCore.eventTrigger(BsCore::eUds, QVariant::fromValue(data.get()));
+    beginResetModel();
+    if(modelData.size()>10000)
+        modelData.removeFirst();
+    modelData.append(data);
+    endResetModel();
 }
 
 void UdsTraceModel::clearData()

@@ -1,8 +1,8 @@
 #include "SysVar.h"
-#include"bscore.h"
-#include"appsingleton.h"
-#include"PanelWidgetBase.h"
-#include<QPair>
+#include "bscore.h"
+#include "appsingleton.h"
+#include "PanelWidgetBase.h"
+#include <QPair>
 
 const QMap<QVariant::Type,int> SysVar::m_varTypeToIntMapping
 {
