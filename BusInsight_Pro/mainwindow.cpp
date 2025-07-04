@@ -1493,7 +1493,7 @@ void MainWindow::on_actionExport_Project_triggered()
 
     QString savePath = QString("%1/%2.bip").arg(dir, projectName);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.saveProject(savePath);
+    obj.saveProject(savePath,true);
     //使用到的数据库也都移动过去
     //    QString dataBaseDir=dir+"/database";
     //    QDir().mkpath(dataBaseDir);
@@ -1740,7 +1740,7 @@ bool MainWindow::saveProject()
 
     if(curProPath.isEmpty())
         return saveAsProject();
-    AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath,false);
     return true;
 }
 
@@ -1755,7 +1755,7 @@ bool MainWindow::saveAsProject()
 
     QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.bip)");
     if(fileName.isEmpty()) return false;
-    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName,false);
 
     QFileInfo info(fileName);
     QString proName = info.fileName();

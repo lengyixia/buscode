@@ -128,7 +128,7 @@ bool ProjectSaveHelper::checkSaveProject()
 }
 
 //读取各个模块内容，最后保存到文件
-void ProjectSaveHelper::saveProject(const QString &path)
+void ProjectSaveHelper::saveProject(const QString &path,bool isExport)
 {
     savePath=path;
 
@@ -136,7 +136,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveWorkArea();
     saveChannlWindow();
     saveMappingWindow();
-    saveDatabaseWindow();
+    saveDatabaseWindow(path,isExport);
     saveHardwareWindow();
     saveTraceWinow();
     saveGraphicWindow();
@@ -450,7 +450,7 @@ void ProjectSaveHelper::saveMappingWindow()
     }
 }
 
-void ProjectSaveHelper::saveDatabaseWindow()
+void ProjectSaveHelper::saveDatabaseWindow(const QString &path,bool isExport)
 {
     PModule module = ProjectManager::instance()->creatModule("DataBase",NoTypeModule);
 
@@ -458,7 +458,13 @@ void ProjectSaveHelper::saveDatabaseWindow()
     QMap<QString,QString> pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
     for(auto it = pathMap.cbegin();it!=pathMap.cend();++it)
     {
-        pathArray->setAttribute(it.key(),it.value());
+        if(isExport){
+            QFileInfo info(it.value());
+            QString name=info.fileName();
+            pathArray->setAttribute(it.key(),path+"/"+name);
+        }
+        else
+          pathArray->setAttribute(it.key(),it.value());
     }
     PAttriArray pathArraysp = module->creatAttribudeArray("SomeIpPath");
     QStringList pathList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
