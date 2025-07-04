@@ -150,7 +150,7 @@ void ProjectSaveHelper::saveProject(const QString &path,bool isExport)
     // saveFxrPanelWindow();
     saveReplayWindow();
     saveDiagnoseWindow();
-    savePanelWindow();
+    savePanelWindow(path,isExport);
     saveSysVar();
     saveSomeIpSimulationWindow(path,isExport);
 
@@ -827,8 +827,9 @@ void ProjectSaveHelper::saveDiagnoseWindow()
     }
 }
 
-void ProjectSaveHelper::savePanelWindow()
+void ProjectSaveHelper::savePanelWindow(const QString &path, bool isExport)
 {
+    QString arxmlPath=QFileInfo(path).absolutePath();
     PModule module = ProjectManager::instance()->creatModule("PanelWindow",NoTypeModule);
     for(int i =0;i<m_panelList.size();++i)
     {
@@ -842,6 +843,7 @@ void ProjectSaveHelper::savePanelWindow()
         auto viewInfoList = m_panelList[i]->getPanelViewInfoList();
         if(viewInfoList.isEmpty())
             return;
+        PanelWidgetBase::setProjectSaveStatus(isExport,arxmlPath);
         for(auto const &viewInfo:viewInfoList)
         {
             auto viewAttri{panelDeisgnerAttri->addChild(viewInfo.m_viewName)};//PanelView节点

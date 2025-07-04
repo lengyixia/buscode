@@ -6,7 +6,7 @@
 #include "appmessagebox.h"
 #include "arxmlfiledialog.h"
 #include "arxmlserviceinfo.h"
-
+QStringList DatabasePage::arxmlFileList;
 DatabasePage::DatabasePage(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::DatabasePage)
@@ -30,6 +30,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
+
 }
 
 DatabasePage::~DatabasePage()
@@ -93,6 +94,11 @@ void DatabasePage::clearAllPathDisp()
         p->clearPathDisp();
 }
 
+void DatabasePage::setArxmlFileList(QStringList &klist)
+{
+    arxmlFileList=klist;
+}
+
 //传入协议类型前缀(如CAN、LIN等)和接口数量
 //将加载数据库控件的行数增加或缩减至该数量
 void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layout, const QString &prefix, int num)
@@ -124,14 +130,21 @@ void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layo
 
 void DatabasePage::on_loadArxmlBt_clicked()
 {
-    ArxmlServiceInfo &arxmlObj = AppSingleton<ArxmlServiceInfo>::instance();
-    connect(&arxmlObj, &ArxmlServiceInfo::arxmlFileUpdate, [=](){
-       QStringList arxmlFileList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
-       m_arxmlFileModel->setStringList(arxmlFileList);
-    });
     auto &dialog = AppSingleton<ArxmlFileDialog>::instance();
     dialog.exec();
     dialog.raise();
     dialog.activateWindow();
     return;
+}
+
+void DatabasePage::doUpgradeList(const QStringList &list)
+{
+    arxmlFileList=list;
+    m_arxmlFileModel->setStringList(arxmlFileList);
+}
+
+void DatabasePage::showEvent(QShowEvent *e)
+{
+  m_arxmlFileModel->setStringList(arxmlFileList);
+    return QDialog::showEvent(e);
 }

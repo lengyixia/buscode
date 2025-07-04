@@ -21,6 +21,7 @@ public:
     ~DatabasePage();
     void resetDbFilePath(const QMap<QString,QString> &pathMap);
     void clearAllPathDisp();
+    static void setArxmlFileList(QStringList& klist);
 
 private slots:
     void onCanNumChange(int num);
@@ -29,6 +30,8 @@ private slots:
     void on_closeBtn_clicked();
 
     void on_loadArxmlBt_clicked();
+    void doUpgradeList(const QStringList& arxmlFileList);
+    void showEvent(QShowEvent* e)override;
 
 private:
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);
@@ -37,6 +40,8 @@ private:
     Ui::DatabasePage *ui;
     QList<DatabaseLoadRow*> m_dbLoadRowList;
     QStringListModel *m_arxmlFileModel;
+    static QStringList arxmlFileList;
+
 };
 
 #endif // DATABASEPAGE_H

@@ -8,6 +8,7 @@
 #include "dysomeip.h"
 #include "libarxml.h"
 #include "panelsiganaldisplaydialog.h"
+#include "databasepage.h"
 
 int arxmlFileInit(HANDLE* h, std::string name)
 {
@@ -47,6 +48,8 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
             m_FileList.append(name);
             m_ArxmlMp.insert(name, arxml);
             emit arxmlFileUpdate();
+            QStringList xmlFileList=m_FileList;
+            DatabasePage::setArxmlFileList(xmlFileList);
         }
         else
         {
@@ -69,6 +72,8 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
                 m_FileList.append(name);
                 m_ArxmlMp.insert(name, *(ArxmlFile**)h);
                 emit arxmlFileUpdate();
+                QStringList xmlFileList=m_FileList;
+                DatabasePage::setArxmlFileList(xmlFileList);
             }
             else
             {
@@ -95,6 +100,8 @@ void ArxmlServiceInfo::unloadArxmlFile(const QString &name)
     m_FileList.removeAll(name);
     m_FileLdSt.remove(name);
     emit arxmlFileUpdate();
+    QStringList xmlFileList=m_FileList;
+    DatabasePage::setArxmlFileList(xmlFileList);
 }
 
 void ArxmlServiceInfo::uoloadAllArxmlFile()

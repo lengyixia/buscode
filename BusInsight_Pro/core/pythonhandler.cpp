@@ -1,6 +1,7 @@
 #include "pythonhandler.h"
 #include <QDebug>
 #include <QMessageBox>
+#include <QFileInfo>
 
 PythonHandler::PythonHandler(QObject *parent) : QObject(parent), m_initialized(false)
 {
@@ -25,6 +26,8 @@ bool PythonHandler::configPythonFunction(const QString& pathName, const QString 
     if(pathName.isEmpty()||moduleName.isEmpty())
         return false;
     m_pythonPath = QString("%1/%2").arg(pathName,moduleName);
+    if(!QFileInfo(m_pythonPath+".py").exists())
+        return false;
     setSystemPath(pathName);
     // 导入模块
     PyObject *pName = PyUnicode_DecodeFSDefault(moduleName.toUtf8().constData());

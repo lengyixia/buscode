@@ -89,7 +89,7 @@ QStandardItem *PanelSiganalDisplayDialog::getSomeipItem(const QString &itemInfo)
         }
         loadFlag = false;
     }while(loadFlag);
-    m_needUpdate = false;
+    m_needUpdate = true;
     return findItemByUserRoleData(m_ethRootItem, itemInfo);
 }
 

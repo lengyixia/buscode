@@ -24,6 +24,9 @@
 #include "someipmanager.h"
 #include "arxmlserviceinfo.h"
 
+bool PanelWidgetBase::m_isExport;
+QString PanelWidgetBase::m_proPath;
+
 QList<PanelWidgetBase*> PanelWidgetBase::m_allPanelWidget;
 PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     :QFrame(parent)
@@ -570,7 +573,15 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     if(!m_sig.m_fieldName.isEmpty())
     {
         attri->setAttribute("bindItemInfo", m_sig.m_itemInfo);
-        attri->setAttribute("fileName", m_sig.m_fileName);
+        if(m_isExport)
+        {
+            QString name=QFileInfo(m_sig.m_fileName).fileName();
+            attri->setAttribute("fileName",m_proPath+"/"+name);
+        }
+        else
+        {
+            attri->setAttribute("fileName", m_sig.m_fileName);
+        }
         FieldValue tmpValue;
         RawDataType tmpData;
         auto ret = SomeIpManager::Instance()->readFieldValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
@@ -705,6 +716,12 @@ void PanelWidgetBase::destroyPanelWidget()
 void PanelWidgetBase::setPanelToolTips(const QString &tips)
 {
     this->setToolTip(tips);
+}
+
+void PanelWidgetBase::setProjectSaveStatus(bool isExport, const QString &path)
+{
+    m_isExport=isExport;
+    m_proPath=path;
 }
 
 //void PanelWidgetBase::setSysVar(SysVar *newSyaVar)
