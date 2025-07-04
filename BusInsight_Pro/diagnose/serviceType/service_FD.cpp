@@ -9,21 +9,29 @@ Service_FD::Service_FD(ModelItem* item,QWidget *parent)
 {
     ui->setupUi(this);
 
+    ui->cmbDataFormatIdentifier0xFD->blockSignals(true);
+    ui->cmbAddressAndLengthFormatIdentifier0xFD->blockSignals(true);
     for (int i = 0; i <= 0xFF; i++) {
         // function block download
         QString base1 = "0x"+ QString("%1:").arg(i, 2, 16, QLatin1Char('0')).toUpper();
         ui->cmbDataFormatIdentifier0xFD->addItem(base1);
         ui->cmbAddressAndLengthFormatIdentifier0xFD->addItem(base1);
     }
+    ui->cmbDataFormatIdentifier0xFD->setCurrentIndex(item->m_dataFormatIdentifier);
+    ui->cmbAddressAndLengthFormatIdentifier0xFD->setCurrentIndex(item->m_addressAndLengthFormatIdentifier);
+
+    ui->cmbDataFormatIdentifier0xFD->blockSignals(false);
+    ui->cmbAddressAndLengthFormatIdentifier0xFD->blockSignals(false);
+
+    ui->leMemoryAddress0xFD->setText(item->DllPath);
     //初始化
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);
     connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
 
-//    ui->label_185->setVisible(false);
-//    ui->label_186->setVisible(false);
-//    ui->leMemoryAddress0xFD->setVisible(false);
-//    ui->leMemorySize0xFD->setVisible(false);
+    ui->leMemoryAddress0xFD->setText(QString(item->userDefineData.toHex()));
+    ui->leMemorySize0xFD->setText(QString(item->userDefineData2.toHex()));
+
 }
 
 Service_FD::~Service_FD()
@@ -33,7 +41,6 @@ Service_FD::~Service_FD()
 
 QByteArray Service_FD::hexString2ByteArray(const QString &s)
 {
-    QString tmpStr = s;
     return QByteArray::fromHex(s.toLatin1());
 }
 
@@ -99,7 +106,7 @@ void Service_FD::on_leMemoryAddress0xFD_editingFinished()
         memAddrStr = memAddrStr.right(memAddrStr.size() - 2);
     }
 
-    QByteArray memAddrBa = hexString2ByteArray(memAddrStr);
+    item->userDefineData = hexString2ByteArray(memAddrStr);
 
 }
 
@@ -114,5 +121,5 @@ void Service_FD::on_leMemorySize0xFD_editingFinished()
         memSizeStr = memSizeStr.right(memSizeStr.size() - 2);
     }
 
-    QByteArray memSizeBa = hexString2ByteArray(memSizeStr);
+    item->userDefineData2 = hexString2ByteArray(memSizeStr);
 }

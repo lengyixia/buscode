@@ -122,7 +122,9 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                     portString.append(p.first);
                 }
                 if(portCallback)
+                {
                     portCallback(portString.c_str());
+                }
                 getPortInfoCv.notify_all();
             }
 
@@ -354,14 +356,18 @@ int ICommunication::setPortInfoChangedCallback(PortInfoCallbackObj callback)
     std::string portString;
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
 
-    for(auto& p:m_PortMap)
+    if(callback)
     {
-        if(!portString.empty())
-            portString.push_back(',');
-        portString.append(p.first);
+        for(auto& p:m_PortMap)
+        {
+            if(!portString.empty())
+                portString.push_back(',');
+            portString.append(p.first);
 
+        }
+        portCallback(portString.c_str());
     }
-    portCallback(portString.c_str());
+
     return SUCCESS;
 }
 
