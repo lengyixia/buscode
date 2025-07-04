@@ -199,6 +199,7 @@ public slots:
     ModelItem* getCurrRunItem()const;
 
     bool sendSeedCakKey32(const tagCalSeedInfo& seed,tagCalKeyResult& key);
+    void diagnosticMessageBox(const QString &title,const QString &text);
 
 signals:
     void showDiagnoseError(const QString& error);
