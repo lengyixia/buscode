@@ -26,6 +26,7 @@ public:
     void loadArxmlFile(const QString &name, loadResultNotice noticeFunction, bool isSync);
     void loadArxmlFiles(const QStringList &fileNames);
     void unloadArxmlFile(const QString &name);
+    void uoloadAllArxmlFile();
     QList<QString> getFileListLoaded();
     static bool isFieldHasGetting(uint8_t state);
     static bool isFieldHasSetting(uint8_t state);
@@ -62,7 +63,6 @@ signals:
 
 
 private:
-    QMap<QString, ServiceInterface> m_SerivceInterfaceMp;
     QMap<QString, ArxmlFile*> m_ArxmlMp;
     QList<QString> m_FileList;
     QMap<QString, QPair<DataBaseLoadState, ArxmlFile*>> m_FileLdSt;

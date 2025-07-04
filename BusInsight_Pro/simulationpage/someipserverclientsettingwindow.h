@@ -41,7 +41,7 @@ public:
     void initServiceView();
     void addCallProcess(const QString& name, Direction_ENUM direction, const QString &status, const QString& data);
     void getInstanceList(QList<QMap<QString, QVariant>> &result);
-    void loadConfigInstance(const QList<QMap<QString, QVariant>> &mp,const QString& proPath);
+    void loadConfigInstance(const QList<QMap<QString, QVariant>> &mp);
 
 signals:
     void updateVectorSize(const QString &fileName, const QString &fieldName);
