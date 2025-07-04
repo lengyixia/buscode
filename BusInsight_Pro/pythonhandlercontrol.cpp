@@ -60,4 +60,10 @@ bool PythonHandlerControl::getInstanceBindPython(const quint16 &serviceId, QStri
     return m_pythonMap[serviceId]->getBindPythonFilePath(pythonPath);
 }
 
+void PythonHandlerControl::clearPythonHandler()
+{
+    qDeleteAll(m_pythonMap);
+    m_pythonMap.clear();
+}
+
 

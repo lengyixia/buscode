@@ -9,15 +9,9 @@ PythonHandler::PythonHandler(QObject *parent) : QObject(parent), m_initialized(f
 
 PythonHandler::~PythonHandler() {
     clearPythonFunction(); // 确保释放函数对象
-    if (m_initialized)
-    {
-        Py_Finalize();
-    }
 }
 
 bool PythonHandler::initialize() {
-    Py_Initialize();
-    if (!Py_IsInitialized()) return false;
 
     PyRun_SimpleString("import sys");
     PyRun_SimpleString("sys.path.append('.')");
@@ -28,7 +22,9 @@ bool PythonHandler::initialize() {
 bool PythonHandler::configPythonFunction(const QString& pathName, const QString &moduleName, const QList<QPair<QString, quint16>> &funcPairList)
 {
     clearPythonFunction();
-    m_pythonPath = QString("%1/%2").arg(pathName).arg(moduleName);
+    if(pathName.isEmpty()||moduleName.isEmpty())
+        return false;
+    m_pythonPath = QString("%1/%2").arg(pathName,moduleName);
     qDebug() << m_pythonPath;
     setSystemPath(pathName);
     // 导入模块

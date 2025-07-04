@@ -27,6 +27,7 @@
 #include "PanelWindow.h"
 #include "arxmlserviceinfo.h"
 #include "someipserverclientsettingwindow.h"
+#include "pythonhandlercontrol.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -108,7 +109,8 @@ bool ProjectSaveHelper::checkSaveProject()
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
     dbObj.unLoadAllDatabases();
 
-
+    auto &pythonHandler = AppSingleton<PythonHandlerControl>::instance();
+    pythonHandler.clearPythonHandler();
     //清空保存的指针
     m_traceList.clear();
     m_graphicList.clear();
