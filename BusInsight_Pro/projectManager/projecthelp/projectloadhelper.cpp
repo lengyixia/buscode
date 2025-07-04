@@ -60,7 +60,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadDiagnoseWindow();
     loadPanelWindow();
     loadSysVar();
-    loadSomeIpSimulationWindow();
+    loadSomeIpSimulationWindow(path);
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
@@ -718,7 +718,7 @@ void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkM
     }
 }
 
-void ProjectLoadHelper::loadSomeIpSimulationWindow()
+void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
 {
     PModule module{ProjectManager::instance()->getModule(NoTypeModule,"someIpSimulationPage")};
     for(auto &item:module->getAttriMap())
@@ -768,7 +768,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow()
             }
             mpList.push_back(mp);
         }
-        csWindow->loadConfigInstance(mpList);
+        csWindow->loadConfigInstance(mpList,proPath);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
                                                                   csWindow,
                                                                   windowNm,

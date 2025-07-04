@@ -188,7 +188,7 @@ void SomeipServerClientSettingWindow::getInstanceList(QList<QMap<QString, QVaria
 
 /// @date: 2025.07.03 change by wtf
 /// @brief: 用于加载项目时使用，将上次项目保存的项目发送到someip服务当中
-void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QString, QVariant>> &mpList)
+void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QString, QVariant>> &mpList,const QString& proPath)
 {
     for(auto &mp : mpList)
     {
@@ -326,8 +326,15 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
         }
         if(instanceRoleEnum == InstanceRole::Server)
         {
-            m_pythonHandler->configPythonHandler(service->serviceInterfaceId, QFileInfo(pythonFilePath).absolutePath(), QFileInfo(pythonFilePath).baseName(), funcPairList);
+//            if(!m_pythonHandler->configPythonHandler(service->serviceInterfaceId, QFileInfo(pythonFilePath).absolutePath(), QFileInfo(pythonFilePath).baseName(), funcPairList))
+//            {
+                // 如果没有配置成功，可能是新电脑上存储的python路径中找不到该python文件，在项目路径下再找一次
+                QString pyPath=QString("%1/%2").arg(QFileInfo(proPath).path())
+                        .arg(QFileInfo(pythonFilePath).fileName());
+                m_pythonHandler->configPythonHandler(service->serviceInterfaceId, QFileInfo(pyPath).absolutePath(), QFileInfo(pyPath).baseName(), funcPairList);
+//            }
         }
+        m_InstanceList.append({intsanceName,fileName});
     }
 }
 

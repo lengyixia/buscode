@@ -41,7 +41,7 @@ public:
     void initServiceView();
     void addCallProcess(const QString& name, Direction_ENUM direction, const QString &status, const QString& data);
     void getInstanceList(QList<QMap<QString, QVariant>> &result);
-    void loadConfigInstance(const QList<QMap<QString, QVariant>> &mp);
+    void loadConfigInstance(const QList<QMap<QString, QVariant>> &mp,const QString& proPath);
 
 signals:
     void updateVectorSize(const QString &fileName, const QString &fieldName);
@@ -66,11 +66,7 @@ private slots:
 private:
     Ui::SomeipServerClientSettingWindow *ui;
     QList<QPair<QString, QString>> m_InstanceList;
-    QMap<QString, int> m_ServiceType;
     QStandardItem *p_CurrentClickItem = nullptr;
-    QMap<QString, int> m_ItemTypeMp;
-    QList<QString> m_PsvList;
-    QList<QString> m_RsvList;
     QStandardItem *p_TopInstanceItem = nullptr;
 
 private:

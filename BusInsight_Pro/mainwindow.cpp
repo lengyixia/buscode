@@ -56,6 +56,7 @@
 #include"PanelWindow.h"
 #include"globalconstants.h"
 #include "someipinterfacesettingdialog.h"
+#include "pythonhandlercontrol.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -1503,6 +1504,22 @@ void MainWindow::on_actionExport_Project_triggered()
         QFileInfo info(it.value());
         const QString newName = QString("%1/%2").arg(dir,info.fileName());
         QFile::copy(it.value(),newName);
+    }
+    // 移动Arxml文件
+    auto arxmlFiles=AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+    for(auto &filePath:arxmlFiles)
+    {
+        QFileInfo info(filePath);
+        const QString newName = QString("%1/%2").arg(dir,info.fileName());
+        QFile::copy(filePath,newName);
+    }
+    // 移动python脚本文件
+    auto pythonSet=AppSingleton<PythonHandlerControl>::instance().getBindPythonFiles();
+    for(auto &pythonPath:pythonSet)
+    {
+        QFileInfo info(pythonPath);
+        const QString newName = QString("%1/%2").arg(dir,info.fileName());
+        QFile::copy(pythonPath,newName);
     }
 
     // 获取并移动图片文件

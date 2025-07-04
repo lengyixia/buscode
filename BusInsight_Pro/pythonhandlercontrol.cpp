@@ -30,8 +30,10 @@ bool PythonHandlerControl::configPythonHandler(const quint16 &serviceId, const Q
         {
             delete  handler;
             m_pythonMap.remove(serviceId);
+            return false;
         }
     }
+    m_pythonFiles.insert(pathName+"/"+moduleName+".py");
     return true;
 }
 

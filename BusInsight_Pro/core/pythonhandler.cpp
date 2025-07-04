@@ -22,13 +22,9 @@ bool PythonHandler::initialize() {
 bool PythonHandler::configPythonFunction(const QString& pathName, const QString &moduleName, const QList<QPair<QString, quint16>> &funcPairList)
 {
     clearPythonFunction();
-<<<<<<< HEAD
     if(pathName.isEmpty()||moduleName.isEmpty())
         return false;
-=======
->>>>>>> 83a161fdf961d01f7bb0ad5fe56bec4d70ae39b6
     m_pythonPath = QString("%1/%2").arg(pathName,moduleName);
-    qDebug() << m_pythonPath;
     setSystemPath(pathName);
     // 导入模块
     PyObject *pName = PyUnicode_DecodeFSDefault(moduleName.toUtf8().constData());
@@ -92,7 +88,6 @@ bool PythonHandler::callPythonFunction(quint16 methodId, const QVariant &paramet
     PyObject *pValue = nullptr;
     if(parameter.type() == QVariant::String)
     {
-        qDebug() << "parameter.toString()" << parameter.toString();
         // 使用PyUnicode_FromStringAndSize以确保UTF-8编码
         QByteArray utf8 = parameter.toString().toUtf8();
         pValue = PyUnicode_DecodeUTF8(utf8.constData(), utf8.size(), nullptr);
@@ -138,7 +133,6 @@ bool PythonHandler::callPythonFunction(quint16 methodId, const QVariant &paramet
     }
 
     retParameter = result.toString();
-    qDebug() << "result.toString()" << result.toString();
     Py_DECREF(pResult); // 只释放一次
     return true;
 }
