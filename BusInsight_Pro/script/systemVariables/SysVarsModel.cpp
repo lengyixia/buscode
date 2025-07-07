@@ -213,7 +213,7 @@ void SysVarsModel::updataPythonSrc()
     }
     for(auto &sysVar:sysVarList)
     {
-        pySourceCode.append(QString{"\t%1='%2'\n"}.arg(sysVar.m_name).arg(sysVar.m_name));
+        pySourceCode.append(QString{"\t%1='%2'\n"}.arg(sysVar.m_name,sysVar.m_name));
     }
     auto sysVarFilePath{QCoreApplication::applicationDirPath()+"/SysVar.py"};
     QFile file{sysVarFilePath};

@@ -720,3 +720,13 @@ void PanelWindow::on_action_userMode_triggered()
     mp_addTabButton->setEnabled(!m_isUserMode);
     setUserMode(m_isUserMode);
 }
+
+void PanelWindow::on_actionSystem_Variable_triggered()
+{
+    if(nullptr==m_sysVarTableDialog)
+    {
+        m_sysVarTableDialog=new SysVarTableDialog{this};
+    }
+    m_sysVarTableDialog->exec();
+}
+

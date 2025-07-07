@@ -624,6 +624,7 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
 
 void DiagnosticData::print()
 {
+    /*
     qDebug()<<"m_rawData:"<<m_rawData.toHex(' ').toUpper();
     qDebug()<<"m_frameType:"<<m_frameType
            <<"m_service:"<<m_service
@@ -635,4 +636,5 @@ void DiagnosticData::print()
      <<" nad:"<<m_nad.toHex()
     <<"can ta:"<<Qt::hex<<m_frameId<<Qt::dec
     <<" postive ack:"<<m_isPositiveAck;
+    */
 }

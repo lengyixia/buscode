@@ -204,7 +204,7 @@ void FxrConfigurationWidget::initSigView(const Channel &chn, QList<FxrPeriodicMe
     ui->sigTableView->verticalHeader()->setMinimumWidth(24);
     ui->sigTableView->horizontalHeader()->setStretchLastSection(true);
     QVector<int> msgTableWidths = {
-        260,120,240,120
+        260,120,120,240
     };
     for(int i =0;i<msgTableWidths.size();++i)
     {

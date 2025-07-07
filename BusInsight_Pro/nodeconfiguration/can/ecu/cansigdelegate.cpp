@@ -94,9 +94,12 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             else
             {
                 QComboBox *cb = new QComboBox(parent);
-                for(auto it : list)
+                for(auto& it : list)
                 {
-                    cb->addItem(it);
+                    auto bg=it.indexOf('[')+1;
+                    auto ed=it.indexOf(']');
+                    auto mid=it.mid(bg,ed-bg);
+                    cb->addItem(it,mid);
                 }
 
                 editor = cb;
@@ -150,6 +153,21 @@ void CanSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
         case CanSigColumn::PhyValue:
         {
             value = static_cast<QLineEdit*>(editor)->text();
+            break;
+        }
+        case CanSigColumn::PhyDescription:
+        {
+            auto p=dynamic_cast<QLineEdit*>(editor);
+            if(p)
+                value = p->text();
+            else
+            {
+                auto w=dynamic_cast<QComboBox*>(editor);
+                if(w)
+                    value = w->currentData().toString();
+                else
+                    value="";
+            }
             break;
         }
         default:

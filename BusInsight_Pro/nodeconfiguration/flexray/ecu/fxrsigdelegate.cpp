@@ -84,10 +84,12 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             else
             {
                 QComboBox *cb = new QComboBox(parent);
-                qDebug()<<"creator";
-                for(const QString &s : dl)
+                for(auto& s : dl)
                 {
-                    cb->addItem(s);
+                    auto st=s.indexOf('[')+1;
+                    auto dt=s.indexOf(']');
+                    QString val=s.mid(st,dt-st);
+                    cb->addItem(s,val);
                 }
                 editor = cb;
             }
@@ -138,6 +140,21 @@ void FxrSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
         case FxrSigColumn::PhyValue:
         {
             value = static_cast<QLineEdit*>(editor)->text();
+            break;
+        }
+        case FxrSigColumn::PhyDescription:
+        {
+            auto p=dynamic_cast<QLineEdit*>(editor);
+            if(p)
+                value = p->text();
+            else
+            {
+                auto w=dynamic_cast<QComboBox*>(editor);
+                if(w)
+                    value = w->currentData().toString();
+                else
+                    value="";
+            }
             break;
         }
         default:

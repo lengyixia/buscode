@@ -192,12 +192,28 @@ void Button::on_pushButton_pressed()
         return;
     if(!m_sig.m_sigName.isEmpty())
     {
+        if(m_sig.m_vname.contains("CAN"))
+        {
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
                if(!network) return;
                auto sig = network->findSignalByName(m_sig.m_sigName);
                if(!sig) return;
         auto phyvalue =  sig->rawToPhysicalValue(m_pressedValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
+        }
+        else if(m_sig.m_vname.contains("FlexRay")){
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+            if(!network) return;
+            auto sig = network->findSignalByName(m_sig.m_sigName);
+            if(!sig) return;
+            auto phyvalue =  sig->rawToPhysicalValue(m_pressedValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue)) ;
+        }
+        else
+        {
+            qDebug()<<"Not correct protocol!";
+            return;
+        }
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
