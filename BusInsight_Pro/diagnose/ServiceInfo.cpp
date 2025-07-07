@@ -11,6 +11,7 @@
 #include "appmessagebox.h"
 #include "qprocess.h"
 #include "lasaLog.h"
+#include "checkdiagnosisnamecollision.h"
 const int maxRecvTime =2000;
 
 
@@ -29,6 +30,7 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, Diagnose
     case RootItem:
     {
         auto chd=new ModelItem("Diagnostic Task 1",ModelItem::ServiceGroup,this,m_window);
+        CheckDiagnosisNameCollision::addServiceGroup("Diagnostic Task 1");
         chd->userDefineData="0";
         chd->isExpand=true;
         this->child<<chd;

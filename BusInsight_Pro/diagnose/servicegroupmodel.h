@@ -5,8 +5,6 @@
 #include <QSharedPointer>
 #include "ServiceInfo.h"
 
-
-
 class ServiceGroupModel : public QAbstractItemModel
 {
     Q_OBJECT
