@@ -15,12 +15,10 @@ ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *w
     ui->leGroupServiceName->setText(GroupItem->Name);
     ui->leGroupServicesDelay->setText(GroupItem->userDefineData);
     flushBtnStatus();
-    qDebug()<<"ServiceGroupSetting()";
 }
 
 ServiceGroupSetting::~ServiceGroupSetting()
 {
-    qDebug()<<"~ServiceGroupSetting()";
     disconnect();
     delete ui;
 }

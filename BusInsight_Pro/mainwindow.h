@@ -54,7 +54,7 @@ public:
     void openPorject(const QString &projectFileFullName);
 
 protected:
-    void closeEvent(QCloseEvent *event);
+    void closeEvent(QCloseEvent *event)override;
     void resizeEvent(QResizeEvent *event) override;
 
 private:
@@ -79,7 +79,7 @@ private:
     void setRecentProjectAction();
     void loadRecentOpenProject();
     void saveRecentOpenProject();
-    void keyPressEvent(QKeyEvent *event);
+    void keyPressEvent(QKeyEvent *event)override;
 
     bool saveProject();
     bool saveAsProject();

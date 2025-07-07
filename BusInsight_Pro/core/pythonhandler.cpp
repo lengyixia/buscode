@@ -9,15 +9,9 @@ PythonHandler::PythonHandler(QObject *parent) : QObject(parent), m_initialized(f
 
 PythonHandler::~PythonHandler() {
     clearPythonFunction(); // 确保释放函数对象
-    if (m_initialized)
-    {
-        Py_Finalize();
-    }
 }
 
 bool PythonHandler::initialize() {
-    Py_Initialize();
-    if (!Py_IsInitialized()) return false;
 
     PyRun_SimpleString("import sys");
     PyRun_SimpleString("sys.path.append('.')");
@@ -28,8 +22,9 @@ bool PythonHandler::initialize() {
 bool PythonHandler::configPythonFunction(const QString& pathName, const QString &moduleName, const QList<QPair<QString, quint16>> &funcPairList)
 {
     clearPythonFunction();
-    m_pythonPath = QString("%1/%2").arg(pathName).arg(moduleName);
-    qDebug() << m_pythonPath;
+    if(pathName.isEmpty()||moduleName.isEmpty())
+        return false;
+    m_pythonPath = QString("%1/%2").arg(pathName,moduleName);
     setSystemPath(pathName);
     // 导入模块
     PyObject *pName = PyUnicode_DecodeFSDefault(moduleName.toUtf8().constData());
@@ -93,7 +88,6 @@ bool PythonHandler::callPythonFunction(quint16 methodId, const QVariant &paramet
     PyObject *pValue = nullptr;
     if(parameter.type() == QVariant::String)
     {
-        qDebug() << "parameter.toString()" << parameter.toString();
         // 使用PyUnicode_FromStringAndSize以确保UTF-8编码
         QByteArray utf8 = parameter.toString().toUtf8();
         pValue = PyUnicode_DecodeUTF8(utf8.constData(), utf8.size(), nullptr);
@@ -139,7 +133,6 @@ bool PythonHandler::callPythonFunction(quint16 methodId, const QVariant &paramet
     }
 
     retParameter = result.toString();
-    qDebug() << "result.toString()" << result.toString();
     Py_DECREF(pResult); // 只释放一次
     return true;
 }

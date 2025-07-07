@@ -30,8 +30,10 @@ bool PythonHandlerControl::configPythonHandler(const quint16 &serviceId, const Q
         {
             delete  handler;
             m_pythonMap.remove(serviceId);
+            return false;
         }
     }
+    m_pythonFiles.insert(pathName+"/"+moduleName+".py");
     return true;
 }
 
@@ -58,6 +60,12 @@ bool PythonHandlerControl::getInstanceBindPython(const quint16 &serviceId, QStri
 {
     if(!m_pythonMap.contains(serviceId)) return false;
     return m_pythonMap[serviceId]->getBindPythonFilePath(pythonPath);
+}
+
+void PythonHandlerControl::clearPythonHandler()
+{
+    qDeleteAll(m_pythonMap);
+    m_pythonMap.clear();
 }
 
 

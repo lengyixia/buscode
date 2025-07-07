@@ -240,6 +240,7 @@ typedef std::shared_ptr<RawDataType> Pdt;
 typedef std::shared_ptr<vector<uint16_t>> pVec16;
 int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
+    if(requiredInfo==nullptr) return 1;
     int ret=1;
     auto instanceName = requiredInfo->shortName.data();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
@@ -427,6 +428,7 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
 
 int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
+    if(provideInfo==nullptr) return 1;
     int ret=1;
     auto instanceName = provideInfo->shortName.data();
     auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);

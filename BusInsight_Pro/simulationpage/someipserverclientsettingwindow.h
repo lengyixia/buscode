@@ -66,11 +66,7 @@ private slots:
 private:
     Ui::SomeipServerClientSettingWindow *ui;
     QList<QPair<QString, QString>> m_InstanceList;
-    QMap<QString, int> m_ServiceType;
     QStandardItem *p_CurrentClickItem = nullptr;
-    QMap<QString, int> m_ItemTypeMp;
-    QList<QString> m_PsvList;
-    QList<QString> m_RsvList;
     QStandardItem *p_TopInstanceItem = nullptr;
 
 private:

@@ -35,7 +35,6 @@ private:
     QString m_functionName;
     QString m_pythonPath;
     QMap<quint16, PyObject*> m_funcMap;
-    PyObject *p_func = nullptr;
 };
 
 #endif // PYTHONHANDLER_H

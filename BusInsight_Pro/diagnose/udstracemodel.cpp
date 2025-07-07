@@ -88,8 +88,9 @@ void UdsTraceModel::repaintPage()
 
 void UdsTraceModel::appendData(const pUTD &&data)
 {
-    BsCore &bsCore = AppSingleton<BsCore>::instance();
-    emit bsCore.eventTrigger(BsCore::eUds, QVariant::fromValue(data.get()));
+    //BsCore &bsCore = AppSingleton<BsCore>::instance();
+    //emit bsCore.eventTrigger(BsCore::eUds, QVariant::fromValue(data.get()));
+
     beginResetModel();
     if(modelData.size()>10000)
         modelData.removeFirst();

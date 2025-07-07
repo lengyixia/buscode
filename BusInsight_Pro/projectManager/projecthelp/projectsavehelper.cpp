@@ -27,6 +27,7 @@
 #include "PanelWindow.h"
 #include "arxmlserviceinfo.h"
 #include "someipserverclientsettingwindow.h"
+#include "pythonhandlercontrol.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -108,7 +109,9 @@ bool ProjectSaveHelper::checkSaveProject()
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
     dbObj.unLoadAllDatabases();
 
-
+    auto &pythonHandler = AppSingleton<PythonHandlerControl>::instance();
+    pythonHandler.clearPythonHandler();
+    AppSingleton<ArxmlServiceInfo>::instance().uoloadAllArxmlFile();
     //清空保存的指针
     m_traceList.clear();
     m_graphicList.clear();
@@ -126,7 +129,7 @@ bool ProjectSaveHelper::checkSaveProject()
 }
 
 //读取各个模块内容，最后保存到文件
-void ProjectSaveHelper::saveProject(const QString &path)
+void ProjectSaveHelper::saveProject(const QString &path,bool isExport)
 {
     savePath=path;
 
@@ -134,7 +137,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveWorkArea();
     saveChannlWindow();
     saveMappingWindow();
-    saveDatabaseWindow();
+    saveDatabaseWindow(path,isExport);
     saveHardwareWindow();
     saveTraceWinow();
     saveGraphicWindow();
@@ -149,7 +152,7 @@ void ProjectSaveHelper::saveProject(const QString &path)
     saveDiagnoseWindow();
     savePanelWindow();
     saveSysVar();
-    saveSomeIpSimulationWindow();
+    saveSomeIpSimulationWindow(path,isExport);
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -448,22 +451,38 @@ void ProjectSaveHelper::saveMappingWindow()
     }
 }
 
-void ProjectSaveHelper::saveDatabaseWindow()
+void ProjectSaveHelper::saveDatabaseWindow(const QString &path,bool isExport)
 {
+    QString proPath=QFileInfo(path).absolutePath();
     PModule module = ProjectManager::instance()->creatModule("DataBase",NoTypeModule);
 
     PAttriArray pathArray = module->creatAttribudeArray("Path");
     QMap<QString,QString> pathMap = AppSingleton<DataBaseManager>::instance().getDbFilePathMap();
     for(auto it = pathMap.cbegin();it!=pathMap.cend();++it)
     {
-        pathArray->setAttribute(it.key(),it.value());
+        if(isExport){
+            QFileInfo info(it.value());
+            QString name=info.fileName();
+            pathArray->setAttribute(it.key(),proPath+"/"+name);
+        }
+        else
+          pathArray->setAttribute(it.key(),it.value());
     }
     PAttriArray pathArraysp = module->creatAttribudeArray("SomeIpPath");
     QStringList pathList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
     int index = 0;
-    for(auto &path : pathList)
+    for(auto &arxmlPath : pathList)
     {
-        pathArraysp->setAttribute(QString("file%1").arg(index++), path);
+        if(isExport)
+        {
+            QFileInfo info(arxmlPath);
+            QString name=info.fileName();
+            pathArraysp->setAttribute(QString("file%1").arg(index++),proPath+"/"+name);
+        }
+        else
+        {
+            pathArraysp->setAttribute(QString("file%1").arg(index++),arxmlPath);
+        }
     }
 }
 
@@ -869,8 +888,9 @@ void ProjectSaveHelper::saveSysVar()
     }
 }
 
-void ProjectSaveHelper::saveSomeIpSimulationWindow()
+void ProjectSaveHelper::saveSomeIpSimulationWindow(const QString &path,bool isExport)
 {
+    QString projectPath=QFileInfo(path).absolutePath();
     PModule module = ProjectManager::instance()->creatModule("someIpSimulationPage",NoTypeModule);
     for(auto &someipWindow : m_someipList)
     {
@@ -889,9 +909,25 @@ void ProjectSaveHelper::saveSomeIpSimulationWindow()
             auto child=pageArray->addChild(instanceName);
             child->setAttribute("instanceRole", instanceRole);
             child->setAttribute("instanceName", instanceName);
-            child->setAttribute("fileName", fileName);
+            QString arxmlFm=QFileInfo(fileName).fileName();
+            if(isExport)
+            {
+                child->setAttribute("fileName", projectPath+"/"+arxmlFm);
+            }
+            else
+            {
+                child->setAttribute("fileName", fileName);
+            }
             child->setAttribute("egrpIds", egrpIds.join(','));
-            child->setAttribute("pythonPath", pythonPath);
+            QString pythonName=QFileInfo(pythonPath).fileName();
+            if(isExport)
+            {
+                child->setAttribute("pythonPath", projectPath+"/"+pythonName);
+            }
+            else
+            {
+                child->setAttribute("pythonPath", pythonPath);
+            }
             auto fieldChild = child->addChild("FieldData");
             auto fieldDatas = instanceProperty["FieldData"].value<QMap<QString, QString>>();
             for(auto it = fieldDatas.begin(); it != fieldDatas.end(); it++)

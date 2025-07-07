@@ -322,6 +322,7 @@ const QList<quint8> DiagnosticParser::m_noSubfunctionServiceList
 const QList<quint8> DiagnosticParser::m_noSubfunctionResponseList
 {0x64,0xc4,0x63,0x62,0x6e,0x7d,0x54,0x6a,0x6f,0x74,0x75,0x76,0x77};
 
+
 DiagnosticParser::DiagnosticParser(QObject *parent) : QObject(parent)
 {
 
