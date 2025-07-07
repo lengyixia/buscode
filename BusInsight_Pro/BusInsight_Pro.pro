@@ -169,6 +169,7 @@ HEADERS += \
     devicesetting/tprogressdialog.h \
     diagnose/ServiceInfo.h \
     diagnose/cdddata.h \
+    diagnose/checkdiagnosisnamecollision.h \
     diagnose/dealDllFile/std_dllapi.h \
     diagnose/diagnosewindow.h \
 #    diagnose/doip/doipadu.h \
@@ -427,6 +428,7 @@ SOURCES += \
     devicesetting/msgsenderdialog.cpp \
     diagnose/ServiceInfo.cpp \
     diagnose/cdddata.cpp \
+    diagnose/checkdiagnosisnamecollision.cpp \
     diagnose/diagnosewindow.cpp \
 #    diagnose/doip/doipadu.cpp \
 #    diagnose/doip/prot_iso13400.cpp \

@@ -56,6 +56,7 @@
 #include"PanelWindow.h"
 #include"globalconstants.h"
 #include "someipinterfacesettingdialog.h"
+#include "pythonhandlercontrol.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -1492,7 +1493,7 @@ void MainWindow::on_actionExport_Project_triggered()
 
     QString savePath = QString("%1/%2.bip").arg(dir, projectName);
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    obj.saveProject(savePath);
+    obj.saveProject(savePath,true);
     //使用到的数据库也都移动过去
     //    QString dataBaseDir=dir+"/database";
     //    QDir().mkpath(dataBaseDir);
@@ -1503,6 +1504,22 @@ void MainWindow::on_actionExport_Project_triggered()
         QFileInfo info(it.value());
         const QString newName = QString("%1/%2").arg(dir,info.fileName());
         QFile::copy(it.value(),newName);
+    }
+    // 移动Arxml文件
+    auto arxmlFiles=AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+    for(auto &filePath:arxmlFiles)
+    {
+        QFileInfo info(filePath);
+        const QString newName = QString("%1/%2").arg(dir,info.fileName());
+        QFile::copy(filePath,newName);
+    }
+    // 移动python脚本文件
+    auto pythonSet=AppSingleton<PythonHandlerControl>::instance().getBindPythonFiles();
+    for(auto &pythonPath:pythonSet)
+    {
+        QFileInfo info(pythonPath);
+        const QString newName = QString("%1/%2").arg(dir,info.fileName());
+        QFile::copy(pythonPath,newName);
     }
 
     // 获取并移动图片文件
@@ -1723,7 +1740,7 @@ bool MainWindow::saveProject()
 
     if(curProPath.isEmpty())
         return saveAsProject();
-    AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath);
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath,false);
     return true;
 }
 
@@ -1738,7 +1755,7 @@ bool MainWindow::saveAsProject()
 
     QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.bip)");
     if(fileName.isEmpty()) return false;
-    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName);
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName,false);
 
     QFileInfo info(fileName);
     QString proName = info.fileName();

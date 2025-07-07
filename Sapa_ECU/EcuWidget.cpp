@@ -799,6 +799,7 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(id);
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
+    qDebug()<<"recvDoLinDataCallBack";
     emit sigGetLinData(byteArray.toHex());
     // onGetNewLinDiagData(byteArray.toHex());
 }

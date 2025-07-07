@@ -53,6 +53,7 @@
 #include "periodicmsgreceiver.h"
 #include "cdddata.h"
 #include "QFileDialog"
+#include "checkdiagnosisnamecollision.h"
 
 std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
 int DiagnoseWindow::windowNumbers=0;
@@ -1039,8 +1040,20 @@ void DiagnoseWindow::on_udsServiceManageTreeView_doubleClicked(const QModelIndex
         break;
     case ModelItem::NewGroup:
     {
-        QString groupName=QString("Diagnostic Task %1").arg(serviceGroupNumber++);
+        bool collisionStatus=false;
+        QString groupName;
+        do
+        {
+            groupName=QString("Diagnostic Task %1").arg(serviceGroupNumber++);
+            collisionStatus=CheckDiagnosisNameCollision::isDiagnoseTaskNameConflict(groupName);
+        }
+        while(collisionStatus);
+        if(groupName.isEmpty())
+            return;
+        // 最后对是否需要判断进行梳理
+        CheckDiagnosisNameCollision::addServiceGroup(groupName);
         auto ServiceGroup=new ModelItem(groupName,ModelItem::ServiceGroup,nullptr,this);
+
         ServiceGroup->userDefineData="0";
         model->AddNewGroup(ServiceGroup);
         expandTreeView();
@@ -1191,6 +1204,7 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             }
             model->deleteItem(item);
             delete item;
+            CheckDiagnosisNameCollision::removeServiceGroup(item->Name);
             expandTreeView();
         });
         menu.exec(QCursor::pos());  //显示菜单
@@ -1206,6 +1220,8 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
                 auto nextItem=model->getItemSiblin(item);
                 showItemInfo(nextItem);
             }
+            QString groupName=item->m_parent==nullptr?"":item->m_parent->Name;
+            CheckDiagnosisNameCollision::removeService(groupName,item->Name);
             model->deleteItem(item);
             expandTreeView();
             delete item;
@@ -1383,7 +1399,9 @@ void DiagnoseWindow::showItemInfo(ModelItem *item)
 
     case ModelItem::NewService:
     {
-        auto serviceMenu=new ServiceMnu(ui->infoDisWidget);
+        if(!item->m_parent)
+            return;
+        auto serviceMenu=new ServiceMnu(item->m_parent->Name,ui->infoDisWidget);
         ui->infoDisWidget->setDisplayWidget(serviceMenu);
         serviceMenu->show();
         connect(serviceMenu,&ServiceMnu::newSevcieAdd,this,[=](int id,const QString& name){

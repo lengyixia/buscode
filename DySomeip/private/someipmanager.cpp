@@ -1085,11 +1085,14 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
                   subcpts.emplace_back(sbs);
               }
           }
-            SomeIpSd sds(someIpSd.getHead());
-            for(auto& e:subcpts)
-                sds.entryes.subscriptEvent.emplace_back(e);
-            ByteArray arr=sds.makeSubscriptData();
-            writeSdData(arr,addr,port);//发送订阅数据
+            if(!subcpts.empty())
+          {
+              SomeIpSd sds(someIpSd.getHead());
+              for(auto& e:subcpts)
+                  sds.entryes.subscriptEvent.emplace_back(e);
+              ByteArray arr=sds.makeSubscriptData();
+              writeSdData(arr,addr,port);//发送订阅数据
+          }
         }
 
         ByteArray sdResp;

@@ -91,6 +91,7 @@ void UdsTraceModel::appendData(const pUTD &&data)
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     auto ret{bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(data.get()))};
     qDebug()<<"ret:"<<ret;
+
     beginResetModel();
     if(modelData.size()>10000)
         modelData.removeFirst();

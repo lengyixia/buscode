@@ -5,10 +5,12 @@
 #include <QSharedPointer>
 
 struct UdsTraceData{
+
     QString time;
     bool type;
     int ret;
     QByteArray data;
+    QString m_seriviceName;
 };
 typedef QSharedPointer<UdsTraceData> pUTD;
 Q_DECLARE_METATYPE(UdsTraceData);

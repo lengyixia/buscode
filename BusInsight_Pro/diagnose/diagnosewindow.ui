@@ -1987,8 +1987,8 @@ QGroupBox::title { margin-left: 0px; }</string>
                                  <rect>
                                   <x>0</x>
                                   <y>0</y>
-                                  <width>629</width>
-                                  <height>366</height>
+                                  <width>633</width>
+                                  <height>323</height>
                                  </rect>
                                 </property>
                                 <layout class="QGridLayout" name="gridLayout_4">
@@ -3554,7 +3554,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                   <x>0</x>
                                   <y>0</y>
                                   <width>365</width>
-                                  <height>56</height>
+                                  <height>50</height>
                                  </rect>
                                 </property>
                                 <property name="sizePolicy">

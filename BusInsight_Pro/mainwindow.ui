@@ -120,6 +120,7 @@
              <font>
               <family>等线</family>
               <pointsize>13</pointsize>
+              <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
@@ -183,6 +184,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -228,6 +230,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -270,6 +273,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -312,6 +316,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -354,6 +359,7 @@
                 <font>
                  <family>等线</family>
                  <pointsize>12</pointsize>
+                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
@@ -493,6 +499,7 @@
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -542,6 +549,7 @@ Setting </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -588,6 +596,7 @@ Mapping</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -634,6 +643,7 @@ Loading</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -715,6 +725,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -763,6 +774,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -799,6 +811,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -835,6 +848,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -871,6 +885,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -933,6 +948,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -969,6 +985,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1005,6 +1022,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1041,6 +1059,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1103,6 +1122,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1165,6 +1185,7 @@ Setting   </string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1202,6 +1223,7 @@ IDE</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>
@@ -1239,6 +1261,7 @@ Console</string>
                  <font>
                   <family>等线</family>
                   <pointsize>12</pointsize>
+                  <weight>75</weight>
                   <bold>true</bold>
                  </font>
                 </property>

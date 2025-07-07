@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QSet>
 class PythonHandler;
 
 class PythonHandlerControl : public QObject
@@ -15,10 +16,13 @@ public:
     bool getInstancePythonLoadStatus(const quint16 &serviceId);
     bool callPythonFunction(const quint16 &serviceId, quint16 methodId, const QVariant &arg, QVariant &retParameter);
     bool getInstanceBindPython(const quint16 &serviceId, QString &pythonPath);
+    QSet<QString> getBindPythonFiles() const { return m_pythonFiles; }
+    void clearPythonHandler();
 signals:
 
 private:
     QMap<quint16, PythonHandler*> m_pythonMap;
+    QSet<QString> m_pythonFiles;
 };
 
 #endif // PYTHONHANDLERCONTROL_H

@@ -1,5 +1,6 @@
 #include "servicegroupmodel.h"
 #include "QDebug"
+#include "checkdiagnosisnamecollision.h"
 ServiceGroupModel::ServiceGroupModel(QObject *parent, bool creatFromConfig)
     : QAbstractItemModel(parent)
 {
