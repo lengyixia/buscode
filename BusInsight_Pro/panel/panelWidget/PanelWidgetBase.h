@@ -21,7 +21,6 @@ using namespace WizbusPorject;
 class PanelPropertyEditorDialog;
 class PanelView;
 class SysVar;
-class ElementValue;
 class PanelWidgetBase: public QFrame
 {
     Q_OBJECT

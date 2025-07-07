@@ -5,6 +5,7 @@
 #include<QList>
 #include<QTreeWidgetItem>
 #include<QMainWindow>
+#include "SysVarTableDialog.h"
 
 using namespace WizbusPorject;
 namespace Ui {
@@ -71,6 +72,7 @@ private:
     int m_tabPressedIndex{-1};
     bool m_isUserMode{false};
     QToolButton *mp_addTabButton{nullptr};
+    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
 
 public slots:
     void onLoadCustomComponent();
@@ -96,5 +98,6 @@ private slots:
     //void on_action_userMode_toggled(bool arg1);
     void on_treeWidget_customContextMenuRequested(const QPoint &pos);
     void on_action_userMode_triggered();
+    void on_actionSystem_Variable_triggered();
 };
 

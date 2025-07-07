@@ -163,6 +163,8 @@ void ProjectLoadHelper::loadDatabaseWindow(const QString &proPath)
     /// @date: 2025.05.08 change by wtf
     /// @brief: 获取保存的someip数据库
     PAttriArray pathArraysp = module->getAttribudeArray("SomeIpPath");
+    if(!pathArraysp)
+        return;
     const QVariantMap &pathMapsp = pathArraysp->getAttriMap();
     QStringList fileList;
     for(auto it = pathMapsp.cbegin();it!=pathMapsp.cend();++it)
@@ -721,6 +723,8 @@ void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkM
 void ProjectLoadHelper::loadSomeIpSimulationWindow()
 {
     PModule module{ProjectManager::instance()->getModule(NoTypeModule,"someIpSimulationPage")};
+    if(!module)
+        return;
     for(auto &item:module->getAttriMap())
     {
         SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;

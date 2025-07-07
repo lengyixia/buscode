@@ -197,6 +197,20 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             return true;
             break;
         }
+            case FxrSigColumn::PhyDescription:
+            {
+                bool ok;
+                double r = value.toDouble(&ok);
+                if(!ok) return false;
+                double rawValue = curSig->physicalToRawValue(r);
+
+                QByteArray ba = fpm->getMessage();
+                curSig->encode((uint8_t*)ba.data(),rawValue);
+                fpm->setMessage(ba);
+                emit dataChanged(index, index);
+                return true;
+                break;
+            }
         default:
         {
             break;

@@ -39,8 +39,13 @@
   }</string>
       </property>
       <property name="currentIndex">
-       <number>-1</number>
+       <number>0</number>
       </property>
+      <widget class="QWidget" name="tab">
+       <attribute name="title">
+        <string>页</string>
+       </attribute>
+      </widget>
      </widget>
     </item>
    </layout>
@@ -51,7 +56,7 @@
      <x>0</x>
      <y>0</y>
      <width>1032</width>
-     <height>23</height>
+     <height>21</height>
     </rect>
    </property>
   </widget>
@@ -99,7 +104,6 @@
        <property name="font">
         <font>
          <pointsize>10</pointsize>
-         <weight>50</weight>
          <bold>false</bold>
         </font>
        </property>
@@ -153,7 +157,6 @@ QTreeWidget::item:hover {
         </property>
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -164,7 +167,6 @@ QTreeWidget::item:hover {
         </property>
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -175,7 +177,6 @@ QTreeWidget::item:hover {
         </property>
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -205,6 +206,7 @@ QTreeWidget::item:hover {
    <addaction name="action_Save"/>
    <addaction name="actiontest"/>
    <addaction name="action_userMode"/>
+   <addaction name="actionSystem_Variable"/>
    <addaction name="action_verticalLine"/>
    <addaction name="action_Start"/>
   </widget>
@@ -307,6 +309,21 @@ QTreeWidget::item:hover {
    </property>
    <property name="autoRepeat">
     <bool>false</bool>
+   </property>
+  </action>
+  <action name="actionSystem_Variable">
+   <property name="icon">
+    <iconset resource="../resource.qrc">
+     <normaloff>:/resource/mainwindow/systemVariable.svg</normaloff>:/resource/mainwindow/systemVariable.svg</iconset>
+   </property>
+   <property name="text">
+    <string>System Variable</string>
+   </property>
+   <property name="toolTip">
+    <string>System Variable</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
    </property>
   </action>
  </widget>

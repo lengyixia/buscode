@@ -151,12 +151,29 @@ void ComboBox::onComboBoxTextChanged()
 {
     if(!m_sig.m_sigName.isEmpty())
     {
-        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-        if(!network) return;
-        auto sig = network->findSignalByName(m_sig.m_sigName);
-        if(!sig) return;
-        auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+        if(m_sig.m_vname.contains("CAN"))
+        {
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+            if(!network) return;
+            auto sig = network->findSignalByName(m_sig.m_sigName);
+            if(!sig) return;
+            auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+        }
+        else if(m_sig.m_vname.contains("FlexRay")){
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+            if(!network) return;
+            auto sig = network->findSignalByName(m_sig.m_sigName);
+            if(!sig) return;
+            auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+
+        }
+        else
+        {
+            qDebug()<<"Not correct protocol!";
+            return;
+        }
     }
     if(!m_sig.m_fieldName.isEmpty())
     {

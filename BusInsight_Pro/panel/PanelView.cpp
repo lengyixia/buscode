@@ -805,6 +805,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 
                 break;
             }
+            msg++;
         }
     }
 

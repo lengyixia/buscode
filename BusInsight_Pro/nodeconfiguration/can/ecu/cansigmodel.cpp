@@ -174,6 +174,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
         return true;
     }
     case CanSigColumn::PhyValue:
+    case CanSigColumn::PhyDescription:
     {
         bool ok = false;
         double valueNum = value.toDouble(&ok);

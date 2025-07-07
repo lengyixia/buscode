@@ -56,14 +56,14 @@ void GroupBox::updateAppearanceBySignal(const signalInfo &)
 void GroupBox::addItem(PanelSignalForm *psf)
 {
     scrollAreaLayout->addWidget(psf);
-    connect(psf, SIGNAL(sigValueChanged(quint32,const QString &,const QString &,const QString &)), this, SLOT(sigValueChanged(quint32,const QString &,const QString &,const QString &)));
+    connect(psf,SIGNAL(sigValueChanged(quint32,const QString&,const QString&,const QString&)),this,SIGNAL(sigValueChanged(quint32,const QString&,const QString&,const QString&)));
 }
 
 void GroupBox::removeAllItems()
 {
     if(!m_groupBox.isEmpty())
     {
-        emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.keys().first());
+        emit deleSigHasBand(m_groupBox.constBegin().value().first().m_vname,m_groupBox.constBegin().value().first().m_msgId,m_groupBox.firstKey());
     }
     QLayoutItem* item;
     while ((item = scrollAreaLayout->takeAt(0)) != nullptr)
@@ -78,7 +78,7 @@ void GroupBox::copyControl(PanelWidgetBase *control)
     this->m_groupBox = dynamic_cast<GroupBox*>(control)->getGroupBox();
     if(!m_groupBox.isEmpty())
     {
-        setText(m_groupBox.keys().first());
+        setText(m_groupBox.firstKey());
         addItemToGroupBox();
     }
     this->setText(dynamic_cast<GroupBox*>(control)->getText());
@@ -119,11 +119,11 @@ void GroupBox::addItemToGroupBox()
     if(!m_groupBox.isEmpty())
     {
         QString vname;
-        quint32 id;
+        quint32 id=0;
         QString framename;
         const auto& itemList = m_groupBox.constBegin().value();
         PanelSignalForm *sigForm = nullptr;
-        for(auto item : itemList)
+        for(auto& item : itemList)
         {
             vname = item.m_vname;
             framename = item.flexFrameName;
@@ -143,7 +143,7 @@ void GroupBox::addItemToGroupBox()
         if(vname.contains("CAN"))
         {
             //一个信号组为同一帧信号
-            emit sigSendBand(vname,id,m_groupBox.keys().first());
+            emit sigSendBand(vname,id,m_groupBox.firstKey());
         }
         else if(vname.contains("FlexRay"))
         {
