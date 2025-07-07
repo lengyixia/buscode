@@ -682,6 +682,7 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
     checkBoxLayout->setSpacing(0); // 移除布局中的控件间距
 
     checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
+    ui->tableWidget_canData->scrollToBottom();
     ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 5, checkBoxContainer);
 
     connect(checkBox, &QCheckBox::clicked, this, [=]()
@@ -799,7 +800,7 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
     emit sigGetLinData(byteArray.toHex());
-   // onGetNewLinDiagData(byteArray.toHex());
+    // onGetNewLinDiagData(byteArray.toHex());
 }
 
 void EcuWidget::onIdChanged()
@@ -1032,6 +1033,7 @@ void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portN
 
 void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 {
+
     auto data=new ResponseTableData;
     ResponseDataList.append(data);
     addNewDoipLine(data);
@@ -1251,12 +1253,24 @@ void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &
         return;
     }
     QMenu menu{ui->tableWidget_canData};
-    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_canData}};
+    auto removeItemAction{new QAction{tr("Delete Selected"),ui->tableWidget_canData}};
     menu.addAction(removeItemAction);
-    connect(removeItemAction,&QAction::triggered,[&](){
-        QString key=ui->tableWidget_canData->item(item->row(),0)->text();
-        ResponseDataList.removeAt(item->row());
-        ui->tableWidget_canData->removeRow(item->row());
+    connect(removeItemAction,&QAction::triggered,[&]()
+    {
+        auto &&selectedItems{ui->tableWidget_canData->selectedItems()};
+        QSet<int> selectedRows;
+        for(auto selectedItem:selectedItems)
+        {
+            selectedRows.insert(selectedItem->row());
+        }
+
+        auto  &&selectedList{selectedRows.values()};
+        std::sort(selectedList.begin(),selectedList.end(),[](int a, int b) {return a > b; });
+        for(auto selectedRow:selectedList)
+        {
+            ResponseDataList.removeAt(selectedRow);
+            ui->tableWidget_canData->removeRow(selectedRow);
+        }
     });
 
     auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_canData}};

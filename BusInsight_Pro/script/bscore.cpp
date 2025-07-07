@@ -322,15 +322,17 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
     return 0;
 }
 
-void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
+QVariant BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 {
+    QVariant ret{""};
     for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++)
     {
         if(it->m_isInstalled)
         {
-            eventOperationByModule(it.key(), type, para);
+            ret=eventOperationByModule(it.key(), type, para);
         }
     }
+    return ret;
 }
 
 void BsCore::addNodeFile(const QString &filePath, QString nodeName)
@@ -403,7 +405,7 @@ void BsCore::deleTest(QString nodeName)
     }
 }
 
-int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
+QVariant BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     if (!m_eventOperationMap.contains(static_cast<eventType>(type))) {
         return -1;
@@ -420,8 +422,8 @@ int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType 
             it->blockSignals(true);
         }
     }
-    m_eventOperationMap.value(static_cast<eventType>(type))(moduleName, type, para);
-    return 0;
+    auto ret{m_eventOperationMap.value(static_cast<eventType>(type))(moduleName, type, para)};
+    return ret;
 }
 
 int BsCore::setCanFrequency(QString busName, int frequency)
@@ -707,39 +709,39 @@ void BsCore::killThreads()
     m_containerMutex.unlock();
 }
 
-void BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
+QVariant BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, type, para.toString(), fucName)) {
-        return;
+        return QVariant{""};
     }
     m_container->callByModuleName(moduleName, fucName);
 }
 
-void BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
+QVariant BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
 {
     FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
     if (!wrapper.m_isRx) { //消息tx就跳过
-        return;
+        return QVariant{""};
     }
     emit eventTriggerByModule(moduleName, eSignal, para);
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, eMessage, wrapper.m_fdPtr->message_id, fucName)) {
-        return;
+        return QVariant{""};
     }
     BsMessage msg(para.value<FrameDataWrapper>());
     m_container->callByModuleName(moduleName, fucName, {QVariant::fromValue(&msg)});
 }
 
-void BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
+QVariant BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
 {
     FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
     if (!m_modulesInfo.contains(moduleName)) {
-        return;
+        return QVariant{""};
     }
 
     if (!m_modulesInfo[moduleName].registerSignals.contains(wrapper.m_fdPtr->name)) {
-        return;
+        return QVariant{""};
     }
     QString fucName = "";
     for (auto &sig : m_modulesInfo[moduleName].registerSignals[wrapper.m_fdPtr->name]) {
@@ -752,37 +754,38 @@ void BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /
     }
 }
 
-void BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr)
+QVariant BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr)
 {
     if (!m_modulesInfo.contains(moduleName))
     {
-        return;
+        return QVariant{""};
     }
     auto varPtr{sysVarPtr.value<SysVar*>()};
 
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, type, varPtr->m_name, fucName))
     {
-        return;
+        return QVariant{""};
     }
     m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(varPtr->value()));
 }
 
-void BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar)
+QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar)
 {
     if (!m_modulesInfo.contains(moduleName))
     {
-        return;
+        return QVariant{""};
     }
     auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
 
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, type, "udsName0", fucName))
     {
-        return;
+        return QVariant{""};
     }
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
     sabug<<"uds ret:"<<ret;
+    return ret;
 }
 
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)
@@ -814,6 +817,13 @@ int BsCore::startUdsService(const QString &serviceName)
 {
     sabug<<"serviceName:"<<serviceName;
     emit sigStartUdsService(serviceName);
+    return true;
+}
+
+int BsCore::startUdsServiceGroup(const QString &groupName)
+{
+    sabug<<"groupName:"<<groupName;
+    emit sigStartUdsServiceGroup(groupName);
     return true;
 }
 

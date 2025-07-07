@@ -188,8 +188,8 @@ public slots:
     int updateFlexraySignal(QString frName, QString sigName, double phyValue, QString moduleName);
     int updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRepetition, QString sigName, double phyValue, QString moduleName);
 
-    void eventOperation(BsCore::eventType type, const QVariant &para);//所有注册函数调用入口
-    int eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    QVariant eventOperation(BsCore::eventType type, const QVariant &para);//所有注册函数调用入口
+    QVariant eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     int setCanFrequency(QString busName, int frequency);
     int setCanEnable(QString busName, bool enable);
     int sendProtocolEnableMsg();
@@ -201,6 +201,7 @@ public slots:
     QVariantList syncDiaRequest(const QString &serviceName, int timeout = 3000);
     int setServiceDataDirectly(const QString &serviceName, const QByteArray &rawData);
     int startUdsService(const QString &serviceName);
+    int startUdsServiceGroup(const QString &groupName);
     void messageBox(const QString &title,const QString &text);
 
     // log interface
@@ -297,6 +298,7 @@ signals:
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
     void sigSysVarUpdated();
     void sigStartUdsService(const QString &serviceName);
+    void sigStartUdsServiceGroup(const QString &groupName);
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
@@ -308,7 +310,7 @@ private:
     QString m_currentModuleName = "";
     //注册回调函数时用来保存函数名
     QHash<eventType, std::function<void(int, const QString &, const QString &)>> m_registerFucMap;
-    QHash<eventType, std::function<void(const QString &, BsCore::eventType , const QVariant &)>> m_eventOperationMap;
+    QHash<eventType, std::function<QVariant(const QString &, BsCore::eventType , const QVariant &)>> m_eventOperationMap;
 
     BsCore& operator=( const BsCore& ) = delete;
     void initFucMap();
@@ -323,11 +325,11 @@ private:
     void registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName);
     void registerUdsDataProcessEvent(int type, const QString &fucName, const QString &udsServiceName);
 
-    void eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
-    void eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
-    void eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
-    void eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr);
-    void eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
+    QVariant eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    QVariant eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    QVariant eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
+    QVariant eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr);
+    QVariant eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();

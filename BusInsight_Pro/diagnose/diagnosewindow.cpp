@@ -51,6 +51,8 @@
 #include "utils.h"
 #include <QEventLoop>
 #include "periodicmsgreceiver.h"
+#include "cdddata.h"
+#include "QFileDialog"
 
 std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
 int DiagnoseWindow::windowNumbers=0;
@@ -2375,4 +2377,39 @@ void DiagnoseWindow::updateVehicleInfo(tagVehicleInfo info)
         return;
     activeVehicleInfoMap.insert(info.VIN,info);
     ui->cb_VehicleInfo->addItem(info.VIN);
+}
+
+void DiagnoseWindow::on_pushButtonLoadCdd_clicked()
+{
+    const QString settingsfileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    QSettings settings{settingsfileName,QSettings::IniFormat};
+    auto &&cddPath{settings.value("cddPath","C:/Users/lai/Desktop/UDS study/CDD/").toString()};
+    QString fileName = QFileDialog::getOpenFileName(this, QString("Load CDD"), cddPath, "*.cdd");
+    if (fileName.isEmpty())
+        return;
+    QFileInfo cddFileInfo(fileName);
+    if(cddFileInfo.exists())
+    {
+        settings.setValue("cddPath",fileName);
+    }
+    ui->labelCddFilePath->setText(fileName);
+    if(nullptr==m_cddData)
+    {
+        m_cddData=CddData::instance();
+        //connect(m_cddData, &CddData::sigCddIsLoaded, this, &DiagnoseWindow::cddFileIsLoaded);
+    }
+    m_cddData->parseCddFile(fileName);
+    if(m_cddData->getCddIsLoaded())
+    {
+        ECU_info info = m_cddData->instance()->getEcuInfo();
+        sabug<<info.s3Client.value;
+        sabug<<m_cddData->getDtcInfoTbl();
+        sabug<<m_cddData->getNegResCodeTbl();
+        sabug<<m_cddData->getDids().length();
+    }
+    else
+    {
+        sabug<<"m_cddData->getCddIsLoaded():"<<m_cddData->getCddIsLoaded();
+    }
+
 }

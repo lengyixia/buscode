@@ -160,6 +160,8 @@ namespace Ui {
 class DiagnoseWindow;
 }
 
+class CddData;
+
 class DiagnoseWindow : public QWidget
 {
     Q_OBJECT
@@ -362,6 +364,8 @@ private slots:
     void updateVehicleInfo(tagVehicleInfo info);
 
 
+    void on_pushButtonLoadCdd_clicked();
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -408,6 +412,7 @@ private:
     void vehicleInfoCb(const tagVehicleInfo *info);
     QString getCalculateSeedErrorString(int ret);
     static int windowNumbers;
+    CddData *m_cddData{nullptr};
 
 
 };
