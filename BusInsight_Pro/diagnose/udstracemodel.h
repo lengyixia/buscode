@@ -5,7 +5,6 @@
 #include <QSharedPointer>
 
 struct UdsTraceData{
-
     QString time;
     bool type;
     int ret;

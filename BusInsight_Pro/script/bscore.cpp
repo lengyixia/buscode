@@ -779,7 +779,7 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
 
     QString fucName = "";
-    if (!getRegisterFucByModule(moduleName, type, "udsName0", fucName))
+    if (!getRegisterFucByModule(moduleName, type, udsDataPtr->m_seriviceName, fucName))
     {
         return QVariant{""};
     }
