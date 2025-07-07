@@ -267,6 +267,8 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
 
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*其他选项*/)
 {
+    QString path;
+    getDiagnosticServicePath(path);
     if(kind!=ModelItem::ServiceItem)
         return;
     if(serviceId==0xfe)
@@ -1269,6 +1271,23 @@ void ModelItem::setRecvDiagData(const QByteArray &data)
     receivedDiagData=data;
     if(recvDataCallBack)
         recvDataCallBack(data);
+}
+
+bool ModelItem::getDiagnosticServicePath(QString &servicePath)
+{
+    QStringList pathList;
+    QString serviceName=QString::number(serviceId,16)+"_"+this->Name;
+    pathList.append(serviceName);
+    if(!this->m_parent)
+        return false;
+    QString taskName=this->m_parent->Name;
+    pathList.append(taskName);
+    if(!this->m_window)
+        return false;
+    QString dagWnName=this->m_window->windowName;
+    pathList.append(dagWnName);
+    servicePath=pathList.join(".");
+    return true;
 }
 
 

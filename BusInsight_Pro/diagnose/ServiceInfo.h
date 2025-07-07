@@ -128,5 +128,8 @@ public:
     std::function<void(const QByteArray& data)> recvDataCallBack=nullptr;
     void setRecvDiagData(const QByteArray& data);
 
+public:
+    bool getDiagnosticServicePath(QString &servicePath);
+
 };
 #endif // SERVICEINFO_H

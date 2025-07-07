@@ -1233,6 +1233,13 @@ void DiagnoseWindow::on_udsServiceManageTreeView_customContextMenuRequested(cons
             model->moveDownItem(item);
             expandTreeView();
         });
+        menu.addAction(tr("Copy Path"),this,[=](){
+            QString pathName;
+            item->getDiagnosticServicePath(pathName);
+            QClipboard* clipboard = QApplication::clipboard();
+            clipboard->setText(pathName);
+            expandTreeView();
+        });
         menu.exec(QCursor::pos());  //显示菜单
     }
 }

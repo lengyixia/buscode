@@ -7683,7 +7683,7 @@ Variables</source>
     <message>
         <location filename="../mainwindow.cpp" line="1105"/>
         <source>Diagnostic Window %1</source>
-        <translation>诊断窗口%1</translation>
+        <translation>/translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1790"/>
