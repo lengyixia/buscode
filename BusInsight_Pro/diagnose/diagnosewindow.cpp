@@ -902,6 +902,25 @@ QString DiagnoseWindow::getCalculateSeedErrorString(int ret)
     return retStr;
 }
 
+// 获取诊断组顺序执行，在某个modelitem执行之后应该执行哪个modelitem
+ModelItem *DiagnoseWindow::getNextExecDiagnose(ModelItem *pModelItem, const QList<ModelItem *> &modelList)
+{
+    int currentIndex=modelList.indexOf(pModelItem);
+    if(currentIndex==-1||currentIndex==modelList.size())
+        return nullptr;
+    return modelList[currentIndex+1];
+}
+
+ModelItem *DiagnoseWindow::getModelItemByName(const QString &modelName, const QList<ModelItem *> &modelList)
+{
+    for(auto model:modelList)
+    {
+        if(model->Name==modelName)
+            return model;
+    }
+    return nullptr;
+}
+
 
 void DiagnoseWindow::on_protocalBox_currentIndexChanged(int index)
 {
@@ -1595,22 +1614,31 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
 
     if(this->getneededInfo(name,pro,op))
     {
-        QList<ModelItem*> serviceItemList;
-        QVariant result;
+        QList<ModelItem*> serviceItemList=modelItem->child;
         if(serviceItemList.size()==0)
             return;
-        auto serviceItem=serviceItemList[0];
-        if(!isDiagnosing)
-            return;
-        serviceItem->startDiagnose(pro,name,op,result);
-        foreach(auto item,modelItem->child)
+        QVariant result;
+        ModelItem *execItem=serviceItemList[0];
+        execItem->startDiagnose(pro,name,op,result);
+        while(result.toString()!="false")
         {
             if(!isDiagnosing)
             {
                 return;
             }
             QMutexLocker lock(&mutex);
-            item->startDiagnose(pro,name,op);
+            ModelItem *nextExecItem=nullptr;
+            if(result.toString()=="")
+            {
+                nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
+            }
+            else
+            {
+                nextExecItem=getModelItemByName(result.toString(),serviceItemList);
+            }
+            if(nextExecItem==nullptr)
+                return;
+            nextExecItem->startDiagnose(pro,name,op,result);
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
     }

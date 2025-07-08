@@ -412,6 +412,8 @@ private:
 
     void vehicleInfoCb(const tagVehicleInfo *info);
     QString getCalculateSeedErrorString(int ret);
+    ModelItem * getNextExecDiagnose(ModelItem *pModelItem,const QList<ModelItem*>& modelList);
+    ModelItem *getModelItemByName(const QString &modelName,const QList<ModelItem*>& modelList);
     static int windowNumbers;
     CddData *m_cddData{nullptr};
 

@@ -268,6 +268,7 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
 void ModelItem::startDiagnose(int protocol, const QString &namestr,int option,QVariant &result)
 {
     QString path;
+    result.clear();
     getDiagnosticServicePath(path);
     if(kind!=ModelItem::ServiceItem)
         return;
