@@ -58,10 +58,10 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         qInfo()<<"Copy SapaPyLib.py file fail!";
     }
 
-    ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
-    if (!ok) {
-        qInfo()<<"Copy SysVar.py file fail!";
-    }
+//    ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
+//    if (!ok) {
+//        qInfo()<<"Copy SysVar.py file fail!";
+//    }
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     m_testConsole->setReadOnly(true);
