@@ -849,12 +849,13 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
     traceModel->appendData(std::move(dt));
 }
 
-void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant &result)
+void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result)
 {
     pUTD dt;
     dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
+    *result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
+    qDebug()<<result->toString();
 }
 
 void DiagnoseWindow::showKeyValueCalculationFailurePromptBox(int retValue)
