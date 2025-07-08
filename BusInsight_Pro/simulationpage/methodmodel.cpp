@@ -401,6 +401,17 @@ void MethodModel::expandMethodArgumentItemExt(MethodItem *argumentItem, FieldRaw
 
         break;
     }
+    case STRING:
+    {
+        if(rawData.size() < 4)
+            return;
+        int len=rawData.size();
+        FieldRawDataType rawTmpData;
+        rawTmpData.resize(rawData.size()-4);
+        memcpy(rawTmpData.data(),rawData.data()+4,rawData.size()-4);
+        argumentItem->appendChild(new MethodItem(STRING_ROOT, argumentCpp, rawTmpData, argumentItem));
+        break;
+    }
     default:
         break;
     }

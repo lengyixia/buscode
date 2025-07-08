@@ -120,7 +120,7 @@ private:
 
     /// @date: 2024.07.03 change by mahg
     /// @brief:新pannel界面保存功能
-    void savePanelWindow();
+    void savePanelWindow(const QString &path, bool isExport);
     void saveSysVar();
     /// @date: 2025.05.08 change by wtf
     /// @brief: someip仿真界面保存功能

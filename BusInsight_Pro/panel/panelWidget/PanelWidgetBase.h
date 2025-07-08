@@ -88,6 +88,7 @@ public:
     //void setSysVar(SysVar *newSyaVar);
     static QList<PanelWidgetBase*> m_allPanelWidget;
     void setPanelToolTips(const QString &tips);
+    static void setProjectSaveStatus(bool isExport,const QString& path);
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -202,5 +203,9 @@ signals:
     //clock组件使用的信号
     void StartSendData(bool);
     void sigReloadCustomComponent();
+
+private:
+    static bool m_isExport;
+    static QString m_proPath;
 };
 
