@@ -65,7 +65,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
     QString projectName = filePathToProjectName(path);
-    m_mainWindow.setWindowTitle(QString("CarLinkAnalyzer: %1").arg(projectName));
+    m_mainWindow.setWindowTitle(QString("BusInsight_Pro: %1").arg(projectName));
     AppSingleton<ProjectObject>::instance().addHistoryPath(path);
     m_mainWindow.setRecentProjectAction();
 }

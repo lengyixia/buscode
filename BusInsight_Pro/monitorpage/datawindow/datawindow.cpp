@@ -363,6 +363,8 @@ void DataWindow::onDataFrameReadyRead(const PDataFrames &dataframes)
 
 void DataWindow::processData()
 {
+    if(!dataframes)
+        return;
     for(size_t i =0;i<dataframes->size();++i)
     {
         auto& mp=(*dataframes)[i]->getSigMap();
