@@ -782,7 +782,6 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     sabug<<"udsDataPtr->m_serviceName:"<<udsDataPtr->m_serviceName;
     if (!getRegisterFucByModule(moduleName, type, udsDataPtr->m_serviceName, fucName))
     {
-
         return QVariant{""};
     }
     sabug<<"fucName:"<<fucName;
