@@ -786,7 +786,6 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     }
     sabug<<"fucName:"<<fucName;
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
-    sabug<<"uds ret:"<<ret;
     return ret;
 }
 

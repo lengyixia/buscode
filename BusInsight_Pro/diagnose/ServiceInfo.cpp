@@ -17,12 +17,13 @@ const int maxRecvTime =2000;
 
 ModelItem:: ModelItem(DiagnoseWindow *window):m_window(window)
 {
-
+    qRegisterMetaType<QVariant*>("QVariant*");
 }
 
 ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, DiagnoseWindow *window, bool creatFromConfig)
     :m_window(window),Name(nm),kind(kd),isEnable(false),m_parent(parent)
 {
+    qRegisterMetaType<QVariant*>("QVariant*");
     isExpand=false;
     if(creatFromConfig)
         return;
@@ -59,6 +60,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
     serviceId(id),isFunctionalRequest(false),
     userDefineData(userData),isEnable(true),state(STOPPED)
 {
+    qRegisterMetaType<QVariant*>("QVariant*");
     if(initdata.isEmpty()){
         switch(id)
         {
@@ -1118,12 +1120,14 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option,QV
         if(!getDiagnosticServicePath(servicePath))
             return;
         QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                  Qt::BlockingQueuedConnection,
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),
                                   Q_ARG(QString,servicePath),
-                                  Q_ARG(QVariant&,result));
+                                  Q_ARG(QVariant*,&result));
+        qDebug()<<"startDiagnose"<<result.toString();
         assertRet(ret);
 
         return ;
@@ -1163,7 +1167,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option,QV
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(int,ret),
                                   Q_ARG(QString,servicePath),
-                                  Q_ARG(QVariant&,result));
+                                  Q_ARG(QVariant*,&result));
         assertRet(ret);
         return ;
     }
@@ -1193,7 +1197,7 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option,QV
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(int,ret),
                                   Q_ARG(QString,servicePath),
-                                  Q_ARG(QVariant&,result));
+                                  Q_ARG(QVariant*,&result));
         assertRet(ret);
         if(noResponse)
             return ;

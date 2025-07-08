@@ -849,12 +849,14 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
     traceModel->appendData(std::move(dt));
 }
 
-void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant &result)
+void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result)
 {
     pUTD dt;
     dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
+    sabug;
+    *result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
+    sabug;
     sabug<<"result:"<<result;
 }
 
@@ -1623,6 +1625,7 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
         QVariant result;
         ModelItem *execItem=serviceItemList[0];
         execItem->startDiagnose(pro,name,op,result);
+        sabug<<"result.toString:"<<result.toString();
         while(result.toString()!="false")
         {
             if(!isDiagnosing)
