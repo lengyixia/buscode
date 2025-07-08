@@ -215,6 +215,7 @@ void SysVarsModel::updataPythonSrc()
     {
         pySourceCode.append(QString{"\t%1='%2'\n"}.arg(sysVar.m_name).arg(sysVar.m_name));
     }
+
     QFileInfo info{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
 
     if(!info.exists())

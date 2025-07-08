@@ -855,6 +855,7 @@ void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &
     dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
+    sabug<<"result:"<<result;
 }
 
 void DiagnoseWindow::showKeyValueCalculationFailurePromptBox(int retValue)
