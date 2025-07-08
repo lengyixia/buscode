@@ -54,6 +54,7 @@
 #include "cdddata.h"
 #include "QFileDialog"
 #include "checkdiagnosisnamecollision.h"
+#include "bscore.h"
 
 std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
 int DiagnoseWindow::windowNumbers=0;
@@ -844,6 +845,15 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
     pUTD dt;
     dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
     traceModel->appendData(std::move(dt));
+}
+
+void DiagnoseWindow::callPythonScript(const QString &dateTime, const QByteArray &data, bool isResponse, int ret, const QString &serviceName)
+{
+    pUTD dt;
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    auto result{bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()))};
+    qDebug()<<"ret:"<<ret;
 }
 
 void DiagnoseWindow::showKeyValueCalculationFailurePromptBox(int retValue)

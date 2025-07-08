@@ -1113,7 +1113,17 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
+        QString servicePath;
+        if(!getDiagnosticServicePath(servicePath))
+            return;
+        QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),
+                                  Q_ARG(QString,servicePath));
         assertRet(ret);
+
         return ;
 
     }
@@ -1143,6 +1153,15 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
+        QString servicePath;
+        if(!getDiagnosticServicePath(servicePath))
+            return;
+        QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),
+                                  Q_ARG(QString,servicePath));
         assertRet(ret);
         return ;
     }
@@ -1164,6 +1183,15 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,responseRet));
+        QString servicePath;
+        if(!getDiagnosticServicePath(servicePath))
+            return;
+        QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),
+                                  Q_ARG(QString,servicePath));
         assertRet(ret);
         if(noResponse)
             return ;
@@ -1281,7 +1309,7 @@ bool ModelItem::getDiagnosticServicePath(QString &servicePath)
         return false;
     QString taskName=this->m_parent->Name;
     pathList.append(taskName);
-    QString serviceName=QString::number(serviceId,16)+"_"+this->Name;
+    QString serviceName=QString::number(serviceId,16).toUpper()+"_"+this->Name;
     pathList.append(serviceName);
     servicePath=pathList.join(".");
     return true;
