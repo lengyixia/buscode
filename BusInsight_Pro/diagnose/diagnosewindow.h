@@ -192,7 +192,7 @@ public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
-    void callPythonScript(const QString &dateTime,const QByteArray& data,bool isResponse,int ret,const QString &serviceName);
+    void callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant &result);
     void showKeyValueCalculationFailurePromptBox(int retValue);
     void showKeyOrDllErrorDialog();
     void showKeyOrDllLoadErrorDialog();
@@ -412,6 +412,8 @@ private:
 
     void vehicleInfoCb(const tagVehicleInfo *info);
     QString getCalculateSeedErrorString(int ret);
+    ModelItem * getNextExecDiagnose(ModelItem *pModelItem,const QList<ModelItem*>& modelList);
+    ModelItem *getModelItemByName(const QString &modelName,const QList<ModelItem*>& modelList);
     static int windowNumbers;
     CddData *m_cddData{nullptr};
 

@@ -265,9 +265,10 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
     return ret;
 }
 
-void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å…¶ä»–é€‰é¡¹*/)
+void ModelItem::startDiagnose(int protocol, const QString &namestr,int option,QVariant &result)
 {
     QString path;
+    result.clear();
     getDiagnosticServicePath(path);
     if(kind!=ModelItem::ServiceItem)
         return;
@@ -1121,7 +1122,8 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),
-                                  Q_ARG(QString,servicePath));
+                                  Q_ARG(QString,servicePath),
+                                  Q_ARG(QVariant&,result));
         assertRet(ret);
 
         return ;
@@ -1159,9 +1161,9 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
         QMetaObject::invokeMethod(m_window,"callPythonScript",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
-                                  Q_ARG(bool,true),
                                   Q_ARG(int,ret),
-                                  Q_ARG(QString,servicePath));
+                                  Q_ARG(QString,servicePath),
+                                  Q_ARG(QVariant&,result));
         assertRet(ret);
         return ;
     }
@@ -1189,9 +1191,9 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
         QMetaObject::invokeMethod(m_window,"callPythonScript",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
-                                  Q_ARG(bool,true),
                                   Q_ARG(int,ret),
-                                  Q_ARG(QString,servicePath));
+                                  Q_ARG(QString,servicePath),
+                                  Q_ARG(QVariant&,result));
         assertRet(ret);
         if(noResponse)
             return ;

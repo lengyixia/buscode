@@ -847,13 +847,12 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray 
     traceModel->appendData(std::move(dt));
 }
 
-void DiagnoseWindow::callPythonScript(const QString &dateTime, const QByteArray &data, bool isResponse, int ret, const QString &serviceName)
+void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant &result)
 {
     pUTD dt;
     dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    auto result{bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()))};
-    qDebug()<<"ret:"<<ret;
+    result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
 }
 
 void DiagnoseWindow::showKeyValueCalculationFailurePromptBox(int retValue)
@@ -901,6 +900,25 @@ QString DiagnoseWindow::getCalculateSeedErrorString(int ret)
         break;
     }
     return retStr;
+}
+
+// 获取诊断组顺序执行，在某个modelitem执行之后应该执行哪个modelitem
+ModelItem *DiagnoseWindow::getNextExecDiagnose(ModelItem *pModelItem, const QList<ModelItem *> &modelList)
+{
+    int currentIndex=modelList.indexOf(pModelItem);
+    if(currentIndex==-1||currentIndex==modelList.size())
+        return nullptr;
+    return modelList[currentIndex+1];
+}
+
+ModelItem *DiagnoseWindow::getModelItemByName(const QString &modelName, const QList<ModelItem *> &modelList)
+{
+    for(auto model:modelList)
+    {
+        if(model->Name==modelName)
+            return model;
+    }
+    return nullptr;
 }
 
 
@@ -1596,14 +1614,31 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
 
     if(this->getneededInfo(name,pro,op))
     {
-        foreach(auto item,modelItem->child)
+        QList<ModelItem*> serviceItemList=modelItem->child;
+        if(serviceItemList.size()==0)
+            return;
+        QVariant result;
+        ModelItem *execItem=serviceItemList[0];
+        execItem->startDiagnose(pro,name,op,result);
+        while(result.toString()!="false")
         {
             if(!isDiagnosing)
             {
                 return;
             }
             QMutexLocker lock(&mutex);
-            item->startDiagnose(pro,name,op);
+            ModelItem *nextExecItem=nullptr;
+            if(result.toString()=="")
+            {
+                nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
+            }
+            else
+            {
+                nextExecItem=getModelItemByName(result.toString(),serviceItemList);
+            }
+            if(nextExecItem==nullptr)
+                return;
+            nextExecItem->startDiagnose(pro,name,op,result);
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
     }
