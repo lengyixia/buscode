@@ -56,7 +56,7 @@ QTreeView::branch:open:has-children:has-siblings  {
      <x>0</x>
      <y>0</y>
      <width>370</width>
-     <height>23</height>
+     <height>20</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
@@ -80,8 +80,8 @@ QTreeView::branch:open:has-children:has-siblings  {
     <addaction name="actionConnect_Info"/>
    </widget>
    <addaction name="menuFile"/>
-   <addaction name="menuHelp"/>
    <addaction name="menuConnect_Info"/>
+   <addaction name="menuHelp"/>
   </widget>
   <widget class="QToolBar" name="mainToolBar">
    <attribute name="toolBarArea">
@@ -114,8 +114,7 @@ QTreeView::branch:open:has-children:has-siblings  {
   </action>
   <action name="actionQuit">
    <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::ApplicationExit">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="QIcon::ThemeIcon::ApplicationExit"/>
    </property>
    <property name="text">
     <string>Quit</string>
@@ -124,7 +123,7 @@ QTreeView::branch:open:has-children:has-siblings  {
     <string>Quit</string>
    </property>
    <property name="menuRole">
-    <enum>QAction::NoRole</enum>
+    <enum>QAction::MenuRole::NoRole</enum>
    </property>
   </action>
   <action name="actionConnect_Info">

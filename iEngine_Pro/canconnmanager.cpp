@@ -501,22 +501,22 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
             switch (allkeys[i]) {
             case BusType::BUS_CAN:
                 channels.append("can=");
-                channels.append(protoc.join(","));
+                channels.append(protoc.join(",").toLatin1());
                 channels.append(';');
                 break;
             case BusType::BUS_LIN:
                 channels.append("lin=");
-                channels.append(protoc.join(","));
+                channels.append(protoc.join(",").toLatin1());
                 channels.append(';');
                 break;
             case BusType::BUS_FLEXRAY:
                 channels.append("flexray=");
-                channels.append(protoc.join(","));
+                channels.append(protoc.join(",").toLatin1());
                 channels.append(';');
                 break;
             case BusType::BUS_ETHERNET:
                 channels.append("ethernet=");
-                channels.append(protoc.join(","));
+                channels.append(protoc.join(",").toLatin1());
                 channels.append(';');
                 break;
             default:
@@ -552,18 +552,18 @@ void CANConnManager::getAllDevice(QByteArray &arr)
             continue;
         if(!ret.isEmpty())
             ret.append("**!!##**");
-        ret.append(cl->getDeviceName());
+        ret.append(cl->getDeviceName().toLatin1());
         ret.append("$#$");
-        ret.append(cl->getConnectKey().getConnectName());
+        ret.append(cl->getConnectKey().getConnectName().toLatin1());
         ret.append(",");
-        ret.append(QString::number(cl->getConnectKey().getConnectType()));
+        ret.append(QString::number(cl->getConnectKey().getConnectType()).toLatin1());
         ret.append(",");
-        ret.append(cl->getWizbusVersion());
+        ret.append(cl->getWizbusVersion().toLatin1());
         int func=cl->getDeviceFunction();
         ret.append(',');
-        ret.append(QString::number(func));
+        ret.append(QString::number(func).toLatin1());
         ret.append(",");
-        ret.append(QString::number(cl->getDevType()));
+        ret.append(QString::number(cl->getDevType()).toLatin1());
     }
    arr.swap(ret);
 }

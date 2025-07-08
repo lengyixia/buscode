@@ -11,13 +11,13 @@ msvc*: {
 
 win32{
     contains(QT_ARCH,i386) {      
-        out_dir = $$PWD/../make-out/x86
+        out_dir = $$PWD/../make-out/Qt$${QT_VERSION}x86
         msvc*:{
 
             out_dir = $$PWD/../make-out/msvc_x86
         }
     }else {
-        out_dir = $$PWD/../make-out/x64
+        out_dir = $$PWD/../make-out/Qt$${QT_VERSION}x64
         msvc*:{
             out_dir = $$PWD/../make-out/msvc_x64
         }
@@ -32,9 +32,9 @@ unix{
     #     out_dir = $$PWD/../make-out-linux/x86
     #     }
     contains(QT_ARCH,x86_64) {
-        out_dir = /home/guang/make-out/x64
+        out_dir = /home/guang/make-out/Qt$${QT_VERSION}x64
     }else {
-        out_dir = /home/guang/make-out/x86
+        out_dir = /home/guang/make-out/Qt$${QT_VERSION}x86
         }
 
 }

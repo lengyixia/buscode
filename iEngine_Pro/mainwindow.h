@@ -48,12 +48,15 @@ signals:
     void ftdi_usbDevPlugged();
 
 protected:
-    void changeEvent(QEvent *event);
-    void closeEvent(QCloseEvent *event);
+    void changeEvent(QEvent *event)override;
+    void closeEvent(QCloseEvent *event)override;
     //捕获操作系统消息
-    bool nativeEvent(const QByteArray &eventType, void *message, long *result);
-
-    void showEvent(QShowEvent* ev);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result)override;
+#else
+    bool nativeEvent(const QByteArray &eventType, void *message, long *result)override;
+#endif
+    void showEvent(QShowEvent* ev)override;
 	
 private slots:
     void errorSetAlias(const QString&);
@@ -72,8 +75,6 @@ private slots:
     void setLocolTcpPort(int port);
 
     void setLogPara(int level,int dest);
-
-
 
     void on_actionsync_device_Time_triggered();
 
@@ -112,6 +113,9 @@ private:
     /// @brief:添加状态栏动态显示功能
     QTimer* statusDisTimer;
     QPointer<ConnectInfoDialog> m_dialog;
+
+    int logLevel;
+    int logDest=0;
 
 #ifdef __linux__
     struct udev* usbwatch=nullptr;

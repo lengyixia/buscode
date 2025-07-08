@@ -24,9 +24,9 @@ AboutDialog::AboutDialog(QWidget *parent)
      buildDateInfo = tr("<br/>Built on %1 %2<br/>").arg(QLatin1String(__DATE__), QLatin1String(__TIME__));
 
     const QString br = QLatin1String("<br/>");
-    const QStringList additionalInfoLines;
     const QString additionalInfo;
-
+    QString bit=sizeof(void*)==8?"x64":"x86";
+    QString qtVersion=QString("Based on Qt %1(%2)").arg(QT_VERSION_STR,bit);
     const QString description = tr(
         "<h3>%1</h3>"
         "%2<br/>"
@@ -37,8 +37,8 @@ AboutDialog::AboutDialog(QWidget *parent)
         "Copyright(c) 2018-%6 %7. All rights reserved.<br/>"
         "<br/>"
         )
-        .arg("Engine_Pro "+QString(Core::Constants::APP_VERSION_LONG),
-             "Based on Qt 5.14.2 (32bit)",
+        .arg("iEngine_Pro "+QString(Core::Constants::APP_VERSION_LONG),
+             qtVersion,
              buildDateInfo,
              ideRev,
              additionalInfo.isEmpty() ? QString() : br + additionalInfo + br,

@@ -25,17 +25,16 @@
 
 #include "QsLog.h"
 #include "QsLogDest.h"
-#include "QsLogMessage.h"
 #include "log_example_shared.h"
 #include <QLibrary>
 #include <QCoreApplication>
 #include <QDir>
 #include <iostream>
 
-void logFunction(const QsLogging::LogMessage &message)
+void logFunction(const QString &message, QsLogging::Level level)
 {
-    std::cout << "From log function: " << qPrintable(message.formatted)
-              << " " << static_cast<int>(message.level) << std::endl;
+    std::cout << "From log function: " << qPrintable(message) << " " << static_cast<int>(level)
+              << std::endl;
 }
 
 // This small example shows how QsLog can be used inside a project.
@@ -51,13 +50,13 @@ int main(int argc, char *argv[])
    const QString sLogPath(QDir(a.applicationDirPath()).filePath("log.txt"));
 
    // 2. add two destinations
-   DestinationPtrU fileDestination(DestinationFactory::MakeFileDestination(
-     sLogPath, LogRotationOption::EnableLogRotation, MaxSizeBytes(512), MaxOldLogCount(2)));
-   DestinationPtrU debugDestination(DestinationFactory::MakeDebugOutputDestination());
-   DestinationPtrU functorDestination(DestinationFactory::MakeFunctorDestination(&logFunction));
-   logger.addDestination(std::move(debugDestination));
-   logger.addDestination(std::move(fileDestination));
-   logger.addDestination(std::move(functorDestination));
+   DestinationPtr fileDestination(DestinationFactory::MakeFileDestination(
+     sLogPath, EnableLogRotation, MaxSizeBytes(512), MaxOldLogCount(2)));
+   DestinationPtr debugDestination(DestinationFactory::MakeDebugOutputDestination());
+   DestinationPtr functorDestination(DestinationFactory::MakeFunctorDestination(&logFunction));
+   logger.addDestination(debugDestination);
+   logger.addDestination(fileDestination);
+   logger.addDestination(functorDestination);
 
    // 3. start logging
    QLOG_INFO() << "Program started";
@@ -94,9 +93,6 @@ int main(int argc, char *argv[])
 
    QLOG_DEBUG() << "Program ending";
 
-#ifdef Q_OS_WIN
-   logger.shutDownLoggerThread();
-#endif
-
+   QsLogging::Logger::destroyInstance();
    return 0;
 }

@@ -9,7 +9,6 @@
 #include<QScrollBar>
 
 class PanelWidgetBase;
-class BusDataFrame;
 
 class PanelView : public QWidget
 {

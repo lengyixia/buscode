@@ -545,23 +545,23 @@ void MainWindow::readLogSettings()
     using namespace QsLogging;
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
     Logger &logger = Logger::instance();
-    int loglevel=settings.value("logLevel",6).toInt();
-    logger.setLoggingLevel(Level(loglevel));
-    int dest=settings.value("logOutput",0).toInt();
-    switch(dest)
+    logLevel=settings.value("logLevel",6).toInt();
+    logger.setLoggingLevel(Level(logLevel));
+    logDest=settings.value("logOutput",0).toInt();
+    switch(logDest)
     {
     case 0:
         break;
     case 1:
     {
-        DestinationPtrU debugDestination(DestinationFactory::MakeDebugOutputDestination());
+        DestinationPtr debugDestination(DestinationFactory::MakeDebugOutputDestination());
         logger.addDestination(std::move(debugDestination));
     }
     break;
     case 2:
     {
         const QString sLogPath = SettingsManager::getLogDir(true) + QLatin1Char('/') + QStringLiteral("ieLog.txt");
-        DestinationPtrU fileDestination(
+        DestinationPtr fileDestination(
             DestinationFactory::MakeFileDestination(
                 sLogPath, LogRotationOption::EnableLogRotation,
                 MaxSizeBytes(Constants::CONFIG_LOGFILE_SIZE), MaxOldLogCount(Constants::CONFIG_LOGFILE_COUNT-1)));
@@ -572,7 +572,11 @@ void MainWindow::readLogSettings()
     }
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, qintptr *result)
+#else
 bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *result)
+#endif
 {
 
     Q_UNUSED(eventType);
@@ -750,14 +754,7 @@ void MainWindow::on_actionSettings_triggered()
 
     int tcpport = m_staServer->serverPort();
     int udpport=m_connMgr->getDevcieUdpPort();
-    Logger &logger = Logger::instance();
-    int level=logger.loggingLevel();
-    int dest=0;
-    if(logger.hasDestinationOfType("file"))
-        dest=2;
-    else if(logger.hasDestinationOfType("console"))
-        dest=1;
-    SettingsDialog dialog(tcpport,udpport,level,dest,this);
+    SettingsDialog dialog(tcpport,udpport,logLevel,logDest,this);
 
     connect(&dialog,&SettingsDialog::userTcpPort,this,&MainWindow::setLocolTcpPort);
     connect(&dialog,&SettingsDialog::setUdpPort,m_connMgr,&CANConnManager::setUdpDetectPort);
@@ -908,37 +905,58 @@ void MainWindow::setLocolTcpPort(int port)
 
 void MainWindow::setLogPara(int level, int dest)
 {
+    /// @date: 2025.07.08 change by mahg
+    /// @brief:为适应Qt6，更换QsLog库为最新版，方法有便泵
+    // using namespace QsLogging;
+    // Logger &logger = Logger::instance();
+    // logger.setLoggingLevel(Level(level));
+
+    // int currentDest=0;
+    // if(logger.hasDestinationOfType("file"))
+    //     currentDest=2;
+    // else if(logger.hasDestinationOfType("console"))
+    //     currentDest=1;
+    // if(dest==currentDest)
+    //     return;
+
+    // if(currentDest==2)
+    //     logger.removeDestination("file");
+    // else if(currentDest==1)
+    //     logger.removeDestination("console");
+    //改为
     using namespace QsLogging;
-    Logger &logger = Logger::instance();
-    logger.setLoggingLevel(Level(level));
-
-    int currentDest=0;
-    if(logger.hasDestinationOfType("file"))
-        currentDest=2;
-    else if(logger.hasDestinationOfType("console"))
-        currentDest=1;
-    if(dest==currentDest)
-        return;
-
-    if(currentDest==2)
-        logger.removeDestination("file");
-    else if(currentDest==1)
-        logger.removeDestination("console");
-
-    if(dest==1)
+    if(dest!=logDest) //目标变了，销毁旧的实例
     {
-        DestinationPtrU debugDestination(DestinationFactory::MakeDebugOutputDestination());
-        logger.addDestination(std::move(debugDestination));
+        Logger::destroyInstance();
+        if(dest)
+        {
+            Logger &logger = Logger::instance();
+            logger.setLoggingLevel(Level(level));
+            if(dest==1)
+            {
+                DestinationPtr debugDestination(DestinationFactory::MakeDebugOutputDestination());
+                logger.addDestination(std::move(debugDestination));
+            }
+            else if(dest==2)
+            {
+                const QString sLogPath = SettingsManager::getLogDir(true) + QLatin1Char('/') + QStringLiteral("ieLog.txt");
+                DestinationPtr fileDestination(
+                    DestinationFactory::MakeFileDestination(
+                        sLogPath, LogRotationOption::EnableLogRotation,
+                        MaxSizeBytes(Constants::CONFIG_LOGFILE_SIZE), MaxOldLogCount(Constants::CONFIG_LOGFILE_COUNT-1)));
+                logger.addDestination(std::move(fileDestination));
+            }
+        }
     }
-    else if(dest==2)
+    else
+        if(dest)
     {
-        const QString sLogPath = SettingsManager::getLogDir(true) + QLatin1Char('/') + QStringLiteral("ieLog.txt");
-        DestinationPtrU fileDestination(
-            DestinationFactory::MakeFileDestination(
-                sLogPath, LogRotationOption::EnableLogRotation,
-                MaxSizeBytes(Constants::CONFIG_LOGFILE_SIZE), MaxOldLogCount(Constants::CONFIG_LOGFILE_COUNT-1)));
-        logger.addDestination(std::move(fileDestination));
+        Logger &logger = Logger::instance();
+        logger.setLoggingLevel(Level(level));
     }
+
+    logDest=dest;
+    logLevel=level;
 }
 
 void MainWindow::on_actionsync_device_Time_triggered()
