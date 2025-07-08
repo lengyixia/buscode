@@ -89,7 +89,6 @@ void UdsTraceModel::repaintPage()
 void UdsTraceModel::appendData(const pUTD &&data)
 {
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    emit bsCore.eventTrigger(BsCore::eUds, QVariant::fromValue(data.get()));
     auto ret{bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(data.get()))};
     qDebug()<<"ret:"<<ret;
 
