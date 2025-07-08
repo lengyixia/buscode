@@ -72,6 +72,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 {
 
     qRegisterMetaType<tagVehicleInfo>("tagVehicleInfo");
+    qRegisterMetaType<QVariant>();
 
     ui->setupUi(this);
     update();
@@ -349,6 +350,7 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
   , ui(new Ui::DiagnoseWindow)
 {
     qRegisterMetaType<tagVehicleInfo>("tagVehicleInfo");
+    qRegisterMetaType<QVariant>();
     ui->setupUi(this);
     update();
     connect(this,&DiagnoseWindow::recvDoIpData,[=](PDgDoIpData data){
@@ -906,7 +908,7 @@ QString DiagnoseWindow::getCalculateSeedErrorString(int ret)
 ModelItem *DiagnoseWindow::getNextExecDiagnose(ModelItem *pModelItem, const QList<ModelItem *> &modelList)
 {
     int currentIndex=modelList.indexOf(pModelItem);
-    if(currentIndex==-1||currentIndex==modelList.size())
+    if(currentIndex==-1||currentIndex==modelList.size()-1)
         return nullptr;
     return modelList[currentIndex+1];
 }
@@ -1639,6 +1641,7 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             if(nextExecItem==nullptr)
                 return;
             nextExecItem->startDiagnose(pro,name,op,result);
+            execItem=nextExecItem;
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
     }
