@@ -3216,7 +3216,7 @@ Error code：%1</source>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="4453"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1286"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1293"/>
         <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3260,8 +3260,8 @@ Error code：%1</source>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.cpp" line="790"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1321"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1337"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1328"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1344"/>
         <source>Run diagnostic fail,please bind a port!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3304,35 +3304,40 @@ Error code：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1895"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1907"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1236"/>
+        <source>Copy Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1902"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1914"/>
         <source>Incorrect IP Address Format</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1895"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1907"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1902"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1914"/>
         <source>Your IPv6 address is incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="2147"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="2154"/>
         <source>0x</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../diagnose/diagnosewindow.ui" line="4604"/>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1253"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1260"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1255"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1262"/>
         <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../diagnose/diagnosewindow.cpp" line="1281"/>
+        <location filename="../diagnose/diagnosewindow.cpp" line="1288"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>

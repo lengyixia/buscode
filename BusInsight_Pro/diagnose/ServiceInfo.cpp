@@ -1228,7 +1228,6 @@ QByteArray ModelItem::getTxData() const
 void ModelItem::updateUserData(bool isRequestSeed,QByteArray key)
 {
     QByteArrayList infoList=userDefineData2.split(';');
-    qDebug()<<"infoList"<<infoList[0];
     if(infoList[5].isEmpty())
         return;
     bool isSupressed=infoList[5].toInt()==0?false:true;
@@ -1236,14 +1235,12 @@ void ModelItem::updateUserData(bool isRequestSeed,QByteArray key)
     if(infoList[0].isEmpty())
         return;
     quint8 accessType=infoList[0].toUInt();
-    qDebug()<<"accesssType"<<accessType;
     if(!isRequestSeed)
     {
         accessType++;
         accessType=isSupressed==true ? (accessType | (1 << 7)) : (accessType & ~(1 << 7));
     }
     serviceData.append(accessType);
-    qDebug()<<serviceData;
     userDefineData.clear();
     if ((accessType % 2) == 0) {
         userDefineData.append(key);
@@ -1276,16 +1273,16 @@ void ModelItem::setRecvDiagData(const QByteArray &data)
 bool ModelItem::getDiagnosticServicePath(QString &servicePath)
 {
     QStringList pathList;
-    QString serviceName=QString::number(serviceId,16)+"_"+this->Name;
-    pathList.append(serviceName);
-    if(!this->m_parent)
-        return false;
-    QString taskName=this->m_parent->Name;
-    pathList.append(taskName);
     if(!this->m_window)
         return false;
     QString dagWnName=this->m_window->windowName;
     pathList.append(dagWnName);
+    if(!this->m_parent)
+        return false;
+    QString taskName=this->m_parent->Name;
+    pathList.append(taskName);
+    QString serviceName=QString::number(serviceId,16)+"_"+this->Name;
+    pathList.append(serviceName);
     servicePath=pathList.join(".");
     return true;
 }
