@@ -408,7 +408,7 @@ void BsCore::deleTest(QString nodeName)
 QVariant BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     if (!m_eventOperationMap.contains(static_cast<eventType>(type))) {
-        return -1;
+        return "";
     }
     /// @date: 2024.05.06 change by jyq
     /// @brief:stop时关闭所有的计时器
@@ -416,7 +416,7 @@ QVariant BsCore::eventOperationByModule(const QString &moduleName, BsCore::event
     {
         //stopAllTimer
         if (!m_modulesInfo.contains(moduleName))
-            return -1;
+            return "";
         for(auto it : m_modulesInfo[moduleName].timerMap)
         {
             it->blockSignals(true);

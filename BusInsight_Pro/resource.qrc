@@ -214,7 +214,6 @@
         <file>resource/python/newVariable.svg</file>
         <file>../../make-out/x64/release/bin/sapa_jedi.py</file>
         <file>../../make-out/x64/release/bin/SapaPyLib.py</file>
-        <file>../../make-out/x64/release/bin/SysVar.py</file>
         <file>resource/SapaPyLib_Jedi/index.html</file>
         <file>resource/SapaPyLib_Jedi/help.json</file>
         <file>resource/python/function.svg</file>
