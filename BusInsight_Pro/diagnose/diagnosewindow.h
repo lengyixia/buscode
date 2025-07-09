@@ -203,6 +203,8 @@ public slots:
 
     bool sendSeedCakKey32(const tagCalSeedInfo& seed,tagCalKeyResult& key);
     void diagnosticMessageBox(const QString &title,const QString &text);
+    void onStartUdsService(const QString &serviceName,int &result);
+    void onStartUdsServiceGroup(const QString &groupName,int &result);
 
 signals:
     void showDiagnoseError(const QString& error);

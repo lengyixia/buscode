@@ -175,8 +175,9 @@ void ServiceBase::launch()
 
 void ServiceBase::startDiagnose(int protocol, const QString &name, int option)
 {
-    QVariant result;
-    item->startDiagnose(protocol,name,option,result);
+    DiagnoseScriptPara scriptPara;
+    scriptPara.isTask=false;
+    item->startDiagnose(protocol,name,option,scriptPara);
 }
 
 void ServiceBase::recvDiagnoseData(const QByteArray &data)

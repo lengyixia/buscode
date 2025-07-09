@@ -163,6 +163,11 @@ void ServiceGroupModel::AddNewService(ModelItem *group, ModelItem *serviceItem)
     endResetModel();
 }
 
+QList<ModelItem*> ServiceGroupModel::getAllGroup() const
+{
+    return rootItem->child;
+}
+
 void ServiceGroupModel::appendNewGroup(ModelItem *GroupItem)
 {
     beginResetModel();

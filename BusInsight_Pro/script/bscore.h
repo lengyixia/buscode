@@ -297,8 +297,8 @@ signals:
     void regisetPanelFuc(const QString &fucName,const QString &para,const QString &moduleName);
     void deleRegisteredPanelFunc(const QString &fucName,const QString &para);
     void sigSysVarUpdated();
-    void sigStartUdsService(const QString &serviceName);
-    void sigStartUdsServiceGroup(const QString &groupName);
+    void sigStartUdsService(const QString &serviceName,int &result);
+    void sigStartUdsServiceGroup(const QString &groupName,int &result);
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
