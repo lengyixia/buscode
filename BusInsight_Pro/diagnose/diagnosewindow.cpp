@@ -920,7 +920,10 @@ ModelItem *DiagnoseWindow::getModelItemByName(const QString &modelName, const QL
 {
     for(auto model:modelList)
     {
-        if(model->Name==modelName)
+        QString servicePath;
+        if(!model->getDiagnosticServicePath(servicePath))
+            return nullptr;
+        if(servicePath==modelName)
             return model;
     }
     return nullptr;
@@ -1636,14 +1639,19 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             ModelItem *nextExecItem=nullptr;
             if(result.toString()=="")
             {
+                sabug;
                 nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
             }
             else
             {
+                sabug;
                 nextExecItem=getModelItemByName(result.toString(),serviceItemList);
             }
             if(nextExecItem==nullptr)
+            {
+                sabug;
                 return;
+            }
             nextExecItem->startDiagnose(pro,name,op,result);
             execItem=nextExecItem;
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
