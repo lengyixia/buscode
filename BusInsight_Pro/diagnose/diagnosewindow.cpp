@@ -320,8 +320,9 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
         timer.stop();
         updateVehicleInfo();
     });
-    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsService,this,&DiagnoseWindow::onStartUdsService);
-    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsServiceGroup,this,&DiagnoseWindow::onStartUdsServiceGroup);
+    sabug<<"AppSingleton<BsCore>::instance";
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsService,this,&DiagnoseWindow::onStartUdsService,Qt::DirectConnection);
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsServiceGroup,this,&DiagnoseWindow::onStartUdsServiceGroup,Qt::DirectConnection);
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg,DiagnoseWindow* window){
@@ -1914,11 +1915,14 @@ void DiagnoseWindow::diagnosticMessageBox(const QString &title, const QString &t
 
 void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
 {
+    sabug<<"result:"<<result;
+    sabug<<"serviceName:"<<serviceName;
     result=-555;
     int dotIndex=serviceName.indexOf('.');
     if(dotIndex==-1)
         return;
-    QString wnName=serviceName.left(dotIndex+1);
+    QString wnName=serviceName.left(dotIndex);
+    sabug<<"wnName:"<<wnName;
     if(wnName!=this->windowName)
         return;
     ModelItem* rootItem=getRootItem();
@@ -1935,13 +1939,17 @@ void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
         {
             QString servicePath;
             if(!service->getDiagnosticServicePath(servicePath))
+            {
+                sabug;
                 continue;
+            }
             sabug<<"onStartUdsService"<<servicePath;
             // 获取调用函数所需信息：名称协议，option
             QString nm;
             int proto,option;
             if(!getneededInfo(nm,proto,option))
                 return;
+            sabug<<"servicePath:"<<servicePath;
             if(servicePath==serviceName)
             {
                 DiagnoseScriptPara scriptPara;
@@ -1956,24 +1964,35 @@ void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
 
 void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &result)
 {
+    sabug<<"result:"<<result;
+    sabug<<"groupName:"<<groupName;
     int dotIndex=groupName.indexOf('.');
     if(dotIndex==-1)
         return;
-    QString wnName=groupName.left(dotIndex+1);
+    QString wnName=groupName.left(dotIndex);
+
     if(wnName!=this->windowName)
         return;
     ModelItem* rootItem=getRootItem();
     if(rootItem==nullptr)
+    {
+        sabug<<"this->windowName:"<<this->windowName;
         return;
+    }
     // 获取当前窗口配置的所有诊断组
     QList<ModelItem*> groupList=rootItem->getAllServiceGroup();
     if(groupList.size()==0)
+    {
+        sabug<<"this->groupList.size():"<<groupList.size();
         return;
+    }
     for(auto group:groupList)
     {
         QString diagnosticPath;
+        sabug;
         if(!group->getDiagnosticServicePath(diagnosticPath))
             continue;
+        sabug<<"diagnosticPath:"<<diagnosticPath;
         if(diagnosticPath==groupName)
         {
             runInThread(group);
