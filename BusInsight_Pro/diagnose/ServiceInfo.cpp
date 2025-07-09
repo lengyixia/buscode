@@ -1140,6 +1140,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                                       Q_ARG(QString,servicePath),
                                       Q_ARG(QVariant*,&scriptPara.result));
         }
+        scriptPara.response=ret;
         assertRet(ret);
 
         return ;
@@ -1180,6 +1181,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                                   Q_ARG(int,ret),
                                   Q_ARG(QString,servicePath),
                                   Q_ARG(QVariant*,&scriptPara.result));
+        scriptPara.response=ret;
         assertRet(ret);
         return ;
     }
@@ -1210,6 +1212,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                                   Q_ARG(int,ret),
                                   Q_ARG(QString,servicePath),
                                   Q_ARG(QVariant*,&scriptPara.result));
+        scriptPara.response=ret;
         assertRet(ret);
         if(noResponse)
             return ;
