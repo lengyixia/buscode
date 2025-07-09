@@ -191,6 +191,12 @@ MainWindow::MainWindow(QWidget *parent)
     ui->actionLIN_LDF_Browser->setIcon(QIcon(":/resource/mainwindow/ldfbrowser.png"));
     ui->actionCarConfigure->setIcon(QIcon(":/resource/mainwindow/mapping.png"));
 
+    auto &&fileFullName{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
+
+    if(QFileInfo::exists(fileFullName))
+    {
+        auto ret{QFile::remove(fileFullName)};
+    }
 
     if(isChinese)
     {
