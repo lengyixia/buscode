@@ -1366,7 +1366,11 @@ void DiagnoseWindow::requestDiagnose()
     QString nm;
     int protocl,option;
     if(getneededInfo(nm,protocl,option))
-        base->startDiagnose(protocl,nm,option);
+    {
+        std::thread thread=std::thread(&ServiceBase::startDiagnose,base,protocl,nm,option);
+        thread.detach();
+//        base->startDiagnose(protocl,nm,option);
+    }
 }
 
 bool DiagnoseWindow::getneededInfo(QString &name, int & proto, int & option)
