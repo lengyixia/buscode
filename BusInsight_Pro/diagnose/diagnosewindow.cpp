@@ -320,7 +320,8 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
         timer.stop();
         updateVehicleInfo();
     });
-
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsService,this,&DiagnoseWindow::onStartUdsService);
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsServiceGroup,this,&DiagnoseWindow::onStartUdsServiceGroup);
 }
 
 ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg,DiagnoseWindow* window){
@@ -1367,9 +1368,7 @@ void DiagnoseWindow::requestDiagnose()
     int protocl,option;
     if(getneededInfo(nm,protocl,option))
     {
-        std::thread thread=std::thread(&ServiceBase::startDiagnose,base,protocl,nm,option);
-        thread.detach();
-//        base->startDiagnose(protocl,nm,option);
+        base->startDiagnose(protocl,nm,option);
     }
 }
 
@@ -1626,11 +1625,12 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
         QList<ModelItem*> serviceItemList=modelItem->child;
         if(serviceItemList.size()==0)
             return;
-        QVariant result;
         ModelItem *execItem=serviceItemList[0];
-        execItem->startDiagnose(pro,name,op,result);
-        sabug<<"result.toString:"<<result.toString();
-        while(result.toString()!="false")
+        DiagnoseScriptPara scriptPara;
+        scriptPara.isTask=false;
+        execItem->startDiagnose(pro,name,op,scriptPara);
+        sabug<<"result.toString:"<<scriptPara.result.toString();
+        while(scriptPara.result.toString()!="false")
         {
             if(!isDiagnosing)
             {
@@ -1638,17 +1638,17 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             }
             QMutexLocker lock(&mutex);
             ModelItem *nextExecItem=nullptr;
-            if(result.toString()=="")
+            if(scriptPara.result.toString()=="")
             {
                 nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
             }
             else
             {
-                nextExecItem=getModelItemByName(result.toString(),serviceItemList);
+                nextExecItem=getModelItemByName(scriptPara.result.toString(),serviceItemList);
             }
             if(nextExecItem==nullptr)
                 return;
-            nextExecItem->startDiagnose(pro,name,op,result);
+            nextExecItem->startDiagnose(pro,name,op,scriptPara);
             execItem=nextExecItem;
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
@@ -1901,6 +1901,77 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
 void DiagnoseWindow::diagnosticMessageBox(const QString &title, const QString &text)
 {
     QMessageBox::information(this,title,text);
+}
+
+void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
+{
+    int dotIndex=serviceName.indexOf('.');
+    if(dotIndex==-1)
+        return;
+    QString wnName=serviceName.left(dotIndex+1);
+    if(wnName!=this->windowName)
+        return;
+    ModelItem* rootItem=getRootItem();
+    if(rootItem==nullptr)
+        return;
+    // 获取当前窗口配置的所有诊断组
+    QList<ModelItem*> groupList=rootItem->getAllServiceGroup();
+    if(groupList.size()==0)
+        return;
+    for(auto serviceGroup:groupList)
+    {
+        QList<ModelItem*> serviceList=serviceGroup->getServiceInGroup();
+        for(auto service:serviceList)
+        {
+            QString servicePath;
+            if(!service->getDiagnosticServicePath(servicePath))
+                continue;
+            sabug<<"onStartUdsService"<<servicePath;
+            // 获取调用函数所需信息：名称协议，option
+            QString nm;
+            int proto,option;
+            if(!getneededInfo(nm,proto,option))
+                return;
+            if(servicePath==serviceName)
+            {
+                DiagnoseScriptPara scriptPara;
+                scriptPara.isTask=false;
+                service->startDiagnose(proto,nm,option,scriptPara);
+                result=scriptPara.response;
+                return;
+            }
+        }
+    }
+    result=-555;
+}
+
+void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &result)
+{
+    int dotIndex=groupName.indexOf('.');
+    if(dotIndex==-1)
+        return;
+    QString wnName=groupName.left(dotIndex+1);
+    if(wnName!=this->windowName)
+        return;
+    ModelItem* rootItem=getRootItem();
+    if(rootItem==nullptr)
+        return;
+    // 获取当前窗口配置的所有诊断组
+    QList<ModelItem*> groupList=rootItem->getAllServiceGroup();
+    if(groupList.size()==0)
+        return;
+    for(auto group:groupList)
+    {
+        QString diagnosticPath;
+        if(!group->getDiagnosticServicePath(diagnosticPath))
+            continue;
+        if(diagnosticPath==groupName)
+        {
+            runInThread(group);
+            result=1;
+        }
+    }
+    result=0;
 }
 
 void DiagnoseWindow::on_pb_requestVid_clicked()
