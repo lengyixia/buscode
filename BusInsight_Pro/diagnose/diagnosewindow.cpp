@@ -1905,6 +1905,7 @@ void DiagnoseWindow::diagnosticMessageBox(const QString &title, const QString &t
 
 void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
 {
+    result=-555;
     int dotIndex=serviceName.indexOf('.');
     if(dotIndex==-1)
         return;
@@ -1942,7 +1943,6 @@ void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
             }
         }
     }
-    result=-555;
 }
 
 void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &result)
