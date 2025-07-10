@@ -103,7 +103,6 @@ void Picture::saveCfg(PAttriArray &attri)
 //    attri->setAttribute("Path",m_path);
     QString path=ProjectSaveHelper::getCurSavePath();
     attri->setAttribute("mychosepath",path);
-    sabug<<"pictmap[m_picturename]:"<<pictmap[m_picturename];
     QFileInfo info(path);
     QDir dir=info.absoluteDir();
     QString relateive=dir.relativeFilePath(pictmap[m_picturename]);

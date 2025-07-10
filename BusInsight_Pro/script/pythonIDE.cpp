@@ -1205,7 +1205,6 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
 
 void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
 {
-    sabug;
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
     QString filePath = codeEdit->getFilePath();
     BsCore &bsCore = AppSingleton<BsCore>::instance();

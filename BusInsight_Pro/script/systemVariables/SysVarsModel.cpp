@@ -222,7 +222,6 @@ void SysVarsModel::updataPythonSrc()
     {
         QDir dir;
         auto ret{dir.mkdir(info.path())};
-        sabug<<"ret:"<<ret;
     }
     QFile file{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
     if(!file.open(QIODevice::WriteOnly|QIODevice::Truncate))

@@ -60,7 +60,6 @@ void CheckBox::setcheckedValue(const int &checkedValue)
             emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
         }
     }
-    sabug<<checkedValue;
 }
 
 void CheckBox::setuncheckedValue(const int &uncheckedValue)
@@ -79,7 +78,6 @@ void CheckBox::setuncheckedValue(const int &uncheckedValue)
             emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
         }
     }
-    sabug<<uncheckedValue;
 }
 
 void CheckBox::loadCfg(const PAttriArray &attri)
