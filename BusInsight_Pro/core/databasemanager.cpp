@@ -150,8 +150,6 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         connect(watcher,&QFutureWatcher<Vector::DBC::Status>::finished,this,[=](){
             if(future.result()==Vector::DBC::Status::Ok)
                 {
-                qDebug()<<"load  dbc over!";
-
                 m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                 m_dbFilePathMap.insert(chn.name,dbName);
                 emit networkDbUpdated(m_dbFileMap[chn].second,chn);

@@ -269,9 +269,7 @@ void CanStatisticsWidget::unsetBusLoadCallback(const QString &rname)
     const wb_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbEnableCanBusloadCal(chnName,0);
-    qDebug() << __LINE__ << QString("wbEnableCanBusloadCal(%1,0) = %2").arg(chnName).arg(ret);
     ret = wbClearCanBusloadCallback(chnName);
-    qDebug() << __LINE__ << QString("wbClearCanBusloadCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
 void CanStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
@@ -280,7 +278,6 @@ void CanStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
     const wb_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbClearCanErrorCallback(chnName);
-    qDebug() << __LINE__ << QString("wbClearCanErrorCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
 //回调函数，仅用于在sdk线程中发出信号给ui线程

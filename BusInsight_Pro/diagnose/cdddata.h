@@ -117,9 +117,6 @@ public :
         } else if (head >= 0xc0) {
             mainId = "U" + QString::number(head - 0xC0, 16) + QString::number((rawid >> 8) & 0xff, 16);
         }
-        qDebug() << "rawId: " << rawid << " " << QString::number(rawid, 16);
-        qDebug() << "subId: " << subId;
-        qDebug() << "mainId: " << mainId;
     }
     int rawid;
     QString mainId;

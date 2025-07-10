@@ -84,7 +84,6 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             else
             {
                 QComboBox *cb = new QComboBox(parent);
-                qDebug()<<"creator";
                 for(const QString &s : dl)
                 {
                     cb->addItem(s);

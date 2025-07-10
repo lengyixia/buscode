@@ -1151,7 +1151,6 @@ void printElement(QDomNode node)
                 QDomNodeList list = e.childNodes();
                 for (int i = 0; i < list.size(); i++) {
                     QDomNode n = list.at(i);
-                    qDebug() << "i:" << i << " " << n.toElement().tagName();
                 }
 //                if (n.toElement().tagName() == "QUAL" && n.toElement().text() == "Identification") {
 //                    qDebug() << n.toElement().tagName() << " " << n.toElement().text();
@@ -1169,5 +1168,4 @@ void printElement(QDomNode node)
 void ListElements(QDomElement root, QString tagname, QString attribute)
 {
     QDomNodeList items = root.elementsByTagName(tagname);
-    qDebug() << "total items:" << items.count();
 }

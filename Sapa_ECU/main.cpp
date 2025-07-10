@@ -32,7 +32,6 @@ static bool isTaskExist(QString taskName)
 bool executeFile(QString f)
 {
     QFileInfo file(f);
-    qDebug() << QObject::tr("f = %1").arg(f);
     if(file.exists()) {
         QProcess busEngine;
         busEngine.startDetached("\"" + f + "\"");
