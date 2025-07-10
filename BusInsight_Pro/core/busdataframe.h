@@ -57,6 +57,7 @@ private:
     bool sigMapHasAnlysis=false;
 };
 typedef BusDataFrame* BusDataFrameptr;
+
 typedef QSharedPointer<std::vector<std::shared_ptr<BusDataFrame>>> PDataFrames;
 Q_DECLARE_METATYPE(BusDataFrame);
 Q_DECLARE_METATYPE(BusDataFrameptr);

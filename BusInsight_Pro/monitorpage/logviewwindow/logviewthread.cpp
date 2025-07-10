@@ -1,7 +1,7 @@
 #include "logviewthread.h"
 #include "utils.h"
 #include "conversion.h"
-#include "busdataframe.h"
+
 #include "blflogparser.h"
 
 #include <QFile>
@@ -33,7 +33,7 @@ void LogViewThread::resetLogPath(const QString &logpath)
 
 void LogViewThread::readOneTextPageAscFramesToList()
 {
-    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
+    PDataFrames dataframes(new std::vector<std::shared_ptr<BusDataFrame>>());
 
     QFile m_file;
     m_file.setFileName(m_logPath);
@@ -96,7 +96,7 @@ void LogViewThread::readOneTextPageAscFramesToList()
 
         dataframe = asp.parseObjectToFrame(str);
 
-        if(dataframe) dataframes.push_back(dataframe);
+        if(dataframe) dataframes->emplace_back(std::move(dataframe));
     }
 
     if(m_startIdx == 0)
@@ -108,7 +108,7 @@ void LogViewThread::readOneTextPageAscFramesToList()
 
 void LogViewThread::readOneTextPageBlfFramesToList()
 {
-    std::vector<std::shared_ptr<BusDataFrame>> dataframes;
+    PDataFrames dataframes(new std::vector<std::shared_ptr<BusDataFrame>>());
     //尝试打开文件
     HANDLE blfFile = INVALID_HANDLE_VALUE;
     VBLObjectHeaderBase base;
@@ -210,7 +210,7 @@ void LogViewThread::readOneTextPageBlfFramesToList()
                 continue;
             }
         }
-        if(dataframe) dataframes.push_back(dataframe);
+        if(dataframe) dataframes->emplace_back(std::move(dataframe));
     }
     BLCloseHandle(blfFile);
     emit stopParse(dataframes,true,"解析完成");

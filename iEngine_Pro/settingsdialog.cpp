@@ -2,6 +2,7 @@
 #include "ui_settingsdialog.h"
 #include "settingsmanager.h"
 #include <QDir>
+#include "canconnmanager.h"
 
 extern bool showWindow;
 SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logdest, QWidget *parent) :
@@ -15,6 +16,8 @@ SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logde
     ui->cbLogOutput->setCurrentIndex(logdest);
     ui->asUi->setChecked(showWindow);
     ui->asService->setChecked(!showWindow);
+
+    ui->spinBox_3->setValue(CANConnManager::instance()->getUdpDetectSelfPort());
 }
 
 SettingsDialog::~SettingsDialog()

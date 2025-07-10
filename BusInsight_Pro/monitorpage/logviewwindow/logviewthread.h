@@ -4,7 +4,7 @@
 #include <QThread>
 #include "wizbus_basic.h"
 #include "binlog.h"
-class BusDataFrame;
+#include "busdataframe.h"
 
 //供日志查看界面使用
 //主要功能：解析出日志中所有的总线数据信息
@@ -22,7 +22,7 @@ public:
 
 signals:
     void getLogPage(int page);
-    void stopParse(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes,bool ok,const QString &reason);
+    void stopParse(const PDataFrames &dataframes,bool ok,const QString &reason);
 
 protected:
     void run() override;

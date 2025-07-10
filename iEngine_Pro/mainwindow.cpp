@@ -11,6 +11,7 @@
 #include <QDebug>
 #include "updatedevdialog.h"
 #include "connectinfodialog.h"
+#include "showdeviceipinfodialog.h"
 
 //LOG
 #include "globalconstants.h"
@@ -970,5 +971,12 @@ void MainWindow::on_actionsync_device_Time_triggered()
 void MainWindow::on_actionExit_triggered()
 {
     on_actionQuit_triggered();
+}
+
+
+void MainWindow::on_actionDevice_Ip_Info_triggered()
+{
+    ShowDeviceIpInfoDialog dialog(this);
+    dialog.exec();
 }
 

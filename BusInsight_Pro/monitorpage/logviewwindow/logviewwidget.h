@@ -42,7 +42,7 @@ private:
 
 private slots:
     void onGetLogPage(int page);
-    void onStopParse(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes,bool ok,const QString &reason);
+    void onStopParse(const PDataFrames &dataframes,bool ok,const QString &reason);
     void onUpdateLabel();
     void onFilterDataChange();
 

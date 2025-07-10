@@ -161,7 +161,6 @@ void LogToCsvConvertor::startParse()
     quint64 sendtime = 0;   //每到1000就写入数据
     QElapsedTimer timer;
     timer.start();
-
     while(m_running)
     {
         //解析线程结束，队列中也没有数据了

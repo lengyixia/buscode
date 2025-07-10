@@ -5,7 +5,6 @@ from enum import Enum
 import sys
 import inspect
 from PythonQt import *
-from SysVar import *
 
 class EventType(Enum):
      eTimer = 0
@@ -16,6 +15,8 @@ class EventType(Enum):
      eSignal = 5
      ePanel = 7
      eSysVar=8
+     eUds=9
+
 
 class FilterType(Enum):
     ePassFilter = 0#白名单
@@ -34,8 +35,8 @@ def registerFuc(type : EventType, fucName : str, para : str) -> int:
 def newTimer(timerName : str, moduleName : str) -> str:
     return m_bscore.newTimer(timerName, moduleName)
 
-def startTimer(timerName : str, msecs : int, moduleName : str) -> int:
-    return m_bscore.setTimer(timerName, msecs, moduleName)
+def startTimer(timerName : str, msecs : int, moduleName : str, isSingleShot : bool) -> int:
+    return m_bscore.setTimer(timerName, msecs, moduleName,isSingleShot)
 
 def sendMsg(busName : str, id : int, data : bytearray) -> int:
     return m_bscore.sendFrame(busName, id, data)
@@ -148,3 +149,14 @@ def setSysVarValue(sysVarName:str,newValue)->int:
 
 def getSysVarValue(sysVarName:str):
     return m_bscore.getSysVarValue(sysVarName)
+
+#*************************UDS******************************************
+
+def start_uds_service(service_name:str)->int:
+    return m_bscore.startUdsService(service_name)
+
+def start_uds_service_group(group_name:str)->int:
+    return m_bscore.startUdsServiceGroup(group_name)
+
+def message_box(title:str,text:str):
+    m_bscore.messageBox(title,text)

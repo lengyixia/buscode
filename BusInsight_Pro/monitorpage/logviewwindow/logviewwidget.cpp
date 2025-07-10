@@ -275,7 +275,7 @@ void LogViewWidget::onGetLogPage(int page)
     m_allLogPage = page;
 }
 
-void LogViewWidget::onStopParse(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes, bool ok, const QString &reason)
+void LogViewWidget::onStopParse(const PDataFrames &dataframes, bool ok, const QString &reason)
 {
     stopLoadAnimation();
 
@@ -286,11 +286,11 @@ void LogViewWidget::onStopParse(const std::vector<std::shared_ptr<BusDataFrame>>
     }
 
     //只负责插入数据
-    for(size_t i =0;i<dataframes.size();++i)
+    for(size_t i =0;i<dataframes->size();++i)
     {
-        dataframes[i]->getNodeName();
-        m_logViewModel->appendData(dataframes[i]);
-        m_filterTreeWidget->appendData(dataframes[i]);
+        (*dataframes)[i]->getNodeName();
+        m_logViewModel->appendData((*dataframes)[i]);
+        m_filterTreeWidget->appendData((*dataframes)[i]);
     }
 
     m_logViewModel->updateUi();

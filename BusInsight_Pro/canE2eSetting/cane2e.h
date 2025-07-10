@@ -25,15 +25,8 @@ public:
 private slots:
     void on_buttonBox_accepted();
 
-    /// @date: 2024.08.23 change by jyq
-    /// @brief:有的时候用来快速测试sdk效果
-    void onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame>> &dataframes);
-    void on_pushButton_clicked();
-
 private:
     Ui::CanE2e *ui;
-    WB_HANDLE m_blf;
-    bool isfile = true;
 };
 
 #endif // CANE2E_H

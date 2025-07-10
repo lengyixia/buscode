@@ -2,6 +2,7 @@
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/busnessdatapacket.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/connectinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/devclient.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/deviceipaddrinfomodel.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/iEngineCommprotocol.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/main.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/mainwindow.o
@@ -9,6 +10,7 @@
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/canconnection.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/ftusbbackend.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/canconnfactory.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/showdeviceipinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/staserver.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/staclient.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/updatedevdialog.o
@@ -31,11 +33,13 @@
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/qrc_app.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_connectinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_devclient.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_deviceipaddrinfomodel.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_mainwindow.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_canconnmanager.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_canconnection.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_ftusbbackend.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_ftusbbackend_p.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_showdeviceipinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_staserver.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_staclient.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/release/moc_updatedevdialog.o

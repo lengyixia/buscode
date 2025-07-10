@@ -80,6 +80,8 @@ private slots:
 
     void on_actionExit_triggered();
 
+    void on_actionDevice_Ip_Info_triggered();
+
 private:
 	void initializeTrayIcon();
     void registerWinEvent();

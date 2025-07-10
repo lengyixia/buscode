@@ -33,6 +33,7 @@ CANConnManager::CANConnManager(QObject *parent)
     if (port != 0) {
         m_UdpDetectPort = port;
     }
+    m_UdpDetectSocket->bind(m_UdpDetectSelfPort);
     connect(m_UdpDetectSocket, &QUdpSocket::readyRead,this,&CANConnManager::recvUdpDetectData);
 
     m_UdpDetectTimer->setInterval(500);
@@ -66,7 +67,7 @@ void CANConnManager::refreshAvailableInterfaces(QList<QNetworkAddressEntry>& m_i
 
             QList<QNetworkAddressEntry> entries = interface.addressEntries();
             //There are two ip s in one entry, one is ipv4, the other one is ipv6
-            for (auto entry : entries) {
+            for (auto& entry : entries) {
                 if (!entry.broadcast().isNull()) {
                     m_interface.append(std::move(entry));
                 }
@@ -148,8 +149,8 @@ void CANConnManager::getAllPorts(QStringList & list)
     for(auto& cl:m_AllDevList)
     {
         auto protoMap= cl->getProtocolAliasList();
-        foreach (auto& key, protoMap.keys()) {
-            list.append(protoMap.value(key));
+        foreach (auto& value, protoMap) {
+            list.append(value);
         }
     }
 }
@@ -355,13 +356,41 @@ void CANConnManager::recvUdpDetectData()
         QList<QByteArray>arrList;
         QByteArray arr(datagram.data());
         procRXChar(arr,arrList);
-        QByteArray head("\xaf\x80\xa5");
+        QByteArray head("\xaf\x80\xa5");//车辆发现的回复
+        QByteArray notifyhead("\xaf\x80\xcd");//不在同一个网段时，下位机发送的端口和ip通知标志
         for(auto& by:arrList )
         {
-            if(!by.startsWith(head))
-                continue;
-            QString devname(by.mid(3,by.size()-10-3));
-            manageDev(ConnectKey(devname,CANCon::Connect_Type::NET_UDP),addr,port);
+            if(by.startsWith(head))
+            {
+                QString devname(by.mid(3,by.size()-10-3));
+                manageDev(ConnectKey(devname,CANCon::Connect_Type::NET_UDP),addr,port);
+            }
+
+            if(by.startsWith(notifyhead))
+            {
+                QByteArray raw(by.mid(3,by.size()-10-3));
+                DeviceIpAddrInfo info;
+                for(auto i=0;i<4;i++)
+                {
+                    if(!info.ip.isEmpty())
+                        info.ip.append(".");
+
+                    info.ip.append(QString::number((quint8)raw.at(i)));
+                }
+                raw.remove(0,4);
+                for(auto i=0;i<4;i++)
+                {
+                    if(!info.mask.isEmpty())
+                        info.mask.append(".");
+                    info.mask.append(QString::number((quint8)raw.at(i)));
+                }
+                raw.remove(0,4);
+                if(!deviceIpInfo.contains(QString(raw))||(deviceIpInfo.value(QString(raw))!=info))
+                {
+                    deviceIpInfo.insert(QString(raw),info);
+                    emit devIpDetected();
+                }
+            }
         }
     }
 }
@@ -387,12 +416,12 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
         info.deviceName=client->getDeviceName();
         info.wizbusVersion=QString("%1(%2)").arg(client->getWizbusVersion(),client->getDeviceModelStr());
         info.devType=client->getDevType();
-        foreach (auto& key, protoMap.keys()) {
+        for (auto iter=protoMap.begin();iter!=protoMap.end();iter++) {
             //不管CAN/LIN/FLEXRAY 所有别名都不可以重复
-            info.protocolChannels.insert(key,DeviceChannelInfo::ChnlList());
-            for(auto& sf:protoMap.value(key))
+            info.protocolChannels.insert(iter.key(),DeviceChannelInfo::ChnlList());
+            for(auto& sf:iter.value())
             {
-                info.protocolChannels[key].append(qMakePair(sf,!allChannelNames.contains(sf)));
+                info.protocolChannels[iter.key()].append(qMakePair(sf,!allChannelNames.contains(sf)));
                 allChannelNames.append(sf);
             }
         }
@@ -417,6 +446,16 @@ CANConnManager::~CANConnManager()
 int CANConnManager::getDevcieUdpPort() const
 {
     return m_UdpDetectPort;
+}
+
+QList<QPair<QString, DeviceIpAddrInfo> > CANConnManager::getDevIpInfoList() const
+{
+    QList<QPair<QString, DeviceIpAddrInfo>> list;
+    for(auto iter=deviceIpInfo.begin();iter!=deviceIpInfo.end();iter++)
+    {
+        list.append(qMakePair(iter.key(),iter.value()));
+    }
+    return list;
 }
 
 

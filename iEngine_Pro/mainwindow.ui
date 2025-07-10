@@ -78,6 +78,7 @@ QTreeView::branch:open:has-children:has-siblings  {
      <string>Connect Info</string>
     </property>
     <addaction name="actionConnect_Info"/>
+    <addaction name="actionDevice_Ip_Info"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuConnect_Info"/>
@@ -123,12 +124,17 @@ QTreeView::branch:open:has-children:has-siblings  {
     <string>Quit</string>
    </property>
    <property name="menuRole">
-    <enum>QAction::MenuRole::NoRole</enum>
+    <enum>QAction::NoRole</enum>
    </property>
   </action>
   <action name="actionConnect_Info">
    <property name="text">
-    <string>Connect Info</string>
+    <string>HMI Info</string>
+   </property>
+  </action>
+  <action name="actionDevice_Ip_Info">
+   <property name="text">
+    <string>Device Ip Info</string>
    </property>
   </action>
  </widget>

@@ -51,6 +51,7 @@ SOURCES += \
     busnessdatapacket.cpp \
     connectinfodialog.cpp \
     devclient.cpp \
+    deviceipaddrinfomodel.cpp \
     iEngineCommprotocol.cpp \
     main.cpp \
     mainwindow.cpp \
@@ -58,6 +59,7 @@ SOURCES += \
     canconnection.cpp \
     ftusbbackend.cpp \
     canconnfactory.cpp \
+    showdeviceipinfodialog.cpp \
     staserver.cpp \
     staclient.cpp \
     updatedevdialog.cpp \
@@ -78,6 +80,7 @@ HEADERS += \
     busnessdatapacket.h \
     connectinfodialog.h \
     devclient.h \
+    deviceipaddrinfomodel.h \
     iEngineCommprotocol.h \
     mainwindow.h \
     canconnmanager.h \
@@ -85,6 +88,7 @@ HEADERS += \
     ftusbbackend.h \
     ftusbbackend_p.h \
     canconnfactory.h \
+    showdeviceipinfodialog.h \
     staserver.h \
     staclient.h \
     updatedevdialog.h \
@@ -107,6 +111,7 @@ FORMS += \
     mainwindow.ui \
     settingsdialog.ui \
     aliasdialog.ui \
+    showdeviceipinfodialog.ui \
     updatedevdialog.ui
 
 

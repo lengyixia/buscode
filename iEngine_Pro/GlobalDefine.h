@@ -100,6 +100,14 @@ private:
   QString connectKey;
 };
 
+struct DeviceIpAddrInfo{
+    QString ip;
+    QString mask;
+    bool operator!=(const DeviceIpAddrInfo& other)const{
+        return ip!=other.ip||mask!=other.mask;
+    }
+};
+
 /// @date: 2025.02.12 change by mahg
 /// @brief:tianjia
 template <typename T>

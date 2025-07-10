@@ -2,6 +2,7 @@
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/busnessdatapacket.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/connectinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/devclient.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/deviceipaddrinfomodel.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/iEngineCommprotocol.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/main.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/mainwindow.o
@@ -9,6 +10,7 @@
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/canconnection.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/ftusbbackend.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/canconnfactory.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/showdeviceipinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/staserver.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/staclient.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/updatedevdialog.o
@@ -31,11 +33,13 @@
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/qrc_app.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_connectinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_devclient.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_deviceipaddrinfomodel.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_mainwindow.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_canconnmanager.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_canconnection.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_ftusbbackend.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_ftusbbackend_p.o
+../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_showdeviceipinfodialog.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_staserver.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_staclient.o
 ../../../../make-out/Qt5.14.2x64/mid/iEngine_Pro/debug/moc_updatedevdialog.o
