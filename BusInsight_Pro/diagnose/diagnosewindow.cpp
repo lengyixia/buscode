@@ -1636,7 +1636,6 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
 {
     QString name;
     int pro,op;
-
     if(this->getneededInfo(name,pro,op))
     {
         QList<ModelItem*> serviceItemList=modelItem->child;
@@ -1646,7 +1645,6 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
         DiagnoseScriptPara scriptPara;
         scriptPara.isTask=true;
         execItem->startDiagnose(pro,name,op,scriptPara);
-        sabug<<"result.toString:"<<scriptPara.result.toString();
         {
             QMutexLocker lock(&mutex);
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
@@ -1661,7 +1659,6 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             ModelItem *nextExecItem=nullptr;
             if(scriptPara.result.toString()=="")
             {
-                sabug;
                 nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
             }
             else
@@ -1671,9 +1668,7 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             }
             if(nextExecItem==nullptr)
             {
-                sabug;
                 return;
-
             }
             nextExecItem->startDiagnose(pro,name,op,scriptPara);
             execItem=nextExecItem;
