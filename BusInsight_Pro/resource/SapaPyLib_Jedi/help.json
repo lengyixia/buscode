@@ -1,11 +1,5 @@
 {
 "book": {
-"title": "C++ Primer for Beginners",
-"author": "John Doe",
-"publishedYear": 2023,
-"publisher": "TechBooks Publishing Co.",
-"isbn": "978-3-16-148410-0",
-"insertedCode": "This book is designed to help beginners learn the basics of C++ programming language with practical examples and exercises.",
 "tableOfContents": [
 {
 "functionGroup": "All Functions",
@@ -40,7 +34,10 @@
 { "functionName": "clearBlockFilter", "insertedCode": "clearBlockFilter(__name__)" },
 { "functionName": "setActivedFilter", "insertedCode": "setActivedFilter(FilterType.eBlockFilter, __name__)" },
 { "functionName": "setSysVarValue", "insertedCode": "setSysVarValue('Variable0',55)" },
-{ "functionName": "getSysVarValue", "insertedCode": "variable0=getSysVarValue('Variable0')" }
+{ "functionName": "getSysVarValue", "insertedCode": "variable0=getSysVarValue('Variable0')" },
+{ "functionName": "start_uds_service", "insertedCode": "ret=start_uds_service('Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')\nprint(ret)" },
+{ "functionName": "start_uds_service_group", "insertedCode": "ret=start_uds_service_group('Diagnostic Window 1.Diagnostic Task 1')\nprint(ret)" },
+{ "functionName": "message_box", "insertedCode": "message_box('Information','Just a demo!!')" }
 ]
 },
 {
@@ -56,10 +53,11 @@
 ]
 },
 {
-"functionGroup": "Data Type",
+"functionGroup": "UDS",
 "sections": [
-{ "functionName": "EventType", "insertedCode": "" },
-{ "functionName": "FilterType", "insertedCode": "" }
+{ "functionName": "start_uds_service", "insertedCode": "ret=start_uds_service('Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')\nprint(ret)" },
+{ "functionName": "start_uds_service_group", "insertedCode": "ret=start_uds_service_group('Diagnostic Window 1.Diagnostic Task 1')\nprint(ret)" },
+{ "functionName": "message_box", "insertedCode": "message_box('Information','Just a demo!!')" }
 ]
 },
 {

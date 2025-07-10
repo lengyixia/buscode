@@ -126,7 +126,7 @@ void pythonIDE::showWarningOnConsole(const QString &warn)
 
 void pythonIDE::showErrorOnConsole(const QString &error)
 {
-    m_testConsole->append(QString{"<font color='color:red'>%1</font>"}.arg(error));
+    m_testConsole->append(QString{"<font color='red'>%1</font>"}.arg(error));
 }
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
