@@ -817,17 +817,18 @@ int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray 
 int BsCore::startUdsService(const QString &serviceName)
 {
     sabug<<"serviceName:"<<serviceName;
-    int result;
-    emit sigStartUdsService(serviceName,result);
-    return true;
+    int result{111};
+    emit this->sigStartUdsService(serviceName,result);
+    sabug<<"result:"<<result;
+    return result;
 }
 
 int BsCore::startUdsServiceGroup(const QString &groupName)
 {
     sabug<<"groupName:"<<groupName;
-    int result;
-    emit sigStartUdsServiceGroup(groupName,result);
-    return true;
+    int result{111};
+    emit this->sigStartUdsServiceGroup(groupName,result);
+    return result;
 }
 
 void BsCore::messageBox(const QString &title, const QString &text)

@@ -155,7 +155,7 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
     codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
     //codeEdit->setAutoCompletionUseSingle(QsciScintilla::AcusNever);
-    codeEdit->append("#coding = utf-8\n");
+    codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
     pythonApis->load(":/resource/python_tips/Python-3.8.api");
@@ -237,7 +237,7 @@ void pythonIDE::setText(QString filePath)
         }
     }
     //设置文件标题
-    if (codeEdit->text() == "#coding = utf-8\n")
+    if (codeEdit->text() == "#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n")
     {
         ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
     } else {
@@ -275,7 +275,7 @@ void pythonIDE::closeOneTabWidget(int index)
         codeEdit->clear();
         codeEdit->setFilePath("");
         ui->twCodeWindow->setTabText(0, "new0.sapy");
-        codeEdit->append("#coding = utf-8\n");
+        codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n");
 
     } else {
         ui->twCodeWindow->removeTab(index);
@@ -929,7 +929,7 @@ int pythonIDE::saveFile(int tabIndex)
 
     if(filePath == "")
     {
-        if(codeEdit->text()!="#coding = utf-8\n")
+        if(codeEdit->text()!="#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n")
         {
             if(!saveFileAs(tabIndex))
             {
@@ -1094,6 +1094,7 @@ void pythonIDE::on_newFile_clicked()
         return ;
     }
     QString text = codeEditor->text();
+
     file.write(text.toUtf8());
     file.close();
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);

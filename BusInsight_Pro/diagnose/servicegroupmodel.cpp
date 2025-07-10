@@ -1,11 +1,12 @@
 #include "servicegroupmodel.h"
 #include "QDebug"
 #include "checkdiagnosisnamecollision.h"
+#include "diagnosewindow.h"
 ServiceGroupModel::ServiceGroupModel(QObject *parent, bool creatFromConfig)
     : QAbstractItemModel(parent)
 {
     //初始化
-    rootItem=new ModelItem("Root",ModelItem::RootItem,nullptr,nullptr,creatFromConfig);
+    rootItem=new ModelItem("Root",ModelItem::RootItem,nullptr,static_cast<DiagnoseWindow*>(parent),creatFromConfig);
 }
 
 
