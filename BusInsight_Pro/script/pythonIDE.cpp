@@ -116,17 +116,17 @@ void pythonIDE::onSysVarUpdated()
 
 void pythonIDE::showInfoOnConsole(const QString &info)
 {
-    m_testConsole->append(QString{"<span style='color:green;'>%1</span>"}.arg(info));
+    m_testConsole->append(QString{"<span style='color:green;'>[%2]:%1</span>"}.arg(info).arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")));
 }
 
 void pythonIDE::showWarningOnConsole(const QString &warn)
 {
-    m_testConsole->append(QString{"<span style='color:orange;'>%1</span>"}.arg(warn));
+    m_testConsole->append(QString{"<span style='color:orange;'>[%2]%1</span>"}.arg(warn).arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")));
 }
 
 void pythonIDE::showErrorOnConsole(const QString &error)
 {
-    m_testConsole->append(QString{"<font color='red'>%1</font>"}.arg(error));
+    m_testConsole->append(QString{"<font color='red'>[%2]%1</font>"}.arg(error).arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")));
 }
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
