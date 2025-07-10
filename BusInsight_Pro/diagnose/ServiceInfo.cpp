@@ -1335,30 +1335,21 @@ QList<ModelItem *> ModelItem::getAllServiceGroup()
 
 bool ModelItem::getDiagnosticServicePath(QString &servicePath)
 {
-    sabug<<"servicePath:"<<servicePath;
     if(kind==ServiceGroup)
     {
-        sabug<<"this->Name:"<<this->Name;
         QStringList pathList;
         if(!this->m_window)
         {
-            sabug<<"this->m_window==nullpltr";
             return false;
         }
         QString dagWnName=this->m_window->windowName;
         pathList.append(dagWnName);
-        if(!this->m_parent)
-        {
-            sabug<<"this->m_parent==nullpltr";
-            return false;
-        }
         QString taskName=this->Name;
         pathList.append(taskName);
         servicePath=pathList.join(".");
     }
     else if(kind==ServiceItem)
     {
-        sabug<<"servicePath:"<<servicePath;
         QStringList pathList;
         if(!this->m_window)
             return false;
