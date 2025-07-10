@@ -613,5 +613,50 @@
     </pre>
 </div>
 
+<div class="section">
+    <h2 id="start_uds_service">start_uds_service(service_name:str)->int</h2>
+    <ul>
+        <li>service_name：创建好的诊断服务名，可右击诊断窗口中的服务名复制。</li>
+        <li>返回值:-555=未找到该名称的诊断服务，0=执行成功</li>
+    </ul>
+    <p>启动在诊断窗口中已经创建好的诊断服务，例：</p>
+    <pre>
+    <code>
+    ret=start_uds_service("Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1")
+    print(ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="start_uds_service_group">start_uds_service_group(group_name:str)->int</h2>
+    <ul>
+        <li>group_name：创建好的诊断服务组名，可右击诊断窗口中的服务组名复制。</li>
+        <li>返回值:-555=未找到该名称的诊断服务组，0=执行成功</li>
+    </ul>
+    <p>启动在诊断窗口中已经创建好的诊断服务组，例：</p>
+    <pre>
+    <code>
+    ret=start_uds_service_group("Diagnostic Window 1.Diagnostic Task 1")
+    print(ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="message_box">message_box(title:str,text:str)</h2>
+    <ul>
+        <li>title：提示框标题</li>
+        <li>text：提示框内容</li>
+        <li>返回值:无</li>
+    </ul>
+    <p>弹出提示框，例：</p>
+    <pre>
+    <code>
+    message_box("Information","Just a demo!!")
+    </code>
+    </pre>
+</div>
+
 </body>
 </html>
