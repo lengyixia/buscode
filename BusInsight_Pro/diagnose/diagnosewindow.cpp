@@ -77,7 +77,6 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->setupUi(this);
     update();
     connect(this,&DiagnoseWindow::recvDoIpData,[=](PDgDoIpData data){
-        qDebug()<<"recvDoIpData";
         emit pMsgReciever->recvDoipRawData(data);
     });
 
@@ -120,8 +119,6 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->udsServiceManageTreeView->setColumnWidth(1, 50);
     ui->udsServiceManageTreeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
-
-    qDebug()<<"set table";
     traceModel=new UdsTraceModel(this);
     ui->udsTraceTblView->setModel(traceModel);
     ui->udsTraceTblView->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -356,7 +353,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     ui->setupUi(this);
     update();
     connect(this,&DiagnoseWindow::recvDoIpData,[=](PDgDoIpData data){
-        qDebug()<<"recvDoIpData";
         emit pMsgReciever->recvDoipRawData(data);
     });
     if(windowNumbers==0)
@@ -479,7 +475,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
             auto serviceg=rootitem->getChildren();
             for(auto& group:serviceg)
             {
-                qDebug()<<"groupname:"<<group.second->getName();
                 auto modeitem=makeItemByCfg(group.second,this);
                 model->appendNewGroup(modeitem);
                 CheckDiagnosisNameCollision::addServiceGroup(modeitem->Name);
@@ -814,7 +809,6 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
             data.append((wb_uint8_t)0x3e);
             data.append((wb_uint8_t)0x00);
         }
-        qDebug()<<"data:"<<data.toHex();
         wbSendDoCanData(name.data(),
                         (wb_uint8_t*)data.data(),
                         data.size(),
@@ -869,7 +863,6 @@ void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &
 
 void DiagnoseWindow::showKeyValueCalculationFailurePromptBox(int retValue)
 {
-    qDebug() << "showKeyValueCalculationFailurePromptBox";
     QString errorStr = getCalculateSeedErrorString(retValue);
     QMessageBox::warning(this, tr("error"), errorStr);
 }
@@ -1685,7 +1678,6 @@ void DiagnoseWindow::updateReqIpAddress()
 {
     QString udpAddress=udpWorkAddress.join(".");
     dydoipSetting.unicastIp=udpAddress.toUInt(nullptr,16);
-    qDebug()<<"dydoipSetting.unicastIp"<<dydoipSetting.unicastIp;
 }
 
 
@@ -1906,8 +1898,6 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
     connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
         QByteArray keyarr= process.readAllStandardOutput();
         QByteArray keydata=QByteArray::fromHex(keyarr);
-
-        qDebug()<<"keyarr1"<<keyarr;
         memcpy(&key,keydata,sizeof(tagCalKeyResult));
         checkTime.stop();
         ret=true;
@@ -1916,10 +1906,6 @@ bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResul
     connect(&process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),&loop,&QEventLoop::quit);
     process.start(exePath, QStringList()<<hexArr);
     loop.exec();
-    qDebug()<<"key.calRet"<<key.calRet;
-    qDebug()<<"key.realkeySize"<<key.realkeySize;
-    qDebug()<<"read key ret:"<<ret;
-    qDebug()<<key.realkeySize<<key.calRet<<QByteArray((char*)key.key,64).toHex(' ');
     process.waitForFinished(500);
     return ret;
 }
@@ -2084,7 +2070,6 @@ void DiagnoseWindow::on_pb_requestVid_clicked()
                 QMessageBox::information(this,tr("Incorrect IP Address Format"),tr("Your IPv6 address is incorrect."));
                 return;
             }
-            qDebug() << ipv6Multi;
             requestVehicle(ipv6Multi.toLatin1().data(),dydoipSetting.unicastPort);
             break;
         }

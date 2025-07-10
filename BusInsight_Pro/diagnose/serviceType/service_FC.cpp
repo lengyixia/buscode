@@ -64,9 +64,6 @@ Service_FC::Service_FC(ModelItem *item, QWidget *parent)
         ui->cmbAccessTypeReqSeed0xFC->setCurrentIndex(0);
         ui->cmbAccessTypeSendKey0xFC->setCurrentIndex(0);
     }
-
-    qDebug()<<"item->userDefineData2"<<item->userDefineData2;
-
 }
 
 Service_FC::~Service_FC()
@@ -134,7 +131,6 @@ void Service_FC::initPageInfo()
     }
     if(infoList[0].isEmpty())
     {
-        qDebug()<<"aaaaaaa";
         ui->cmbAccessTypeReqSeed0xFC->setCurrentIndex(0);
         ui->cmbAccessTypeSendKey0xFC->setCurrentIndex(0);
     }

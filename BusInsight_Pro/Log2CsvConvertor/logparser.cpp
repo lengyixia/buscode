@@ -141,7 +141,6 @@ bool BLFLogParser::parseFileToList()
                , m_Statistic.mMeasurementStartTime.wSecond,m_Statistic.mMeasurementStartTime.wMilliseconds);
     QDateTime dateTime(day,time); // 设置日期时间
     qint64 StartTimeStamp = dateTime.toMSecsSinceEpoch(); // 获取时间戳（毫秒为单位）
-    qDebug() << StartTimeStamp;
     bool send = false;
     while (m_running) {
         if(m_parseState == ParseStopped)
@@ -149,11 +148,9 @@ bool BLFLogParser::parseFileToList()
 
         if(!(bSuccess && BLPeekObject(blfFile,&base)))
         {
-            qDebug() << "read finish...";
             if(!send)
                 emit resolvedDate(getQueue(),true);
             m_running = false;
-            qDebug() << "读完";
             break;
         }
 

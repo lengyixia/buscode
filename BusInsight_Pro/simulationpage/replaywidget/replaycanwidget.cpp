@@ -320,7 +320,6 @@ void ReplayCanWidget::addMsgToFilterTableModel(const QString &name, const QStrin
 
 void ReplayCanWidget::onReplayOver(bool isPause)
 {
-    qDebug() << "回放结束";
     QString pause = isChinese? "暂停" : "pause";
     if(!isPause)
     {
@@ -372,7 +371,6 @@ void ReplayCanWidget::on_pbLoadReplayFile_clicked()
 
 void ReplayCanWidget::on_startBtn_clicked()
 {
-    qDebug()<<"on_startBtn_clicked";
     fillReplayInfo();
     m_isOnline = m_replayInfo.isOnline;
 

@@ -101,9 +101,7 @@ void CheckBox::loadCfg(const PAttriArray &attri)
 
 void CheckBox::saveCfg(PAttriArray &attri)
 {
-    qDebug()<<"PanelWidgetBase::saveCfg(attri);";
     PanelWidgetBase::saveCfg(attri);
-    qDebug()<<"attri->setAttribute(,m_pressedValue);";
     attri->setAttribute("checkedValue",m_checkedValue);
     attri->setAttribute("uncheckedValue",m_uncheckedValue);
 }

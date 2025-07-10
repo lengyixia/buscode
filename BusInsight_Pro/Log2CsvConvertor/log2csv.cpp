@@ -130,5 +130,4 @@ void Log2Csv::onReplayOver(bool)
     QString format = QString(tr("Writing to file ... %1%")).arg(QString::number(value));
     setProgressFormat(format, value);
     convertFinished(ConvertSuccess);
-    qDebug() << "转换结束";
 }

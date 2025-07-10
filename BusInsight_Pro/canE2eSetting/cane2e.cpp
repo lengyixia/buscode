@@ -63,7 +63,6 @@ void CanE2e::onDataFrameReadyRead(const std::vector<std::shared_ptr<BusDataFrame
         wb_int8_t fibexPath[] = "E:/test/test.blf";
 
         ret = wbCreatBlfLog(fibexPath,&m_blf);
-        qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "wbCreatBlfLog ret :"<< ret;
         isfile = false;
     }
 
