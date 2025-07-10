@@ -1708,6 +1708,9 @@ void MainWindow::on_sapyide_clicked()
         connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
         connect(&proObj,&ProjectObject::fxrNumChange,msapyIDE,&pythonIDE::updateFr);
+        connect(&AppSingleton<BsCore>::instance(),&BsCore::sigShowInfoOnConsole,msapyIDE,&pythonIDE::showInfoOnConsole);
+        connect(&AppSingleton<BsCore>::instance(),&BsCore::sigShowWarningOnConsole,msapyIDE,&pythonIDE::showWarningOnConsole);
+        connect(&AppSingleton<BsCore>::instance(),&BsCore::sigShowErrorOnConsole,msapyIDE,&pythonIDE::showErrorOnConsole);
         msapyIDE->setWindowFlags(Qt::Window);
         msapyIDE->show();
     }

@@ -88,6 +88,10 @@ void UdsTraceModel::repaintPage()
 
 void UdsTraceModel::appendData(const pUTD &&data)
 {
+    auto &&bscore{AppSingleton<BsCore>::instance()};
+    emit bscore.sigShowInfoOnConsole("this is information.");
+    emit bscore.sigShowWarningOnConsole("this is information.");
+    emit bscore.sigShowErrorOnConsole("this is information.");
     beginResetModel();
     if(modelData.size()>10000)
         modelData.removeFirst();

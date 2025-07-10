@@ -58,10 +58,10 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         qInfo()<<"Copy SapaPyLib.py file fail!";
     }
 
-//    ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
-//    if (!ok) {
-//        qInfo()<<"Copy SysVar.py file fail!";
-//    }
+    //    ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
+    //    if (!ok) {
+    //        qInfo()<<"Copy SysVar.py file fail!";
+    //    }
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
     m_testConsole->setReadOnly(true);
@@ -87,6 +87,8 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         o->installEventFilter(this);
 
     initUi();
+
+
 }
 
 void pythonIDE::updateCAN(int nums)
@@ -110,6 +112,21 @@ void pythonIDE::updateFr(int nums)
 void pythonIDE::onSysVarUpdated()
 {
     buildModels();
+}
+
+void pythonIDE::showInfoOnConsole(const QString &info)
+{
+    m_testConsole->append(QString{"<span style='color:green;'>%1</span>"}.arg(info));
+}
+
+void pythonIDE::showWarningOnConsole(const QString &warn)
+{
+    m_testConsole->append(QString{"<span style='color:orange;'>%1</span>"}.arg(warn));
+}
+
+void pythonIDE::showErrorOnConsole(const QString &error)
+{
+    m_testConsole->append(QString{"<font color='color:red'>%1</font>"}.arg(error));
 }
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
@@ -844,11 +861,11 @@ void pythonIDE::showHelp(const QString &content)
     {
         m_helpDialog=new HelpDialog{this};
     }
-//    auto &&helpText{ m_helpDialog->getHelpContent()};
-//    if(!helpText.contains(content))
-//    {
-//        return;
-//    }
+    //    auto &&helpText{ m_helpDialog->getHelpContent()};
+    //    if(!helpText.contains(content))
+    //    {
+    //        return;
+    //    }
     m_helpDialog->show();
     m_helpDialog->scrollToStr(content);
 }
@@ -1543,3 +1560,4 @@ void pythonIDE::on_toolButtonAddSysVar_clicked()
     }
     m_sysVarTableDialog->exec();
 }
+

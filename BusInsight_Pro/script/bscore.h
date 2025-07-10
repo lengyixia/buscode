@@ -299,6 +299,10 @@ signals:
     void sigSysVarUpdated();
     void sigStartUdsService(const QString &serviceName,int &result);
     void sigStartUdsServiceGroup(const QString &groupName,int &result);
+    void sigShowInfoOnConsole(const QString &info);//python ide console
+    void sigShowWarningOnConsole(const QString &warn);
+    void sigShowErrorOnConsole(const QString &error);
+
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
