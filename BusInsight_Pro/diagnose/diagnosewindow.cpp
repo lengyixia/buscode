@@ -1947,6 +1947,7 @@ void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
 
 void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &result)
 {
+    result=-555;
     int dotIndex=groupName.indexOf('.');
     if(dotIndex==-1)
         return;
@@ -1968,10 +1969,9 @@ void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &resul
         if(diagnosticPath==groupName)
         {
             runInThread(group);
-            result=1;
+            result=0;
         }
     }
-    result=0;
 }
 
 void DiagnoseWindow::on_pb_requestVid_clicked()
