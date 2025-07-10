@@ -1663,8 +1663,12 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             }
             else
             {
-
                 nextExecItem=getModelItemByName(scriptPara.result.toString(),serviceItemList);
+                if(nextExecItem==nullptr)
+                {
+                    auto &&bscore=AppSingleton<BsCore>::instance();
+                    emit bscore.sigShowWarningOnConsole(QString("%1 does not exist.").arg(scriptPara.result.toString()));
+                }
             }
             if(nextExecItem==nullptr)
             {
@@ -1927,10 +1931,14 @@ void DiagnoseWindow::diagnosticMessageBox(const QString &title, const QString &t
 
 void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
 {
+    auto &&bscore=AppSingleton<BsCore>::instance();
     result=-555;
     int dotIndex=serviceName.indexOf('.');
     if(dotIndex==-1)
+    {
+        emit bscore.sigShowWarningOnConsole(QString("start_uds_service: %1 is an incorrect service name.").arg(serviceName));
         return;
+    }
     QString wnName=serviceName.left(dotIndex);
     if(wnName!=this->windowName)
         return;
@@ -1966,16 +1974,20 @@ void DiagnoseWindow::onStartUdsService(const QString &serviceName, int &result)
             }
         }
     }
+    emit bscore.sigShowWarningOnConsole(QString("start_uds_service: There is no diagnostic service named \"%1\".").arg(serviceName));
 }
 
 void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &result)
 {
+    auto &&bscore=AppSingleton<BsCore>::instance();
     result=-555;
     int dotIndex=groupName.indexOf('.');
     if(dotIndex==-1)
+    {
+        emit bscore.sigShowWarningOnConsole(QString("start_uds_service_group: %1 is an incorrect group name.").arg(groupName));
         return;
+    }
     QString wnName=groupName.left(dotIndex);
-
     if(wnName!=this->windowName)
         return;
     ModelItem* rootItem=getRootItem();
@@ -1998,8 +2010,10 @@ void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &resul
         {
             runInThread(group);
             result=0;
+            return;
         }
     }
+    emit bscore.sigShowWarningOnConsole(QString("start_uds_service_group: There is no diagnostic service group named \"%1\".").arg(groupName));
 }
 
 void DiagnoseWindow::on_pb_requestVid_clicked()

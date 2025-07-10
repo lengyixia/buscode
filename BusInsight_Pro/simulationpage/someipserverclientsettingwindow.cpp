@@ -441,7 +441,7 @@ void SomeipServerClientSettingWindow::onUpdateMethodOutValueItem(ServiceId servi
     p_MethodModel->appendData(methodInfo);
     p_MethodModel->fillInputNodeByData(inData);
     p_MethodModel->fillOutputNodeByData(outData);
-     ui->propertiesView->expandAll();
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
@@ -644,7 +644,7 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     }
     ui->serviceView->expand(item->index());
     bool flag=configInstance(item, nullptr);
-    return flag==true?true:false;
+    return flag;
 }
 
 void SomeipServerClientSettingWindow::expandInstanceItem(QStandardItem *item)
@@ -899,13 +899,11 @@ QString SomeipServerClientSettingWindow::vectorToHexString(const std::vector<cha
 vector<char> SomeipServerClientSettingWindow::hexStringToVector(const QString &hexString)
 {
     vector<char> result;
-
     // 确保十六进制字符串长度为偶数
     if (hexString.length() % 2 != 0)
     {
         return result;
     }
-
     // 处理每两个字符（一个字节）
     for (int i = 0; i < hexString.length(); i += 2) {
         bool ok;
@@ -915,7 +913,6 @@ vector<char> SomeipServerClientSettingWindow::hexStringToVector(const QString &h
         }
         result.push_back(byte);
     }
-
     return result;
 }
 
