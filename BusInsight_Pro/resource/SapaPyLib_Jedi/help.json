@@ -55,6 +55,10 @@
 {
 "functionGroup": "UDS",
 "sections": [
+{ "functionName": "register_uds_service_process_function", "insertedCode": "def processUdsData(uds_data):
+    print(uds_data.toHex())
+    return 'Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_3'
+registerFuc(EventType.eUds, 'processUdsData','Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')" },
 { "functionName": "start_uds_service", "insertedCode": "ret=start_uds_service('Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')\nprint(ret)" },
 { "functionName": "start_uds_service_group", "insertedCode": "ret=start_uds_service_group('Diagnostic Window 1.Diagnostic Task 1')\nprint(ret)" },
 { "functionName": "message_box", "insertedCode": "message_box('Information','Just a demo!!')" }

@@ -907,7 +907,7 @@ void EcuWidget::sendLinResponseData(const QString &resp)
     }
     int ret{wbSendDoLinData(ui->comboBox_curLinPort->currentText().toUtf8().data(),
                             (wb_uint8_t*)tx.data(),
-                            tx.size(),
+                            tx.length(),
                             2000)};
     sainfo<<"wbSendDoLinData:"<<ret;
     if(ret==SUCCESS)

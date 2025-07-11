@@ -204,6 +204,15 @@ public slots:
     int startUdsServiceGroup(const QString &groupName);
     void messageBox(const QString &title,const QString &text);
 
+    //do can
+    int setDoCanIds(const QString &channelName,const int &requestId, const int &responseId);
+    int sendDoCanRawData(const QString &channelName,const QByteArray &rawData);
+    QByteArray recvDoCanData(const QString &channelName);
+    //do lin
+    int setDoLinMode(const QString &channelName,const bool &isSlaveMode);
+    int setDoLinSlaveNad(const QString &channelName,const int &nad);
+    int sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
+    QByteArray recvDoLinData(const QString &channelName);
     // log interface
     int setLogFileName(const QString &filename, const QString &moduleName);
     int startLogging(const QString &moduleName);

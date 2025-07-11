@@ -21,6 +21,12 @@
 #include "busdataframe.h"
 #include "fxrperiodicmessage.h"
 #include "projectsavehelper.h"
+#include "wizbus_docan.h"
+#include "wizbus_can.h"
+#include "dydoip.h"
+#include "wizbus_error.h"
+#include "wizbus_dolin.h"
+#include "wizbus_lin.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {
@@ -836,6 +842,88 @@ void BsCore::messageBox(const QString &title, const QString &text)
     QMessageBox::information(nullptr,title,text);
 }
 
+int BsCore::setDoCanIds(const QString &channelName,const int &requestId, const int &responseId)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSetDoCanIds(realChannel,requestId,responseId)};
+    return ret;
+}
+
+int BsCore::sendDoCanRawData(const QString &channelName, const QByteArray &rawData)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
+    return ret;
+}
+
+QByteArray BsCore::recvDoCanData(const QString &channelName)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+
+    uint16_t bufferLen{4096};
+    uint8_t buffer[4096]{0};
+    auto &&ret{wbRecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
+    if(SUCCESS==ret)
+    {
+        auto &&doCanData{QByteArray{(char*)buffer,bufferLen}};
+        sabug<<"doCanData:"<<doCanData;
+        return doCanData;
+    }
+    else
+    {
+        return QByteArray{};
+    }
+}
+
+int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSetDoLinMode(realChannel,isSlaveMode)};
+    return ret;
+}
+
+int BsCore::setDoLinSlaveNad(const QString &channelName, const int &nad)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSetDoLinSlaveNad(realChannel,nad)};
+    return ret;
+}
+
+int BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawData)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
+    return ret;
+}
+
+QByteArray BsCore::recvDoLinData(const QString &channelName)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    uint8_t id{0};
+    uint8_t nad{0};
+    uint16_t bufferLen{4096};
+    uint8_t buffer[4096]{0};
+    auto &&ret{wbRecvDoLinData(realChannel,&id,&nad,buffer,&bufferLen,3*1000)};
+    if(SUCCESS==ret)
+    {
+        auto &&doLinData{QByteArray{(char*)buffer,bufferLen}};
+        sabug<<"doLinData:"<<doLinData;
+        return doLinData;
+    }
+    else
+    {
+        sabug<<"doLinData:"<<ret;
+        return QByteArray{};
+    }
+}
+
 int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
 {
     if (m_modulesInfo.find(moduleName) == m_modulesInfo.end()) {
@@ -897,27 +985,27 @@ int BsCore::appendPassFilter(quint64 key, const QString &moduleName)
     {
         setActivedFilter(0,moduleName);
     }
-//    //设置filter
-//    wbMessageFilter filter;
-//    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-//    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-//    filter.filterMode = 0;      //过滤模式：0时为白名单（white），1时为black
-//    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    //    //设置filter
+    //    wbMessageFilter filter;
+    //    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    //    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    //    filter.filterMode = 0;      //过滤模式：0时为白名单（white），1时为black
+    //    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
-//    int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
-//    MessageID idlist[size];
+    //    int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
+    //    MessageID idlist[size];
 
 
-//    auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
-//    for(int i = 0; i < size; ++i) {
-//        idlist[i].msgid = passFilters[i];
-//    }
+    //    auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
+    //    for(int i = 0; i < size; ++i) {
+    //        idlist[i].msgid = passFilters[i];
+    //    }
 
-//    filter.idList = idlist;
-//    filter.idLeng = size;
+    //    filter.idList = idlist;
+    //    filter.idLeng = size;
 
-//    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
-//    if(ret != 0) return -1;
+    //    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    //    if(ret != 0) return -1;
 
     return 0;
 }
@@ -1032,31 +1120,31 @@ int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
         setActivedFilter(1,moduleName);
     }
 
-//    //设置filter
-//    wbMessageFilter filter;
-//    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-//    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-//    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
-//    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    //    //设置filter
+    //    wbMessageFilter filter;
+    //    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    //    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    //    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
+    //    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
-//    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
-//    MessageID idlist[size];
-//    //    int i = 0;
-//    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-//    //    {
-//    //        idlist[i].msgid = it;
-//    //        ++i;
-//    //    }
-//    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
-//    for(int i = 0; i < size; ++i) {
-//        idlist[i].msgid = blockFilters[i];
-//    }
+    //    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
+    //    MessageID idlist[size];
+    //    //    int i = 0;
+    //    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+    //    //    {
+    //    //        idlist[i].msgid = it;
+    //    //        ++i;
+    //    //    }
+    //    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
+    //    for(int i = 0; i < size; ++i) {
+    //        idlist[i].msgid = blockFilters[i];
+    //    }
 
-//    filter.idList = idlist;
-//    filter.idLeng = size;
+    //    filter.idList = idlist;
+    //    filter.idLeng = size;
 
-//    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
-//    if(ret != 0) return -1;
+    //    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    //    if(ret != 0) return -1;
 
     return 0;
 }
@@ -1107,7 +1195,6 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         }
         filter.idList=idlist;
         filter.idLeng=size;
-        sabug<<"size:"<<size;
         int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
         if(ret != 0)
             return -1;
