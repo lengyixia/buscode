@@ -228,10 +228,6 @@ void ControlGroupBox::clearAlignmentLine()
 
 void ControlGroupBox::addAlignmentLine(const QPoint &startPoint, const QPoint &endPoint)
 {
-    //    sabug<<"startPoint:"<<startPoint;
-    //    sabug<<"mapFromParent(startPoint):"<<mapFromParent(startPoint);
-    //    sabug<<"endPoint:"<<endPoint;
-    //    sabug<<"mapFromParent(endPoint):"<<mapFromParent(endPoint);
     auto trueStartPoint{mapFromParent(startPoint)};
     auto trueEndPoint{mapFromParent(endPoint)};
     if(trueStartPoint.x()==trueEndPoint.x())

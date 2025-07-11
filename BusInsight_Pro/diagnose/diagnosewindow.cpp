@@ -317,7 +317,6 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
         timer.stop();
         updateVehicleInfo();
     });
-    sabug<<"AppSingleton<BsCore>::instance";
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsService,this,&DiagnoseWindow::onStartUdsService,Qt::DirectConnection);
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsServiceGroup,this,&DiagnoseWindow::onStartUdsServiceGroup,Qt::DirectConnection);
 }
@@ -855,10 +854,7 @@ void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &
     pUTD dt;
     dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    sabug;
     *result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
-    sabug;
-    sabug<<"result:"<<result;
 }
 
 void DiagnoseWindow::showKeyValueCalculationFailurePromptBox(int retValue)
@@ -1044,7 +1040,6 @@ void DiagnoseWindow::on_applySettings_clicked()
         else
         {
             auto ret{setECUForDiagnostic(doipInstance,ui->cb_VehicleInfo->currentText().toLatin1())};
-            sabug<<"ret:"<<ret;
             setConnectTcpType(doipInstance,false);
         }
         setRoatingActiveType(doipInstance,dydoipSetting.activeType);
@@ -1863,7 +1858,6 @@ IpVersion  DiagnoseWindow::checkIpv4(const char *ipAddress)
 
 void DiagnoseWindow::vehicleInfoCb(const tagVehicleInfo *info)
 {
-    sabug<<"info->VIN:"<<info->VIN;
     QMetaObject::invokeMethod(this,"updateVehicleInfo",Q_ARG(tagVehicleInfo,*info));
 }
 
@@ -2581,10 +2575,6 @@ void DiagnoseWindow::on_pushButtonLoadCdd_clicked()
     if(m_cddData->getCddIsLoaded())
     {
         ECU_info info = m_cddData->instance()->getEcuInfo();
-        sabug<<info.s3Client.value;
-        sabug<<m_cddData->getDtcInfoTbl();
-        sabug<<m_cddData->getNegResCodeTbl();
-        sabug<<m_cddData->getDids().length();
     }
     else
     {

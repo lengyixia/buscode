@@ -585,8 +585,6 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                                                 response,
                                                 respSz,
                                                 &realRetSize);
-                sabug<<"realRetSize:"<<realRetSize;
-                sabug<<"respSz:"<<respSz;
                 responseRet=(ackType==-1?nackCode:ackType);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -1008,8 +1006,6 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             //发送seed request
             int ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
                                             ,&ackType,&nackCode,response,respSz,&realRetSize);
-            sabug<<"realRetSize:"<<realRetSize;
-            sabug<<"respSz:"<<respSz;
             int responseRet;
             responseRet=(ackType==-1?nackCode:ackType);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");

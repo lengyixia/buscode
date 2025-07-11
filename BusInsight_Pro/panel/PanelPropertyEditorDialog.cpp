@@ -300,15 +300,12 @@ void PanelPropertyEditorDialog::editCheck(const QString &propName,const QString 
 
     //第二列
     auto checkvalue=new QComboBox(ui->tableWidget);
-    sabug<<"传过来的map是?:"<<map;
-    sabug<<"对应的value?:"<<value;
     for(int i=0;i<map.size();i++)
     {
         QString item=map.at(i);
         int endIndex = item.indexOf(']');
         // 提取数字部分（包括'['但不包括']'）
         QString numberPart = item.mid(1, endIndex - 1);
-        sabug<<"数字部分是？："<<numberPart;
         checkvalue->addItem(map.at(i),numberPart.toInt());
     }
     checkvalue->setCurrentText(value);
@@ -706,7 +703,6 @@ void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
     ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, item);
     auto font=item->font();
     auto pointSize=font.pointSize()+3;
-    //sabug<<"pixelSize:"<<pointSize;
     font.setPointSize(pointSize);
     font.setBold(true);
     item->setFont(font);

@@ -526,8 +526,6 @@ void DeviceConfig::on_btnLoadConfig_clicked()
         QMessageBox::information(this,tr("Upload information"),tr("File custom different from device custom!!!"));
         return;
     }
-    sabug<<"function:"<<function;
-    sabug<<"fileFunction:"<<fileFunction;
     if(fileFunction!=function)
     {
 
@@ -2329,8 +2327,6 @@ void DeviceConfig::queryLinSettings(int chnIdx)
             auto dataArray{QByteArray((char*)data,dataLen)};
             if(!autoChecksum)
             {
-                sabug<<"dataArray:"<<dataArray.toHex();
-                sabug<<"dataLen:"<<dataLen;
                 auto userChecksumData{dataArray.right(1)};
                 dataArray.chop(1);
                 auto checksumLineEdit{(QLineEdit*)ui->tblLIN1SST->cellWidget(i,4)};
@@ -2384,8 +2380,6 @@ void DeviceConfig::configureLinSettings()
             QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
             quint8 dataLen = dataBa.size();
             quint8 enable = getPackageCb(ui->tblLIN1SST->cellWidget(i,0))->isChecked();
-            sabug<<"dataLen:"<<dataLen;
-            sabug<<"dataBa:"<<dataBa.toHex();
             ret = wbSetLinSlaveData(rChnName.toLatin1().data(),
                                     id,
                                     (quint8*)dataBa.data(),

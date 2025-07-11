@@ -248,8 +248,6 @@ void ReplayCanWidget::fillReplayInfo()
          m_replayInfo.canCahnSelect.userMap[canchn.first->text()]=canchn.second->currentText();
         }
     }
-    sabug<<"m_replayInfo.canCahnSelect.defhn:"<<m_replayInfo.canCahnSelect.defhn;
-    sabug<<"m_replayInfo.canCahnSelect.userMap:"<<m_replayInfo.canCahnSelect.userMap;
     //LIN
     for(auto & linchn:LinChnFilter)
     {

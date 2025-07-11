@@ -77,7 +77,6 @@ void BsCore::log(const QString &msg)
 
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 {
-    sabug <<"type:"<<type<<"functin name:"<< fucName<<"para:"<< para;
     if (!m_registerFucMap.contains(static_cast<eventType>(type)))
     {
         sawarn << "registerFuc fail." <<"type:"<<type<<"functin name:"<< fucName<<"para:"<< para;
@@ -313,7 +312,6 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 
     for(const auto &pmsg : FxrPeriodicMessage::m_allFxrMsg)
     {
-        sabug<<"pmsg->getMessage():"<<pmsg->getMessage();
         if(pmsg->getChnName() == moduleName && pmsg->getId() == slotId
                 && pmsg->getRepetition() == cycleRepetition
                 && pmsg->getOffset() == baseCycle)
@@ -463,13 +461,11 @@ int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, in
 
 int BsCore::setCanEnable(QString busName, bool enable)
 {
-    sabug<<"busName:"<<busName<<"enable:"<<enable;
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(busName)};
     if(realChannel.isEmpty())
     {
         return -1;
     }
-    sabug<<"realChannel:"<<realChannel<<"enable:"<<enable;
     int ret;
     QByteArray byteArray = realChannel.toUtf8();
     wb_int8_t* name = byteArray.data();
@@ -785,12 +781,10 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
 
     QString fucName = "";
-    sabug<<"udsDataPtr->m_serviceName:"<<udsDataPtr->m_serviceName;
     if (!getRegisterFucByModule(moduleName, type, udsDataPtr->m_serviceName, fucName))
     {
         return QVariant{""};
     }
-    sabug<<"fucName:"<<fucName;
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
     return ret;
 }
@@ -822,16 +816,13 @@ int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray 
 
 int BsCore::startUdsService(const QString &serviceName)
 {
-    sabug<<"serviceName:"<<serviceName;
     int result{111};
     emit this->sigStartUdsService(serviceName,result);
-    sabug<<"result:"<<result;
     return result;
 }
 
 int BsCore::startUdsServiceGroup(const QString &groupName)
 {
-    sabug<<"groupName:"<<groupName;
     int result{111};
     emit this->sigStartUdsServiceGroup(groupName,result);
     return result;

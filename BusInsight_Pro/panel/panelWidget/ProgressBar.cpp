@@ -28,7 +28,6 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
 
 ProgressBar::~ProgressBar()
 {
-    //sabug<<"~ProgressBar()";
     delete ui;
 }
 
@@ -155,7 +154,6 @@ void ProgressBar::setIndicatorColor(const QColor &color)
 {
     auto colorStr=color2rgb(color,"RGB");
     auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
-    // sabug<<"qss:"<<qss;
     ui->progressBar->setStyleSheet(qss);
     //    ui->progressBar->setBackgroundRole(QPalette::Window);
     //    auto palette=ui->progressBar->palette();

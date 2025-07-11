@@ -595,7 +595,6 @@ bool DiagnosticParser::parseUds(DiagnosticData &data)
     }
 
     QString udsDataStr{udsData.toHex()};
-    sabug<<"udsDataStr:"<<udsDataStr;
     auto &&result{m_mapping.value(udsDataStr)};
     if(!result.second.isEmpty())
     {
