@@ -1909,8 +1909,8 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>790</width>
-               <height>1056</height>
+               <width>641</width>
+               <height>957</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -4065,8 +4065,8 @@ QTreeWidget {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>269</width>
-               <height>1125</height>
+               <width>244</width>
+               <height>1072</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_11">
