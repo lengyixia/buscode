@@ -189,7 +189,6 @@ QByteArray SrecFile::getBinData(quint32 startAddress, int len)
 int SrecFile::getNextContinuousBlock(quint32 *startAddress, QByteArray *block)
 {
     QMap<quint32, SrecordData_t>::const_iterator ci;
-    QByteArray ba;
 
     for (ci = m_dataRecords.constBegin();
         ci != m_dataRecords.constEnd();
