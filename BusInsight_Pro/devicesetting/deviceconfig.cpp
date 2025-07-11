@@ -919,6 +919,11 @@ void DeviceConfig::queryIpSetting()
     ui->le_subMaskSeg1->setText(QString::number((mask & 0x0000ff00) >> 8));
     ui->le_subMaskSeg0->setText(QString::number((mask & 0x000000ff)));
 
+    ui->le_gateway3->setText(QString::number((gatework & 0xff000000) >> 24));
+    ui->le_gateway2->setText(QString::number((gatework & 0x00ff0000) >> 16));
+    ui->le_gateway1->setText(QString::number((gatework & 0x0000ff00) >> 8));
+    ui->le_gateway0->setText(QString::number((gatework & 0x000000ff)));
+
     wb_int8_t tp;
     ret =wbGetDevType((char*)curDevName.toUtf8().constData(),&tp);
     if((TagDeviceType)tp==EthGateWay){
@@ -975,10 +980,16 @@ void DeviceConfig::configureIpSetting()
     int mask1 = ui->le_subMaskSeg1->text().toInt();
     int mask0 = ui->le_subMaskSeg0->text().toInt();
     quint32 mask = ((mask3 << 24) + (mask2 << 16) + (mask1 << 8) + mask0);
+
+    int gateway3=ui->le_gateway3->text().toInt();
+    int gateway2=ui->le_gateway2->text().toInt();
+    int gateway1=ui->le_gateway1->text().toInt();
+    int gateway0=ui->le_gateway0->text().toInt();
+    quint32 gateway = ((gateway3 << 24) + (gateway2 << 16) + (gateway1 << 8) + gateway0);
     wbSetIpAddress(devName.toLatin1().data(),
                    ip,
                    mask,
-                   0);
+                   gateway);
     //设置待测网关地址
     wb_int8_t tp;
     wbGetDevType(devName.toUtf8().constData(),&tp);
