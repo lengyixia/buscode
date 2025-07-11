@@ -2902,15 +2902,15 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
     // 获取mirror状态
-    wb_int8_t txEna = false;
-    wb_int8_t rxEna = false;
-    ret = wbGetMirrorOption(rChnName.toLatin1().constData(), &txEna, &rxEna);
-    if(ret != SUCCESS)
-    {
-        return;
-    }
-    ui->txMirrorEnable->setCheckState(txEna?Qt::CheckState::Checked:Qt::CheckState::Unchecked);
-    ui->rxMirrorEnable->setCheckState(rxEna?Qt::CheckState::Checked:Qt::CheckState::Unchecked);
+//    wb_int8_t txEna = false;
+//    wb_int8_t rxEna = false;
+//    ret = wbGetMirrorOption(rChnName.toLatin1().constData(), &txEna, &rxEna);
+//    if(ret != SUCCESS)
+//    {
+//        return;
+//    }
+//    ui->txMirrorEnable->setCheckState(txEna?Qt::CheckState::Checked:Qt::CheckState::Unchecked);
+//    ui->rxMirrorEnable->setCheckState(rxEna?Qt::CheckState::Checked:Qt::CheckState::Unchecked);
 
     switch(workMode)
     {
@@ -3874,13 +3874,13 @@ void DeviceConfig::configureEthSettings()
         return;
     }
     if(!((workMode >= 0) && (workMode <= 2))) return;
-    wb_int8_t txEna = ui->txMirrorEnable->isChecked();
-    wb_int8_t rxEna = ui->rxMirrorEnable->isChecked();
-    ret = wbSetMirrorOption(rChnName.toLatin1().data(), txEna, rxEna);
-    if(ret)
-    {
-        qDebug() << __LINE__;
-    }
+//    wb_int8_t txEna = ui->txMirrorEnable->isChecked();
+//    wb_int8_t rxEna = ui->rxMirrorEnable->isChecked();
+//    ret = wbSetMirrorOption(rChnName.toLatin1().data(), txEna, rxEna);
+//    if(ret)
+//    {
+//        qDebug() << __LINE__;
+//    }
     switch(workMode)
     {
     case 0:
