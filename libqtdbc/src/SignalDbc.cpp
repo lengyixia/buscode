@@ -4,6 +4,7 @@
 #include "ByteOrder.h"
 
 #include <QtMath>
+#include <iostream>
 
 namespace Vector {
 namespace DBC {
@@ -338,6 +339,10 @@ int Signal::getSignalRealStartBit() const
 
 int Signal::getStartBitCanoe(int dbcStartBit,int bitLeng) const
 {
+    /// @date: 2025.07.10 change by MAHG
+    /// @brief:Inter 字节序在DBC EDIT中显示的起始bit和数据库中一样
+    if(byteOrder==ByteOrder::Intel)
+        return dbcStartBit;
     int startPositionByte=dbcStartBit/8;
     int startPostionByteRightBitNum=startPositionByte*8;
     if(dbcStartBit-bitLeng+1>=startPostionByteRightBitNum)//没有跨字节
@@ -441,6 +446,7 @@ uint64_t Signal::decode(const uint8_t *msgData) const
 {
     std::uint64_t retVal = 0;
     unsigned int size = bitSize;
+    unsigned int size2 = bitSize;
 
     /* copy bits */
     if (byteOrder == ByteOrder::BigEndian) {
@@ -480,11 +486,14 @@ uint64_t Signal::decode(const uint8_t *msgData) const
     }
 
     /* if signed, then fill all bits above MSB with 1 */
-    if (valueType == ValueType::Signed) {
-        uint64_t msb = (retVal >> (size - 1)) & 1;
-        if (msb) {
-            for (unsigned int i = size; i < 8*sizeof(retVal); ++i) {
-                retVal |= (1ULL<<i);
+    if(size2>0)
+    {
+        if (valueType == ValueType::Signed) {
+            uint64_t msb = (retVal >> (size2 - 1)) & 1;
+            if (msb) {
+                for (unsigned int i = size; i < 8*sizeof(retVal); ++i) {
+                    retVal |= (1ULL<<i);
+                }
             }
         }
     }
@@ -492,10 +501,9 @@ uint64_t Signal::decode(const uint8_t *msgData) const
     return retVal;
 }
 
-void Signal::encode(uint8_t *msgData, uint64_t rawValue) const
+void Signal::encode(uint8_t *msgData,uint64_t rawValue) const
 {
     unsigned int size = bitSize;
-
     /* copy bits */
     if (byteOrder == ByteOrder::BigEndian) {
         /* start with MSB */

@@ -175,7 +175,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     setChnName(chnName);
     this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
     //通过每个信号获取对应位置的值
-    QByteArray tmpdata(msg->size,'0');
+    QByteArray tmpdata(msg->frameSize,'0');
     for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
     {
         const Vector::DBC::Signal *pSignal = &it.value();

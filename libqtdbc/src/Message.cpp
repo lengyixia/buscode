@@ -6,7 +6,7 @@ namespace DBC {
 Message::Message() :
     id(0),
     name(),
-    size(0),
+    frameSize(0),
     transmitter(),
     m_signals(),
     transmitters(),

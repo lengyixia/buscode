@@ -20,6 +20,8 @@
 
 #include "wizbus_flexray.h"
 #include <QFileDialog>
+#include <QtXlsx>
+#include <iostream>
 
 #define PORTNAME ui->comboBox->currentText().toLatin1().data()
 #define DEVNAME  ui->comboBox_4->currentText().toLatin1().data()
@@ -28,7 +30,6 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    qDebug()<<"aaaaaaaaaaaaa";
     wbCreateRecvHandle(&recvHandle,50000);
 
     canTestmodel=new LibDemoDataModel(this);
@@ -87,15 +88,14 @@ MainWindow::MainWindow(QWidget *parent)
             ui->label_32->setText(QString::number(txErrNum));
             ui->label_34->setText(QString::number(lostNum));
         }
-        qDebug()<<"ddddddddddd";
 
     });
 
     e2eSendTime.callOnTimeout(this,&MainWindow::runread4);
+    normalSendTime.callOnTimeout(this,&MainWindow::runread5);
 
     ui->listView->setModel(&masterDataModel);
     ui->listView_2->setModel(&slaveDataModel);
-    qDebug()<<"bbbbbbbbbbbbbbbbb";
 
 }
 
@@ -506,6 +506,14 @@ void MainWindow::runread4()
        auto c=rollCounter.value(str,0);
        int ret=wbSendCanFrameHasE2eExt(portName.toLatin1().data(),str.toLatin1().data(),0xc0,c);
        rollCounter[str]= ++c;
+    }
+}
+void MainWindow::runread5()
+{
+    QString portName=ui->comboBox_2->currentText();
+    for(auto& str:FNameList)
+    {
+        int ret=wbSendCanFrame(portName.toLatin1().data(),str.toLatin1().data(),0xc0);
     }
 }
 
@@ -2398,5 +2406,110 @@ void MainWindow::on_pushButton_156_clicked()
 void MainWindow::on_pushButton_157_clicked()
 {
     e2eSendTime.start(100);
+}
+
+
+void MainWindow::on_pushButton_158_clicked()
+{
+    QString file=QFileDialog::getOpenFileName(this,"Select xlsx","",QString("*.xlsx"));
+    if(file.isEmpty())
+        return;
+    QXlsx::Document xlsx(file);
+    for(int i=2;i<65535;i++)
+    {
+        QString frname= xlsx.read(i,1).toString();
+
+        if(frname.isEmpty())
+            break;
+        qDebug()<<"frname:"<<frname;
+    }
+
+}
+
+
+void MainWindow::on_pushButton_159_clicked()
+{
+    QString fileName=QFileDialog::getOpenFileName(this,"Select cs","",QString("*.csv"));
+    if(fileName.isEmpty())
+        return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return;
+    QString portName=ui->comboBox_2->currentText();
+    QTextStream stream(&file);
+    while (!stream.atEnd())
+    {
+        QString line = stream.readLine();
+        QStringList row = line.split(',', Qt::SkipEmptyParts);
+        for(auto& str:row)
+            str=str.trimmed();
+        if(row.at(0)=="frameName")
+            continue;
+        if(row.isEmpty())
+            break;
+        QString cc=row.at(1)+"/"+row.at(2);
+        QByteArray ccsignal=cc.toLatin1();
+        CanE2EOption e2eOption;
+        e2eOption.e2eSignalName=ccsignal.data();
+
+        if(row.at(3)=="SUM")
+        {
+            e2eOption.e2eType=E2E_SUM;
+            e2eOption.e2eOption.e2eSumOption.startValue=row.at(4).toInt();
+            e2eOption.e2eOption.e2eSumOption.endXorValue=row.at(5).toInt();
+        }
+        if(row.at(3)=="XOR")
+        {
+            e2eOption.e2eType=E2E_XOR;
+            e2eOption.e2eOption.e2eXorOption.startValue=row.at(4).toInt();
+            e2eOption.e2eOption.e2eXorOption.endXorValue=row.at(5).toInt();
+            e2eOption.e2eOption.e2eXorOption.high4bit_xor_low4bit=row.at(6).toInt();
+        }
+        if(row.at(3)=="CRC16")
+        {
+            e2eOption.e2eType=E2E_CRC16;
+            e2eOption.e2eOption.e2eCrc16Option.startValue=row.at(4).toInt();
+            e2eOption.e2eOption.e2eCrc16Option.endXorValue=row.at(5).toInt();
+            e2eOption.e2eOption.e2eCrc16Option.poly=row.at(6).toInt(nullptr,16);
+        }
+
+        wbAddCalcE2eOption(portName.toLatin1().data(),row.at(0).toLatin1().data(),&e2eOption);
+        FNameList<<row.at(0);
+        qDebug()<<"add:"<<row.at(0);
+    }
+
+    file.close();
+
+}
+
+
+void MainWindow::on_pushButton_160_clicked()
+{
+    QString fileName=QFileDialog::getOpenFileName(this,"Select cs","",QString("*.csv"));
+    if(fileName.isEmpty())
+        return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return;
+    QTextStream stream(&file);
+    while (!stream.atEnd())
+    {
+        QString line = stream.readLine();
+        QStringList row = line.split(',', Qt::SkipEmptyParts);
+        auto nm=row.at(0).trimmed();
+        if(nm=="frameName")
+            continue;
+        if(nm.isEmpty())
+            break;
+        FNameList<<nm;
+    }
+
+    file.close();
+}
+
+
+void MainWindow::on_pushButton_161_clicked()
+{
+    normalSendTime.start(100);
 }
 

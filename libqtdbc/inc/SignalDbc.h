@@ -156,7 +156,7 @@ public:
      *
      * @note Multiplexors are not taken into account.
      */
-    void encode(uint8_t *msgData, uint64_t rawValue) const;
+    void encode(uint8_t *msgData,uint64_t rawValue) const;
     void encode(uint8_t *msgData)const;
 
     QStringList getValueDescriptionTextAll() const;

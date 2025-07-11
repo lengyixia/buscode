@@ -289,6 +289,7 @@ typedef struct{ //一共占20字节
     DataIdPosition dataIdPosittion;
     E2E_PROFILE_CRC_TYPE crcType;
 
+
 }E2eProfile_Option;
 
 typedef union{
@@ -301,8 +302,8 @@ typedef union{
 
 struct CanE2EOption{ //X86:40字节 ,X64:52字节
     const char* e2eSignalName;  //E2E信号的名字或部分+"/"+Counter信号的名字部分，如E2E信号为C_LDC_StChecksum,可以只传递Checksum
-    const char* calE2eSignalsKey; //标识参与计算Profile E2E信号的关键字
-    const char* e2eSignalKeyPosition="Comment"; //标识Profile E2E信号的关键字从哪里找
+    const char* calE2eSignalsKey; //标识参与计算Profile E2E信号的关键字,当为Profile时需要设定
+    const char* e2eSignalKeyPosition="Comment"; //标识Profile E2E信号的关键字从哪里找，当为Profile时需要设定
     E2EType e2eType;
     E2eOption e2eOption;   
     wb_uint32_t reserved;

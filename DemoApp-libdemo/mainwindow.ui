@@ -1979,7 +1979,7 @@ wait resp</string>
       <property name="geometry">
        <rect>
         <x>30</x>
-        <y>230</y>
+        <y>180</y>
         <width>121</width>
         <height>41</height>
        </rect>
@@ -1991,8 +1991,8 @@ wait resp</string>
      <widget class="QPushButton" name="pushButton_155">
       <property name="geometry">
        <rect>
-        <x>200</x>
-        <y>230</y>
+        <x>190</x>
+        <y>170</y>
         <width>141</width>
         <height>51</height>
        </rect>
@@ -2005,7 +2005,7 @@ wait resp</string>
       <property name="geometry">
        <rect>
         <x>30</x>
-        <y>340</y>
+        <y>250</y>
         <width>161</width>
         <height>61</height>
        </rect>
@@ -2017,7 +2017,7 @@ wait resp</string>
      <widget class="QPushButton" name="pushButton_157">
       <property name="geometry">
        <rect>
-        <x>240</x>
+        <x>300</x>
         <y>340</y>
         <width>171</width>
         <height>61</height>
@@ -2025,6 +2025,58 @@ wait resp</string>
       </property>
       <property name="text">
        <string>start send e2e</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_158">
+      <property name="geometry">
+       <rect>
+        <x>30</x>
+        <y>320</y>
+        <width>161</width>
+        <height>61</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Load From XLSX</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_159">
+      <property name="geometry">
+       <rect>
+        <x>30</x>
+        <y>400</y>
+        <width>161</width>
+        <height>61</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Load From CSV</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_160">
+      <property name="geometry">
+       <rect>
+        <x>580</x>
+        <y>230</y>
+        <width>161</width>
+        <height>61</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Load From CSV 2</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_161">
+      <property name="geometry">
+       <rect>
+        <x>580</x>
+        <y>320</y>
+        <width>161</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>start send normal</string>
       </property>
      </widget>
     </widget>

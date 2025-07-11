@@ -374,6 +374,15 @@ private slots:
 
     void on_pushButton_157_clicked();
     void runread4();
+    void runread5();
+    void on_pushButton_158_clicked();
+
+    void on_pushButton_159_clicked();
+
+    void on_pushButton_160_clicked();
+
+    void on_pushButton_161_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();
@@ -430,6 +439,7 @@ private:
     QMap<QString,int> rollCounter;
 
     QTimer e2eSendTime;
+    QTimer normalSendTime;
 
 //    QList<long long> recvNum;
 };

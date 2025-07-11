@@ -3,6 +3,7 @@
 #include "SignalDbc.h"
 #include "CalcChecksum.h"
 #include "utils.h"
+#include <iostream>
 
 DbcFrames::DbcFrames(const QString &chnName):m_chnName(chnName)
 {
@@ -53,7 +54,7 @@ int DbcFrames::calSignalRawValue(const QString &frameName, const QString& sigNam
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(len<frm->size)
+    if(len<frm->frameSize)
         return ERR_FUNCTION_WRONG_PARAMIT;
     if(!frm->m_signals.contains(sigName))
             return SIGNAL_NAME_NOT_FOUND;
@@ -69,7 +70,7 @@ int DbcFrames::calSignalPhyValue(const QString &frameName, const QString& sigNam
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(len<frm->size)
+    if(len<frm->frameSize)
         return ERR_FUNCTION_WRONG_PARAMIT;
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
@@ -114,13 +115,12 @@ int DbcFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
     id=frm->id;
-    data.resize(frm->size,0);
+    data.resize(frm->frameSize,0);
 
     for(auto& sig:frm->m_signals)
     {
-        sig.encode(data.data());
+        sig.encode(data.data(),data.size());
     }
-
     return SUCCESS;
 
 }
@@ -160,7 +160,7 @@ int DbcFrames::setSigPhyValueToFrameRaw(const QString &frameName, const QString 
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(len<frm->size)
+    if(len<frm->frameSize)
         return ERR_FUNCTION_WRONG_PARAMIT;
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
@@ -176,7 +176,7 @@ int DbcFrames::setSigRawValueToFrameRaw(const QString &frameName, const QString 
     auto frm=pDbcFile->network()->findMsgByName(frameName);
     if(!frm)
         return NAME_NOT_FOUND_IN_DATABASE;
-    if(len<frm->size)
+    if(len<frm->frameSize)
         return ERR_FUNCTION_WRONG_PARAMIT;
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
@@ -414,20 +414,20 @@ QCanE2EOption::QCanE2EOption(const char *sname,
                              const E2eOption &op,
                              Vector::DBC::Message* Msg, int &ret):
     e2eType(tp),e2eOption(op){
-    QString pos(sigPos);
+
     QStringList crc_count_sig=QString(sname).split("/",Qt::SkipEmptyParts);
     if(crc_count_sig.empty())
     {
         ret= FRAME_E2ESIG_NAME_NOT_FOUND;
         return;
     }
-    QString sKey(sigkey);
+
     auto&& sigList=Msg->m_signals.values();
 
     std::sort(sigList.begin(),sigList.end(),Comparer()); //给信号排序
     QString rollName;
     QString realE2eSigName;
-    msgSize=Msg->size;
+    msgSize=Msg->frameSize;
     int checkSumSigIndex=0;
 
     for(int i=0,j=sigList.size();i<j;i++)
@@ -476,6 +476,8 @@ QCanE2EOption::QCanE2EOption(const char *sname,
     //根据key和position来确定要参与计算E2E的信号
     if(e2eType==E2E_PROFILE)
     {
+        QString sKey(sigkey);
+        QString pos(sigPos);
         //找要参与计算E2E的信号
         if(pos=="Comment") //从comment中找
         {

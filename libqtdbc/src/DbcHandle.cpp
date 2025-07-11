@@ -443,10 +443,8 @@ void NetworkHandle::dumpMessageSampleData()
     }
 
     QByteArray canData;
-    canData.reserve(msg->size);
-    canData.resize(msg->size);
+    canData.resize(msg->frameSize);
 
-    qDebug() << "msg->size = " << msg->size << ", canData.length = " << canData.length();
     //network.messages[canIdentifier].signals["multiplexor"].encode(canData, 0);
     network.messages[canIdentifier].m_signals["RrWndDfgInhRq"].encode((uint8_t *)canData.data(), 0x01);
     network.messages[canIdentifier].m_signals["RrWndDfgSwAtv"].encode((uint8_t *)canData.data(), 0x01);
@@ -475,10 +473,7 @@ void NetworkHandle::dumpMessageSampleData_2()
     }
 
     QByteArray canData;
-    canData.reserve(msg->size);
-    canData.resize(msg->size);
-
-    qDebug() << "msg->size = " << msg->size << ", canData.length = " << canData.length();
+    canData.resize(msg->frameSize);
     //network.messages[canIdentifier].signals["multiplexor"].encode(canData, 0);
     network.messages[canIdentifier].m_signals["SIRDpl"].encode((uint8_t *)canData.data(), 0x01);
     network.messages[canIdentifier].m_signals["NotDrvSeatStat"].encode((uint8_t *)canData.data(), 0x03);
@@ -509,10 +504,7 @@ void NetworkHandle::dumpMessageSampleData_3()
     }
 
     QByteArray canData;
-    canData.reserve(msg->size);
-    canData.resize(msg->size);
-
-    qDebug() << "msg->size = " << msg->size << ", canData.length = " << canData.length();
+    canData.resize(msg->frameSize);
     //network.messages[canIdentifier].signals["multiplexor"].encode(canData, 0);
     network.messages[canIdentifier].m_signals["SrcNodeID"].encode((uint8_t *)canData.data(), 0x25);
     network.messages[canIdentifier].m_signals["UDat"].encode((uint8_t *)canData.data(), 0xFFFFFFFF);
