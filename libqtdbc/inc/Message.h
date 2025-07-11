@@ -29,7 +29,7 @@ public:
     bool isExtended;
 
     /** Size */
-    unsigned int size;
+    unsigned int frameSize;
 
     /** Transmitter (empty string if the number of send nodes is zero or more than one) */
     QString transmitter;

@@ -688,14 +688,12 @@ void DbcFile::updateSignalsNameByAttribute()
         QMap<QString, Signal>::iterator is;
         for (is = msg.m_signals.begin();
              is != msg.m_signals.end();) {
-            const QString sigName = is.key();
             Signal &sig = is.value();
 
             const QString attrName = "SystemSignalLongSymbol";
             QString longName =
                     DBCHelper::getAttributeValueString(&sig, m_pNetwork, attrName, NULL);
             if (!longName.isEmpty()) {
-                qDebug() << QObject::tr("signal %1 has longName %2").arg(sigName).arg(longName);
                 sig.name = longName;
                 changedSignals.insert(longName, sig);
 
@@ -710,6 +708,20 @@ void DbcFile::updateSignalsNameByAttribute()
              is++) {
             msg.m_signals.insert(is.key(), is.value());
         }
+
+        /// @date: 2025.07.10 change by mahg
+        /// @brief:发现有些DBC定义的msg DLC为8字节，但是定义的信号bit 超出8字节，
+        /// 此种情形在发送数据库的消息时会导致程序崩溃，修改为当信号的最大字节超出DLC时，使用信号的最大字节
+        unsigned int realSigSize=0;
+        foreach(auto& sig,msg.m_signals)
+        {
+            unsigned int pos=sig.getSignalRealStartBit()/8;
+            if(pos>realSigSize)
+                realSigSize=pos;
+        }
+        realSigSize++;
+        if(realSigSize>msg.frameSize)
+            msg.frameSize=realSigSize;
     }
 }
 
@@ -771,7 +783,6 @@ Status DbcFile::load(const QString &fileName)
     QRegularExpression regex;
     QRegularExpressionMatch match;
     Message *currentMessage = NULL;
-    int numSigFaults = 0, numMsgFaults = 0;
 
 #ifndef F_NO_DEBUG
     qDebug() << "DBC File: " << fileName;
@@ -839,7 +850,7 @@ Status DbcFile::load(const QString &fileName)
                     msg.isExtended = true;
                 }
                 msg.name = match.captured(2);
-                msg.size = match.captured(3).toInt();
+                msg.frameSize = match.captured(3).toInt();
                 msg.transmitter = match.captured(4);
                 //wj
                 Node *node = m_pNetwork->findNodeByName(msg.transmitter);
@@ -851,7 +862,6 @@ Status DbcFile::load(const QString &fileName)
                 m_pNetwork->addMessage(msg);
                 currentMessage = m_pNetwork->findMsgByID(msg.id);
             }
-            else numMsgFaults++;
         }
         if (line.startsWith("SG_ ")) //defines a signal
         {
@@ -973,6 +983,9 @@ Status DbcFile::load(const QString &fileName)
                 }
 
                 sig.parentMessage = currentMessage;
+                /// @date: 2025.07.10 change by mahg
+                /// @brief:
+                assert(currentMessage);
                 currentMessage->addSignal(sig);
 #ifdef SUPPORT_NETWORK_SIGNAL
                 m_pNetwork->addSignalPointer(currentMessage->findSignalByName(sig.name));
@@ -980,7 +993,6 @@ Status DbcFile::load(const QString &fileName)
                 if (sig.multiplexorSwitch)
                     currentMessage->multiplexorSignal = currentMessage->findSignalByName(sig.name);
             }
-            else numSigFaults++;
 
         }
         if (line.startsWith("BU_:")) //line specifies the nodes on this canbus

@@ -195,7 +195,7 @@ void ArxmlParser::readCommunication(QDomElement &packgeDom)
             msg->comment=str;
             str=nodeEle.firstChildElement("FRAME-LENGTH").text();
             if(!str.isEmpty())
-                msg->size=str.toUInt();
+                msg->frameSize=str.toUInt();
 
         }
     }
