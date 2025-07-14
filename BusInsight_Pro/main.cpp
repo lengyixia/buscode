@@ -1,20 +1,21 @@
 ﻿#include "mainwindow.h"
-#include <QApplication>
 #include "wizbus_basic.h"
 #include "channel.h"
 #include "busdataframe.h"
+#include "globalconstants.h"
+#include "SysVar.h"
+#include "SettingsManager.h"
+#include "periodicmsgreceiver.h"
+#include "someipmanager.h"
+#include "dydoip.h"
+#include <QStyleFactory>
+#include <QThread>
+#include <QTranslator>
 #include <QProcess>
 #include <QDir>
 #include <QMessageBox>
 #include <QStandardPaths>
-#include "globalconstants.h"
-#include "SysVar.h"
-#include <QTranslator>
-#include "SettingsManager.h"
-#include <QThread>
-#include "periodicmsgreceiver.h"
-#include <QStyleFactory>
-#include "someipmanager.h"
+#include <QApplication>
 
 extern "C" void ExcHndlInit(const char *pCrashFileName);
 bool isChinese = false;
@@ -116,6 +117,7 @@ int main(int argc, char *argv[])
     registerAll();
     QString appPath=qApp->applicationDirPath()+"/"+ICITS_ENGINE_NAME;  //IENGINE 和businsight 放在同一个目录下
     wbLibInitAndStartIengine(appPath.toUtf8().data(),true);
+    doIpInit();
     pMsgReciever=new PeriodicMsgReceiver(nullptr);
 
     a.setFont(QFont("等线",9));
@@ -142,6 +144,7 @@ int main(int argc, char *argv[])
     }
     delete pMsgReciever;
     wbLibExit();
+    dopIpExit();
     SomeIpManager::WillStopSomeIP();
     return ret;
 }

@@ -3,15 +3,11 @@
 #include "pycontainer.h"
 #include "msgfilter.h"
 #include "eventThread.h"
-
 #include "simulationarea.h"
 #include "simulationpage.h"
 #include "canpredefinednode.h"
 #include "blflogwritter.h"
-//#include "SystemVariable.h"
 #include "SysVar.h"
-#include <QObject>
-#include <QList>
 #include "framedata.h"
 #include "udstracemodel.h"
 #include <QSharedPointer>
@@ -20,6 +16,8 @@
 #include <algorithm>
 #include <QDebug>
 #include <QTimer>
+#include <QObject>
+#include <QList>
 
 class BsMessage
 {
@@ -207,12 +205,20 @@ public slots:
     //do can
     int setDoCanIds(const QString &channelName,const int &requestId, const int &responseId);
     int sendDoCanRawData(const QString &channelName,const QByteArray &rawData);
-    QByteArray recvDoCanData(const QString &channelName);
+    QVariantList recvDoCanData(const QString &channelName);
     //do lin
     int setDoLinMode(const QString &channelName,const bool &isSlaveMode);
     int setDoLinSlaveNad(const QString &channelName,const int &nad);
     int sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
-    QByteArray recvDoLinData(const QString &channelName);
+    QVariantList recvDoLinData(const QString &channelName);
+    //do ip
+    int setLogicAddress(const int &srcAddr,const int &targetAddr);
+    int setDoipRoutingActiveType(const int &type);
+    int connectToEcu(const QString &ecuIpAddress,const int &ecuPort);
+    int setDoipMaxRespTime(const int &ms);
+    int setTcpBlockedConnect(const bool &isBlocked);
+    int setDoipUserSrcIp(const bool &enable,const QString &ip,const int &port);
+    QVariantList sendDoipRequest(const int &serviceId,const QByteArray &requestData);
     // log interface
     int setLogFileName(const QString &filename, const QString &moduleName);
     int startLogging(const QString &moduleName);
@@ -358,6 +364,7 @@ private:
     int m_maxLogFileNumber = 1; //日志个数（存满一个文件就往下一个文件存）
     int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
     QVariant m_invalidVar{"Invalid system variable name."};
+    long long m_doipCurInstance{0};
 };
 
 #endif // BSCORE_H

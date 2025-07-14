@@ -61,7 +61,21 @@
 registerFuc(EventType.eUds, 'processUdsData','Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')" },
 { "functionName": "start_uds_service", "insertedCode": "ret=start_uds_service('Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')\nprint(ret)" },
 { "functionName": "start_uds_service_group", "insertedCode": "ret=start_uds_service_group('Diagnostic Window 1.Diagnostic Task 1')\nprint(ret)" },
-{ "functionName": "message_box", "insertedCode": "message_box('Information','Just a demo!!')" }
+{ "functionName": "message_box", "insertedCode": "message_box('Information','Just a demo!!')" },
+{ "functionName": "set_do_can_ids", "insertedCode": "set_do_can_ids(__name__,request_id,response_id)\nprint(ret)" },
+{ "functionName": "send_do_can_raw_data", "insertedCode": "ret=send_do_can_raw_data(__name__,b'\x11\x01')\nprint(ret)" },
+{ "functionName": "recv_do_can_data", "insertedCode": "message_box('Information','Just a demo!!')" },
+{ "functionName": "set_do_lin_mode", "insertedCode": "set_do_lin_mode('LIN-1',False)#master mode" },
+{ "functionName": "set_do_lin_slave_nad", "insertedCode": "set_do_lin_slave_nad('LIN-1',2)" },
+{ "functionName": "send_do_lin_raw_data", "insertedCode": "send_do_lin_raw_data('LIN-1',b'\x10\x01')" },
+{ "functionName": "recv_do_lin_data", "insertedCode": "message_box('Information','Just a demo!!')" },
+{ "functionName": "set_logic_address", "insertedCode": "ret=set_logic_address(1,2)\nprint('set_logic_address:',ret)" },
+{ "functionName": "set_doip_routing_active_type", "insertedCode": "ret=set_doip_routing_active_type(0)" },
+{ "functionName": "connect_to_ecu", "insertedCode": "ret=connect_to_ecu("192.168.0.127",13400)" },
+{ "functionName": "set_doip_max_resp_time", "insertedCode": "ret=set_doip_max_resp_time(3000)" },
+{ "functionName": "set_tcp_blocked_connect", "insertedCode": "ret=set_tcp_blocked_connect(True)" },
+{ "functionName": "set_doip_user_src_ip", "insertedCode": "message_box('Information','Just a demo!!')" },
+{ "functionName": "send_doip_request", "insertedCode": "id=0x10\nrequest_data=bytes(b'\x01')\n(ret,ack_type, nack_code,response)=send_doip_request(id,request_data)" },
 ]
 },
 {

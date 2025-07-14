@@ -82,7 +82,6 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
 
     if(windowNumbers==0)
     {
-        doIpInit();
         auto cb=[this](const DoIpRawData* raw){
             PDgDoIpData data(new DgDoIpData(*raw));
             emit recvDoIpData(data);
@@ -748,7 +747,6 @@ DiagnoseWindow::~DiagnoseWindow()
     if(--windowNumbers ==0)
     {
         setDoIpRawDataCallBackObj(nullptr);
-        dopIpExit();
     }
     delete ui;
 }

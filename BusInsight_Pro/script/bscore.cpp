@@ -23,7 +23,6 @@
 #include "projectsavehelper.h"
 #include "wizbus_docan.h"
 #include "wizbus_can.h"
-#include "dydoip.h"
 #include "wizbus_error.h"
 #include "wizbus_dolin.h"
 #include "wizbus_lin.h"
@@ -61,12 +60,14 @@ BsCore::BsCore(QObject *parent)
     initFucMap();
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::logRawMsg);
+    createDoipInstance(&m_doipCurInstance);
 }
 
 BsCore::~BsCore()
 {
     if(m_container)
         m_container->deleteLater();
+    destroyDoipInstance(m_doipCurInstance);
 
 }
 
@@ -849,7 +850,27 @@ int BsCore::sendDoCanRawData(const QString &channelName, const QByteArray &rawDa
     return ret;
 }
 
-QByteArray BsCore::recvDoCanData(const QString &channelName)
+//QByteArray BsCore::recvDoCanData(const QString &channelName)
+//{
+//    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+//    auto realChannel{realChannelStr.data()};
+
+//    uint16_t bufferLen{4096};
+//    uint8_t buffer[4096]{0};
+//    auto &&ret{wbRecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
+//    if(SUCCESS==ret)
+//    {
+//        auto &&doCanData{QByteArray{(char*)buffer,bufferLen}};
+//        sabug<<"doCanData:"<<doCanData;
+//        return doCanData;
+//    }
+//    else
+//    {
+//        return QByteArray{};
+//    }
+//}
+
+QVariantList BsCore::recvDoCanData(const QString &channelName)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
@@ -857,23 +878,22 @@ QByteArray BsCore::recvDoCanData(const QString &channelName)
     uint16_t bufferLen{4096};
     uint8_t buffer[4096]{0};
     auto &&ret{wbRecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
+    QByteArray doCanData;
     if(SUCCESS==ret)
     {
-        auto &&doCanData{QByteArray{(char*)buffer,bufferLen}};
-        sabug<<"doCanData:"<<doCanData;
-        return doCanData;
+        doCanData.setRawData((char*)buffer,bufferLen);
     }
-    else
-    {
-        return QByteArray{};
-    }
+    return QVariantList{ret,doCanData};
 }
 
 int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{wbSetDoLinMode(realChannel,isSlaveMode)};
+    auto &&ret{wbEnableDoLin(realChannel,true)};
+    sabug<<"wbEnableDoLin:"<<ret;
+    ret=wbSetDoLinMode(realChannel,isSlaveMode);
+
     return ret;
 }
 
@@ -881,7 +901,8 @@ int BsCore::setDoLinSlaveNad(const QString &channelName, const int &nad)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{wbSetDoLinSlaveNad(realChannel,nad)};
+
+    auto &&ret{wbSetDoLinMasterNad(realChannel,nad)};
     return ret;
 }
 
@@ -893,7 +914,7 @@ int BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawDa
     return ret;
 }
 
-QByteArray BsCore::recvDoLinData(const QString &channelName)
+QVariantList BsCore::recvDoLinData(const QString &channelName)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
@@ -902,17 +923,67 @@ QByteArray BsCore::recvDoLinData(const QString &channelName)
     uint16_t bufferLen{4096};
     uint8_t buffer[4096]{0};
     auto &&ret{wbRecvDoLinData(realChannel,&id,&nad,buffer,&bufferLen,3*1000)};
+    QByteArray doLinData;
     if(SUCCESS==ret)
     {
-        auto &&doLinData{QByteArray{(char*)buffer,bufferLen}};
-        sabug<<"doLinData:"<<doLinData;
-        return doLinData;
+        doLinData.setRawData((char*)buffer,bufferLen);
     }
-    else
+
+    return QVariantList{ret,doLinData};
+}
+
+int BsCore::setLogicAddress(const int &srcAddr,const int &targetAddr)
+{
+    return setDoipAddress(m_doipCurInstance,srcAddr,targetAddr);
+}
+
+int BsCore::setDoipRoutingActiveType(const int &type)
+{
+    return setRoatingActiveType(m_doipCurInstance,type);
+}
+
+int BsCore::connectToEcu(const QString &ecuIpAddress,const int &ecuPort)
+{
+    auto &&buffer{ecuIpAddress.toUtf8()};
+    return setConnectECUDirectly(m_doipCurInstance,true,buffer.data(),ecuPort);
+}
+
+int BsCore::setDoipMaxRespTime(const int &ms)
+{
+    return setMaxRespTime(m_doipCurInstance,ms);
+}
+
+int BsCore::setTcpBlockedConnect(const bool &isBlocked)
+{
+    return setConnectTcpType(m_doipCurInstance,isBlocked);
+}
+
+int BsCore::setDoipUserSrcIp(const bool &enable, const QString &ip, const int &port)
+{
+    auto &&buffer{ip.toUtf8()};
+    return setUserSrcIp(m_doipCurInstance,enable,buffer.data(),port);
+}
+
+QVariantList BsCore::sendDoipRequest(const int &serviceId, const QByteArray &requestData)
+{
+    char buffer[4*1024];
+    int realResponseByteCount{4*1024};
+    QByteArray tmp{requestData};
+    int ackType{11};
+    int nackCode{22};
+    auto ret{sendRequestWaitResponse(m_doipCurInstance,serviceId,tmp.data(),requestData.length(),&ackType,&nackCode,buffer,sizeof (buffer),&realResponseByteCount)};
+    QByteArray result;
+    if(SUCCESS==ret)
     {
-        sabug<<"doLinData:"<<ret;
-        return QByteArray{};
+        result.setRawData(buffer,realResponseByteCount);
     }
+    QVariantList resultList;
+    resultList.append(ret);
+    resultList.append(ackType);
+    resultList.append(nackCode);
+    resultList.append(result);
+    sabug<<ret<<" "<<ackType<<" "<<nackCode;
+    return resultList;
 }
 
 int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
