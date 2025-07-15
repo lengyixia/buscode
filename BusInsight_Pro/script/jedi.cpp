@@ -54,7 +54,5 @@ QStringList Jedi::AutoComplete(const QString& code, long row, long col) {
     Py_DECREF(pyPythonCode); // Delete PythonCode object
     PyGILState_Release(d_gstate);
     Py_Finalize();
-
-    qDebug() << "allCompletions : "<< allCompletions;
     return allCompletions;
 }

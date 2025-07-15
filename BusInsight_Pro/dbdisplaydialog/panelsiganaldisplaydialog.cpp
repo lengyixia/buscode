@@ -941,8 +941,6 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
     {
         vectorEle1_1 = new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize));
         itemInfo = cppName;
-//        tmpItemInfo.append(QString(".%1").arg(cppName));
-        qDebug() << tmpItemInfo;
     }
     vectorEle1_1->setToolTip(vectorEle1_1->text());
     QString vectorInfo2St;

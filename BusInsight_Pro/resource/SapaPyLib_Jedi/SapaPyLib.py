@@ -5,6 +5,7 @@ from enum import Enum
 import sys
 import inspect
 from PythonQt import *
+from typing import Tuple
 
 class EventType(Enum):
      eTimer = 0
@@ -150,7 +151,7 @@ def setSysVarValue(sysVarName:str,newValue)->int:
 def getSysVarValue(sysVarName:str):
     return m_bscore.getSysVarValue(sysVarName)
 
-#*************************UDS******************************************
+#uds
 
 def start_uds_service(service_name:str)->int:
     return m_bscore.startUdsService(service_name)
@@ -160,3 +161,52 @@ def start_uds_service_group(group_name:str)->int:
 
 def message_box(title:str,text:str):
     m_bscore.messageBox(title,text)
+
+#do can
+def set_do_can_ids(channel_name:str,request_id:int,response_id:int)->int:
+    return m_bscore.setDoCanIds(channel_name,request_id,response_id)
+
+def send_do_can_raw_data(channel_name:str,raw_data:bytes)->int:
+    return m_bscore.sendDoCanRawData(channel_name,raw_data)
+
+def recv_do_can_data(channel_name:str)->Tuple[int,bytes]:
+    result=m_bscore.recvDoCanData(channel_name)
+    return (result[0],result[1].data())
+
+#do lin
+def set_do_lin_mode(channel_name:str,is_slave_mode:bool):
+    return m_bscore.setDoLinMode(channel_name,is_slave_mode)
+
+def set_do_lin_master_nad(channel_name:str,nad:int)->int:
+    return m_bscore.setDoLinMasterNad(channel_name,nad)
+
+def send_do_lin_raw_data(channel_name:str,raw_data:bytes)->int:
+    return m_bscore.sendDoLinRawData(channel_name,raw_data)
+
+def recv_do_lin_data(channel_name:str)->Tuple[int,bytes]:
+    result=m_bscore.recvDoLinData(channel_name)
+    return (result[0],result[1].data())
+
+#do ip
+def set_logic_address(source_address:int,target_address:int)->int:
+    return m_bscore.setLogicAddress(source_address,target_address)
+
+def set_doip_routing_active_type(type: int) -> int:
+    return m_bscore.setDoipRoutingActiveType(type)
+
+def connect_to_ecu(ecu_ip_address: str, ecu_port: int) -> int:
+    return m_bscore.connectToEcu(ecu_ip_address, ecu_port)
+
+def set_doip_max_resp_time(ms: int) -> int:
+    return m_bscore.setDoipMaxRespTime(ms)
+
+def set_tcp_blocked_connect(is_blocked: bool) -> int:
+    return m_bscore.setTcpBlockedConnect(is_blocked)
+
+def set_doip_user_src_ip(enable: bool, ip: str, port: int) -> int:
+    return m_bscore.setDoipUserSrcIp(enable, ip, port)
+
+def send_doip_request(service_id: int, request_data: bytes) ->Tuple[int,int, int,bytes]:
+    response= m_bscore.sendDoipRequest(service_id,request_data)
+    return (response[0],response[1],response[2],response[3].data())
+

@@ -12,11 +12,8 @@ AllMsgRecver::AllMsgRecver(QObject *parent)
     : QObject(parent)
 {
     int ret = wbCreateRecvHandle(&m_handle,20000);
-    qDebug() << "wbCreateRecvHandle:" << ret;
-
     m_recvTimer = new QTimer(this);
     connect(m_recvTimer,&QTimer::timeout,this,&AllMsgRecver::onRecvTimerTimeout);
-
     m_delayTimer = new QTimer(this);
     m_delayTimer->setSingleShot(true);
     connect(m_delayTimer,&QTimer::timeout,this,&AllMsgRecver::onDelayTimerTimeout);

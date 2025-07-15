@@ -393,7 +393,5 @@ void BusDataFrame::sendFxrMessage()
                       repetition,
                       rxMsg->data,
                       rxMsg->dataLeng);
-    qDebug() << realChannel << option << rxMsg->m_Id.flexrayId.slotId
-             << offset << repetition << rxMsg->data << rxMsg->dataLeng;
     if(ret != SUCCESS) qDebug() << ret;
 }

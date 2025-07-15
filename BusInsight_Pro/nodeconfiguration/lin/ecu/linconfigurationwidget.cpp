@@ -71,7 +71,6 @@ void LinConfigurationWidget::setActive(bool active)
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
                 int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
-                qDebug() << ret;
             }
         }
         else
@@ -394,7 +393,6 @@ void LinConfigurationWidget::onContextMenuRequested(const QPoint &pos)
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        qDebug()<<"name"<<name;
         addsignalselect("",name,chnname);
     });
     graphicMenu.addSeparator();

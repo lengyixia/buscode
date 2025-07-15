@@ -23,7 +23,6 @@ void WorkWindowManager::load(QMdiArea *area)
     {
         if(!m_allWorkWidgets.contains(info.w))
         {
-            qDebug() << "is deleted";
             continue;
         }
 

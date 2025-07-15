@@ -340,7 +340,6 @@ void FxrConfigurationWidget::onContextMenuRequested(const QPoint &pos)
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        qDebug()<<"name"<<name;
         addsignalselect("",name,chnname);
     });
     graphicMenu.addSeparator();

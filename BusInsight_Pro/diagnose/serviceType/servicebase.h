@@ -33,6 +33,7 @@ signals:
     /// @brief: 添加一个用于处理接收到的诊断数据的回调函数
 private:
     virtual void recvDiagnoseData(const QByteArray& data);
+    QString lastEditStr;
 protected:
     ModelItem* item;
 };

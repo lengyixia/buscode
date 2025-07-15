@@ -14,7 +14,7 @@ class ServiceMnu : public QWidget
     Q_OBJECT
 
 public:
-    explicit ServiceMnu(QWidget *parent = nullptr);
+    explicit ServiceMnu(const QString &groupName,QWidget *parent = nullptr);
     ~ServiceMnu();
 
 signals:
@@ -26,6 +26,7 @@ private slots:
 
 private:
     Ui::ServiceMnu *ui;
+    QString m_groupName;
 };
 
 #endif // SERVICEMNU_H

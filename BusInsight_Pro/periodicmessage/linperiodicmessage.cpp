@@ -251,7 +251,6 @@ void LinPeriodicMessage::removeSlaveMessage()
     if(realName.isEmpty()) return;
 
     int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_id);
-    qDebug() << __func__ << ret;
 }
 
 void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)

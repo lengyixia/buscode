@@ -138,10 +138,8 @@ struct DgDoIpData{
         time.stamp.millisecond=raw.time%1000000/1000;
         time.stamp.microsecond=raw.time%1000000%1000;
         absoluteTime=impl.calAbsoluteTime(raw.time);
-        qDebug()<<"absoluteTime"<<absoluteTime;
         QString ipAddress=srcIp.isEmpty()?destIp:srcIp;
         relativeTime=impl.calRelativeTime(ipAddress,absoluteTime);
-        qDebug()<<"relativeTime"<<relativeTime;
     }
     QString srcIp;
     QString destIp;
@@ -159,6 +157,8 @@ typedef std::shared_ptr<DgDoIpData> PDgDoIpData;
 namespace Ui {
 class DiagnoseWindow;
 }
+
+class CddData;
 
 class DiagnoseWindow : public QWidget
 {
@@ -190,6 +190,7 @@ public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QByteArray& data,bool isResponse,int ret);
+    void callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result);
     void showKeyValueCalculationFailurePromptBox(int retValue);
     void showKeyOrDllErrorDialog();
     void showKeyOrDllLoadErrorDialog();
@@ -200,6 +201,8 @@ public slots:
 
     bool sendSeedCakKey32(const tagCalSeedInfo& seed,tagCalKeyResult& key);
     void diagnosticMessageBox(const QString &title,const QString &text);
+    void onStartUdsService(const QString &serviceName,int &result);
+    void onStartUdsServiceGroup(const QString &groupName,int &result);
 
 signals:
     void showDiagnoseError(const QString& error);
@@ -362,6 +365,8 @@ private slots:
     void updateVehicleInfo(tagVehicleInfo info);
 
 
+    void on_pushButtonLoadCdd_clicked();
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
@@ -407,7 +412,10 @@ private:
 
     void vehicleInfoCb(const tagVehicleInfo *info);
     QString getCalculateSeedErrorString(int ret);
+    ModelItem * getNextExecDiagnose(ModelItem *pModelItem,const QList<ModelItem*>& modelList);
+    ModelItem *getModelItemByName(const QString &modelName,const QList<ModelItem*>& modelList);
     static int windowNumbers;
+    CddData *m_cddData{nullptr};
 
 
 };

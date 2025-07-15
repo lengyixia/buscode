@@ -3,6 +3,7 @@
 #include <QPlainTextEdit>
 #include <QMessageBox>
 #include "diagnosewindow.h"
+#include "checkdiagnosisnamecollision.h"
 
 ServiceBase::ServiceBase(ModelItem * p, QWidget *parent):QWidget(parent),item(p)
 {
@@ -57,8 +58,25 @@ void ServiceBase::setName()
 {
     QLineEdit* obj=qobject_cast<QLineEdit*>(sender());
     auto newName=obj->text();
+    if(lastEditStr==newName||newName==item->Name)
+        return;
+    lastEditStr=newName;
     if(newName.trimmed().isEmpty())
         return;
+    if(item->m_parent==nullptr)
+        return;
+    QString groupName=item->m_parent->Name;
+    // 首先判断是否在当前组下是否已经有该名称服务
+    bool isExist=CheckDiagnosisNameCollision::isServiceNameConflict(groupName,newName.trimmed());
+    if(isExist)
+    {
+        QMessageBox::warning(this,tr("Service Name Conflict"),tr("The diagnostic service name is duplicated. Please rename it."));
+        obj->blockSignals(true);
+        obj->setText(item->Name);
+        obj->blockSignals(false);
+        return;
+    }
+    CheckDiagnosisNameCollision::changeServiceName(groupName,item->Name,newName.trimmed());
     item->Name=newName.trimmed();
 
 }
@@ -157,7 +175,9 @@ void ServiceBase::launch()
 
 void ServiceBase::startDiagnose(int protocol, const QString &name, int option)
 {
-  item->startDiagnose(protocol,name,option);
+    DiagnoseScriptPara scriptPara;
+    scriptPara.isTask=false;
+    item->startDiagnose(protocol,name,option,scriptPara);
 }
 
 void ServiceBase::recvDiagnoseData(const QByteArray &data)

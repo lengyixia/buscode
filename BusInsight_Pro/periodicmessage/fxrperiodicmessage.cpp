@@ -301,8 +301,6 @@ void FxrPeriodicMessage::sendEventFrame()
                       m_repetition,
                       (quint8*)m_message.data(),
                       m_message.size());
-    qDebug() << rChnName << option << m_id
-             << m_offset << m_repetition << m_message << m_message.size();
     if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 }
 
