@@ -144,6 +144,13 @@ int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int responseLen,
                                           int* realResponseLen
                                           );
+//读取最后一个响应数据，用于对方回复 0x78（繁忙，请稍后） 的场景，
+//此时对方会回复2条信息，第一条为 0X78,第二条为诊断数据
+int DYDOIP_EXPORT readLastResponseData(Instance ins,
+                                          char* response,
+                                          int responseLen,
+                                          int* realResponseLen
+                                          );
 
 /**
  * @brief sendKeepAliveResponse：发送Tester保持在线消息

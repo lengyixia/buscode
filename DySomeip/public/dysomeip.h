@@ -160,6 +160,8 @@ int SOMEIPFORDY_EXPORT modifyVectorCppByRawData(HANDLE handle,
                                                 const FieldValue*  fieldValue//必须为读取到的值
                                                 );
 
+//设定Someip RAW数据接收或发送的回调函数
+int SOMEIPFORDY_EXPORT setSomeIpRawDataCallback();
 
 //interface for C++
 int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
@@ -167,6 +169,8 @@ int SOMEIPFORDY_EXPORT setMethodCallRespCallbackObj(MethodCallRespCallbackObj);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
 //查询当前服务订阅了哪些事件组
 int SOMEIPFORDY_EXPORT getEventGroupsSubscripted(ServiceId serviceId,vector<EventGroupId>& ret);
+
+
 class SOMEIPFORDY_EXPORT SomeipForDy
 {
 public:

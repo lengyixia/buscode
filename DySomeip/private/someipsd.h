@@ -144,6 +144,7 @@ typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
 typedef map<string,ByteArray> AllSdMsg;
 typedef std::set<EventGroupId> EventGroups;
 typedef std::set<EventId> Events;
+
 class ProvideServiceEntryInfo:public SdEntryBase{
 
 public:
