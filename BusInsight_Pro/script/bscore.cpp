@@ -26,6 +26,7 @@
 #include "wizbus_error.h"
 #include "wizbus_dolin.h"
 #include "wizbus_lin.h"
+#include "DyDoip_global.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {
@@ -897,7 +898,7 @@ int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
     return ret;
 }
 
-int BsCore::setDoLinSlaveNad(const QString &channelName, const int &nad)
+int BsCore::setDoLinMasterNad(const QString &channelName, const int &nad)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};

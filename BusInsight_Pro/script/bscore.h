@@ -208,7 +208,7 @@ public slots:
     QVariantList recvDoCanData(const QString &channelName);
     //do lin
     int setDoLinMode(const QString &channelName,const bool &isSlaveMode);
-    int setDoLinSlaveNad(const QString &channelName,const int &nad);
+    int setDoLinMasterNad(const QString &channelName,const int &nad);
     int sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
     QVariantList recvDoLinData(const QString &channelName);
     //do ip
