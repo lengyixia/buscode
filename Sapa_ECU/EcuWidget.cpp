@@ -74,7 +74,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     m_clearLogTimer.setInterval(60*1000*5);
     connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
     m_clearLogTimer.start();
-    ui->tabWidget_0->removeTab(1);
+    //ui->tabWidget_0->removeTab(1);
 }
 
 EcuWidget::~EcuWidget()
