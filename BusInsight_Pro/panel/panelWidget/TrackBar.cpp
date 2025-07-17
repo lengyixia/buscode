@@ -226,7 +226,6 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
       /// @date: 2024.08.26 change by jyq
       /// @brief:此处出现死循环，阻止其信号发射
       auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
-      qDebug()<< "Line:" << __LINE__ << value;
       ui->horizontalSlider1->blockSignals(true);
       ui->horizontalSlider1->setValue(value);
       ui->horizontalSlider1->blockSignals(false);

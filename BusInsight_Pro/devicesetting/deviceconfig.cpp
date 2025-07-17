@@ -526,8 +526,6 @@ void DeviceConfig::on_btnLoadConfig_clicked()
         QMessageBox::information(this,tr("Upload information"),tr("File custom different from device custom!!!"));
         return;
     }
-    sabug<<"function:"<<function;
-    sabug<<"fileFunction:"<<fileFunction;
     if(fileFunction!=function)
     {
 
@@ -1162,7 +1160,6 @@ void DeviceConfig::configureCyclicMessage()
         if(idStr.isEmpty())
         {
             ret = wbDelCycleMsgInHw(rChnName.toLatin1().data(),i);
-            qDebug() << ret;
             continue;
         }
 
@@ -1200,7 +1197,6 @@ void DeviceConfig::configureCyclicMessage()
         QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
         txMsg.dataLen = dataBa.size();
         txMsg.data = (quint8*)dataBa.data();
-        qDebug()<<"rChnName:"<<rChnName;
         ret = wbSetCycleMsgInHw(rChnName.toLatin1().data(),
                                 i,
                                 cycle,
@@ -1218,12 +1214,8 @@ void DeviceConfig::configureCyclicMessage()
             {
                 e2eVerification(res, dataBa, txMsg.m_Id.canId);
             }
-
-            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
-
             const wb_uint8_t* crcValue = isE2e ? reinterpret_cast<const wb_uint8_t*>(res.constData()) : nullptr;
             ret = wbSetCycleMsgE2EOptionInHw(reinterpret_cast<const wb_int8_t*>(rChnName.toLatin1().data()), i, isE2e, const_cast<wb_uint8_t*>(crcValue));
-
             if (ret != SUCCESS)
             {
                 qDebug() << __LINE__ << ret;
@@ -1263,16 +1255,11 @@ void DeviceConfig::configureCyclicMessage()
 
 void DeviceConfig::e2eVerification(QByteArray &res, QByteArray data, quint32 id)
 {
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "data : "<<data.toHex(' ');
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << "id : "<<id;
-
     // 获取E2E计算参数
     quint16 poly = AppSingleton<ProjectObject>::instance().e2ePram.poly;
     quint16 init = AppSingleton<ProjectObject>::instance().e2ePram.init;
     quint16 xorout = AppSingleton<ProjectObject>::instance().e2ePram.xorout;
     quint16 Endian = AppSingleton<ProjectObject>::instance().e2ePram.Endian;
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << Endian;
-
     res.clear();
     quint16 dataId = id + 0xF800;
     data.remove(0,3);
@@ -1585,11 +1572,9 @@ void DeviceConfig::queryCanFilter(int index)
         return;
 
     auto ret{wbOpenChn(rChnName.toLatin1().data(),1000)};
-    qDebug()<<"wbOpenChn:"<<ret;
     wbMessageFilter filter;
     //   ret=wbGetRecvFilter(rChnName.toLatin1().data(),&filter);
     ret=wbGetCanRecvFilter(rChnName.toLatin1().data(),&filter);
-    qDebug()<<"wbGetCanRecvFilter:"<<ret;
     if(ret!=0)
     {
         ui->comboBox_canType->setCurrentIndex(1);
@@ -2054,7 +2039,6 @@ void DeviceConfig::queryCanSettings(int chnIdx)
                                   &sample,
                                   0);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        qDebug()<<"sample:"<<sample.sample;
         /// @date: 2024.05.20 change by mahg
         /// @brief:写的不好，改为
         // if(option&0x01)
@@ -2343,8 +2327,6 @@ void DeviceConfig::queryLinSettings(int chnIdx)
             auto dataArray{QByteArray((char*)data,dataLen)};
             if(!autoChecksum)
             {
-                sabug<<"dataArray:"<<dataArray.toHex();
-                sabug<<"dataLen:"<<dataLen;
                 auto userChecksumData{dataArray.right(1)};
                 dataArray.chop(1);
                 auto checksumLineEdit{(QLineEdit*)ui->tblLIN1SST->cellWidget(i,4)};
@@ -2381,7 +2363,6 @@ void DeviceConfig::configureLinSettings()
     //3.设置slave的配置
     {
         ret = wbClearLinSlaveData(rChnName.toLatin1().data(),0xff,1);
-        qDebug() << __LINE__ <<ret;
         for(int i =0;i<kLinMsgMaxRow;++i)
         {
             //需要修改，全行都不能为空
@@ -2399,8 +2380,6 @@ void DeviceConfig::configureLinSettings()
             QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
             quint8 dataLen = dataBa.size();
             quint8 enable = getPackageCb(ui->tblLIN1SST->cellWidget(i,0))->isChecked();
-            sabug<<"dataLen:"<<dataLen;
-            sabug<<"dataBa:"<<dataBa.toHex();
             ret = wbSetLinSlaveData(rChnName.toLatin1().data(),
                                     id,
                                     (quint8*)dataBa.data(),
@@ -2775,7 +2754,6 @@ QString DeviceConfig::getFxrControllerText(const QString &vChnName,bool isMaster
     }
     int offset = isMaster ? 0 : 2;
     res = QString(QByteArray((char*)(response+offset),responseLen-offset));
-    qDebug() << __LINE__ << res;
     return res;
 }
 
@@ -5575,11 +5553,8 @@ void DeviceConfig::onPortNameChanged(const QString &text)
             itemList << "CAN STD" << "CAN FD";
             ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Brs");
             ui->tblPeriodicMsg->showColumn(kCME2e);
-            qDebug()<<"ui->tblPeriodicMsg->columnCount:"<<ui->tblPeriodicMsg->columnCount();
             ui->tblPeriodicMsg->hideColumn(kChecksum);
             ui->tblPeriodicMsg->hideColumn(kUserChecksum);
-            qDebug()<<"kUserChecksum:"<<(int)kUserChecksum;
-            qDebug()<<"ui->tblPeriodicMsg->columnCount:"<<ui->tblPeriodicMsg->columnCount();
         }
         else if(type == Channel::LinChannel)
         {

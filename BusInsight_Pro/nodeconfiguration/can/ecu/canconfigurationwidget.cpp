@@ -264,7 +264,6 @@ void CanConfigurationWidget::onUpdateMsgModel(CanPeriodicMessage* msg,bool updat
 void CanConfigurationWidget::setMessageFromDb()
 {
     auto &canMsgDialog = AppSingleton<CanMsgDisplayDialog>::instance();
-    qDebug()<<"after instace";
     std::tuple<bool,QString,QString,quint32> selectMsg;
     if(m_canSetChannel) selectMsg = canMsgDialog.getMessage();
     else selectMsg = canMsgDialog.getMessage(m_channel);
@@ -418,7 +417,6 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        qDebug()<<"name"<<name;
         addsignalselect("",name,chnname);
     });
     graphicMenu.addSeparator();

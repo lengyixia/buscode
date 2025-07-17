@@ -22,9 +22,7 @@ public slots:
 
 private slots:
     void on_pbLaunchGroupServices_clicked();
-
     void on_leGroupServiceName_editingFinished();
-
     void on_leGroupServicesDelay_editingFinished();
 
 signals:
@@ -35,6 +33,7 @@ private:
     Ui::ServiceGroupSetting *ui;
     DiagnoseWindow* mWndow;
     ModelItem* groupItem;
+    QString lastEditName; // 用于存储上次更改的Group名字
 
 };
 

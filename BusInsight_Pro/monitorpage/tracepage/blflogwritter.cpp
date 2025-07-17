@@ -20,7 +20,6 @@ BlfLogWritter::BlfLogWritter(const QString &fileName,int maxLogFileNumber,int ma
 
 BlfLogWritter::~BlfLogWritter()
 {
-    qDebug() << __func__;
     closeFile();
 }
 
@@ -111,7 +110,6 @@ bool BlfLogWritter::setCurrentTime(qint64 startTime)
     /// @brief:blf设定绝对时间
     // 获取第一帧的时间
     QDateTime currentDateTime = QDateTime::fromMSecsSinceEpoch(startTime/1000);
-    qDebug() << currentDateTime;
     SYSTEMTIME sysTime;
 
     sysTime.wYear = currentDateTime.date().year();
@@ -265,7 +263,6 @@ AscLogWritter::AscLogWritter(const QString &fileName, int maxLogFileNumber, int 
 
 AscLogWritter::~AscLogWritter()
 {
-    qDebug() << __func__;
     closeFile();
     if (m_stream) {
         delete m_stream;
@@ -295,7 +292,6 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     }
     QStringList list = frame->vChnName.split("-");
     if(list.size()!=2) return false;
-    qDebug() << "if(list.size()!=2) return false;";
     int chnIdx = list[1].toInt();
 
     if(frame->rxMsg->protocol == BusCAN) writeCanFrame(frame,chnIdx);
@@ -306,8 +302,6 @@ bool AscLogWritter::appendNewFrame(const std::shared_ptr<BusDataFrame> &frame)
     //如果文件大小 m_fileSize 超过了设置的最大文件大小，
     if(m_file->size() > m_maxLogFileSize)
     {
-        qDebug() << "m_maxlogsize: "<<m_maxLogFileSize;
-        qDebug() << "size : "<< m_file->size();
         closeFile();
     }
 

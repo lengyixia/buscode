@@ -2,6 +2,9 @@
 #include "ui_servicegroupsetting.h"
 #include <QMessageBox>
 
+#include "checkdiagnosisnamecollision.h"
+#include "lasaLog.h"
+
 
 ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *window, QWidget *parent)
     : QWidget(parent)
@@ -47,6 +50,19 @@ void ServiceGroupSetting::on_leGroupServiceName_editingFinished()
     QString text=ui->leGroupServiceName->text().trimmed();
     if(text.isEmpty())
         return;
+    if(lastEditName==text)
+        return;
+    lastEditName=text;
+    if(groupItem->Name!=text&&CheckDiagnosisNameCollision::isDiagnoseTaskNameConflict(text))
+    {
+        QMessageBox::warning(this,tr("Task Group Naming Conflict"),
+                             tr("There is a conflict with the diagnostic group name setting. Please reset it."));
+        ui->leGroupServiceName->blockSignals(true);
+        ui->leGroupServiceName->setText(groupItem->Name);
+        ui->leGroupServiceName->blockSignals(false);
+        return;
+    }
+    CheckDiagnosisNameCollision::changeServiceGroupName(groupItem->Name,text);
     groupItem->Name=text;
 }
 

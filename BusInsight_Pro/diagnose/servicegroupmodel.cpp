@@ -1,10 +1,12 @@
 #include "servicegroupmodel.h"
 #include "QDebug"
+#include "checkdiagnosisnamecollision.h"
+#include "diagnosewindow.h"
 ServiceGroupModel::ServiceGroupModel(QObject *parent, bool creatFromConfig)
     : QAbstractItemModel(parent)
 {
     //初始化
-    rootItem=new ModelItem("Root",ModelItem::RootItem,nullptr,nullptr,creatFromConfig);
+    rootItem=new ModelItem("Root",ModelItem::RootItem,nullptr,static_cast<DiagnoseWindow*>(parent),creatFromConfig);
 }
 
 
@@ -160,6 +162,11 @@ void ServiceGroupModel::AddNewService(ModelItem *group, ModelItem *serviceItem)
     serviceItem->m_parent=group;
     group->child.insert(group->child.size()-1,serviceItem);
     endResetModel();
+}
+
+QList<ModelItem*> ServiceGroupModel::getAllGroup() const
+{
+    return rootItem->child;
 }
 
 void ServiceGroupModel::appendNewGroup(ModelItem *GroupItem)

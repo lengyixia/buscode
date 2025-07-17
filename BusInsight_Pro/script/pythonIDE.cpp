@@ -57,10 +57,17 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     if (!ok) {
         qInfo()<<"Copy SapaPyLib.py file fail!";
     }
-
-    ok = QFile::copy(QDir::currentPath()+"/SysVar.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
-    if (!ok) {
-        qInfo()<<"Copy SysVar.py file fail!";
+    auto &&sysVarFileFullName{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
+    QFileInfo sysVarFileInfo{sysVarFileFullName};
+    if(!QFileInfo::exists(sysVarFileFullName))
+    {
+        QFile sysVarFile{sysVarFileFullName};
+        if(!sysVarFile.open(QIODevice::WriteOnly))
+        {
+            sawarn<<"Open "+sysVarFileFullName+"failed.";
+        }
+        sysVarFile.write("class SysVar:\n\t__private_str = 'SysVar'\n");
+        sysVarFile.close();
     }
     BsCore &bscore = AppSingleton<BsCore>::instance();
     m_testConsole = bscore.container()->createNewConsole(this, Qt::WindowMinMaxButtonsHint);
@@ -87,6 +94,8 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         o->installEventFilter(this);
 
     initUi();
+
+
 }
 
 void pythonIDE::updateCAN(int nums)
@@ -110,6 +119,21 @@ void pythonIDE::updateFr(int nums)
 void pythonIDE::onSysVarUpdated()
 {
     buildModels();
+}
+
+void pythonIDE::showInfoOnConsole(const QString &info)
+{
+    m_testConsole->append(QString{"<span style='color:green;'>[%2]:%1</span>"}.arg(info).arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")));
+}
+
+void pythonIDE::showWarningOnConsole(const QString &warn)
+{
+    m_testConsole->append(QString{"<span style='color:orange;'>[%2]%1</span>"}.arg(warn).arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")));
+}
+
+void pythonIDE::showErrorOnConsole(const QString &error)
+{
+    m_testConsole->append(QString{"<font color='red'>[%2]%1</font>"}.arg(error).arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")));
 }
 
 QsciScintilla *pythonIDE::creatOneCodeEdit()
@@ -155,7 +179,7 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
     codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
     //codeEdit->setAutoCompletionUseSingle(QsciScintilla::AcusNever);
-    codeEdit->append("#coding = utf-8\n");
+    codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
     pythonApis->load(":/resource/python_tips/Python-3.8.api");
@@ -237,7 +261,7 @@ void pythonIDE::setText(QString filePath)
         }
     }
     //设置文件标题
-    if (codeEdit->text() == "#coding = utf-8\n")
+    if (codeEdit->text() == "#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n")
     {
         ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
     } else {
@@ -275,7 +299,7 @@ void pythonIDE::closeOneTabWidget(int index)
         codeEdit->clear();
         codeEdit->setFilePath("");
         ui->twCodeWindow->setTabText(0, "new0.sapy");
-        codeEdit->append("#coding = utf-8\n");
+        codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n");
 
     } else {
         ui->twCodeWindow->removeTab(index);
@@ -844,11 +868,11 @@ void pythonIDE::showHelp(const QString &content)
     {
         m_helpDialog=new HelpDialog{this};
     }
-//    auto &&helpText{ m_helpDialog->getHelpContent()};
-//    if(!helpText.contains(content))
-//    {
-//        return;
-//    }
+    //    auto &&helpText{ m_helpDialog->getHelpContent()};
+    //    if(!helpText.contains(content))
+    //    {
+    //        return;
+    //    }
     m_helpDialog->show();
     m_helpDialog->scrollToStr(content);
 }
@@ -929,7 +953,7 @@ int pythonIDE::saveFile(int tabIndex)
 
     if(filePath == "")
     {
-        if(codeEdit->text()!="#coding = utf-8\n")
+        if(codeEdit->text()!="#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n")
         {
             if(!saveFileAs(tabIndex))
             {
@@ -1094,6 +1118,7 @@ void pythonIDE::on_newFile_clicked()
         return ;
     }
     QString text = codeEditor->text();
+
     file.write(text.toUtf8());
     file.close();
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
@@ -1187,7 +1212,6 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
 
 void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
 {
-    sabug;
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
     QString filePath = codeEdit->getFilePath();
     BsCore &bsCore = AppSingleton<BsCore>::instance();
@@ -1542,3 +1566,4 @@ void pythonIDE::on_toolButtonAddSysVar_clicked()
     }
     m_sysVarTableDialog->exec();
 }
+

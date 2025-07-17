@@ -64,7 +64,6 @@ RadioButton::RadioButton(QWidget *parent) :
         }
         if(nullptr!=m_sysVar)
         {
-            sabug<<"m_isRunningMode:"<<m_isRunningMode;
             if(!m_isRunningMode)
             {
                 return;

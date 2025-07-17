@@ -11,17 +11,19 @@
 #include "appmessagebox.h"
 #include "qprocess.h"
 #include "lasaLog.h"
+#include "checkdiagnosisnamecollision.h"
 const int maxRecvTime =2000;
 
 
 ModelItem:: ModelItem(DiagnoseWindow *window):m_window(window)
 {
-
+    qRegisterMetaType<QVariant*>("QVariant*");
 }
 
 ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, DiagnoseWindow *window, bool creatFromConfig)
     :m_window(window),Name(nm),kind(kd),isEnable(false),m_parent(parent)
 {
+    qRegisterMetaType<QVariant*>("QVariant*");
     isExpand=false;
     if(creatFromConfig)
         return;
@@ -29,6 +31,7 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, Diagnose
     case RootItem:
     {
         auto chd=new ModelItem("Diagnostic Task 1",ModelItem::ServiceGroup,this,m_window);
+        CheckDiagnosisNameCollision::addServiceGroup("Diagnostic Task 1");
         chd->userDefineData="0";
         chd->isExpand=true;
         this->child<<chd;
@@ -57,6 +60,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
     serviceId(id),isFunctionalRequest(false),
     userDefineData(userData),isEnable(true),state(STOPPED)
 {
+    qRegisterMetaType<QVariant*>("QVariant*");
     if(initdata.isEmpty()){
         switch(id)
         {
@@ -215,7 +219,6 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
 VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey)
 {
     QByteArrayList infoList=userDefineData2.split(';');
-    qDebug()<<"infoList"<<infoList;
     uint accType=infoList[0].toUInt();
     QString funName("GenerateKeyEx");
     dllFunc func(infoList[4].data(),funName.toLatin1().data());
@@ -238,12 +241,10 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
         strcpy(info.dllPath,infoList[4].data());
 
         tagCalKeyResult key;
-        qDebug()<<"info.iSecurityLevel"<<info.iSecurityLevel;
         if(m_window->sendSeedCakKey32(info,key))
         {
             if(key.calRet==KGRE_Ok)
             {
-                qDebug()<<"key"<<key.key;
                 retKey.clear();
                 retKey.append((char*)key.key,key.realkeySize);
                 return KGRE_Ok;
@@ -263,8 +264,11 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
     return ret;
 }
 
-void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å…¶ä»–é€‰é¡¹*/)
+void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,DiagnoseScriptPara &scriptPara)
 {
+    QString path;
+    scriptPara.result.clear();
+    getDiagnosticServicePath(path);
     if(kind!=ModelItem::ServiceItem)
         return;
     if(serviceId==0xfe)
@@ -581,8 +585,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                                 response,
                                                 respSz,
                                                 &realRetSize);
-                sabug<<"realRetSize:"<<realRetSize;
-                sabug<<"respSz:"<<respSz;
                 responseRet=(ackType==-1?nackCode:ackType);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
@@ -1004,8 +1006,6 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
             //å‘é€seed request
             int ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
                                             ,&ackType,&nackCode,response,respSz,&realRetSize);
-            sabug<<"realRetSize:"<<realRetSize;
-            sabug<<"respSz:"<<respSz;
             int responseRet;
             responseRet=(ackType==-1?nackCode:ackType);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
@@ -1109,7 +1109,33 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
+        QString servicePath;
+        if(!getDiagnosticServicePath(servicePath))
+            return;
+        if(scriptPara.isTask)
+        {
+            QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                      Qt::BlockingQueuedConnection,
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                      Q_ARG(bool,true),
+                                      Q_ARG(int,ret),
+                                      Q_ARG(QString,servicePath),
+                                      Q_ARG(QVariant*,&scriptPara.result));
+        }
+        else
+        {
+            QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                      Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                      Q_ARG(bool,true),
+                                      Q_ARG(int,ret),
+                                      Q_ARG(QString,servicePath),
+                                      Q_ARG(QVariant*,&scriptPara.result));
+        }
+        scriptPara.response=ret;
         assertRet(ret);
+
         return ;
 
     }
@@ -1139,6 +1165,16 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
+        QString servicePath;
+        if(!getDiagnosticServicePath(servicePath))
+            return;
+        QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                  Q_ARG(int,ret),
+                                  Q_ARG(QString,servicePath),
+                                  Q_ARG(QVariant*,&scriptPara.result));
+        scriptPara.response=ret;
         assertRet(ret);
         return ;
     }
@@ -1160,6 +1196,16 @@ void ModelItem::startDiagnose(int protocol, const QString &namestr,int option/*å
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,responseRet));
+        QString servicePath;
+        if(!getDiagnosticServicePath(servicePath))
+            return;
+        QMetaObject::invokeMethod(m_window,"callPythonScript",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                  Q_ARG(int,ret),
+                                  Q_ARG(QString,servicePath),
+                                  Q_ARG(QVariant*,&scriptPara.result));
+        scriptPara.response=ret;
         assertRet(ret);
         if(noResponse)
             return ;
@@ -1224,7 +1270,6 @@ QByteArray ModelItem::getTxData() const
 void ModelItem::updateUserData(bool isRequestSeed,QByteArray key)
 {
     QByteArrayList infoList=userDefineData2.split(';');
-    qDebug()<<"infoList"<<infoList[0];
     if(infoList[5].isEmpty())
         return;
     bool isSupressed=infoList[5].toInt()==0?false:true;
@@ -1232,14 +1277,12 @@ void ModelItem::updateUserData(bool isRequestSeed,QByteArray key)
     if(infoList[0].isEmpty())
         return;
     quint8 accessType=infoList[0].toUInt();
-    qDebug()<<"accesssType"<<accessType;
     if(!isRequestSeed)
     {
         accessType++;
         accessType=isSupressed==true ? (accessType | (1 << 7)) : (accessType & ~(1 << 7));
     }
     serviceData.append(accessType);
-    qDebug()<<serviceData;
     userDefineData.clear();
     if ((accessType % 2) == 0) {
         userDefineData.append(key);
@@ -1267,6 +1310,55 @@ void ModelItem::setRecvDiagData(const QByteArray &data)
     receivedDiagData=data;
     if(recvDataCallBack)
         recvDataCallBack(data);
+}
+
+QList<ModelItem*> ModelItem::getServiceInGroup()
+{
+    if(kind!=ServiceGroup)
+        return QList<ModelItem *>();
+    return child;
+}
+
+QList<ModelItem *> ModelItem::getAllServiceGroup()
+{
+    if(kind!=RootItem)
+        return QList<ModelItem *>();
+    return child;
+}
+
+bool ModelItem::getDiagnosticServicePath(QString &servicePath)
+{
+    if(kind==ServiceGroup)
+    {
+        QStringList pathList;
+        if(!this->m_window)
+        {
+            return false;
+        }
+        QString dagWnName=this->m_window->windowName;
+        pathList.append(dagWnName);
+        QString taskName=this->Name;
+        pathList.append(taskName);
+        servicePath=pathList.join(".");
+    }
+    else if(kind==ServiceItem)
+    {
+        QStringList pathList;
+        if(!this->m_window)
+            return false;
+        QString dagWnName=this->m_window->windowName;
+        pathList.append(dagWnName);
+        if(!this->m_parent)
+            return false;
+        QString taskName=this->m_parent->Name;
+        pathList.append(taskName);
+        QString serviceName=QString::number(serviceId,16).toUpper()+"_"+this->Name;
+        pathList.append(serviceName);
+        servicePath=pathList.join(".");
+    }
+    else
+        return false;
+    return true;
 }
 
 

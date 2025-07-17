@@ -156,7 +156,6 @@ void PanelSignalForm::resize_to_content()
 
 PanelSignalForm::~PanelSignalForm()
 {
-    qDebug() << __func__;
     delete ui;
 }
 

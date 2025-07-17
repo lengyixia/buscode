@@ -54,7 +54,6 @@ void DragableTreeWidget::performDrag()
 
 void DragableTreeWidget::dragEnterEvent(QDragEnterEvent *event)
 {
-    //qDebug()<<event->source()->objectName();
     event->accept();
 }
 

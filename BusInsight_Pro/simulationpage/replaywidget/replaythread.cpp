@@ -158,7 +158,6 @@ void ReplayParseThread::ReplayBlfFrames()
     }
     if(!m_cacheList.isEmpty()) appendDataToQueue();
     m_running = false;
-    qDebug() << "解析结束";
 }
 
 void ReplayParseThread::ReplayAscFrames()
@@ -216,7 +215,6 @@ void ReplayParseThread::ReplayAscFrames()
 
    if(!m_cacheList.isEmpty()) appendDataToQueue();
     m_running = false;
-    qDebug() << "解析结束";
 }
 
 void ReplayParseThread::run()
@@ -420,9 +418,7 @@ void ReplaySendThread::run()
     {
         sendOneRound();
     }
-    qDebug() << m_running;
     m_running = false;
-    qDebug() << "发送结束" << m_parseThread->getQueueSize();
     bool ispause = false;
     if(m_parseThread->getQueueSize()) ispause = true;
     emit replayOver(ispause);
@@ -453,7 +449,6 @@ void ReplaySendThread::sendOneRound()
 
     while(m_running)
     {
-        qDebug() << "sendOneRound" << m_running;
         //解析线程结束，队列中也没有数据了
         if(!m_parseThread->isRunning() && !m_parseThread->getQueueSize())
         {
@@ -473,9 +468,6 @@ void ReplaySendThread::sendOneRound()
             while(!m_dataQueue.empty())
             {
                 quint64 rTime = m_dataQueue.head()->absolutTime*1000;
-                //if(lTime + sum * 1000 >= rTime)
-//                qDebug() << QString("lTime : %1,rTime : %2,sum : %3,speed : %4,queuesize : %5")
-//                            .arg(lTime).arg(rTime).arg(sum).arg(speed).arg(m_dataQueue.size());
                 if(lTime + sum  >= rTime)
                 {
                     frames->push_back(m_dataQueue.head());
@@ -505,7 +497,6 @@ void ReplaySendThread::sendLogFrame(PDataFrames &dataFrames)
         for(auto &frame : *dataFrames)
         {
             frame->sendMessage();
-            qDebug() << "sendLogFrame";
         }
     }
     else
