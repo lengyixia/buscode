@@ -16,6 +16,10 @@ class StaClient : public QTcpSocket
     Q_OBJECT
     Q_DECLARE_PRIVATE(StaClient)
 public:
+    enum ClientWorkMode{
+        WizbusClient,
+        SomeIpClient
+    };
     StaClient(qintptr socketDescriptor,QObject* parent);
     virtual ~StaClient();
 
@@ -23,6 +27,8 @@ public:
     QString getClientAddress()const;
 
     bool ifIsMyId(qintptr id)const;
+    void setWorkMode(ClientWorkMode mode){workMode=mode;}
+    ClientWorkMode getWorkMode()const{return workMode;}
 
 public slots:
     void freshDevWhenConnect();
@@ -46,6 +52,8 @@ signals:
     void portRemoved(const QList<PortClient>&);
     void SendMessageToDev(PLPChMessage msg);
     void signalSetHighSpeedMode(const QString&,bool enable);
+
+    void recvSomeIpDataMsg(PLPChMessage msg);
 protected:
 
 private:
@@ -66,7 +74,7 @@ private:
     QMap<QString,bool> highSpedState;
 
     void setHighSped(const QString& str, bool enable);
-
+    ClientWorkMode workMode=WizbusClient;
 
 #ifdef TEST_USB_PERFERMENCE
     int allWillTxSize=0;

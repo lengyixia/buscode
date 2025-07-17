@@ -27,7 +27,8 @@ public:
         AddListenPort,
         RmListenPort,
         EnableHighSpeedMode,
-        DisableHighSpeedMode
+        DisableHighSpeedMode,
+        SomeIPData, //用于Someip SDK 和wizbus SDK之间 Someip 数据的传输（由iengine 中转）
     };
     ICommunication(UserManager*);
     ~ICommunication();

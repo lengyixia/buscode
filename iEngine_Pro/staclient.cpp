@@ -111,6 +111,30 @@ void StaClientPrivate::_q_dataRecived()
                 q->setHighSped(name,false);
             }
                 break;
+            case SetWorkMode:
+            {
+                by->remove(0,2);
+                q->setWorkMode(StaClient::ClientWorkMode(by->at(0)));
+            }
+            break;
+            case SomeIpData:
+            {
+                by->remove(0,2); //someip SDK发送来的Someip数据
+                PChMessage msg;
+                if(Q_LIKELY(USERMANAGER->tryGetMsg(msg))) //优先从池子中申请
+                {
+                    msg->userid=q->myClientId;
+                    msg->name="";
+                    msg->data=std::move(*by);
+                }
+                else
+                {
+                    msg=std::make_shared<ChMessage>(q->myClientId,QString(""),std::move(*by));
+                }
+
+                msgList->append(msg);
+            }
+            break;
             default:
                 break;
             }
@@ -121,18 +145,21 @@ void StaClientPrivate::_q_dataRecived()
         }
     }
     if(!msgList->isEmpty()){
-        emit q->SendMessageToDev(msgList);
+        if(q->workMode==StaClient::WizbusClient)
+            emit q->SendMessageToDev(msgList);
+        else
+            emit q->recvSomeIpDataMsg(msgList);
     }
 }
 
 void StaClientPrivate::_q_disconnected()
 {
     Q_Q(StaClient);
-    for(auto nm:q->highSpedState.keys())
+    for(auto iter=q->highSpedState.begin();iter!=q->highSpedState.end();iter++)
     {
-        if(q->highSpedState.value(nm))
+        if(iter.value())
         {
-            emit q->signalSetHighSpeedMode(nm,false);
+            emit q->signalSetHighSpeedMode(iter.key(),false);
         }
     }
     emit q->clientDisconnect(m_descriptor);

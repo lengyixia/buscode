@@ -629,7 +629,10 @@ int libStartSomeIp(int clientId, const char *netWorkInterface, int udpPort, int 
 int libStopSomeIp()
 {
     if(SomeIpMng)
+    {
+        SomeIpMng->closeIengineComm();
         SomeIpMng->stopSomeIp();
+    }
     SomeIpMng.reset();
     return SUCCESS;
 }
@@ -1531,4 +1534,11 @@ int parseSomeIpRawData(const wb_int8_t *data, wb_uint64_t datalen, SomeIpRawData
     ByteArray raw(data,data+datalen);
     SomeIpMng->parseSomeIpRawData(raw,result);;
     return SUCCESS;
+}
+
+int sendSomeIpDataToDisplay(const EthRawData *data)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    return SomeIpMng->sendSomeIpDataToIengine(data);
 }
