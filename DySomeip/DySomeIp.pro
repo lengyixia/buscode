@@ -20,12 +20,14 @@ SOURCES += \
 HEADERS += \
     SomeipForDy_global.h \
     private/CommunicationEndPoint.h \
+    private/SomeipRawDataParsed.h \
     private/datastream.h \
     private/someipmanager.h \
     private/someipmessagehead.h \
     public/ErrorDefine.h \
     public/SomeIpDefine.h \
     private/someipsd.h \
+    public/SomeipForDy_global.h \
     public/arxmldefine.h \
     public/dysomeip.h
 

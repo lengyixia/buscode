@@ -12,11 +12,13 @@ class SomeIpMessageHead
 public:
     SomeIpMessageHead();
     //如果有E2E，msgData中包含E2E
-    std::vector<ByteArray> makeSomeIpMsgData(ByteArray &msgData,bool isTcp);
+    std::vector<ByteArray> encodeSomeIpMsgData(ByteArray &msgData,bool isTcp);
     ByteArray makeSomeIpSdData(ByteArray &msgData);
     ByteArray creatErrorMsg(uint8_t errorCode);
 
-    bool makeSomeIpMessageFromRaw(ByteArray& raw,ByteArray& msgData);
+    bool decodeSomeIpMessageFromRaw(ByteArray& raw,ByteArray& msgData);
+
+
     ServiceId serviceId;
     MethodId  methodId;
     uint32_t len;
@@ -34,12 +36,12 @@ public:
         }someIpTpBit;//分片包信息
         uint32_t someIpTpRaw;
     }SomeIpTpInfo;
+
 private:
     //生成从clinet ID开始的字段的数据
-    std::vector<ByteArray> makeSubDataFromClientId(ByteArray& msgData, bool isTcp);
-
+    std::vector<ByteArray> encodeSubDataFromClientId( ByteArray& msgData,bool isTcp);
 };
 
-std::vector<ByteArray> makeSomeIpMsgData(SomeIpMessageHead &head, const ByteArray &msgData,bool isTcp);
-bool makeSomeIpMessageFromRaw(ByteArray& raw, SomeIpMessageHead& msg, ByteArray& e2e,ByteArray &msgData);
+std::vector<ByteArray> encodeSomeIpMsgData(SomeIpMessageHead &head, const ByteArray &msgData,bool isTcp);
+bool decodeSomeIpMessageFromRaw(ByteArray& raw, SomeIpMessageHead& msg, ByteArray& e2e,ByteArray &msgData);
 #endif // SOMEIPMESSAGEHEAD_H

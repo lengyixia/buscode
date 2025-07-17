@@ -39,13 +39,15 @@ class TcpEndPoint:public CommunicationEndPointBase
 {
 public:
     TcpEndPoint(const string& serverAddr,int port);
-    TcpEndPoint(SOCKET socket);
+    TcpEndPoint(SOCKET socket,sockaddr_storage* addr);
     ~TcpEndPoint();
     bool isTcp(){return true;}
     int writeTcpData(const ByteArray& data);
 private:
     void analysisSomeIpDataMsgFromTcp(ByteArray &data);
     void readingTcpData();
+    ByteArray ip;
+    int destPort;
 
 };
 typedef std::shared_ptr<TcpEndPoint> PTcpEndPoint;
@@ -65,6 +67,7 @@ protected:
     bool udpJionMulticast(const string& addr);
     bool setSocketMultiOpt();
     int m_port;
+    bool isForSd;
 private:
     bool buildMultiSocket(const string& serverAddr);
 };
@@ -85,7 +88,7 @@ private:
 typedef std::shared_ptr<UdpEndPiontForSd> PUdpEndPiontForSd;
 
 PComEndPiont makeTcpClientEndPoint(const string& serverAddr, int port);
-PComEndPiont makeTcpEndPointOfServer(SOCKET socket);
+PComEndPiont makeTcpEndPointOfServer(SOCKET socket,sockaddr_storage* addr);
 PComEndPiont makeUdpSelfEndPoint(int port);
 PComEndPiont makeUdpMultEndPoint(string serverAddr,int port);
 }

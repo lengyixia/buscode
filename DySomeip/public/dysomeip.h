@@ -161,7 +161,12 @@ int SOMEIPFORDY_EXPORT modifyVectorCppByRawData(HANDLE handle,
                                                 );
 
 //设定Someip RAW数据接收或发送的回调函数
-int SOMEIPFORDY_EXPORT setSomeIpRawDataCallback();
+int SOMEIPFORDY_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);
+
+//把数据发送到软件界面显示，用于只使用SDK开发但是需要查看数据的情形
+int SOMEIPFORDY_EXPORT sendSomeIpDataToDisplay(const EthRawData* data);
+
+
 
 //interface for C++
 int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
@@ -169,6 +174,12 @@ int SOMEIPFORDY_EXPORT setMethodCallRespCallbackObj(MethodCallRespCallbackObj);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
 //查询当前服务订阅了哪些事件组
 int SOMEIPFORDY_EXPORT getEventGroupsSubscripted(ServiceId serviceId,vector<EventGroupId>& ret);
+int SOMEIPFORDY_EXPORT setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb);
+//解析Someip raw数据，结果存在SomeIpRawDataParsed 类里;
+class SomeIpRawDataParsed;
+using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
+using SomeIpRawDataParsedVec=vector<PSomeIpRawDataParsed>;
+int SOMEIPFORDY_EXPORT parseSomeIpRawData(const wb_int8_t* data,wb_uint64_t datalen,SomeIpRawDataParsedVec& result);
 
 
 class SOMEIPFORDY_EXPORT SomeipForDy

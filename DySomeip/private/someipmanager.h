@@ -10,6 +10,7 @@
 #include <condition_variable>
 #include "CommunicationEndPoint.h"
 #include <tuple>
+#include "SomeipRawDataParsed.h"
 
 namespace DySomeIp{
 
@@ -76,6 +77,10 @@ public:
     //组装SomeIp request 数据类型消息：用于getter和setter
     vector<ByteArray> makeSetterDataMsg(ServiceId, MethodId, uint8_t serviceversion, ByteArray &data, bool needResponse, bool isTcp);
     vector<ByteArray> makeGetterDataMsg(ServiceId, MethodId, uint8_t serviceVersion);
+
+    void setSomeipRawDataRecvCb(EthRawDataCallbackObj cb);
+    EthRawDataCallbackObj& getSomeipRawDataRecvCb(){return RawDataCallBack;}
+    void parseSomeIpRawData(ByteArray& data, SomeIpRawDataParsedVec &result);
 private:
     shared_mutex sdMutex;
 
@@ -123,12 +128,12 @@ private://functions
 
     void startTcpServer();
     void stopTcpServer();
-    void onTcpClientConnect(int socket,sockaddr_in*);
+    void onTcpClientConnect(int socket, sockaddr_storage *);
     void creatUdpForTransferData();
     bool isMultiAddr(const string& addr);
     uint16_t getSubscriptRespSessionId(const string& addr);
 
-
+    EthRawDataCallbackObj RawDataCallBack;
 };
 
 typedef std::unique_ptr<SomeIpManager> PSMng;
