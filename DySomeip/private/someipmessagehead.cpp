@@ -16,9 +16,9 @@ SomeIpMessageHead::SomeIpMessageHead() {
 
 }
 
-std::vector<ByteArray> SomeIpMessageHead::makeSomeIpMsgData(ByteArray &messageData, bool isTcp)
+std::vector<ByteArray> SomeIpMessageHead::encodeSomeIpMsgData(ByteArray &messageData, bool isTcp)
 {
-    auto&& vec=makeSubDataFromClientId(messageData,isTcp);
+    auto&& vec=encodeSubDataFromClientId(messageData,isTcp);
     std::vector<ByteArray> ret;
     for(auto& v:vec)
     {
@@ -84,7 +84,7 @@ ByteArray SomeIpMessageHead::creatErrorMsg(uint8_t errorCode)
     return msg;
 }
 
-bool SomeIpMessageHead::makeSomeIpMessageFromRaw(ByteArray& raw, ByteArray &msgData)
+bool SomeIpMessageHead::decodeSomeIpMessageFromRaw(ByteArray& raw, ByteArray &msgData)
 {
     int rawLen=raw.size();
     if(rawLen<16)
@@ -116,7 +116,7 @@ bool SomeIpMessageHead::makeSomeIpMessageFromRaw(ByteArray& raw, ByteArray &msgD
     return true;
 }
 
-std::vector<ByteArray> SomeIpMessageHead::makeSubDataFromClientId(ByteArray &msgData, bool isTcp)
+std::vector<ByteArray> SomeIpMessageHead::encodeSubDataFromClientId(ByteArray &msgData, bool isTcp)
 {
     std::vector<ByteArray> ret;
     if(isTcp)
@@ -199,13 +199,13 @@ std::vector<ByteArray> SomeIpMessageHead::makeSubDataFromClientId(ByteArray &msg
 }
 
 
-std::vector<ByteArray> makeSomeIpMsgData(SomeIpMessageHead &head, const ByteArray &msgData, bool isTcp)
+std::vector<ByteArray> encodeSomeIpMsgData(SomeIpMessageHead &head, const ByteArray &msgData, bool isTcp)
 {
     ByteArray data(msgData);
-    return head.makeSomeIpMsgData(data,isTcp);
+    return head.encodeSomeIpMsgData(data,isTcp);
 }
 
-bool makeSomeIpMessageFromRaw(ByteArray &raw, SomeIpMessageHead &msg, ByteArray &e2e, ByteArray& msgData)
+bool decodeSomeIpMessageFromRaw(ByteArray &raw, SomeIpMessageHead &msg, ByteArray &e2e, ByteArray& msgData)
 {
-    return msg.makeSomeIpMessageFromRaw(raw,msgData);
+    return msg.decodeSomeIpMessageFromRaw(raw,msgData);
 }

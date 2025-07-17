@@ -11,8 +11,9 @@
 #include <set>
 #include <shared_mutex>
 using namespace std;
-namespace DySomeIp {
 
+#define SDEntrySize 16
+namespace DySomeIp {
 typedef shared_lock<shared_mutex>  ReadLock;
 typedef unique_lock<shared_mutex>  WriteLock;
 
@@ -58,6 +59,7 @@ typedef shared_ptr<OptionDataBase> POption;
 class OptionDataBase{
 public:
     OptionDataBase(OptionType optType):type(optType),reserved(0){}
+    uint16_t len;
     OptionType type;
     uint8_t reserved=0x0;
     virtual ByteArray makeOptionData()const=0;
@@ -144,6 +146,7 @@ typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
 typedef map<string,ByteArray> AllSdMsg;
 typedef std::set<EventGroupId> EventGroups;
 typedef std::set<EventId> Events;
+
 class ProvideServiceEntryInfo:public SdEntryBase{
 
 public:
@@ -436,6 +439,8 @@ private:
 
 };
 typedef shared_ptr<SomeIpSd> PSomeIpSd;
+
+POption creatOptionFromRaw(OptionType tp,ByteArray &data);
 }
 #endif // SOMEIPSD_H
 

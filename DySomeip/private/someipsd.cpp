@@ -6,7 +6,6 @@
 #include "ErrorDefine.h"
 namespace DySomeIp{
 
-constexpr int SDEntrySize=16;
 int find(const POption& op, const vector<POption> &opList)
 {
     int pos=-1;
@@ -550,7 +549,10 @@ bool SomeIpSd::decodeOptionsFromRaw(ByteArray &data)
         return false;
     auto p=creatOptionFromRaw(OptionType(type),data);
     if(p)
+    {
+        p->len=len;
         optionListOfRecvSd.emplace_back(p);
+    }
     return true;
 }
 

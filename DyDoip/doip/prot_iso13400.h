@@ -103,7 +103,7 @@ public:
     void setRoatingActiveType(UINT8 tp);
     int sendKeepCheckResponse();
 
-
+    const ByteArray& readResponseData()const { return responseData.data;}
 
 private: //funcitons
     void destructTCPSocket();
