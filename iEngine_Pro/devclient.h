@@ -27,9 +27,7 @@ typedef enum DevType:unsigned char{
     UNKNOWN=0xff
 }TagDeviceType;
 
-
-
-typedef std::function<int(QString&,PByteArr&)> MATCHFUNCTION;
+typedef std::function<int(QString&,PChMessage&)> MATCHFUNCTION;
 class QTimer;
 
 //和下位机的连接管理类，一个下位机一个对象
@@ -68,18 +66,21 @@ public:
     bool getDevPortListResult=false;
     bool getDevFunctionResult=false;
 
+    bool operator == (const DevClient &other)const  {
+        return this->getConnectKey() == other.getConnectKey();
+    }
 
 
 signals:
     void feedDogOverTime();
-    void recievedChannelMessage(PLPChMessage channelMessage);
-    void recievedChannelSetMessage(PChMessage chCmdMessage);
+    void recievedChannelMessage(qintptr,PLPChMessage channelMessage);
+    void recievedChannelSetMessage(qintptr,PChMessage chCmdMessage);
     void finishedWork();//工作结束信号
     void channelInfoChange(bool isPortChange,bool isBootLoader);
     void recieveUpdateUnswer(UPGRADESTEP,quint8);//执行更新时的信号
     void devCommError(int errocode,bool isTx); //下位机通信失败
-    void recvDeviceErrorCode(const QString& name,const PByteArr& errcode);
-    void recvDIPortData(const QString& name,const PByteArr& data);
+    void recvDeviceErrorCode(const QString& name,const PChMessage& errcode);
+    void recvDIPortData(const QString& name,const PChMessage& data);
 public slots:
     int startWork();
     void pauseWork();
@@ -137,22 +138,18 @@ private:
 
 private slots:
     //下位机发送的数据
-    void recDevData(PBList data);
+    void recDevData(PLPChMessage data);
     void analisisCapabilityData(const QByteArray& data);//解析能力集数据
-    void analisisUpgradeRespData(const PByteArr &data);
+    void analisisUpgradeRespData(const QByteArray &data);
     void dealDevCommError(int errorcode,bool isTx);
     void disConnectWizbus();//与下位机断开连接
     int  connectToWizbus(); //连接下位机
-    void analysisCommandAnswer(QString &string, PByteArr &arr);
+    void analysisCommandAnswer(QString &string, PChMessage &arr);
     //当正在升级固件时此函数不发任何数据
-    int checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime, QString &name, PByteArr& rec);
+    int checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime, QString &name, PChMessage &rec);
     bool getPortIsValid(const QString& portname);//端口是否可用：端口没重名，或者在重名的第一个
 
 };
 
-inline bool operator == (const DevClient &c1, const DevClient &c2)
-{
-    return c1.getConnectKey() == c2.getConnectKey();
-}
 
 #endif // DEVCLIENT_H

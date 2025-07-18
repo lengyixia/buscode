@@ -54,12 +54,12 @@ signals:
 public slots:
     void newClientConnect(qintptr socketDescriptor);
     void writeToSocketErr(qintptr id);
-    void recievedFrameFromDev(PLPChMessage msg);
-    void recieveCommnadAnswerFromDev(PChMessage msg);
+    void recievedFrameFromDev(qintptr userid,PLPChMessage msg);
+    void recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg);
     void finishWork();
     void addLinkPort(const QString&,int client);
     void removeLinkPort(const QList<PortClient>);
-    void rxDevDIPortData(const QString&,const PByteArr& data);
+    void rxDevDIPortData(const QString&, const PChMessage &data);
 private:
 
     std::map<qintptr,StaClient*> userClientList;
@@ -70,6 +70,7 @@ private:
     std::vector<PChMessage> thowAwayMsg;
 private slots:
     void userClientDisconnect(qintptr id);
+    void sendSomeIpDataToWizbusSDK(PLPChMessage msgs);
 };
 
 #define USERMANAGER UserClientManager::instance()

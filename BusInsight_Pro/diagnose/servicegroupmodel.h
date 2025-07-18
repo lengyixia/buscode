@@ -5,8 +5,6 @@
 #include <QSharedPointer>
 #include "ServiceInfo.h"
 
-
-
 class ServiceGroupModel : public QAbstractItemModel
 {
     Q_OBJECT
@@ -36,6 +34,7 @@ public:
 
     void AddNewGroup(ModelItem* GroupItem );
     void AddNewService(ModelItem* group,ModelItem* serviceItem);
+    QList<ModelItem*> getAllGroup() const;
 
     void appendNewGroup(ModelItem* GroupItem );
     void appendNewService(ModelItem* group,ModelItem* serviceItem);

@@ -38,6 +38,14 @@ union TIMESTAMP
     wb_uint64_t alltime;
 };
 
+inline TIMESTAMP fromMicrosec(wb_uint64_t us){
+    TIMESTAMP stamp;
+    stamp.stamp.time_t=us/1000000;
+    stamp.stamp.millisecond=us%1000000/1000;
+    stamp.stamp.microsecond=us%1000;
+    return stamp;
+}
+
 struct CanMsgOption{
    wb_uint8_t option; //bit7:0:std,1:canfd    bit6:是否使用brs
    wb_uint8_t frameType; //0:数据帧，1：远程帧，2：错误帧，3：过载帧

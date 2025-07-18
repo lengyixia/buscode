@@ -7,12 +7,14 @@
 #include <iomanip>
 #include "ErrorDefine.h"
 #include <Iphlpapi.h>
-
-
+#include "datastream.h"
+#include "comwithiengine/ienginecomm.h"
+#include "comwithiengine/ienginecommprotocol.h"
 
 namespace DySomeIp{
 
 PSMng SomeIpMng=nullptr;
+
 SomeIpManager::SomeIpManager(int clientId, int SdPort):someIpSdPort(SdPort),someIpSd(clientId){
     WSADATA ws;
     WSAStartup(MAKEWORD(2, 2), &ws);
@@ -21,12 +23,18 @@ SomeIpManager::SomeIpManager(int clientId, int SdPort):someIpSdPort(SdPort),some
     someIpSd.entryes.flags.flagbit.unicastFlag=1;
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
+
 }
 
 SomeIpManager::~SomeIpManager()
 {
     stopSomeIp();
     stopTcpServer();
+    if(m_EngConnect)
+    {
+        delete m_EngConnect;
+        m_EngConnect=nullptr;
+    }
     if(tcpServerThread.joinable())
         tcpServerThread.join();
     WSACleanup();
@@ -598,7 +606,7 @@ void SomeIpManager::analysisSomeIpSdData(ByteArray &data, const string& addr,int
     ByteArray e2e,msgData;
 
     vector<PSomeIpSd> SdList;
-    while(makeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
+    while(decodeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
     {
         if(msgHead.serviceId==0xffff&&msgHead.methodId==0x8100)//SD数据
         {
@@ -684,7 +692,7 @@ vector<ByteArray> SomeIpManager::makeNotifierDataMsg(ServiceId sid, MethodId mid
     msg.interfaceVersion=serviceversion;
     msg.messageType=NOTIFYCATION;
     msg.returnCode=0;
-    return msg.makeSomeIpMsgData(data,isTcp);
+    return msg.encodeSomeIpMsgData(data,isTcp);
 }
 
 vector<ByteArray> SomeIpManager::makeSetterDataMsg(ServiceId sid, MethodId mid, uint8_t serviceversion, ByteArray& data, bool needResponse, bool isTcp)
@@ -701,7 +709,7 @@ vector<ByteArray> SomeIpManager::makeSetterDataMsg(ServiceId sid, MethodId mid, 
     else
         msg.messageType=REQUEST_NO_RETURN;
     msg.returnCode=0;
-    return msg.makeSomeIpMsgData(data,isTcp);
+    return msg.encodeSomeIpMsgData(data,isTcp);
 }
 
 vector<ByteArray> SomeIpManager::makeGetterDataMsg(ServiceId sid, MethodId mid,uint8_t serviceVersion)
@@ -716,7 +724,189 @@ vector<ByteArray> SomeIpManager::makeGetterDataMsg(ServiceId sid, MethodId mid,u
     msg.messageType=REQUEST;
     msg.returnCode=0;
     ByteArray arr;
-    return msg.makeSomeIpMsgData(arr,false);
+    return msg.encodeSomeIpMsgData(arr,false);
+}
+
+void SomeIpManager::setSomeipRawDataRecvCb(EthRawDataCallbackObj cb)
+{
+    RawDataCallBack=cb;
+}
+
+PSdEntryBase makeEntryFromRaw(ByteArray& raw){
+    DataStream stream(raw);
+    uint8_t type;
+    stream>>type;
+    if(type==FINDSERVICE)
+    {
+        RequiredServiceEventEntryInfo* entry(new RequiredServiceEventEntryInfo);
+        entry->type=(ServiceEntryType)type;
+        stream>>entry->optionRefer.option1index;
+        stream>>entry->optionRefer.option2index;
+        stream>>entry->optionRefer.numberOfOpts.numberOfOptByte;
+        stream>>entry->serviceId;
+        stream>>entry->instanceId;
+        stream>>entry->majorVersion;
+        ByteArray ttl(3,'\0');
+        stream>>ttl;
+        std::reverse(ttl.begin(),ttl.end());
+        entry->ttlTime.ttlInt=0;
+        memcpy(entry->ttlTime.ttlBytes,ttl.data(),3);
+        stream>>entry->minVersion;
+        return PSdEntryBase(entry);
+    }
+    else if(type==OFFERSERVICE)
+    {
+        ProvideServiceEntryInfo* entry(new ProvideServiceEntryInfo);
+        entry->type=(ServiceEntryType)type;
+        stream>>entry->optionRefer.option1index;
+        stream>>entry->optionRefer.option2index;
+        stream>>entry->optionRefer.numberOfOpts.numberOfOptByte;
+        stream>>entry->serviceId;
+        stream>>entry->instanceId;
+        stream>>entry->majorVersion;
+        ByteArray ttl(3,'\0');
+        stream>>ttl;
+        std::reverse(ttl.begin(),ttl.end());
+        entry->ttlTime.ttlInt=0;
+        memcpy(entry->ttlTime.ttlBytes,ttl.data(),3);
+        stream>>entry->minVersion;
+        return   PSdEntryBase(entry);
+    }
+    else if(type==SUBSCRIBE_EVENTGROUP||type==SUBSCRIBE_ACK)
+    {
+        SubcriptServiceEventEntryInfo* entry(new SubcriptServiceEventEntryInfo);
+        entry->type=(ServiceEntryType)type;
+        stream>>entry->optionRefer.option1index;
+        stream>>entry->optionRefer.option2index;
+        stream>>entry->optionRefer.numberOfOpts.numberOfOptByte;
+        stream>>entry->serviceId;
+        stream>>entry->instanceId;
+        stream>>entry->majorVersion;
+        ByteArray ttl(3,'\0');
+        stream>>ttl;
+        std::reverse(ttl.begin(),ttl.end());
+        entry->ttlTime.ttlInt=0;
+        memcpy(entry->ttlTime.ttlBytes,ttl.data(),3);
+        stream>>entry->reserved;
+        stream>>entry->flags.flagsRaw;
+        stream>>entry->eventGroupIdToSubscript;
+        return PSdEntryBase(entry);
+    }
+    return nullptr;
+}
+
+void parseEntryData(ByteArray& data,std::vector<PSdEntryBase>& vec){
+    DataStream stream(data);
+    while(stream.leftSize()>=SDEntrySize){
+        ByteArray arr(SDEntrySize,'\0');
+        stream>>arr;
+        PSdEntryBase entry= makeEntryFromRaw(arr);
+        if(entry)
+            vec.emplace_back(entry);
+    }
+}
+void parseOptionData(ByteArray& data,std::vector<POption>& vec)
+{
+    while(data.size()>=3)
+    {
+    DataStream stream(data);
+    uint16_t len;
+    stream>>len;
+    uint8_t type;
+    stream>>type;
+    if(stream.leftSize()<len)
+        return;
+    auto p=creatOptionFromRaw(OptionType(type),data);
+    if(p)
+    {
+        p->len=len;
+        vec.emplace_back(p);
+    }
+    }
+}
+
+void parseSdEntiesData(ByteArray& data ,SomeIpSdData& sd){
+    DataStream stream(data);
+    stream>>sd.flags.flagByte;
+    char reserved;
+    stream>> reserved;
+    stream>> reserved;
+    stream>> reserved;
+
+    stream>>sd.entriesLenth;
+    ByteArray entryData(sd.entriesLenth,'\0');
+    stream>>entryData;
+    //解析entry数据
+    parseEntryData(entryData,sd.SdEntries);
+
+    stream>>sd.optionLenth;
+    ByteArray OptionData(sd.optionLenth,'\0');
+    stream>>OptionData;
+    parseOptionData(OptionData,sd.SdOptions);
+
+}
+
+void SomeIpManager::parseSomeIpRawData(ByteArray &data, SomeIpRawDataParsedVec &result)
+{
+    SomeIpMessageHead head;
+    ByteArray msgData,e2e;
+    while(decodeSomeIpMessageFromRaw(data,head,e2e,msgData)){
+        result.emplace_back(std::make_unique<SomeIpRawDataParsed>());
+        result.back()->head=head;
+        result.back()->msgData=msgData;
+        if(head.serviceId==0xffff&&head.methodId==0x8100)//SD数据
+        {
+            if(msgData.size()<8) //SD数据至少要有8字节
+                continue;
+            parseSdEntiesData(msgData,result.back()->sdData);
+        }
+    }
+}
+
+void SomeIpManager::doSomethingWhendFirstConn()
+{
+    std::unique_lock<std::mutex> lock(initMutex);
+    if(!SendEnable) //在非堵塞线程中已经执行了软件关闭动作了
+        return;
+    ByteArray dataToTx;
+    ByteArray dt(1,1);
+    m_EngConnect->makeIengineFuncData(IEngineConnect::SetWorkMode,dataToTx,dt);
+    dt.clear();
+    IengineCommProtocol::packDataToEngine(dataToTx,dt);
+    m_EngConnect->writeData(dt);
+    m_EngConnect->startRead();
+}
+
+void SomeIpManager::closeIengineComm()
+{
+    if(m_EngConnect)
+    {
+        {
+            std::unique_lock<std::mutex> lock(initMutex);
+            SendEnable=false;
+        }
+        m_EngConnect->stopRead();
+    }
+}
+
+int SomeIpManager::sendSomeIpDataToIengine(const EthRawData *data)
+{
+    if(!m_EngConnect)
+    {
+        m_EngConnect=new IEngineConnect(this);
+        while(m_EngConnect->getConnectState()==IEngineConnect::ConnectNotStart)
+            std::this_thread::yield();
+    }
+
+    if(m_EngConnect->getConnectState()!=IEngineConnect::ConnectSuccess)
+        return CONNECT_TO_IENGINE_FAIL;
+    ByteArray raw((char*)data,(char*)data+sizeof(EthRawData)+data->dataLeng);
+    ByteArray dataToTx;
+    m_EngConnect->makeIengineFuncData(IEngineConnect::SomeIpData,dataToTx,raw);
+    raw.clear();
+    IengineCommProtocol::packDataToEngine(dataToTx,raw);
+    m_EngConnect->writeData(raw);
+    return SUCCESS;
 }
 
 void SomeIpManager::startTcpServer()
@@ -757,8 +947,8 @@ void SomeIpManager::startTcpServer()
     auto func=[this](){
         while(true)
         {
-            sockaddr_in caddr;
-            socklen_t len=sizeof(sockaddr_in);
+            sockaddr_storage  caddr;//使用sockaddr_storage 可以存储Ipv4
+            socklen_t len=sizeof(caddr);
             cout<<"start accept!"<<endl;
             int client_sock=accept(TcpServerSocket,(sockaddr*)&caddr,&len);
             std::unique_lock<shared_mutex> lock(TcpPointCreatMutex);
@@ -767,11 +957,6 @@ void SomeIpManager::startTcpServer()
                 cout<<"Accept error!"<<WSAGetLastError()<<endl;
                 break;
             }
-            cout<<"client sock:"<<client_sock<<endl;
-            string ip=inet_ntoa(caddr.sin_addr);
-            cout<<"client ip:"<<ip<<endl;
-            unsigned short cport=ntohs(caddr.sin_port);//把网络上转换成本地的，linux其实不需要
-            cout<<"client port:"<<cport<<endl;
             onTcpClientConnect(client_sock,&caddr);
         }
     };
@@ -784,22 +969,43 @@ void SomeIpManager::stopTcpServer()
     TcpServerSocket=INVALID_SOCKET;
 }
 
-void SomeIpManager::onTcpClientConnect(int socket, sockaddr_in * addr)
+void SomeIpManager::onTcpClientConnect(int socket, sockaddr_storage * addr)
 {
-    auto p=makeTcpEndPointOfServer(socket);
-    unsigned short cport=ntohs(addr->sin_port);
-    Ipv4EndPointOption* op(new Ipv4EndPointOption);
-    op->ipV4Addr=addr->sin_addr.S_un.S_addr;
-    changeEndianSelf(op->ipV4Addr);
-    op->L4Protocol=0x06;
-    op->portNumber=cport;
-    op->type=Ipv4EndPointOption_Tp;
-    op->reserved=0;
-    op->reserved2=0;
+    auto p=makeTcpEndPointOfServer(socket,addr);
+    if(addr->ss_family==AF_INET)
+    {
+        sockaddr_in* ipv4addr=reinterpret_cast<sockaddr_in*>(&addr);
+        unsigned short cport=ntohs(ipv4addr->sin_port);
+        Ipv4EndPointOption* op(new Ipv4EndPointOption);
+        op->ipV4Addr=ipv4addr->sin_addr.S_un.S_addr;
+        changeEndianSelf(op->ipV4Addr);
+        op->L4Protocol=0x06;
+        op->portNumber=cport;
+        op->type=Ipv4EndPointOption_Tp;
+        op->reserved=0;
+        op->reserved2=0;
 
-    POption mop(op);
+        POption mop(op);
 
-    TcpPointJustCreatByClient[mop]=p;
+        TcpPointJustCreatByClient[mop]=p;
+    }
+    else
+    {
+        //ipv6
+        sockaddr_in6* ipv6addr=reinterpret_cast<sockaddr_in6*>(&addr);
+        unsigned short cport=ntohs(ipv6addr->sin6_port);
+        Ipv6EndPointOption* op(new Ipv6EndPointOption);
+        op->ipv6Addr=ByteArray(ipv6addr->sin6_addr.u.Byte,ipv6addr->sin6_addr.u.Byte+16);
+        op->L6Protocol=0x06;
+        op->portNumber=cport;
+        op->type=Ipv4EndPointOption_Tp;
+        op->reserved=0;
+        op->reserved2=0;
+
+        POption mop(op);
+
+        TcpPointJustCreatByClient[mop]=p;
+    }
 
 }
 

@@ -21,6 +21,12 @@
 #include "busdataframe.h"
 #include "fxrperiodicmessage.h"
 #include "projectsavehelper.h"
+#include "wizbus_docan.h"
+#include "wizbus_can.h"
+#include "wizbus_error.h"
+#include "wizbus_dolin.h"
+#include "wizbus_lin.h"
+#include "DyDoip_global.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {
@@ -55,12 +61,14 @@ BsCore::BsCore(QObject *parent)
     initFucMap();
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::logRawMsg);
+    createDoipInstance(&m_doipCurInstance);
 }
 
 BsCore::~BsCore()
 {
     if(m_container)
         m_container->deleteLater();
+    destroyDoipInstance(m_doipCurInstance);
 
 }
 
@@ -71,7 +79,6 @@ void BsCore::log(const QString &msg)
 
 int BsCore::registerFuc(int type, const QString &fucName, const QString &para)
 {
-    sabug <<"type:"<<type<<"functin name:"<< fucName<<"para:"<< para;
     if (!m_registerFucMap.contains(static_cast<eventType>(type)))
     {
         sawarn << "registerFuc fail." <<"type:"<<type<<"functin name:"<< fucName<<"para:"<< para;
@@ -307,7 +314,6 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 
     for(const auto &pmsg : FxrPeriodicMessage::m_allFxrMsg)
     {
-        sabug<<"pmsg->getMessage():"<<pmsg->getMessage();
         if(pmsg->getChnName() == moduleName && pmsg->getId() == slotId
                 && pmsg->getRepetition() == cycleRepetition
                 && pmsg->getOffset() == baseCycle)
@@ -322,15 +328,17 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
     return 0;
 }
 
-void BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
+QVariant BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 {
+    QVariant ret{""};
     for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++)
     {
         if(it->m_isInstalled)
         {
-            eventOperationByModule(it.key(), type, para);
+            ret=eventOperationByModule(it.key(), type, para);
         }
     }
+    return ret;
 }
 
 void BsCore::addNodeFile(const QString &filePath, QString nodeName)
@@ -403,10 +411,10 @@ void BsCore::deleTest(QString nodeName)
     }
 }
 
-int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
+QVariant BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     if (!m_eventOperationMap.contains(static_cast<eventType>(type))) {
-        return -1;
+        return "";
     }
     /// @date: 2024.05.06 change by jyq
     /// @brief:stop时关闭所有的计时器
@@ -414,14 +422,14 @@ int BsCore::eventOperationByModule(const QString &moduleName, BsCore::eventType 
     {
         //stopAllTimer
         if (!m_modulesInfo.contains(moduleName))
-            return -1;
+            return "";
         for(auto it : m_modulesInfo[moduleName].timerMap)
         {
             it->blockSignals(true);
         }
     }
-    m_eventOperationMap.value(static_cast<eventType>(type))(moduleName, type, para);
-    return 0;
+    auto ret{m_eventOperationMap.value(static_cast<eventType>(type))(moduleName, type, para)};
+    return ret;
 }
 
 int BsCore::setCanFrequency(QString busName, int frequency)
@@ -455,13 +463,11 @@ int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, in
 
 int BsCore::setCanEnable(QString busName, bool enable)
 {
-    sabug<<"busName:"<<busName<<"enable:"<<enable;
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(busName)};
     if(realChannel.isEmpty())
     {
         return -1;
     }
-    sabug<<"realChannel:"<<realChannel<<"enable:"<<enable;
     int ret;
     QByteArray byteArray = realChannel.toUtf8();
     wb_int8_t* name = byteArray.data();
@@ -707,39 +713,39 @@ void BsCore::killThreads()
     m_containerMutex.unlock();
 }
 
-void BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
+QVariant BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, type, para.toString(), fucName)) {
-        return;
+        return QVariant{""};
     }
     m_container->callByModuleName(moduleName, fucName);
 }
 
-void BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
+QVariant BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
 {
     FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
     if (!wrapper.m_isRx) { //消息tx就跳过
-        return;
+        return QVariant{""};
     }
     emit eventTriggerByModule(moduleName, eSignal, para);
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, eMessage, wrapper.m_fdPtr->message_id, fucName)) {
-        return;
+        return QVariant{""};
     }
     BsMessage msg(para.value<FrameDataWrapper>());
     m_container->callByModuleName(moduleName, fucName, {QVariant::fromValue(&msg)});
 }
 
-void BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
+QVariant BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
 {
     FrameDataWrapper wrapper = para.value<FrameDataWrapper>();
     if (!m_modulesInfo.contains(moduleName)) {
-        return;
+        return QVariant{""};
     }
 
     if (!m_modulesInfo[moduleName].registerSignals.contains(wrapper.m_fdPtr->name)) {
-        return;
+        return QVariant{""};
     }
     QString fucName = "";
     for (auto &sig : m_modulesInfo[moduleName].registerSignals[wrapper.m_fdPtr->name]) {
@@ -752,37 +758,37 @@ void BsCore::eventSignalOperation(const QString &moduleName, BsCore::eventType /
     }
 }
 
-void BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr)
+QVariant BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr)
 {
     if (!m_modulesInfo.contains(moduleName))
     {
-        return;
+        return QVariant{""};
     }
     auto varPtr{sysVarPtr.value<SysVar*>()};
 
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, type, varPtr->m_name, fucName))
     {
-        return;
+        return QVariant{""};
     }
     m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(varPtr->value()));
 }
 
-void BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar)
+QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar)
 {
     if (!m_modulesInfo.contains(moduleName))
     {
-        return;
+        return QVariant{""};
     }
     auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
 
     QString fucName = "";
-    if (!getRegisterFucByModule(moduleName, type, "udsName0", fucName))
+    if (!getRegisterFucByModule(moduleName, type, udsDataPtr->m_serviceName, fucName))
     {
-        return;
+        return QVariant{""};
     }
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
-    sabug<<"uds ret:"<<ret;
+    return ret;
 }
 
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)
@@ -812,14 +818,173 @@ int BsCore::setServiceDataDirectly(const QString &serviceName, const QByteArray 
 
 int BsCore::startUdsService(const QString &serviceName)
 {
-    sabug<<"serviceName:"<<serviceName;
-    emit sigStartUdsService(serviceName);
-    return true;
+    int result{111};
+    emit this->sigStartUdsService(serviceName,result);
+    return result;
+}
+
+int BsCore::startUdsServiceGroup(const QString &groupName)
+{
+    int result{111};
+    emit this->sigStartUdsServiceGroup(groupName,result);
+    return result;
 }
 
 void BsCore::messageBox(const QString &title, const QString &text)
 {
     QMessageBox::information(nullptr,title,text);
+}
+
+int BsCore::setDoCanIds(const QString &channelName,const int &requestId, const int &responseId)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSetDoCanIds(realChannel,requestId,responseId)};
+    return ret;
+}
+
+int BsCore::sendDoCanRawData(const QString &channelName, const QByteArray &rawData)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
+    return ret;
+}
+
+//QByteArray BsCore::recvDoCanData(const QString &channelName)
+//{
+//    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+//    auto realChannel{realChannelStr.data()};
+
+//    uint16_t bufferLen{4096};
+//    uint8_t buffer[4096]{0};
+//    auto &&ret{wbRecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
+//    if(SUCCESS==ret)
+//    {
+//        auto &&doCanData{QByteArray{(char*)buffer,bufferLen}};
+//        sabug<<"doCanData:"<<doCanData;
+//        return doCanData;
+//    }
+//    else
+//    {
+//        return QByteArray{};
+//    }
+//}
+
+QVariantList BsCore::recvDoCanData(const QString &channelName)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+
+    uint16_t bufferLen{4096};
+    uint8_t buffer[4096]{0};
+    auto &&ret{wbRecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
+    QByteArray doCanData;
+    if(SUCCESS==ret)
+    {
+        doCanData.setRawData((char*)buffer,bufferLen);
+    }
+    return QVariantList{ret,doCanData};
+}
+
+int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbEnableDoLin(realChannel,true)};
+    sabug<<"wbEnableDoLin:"<<ret;
+    ret=wbSetDoLinMode(realChannel,isSlaveMode);
+
+    return ret;
+}
+
+int BsCore::setDoLinMasterNad(const QString &channelName, const int &nad)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+
+    auto &&ret{wbSetDoLinMasterNad(realChannel,nad)};
+    return ret;
+}
+
+int BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawData)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
+    return ret;
+}
+
+QVariantList BsCore::recvDoLinData(const QString &channelName)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    uint8_t id{0};
+    uint8_t nad{0};
+    uint16_t bufferLen{4096};
+    uint8_t buffer[4096]{0};
+    auto &&ret{wbRecvDoLinData(realChannel,&id,&nad,buffer,&bufferLen,3*1000)};
+    QByteArray doLinData;
+    if(SUCCESS==ret)
+    {
+        doLinData.setRawData((char*)buffer,bufferLen);
+    }
+
+    return QVariantList{ret,doLinData};
+}
+
+int BsCore::setLogicAddress(const int &srcAddr,const int &targetAddr)
+{
+    return setDoipAddress(m_doipCurInstance,srcAddr,targetAddr);
+}
+
+int BsCore::setDoipRoutingActiveType(const int &type)
+{
+    return setRoatingActiveType(m_doipCurInstance,type);
+}
+
+int BsCore::connectToEcu(const QString &ecuIpAddress,const int &ecuPort)
+{
+    auto &&buffer{ecuIpAddress.toUtf8()};
+    return setConnectECUDirectly(m_doipCurInstance,true,buffer.data(),ecuPort);
+}
+
+int BsCore::setDoipMaxRespTime(const int &ms)
+{
+    return setMaxRespTime(m_doipCurInstance,ms);
+}
+
+int BsCore::setTcpBlockedConnect(const bool &isBlocked)
+{
+    return setConnectTcpType(m_doipCurInstance,isBlocked);
+}
+
+int BsCore::setDoipUserSrcIp(const bool &enable, const QString &ip, const int &port)
+{
+    auto &&buffer{ip.toUtf8()};
+    return setUserSrcIp(m_doipCurInstance,enable,buffer.data(),port);
+}
+
+QVariantList BsCore::sendDoipRequest(const int &serviceId, const QByteArray &requestData)
+{
+    char buffer[4*1024];
+    int realResponseByteCount{4*1024};
+    QByteArray tmp{requestData};
+    int ackType{11};
+    int nackCode{22};
+    auto ret{sendRequestWaitResponse(m_doipCurInstance,serviceId,tmp.data(),requestData.length(),&ackType,&nackCode,buffer,sizeof (buffer),&realResponseByteCount)};
+    QByteArray result;
+    if(SUCCESS==ret)
+    {
+        result.setRawData(buffer,realResponseByteCount);
+    }
+    QVariantList resultList;
+    resultList.append(ret);
+    resultList.append(ackType);
+    resultList.append(nackCode);
+    resultList.append(result);
+    sabug<<ret<<" "<<ackType<<" "<<nackCode;
+    return resultList;
 }
 
 int BsCore::setLogFileName(const QString &filename, const QString &moduleName)
@@ -883,27 +1048,27 @@ int BsCore::appendPassFilter(quint64 key, const QString &moduleName)
     {
         setActivedFilter(0,moduleName);
     }
-//    //设置filter
-//    wbMessageFilter filter;
-//    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-//    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-//    filter.filterMode = 0;      //过滤模式：0时为白名单（white），1时为black
-//    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    //    //设置filter
+    //    wbMessageFilter filter;
+    //    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    //    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    //    filter.filterMode = 0;      //过滤模式：0时为白名单（white），1时为black
+    //    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
-//    int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
-//    MessageID idlist[size];
+    //    int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
+    //    MessageID idlist[size];
 
 
-//    auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
-//    for(int i = 0; i < size; ++i) {
-//        idlist[i].msgid = passFilters[i];
-//    }
+    //    auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
+    //    for(int i = 0; i < size; ++i) {
+    //        idlist[i].msgid = passFilters[i];
+    //    }
 
-//    filter.idList = idlist;
-//    filter.idLeng = size;
+    //    filter.idList = idlist;
+    //    filter.idLeng = size;
 
-//    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
-//    if(ret != 0) return -1;
+    //    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    //    if(ret != 0) return -1;
 
     return 0;
 }
@@ -1018,31 +1183,31 @@ int BsCore::removeBlockFilter(quint64 key, const QString &moduleName)
         setActivedFilter(1,moduleName);
     }
 
-//    //设置filter
-//    wbMessageFilter filter;
-//    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-//    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-//    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
-//    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    //    //设置filter
+    //    wbMessageFilter filter;
+    //    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    //    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    //    filter.filterMode = 1;      //过滤模式：0时为白名单（white），1时为black
+    //    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
-//    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
-//    MessageID idlist[size];
-//    //    int i = 0;
-//    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-//    //    {
-//    //        idlist[i].msgid = it;
-//    //        ++i;
-//    //    }
-//    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
-//    for(int i = 0; i < size; ++i) {
-//        idlist[i].msgid = blockFilters[i];
-//    }
+    //    int size = m_modulesInfo[moduleName].msgFilter.blockFilters().size();
+    //    MessageID idlist[size];
+    //    //    int i = 0;
+    //    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
+    //    //    {
+    //    //        idlist[i].msgid = it;
+    //    //        ++i;
+    //    //    }
+    //    auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
+    //    for(int i = 0; i < size; ++i) {
+    //        idlist[i].msgid = blockFilters[i];
+    //    }
 
-//    filter.idList = idlist;
-//    filter.idLeng = size;
+    //    filter.idList = idlist;
+    //    filter.idLeng = size;
 
-//    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
-//    if(ret != 0) return -1;
+    //    int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
+    //    if(ret != 0) return -1;
 
     return 0;
 }
@@ -1093,7 +1258,6 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         }
         filter.idList=idlist;
         filter.idLeng=size;
-        sabug<<"size:"<<size;
         int ret = wbSetRecvFilter(realChannel.toLatin1().data(),&filter);
         if(ret != 0)
             return -1;

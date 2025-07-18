@@ -147,12 +147,10 @@ bool CarConfigWindow::parseXlsxFile(const QString &fileName)
                     qInfo() << "Value :" << value_2;
                     item->itemInfos.append(value_2.toString());
                 }
-                qDebug() << "Value in second column for row" << row << ":" << mergedValueSecondColumn;
             }
             m_configData.insert(item->ccp.toUInt(), item);
         }
     }
-    qDebug() << "mergedCells.size():" << mergedCells.size();
     if(mergedCells.size() < 500) //进行简单区分，后续可能会有问题
     {
         AppMessageBox::information(this, tr("Tip"),tr("Please load the configuration table file '.xlsx'."));

@@ -176,3 +176,9 @@ int wbReadPortMsgBlocked(const wb_int8_t *chnName, PRxMsgVec &vec, wb_uint32_t *
     std::string port(chnName);
     return Usermanager->readMessageBlocked(port,NOT_CERTAIN,vec,readNum,maxwaittime);
 }
+
+int wbSetEthRawDataCallBackObj(EthRawDataCallbackObj obj)
+{
+    CommInstance->setEthRawDataCallback(obj);
+    return WB_SUCCESS;
+}

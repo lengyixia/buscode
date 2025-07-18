@@ -223,3 +223,38 @@ int setDoIpRawDataCallBackObj(DoIpRawDataCbObj cb)
     doipManager->setRawDataCallBackObj(cb);
     return DOIP_SUCCESS;
 }
+
+int readLastResponseData(Instance ins, char *response, int responseLen, int *realResponseLen)
+{
+    auto client=doipManager->getClient(ins);
+    if(!client)
+        return InstanceInvalid;
+    ByteArray data;
+    std::chrono::time_point<chrono::steady_clock> startTime=std::chrono::steady_clock::now();
+    size_t number=0;
+    while(true)
+    {
+        const ByteArray& data=client->readResponseData();
+        if(data.empty())
+        {
+            if(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>1000)
+            {
+                *realResponseLen=0;
+                return  ResonseTimeout;
+            }
+            else
+            {
+                std::this_thread::yield();
+                continue;
+            }
+        }
+        *realResponseLen=data.size();
+        if(data.size()>responseLen)
+        {
+            return NeedMoreSpace;
+        }
+        memcpy(response,data.data(),data.size());
+        return DOIP_SUCCESS;
+    }
+
+}

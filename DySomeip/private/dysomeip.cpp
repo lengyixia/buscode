@@ -6,6 +6,7 @@
 #include <set>
 #include "arxmlfile.h"
 #include "libarxml.h"
+#include "SomeipRawDataParsed.h"
 using namespace DySomeIp;
 typedef set<string> AdapterIps;
 
@@ -628,7 +629,10 @@ int libStartSomeIp(int clientId, const char *netWorkInterface, int udpPort, int 
 int libStopSomeIp()
 {
     if(SomeIpMng)
+    {
+        SomeIpMng->closeIengineComm();
         SomeIpMng->stopSomeIp();
+    }
     SomeIpMng.reset();
     return SUCCESS;
 }
@@ -1500,4 +1504,41 @@ int getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName, ServiceId 
     }
     return SERVICE_NAME_NOT_FOUND;
 
+}
+
+int setSomeIpRawDataCallback(EthRawDataCallback cb)
+{
+    if(!cb)
+    {
+       return setSomeIpRawDataCallbackObj(nullptr);
+    }
+
+    auto f=[=](PEthRawData data){
+        cb(data.get());
+    };
+    return setSomeIpRawDataCallbackObj(f);
+}
+
+int setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+     SomeIpMng->setSomeipRawDataRecvCb(cb);
+    return SUCCESS;
+}
+
+int parseSomeIpRawData(const wb_int8_t *data, wb_uint64_t datalen, SomeIpRawDataParsedVec &result)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    ByteArray raw(data,data+datalen);
+    SomeIpMng->parseSomeIpRawData(raw,result);;
+    return SUCCESS;
+}
+
+int sendSomeIpDataToDisplay(const EthRawData *data)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    return SomeIpMng->sendSomeIpDataToIengine(data);
 }

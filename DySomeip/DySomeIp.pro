@@ -11,6 +11,8 @@ CONFIG += c++17
 
 SOURCES += \
     private/CommunicationEndPoint.cpp \
+    private/comwithiengine/ienginecomm.cpp \
+    private/comwithiengine/ienginecommprotocol.cpp \
     private/datastream.cpp \
     private/dysomeip.cpp \
     private/someipmanager.cpp \
@@ -20,12 +22,16 @@ SOURCES += \
 HEADERS += \
     SomeipForDy_global.h \
     private/CommunicationEndPoint.h \
+    private/SomeipRawDataParsed.h \
+    private/comwithiengine/ienginecomm.h \
+    private/comwithiengine/ienginecommprotocol.h \
     private/datastream.h \
     private/someipmanager.h \
     private/someipmessagehead.h \
     public/ErrorDefine.h \
     public/SomeIpDefine.h \
     private/someipsd.h \
+    public/SomeipForDy_global.h \
     public/arxmldefine.h \
     public/dysomeip.h
 

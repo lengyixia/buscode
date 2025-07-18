@@ -17,9 +17,9 @@ PComEndPiont makeTcpClientEndPoint(const string &serverAddr, int port)
     return PComEndPiont(ptr);
 }
 
-PComEndPiont makeTcpEndPointOfServer(SOCKET socket)
+PComEndPiont makeTcpEndPointOfServer(SOCKET socket,sockaddr_storage* addr)
 {
-    TcpEndPoint* ptr=new TcpEndPoint(socket);
+    TcpEndPoint* ptr=new TcpEndPoint(socket,addr);
     if(!ptr->isValid())
     {
         delete ptr;
@@ -114,6 +114,12 @@ TcpEndPoint::TcpEndPoint(const string &serverAddr, int port):CommunicationEndPoi
     addr.sin_port = htons(port);       // 端口号  大端（高位）存储(本地)和小端（低位）存储(网络），两个存储顺序是反着的  htons 将本地字节序转为网络字节序
     addr.sin_addr.s_addr = inet_addr(serverAddr.c_str()); //inet_addr将点分十进制的ip地址转为二进制
 
+    ip.resize(sizeof(addr.sin_addr.s_addr));
+    /// @date: 2025.07.15 change by mahg
+    /// @brief:存下对方的ip和port
+    memcpy(ip.data(),&addr.sin_addr.s_addr,ip.size());
+    destPort=port;
+
     if (connect(m_socket, (struct sockaddr*)&addr, sizeof(addr))<0)
     {
         cout << "tcp connect to server fail" <<WSAGetLastError()<< endl;
@@ -126,6 +132,8 @@ TcpEndPoint::TcpEndPoint(const string &serverAddr, int port):CommunicationEndPoi
     }
     Ipv4EndPointOption* op(new Ipv4EndPointOption);
     int len=sizeof(sockaddr_in);
+
+    //获取自己绑定的ip和端口
     getsockname(m_socket,(sockaddr*)&addr,&len);
     op->ipV4Addr=addr.sin_addr.S_un.S_addr;
     changeEndianSelf(op->ipV4Addr);
@@ -140,10 +148,24 @@ TcpEndPoint::TcpEndPoint(const string &serverAddr, int port):CommunicationEndPoi
     return ;
 }
 
-TcpEndPoint::TcpEndPoint(SOCKET socket)
+TcpEndPoint::TcpEndPoint(SOCKET socket, sockaddr_storage *addr)
 {
     m_socket=socket;
     m_op=nullptr;
+    if(addr->ss_family==AF_INET)
+    {
+        sockaddr_in* ipv4addr=reinterpret_cast<sockaddr_in*>(&addr);
+        destPort=ntohs(ipv4addr->sin_port);
+        ip.resize(sizeof(ipv4addr->sin_addr.S_un.S_addr));
+        memcpy(ip.data(),&ipv4addr->sin_addr.S_un.S_addr,ip.size());
+    }
+    else
+    {
+        //ipv6
+        sockaddr_in6* ipv6addr=reinterpret_cast<sockaddr_in6*>(&addr);
+        destPort=ntohs(ipv6addr->sin6_port);
+        ip=ByteArray(ipv6addr->sin6_addr.u.Byte,ipv6addr->sin6_addr.u.Byte+16);
+    }
     readingThread=thread(&TcpEndPoint::readingTcpData,this);
 }
 
@@ -158,7 +180,25 @@ int TcpEndPoint::writeTcpData(const ByteArray &data)
         return 0;
     int ret= send(m_socket,data.data(),data.size(),0);
     if(ret<0)
+    {
         cout<<"write tcp data fail!"<<endl;
+        return ret;
+    }
+    if(SomeIpMng->getSomeipRawDataRecvCb()){
+        PEthRawData raw(EthRawData::create(ret));
+        raw->ipLen=ip.size();
+        memcpy(raw->remoteIp,ip.data(),ip.size());
+        raw->remotePort=destPort;
+        raw->isTx=true;
+        raw->isTx=true;
+        raw->isSomeIpSd=false;
+        auto now = std::chrono::system_clock::now();
+        // 转换为毫秒
+        auto us = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
+        raw->timeStamp=us.count();
+        memcpy(raw->data,data.data(),ret);
+        SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
+    }
     return ret;
 }
 
@@ -167,7 +207,7 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
     coutVectorData(data,"tcp recieve msg data:");
     SomeIpMessageHead msgHead;
     ByteArray e2e,msgData;
-    while(makeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
+    while(decodeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
     {
         if(msgHead.serviceId==0xffff&&msgHead.methodId==0x8100)//SD数据
         {
@@ -202,7 +242,7 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
                 respHead.returnCode=reCode;
-                auto&& dataarr=makeSomeIpMsgData(respHead,outdata,true);
+                auto&& dataarr=encodeSomeIpMsgData(respHead,outdata,true);
                 for(auto& d:dataarr)
                     writeTcpData(d);
             }
@@ -215,7 +255,7 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
                     msg.returnCode=reCode;
-                    auto&& arr=makeSomeIpMsgData(msg,outdata,true);
+                    auto&& arr=encodeSomeIpMsgData(msg,outdata,true);
                     for(auto& a:arr)
                     writeTcpData(a);
                 }
@@ -234,6 +274,21 @@ void TcpEndPoint::readingTcpData()
             if(ret>0)
             {
                 buffer.resize(ret);
+                if(SomeIpMng->getSomeipRawDataRecvCb()){
+                    PEthRawData raw(EthRawData::create(ret));
+                    raw->ipLen=ip.size();
+                    memcpy(raw->remoteIp,ip.data(),ip.size());
+                    raw->remotePort=destPort;
+                    raw->isTcp=true;
+                    raw->isTx=false;
+                    raw->isSomeIpSd=false;
+                    auto now = std::chrono::system_clock::now();
+                    // 转换为毫秒
+                    auto us = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
+                    raw->timeStamp=us.count();
+                    memcpy(raw->data,buffer.data(),ret);
+                    SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
+                }
                 analysisSomeIpDataMsgFromTcp(buffer);
                 continue;
             }
@@ -243,13 +298,13 @@ void TcpEndPoint::readingTcpData()
     }
 }
 
-UdpEndPoint::UdpEndPoint(int port):m_port(port)
+UdpEndPoint::UdpEndPoint(int port):m_port(port),isForSd(false)
 {
     if(buildUdpSocket())
         startRead();
 }
 
-UdpEndPoint::UdpEndPoint(int port, const string &serverAddr):m_port(port)
+UdpEndPoint::UdpEndPoint(int port, const string &serverAddr):m_port(port),isForSd(false)
 {
     //创建用于多播的UDP
     if(buildMultiSocket(serverAddr))
@@ -269,6 +324,22 @@ int UdpEndPoint::writeUdpData(const ByteArray &data, const string &ip, int port)
     int ret= sendto(m_socket,data.data(),data.size(),0,(sockaddr*)&addr,sizeof(sockaddr_in));
     if(ret<0){
         cerr<<"write udp data fail!"<<WSAGetLastError()<<endl;
+        return ret;
+    }
+    if(SomeIpMng->getSomeipRawDataRecvCb()){
+        PEthRawData raw(EthRawData::create(ret));
+        raw->ipLen=sizeof(addr.sin_addr.S_un.S_addr);
+        memcpy(raw->remoteIp,&addr.sin_addr.S_un.S_addr,sizeof(addr.sin_addr.S_un.S_addr));
+        raw->remotePort=port;
+        raw->isTcp=false;
+        raw->isTx=true;
+        raw->isSomeIpSd=isForSd;
+        auto now = std::chrono::system_clock::now();
+        // 转换为毫秒
+        auto us = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
+        raw->timeStamp=us.count();
+        memcpy(raw->data,data.data(),ret);
+        SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
     }
     return ret;
 }
@@ -280,6 +351,22 @@ int UdpEndPoint::writeUdpData(const ByteArray &data, sockaddr_in *addr)
     int ret= sendto(m_socket,data.data(),data.size(),0,(sockaddr*)addr,sizeof(sockaddr_in));
     if(ret<0){
         cerr<<"write udp data fail!"<<WSAGetLastError()<<endl;
+        return ret;
+    }
+    if(SomeIpMng->getSomeipRawDataRecvCb()){
+        PEthRawData raw(EthRawData::create(ret));
+        raw->ipLen=sizeof(addr->sin_addr.S_un.S_addr);
+        memcpy(raw->remoteIp,&addr->sin_addr.S_un.S_addr,sizeof(addr->sin_addr.S_un.S_addr));
+        raw->remotePort=htons(addr->sin_port);
+        raw->isTcp=false;
+        raw->isTx=true;
+        raw->isSomeIpSd=isForSd;
+        auto now = std::chrono::system_clock::now();
+        // 转换为毫秒
+        auto us = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
+        raw->timeStamp=us.count();
+        memcpy(raw->data,data.data(),ret);
+        SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
     }
     return ret;
 }
@@ -290,7 +377,7 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
     SomeIpMessageHead msgHead;
     ByteArray e2e,msgData;
     static SomeIpTpData_V4 someIpTpDataBuffer;
-    while(makeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
+    while(decodeSomeIpMessageFromRaw(data,msgHead,e2e,msgData))
     {
         if(msgHead.serviceId==0xffff&&msgHead.methodId==0x8100)//SD数据
         {
@@ -346,7 +433,7 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
                 SomeIpMessageHead respHead=msgHead;;
                 respHead.messageType=RESPONSE;
                 respHead.returnCode=rcode;
-                auto &&dataArr=makeSomeIpMsgData(respHead,outdata,false);
+                auto &&dataArr=encodeSomeIpMsgData(respHead,outdata,false);
                 for(auto& vec:dataArr)
                     writeUdpData(vec,src);
             }
@@ -359,7 +446,7 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
                     SomeIpMessageHead msg=msgHead;
                     msg.messageType=RESPONSE;
                     msg.returnCode=rcode;
-                    auto &&dataArr=makeSomeIpMsgData(msg,outdata,false);
+                    auto &&dataArr=encodeSomeIpMsgData(msg,outdata,false);
                     for(auto& vec:dataArr)
                         writeUdpData(vec,src);
                 }
@@ -374,14 +461,28 @@ void UdpEndPoint::readingUdpData()
     {
         ByteArray buffer(1024*16,'\0');
         int ret=0;
-        sockaddr_in in;
+        sockaddr_in addr;
         int socklen = sizeof(struct sockaddr_in);
-        ret=recvfrom(m_socket,buffer.data(),buffer.size(),0,(sockaddr*)&in,&socklen);
+        ret=recvfrom(m_socket,buffer.data(),buffer.size(),0,(sockaddr*)&addr,&socklen);
         if(ret>0)
         {
             buffer.resize(ret);
-            analysisSomeIpDataMsgFromUdp(buffer,&in);
-
+            if(SomeIpMng->getSomeipRawDataRecvCb()){
+                PEthRawData raw(EthRawData::create(ret));
+                raw->ipLen=sizeof(addr.sin_addr.S_un.S_addr);
+                memcpy(raw->remoteIp,&addr.sin_addr.S_un.S_addr,sizeof(addr.sin_addr.S_un.S_addr));
+                raw->remotePort=htons(addr.sin_port);
+                raw->isTcp=false;
+                raw->isTx=false;
+                raw->isSomeIpSd=isForSd;
+                auto now = std::chrono::system_clock::now();
+                // 转换为毫秒
+                auto us = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
+                raw->timeStamp=us.count();
+                memcpy(raw->data,buffer.data(),ret);
+                SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
+            }
+            analysisSomeIpDataMsgFromUdp(buffer,&addr);
             continue;
         }
         else{
@@ -505,7 +606,7 @@ bool UdpEndPoint::buildMultiSocket(const string &serverAddr)
 
 UdpEndPiontForSd::UdpEndPiontForSd(int port):UdpEndPoint(port)
 {
-
+    isForSd=true;
 }
 
 bool UdpEndPiontForSd::jionMulticast(const string &addr)

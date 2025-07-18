@@ -765,7 +765,6 @@ void Player::setvalue(const SigValueInfo &value)
         }
         else if(qRound(value.phyValue)==m_pauseValue)
         {
-            //sabug<<"m_pauseValue:"<<m_pauseValue;
             if(m_player->state()==QMediaPlayer::PausedState)
             {
                 return;

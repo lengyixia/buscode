@@ -6,6 +6,7 @@
 #include <vector>
 #include <algorithm>
 #include <functional>
+#include <memory>
 
 enum ServiceEntryType:uint8_t{
     FINDSERVICE=0,
@@ -352,6 +353,79 @@ struct RequiredServiceInfo{
     uint64_t reserved;
 };
 
+//以太网原始数据
+class EthRawData{
+public:
+    static EthRawData* create(uint64_t datalen){
+        return new(datalen)EthRawData;
+    }
+
+    EthRawData* makeCopy()const{
+        EthRawData* copy=static_cast<EthRawData*>(std::malloc(sizeof(EthRawData)+dataLeng));
+        memcpy(copy,this,sizeof(EthRawData)+dataLeng);
+        return copy;
+    }
+
+    static void* operator new(size_t size,uint64_t datalen) {
+        EthRawData* p=static_cast<EthRawData*>(std::malloc(size+datalen));
+        if(!p)
+            throw(std::bad_alloc());
+        p->dataLeng=datalen;
+        return p;
+    }
+
+    // 类特定的 delete 运算符
+    static void operator delete(void* p) noexcept {
+        std::free(p);
+    }
+
+private:
+
+    void operator =(const EthRawData& other)=delete;
+
+    //禁用数组形式
+    static void* operator new[](size_t size) = delete;
+    static void operator delete[](void* p) = delete;
+    //禁用placement new
+    static void* operator new(size_t size, void* ptr) =delete;
+    EthRawData(){};
+    //柔性数组无法字节拷贝,拷贝构造函数禁用
+    EthRawData(const EthRawData& other)=delete;
+
+public:
+    uint8_t isTcp;
+    uint8_t isTx;
+    uint8_t isSomeIpSd;
+    uint8_t ipLen;
+    uint8_t remoteIp[16];//远端的地址，对于发送来说是目标地址，对于接收来说，是发送方的地址
+    uint16_t remotePort;
+    uint16_t reseved1;//填充字节，保留
+    uint32_t reseved2[2];//保留
+    uint64_t timeStamp;//us
+    //数据长度，指示data中有效字节长度
+    uint64_t dataLeng;
+    //柔性数组，实际长度可能超过1
+    uint8_t data[1];
+};
+
+
+typedef std::shared_ptr<EthRawData> PEthRawData;
+typedef std::function<void(const PEthRawData&&)> EthRawDataCallbackObj;
+typedef void (*EthRawDataCallback)(const EthRawData*);
+
+template <typename T>
+struct MyAllocator {
+    using value_type = T;
+
+    T* allocate(size_t n) {
+        // 自定义内存分配逻辑
+        return static_cast<T*>(std::malloc(n +sizeof(T)));
+    }
+    void deallocate(T* p, size_t) {
+        // 自定义内存释放逻辑
+        std::free(p);
+    }
+};
 
 template<typename T>
 ByteArray changeEndian(T& t){

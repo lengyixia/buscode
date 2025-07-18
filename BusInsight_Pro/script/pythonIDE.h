@@ -48,6 +48,9 @@ public slots:
     void updateLIN(int nums);
     void updateFr(int nums);
     void onSysVarUpdated();
+    void showInfoOnConsole(const QString &info);
+    void showWarningOnConsole(const QString &warn);
+    void showErrorOnConsole(const QString &error);
 
 private slots:
     void closeOneTabWidget(int index);

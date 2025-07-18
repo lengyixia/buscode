@@ -56,6 +56,7 @@ HEADERS += \
     $$PWD/publicheader/wizbus_docan.h \
     $$PWD/publicheader/wizbus_dolin.h \
     $$PWD/publicheader/wizbus_error.h \
+    $$PWD/publicheader/wizbus_eth_data.h \
     $$PWD/publicheader/wizbus_ethernet.h \
     $$PWD/publicheader/wizbus_flexray.h \
     $$PWD/publicheader/wizbus_lin.h \

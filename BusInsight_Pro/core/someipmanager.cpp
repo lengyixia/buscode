@@ -696,7 +696,6 @@ void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId metho
 {
     qDebug()<<"recvSomeIpMethodNotifier";
     QByteArray bytes(result->value, result->len);
-    qDebug() << "result->len" << result->len;
     emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
 }
 

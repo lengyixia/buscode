@@ -38,7 +38,6 @@ Service_ScrtyAccess::Service_ScrtyAccess(ModelItem *item, QWidget *parent)
     ui->cmbAccessType0x27->blockSignals(false);
     ui->ckSuppressPosRes0x27->setChecked(item->serviceData.at(0)&0x80);
     ui->leSeedAndKey0x27->setText(QString(item->userDefineData.toHex()));
-    qDebug() << item->userDefineData.size();
     ui->leSeedAndKey0x27->setEnabled(ui->cmbAccessType0x27->currentIndex()!=0);
 
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);

@@ -39,7 +39,7 @@
     <h2 id="EventType">枚举类型 EventType</h2>
     <p>该类型用于注册不同的事件类型，通常与registerFuc(EventType.eStart, "on_start", "default")配合使用，用于指定on_start函数用于处理什么事件。</p>
     <dl>
-        <dt>EventType.eTimer</dt><dd>定时器溢出事件，例：</dd>
+        <dt>EventType.eTimer</dt><dd>定时器溢出事件，例:</dd>
         <pre>
         <code>
         firstTimer = newTimer("firstTimer",__name__)
@@ -61,7 +61,7 @@
         </code>
         </pre>
 
-        <dt>EventType.eKey</dt><dd>按下某个按键事件，例：</dd>
+        <dt>EventType.eKey</dt><dd>按下某个按键事件，例:</dd>
         <pre>
         <code>
         def on_key_c():
@@ -70,7 +70,7 @@
         </code>
         </pre>
 
-        <dt>EventType.eStart</dt><dd>项目启动事件，例：</dd>
+        <dt>EventType.eStart</dt><dd>项目启动事件，例:</dd>
         <pre>
         <code>
         def on_start():
@@ -79,7 +79,7 @@
         </code>
         </pre>
 
-        <dt>EventType.eStop</dt><dd>项目停止事件，例：</dd>
+        <dt>EventType.eStop</dt><dd>项目停止事件，例:</dd>
         <pre>
         <code>
         def on_stop():
@@ -132,22 +132,22 @@
 <div class="section">
     <h2 id="registerFuc">registerFuc(type : EventType, fucName : str, para : str) -> int</h2>
     <ul>
-        <li>type：事件类型，比如：EventType.eStart</li>
+        <li>type:事件类型，比如:EventType.eStart</li>
         <li>fucName:被注册回调函数名</li>
         <li>para:对不同的事件类型有不同值，见EventType</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>注册某个事件发生时的回调函数，例：见EventType。</p>
+    <p>注册某个事件发生时的回调函数，例:见EventType。</p>
 </div>
 
 <div class="section">
     <h2 id="newTimer">newTimer(timerName : str, moduleName : str) -> str</h2>
     <ul>
-        <li>timerName：定时器名</li>
+        <li>timerName:定时器名</li>
         <li>moduleName:端口名</li>
         <li>返回值:=timerName</li>
     </ul>
-    <p>创建一个定时器对象，例：</p>
+    <p>创建一个定时器对象，例:</p>
     <pre>
     <code>
     firstTimer = newTimer("firstTimer",__name__)
@@ -158,13 +158,13 @@
 <div class="section">
     <h2 id="startTimer">startTimer(timerName : str, msecs : int, moduleName : str, isSingleShot : bool) -> int</h2>
     <ul>
-        <li>timerName：已经创建好的定时器名</li>
+        <li>timerName:已经创建好的定时器名</li>
         <li>msecs:定时器周期，单位毫秒</li>
         <li>moduleName:端口名</li>
         <li>isSingleShot:True:定时器是否单次触发,False:定时器周期性触发</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>启动某个已经创建好的定时器对象，例：</p>
+    <p>启动某个已经创建好的定时器对象，例:</p>
     <pre>
     <code>
     firstTimer = newTimer("firstTimer",__name__)
@@ -176,11 +176,11 @@
 <div class="section">
     <h2 id="stopTimer">stopTimer(timerName : str, moduleName : str) -> int</h2>
     <ul>
-        <li>timerName：已经创建好的定时器名</li>
+        <li>timerName:已经创建好的定时器名</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>停止某个已经创建好并已经启动了的定时器对象，例：</p>
+    <p>停止某个已经创建好并已经启动了的定时器对象，例:</p>
     <pre>
     <code>
     firstTimer = newTimer("firstTimer",__name__)
@@ -193,12 +193,12 @@
 <div class="section">
     <h2 id="sendMsg">sendMsg(busName : str, id : int, data : bytearray) -> int</h2>
     <ul>
-        <li>busName：端口名</li>
+        <li>busName:端口名</li>
         <li>id:帧ID</li>
         <li>data:发送的数据内容</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>指定端口和消息ID，发送一帧自定义消息，例：</p>
+    <p>指定端口和消息ID，发送一帧自定义消息，例:</p>
     <pre>
     <code>
     sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
@@ -209,12 +209,12 @@
 <div class="section">
     <h2 id="updateCanMsge">updateCanMsge(dbMsgName : str, data : bytes, moduleName : str) -> int</h2>
     <ul>
-        <li>dbMsgName：消息名，使用sapy格式</li>
+        <li>dbMsgName:消息名，使用sapy格式</li>
         <li>data:数据，长度对应信号的长度</li>
         <li>moduleName:端口名，使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息名更新Send CAN Message Window中Data Field内容，例：</p>
+    <p>根据消息名更新Send CAN Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)
@@ -225,12 +225,12 @@
 <div class="section">
     <h2 id="updateCanMsgeByMsgeName">updateCanMsgeByMsgeName(msgName : str, data : bytes, moduleName : str)->int</h2>
     <ul>
-        <li>msgName：消息名，字符串格式</li>
+        <li>msgName:消息名，字符串格式</li>
         <li>data:数据，长度对应信号的长度</li>
         <li>moduleName:端口名，使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息名更新Send CAN Message Window中Data Field内容，例：</p>
+    <p>根据消息名更新Send CAN Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateCanMsgeByMsgeName('PEPS2',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)
@@ -241,12 +241,12 @@
 <div class="section">
     <h2 id="updateCanMsgeByMsgeId">updateCanMsgeByMsgeId(id : int, data : bytearray, moduleName : str) -> int</h2>
     <ul>
-        <li>id：被更新消息ID</li>
+        <li>id:被更新消息ID</li>
         <li>data:新的数据内容</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例：</p>
+    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
@@ -257,12 +257,12 @@
 <div class="section">
     <h2 id="updateCanSignal">updateCanSignal(dbSignalName : str, phyValue : float, moduleName : str) -> int</h2>
     <ul>
-        <li>dbSignalName：信号名,sapy格式</li>
+        <li>dbSignalName:信号名,sapy格式</li>
         <li>phyValue:信号的物理值</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据dbc数据库中信号名更新Send CAN Message Window中Data Field相应内容，例：</p>
+    <p>根据dbc数据库中信号名更新Send CAN Message Window中Data Field相应内容，例:</p>
     <pre>
     <code>
     updateCanSignal($PEPS:PEPS2:RollingCounter_PEPS2, 1, __name__)#更新PEPS2消息中RollingCounter_PEPS2信号为1
@@ -273,13 +273,13 @@
 <div class="section">
     <h2 id="updateCanSignalByMsgeName">updateCanSignalByMsgeName(msgName : str, sigName : str, phyValue : float, moduleName : str) -> int</h2>
     <ul>
-        <li>dbSignalName：消息名</li>
-        <li>dbSignalName：信号名</li>
+        <li>dbSignalName:消息名</li>
+        <li>dbSignalName:信号名</li>
         <li>phyValue:信号物理值</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据dbc数据库中消息名和信号名更新Send CAN Message Window中Data Field相应内容，例：</p>
+    <p>根据dbc数据库中消息名和信号名更新Send CAN Message Window中Data Field相应内容，例:</p>
     <pre>
     <code>
     updateCanSignalByMsgeName('PEPS2','RollingCounter_PEPS2',11,__name__)#更新PEPS2消息中RollingCounter_PEPS2信号为11
@@ -290,12 +290,12 @@
 <div class="section">
     <h2 id="updateCanSignalByMsgeId">updateCanSignalByMsgeId(id : int, data : bytearray, moduleName : str) -> int</h2>
     <ul>
-        <li>id：帧ID</li>
+        <li>id:帧ID</li>
         <li>data:新数据内容</li>
         <li>moduleName:端口名e</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例：</p>
+    <p>根据CAN消息ID更新Send CAN Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
@@ -306,12 +306,12 @@
 <div class="section">
     <h2 id="updateFlexrayMsgeByMsgeName">updateFlexrayMsgeByMsgeName(msgName : str, data : bytes, moduleName : str) -> int</h2>
     <ul>
-        <li>msgName：消息名</li>
+        <li>msgName:消息名</li>
         <li>data:数据</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <p>根据消息名更新Send FlexRay Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateFlexrayMsgeByMsgeName("CemBackBoneFr11", bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
@@ -322,12 +322,12 @@
 <div class="section">
     <h2 id="updateFlexrayMsge">updateFlexrayMsge(dbMsgName : str, data : bytes, moduleName : str) -> int</h2>
     <ul>
-        <li>dbMsgName：消息名，sapy格式</li>
+        <li>dbMsgName:消息名，sapy格式</li>
         <li>data:数据</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <p>根据消息名更新Send FlexRay Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateFlexrayMsge($CEM:CemBackBoneFr02, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)
@@ -338,14 +338,14 @@
 <div class="section">
     <h2 id="updateFlexrayMsgeByMsgeId">updateFlexrayMsgeByMsgeId(slotId : int, baseCycle : int, cycleRepetition : int, data : bytes, moduleName : str) -> int</h2>
     <ul>
-        <li>slotId：消息ID</li>
+        <li>slotId:消息ID</li>
         <li>baseCycle:对应Send FlexRay Message Window中的offset值</li>
         <li>cycleRepetition:repetition</li>
         <li>data:更新的数据</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息ID等信息更新Send FlexRay Message Window中Data Field内容，slotId、baseCycle和cycleRepetition等必须与Send FlexRay Message Window中消息的对应值严格相等，例：</p>
+    <p>根据消息ID等信息更新Send FlexRay Message Window中Data Field内容，slotId、baseCycle和cycleRepetition等必须与Send FlexRay Message Window中消息的对应值严格相等，例:</p>
     <pre>
     <code>
     updateFlexrayMsgeByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)#更新CemBackBoneFr02消息对应
@@ -356,13 +356,13 @@
 <div class="section">
     <h2 id="updateFlexraySignalByMsgeName">updateFlexraySignalByMsgeName(msgName : str, sigName : str, phyValue : float, moduleName : str) -> int</h2>
     <ul>
-        <li>msgName：消息名</li>
+        <li>msgName:消息名</li>
         <li>sigName:信号名</li>
         <li>phyValue:信号值</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息名和信号名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <p>根据消息名和信号名更新Send FlexRay Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateFlexraySignalByMsgeName("CemBackBoneFr02" ,"DKDataFromCEMDKDataByte1",2,__name__)
@@ -373,7 +373,7 @@
 <div class="section">
     <h2 id="updateFlexraySignalByMsgeId">updateFlexraySignalByMsgeId(slotId : int, baseCycle : int, cycleRepetition : int, sigName : str, phyValue : float, moduleName : str) -> int</h2>
     <ul>
-        <li>slotId：消息ID</li>
+        <li>slotId:消息ID</li>
         <li>baseCycle:对应Send FlexRay Message Window中的offset值</li>
         <li>cycleRepetition:repetition</li>
         <li>sigName:信号名字符串</li>
@@ -381,7 +381,7 @@
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息ID和信号名更新Send FlexRay Message Window中Data Field内容，slotId、baseCycle和cycleRepetition等必须与Send FlexRay Message Window中消息的对应值严格相等，例：</p>
+    <p>根据消息ID和信号名更新Send FlexRay Message Window中Data Field内容，slotId、baseCycle和cycleRepetition等必须与Send FlexRay Message Window中消息的对应值严格相等，例:</p>
     <pre>
     <code>
     updateFlexraySignalByMsgeId(0x24, 0, 1,'DKDataFromCEMDKDataByte1',55, __name__)#更新CemBackBoneFr02消息的DKDataFromCEMDKDataByte1信号
@@ -392,13 +392,13 @@
 <div class="section">
     <h2 id="updateFlexraySignal">updateFlexraySignal(dbSignalName : str, phyValue : float, moduleName : str) -> int</h2>
     <ul>
-        <li>msgName：消息名</li>
+        <li>msgName:消息名</li>
         <li>sigName:信号名</li>
         <li>phyValue:信号值</li>
         <li>moduleName:端口名</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>根据消息名和信号名更新Send FlexRay Message Window中Data Field内容，例：</p>
+    <p>根据消息名和信号名更新Send FlexRay Message Window中Data Field内容，例:</p>
     <pre>
     <code>
     updateFlexraySignal($CEM:CemBackBoneFr02:DKDataFromCEMDKDataByte1,3,__name__)
@@ -413,7 +413,7 @@
         <li>enable:是否启用该端口</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>是否使能该总线端口，例：</p>
+    <p>是否使能该总线端口，例:</p>
     <pre>
     <code>
     setCanEnable(__name__,True)
@@ -431,7 +431,7 @@
         <li>dataRate:数据域波特率</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>设置CAN总线参数，例：</p>
+    <p>设置CAN总线参数，例:</p>
     <pre>
     <code>
     setCanFdOption(__name__, True, True, 800000, 5000000)
@@ -442,11 +442,11 @@
 <div class="section">
     <h2 id="setLogFileName">setLogFileName(fileName:str,moduleName:str)->int</h2>
     <ul>
-        <li>fileName：记录trace log的文件名，需要一个完整的路径和文件名</li>
+        <li>fileName:记录trace log的文件名，需要一个完整的路径和文件名</li>
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>设置记录trace log的文件名，例：</p>
+    <p>设置记录trace log的文件名，例:</p>
     <pre>
     <code>
     setLogFileName("d://log222.asc", __name__)
@@ -460,7 +460,7 @@
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>开始记录trace日志，例：</p>
+    <p>开始记录trace日志，例:</p>
     <pre>
     <code>
     startLogging(__name__)
@@ -474,7 +474,7 @@
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>停止记录trace日志，例：</p>
+    <p>停止记录trace日志，例:</p>
     <pre>
     <code>
     stopLogging(__name__)
@@ -485,11 +485,11 @@
 <div class="section">
     <h2 id="appendPassFilter">appendPassFilter(key:int, moduleName:str) -> int</h2>
     <ul>
-        <li>key：帧ID</li>
+        <li>key:帧ID</li>
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__ </li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>往白名单添加ID，添加后需再次激活才生效，例：</p>
+    <p>往白名单添加ID，添加后需再次激活才生效，例:</p>
     <pre>
     <code>
     appendPassFilter(0x2FD,__name__)
@@ -504,7 +504,7 @@
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>从白名单列表移除ID，例：</p>
+    <p>从白名单列表移除ID，例:</p>
     <pre>
     <code>
     removePassFilter(0x02FD,__name__)
@@ -518,7 +518,7 @@
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>清空白名单列表，例：</p>
+    <p>清空白名单列表，例:</p>
     <pre>
     <code>
     clearPassFilter(__name__)
@@ -533,7 +533,7 @@
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>往黑名单列表添加ID，例：</p>
+    <p>往黑名单列表添加ID，例:</p>
     <pre>
     <code>
     appendBlockFilter(0x02FD,__name__)
@@ -548,7 +548,7 @@
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>从黑名单列表移除ID，例：</p>
+    <p>从黑名单列表移除ID，例:</p>
     <pre>
     <code>
     removeBlockFilter(0x02FD,__name__)
@@ -562,7 +562,7 @@
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>清除黑名单列表，例：</p>
+    <p>清除黑名单列表，例:</p>
     <pre>
     <code>
     clearBlockFilter(__name__)
@@ -573,11 +573,11 @@
 <div class="section">
     <h2 id="setActivedFilter">setActivedFilter(filterType:FilterType, moduleName:str) -> int</h2>
     <ul>
-        <li>filterType：过滤类型，见FilterType</li>
+        <li>filterType:过滤类型，见FilterType</li>
         <li>moduleName:端口名，比如'CAN-1'，也可以使用__name__</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>设置当前端口的过滤模式为黑名单或者白名单，例：</p>
+    <p>设置当前端口的过滤模式为黑名单或者白名单，例:</p>
     <pre>
     <code>
     setActivedFilter(FilterType.eBlockFilter, __name__)#'CAN-1'端口的过滤模式设置为黑名单，
@@ -587,11 +587,11 @@
 <div class="section">
     <h2 id="setSysVarValue">setSysVarValue(sysVarName:str,newValue)->int</h2>
     <ul>
-        <li>sysVarName：系统变量名</li>
+        <li>sysVarName:系统变量名</li>
         <li>newValue:新值，根据系统变量的类型可设置字符串或者数值</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
-    <p>修改系统变量的值，例：</p>
+    <p>修改系统变量的值，例:</p>
     <pre>
     <code>
     setSysVarValue('Variable0',55)
@@ -602,13 +602,334 @@
 <div class="section">
     <h2 id="getSysVarValue">getSysVarValue(sysVarName:str)</h2>
     <ul>
-        <li>sysVarName：系统变量名</li>
+        <li>sysVarName:系统变量名</li>
         <li>返回值:当前系统变量的值，根据变量类型，可能是字符串或者数值</li>
     </ul>
-    <p>获取系统变量的值，例：</p>
+    <p>获取系统变量的值，例:</p>
     <pre>
     <code>
     variable0=getSysVarValue('Variable0')
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="UdsReturn">函数调用返回值</h2>
+    <p>Do CAN和Do LIN函数调用返回值说明</p>
+    <dl>
+        <dt>UdsReturn.SUCCESS = 0</dt><dd>操作成功</dd>
+        <dt>UdsReturn.NO_PORT_FOUND = -1</dt><dd>未找到端口（或因端口名输入错误导致查不到端口）</dd>
+        <dt>UdsReturn.PORT_NOT_OPEN = -2</dt><dd>端口未打开</dd>
+        <dt>UdsReturn.NO_DEVICE_FOUND = -3</dt><dd>未找到设备</dd>
+        <dt>UdsReturn.IENGINE_CONNECT_FAIL = -4</dt><dd>连接IEngine_Pro失败</dd>
+        <dt>UdsReturn.NO_MESSAGE_RECIEVED = -5</dt><dd>在读取消息时，在waittime时间内未收到任何消息</dd>
+        <dt>UdsReturn.DEVICE_NOT_SUPORT = -6</dt><dd>下位机不支持此功能</dd>
+        <dt>UdsReturn.LAUCH_IENGINE_FAIL = -7</dt><dd>下位机不支持此功能</dd>
+        <dt>UdsReturn.NOT_ENOUGH_MSG_RECV_IN_TIME = -9</dt><dd>在等待时间内没收取到足够的消息</dd>
+        <dt>UdsReturn.ERR_OPERATE_NOT_MATCH_PROTOCOL = -100</dt><dd>打开（或操作）端口时，端口和协议不匹配</dd>
+        <dt>UdsReturn.ERR_FUNCTION_WRONG_PARAMIT = -101</dt><dd>函数参数输入错误，如数据超范围，野指针等</dd>
+        <dt>UdsReturn.ERR_NO_ENOUGH_SPACE = -102</dt><dd>函数需要传出数据时，用户预分配空间不足</dd>
+        <dt>UdsReturn.ERR_NO_ENOUGH_MEMORY = -103</dt><dd>内存不足（系统内存不足，申请内存失败）</dd>
+        <dt>UdsReturn.ERR_DEVICE_RESPONSE_TIMEOUT = -104</dt><dd>发送命令给下位机时，命令应答超时</dd>
+        <dt>UdsReturn.ERR_DEVICE_EXEC_COMMAND_FAIL = -105</dt><dd>下位机执行命令出错</dd>
+        <dt>UdsReturn.ERR_DEVICE_RESPONSE_INVALID = -106</dt><dd>下位机回复的数据格式错误</dd>
+        <dt>UdsReturn.ERR_PARA_NOT_CONFIGURED = -107</dt><dd>参数未配置</dd>
+    </dl>
+</div>
+
+<div class="section">
+    <h2 id="register_uds_service_process_function">register_uds_service_process_function</h2>
+    <p>仅用于插入处理诊断结果数据的回调函数相关代码。</p>
+</div>
+
+<div class="section">
+    <h2 id="start_uds_service">start_uds_service(service_name:str)->int</h2>
+    <ul>
+        <li>service_name:创建好的诊断服务名，可右击诊断窗口中的服务名复制。</li>
+        <li>返回值:-555=未找到该名称的诊断服务，0=执行成功</li>
+    </ul>
+    <p>启动在诊断窗口中已经创建好的诊断服务，例:</p>
+    <pre>
+    <code>
+    ret=start_uds_service("Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1")
+    print(ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="start_uds_service_group">start_uds_service_group(group_name:str)->int</h2>
+    <ul>
+        <li>group_name:创建好的诊断服务组名，可右击诊断窗口中的服务组名复制。</li>
+        <li>返回值:-555=未找到该名称的诊断服务组，0=执行成功</li>
+    </ul>
+    <p>启动在诊断窗口中已经创建好的诊断服务组，例:</p>
+    <pre>
+    <code>
+    ret=start_uds_service_group("Diagnostic Window 1.Diagnostic Task 1")
+    print(ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="message_box">message_box(title:str,text:str)</h2>
+    <ul>
+        <li>title:提示框标题</li>
+        <li>text:提示框内容</li>
+        <li>返回值:无</li>
+    </ul>
+    <p>弹出提示框，例:</p>
+    <pre>
+    <code>
+    message_box("Information","Just a demo!!")
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_do_can_ids">set_do_can_ids(channel_name:str,request_id:int,response_id:int)->int</h2>
+    <ul>
+        <li>channel_name:虚拟端口名，比如"CAN-1"</li>
+        <li>request_id:诊断请求ID</li>
+        <li>response_id:诊断响应ID</li>
+        <li>返回值:见UdsReturn</li>
+    </ul>
+    <p>设置诊断ID，例:</p>
+    <pre>
+    <code>
+    request_id=1
+    response_id=2
+    ret=set_do_can_ids(__name__,request_id,response_id)
+    print('set_do_can_ids:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="send_do_can_raw_data">send_do_can_raw_data(channel_name:str,raw_data:bytes)->int</h2>
+    <ul>
+        <li>channel_name:虚拟端口名，比如"CAN-1"</li>
+        <li>raw_data:诊断数据内容</li>
+        <li>返回值:见UdsReturn</li>
+    </ul>
+    <p>发送诊断请求，例:</p>
+    <pre>
+    <code>
+    ret=send_do_can_raw_data(__name__,b'\x27\x04')
+    print('send_do_can_raw_data:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="recv_do_can_data">recv_do_can_data(channel_name:str)->Tuple[int,bytes]</h2>
+    <ul>
+        <li>channel_name:虚拟端口名，比如"CAN-1"</li>
+        <li>返回值:(ret,response),ret见UdsReturn,response=诊断结果</li>
+    </ul>
+    <p>主动接收can诊断结果数据，例:</p>
+    <pre>
+    <code>
+    (ret,response)=recv_do_can_data(__name__)
+    print('recv_do_can_data:',ret)
+    print('response:',response.hex())
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_do_lin_mode">set_do_lin_mode(channel_name:str,is_slave_mode:bool)</h2>
+    <ul>
+        <li>channel_name:虚拟端口名，比如"LIN-1"</li>
+        <li>is_slave_mode:True=诊断设备被设置为Slave节点，False=诊断设备被设置为Master节点</li>
+        <li>返回值:无</li>
+    </ul>
+    <p>设置诊断设备作为Master节点还是Slave节点，发起诊断时需设置为Master节点，例:</p>
+    <pre>
+    <code>
+    ret=set_do_lin_mode('LIN-1',False)#master mode
+    print('set_do_lin_mode:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_do_lin_master_nad">set_do_lin_master_nad(channel_name:str,nad:int)->int</h2>
+    <ul>
+        <li>channel_name:虚拟端口名，比如"LIN-1"</li>
+        <li>nad:ECU标识符，需与被诊断ECU的Slave Nad保持一致</li>
+        <li>返回值:见UdsReturn</li>
+    </ul>
+    <p>设置dolin 的Nad，例:</p>
+    <pre>
+    <code>
+    ret=set_do_lin_master_nad('LIN-1',2)
+    print('set_do_lin_master_nad:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="send_do_lin_raw_data">send_do_lin_raw_data(channel_name:str,raw_data:bytes)->int</h2>
+    <ul>
+        <li>channel_name:虚拟端口名，比如"LIN-1"</li>
+        <li>raw_data:诊断请求数据</li>
+        <li>返回值:见UdsReturn</li>
+    </ul>
+    <p>发送诊断请求数据，例:</p>
+    <pre>
+    <code>
+    ret=send_do_lin_raw_data('LIN-1',b'\x10\x01')
+    print("send_do_lin_raw_data:",ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="recv_do_lin_data">recv_do_lin_data(channel_name:str)->Tuple[int,bytes]</h2>
+    <ul>
+        <li>channel_name:虚拟端口名，比如"LIN-1"</li>
+        <li>返回值:(ret,response),ret=见UdsReturn,response=诊断返回数据</li>
+    </ul>
+    <p>发送dolin请求后主动接收诊断数据，例:</p>
+    <pre>
+    <code>
+    (ret,response)=recv_do_lin_data('LIN-1')
+    print("recv_do_lin_data:",ret)
+    print("response:",response.hex())
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_logic_address">set_logic_address(source_address:int,target_address:int)->int</h2>
+    <ul>
+        <li>source_address:源逻辑地址，比如1</li>
+        <li>target_address:目标逻辑地址，比如2</li>
+        <li>返回值:见UdsReturn</li>
+    </ul>
+    <p>doip设置源逻辑地址和目标逻辑地址，例:</p>
+    <pre>
+    <code>
+    ret=set_logic_address(1,2)
+    print("set_logic_address:",ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="DoipAckType">枚举类型 DoipAckType</h2>
+    <p>定义Doip函数调用返回值</p>
+    <dl>
+        <dt>DoipAckType.DOIP_SUCCESS = 0</dt><dd>函数调用成功</dd>
+        <dt>DoipAckType.ConnectFail=-1</dt><dd>TCP连接失败</dd>
+        <dt>DoipAckType.ResonseTimeout = -2</dt><dd>响应超时</dd>
+        <dt>DoipAckType.NeedMoreSpace =-3</dt><dd>缓存不足</dd>
+        <dt>DoipAckType.WriteDataFail = -4</dt><dd>写数据失败</dd>
+        <dt>DoipAckType.RoutingActiveFail=-5</dt><dd>路由激活失败</dd>
+        <dt>DoipAckType.BuildSocketError=-6</dt><dd>创建套接字错误</dd>
+        <dt>DoipAckType.VehicleNotFounde=-7</dt><dd>车辆发现失败</dd>
+        <dt>DoipAckType.InstanceInvalid = -100</dt><dd>创建实例失败</dd>
+    </dl>
+</div>
+
+<div class="section">
+    <h2 id="set_doip_routing_active_type">set_doip_routing_active_type(type: int) -> int</h2>
+    <ul>
+        <li>type:路由激活类型，一般使用0</li>
+        <li>返回值:见DoipAckType</li>
+    </ul>
+    <p>设置Doip路由激活类型，例:</p>
+    <pre>
+    <code>
+    ret=set_doip_routing_active_type(0)
+    print("set_doip_routing_active_type:",ret)
+    </code>
+    </pre>
+</div>
+
+
+<div class="section">
+    <h2 id="connect_to_ecu">connect_to_ecu(ecu_ip_address: str, ecu_port: int) -> int</h2>
+    <ul>
+        <li>ecu_ip_address:诊断实体 IP</li>
+        <li>ecu_port:诊断实体端口，比如13400</li>
+        <li>返回值:见DoipAckType</li>
+    </ul>
+    <p>与诊断实体建立TCP连接，例:</p>
+    <pre>
+    <code>
+    ret=connect_to_ecu("192.168.0.127",13400)
+    print("connect_to_ecu:",ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_doip_max_resp_time">set_doip_max_resp_time(ms: int) -> int</h2>
+    <ul>
+        <li>ms:时间，单位毫秒</li>
+        <li>返回值:见DoipAckType</li>
+    </ul>
+    <p>设置诊断时最长等待时间，例:</p>
+    <pre>
+    <code>
+    ret=set_doip_max_resp_time(3000)
+    print("set_doip_max_resp_time:",ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_tcp_blocked_connect">set_tcp_blocked_connect(is_blocked: bool) -> int</h2>
+    <ul>
+        <li>is_blocked:True=建立TCP连接时阻塞，False=异步建立连接</li>
+        <li>返回值:见DoipAckType</li>
+    </ul>
+    <p>设置建立TCP的模式，例:</p>
+    <pre>
+    <code>
+    ret=set_tcp_blocked_connect(True)
+    print("set_tcp_blocked_connect:",ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_doip_user_src_ip">set_doip_user_src_ip(enable: bool, ip: str, port: int) -> int</h2>
+    <ul>
+        <li>enable:True=使能</li>
+        <li>ip:tester绑定的本地IP</li>
+        <li>port:tester绑定的本地端口</li>
+        <li>返回值:见DoipAckType</li>
+    </ul>
+    <p>绑定tester端的网卡，指定使用哪个网卡发送诊断数据，例:</p>
+    <pre>
+    <code>
+    ret=set_doip_user_src_ip(True,"192.168.0.127",13300)
+    print("set_doip_user_src_ip:",ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="send_doip_request">send_doip_request(service_id: int, request_data: bytes) ->Tuple[int,int, int,bytes]</h2>
+    <ul>
+        <li>service_id:诊断服务ID，比如10服务</li>
+        <li>request_data:诊断请求数据，比如01</li>
+        <li>返回值:(ret,ack_type, nack_code,response),ret=函数执行返回值，见DoipAckType，ack_type=正响应或者负响应，nack_code=负响应码，response=诊断结果数据</li>
+    </ul>
+    <p>请求诊断，同时收到诊断结果，例:</p>
+    <pre>
+    <code>
+    id=0x11
+    request_data=bytes(b'\x01')
+    (ret,ack_type, nack_code,response)=send_doip_request(id,request_data)
+    print("ret:",ret)
+    print("ack_type:",ack_type)
+    print("nack_code:",nack_code)
+    print("response:",response.hex())
     </code>
     </pre>
 </div>

@@ -248,8 +248,6 @@ void ReplayCanWidget::fillReplayInfo()
          m_replayInfo.canCahnSelect.userMap[canchn.first->text()]=canchn.second->currentText();
         }
     }
-    sabug<<"m_replayInfo.canCahnSelect.defhn:"<<m_replayInfo.canCahnSelect.defhn;
-    sabug<<"m_replayInfo.canCahnSelect.userMap:"<<m_replayInfo.canCahnSelect.userMap;
     //LIN
     for(auto & linchn:LinChnFilter)
     {
@@ -320,7 +318,6 @@ void ReplayCanWidget::addMsgToFilterTableModel(const QString &name, const QStrin
 
 void ReplayCanWidget::onReplayOver(bool isPause)
 {
-    qDebug() << "回放结束";
     QString pause = isChinese? "暂停" : "pause";
     if(!isPause)
     {
@@ -372,7 +369,6 @@ void ReplayCanWidget::on_pbLoadReplayFile_clicked()
 
 void ReplayCanWidget::on_startBtn_clicked()
 {
-    qDebug()<<"on_startBtn_clicked";
     fillReplayInfo();
     m_isOnline = m_replayInfo.isOnline;
 

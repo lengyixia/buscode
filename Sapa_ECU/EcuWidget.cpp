@@ -62,7 +62,6 @@ EcuWidget::EcuWidget(QWidget *parent)
     {
         QHostAddress targetAddress{"192.168.99.255"};
         auto ret{this->announceVin(targetAddress,13400)};
-        sabug<<"ret:"<<ret;
         //--m_announceTime;
         if(0==m_announceTime)
         {
@@ -75,7 +74,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     m_clearLogTimer.setInterval(60*1000*5);
     connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
     m_clearLogTimer.start();
-    ui->tabWidget_0->removeTab(1);
+    //ui->tabWidget_0->removeTab(1);
 }
 
 EcuWidget::~EcuWidget()
@@ -88,7 +87,6 @@ EcuWidget::~EcuWidget()
 
 void EcuWidget::onGetNewDiagData(const QString &requestData)
 {
-    sabug<<"requestDatacan:"<<requestData;
     for(auto data:ResponseDataList)
     {
         if(!data->isEnable)
@@ -341,14 +339,12 @@ void EcuWidget::clearCalibrationLog()
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
-    sabug<<"requestDatalin:"<<requestData;
     for(auto data:ResponseDataList)
     {
         if(!data->isEnable)
             continue;
         if(data->request==requestData)
         {
-            sabug<<"linrequestData进来了:"<<requestData;
             ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toUtf8());
             sendLinResponseData(data->Resonse);
         }
@@ -475,7 +471,6 @@ void EcuWidget::loadSetting()
     auto linSTmin{mp_setting->value("linSTmin","DD").toString()};
     ui->lineEdit_linSTmin->setText(linSTmin);
     auto slaveNad{mp_setting->value("slaveNad","01").toString()};
-    sabug<<"slaveNad:"<<slaveNad;
     ui->lineEdit_slaveNad->setText(slaveNad);
     auto enableLinPadding{mp_setting->value("enableLinPadding",false).toBool()};
     ui->checkBox_linPadding->setChecked(enableLinPadding);
@@ -484,7 +479,6 @@ void EcuWidget::loadSetting()
     ui->lineEdit_linBaudrate->setText(linBaudrate);
 
     auto curLinPort{mp_setting->value("curLinPort","LIN3").toString()};
-    sabug<<"curLinPort:"<<curLinPort;
     ui->comboBox_curLinPort->setCurrentText(curLinPort);
 
     //ip
@@ -604,7 +598,6 @@ void EcuWidget::initDevice()
 void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen,int err)
 {
     QByteArray byteArray{(char*)data,dataLen};
-    sabug<<"byteArray:"<<byteArray.toHex()<<"dataLen:"<<dataLen;
     QString str(byteArray.toHex());
     emit sigGetCanData(str);
 }
@@ -616,7 +609,6 @@ void EcuWidget::recvCalibrationCanDataCallBack(PRxMsg msg)
     //    QByteArray byteArray{(char*)msg->data};
     QByteArray byteArray(reinterpret_cast<const char*>(msg->data), msg->dataLeng);
     QString str(byteArray.toHex());
-    sabug<<"str:"<<str;
     emit sigGetCalibrationCanData(str);
 }
 
@@ -682,6 +674,7 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
     checkBoxLayout->setSpacing(0); // 移除布局中的控件间距
 
     checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
+    ui->tableWidget_canData->scrollToBottom();
     ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 5, checkBoxContainer);
 
     connect(checkBox, &QCheckBox::clicked, this, [=]()
@@ -798,9 +791,8 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(id);
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
-    qDebug()<<"recvDoLinDataCallBack";
+    sabug;
     emit sigGetLinData(byteArray.toHex());
-   // onGetNewLinDiagData(byteArray.toHex());
 }
 
 void EcuWidget::onIdChanged()
@@ -907,7 +899,7 @@ void EcuWidget::sendLinResponseData(const QString &resp)
     }
     int ret{wbSendDoLinData(ui->comboBox_curLinPort->currentText().toUtf8().data(),
                             (wb_uint8_t*)tx.data(),
-                            tx.size(),
+                            tx.length(),
                             2000)};
     sainfo<<"wbSendDoLinData:"<<ret;
     if(ret==SUCCESS)
@@ -920,7 +912,6 @@ void EcuWidget::sendLinResponseData(const QString &resp)
 void EcuWidget::onChNamesChanged(const QString &nameList)
 {
     QString portNamesStr{nameList};
-    sabug<<"portNamesStr:"<<portNamesStr;
     if(portNamesStr.isEmpty())
     {
         sawarn<<"no avaliable port";
@@ -969,13 +960,12 @@ void EcuWidget::on_comboBox_curLinPort_currentIndexChange(const QString &portNam
         auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen,int err){
                 recvDoLinDataCallBack(id,nad,data,dataLen,err);
             })};
-        //sabug<<"wbSetDoLinRecvDataCallBackObj:"<<ret2;
+        sabug<<"ret2:"<<ret2;
     }
     else
     {
         QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(ret));
     }
-    //onIdChanged();
 }
 
 void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portName)
@@ -996,7 +986,6 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
         }
         auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toUtf8().data(),[=](const wb_uint8_t* data,wb_uint16_t dataLen,int err)
             {
-                sabug<<"wbSetDoCanRecvDataCallBackObj";
                 recvDoCanDataCallBack(data,dataLen,err);
 
             })};
@@ -1033,6 +1022,7 @@ void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portN
 
 void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 {
+
     auto data=new ResponseTableData;
     ResponseDataList.append(data);
     addNewDoipLine(data);
@@ -1252,12 +1242,24 @@ void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &
         return;
     }
     QMenu menu{ui->tableWidget_canData};
-    auto removeItemAction{new QAction{tr("Delete row"),ui->tableWidget_canData}};
+    auto removeItemAction{new QAction{tr("Delete Selected"),ui->tableWidget_canData}};
     menu.addAction(removeItemAction);
-    connect(removeItemAction,&QAction::triggered,[&](){
-        QString key=ui->tableWidget_canData->item(item->row(),0)->text();
-        ResponseDataList.removeAt(item->row());
-        ui->tableWidget_canData->removeRow(item->row());
+    connect(removeItemAction,&QAction::triggered,[&]()
+    {
+        auto &&selectedItems{ui->tableWidget_canData->selectedItems()};
+        QSet<int> selectedRows;
+        for(auto selectedItem:selectedItems)
+        {
+            selectedRows.insert(selectedItem->row());
+        }
+
+        auto  &&selectedList{selectedRows.values()};
+        std::sort(selectedList.begin(),selectedList.end(),[](int a, int b) {return a > b; });
+        for(auto selectedRow:selectedList)
+        {
+            ResponseDataList.removeAt(selectedRow);
+            ui->tableWidget_canData->removeRow(selectedRow);
+        }
     });
 
     auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_canData}};
@@ -1281,8 +1283,6 @@ void EcuWidget::on_tableWidget_CalibrationcanData_customContextMenuRequested(con
     menu.addAction(removeItemAction);
     connect(removeItemAction,&QAction::triggered,[&](){
         QString key=ui->tableWidget_CalibrationcanData->item(item->row(),0)->text();
-        sabug<<"看看key...多少?"<<key;
-        sabug<<"row...:"<<item->row();
         CtodataList.removeAt(item->row());
         ui->tableWidget_CalibrationcanData->removeRow(item->row());
     });
@@ -1597,7 +1597,6 @@ void EcuWidget::setCanBaudrate()
         if(ok)
         {
             baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
-            sabug<<"保存了吗can？"<<baudrate;
         }
     }
     else if(baudrateText.endsWith("M",Qt::CaseInsensitive))
@@ -1607,7 +1606,6 @@ void EcuWidget::setCanBaudrate()
         if(ok)
         {
             baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
-            sabug<<"保存了吗can？"<<baudrate;
         }
     }
     auto ret{wbSetCanBaudrate(ui->comboBox_curCanPort->currentText().toUtf8().data(),
@@ -1770,7 +1768,6 @@ void EcuWidget::setDoLinPadding(const char *chnName)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        //sabug<<"chnName:"<<chnName<<"ui->checkBox_linPadding->isChecked():"<<ui->checkBox_linPadding->isChecked()<<"data:"<<data;
         auto ret1{wbSetDoLinPadding(chnName,ui->checkBox_linPadding->isChecked(),data)};
         sainfo<<"wbSetDoLinPadding:"<<ret1;
     }
@@ -1843,7 +1840,6 @@ QStringList EcuWidget::getAvailableIP()
             }
         }
     }
-    //sabug<<"ipv4Andipv6:"<<ipv4Andipv6;
     return ipv4Andipv6;
 }
 
@@ -1889,8 +1885,8 @@ void EcuWidget::on_pushButton_linApply_clicked()
     sainfo<<"wbOpenLinChn:"<<openRet;
     auto ret{wbEnableDoLin(chnName.data(),true)};
     sainfo<<"wbEnableDoLin:"<<ret;
-    auto openRet0{wbOpenLinChn(chnName.data(),1000)};
-    sainfo<<"wbOpenLinChn:"<<openRet0;
+//    auto openRet0{wbOpenLinChn(chnName.data(),1000)};
+//    sainfo<<"wbOpenLinChn:"<<openRet0;
     auto ret0{wbSetDoLinMode(chnName.data(),ui->radioButton_slave->isChecked())};//slave mode
     sainfo<<"wbSetDoLinMode:"<<ret0;
     setDoLinPadding(chnName.data());
@@ -1933,7 +1929,6 @@ void EcuWidget::onUdpReadyRead()
     ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+data.toHex(' '));
     auto&& senderIP{datagram.senderAddress()};
     auto&& senderPort{datagram.senderPort()};
-    sabug<<"senderPort:"<<senderPort<<"data:"<<data.toHex(' ');
     if(data.length()<8)
     {
         QString formatErrorStr{"02FD000000000100"};
@@ -2034,7 +2029,6 @@ void EcuWidget::onUdpReadyRead()
 void EcuWidget::onTcpReadyRead()
 {
     auto data{m_tcpSocket->readAll()};
-    sabug<<"m_tcpSocket->readAll:"<<data.toHex(' ');
     ++m_canMessageCount;
     if(m_canMessageCount>MAX_LOG_COUNT)
     {
@@ -2057,18 +2051,15 @@ void EcuWidget::onTcpReadyRead()
     }
     case (quint16)FrameType::ActivityResponse:
     {
-        //sabug<<"ActivityResponse";
         break;
     }
     case (quint16)FrameType::OnlineType:
     {
         onlineResponse(data);
-        //sabug<<"OnlineType";
         break;
     }
     case (quint16)FrameType::OnlineResponseType:
     {
-        //sabug<<"OnlineResponseType";
         break;
     }
     case (quint16)FrameType::DiagnosticSessionControl:
@@ -2079,14 +2070,13 @@ void EcuWidget::onTcpReadyRead()
 
     default:
     {
-        //sabug<<"default";
+
     }
     }
 }
 
 void EcuWidget::onTcpSocketStatusChanged(QAbstractSocket::SocketState socketState)
 {
-    sabug<<socketState;
     if(socketState==QAbstractSocket::UnconnectedState)
     {
         ui->label_connectedIP->setText(tr("Listening..."));
@@ -2191,13 +2181,9 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
     //源逻辑地址
     auto &&externalSA{frame.mid(8,2)};
     activeSourceId.insert(externalSA);
-    sabug<<"externalSA:"<<externalSA;
     QDataStream in0{externalSA};
     quint16 externalSAInt{256};
     in0>>externalSAInt;
-    sabug<<"externalSAInt:"<<externalSAInt;
-    sabug<<"activeSourceId:"<<activeSourceId;
-
     //目标逻辑地址
     auto &&externalTA{frame.mid(10,2)};
     QDataStream in1{externalTA};
@@ -2274,7 +2260,6 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
 
 void EcuWidget::onNewConnection()
 {
-    sabug;
     if(nullptr!=m_tcpSocket)
     {
         delete m_tcpSocket;
@@ -2291,52 +2276,42 @@ bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
     {
     case (quint16)FrameType::DenyType:
     {
-        //sabug<<"DenyType";
         return true;
     }
     case (quint16)FrameType::IdentifyType:
     {
-        //sabug<<"IdentifyType";
         return true;
     }
     case (quint16)FrameType::EidType:
     {
-        //sabug<<"EidType";
         return true;
     }
     case (quint16)FrameType::VinType:
     {
-        //sabug<<"VinType";
         return true;
     }
     case (quint16)FrameType::VResponseType:
     {
-        //sabug<<"VResponseType";
         return true;
     }
     case (quint16)FrameType::ActivityType:
     {
-        //sabug<<"ActivityType";
         return true;
     }
     case (quint16)FrameType::ActivityResponse:
     {
-        //sabug<<"ActivityResponse";
         return true;
     }
     case (quint16)FrameType::OnlineType:
     {
-        //sabug<<"OnlineType";
         return true;
     }
     case (quint16)FrameType::OnlineResponseType:
     {
-        //sabug<<"OnlineResponseType";
         return true;
     }
     case (quint16)FrameType::DiagnosticSessionControl:
     {
-        //sabug<<"DiagnosticSessionControl";
         return true;
     }
     default:
@@ -2466,7 +2441,6 @@ void EcuWidget::on_tableWidget_CalibrationcanData_cellChanged(int row, int colum
         if(box)
             CtodataList.at(row)->isEnable=box->checkState();
     }
-        sabug<<"CtodataList"<<CtodataList;
         break;
     default:
         break;
@@ -2507,14 +2481,11 @@ void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q,
         doublespinBox=qobject_cast<QDoubleSpinBox *>(cellWidget->layout()->itemAt(0)->widget());
         if (lineEdit) {
             DaqdataList[i]->odts[j].entries[q].m_entryData = lineEdit->text();
-            sabug << "DaqdataList.at(row)->encryption" << DaqdataList[i]->odts[j].entries[q].m_entryData;
         } else if (spinBox) {
             DaqdataList[i]->odts[j].entries[q].m_entryData = spinBox->value();
-            sabug << "DaqdataList.at(row)->encryption" << DaqdataList[i]->odts[j].entries[q].m_entryData<<row;
         }else
         {
             DaqdataList[i]->odts[j].entries[q].m_entryData = doublespinBox->value();
-            sabug << "DaqdataList.at(row)->encryption" << DaqdataList[i]->odts[j].entries[q].m_entryData<<row;
         }
         break;
 
@@ -2591,11 +2562,9 @@ void EcuWidget::on_radioButton_master_toggled(bool checked)
     if(checked)//master mode
     {
         auto ret{wbSetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),0)};
-        sabug<<"wbSetDoLinMode:"<<ret;
     }
     else
     {
         auto ret{wbSetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),1)};
-        sabug<<"wbSetDoLinMode:"<<ret;
     }
 }

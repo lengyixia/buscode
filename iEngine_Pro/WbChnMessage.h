@@ -2,15 +2,15 @@
 #define WBCHNMESSAGE_H
 #include "GlobalDefine.h"
 
+//用于上位机线程和下位机线程之间通信传输数据
 class ChMessage{
-
 public:
-    qintptr userid=0;
     QString name; //下发时为ConnectKeyStr，上传时为 设备名
     QByteArray data;
     bool isPortData; //端口数据标识
-    ChMessage(qintptr id,const QString& name,const QByteArray& dt);
-    ChMessage(qintptr id, const QString&& name, QByteArray&& dt);
+    ChMessage()=default;
+    ChMessage(const QString& name,const QByteArray& dt);
+    ChMessage(const QString& name, QByteArray&& dt);
 
     ~ChMessage();
 

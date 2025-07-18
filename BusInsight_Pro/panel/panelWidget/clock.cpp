@@ -249,7 +249,6 @@ int Clock::getmode() const
 
 void Clock::setmode(const int &mode)
 {
-    qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << mode;
     m_TimerMode = mode;
     switch (m_TimerMode)
     {

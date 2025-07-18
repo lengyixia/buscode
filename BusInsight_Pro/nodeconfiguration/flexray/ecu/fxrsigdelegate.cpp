@@ -84,7 +84,7 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             else
             {
                 QComboBox *cb = new QComboBox(parent);
-                for(auto& s : dl)
+                for(const QString &s : dl)
                 {
                     auto st=s.indexOf('[')+1;
                     auto dt=s.indexOf(']');

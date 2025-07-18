@@ -70,7 +70,6 @@ static std::tuple<bool,int,int,QMap<int,QString>> getSigLimitsAndDescriptions(co
         if(!network) return ret;
         auto sig = network->getSignalByName(sigName);
         if(!sig) return ret;
-        qDebug() << sig << sig->maximumPhyValue();
         has = true;
         min = sig->minimumPhyValue();
         max = sig->maximumPhyValue();
@@ -1106,7 +1105,6 @@ void GraphicWidget::onPlotMouseMove(QMouseEvent *event)
 
 void GraphicWidget::rangeChangedTrigger(const QCPRange &newRange)
 {
-    qDebug() << "trigger";
     if(m_cursorType == CursorType::NoCursor) {
         setNoCursorText();
     }

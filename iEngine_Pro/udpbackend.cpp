@@ -140,7 +140,7 @@ void UDPBackend::readPendingDatagrams()
         qDebug()<<QDateTime::currentMSecsSinceEpoch()<<bytesRecved<<allRecvBytes;
 #endif
         QLOG_INFO()<<QString("UDP[%1] recv data:%2").arg(connectKey.getConnectName(),QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesRecved).toHex(' ')));
-        PBList list(new QList<PByteArr>());
+        PLPChMessage list(new LPChMessage());
         int leftsize=lastLeft.size();
         int coeff=RXBUFFERHEAD;
         if(leftsize&&leftsize<=RXBUFFERHEAD) //上次解析有遗留的数据

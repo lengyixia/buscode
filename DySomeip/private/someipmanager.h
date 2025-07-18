@@ -10,10 +10,11 @@
 #include <condition_variable>
 #include "CommunicationEndPoint.h"
 #include <tuple>
+#include "SomeipRawDataParsed.h"
 
 namespace DySomeIp{
 
-
+class IEngineConnect;
 typedef shared_ptr<sockaddr_in> PSockAddr;
 typedef tuple<SOCKET,vector<string>> SdSocketJionMulti;
 
@@ -76,6 +77,14 @@ public:
     //组装SomeIp request 数据类型消息：用于getter和setter
     vector<ByteArray> makeSetterDataMsg(ServiceId, MethodId, uint8_t serviceversion, ByteArray &data, bool needResponse, bool isTcp);
     vector<ByteArray> makeGetterDataMsg(ServiceId, MethodId, uint8_t serviceVersion);
+
+    void setSomeipRawDataRecvCb(EthRawDataCallbackObj cb);
+    EthRawDataCallbackObj& getSomeipRawDataRecvCb(){return RawDataCallBack;}
+    void parseSomeIpRawData(ByteArray& data, SomeIpRawDataParsedVec &result);
+
+    void doSomethingWhendFirstConn();
+    void closeIengineComm();
+    int sendSomeIpDataToIengine(const EthRawData *data);
 private:
     shared_mutex sdMutex;
 
@@ -114,6 +123,10 @@ private:
     MethodCallRespCallbackObj methodCallRespCallback=nullptr;
     shared_mutex SbuscriptSessionIdMutex;//保护SbuscriptSessionId
     map<string,uint16_t> SbuscriptSessionId;//用于订阅回复的sessionId 的计算
+
+    std::mutex initMutex;
+    bool SendEnable=true;
+    IEngineConnect* m_EngConnect=nullptr;
 private://functions
     void sendSdData(int mincycle, int maxCycle);
     void dealSdEntried(const vector<PSomeIpSd>& list, const string &addr, int port);
@@ -123,10 +136,12 @@ private://functions
 
     void startTcpServer();
     void stopTcpServer();
-    void onTcpClientConnect(int socket,sockaddr_in*);
+    void onTcpClientConnect(int socket, sockaddr_storage *);
     void creatUdpForTransferData();
     bool isMultiAddr(const string& addr);
     uint16_t getSubscriptRespSessionId(const string& addr);
+
+    EthRawDataCallbackObj RawDataCallBack;
 
 
 };

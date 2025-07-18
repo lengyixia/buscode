@@ -177,7 +177,6 @@ bool ProjectManager::readConfig(const QDomDocument &dom)
         auto pmod=creatModule(moduleName,(ModuleType)moduleType);
         if(!pmod)
         {
-            qDebug()<<"no more memry";
             return false;
         }
         pmod->loadConfig(module);

@@ -186,7 +186,6 @@ void LinStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32
 
 void LinStatisticsWidget::onCheckBoxClicked(bool checked)
 {
-    qDebug() << __func__ << checked;
     QCheckBox *box = static_cast<QCheckBox*>(sender());
     const QString vname = box->text();
     if(checked)

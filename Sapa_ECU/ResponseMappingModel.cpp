@@ -828,7 +828,6 @@ void ResponseMappingModel::setRequestDataItem(const QTableWidgetItem * requestDa
     beginResetModel();
     m_mappingResultList=m_mapping.values(m_requestDataItem->text());
     endResetModel();
-    sabug<<"m_requestDataItem->text():"<<m_requestDataItem->text();
 }
 
 //void ResponseMappingModel::initMapping()

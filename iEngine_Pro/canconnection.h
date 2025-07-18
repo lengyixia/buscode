@@ -5,6 +5,7 @@
 #include <QHostAddress>
 #include "GlobalDefine.h"
 #include <QTimer>
+#include "WbChnMessage.h"
 
 #define RXBUFFERHEAD 1024
 /// @date: 2024.04.18 change by mahg
@@ -15,9 +16,7 @@
 
 class  DevClient;
 
-typedef QSharedPointer<QList<PByteArr>> PBList;
 //负责建立下位机的连接，并发送数据（接口类）
-
 enum DeviceRunState{
     BootLoader=0,
     App=1
@@ -38,7 +37,7 @@ public:
 
 signals:
     void readyToRead();
-    void recievedFrameData(PBList);
+    void recievedFrameData(PLPChMessage);
     void CommError(int errorcode,bool isTx);
     void revDevAlias(const QString& alias);
     void recDevFirmware(const QString& alias);
@@ -58,7 +57,7 @@ public slots:
 protected:
     const ConnectKey connectKey; //下位机建立链接时的名字和类型，重要字段，在构造函数中赋值，之后不再变更，作为标识下位机身份的手段
     virtual void procRXChar(const QByteArray& data, size_t start, size_t dtleng, QByteArray& left);
-    void procRXChar(const QByteArray& data,size_t start,size_t dtleng, QList<PByteArr> &ret,QByteArray& left);
+    void procRXChar(const QByteArray& data,size_t start,size_t dtleng, LPChMessage &ret,QByteArray& left);
     bool m_isOpen=false;
     std::atomic_int8_t m_Enable;
     PBConcurrentQue dataToTxDev;

@@ -44,6 +44,16 @@ struct DIDData {
       QByteArray data;
 };
 
+struct DiagnoseScriptPara
+{
+    bool isTask;
+    QVariant result;
+    int response;
+    DiagnoseScriptPara() : isTask(false), result(), response(0) {}
+    DiagnoseScriptPara(bool task, const QVariant& res, int resp)
+        : isTask(task), result(res), response(resp) {}
+};
+
 
 
 typedef QSharedPointer<DownloadContent> PDownloadContent;
@@ -66,7 +76,7 @@ public:
     DiagnoseWindow* m_window; //服务所在的window
 
     //参数op:当为CAN诊断时为是否brs，当为lin诊断时是 P2Time
-    void startDiagnose(int protocol, const QString& name, int option);
+    void startDiagnose(int protocol,const QString &namestr,int option,DiagnoseScriptPara &scriptPara);
     void setServiceState(ServiceState s);
 
     //获取最终发送的数据
@@ -127,6 +137,11 @@ public:
     QByteArray receivedDiagData;//接收到的诊断数据
     std::function<void(const QByteArray& data)> recvDataCallBack=nullptr;
     void setRecvDiagData(const QByteArray& data);
+    QList<ModelItem*> getServiceInGroup();
+    QList<ModelItem*> getAllServiceGroup();
+
+public:
+    bool getDiagnosticServicePath(QString &servicePath);
 
 };
 #endif // SERVICEINFO_H
