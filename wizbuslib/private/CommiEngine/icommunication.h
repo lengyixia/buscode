@@ -12,6 +12,7 @@
 #include "wizbus_basic_c++.h"
 #include <shared_mutex>
 
+
 using namespace std;
 namespace wizbus {
 
@@ -27,7 +28,9 @@ public:
         AddListenPort,
         RmListenPort,
         EnableHighSpeedMode,
-        DisableHighSpeedMode
+        DisableHighSpeedMode,
+        SetWorkMode,  //指明连接方的功能： 0：Wizbus,1:Someip
+        SomeIpData,  //传输的是SomeIp数据
     };
     ICommunication(UserManager*);
     ~ICommunication();
@@ -60,6 +63,7 @@ public:
 
     void getDevChnInfo(const std::string& devName,std::vector<ChannelInfo>& info);
     int setiEngineDeviceHighSpeedEnable(const std::string& devName,bool b);
+    void setEthRawDataCallback(EthRawDataCallbackObj cb);
 
 private:
     IEngineConnect* m_EngConnect=nullptr;
@@ -101,6 +105,8 @@ private:
     std::map<std::string /*端口名*/,int/*打开的次数*/> portListended;
     std::mutex portListenMutex;
     std::mutex initMutex;
+    EthRawDataCallbackObj ethDataCallBack=nullptr;
+
 };
 extern std::shared_ptr<ICommunication> CommInstance;
 }

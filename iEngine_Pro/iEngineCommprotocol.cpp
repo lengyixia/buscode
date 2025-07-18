@@ -129,7 +129,7 @@ void UserCommProtocol::unpackDataFromUser(const QByteArray &mrxBuffer, size_t st
 }
 */
 
-void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr> &ret)
+void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &ret)
 {
     int startindex=sorcedata.indexOf(startOfFrame);
     while(startindex!=-1)
@@ -154,9 +154,12 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,QList<PByteArr
             arr.remove(0,startindex+allHeadLen);
             arr.remove(arr.size()-tailLeng,tailLeng);
             sorcedata.remove(0,willDataLeng);
-            PByteArr dt=std::make_shared<QByteArray>(0,'\0');
-            dt->swap(arr);
-            ret.append(dt);
+            PChMessage msg;
+            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(msg)))
+                msg.reset(new ChMessage());
+
+            msg->data.swap(arr);
+            ret.append(msg);
         }
         else //数据不正确，移除到leng字段后继续重新找头部
         {
@@ -192,7 +195,23 @@ void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
     dest.append(0xff);
     dest.append(0xbb);
 
-    USERMANAGER->tryPushMsg(msg);
+    if(msg.use_count()==1)
+        USERMANAGER->tryPushMsg(msg);
+}
+
+void UserCommProtocol::packedSomeIpDataToUser(const QByteArray &SomeIpData, QByteArray &dest)
+{
+    dest.append(0xff);
+    dest.append(0xaa);
+
+    quint32 size=SomeIpData.size();
+    dest.append(size>65535?1:0);
+    dest.append((char*)&size,4);
+    dest.append(SomeIpData);
+
+    dest.append(0xff);
+    dest.append(0xbb);
+
 }
 
 void UserCommProtocol::packedDataToUser(QByteArray &data)

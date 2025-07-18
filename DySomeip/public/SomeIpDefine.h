@@ -393,14 +393,14 @@ private:
     EthRawData(const EthRawData& other)=delete;
 
 public:
-    uint8_t ipLen;
-    uint8_t reseved;
-    uint8_t remoteIp[16];//远端的地址，对于发送来说是目标地址，对于接收来说，是发送方的地址
-    uint16_t remotePort;
     uint8_t isTcp;
     uint8_t isTx;
     uint8_t isSomeIpSd;
-    uint8_t reseved2;
+    uint8_t ipLen;
+    uint8_t remoteIp[16];//远端的地址，对于发送来说是目标地址，对于接收来说，是发送方的地址
+    uint16_t remotePort;
+    uint16_t reseved1;//填充字节，保留
+    uint32_t reseved2[2];//保留
     uint64_t timeStamp;//us
     //数据长度，指示data中有效字节长度
     uint64_t dataLeng;

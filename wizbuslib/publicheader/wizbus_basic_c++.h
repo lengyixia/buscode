@@ -10,6 +10,7 @@
 #include "wizbus_message.h"
 #include <functional>
 #include <memory>
+#include "wizbus_eth_data.h"
 using namespace  wizbus ;
 
 /*!
@@ -230,6 +231,9 @@ WB_SHARED_EXPORT int wbRecvHandleMsg(WB_HANDLE handle,PRxMsgVec& vec,wb_uint32_t
 WB_SHARED_EXPORT int wbRecvHandleMsgBlocked(WB_HANDLE handle,PRxMsgVec& vec,wb_uint32_t* readNum,wb_uint16_t maxwaittime);
 WB_SHARED_EXPORT int wbReadPortMsg(const wb_int8_t *chnName, PRxMsgVec& vec, wb_uint32_t *readNum, wb_uint16_t maxwaittime);
 WB_SHARED_EXPORT int wbReadPortMsgBlocked(const wb_int8_t *chnName, PRxMsgVec& vec, wb_uint32_t *readNum, wb_uint16_t maxwaittime);
+
+//读取someip SDK 发送的以太网数据接口
+WB_SHARED_EXPORT int wbSetEthRawDataCallBackObj(EthRawDataCallbackObj obj);
 
 #ifdef __cplusplus
 } // extern "C"

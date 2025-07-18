@@ -35,7 +35,9 @@ enum IEngFunction{
     AddListenPort,
     RmListenPort,
     EnableHighSpeedMode,
-    DisableHighSpeedMode
+    DisableHighSpeedMode,
+    SetWorkMode,  //指明连接方的功能： 0：Wizbus,1:Someip
+    SomeIpData,  //传输的是SomeIp数据
 };
 namespace CANCon {
 
@@ -81,7 +83,7 @@ struct ConnectKey{
         connectKey=std::move(other.connectKey);
 
     }
-    bool operator ==(const ConnectKey& other)
+    bool operator ==(const ConnectKey& other)const
     {
         return connectKey==other.connectKey;
     }

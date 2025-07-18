@@ -169,6 +169,20 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                 }
             }
                 break;
+            case SomeIpData:
+            {
+                if(ethDataCallBack)
+                {
+                arr->erase(arr->begin(),arr->begin()+2);
+                EthRawData* ethRaw=reinterpret_cast<EthRawData*>(arr->data());
+                assert(arr->size()==sizeof(EthRawData)+ethRaw->dataLeng);
+                PEthRawData ptr(EthRawData::create(ethRaw->dataLeng));
+                memcpy(ptr.get(),arr->data(),arr->size());
+                ethDataCallBack(std::move(ptr));
+                }
+            }
+
+                break;
             default:
                 break;
             }
@@ -436,6 +450,11 @@ int ICommunication::setiEngineDeviceHighSpeedEnable(const string &devName, bool 
     TxDataArray txarr(new wbByteArray());
     makeIengineFuncData(b?EnableHighSpeedMode:DisableHighSpeedMode,txarr,devName);
     return addDataToTxList(txarr);
+}
+
+void ICommunication::setEthRawDataCallback(EthRawDataCallbackObj cb)
+{
+    ethDataCallBack=cb;
 }
 
 

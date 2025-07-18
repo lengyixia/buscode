@@ -8,6 +8,8 @@
 #include "ErrorDefine.h"
 #include <Iphlpapi.h>
 #include "datastream.h"
+#include "comwithiengine/ienginecomm.h"
+#include "comwithiengine/ienginecommprotocol.h"
 
 namespace DySomeIp{
 
@@ -21,12 +23,18 @@ SomeIpManager::SomeIpManager(int clientId, int SdPort):someIpSdPort(SdPort),some
     someIpSd.entryes.flags.flagbit.unicastFlag=1;
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
+
 }
 
 SomeIpManager::~SomeIpManager()
 {
     stopSomeIp();
     stopTcpServer();
+    if(m_EngConnect)
+    {
+        delete m_EngConnect;
+        m_EngConnect=nullptr;
+    }
     if(tcpServerThread.joinable())
         tcpServerThread.join();
     WSACleanup();
@@ -853,6 +861,52 @@ void SomeIpManager::parseSomeIpRawData(ByteArray &data, SomeIpRawDataParsedVec &
             parseSdEntiesData(msgData,result.back()->sdData);
         }
     }
+}
+
+void SomeIpManager::doSomethingWhendFirstConn()
+{
+    std::unique_lock<std::mutex> lock(initMutex);
+    if(!SendEnable) //在非堵塞线程中已经执行了软件关闭动作了
+        return;
+    ByteArray dataToTx;
+    ByteArray dt(1,1);
+    m_EngConnect->makeIengineFuncData(IEngineConnect::SetWorkMode,dataToTx,dt);
+    dt.clear();
+    IengineCommProtocol::packDataToEngine(dataToTx,dt);
+    m_EngConnect->writeData(dt);
+    m_EngConnect->startRead();
+}
+
+void SomeIpManager::closeIengineComm()
+{
+    if(m_EngConnect)
+    {
+        {
+            std::unique_lock<std::mutex> lock(initMutex);
+            SendEnable=false;
+        }
+        m_EngConnect->stopRead();
+    }
+}
+
+int SomeIpManager::sendSomeIpDataToIengine(const EthRawData *data)
+{
+    if(!m_EngConnect)
+    {
+        m_EngConnect=new IEngineConnect(this);
+        while(m_EngConnect->getConnectState()==IEngineConnect::ConnectNotStart)
+            std::this_thread::yield();
+    }
+
+    if(m_EngConnect->getConnectState()!=IEngineConnect::ConnectSuccess)
+        return CONNECT_TO_IENGINE_FAIL;
+    ByteArray raw((char*)data,(char*)data+sizeof(EthRawData)+data->dataLeng);
+    ByteArray dataToTx;
+    m_EngConnect->makeIengineFuncData(IEngineConnect::SomeIpData,dataToTx,raw);
+    raw.clear();
+    IengineCommProtocol::packDataToEngine(dataToTx,raw);
+    m_EngConnect->writeData(raw);
+    return SUCCESS;
 }
 
 void SomeIpManager::startTcpServer()

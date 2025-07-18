@@ -14,7 +14,7 @@
 
 namespace DySomeIp{
 
-
+class IEngineConnect;
 typedef shared_ptr<sockaddr_in> PSockAddr;
 typedef tuple<SOCKET,vector<string>> SdSocketJionMulti;
 
@@ -81,6 +81,10 @@ public:
     void setSomeipRawDataRecvCb(EthRawDataCallbackObj cb);
     EthRawDataCallbackObj& getSomeipRawDataRecvCb(){return RawDataCallBack;}
     void parseSomeIpRawData(ByteArray& data, SomeIpRawDataParsedVec &result);
+
+    void doSomethingWhendFirstConn();
+    void closeIengineComm();
+    int sendSomeIpDataToIengine(const EthRawData *data);
 private:
     shared_mutex sdMutex;
 
@@ -119,6 +123,10 @@ private:
     MethodCallRespCallbackObj methodCallRespCallback=nullptr;
     shared_mutex SbuscriptSessionIdMutex;//保护SbuscriptSessionId
     map<string,uint16_t> SbuscriptSessionId;//用于订阅回复的sessionId 的计算
+
+    std::mutex initMutex;
+    bool SendEnable=true;
+    IEngineConnect* m_EngConnect=nullptr;
 private://functions
     void sendSdData(int mincycle, int maxCycle);
     void dealSdEntried(const vector<PSomeIpSd>& list, const string &addr, int port);
@@ -134,6 +142,8 @@ private://functions
     uint16_t getSubscriptRespSessionId(const string& addr);
 
     EthRawDataCallbackObj RawDataCallBack;
+
+
 };
 
 typedef std::unique_ptr<SomeIpManager> PSMng;
