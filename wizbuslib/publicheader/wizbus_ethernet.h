@@ -2,7 +2,7 @@
 #define WIZBUS_ETHERNET_H
 #include "wizbus_types.h"
 #include "wizbus_message.h"
-
+#include "wizbus_eth_data.h"
 using namespace wizbus;
 #ifdef __cplusplus
 extern "C" {
@@ -337,6 +337,8 @@ WB_SHARED_EXPORT int wbSetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t inde
  */
 WB_SHARED_EXPORT int wbGetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t *id);
 
+
+WB_SHARED_EXPORT int wbSetEthRawDataCallBack(EthRawDataCallback cb);
 #ifdef __cplusplus
 }//extern "C"
 #endif

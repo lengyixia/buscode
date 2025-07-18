@@ -66,7 +66,7 @@ signals:
 public slots:
     void changeAliasName(const QString &keyNameStr,BusType ptype,quint16 channel,const QString& toAlias);//修改别名
     void stopManager();
-    void UserSendMessageToDev(PLPChMessage);
+    void UserSendMessageToDev(qintptr, PLPChMessage);
     void setDeviceHighSpeedEnable(const QString& devName,bool enable);
     void getAllAvailblePorts(QByteArray &arr);
     void getAllDevice(QByteArray &arr);
@@ -121,7 +121,7 @@ private slots:
     void recvUdpDetectData();
     void deviceDogOverTime();
     void refreshDev(bool portChanged,bool isBootLoader);
-    void recvErrCode(const QString& name,const PByteArr& code);
+    void recvErrCode(const QString& name, const PChMessage &code);
 
 };
 

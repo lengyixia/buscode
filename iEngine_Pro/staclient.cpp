@@ -43,39 +43,29 @@ void StaClientPrivate::_q_dataRecived()
     q->read(mRxBufer.data()+snum,num);
     QLOG_TRACE()<<QString("Recv User[%1] data:%2").arg(q->myClientId).arg(QString(mRxBufer.right(num).toHex(' ')));
     //---------------------
-    QList<PByteArr> ret;
+    LPChMessage ret;
     UserCommProtocol::analysisDataFromUser(mRxBufer,ret);
     PLPChMessage msgList=std::make_shared<LPChMessage>();
-    for(auto& by:ret)
+    for(auto& msg:ret)
     {
-        if(by->size()<2)
+        auto& by=msg->data;
+        if(by.size()<2)
             continue;
-        Function func=(Function)by->at(0);
+        Function func=(Function)by.at(0);
         switch (func) {
         case ToDevice:
         case ToPort:
         {
-            QString name(by->data()+1);
-            by->remove(0,name.size()+2/*2为func字节和字符串后的空字节*/);
-            PChMessage msg;
-            if(Q_LIKELY(USERMANAGER->tryGetMsg(msg))) //优先从池子中申请
-            {
-                msg->userid=q->myClientId;
-                msg->name=std::move(name);
-                msg->data=std::move(*by);
-            }
-            else
-            {
-                msg=std::make_shared<ChMessage>(q->myClientId,std::move(name),std::move(*by));
-            }
-
+            QString name(by.data()+1);
+            by.remove(0,name.size()+2/*2为func字节和字符串后的空字节*/);
+            msg->name=std::move(name);
             msgList->append(msg);
         }
             break;
 
         case OnlyToIengine:
         {
-            IEngFunction ifuc=(IEngFunction)by->at(1);
+            IEngFunction ifuc=(IEngFunction)by.at(1);
             switch (ifuc) {
             case RequestPort:
                 q->getAllAvaPorts();
@@ -85,53 +75,41 @@ void StaClientPrivate::_q_dataRecived()
                 break;
             case AddListenPort:
             {
-                by->remove(0,2);
-                QString name(*by);
+                by.remove(0,2);
+                QString name(by);
                 q->addConnectAlias(name);
             }
                 break;
             case RmListenPort:
             {
-                by->remove(0,2);
-                QString name(*by);
+                by.remove(0,2);
+                QString name(by);
                 q->removeConnectAlias(name);
             }
                 break;
             case EnableHighSpeedMode:
             {
-                by->remove(0,2);
-                QString name(*by);
+                by.remove(0,2);
+                QString name(by);
                 q->setHighSped(name,true);
             }
                 break;
             case DisableHighSpeedMode:
             {
-                by->remove(0,2);
-                QString name(*by);
+                by.remove(0,2);
+                QString name(by);
                 q->setHighSped(name,false);
             }
                 break;
             case SetWorkMode:
             {
-                by->remove(0,2);
-                q->setWorkMode(StaClient::ClientWorkMode(by->at(0)));
+                by.remove(0,2);
+                q->setWorkMode(StaClient::ClientWorkMode(by.at(0)));
             }
             break;
             case SomeIpData:
             {
-                by->remove(0,2); //someip SDK发送来的Someip数据
-                PChMessage msg;
-                if(Q_LIKELY(USERMANAGER->tryGetMsg(msg))) //优先从池子中申请
-                {
-                    msg->userid=q->myClientId;
-                    msg->name="";
-                    msg->data=std::move(*by);
-                }
-                else
-                {
-                    msg=std::make_shared<ChMessage>(q->myClientId,QString(""),std::move(*by));
-                }
-
+                by.remove(0,2); //someip SDK发送来的Someip数据
                 msgList->append(msg);
             }
             break;
@@ -146,9 +124,9 @@ void StaClientPrivate::_q_dataRecived()
     }
     if(!msgList->isEmpty()){
         if(q->workMode==StaClient::WizbusClient)
-            emit q->SendMessageToDev(msgList);
+            emit q->SendMessageToDev(q->myClientId,std::move(msgList));
         else
-            emit q->recvSomeIpDataMsg(msgList);
+            emit q->recvSomeIpDataMsg(std::move(msgList));
     }
 }
 
@@ -287,9 +265,26 @@ void StaClient::sendFrameToUser(PChMessage msg)
     checkTxBufferSize();
 }
 
+void StaClient::sendFrameToUser(PLPChMessage list)
+{
+    TxBuffer.enqueue_bulk(list->begin(),list->size());
+    checkTxBufferSize();
+}
+
 QStringList StaClient::getListenPortList()
 {
     return listenPortList;
+}
+
+void StaClient::sendSomeIpDataToWizbus(PLPChMessage msg)
+{
+    QByteArray dataToTx;
+    for(auto& msgdata:*msg){
+        UserCommProtocol::packedSomeIpDataToUser(msgdata->data,dataToTx);
+        if(msgdata.use_count()==1)
+            UserClientManager::instance()->tryPushMsg(msgdata);
+    }
+    writeFrame(dataToTx);
 }
 
 void StaClient::sendBufferToUser()

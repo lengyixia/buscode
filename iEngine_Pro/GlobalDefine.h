@@ -83,7 +83,7 @@ struct ConnectKey{
         connectKey=std::move(other.connectKey);
 
     }
-    bool operator ==(const ConnectKey& other)
+    bool operator ==(const ConnectKey& other)const
     {
         return connectKey==other.connectKey;
     }

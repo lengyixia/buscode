@@ -59,7 +59,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
     decltype(mrxBuffer.begin()) lastUseIter=begin;
     decltype(mrxBuffer.begin()) end=mrxBuffer.begin()+start+dtleng;
     decltype(mrxBuffer.begin()) iter=std::search(begin,end,startOfFrame.begin(),startOfFrame.end());
-    PBList list(new QList<PByteArr>());
+    PLPChMessage list(new LPChMessage);
     while(iter<end)
     {
         lastUseIter=iter;
@@ -111,9 +111,12 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PByteArr rt=std::make_shared<QByteArray>(0,'\0');
-                            rt->swap(seperateLongData);
-                            list->append(rt);
+                            PChMessage pmsg;
+                            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+                                pmsg.reset(new ChMessage("",std::move(seperateLongData)));
+                            else
+                                pmsg->data=std::move(seperateLongData);
+                            list->append(pmsg);
                         }
                         else
                         {
@@ -131,9 +134,12 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PByteArr dt=std::make_shared<QByteArray>();
-            dt->swap(data);
-            list->append(dt);
+            PChMessage pmsg;
+            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+                pmsg.reset(new ChMessage("",std::move(data)));
+            else
+                pmsg->data=std::move(data);
+            list->append(pmsg);
             lastUseIter=iter+willDataLeng;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
@@ -161,7 +167,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
 
 }
 
-void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t dtleng, QList<PByteArr> &ret, QByteArray& left)
+void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t dtleng, LPChMessage &ret, QByteArray& left)
 {
     decltype(mrxBuffer.begin()) begin=mrxBuffer.begin()+start;
     decltype(mrxBuffer.begin()) lastUseIter=begin;
@@ -219,9 +225,12 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PByteArr rt=std::make_shared<QByteArray>(0,'\0');
-                            rt->swap(seperateLongData);
-                            ret.append(rt);
+                            PChMessage pmsg;
+                            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+                                pmsg.reset(new ChMessage("",std::move(seperateLongData)));
+                            else
+                                pmsg->data=std::move(seperateLongData);
+                            ret.append(pmsg);
                         }
                         else
                         {
@@ -239,9 +248,12 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PByteArr dt=std::make_shared<QByteArray>(0,'\0');
-            dt->swap(data);
-            ret.append(dt);
+            PChMessage pmsg;
+            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+                pmsg.reset(new ChMessage("",std::move(data)));
+            else
+                pmsg->data=std::move(data);
+            ret.append(pmsg);
             lastUseIter=iter+willDataLeng;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;

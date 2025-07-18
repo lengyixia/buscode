@@ -1350,3 +1350,18 @@ int wbGetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t *i
     }
     return ret;
 }
+
+int wbSetEthRawDataCallBack(EthRawDataCallback cb)
+{
+    if(!cb)
+    {
+        CommInstance->setEthRawDataCallback(nullptr);
+        return SUCCESS;
+    }
+    auto f = [=](const PEthRawData&& data)
+    {
+        cb(data.get());
+    };
+    CommInstance->setEthRawDataCallback(f);
+    return SUCCESS;
+}

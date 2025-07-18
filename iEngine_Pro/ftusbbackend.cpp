@@ -16,6 +16,7 @@
 #include <QDebug>
 #include <iEngineCommprotocol.h>
 #include <devclient.h>
+#include "userclientmanager.h"
 
 #define MAX_TXDATA_BULK_SIZE        1024
 
@@ -514,7 +515,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
    decltype(mrxBuffer.begin()) lastUseIter=begin;
    decltype(mrxBuffer.begin()) end=mrxBuffer.begin()+start+dtleng;
    decltype(mrxBuffer.begin()) iter=std::search(begin,end,endTagV1.begin(),endTagV1.end());
-   PBList list(new QList<PByteArr>());
+   PLPChMessage list(new LPChMessage);
    while(iter<end)
    {
         if(iter==lastUseIter)
@@ -538,9 +539,13 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
         else
         {
             rmFFinByteArr(bef);//移除中间填充的 FF
-            PByteArr dt=std::make_shared<QByteArray>(0,'\0');
-            dt->swap(bef);
-            list->append(dt);
+            PChMessage pmsg;
+            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+                pmsg.reset(new ChMessage("",std::move(bef)));
+            else
+                pmsg->data=std::move(bef);
+
+            list->append(pmsg);
             lastUseIter=iter+endTagV1Size;
             if(lastUseIter>=end)
                 break;

@@ -203,7 +203,7 @@ int DevClient::connectToWizbus()
     return ret;
 }
 
-void DevClient::analysisCommandAnswer(QString& string, PByteArr &arr)
+void DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
 {
     for(int i=0;i<functionList.size();i++)
     {
@@ -283,53 +283,31 @@ int DevClient::decryptyFunciton(const QByteArray &arr)
     return 0;
 }
 
-int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime,QString& name, PByteArr &rec)
+int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime,QString& name, PChMessage &rec)
 {
     // QLOG_INFO()<<QString("[%1]rx cmd resp:%2").arg(m_DeviceName,rec->toHex(' '));
     if(settime.secsTo(QDateTime::currentDateTime())>=3)//消息超过3秒没回复
     {
         return -1;
     }
-    if(!rec->startsWith(head))
+    if(!rec->data.startsWith(head))
     {
         return 0;
     }
     else
     {
         if(name.isEmpty()) //af 设定回复时没有设备名
-        {
-          PChMessage mes;
-            if(Q_LIKELY(USERMANAGER->tryGetMsg(mes)))
-          {
-              mes->userid= userId;
-              mes->name=m_DeviceName;
-              mes->data=std::move(*rec);
-              mes->isPortData=0;
-          }
-          else
-          {
-                mes=std::make_shared<ChMessage>(userId,m_DeviceName,std::move(*rec));
-                mes->isPortData=0;
-          }
-          emit recievedChannelSetMessage(std::move(mes));
+        {          
+          rec->name=m_DeviceName;
+          rec->isPortData=0;
+          emit recievedChannelSetMessage(userId,std::move(rec));
           return 1;
         }
         else
         {
-            PChMessage mes;
-            if(Q_LIKELY(USERMANAGER->tryGetMsg(mes))){
-
-                mes->userid= userId;
-                mes->name=std::move(name);
-                mes->data=std::move(*rec);
-                mes->isPortData=true;
-            }
-            else
-            {
-                mes=std::make_shared<ChMessage>(userId,std::move(name),std::move(*rec));
-                mes->isPortData=true;
-            }
-            emit recievedChannelSetMessage(std::move(mes));
+            rec->name=std::move(name);
+            rec->isPortData=true;
+            emit recievedChannelSetMessage(userId,std::move(rec));
             return 1;
         }
     }
@@ -440,22 +418,23 @@ void DevClient::pauseWork()
     disConnectWizbus();
 }
 
-void DevClient::recDevData(PBList list)
+void DevClient::recDevData(PLPChMessage list)
 {
     feedDog();
-    PLPChMessage msgList(new LPChMessage);
-    for(auto& data:*list)
+    QMap<qintptr,PLPChMessage> msgList;
+    for(auto& pmsg:*list)
     {
-        if(data->size()<4)
+        auto& data=pmsg->data;
+        if(data.size()<4)
         {
-          QLOG_ERROR()<<QString("recieve err message:%1").arg(QString(data->toHex(',')));
+          QLOG_ERROR()<<QString("recieve err message:%1").arg(QString(data.toHex(',')));
           continue;
         }
-        uchar high=(data->at(0)>>4)&0xf;
-        uchar low=data->at(0)&0xf;
-        uchar byte1=data->at(1);
+        uchar high=(data.at(0)>>4)&0xf;
+        uchar low=data.at(0)&0xf;
+        uchar byte1=data.at(1);
         bool iscommand=bool(byte1&0x80);
-        uchar command=data->at(2);
+        uchar command=data.at(2);
 
         if(high==0xa) //v2版本协议
         {
@@ -464,9 +443,9 @@ void DevClient::recDevData(PBList list)
           {
               /// @date: 2024.02.23 change by mahg
               /// @brief:wizbus3升级到wizbus4的程序命令回复为  0xc0,给与为0x80
-              (*data)[1]=(*data)[1]&0xbf;
+              data[1]=data[1]&0xbf;
 
-              QByteArray arr=data->right(data->size()-3);
+              QByteArray arr=data.right(data.size()-3);
               if(iscommand&&command==0xfc) //获取系统能力集回复
               {   //下位机回复的信息最后10个字节是故障码和时间错，移除
                   if(arr.size()<10)
@@ -493,10 +472,11 @@ void DevClient::recDevData(PBList list)
                   getDevFunctionResult=true;
                   //上位机可能发送  AF 80 B8命令
                   QString dname="";
-                  analysisCommandAnswer(dname,data);
+                  analysisCommandAnswer(dname,pmsg);
                   //-------------------
                   continue;
               }
+
               if(iscommand&&command==0xa5)
               {
                   if(arr.size()<10)
@@ -510,24 +490,24 @@ void DevClient::recDevData(PBList list)
                   /// @date: 2024.03.13 change by mahg
                   /// @brief:上位机可能发送  af80a5命令
                   QString dname="";
-                  analysisCommandAnswer(dname,data);
+                  analysisCommandAnswer(dname,pmsg);
                   //-------------------
                   continue;
               }
               //下位机上报的DI端口采集信息
               if(iscommand&&command==0xab)
               {
-                 emit recvDIPortData(m_DeviceName,data);
+                 emit recvDIPortData(m_DeviceName,pmsg);
                  continue;
               }
 
               if(iscommand&&command==0xa1) //下位机错误上报
               {
-                  emit recvDeviceErrorCode(m_DeviceName,data);
+                  emit recvDeviceErrorCode(m_DeviceName,pmsg);
                   continue;
               }
               QString dname="";
-              analysisCommandAnswer(dname,data);
+              analysisCommandAnswer(dname,pmsg);
               continue;
           }
           case 0xe: //更新软件回复
@@ -537,59 +517,28 @@ void DevClient::recDevData(PBList list)
               }
               continue;
           default:
-              QString portname=getChannelNameByRec(data->left(2));
+              QString portname=getChannelNameByRec(data.left(2));
               if(iscommand)
               {
                   /// @date: 2024.02.23 change by mahg
                   /// @brief:wizbus3升级到wizbus4的程序命令回复为  0xc0,给与为0x80
-                  (*data)[1]=(*data)[1]&0xbf;
+                  data[1]=data[1]&0xbf;
 
-                  analysisCommandAnswer(portname,data);
+                  analysisCommandAnswer(portname,pmsg);
               }
               else //数据
               {
                   if(!getPortIsValid(portname))
                       continue;
                   auto list=USERMANAGER->getPortListener(portname);
-                  int size=list.size();
-                  if(size==1) //只有一个设备收听该端口效率高
-                  {
-                      PChMessage msg;
-                      if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
-                      {
-                          msg->name=std::move(portname);
-                          msg->data=std::move(*data);
-                          msg->isPortData=true;
-                          msg->userid=list.at(0);
-                      }
-                      else
-                      {
-                          msg=std::make_shared<ChMessage>(list.at(0),std::move(portname),std::move(*data));
-                          msg->isPortData=true;
-                      }
-                      msgList->append(msg);
+                  pmsg->isPortData=true;
+                  pmsg->name=std::move(portname);
+                  for(auto& li:list){
+                      if(!msgList.contains(li))
+                          msgList.insert(li,std::make_shared<LPChMessage>());
+                      msgList.value(li)->append(pmsg);
                   }
-                  else if(size>1)
-                  {
-                  //多个用户收听该端口效率低,主要消耗在端口名和数据的拷贝
-                      for(auto& user:list)
-                      {
-                          PChMessage msg;
-                          if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
-                          {
-                              msg->name=portname;
-                              msg->data=*data;
-                              msg->isPortData=true;
-                              msg->userid=user;
-                          }
-                          else
-                          {
-                              msg=std::make_shared<ChMessage>(user,portname,*data);
-                              msg->isPortData=true;
-                          }
-                          msgList->append(msg);
-                      }
-                  }
+
               }
           }
         }
@@ -598,12 +547,8 @@ void DevClient::recDevData(PBList list)
 
         }
     }
-    if(!msgList->isEmpty())
-    {
-      emit recievedChannelMessage(msgList);
-#ifdef TEST_USB_PERFERMENCE
-      qDebug()<<"all recv frames:"<<(allRecvFrames+=msgList->size());
-#endif
+    for(auto iter=msgList.begin();iter!=msgList.end();iter++){
+      emit recievedChannelMessage(iter.key(),iter.value());
     }
 }
 
@@ -652,23 +597,23 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
     emit channelInfoChange(true,false);
 }
 
-void DevClient::analisisUpgradeRespData(const PByteArr& arr)
+void DevClient::analisisUpgradeRespData(const QByteArray& arr)
 {
-    if(arr->size()<3)
+    if(arr.size()<3)
        return;
-    UPGRADESTEP func((UPGRADESTEP)arr->at(2));
+    UPGRADESTEP func((UPGRADESTEP)arr.at(2));
 
     switch (func) {
     case UPGRADESTEP::HANDSHAKE :
     case UPGRADESTEP::MD5CHECK :
     {
-       quint8 code=arr->at(arr->size()-1);
+       quint8 code=arr.back();
        emit recieveUpdateUnswer(func,code);
     }
        break;
     case UPGRADESTEP::WRITEPROGRESS :
     {
-       quint8 code=arr->at(5);
+       quint8 code=arr.at(5);
        emit recieveUpdateUnswer(func,code);
     }
       break;

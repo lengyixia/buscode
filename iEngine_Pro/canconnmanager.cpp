@@ -25,7 +25,7 @@ CANConnManager::CANConnManager(QObject *parent)
     m_UdpDetectTimer(new QTimer(this))
 {
     qRegisterMetaType<PDeviceChannelInfo>("PDeviceChannelInfo");
-    qRegisterMetaType<PBList>("PBList");
+    qRegisterMetaType<PChMessage>("PChMessage");
     qRegisterMetaType<PLPChMessage>("PLPChMessage");
 
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
@@ -431,10 +431,10 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
     emit devicePortChange(portChanged,isBootLoader);
 }
 
-void CANConnManager::recvErrCode(const QString &name, const PByteArr &code)
+void CANConnManager::recvErrCode(const QString &name, const PChMessage &code)
 {
         QString errstr=QString("[Device Error],DeviceName:%1,ErrorCode data:%2").arg(name,
-                                                                    QString(code->toHex(' ')));
+                                                                    QString(code->data.toHex(' ')));
         QLOG_ERROR()<<errstr;
 }
 
@@ -488,13 +488,13 @@ void CANConnManager::stopManager()
     emit willEndManager();
 }
 
-void CANConnManager::UserSendMessageToDev(PLPChMessage list)
+void CANConnManager::UserSendMessageToDev(qintptr userid,PLPChMessage list)
 {
     for(auto& msg: *list)
     {
         auto dev=m_AllDevMap.value(msg->name,nullptr);
         if(dev)
-            dev->sendUserDataToDev(msg->userid,msg->data);
+            dev->sendUserDataToDev(userid,msg->data);
     }
     //把已经申请的内存放队列里，留着重复使用
     USERMANAGER->tryPushMsgs(*list);

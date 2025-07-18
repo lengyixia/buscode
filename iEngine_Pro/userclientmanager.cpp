@@ -56,6 +56,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     connect(clinet,&StaClient::portAdded,this,&UserClientManager::addLinkPort);
     connect(clinet,&StaClient::portRemoved,this,&UserClientManager::removeLinkPort);
     connect(clinet,&StaClient::SendMessageToDev,CANConnManager::instance(),&CANConnManager::UserSendMessageToDev);
+    connect(clinet,&StaClient::recvSomeIpDataMsg,this,&UserClientManager::sendSomeIpDataToWizbusSDK);
     connect(clinet,&StaClient::signalSetHighSpeedMode,CANConnManager::instance(),&CANConnManager::setDeviceHighSpeedEnable);
 
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
@@ -75,19 +76,19 @@ void UserClientManager::writeToSocketErr(qintptr id)
     userClientList.erase(id);
 }
 
-void UserClientManager::recievedFrameFromDev(PLPChMessage msgList)
+void UserClientManager::recievedFrameFromDev(qintptr userid, PLPChMessage msgList)
 {
     for(auto&msg : *msgList )
     {        
-        auto userclient=userClientList[msg->userid];
+        auto userclient=userClientList[userid];
         if(userclient)
             userclient->sendFrameToUser(msg);
     }
 }
 
-void UserClientManager::recieveCommnadAnswerFromDev(PChMessage msg)
+void UserClientManager::recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg)
 {
-    auto  cl=userClientList[msg->userid];
+    auto  cl=userClientList[userid];
     if(cl)
        cl->sendFrameToUser(msg);
 }
@@ -126,24 +127,13 @@ void UserClientManager::removeLinkPort(const QList<PortClient> po)
     emit updateConnectInfoDialog();
 }
 
-void UserClientManager::rxDevDIPortData(const QString& devname, const PByteArr &data)
+void UserClientManager::rxDevDIPortData(const QString& devname, const PChMessage &data)
 {
+    data->name=devname;
+    data->isPortData=false;
    for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
    {
-       PChMessage msg;
-       if(Q_LIKELY(USERMANAGER->tryGetMsg(msg)))
-       {
-           msg->name=devname;
-           msg->data=*data;
-           msg->isPortData=false;
-       }
-       else
-       {
-           msg=std::make_shared<ChMessage>(0,devname,*data);
-           msg->isPortData=false;
-       }
-
-       iter->second->sendFrameToUser(msg);
+       iter->second->sendFrameToUser(data);
    }
 
 }
@@ -154,4 +144,17 @@ void UserClientManager::userClientDisconnect(qintptr id)
         return;
     QMetaObject::invokeMethod(userClientList[id],"quit");
     userClientList.erase(id);
+}
+
+void UserClientManager::sendSomeIpDataToWizbusSDK(PLPChMessage msgs)
+{
+    for(auto&client:userClientList)
+    {
+        if(client.second->getWorkMode()==StaClient::WizbusClient)
+        {
+            QMetaObject::invokeMethod(client.second,
+                                      "sendSomeIpDataToWizbus",
+                                      Q_ARG(PLPChMessage,msgs));
+        }
+    }
 }

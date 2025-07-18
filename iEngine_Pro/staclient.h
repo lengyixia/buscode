@@ -39,7 +39,9 @@ public slots:
     void sendPortListToUser(const QByteArray &arr);
     void sendDeviceListToUser(const QByteArray &arr);
     void sendFrameToUser(PChMessage);
+    void sendFrameToUser(PLPChMessage list);
     QStringList getListenPortList();
+    void sendSomeIpDataToWizbus(PLPChMessage msg);
 
 private slots:
     void sendBufferToUser();
@@ -50,9 +52,8 @@ signals:
     void finishWork();
     void portAdded(const QString& str,int);
     void portRemoved(const QList<PortClient>&);
-    void SendMessageToDev(PLPChMessage msg);
+    void SendMessageToDev(qintptr,PLPChMessage msg);
     void signalSetHighSpeedMode(const QString&,bool enable);
-
     void recvSomeIpDataMsg(PLPChMessage msg);
 protected:
 
