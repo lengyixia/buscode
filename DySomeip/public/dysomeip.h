@@ -4,6 +4,7 @@
 #include "SomeipForDy_global.h"
 #include "SomeIpDefine.h"
 #include "arxmldefine.h"
+#include "wizbus_eth_data.h"
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;

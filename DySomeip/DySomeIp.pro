@@ -52,4 +52,5 @@ include(../common.pri)
 LIBS += -L$$lib_out_dir \
         -llibArxml      \
 
-INCLUDEPATH += $$PWD/../libArxml
+INCLUDEPATH += $$PWD/../libArxml \
+               $$PWD/../wizbuslib/publicheader
