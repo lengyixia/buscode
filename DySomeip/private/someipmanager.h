@@ -11,6 +11,7 @@
 #include "CommunicationEndPoint.h"
 #include <tuple>
 #include "SomeipRawDataParsed.h"
+#include "wizbus_eth_data.h"
 
 namespace DySomeIp{
 
