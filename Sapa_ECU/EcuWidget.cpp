@@ -137,7 +137,7 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
                 QString response{"ff"};
                 for(uint i{0};i!=byteNumer;++i)
                 {
-                    response.append(QString{"%1"}.arg(1,2,16,QChar{'0'}));
+                    response.append(QString{"%1"}.arg(i,2,16,QChar{'0'}));
                 }
                 sendCtoResponseData(response);
             }
