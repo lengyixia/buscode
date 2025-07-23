@@ -171,7 +171,7 @@ private:
     void dealOptionData(vector<POption>& optionUsedList);
     //存储 getter、setter,notifier,事件对应的值，getter 和 notifier和setter可能指向同一个值
     //因为此处3个map值在添加服务时就添加了，所以不需要加锁
-    map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
+    map<string/*事件名称*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> getterValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> setterValueMap; //事件/属性值列表
 

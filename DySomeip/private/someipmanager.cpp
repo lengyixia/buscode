@@ -199,7 +199,7 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
         if(serviceInfo.field[i].fieldFunction.setter!=65535)
             newEntry->setterValueMap[serviceInfo.field[i].fieldFunction.setter]=pa;
         if(serviceInfo.field[i].fieldFunction.notify!=65535)
-            newEntry->notifierValueMap[serviceInfo.field[i].fieldFunction.notify]=pa;
+            newEntry->notifierValueMap[pa->fieldName]=pa;
     }
 
     //添加通知事件和事件组对应关系
@@ -875,6 +875,16 @@ void SomeIpManager::doSomethingWhendFirstConn()
     IengineCommProtocol::packDataToEngine(dataToTx,dt);
     m_EngConnect->writeData(dt);
     m_EngConnect->startRead();
+}
+
+void SomeIpManager::doSomethingWhendReConn()
+{
+    ByteArray dataToTx;
+    ByteArray dt(1,1);
+    m_EngConnect->makeIengineFuncData(IEngineConnect::SetWorkMode,dataToTx,dt);
+    dt.clear();
+    IengineCommProtocol::packDataToEngine(dataToTx,dt);
+    m_EngConnect->writeData(dt);
 }
 
 void SomeIpManager::closeIengineComm()

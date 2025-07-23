@@ -319,6 +319,7 @@ void IEngineConnect::reconnectIengine()
         return ;
     }
     connectState.store(ConnectSuccess,std::memory_order_relaxed);
+    m_parent->doSomethingWhendReConn();
     return ;
 }
 

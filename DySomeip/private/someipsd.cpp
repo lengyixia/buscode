@@ -798,16 +798,16 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
     string nm(name);
     if(nm.empty())
         return METHOD_NOT_FOUND;
-    for(auto & v:notifierValueMap)
-    {
-        if(v.second->fieldName==nm)
-        {
-            value=makeFieldValueFromByteArr(v.second->fieldValue);
-            std::cout << "value.len" << value.len << endl;
-            return  SUCCESS;
-        }
+    try{
+        auto v=notifierValueMap.at(nm);
+        value=makeFieldValueFromByteArr(v->fieldValue);
+        std::cout << "value.len" << value.len << endl;
+        return  SUCCESS;
     }
-    return METHOD_NOT_FOUND;
+    catch(std::out_of_range)
+    {
+      return METHOD_NOT_FOUND;
+    }
 }
 
 void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
@@ -1404,22 +1404,20 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
     string nm(name);
     if(nm.empty())
         return METHOD_NOT_FOUND;
-    for(auto& v:notifierValueMap)
-    {
-        if(v.second->fieldName==nm)
-        {
-            v.second->fieldValue=makeByteArrFromFieldValue(value);
-            //通知其他订阅了该事件的客户端
-            auto& groups=eventOfGroup[v.second->notifierId];
+    try{
+        auto v=notifierValueMap.at(nm);
+        v->fieldValue=makeByteArrFromFieldValue(value);
+        //通知其他订阅了该事件的客户端
+        auto& groups=eventOfGroup[v->notifierId];
 
-            //通知订阅了该事件的客户端
-            for(auto &g:groups)
-                SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v.second->notifierId,majorVersion,v.second->fieldValue);
-            return SUCCESS;
-        }
+        //通知订阅了该事件的客户端
+        for(auto &g:groups)
+            SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v->notifierId,majorVersion,v->fieldValue);
+        return SUCCESS;
     }
-    return METHOD_NOT_FOUND;
-
+    catch(std::out_of_range){
+          return METHOD_NOT_FOUND;
+    }
 }
 
 int ProvideServiceEntryInfo::readLastMethodCallInfo(MethodId id, FieldValue &in, FieldValue &out, char &returnCode)
