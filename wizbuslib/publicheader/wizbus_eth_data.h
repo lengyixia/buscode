@@ -54,7 +54,8 @@ public:
     uint32_t reseved2[2];//保留
     uint64_t timeStamp;//us
     //数据长度，指示data中有效字节长度
-    uint64_t dataLeng;
+    uint32_t dataLeng;
+    uint8_t reserved3[3];
     //柔性数组，实际长度可能超过1
     uint8_t data[1];
 };

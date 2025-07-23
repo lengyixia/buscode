@@ -84,6 +84,7 @@ public:
     void parseSomeIpRawData(ByteArray& data, SomeIpRawDataParsedVec &result);
 
     void doSomethingWhendFirstConn();
+    void doSomethingWhendReConn();
     void closeIengineComm();
     int sendSomeIpDataToIengine(const EthRawData *data);
 private:

@@ -134,7 +134,8 @@ void createDoipInstance(Instance * ins, bool)
 
 void destroyDoipInstance(Instance ins)
 {
-    doipManager->destroyInstance(ins);
+    if(doipManager)
+        doipManager->destroyInstance(ins);
 }
 
 int setMaxRespTime(Instance ins, int ms)

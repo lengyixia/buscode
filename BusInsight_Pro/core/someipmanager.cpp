@@ -29,7 +29,11 @@ SomeIpManager::SomeIpManager(QObject *parent)
     // 注册Trace窗口使用到的回调函数
     auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
     setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
-    wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
+    // wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
+    auto f3=[](const PEthRawData&& dt){
+        qDebug()<<"recv sssssssss"<<QByteArray((char*)dt.get(),sizeof(EthRawData)+dt->dataLeng).toHex(' ');
+    };
+    wbSetEthRawDataCallBackObj(f3);
 }
 
 
@@ -728,7 +732,7 @@ void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
         std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(ethRawData);
         emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
         // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
-    }
+    }   
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

@@ -355,7 +355,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
     });
     if(windowNumbers==0)
     {
-        doIpInit();
         auto cb=[this](const DoIpRawData* raw){
             PDgDoIpData data(new DgDoIpData(*raw));
             emit recvDoIpData(data);
@@ -738,17 +737,26 @@ DiagnoseWindow::~DiagnoseWindow()
     /// 会导致更新界面在ui被删除后调用
     if(pSendSeedBuffer)
     {
+
         UnmapViewOfFile(pSendSeedBuffer);
+
         CloseHandle(seedMap);
     }
+
     auto id=winId();
+
     setFoundVehicleCallbackObj(id,nullptr);
+
     destroyDoipInstance(doipInstance);
+
     if(--windowNumbers ==0)
     {
+
         setDoIpRawDataCallBackObj(nullptr);
     }
+
     delete ui;
+
 }
 
 void DiagnoseWindow::setCanNum(int num)
