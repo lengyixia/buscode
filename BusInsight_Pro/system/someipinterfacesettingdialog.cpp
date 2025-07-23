@@ -11,7 +11,7 @@ SomeIpInterfaceSettingDialog::SomeIpInterfaceSettingDialog(QWidget *parent)
 
     auto set=SettingsManager::instance()->getSettings();
     set->beginGroup(SomeIpGroup);
-    ui->lineEdit->setText(set->value("InterfaceForSomeIp","192.168.99.100").toString());
+    ui->lineEdit->setText(set->value("InterfaceForSomeIp","192.168.99.99").toString());
     ui->spinBox->setValue(set->value("TcpServerPort",32400).toInt());
     ui->spinBox->setValue(set->value("UdpPortForTransdata",31400).toInt());
     ui->spinBox_3->setValue(set->value("ClientId",10).toInt());
@@ -36,6 +36,7 @@ void SomeIpInterfaceSettingDialog::on_pushButton_clicked()
     set->setValue("ClientId",ui->spinBox_3->value());
     set->setValue("EnableOptionMap",ui->checkBox->isChecked());
     set->endGroup();
+    set->sync();
     accept();
 }
 

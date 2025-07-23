@@ -7,10 +7,12 @@
 #include "wizbus_basic_c++.h"
 #include "projectobject.h"
 #include "someiphelp.h"
+#include "someipinterfacesettingdialog.h"
 
 
 SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
+bool SomeIpManager::m_configStatus=false;
 
 SomeIpManager::SomeIpManager(QObject *parent)
     : QObject{parent}
@@ -18,13 +20,6 @@ SomeIpManager::SomeIpManager(QObject *parent)
     qRegisterMetaType<ElementValue*>("ElementValue*");
     qRegisterMetaType<ServiceId>("ServiceId");
     qRegisterMetaType<MethodId>("MethodId");
-    auto set=SettingsManager::instance()->getSettings();
-    set->beginGroup(SomeIpGroup);
-    libStartSomeIp(set->value("ClientId",10).toInt(),
-                  set->value("InterfaceForSomeIp","192.168.99.100").toString().toLatin1().data(),
-                  set->value("UdpPortForTransdata",31400).toInt(),
-                  set->value("TcpServerPort",32400).toInt());
-    set->endGroup();
     auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
                           std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
     setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
@@ -648,6 +643,39 @@ int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId
 }
 
 
+int SomeIpManager::WillStartSomeIP()
+{
+    if(!m_configStatus)
+    {
+        auto set=SettingsManager::instance()->getSettings();
+        set->beginGroup(SomeIpGroup);
+        QString interfaceIp=set->value("InterfaceForSomeIp").toString();
+        set->endGroup();
+        if(interfaceIp.isEmpty()||interfaceIp=="0.0.0.0")
+        {
+            SomeIpInterfaceSettingDialog dialog(nullptr);
+            dialog.exec();
+            set=SettingsManager::instance()->getSettings();
+        }
+        set->beginGroup(SomeIpGroup);
+        int result=libStartSomeIp(set->value("ClientId").toInt(),
+                      set->value("InterfaceForSomeIp").toString().toLatin1().data(),
+                      set->value("UdpPortForTransdata").toInt(),
+                      set->value("TcpServerPort").toInt());
+        qDebug()<<"ClientId"<<set->value("ClientId").toInt();
+        qDebug()<<"InterfaceForSomeIp"<<set->value("InterfaceForSomeIp").toString();
+        qDebug()<<"UdpPortForTransdata"<<set->value("UdpPortForTransdata").toInt();
+        qDebug()<<"TcpServerPort"<<set->value("TcpServerPort").toInt();
+        if(!result)
+        {
+            m_configStatus=true;
+        }
+        set->endGroup();
+        return result;
+    }
+    return 0;
+}
+
 void SomeIpManager::WillStopSomeIP()
 {
     if(self)
@@ -694,9 +722,13 @@ void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const Fiel
 
 void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
 {
-    std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(ethRawData);
-    emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
-    // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    if(proObj.isRunning())
+    {
+        std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(ethRawData);
+        emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
+        // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
+    }
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

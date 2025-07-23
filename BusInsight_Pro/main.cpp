@@ -124,6 +124,7 @@ int main(int argc, char *argv[])
 
     QSettings *settings = new QSettings(getConfigPath()+QLatin1Char('/')+Constants::CONFIG_FILENAME,
                                         QSettings::IniFormat);
+    qDebug()<<getConfigPath()+QLatin1Char('/')+Constants::CONFIG_FILENAME;
     QTranslator translator;
     isChinese=settings->value("languagesetting",false).toBool();
     translator.load(isChinese?":/resource/busCN.qm":":/resource/busEN.qm");

@@ -494,7 +494,7 @@ QString ArxmlServiceInfo::getMethodNameByMethodId(quint16 serviceId, quint16 met
     return "";
 }
 
-QString ArxmlServiceInfo::getFieldNameByFieldId(quint16 serviceId, quint16 fieldId)
+QString ArxmlServiceInfo::getFieldNameByNotifierId(quint16 serviceId, quint16 methodId)
 {
     for(auto it=m_ArxmlMp.begin();it!=m_ArxmlMp.end();it++)
     {
@@ -508,17 +508,38 @@ QString ArxmlServiceInfo::getFieldNameByFieldId(quint16 serviceId, quint16 field
                 for(auto &field:*fields)
                 {
                     auto status=field->hasGetSetNotifier;
-                    if(isFieldHasGetting(status)&&field->getting->methodId==fieldId)
+                    if(isFieldHasNotifier(status)&&field->notifier->eventId==methodId)
                     {
-                        return QString(field->shortName.data())+"-Getting";
+                        return QString(field->shortName.data())+"-Notifier";
                     }
-                    if(isFieldHasSetting(status)&&field->setting->methodId==fieldId)
+                }
+            }
+        }
+    }
+    return "";
+}
+
+QString ArxmlServiceInfo::getFieldNameByGettingSettingId(quint16 serviceId, quint16 methodId)
+{
+    for(auto it=m_ArxmlMp.begin();it!=m_ArxmlMp.end();it++)
+    {
+        QString arxmlFile=it.key();
+        auto serviceList=getInterfaceInformationsByFName(arxmlFile);
+        for(auto &service:serviceList)
+        {
+            if(service->serviceInterfaceId==serviceId)
+            {
+                auto fields=service->field;
+                for(auto &field:*fields)
+                {
+                    auto status=field->hasGetSetNotifier;
+                    if(isFieldHasSetting(status)&&field->setting->methodId==methodId)
                     {
                         return QString(field->shortName.data())+"-Setting";
                     }
-                    if(isFieldHasNotifier(status)&&field->notifier->eventId==fieldId)
+                    if(isFieldHasGetting(status)&&field->getting->methodId==methodId)
                     {
-                        return QString(field->shortName.data())+"-Notifier";
+                        return QString(field->shortName.data())+"-Getting";
                     }
                 }
             }

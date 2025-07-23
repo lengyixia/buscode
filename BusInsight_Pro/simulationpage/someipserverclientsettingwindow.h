@@ -34,7 +34,7 @@ class SomeipServerClientSettingWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit SomeipServerClientSettingWindow(QWidget *parent = nullptr);
+    explicit SomeipServerClientSettingWindow(int &configStatus,QWidget *parent = nullptr);
     ~SomeipServerClientSettingWindow();
 
 public:

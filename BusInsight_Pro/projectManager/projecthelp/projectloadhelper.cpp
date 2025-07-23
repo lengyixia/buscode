@@ -581,7 +581,8 @@ void ProjectLoadHelper::loadPanelWindow()
     {
         QString windowNm=panelDesigner.first;
         PanelWindow * panel{nullptr};
-        panel = new PanelWindow;
+        int configStatus;
+        panel = new PanelWindow(configStatus);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
                                                                   panel,
                                                                   windowNm,
@@ -727,7 +728,8 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow()
         return;
     for(auto &item:module->getAttriMap())
     {
-        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;
+        int configStatus;
+        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow(configStatus);
         QString windowNm=item.first;
         auto children=item.second.get()->getChildren();
         QList<QMap<QString, QVariant>> mpList;

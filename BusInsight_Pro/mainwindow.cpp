@@ -1057,7 +1057,16 @@ void MainWindow::newFlexRayEcuWindow()
 void MainWindow::newEthernetWindow()
 {
     QString windowName = tr("Ethernet Window %1").arg(m_ecuNum);
-    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow;
+    int configStatus;
+    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow(configStatus);
+    if(configStatus)
+    {
+        delete f;
+        QMessageBox::information(this,tr("Warning"),tr("Failed to create EthernetWindow. Please try creating it again and ensure that the configured SOME/IP information is correct."));
+        SomeIpInterfaceSettingDialog dialog(this);
+        dialog.exec();
+        return;
+    }
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
     createWorkWidnow(m_ecuMenu, f, windowName, m_ecuNum);
 }
@@ -1098,7 +1107,16 @@ void MainWindow::newPanelDesigner()
 {
     QString windowName = tr("Panel Designer %1").arg(m_panelNum);
     //auto c = new CanPanelWidget;
-    auto c=new PanelWindow;
+    int configStatus;
+    auto c=new PanelWindow(configStatus);
+    if(configStatus)
+    {
+        delete c;
+        QMessageBox::information(this,tr("Warning"),tr("Failed to create Panel Window. Please try creating it again and ensure that the configured SOME/IP information is correct."));
+        SomeIpInterfaceSettingDialog dialog(this);
+        dialog.exec();
+        return;
+    }
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
     //subWindow->setStyleSheet("background-color:rgb(0,0,0);");

@@ -898,6 +898,7 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
         }
     }
     xmlXPathFreeObject(xpathObj);
+    return 0;
 }
 
 int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>>compuMethodMap)
@@ -911,9 +912,6 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
     xmlXPathObject* xpathObj3;
     xmlNodeSet* nodes3;
     xmlNode* node3;
-    xmlXPathObject* xpathObj4;
-    xmlNodeSet* nodes4;
-    xmlNode* node4;
     std::string shortName;
     std::string category;
     std::string xpathExpr = "//ns:SHORT-NAME[text()='CompuMethods']";
@@ -996,6 +994,7 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
         }
     }
     xmlXPathFreeObject(xpathObj);
+    return 0;
 }
 
 int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint)
@@ -2017,8 +2016,6 @@ int ArxmlParse::parseCppImplementationDataTypes(std::shared_ptr<std::unordered_m
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    const char* shortName;
-    xmlXPathContext* xpathCtx;
     std::string xpathExpr = "//ns:SHORT-NAME[text()='CppImplementationDataTypes']";
     //std::string xpathExpr2;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
@@ -2062,8 +2059,6 @@ int ArxmlParse::fieldDeployment(xmlNode* xnode,std::shared_ptr<std::vector<std::
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    const char* shortName;
-    xmlXPathContext* xpathCtx;
     std::string xpathExpr = ".//ns:SOMEIP-FIELD-DEPLOYMENT";
     this->xpathCtx->node = xnode;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
@@ -2226,8 +2221,6 @@ int ArxmlParse::methodDeployment(xmlNode* xnode, std::shared_ptr<std::vector<std
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    const char* shortName;
-    xmlXPathContext* xpathCtx;
     std::string xpathExpr = ".//ns:SOMEIP-METHOD-DEPLOYMENT";
     this->xpathCtx->node = xnode;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
@@ -2312,8 +2305,6 @@ int ArxmlParse::eventGroupDeployment(xmlNode* xnode, std::shared_ptr<std::vector
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    const char* shortName;
-    xmlXPathContext* xpathCtx;
     std::string xpathExpr = ".//ns:SOMEIP-EVENT-GROUP";
     this->xpathCtx->node = xnode;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
@@ -2517,7 +2508,6 @@ int ArxmlParse::parseRequiredServiceInstace(std::shared_ptr<std::unordered_map<s
     xmlNodeSet* nodes2;
     xmlNode* node2;
     std::string shortName;
-    xmlXPathContext* xpathCtx;
     std::string xpathExpr = "//ns:REQUIRED-SOMEIP-SERVICE-INSTANCE";
     //this->xpathCtx->node = xnode;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
@@ -2662,7 +2652,6 @@ int ArxmlParse::parseProvidedServiceInstace(std::shared_ptr<std::unordered_map<s
     xmlNodeSet* nodes2;
     xmlNode* node2;
     std::string shortName;
-    xmlXPathContext* xpathCtx;
     std::string xpathExpr = "//ns:PROVIDED-SOMEIP-SERVICE-INSTANCE";
     //this->xpathCtx->node = xnode;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
@@ -2945,9 +2934,6 @@ int ArxmlParse::parseServiceInstanceToMachineMappings(std::shared_ptr<std::unord
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    xmlXPathObject* xpathObj3;
-    xmlNodeSet* nodes3;
-    xmlNode* node3;
     std::string shortName;
     std::string xpathExpr = "//ns:SOMEIP-SERVICE-INSTANCE-TO-MACHINE-MAPPING";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
@@ -3117,9 +3103,6 @@ int ArxmlParse::parseTransformationPropSet(std::shared_ptr<std::unordered_map<st
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    xmlXPathObject* xpathObj3;
-    xmlNodeSet* nodes3;
-    xmlNode* node3;
     std::string shortName;
     std::string s;
     std::string xpathExpr = "//ns:TRANSFORMATION-PROPS-SET";
