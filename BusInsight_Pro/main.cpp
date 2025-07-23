@@ -99,7 +99,7 @@ static inline QString getConfigPath()
     return configPath;
 }
 
-
+#include "lasaLog.h"
 int main(int argc, char *argv[])
 {
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
@@ -143,8 +143,12 @@ int main(int argc, char *argv[])
         ret = a.exec();
     }
     delete pMsgReciever;
+
     wbLibExit();
+
     dopIpExit();
+
     SomeIpManager::WillStopSomeIP();
+
     return ret;
 }
