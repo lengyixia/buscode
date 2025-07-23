@@ -61,7 +61,7 @@ QString DevClient::getDeviceModelStr() const
         return "Pro";
     if(func=="\x30\x30\x30\x32")
         return "CL";
-    return "Unknown";
+    return devType==EthGateWay?"":"AT";
 
 }
 

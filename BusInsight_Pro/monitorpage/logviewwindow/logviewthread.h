@@ -3,8 +3,8 @@
 
 #include <QThread>
 #include "wizbus_basic.h"
-#include "binlog.h"
 #include "busdataframe.h"
+#include "binlog.h"
 
 //供日志查看界面使用
 //主要功能：解析出日志中所有的总线数据信息

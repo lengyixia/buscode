@@ -15,7 +15,6 @@
 #include "filtertreewidget.h"
 #include "projectobject.h"
 #include "blflogwritter.h"
-#include "conversion.h"
 #include "busdataframe.h"
 #include "tracesettingdialog.h"
 #include "projectsavehelper.h"
@@ -24,6 +23,9 @@
 #include "appmessagebox.h"
 #include "periodicmsgreceiver.h"
 #include "DiagnosticParser.h"
+#include "someipmanager.h"
+#include "conversion.h"
+#include "someiphelp.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -33,7 +35,7 @@ TracePage::TracePage(QWidget *parent) :
 
     initTraceMVD();
     initToolBar();      //初始化化时会用到model的header，应该晚于mvd的初始化
-
+    qRegisterMetaType<std::shared_ptr<SomeIpRawData>>("std::shared_ptr<SomeIpRawData>");
     //添加过滤的窗口
     m_filterTreeWidget = new FilterTreeWidget(m_filterData,this);
     connect(m_filterTreeWidget,&FilterTreeWidget::filterDataChange,this,&TracePage::onFilterDataChange);
@@ -49,6 +51,8 @@ TracePage::TracePage(QWidget *parent) :
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&TracePage::onDataFrameReadyRead);
     //连接接收doip数据的信号
     connect(pMsgReciever,&PeriodicMsgReceiver::recvDoipRawData,this,&TracePage::onDoipDataFrameReadyRead);
+    //连接接收到someip数据的信号
+    connect(SomeIpManager::Instance(),&SomeIpManager::sigSomeIpDataReady,this,&TracePage::onSomeipDataFrameReadyRead);
 
     //连接项目开始的状态
     connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::proStatusChange,this,&TracePage::onProStatusChange);
@@ -203,7 +207,6 @@ void TracePage::initTraceMVD()
 
     ui->treeView->setModel(m_unfoldProxyModel);
     m_unfoldModel->setViewColumnWidth();
-    ui->treeView->setColumnHidden(5, true);
     ui->treeView->setColumnHidden(9, true);
 
     //delegate
@@ -452,10 +455,18 @@ void TracePage::onDataFrameReadyRead(const PDataFrames &dataframes)
 
 void TracePage::onDoipDataFrameReadyRead(PDgDoIpData dataframes)
 {
-    qDebug()<<"TracePage::onDoipDataFrameReadyRead";
     if(m_pauseAct->isChecked()) return;
     //添加到模型、统计、日志
     getCurModel()->appendData(dataframes);
+    getCurModel()->removeExcessData();
+    m_needUpdate = true;
+}
+
+void TracePage::onSomeipDataFrameReadyRead(const std::shared_ptr<SomeIpRawData> ethRawData)
+{
+    if(m_pauseAct->isChecked()) return;
+    //添加到模型、统计、日志
+    getCurModel()->appendData(ethRawData);
     getCurModel()->removeExcessData();
     m_needUpdate = true;
 }

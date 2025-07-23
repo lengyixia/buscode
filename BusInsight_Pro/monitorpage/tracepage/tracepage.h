@@ -50,6 +50,7 @@ private slots:
     void onProStatusChange(bool isRunning);
     void onDataFrameReadyRead(const PDataFrames &dataframes);
     void onDoipDataFrameReadyRead(PDgDoIpData dataframes);
+    void onSomeipDataFrameReadyRead(const std::shared_ptr<SomeIpRawData> ethRawData);
     void onFilterDataChange();
     void onUpdateTimerTimeout();
     void onFoldActTriggered(bool checked);

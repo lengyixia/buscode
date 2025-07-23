@@ -149,6 +149,7 @@ HEADERS += \
     core/projectobject.h \
     core/pythonhandler.h \
     core/settingsmanager.h \
+    core/someiphelp.h \
     core/someipmanager.h \
     customaction.h \
     dbdisplaydialog/arxmlfiledialog.h \
@@ -409,6 +410,7 @@ SOURCES += \
     core/projectobject.cpp \
     core/pythonhandler.cpp \
     core/settingsmanager.cpp \
+    core/someiphelp.cpp \
     core/someipmanager.cpp \
     customaction.cpp \
     dbdisplaydialog/arxmlfiledialog.cpp \
@@ -711,6 +713,7 @@ INCLUDEPATH += $$PWD/../DyDoip
 INCLUDEPATH += $$PWD/../libArxml
 INCLUDEPATH += $$PWD/../libArxml/libxml
 INCLUDEPATH += $$PWD/../DySomeIp/public
+INCLUDEPATH += $$PWD/../DySomeIp/private
 
 include($$PWD/../common.pri)
 

@@ -13,10 +13,10 @@
 #include "logviewthread.h"
 #include "filtertreewidget.h"
 #include <QDebug>
-#include "conversion.h"
 #include "busdataframe.h"
 #include "appmessagebox.h"
 #include <QMessageBox>
+#include "conversion.h"
 
 LogViewWidget::LogViewWidget(QWidget *parent) :
     QWidget(parent),

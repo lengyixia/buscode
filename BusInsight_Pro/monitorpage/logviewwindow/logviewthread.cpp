@@ -1,12 +1,12 @@
 #include "logviewthread.h"
 #include "utils.h"
-#include "conversion.h"
 
 #include "blflogparser.h"
 
 #include <QFile>
 #include <QDebug>
 #include <QElapsedTimer>
+#include "conversion.h"
 
 const int CountPerPage = 10000;
 

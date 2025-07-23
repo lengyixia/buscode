@@ -23,6 +23,7 @@
 #include<QMessageBox>
 #include "someipmanager.h"
 #include "arxmlserviceinfo.h"
+#include "someiphelp.h"
 
 bool PanelWidgetBase::m_isExport;
 QString PanelWidgetBase::m_proPath;
@@ -493,7 +494,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             auto interfacePtr = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
             if(interfacePtr == nullptr) return;
             auto someIpData{attri->getAttriValue("someipData").toString()};
-            RawDataType tmpData = SomeIpManager::hexStringToVector(someIpData);
+            RawDataType tmpData = hexStringToVector(someIpData);
             FieldValue tmpValue;
             tmpValue.len = tmpData.size();
             tmpValue.value = tmpData.data();
@@ -598,7 +599,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
             tmpData.resize(tmpValue.len);
             memcpy(tmpData.data(), tmpValue.value, tmpData.size());
         }
-        QString dataStr = SomeIpManager::vectorToHexString(tmpData);
+        QString dataStr = vectorToHexString(tmpData);
         attri->setAttribute("someipData", dataStr);
     }
     else if(!m_sig.m_sigName.isEmpty())

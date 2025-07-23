@@ -4,8 +4,10 @@
 #include <QVariant>
 #include <QString>
 #include <memory>
+#include "wizbus_eth_data.h"
 class BusDataFrame;
 class DgDoIpData;
+class SomeIpRawData;
 
 enum TraceColumn
 {
@@ -36,6 +38,7 @@ public:
     //首行使用
     TraceItem(int level,const std::shared_ptr<BusDataFrame> &dataFrame,TraceItem *pItem = nullptr);
     TraceItem(int level,const std::shared_ptr<DgDoIpData> &dataFrame,TraceItem *pItem = nullptr);
+    TraceItem(int level,const std::shared_ptr<SomeIpRawData> &dataFrame,TraceItem *pItem=nullptr);
     //展开使用
     TraceItem(int level,const QList<QVariant> &data,TraceItem *pItem = nullptr);
     ~TraceItem();
@@ -57,8 +60,10 @@ public:
     void setType(ItemType type) {m_type = type;}
     void changeText(int row,const std::shared_ptr<BusDataFrame> &dataframe);
     void changeText(int row,const std::shared_ptr<DgDoIpData> &dataframe);
+    void changeText(int row,const std::shared_ptr<SomeIpRawData> &dataframe);
     std::shared_ptr<BusDataFrame> getDataFrame() { return m_dataFrame; }
     std::shared_ptr<DgDoIpData> getDoipDataFrame() { return m_doipDataFrame; }
+    std::shared_ptr<SomeIpRawData> getSomeipDataFrame() { return m_someipDataFrame; }
     bool isDiagnoseItem();
 
 private:
@@ -68,8 +73,8 @@ private:
     int m_row = 0;          //记录该item在其父节点的第几行
     std::shared_ptr<BusDataFrame> m_dataFrame; //帧数据(父节点展开，创建子节点时，才会用到。level != 1 时为nullptr)
     std::shared_ptr<DgDoIpData> m_doipDataFrame; // Doip帧数据
+    std::shared_ptr<SomeIpRawData> m_someipDataFrame; // someip帧数据
     QList<QVariant> m_data; //显示的数据
-
     ItemType m_type = ItemType::eNormal;
 };
 

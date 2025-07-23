@@ -6,11 +6,11 @@
 #include <QDataStream>
 #include <QTextStream>
 #include <QObject>
-#include "binlog.h"
 #include "busdataframe.h"
 #include <QMutex>
 #include <QMutexLocker>
 #include <QQueue>
+#include "binlog.h"
 
 enum LogVersion {
     LogVersionInvalid = -1,

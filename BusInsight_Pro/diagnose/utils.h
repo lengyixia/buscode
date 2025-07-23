@@ -129,6 +129,32 @@ class Base
 			return "0x" + QString::number(input, 16).toUpper().rightJustified(16,'0');
 		}
 
+        static QString formatHexNumDigtal(uint64_t input, int digits = 2)
+        {
+            QString hexStr = QString::number(input, 16).toUpper();
+            int padding = qMax(digits, 2); // 至少保留2位
+
+            // 如果输入值超过指定位数，直接返回完整的十六进制表示
+            if (hexStr.length() > padding) {
+                return "0x" + hexStr;
+            }
+
+            return "0x" + hexStr.rightJustified(padding, '0');
+        }
+
+        static QString formatHexNumNo0x(uint64_t input, int digits = 2)
+        {
+            QString hexStr = QString::number(input, 16).toUpper();
+            int padding = qMax(digits, 2); // 至少保留2位
+
+            // 如果输入值超过指定位数，直接返回完整的十六进制表示
+            if (hexStr.length() > padding) {
+                return hexStr;
+            }
+
+            return hexStr.rightJustified(padding, '0');
+        }
+
 		static QString formatHexNumber(uint64_t input)
 		{
 			if (input < 256)

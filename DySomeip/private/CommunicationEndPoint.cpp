@@ -154,7 +154,7 @@ TcpEndPoint::TcpEndPoint(SOCKET socket, sockaddr_storage *addr)
     m_op=nullptr;
     if(addr->ss_family==AF_INET)
     {
-        sockaddr_in* ipv4addr=reinterpret_cast<sockaddr_in*>(&addr);
+        sockaddr_in* ipv4addr=reinterpret_cast<sockaddr_in*>(addr);
         destPort=ntohs(ipv4addr->sin_port);
         ip.resize(sizeof(ipv4addr->sin_addr.S_un.S_addr));
         memcpy(ip.data(),&ipv4addr->sin_addr.S_un.S_addr,ip.size());
@@ -162,7 +162,7 @@ TcpEndPoint::TcpEndPoint(SOCKET socket, sockaddr_storage *addr)
     else
     {
         //ipv6
-        sockaddr_in6* ipv6addr=reinterpret_cast<sockaddr_in6*>(&addr);
+        sockaddr_in6* ipv6addr=reinterpret_cast<sockaddr_in6*>(addr);
         destPort=ntohs(ipv6addr->sin6_port);
         ip=ByteArray(ipv6addr->sin6_addr.u.Byte,ipv6addr->sin6_addr.u.Byte+16);
     }

@@ -414,7 +414,15 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
         auto& protoMap= client->getProtocolAliasList();
         DeviceChannelInfo info(client->getConnectKey());
         info.deviceName=client->getDeviceName();
-        info.wizbusVersion=QString("%1(%2)").arg(client->getWizbusVersion(),client->getDeviceModelStr());
+        QString modeStr=client->getDeviceModelStr();
+        if(modeStr.isEmpty())
+        {
+            info.wizbusVersion=client->getWizbusVersion();
+        }
+        else
+        {
+            info.wizbusVersion=QString("%1(%2)").arg(client->getWizbusVersion(),client->getDeviceModelStr());
+        }
         info.devType=client->getDevType();
         for (auto iter=protoMap.begin();iter!=protoMap.end();iter++) {
             //不管CAN/LIN/FLEXRAY 所有别名都不可以重复

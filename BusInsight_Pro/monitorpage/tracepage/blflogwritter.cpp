@@ -1,11 +1,12 @@
 #include "blflogwritter.h"
-#include "conversion.h"
 #include "logformat.h"
 
 
 #include <QDebug>
 #include <QTextCodec>
 #include <QFile>
+
+#include "conversion.h"
 
 static VBLFileStatisticsEx fileStatistics = { sizeof(VBLFileStatisticsEx) };
 static quint32 MaxFileSize = 100 * 1024 * 1024;

@@ -5,9 +5,8 @@
 #include "replayinfo.h"
 #include <handleapi.h>
 #include "busdataframe.h"
-#include "binlog.h"
 #include "blflogparser.h"
-
+#include "binlog.h"
 #include <QThread>
 #include <QMutex>
 #include <QQueue>

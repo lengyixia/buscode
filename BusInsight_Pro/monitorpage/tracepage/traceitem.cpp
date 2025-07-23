@@ -3,6 +3,10 @@
 #include "utils.h"
 #include "projectobject.h"
 #include "diagnosewindow.h"
+#include <QHostAddress>
+#include <QtNetwork>
+#include "someiphelp.h"
+
 
 TraceItem::TraceItem(int level,const std::shared_ptr<BusDataFrame> &m_dataFrame,TraceItem *pItem)
     : m_parentItem(pItem)
@@ -15,6 +19,13 @@ TraceItem::TraceItem(int level, const std::shared_ptr<DgDoIpData> &dataFrame, Tr
     : m_parentItem(pItem)
     , m_level(level)
     , m_doipDataFrame(dataFrame)
+{
+}
+
+TraceItem::TraceItem(int level, const std::shared_ptr<SomeIpRawData> &dataFrame, TraceItem *pItem)
+    : m_parentItem(pItem)
+    , m_level(level)
+    , m_someipDataFrame(dataFrame)
 {
 }
 
@@ -57,9 +68,9 @@ void TraceItem::removeChilds(int position, int count)
 
 QVariant TraceItem::data(int column)
 {
-    if(m_dataFrame)
+    if(m_level==1)
     {
-        if(m_level == 1)
+        if(m_dataFrame)
         {
             switch (column)
             {
@@ -85,10 +96,7 @@ QVariant TraceItem::data(int column)
                                                                             .toHex(' ').toUpper();
             }
         }
-    }
-    else if(m_doipDataFrame)
-    {
-        if(m_level==1)
+        else if(m_doipDataFrame)
         {
             switch (column)
             {
@@ -104,6 +112,31 @@ QVariant TraceItem::data(int column)
             case 9:return "";
             case 10:return "";
             case 11:return m_doipDataFrame->rawData.toHex(' ').toUpper();
+            }
+        }
+        else if(m_someipDataFrame)
+        {
+            switch (column)
+            {
+            case 0:return "";
+            case 1:return "";
+            case 2:return "Ethernet";
+            case 3:return m_someipDataFrame->getRemoteIpStr()+":"+QString::number(m_someipDataFrame->getRemotePort());
+            case 4:return "";
+            case 5:
+            {
+                if(m_someipDataFrame->isSomeIpSd())
+                {
+                    return m_someipDataFrame->isTcp()?"SOME/IP SD(TCP)":"SOME/IP SD(UDP)";
+                }
+                return m_someipDataFrame->isTcp()?"SOME/IP(TCP)":"SOME/IP(UDP)";
+            }
+            case 6:return "";
+            case 7:return m_someipDataFrame->isTx()?"Tx":"Rx";
+            case 8:return m_someipDataFrame->getDataLen();
+            case 9:return "";
+            case 10:return "";
+            case 11:return m_someipDataFrame->getHexDataStr();
             }
         }
     }
@@ -130,9 +163,17 @@ void TraceItem::changeText(int row, const std::shared_ptr<DgDoIpData> &dataframe
     cItem->m_doipDataFrame=dataframe;
 }
 
+void TraceItem::changeText(int row, const std::shared_ptr<SomeIpRawData> &dataframe)
+{
+    TraceItem *cItem=m_childItems[row];
+    cItem->m_someipDataFrame=dataframe;
+}
+
 bool TraceItem::isDiagnoseItem()
 {
     if(m_doipDataFrame)
         return true;
+    if(m_someipDataFrame)
+        return false;
     return m_dataFrame->isDiagnoseData();
 }

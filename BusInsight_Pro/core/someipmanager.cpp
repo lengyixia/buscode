@@ -4,49 +4,13 @@
 #include "appsingleton.h"
 #include "arxmlserviceinfo.h"
 #include "pythonhandlercontrol.h"
+#include "wizbus_basic_c++.h"
+#include "projectobject.h"
+#include "someiphelp.h"
 
 
 SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
-
-QString SomeIpManager::vectorToHexString(const std::vector<char>& data)
-{
-    QString hexString;
-    for (char c : data)
-    {
-        hexString.append(QString("%1").arg(static_cast<uchar>(c), 2, 16, QChar('0')).toUpper());
-    }
-    return hexString;
-}
-
-vector<char> SomeIpManager::hexStringToVector(const QString &hexString)
-{
-    vector<char> result;
-
-    // 确保十六进制字符串长度为偶数
-    if (hexString.length() % 2 != 0)
-    {
-        return result;
-    }
-
-    // 处理每两个字符（一个字节）
-    for (int i = 0; i < hexString.length(); i += 2) {
-        bool ok;
-        char byte = static_cast<char>(hexString.mid(i, 2).toUShort(&ok, 16));
-        if (!ok) {
-            return vector<char>(); // 转换失败时返回空向量
-        }
-        result.push_back(byte);
-    }
-
-    return result;
-}
-
-
-void swapEndian(std::vector<char>& data)
-{
-    std::reverse(data.begin(), data.end());
-}
 
 SomeIpManager::SomeIpManager(QObject *parent)
     : QObject{parent}
@@ -67,6 +31,10 @@ SomeIpManager::SomeIpManager(QObject *parent)
     auto func1 = std::bind(&SomeIpManager::recvSomeIpMethodNotifier, this, std::placeholders::_1,
                           std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
     setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
+    // 注册Trace窗口使用到的回调函数
+    auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
+    setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
+    wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
 }
 
 
@@ -694,6 +662,7 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 
 void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue *result, char returnCode)
 {
+    qDebug()<<"recvSomeIpMethodNotifier";
     QByteArray bytes(result->value, result->len);
     emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
 }
@@ -721,6 +690,13 @@ void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const Fiel
         emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
     }
 
+}
+
+void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
+{
+    std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(ethRawData);
+    emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
+    // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

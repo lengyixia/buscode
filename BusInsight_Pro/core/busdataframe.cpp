@@ -1,5 +1,4 @@
 #include "busdataframe.h"
-#include "conversion.h"
 #include "utils.h"
 #include "devicelinkmanager.h"
 #include "projectobject.h"
@@ -9,6 +8,7 @@
 #include "wizbus_lin.h"
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
+#include "conversion.h"
 
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},

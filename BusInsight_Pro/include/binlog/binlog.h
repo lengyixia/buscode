@@ -28,7 +28,6 @@
   #pragma nopushoptwarn
   #pragma nopackwarning
 #endif
-
 #if !defined( RC_INVOKED )
 #include <wtypes.h>
 #endif
