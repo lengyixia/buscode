@@ -134,6 +134,7 @@ void createDoipInstance(Instance * ins, bool)
 
 void destroyDoipInstance(Instance ins)
 {
+    if(nullptr!=doipManager)
     doipManager->destroyInstance(ins);
 }
 
