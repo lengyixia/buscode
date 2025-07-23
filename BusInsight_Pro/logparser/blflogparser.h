@@ -1,11 +1,11 @@
 #ifndef BLFLOGPARSER_H
 #define BLFLOGPARSER_H
 
-#include "binlog.h"
 
 #include <memory>
 #include <QString>
 #include <QMap>
+#include "binlog.h"
 class BusDataFrame;
 
 //解析BLF日志的类

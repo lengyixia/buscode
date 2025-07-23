@@ -9,8 +9,12 @@
 #include <memory>
 #include "libarxml.h"
 #include "arxmlfile.h"
+#include "wizbus_eth_data.h"
+
 
 typedef std::vector<char> RawDataType;
+class EthRawData;
+class SomeIpRawData;
 
 enum InstanceRole
 {
@@ -39,8 +43,6 @@ public:
 
     //在程序的最后调用
     static void WillStopSomeIP();
-    static QString vectorToHexString(const std::vector<char>& data);
-    static vector<char> hexStringToVector(const QString &hexString);
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,
                          DataTransmitProtocol protocolType,
@@ -67,6 +69,8 @@ signals:
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);
     void updateVectorSize(const QString &fileName, const QString &fieldName);
     void updataMethodOutValueItem(ServiceId serviceId, MethodId methodId, RawDataType inData, RawDataType outData);
+    // 用于将所有的SomeIp相关消息传递到Trace窗口
+    void sigSomeIpDataReady(const std::shared_ptr<SomeIpRawData> ethRawData);
 private:
     static SomeIpManager* self;
     static QMutex mutex;
@@ -76,6 +80,7 @@ private:
     void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const FieldValue* value,const char* fieldName);
     void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
     void MethodRun(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);
+    void ethernetRawDataCallBack(const PEthRawData&& ethRawData);
     int makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp);

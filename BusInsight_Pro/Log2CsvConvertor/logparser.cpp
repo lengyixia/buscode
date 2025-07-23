@@ -1,7 +1,7 @@
 #include "logparser.h"
-#include "conversion.h"
 #include <QThread>
 #include <QApplication>
+#include "conversion.h"
 
 
 LogParser::LogParser(const QString &fileName, QObject *parent)

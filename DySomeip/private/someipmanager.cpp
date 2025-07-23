@@ -974,7 +974,7 @@ void SomeIpManager::onTcpClientConnect(int socket, sockaddr_storage * addr)
     auto p=makeTcpEndPointOfServer(socket,addr);
     if(addr->ss_family==AF_INET)
     {
-        sockaddr_in* ipv4addr=reinterpret_cast<sockaddr_in*>(&addr);
+        sockaddr_in* ipv4addr=reinterpret_cast<sockaddr_in*>(addr);
         unsigned short cport=ntohs(ipv4addr->sin_port);
         Ipv4EndPointOption* op(new Ipv4EndPointOption);
         op->ipV4Addr=ipv4addr->sin_addr.S_un.S_addr;
@@ -992,7 +992,7 @@ void SomeIpManager::onTcpClientConnect(int socket, sockaddr_storage * addr)
     else
     {
         //ipv6
-        sockaddr_in6* ipv6addr=reinterpret_cast<sockaddr_in6*>(&addr);
+        sockaddr_in6* ipv6addr=reinterpret_cast<sockaddr_in6*>(addr);
         unsigned short cport=ntohs(ipv6addr->sin6_port);
         Ipv6EndPointOption* op(new Ipv6EndPointOption);
         op->ipv6Addr=ByteArray(ipv6addr->sin6_addr.u.Byte,ipv6addr->sin6_addr.u.Byte+16);

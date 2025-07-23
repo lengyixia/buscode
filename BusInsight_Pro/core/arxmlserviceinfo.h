@@ -58,6 +58,10 @@ public:
     std::shared_ptr<RequiredServiceInstaceInfo> getRequiredInstanceByRIName(const QString &fileNm, const QString &name);
     std::shared_ptr<ProvidedServiceInstaceInfo> getProvidedInstanceByPIName(const QString &fileNm, const QString &name);
     ArxmlFile* getArxmlFileByFName(const QString &fileNm);
+
+    QString getServiceNameByServiceId(quint16 serviceId);
+    QString getMethodNameByMethodId(quint16 serviceId,quint16 methodId);
+    QString getFieldNameByFieldId(quint16 serviceId,quint16 fieldId);
 signals:
     void arxmlFileUpdate();
 

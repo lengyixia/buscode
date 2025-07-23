@@ -15,6 +15,7 @@ public:
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe) override;
     void appendData(const std::shared_ptr<DgDoIpData> &dataframe) override;
+    void appendData(const std::shared_ptr<SomeIpRawData> ethRawData) override;
     QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const override;
     void removeAllData() override;
     void updateUi() override;
@@ -29,6 +30,7 @@ private:
     QMap<QString,TraceItem*> m_itemMap;//<newitem,row>
     QMap<QString,std::shared_ptr<BusDataFrame>> m_cacheMap;
     QMap<QString,std::shared_ptr<DgDoIpData>> m_cacheDoipMap;
+    QMap<QString,std::shared_ptr<SomeIpRawData>> m_cacheSomeIpMap;
 };
 
 #endif // TRACEFOLDMODEL_H

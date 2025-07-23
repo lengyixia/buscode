@@ -1,11 +1,11 @@
 #include "replaythread.h"
 #include <QDebug>
-#include "binlog.h"
 #include <string.h>
 #include "conversion.h"
 #include <QElapsedTimer>
 #include <QMutexLocker>
 #include <QFile>
+#include "binlog.h"
 
 static const int MaxDataQueSize = 5000;
 static const int CacheSize = 2000;
