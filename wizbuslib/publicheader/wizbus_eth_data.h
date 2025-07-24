@@ -22,6 +22,10 @@ public:
         if(!p)
             throw(std::bad_alloc());
         p->dataLeng=datalen;
+        // 内存屏障
+        std::atomic_thread_fence(std::memory_order_seq_cst);
+        // 或者可以添加一个空的asm语句防止优化
+        // asm volatile("" : : : "memory");
         return p;
     }
 
