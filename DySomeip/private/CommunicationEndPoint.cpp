@@ -338,6 +338,7 @@ int UdpEndPoint::writeUdpData(const ByteArray &data, const string &ip, int port)
         // 转换为毫秒
         auto us = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
         raw->timeStamp=us.count();
+
         memcpy(raw->data,data.data(),ret);
         SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
     }
@@ -364,7 +365,7 @@ int UdpEndPoint::writeUdpData(const ByteArray &data, sockaddr_in *addr)
         auto now = std::chrono::system_clock::now();
         // 转换为毫秒
         auto us = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
-        raw->timeStamp=us.count();
+        raw->timeStamp=us.count();       
         memcpy(raw->data,data.data(),ret);
         SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
     }

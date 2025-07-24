@@ -12,6 +12,7 @@
 #include <tuple>
 #include "SomeipRawDataParsed.h"
 #include "wizbus_eth_data.h"
+#include <string>
 
 namespace DySomeIp{
 

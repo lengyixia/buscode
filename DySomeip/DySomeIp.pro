@@ -20,6 +20,7 @@ SOURCES += \
     private/someipsd.cpp
 
 HEADERS += \
+    ../wizbuslib/publicheader/wizbus_eth_data.h \
     SomeipForDy_global.h \
     private/CommunicationEndPoint.h \
     private/SomeipRawDataParsed.h \

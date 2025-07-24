@@ -14,11 +14,6 @@ SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
 bool SomeIpManager::m_configStatus=false;
 
-void ethernetRawDataCallBack2(const EthRawData* ethRawData)
-{
-    qDebug()<<"Recv Back2 ethRawData->dataLeng"<<ethRawData->dataLeng<<"ethRawData"<<QByteArray((char*)ethRawData->data,ethRawData->dataLeng).toHex().toUpper();
-}
-
 SomeIpManager::SomeIpManager(QObject *parent)
     : QObject{parent}
 {
@@ -34,7 +29,6 @@ SomeIpManager::SomeIpManager(QObject *parent)
     // 注册Trace窗口使用到的回调函数
     auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
     setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
-    setSomeIpRawDataCallback(ethernetRawDataCallBack2);
     wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
 }
 

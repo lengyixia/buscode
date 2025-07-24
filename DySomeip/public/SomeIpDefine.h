@@ -1,12 +1,11 @@
 #ifndef SOMEIPDEFINE_H
 #define SOMEIPDEFINE_H
-
-#include <cstring>
 #include <stdint.h>
 #include <vector>
 #include <algorithm>
 #include <functional>
 #include <memory>
+#include <cstring>
 
 enum ServiceEntryType:uint8_t{
     FINDSERVICE=0,
