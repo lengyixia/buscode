@@ -82,7 +82,7 @@ public:
 
     void setSomeipRawDataRecvCb(EthRawDataCallbackObj cb);
     EthRawDataCallbackObj& getSomeipRawDataRecvCb(){return RawDataCallBack;}
-    void parseSomeIpRawData(ByteArray& data, SomeIpRawDataParsedVec &result);
+    static void parseSomeIpRawData(ByteArray& data, SomeIpRawDataParsedVec &result);
 
     void doSomethingWhendFirstConn();
     void doSomethingWhendReConn();
