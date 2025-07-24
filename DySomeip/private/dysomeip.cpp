@@ -1529,10 +1529,8 @@ int setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb)
 
 int parseSomeIpRawData(const wb_int8_t *data, wb_uint64_t datalen, SomeIpRawDataParsedVec &result)
 {
-    if(!SomeIpMng)
-        return SOMEIP_NOT_START;
     ByteArray raw(data,data+datalen);
-    SomeIpMng->parseSomeIpRawData(raw,result);;
+    SomeIpManager::parseSomeIpRawData(raw,result);;
     return SUCCESS;
 }
 
