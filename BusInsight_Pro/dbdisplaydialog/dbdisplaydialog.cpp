@@ -10,6 +10,7 @@
 #include "utils.h"
 #include"bscore.h"
 #include "dysomeip.h"
+#include "someiphelp.h"
 #include <QStandardItemModel>
 
 DbDisplayDialog::DbDisplayDialog(QWidget *parent)
@@ -121,7 +122,6 @@ int DbDisplayDialog::exec()
             ui->treeView->expand(m_sortModel->index(i,0));
         }
         ui->treeView->expandAll();
-
         m_needUpdate = false;
     }
     return QDialog::exec();
@@ -142,15 +142,15 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
 {
     QModelIndex sourceIndex = m_sortModel->mapToSource(index);
     if (!sourceIndex.isValid()) return;
-    QStandardItem *sourceItem = static_cast<QStandardItem*>(m_model->itemFromIndex(sourceIndex));
-    QString itemInfo = sourceItem->data(Qt::UserRole + 10).toString();
-    if(itemInfo == "VECTOR_SIZE")
+    QStandardItem *sourceItem=static_cast<QStandardItem*>(m_model->itemFromIndex(sourceIndex));
+    QString itemInfo=sourceItem->data(Qt::UserRole+10).toString();
+    if(itemInfo=="VECTOR_SIZE")
     {
         ConfigVectorSizeDialog dialog;
-        int vectorSize = dialog.getSpinBoxValue();
-        if(vectorSize != -1)
+        int vectorSize=dialog.getSpinBoxValue();
+        if(vectorSize!=-1)
         {
-            auto fileName = getFileItem(sourceItem)->text();
+            auto fileName=getFileItem(sourceItem)->text();
             auto instanceName = getInstanceItem(sourceItem)->data(Qt::UserRole + 4).toString();
             auto vectorItemInfo = sourceItem->data(Qt::UserRole + 5).toString();
             QStringList vectorItemInfList = vectorItemInfo.split('.');
@@ -169,10 +169,6 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
     if(!(sourceIndex.flags()&Qt::ItemIsEnabled))
         return;
     if(!sourceItem->hasChildren()) accept();
-//    if(index.column()!=0) return;
-//    if(!(index.flags()&Qt::ItemIsEnabled))
-//        return;
-//    if(index.isValid() && !index.child(0, 0).isValid()) accept();
 }
 
 QList<Channel> DbDisplayDialog::getProtocolChannels(ChannelFlag flag)
@@ -239,43 +235,43 @@ void DbDisplayDialog::resetChnList(const QList<Channel> &chnList)
 
 QStandardItem *DbDisplayDialog::getFieldItem(QStandardItem *item)
 {
-    if(item->data(Qt::UserRole + 6).toString() == "Field")
+    if(item->data(SIGNALDIALOG_ITEMROLE).toString()=="Field")
     {
         return item;
     }
-    QStandardItem *parentItem = nullptr;
-    while(item->parent() != nullptr)
+    QStandardItem *parentItem=nullptr;
+    while(item->parent()!=nullptr)
     {
-        parentItem = item->parent();
-        auto fieldItemInfo = parentItem->data(Qt::UserRole + 6).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
-        if(!fieldItemInfo.isEmpty() && fieldItemInfo == "Field") break;
-        item = item->parent();
+        parentItem=item->parent();
+        auto fieldItemInfo=parentItem->data(SIGNALDIALOG_ITEMROLE).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
+        if(!fieldItemInfo.isEmpty()&&fieldItemInfo=="Field") break;
+        item=item->parent();
     }
     return parentItem;
 }
 
 QStandardItem *DbDisplayDialog::getFileItem(QStandardItem *item)
 {
-    QStandardItem *parentItem = nullptr;
-    while(item->parent() != nullptr)
+    QStandardItem *parentItem=nullptr;
+    while(item->parent()!=nullptr)
     {
-        parentItem = item->parent();
-        auto fieldItemInfo = parentItem->data(Qt::UserRole + 6).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
-        if(!fieldItemInfo.isEmpty() && fieldItemInfo == "File") break;
-        item = item->parent();
+        parentItem=item->parent();
+        auto fieldItemInfo=parentItem->data(SIGNALDIALOG_ITEMROLE).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
+        if(!fieldItemInfo.isEmpty()&&fieldItemInfo=="File") break;
+        item=item->parent();
     }
     return parentItem;
 }
 
 QStandardItem *DbDisplayDialog::getInstanceItem(QStandardItem *item)
 {
-    QStandardItem *parentItem = nullptr;
-    while(item->parent() != nullptr)
+    QStandardItem *parentItem=nullptr;
+    while(item->parent()!=nullptr)
     {
-        parentItem = item->parent();
-        auto fieldItemInfo = parentItem->data(Qt::UserRole + 6).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
-        if(!fieldItemInfo.isEmpty() && fieldItemInfo == "Instance") break;
-        item = item->parent();
+        parentItem=item->parent();
+        auto fieldItemInfo=parentItem->data(SIGNALDIALOG_ITEMROLE).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
+        if(!fieldItemInfo.isEmpty()&&fieldItemInfo=="Instance") break;
+        item=item->parent();
     }
     return parentItem;
 }

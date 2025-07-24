@@ -1513,7 +1513,8 @@ int setSomeIpRawDataCallback(EthRawDataCallback cb)
        return setSomeIpRawDataCallbackObj(nullptr);
     }
 
-    auto f=[=](PEthRawData data){
+    auto f=[=](const PEthRawData&& data){
+        std::cout<<"data->dataLeng"<<data->dataLeng<<std::endl;
         cb(data.get());
     };
     return setSomeIpRawDataCallbackObj(f);

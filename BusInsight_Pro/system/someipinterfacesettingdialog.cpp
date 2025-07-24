@@ -13,7 +13,7 @@ SomeIpInterfaceSettingDialog::SomeIpInterfaceSettingDialog(QWidget *parent)
     set->beginGroup(SomeIpGroup);
     ui->lineEdit->setText(set->value("InterfaceForSomeIp","192.168.99.99").toString());
     ui->spinBox->setValue(set->value("TcpServerPort",32400).toInt());
-    ui->spinBox->setValue(set->value("UdpPortForTransdata",31400).toInt());
+    ui->spinBox_2->setValue(set->value("UdpPortForTransdata",31400).toInt());
     ui->spinBox_3->setValue(set->value("ClientId",10).toInt());
     ui->checkBox->setChecked(set->value("EnableOptionMap",true).toBool());
     set->endGroup();

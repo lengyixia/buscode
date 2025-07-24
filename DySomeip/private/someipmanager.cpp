@@ -911,6 +911,7 @@ int SomeIpManager::sendSomeIpDataToIengine(const EthRawData *data)
     if(m_EngConnect->getConnectState()!=IEngineConnect::ConnectSuccess)
         return CONNECT_TO_IENGINE_FAIL;
     ByteArray raw((char*)data,(char*)data+sizeof(EthRawData)+data->dataLeng);
+    std::cout<<"raw"<<raw.size()<<std::endl;
     ByteArray dataToTx;
     m_EngConnect->makeIengineFuncData(IEngineConnect::SomeIpData,dataToTx,raw);
     raw.clear();

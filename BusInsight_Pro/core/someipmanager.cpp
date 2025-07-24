@@ -14,6 +14,11 @@ SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
 bool SomeIpManager::m_configStatus=false;
 
+void ethernetRawDataCallBack2(const EthRawData* ethRawData)
+{
+    qDebug()<<"Recv Back2 ethRawData->dataLeng"<<ethRawData->dataLeng<<"ethRawData"<<QByteArray((char*)ethRawData->data,ethRawData->dataLeng).toHex().toUpper();
+}
+
 SomeIpManager::SomeIpManager(QObject *parent)
     : QObject{parent}
 {
@@ -29,11 +34,8 @@ SomeIpManager::SomeIpManager(QObject *parent)
     // 注册Trace窗口使用到的回调函数
     auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
     setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
-    // wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
-    auto f3=[](const PEthRawData&& dt){
-        qDebug()<<"recv sssssssss"<<QByteArray((char*)dt.get(),sizeof(EthRawData)+dt->dataLeng).toHex(' ');
-    };
-    wbSetEthRawDataCallBackObj(f3);
+    setSomeIpRawDataCallback(ethernetRawDataCallBack2);
+    wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
 }
 
 
@@ -666,10 +668,6 @@ int SomeIpManager::WillStartSomeIP()
                       set->value("InterfaceForSomeIp").toString().toLatin1().data(),
                       set->value("UdpPortForTransdata").toInt(),
                       set->value("TcpServerPort").toInt());
-        qDebug()<<"ClientId"<<set->value("ClientId").toInt();
-        qDebug()<<"InterfaceForSomeIp"<<set->value("InterfaceForSomeIp").toString();
-        qDebug()<<"UdpPortForTransdata"<<set->value("UdpPortForTransdata").toInt();
-        qDebug()<<"TcpServerPort"<<set->value("TcpServerPort").toInt();
         if(!result)
         {
             m_configStatus=true;
@@ -730,9 +728,10 @@ void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
     if(proObj.isRunning())
     {
         std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(ethRawData);
+        sendSomeIpDataToDisplay(ethRawData.get());
         emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
         // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
-    }   
+    }
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
