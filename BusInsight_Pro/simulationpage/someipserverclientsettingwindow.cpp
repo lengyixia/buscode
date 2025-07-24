@@ -33,7 +33,7 @@ typedef shared_ptr<VecUint16> PVecUint16;
 #define FILE_NAME_ROLE Qt::UserRole + 3
 #define ITEM_FUNCTION_ROLE Qt::UserRole + 2
 
-SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent) :
+SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(int &configStatus,QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::SomeipServerClientSettingWindow)
 {
@@ -48,9 +48,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_PropertiesModel = new QStandardItemModel(this);
     p_PropertiesModel->setHorizontalHeaderLabels(QStringList() << "Name" << "Value");
     ui->propertiesView->setModel(p_PropertiesModel);
-    QTimer::singleShot(100, [=]() {
-        ui->propertiesView->setColumnWidth(0, ui->propertiesView->width() / 2);
-    });
+    ui->propertiesView->setColumnWidth(0, ui->propertiesView->width() / 2);
     ui->propertiesView->header()->setStretchLastSection(true);
     // set Table View
     p_TraceModel = new SomeipTraceModel(this);
@@ -80,6 +78,7 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
     p_fieldMenu = new QMenu(this);
     p_methodMenu = new QMenu(this);
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
+    configStatus=SomeIpManager::WillStartSomeIP();
     someIpManger=SomeIpManager::Instance();
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
     connect(someIpManger, &SomeIpManager::sigRecvMethodValue, this, &SomeipServerClientSettingWindow::onSigRecvMethodValue);

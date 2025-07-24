@@ -1046,15 +1046,20 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
 
                     headData.clear();
                     uint16_t tmpMethodId=parseResult->head.methodId;
+                    QString methodIdStr=QString("Method ID: %1").arg(Utils::Base::formatHexNumDigtal(parseResult->head.methodId,4));
+                    QString methodInfo;
                     if(parseResult->head.messageType==NOTIFYCATION)
                     {
                         tmpMethodId&=0x7fff;
+                        methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getFieldNameByNotifierId(parseResult->head.serviceId,tmpMethodId);
                     }
-                    QString methodIdStr=QString("Method ID: %1").arg(Utils::Base::formatHexNumDigtal(parseResult->head.methodId,4));
-                    QString methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getMethodNameByMethodId(parseResult->head.serviceId,tmpMethodId);
-                    if(methodInfo.isEmpty())
+                    else
                     {
-                        methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getFieldNameByFieldId(parseResult->head.serviceId,tmpMethodId);
+                        methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getMethodNameByMethodId(parseResult->head.serviceId,parseResult->head.methodId);
+                        if(methodInfo.isEmpty())
+                        {
+                            methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getFieldNameByGettingSettingId(parseResult->head.serviceId,parseResult->head.methodId);
+                        }
                     }
                     if(!methodInfo.isEmpty())
                     {

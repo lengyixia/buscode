@@ -28,7 +28,7 @@ class PanelWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    explicit PanelWindow(QWidget *parent = nullptr);
+    explicit PanelWindow(int &configStatus,QWidget *parent = nullptr);
     ~PanelWindow();
 
     const QList<PanelViewInfo> &getPanelViewInfoList()const;

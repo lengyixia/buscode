@@ -119,7 +119,6 @@ private:
     SysVarType m_fieldShowType{SysVarType::All};
     QStandardItem *m_sysVarRootItem{nullptr};
     QStandardItem *m_ethRootItem{nullptr};
-    SomeIpManager *m_someipManager{nullptr};
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H

@@ -24,7 +24,6 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
     setWindowTitle(tr("Signal Select"));
-    m_someipManager = SomeIpManager::Instance();
 
 
 

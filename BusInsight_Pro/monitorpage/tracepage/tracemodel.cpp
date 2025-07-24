@@ -386,14 +386,14 @@ void TraceModel::expanded(const QModelIndex &index)
                     endInsertRows();
 
                     headSubData.clear();
-                    headSubData<<QString("Client ID: %1").arg(Utils::Base::formatHexNum(parseResult->head.clientId));
+                    headSubData<<QString("Client ID: %1").arg(Utils::Base::formatHexNumDigtal(parseResult->head.clientId,4));
                     beginInsertRows(headIndex,3,3);
                     TraceItem *clientIdItem = new TraceItem(3,headSubData,headItem);
                     headItem->appendChild(clientIdItem);
                     endInsertRows();
 
                     headSubData.clear();
-                    headSubData<<QString("Session ID: %1").arg(Utils::Base::formatHexNum(parseResult->head.sessionId));
+                    headSubData<<QString("Session ID: %1").arg(Utils::Base::formatHexNumDigtal(parseResult->head.sessionId,4));
                     beginInsertRows(headIndex,4,4);
                     TraceItem *sessionIdItem = new TraceItem(3,headSubData,headItem);
                     headItem->appendChild(sessionIdItem);
@@ -425,7 +425,7 @@ void TraceModel::expanded(const QModelIndex &index)
                     headSubData<<QString(".%1.. .... = Message Type Ack Flag: %2").arg(parseResult->head.messageType&0x40)
                                  .arg(parseResult->head.messageType&0x40?"True":"False");
                     beginInsertRows(messageTpIndex,0,0);
-                    TraceItem *msTypeSub1=new TraceItem(3,headSubData,messageTpItem);
+                    TraceItem *msTypeSub1=new TraceItem(4,headSubData,messageTpItem);
                     messageTpItem->appendChild(msTypeSub1);
                     endInsertRows();
 
@@ -433,12 +433,13 @@ void TraceModel::expanded(const QModelIndex &index)
                     headSubData<<QString("..%1. .... = Message Type Tp Flag: %2").arg(parseResult->head.messageType&0x20)
                                  .arg(parseResult->head.messageType&0x20?"True":"False");
                     beginInsertRows(messageTpIndex,1,1);
-                    TraceItem *msTypeSub2=new TraceItem(3,headSubData,messageTpItem);
+                    TraceItem *msTypeSub2=new TraceItem(4,headSubData,messageTpItem);
                     messageTpItem->appendChild(msTypeSub2);
                     endInsertRows();
 
                     headSubData.clear();
-                    headSubData<<QString("Return Code: %1").arg(Utils::Base::formatHexNum(parseResult->head.returnCode));
+                    headSubData<<QString("Return Code: %1 (%2)").arg(Utils::Base::formatHexNum(parseResult->head.returnCode))
+                                 .arg(someIpReturnCodeConvertToStr((SomeIpReturnCode)parseResult->head.returnCode));
                     beginInsertRows(headIndex,8,8);
                     TraceItem *returnCodeItem = new TraceItem(3,headSubData,headItem);
                     headItem->appendChild(returnCodeItem);
@@ -529,13 +530,13 @@ void TraceModel::expanded(const QModelIndex &index)
                         auto entryType=entry->type;
                         QString entryTypeStr;
                         if(entryType==FINDSERVICE)
-                            entryTypeStr="Find Service Entry";
+                            entryTypeStr="Find Service";
                         else if(entryType==OFFERSERVICE)
-                            entryTypeStr="Offer Service Entry";
+                            entryTypeStr="Offer Service";
                         else if(entryType==SUBSCRIBE_EVENTGROUP)
-                            entryTypeStr="Subscribe EventGroup Entry";
+                            entryTypeStr="Subscribe EventGroup";
                         else if(entryType==SUBSCRIBE_ACK)
-                            entryTypeStr="Subscribe EventGroup Ack Entry";
+                            entryTypeStr="Subscribe EventGroup Ack";
 
                         QString optionDescrip;
                         if(entry->optionRefer.numberOfOpts.numberOfOpt.numberOfOpt1==0&&entry->optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2==0)
@@ -555,10 +556,10 @@ void TraceModel::expanded(const QModelIndex &index)
                             optionDescrip=QString("%1-%2 %3-%4").arg(entry->optionRefer.option1index).arg(entry->optionRefer.option1index+entry->optionRefer.numberOfOpts.numberOfOpt.numberOfOpt1-1)
                                     .arg(entry->optionRefer.option2index).arg(entry->optionRefer.option2index+entry->optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2-1);
                         }
-                        entryData<<QString("%1 (Service ID %2, Instance ID %3, Version %4, Options: %5)")
+                        entryData<<QString("%1 Entry (Service ID %2, Instance ID %3, Version %4, Options: %5)")
                                    .arg(entryTypeStr)
-                                   .arg(Utils::Base::formatHexNum(entry->serviceId))
-                                   .arg(Utils::Base::formatHexNum(entry->instanceId))
+                                   .arg(Utils::Base::formatHexNumDigtal(entry->serviceId,4))
+                                   .arg(Utils::Base::formatHexNumDigtal(entry->instanceId,4))
                                    .arg(entry->majorVersion)
                                    .arg(optionDescrip);
                         QModelIndex entryHeadModel=indexFromItem(entryHeadItem);
@@ -613,8 +614,16 @@ void TraceModel::expanded(const QModelIndex &index)
                         endInsertRows();
 
                         entryData.clear();
-                        entryData<<QString("Service ID: %1 (%2)").arg(Utils::Base::formatHexNumDigtal(entry->serviceId,4))
-                                   .arg(AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(entry->serviceId).isEmpty()?"Unknow":AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(entry->serviceId));
+                        QString serviceName=AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(entry->serviceId);
+                        if(serviceName.isEmpty())
+                        {
+                            entryData<<QString("Service ID: %1").arg(Utils::Base::formatHexNumDigtal(entry->serviceId,4));
+                        }
+                        else
+                        {
+                            entryData<<QString("Service ID: %1 (%2)").arg(Utils::Base::formatHexNumDigtal(entry->serviceId,4))
+                                       .arg(serviceName);
+                        }
                         beginInsertRows(entryIndex,6,6);
                         TraceItem* serviceIdItem=new TraceItem(5,entryData,entryItem);
                         entryItem->appendChild(serviceIdItem);
@@ -1110,15 +1119,20 @@ void TraceModel::expanded(const QModelIndex &index)
 
                     headData.clear();
                     uint16_t tmpMethodId=parseResult->head.methodId;
+                    QString methodIdStr=QString("Method ID: %1").arg(Utils::Base::formatHexNumDigtal(parseResult->head.methodId,4));
+                    QString methodInfo;
                     if(parseResult->head.messageType==NOTIFYCATION)
                     {
                         tmpMethodId&=0x7fff;
+                        methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getFieldNameByNotifierId(parseResult->head.serviceId,tmpMethodId);
                     }
-                    QString methodIdStr=QString("Method ID: %1").arg(Utils::Base::formatHexNumDigtal(parseResult->head.methodId,4));
-                    QString methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getMethodNameByMethodId(parseResult->head.serviceId,tmpMethodId);
-                    if(methodInfo.isEmpty())
+                    else
                     {
-                        methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getFieldNameByFieldId(parseResult->head.serviceId,tmpMethodId);
+                        methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getMethodNameByMethodId(parseResult->head.serviceId,parseResult->head.methodId);
+                        if(methodInfo.isEmpty())
+                        {
+                            methodInfo=AppSingleton<ArxmlServiceInfo>::instance().getFieldNameByGettingSettingId(parseResult->head.serviceId,parseResult->head.methodId);
+                        }
                     }
                     if(!methodInfo.isEmpty())
                     {
@@ -1178,7 +1192,7 @@ void TraceModel::expanded(const QModelIndex &index)
                     headData<<QString(".%1.. .... = Message Type Ack Flag: %2").arg(parseResult->head.messageType&0x40)
                               .arg(parseResult->head.messageType&0x40?"True":"False");
                     beginInsertRows(msTypeIndex,0,0);
-                    TraceItem *msTypeSub1=new TraceItem(3,headData,msTypeItem);
+                    TraceItem *msTypeSub1=new TraceItem(4,headData,msTypeItem);
                     msTypeItem->appendChild(msTypeSub1);
                     endInsertRows();
 
@@ -1186,7 +1200,7 @@ void TraceModel::expanded(const QModelIndex &index)
                     headData<<QString("..%1. .... = Message Type Tp Flag: %2").arg(parseResult->head.messageType&0x20)
                               .arg(parseResult->head.messageType&0x20?"True":"False");
                     beginInsertRows(msTypeIndex,1,1);
-                    TraceItem *msTypeSub2=new TraceItem(3,headData,msTypeItem);
+                    TraceItem *msTypeSub2=new TraceItem(4,headData,msTypeItem);
                     msTypeItem->appendChild(msTypeSub2);
                     endInsertRows();
 

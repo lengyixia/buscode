@@ -42,6 +42,7 @@ public:
     }
 
     //在程序的最后调用
+    static int WillStartSomeIP();
     static void WillStopSomeIP();
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,
@@ -88,6 +89,7 @@ private:
     int makeRawDataInString(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataByCategory(RawDataType &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category);
     void insertLengthData(RawDataType &rawData, int len);
+    static bool m_configStatus;
 };
 
 #endif // SOMEIPMANAGER_H

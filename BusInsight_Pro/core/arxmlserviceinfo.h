@@ -61,7 +61,8 @@ public:
 
     QString getServiceNameByServiceId(quint16 serviceId);
     QString getMethodNameByMethodId(quint16 serviceId,quint16 methodId);
-    QString getFieldNameByFieldId(quint16 serviceId,quint16 fieldId);
+    QString getFieldNameByNotifierId(quint16 serviceId,quint16 methodId);
+    QString getFieldNameByGettingSettingId(quint16 serviceId,quint16 methodId);
 signals:
     void arxmlFileUpdate();
 
