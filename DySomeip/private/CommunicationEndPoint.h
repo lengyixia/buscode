@@ -79,6 +79,7 @@ public:
       UdpEndPiontForSd(int port);
       bool jionMulticast(const string & addr);
       bool leaveMulticast(const string & addr);
+      const vector<string>& getSdAddrs()const{return SdAddrs;}
 private:
       void analysisSomeIpDataMsgFromUdp(ByteArray &data,sockaddr_in* src);
       vector<string> SdAddrs;

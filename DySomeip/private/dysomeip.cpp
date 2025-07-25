@@ -1540,3 +1540,54 @@ int sendSomeIpDataToDisplay(const EthRawData *data)
         return SOMEIP_NOT_START;
     return SomeIpMng->sendSomeIpDataToIengine(data);
 }
+
+int setSubscripteStateCallbackObj(SubscripteStateCallbackObj obj)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+     SomeIpMng->setSubscriptCb(obj);
+    return SUCCESS;
+}
+
+int getSubscripteState(SubscriptState *OffersState, int *OffersStateNumber, SubscriptState *requiresState, int *requiresNumber)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    return  SomeIpMng->getSubcriptState(OffersState,OffersStateNumber,requiresState,requiresNumber);
+}
+
+int setSubscripteStateCallback(SubscripteStateCallback cb)
+{
+    if(!cb)
+        return setSubscripteStateCallbackObj(nullptr);
+    auto f = [=](const SubscriptState* OffersState,int OffersStateNumber,
+                 const SubscriptState* requiresState,int requiresNumber){
+        cb(OffersState,OffersStateNumber,requiresState,requiresNumber);
+    };
+    return  setSubscripteStateCallbackObj(f);
+}
+
+int getCurrentSdMuticastAddrs(char *addr, uint32_t len)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    string s=SomeIpMng->getSdMultcastAddr();
+    if(len<s.size()+1)
+        return NEED_MORE_SPACE;
+    strcpy(addr,s.c_str());
+    return SUCCESS;
+}
+
+int sdJoinNewMultiAddr(char *addr)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    return SomeIpMng->AddNewSdMultiAddr(addr)?SUCCESS:UDP_JOIN_MULTICAST_FAIL;
+}
+
+int getServicesNotified(ServiceNotify *offerServices, uint32_t *offerNumber, ServiceNotify *findServices, uint32_t *findNumber)
+{
+    if(!SomeIpMng)
+        return SOMEIP_NOT_START;
+    return SomeIpMng->getNotifyService(offerServices,offerNumber,findServices,findNumber);
+}

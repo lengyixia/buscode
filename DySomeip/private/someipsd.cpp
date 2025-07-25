@@ -235,12 +235,19 @@ ByteArray ServieEntryData::makeSubcpriptRequestAck(SubscriptServiceEntry& entry,
             info.ttlTime.ttlRaw.ttl=0;
             auto& groups=offer->eventGroups;
             if(groups.find(entry->eventGroupIdToSubscript)!=groups.end())
-                {                   
+                {
+
+
                     //找到group了，才把端点信息添加到列表
                     auto key=offer->makeEventKey(entry->eventGroupIdToSubscript);
                     bool state=SomeIpMng->addNewSubcripted(key,entry->getOption());
                     if(state)
+                    {
                       info.ttlTime.ttlRaw.ttl=3;
+                    //更新订阅时间状态
+                      auto tm=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+                      offer->subscriptedTimePiontMap.insert(std::make_pair(entry->eventGroupIdToSubscript,tm));
+                    }
                     else  //没找到option对应的 tcp socket
                     {
                         cerr<<"opps: no tcp socket found!"<<endl;
@@ -281,6 +288,7 @@ void ServieEntryData::stopSubcriptRequest(SubscriptServiceEntry& entry)
 {
     try{
         auto& s=offerService.at(entry->serviceId);
+        s->subscriptedTimePiontMap.erase(entry->serviceId);
       auto key=s->makeEventKey(entry->eventGroupIdToSubscript);
       SomeIpMng->clientStopSubcript(key,entry->getOption());
     }

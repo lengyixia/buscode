@@ -167,8 +167,19 @@ int SOMEIPFORDY_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);
 //把数据发送到软件界面显示，用于只使用SDK开发但是需要查看数据的情形
 int SOMEIPFORDY_EXPORT sendSomeIpDataToDisplay(const EthRawData* data);
 
+//查询订阅状态
+int SOMEIPFORDY_EXPORT getSubscripteState(SubscriptState* OffersState,int* OffersStateNumber,
+                                          SubscriptState* requiresState,int* requiresNumber);
 
+int SOMEIPFORDY_EXPORT setSubscripteStateCallback(SubscripteStateCallback);
 
+//添加查询当前发现的提供服务和需求服务功能
+//查询当前 SD加入了哪些组播组,多个地址之间用“,”分隔
+int SOMEIPFORDY_EXPORT getCurrentSdMuticastAddrs(char* addr,uint32_t len);
+//加入新组播组
+int SOMEIPFORDY_EXPORT sdJoinNewMultiAddr(char* addr);
+int SOMEIPFORDY_EXPORT getServicesNotified(ServiceNotify* offerServices,uint32_t* offerNumber,
+                                            ServiceNotify* findServices,uint32_t* findNumber);
 //interface for C++
 int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
 int SOMEIPFORDY_EXPORT setMethodCallRespCallbackObj(MethodCallRespCallbackObj);
@@ -176,6 +187,9 @@ int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId m
 //查询当前服务订阅了哪些事件组
 int SOMEIPFORDY_EXPORT getEventGroupsSubscripted(ServiceId serviceId,vector<EventGroupId>& ret);
 int SOMEIPFORDY_EXPORT setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb);
+
+
+int SOMEIPFORDY_EXPORT setSubscripteStateCallbackObj(SubscripteStateCallbackObj);
 //解析Someip raw数据，结果存在SomeIpRawDataParsed 类里;
 class SomeIpRawDataParsed;
 using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
