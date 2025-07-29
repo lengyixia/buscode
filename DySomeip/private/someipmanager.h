@@ -88,6 +88,14 @@ public:
     void doSomethingWhendReConn();
     void closeIengineComm();
     int sendSomeIpDataToIengine(const EthRawData *data);
+
+    void setSubscriptCb(SubscripteStateCallbackObj cb);
+    int getSubcriptState(SubscriptState *OffersState, int *OffersStateNumber, SubscriptState *requiresState, int *requiresNumber);
+
+    string getSdMultcastAddr()const;
+    bool AddNewSdMultiAddr(const string& addr);
+    int getNotifyService(ServiceNotify* offerServices,uint32_t* offerNumber,
+                         ServiceNotify* findServices,uint32_t* findNumber);
 private:
     shared_mutex sdMutex;
 
@@ -130,6 +138,13 @@ private:
     std::mutex initMutex;
     bool SendEnable=true;
     IEngineConnect* m_EngConnect=nullptr;
+    EthRawDataCallbackObj RawDataCallBack=nullptr;
+    SubscripteStateCallbackObj subscriptCallback=nullptr;
+
+    //采用128bit整数保存
+    //serviceid:16bit,instanceid:16bit;mainverins:16bit;minversion:32bit
+    std::set<__uint128_t> OfferServiceNotify;
+    std::set<__uint128_t> requiredServiceNotify;
 private://functions
     void sendSdData(int mincycle, int maxCycle);
     void dealSdEntried(const vector<PSomeIpSd>& list, const string &addr, int port);
@@ -144,8 +159,7 @@ private://functions
     bool isMultiAddr(const string& addr);
     uint16_t getSubscriptRespSessionId(const string& addr);
 
-    EthRawDataCallbackObj RawDataCallBack;
-
+    void flushSubscriptState(vector<SubscriptState>& offers,vector<SubscriptState>& requires);
 
 };
 

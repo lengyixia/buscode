@@ -573,6 +573,15 @@ void SomeIpManager::sendSdData(int mincycle, int maxCycle)
             }
         }
 
+        //通知应用层刷新服务状态
+        if(subscriptCallback)
+        {
+            vector<SubscriptState> offers;
+            vector<SubscriptState> reqs;
+            flushSubscriptState(offers,reqs);
+            subscriptCallback(offers.data(),offers.size(),reqs.data(),reqs.size());
+        }
+
         if(currentCycle==0)
         {
             mutex mtx;
@@ -916,6 +925,71 @@ int SomeIpManager::sendSomeIpDataToIengine(const EthRawData *data)
     return SUCCESS;
 }
 
+void SomeIpManager::setSubscriptCb(SubscripteStateCallbackObj cb)
+{
+    subscriptCallback=cb;
+}
+
+int SomeIpManager::getSubcriptState(SubscriptState *OffersState, int* OffersStateNumber, SubscriptState *requiresState, int* requiresNumber)
+{
+    if(*OffersStateNumber>=someIpSd.entryes.offerService.size()&&*requiresNumber>=someIpSd.entryes.findService.size())
+    {
+        vector<SubscriptState> offers;
+        vector<SubscriptState> reqs;
+        flushSubscriptState(offers,reqs);
+        *OffersStateNumber=offers.size();
+        *requiresNumber=reqs.size();
+        memcpy(OffersState,offers.data(),sizeof(SubscriptState)*offers.size());
+        memcpy(requiresState,reqs.data(),sizeof(SubscriptState)*reqs.size());
+        return SUCCESS;
+    }
+    return NEED_MORE_SPACE;
+}
+
+string SomeIpManager::getSdMultcastAddr() const
+{
+    auto& addrs=udpForSd->getSdAddrs();
+    string ret;
+    for(auto& str:addrs){
+        if(!ret.empty())
+            ret.append(",");
+        ret.append(str);
+    }
+    return ret;
+}
+
+bool SomeIpManager::AddNewSdMultiAddr(const string &addr)
+{
+    return udpForSd->jionMulticast(addr);
+}
+
+int SomeIpManager::getNotifyService(ServiceNotify *offerServices, uint32_t *offerNumber, ServiceNotify *findServices, uint32_t *findNumber)
+{
+    if(*offerNumber<OfferServiceNotify.size()||*findNumber<requiredServiceNotify.size())
+        return NEED_MORE_SPACE;
+    int i=0;
+    for(auto & offer:OfferServiceNotify)
+    {
+        offerServices[i].serviceId= offer>>64;
+        offerServices[i].instanceId=offer>>48;
+        offerServices[i].majorVersion=offer>>32;
+        offerServices[i].minorVersion=offer;
+        i++;
+    }
+    i=0;
+    for(auto & find:requiredServiceNotify)
+    {
+        findServices[i].serviceId= find>>64;
+        findServices[i].instanceId=find>>48;
+        findServices[i].majorVersion=find>>32;
+        findServices[i].minorVersion=find;
+        i++;
+    }
+    *offerNumber=OfferServiceNotify.size();
+    *findNumber=requiredServiceNotify.size();
+    return SUCCESS;
+}
+
 void SomeIpManager::startTcpServer()
 {
     if(TcpServerSocket!=INVALID_SOCKET)
@@ -1040,6 +1114,50 @@ uint16_t SomeIpManager::getSubscriptRespSessionId(const string &addr)
         return 1;
     }
 
+}
+
+void SomeIpManager::flushSubscriptState(vector<SubscriptState> &offers, vector<SubscriptState> &requires)
+{
+    std::shared_lock<std::shared_mutex> lock(sdMutex);
+    for(auto& offer:someIpSd.entryes.offerService){
+        offers.emplace_back(SubscriptState{});
+        auto& back=offers.back();
+        back.serviceId=offer.first;
+        vector<EventGroupId> ids;
+        for(auto& states:offer.second->subscriptedTimePiontMap)
+        {
+            auto nowtime = std::chrono::steady_clock::now().time_since_epoch();
+            auto now=std::chrono::duration_cast<std::chrono::milliseconds>(nowtime).count();
+
+            if(now-states.second<=3000)//3S以内
+            {
+                ids.emplace_back(states.first);
+            }
+        }
+        back.state=ids.empty()?0:1;
+        back.groupIdNumber=ids.size();
+        memcpy(back.groupId,ids.data(),ids.size()*2);
+    }
+
+    for(auto& required:someIpSd.entryes.findService){
+        requires.emplace_back(SubscriptState{});
+        auto& back=requires.back();
+        back.serviceId=required.first;
+        vector<EventGroupId> ids;
+        for(auto& states:required.second->subscriptedTimePiontMap)
+        {
+            auto nowtime = std::chrono::steady_clock::now().time_since_epoch();
+            auto now=std::chrono::duration_cast<std::chrono::milliseconds>(nowtime).count();
+
+            if(now-states.second<=3000)//3S以内
+            {
+                ids.emplace_back(states.first);
+            }
+        }
+        back.state=ids.empty()?0:1;
+        back.groupIdNumber=ids.size();
+        memcpy(back.groupId,ids.data(),ids.size()*2);
+    }
 }
 
 bool SomeIpManager::addNewSubcripted(uint32_t eventKey, POption option)
@@ -1228,10 +1346,14 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
     std::shared_lock<std::shared_mutex> lock(sdMutex);
     for(auto& sd:list)
     {
-
         vector<ProviceServiceEntry> servers;
         for(auto& entry:sd->entryes.findService) //对方发发现服务
         {
+            /// @date: 2025.07.25 change by mahg
+            /// @brief:添加可以查询当前有哪些服务功能
+            __uint128_t s=((__uint128_t)entry.second->serviceId<<64)+((__uint128_t)entry.second->instanceId<<48)+((__uint128_t)entry.second->majorVersion<<32)+entry.second->minVersion;
+            requiredServiceNotify.insert(s);
+            //-------------------------
             auto& myService=someIpSd.entryes.offerService;
             if(myService.find(entry.first)!=myService.end())//提供此服务
             {
@@ -1255,6 +1377,12 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
         vector<RequiredServiceEntry> required;
         for(auto& entry:sd->entryes.offerService) //对方提供服务,我方需求服务
         {
+            /// @date: 2025.07.25 change by mahg
+            /// @brief:添加可以查询当前有哪些服务功能
+            __uint128_t s=((__uint128_t)entry.second->serviceId<<64)+((__uint128_t)entry.second->instanceId<<48)+((__uint128_t)entry.second->majorVersion<<32)+entry.second->minVersion;
+            OfferServiceNotify.insert(s);
+            //---------------------
+
             auto& nedService=someIpSd.entryes.findService;
             if(nedService.find(entry.first)!=nedService.end()&&(nedService.at(entry.first)->instanceId==entry.second->instanceId))//需要此服务
             {
@@ -1337,7 +1465,12 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
                 {
                    auto& rquired=someIpSd.entryes.findService;
                     if(rquired.find(etry->serviceId)!=rquired.end()&&rquired.at(etry->serviceId)->instanceId==etry->instanceId)
+                    {
                         rquired.at(etry->serviceId)->groupSubscritState[etry->eventGroupIdToSubscript]= SUBSCRIPT_SUCCESS;
+                        auto tm=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+
+                        rquired.at(etry->serviceId)->subscriptedTimePiontMap.insert(std::make_pair(etry->eventGroupIdToSubscript,tm));
+                    }
                 }
                 else
                 { //否定应答：订阅失败

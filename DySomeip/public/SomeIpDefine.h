@@ -354,6 +354,26 @@ struct RequiredServiceInfo{
 
 
 
+struct SubscriptState //订阅/被订阅状态
+{
+    ServiceId serviceId;
+    bool state; //订阅状态
+    EventGroupId groupId[64]; //订阅的EventGroup列表
+    uint8_t groupIdNumber; //个数
+};
+
+struct ServiceNotify{
+    ServiceId serviceId;
+    ServiceInsId instanceId;
+    uint16_t majorVersion;
+    uint32_t minorVersion;
+};
+
+typedef void(*SubscripteStateCallback)(const SubscriptState* OffersState,int OffersStateNumber,
+                                        const SubscriptState* requiresState,int requiresNumber);
+typedef std::function<void(const SubscriptState* OffersState,int OffersStateNumber,
+                           const SubscriptState* requiresState,int requiresNumber)> SubscripteStateCallbackObj;
+
 
 template <typename T>
 struct MyAllocator {

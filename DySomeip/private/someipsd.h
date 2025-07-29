@@ -10,6 +10,7 @@
 #include "CommunicationEndPoint.h"
 #include <set>
 #include <shared_mutex>
+#include <chrono>
 using namespace std;
 
 #define SDEntrySize 16
@@ -181,6 +182,8 @@ private:
     shared_mutex MethodCallRunMapMutex;
     map<MethodId,ServerMethodCallForClient> MethodCallRunParamitMap;
 
+    map<EventGroupId,uint64_t> subscriptedTimePiontMap;//事件组被订阅的最后时间点，用来判断是否被订阅
+
     friend class SomeIpSd;
     friend class ServieEntryData;
     friend class SomeIpManager;
@@ -250,6 +253,9 @@ private:
     map<MethodId,MethodCallParamit> MethodCallHistory;
 
     POption getSuiltableRemoteOption(bool towrite)const;//寻找合适的远端端点
+
+    map<EventGroupId,uint64_t> subscriptedTimePiontMap;//事件组订阅成功的最后时间点，用来判断是否订阅成功
+
     friend class SomeIpSd;
     friend class ServieEntryData;
     friend class SomeIpManager;
