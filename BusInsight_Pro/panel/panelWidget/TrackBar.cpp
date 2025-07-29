@@ -311,13 +311,13 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
             ElementValue eleValue;
             double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
             setElementValue(eleValue, m_sig.m_cpp, val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
             setElementValue(eleValue, m_sig.m_cpp, trueValue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         ui->horizontalSlider1->setCurValue(trueValue);
         ui->doubleSpinBox->blockSignals(true);
@@ -348,6 +348,29 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     {
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
+    }
+    else if(!m_sig.m_fieldName.isEmpty())
+    {
+        if(m_sig.m_cpp == nullptr) return;
+        auto compumethod = m_sig.m_cpp->computhed;
+        auto compuMethodType = compumethod->category;
+        if(compuMethodType == Linear_Type)
+        {
+            ElementValue eleValue;
+            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+            setElementValue(eleValue, m_sig.m_cpp, val);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
+        }
+        else
+        {
+            ElementValue eleValue;
+            setElementValue(eleValue, m_sig.m_cpp, trueValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
+        }
+        ui->horizontalSlider1->setCurValue(trueValue);
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(trueValue);
+        ui->doubleSpinBox->blockSignals(false);
     }
     else if(m_sysVar!=nullptr)
     {

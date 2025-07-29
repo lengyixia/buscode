@@ -186,13 +186,13 @@ void ComboBox::onComboBoxTextChanged()
             ElementValue eleValue;
             double val = QString::fromStdString(compumethod->phyToRawString(QString::number(phyvalue).toStdString())).toDouble();
             setElementValue(eleValue, m_sig.m_cpp, val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
             setElementValue(eleValue, m_sig.m_cpp, phyvalue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
     else if(nullptr!=m_sysVar)

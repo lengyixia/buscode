@@ -16,6 +16,7 @@
 #include "graphicwidget.h"
 #include "datawindow.h"
 #include "appmessagebox.h"
+#include "mainwindow.h"
 
 #include <QTimer>
 #include <QDebug>
@@ -240,7 +241,9 @@ void FxrConfigurationWidget::addsignalselect(const QString &winName, const QStri
         QList<GraphicWidget *> graphiclist = obj.getGraphicList();
 
         GraphicWidget *latestPage = graphiclist.last();
-        latestPage->addSignal(chnname,signalName);
+        SigInfo sigInfo;
+        sigInfo.m_sigName=signalName;
+        latestPage->addSignal(chnname,sigInfo);
         latestPage->show();
 
     }else {
@@ -249,7 +252,9 @@ void FxrConfigurationWidget::addsignalselect(const QString &winName, const QStri
         {
             if (page->windowTitle() == winName)
             {
-                if(!page->addSignal(chnname,signalName))
+                SigInfo sigInfo;
+                sigInfo.m_sigName=signalName;
+                if(!page->addSignal(chnname,sigInfo))
                 {
                     AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
                 }

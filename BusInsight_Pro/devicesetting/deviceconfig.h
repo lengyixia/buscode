@@ -363,6 +363,10 @@ private slots:
 
     void on_tableWidget_itemChanged(QTableWidgetItem *item);
 
+    void on_rb_autoSearching_toggled(bool checked);
+
+    void on_rb_menu_toggled(bool checked);
+
 signals:
     void deviceNumChanged(const QString  names);
 private:

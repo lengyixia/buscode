@@ -6,6 +6,7 @@
 #include <QLabel>
 #include <qcustomplot.h>
 #include "periodicmsgreceiver.h"
+#include "SomeIpDefine.h"
 
 class QTableWidget;
 class QStackedWidget;
@@ -21,6 +22,7 @@ class QCPGraph;
 class QCPItemStraightLine;
 class BusDataFrame;
 class SigValueInfo;
+class SigInfo;
 
 //界面中对应的“信号图标”窗口
 //主要功能：根据收到的BusDataFrame来进行折线图的绘制
@@ -37,7 +39,7 @@ public:
     GraphicWidget(QWidget *parent = nullptr);
 
     QList<QPair<QString,QString>> getChannelAndSignals();
-    bool addSignal(const QString &chnName,const QString &sigName);
+    bool addSignal(const QString &chnName, const SigInfo &sigInfo);
     void showTextFile(QMouseEvent *event);
     QCPAxisRect* getMouseInRect(int x, int y);
 
@@ -45,7 +47,7 @@ private:
     void removeSignal(int row);
     void addCoordinatePoint(const QString realName,const SigValueInfo &sigInfo,double timeStamp);
 
-    void addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr);
+    void addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr,const QString &fileName="");
     void addAxisRect(int row,const QColor &color,const QString &chnName,const QString sigName,const QMap<int,QString> &sigMap);
 
     void clearPlot();
@@ -82,6 +84,7 @@ private slots:
     void onTableWidgetClicked(const QModelIndex &index);
 
     void onDataFrameReadyRead(const PDataFrames &dataframes);
+    void onSomeipFrameReadyRead(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
 
 private:
     QTableWidget *m_tableWidget;

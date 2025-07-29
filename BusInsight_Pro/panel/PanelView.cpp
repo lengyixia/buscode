@@ -811,8 +811,10 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 
 }
 
-void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const ElementValue &eleValue)
+void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const ElementValue &eleValue, const QString &instanceName)
 {
+    if(!AppSingleton<ProjectObject>::instance().isRunning())
+        return;
     auto someIpManager = SomeIpManager::Instance();
     auto field = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
     if(field == nullptr) return;
@@ -830,11 +832,18 @@ void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const
         memcpy(rawData.data(), value.value, rawData.size());
     }
     if(rawData.size() == 0) return;
-
     someIpManager->setElementValueInRaw(fileName, pathName, rawData, eleValue);
     value.value = rawData.data();
     value.len = rawData.size();
-    someIpManager->setFielValue(serviceId, fieldName.toStdString().data(), &value);
+    ret=someIpManager->setFielValue(serviceId, fieldName.toStdString().data(), &value);
+    if(!ret)
+    {
+        static QByteArray dataBytes;
+        dataBytes.clear();
+        dataBytes.resize(rawData.size());
+        memcpy(dataBytes.data(),rawData.data(),dataBytes.size());
+        emit someIpManager->sigUpDateFieldData(0,0,fieldName,dataBytes);
+    }
 }
 
 void PanelView::onDataFrameReadyRead(const PDataFrames &dataframes)
@@ -1819,7 +1828,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         //mp_scene->removeItem(mp_scene->focusItem());
     });
 
-    connect(widget, SIGNAL(sigValueChanged(quint16, const QString &, const QString &, const QString &, const ElementValue &)), this, SLOT(sendModuleValue(quint16,const QString &, const QString &,const QString &,const ElementValue &)));
+    connect(widget, SIGNAL(sigValueChanged(quint16, const QString &, const QString &, const QString &, const ElementValue &,const QString&)), this, SLOT(sendModuleValue(quint16,const QString &, const QString &,const QString &,const ElementValue &,const QString&)));
     connect(widget, SIGNAL(sigValueChanged(quint32,const QString &,const QString &,const QString &)), this, SLOT(sendModuleValue(quint32,const QString &,const QString &,const QString &)));
     connect(widget, SIGNAL(sigSendBand(const QString &,quint32,const QString &)), this, SLOT(sigSendBand(const QString &,quint32,const QString &)));
     connect(widget, SIGNAL(sigSendBand(const QString &,const QString &,const QString &)), this, SLOT(sigSendBand(const QString &,const QString &,const QString &)));

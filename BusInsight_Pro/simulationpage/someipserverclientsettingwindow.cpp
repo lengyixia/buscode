@@ -8,16 +8,16 @@
 #include "methodmodel.h"
 #include "methoddelegate.h"
 #include "eventgroupmodel.h"
-#include "dysomeip.h"
-#include "SettingsManager.h"
 #include "instanceproperties.h"
 #include "fieldproperties.h"
 #include "requiredinstanceeventgroupiddialog.h"
 #include "pythonhandlercontrol.h"
+#include "dysomeip.h"
+#include "SettingsManager.h"
+#include "someiphelp.h"
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QClipboard>
-
 #include <QStandardItemModel>
 #include <QMessageBox>
 #include <QTreeWidgetItem>
@@ -885,36 +885,6 @@ InstanceRole SomeipServerClientSettingWindow::convertTypeStrToEnum(const QString
         return InstanceRole::UnKnown;
 }
 
-QString SomeipServerClientSettingWindow::vectorToHexString(const std::vector<char>& data)
-{
-    QString hexString;
-    for (char c : data)
-    {
-        hexString.append(QString("%1").arg(static_cast<uchar>(c), 2, 16, QChar('0')).toUpper());
-    }
-    return hexString;
-}
-
-vector<char> SomeipServerClientSettingWindow::hexStringToVector(const QString &hexString)
-{
-    vector<char> result;
-    // 确保十六进制字符串长度为偶数
-    if (hexString.length() % 2 != 0)
-    {
-        return result;
-    }
-    // 处理每两个字符（一个字节）
-    for (int i = 0; i < hexString.length(); i += 2) {
-        bool ok;
-        char byte = static_cast<char>(hexString.mid(i, 2).toUShort(&ok, 16));
-        if (!ok) {
-            return vector<char>(); // 转换失败时返回空向量
-        }
-        result.push_back(byte);
-    }
-    return result;
-}
-
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
 {
     RawByteArray rawData;
@@ -941,6 +911,8 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     if(ret == 0)
     {
         addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Success", showData);
+        static QByteArray fieldBytes(rawData.data(),rawData.size());
+        emit someIpManger->sigUpDateFieldData(0,0,filedInfo->shortName.data(),fieldBytes);
     }
     else
     {
@@ -994,6 +966,11 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
     if(ret == 0)
     {
         addCallProcess(p_CurrentClickItem->text(), Direction_ENUM::Tx, "Success", showData);
+        static QByteArray bytesData;
+        bytesData.clear();
+        bytesData.resize(fieldValue.len);
+        memcpy(bytesData.data(),fieldValue.value,fieldValue.len);
+        emit someIpManger->sigUpDateFieldData(0,0,filedInfo->shortName.data(),bytesData);
     }
     else
     {

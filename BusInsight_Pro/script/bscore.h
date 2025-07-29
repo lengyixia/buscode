@@ -1,15 +1,9 @@
 #ifndef BSCORE_H
 #define BSCORE_H
-#include "pycontainer.h"
 #include "msgfilter.h"
 #include "eventThread.h"
-#include "simulationarea.h"
-#include "simulationpage.h"
-#include "canpredefinednode.h"
-#include "blflogwritter.h"
 #include "SysVar.h"
-#include "framedata.h"
-#include "udstracemodel.h"
+#include "blflogwritter.h"
 #include <QSharedPointer>
 #include <functional>
 #include <QMetaType>

@@ -2,6 +2,7 @@
 #include "ui_interfacepage.h"
 #include <QDebug>
 #include "projectobject.h"
+#include "appsingleton.h"
 
 InterfacePage::InterfacePage(QWidget *parent) :
     QDialog(parent),

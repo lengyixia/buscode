@@ -3,6 +3,7 @@
 
 #include <QDialog>
 #include <QVector>
+
 #include "logtocsvconvertor.h"
 
 namespace Ui {

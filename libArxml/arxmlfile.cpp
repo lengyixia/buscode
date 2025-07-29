@@ -2,6 +2,51 @@
 #include "libarxml.h"
 #include <string>
 using namespace std;
+
+std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const string& name)
+{
+    switch (cpp->categry) {
+    case TYPE_REFERENCE:
+    case VALUE:
+    case STRING:
+        return nullptr;
+        break;
+    case VECTOR:
+    case ARRAY:
+    {
+        if(cpp->subElements->empty())
+            return nullptr;
+        auto iter=name.find("[");
+        if(iter==string::npos)
+        {
+            return cpp->subElements->at(0);
+        }
+        else
+        {
+            string sub(name.begin()+iter+1,name.end());
+            int index=atoi(sub.c_str());
+            if(index>=cpp->subElements->size())
+            {
+                return nullptr;
+            }
+            return cpp->subElements->at(index);
+        }
+
+    }
+    break;
+    case STRUCTURE:
+    {
+        for(auto& emp:*cpp->subElements)
+        {
+            if(emp->structEleName==name)
+                return emp;
+        }
+    }
+    default:
+        break;
+    }
+    return nullptr;
+}
 std::vector<std::string> Stringsplit(const std::string& str, const std::string& split)
 {
     std::vector<std::string> res;
@@ -205,6 +250,30 @@ int ArxmlFile::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> &cp
     int res=libArxml->getCppStruct(fieldName,cpp);
 //    cpp=cpp2;
     return res;
+}
+
+int ArxmlFile::getCppStructByPathName(const wb_int8_t *pathName, std::shared_ptr<Cpp> &cpp)
+{
+    string pathStr(pathName);
+    vector<string> pathList=Stringsplit(pathStr,".");
+    if(pathList.empty())
+        return -104; // 路径错误
+    if(pathList.size()<=1)
+        return -104; // 只传入了以及service名称
+    pathList.erase(pathList.begin());
+    std::shared_ptr<FieldInfo> fieldInfo;
+    auto ret=getFieldInfoByName(pathList[0].data(),fieldInfo);
+    if(ret)
+        return -104;
+    cpp=fieldInfo->Cpp;
+    pathList.erase(pathList.begin());
+    for(auto &path:pathList)
+    {
+        cpp=findNextLevelCppByName(cpp,path);
+    }
+    if(!cpp)
+        return -104;
+    return 0;
 }
 
 int ArxmlFile::getServiceInterfaceInformation(const wb_int8_t * fieldName,std::shared_ptr<InterfaceInformation> &interfaceInfo)

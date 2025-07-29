@@ -548,3 +548,14 @@ QString ArxmlServiceInfo::getFieldNameByGettingSettingId(quint16 serviceId, quin
     return "";
 }
 
+std::shared_ptr<Cpp> ArxmlServiceInfo::getCppStructByPath(const QString &fileName, const QString &path)
+{
+    if(!m_ArxmlMp.contains(fileName))
+        return nullptr;
+    std::shared_ptr<Cpp> retCpp=nullptr;
+    auto ret=m_ArxmlMp[fileName]->getCppStructByPathName(path.toUtf8().data(),retCpp);
+    if(ret)
+        return nullptr;
+    return retCpp;
+}
+

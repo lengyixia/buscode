@@ -16,6 +16,8 @@
 #include "signaldisplaydialog.h"
 #include "linmsgdisplaydialog.h"
 #include "hexeditdialog.h"
+#include "signaldisplaydialog.h"
+#include "mainwindow.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
@@ -194,14 +196,15 @@ void LinConfigurationWidget::initSigView(const Channel &chn, QList<LinPeriodicMe
 void LinConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName,const QString &chnname)
 {
 //    QString chnname = m_channel.name;
-
+    SigInfo sigInfo;
+    sigInfo.m_sigName=signalName;
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
         obj.getMainwindow()->quickCreateGraphic();
         QList<GraphicWidget *> graphiclist = obj.getGraphicList();
 
         GraphicWidget *latestPage = graphiclist.last();
-        latestPage->addSignal(chnname,signalName);
+        latestPage->addSignal(chnname,sigInfo);
         latestPage->show();
 
     }else {
@@ -210,7 +213,7 @@ void LinConfigurationWidget::addsignalselect(const QString &winName, const QStri
         {
             if (page->windowTitle() == winName)
             {
-                if(!page->addSignal(chnname,signalName))
+                if(!page->addSignal(chnname,sigInfo))
                 {
                     AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
                 }

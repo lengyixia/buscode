@@ -17,13 +17,13 @@ SignalDisplayDialog::SignalDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 }
 
-QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo(DbDisplayDialog::ChannelFlag flag)
+QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseSignalInfo(DbDisplayDialog::ChannelFlag flag)
 {
     resetChnList(getProtocolChannels(flag));
     return getBaseResult();
 }
 
-QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseSignalInfo(const Channel &chn)
+QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseSignalInfo(const Channel &chn)
 {
     resetChnList(QList<Channel>()<<chn);
     return getBaseResult();
@@ -52,6 +52,7 @@ StateMap SignalDisplayDialog::buildModels()
     {
         if(chn.name.contains("Ethernet"))
         {
+            mp.insert(chn,DataBaseLoadState::Loaded);
             hasEthChn=true;
             continue;
         }
@@ -559,6 +560,7 @@ void SignalDisplayDialog::configTypeReferenceItem(QStandardItem *item, std::shar
     }
     item->setData(QVariant::fromValue(cpp),STORAGE_CPPSTRUCT);
     item->setData("Number", Qt::UserRole + 21);
+    item->setData(111,Qt::UserRole+1);
 }
 
 void SignalDisplayDialog::constructPathInfo(QStandardItem *parentItem,QStandardItem *item,const QString &addString)
@@ -618,10 +620,11 @@ QString SignalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp)
     return "";
 }
 
-QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseResult()
+QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
 {
-    QList<std::pair<QString, QString>> ret;
+    QList<std::pair<QString, SigInfo>> ret;
     if(exec()!=QDialog::Accepted) return ret;
+    SigInfo sigInfo;
 
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
     for(const auto &index : indexes)
@@ -645,8 +648,20 @@ QList<std::pair<QString, QString> > SignalDisplayDialog::getBaseResult()
             vname = p->text();
             p = p->parent();
         }
-        signame = sourceIndexC0.data().toString();
-        ret.append(std::make_pair(vname,signame));
+        if(!item->data(Qt::UserRole+21).isValid())
+            sigInfo.m_sigName = sourceIndexC0.data().toString();
+        else
+        {
+            sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();
+            sigInfo.m_cpp=item->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
+            sigInfo.m_isField=true;
+            QStandardItem *fieldItem=getFieldItem(item);
+            if(fieldItem)
+            {
+                sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
+            }
+        }
+        ret.append(std::make_pair(vname,sigInfo));
     }
     return ret;
 }

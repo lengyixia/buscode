@@ -681,6 +681,7 @@ void SomeIpManager::WillStopSomeIP()
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);
+    qDebug()<<"SomeIpManager::recvSomeIpValueNotifier";
     emit sigRecvFieldValue(serviceId,method,QString(fieldName),bytes);
 }
 

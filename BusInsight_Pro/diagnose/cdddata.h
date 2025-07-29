@@ -34,7 +34,7 @@ struct DID {
     QVector<Data> datas;
 };
 
-struct DataType {
+struct CddDataType {
     QString name;
     QString id;
     int bit_length;
@@ -161,7 +161,7 @@ public:
     void parseCddFile(const QString& cddfileName);
     void clearAllService();
 
-    QHash<QString, DataType> getDataTypes() const;
+    QHash<QString, CddDataType> getDataTypes() const;
 
     QVector<DID> getDids() const;
 
@@ -246,13 +246,13 @@ private:
     QString getNodeName(QDomNode &node);
     QString getNodeText(QDomNode &node);
 
-    QHash<QString, DataType> parseDataTypeNode(const QDomNodeList &identList);
+    QHash<QString, CddDataType> parseDataTypeNode(const QDomNodeList &identList);
     QHash<int, QString> load_choies(const QDomNode &node);
     QDomNodeList findNodes(const QDomNode &root, const QString &parentTag, const QString &childTag);
     QDomNode findNode(const QDomNode &root,  const QString &tagName, const QString &tagText);
 
 
-    QHash<QString, DataType> m_dataTypes;
+    QHash<QString, CddDataType> m_dataTypes;
     QVector<DID> m_dids;
     QVector<RoutineId> m_routineIds;
     QHash<int, QString> m_dtcInfoTbl;

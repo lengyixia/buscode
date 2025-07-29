@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include "linperiodicmessage.h"
 #include "projectobject.h"
+#include "appsingleton.h"
 
 static QMap<QString,LinTransmitter*> linTransmitterMap;
 

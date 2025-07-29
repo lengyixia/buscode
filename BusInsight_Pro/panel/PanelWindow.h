@@ -5,7 +5,8 @@
 #include<QList>
 #include<QTreeWidgetItem>
 #include<QMainWindow>
-#include "SysVarTableDialog.h"
+#include "systemVariables/SysVarTableDialog.h"
+
 
 using namespace WizbusPorject;
 namespace Ui {

@@ -8,7 +8,6 @@
 #include <QSet>
 
 #include "someiptracemodel.h"
-#include "arxmlfile.h"
 #include "someipmanager.h"
 
 struct ElementValue;
@@ -21,6 +20,7 @@ class EventGroupModel;
 class FieldItem;
 class FieldModel;
 class PythonHandlerControl;
+class SomeIpManager;
 
 typedef std::vector<char> RawByteArray;
 
@@ -62,7 +62,6 @@ private slots:
     void on_pushButton_2_clicked();
     void on_methodCall_clicked();
 
-
 private:
     Ui::SomeipServerClientSettingWindow *ui;
     QList<QPair<QString, QString>> m_InstanceList;
@@ -86,8 +85,6 @@ private:
     void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp, RawDataType &rawData);
     bool buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo);
     InstanceRole convertTypeStrToEnum(const QString &typeName);
-    QString vectorToHexString(const vector<char>& data);
-    vector<char> hexStringToVector(const QString& hexString);
     SomeipTraceModel *p_TraceModel;
     QStandardItemModel *p_ServiceModel;
     QStandardItemModel *p_PropertiesModel;

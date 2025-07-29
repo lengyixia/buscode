@@ -72,6 +72,8 @@ signals:
     void updataMethodOutValueItem(ServiceId serviceId, MethodId methodId, RawDataType inData, RawDataType outData);
     // 用于将所有的SomeIp相关消息传递到Trace窗口
     void sigSomeIpDataReady(const std::shared_ptr<SomeIpRawData> ethRawData);
+    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+
 private:
     static SomeIpManager* self;
     static QMutex mutex;

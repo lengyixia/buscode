@@ -1,6 +1,7 @@
 #include "fxrmsgdelegate.h"
 #include "fxrperiodicmessage.h"
 #include "projectobject.h"
+#include "appsingleton.h"
 
 #include <QtMath>
 #include <QLineEdit>

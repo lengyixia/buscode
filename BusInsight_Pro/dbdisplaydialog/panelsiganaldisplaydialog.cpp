@@ -362,7 +362,6 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
         //显示所有...
         break;
     }
-    ui->treeView->reset();
  }
 
 void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signalType type)

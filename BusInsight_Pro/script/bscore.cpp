@@ -27,6 +27,16 @@
 #include "wizbus_dolin.h"
 #include "wizbus_lin.h"
 #include "DyDoip_global.h"
+#include "pycontainer.h"
+#include "msgfilter.h"
+#include "eventThread.h"
+#include "simulationarea.h"
+#include "simulationpage.h"
+#include "canpredefinednode.h"
+#include "blflogwritter.h"
+#include "SysVar.h"
+#include "framedata.h"
+#include "udstracemodel.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {

@@ -225,13 +225,13 @@ void Button::on_pushButton_pressed()
             ElementValue eleValue;
             double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_pressedValue).toStdString())).toDouble();
             setElementValue(eleValue, m_sig.m_cpp, val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
             setElementValue(eleValue, m_sig.m_cpp, m_pressedValue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
     else if(m_sysVar!=nullptr)
@@ -267,13 +267,13 @@ void Button::on_pushButton_released()
             ElementValue eleValue;
             double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_releasedValue).toStdString())).toDouble();
             setElementValue(eleValue, m_sig.m_cpp, val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
             setElementValue(eleValue, m_sig.m_cpp, m_releasedValue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
     else if(m_sysVar!=nullptr)

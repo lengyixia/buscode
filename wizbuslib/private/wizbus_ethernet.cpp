@@ -258,17 +258,18 @@ int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char *mac, wb_uint16_t len)
     return ret;
 }
 
-int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8_t speed, wb_int8_t mode)
+int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8_t speed, wb_int8_t mode, wb_int8_t settingMode)
 {
   wbByteArray arr={0x03};
   arr.emplace_back(selfNegotiating);
   arr.emplace_back(speed);
   arr.emplace_back(mode);
+  arr.emplace_back(settingMode);
   int ret=sendEthSetCommandCheckOk(chnName,arr,false);
   return ret;
 }
 
-int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int8_t *speed, wb_int8_t *mode, wb_int8_t *workMode)
+int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int8_t *speed, wb_int8_t *mode, wb_int8_t *workMode, wb_int8_t *settingMode)
 {
     std::string port(chnName);
     wbByteArray arr{0x3};
@@ -282,6 +283,7 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
         *speed=response.at(1);
         *mode=response.at(2);
         *workMode=response.at(3);
+        *settingMode=response.at(4);
     }
     return ret;
 }

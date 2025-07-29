@@ -185,15 +185,12 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     newEntry->ttlTime.ttlRaw.ttl=serviceInfo.ttl;
     newEntry->instanceId=serviceInfo.instanceId;
     newEntry->OfferSdAddress=address;
-    std::cout << "serviceInfo.fieldNumber" << serviceInfo.fieldNumber << endl;
     //添加事件和值
     for(auto i=0;i<serviceInfo.fieldNumber;i++){
         PFieldParamitServer pa(new FieldParamitForServer);
         pa->fieldName=string(serviceInfo.field[i].fieldName);
-        std::cout << pa->fieldName << endl;
         pa->fieldValue=makeByteArrFromFieldValue(serviceInfo.field[i].fieldValue);
         pa->notifierId=serviceInfo.field[i].fieldFunction.notify;
-        std::cout << pa->notifierId << endl;
         if(serviceInfo.field[i].fieldFunction.getter!=65535)
             newEntry->getterValueMap[serviceInfo.field[i].fieldFunction.getter]=pa;
         if(serviceInfo.field[i].fieldFunction.setter!=65535)
@@ -911,7 +908,6 @@ int SomeIpManager::sendSomeIpDataToIengine(const EthRawData *data)
     if(m_EngConnect->getConnectState()!=IEngineConnect::ConnectSuccess)
         return CONNECT_TO_IENGINE_FAIL;
     ByteArray raw((char*)data,(char*)data+sizeof(EthRawData)+data->dataLeng);
-    std::cout<<"raw"<<raw.size()<<std::endl;
     ByteArray dataToTx;
     m_EngConnect->makeIengineFuncData(IEngineConnect::SomeIpData,dataToTx,raw);
     raw.clear();
@@ -1107,7 +1103,6 @@ void SomeIpManager::clientStopSubcript(uint32_t eventKey, POption option)
 
 void SomeIpManager::sendNotifierDataMsg(uint32_t eventKey, uint16_t method, uint8_t serviceVersion, ByteArray data)
 {
-    std::cout << "sendNotifierDataMsg" << method << endl;
     try{
         std::shared_lock<shared_mutex> lock(EventGroupSubcriptedMapMutex);
         auto &vec=EventGroupSubcriptedMap.at(eventKey);
@@ -1223,7 +1218,6 @@ void SomeIpManager::notifierEventValueToUser(const uint16_t &serviceId, const Ev
 {
     if(methodCallCallback)
     {
-        std::cout << "notifierEventValueToUser" << endl;
         methodCallCallback(serviceId,eventId,&v,name) ;
     }
 }
@@ -1431,7 +1425,6 @@ void coutVectorData(const ByteArray &data, const string &head)
     std::stringstream ss;
     for(size_t i=0;i<data.size();i++)
         ss<<' '<<std::hex<<std::setfill('0')<<std::setw(2)<<(unsigned int)(unsigned char)data.at(i);
-    std::cout<<head<<ss.str()<<std::endl;
 }
 
 uint32_t makeEventKey(uint16_t serviceId, uint16_t eventGroupId)

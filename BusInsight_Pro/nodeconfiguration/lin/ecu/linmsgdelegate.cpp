@@ -1,6 +1,7 @@
 #include "linmsgdelegate.h"
 #include "linperiodicmessage.h"
 #include "projectobject.h"
+#include "appsingleton.h"
 #include <QLineEdit>
 #include <QComboBox>
 #include <QSpinBox>

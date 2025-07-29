@@ -1382,7 +1382,6 @@ int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const Field
     if(!cpp)
         return PATH_IS_INVALID;
     cpp->getElementValueByName(fieldValue,strvec,value);
-    std::cout << "value->elementType" << value->elementType << endl;
 //    return cpp->getElementValueByName(fieldValue,strvec,value);
     return 0;
 }

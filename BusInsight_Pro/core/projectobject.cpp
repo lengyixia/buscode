@@ -1,5 +1,5 @@
 #include "projectobject.h"
-
+#include "appsingleton.h"
 
 
 CanE2EParm ProjectObject::e2ePram = {0x1021,0xFFFF,0x0000};

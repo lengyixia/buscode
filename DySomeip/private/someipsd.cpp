@@ -752,7 +752,6 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
         //通知订阅了该事件的客户端
         for(auto &g:groups)
         {
-            std::cout<<"sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue)" << endl;
             SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue);
         }
 
@@ -801,7 +800,6 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
     try{
         auto v=notifierValueMap.at(nm);
         value=makeFieldValueFromByteArr(v->fieldValue);
-        std::cout << "value.len" << value.len << endl;
         return  SUCCESS;
     }
     catch(std::out_of_range)

@@ -12,6 +12,8 @@
 #include "dysomeip.h"
 #include "someiphelp.h"
 #include <QStandardItemModel>
+#include "projectsavehelper.h"
+#include "mainwindow.h"
 
 DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     : QDialog(parent)

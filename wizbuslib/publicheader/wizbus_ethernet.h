@@ -101,6 +101,8 @@ WB_SHARED_EXPORT int wbSetEthChnLanMacAddr(const wb_int8_t *chnName, char *macSt
  */
 WB_SHARED_EXPORT int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char* mac, wb_uint16_t len);
 
+WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8_t speed, wb_int8_t mode, wb_int8_t settingMode);
+
 /**
  * @brief wbGetEthChnMode 获取以太网通道的工作模式
  * @param chnName 通道名称
@@ -111,7 +113,7 @@ WB_SHARED_EXPORT int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char* mac, 
  * @return int 操作结果状态码
  */
 WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t* selfNegotiating,
-                                     wb_int8_t* speed, wb_int8_t* mode, wb_int8_t* workMode);
+                                     wb_int8_t* speed, wb_int8_t* mode, wb_int8_t* workMode, wb_int8_t *settingMode);
 
 /**
  * @brief wbSetTargetEcuIpv4 设置目标ECU的IPv4地址

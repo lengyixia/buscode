@@ -116,13 +116,13 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
     return list;
 }
 
-void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigList)
+void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigList)
 {
      bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
     {
         const QString chnname = sigList[i].first;
-        const QString signame = sigList[i].second;
+        const QString signame = sigList[i].second.m_sigName;
         const QString realname = QString("%1:%2").arg(chnname).arg(signame);
         if(signalRowMap.contains(realname))
         {
@@ -139,10 +139,10 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, QString> > &sigLis
 
 void DataWindow::addselectSignal(QString chnname, QString signalName)
 {
-    QList<std::pair<QString,QString>> sigList;
-    std::pair<QString,QString> pair;
+    QList<std::pair<QString,SigInfo>> sigList;
+    std::pair<QString,SigInfo> pair;
     pair.first = chnname;
-    pair.second = signalName;
+    pair.second.m_sigName = signalName;
     sigList.append(pair);
     addNewSignals(sigList);
 }
@@ -229,8 +229,8 @@ void DataWindow::findSignal()
 {
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
     if(sigInfoList.isEmpty()) return;
-    const auto &[vName,sigName] = sigInfoList.last();
-    const QString rName = QString("%1:%2").arg(vName).arg(sigName);
+    const auto &[vName,sigInfo] = sigInfoList.last();
+    const QString rName = QString("%1:%2").arg(vName).arg(sigInfo.m_sigName);
 
     for(int i =0;i<tableWidget->rowCount();++i)
     {

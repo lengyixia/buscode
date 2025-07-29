@@ -11,6 +11,7 @@
 #include<QToolButton>
 #include<QDir>
 #include"someipmanager.h"
+#include"SysVarTableDialog.h"
 
 QStringList PanelWindow::sm_componentNameList;
 

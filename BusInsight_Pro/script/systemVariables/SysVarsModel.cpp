@@ -2,6 +2,7 @@
 #include"lasaLog.h"
 #include<QColor>
 #include"bscore.h"
+#include "appsingleton.h"
 #include<QCoreApplication>
 #include<QMessageBox>
 #include<QFileInfo>
