@@ -391,6 +391,8 @@ struct MyAllocator {
 
 template<typename T>
 ByteArray changeEndian(T& t){
+    static_assert(std::is_fundamental<T>::value,
+                  "T must be a fundamental type");
     ByteArray arr=ByteArray((char*)&t,(char*)&t+sizeof(t));
     reverse(arr.begin(),arr.end());
     return arr;
@@ -405,7 +407,14 @@ inline ByteArray changeEndian<std::vector<char>>(std::vector<char>& t){
 
 template<typename T>
 void changeEndianSelf(T& t){
+    static_assert(std::is_fundamental<T>::value,
+                  "T must be a fundamental type");
     std::reverse((char*)&t,(char*)&t+sizeof(t));
+}
+
+template<>
+inline void changeEndianSelf<ByteArray>(ByteArray& arr){
+    std::reverse(arr.begin(),arr.end());
 }
 
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
