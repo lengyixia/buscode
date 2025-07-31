@@ -7,7 +7,6 @@
 
 #include <QList>
 
-#include "xmodule.h"
 #include "projectmanager.h"
 #include "diagnosewindow.h"
 #include "workwindowmanager.h"
@@ -51,6 +50,7 @@ public:
     QList<SendFxrMsgWidget* >getFxrMsgWidgetList();
     QList<SimulationPage* >getSimulationPageList();
     QList<TracePage* >getTracePageList();
+    QList<SomeipServerClientSettingWindow*> getSomeipSimulationList();
     int getCanStatWindowNum() { return m_canStatisticsList.size();}
     int getLinStatWindowNum() { return m_linStatisticsList.size();}
     static QString getCurSavePath();

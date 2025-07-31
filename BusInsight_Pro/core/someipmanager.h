@@ -42,7 +42,7 @@ public:
     }
 
     //在程序的最后调用
-    static int WillStartSomeIP();
+    int WillStartSomeIP();
     static void WillStopSomeIP();
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,
@@ -64,7 +64,7 @@ public:
     int getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName, QStringList& retList);
     int modifyVectorCppByRawData(const QString &fileName, const QString &pathName, const QByteArray &bytes);
     void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
-    int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue &in, FieldValue &out, char &returnCode);
+    int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, RawDataType &in, RawDataType &out, char &returnCode);
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);

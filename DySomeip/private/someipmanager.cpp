@@ -544,6 +544,7 @@ void SomeIpManager::sendSdData(int mincycle, int maxCycle)
 {
     int currentCycle=0;
     while(1){
+        std::cout<<"sendSdData"<<std::endl;
         if(!someIpRunning)
             break;
         AllSdMsg arr;
@@ -1129,7 +1130,9 @@ void SomeIpManager::flushSubscriptState(vector<SubscriptState> &offers, vector<S
             auto nowtime = std::chrono::steady_clock::now().time_since_epoch();
             auto now=std::chrono::duration_cast<std::chrono::milliseconds>(nowtime).count();
 
-            if(now-states.second<=3000)//3S以内
+            std::cout<<"states.second"<<states.second<<std::endl;
+            std::cout<<"offerName"<<back.serviceId;
+            if(now-states.second<=6000)//3S以内
             {
                 ids.emplace_back(states.first);
             }
@@ -1467,9 +1470,9 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
                     if(rquired.find(etry->serviceId)!=rquired.end()&&rquired.at(etry->serviceId)->instanceId==etry->instanceId)
                     {
                         rquired.at(etry->serviceId)->groupSubscritState[etry->eventGroupIdToSubscript]= SUBSCRIPT_SUCCESS;
-                        auto tm=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+                        auto tm=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 
-                        rquired.at(etry->serviceId)->subscriptedTimePiontMap.insert(std::make_pair(etry->eventGroupIdToSubscript,tm));
+                        rquired.at(etry->serviceId)->subscriptedTimePiontMap[etry->eventGroupIdToSubscript]=tm;
                     }
                 }
                 else
