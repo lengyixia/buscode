@@ -245,5 +245,14 @@
         <file>resource/someip/customerservice.svg</file>
         <file>resource/someip/offerservice.svg</file>
         <file>resource/mainwindow/c8f390e133a6ca6859b12339b4aaca0d.png</file>
+        <file>resource/someip/customerservice_off.svg</file>
+        <file>resource/someip/customerservice_on.svg</file>
+        <file>resource/someip/offerservice_off.svg</file>
+        <file>resource/someip/offerservice_on.svg</file>
+        <file>resource/someip/field_off.svg</file>
+        <file>resource/someip/field_on.svg</file>
+        <file>resource/someip/someipinfo.svg</file>
+        <file>resource/someip/apply_settings.svg</file>
+        <file>resource/someip/refresh.svg</file>
     </qresource>
 </RCC>

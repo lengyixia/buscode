@@ -245,8 +245,8 @@ ByteArray ServieEntryData::makeSubcpriptRequestAck(SubscriptServiceEntry& entry,
                     {
                       info.ttlTime.ttlRaw.ttl=3;
                     //更新订阅时间状态
-                      auto tm=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-                      offer->subscriptedTimePiontMap.insert(std::make_pair(entry->eventGroupIdToSubscript,tm));
+                      auto tm=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+                      offer->subscriptedTimePiontMap[entry->eventGroupIdToSubscript]=tm;
                     }
                     else  //没找到option对应的 tcp socket
                     {

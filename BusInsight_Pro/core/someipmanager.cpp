@@ -20,16 +20,6 @@ SomeIpManager::SomeIpManager(QObject *parent)
     qRegisterMetaType<ElementValue*>("ElementValue*");
     qRegisterMetaType<ServiceId>("ServiceId");
     qRegisterMetaType<MethodId>("MethodId");
-    auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
-                          std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
-    setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
-    auto func1 = std::bind(&SomeIpManager::recvSomeIpMethodNotifier, this, std::placeholders::_1,
-                          std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
-    setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
-    // 注册Trace窗口使用到的回调函数
-    auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
-    setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
-    wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
 }
 
 
@@ -582,7 +572,7 @@ InstanceRole SomeIpManager::getInstanceRole(const QString &fileName, const QStri
 {
     auto info = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
     ServiceRole role;
-    int ret=::getServiceRole(info->serviceInterfaceId,&role);
+    ::getServiceRole(info->serviceInterfaceId,&role);
     return InstanceRole(role);
 }
 
@@ -634,12 +624,21 @@ int SomeIpManager::modifyVectorCppByRawData(const QString &fileName, const QStri
 void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId methodId)
 {
     auto func = std::bind(&SomeIpManager::MethodRun, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
-    auto ret = ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
+    ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
 }
 
-int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue &in, FieldValue &out, char &returnCode)
+int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, RawDataType &in, RawDataType &out, char &returnCode)
 {
-    return ::readLastMethodCallInfo(serviceId, methodId, &in, &out, &returnCode);
+    FieldValue inValue,outValue;
+    auto ret=::readLastMethodCallInfo(serviceId, methodId, &inValue, &outValue, &returnCode);
+    if(!ret)
+    {
+        in.resize(inValue.len);
+        memcpy(in.data(),inValue.value,in.size());
+        out.resize(outValue.len);
+        memcpy(out.data(),outValue.value,out.size());
+    }
+    return ret;
 }
 
 
@@ -665,6 +664,16 @@ int SomeIpManager::WillStartSomeIP()
         if(!result)
         {
             m_configStatus=true;
+            auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
+                                  std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
+            setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
+            auto func1 = std::bind(&SomeIpManager::recvSomeIpMethodNotifier, this, std::placeholders::_1,
+                                  std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+            setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
+            // 注册Trace窗口使用到的回调函数
+            auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
+            setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
+            wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
         }
         set->endGroup();
         return result;
@@ -681,13 +690,11 @@ void SomeIpManager::WillStopSomeIP()
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);
-    qDebug()<<"SomeIpManager::recvSomeIpValueNotifier";
     emit sigRecvFieldValue(serviceId,method,QString(fieldName),bytes);
 }
 
 void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue *result, char returnCode)
 {
-    qDebug()<<"recvSomeIpMethodNotifier";
     QByteArray bytes(result->value, result->len);
     emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
 }
@@ -712,6 +719,7 @@ void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const Fiel
         stRawData = hexStringToVector(retVariant.toString());
         out->value = stRawData.data();
         out->len = stRawData.size();
+        // 服务端计算出来远程调用结果，通过发送此信号，更改method call界面
         emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
     }
 

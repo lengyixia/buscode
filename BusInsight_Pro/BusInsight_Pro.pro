@@ -116,6 +116,7 @@ FORMS += \
     simulationpage/fieldproperties.ui \
     simulationpage/instanceproperties.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
+    simulationpage/someipoffersubscriptinfo.ui \
     simulationpage/someipserverclientsettingwindow.ui \
     system/someipinterfacesettingdialog.ui \
     upgrade/ChangeLogDialog.ui \
@@ -372,6 +373,7 @@ HEADERS += \
     simulationpage/simulationarea.h \
     simulationpage/simulationnode/linschedulenode.h \
     simulationpage/simulationpage.h \
+    simulationpage/someipoffersubscriptinfo.h \
     simulationpage/someipserverclientsettingwindow.h \
     simulationpage/someiptracemodel.h \
     simulationpage/virtualnode.h \
@@ -626,6 +628,7 @@ SOURCES += \
     simulationpage/simulationarea.cpp \
     simulationpage/simulationnode/linschedulenode.cpp \
     simulationpage/simulationpage.cpp \
+    simulationpage/someipoffersubscriptinfo.cpp \
     simulationpage/someipserverclientsettingwindow.cpp \
     simulationpage/someiptracemodel.cpp \
     simulationpage/virtualnode.cpp \

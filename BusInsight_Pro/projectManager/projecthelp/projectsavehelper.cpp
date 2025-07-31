@@ -29,6 +29,8 @@
 #include "someipserverclientsettingwindow.h"
 #include "pythonhandlercontrol.h"
 #include "mainwindow.h"
+#include "projectmanager.h"
+#include "diagnosewindow.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -239,6 +241,11 @@ QList<SimulationPage *> ProjectSaveHelper::getSimulationPageList()
 QList<TracePage *> ProjectSaveHelper::getTracePageList()
 {
     return m_traceList;
+}
+
+QList<SomeipServerClientSettingWindow *> ProjectSaveHelper::getSomeipSimulationList()
+{
+    return m_someipList;
 }
 
 QString ProjectSaveHelper::getCurSavePath()

@@ -55,6 +55,9 @@
 #include "QFileDialog"
 #include "checkdiagnosisnamecollision.h"
 #include "bscore.h"
+#include "wizbus_message.h"
+#include "conversion.h"
+#include "appsingleton.h"
 
 std::wstring CALKEY_SHARED_MEMERY_Key(L"Local\\CalKeySharedMemoryKey");
 int DiagnoseWindow::windowNumbers=0;
