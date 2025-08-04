@@ -658,7 +658,7 @@
 </div>
 
 <div class="section">
-    <h2 id="start_uds_service_group">start_uds_service_group(group_name:str)->int</h2>
+    <h2 id="start_uds_service_task">start_uds_service_task(group_name:str)->int</h2>
     <ul>
         <li>group_name:创建好的诊断服务组名，可右击诊断窗口中的服务组名复制。</li>
         <li>返回值:-555=未找到该名称的诊断服务组，0=执行成功</li>
@@ -666,7 +666,7 @@
     <p>启动在诊断窗口中已经创建好的诊断服务组，例:</p>
     <pre>
     <code>
-    ret=start_uds_service_group("Diagnostic Window 1.Diagnostic Task 1")
+    ret=start_uds_service_task("Diagnostic Window 1.Diagnostic Task 1")
     print(ret)
     </code>
     </pre>
@@ -688,7 +688,7 @@
 </div>
 
 <div class="section">
-    <h2 id="set_do_can_ids">set_do_can_ids(channel_name:str,request_id:int,response_id:int)->int</h2>
+    <h2 id="set_docan_ids">set_docan_ids(channel_name:str,request_id:int,response_id:int)->int</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"CAN-1"</li>
         <li>request_id:诊断请求ID</li>
@@ -700,14 +700,14 @@
     <code>
     request_id=1
     response_id=2
-    ret=set_do_can_ids(__name__,request_id,response_id)
-    print('set_do_can_ids:',ret)
+    ret=set_docan_ids(__name__,request_id,response_id)
+    print('set_docan_ids:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="send_do_can_raw_data">send_do_can_raw_data(channel_name:str,raw_data:bytes)->int</h2>
+    <h2 id="send_docan_raw_data">send_docan_raw_data(channel_name:str,raw_data:bytes)->int</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"CAN-1"</li>
         <li>raw_data:诊断数据内容</li>
@@ -716,14 +716,14 @@
     <p>发送诊断请求，例:</p>
     <pre>
     <code>
-    ret=send_do_can_raw_data(__name__,b'\x27\x04')
-    print('send_do_can_raw_data:',ret)
+    ret=send_docan_raw_data(__name__,b'\x27\x04')
+    print('send_docan_raw_data:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="recv_do_can_data">recv_do_can_data(channel_name:str)->Tuple[int,bytes]</h2>
+    <h2 id="recv_docan_data">recv_docan_data(channel_name:str)->Tuple[int,bytes]</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"CAN-1"</li>
         <li>返回值:(ret,response),ret见UdsReturn,response=诊断结果</li>
@@ -731,15 +731,15 @@
     <p>主动接收can诊断结果数据，例:</p>
     <pre>
     <code>
-    (ret,response)=recv_do_can_data(__name__)
-    print('recv_do_can_data:',ret)
+    (ret,response)=recv_docan_data(__name__)
+    print('recv_docan_data:',ret)
     print('response:',response.hex())
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="set_do_lin_mode">set_do_lin_mode(channel_name:str,is_slave_mode:bool)</h2>
+    <h2 id="set_dolin_mode">set_dolin_mode(channel_name:str,is_slave_mode:bool)</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"LIN-1"</li>
         <li>is_slave_mode:True=诊断设备被设置为Slave节点，False=诊断设备被设置为Master节点</li>
@@ -748,14 +748,14 @@
     <p>设置诊断设备作为Master节点还是Slave节点，发起诊断时需设置为Master节点，例:</p>
     <pre>
     <code>
-    ret=set_do_lin_mode('LIN-1',False)#master mode
-    print('set_do_lin_mode:',ret)
+    ret=set_dolin_mode('LIN-1',False)#master mode
+    print('set_dolin_mode:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="set_do_lin_master_nad">set_do_lin_master_nad(channel_name:str,nad:int)->int</h2>
+    <h2 id="set_dolin_master_nad">set_dolin_master_nad(channel_name:str,nad:int)->int</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"LIN-1"</li>
         <li>nad:ECU标识符，需与被诊断ECU的Slave Nad保持一致</li>
@@ -764,14 +764,14 @@
     <p>设置dolin 的Nad，例:</p>
     <pre>
     <code>
-    ret=set_do_lin_master_nad('LIN-1',2)
-    print('set_do_lin_master_nad:',ret)
+    ret=set_dolin_master_nad('LIN-1',2)
+    print('set_dolin_master_nad:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="send_do_lin_raw_data">send_do_lin_raw_data(channel_name:str,raw_data:bytes)->int</h2>
+    <h2 id="send_dolin_raw_data">send_dolin_raw_data(channel_name:str,raw_data:bytes)->int</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"LIN-1"</li>
         <li>raw_data:诊断请求数据</li>
@@ -780,14 +780,14 @@
     <p>发送诊断请求数据，例:</p>
     <pre>
     <code>
-    ret=send_do_lin_raw_data('LIN-1',b'\x10\x01')
-    print("send_do_lin_raw_data:",ret)
+    ret=send_dolin_raw_data('LIN-1',b'\x10\x01')
+    print("send_dolin_raw_data:",ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="recv_do_lin_data">recv_do_lin_data(channel_name:str)->Tuple[int,bytes]</h2>
+    <h2 id="recv_dolin_data">recv_dolin_data(channel_name:str)->Tuple[int,bytes]</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"LIN-1"</li>
         <li>返回值:(ret,response),ret=见UdsReturn,response=诊断返回数据</li>
@@ -795,8 +795,8 @@
     <p>发送dolin请求后主动接收诊断数据，例:</p>
     <pre>
     <code>
-    (ret,response)=recv_do_lin_data('LIN-1')
-    print("recv_do_lin_data:",ret)
+    (ret,response)=recv_dolin_data('LIN-1')
+    print("recv_dolin_data:",ret)
     print("response:",response.hex())
     </code>
     </pre>

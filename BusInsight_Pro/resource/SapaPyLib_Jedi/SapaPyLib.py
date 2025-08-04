@@ -156,34 +156,34 @@ def getSysVarValue(sysVarName:str):
 def start_uds_service(service_name:str)->int:
     return m_bscore.startUdsService(service_name)
 
-def start_uds_service_group(group_name:str)->int:
-    return m_bscore.startUdsServiceGroup(group_name)
+def start_uds_service_task(task_name:str)->int:
+    return m_bscore.startUdsServiceGroup(task_name)
 
 def message_box(title:str,text:str):
     m_bscore.messageBox(title,text)
 
 #do can
-def set_do_can_ids(channel_name:str,request_id:int,response_id:int)->int:
+def set_docan_ids(channel_name:str,request_id:int,response_id:int)->int:
     return m_bscore.setDoCanIds(channel_name,request_id,response_id)
 
-def send_do_can_raw_data(channel_name:str,raw_data:bytes)->int:
+def send_docan_raw_data(channel_name:str,raw_data:bytes)->int:
     return m_bscore.sendDoCanRawData(channel_name,raw_data)
 
-def recv_do_can_data(channel_name:str)->Tuple[int,bytes]:
+def recv_docan_data(channel_name:str)->Tuple[int,bytes]:
     result=m_bscore.recvDoCanData(channel_name)
     return (result[0],result[1].data())
 
 #do lin
-def set_do_lin_mode(channel_name:str,is_slave_mode:bool):
+def set_dolin_mode(channel_name:str,is_slave_mode:bool):
     return m_bscore.setDoLinMode(channel_name,is_slave_mode)
 
-def set_do_lin_master_nad(channel_name:str,nad:int)->int:
+def set_dolin_master_nad(channel_name:str,nad:int)->int:
     return m_bscore.setDoLinMasterNad(channel_name,nad)
 
-def send_do_lin_raw_data(channel_name:str,raw_data:bytes)->int:
+def send_dolin_raw_data(channel_name:str,raw_data:bytes)->int:
     return m_bscore.sendDoLinRawData(channel_name,raw_data)
 
-def recv_do_lin_data(channel_name:str)->Tuple[int,bytes]:
+def recv_dolin_data(channel_name:str)->Tuple[int,bytes]:
     result=m_bscore.recvDoLinData(channel_name)
     return (result[0],result[1].data())
 

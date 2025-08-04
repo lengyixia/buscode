@@ -1970,7 +1970,7 @@ void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &resul
     int dotIndex=groupName.indexOf('.');
     if(dotIndex==-1)
     {
-        emit bscore.sigShowWarningOnConsole(QString("start_uds_service_group: %1 is an incorrect group name.").arg(groupName));
+        emit bscore.sigShowWarningOnConsole(QString("start_uds_service_task: %1 is an incorrect group name.").arg(groupName));
         return;
     }
     QString wnName=groupName.left(dotIndex);
@@ -1999,7 +1999,7 @@ void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &resul
             return;
         }
     }
-    emit bscore.sigShowWarningOnConsole(QString("start_uds_service_group: There is no diagnostic service group named \"%1\".").arg(groupName));
+    emit bscore.sigShowWarningOnConsole(QString("start_uds_service_task: There is no diagnostic service group named \"%1\".").arg(groupName));
 }
 
 void DiagnoseWindow::on_pb_requestVid_clicked()
