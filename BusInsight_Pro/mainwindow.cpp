@@ -722,7 +722,7 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New FlexRay ECU Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newFlexRayEcuWindow);
     m_ecuMenu->addAction(pAct);
-    pAct = new CustomAction(tr("New Ethernet Window"));
+    pAct = new CustomAction(tr("New SOME/IP Simulation Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newEthernetWindow);
     m_ecuMenu->addAction(pAct);
 
@@ -1064,7 +1064,7 @@ void MainWindow::newFlexRayEcuWindow()
 
 void MainWindow::newEthernetWindow()
 {
-    QString windowName = tr("Ethernet Window %1").arg(m_ecuNum);
+    QString windowName = tr("SOME/IP Simulation Window %1").arg(m_ecuNum);
     int configStatus;
     SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow(configStatus);
     if(configStatus)
