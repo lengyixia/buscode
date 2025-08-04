@@ -544,9 +544,16 @@ void SomeIpManager::sendSdData(int mincycle, int maxCycle)
 {
     int currentCycle=0;
     while(1){
-        std::cout<<"sendSdData"<<std::endl;
         if(!someIpRunning)
             break;
+        //通知应用层刷新服务状态
+        if(subscriptCallback)
+        {
+            vector<SubscriptState> offers;
+            vector<SubscriptState> reqs;
+            flushSubscriptState(offers,reqs);
+            subscriptCallback(offers.data(),offers.size(),reqs.data(),reqs.size());
+        }
         AllSdMsg arr;
         {
          shared_lock<shared_mutex> lock(sdMutex);
@@ -572,15 +579,6 @@ void SomeIpManager::sendSdData(int mincycle, int maxCycle)
             {
                 perror("udo write short than need!");
             }
-        }
-
-        //通知应用层刷新服务状态
-        if(subscriptCallback)
-        {
-            vector<SubscriptState> offers;
-            vector<SubscriptState> reqs;
-            flushSubscriptState(offers,reqs);
-            subscriptCallback(offers.data(),offers.size(),reqs.data(),reqs.size());
         }
 
         if(currentCycle==0)
