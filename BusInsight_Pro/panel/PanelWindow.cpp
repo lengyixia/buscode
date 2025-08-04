@@ -10,10 +10,12 @@
 #include<QMessageBox>
 #include<QToolButton>
 #include<QDir>
+#include"someipmanager.h"
+#include"SysVarTableDialog.h"
 
 QStringList PanelWindow::sm_componentNameList;
 
-PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
+PanelWindow::PanelWindow(int &configStatus,QWidget *parent):QMainWindow(parent),
     ui(new Ui::PanelWindow)
 {
     ui->setupUi(this);
@@ -21,6 +23,8 @@ PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
     initDockWidget();
     onLoadCustomComponent();
     initTabwidget();
+    auto someipManager=SomeIpManager::Instance();
+    configStatus=someipManager->WillStartSomeIP();
 }
 
 PanelWindow::~PanelWindow()

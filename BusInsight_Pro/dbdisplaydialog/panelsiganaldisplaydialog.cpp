@@ -24,7 +24,6 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
     setWindowTitle(tr("Signal Select"));
-    m_someipManager = SomeIpManager::Instance();
 
 
 
@@ -347,6 +346,7 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
         break;
     }
     if(nullptr == m_ethRootItem) return;
+    setSomeipItemVisivilityType(m_type);
     switch (m_fieldShowType)
     {
     case SysVarType::All:
@@ -362,7 +362,7 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
         //显示所有...
         break;
     }
-}
+ }
 
 void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signalType type)
 {
@@ -593,7 +593,6 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         m_model->appendRow(chnNameItem);
         createSomeIpMessageItem(chnNameItem);
     }
-    setSomeipItemVisivilityType(m_type);
     showEsPanelSiganelDisDialog(m_type);
     return mp;
 }
@@ -984,12 +983,12 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         }
         case STRUCTURE:
         {
-            makeStructureItem(vectorEle, vectorEle2_1, PARENT_IS_STRUCTURE, "", i++);
+            makeStructureItem(vectorEle, vectorEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case ARRAY:
         {
-            makeArrayItem(vectorEle, vectorEle2_1, PARENT_IS_ARRAY, "", i++);
+            makeArrayItem(vectorEle, vectorEle2_1, PARENT_IS_VECTOR, "", i++);
             break;
         }
         case STRING:
@@ -1063,12 +1062,12 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         }
         case VECTOR:
         {
-            makeVectorItem(eleCpp, arrayEle2_1, PARENT_IS_VECTOR, "", i++);
+            makeVectorItem(eleCpp, arrayEle2_1, PARENT_IS_ARRAY, "", i++);
             break;
         }
         case STRUCTURE:
         {
-            makeStructureItem(eleCpp, arrayEle2_1, PARENT_IS_STRUCTURE, "", i++);
+            makeStructureItem(eleCpp, arrayEle2_1, PARENT_IS_ARRAY, "", i++);
             break;
         }
         case ARRAY:
@@ -1382,7 +1381,7 @@ void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem,
                     siblingItem->setData(QColor(Qt::gray), Qt::ForegroundRole); // 设置灰色文本
                 }
                 QModelIndex index = siblingItem->index();
-                emit m_model->dataChanged(index, index, {Qt::ForegroundRole});
+                emit m_model->dataChanged(index, index, {Qt::ForegroundRole,Qt::ItemIsEnabled,Qt::ItemIsSelectable});
             }
         }
     }

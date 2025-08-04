@@ -39,5 +39,6 @@ LIBS += -L$${lib_out_dir} \
 
 
 INCLUDEPATH += $$PWD/../DySomeIp/public \
+               $$PWD/../wizbuslib/publicheader
 
 

@@ -494,7 +494,7 @@ QString ArxmlServiceInfo::getMethodNameByMethodId(quint16 serviceId, quint16 met
     return "";
 }
 
-QString ArxmlServiceInfo::getFieldNameByFieldId(quint16 serviceId, quint16 fieldId)
+QString ArxmlServiceInfo::getFieldNameByNotifierId(quint16 serviceId, quint16 methodId)
 {
     for(auto it=m_ArxmlMp.begin();it!=m_ArxmlMp.end();it++)
     {
@@ -508,15 +508,7 @@ QString ArxmlServiceInfo::getFieldNameByFieldId(quint16 serviceId, quint16 field
                 for(auto &field:*fields)
                 {
                     auto status=field->hasGetSetNotifier;
-                    if(isFieldHasGetting(status)&&field->getting->methodId==fieldId)
-                    {
-                        return QString(field->shortName.data())+"-Getting";
-                    }
-                    if(isFieldHasSetting(status)&&field->setting->methodId==fieldId)
-                    {
-                        return QString(field->shortName.data())+"-Setting";
-                    }
-                    if(isFieldHasNotifier(status)&&field->notifier->eventId==fieldId)
+                    if(isFieldHasNotifier(status)&&field->notifier->eventId==methodId)
                     {
                         return QString(field->shortName.data())+"-Notifier";
                     }
@@ -525,5 +517,133 @@ QString ArxmlServiceInfo::getFieldNameByFieldId(quint16 serviceId, quint16 field
         }
     }
     return "";
+}
+
+QString ArxmlServiceInfo::getFieldNameByGettingSettingId(quint16 serviceId, quint16 methodId)
+{
+    for(auto it=m_ArxmlMp.begin();it!=m_ArxmlMp.end();it++)
+    {
+        QString arxmlFile=it.key();
+        auto serviceList=getInterfaceInformationsByFName(arxmlFile);
+        for(auto &service:serviceList)
+        {
+            if(service->serviceInterfaceId==serviceId)
+            {
+                auto fields=service->field;
+                for(auto &field:*fields)
+                {
+                    auto status=field->hasGetSetNotifier;
+                    if(isFieldHasSetting(status)&&field->setting->methodId==methodId)
+                    {
+                        return QString(field->shortName.data())+"-Setting";
+                    }
+                    if(isFieldHasGetting(status)&&field->getting->methodId==methodId)
+                    {
+                        return QString(field->shortName.data())+"-Getting";
+                    }
+                }
+            }
+        }
+    }
+    return "";
+}
+
+std::shared_ptr<Cpp> ArxmlServiceInfo::getCppStructByPath(const QString &fileName, const QString &path)
+{
+    if(!m_ArxmlMp.contains(fileName))
+        return nullptr;
+    std::shared_ptr<Cpp> retCpp=nullptr;
+    auto ret=m_ArxmlMp[fileName]->getCppStructByPathName(path.toUtf8().data(),retCpp);
+    if(ret)
+        return nullptr;
+    return retCpp;
+}
+
+QStringList ArxmlServiceInfo::getFieldListByEventGroupId(quint16 sericeId, quint16 eventGroupId)
+{
+    QStringList result;
+    for(auto &arxmlFile:m_ArxmlMp.keys())
+    {
+        auto serviceList=getInterfaceInformationsByFName(arxmlFile);
+        QList<quint16> eventIdList;
+        for(auto &service:serviceList)
+        {
+            if(service->serviceInterfaceId!=sericeId)
+                continue;
+            auto eventGroups=service->eventGroup;
+            for(auto &eventGroup:*eventGroups)
+            {
+                if(eventGroup->eventGroupId!=eventGroupId)
+                    continue;
+                for(auto &notifier:*eventGroup->notifier)
+                {
+                    eventIdList.push_back(notifier->eventId);
+                }
+            }
+            auto fields=service->field;
+            for(auto &field:*fields)
+            {
+                if(eventIdList.contains(field->notifier->eventId))
+                    result.push_back(field->shortName.data());
+            }
+        }
+    }
+    return result;
+}
+
+QString ArxmlServiceInfo::getinstanceNameByinstanceId(quint16 serviceId, quint16 instanceId)
+{
+    QString result;
+    for(auto &arxmlFile:m_ArxmlMp.keys())
+    {
+        auto serviceList=getInterfaceInformationsByFName(arxmlFile);
+        for(auto &service:serviceList)
+        {
+            if(service->serviceInterfaceId!=serviceId)
+                continue;
+            auto provideInstances=getPsvcByIName(arxmlFile,service->shortName.data());
+            for(auto &provideInstance:provideInstances)
+            {
+                if(provideInstance->serviceInstanceId!=instanceId)
+                    continue;
+                result=provideInstance->shortName.data();
+            }
+            auto requiredInstances=getRsvcByIName(arxmlFile,service->shortName.data());
+            for(auto &requiredInstance:requiredInstances)
+            {
+                if(requiredInstance->requiredServiceInstanceId!=instanceId)
+                    continue;
+                result=requiredInstance->shortName.data();
+            }
+        }
+    }
+    return result;
+}
+
+QString ArxmlServiceInfo::getFileNameByInstanceName(const QString &instanceName)
+{
+    QString result;
+    for(auto &arxmlFile:m_ArxmlMp.keys())
+    {
+        auto serviceList=getInterfaceInformationsByFName(arxmlFile);
+        for(auto &service:serviceList)
+        {
+            auto provideInstances=getPsvcByIName(arxmlFile,service->shortName.data());
+            for(auto &provideInstance:provideInstances)
+            {
+                if(provideInstance->shortName.data()!=instanceName)
+                    continue;
+                return arxmlFile;
+            }
+            auto requiredInstances=getRsvcByIName(arxmlFile,service->shortName.data());
+            for(auto &requiredInstance:requiredInstances)
+            {
+                if(requiredInstance->shortName.data()!=instanceName)
+                    continue;
+                return arxmlFile;
+            }
+        }
+    }
+    return result;
 }
 

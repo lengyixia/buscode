@@ -1,3 +1,5 @@
+#ifndef BINLOG_OBJECTS_H
+#define BINLOG_OBJECTS_H
 /*----------------------------------------------------------------------------
 |
 |-----------------------------------------------------------------------------
@@ -2566,3 +2568,5 @@ typedef struct VBLTriggerCondition_t
 
 } VBLTriggerCondition;
 
+
+#endif

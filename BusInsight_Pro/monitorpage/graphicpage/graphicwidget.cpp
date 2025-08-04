@@ -15,6 +15,10 @@
 #include "appmessagebox.h"
 #include "signaldisplaydialog.h"
 #include "projectobject.h"
+#include <QDateTime>
+#include "appsingleton.h"
+#include "dysomeip.h"
+#include "someipmanager.h"
 
 //static const QString deleteSignalStr = QObject::tr("Delete Signal");
 //static const QString changeValueStr = QObject::tr("Change Value");
@@ -129,6 +133,8 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     , m_line1V(nullptr)
     , m_line2V(nullptr)
 {
+    qRegisterMetaType<ServiceId>("ServiceId");
+    qRegisterMetaType<MethodId>("MethodId");
     //1.初始化toolBar
     const int size = qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
     QToolBar *toolBar = new QToolBar(this);
@@ -380,6 +386,11 @@ GraphicWidget::GraphicWidget(QWidget *parent)
 
     //连接接收数据的信号
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&GraphicWidget::onDataFrameReadyRead);
+    //连接接收someip数据的信号
+    auto someipManager=SomeIpManager::Instance();
+    connect(someipManager,&SomeIpManager::sigRecvFieldValue,this,&GraphicWidget::onSomeipFrameReadyRead);
+    //由于服务端点击Apply不会触发recvfield回调函数，因此在someip仿真界面点击Apply会触发一个信号，通知信号变化
+    connect(someipManager,&SomeIpManager::sigUpDateFieldData,this,&GraphicWidget::onSomeipFrameReadyRead);
 }
 
 QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()
@@ -389,31 +400,60 @@ QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()
     {
         const QString chnName = m_tableWidget->item(i,2)->text();
         const QString sigName = m_tableWidget->item(i,3)->text();
-        list.append(qMakePair(chnName,sigName));
+        const QString fileName=m_tableWidget->item(i,3)->data(RESTORE_FILE_NAME).toString();
+        if(!fileName.isEmpty())
+            list.append(qMakePair(chnName,sigName+":"+fileName));
+        else
+            list.append(qMakePair(chnName,sigName));
     }
     return list;
 }
 
-bool GraphicWidget::addSignal(const QString &chnName, const QString &sigName)
+bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
 {
-    if(m_axisRectMap.contains(chnName + ":" + sigName)) return false;
+    if(m_axisRectMap.contains(chnName + ":" + sigInfo.m_sigName)) return false;
 
     const int row = m_tableWidget->rowCount();
     QColor color = getColor(row);
 
     //获取最大最小值，以及描述信息
-    auto [has,min,max,sigMap] = getSigLimitsAndDescriptions(chnName,sigName);
-    QString minStr = "/";
-    QString maxStr = "/";
-    if(has)
+    if(!sigInfo.m_isField)
     {
-        minStr = QString("[%1]%2").arg(QString::number(min),sigMap[min]);
-        maxStr = QString("[%1]%2").arg(QString::number(max),sigMap[max]);
+        auto [has,min,max,sigMap] = getSigLimitsAndDescriptions(chnName,sigInfo.m_sigName);
+        QString minStr = "/";
+        QString maxStr = "/";
+        if(has)
+        {
+            minStr = QString("[%1]%2").arg(QString::number(min),sigMap[min]);
+            maxStr = QString("[%1]%2").arg(QString::number(max),sigMap[max]);
+        }
+        addTableRow(row,color,chnName,sigInfo.m_sigName,minStr,maxStr);
+        addAxisRect(row,color,chnName,sigInfo.m_sigName,sigMap);
     }
-
-    addTableRow(row,color,chnName,sigName,minStr,maxStr);
-    addAxisRect(row,color,chnName,sigName,sigMap);
-
+    else
+    {
+        std::tuple<bool, long long, unsigned long long, QMap<int, QString>> description;
+        bool flag=getSomeipPropertyDescription(sigInfo.m_cpp,description);
+        if(!flag)
+            return false;
+        bool isTextable=std::get<0>(description);
+        long long lowerLimit=std::get<1>(description);
+        unsigned long long upperLimit=std::get<2>(description);
+        QMap<int,QString> textTable=std::get<3>(description);
+        QString minStr,maxStr;
+        if(isTextable)
+        {
+            minStr=QString("[%1]%2").arg(QString::number(lowerLimit),textTable[lowerLimit]);
+            maxStr=QString("[%1]%2").arg(QString::number(upperLimit),textTable[upperLimit]);
+        }
+        else
+        {
+            minStr=QString::number(lowerLimit);
+            maxStr=QString::number(upperLimit);
+        }
+        addTableRow(row,color,chnName,sigInfo.m_sigName,minStr,maxStr,sigInfo.m_fileName);
+        addAxisRect(row,color,chnName,sigInfo.m_sigName,textTable);
+    }
     m_stackedWidget->setCurrentIndex(1);
     updateCursor();
     return true;
@@ -496,7 +536,7 @@ void GraphicWidget::addCoordinatePoint(const QString realName, const SigValueInf
     graph->addData(timeStamp,sigInfo.phyValue);
 }
 
-void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr)
+void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr,const QString &fileName)
 {
     //enable
     QCheckBox *chkBox = new QCheckBox;
@@ -523,6 +563,8 @@ void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnNa
     QTableWidgetItem *sigItem = new QTableWidgetItem;
     sigItem->setText(sigName);
     sigItem->setFlags(chnItem->flags() & (~Qt::ItemIsEditable));
+    if(!fileName.isEmpty())
+        sigItem->setData(RESTORE_FILE_NAME,fileName);
 
     //Y
     QTableWidgetItem *yItem = new QTableWidgetItem;
@@ -840,9 +882,9 @@ void GraphicWidget::onAddActTriggered()
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
 
     bool flag = true;
-    for(const auto &[vName,sigName] : sigInfoList)
+    for(const auto &[vName,sigInfo] : sigInfoList)
     {
-        flag = addSignal(vName,sigName) && flag;
+        flag = addSignal(vName,sigInfo) && flag;
     }
 
     if(!flag)
@@ -894,8 +936,8 @@ void GraphicWidget::onFindActTriggered()
 {
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
     if(sigInfoList.isEmpty()) return;
-    const auto &[vName,sigName] = sigInfoList.last();
-    const QString rName = QString("%1:%2").arg(vName).arg(sigName);
+    const auto &[vName,sigInfo] = sigInfoList.last();
+    const QString rName = QString("%1:%2").arg(vName).arg(sigInfo.m_sigName);
 
     for(int i =0;i<m_tableWidget->rowCount();++i)
     {
@@ -1188,6 +1230,45 @@ void GraphicWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
         for(auto it = mp.cbegin();it!=mp.cend();++it)
         {
             addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->absolutTime/1000);
+        }
+    }
+}
+
+void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+{
+    if(!AppSingleton<ProjectObject>::instance().isRunning())
+        return;
+    Q_UNUSED(serviceId);
+    Q_UNUSED(method);
+    // 获取左侧配置的所有field属性
+    for(int row=0;row<m_tableWidget->rowCount();row++)
+    {
+        auto chnItem=m_tableWidget->item(row,2);
+        auto sigItem=m_tableWidget->item(row,3);
+        QString chnName=chnItem->text();
+        QString sigPath=sigItem->text();
+        QString fileName=sigItem->data(RESTORE_FILE_NAME).toString();
+        if(fileName.isEmpty())
+            return;
+        if(sigPath.size()<2)
+            return;
+        QString sigName=sigPath.split('.').at(1);
+        // 比对第二个字段是否包含field名称
+        if(sigName.contains(fieldName))
+        {
+            ElementValue someipValue;
+            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
+            if(!ret)
+            {
+                double xValue=QDateTime::currentDateTime().toMSecsSinceEpoch()-AppSingleton<ProjectObject>::instance().getTimeStart()/1000;
+                double yValue=someipValue.value();
+                QString realName=chnName+":"+sigPath;
+                QCPGraph *graph=m_graphMap.value(realName);
+                if(!graph) return;
+                m_valueMap[realName]=yValue;
+                displayLatestData(xValue);
+                graph->addData(xValue,yValue);
+            }
         }
     }
 }

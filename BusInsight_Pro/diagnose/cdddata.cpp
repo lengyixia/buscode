@@ -888,7 +888,7 @@ Data CddData::_load_data_element(const QDomNode &node, int offset)
 {
     Data d;
     d.name.clear();
-    DataType datatype = m_dataTypes[node.attributes().namedItem("dtref").nodeValue()];
+    CddDataType datatype = m_dataTypes[node.attributes().namedItem("dtref").nodeValue()];
 
     d.name = getNodeGrandson(node, "NAME", "TUV");
     d.start = offset;
@@ -953,7 +953,7 @@ void CddData::load_data_types(QDomNode &ecu_node)
     QDomNode dataTypeNode = dataList.at(0);
     for (auto item : attr) {
         QDomNodeList nodeList = dataTypeNode.toElement().elementsByTagName(item);
-        QHash<QString, DataType> tbl = parseDataTypeNode(nodeList);
+        QHash<QString, CddDataType> tbl = parseDataTypeNode(nodeList);
         m_dataTypes = m_dataTypes.unite(tbl);
     }
     for (auto iter = m_dataTypes.begin(); iter != m_dataTypes.end(); iter++) {
@@ -962,12 +962,12 @@ void CddData::load_data_types(QDomNode &ecu_node)
 }
 
 //解析数据类型节点的信息
-QHash<QString, DataType> CddData::parseDataTypeNode(const QDomNodeList &identList)
+QHash<QString, CddDataType> CddData::parseDataTypeNode(const QDomNodeList &identList)
 {
-    QHash<QString, DataType> result;
+    QHash<QString, CddDataType> result;
     // NAME AND ID
     for (int i = 0; i < identList.length(); i++) {
-        DataType dt;
+        CddDataType dt;
 
         QDomNode idNode = identList.at(i);
         dt.name = getNodeGrandson(idNode, "NAME", "TUV");
@@ -1125,7 +1125,7 @@ QVector<DID> CddData::getDids() const
     return m_dids;
 }
 
-QHash<QString, DataType> CddData::getDataTypes() const
+QHash<QString, CddDataType> CddData::getDataTypes() const
 {
     return m_dataTypes;
 }

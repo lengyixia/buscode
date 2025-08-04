@@ -3,10 +3,18 @@
 #include <QDebug>
 #include <QButtonGroup>
 #include <QScopedPointer>
+#include <QTabBar>
+#include <QMap>
+#include <QAction>
+#include <QFileDialog>
+#include <QDir>
+#include <QInputDialog>
+#include <QMessageBox>
+#include <QMdiArea>
+#include <QSettings>
 
 #include "projectobject.h"
 #include "tracepage.h"
-#include "graphicwidget.h"
 #include "datawindow.h"
 #include "sendcanmsgwidget.h"
 #include "sendlinmsgwidget.h"
@@ -19,21 +27,20 @@
 #include "sendcanmsgtask.h"
 #include "periodicmsgreceiver.h"
 #include "devicelinkmanager.h"
-#include <QMdiArea>
+
+
 #include "aboutdialog.h"
 #include "databasemanager.h"
 #include "diagnosewindow.h"
 
-#include <QTabBar>
-#include <QMap>
-#include <QAction>
+
 #include "appmessagebox.h"
 #include "appinputdialog.h"
 #include "workmdisubwindow.h"
 
 #include "projectsavehelper.h"
 #include "projectloadhelper.h"
-#include <QSettings>
+
 #include "settingsmanager.h"
 #include "bscore.h"
 #include "appmessagebox.h"
@@ -46,17 +53,18 @@
 #include "wizbus_can.h"
 #include "wizbus_error.h"
 #include "wizbus_ethernet.h"
-#include "someipserverclientsettingwindow.h"
 
-#include <QFileDialog>
-#include <QDir>
-#include <QInputDialog>
-#include <QMessageBox>
+
+#include "pythonIDE.h"
+#include "pythonConsoleWindow.h"
 //panel
 #include"PanelWindow.h"
 #include"globalconstants.h"
 #include "someipinterfacesettingdialog.h"
 #include "pythonhandlercontrol.h"
+#include "Log2CsvConvertor/log2csv.h"
+#include "someipserverclientsettingwindow.h"
+#include "graphicwidget.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -1057,7 +1065,16 @@ void MainWindow::newFlexRayEcuWindow()
 void MainWindow::newEthernetWindow()
 {
     QString windowName = tr("Ethernet Window %1").arg(m_ecuNum);
-    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow;
+    int configStatus;
+    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow(configStatus);
+    if(configStatus)
+    {
+        delete f;
+        QMessageBox::information(this,tr("Warning"),tr("Failed to create EthernetWindow. Please try creating it again and ensure that the configured SOME/IP information is correct."));
+        SomeIpInterfaceSettingDialog dialog(this);
+        dialog.exec();
+        return;
+    }
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
     createWorkWidnow(m_ecuMenu, f, windowName, m_ecuNum);
 }
@@ -1098,7 +1115,16 @@ void MainWindow::newPanelDesigner()
 {
     QString windowName = tr("Panel Designer %1").arg(m_panelNum);
     //auto c = new CanPanelWidget;
-    auto c=new PanelWindow;
+    int configStatus;
+    auto c=new PanelWindow(configStatus);
+    if(configStatus)
+    {
+        delete c;
+        QMessageBox::information(this,tr("Warning"),tr("Failed to create Panel Window. Please try creating it again and ensure that the configured SOME/IP information is correct."));
+        SomeIpInterfaceSettingDialog dialog(this);
+        dialog.exec();
+        return;
+    }
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
     //subWindow->setStyleSheet("background-color:rgb(0,0,0);");
@@ -1794,6 +1820,11 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
     isOpenPro = false;
+}
+
+QTabWidget *MainWindow::getTabWidget() const
+{
+    return ui->tabWidget;
 }
 
 pythonIDE *MainWindow::mgetSapyIDE() const

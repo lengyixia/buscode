@@ -7,9 +7,7 @@
 
 #include <QList>
 
-#include "xmodule.h"
 #include "projectmanager.h"
-#include "mainwindow.h"
 #include "diagnosewindow.h"
 #include "workwindowmanager.h"
 
@@ -32,6 +30,7 @@ class DiagnosticWindow;
 class AttriArray;
 class PanelWindow;
 class SomeipServerClientSettingWindow;
+class MainWindow;
 
 class ProjectSaveHelper
 {
@@ -51,6 +50,7 @@ public:
     QList<SendFxrMsgWidget* >getFxrMsgWidgetList();
     QList<SimulationPage* >getSimulationPageList();
     QList<TracePage* >getTracePageList();
+    QList<SomeipServerClientSettingWindow*> getSomeipSimulationList();
     int getCanStatWindowNum() { return m_canStatisticsList.size();}
     int getLinStatWindowNum() { return m_linStatisticsList.size();}
     static QString getCurSavePath();
@@ -107,7 +107,7 @@ private:
     void saveDatabaseWindow(const QString &path, bool isExport);
     void saveHardwareWindow();
     void saveTraceWinow();
-    void saveGraphicWindow();
+    void saveGraphicWindow(const QString &path, bool isExport);
     void saveDataWindow();
     void saveStatisticsWindow();
     void saveLoggingWindow();

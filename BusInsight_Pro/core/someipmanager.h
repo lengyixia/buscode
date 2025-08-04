@@ -42,6 +42,7 @@ public:
     }
 
     //在程序的最后调用
+    int WillStartSomeIP();
     static void WillStopSomeIP();
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,
@@ -63,7 +64,7 @@ public:
     int getInstanceUsingEventGroupIds(const QString &fileName, const QString &instanceName, QStringList& retList);
     int modifyVectorCppByRawData(const QString &fileName, const QString &pathName, const QByteArray &bytes);
     void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
-    int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue &in, FieldValue &out, char &returnCode);
+    int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, RawDataType &in, RawDataType &out, char &returnCode);
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);
@@ -71,6 +72,8 @@ signals:
     void updataMethodOutValueItem(ServiceId serviceId, MethodId methodId, RawDataType inData, RawDataType outData);
     // 用于将所有的SomeIp相关消息传递到Trace窗口
     void sigSomeIpDataReady(const std::shared_ptr<SomeIpRawData> ethRawData);
+    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+
 private:
     static SomeIpManager* self;
     static QMutex mutex;
@@ -88,6 +91,7 @@ private:
     int makeRawDataInString(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataByCategory(RawDataType &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category);
     void insertLengthData(RawDataType &rawData, int len);
+    static bool m_configStatus;
 };
 
 #endif // SOMEIPMANAGER_H

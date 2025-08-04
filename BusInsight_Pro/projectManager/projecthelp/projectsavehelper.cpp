@@ -28,6 +28,9 @@
 #include "arxmlserviceinfo.h"
 #include "someipserverclientsettingwindow.h"
 #include "pythonhandlercontrol.h"
+#include "mainwindow.h"
+#include "projectmanager.h"
+#include "diagnosewindow.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -140,7 +143,7 @@ void ProjectSaveHelper::saveProject(const QString &path,bool isExport)
     saveDatabaseWindow(path,isExport);
     saveHardwareWindow();
     saveTraceWinow();
-    saveGraphicWindow();
+    saveGraphicWindow(path,isExport);
     saveDataWindow();
     saveStatisticsWindow();
     saveLoggingWindow();
@@ -238,6 +241,11 @@ QList<SimulationPage *> ProjectSaveHelper::getSimulationPageList()
 QList<TracePage *> ProjectSaveHelper::getTracePageList()
 {
     return m_traceList;
+}
+
+QList<SomeipServerClientSettingWindow *> ProjectSaveHelper::getSomeipSimulationList()
+{
+    return m_someipList;
 }
 
 QString ProjectSaveHelper::getCurSavePath()
@@ -504,8 +512,10 @@ void ProjectSaveHelper::saveTraceWinow()
     }
 }
 
-void ProjectSaveHelper::saveGraphicWindow()
+void ProjectSaveHelper::saveGraphicWindow(const QString &path, bool isExport)
 {
+    QString proPath=QFileInfo(path).absolutePath();
+
     PModule module = ProjectManager::instance()->creatModule("Graphic",NoTypeModule);
 
     for(int i =0;i<m_graphicList.size();++i)
@@ -516,8 +526,20 @@ void ProjectSaveHelper::saveGraphicWindow()
         saveWorkWindowGeometry(pageArray,m_graphicList[i]);
         for(int j =0;j<list.size();++j)
         {
+            QString sigName=list[j].second;
+            if(isExport)
+            {
+                if(sigName.contains(":"))
+                {
+                    QStringList tmpPath=sigName.split(":");
+                    tmpPath.removeAt(0);
+                    QString arxmlPath=tmpPath.join(":");
+                    arxmlPath=proPath+"/"+QFileInfo(arxmlPath).fileName();
+                    sigName=sigName.split(":").at(0)+":"+arxmlPath;
+                }
+            }
             const QString rowName = QString("Row%1").arg(j);
-            pageArray->setAttribute(rowName,list[j].first+":"+list[j].second);
+            pageArray->setAttribute(rowName,list[j].first+":"+sigName);
         }
 
         //存geometry

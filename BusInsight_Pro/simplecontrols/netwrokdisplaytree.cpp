@@ -1,5 +1,6 @@
 #include "netwrokdisplaytree.h"
 #include "projectobject.h"
+#include "appsingleton.h"
 #include <QDebug>
 #include <QHeaderView>
 

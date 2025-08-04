@@ -147,7 +147,7 @@ void DevClient::updateValidPort(QStringList &mlist)
     ValidPortList.clear();
     if(!m_isEnable) //设为不可用时，没有ValidPort
         return;
-    foreach(auto& list,ProtocolChannel_AliasList.values())
+    foreach(auto& list,ProtocolChannel_AliasList)
     {
         foreach(auto& str,list)
         {

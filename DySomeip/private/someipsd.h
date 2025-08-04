@@ -10,6 +10,7 @@
 #include "CommunicationEndPoint.h"
 #include <set>
 #include <shared_mutex>
+#include <chrono>
 using namespace std;
 
 #define SDEntrySize 16
@@ -171,7 +172,7 @@ private:
     void dealOptionData(vector<POption>& optionUsedList);
     //存储 getter、setter,notifier,事件对应的值，getter 和 notifier和setter可能指向同一个值
     //因为此处3个map值在添加服务时就添加了，所以不需要加锁
-    map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
+    map<string/*事件名称*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> getterValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> setterValueMap; //事件/属性值列表
 
@@ -180,6 +181,8 @@ private:
     //用于处理客户端的远程调用，方法可以在程序运行中添加，所以需要加锁
     shared_mutex MethodCallRunMapMutex;
     map<MethodId,ServerMethodCallForClient> MethodCallRunParamitMap;
+
+    map<EventGroupId,uint64_t> subscriptedTimePiontMap;//事件组被订阅的最后时间点，用来判断是否被订阅
 
     friend class SomeIpSd;
     friend class ServieEntryData;
@@ -250,6 +253,9 @@ private:
     map<MethodId,MethodCallParamit> MethodCallHistory;
 
     POption getSuiltableRemoteOption(bool towrite)const;//寻找合适的远端端点
+
+    map<EventGroupId,uint64_t> subscriptedTimePiontMap;//事件组订阅成功的最后时间点，用来判断是否订阅成功
+
     friend class SomeIpSd;
     friend class ServieEntryData;
     friend class SomeIpManager;

@@ -61,7 +61,13 @@ public:
 
     QString getServiceNameByServiceId(quint16 serviceId);
     QString getMethodNameByMethodId(quint16 serviceId,quint16 methodId);
-    QString getFieldNameByFieldId(quint16 serviceId,quint16 fieldId);
+    QString getFieldNameByNotifierId(quint16 serviceId,quint16 methodId);
+    QString getFieldNameByGettingSettingId(quint16 serviceId,quint16 methodId);
+    std::shared_ptr<Cpp> getCppStructByPath(const QString &fileName,const QString &path);
+    QStringList getFieldListByEventGroupId(quint16 sericeId,quint16 eventGroupId);
+    QString getinstanceNameByinstanceId(quint16 serviceId,quint16 instanceId);
+    QString getFileNameByInstanceName(const QString &instanceName);
+
 signals:
     void arxmlFileUpdate();
 

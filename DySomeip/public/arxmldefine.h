@@ -3,7 +3,6 @@
 
 #include <string>
 #include <vector>
-#include <memory>
 #include "SomeIpDefine.h"
 
 using namespace std;

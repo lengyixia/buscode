@@ -3788,18 +3788,26 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     wb_int8_t speed = 0;
     wb_int8_t mode = 0;
     wb_int8_t state = 0;
-    ret=wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state);
+    wb_int8_t settingMode=0;
+    ret=wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state,&settingMode);
     if(ret != SUCCESS)
     {
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
-
-    }else{
+    }
+    else
+    {
+        if(settingMode==0)
+            ui->rb_autoSearching->setChecked(true);
+        else
+            ui->rb_menu->setChecked(true);
         if(selfNegotiating)
         {
             ui->label_105->setText("Auto-Negotiating");
             QString speedStr = speed?"1000M":"100M";
             ui->lmode->setText(speedStr);
-        }else{
+        }
+        else
+        {
             QString speedStr = speed?"1000M":"100M";
             QString modeStr = mode?"Slave":"Master";
             ui->label_105->setText(speedStr);
@@ -4097,14 +4105,48 @@ void DeviceConfig::configureEthSettings()
             break;
         }
         //设置PHY
-        /// @date: 2024.08.07 change by mahg
-        /// @brief:新版下位机为自动，不需要设定
-        //    wb_int8_t selfNegotiating = ui->selfNegotiatingCheck->isChecked()? 1:0;
-        //    wb_int8_t speed = ui->comboBox_3->currentIndex();
-        //    wb_int8_t mode = ui->comboBox->currentIndex();
-        //    ret = wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,mode);
-
-
+        wb_int8_t settingMode=ui->rb_autoSearching->isChecked()==true?0:1;
+        wb_int8_t selfNegotiating=0,speed=0,workMode=0;
+        // default
+        if(settingMode==1)
+        {
+            wb_int8_t customMode=ui->cb_customMode->currentIndex();
+            switch (customMode)
+            {
+            case 0:
+            {
+                selfNegotiating=1;
+                break;
+            }
+            case 1:
+            {
+                speed=1;
+                workMode=0;
+                break;
+            }
+            case 2:
+            {
+                speed=1;
+                workMode=1;
+                break;
+            }
+            case 3:
+            {
+                speed=0;
+                workMode=0;
+                break;
+            }
+            case 4:
+            {
+                speed=0;
+                workMode=1;
+                break;
+            }
+            default:
+                return;
+            }
+        }
+        wbSetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,workMode,settingMode);
         //设置specified Ipv4,Ipv6地址
         //wbSetSpecifiedIpv4,wbSetSpecifiedIpv6
         QString specifedIpString = (ui->lineEdit_6->text()==""?"0":ui->lineEdit_6->text()) + "."
@@ -4320,8 +4362,6 @@ void DeviceConfig::configureEthSettings()
     }
     wbSetStaticARP(rChnName.toLatin1().data(), arpStruct, rows);
 }
-
-
 
 bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
 {
@@ -6156,4 +6196,20 @@ void DeviceConfig::on_tableWidget_itemChanged(QTableWidgetItem *item)
             item->setText("0.0.0.0");
         }
     }
+}
+
+void DeviceConfig::on_rb_autoSearching_toggled(bool checked)
+{
+    if(!checked)
+        return;
+    ui->stackWidget_SearchingMode->setCurrentIndex(0);
+    ui->stackWidget_SearchingMode->hide();
+}
+
+void DeviceConfig::on_rb_menu_toggled(bool checked)
+{
+    if(!checked)
+        return;
+    ui->stackWidget_SearchingMode->setCurrentIndex(1);
+    ui->stackWidget_SearchingMode->show();
 }

@@ -26,6 +26,8 @@
 #include "someipmanager.h"
 #include "conversion.h"
 #include "someiphelp.h"
+#include "signaldisplaydialog.h"
+#include "mainwindow.h"
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -248,7 +250,9 @@ void TracePage::addsignalselect(const QString &winName, const QString &signalNam
         QList<GraphicWidget *> graphiclist = obj.getGraphicList();
 
         GraphicWidget *latestPage = graphiclist.last();
-        latestPage->addSignal(chnname,signalName);
+        SigInfo sigInfo;
+        sigInfo.m_sigName=signalName;
+        latestPage->addSignal(chnname,sigInfo);
         latestPage->show();
 
     }else {
@@ -257,7 +261,9 @@ void TracePage::addsignalselect(const QString &winName, const QString &signalNam
         {
             if (page->windowTitle() == winName)
             {
-                if(!page->addSignal(chnname,signalName))
+                SigInfo sigInfo;
+                sigInfo.m_sigName=signalName;
+                if(!page->addSignal(chnname,sigInfo))
                 {
                     AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
                 }

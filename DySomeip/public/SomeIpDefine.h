@@ -1,12 +1,11 @@
 #ifndef SOMEIPDEFINE_H
 #define SOMEIPDEFINE_H
-
-#include <cstring>
 #include <stdint.h>
 #include <vector>
 #include <algorithm>
 #include <functional>
 #include <memory>
+#include <cstring>
 
 enum ServiceEntryType:uint8_t{
     FINDSERVICE=0,
@@ -354,6 +353,28 @@ struct RequiredServiceInfo{
 };
 
 
+
+struct SubscriptState //订阅/被订阅状态
+{
+    ServiceId serviceId;
+    bool state; //订阅状态
+    EventGroupId groupId[64]; //订阅的EventGroup列表
+    uint8_t groupIdNumber; //个数
+};
+
+struct ServiceNotify{
+    ServiceId serviceId;
+    ServiceInsId instanceId;
+    uint16_t majorVersion;
+    uint32_t minorVersion;
+};
+
+typedef void(*SubscripteStateCallback)(const SubscriptState* OffersState,int OffersStateNumber,
+                                        const SubscriptState* requiresState,int requiresNumber);
+typedef std::function<void(const SubscriptState* OffersState,int OffersStateNumber,
+                           const SubscriptState* requiresState,int requiresNumber)> SubscripteStateCallbackObj;
+
+
 template <typename T>
 struct MyAllocator {
     using value_type = T;
@@ -370,6 +391,8 @@ struct MyAllocator {
 
 template<typename T>
 ByteArray changeEndian(T& t){
+    static_assert(std::is_fundamental<T>::value,
+                  "T must be a fundamental type");
     ByteArray arr=ByteArray((char*)&t,(char*)&t+sizeof(t));
     reverse(arr.begin(),arr.end());
     return arr;
@@ -384,7 +407,14 @@ inline ByteArray changeEndian<std::vector<char>>(std::vector<char>& t){
 
 template<typename T>
 void changeEndianSelf(T& t){
+    static_assert(std::is_fundamental<T>::value,
+                  "T must be a fundamental type");
     std::reverse((char*)&t,(char*)&t+sizeof(t));
+}
+
+template<>
+inline void changeEndianSelf<ByteArray>(ByteArray& arr){
+    std::reverse(arr.begin(),arr.end());
 }
 
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;

@@ -7,6 +7,7 @@
 #include <QMetaType>
 #include <QRegularExpression>
 
+
 Log2Csv::Log2Csv(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::Log2Csv)

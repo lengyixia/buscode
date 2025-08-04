@@ -1,7 +1,6 @@
 #include "projectloadhelper.h"
 #include "projectmanager.h"
 #include "mainwindow.h"
-#include "ui_mainwindow.h"
 #include "workmdisubwindow.h"
 #include "graphicwidget.h"
 #include "datawindow.h"
@@ -24,6 +23,9 @@
 #include "controlgroupbox.h"
 #include "arxmlfiledialog.h"
 #include "someipserverclientsettingwindow.h"
+#include "signaldisplaydialog.h"
+#include "systemVariables/SysVarTableDialog.h"
+#include "arxmlserviceinfo.h"
 
 using namespace WizbusPorject;
 extern bool isChinese;
@@ -91,7 +93,7 @@ void ProjectLoadHelper::loadWorkArea()
 
     PAttriArray pnArray = module->getAttribudeArray("PageName");
     const QVariantMap &content = pnArray->getAttriMap();
-    QTabWidget *tabWidget = m_mainWindow.ui->tabWidget;
+    QTabWidget *tabWidget = m_mainWindow.getTabWidget();
     bool isFirstPage = true;
     for(int i =0;;++i)
     {
@@ -233,7 +235,31 @@ void ProjectLoadHelper::loadGraphicWindow()
             const QString rowName = QString("Row%1").arg(j);
             if(!pageMap.contains(rowName)) break;
             const QStringList list = pageMap[rowName].toString().split(":");
-            g->addSignal(list[0],list[1]);
+            QString chnName=list[0];
+            SigInfo sigInfo;
+            if(chnName=="Eth")
+            {
+                if(list.size()<3)
+                    return;
+                else if(list.size()==3)
+                {
+                    sigInfo.m_sigName=list[1];
+                    sigInfo.m_isField=true;
+                    sigInfo.m_sigName=list[2];
+                }
+                else
+                {
+                    sigInfo.m_sigName=list[1];
+                    sigInfo.m_isField=true;
+                    auto tmplist=list.mid(2);
+                    sigInfo.m_fileName=tmplist.join(":");
+                }
+                std::shared_ptr<Cpp> cpp=AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(sigInfo.m_fileName,sigInfo.m_sigName);
+                if(!cpp)
+                    continue;
+                sigInfo.m_cpp=cpp;
+            }
+            g->addSignal(chnName,sigInfo);
         }
         const QString windowTitle = pageMap["Title"].toString();
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_graphicMenu,
@@ -254,13 +280,15 @@ void ProjectLoadHelper::loadDataWindow()
         PAttriArray pageArray = module->getAttribudeArray(pageName);
         if(!pageArray) return;
         const QVariantMap &pageMap = pageArray->getAttriMap();
-        QList<std::pair<QString,QString>> vrList;//<vname,signame>
+        QList<std::pair<QString,SigInfo>> vrList;//<vname,signame>
         for(int j=0;;++j)
         {
             const QString rowName = QString("Row%1").arg(j);
             if(!pageMap.contains(rowName)) break;
             const QStringList list = pageMap[rowName].toString().split(":");
-            vrList.push_back(std::make_pair(list[0],list[1]));
+            SigInfo sigInfo;
+            sigInfo.m_sigName=list[1];
+            vrList.push_back(std::make_pair(list[0],sigInfo));
         }
 
         const QString windowTitle = pageMap["Title"].toString();
@@ -581,7 +609,8 @@ void ProjectLoadHelper::loadPanelWindow()
     {
         QString windowNm=panelDesigner.first;
         PanelWindow * panel{nullptr};
-        panel = new PanelWindow;
+        int configStatus;
+        panel = new PanelWindow(configStatus);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_panelMenu,
                                                                   panel,
                                                                   windowNm,
@@ -727,7 +756,8 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow()
         return;
     for(auto &item:module->getAttriMap())
     {
-        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;
+        int configStatus;
+        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow(configStatus);
         QString windowNm=item.first;
         auto children=item.second.get()->getChildren();
         QList<QMap<QString, QVariant>> mpList;

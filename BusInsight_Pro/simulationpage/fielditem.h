@@ -47,7 +47,6 @@ public:
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
     void setDataExt(const QVariant &value);
-    int getVectorSize();
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
     FieldRawDataType getFieldRawData() const { return m_FieldRawData; }
     QList<FieldItem*> getChildItems() { return m_childItems; }
@@ -61,8 +60,8 @@ public:
     QVariant valueConvert();
     QString valueConvertString();
     QString getTypeStr(Type type);
-
     std::shared_ptr<InterfaceInformation> getInterfaceInformation() { return m_interface; }
+
 private:
     SomeipItemType m_ItemType;
     std::shared_ptr<Cpp> m_CppPtr;
@@ -74,7 +73,7 @@ private:
     FieldRawDataType m_FieldRawData;
     int m_row = 0;
     int m_ItemSize = 0;
-    int m_VectorSize = 0;
+
 signals:
     void updateVectorItem();
 };

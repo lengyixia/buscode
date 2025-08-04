@@ -109,7 +109,6 @@ void StaClientPrivate::_q_dataRecived()
             break;
             case SomeIpData:
             {
-                by.remove(0,2); //someip SDK发送来的Someip数据
                 msgList->append(msg);
             }
             break;

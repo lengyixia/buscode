@@ -112,6 +112,8 @@ public:
     int getServiceInterfaceMethod(const wb_int8_t * interfaceName, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod);
     //通过服务名称获取CppImplementationDataTypes
     int getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> &cpp);
+    // 根据path获取cpp结构体：service name.fieldname.property
+    int getCppStructByPathName(const wb_int8_t *pathName,std::shared_ptr<Cpp> &cpp);
     //通过服务名称获取服务的所有信息
     int getServiceInterfaceInformation(const wb_int8_t * interfaceName,std::shared_ptr<InterfaceInformation> &interfaceInfo);
     //通过Field名称获取FieldInfo

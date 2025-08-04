@@ -6,6 +6,7 @@
 #include <QPlainTextEdit>
 #include "canperiodicmessage.h"
 #include "projectobject.h"
+#include "appsingleton.h"
 #include<QMessageBox>
 
 static QStringList StdDataLengthList = QString("0,1,2,3,4,5,6,7,8").split(",");

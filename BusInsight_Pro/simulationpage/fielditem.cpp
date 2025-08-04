@@ -772,14 +772,6 @@ void FieldItem::setDataExt(const QVariant &value)
     m_FieldRawData.insert(m_FieldRawData.begin(), result.begin(), result.end());
 }
 
-int FieldItem::getVectorSize()
-{
-    int size = 0;
-    auto tmpRawData = convertToBigEndian(m_FieldRawData);
-    memcpy(&size, tmpRawData.data(), sizeof(int));
-    return size;
-}
-
 QVariant FieldItem::getDataExt(const std::shared_ptr<Cpp> &cppPtr)
 {
     auto tmpFieldRawData = convertToLittleEndian(m_FieldRawData);

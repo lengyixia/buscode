@@ -1,6 +1,7 @@
 #include "ServiceInfo.h"
 #include "QThread"
 #include <QDebug>
+#include <windows.h>
 #include "diagnosewindow.h"
 #include "wizbus_docan.h"
 #include "wizbus_dolin.h"
@@ -13,6 +14,9 @@
 #include "lasaLog.h"
 #include "checkdiagnosisnamecollision.h"
 const int maxRecvTime =2000;
+
+typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
+const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
 
 
 ModelItem:: ModelItem(DiagnoseWindow *window):m_window(window)

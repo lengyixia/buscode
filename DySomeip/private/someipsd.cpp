@@ -235,12 +235,19 @@ ByteArray ServieEntryData::makeSubcpriptRequestAck(SubscriptServiceEntry& entry,
             info.ttlTime.ttlRaw.ttl=0;
             auto& groups=offer->eventGroups;
             if(groups.find(entry->eventGroupIdToSubscript)!=groups.end())
-                {                   
+                {
+
+
                     //找到group了，才把端点信息添加到列表
                     auto key=offer->makeEventKey(entry->eventGroupIdToSubscript);
                     bool state=SomeIpMng->addNewSubcripted(key,entry->getOption());
                     if(state)
+                    {
                       info.ttlTime.ttlRaw.ttl=3;
+                    //更新订阅时间状态
+                      auto tm=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+                      offer->subscriptedTimePiontMap[entry->eventGroupIdToSubscript]=tm;
+                    }
                     else  //没找到option对应的 tcp socket
                     {
                         cerr<<"opps: no tcp socket found!"<<endl;
@@ -281,6 +288,7 @@ void ServieEntryData::stopSubcriptRequest(SubscriptServiceEntry& entry)
 {
     try{
         auto& s=offerService.at(entry->serviceId);
+        s->subscriptedTimePiontMap.erase(entry->serviceId);
       auto key=s->makeEventKey(entry->eventGroupIdToSubscript);
       SomeIpMng->clientStopSubcript(key,entry->getOption());
     }
@@ -752,7 +760,6 @@ void ProvideServiceEntryInfo::clientCallMethodWithParamit(MethodId e, ByteArray 
         //通知订阅了该事件的客户端
         for(auto &g:groups)
         {
-            std::cout<<"sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue)" << endl;
             SomeIpMng->sendNotifierDataMsg(makeEventKey(g),e,majorVersion,filed->fieldValue);
         }
 
@@ -798,16 +805,15 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
     string nm(name);
     if(nm.empty())
         return METHOD_NOT_FOUND;
-    for(auto & v:notifierValueMap)
-    {
-        if(v.second->fieldName==nm)
-        {
-            value=makeFieldValueFromByteArr(v.second->fieldValue);
-            std::cout << "value.len" << value.len << endl;
-            return  SUCCESS;
-        }
+    try{
+        auto v=notifierValueMap.at(nm);
+        value=makeFieldValueFromByteArr(v->fieldValue);
+        return  SUCCESS;
     }
-    return METHOD_NOT_FOUND;
+    catch(std::out_of_range)
+    {
+      return METHOD_NOT_FOUND;
+    }
 }
 
 void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
@@ -1404,22 +1410,20 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
     string nm(name);
     if(nm.empty())
         return METHOD_NOT_FOUND;
-    for(auto& v:notifierValueMap)
-    {
-        if(v.second->fieldName==nm)
-        {
-            v.second->fieldValue=makeByteArrFromFieldValue(value);
-            //通知其他订阅了该事件的客户端
-            auto& groups=eventOfGroup[v.second->notifierId];
+    try{
+        auto v=notifierValueMap.at(nm);
+        v->fieldValue=makeByteArrFromFieldValue(value);
+        //通知其他订阅了该事件的客户端
+        auto& groups=eventOfGroup[v->notifierId];
 
-            //通知订阅了该事件的客户端
-            for(auto &g:groups)
-                SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v.second->notifierId,majorVersion,v.second->fieldValue);
-            return SUCCESS;
-        }
+        //通知订阅了该事件的客户端
+        for(auto &g:groups)
+            SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v->notifierId,majorVersion,v->fieldValue);
+        return SUCCESS;
     }
-    return METHOD_NOT_FOUND;
-
+    catch(std::out_of_range){
+          return METHOD_NOT_FOUND;
+    }
 }
 
 int ProvideServiceEntryInfo::readLastMethodCallInfo(MethodId id, FieldValue &in, FieldValue &out, char &returnCode)

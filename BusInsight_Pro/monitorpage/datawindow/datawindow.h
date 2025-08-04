@@ -12,6 +12,7 @@
 #include "periodicmsgreceiver.h"
 
 class QVBoxLayout;
+class SigInfo;
 
 /// @date: 2023.03.06 change by mahg
 /// @brief:添加2个类，解决在值不变时也不停刷新页面，导致卡顿问题
@@ -52,7 +53,7 @@ public:
     ~DataWindow();
     static const char *dataWindow;
     QList<QPair<QString,QString>> getChannelAndSignals();
-    void addNewSignals(const QList<std::pair<QString,QString>> &sigList);
+    void addNewSignals(const QList<std::pair<QString,SigInfo>> &sigList);
 
 public slots:
     void addselectSignal(QString,QString);

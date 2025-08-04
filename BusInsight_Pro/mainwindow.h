@@ -15,18 +15,20 @@
 #include "carconfigwindow.h"
 #include "canE2eSetting/cane2e.h"
 #include "PWMSetting/iopwm.h"
-#include "Log2CsvConvertor/log2csv.h"
+
 #include <QProxyStyle>
 #include "updatedialog.h"
 #include <QSharedPointer>
-#include "pythonConsoleWindow.h"
-#include "pythonIDE.h"
 #include <QProcess>
 
 class QButtonGroup;
 class WorkMdiSubWindow;
 class ProjectSaveHelper;
 class ProjectLoadHelper;
+class Log2Csv;
+class SysVarTableDialog;
+class pythonIDE;
+class pythonConsoleWindow;
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -52,6 +54,7 @@ public:
     pythonIDE *mgetSapyIDE() const;
     pythonConsoleWindow *mconsoleWindow() const;
     void openPorject(const QString &projectFileFullName);
+    QTabWidget* getTabWidget()const;
 
 protected:
     void closeEvent(QCloseEvent *event)override;
@@ -216,7 +219,7 @@ private:
 
     QSettings *settings = NULL;
     QString curProPath;  //存储当前项目路径
-    QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
-    QPointer<QProcess> m_udsEcuSimulationProcess{nullptr};
+    SysVarTableDialog* m_sysVarTableDialog{nullptr};
+    QProcess* m_udsEcuSimulationProcess{nullptr};
 };
 #endif // MAINWINDOW_H

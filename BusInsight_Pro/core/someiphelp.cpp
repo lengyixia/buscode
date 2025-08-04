@@ -2,6 +2,7 @@
 #include <QHostAddress>
 #include <QString>
 #include "projectobject.h"
+#include "arxmlfile.h"
 
 
 QString ipToString(const uint8_t* ip, uint8_t ipLen)
@@ -170,4 +171,29 @@ QString someIpReturnCodeConvertToStr(SomeIpReturnCode code)
         default:
             return "UNKNOWN_ERROR";
     }
+}
+
+bool getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tuple<bool, long long, unsigned long long, QMap<int, QString> > &description)
+{
+    auto compuMethod=cppStruct->computhed;
+    auto dataConstrs=cppStruct->dataConstrs;
+    auto minValue=dataConstrs->lowerLimit;
+    auto maxValue=dataConstrs->upperLimit;
+    if(compuMethod->category==Linear_Type||compuMethod->category==Identical_Type)
+    {
+        description={false,minValue,maxValue,QMap<int, QString>()};
+        return true;
+    }
+    else if(compuMethod->category==TextTable_Type)
+    {
+        QMap<int,QString> textMap;
+        for(int i=minValue;i<=maxValue;i++)
+        {
+            QString valueText=compuMethod->table->getTextFromValue(i).data();
+            textMap.insert(i,valueText);
+        }
+        description={true,minValue,maxValue,textMap};
+        return true;
+    }
+    return false;
 }

@@ -7,6 +7,8 @@
 #include"lasaLog.h"
 #include <QPixmap>
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 #include <QGraphicsOpacityEffect>
 #include "projectsavehelper.h"
 int Picture::sm_widgetCount=-1;

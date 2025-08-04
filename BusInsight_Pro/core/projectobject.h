@@ -3,7 +3,6 @@
 
 #include <QObject>
 #include <QMap>
-#include "appsingleton.h"
 #include "channel.h"
 class CanPeriodicMessage;
 class LinPeriodicMessage;
