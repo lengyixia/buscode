@@ -59,7 +59,7 @@ protected:
 
 private:
     StaClientPrivate * const d_ptr;
-    qintptr myClientId;
+    const qintptr myClientId;
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;
     QTimer* sendToUserDlay;
