@@ -113,7 +113,7 @@ MainWindow::MainWindow(QWidget *parent) :
     m_userManager->moveToThread(thread);
     connect(m_userManager,&UserClientManager::willFinishedManager,thread,&QThread::quit);
     connect(m_userManager, &UserClientManager::updateConnectInfoDialog, this, [this]() {
-        if (!m_dialog.isNull())
+        if (!m_dialog)
         {
             QMap<qintptr, QStringList> socketIdAndPort;
             auto userClientList = m_userManager->getUserClientList();
@@ -723,7 +723,7 @@ void MainWindow::on_actionQuit_triggered()
 
 void MainWindow::on_actionConnect_Info_triggered()
 {
-    if (!m_dialog.isNull())
+    if (m_dialog)
     {
         m_dialog->activateWindow();
         return;
@@ -737,7 +737,10 @@ void MainWindow::on_actionConnect_Info_triggered()
         socketIdAndPort[socketId] = portList;
     }
     m_dialog = new ConnectInfoDialog(socketIdAndPort, this);
-    m_dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(m_dialog,&ConnectInfoDialog::finished,[this](){
+        m_dialog->deleteLater();
+        m_dialog=nullptr;
+    });
     m_dialog->show();
 }
 

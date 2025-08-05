@@ -114,7 +114,7 @@ private:
     /// @date: 2024.06.26 change by mahg
     /// @brief:添加状态栏动态显示功能
     QTimer* statusDisTimer;
-    QPointer<ConnectInfoDialog> m_dialog;
+    ConnectInfoDialog*  m_dialog=nullptr;
 
     int logLevel;
     int logDest=0;
