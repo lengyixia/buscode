@@ -14,7 +14,6 @@ Service_FC::Service_FC(ModelItem *item, QWidget *parent)
     QString ISOSAEReserved = "ISOSAEReserved";
     for(int i=1;i<0x7f;i++)
     {
-        QString str = "";
         QString base = QString("$%1: ").arg(i, 2, 16, QLatin1Char('0')).toUpper();
         if (i<=0x42) {
             if(i%2)

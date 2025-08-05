@@ -311,6 +311,7 @@ int ICommunication::addDataToTxList(TxDataArray data)
         return IENGINE_CONNECT_FAIL;
     moodycamel::ProducerToken ptok(dataToTxDev);
     dataToTxDev.enqueue(ptok,data);
+    needSend.store(true,std::memory_order_acq_rel);
     writeCv.notify_all();
     return SUCCESS;
 }
@@ -506,6 +507,7 @@ void ICommunication::closeIengineComm()
         SendEnable=false;
     }
 
+    needSend.store(true,std::memory_order_acq_rel);
     writeCv.notify_all();
     if(sendthread.joinable()) //停止发送线程
       sendthread.join();
@@ -540,7 +542,8 @@ void ICommunication::SendData()
         {
             break;
         }
-        writeCv.wait(lock);
+        writeCv.wait(lock,[this](){return needSend.load(std::memory_order_acq_rel);});
+        needSend.store(false,std::memory_order_relaxed);
     }
 }
 

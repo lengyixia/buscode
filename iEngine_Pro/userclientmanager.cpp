@@ -107,7 +107,7 @@ void UserClientManager::finishWork()
     emit willFinishedManager();
 }
 
-void UserClientManager::addLinkPort(const QString & port, int client)
+void UserClientManager::addLinkPort(const QString & port, qintptr client)
 {
     if(PortLinkedInfo[port].contains(client))
         return;

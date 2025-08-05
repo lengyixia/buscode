@@ -306,6 +306,7 @@ void StaClient::sendBufferToUser()
 
 void StaClient::addConnectAlias(const QString & name)
 {
+    QLOG_INFO()<<QString("User [%1] add listen port:%2").arg(myClientId).arg(name);
     if(name.isEmpty())
         return;
     if(listenPortList.contains(name))
@@ -342,7 +343,7 @@ bool StaClient::ifIsMyId(qintptr id) const
 
 void StaClient::freshDevWhenConnect()
 {
-   freshDeviceInfo(true,false);
+    freshDeviceInfo(true,false);
 }
 
 void StaClient::freshDeviceInfo(bool isPortChange,bool isBootLoaer)

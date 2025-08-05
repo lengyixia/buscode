@@ -57,7 +57,7 @@ public slots:
     void recievedFrameFromDev(qintptr userid,PLPChMessage msg);
     void recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg);
     void finishWork();
-    void addLinkPort(const QString&,int client);
+    void addLinkPort(const QString&, qintptr client);
     void removeLinkPort(const QList<PortClient>);
     void rxDevDIPortData(const QString&, const PChMessage &data);
 private:

@@ -34,6 +34,7 @@ public:
     void setSomeIpSdSrcPort(int srcPort);
     int startSomeIp();
     void stopSomeIp();
+    void startTcpServer();
 
     int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit, bool needResp);
     int setServiceMethodCallRunObj(ServiceId serviceId, MethodId methodId,MethodCallRunObj);
@@ -152,7 +153,7 @@ private://functions
     PComEndPiont creatEndPointIfNeed(POption serveroption);
 
 
-    void startTcpServer();
+
     void stopTcpServer();
     void onTcpClientConnect(int socket, sockaddr_storage *);
     void creatUdpForTransferData();
