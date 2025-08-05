@@ -1567,6 +1567,7 @@ void pythonIDE::on_toolButtonAddSysVar_clicked()
     if(nullptr==m_sysVarTableDialog)
     {
         m_sysVarTableDialog=new SysVarTableDialog{this};
+        connect(m_sysVarTableDialog,&SysVarTableDialog::destroyed,this,[&](){m_sysVarTableDialog=nullptr;});
     }
     m_sysVarTableDialog->exec();
 }

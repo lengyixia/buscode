@@ -879,6 +879,7 @@ MainWindow::~MainWindow()
     if(nullptr!=m_sysVarTableDialog)
     {
         delete m_sysVarTableDialog;
+        m_sysVarTableDialog=nullptr;
     }
 
     if(nullptr!=m_udsEcuSimulationProcess)
@@ -1997,6 +1998,7 @@ void MainWindow::on_pushButtonSystemVariables_clicked()
     if(nullptr==m_sysVarTableDialog)
     {
         m_sysVarTableDialog=new SysVarTableDialog{this};
+        connect(m_sysVarTableDialog,&SysVarTableDialog::destroyed,this,[&](){m_sysVarTableDialog=nullptr;});
     }
     m_sysVarTableDialog->exec();
 }
