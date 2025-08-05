@@ -465,7 +465,7 @@
              <number>0</number>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>4</number>
             </property>
             <widget class="QWidget" name="page">
              <layout class="QHBoxLayout" name="horizontalLayout">
@@ -1377,7 +1377,7 @@ QPushButton:checked{
      <x>0</x>
      <y>0</y>
      <width>1332</width>
-     <height>25</height>
+     <height>28</height>
     </rect>
    </property>
    <property name="font">
@@ -1421,8 +1421,8 @@ QPushButton:checked{
      <rect>
       <x>329</x>
       <y>101</y>
-      <width>146</width>
-      <height>94</height>
+      <width>192</width>
+      <height>104</height>
      </rect>
     </property>
     <property name="minimumSize">

@@ -53,7 +53,8 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         dir.mkpath(rootPath);
     }
 
-    bool ok = QFile::copy(QDir::currentPath()+"/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
+    bool ok = QFile::copy(QCoreApplication::applicationDirPath()+"/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
+    sabug<<"QCoreApplication::applicationDirPath():"<<QCoreApplication::applicationDirPath()+"/SapaPyLib.py";
     if (!ok) {
         qInfo()<<"Copy SapaPyLib.py file fail!";
     }
@@ -94,8 +95,6 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         o->installEventFilter(this);
 
     initUi();
-
-
 }
 
 void pythonIDE::updateCAN(int nums)
@@ -294,7 +293,8 @@ void pythonIDE::closeOneTabWidget(int index)
     int ret=saveFile(index);
     if(ret==2)//点击取消或者保存失败
         return;
-    if (ui->twCodeWindow->tabBar()->count() == 1) {
+    if (ui->twCodeWindow->tabBar()->count() == 1) //不保存
+    {
         QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
         codeEdit->clear();
         codeEdit->setFilePath("");
@@ -429,6 +429,11 @@ pythonIDE::~pythonIDE()
     if (dir.exists()) {
         dir.removeRecursively();
     }
+    if(nullptr!=m_sysVarTableDialog)
+    {
+        delete m_sysVarTableDialog;
+        m_sysVarTableDialog=nullptr;
+    }
     delete ui;
 }
 
@@ -518,6 +523,7 @@ void pythonIDE::testRunSapy()
     }
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     auto filePathList{bsCore.getModuleInfoHash()[ui->chanelList->currentText()].m_scriptPathList};
+    sabug<<"filePathList:"<<filePathList;
     bsCore.addNodeFiles(filePathList,ui->chanelList->currentText());
 }
 
@@ -932,29 +938,30 @@ int pythonIDE::saveFile(int tabIndex)
 {
     QString tabName = ui->twCodeWindow->tabText(tabIndex);
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
-    QString filePath = codeEdit->getFilePath();
-    //    QString title = "Save File";
-    //    QString content = "Will you save the current file?";
-    //    ButtonNames btnNames;
-    //    if(isChinese)
-    //    {
-    //        title = "文件保存";
-    //        content = "是否保存当前文件？";
-    //        btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);//将不保存设置值为2，直接关闭值为1
-    //    }
-    //    else
-    //        btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::NoSave)<<qMakePair(QString("cancel"),ButtonValue::Cacel);
-
-    //    int ret = AppMessageBox::question(this,title,content,btnNames);
-    //    if(ret == ButtonValue::Cacel)
-    //        return 2;
-    //    if(ret==ButtonValue::NoSave)
-    //        return 1;
+    QString filePath = codeEdit->getFilePath(); 
 
     if(filePath == "")
     {
         if(codeEdit->text()!="#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n")
         {
+            QString title = "Save File";
+            QString content = "Will you save the current file?";
+            ButtonNames btnNames;
+            if(isChinese)
+            {
+                title = "文件保存";
+                content = "是否保存当前文件？";
+                btnNames<<qMakePair(QString("是"),ButtonValue::Yes)<<qMakePair(QString("否"),ButtonValue::NoSave)<<qMakePair(QString("取消"),ButtonValue::Cacel);//将不保存设置值为2，直接关闭值为1
+            }
+            else
+                btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::NoSave)<<qMakePair(QString("cancel"),ButtonValue::Cacel);
+
+            int ret = AppMessageBox::question(this,title,content,btnNames);
+            if(ret == ButtonValue::Cacel)
+                return 2;
+            if(ret==ButtonValue::NoSave)
+                return 1;
+
             if(!saveFileAs(tabIndex))
             {
                 return 2;
@@ -1059,6 +1066,8 @@ void pythonIDE::openDemos()
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     if (pyPath.isEmpty())
         return;
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
 }
 
 void pythonIDE::changeActionStatus(int action) {
@@ -1563,6 +1572,7 @@ void pythonIDE::on_toolButtonAddSysVar_clicked()
     if(nullptr==m_sysVarTableDialog)
     {
         m_sysVarTableDialog=new SysVarTableDialog{this};
+        connect(m_sysVarTableDialog,&SysVarTableDialog::destroyed,this,[&](){m_sysVarTableDialog=nullptr;});
     }
     m_sysVarTableDialog->exec();
 }

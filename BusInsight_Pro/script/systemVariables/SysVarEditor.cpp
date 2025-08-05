@@ -104,37 +104,37 @@ void SysVarEditor::on_pushButtonOk_clicked()
 void SysVarEditor::initUi()
 {
     //initing min/max initial value
-    ui->spinBoxInitial->setRange(-100,100);
+    //ui->spinBoxInitial->setRange(-100,100);
     ui->spinBoxInitial->setValue(0);
-    ui->spinBoxUint32Initial->setRange(0,100);
+    //ui->spinBoxUint32Initial->setRange(0,100);
     ui->spinBoxUint32Initial->setValue(0);
-    ui->spinBoxInt64Initial->setRange(-100,100);
+    //ui->spinBoxInt64Initial->setRange(-100,100);
     ui->spinBoxInt64Initial->setValue(0);
-    ui->spinBoxUint64Initial->setRange(0,100);
+    //ui->spinBoxUint64Initial->setRange(0,100);
     ui->spinBoxUint64Initial->setValue(0);
-    ui->doubleSpinBoxInitial->setRange(-100,100);
+    //ui->doubleSpinBoxInitial->setRange(-100,100);
     ui->doubleSpinBoxInitial->setValue(0);
 
-    ui->spinBoxMax->setRange(-100,100);
+    //ui->spinBoxMax->setRange(-100,100);
     ui->spinBoxMax->setValue(100);
-    ui->spinBoxUint32Max->setRange(0,100);
+    //ui->spinBoxUint32Max->setRange(0,100);
     ui->spinBoxUint32Max->setValue(100);
-    ui->spinBoxInt64Max->setRange(-100,100);
+    //ui->spinBoxInt64Max->setRange(-100,100);
     ui->spinBoxInt64Max->setValue(100);
-    ui->spinBoxUint64Max->setRange(0,100);
+    //ui->spinBoxUint64Max->setRange(0,100);
     ui->spinBoxUint64Max->setValue(100);
-    ui->doubleSpinBoxMax->setRange(-100,100);
+    //ui->doubleSpinBoxMax->setRange(-100,100);
     ui->doubleSpinBoxMax->setValue(100);
 
-    ui->spinBoxMin->setRange(-100,100);
+   // ui->spinBoxMin->setRange(-100,100);
     ui->spinBoxMin->setValue(-100);
-    ui->spinBoxUint32Min->setRange(0,100);
+    //ui->spinBoxUint32Min->setRange(0,100);
     ui->spinBoxUint32Min->setValue(0);
-    ui->spinBoxInt64Min->setRange(-100,100);
+    //ui->spinBoxInt64Min->setRange(-100,100);
     ui->spinBoxInt64Min->setValue(-100);
-    ui->spinBoxUint64Min->setRange(0,100);
+    //ui->spinBoxUint64Min->setRange(0,100);
     ui->spinBoxUint64Min->setValue(0);
-    ui->doubleSpinBoxMin->setRange(-100,100);
+    //ui->doubleSpinBoxMin->setRange(-100,100);
     ui->doubleSpinBoxMin->setValue(-100);
 
     ui->lineEditName->setText(m_sysVar.m_name);
