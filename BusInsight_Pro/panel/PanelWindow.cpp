@@ -29,6 +29,11 @@ PanelWindow::PanelWindow(int &configStatus,QWidget *parent):QMainWindow(parent),
 
 PanelWindow::~PanelWindow()
 {
+    if(nullptr!=m_sysVarTableDialog)
+    {
+        delete m_sysVarTableDialog;
+        m_sysVarTableDialog=nullptr;
+    }
     delete ui;
 }
 

@@ -429,6 +429,11 @@ pythonIDE::~pythonIDE()
     if (dir.exists()) {
         dir.removeRecursively();
     }
+    if(nullptr!=m_sysVarTableDialog)
+    {
+        delete m_sysVarTableDialog;
+        m_sysVarTableDialog=nullptr;
+    }
     delete ui;
 }
 
