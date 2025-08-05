@@ -11,6 +11,7 @@
 #include "GlobalDefine.h"
 #include "wizbus_basic_c++.h"
 #include <shared_mutex>
+#include <atomic>
 
 
 using namespace std;
@@ -106,6 +107,9 @@ private:
     std::mutex portListenMutex;
     std::mutex initMutex;
     EthRawDataCallbackObj ethDataCallBack=nullptr;
+    /// @date: 2025.08.01 change by mahg
+    /// @brief:有时数据添加到队列里notifyall，但是发送线程已经执行到wait前，导致刚添加的数据不会立即发送
+    std::atomic<bool> needSend=false;
 
 };
 extern std::shared_ptr<ICommunication> CommInstance;

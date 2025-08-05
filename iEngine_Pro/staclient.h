@@ -50,7 +50,7 @@ signals:
     void clientDisconnect(qintptr);
     void writeToSocketError(qintptr);
     void finishWork();
-    void portAdded(const QString& str,int);
+    void portAdded(const QString& str,qintptr);
     void portRemoved(const QList<PortClient>&);
     void SendMessageToDev(qintptr,PLPChMessage msg);
     void signalSetHighSpeedMode(const QString&,bool enable);

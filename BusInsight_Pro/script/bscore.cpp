@@ -849,7 +849,8 @@ int BsCore::setDoCanIds(const QString &channelName,const int &requestId, const i
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{wbSetDoCanIds(realChannel,requestId,responseId)};
+    auto &&ret{wbEnableDoCanByChn(realChannel,1)};
+    ret=wbSetDoCanIds(realChannel,requestId,responseId);
     return ret;
 }
 
@@ -857,29 +858,10 @@ int BsCore::sendDoCanRawData(const QString &channelName, const QByteArray &rawDa
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
+    sabug<<"realChannelStr:"<<realChannelStr<<"rawData:"<<rawData.toHex();
     auto &&ret{wbSendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
     return ret;
 }
-
-//QByteArray BsCore::recvDoCanData(const QString &channelName)
-//{
-//    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
-//    auto realChannel{realChannelStr.data()};
-
-//    uint16_t bufferLen{4096};
-//    uint8_t buffer[4096]{0};
-//    auto &&ret{wbRecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
-//    if(SUCCESS==ret)
-//    {
-//        auto &&doCanData{QByteArray{(char*)buffer,bufferLen}};
-//        sabug<<"doCanData:"<<doCanData;
-//        return doCanData;
-//    }
-//    else
-//    {
-//        return QByteArray{};
-//    }
-//}
 
 QVariantList BsCore::recvDoCanData(const QString &channelName)
 {
@@ -1297,9 +1279,7 @@ void BsCore::recvRawMsg(const PDataFrames &dataframes)
 {
     for(auto node : m_modulesInfo)
     {
-        for(auto it = node.registerFucs[eMessage].begin();
-            it != node.registerFucs[eMessage].end();
-            it++)
+        for(auto it = node.registerFucs[eMessage].begin();it != node.registerFucs[eMessage].end();it++)
         {
             for(auto &msg : *dataframes)
             {
@@ -1310,9 +1290,7 @@ void BsCore::recvRawMsg(const PDataFrames &dataframes)
             }
         }
 
-        for(auto it = node.registerFucs[eSignal].begin();
-            it != node.registerFucs[eSignal].end();
-            it++)
+        for(auto it = node.registerFucs[eSignal].begin();it != node.registerFucs[eSignal].end();it++)
         {
             for(auto &msg : *dataframes)
             {
@@ -1372,7 +1350,8 @@ void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QStrin
     FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
-    if (!getRegisterFucByModule(msg->vChnName, eSignal, signame, fucName)) {
+    if (!getRegisterFucByModule(msg->vChnName, eSignal, signame, fucName))
+    {
         return;
     }
     BsSignalInfo msg1(wrapper,signame);

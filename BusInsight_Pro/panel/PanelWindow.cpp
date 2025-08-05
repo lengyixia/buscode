@@ -29,6 +29,11 @@ PanelWindow::PanelWindow(int &configStatus,QWidget *parent):QMainWindow(parent),
 
 PanelWindow::~PanelWindow()
 {
+    if(nullptr!=m_sysVarTableDialog)
+    {
+        delete m_sysVarTableDialog;
+        m_sysVarTableDialog=nullptr;
+    }
     delete ui;
 }
 
@@ -730,6 +735,7 @@ void PanelWindow::on_actionSystem_Variable_triggered()
     if(nullptr==m_sysVarTableDialog)
     {
         m_sysVarTableDialog=new SysVarTableDialog{this};
+        connect(m_sysVarTableDialog,&SysVarTableDialog::destroyed,this,[&](){m_sysVarTableDialog=nullptr;});
     }
     m_sysVarTableDialog->exec();
 }

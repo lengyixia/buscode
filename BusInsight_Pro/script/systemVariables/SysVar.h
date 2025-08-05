@@ -23,8 +23,8 @@ public:
     void addComponentByName(const QStringList &componentNameList);
 
     QString m_name{"Variable"};
-    QVariant m_min{std::numeric_limits<double>::min()};
-    QVariant m_max{std::numeric_limits<double>::max()};
+    QVariant m_min{0};
+    QVariant m_max{100};
     QString m_location{"Configuration"};
     QList<PanelWidgetBase*> m_displayComponentList;
     QList<QPair<QString,double>> m_discreteMapping;

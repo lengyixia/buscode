@@ -793,6 +793,8 @@ void DiagnoseWindow::setLinNum(int num)
 
 void DiagnoseWindow::sendCycServiceDiagnoseCmd()
 {
+    if(isDiagnosing) //在运行诊断任务组过程中不需要发送Tester Present，防止这个回复被任务组中收到
+        return;
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
     switch(ui->protocalBox->currentIndex())
     {
@@ -854,7 +856,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
 void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray &data, bool isResponse, int ret)
 {
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,""});
     traceModel->appendData(std::move(dt));
 }
 
@@ -1973,7 +1975,7 @@ void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &resul
     int dotIndex=groupName.indexOf('.');
     if(dotIndex==-1)
     {
-        emit bscore.sigShowWarningOnConsole(QString("start_uds_service_group: %1 is an incorrect group name.").arg(groupName));
+        emit bscore.sigShowWarningOnConsole(QString("start_uds_service_task: %1 is an incorrect group name.").arg(groupName));
         return;
     }
     QString wnName=groupName.left(dotIndex);
@@ -2002,7 +2004,7 @@ void DiagnoseWindow::onStartUdsServiceGroup(const QString &groupName, int &resul
             return;
         }
     }
-    emit bscore.sigShowWarningOnConsole(QString("start_uds_service_group: There is no diagnostic service group named \"%1\".").arg(groupName));
+    emit bscore.sigShowWarningOnConsole(QString("start_uds_service_task: There is no diagnostic service group named \"%1\".").arg(groupName));
 }
 
 void DiagnoseWindow::on_pb_requestVid_clicked()
