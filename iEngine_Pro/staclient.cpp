@@ -142,8 +142,8 @@ void StaClientPrivate::_q_disconnected()
     emit q->clientDisconnect(m_descriptor);
 }
 
-StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
-    :QTcpSocket(parent),d_ptr(new StaClientPrivate(this)),myClientId(socketDescriptor),
+StaClient::StaClient(qintptr socketDescriptor, qintptr timems, QObject *parent)
+    :QTcpSocket(parent),d_ptr(new StaClientPrivate(this)),myClientId(socketDescriptor+timems),
     TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000)
 {
     txToUserArr.reserve(8192);

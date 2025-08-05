@@ -113,7 +113,7 @@ MainWindow::MainWindow(QWidget *parent) :
     m_userManager->moveToThread(thread);
     connect(m_userManager,&UserClientManager::willFinishedManager,thread,&QThread::quit);
     connect(m_userManager, &UserClientManager::updateConnectInfoDialog, this, [this]() {
-        if (!m_dialog)
+        if (m_dialog)
         {
             QMap<qintptr, QStringList> socketIdAndPort;
             auto userClientList = m_userManager->getUserClientList();

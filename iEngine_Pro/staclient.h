@@ -20,7 +20,7 @@ public:
         WizbusClient,
         SomeIpClient
     };
-    StaClient(qintptr socketDescriptor,QObject* parent);
+    StaClient(qintptr socketDescriptor,qintptr timems,QObject* parent);
     virtual ~StaClient();
 
     qintptr getClientSocketDescriptor()const;
