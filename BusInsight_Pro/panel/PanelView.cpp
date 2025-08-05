@@ -32,6 +32,7 @@
 #include"canperiodicmessage.h"
 #include"VerticalTrackBar.h"
 #include"someipmanager.h"
+#include"SysVar.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -47,7 +48,7 @@
 PanelView::PanelView(QWidget *parent):QWidget(parent)
 {
     setAcceptDrops(true);
-
+    qRegisterMetaType<PanelNeedPara*>("PanelNeedPara*");
     //100ms刷新一次
     m_timer.setInterval(50);
     connect(&m_timer, &QTimer::timeout, this, &PanelView::processCachedData);
@@ -58,6 +59,95 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     //绑定bscore
     connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);  //注册bscore python脚本
     connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc); //删除bscore 中的python脚本
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::eventTrigger,[&,this](BsCore::eventType type, const QVariant &para){
+        if(type==BsCore::eventType::eFrame)
+        {
+            PanelNeedPara *panelPara=para.value<PanelNeedPara*>();
+            if(!panelPara)
+                return;
+            for(auto &module:m_moduleList)
+            {
+                // 只有发送控件需要刷新
+                if(module->getComType()==component::SendData)
+                {
+                    auto &sigInfo=module->getSigInfo();
+                    if(sigInfo.m_vname==panelPara->chnName&&sigInfo.m_sigName==panelPara->sigName&&sigInfo.m_msgId==panelPara->msgId)
+                    {
+                        module->setInputValue(panelPara->phyValue);
+                    }
+                }
+            }
+        }
+        else if(type==BsCore::eventType::eSysVar)
+        {
+            auto sysVar=para.value<SysVar*>();
+            if(!sysVar)
+                return;
+            for(auto &module:m_moduleList)
+            {
+                // 只有发送控件需要刷新
+                if(module->getComType()==component::SendData)
+                {
+                     if(sysVar==module->getSysVar())
+                     {
+                         QVariant value=sysVar->value();
+                         switch (value.type())
+                         {
+                         case QVariant::Type::Bool:
+                         {
+                             module->setInputValue(value.toBool());
+                             break;
+                         }
+                         case QVariant::Type::Int:
+                         {
+                             module->setInputValue(value.toInt());
+                             break;
+                         }
+                         case QVariant::Type::UInt:
+                         {
+                             module->setInputValue(value.toUInt());
+                             break;
+                         }
+                         case QVariant::Type::LongLong:
+                         {
+                             module->setInputValue(value.toLongLong());
+                             break;
+                         }
+                         case QVariant::Type::ULongLong:
+                         {
+                             module->setInputValue(value.toULongLong());
+                             break;
+                         }
+                         case QVariant::Type::Double:
+                         {
+                             module->setInputValue(value.toDouble());
+                             break;
+                         }
+                         default:
+                             break;
+                         }
+                     }
+                }
+            }
+        }
+        else if(type==BsCore::eventType::ePanelInputControl)
+        {
+            PanelNeedPara *panelPara=para.value<PanelNeedPara*>();
+            for(auto &module:m_moduleList)
+            {
+                // 只有发送控件需要刷新
+                if(module!=panelPara->pPanelControl&&module->getComType()==component::SendData)
+                {
+                    auto sigInfo=module->getSigInfo();
+                    if(panelPara->chnName==sigInfo.m_vname&&panelPara->sigName==sigInfo.m_sigName
+                            &&panelPara->msgId==sigInfo.m_msgId)
+                    {
+                        module->setInputValue(panelPara->phyValue);
+                    }
+                }
+            }
+        }
+    });
     QTimer::singleShot(5,this,[&](){
         m_tabWidget->setGeometry(this->geometry());
         m_tabWidget->hide();

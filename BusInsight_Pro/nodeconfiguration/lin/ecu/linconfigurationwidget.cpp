@@ -18,6 +18,7 @@
 #include "hexeditdialog.h"
 #include "signaldisplaydialog.h"
 #include "mainwindow.h"
+#include "bscore.h"
 
 LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
@@ -35,6 +36,36 @@ LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeri
     connect(m_msgModel,&LinMsgModel::dataChanged,this,&LinConfigurationWidget::onLinMsgModelDataChanged);
     connect(m_sigModel,&LinMsgModel::dataChanged,this,&LinConfigurationWidget::onLinSigModelDataChanged);
 
+    connect(m_sigModel,&LinMsgModel::dataChanged,[this](QModelIndex index1,QModelIndex index2){
+        if(index1!=index2||!index1.isValid())
+            return;
+        auto cMsgRow=m_sigModel->getActivedMsgIdx();
+        auto idIndex=m_msgModel->index(cMsgRow,1);
+        if(!idIndex.isValid())
+            return;
+        auto chnIndex=m_msgModel->index(cMsgRow,2);
+        if(!chnIndex.isValid())
+            return;
+        auto cSigRow=index1.row();
+        auto nameIndex=m_sigModel->index(cSigRow,0);
+        if(!nameIndex.isValid())
+            return;
+        auto valueIndex=m_sigModel->index(cSigRow,2);
+        if(!valueIndex.isValid())
+            return;
+        quint8 linId=idIndex.data().toUInt();
+        QString chnName=chnIndex.data().toString();
+        QString sigName=nameIndex.data().toString();
+        double phyValue=valueIndex.data().toDouble();
+        QMap<QString,QVariant> para;
+        para.insert("msgId",linId);
+        para.insert("chnName",chnName);
+        para.insert("sigName",sigName);
+        para.insert("phyValue",phyValue);
+        auto &bscore=AppSingleton<BsCore>::instance();
+        QVariant paraVariant=QVariant::fromValue(para);
+        emit bscore.eventTrigger(BsCore::eventType::eFrame,paraVariant);
+    });
     connect(&AppSingleton<ProjectObject>::instance(),QOverload<LinPeriodicMessage*,bool>::of(&ProjectObject::updateMsgModel),this,&LinConfigurationWidget::onUpdateMsgModel);
 
     if(!isCustom)

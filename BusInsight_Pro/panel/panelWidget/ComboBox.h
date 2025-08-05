@@ -27,9 +27,11 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void updateAppearanceBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
+    void setInputValue(const double phyValue) override;
     QStringList maplist;
     QStringList number;
     QStringList str;
+    // key:str value:int
     QMap<QString, QString> gearMap;
     QMap<QString,double> m_enumMap;
 private slots:

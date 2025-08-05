@@ -193,6 +193,22 @@ void VerticalTrackBar::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
+void VerticalTrackBar::setInputValue(const double phyValue)
+{
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(phyValue);
+    ui->doubleSpinBox->blockSignals(false);
+
+    ui->horizontalSlider1->blockSignals(true);
+    double maxSlider=ui->horizontalSlider1->maximum();
+    double minSlider=ui->horizontalSlider1->minimum();
+    double maxPhy=m_sig.m_maxPhyValue;
+    double minPhy=m_sig.m_minPhyValue;
+    int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
+    ui->horizontalSlider1->setValue(value);
+    ui->horizontalSlider1->blockSignals(false);
+}
+
 void VerticalTrackBar::initForm()
 {
     FlatUI::Instance()->setSliderQss(ui->horizontalSlider1, 8, "#505050", "#1ABC9C", "#1ABC9C");
@@ -214,12 +230,27 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     if(!m_sig.m_sigName.isEmpty())
     {
+        PanelNeedPara para;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_sigName;
+        para.msgId=m_sig.m_msgId;
+        para.phyValue=trueValue;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
         if(m_sig.m_cpp == nullptr) return;
+        PanelNeedPara para;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_pathName;
+        para.phyValue=trueValue;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;
         if(compuMethodType == Linear_Type)
@@ -262,6 +293,14 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
 
     if(!m_sig.m_sigName.isEmpty())
     {
+        PanelNeedPara para;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_pathName;
+        para.msgId=m_sig.m_msgId;
+        para.phyValue=trueValue;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
     }

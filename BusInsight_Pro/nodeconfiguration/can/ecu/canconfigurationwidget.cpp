@@ -16,7 +16,9 @@
 #include "projectobject.h"
 #include "signaldisplaydialog.h"
 #include "canmsgdisplaydialog.h"
+#include "canperiodicmessage.h"
 #include "mainwindow.h"
+#include "bscore.h"
 
 CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
     : QWidget(parent)
@@ -31,7 +33,31 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
 
     connect(m_msgmodel,&CanMsgModel::dataChanged,this,&CanConfigurationWidget::onCanMsgModelDataChanged);
     connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
-
+    BsCore &bsCore=AppSingleton<BsCore>::instance();
+    connect(m_sigmodel,&CanSigModel::dataChanged,[&](QModelIndex index1,QModelIndex index2){
+        if(index1!=index2||!index1.isValid()) return;
+        int cMsgRow=m_sigmodel->getActivedMsgIdx();
+        auto chnIndex=m_msgmodel->index(cMsgRow,2);
+        if(!chnIndex.isValid())
+            return;
+        auto idIndex=m_msgmodel->index(cMsgRow,1);
+        if(!idIndex.isValid())
+            return;
+        int row=index1.row();
+        auto nameIndex=m_sigmodel->index(row,0);
+        if(!nameIndex.isValid())
+            return;
+        auto valueIndex=m_sigmodel->index(row,2);
+        if(!valueIndex.isValid())
+            return;
+        PanelNeedPara para;
+        para.chnName=chnIndex.data().toString();
+        para.sigName=nameIndex.data().toString();
+        para.msgId=idIndex.data().toUInt();
+        para.phyValue=valueIndex.data().toDouble();
+        QVariant inValue=QVariant::fromValue(&para);
+        emit bsCore.eventTrigger(BsCore::eventType::eFrame,inValue);
+    });
     connect(&AppSingleton<ProjectObject>::instance(),QOverload<CanPeriodicMessage*,bool>::of(&ProjectObject::updateMsgModel),this,&CanConfigurationWidget::onUpdateMsgModel,Qt::QueuedConnection);
 }
 

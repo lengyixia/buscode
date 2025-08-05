@@ -72,6 +72,7 @@ private:
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
+    void setInputValue(const double phyValue) override;
 
     double m_SingleStep = 0.5;
     double m_MaximumValue = 1.0;

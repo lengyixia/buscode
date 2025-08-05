@@ -31,6 +31,7 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void updateAppearanceBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
+    void setInputValue(const double phyValue) override;
 
 private slots:
     void initForm();

@@ -212,6 +212,14 @@ void DoubleSpinBox::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
+void DoubleSpinBox::setInputValue(const double phyValue)
+{
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(phyValue);
+    ui->doubleSpinBox->blockSignals(false);
+    m_currentValue = phyValue;
+}
+
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
 {
     if(event->type()==QEvent::MouseButtonRelease)
@@ -231,12 +239,27 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
     m_currentValue=numericValue.toDouble();
     if(!m_sig.m_sigName.isEmpty())
     {
+        PanelNeedPara para;
+        para.phyValue=m_currentValue;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_sigName;
+        para.msgId=m_sig.m_msgId;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
         displayRealValue(m_currentValue);
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
         if(m_sig.m_cpp == nullptr) return;
+        PanelNeedPara para;
+        para.phyValue=m_currentValue;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_pathName;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;
         if(compuMethodType == Linear_Type)

@@ -1097,6 +1097,8 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             if(instanceItem!=nullptr)
             {
                 instanceItem->removeRow(row);
+                if(p_CurrentClickItem==item)
+                    p_CurrentClickItem=nullptr;
             }
             ui->serviceView->reset();
             ui->serviceView->expandAll();
@@ -1357,6 +1359,7 @@ void SomeipServerClientSettingWindow::initWindow()
     p_ServiceModel=new QStandardItemModel(this);
     ui->serviceView->setModel(p_ServiceModel);
     ui->serviceView->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->serviceView->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     p_PropertiesModel=new QStandardItemModel(this);
     p_PropertiesModel->setHorizontalHeaderLabels(QStringList()<<"Name"<<"Value");

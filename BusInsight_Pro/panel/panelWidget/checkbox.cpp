@@ -232,6 +232,19 @@ void CheckBox::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
+void CheckBox::setInputValue(const double phyValue)
+{
+    Qt::CheckState state;
+    if(m_uncheckedValue==phyValue)
+        state=Qt::Unchecked;
+    else if(m_checkedValue==phyValue)
+        state=Qt::Checked;
+    else return;
+    ui->checkBox->blockSignals(true);
+    ui->checkBox->setCheckState(state);
+    ui->checkBox->blockSignals(false);
+}
+
 void CheckBox::CheckBoxState(int state)
 {
     if (!m_sig.m_sigName.isEmpty())
@@ -244,6 +257,14 @@ void CheckBox::CheckBoxState(int state)
                auto sig = network->findSignalByName(m_sig.m_sigName);
                if(!sig) return;
         auto phyvalue =  sig->rawToPhysicalValue(valueStr);
+        PanelNeedPara para;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_sigName;
+        para.msgId=m_sig.m_msgId;
+        para.phyValue=phyvalue;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
         }
         else if(m_sig.m_vname.contains("FlexRay")){
@@ -253,6 +274,14 @@ void CheckBox::CheckBoxState(int state)
             auto sig = network->findSignalByName(m_sig.m_sigName);
             if(!sig) return;
             auto phyvalue =  sig->rawToPhysicalValue(valueStr);
+            PanelNeedPara para;
+            para.chnName=m_sig.m_vname;
+            para.sigName=m_sig.m_sigName;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
         }
         else
@@ -267,6 +296,13 @@ void CheckBox::CheckBoxState(int state)
         auto valueStr = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;
+        PanelNeedPara para;
+        para.sigName=m_sig.m_fieldName;
+        para.chnName=m_sig.m_vname;
+        para.phyValue=valueStr;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         if(compuMethodType == Linear_Type)
         {
             ElementValue eleValue;

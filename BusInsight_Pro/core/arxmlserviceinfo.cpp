@@ -19,10 +19,13 @@ int arxmlFileInit(HANDLE* h, std::string name)
 
 ArxmlServiceInfo::ArxmlServiceInfo(QObject *parent) : QObject(parent)
 {
-    auto &arxmlDialog = AppSingleton<ArxmlFileDialog>::instance();
-    connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &arxmlDialog, &ArxmlFileDialog::updateDialog);
-    auto &panelDialog = AppSingleton<PanelSiganalDisplayDialog>::instance();
-    connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &panelDialog, &DbDisplayDialog::onDatabaseUpdate);
+//    qDebug()<<"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+//    auto &arxmlDialog = AppSingleton<ArxmlFileDialog>::instance();
+//    connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &arxmlDialog, &ArxmlFileDialog::updateDialog);
+//    qDebug()<<"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+//    auto &panelDialog = AppSingleton<PanelSiganalDisplayDialog>::instance();
+//    connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &panelDialog, &DbDisplayDialog::onDatabaseUpdate);
+//    qDebug()<<"ccccccccccccccccccccccccccccccccccccccccccc";
 }
 
 QString getLastDirectoryName(const QString& path)
@@ -36,6 +39,7 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     if(m_ArxmlMp.contains(name))
     {
         noticeFunction(2);
+        return;
     }
 
     if(isSync)
@@ -47,9 +51,9 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
             m_FileLdSt[name] = qMakePair(Loaded, arxml);
             m_FileList.append(name);
             m_ArxmlMp.insert(name, arxml);
-            emit arxmlFileUpdate();
             QStringList xmlFileList=m_FileList;
             DatabasePage::setArxmlFileList(xmlFileList);
+            emit arxmlFileUpdate();
         }
         else
         {
@@ -71,9 +75,9 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
                 m_FileLdSt[name] = qMakePair(Loaded, *(ArxmlFile**)h);
                 m_FileList.append(name);
                 m_ArxmlMp.insert(name, *(ArxmlFile**)h);
-                emit arxmlFileUpdate();
                 QStringList xmlFileList=m_FileList;
                 DatabasePage::setArxmlFileList(xmlFileList);
+                emit arxmlFileUpdate();
             }
             else
             {
@@ -99,9 +103,9 @@ void ArxmlServiceInfo::unloadArxmlFile(const QString &name)
     m_ArxmlMp.remove(name);
     m_FileList.removeAll(name);
     m_FileLdSt.remove(name);
-    emit arxmlFileUpdate();
     QStringList xmlFileList=m_FileList;
     DatabasePage::setArxmlFileList(xmlFileList);
+    emit arxmlFileUpdate();
 }
 
 void ArxmlServiceInfo::uoloadAllArxmlFile()

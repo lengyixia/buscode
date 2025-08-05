@@ -17,6 +17,7 @@
 #include "datawindow.h"
 #include "appmessagebox.h"
 #include "mainwindow.h"
+#include "bscore.h"
 
 #include <QTimer>
 #include <QDebug>
@@ -35,6 +36,32 @@ FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeri
 
     connect(m_msgModel,&FxrMsgModel::dataChanged,this,&FxrConfigurationWidget::onFxrMsgModelDataChanged);
     connect(m_sigModel,&FxrSigModel::dataChanged,this,&FxrConfigurationWidget::onFxrSigModelDataChanged);
+    connect(m_sigModel,&FxrMsgModel::dataChanged,[&,this](QModelIndex index1,QModelIndex index2){
+        if(index1!=index2||!index1.isValid())
+            return;
+        auto cMsgRow=m_sigModel->getActivedMsgIdx();
+        auto idIndex=m_msgModel->index(cMsgRow,1);
+        if(!idIndex.isValid())
+            return;
+        auto chnIndex=m_msgModel->index(cMsgRow,4);
+        if(!chnIndex.isValid())
+            return;
+        auto cSigRow=index1.row();
+        auto nameIndex=m_sigModel->index(cSigRow,0);
+        if(!nameIndex.isValid())
+            return;
+        auto valueIndex=m_sigModel->index(cSigRow,2);
+        if(!valueIndex.isValid())
+            return;
+        PanelNeedPara para;
+        para.chnName=chnIndex.data().toString();
+        para.sigName=nameIndex.data().toString();
+        para.msgId=idIndex.data().toUInt();
+        para.phyValue=valueIndex.data().toDouble();
+        QVariant inValue=QVariant::fromValue(&para);
+        auto &bscore=AppSingleton<BsCore>::instance();
+        emit bscore.eventTrigger(BsCore::eventType::eFrame,inValue);
+    });
     connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::updateFxrMsgModel,m_msgModel,&FxrMsgModel::refresh);
 }
 

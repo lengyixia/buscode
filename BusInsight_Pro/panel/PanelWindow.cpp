@@ -24,7 +24,7 @@ PanelWindow::PanelWindow(int &configStatus,QWidget *parent):QMainWindow(parent),
     onLoadCustomComponent();
     initTabwidget();
     auto someipManager=SomeIpManager::Instance();
-    configStatus=someipManager->WillStartSomeIP();
+    configStatus=0;
 }
 
 PanelWindow::~PanelWindow()

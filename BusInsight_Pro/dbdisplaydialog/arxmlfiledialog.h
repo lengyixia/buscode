@@ -46,9 +46,6 @@ private:
     Channel m_Chn;
 
 private:
-    void buildModels();
-    void createInterfaceItem(QStandardItem *fileNameItem);
-    void createPdusItem(QStandardItem *fileNameItem);
     void loadArxmlResult(int ret);
     bool filterChildren(const QModelIndex &parentIndex, const QString &text, bool isHeaderMatched);
     void expandTopLevelItem();
