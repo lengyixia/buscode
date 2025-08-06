@@ -63,6 +63,7 @@ private:
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;
     QTimer* sendToUserDlay;
+    QTimer* detectConnectTime;
     moodycamel::ConcurrentQueue<PChMessage> TxBuffer;
 
     void addConnectAlias(const QString&);//增加监视的设备

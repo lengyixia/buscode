@@ -157,6 +157,16 @@ StaClient::StaClient(qintptr socketDescriptor, qintptr timems, QObject *parent)
     /// @brief:发现改为0，无数据时占用CPU过高，改为动态调整时钟，SDK中添加一个接口，由用户来启用高性能模式
     sendToUserDlay->start(20);
     sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
+
+    detectConnectTime=new QTimer(this);
+    detectConnectTime->callOnTimeout(this,[this](){
+        QByteArray txarr;
+        QByteArray arr;
+        arr.append('\0');
+        UserCommProtocol::packedDataToUser(OnlyToIengine,SetWorkMode,arr,txarr);
+        writeFrame(txarr);
+    });
+    // detectConnectTime->start(1000);
 }
 
 StaClient::~StaClient()
@@ -236,6 +246,9 @@ void StaClient::quit()
     sendBufferToUser();
     sendToUserDlay->stop();
     sendToUserDlay->deleteLater();
+
+    detectConnectTime->stop();
+    detectConnectTime->deleteLater();
     QList<PortClient> list;
     for(auto& port:listenPortList)
         list<<qMakePair(port,myClientId);
