@@ -45,7 +45,13 @@ void UserClientManager::tryPushMsg(PChMessage & msg)
 void UserClientManager::newClientConnect(qintptr socketDescriptor)
 {
     QLOG_INFO()<<QString("new connect %1 is comming!").arg(socketDescriptor);
-    auto clinet=new StaClient(socketDescriptor,nullptr);
+    /// @date: 2025.08.05 change by mahg
+    /// @brief:经验证发现有时连续执行相同python脚本时时，会先创建新链接，此时disconnect函数可能没触发，导致旧链接的socketDescriptor可能和新链接相同
+    /// 此时旧的socket写错误，触发删除监听端口，把新链接的端口删除了
+    /// ，socketDescriptor可能会重复，旧链接删除时，把心链接监听的端口给删了
+    /// 导致新链接收不到数据，添加一个时间，提升复杂度
+    auto ms=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    auto clinet=new StaClient(socketDescriptor,ms,nullptr);
     QThread* thread=new QThread();
     connect(clinet,&StaClient::finishWork,thread,&QThread::quit);
     connect(clinet,&StaClient::finishWork,clinet,&StaClient::deleteLater);
@@ -61,7 +67,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
 
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
 
-    userClientList.emplace(std::make_pair(socketDescriptor,clinet));
+    userClientList.emplace(std::make_pair(socketDescriptor+ms,clinet));
     clinet->moveToThread(thread);
     thread->start();
     QTimer::singleShot(3000,clinet,&StaClient::freshDevWhenConnect);
