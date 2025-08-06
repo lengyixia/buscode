@@ -43,6 +43,7 @@ std::string IENGINE_SHARED_MEMERY_NAME("/iengine_pro_shm");
 
 #include <QMessageBox>
 #include <QThread>
+#include <QMetaObject>
 
 #ifdef Q_CC_MSVC
 #pragma comment(lib,"user32.lib")
@@ -93,7 +94,7 @@ MainWindow::MainWindow(QWidget *parent) :
     qRegisterMetaType<PByteArr>("PByteArr&");
     qRegisterMetaType<PChMessage>("PChMessage");
     qRegisterMetaType<QList<PortClient>>("QList<PortClient>");
-
+    qRegisterMetaType<SocketInfoMap>("SocketInfoMap");
     //初始化log
     readLogSettings();
     //初始化下位机管理类
@@ -115,15 +116,13 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(m_userManager, &UserClientManager::updateConnectInfoDialog, this, [this]() {
         if (m_dialog)
         {
-            QMap<qintptr, QStringList> socketIdAndPort;
-            auto userClientList = m_userManager->getUserClientList();
-            for(auto &userClient : userClientList)
-            {
-                qintptr socketId = userClient.first;
-                QStringList portList = userClient.second->getListenPortList();
-                socketIdAndPort[socketId] = portList;
-            }
-            m_dialog->updateConnectInfoDialog(socketIdAndPort);
+            SocketInfoMap socketIdAndPort;
+            bool result=QMetaObject::invokeMethod(m_userManager,"getConnectInfo",
+                                      Qt::BlockingQueuedConnection,
+                                      Q_ARG(SocketInfoMap&,socketIdAndPort)
+                                      );
+            if(result)
+                m_dialog->updateConnectInfoDialog(socketIdAndPort);
         }
     });
     connect(thread,&QThread::finished,&QThread::deleteLater);
@@ -728,14 +727,13 @@ void MainWindow::on_actionConnect_Info_triggered()
         m_dialog->activateWindow();
         return;
     }
-    QMap<qintptr, QStringList> socketIdAndPort;
-    auto userClientList = m_userManager->getUserClientList();
-    for(auto &userClient : userClientList)
-    {
-        qintptr socketId = userClient.first;
-        QStringList portList = userClient.second->getListenPortList();
-        socketIdAndPort[socketId] = portList;
-    }
+    SocketInfoMap socketIdAndPort;
+    bool result=QMetaObject::invokeMethod(m_userManager,"getConnectInfo",
+                              Qt::BlockingQueuedConnection,
+                              Q_ARG(SocketInfoMap&,socketIdAndPort)
+                              );
+    if(!result)
+        return;
     m_dialog = new ConnectInfoDialog(socketIdAndPort, this);
     connect(m_dialog,&ConnectInfoDialog::finished,[this](){
         m_dialog->deleteLater();

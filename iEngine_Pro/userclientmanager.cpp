@@ -144,6 +144,17 @@ void UserClientManager::rxDevDIPortData(const QString& devname, const PChMessage
 
 }
 
+void UserClientManager::getConnectInfo(SocketInfoMap& infomp)
+{
+    auto userClientList=getUserClientList();
+    for(auto &userClient:userClientList)
+    {
+        qintptr socketId=userClient.first;
+        QStringList portList=userClient.second->getListenPortList();
+        infomp[socketId]=portList;
+    }
+}
+
 void UserClientManager::userClientDisconnect(qintptr id)
 {
     if(userClientList.find(id)==userClientList.end())
