@@ -216,6 +216,7 @@ void DoubleSpinBox::setInputValue(const double phyValue)
     ui->doubleSpinBox->setValue(phyValue);
     ui->doubleSpinBox->blockSignals(false);
     m_currentValue = phyValue;
+    qDebug()<<"aaaaaaaa";
 }
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)

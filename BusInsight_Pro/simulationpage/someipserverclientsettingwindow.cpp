@@ -1112,7 +1112,11 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 ret=someIpManger->configInstance(winId(),fileName,providedInstance,InstanceRole::Server);
             }
             if(!ret)
+            {
                 QMessageBox::warning(this,tr("Waring"),tr("Instance role switch failed."));
+                return;
+            }
+            item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
         });
         QAction actSetAsRequired;
         actSetAsRequired.setText(tr("Switch to Required role"));
@@ -1169,7 +1173,11 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 }
             }
             if(!ret)
+            {
                 QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
+                return;
+            }
+            item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
         });
         QAction actLoadPythonFile;
         actLoadPythonFile.setCheckable(true);

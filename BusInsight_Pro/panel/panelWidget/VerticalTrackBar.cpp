@@ -237,7 +237,7 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         para.phyValue=trueValue;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+//        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
     }
@@ -251,7 +251,7 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         para.phyValue=trueValue;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+//        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         auto compumethod=m_sig.m_cpp->computhed;
         if(!compumethod)
             return;

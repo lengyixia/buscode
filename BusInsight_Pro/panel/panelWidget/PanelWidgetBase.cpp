@@ -508,12 +508,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
                 if(!m_sig.m_fieldName.isEmpty())
                 {
                     updateAppearanceBySignal(m_sig);
-//                    auto someIpData{attri->getAttriValue("someipData").toString()};
-//                    RawDataType tmpData = SomeIpManager::hexStringToVector(someIpData);
-//                    FieldValue tmpValue;
-//                    tmpValue.len = tmpData.size();
-//                    tmpValue.value = tmpData.data();
-//                    SomeIpManager::Instance()->setFielValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
                 }
             }
         }

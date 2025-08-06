@@ -293,6 +293,7 @@ void TrackBar::setInputValue(const double phyValue)
     int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
     ui->horizontalSlider1->setValue(value);
     ui->horizontalSlider1->blockSignals(false);
+    qDebug()<<"aaaaaaaa";
 }
 
 void TrackBar::initForm()

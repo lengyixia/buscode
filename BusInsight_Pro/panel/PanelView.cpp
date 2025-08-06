@@ -59,7 +59,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     //绑定bscore
     connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);  //注册bscore python脚本
     connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc); //删除bscore 中的python脚本
-    connect(&AppSingleton<BsCore>::instance(),&BsCore::eventTrigger,[&,this](BsCore::eventType type, const QVariant &para){
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::eventTrigger,this,[this](BsCore::eventType type, const QVariant &para){
         if(type==BsCore::eventType::eFrame)
         {
             PanelNeedPara *panelPara=para.value<PanelNeedPara*>();
@@ -154,6 +154,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     });
 
     initShortCut();
+    qDebug()<<"contrust over aaaaaaaaaaaaaaaaaaaaaaaaaaa";
 }
 
 PanelView::~PanelView()
