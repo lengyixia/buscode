@@ -67,7 +67,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
 
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
 
-    userClientList.emplace(std::make_pair(socketDescriptor+ms,clinet));
+    userClientList[socketDescriptor+ms]=clinet;
     clinet->moveToThread(thread);
     thread->start();
     QTimer::singleShot(3000,clinet,&StaClient::freshDevWhenConnect);
@@ -76,27 +76,56 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
 
 void UserClientManager::writeToSocketErr(qintptr id)
 {
-    if(userClientList.find(id)==userClientList.end())
-        return;
-    QMetaObject::invokeMethod(userClientList[id],"quit",Qt::BlockingQueuedConnection);
-    userClientList.erase(id);
+    /// @date: 2025.08.06 change by mahg
+    /// @brief:改为使用map，防止生成空指针
+    // if(userClientList.find(id)==userClientList.end())
+    //     return;
+    // /// @date: 2025.08.06 change by mahg
+    // /// @brief:不知道这里为什么要用BlockingQueuedConnection
+    // // QMetaObject::invokeMethod(userClientList[id],"quit",Qt::BlockingQueuedConnection);
+    // QMetaObject::invokeMethod(userClientList[id],"quit");
+    // userClientList.erase(id);
+
+    try{
+        auto p=userClientList.at(id);
+        userClientList.erase(id);
+        QMetaObject::invokeMethod(p,"quit");
+    }
+    catch(std::out_of_range){
+
+    }
 }
+
 
 void UserClientManager::recievedFrameFromDev(qintptr userid, PLPChMessage msgList)
 {
-    for(auto&msg : *msgList )
-    {        
-        auto userclient=userClientList[userid];
-        if(userclient)
-            userclient->sendFrameToUser(msg);
+    try{
+        auto p=userClientList.at(userid);
+        if(p)
+        {
+            for(auto&msg : *msgList )
+            {
+                p->sendFrameToUser(msg);
+            }
+        }
+    }
+    catch(std::out_of_range)
+    {
+
     }
 }
 
 void UserClientManager::recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg)
 {
-    auto  cl=userClientList[userid];
+    try{
+    auto  cl=userClientList.at(userid);
     if(cl)
        cl->sendFrameToUser(msg);
+    }
+    catch(std::out_of_range)
+    {
+
+    }
 }
 
 void UserClientManager::finishWork()
@@ -139,16 +168,20 @@ void UserClientManager::rxDevDIPortData(const QString& devname, const PChMessage
     data->isPortData=false;
    for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
    {
-       iter->second->sendFrameToUser(data);
+        if(iter->second)
+            iter->second->sendFrameToUser(data);
    }
 
 }
 
 void UserClientManager::getConnectInfo(SocketInfoMap& infomp)
 {
-    auto userClientList=getUserClientList();
     for(auto &userClient:userClientList)
     {
+        /// @date: 2025.08.06 change by mahg
+        /// @brief:有些地方调用[],导致会生成一个null空指针
+        if(!userClient.second)
+            continue;
         qintptr socketId=userClient.first;
         QStringList portList=userClient.second->getListenPortList();
         infomp[socketId]=portList;
@@ -157,17 +190,21 @@ void UserClientManager::getConnectInfo(SocketInfoMap& infomp)
 
 void UserClientManager::userClientDisconnect(qintptr id)
 {
-    if(userClientList.find(id)==userClientList.end())
-        return;
-    QMetaObject::invokeMethod(userClientList[id],"quit");
-    userClientList.erase(id);
+    try{
+        auto p=userClientList.at(id);
+        userClientList.erase(id);
+        QMetaObject::invokeMethod(p,"quit");
+    }
+    catch(std::out_of_range){
+
+    }
 }
 
 void UserClientManager::sendSomeIpDataToWizbusSDK(PLPChMessage msgs)
 {
     for(auto&client:userClientList)
     {
-        if(client.second->getWorkMode()==StaClient::WizbusClient)
+        if(client.second&&client.second->getWorkMode()==StaClient::WizbusClient)
         {
             QMetaObject::invokeMethod(client.second,
                                       "sendSomeIpDataToWizbus",
