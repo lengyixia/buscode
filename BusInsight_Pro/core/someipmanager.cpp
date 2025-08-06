@@ -8,6 +8,7 @@
 #include "projectobject.h"
 #include "someiphelp.h"
 #include "someipinterfacesettingdialog.h"
+#include <QMessageBox>
 
 
 SomeIpManager* SomeIpManager::self=nullptr;
@@ -69,175 +70,174 @@ int SomeIpManager::setFielValue(ServiceId serviceId, const char *fieldName, cons
     return setServiceFieldValue(serviceId,fieldName,value);
 }
 
-int SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
+bool SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
 {
-    if(cpp == nullptr) return -1;
+    if(!cpp)
+        return false;
     auto category = cpp->categry;
-    int ret = -1;
+    int ret=0;
     switch (category)
     {
     case VECTOR:
     {
-        ret = makeRawDataInVector(rawData, cpp);
+        ret=makeRawDataInVector(rawData,cpp);
         break;
     }
     case STRUCTURE:
     {
-        ret = makeRawDataInStructure(rawData, cpp);
+        ret=makeRawDataInStructure(rawData,cpp);
         break;
     }
     case ARRAY:
     {
-        ret = makeRawDataInArray(rawData, cpp);
+        ret=makeRawDataInArray(rawData,cpp);
         break;
     }
     case TYPE_REFERENCE:
     {
-        ret = 0;
-        auto type = cpp->type;
+        auto type=cpp->type;
         switch (type)
         {
         case bool_type:
         {
-            bool tmpVal = cpp->currntValue;
+            bool tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case uint8_t_type:
         {
-            uint8_t tmpVal = cpp->currntValue;
+            uint8_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case int8_t_type:
         {
-            int8_t tmpVal = cpp->currntValue;
+            int8_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case uint16_t_type:
         {
-            uint16_t tmpVal = cpp->currntValue;
+            uint16_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case int16_t_type:
         {
-            int16_t tmpVal = cpp->currntValue;
+            int16_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case uint32_t_type:
         {
-            uint32_t tmpVal = cpp->currntValue;
+            uint32_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case int32_t_type:
         {
-            int32_t tmpVal = cpp->currntValue;
+            int32_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case uint64_t_type:
         {
-            uint64_t tmpVal = cpp->currntValue;
+            uint64_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case int64_t_type:
         {
-            int64_t tmpVal = cpp->currntValue;
+            int64_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case float_type:
         {
-            float tmpVal = cpp->currntValue;
+            float tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         case double_type:
         {
-            double tmpVal = cpp->currntValue;
+            double tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
-            memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
+            memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
         default:
-        {
-            ret = -1;
-            break;
-        }
+            return false;
         }
         swapEndian(rawData);
     }
     break;
     default:
-        ret = -1;
-        break;
+        return false;
     }
-    return ret == -1 ? -1 : 0;
+    return !ret?true:false;
 }
 typedef std::shared_ptr<RawDataType> Pdt;
 typedef std::shared_ptr<vector<uint16_t>> pVec16;
-int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
+bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
-    if(requiredInfo==nullptr) return 1;
-    int ret=1;
-    auto instanceName = requiredInfo->shortName.data();
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
-    if(interface == nullptr) return ret;
-    auto fields = interface->field;
-    int fieldSize = fields->size();
+    if(m_instanceList.isEmpty())
+    {
+        if(someIpInit())
+        {
+            QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
+            return false;
+        }
+    }
+    if(!requiredInfo)
+        return false;
+    auto instanceName=requiredInfo->shortName.data();
+    auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+    if(!interface)
+        return false;
+    auto fields=interface->field;
+    int fieldSize=fields->size();
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
     int inx = 0;
     QList<Pdt> rawDataList;
-    for(auto& fd : *fields)
+    for(auto &fd:*fields)
     {
-        auto status = fd->hasGetSetNotifier;
+        auto status=fd->hasGetSetNotifier;
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasGetting(status))
-        {
             serviceFields[inx].fieldFunction.getter=fd->getting->methodId;
-        }
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasSetting(status))
-        {
             serviceFields[inx].fieldFunction.setter=fd->setting->methodId;
-        }
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(status))
-        {
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
-        }
         serviceFields[inx].fieldName=fd->shortName.c_str();
         Pdt tmpRawData(new RawDataType) ;
-
-        auto ret = makeRawData(*tmpRawData, fd->Cpp);
-        if(ret == -1) continue;
-        serviceFields[inx].fieldValue.value = tmpRawData->data();
-        serviceFields[inx].fieldValue.len = tmpRawData->size();
+        auto ret=makeRawData(*tmpRawData,fd->Cpp);
+        if(!ret)
+            continue;
+        serviceFields[inx].fieldValue.value=tmpRawData->data();
+        serviceFields[inx].fieldValue.len=tmpRawData->size();
         inx++;
         rawDataList.append(std::move(tmpRawData));
     }
-    auto methods = interface->method;
+    auto methods=interface->method;
     vector<uint16_t> methodVec;
-    for(auto &method : *methods)
+    for(auto &method:*methods)
     {
         methodVec.push_back(method->methodId);
-        setServiceMethodCallRun(interface->serviceInterfaceId, method->methodId);
+        setServiceMethodCallRun(interface->serviceInterfaceId,method->methodId);
     }
-
-    if(role == Server)
+    int ret=0;
+    if(role==Server)
     {
         OfferServiceInfo offer;
         offer.serviceId=interface->serviceInterfaceId;
@@ -249,17 +249,17 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
         offer.fieldNumber=serviceFields.size();
         offer.methodId=methodVec.data();
         offer.methodIdNumber=methodVec.size();
-        auto eventGrp = interface->eventGroup;
+        auto eventGrp=interface->eventGroup;
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
         int index=0;
         QList<pVec16> eventsList;
-        for(auto& egrp : *eventGrp)
+        for(auto &egrp:*eventGrp)
         {
             eventGroups[index].eventGroupId=egrp->eventGroupId;
             pVec16 events(new vector<uint16_t>);
             auto notifiers=egrp->notifier;
-            for(auto& event : *notifiers)
+            for(auto &event:*notifiers)
             {
                 events->push_back(event->eventId);
             }
@@ -274,7 +274,8 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
         set->beginGroup(SomeIpGroup);
         bool useMap=set->value("EnableOptionMap",true).toBool();
         set->endGroup();
-        if(useMap){
+        if(useMap)
+        {
             std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
             auto string=QString::fromStdString(endpoint->address);
             auto lastp=string.lastIndexOf(".");
@@ -287,34 +288,34 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
             rmRequiredService(Winid, offer.serviceId);
             if(requiredInfo->protocol=="TCP")
             {
-                ret=addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInfo->sd->endpoint->address.data(),&first);
             }
             else if(requiredInfo->protocol=="UDP")
             {
-                ret=addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInfo->sd->endpoint->address.data(),&first);
             }
             else
             {
-                ret=addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInfo->sd->endpoint->address.data(),&first);
             }
         }
         else
         {
-            rmRequiredService(Winid, offer.serviceId);
+            rmRequiredService(Winid,offer.serviceId);
             if(requiredInfo->protocol=="TCP")
             {
-                ret=addOfferService(Winid,&offer, UseTcpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInfo->sd->endpoint->address.data(),nullptr);
             }
             else if(requiredInfo->protocol=="UDP")
             {
-                ret=addOfferService(Winid,&offer, UseUdpOnly, requiredInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInfo->sd->endpoint->address.data(),nullptr);
             }
             else
             {
-                ret=addOfferService(Winid,&offer, UseUdpOrTcp, requiredInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInfo->sd->endpoint->address.data(),nullptr);
             }
         }
-        for(auto methodId : methodVec)
+        for(auto methodId:methodVec)
         {
             setServiceMethodCallRun(interface->serviceInterfaceId, methodId);
         }
@@ -322,53 +323,53 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
     else
     {
         struct RequiredServiceInfo rqsInfo;
-        rqsInfo.serviceId = interface->serviceInterfaceId;
-        rqsInfo.instanceId = requiredInfo->requiredServiceInstanceId;
-        rqsInfo.majorVersion = interface->interfaceMajorversion;
-        rqsInfo.minorVersion = interface->interfaceMinorVersion;
-        rqsInfo.ttl = requiredInfo->sd->endpoint->ttl;
+        rqsInfo.serviceId=interface->serviceInterfaceId;
+        rqsInfo.instanceId=requiredInfo->requiredServiceInstanceId;
+        rqsInfo.majorVersion=interface->interfaceMajorversion;
+        rqsInfo.minorVersion=interface->interfaceMinorVersion;
+        rqsInfo.ttl=requiredInfo->sd->endpoint->ttl;
         rqsInfo.field=serviceFields.data();
         rqsInfo.fieldNumber=serviceFields.size();
-        auto eventGrps = interface->eventGroup;
+        auto eventGrps=interface->eventGroup;
         vector<uint16_t> eventGrpVec;
-        if(mode == AllGroup)
+        if(mode==AllGroup)
         {
-            for(auto &eventGrp : *eventGrps)
+            for(auto &eventGrp:*eventGrps)
             {
                 eventGrpVec.push_back(eventGrp->eventGroupId);
             }
         }
         else
         {
-            for(auto &eventGrp : *eventGrps)
+            for(auto &eventGrp:*eventGrps)
             {
-                if(eventGrp->eventGroupId == id)
+                if(eventGrp->eventGroupId==id)
                     eventGrpVec.push_back(eventGrp->eventGroupId);
             }
         }
-        rqsInfo.groupToSubscript.ttl = rqsInfo.ttl;
-        rqsInfo.groupToSubscript.isReliable = requiredInfo->protocol == "UDP" ? false : true;
-        rqsInfo.groupToSubscript.initialData = false;
-        rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
-        rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
-        rqsInfo.groupToSubscript.subscritptWhenFound = true;
+        rqsInfo.groupToSubscript.ttl=rqsInfo.ttl;
+        rqsInfo.groupToSubscript.isReliable=requiredInfo->protocol=="UDP"?false:true;
+        rqsInfo.groupToSubscript.initialData=false;
+        rqsInfo.groupToSubscript.eventGroupId=eventGrpVec.data();
+        rqsInfo.groupToSubscript.eventGroupNum=eventGrpVec.size();
+        rqsInfo.groupToSubscript.subscritptWhenFound=true;
         auto set=SettingsManager::instance()->getSettings();
         set->beginGroup(SomeIpGroup);
         bool useMap=set->value("EnableOptionMap",true).toBool();
         set->endGroup();
         if(useMap)
         {
-        std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
-        auto string=QString::fromStdString(endpoint->address);
-        auto index=string.lastIndexOf(".");
-        string.remove(index+1,string.size());
-        string.append("1");
-        EndPoint first;
-        QByteArray arr=string.toLatin1();
-        first.IpString=arr.data();
-        first.family=IpV4;
-        rmOfferService(Winid,rqsInfo.serviceId);
-        ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
+            std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
+            auto string=QString::fromStdString(endpoint->address);
+            auto index=string.lastIndexOf(".");
+            string.remove(index+1,string.size());
+            string.append("1");
+            EndPoint first;
+            QByteArray arr=string.toLatin1();
+            first.IpString=arr.data();
+            first.family=IpV4;
+            rmOfferService(Winid,rqsInfo.serviceId);
+            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
         }
         else
         {
@@ -376,47 +377,56 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
             ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
         }
     }
-    return ret;
+    if(!ret)
+    {
+        m_instanceList.removeAll(requiredInfo->shortName.data());
+        m_instanceList.append(requiredInfo->shortName.data());
+    }
+    return !ret?true:false;
 }
 
-int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
+bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
-    if(provideInfo==nullptr) return 1;
-    int ret=1;
-    auto instanceName = provideInfo->shortName.data();
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
-    if(interface == nullptr) return ret;
-    auto fields = interface->field;
-    int fieldSize = fields->size();
+    if(m_instanceList.isEmpty())
+    {
+        if(someIpInit())
+        {
+            QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
+            return false;
+        }
+    }
+    if(!provideInfo)
+        return false;
+    auto instanceName=provideInfo->shortName.data();
+    auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    if(!interface)
+        return false;
+    auto fields=interface->field;
+    int fieldSize=fields->size();
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
     int inx = 0;
     QList<Pdt> rawDataList;
-    for(auto& fd : *fields)
+    for(auto &fd:*fields)
     {
-        auto status = fd->hasGetSetNotifier;
+        auto status=fd->hasGetSetNotifier;
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasGetting(status))
-        {
             serviceFields[inx].fieldFunction.getter=fd->getting->methodId;
-        }
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasSetting(status))
-        {
             serviceFields[inx].fieldFunction.setter=fd->setting->methodId;
-        }
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(status))
-        {
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
-        }
         serviceFields[inx].fieldName=fd->shortName.c_str();
         Pdt tmpRawData(new RawDataType);
-        auto ret = makeRawData(*tmpRawData, fd->Cpp);
-        if(ret == -1) continue;
-        serviceFields[inx].fieldValue.value = tmpRawData->data();
-        serviceFields[inx].fieldValue.len = tmpRawData->size();
+        auto ret=makeRawData(*tmpRawData, fd->Cpp);
+        if(!ret)
+            continue;
+        serviceFields[inx].fieldValue.value=tmpRawData->data();
+        serviceFields[inx].fieldValue.len=tmpRawData->size();
         inx++;
         rawDataList.append(std::move(tmpRawData));
     }
-
+    int ret=0;
     if(role == Server)
     {
         OfferServiceInfo offer;
@@ -429,23 +439,23 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
         offer.fieldNumber=serviceFields.size();
         auto methods = interface->method;
         vector<uint16_t> methodVec;
-        for(auto &method : *methods)
+        for(auto &method:*methods)
         {
             methodVec.push_back(method->methodId);
         }
         offer.methodId=methodVec.data();
         offer.methodIdNumber=methodVec.size();
-        auto eventGrp = interface->eventGroup;
+        auto eventGrp=interface->eventGroup;
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp->size());
         int index=0;
         QList<pVec16> eventsList;
-        for(auto& egrp : *eventGrp)
+        for(auto &egrp:*eventGrp)
         {
             eventGroups[index].eventGroupId=egrp->eventGroupId;
             pVec16 events(new vector<uint16_t>);
             auto notifiers=egrp->notifier;
-            for(auto& event : *notifiers)
+            for(auto &event:*notifiers)
             {
                 events->push_back(event->eventId);
             }
@@ -471,73 +481,73 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
             QByteArray arr=string.toLatin1();
             first.IpString=arr.data();
             first.family=IpV4;
-            rmRequiredService(Winid, offer.serviceId);
+            rmRequiredService(Winid,offer.serviceId);
             if(provideInfo->protocol=="TCP")
             {
-                ret=addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInfo->sd->endpoint->address.data(),&first);
             }
             else if(provideInfo->protocol=="UDP")
             {
-                ret=addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInfo->sd->endpoint->address.data(),&first);
             }
             else
             {
-                ret=addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), &first);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInfo->sd->endpoint->address.data(),&first);
             }
         }
         else
         {
-            rmRequiredService(Winid, offer.serviceId);
+            rmRequiredService(Winid,offer.serviceId);
             if(provideInfo->protocol=="TCP")
             {
-                ret=addOfferService(Winid,&offer, UseTcpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInfo->sd->endpoint->address.data(),nullptr);
             }
             else if(provideInfo->protocol=="UDP")
             {
-                ret=addOfferService(Winid,&offer, UseUdpOnly, provideInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInfo->sd->endpoint->address.data(),nullptr);
             }
             else
             {
-                ret=addOfferService(Winid,&offer, UseUdpOrTcp, provideInfo->sd->endpoint->address.data(), nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInfo->sd->endpoint->address.data(),nullptr);
             }
         }
-        for(auto methodId : methodVec)
+        for(auto methodId:methodVec)
         {
-            setServiceMethodCallRun(interface->serviceInterfaceId, methodId);
+            setServiceMethodCallRun(interface->serviceInterfaceId,methodId);
         }
     }
     else
     {
         struct RequiredServiceInfo rqsInfo;
-        rqsInfo.serviceId = interface->serviceInterfaceId;
-        rqsInfo.instanceId = provideInfo->serviceInstanceId;
-        rqsInfo.majorVersion = interface->interfaceMajorversion;
-        rqsInfo.minorVersion = interface->interfaceMinorVersion;
-        rqsInfo.ttl = provideInfo->sd->endpoint->ttl;
+        rqsInfo.serviceId=interface->serviceInterfaceId;
+        rqsInfo.instanceId=provideInfo->serviceInstanceId;
+        rqsInfo.majorVersion=interface->interfaceMajorversion;
+        rqsInfo.minorVersion=interface->interfaceMinorVersion;
+        rqsInfo.ttl=provideInfo->sd->endpoint->ttl;
         rqsInfo.field=serviceFields.data();
         rqsInfo.fieldNumber=serviceFields.size();
-        auto eventGrps = interface->eventGroup;
+        auto eventGrps=interface->eventGroup;
         vector<uint16_t> eventGrpVec;
-        if(mode == AllGroup)
+        if(mode==AllGroup)
         {
-            for(auto &eventGrp : *eventGrps)
+            for(auto &eventGrp:*eventGrps)
             {
                 eventGrpVec.push_back(eventGrp->eventGroupId);
             }
         }
         else
         {
-            for(auto &eventGrp : *eventGrps)
+            for(auto &eventGrp:*eventGrps)
             {
-                if(eventGrp->eventGroupId == id)
+                if(eventGrp->eventGroupId==id)
                     eventGrpVec.push_back(eventGrp->eventGroupId);
             }
         }
-        rqsInfo.groupToSubscript.ttl = rqsInfo.ttl;
-        rqsInfo.groupToSubscript.isReliable = provideInfo->protocol == "UDP" ? false : true;
-        rqsInfo.groupToSubscript.initialData = false;
-        rqsInfo.groupToSubscript.eventGroupId = eventGrpVec.data();
-        rqsInfo.groupToSubscript.eventGroupNum = eventGrpVec.size();
+        rqsInfo.groupToSubscript.ttl=rqsInfo.ttl;
+        rqsInfo.groupToSubscript.isReliable=provideInfo->protocol == "UDP" ? false : true;
+        rqsInfo.groupToSubscript.initialData=false;
+        rqsInfo.groupToSubscript.eventGroupId=eventGrpVec.data();
+        rqsInfo.groupToSubscript.eventGroupNum=eventGrpVec.size();
         rqsInfo.groupToSubscript.subscritptWhenFound = true;
 
         auto set=SettingsManager::instance()->getSettings();
@@ -563,9 +573,13 @@ int SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::
             rmOfferService(Winid,rqsInfo.serviceId);
             ret=addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), nullptr);
         }
-
     }
-    return ret;
+    if(!ret)
+    {
+        m_instanceList.removeAll(provideInfo->shortName.data());
+        m_instanceList.append(provideInfo->shortName.data());
+    }
+    return !ret?true:false;
 }
 
 InstanceRole SomeIpManager::getInstanceRole(const QString &fileName, const QString &instanceName)
@@ -641,44 +655,48 @@ int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId
     return ret;
 }
 
+int SomeIpManager::someIpInit()
+{
+    auto set=SettingsManager::instance()->getSettings();
+    set->beginGroup(SomeIpGroup);
+    QString interfaceIp=set->value("InterfaceForSomeIp").toString();
+    set->endGroup();
+    if(interfaceIp.isEmpty()||interfaceIp=="0.0.0.0")
+    {
+        SomeIpInterfaceSettingDialog dialog(nullptr);
+        dialog.exec();
+        set=SettingsManager::instance()->getSettings();
+    }
+    set->beginGroup(SomeIpGroup);
+    int result=libSomeIpInit(set->value("ClientId").toInt(),
+                  set->value("InterfaceForSomeIp").toString().toLatin1().data(),
+                  set->value("UdpPortForTransdata").toInt(),
+                  set->value("TcpServerPort").toInt());
+    if(!result)
+    {
+        m_configStatus=true;
+        auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
+                              std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
+        setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
+        auto func1=std::bind(&SomeIpManager::recvSomeIpMethodNotifier,this,std::placeholders::_1,
+                              std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
+        setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
+        // 注册Trace窗口使用到的回调函数
+        auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
+        setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
+        wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
+        // 设置服务订阅状态发生改变时用于通知的回调函数
+        auto stateChangeFunc=std::bind(&SomeIpManager::SubscripteStateCallback,this,std::placeholders::_1
+                                       ,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
+        setSubscripteStateCallbackObj(stateChangeFunc);
+    }
+    set->endGroup();
+    return result;
+}
 
 int SomeIpManager::WillStartSomeIP()
 {
-    if(!m_configStatus)
-    {
-        auto set=SettingsManager::instance()->getSettings();
-        set->beginGroup(SomeIpGroup);
-        QString interfaceIp=set->value("InterfaceForSomeIp").toString();
-        set->endGroup();
-        if(interfaceIp.isEmpty()||interfaceIp=="0.0.0.0")
-        {
-            SomeIpInterfaceSettingDialog dialog(nullptr);
-            dialog.exec();
-            set=SettingsManager::instance()->getSettings();
-        }
-        set->beginGroup(SomeIpGroup);
-        int result=libStartSomeIp(set->value("ClientId").toInt(),
-                      set->value("InterfaceForSomeIp").toString().toLatin1().data(),
-                      set->value("UdpPortForTransdata").toInt(),
-                      set->value("TcpServerPort").toInt());
-        if(!result)
-        {
-            m_configStatus=true;
-            auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
-                                  std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
-            setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
-            auto func1 = std::bind(&SomeIpManager::recvSomeIpMethodNotifier, this, std::placeholders::_1,
-                                  std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
-            setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
-            // 注册Trace窗口使用到的回调函数
-            auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
-            setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
-            wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
-        }
-        set->endGroup();
-        return result;
-    }
-    return 0;
+    return libStartSomeIp();
 }
 
 void SomeIpManager::WillStopSomeIP()
@@ -735,6 +753,11 @@ void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
         emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
         // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
     }
+}
+
+void SomeIpManager::SubscripteStateCallback(const SubscriptState *offersState, int offersStateNumber, const SubscriptState *requiresState, int requiresNumber)
+{
+    emit sigsubscripteStateChange(offersState,offersStateNumber,requiresState,requiresNumber);
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

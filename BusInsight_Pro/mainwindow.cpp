@@ -1066,16 +1066,7 @@ void MainWindow::newFlexRayEcuWindow()
 void MainWindow::newEthernetWindow()
 {
     QString windowName = tr("SOME/IP Simulation Window %1").arg(m_ecuNum);
-    int configStatus;
-    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow(configStatus);
-    if(configStatus)
-    {
-        delete f;
-        QMessageBox::information(this,tr("Warning"),tr("Failed to create EthernetWindow. Please try creating it again and ensure that the configured SOME/IP information is correct."));
-        SomeIpInterfaceSettingDialog dialog(this);
-        dialog.exec();
-        return;
-    }
+    SomeipServerClientSettingWindow *f = new SomeipServerClientSettingWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(f);
     createWorkWidnow(m_ecuMenu, f, windowName, m_ecuNum);
 }
@@ -1116,16 +1107,7 @@ void MainWindow::newPanelDesigner()
 {
     QString windowName = tr("Panel Designer %1").arg(m_panelNum);
     //auto c = new CanPanelWidget;
-    int configStatus;
-    auto c=new PanelWindow(configStatus);
-    if(configStatus)
-    {
-        delete c;
-        QMessageBox::information(this,tr("Warning"),tr("Failed to create Panel Window. Please try creating it again and ensure that the configured SOME/IP information is correct."));
-        SomeIpInterfaceSettingDialog dialog(this);
-        dialog.exec();
-        return;
-    }
+    auto c=new PanelWindow;
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(c);
     auto subWindow=createWorkWidnow(m_panelMenu,c,windowName,m_panelNum);
     //subWindow->setStyleSheet("background-color:rgb(0,0,0);");
@@ -1337,6 +1319,7 @@ void MainWindow::on_projectStartBtn_clicked()
             emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "开始" : "START");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_start.png");
+        SomeIpManager::Instance()->WillStopSomeIP();
     }
     else //开始项目
     {
@@ -1392,6 +1375,7 @@ void MainWindow::on_projectStartBtn_clicked()
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "停止" : "STOP");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_stop.png");
+        SomeIpManager::Instance()->WillStartSomeIP();
     }
 }
 

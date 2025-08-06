@@ -42,6 +42,7 @@ public:
     }
 
     //在程序的最后调用
+    int someIpInit();
     int WillStartSomeIP();
     static void WillStopSomeIP();
 
@@ -54,9 +55,9 @@ public:
     int rmRequiredService(WindowId Winid,ServiceId id);
     int readFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
     int setFielValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
-    int makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
-    int configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
-    int configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
+    bool makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
+    bool configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
+    bool configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
     InstanceRole getInstanceRole(const QString &fileName,const QString &instanceName);
     int getElementValueByRaw(const QString &fileName, const QString &pathName, const QByteArray &bytes, ElementValue *elevalue);
     int setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue);
@@ -73,10 +74,13 @@ signals:
     // 用于将所有的SomeIp相关消息传递到Trace窗口
     void sigSomeIpDataReady(const std::shared_ptr<SomeIpRawData> ethRawData);
     void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void sigsubscripteStateChange(const SubscriptState *offersState, int offersStateNumber, const SubscriptState *requiresState, int requiresNumber);
 
 private:
     static SomeIpManager* self;
     static QMutex mutex;
+    // 用于记录已经加载的服务实例
+    QStringList m_instanceList;
     explicit SomeIpManager(QObject *parent = nullptr);
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
@@ -84,6 +88,7 @@ private:
     void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
     void MethodRun(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);
     void ethernetRawDataCallBack(const PEthRawData&& ethRawData);
+    void SubscripteStateCallback(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
     int makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInArray(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     int makeRawDataInStructure(RawDataType &rawData, std::shared_ptr<Cpp> cpp);

@@ -27,8 +27,6 @@ enum UserRoleType
 
 };
 
-class SomeIpManager;
-
 //panel信号选择窗口
 class PanelSiganalDisplayDialog : public DbDisplayDialog
 {

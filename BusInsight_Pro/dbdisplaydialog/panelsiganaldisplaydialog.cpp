@@ -5,7 +5,6 @@
 #include "lasaLog.h"
 #include "bscore.h"
 #include "arxmlserviceinfo.h"
-#include "someipmanager.h"
 #include "appsingleton.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>

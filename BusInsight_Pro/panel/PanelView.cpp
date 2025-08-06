@@ -432,6 +432,7 @@ void PanelView::sigSendBand(const QString &fileName, const QString &interfaceNam
     }
     if(!m_someipSignal[fileName].contains(interfaceName))
     {
+        // 明天在这里添加判断返回值逻辑，判断消息是否添加成功
         m_someipConfigWidget->addMessage(fileName, instanceName.split('.').at(0));
     }
     m_someipSignal[fileName][interfaceName].append(instanceName);
