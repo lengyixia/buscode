@@ -146,7 +146,6 @@ void UserClientManager::rxDevDIPortData(const QString& devname, const PChMessage
 
 void UserClientManager::getConnectInfo(SocketInfoMap& infomp)
 {
-    auto userClientList=getUserClientList();
     for(auto &userClient:userClientList)
     {
         qintptr socketId=userClient.first;

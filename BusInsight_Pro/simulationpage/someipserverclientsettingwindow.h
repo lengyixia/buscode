@@ -92,7 +92,6 @@ private:
     bool configInstance(QStandardItem *itemParent);
     void removeInstance(const QString &fileNm, const QString &instanceNm);
     void getTraceData(const RawByteArray &rawData, QString &showInfo);
-    void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp, RawDataType &rawData);
     bool buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo);
     InstanceRole convertTypeStrToEnum(const QString &typeName);
     QStandardItem *getInstanceItemByServiceId(ServiceId serviceid);

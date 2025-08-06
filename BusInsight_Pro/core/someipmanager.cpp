@@ -95,6 +95,7 @@ bool SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
     }
     case TYPE_REFERENCE:
     {
+        ret=0;
         auto type=cpp->type;
         switch (type)
         {
@@ -184,7 +185,7 @@ bool SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
     default:
         return false;
     }
-    return !ret?true:false;
+    return ret!=-1?true:false;
 }
 typedef std::shared_ptr<RawDataType> Pdt;
 typedef std::shared_ptr<vector<uint16_t>> pVec16;
@@ -195,6 +196,9 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         if(someIpInit())
         {
             QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
+            SomeIpInterfaceSettingDialog dialog;
+            dialog.activateWindow();
+            dialog.exec();
             return false;
         }
     }
@@ -208,7 +212,7 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
     int fieldSize=fields->size();
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
-    int inx = 0;
+    int inx=0;
     QList<Pdt> rawDataList;
     for(auto &fd:*fields)
     {
@@ -223,7 +227,10 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         Pdt tmpRawData(new RawDataType) ;
         auto ret=makeRawData(*tmpRawData,fd->Cpp);
         if(!ret)
-            continue;
+        {
+            QMessageBox::warning(nullptr,tr("Warning"),tr("An error occurred while initializing the field data."));
+            return false;
+        }
         serviceFields[inx].fieldValue.value=tmpRawData->data();
         serviceFields[inx].fieldValue.len=tmpRawData->size();
         inx++;
@@ -392,6 +399,9 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         if(someIpInit())
         {
             QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
+            SomeIpInterfaceSettingDialog dialog;
+            dialog.activateWindow();
+            dialog.exec();
             return false;
         }
     }

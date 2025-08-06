@@ -236,14 +236,17 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
     if(!m_sig.m_fieldName.isEmpty())
     {
         ui->horizontalSlider1->blockSignals(true);
+        ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
         ui->horizontalSlider1->setValue(m_sig.defaultValue);
         ui->horizontalSlider1->blockSignals(false);
     }
-    ui->horizontalSlider1->setUnit(m_sig.m_unit);
-    ui->doubleSpinBox->setValue(m_sig.defaultValue);
-    ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
-    ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
-    ui->label->setText(m_sig.m_unit);
+    else if(!m_sig.m_sigName.isEmpty())
+    {
+        ui->doubleSpinBox->setValue(m_sig.defaultValue);
+        ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
+        ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
+        ui->label->setText(m_sig.m_unit);
+    }
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     if(!m_sig.m_fieldName.isEmpty())
@@ -307,7 +310,7 @@ void TrackBar::initForm()
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
     double trueValue{0};
-    if(!m_sig.m_sigName.isEmpty() || !m_sig.m_fieldName.isEmpty())
+    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
@@ -327,7 +330,8 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.m_cpp == nullptr) return;
+        if(!m_sig.m_cpp)
+            return;
         PanelNeedPara para;
         para.chnName=m_sig.m_vname;
         para.sigName=m_sig.m_pathName;
@@ -335,19 +339,21 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
+        auto compuMethodType=compumethod->category;
+        if(compuMethodType==Linear_Type)
         {
             ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
+            double val=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+            setElementValue(eleValue,m_sig.m_cpp,val);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, trueValue);
+            setElementValue(eleValue,m_sig.m_cpp,trueValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         ui->horizontalSlider1->setCurValue(trueValue);
@@ -397,20 +403,23 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        if(m_sig.m_cpp == nullptr) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
+        if(!m_sig.m_cpp)
+            return;
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
+        auto compuMethodType=compumethod->category;
+        if(compuMethodType==Linear_Type)
         {
             ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
+            double val=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+            setElementValue(eleValue,m_sig.m_cpp,val);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, trueValue);
+            setElementValue(eleValue,m_sig.m_cpp,trueValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         ui->horizontalSlider1->setCurValue(trueValue);

@@ -40,7 +40,8 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
     m_textFont.setFamily("等线");
     m_textFont.setPointSize(12);
     setTextFont(m_textFont);
-    QTimer::singleShot(5,this,[&](){setFrameWidth(m_leaveBorderWidth);
+    QTimer::singleShot(5,this,[&](){
+        setFrameWidth(m_leaveBorderWidth);
         setTextColor(m_textColor);
     });
     m_allPanelWidget.append(this);
@@ -849,7 +850,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sysVar=nullptr;
             }
             m_sig=sig;
-            setText(m_sig.m_fieldName + "." + m_sig.m_pathName.split('.').last());
+            setText(m_sig.m_fieldName+"."+m_sig.m_pathName.split('.').last());
             setPanelToolTips(m_sig.m_pathName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor(m_editor);

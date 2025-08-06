@@ -139,8 +139,8 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
                 if(module!=panelPara->pPanelControl&&module->getComType()==component::SendData)
                 {
                     auto sigInfo=module->getSigInfo();
-                    if(panelPara->chnName==sigInfo.m_vname&&panelPara->sigName==sigInfo.m_sigName
-                            &&panelPara->msgId==sigInfo.m_msgId)
+                    if(panelPara->chnName==sigInfo.m_vname
+                            &&panelPara->sigName==sigInfo.m_pathName)
                     {
                         module->setInputValue(panelPara->phyValue);
                     }
