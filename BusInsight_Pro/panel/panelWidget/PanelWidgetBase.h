@@ -89,6 +89,7 @@ public:
     static QList<PanelWidgetBase*> m_allPanelWidget;
     void setPanelToolTips(const QString &tips);
     static void setProjectSaveStatus(bool isExport,const QString& path);
+    SysVar* getSysVar() { return m_sysVar; }
 
 public slots:
     void setModuleName(const QString &moduleName);
@@ -99,6 +100,7 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
+    virtual void setInputValue(const double phyValue){Q_UNUSED(phyValue);}
     virtual void setSomeipvalue(const double val){Q_UNUSED(val);};
     virtual void setSomeipTextValue(const QString &value){Q_UNUSED(value);}
     virtual void refreshBySysVar(){};

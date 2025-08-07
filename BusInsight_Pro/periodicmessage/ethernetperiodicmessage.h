@@ -45,7 +45,7 @@ public:
     QString getFileName() { return m_fileName; }
     EthernertWorkMode getInstanceWorkMode();
 
-    void configInstanceByArxml(const QString &fileName, const QString &instanceName);
+    bool configInstanceByArxml(const QString &fileName, const QString &instanceName);
     void removeInstanceByArxml(const QString &fileName, const QString &instanceName);
 
 

@@ -605,7 +605,7 @@ bool UdpEndPoint::buildMultiSocket(const string &serverAddr)
 }
 
 
-UdpEndPiontForSd::UdpEndPiontForSd(int port):UdpEndPoint(port)
+UdpEndPiontForSd::UdpEndPiontForSd(int port, bool &running):UdpEndPoint(port),someIpRunning(running)
 {
     isForSd=true;
 }
@@ -654,6 +654,8 @@ bool UdpEndPiontForSd::leaveMulticast(const string &addr)
 
 void UdpEndPiontForSd::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src)
 {
+    if(!someIpRunning)
+        return;
     string addr(inet_ntoa(src->sin_addr));
     int port(htons(src->sin_port));
     SomeIpMng->analysisSomeIpSdData(data,addr,port);

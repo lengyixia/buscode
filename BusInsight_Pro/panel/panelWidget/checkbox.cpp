@@ -16,7 +16,6 @@ CheckBox::CheckBox(QWidget *parent) :
     ui->label->setCursor(Qt::ArrowCursor);
     connect(ui->checkBox,&QCheckBox::stateChanged,this,&CheckBox::CheckBoxState);
     setMouseTracking(true);
-
 }
 
 void CheckBox::setText(const QString &text)
@@ -61,20 +60,23 @@ void CheckBox::setcheckedValue(const int &checkedValue)
         }
         if (!m_sig.m_fieldName.isEmpty())
         {
-            if(m_sig.m_cpp == nullptr) return;
-            auto compumethod = m_sig.m_cpp->computhed;
-            auto compuMethodType = compumethod->category;
-            if(compuMethodType == Linear_Type)
+            if(!m_sig.m_cpp)
+                return;
+            auto compumethod=m_sig.m_cpp->computhed;
+            if(!compumethod)
+                return;
+            auto compuMethodType=compumethod->category;
+            if(compuMethodType==Linear_Type)
             {
                 ElementValue eleValue;
                 double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_checkedValue).toStdString())).toDouble();
-                setElementValue(eleValue, m_sig.m_cpp, val);
+                setElementValue(eleValue,m_sig.m_cpp,val);
                 emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
             }
             else
             {
                 ElementValue eleValue;
-                setElementValue(eleValue, m_sig.m_cpp, m_checkedValue);
+                setElementValue(eleValue,m_sig.m_cpp,m_checkedValue);
                 emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
             }
         }
@@ -97,20 +99,23 @@ void CheckBox::setuncheckedValue(const int &uncheckedValue)
         }
         if (!m_sig.m_fieldName.isEmpty())
         {
-            if(m_sig.m_cpp == nullptr) return;
-            auto compumethod = m_sig.m_cpp->computhed;
-            auto compuMethodType = compumethod->category;
-            if(compuMethodType == Linear_Type)
+            if(!m_sig.m_cpp)
+                return;
+            auto compumethod=m_sig.m_cpp->computhed;
+            if(!compumethod)
+                return;
+            auto compuMethodType=compumethod->category;
+            if(compuMethodType==Linear_Type)
             {
                 ElementValue eleValue;
-                double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_uncheckedValue).toStdString())).toDouble();
-                setElementValue(eleValue, m_sig.m_cpp, val);
+                double val=QString::fromStdString(compumethod->phyToRawString(QString::number(m_uncheckedValue).toStdString())).toDouble();
+                setElementValue(eleValue,m_sig.m_cpp,val);
                 emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
             }
             else
             {
                 ElementValue eleValue;
-                setElementValue(eleValue, m_sig.m_cpp, m_uncheckedValue);
+                setElementValue(eleValue,m_sig.m_cpp,m_uncheckedValue);
                 emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
             }
         }
@@ -214,8 +219,6 @@ void CheckBox::updateAppearanceBySysVar()
 
 void CheckBox::customInstallFilter(bool install)
 {
-
-
     if(install)
     {
         ui->label->installEventFilter(this);
@@ -232,19 +235,40 @@ void CheckBox::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
+void CheckBox::setInputValue(const double phyValue)
+{
+    Qt::CheckState state;
+    if(m_uncheckedValue==phyValue)
+        state=Qt::Unchecked;
+    else if(m_checkedValue==phyValue)
+        state=Qt::Checked;
+    else return;
+    ui->checkBox->blockSignals(true);
+    ui->checkBox->setCheckState(state);
+    ui->checkBox->blockSignals(false);
+}
+
 void CheckBox::CheckBoxState(int state)
 {
     if (!m_sig.m_sigName.isEmpty())
     {
         if(m_sig.m_vname.contains("CAN"))
         {
-        auto valueStr = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
-        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-               if(!network) return;
-               auto sig = network->findSignalByName(m_sig.m_sigName);
-               if(!sig) return;
-        auto phyvalue =  sig->rawToPhysicalValue(valueStr);
-        emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
+            auto valueStr = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+                   if(!network) return;
+                   auto sig = network->findSignalByName(m_sig.m_sigName);
+                   if(!sig) return;
+            auto phyvalue =  sig->rawToPhysicalValue(valueStr);
+            PanelNeedPara para;
+            para.chnName=m_sig.m_vname;
+            para.sigName=m_sig.m_sigName;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
         }
         else if(m_sig.m_vname.contains("FlexRay")){
             auto valueStr = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
@@ -253,6 +277,14 @@ void CheckBox::CheckBoxState(int state)
             auto sig = network->findSignalByName(m_sig.m_sigName);
             if(!sig) return;
             auto phyvalue =  sig->rawToPhysicalValue(valueStr);
+            PanelNeedPara para;
+            para.chnName=m_sig.m_vname;
+            para.sigName=m_sig.m_sigName;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
         }
         else
@@ -263,21 +295,31 @@ void CheckBox::CheckBoxState(int state)
     }
     if (!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.m_cpp == nullptr) return;
-        auto valueStr = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
+        if(!m_sig.m_cpp)
+            return;
+        auto valueStr=(state == Qt::Checked)?m_checkedValue:m_uncheckedValue;
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
+        auto compuMethodType=compumethod->category;
+        PanelNeedPara para;
+        para.sigName=m_sig.m_pathName;
+        para.chnName=m_sig.m_vname;
+        para.phyValue=valueStr;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        if(compuMethodType==Linear_Type)
         {
             ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(valueStr).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
+            double val=QString::fromStdString(compumethod->phyToRawString(QString::number(valueStr).toStdString())).toDouble();
+            setElementValue(eleValue,m_sig.m_cpp,val);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, valueStr);
+            setElementValue(eleValue,m_sig.m_cpp,valueStr);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
@@ -306,7 +348,6 @@ bool CheckBox::eventFilter(QObject *watched, QEvent *event)
                 ui->checkBox->setChecked(true);
             }
         }
-
     }
     return watched->event(event);
 }

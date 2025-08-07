@@ -20,7 +20,7 @@ public:
         WizbusClient,
         SomeIpClient
     };
-    StaClient(qintptr socketDescriptor,QObject* parent);
+    StaClient(qintptr socketDescriptor,qintptr timems,QObject* parent);
     virtual ~StaClient();
 
     qintptr getClientSocketDescriptor()const;
@@ -50,7 +50,7 @@ signals:
     void clientDisconnect(qintptr);
     void writeToSocketError(qintptr);
     void finishWork();
-    void portAdded(const QString& str,int);
+    void portAdded(const QString& str,qintptr);
     void portRemoved(const QList<PortClient>&);
     void SendMessageToDev(qintptr,PLPChMessage msg);
     void signalSetHighSpeedMode(const QString&,bool enable);
@@ -59,10 +59,11 @@ protected:
 
 private:
     StaClientPrivate * const d_ptr;
-    qintptr myClientId;
+    const qintptr myClientId;
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;
     QTimer* sendToUserDlay;
+    QTimer* detectConnectTime;
     moodycamel::ConcurrentQueue<PChMessage> TxBuffer;
 
     void addConnectAlias(const QString&);//增加监视的设备

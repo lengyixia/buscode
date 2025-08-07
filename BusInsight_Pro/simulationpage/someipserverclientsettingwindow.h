@@ -36,7 +36,7 @@ class SomeipServerClientSettingWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit SomeipServerClientSettingWindow(int &configStatus,QWidget *parent = nullptr);
+    explicit SomeipServerClientSettingWindow(QWidget *parent = nullptr);
     ~SomeipServerClientSettingWindow();
 
 public:
@@ -56,7 +56,7 @@ public slots:
     void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode);
     void onUpdateMethodOutValueItem(ServiceId serviceId, MethodId method, RawDataType inData, RawDataType outData);
-    void SubscripteStateCallback(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
+    void onsubscripteStateChange(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
 
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
@@ -92,7 +92,6 @@ private:
     bool configInstance(QStandardItem *itemParent);
     void removeInstance(const QString &fileNm, const QString &instanceNm);
     void getTraceData(const RawByteArray &rawData, QString &showInfo);
-    void setFileInfoValue(ServiceField &serviceField, std::shared_ptr<Cpp> cpp, RawDataType &rawData);
     bool buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo);
     InstanceRole convertTypeStrToEnum(const QString &typeName);
     QStandardItem *getInstanceItemByServiceId(ServiceId serviceid);

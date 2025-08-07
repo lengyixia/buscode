@@ -793,6 +793,8 @@ void DiagnoseWindow::setLinNum(int num)
 
 void DiagnoseWindow::sendCycServiceDiagnoseCmd()
 {
+    if(isDiagnosing) //在运行诊断任务组过程中不需要发送Tester Present，防止这个回复被任务组中收到
+        return;
     DeviceLinkManager &obj =  AppSingleton<DeviceLinkManager>::instance();
     switch(ui->protocalBox->currentIndex())
     {
@@ -854,7 +856,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
 void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray &data, bool isResponse, int ret)
 {
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,""});
     traceModel->appendData(std::move(dt));
 }
 

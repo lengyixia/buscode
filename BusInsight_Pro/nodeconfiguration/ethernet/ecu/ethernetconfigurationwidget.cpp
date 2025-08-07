@@ -26,10 +26,15 @@ EthernetConfigurationWidget::~EthernetConfigurationWidget()
     delete ui;
 }
 
-void EthernetConfigurationWidget::addMessage(const QString &FileName, const QString &instanceName)
+bool EthernetConfigurationWidget::addMessage(const QString &FileName, const QString &instanceName)
 {
     m_msgmodel->addNewRow(m_periodicMessages.size());
-    m_periodicMessages.last()->configInstanceByArxml(FileName, instanceName);
+    if(!m_periodicMessages.last()->configInstanceByArxml(FileName, instanceName))
+    {
+        m_msgmodel->removeRow(m_msgmodel->rowCount()-1);
+        return false;
+    }
+    return true;
 }
 
 void EthernetConfigurationWidget::delMessage(const QString &FileName, const QString &instanceName)

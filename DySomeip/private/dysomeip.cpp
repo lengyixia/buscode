@@ -611,29 +611,21 @@ AdapterIps getAllComputerAdapterInterface()
 
 SomeipForDy::SomeipForDy() {}
 
-int libStartSomeIp(int clientId, const char *netWorkInterface, int udpPort, int tcpServerPort, int SdPort)
+int libStartSomeIp()
 {
-    if(SomeIpMng)
-        return SUCCESS;
-    auto interfaceIps=getAllComputerAdapterInterface();
-    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
-        return NETWORK_INTERFACE_INVALID;
+    if(!SomeIpMng)
+        return LIB_NOT_INIT;
 
-    SomeIpMng.reset(new SomeIpManager(clientId,SdPort));
-    SomeIpMng->setSomeIpNetworkInterface(string(netWorkInterface));
-    SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort);
     SomeIpMng->startSomeIp();
     return SUCCESS;
 }
 
 int libStopSomeIp()
 {
-    if(SomeIpMng)
-    {
-        SomeIpMng->closeIengineComm();
-        SomeIpMng->stopSomeIp();
-    }
-    SomeIpMng.reset();
+    if(!SomeIpMng)
+       return LIB_NOT_INIT;
+    SomeIpMng->stopSomeIp();
+
     return SUCCESS;
 }
 
@@ -1589,4 +1581,30 @@ int getServicesNotified(ServiceNotify *offerServices, uint32_t *offerNumber, Ser
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
     return SomeIpMng->getNotifyService(offerServices,offerNumber,findServices,findNumber);
+}
+
+int libSomeIpInit(int clientId, const char *netWorkInterface, int udpPort, int tcpServerPort, int SdPort)
+{
+    if(SomeIpMng)
+        return SUCCESS;
+    auto interfaceIps=getAllComputerAdapterInterface();
+    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
+        return NETWORK_INTERFACE_INVALID;
+
+    SomeIpMng.reset(new SomeIpManager(clientId,SdPort));
+    SomeIpMng->setSomeIpNetworkInterface(string(netWorkInterface));
+    SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort);
+    SomeIpMng->startTcpServer();
+    return SUCCESS;
+}
+
+int libSomeIpExit()
+{
+    if(SomeIpMng)
+    {
+        SomeIpMng->closeIengineComm();
+        SomeIpMng->stopSomeIp();
+    }
+    SomeIpMng.reset();
+    return SUCCESS;
 }

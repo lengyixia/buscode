@@ -97,8 +97,8 @@ void Button::setFont(const QFont &font)
 void Button::copyControl(PanelWidgetBase *control)
 {
 
-    this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
+    this->m_sig=control->getSigInfo();
+    if(!this->m_sig.m_sigName.isEmpty()||!this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
@@ -109,7 +109,6 @@ void Button::copyControl(PanelWidgetBase *control)
     this->setTextFont(dynamic_cast<Button*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<Button*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
-
 }
 
 void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -217,20 +216,23 @@ void Button::on_pushButton_pressed()
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.m_cpp == nullptr) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
+        if(!m_sig.m_cpp)
+            return;
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
+        auto compuMethodType=compumethod->category;
+        if(compuMethodType==Linear_Type)
         {
             ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_pressedValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
+            double val=QString::fromStdString(compumethod->phyToRawString(QString::number(m_pressedValue).toStdString())).toDouble();
+            setElementValue(eleValue,m_sig.m_cpp,val);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, m_pressedValue);
+            setElementValue(eleValue,m_sig.m_cpp,m_pressedValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
@@ -259,20 +261,23 @@ void Button::on_pushButton_released()
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.m_cpp == nullptr) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
+        if(!m_sig.m_cpp)
+            return;
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
+        auto compuMethodType=compumethod->category;
+        if(compuMethodType==Linear_Type)
         {
             ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_releasedValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
+            double val=QString::fromStdString(compumethod->phyToRawString(QString::number(m_releasedValue).toStdString())).toDouble();
+            setElementValue(eleValue,m_sig.m_cpp,val);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, m_releasedValue);
+            setElementValue(eleValue,m_sig.m_cpp,m_releasedValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
@@ -296,7 +301,7 @@ void Button::updateAppearanceBySignal(const signalInfo &signal)
         for(int i =0;i<m_sig.m_valueList.size();i++)
         {
             QString item=m_sig.m_valueList.at(i);
-            int endIndex = item.indexOf(']');
+            int endIndex=item.indexOf(']');
             if (endIndex != -1)
             {
                 // 提取数字部分（包括'['但不包括']'）

@@ -51,7 +51,7 @@
           </sizepolicy>
          </property>
          <property name="currentIndex">
-          <number>0</number>
+          <number>1</number>
          </property>
          <widget class="QWidget" name="settingTabWidgetPage1">
           <attribute name="title">
@@ -1882,7 +1882,7 @@
                           <x>0</x>
                           <y>0</y>
                           <width>670</width>
-                          <height>311</height>
+                          <height>247</height>
                          </rect>
                         </property>
                         <layout class="QGridLayout" name="gridLayout_9">
@@ -3495,7 +3495,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                  <rect>
                                   <x>0</x>
                                   <y>0</y>
-                                  <width>650</width>
+                                  <width>365</width>
                                   <height>52</height>
                                  </rect>
                                 </property>

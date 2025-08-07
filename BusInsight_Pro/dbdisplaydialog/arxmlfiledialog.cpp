@@ -27,6 +27,9 @@ ArxmlFileDialog::ArxmlFileDialog(QWidget *parent) :
     ui->treeView->setHeaderHidden(true);
     ui->treeView->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->treeView->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    ////
+    auto &arxmlInfo=AppSingleton<ArxmlServiceInfo>::instance();
+    connect(&arxmlInfo,&ArxmlServiceInfo::arxmlFileUpdate,this,&ArxmlFileDialog::updateDialog);
 }
 
 ArxmlFileDialog::~ArxmlFileDialog()
@@ -42,58 +45,15 @@ int ArxmlFileDialog::exec()
     return QDialog::exec();
 }
 
-int getLevel(const QStandardItem *item) {
+int getLevel(const QStandardItem *item)
+{
     int level = 0;
     const QStandardItem *current = item;
-    while ((current = current->parent()) != nullptr) {
+    while ((current = current->parent()) != nullptr)
+    {
         level++;
     }
     return level;
-}
-
-void ArxmlFileDialog::buildModels()
-{
-    for(auto file : m_ArxmlFileList)
-    {
-        QStandardItem *fileNameItem = new QStandardItem(file);
-        m_model->appendRow(fileNameItem);
-        createInterfaceItem(fileNameItem);
-        createPdusItem(fileNameItem);
-    }
-}
-
-void ArxmlFileDialog::createInterfaceItem(QStandardItem *fileNameItem)
-{
-    QStandardItem *interfanceItem = new QStandardItem("Interfaces");
-    for(auto interface : m_InterfaceList)
-    {
-        QStandardItem *ifItem = new QStandardItem(interface);
-        QStringList serviceNames = m_ServiceMap[interface];
-        for(auto service : serviceNames)
-        {
-            QStandardItem *serviceItem = new QStandardItem(service);
-            ifItem->appendRow(serviceItem);
-        }
-        interfanceItem->appendRow(ifItem);
-    }
-    fileNameItem->appendRow(interfanceItem);
-}
-
-void ArxmlFileDialog::createPdusItem(QStandardItem *fileNameItem)
-{
-    QStandardItem *pdusItem = new QStandardItem("Pdus");
-    for(auto pdu : m_PdusList)
-    {
-        QStandardItem *pduItem = new QStandardItem(pdu);
-        QStringList serviceNames = m_ServiceMap[pdu];
-        for(auto service : serviceNames)
-        {
-            QStandardItem *serviceItem = new QStandardItem(service);
-            pduItem->appendRow(serviceItem);
-        }
-        pdusItem->appendRow(pduItem);
-    }
-    fileNameItem->appendRow(pdusItem);
 }
 
 void ArxmlFileDialog::updateDialog()
@@ -169,9 +129,6 @@ void ArxmlFileDialog::on_treeView_customContextMenuRequested(const QPoint &pos)
     case 2:
     break;
     case 3:
-    {
-
-    }
     break;
     default:
         break;

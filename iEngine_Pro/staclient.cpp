@@ -142,8 +142,8 @@ void StaClientPrivate::_q_disconnected()
     emit q->clientDisconnect(m_descriptor);
 }
 
-StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
-    :QTcpSocket(parent),d_ptr(new StaClientPrivate(this)),myClientId(socketDescriptor),
+StaClient::StaClient(qintptr socketDescriptor, qintptr timems, QObject *parent)
+    :QTcpSocket(parent),d_ptr(new StaClientPrivate(this)),myClientId(socketDescriptor+timems),
     TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000)
 {
     txToUserArr.reserve(8192);
@@ -157,6 +157,16 @@ StaClient::StaClient(qintptr socketDescriptor, QObject *parent)
     /// @brief:发现改为0，无数据时占用CPU过高，改为动态调整时钟，SDK中添加一个接口，由用户来启用高性能模式
     sendToUserDlay->start(20);
     sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
+
+    detectConnectTime=new QTimer(this);
+    detectConnectTime->callOnTimeout(this,[this](){
+        QByteArray txarr;
+        QByteArray arr;
+        arr.append('\0');
+        UserCommProtocol::packedDataToUser(OnlyToIengine,SetWorkMode,arr,txarr);
+        writeFrame(txarr);
+    });
+    // detectConnectTime->start(1000);
 }
 
 StaClient::~StaClient()
@@ -236,6 +246,9 @@ void StaClient::quit()
     sendBufferToUser();
     sendToUserDlay->stop();
     sendToUserDlay->deleteLater();
+
+    detectConnectTime->stop();
+    detectConnectTime->deleteLater();
     QList<PortClient> list;
     for(auto& port:listenPortList)
         list<<qMakePair(port,myClientId);
@@ -306,6 +319,7 @@ void StaClient::sendBufferToUser()
 
 void StaClient::addConnectAlias(const QString & name)
 {
+    QLOG_INFO()<<QString("User [%1] add listen port:%2").arg(myClientId).arg(name);
     if(name.isEmpty())
         return;
     if(listenPortList.contains(name))
@@ -342,7 +356,7 @@ bool StaClient::ifIsMyId(qintptr id) const
 
 void StaClient::freshDevWhenConnect()
 {
-   freshDeviceInfo(true,false);
+    freshDeviceInfo(true,false);
 }
 
 void StaClient::freshDeviceInfo(bool isPortChange,bool isBootLoaer)

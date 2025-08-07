@@ -23,9 +23,9 @@ int RequiredInstanceEventGroupIdDialog::getComboxStr(QString &selectEventGrp)
 
 void RequiredInstanceEventGroupIdDialog::fillEventGroupIdCombox(const QList<QString> &eventGrpIds)
 {
+    ui->comboBox->addItem("All EventGroup");
     for(auto &evgrpId : eventGrpIds)
     {
         ui->comboBox->addItem(evgrpId);
     }
-    ui->comboBox->addItem("All EventGroup");
 }

@@ -30,6 +30,7 @@ SomeIpManager::~SomeIpManager()
 {
     stopSomeIp();
     stopTcpServer();
+    udpForSd.reset();
     if(m_EngConnect)
     {
         delete m_EngConnect;
@@ -144,7 +145,7 @@ int SomeIpManager::startSomeIpNeededEndPoint(int udpPort,int tcpServerPort)
 {
    udpDataRravellerPort=udpPort;
    TcpServerPort=tcpServerPort;
-   udpForSd.reset(new UdpEndPiontForSd(someIpSdPort));
+   udpForSd.reset(new UdpEndPiontForSd(someIpSdPort,someIpRunning));
    creatUdpForTransferData();
    startTcpServer();
    return 0;
@@ -354,14 +355,12 @@ int SomeIpManager::getEventGroupsHasBeenSubscripted(const ServiceId &e, vector<E
     }
 }
 
-
 int SomeIpManager::startSomeIp()
-{  
+{
+    if(someIpRunning)
+        return 0;
     someIpRunning=true;
     sendSdThread=thread(&SomeIpManager::sendSdData,this,sdMinCycle,sdMaxCycle);
-    //创建用于接受TCP连接的服务器
-    startTcpServer();
-    //创建用于发送SomeIp数据的Udp
     return 0;
 }
 
@@ -374,9 +373,7 @@ void SomeIpManager::stopSomeIp()
         if(sendSdThread.joinable())
             sendSdThread.join();
         cout<<"stop sd udp"<<endl;
-
     }
-    udpForSd.reset();
 }
 
 int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit,bool needResp)

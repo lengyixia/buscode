@@ -23,7 +23,7 @@ class EthernetConfigurationWidget : public QWidget
 public:
     explicit EthernetConfigurationWidget(QList<EthernetPeriodicMessage*> &m_periodicMessages, QWidget *parent = nullptr);
     ~EthernetConfigurationWidget();
-    void addMessage(const QString&, const QString &);
+    bool addMessage(const QString&, const QString &);
     void delMessage(const QString&, const QString &);
 
 private slots:

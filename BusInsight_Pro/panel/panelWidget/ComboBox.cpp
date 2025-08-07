@@ -147,6 +147,20 @@ void ComboBox::decreaseModuleCount(const int &subtrahend)
     cm_widgetCount-=subtrahend;
 }
 
+void ComboBox::setInputValue(const double phyValue)
+{
+    for(auto gearIt=gearMap.begin();gearIt!=gearMap.end();gearIt++)
+    {
+        auto rawDesc=gearIt.key();
+        if(phyValue==gearIt.value().toDouble())
+        {
+            ui->comboBox->blockSignals(true);
+            ui->comboBox->setCurrentText(rawDesc);
+            ui->comboBox->blockSignals(false);
+        }
+    }
+}
+
 void ComboBox::onComboBoxTextChanged()
 {
     if(!m_sig.m_sigName.isEmpty())
@@ -158,6 +172,14 @@ void ComboBox::onComboBoxTextChanged()
             auto sig = network->findSignalByName(m_sig.m_sigName);
             if(!sig) return;
             auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
         }
         else if(m_sig.m_vname.contains("FlexRay")){
@@ -166,8 +188,15 @@ void ComboBox::onComboBoxTextChanged()
             auto sig = network->findSignalByName(m_sig.m_sigName);
             if(!sig) return;
             auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
+            PanelNeedPara para;
+            para.chnName=m_sig.m_vname;
+            para.sigName=m_sig.m_sigName;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
-
         }
         else
         {
@@ -181,6 +210,13 @@ void ComboBox::onComboBoxTextChanged()
         if(m_sig.m_cpp == nullptr) return;
         auto compumethod = m_sig.m_cpp->computhed;
         auto compuMethodType = compumethod->category;
+        PanelNeedPara para;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_pathName;
+        para.phyValue=phyvalue;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         if(compuMethodType == Linear_Type)
         {
             ElementValue eleValue;

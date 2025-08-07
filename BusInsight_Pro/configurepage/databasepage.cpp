@@ -6,6 +6,7 @@
 #include "appmessagebox.h"
 #include "arxmlfiledialog.h"
 #include "arxmlserviceinfo.h"
+
 QStringList DatabasePage::arxmlFileList;
 DatabasePage::DatabasePage(QWidget *parent) :
     QDialog(parent),
@@ -30,6 +31,10 @@ DatabasePage::DatabasePage(QWidget *parent) :
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
     onLinNumChange(obj.getChannelNum(Channel::LinChannel));
     onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
+    auto& arxmlInfo=AppSingleton<ArxmlServiceInfo>::instance();
+    connect(&arxmlInfo,&ArxmlServiceInfo::arxmlFileUpdate,[this](){
+        doUpgradeList(DatabasePage::arxmlFileList);
+    });
 
 }
 

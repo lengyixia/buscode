@@ -10,6 +10,8 @@
 #include "concurrentqueue.h"
 
 using UserList=QList<qintptr>;
+typedef QMap<qintptr, QStringList> SocketInfoMap;
+
 
 //管理用户连接的客户端
 class UserClientManager : public QObject
@@ -51,15 +53,17 @@ signals:
     void reFreshPortConnectState();
     void deviceChanged(bool isPortChang,bool isBootloader);
     void updateConnectInfoDialog();
+
 public slots:
     void newClientConnect(qintptr socketDescriptor);
     void writeToSocketErr(qintptr id);
     void recievedFrameFromDev(qintptr userid,PLPChMessage msg);
     void recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg);
     void finishWork();
-    void addLinkPort(const QString&,int client);
+    void addLinkPort(const QString&, qintptr client);
     void removeLinkPort(const QList<PortClient>);
     void rxDevDIPortData(const QString&, const PChMessage &data);
+    void getConnectInfo(SocketInfoMap& infomp);
 private:
 
     std::map<qintptr,StaClient*> userClientList;

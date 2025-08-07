@@ -3,6 +3,7 @@
 
 #include <QAbstractTableModel>
 #include <QSharedPointer>
+#include <QMap>
 
 struct UdsTraceData{
     QString time;
@@ -49,6 +50,8 @@ private:
 
     QList<pUTD> modelData;
     QStringList headName;
+
+    static QString parseWizbusLibResult(int result);
 
 private:
 };

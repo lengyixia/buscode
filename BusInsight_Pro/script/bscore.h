@@ -13,6 +13,18 @@
 #include <QObject>
 #include <QList>
 
+class PanelWidgetBase;
+
+struct PanelNeedPara
+{
+    QString chnName;
+    quint32 msgId;
+    QString sigName;
+    double phyValue;
+    PanelWidgetBase *pPanelControl;
+};
+Q_DECLARE_METATYPE(PanelNeedPara*)
+
 class BsMessage
 {
 public:
@@ -119,7 +131,9 @@ public:
         eSignalUpdate,
         ePanelValue,
         eSysVar,
-        eUds
+        eUds,
+        eFrame/*sendMessage、Somulation界面对信号修改会触发该信号，用于对输入控件进行刷新*/,
+        ePanelInputControl
     };
 
     struct ModuleInfo
