@@ -709,9 +709,10 @@ void PanelWindow::on_treeWidget_customContextMenuRequested(const QPoint &pos)
 void PanelWindow::on_action_userMode_triggered()
 {
     m_isUserMode=!m_isUserMode;
-    if(m_running)
+    if(!m_isUserMode&&m_running)
     {
-        m_isUserMode=true;
+        ui->action_Start->trigger();
+        //m_isUserMode=true;
     }
     if(m_isUserMode)
     {

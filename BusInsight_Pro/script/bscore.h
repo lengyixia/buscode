@@ -136,6 +136,7 @@ public:
         //QHash<QString, QVector<QString>> registerSysVars;
         //QString scriptPath;
         QStringList m_scriptPathList;
+        QStringList m_sapyPathList;
 
         bool isLogging = false;
         bool m_isInstalled = false;
@@ -150,7 +151,9 @@ public:
     bool getRegisterFuc(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     bool getRegisterFucByModule(const QString &moduleName, eventType type, QVariant para, QString &fucName);
     void addNodeFile(const QString &filePath, QString nodeName);
+    void addSapyFile(const QString &filePath, const QString &channelName);
     void removeNodeFile(const QString &filePath, QString nodeName);
+    void removeSapyFile(const QString &filePath, const QString &channelName);
     void addNodeFiles(const QStringList &filePathList, QString nodeName);
     void deleTest(QString nodeName);
     void transToStrPara(BsCore::eventType type, const QVariant &para, QString &strPara);
@@ -200,6 +203,8 @@ public slots:
     int setDoCanIds(const QString &channelName,const int &requestId, const int &responseId);
     int sendDoCanRawData(const QString &channelName,const QByteArray &rawData);
     QVariantList recvDoCanData(const QString &channelName);
+    //lin
+    QVariantList recvLinData(const QString &channelName);
     //do lin
     int setDoLinMode(const QString &channelName,const bool &isSlaveMode);
     int setDoLinMasterNad(const QString &channelName,const int &nad);

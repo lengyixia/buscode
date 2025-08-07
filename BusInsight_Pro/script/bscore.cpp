@@ -365,6 +365,16 @@ void BsCore::addNodeFile(const QString &filePath, QString nodeName)
     }
 }
 
+void BsCore::addSapyFile(const QString &filePath, const QString &channelName)
+{
+    if (!m_modulesInfo.contains(channelName))
+    {
+        m_modulesInfo.insert(channelName, ModuleInfo(channelName));
+        m_modulesInfo[channelName].parent = channelName;
+    }
+    m_modulesInfo[channelName].m_sapyPathList.append(filePath);
+}
+
 void BsCore::removeNodeFile(const QString &filePath, QString nodeName)
 {
     if (!m_modulesInfo.contains(nodeName))
@@ -375,21 +385,29 @@ void BsCore::removeNodeFile(const QString &filePath, QString nodeName)
     if(m_modulesInfo[nodeName].m_isInstalled)
     {
         auto filePathList{m_modulesInfo[nodeName].m_scriptPathList};
-
         m_container->deleteModule(nodeName);//移除掉原注册好的回调函数
-        deleteModule(nodeName);
         addNodeFiles(filePathList,nodeName);
     }
+}
+
+void BsCore::removeSapyFile(const QString &filePath, const QString &channelName)
+{
+    if (!m_modulesInfo.contains(channelName))
+    {
+        return;
+    }
+    m_modulesInfo[channelName].m_sapyPathList.removeAll(filePath);
 }
 
 void BsCore::addNodeFiles(const QStringList &filePathList, QString nodeName)
 {
     m_currentModuleName = nodeName;
-    m_container->deleteModule(nodeName);//移除掉原注册好的回调函数
+    auto sapyfilePathList{m_modulesInfo[nodeName].m_sapyPathList};
     deleteModule(nodeName);
     m_modulesInfo.insert(nodeName, ModuleInfo(nodeName));
     m_modulesInfo[nodeName].parent = nodeName;
     m_modulesInfo[nodeName].m_scriptPathList = filePathList;
+    m_modulesInfo[nodeName].m_sapyPathList = sapyfilePathList;
     m_modulesInfo[nodeName].m_isInstalled=true;
     for(auto const &filePath:filePathList)
     {
@@ -401,13 +419,15 @@ void BsCore::deleTest(QString nodeName)
 {
     //stopAllTimer
     if (!m_modulesInfo.contains(nodeName))
+    {
         return ;
+    }
     m_modulesInfo[nodeName].m_isInstalled=false;
     for(auto it : m_modulesInfo[nodeName].timerMap)
     {
         it->blockSignals(true);
     }
-
+    m_container->deleteModule(nodeName);//移除掉原注册好的回调函数
     for (auto it = m_modulesInfo[nodeName].registerFucs.constBegin(); it != m_modulesInfo[nodeName].registerFucs.constEnd(); ++it)
     {
         if (it.key() == BsCore::eventType::ePanelValue)
@@ -590,12 +610,8 @@ void BsCore::initFucMap()
 }
 
 void BsCore::deleteModule(QString moduleName){
-    if(m_modulesInfo.contains(moduleName)) {
-        //        if (m_modulesInfo[moduleName].msgFilter != nullptr) {
-        //            delete m_modulesInfo[moduleName].msgFilter;
-        //            m_modulesInfo[moduleName].msgFilter = nullptr;
-        //        }
-
+    if(m_modulesInfo.contains(moduleName))
+    {
         m_modulesInfo.remove(moduleName);
     }
 }
@@ -877,6 +893,31 @@ QVariantList BsCore::recvDoCanData(const QString &channelName)
         doCanData.setRawData((char*)buffer,bufferLen);
     }
     return QVariantList{ret,doCanData};
+}
+
+QVariantList BsCore::recvLinData(const QString &channelName)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+
+    uint8_t bufferLen{100};
+    uint8_t buffer[100]{0};
+    wb_uint8_t flag{0};
+    wb_uint8_t id{0};
+    wb_uint8_t checkSum{0};
+    wb_uint64_t timestamp{0};
+    wb_uint16_t errorcode{0};
+    wb_uint32_t maxWaitTime{3000};
+    auto &&ret{wbEnableRecvByLinChn(realChannel,1)};
+    sabug<<"ret:"<<ret;
+    ret=wbRecvLinMsg(realChannel,&flag,&id,buffer,&bufferLen,&checkSum,&timestamp,&errorcode,maxWaitTime);
+    QByteArray linData;
+    if(SUCCESS==ret)
+    {
+        linData.setRawData((char*)buffer,bufferLen);
+        sabug<<"linData:"<<linData.toHex();
+    }
+    return QVariantList{ret,linData};
 }
 
 int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
@@ -1313,6 +1354,7 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
+    sabug<<"frame.message_id:"<<frame.message_id;
     frame.dataLen = QString::number(msg->rxMsg->dataLeng);
     frame.sigs = msg->getSigMap();
     frame.brs = msg->getBrsStr();
@@ -1323,7 +1365,9 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
     FrameDataWrapper wrapper(framePtr,(bool)msg->rxMsg->isTx);
 
     QString fucName = "";
-    if (!getRegisterFucByModule(msg->vChnName, eMessage, wrapper.m_fdPtr->message_id, fucName)) {
+    if (!getRegisterFucByModule(msg->vChnName, eMessage, wrapper.m_fdPtr->message_id, fucName))
+    {
+        sawarn<<"Get function name failed.";
         return;
     }
     BsMessage msg1(wrapper);
