@@ -154,7 +154,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     });
 
     initShortCut();
-    qDebug()<<"contrust over aaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
 }
 
 PanelView::~PanelView()

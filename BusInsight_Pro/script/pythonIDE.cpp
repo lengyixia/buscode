@@ -290,7 +290,6 @@ void pythonIDE::setText(QString filePath)
 
 void pythonIDE::closeOneTabWidget(int index)
 {
-    sabug;
     int ret=saveFile(index);
     if(ret==2)//点击取消或者保存失败
         return;
@@ -1610,6 +1609,13 @@ void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
         break;
     }
 
+    case 25://fr signal
+    {
+        auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
     case 26://lin msg
     {
         if(nullptr==item->parent()->parent())

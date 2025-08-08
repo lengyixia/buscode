@@ -285,15 +285,15 @@ void TrackBar::setInputValue(const double phyValue)
     ui->doubleSpinBox->setValue(phyValue);
     ui->doubleSpinBox->blockSignals(false);
 
-    ui->horizontalSlider1->blockSignals(true);
-    double maxSlider=ui->horizontalSlider1->maximum();
-    double minSlider=ui->horizontalSlider1->minimum();
-    double maxPhy=m_sig.m_maxPhyValue;
-    double minPhy=m_sig.m_minPhyValue;
-    int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
-    ui->horizontalSlider1->setValue(value);
-    ui->horizontalSlider1->blockSignals(false);
-    qDebug()<<"aaaaaaaa";
+//    ui->horizontalSlider1->blockSignals(true);
+//    double maxSlider=ui->horizontalSlider1->maximum();
+//    double minSlider=ui->horizontalSlider1->minimum();
+//    double maxPhy=m_sig.m_maxPhyValue;
+//    double minPhy=m_sig.m_minPhyValue;
+//    int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
+//    ui->horizontalSlider1->setValue(value);
+//    ui->horizontalSlider1->blockSignals(false);
+
 }
 
 void TrackBar::initForm()

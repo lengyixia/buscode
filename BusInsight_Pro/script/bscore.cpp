@@ -182,7 +182,14 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     message.m_Id.canId = slotID;
     message.dataLen = data.count();
     message.data = (wb_uint8_t*)data.data();
-    message.option.CanOption.option = 0;
+    if(busName.startsWith("CAN"))
+    {
+        message.option.CanOption.option = 0;
+    }
+    else if(busName.startsWith("LIN"))
+    {
+        message.option.LinOption.needAddChecksum = 1;
+    }
     int ret = wbSendMsg(realChannel.toLatin1().data(),&message);
     return ret;
 }
@@ -745,7 +752,7 @@ QVariant BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventT
     if (!getRegisterFucByModule(moduleName, type, para.toString(), fucName)) {
         return QVariant{""};
     }
-    m_container->callByModuleName(moduleName, fucName);
+    return m_container->callByModuleName(moduleName, fucName);
 }
 
 QVariant BsCore::eventMessageOperation(const QString &moduleName, BsCore::eventType /*type*/, const QVariant &para)
@@ -918,6 +925,14 @@ QVariantList BsCore::recvLinData(const QString &channelName)
         sabug<<"linData:"<<linData.toHex();
     }
     return QVariantList{ret,linData};
+}
+
+int BsCore::sendLinRawData(const QString &channelName, uint8_t id,const QByteArray &data,uint8_t autoChecksum)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{wbLinMasterSendHeadWithData(realChannel,id,(uint8_t*)data.data(),data.length(),autoChecksum)};
+    return ret;
 }
 
 int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
@@ -1354,7 +1369,6 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
     frame.name = msg->rxMsg->frameName;
     frame.dir = msg->rxMsg->isTx;
     frame.message_id = msg->getIdStr();
-    sabug<<"frame.message_id:"<<frame.message_id;
     frame.dataLen = QString::number(msg->rxMsg->dataLeng);
     frame.sigs = msg->getSigMap();
     frame.brs = msg->getBrsStr();

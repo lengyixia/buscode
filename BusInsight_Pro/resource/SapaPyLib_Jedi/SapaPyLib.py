@@ -178,6 +178,9 @@ def recv_lin_data(channel_name:str)->Tuple[int,bytes]:
     result=m_bscore.recvLinData(channel_name)
     return (result[0],result[1].data())
 
+def send_lin_raw_data(channel_name:str,id:int,raw_data:bytes,auto_checksum:int=1)->int:
+    return m_bscore.sendLinRawData(channel_name,id,raw_data,auto_checksum)
+
 #do lin
 def set_dolin_mode(channel_name:str,is_slave_mode:bool):
     return m_bscore.setDoLinMode(channel_name,is_slave_mode)
