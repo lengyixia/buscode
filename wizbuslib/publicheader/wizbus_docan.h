@@ -174,6 +174,8 @@ WB_SHARED_EXPORT int    wbSetRecvDoCanDataCallBack(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int    wbClearRecvDoCanDataCallBack(const wb_int8_t *chnName
                                                 );
 
+//Tester Present
+WB_SHARED_EXPORT int    wbSetDoCanAutoTesterPresent(const wb_int8_t *chnName,bool enable,wb_uint32_t cycle);
 #ifdef __cplusplus
 } // extern "C"
 #endif

@@ -1348,10 +1348,28 @@ int wbSendCanDataHasE2eExt(const char *chnName, const char *frameName, wb_uint32
     return wbSendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
 }
 
+
+
 void setE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName,
                             const char *sigsToCalE2e,const char* sigsPosition)
 {
     option->e2eSignalName=  e2eSigName;
     option->calE2eSignalsKey=sigsToCalE2e;
     option->e2eSignalKeyPosition=sigsPosition;
+}
+
+void sendTesterPresent(const string& chn,wb_uint8_t option){
+    wb_uint8_t tester[2]={0x3e,0x80};
+    wbSendDoCanData(chn.c_str(),tester,2,option);
+
+}
+
+int    wbSetDoCanAutoTesterPresent(const wb_int8_t *chnName,
+                                bool enable,
+                                wb_uint32_t cycle,
+                                wb_uint8_t option)
+{
+    string nm(chnName);
+    auto cb=std::bind(sendTesterPresent,nm,option);
+    return  Usermanager->setAutoTesterPresent(nm,enable,cycle,cb);
 }

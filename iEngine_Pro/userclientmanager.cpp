@@ -118,9 +118,9 @@ void UserClientManager::recievedFrameFromDev(qintptr userid, PLPChMessage msgLis
 void UserClientManager::recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg)
 {
     try{
-    auto  cl=userClientList.at(userid);
-    if(cl)
-       cl->sendFrameToUser(msg);
+        auto  cl=userClientList.at(userid);
+        if(cl)
+            cl->sendFrameToUser(msg);
     }
     catch(std::out_of_range)
     {

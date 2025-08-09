@@ -972,6 +972,35 @@ CalcCanE2eCallbackFuncObj UserManager::getCalcCanE2eCallback(const string &name)
     }
 }
 
+int UserManager::setAutoTesterPresent(const string &name, bool enable,
+                                      wb_uint32_t cycle,FCallback sendTesterPresnent)
+{
+    if(!enable){
+        try{
+            auto& tm=AutoTesterPresentMap.at(name);
+            tm->stop();
+            AutoTesterPresentMap.erase(name);
+
+        }
+        catch(std::out_of_range){
+
+        }
+    }
+    else
+    {
+        try{
+            auto& tm=AutoTesterPresentMap.at(name);
+            tm->start();
+        }
+        catch(std::out_of_range){
+            Ptime tm=make_unique<TimerClock>(cycle,sendTesterPresnent);
+            tm->start();
+            AutoTesterPresentMap[name]=std::move(tm);
+        }
+    }
+    return SUCCESS;
+}
+
 int UserManager::ClosePort(const std::string &port)
 {
   {

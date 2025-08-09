@@ -7,6 +7,7 @@
 #include <memory>
 #include "listensendport.h"
 #include <shared_mutex>
+#include <TimerCpp/timerCallback.h>
 
 #if defined(WIN32)
 #include <windows.h>
@@ -132,6 +133,8 @@ public:
 
    void setCalcCanE2eCallback(const string& name,CalcCanE2eCallbackFuncObj);
    CalcCanE2eCallbackFuncObj getCalcCanE2eCallback(const string& name);
+
+   int setAutoTesterPresent(const string& name, bool enable, wb_uint32_t cycle, FCallback sendTesterPresnent);
 private:
 
     //接收到的所有消息列表
@@ -188,6 +191,9 @@ private:
     //计算CAN E2E的回调函数
     std::shared_mutex CalcCanE2EFunctionMutex;
     std::map<string,CalcCanE2eCallbackFuncObj> CalcCanE2eFuncMap;
+
+    std::shared_mutex AutoTesterPresentMapMutex;
+    std::unordered_map<string,Ptime> AutoTesterPresentMap;
 
 };
 using OpenedPort=UserManager::ProPortl;

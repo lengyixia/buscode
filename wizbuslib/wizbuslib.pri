@@ -40,6 +40,8 @@ HEADERS += \
     $$PWD/private/PortToUserManager/portbasic.h \
     $$PWD/private/PortToUserManager/std_dllapi.h \
     $$PWD/private/PortToUserManager/usermanager.h \
+    $$PWD/private/TimerCpp/timerCallback.h \
+    $$PWD/private/TimerCpp/timercpp.h \
     $$PWD/private/encrypt/md5/md5.h \
     $$PWD/private/global/GlobalDefine.h \
     $$PWD/private/global/factoryglobal.h \
