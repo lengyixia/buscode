@@ -15,7 +15,7 @@ namespace DySomeIp{
 
 PSMng SomeIpMng=nullptr;
 
-SomeIpManager::SomeIpManager(int clientId, int SdPort):someIpSdPort(SdPort),someIpSd(clientId){
+SomeIpManager::SomeIpManager(int clientId):someIpSd(clientId){
     WSADATA ws;
     WSAStartup(MAKEWORD(2, 2), &ws);
     someIpSd.entryes.flags.flagbit.reserved=0;
@@ -29,15 +29,12 @@ SomeIpManager::SomeIpManager(int clientId, int SdPort):someIpSdPort(SdPort),some
 SomeIpManager::~SomeIpManager()
 {
     stopSomeIp();
-    stopTcpServer();
-    udpForSd.reset();
     if(m_EngConnect)
     {
         delete m_EngConnect;
         m_EngConnect=nullptr;
     }
-    if(tcpServerThread.joinable())
-        tcpServerThread.join();
+
     WSACleanup();
     cout<<"Exit SomeIpManager success"<<endl;
 }
@@ -141,10 +138,11 @@ static ByteArray unCompressIpv6(const char *ipstr)
 }
 
 
-int SomeIpManager::startSomeIpNeededEndPoint(int udpPort,int tcpServerPort)
+int SomeIpManager::startSomeIpNeededEndPoint(int udpPort, int tcpServerPort, int SDPort)
 {
    udpDataRravellerPort=udpPort;
    TcpServerPort=tcpServerPort;
+   someIpSdPort=SDPort;
    udpForSd.reset(new UdpEndPiontForSd(someIpSdPort,someIpRunning));
    creatUdpForTransferData();
    startTcpServer();
@@ -176,8 +174,6 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
 {
     //添加SD的Addr,如果 不一样，则需要
     string address(addr);
-    if(!udpForSd->jionMulticast(address))
-            return UDP_JOIN_MULTICAST_FAIL;
     ProvideServiceEntryInfo* newEntry(new ProvideServiceEntryInfo);
     newEntry->type=OFFERSERVICE;
     newEntry->serviceId=serviceInfo.serviceId;
@@ -186,6 +182,11 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     newEntry->ttlTime.ttlRaw.ttl=serviceInfo.ttl;
     newEntry->instanceId=serviceInfo.instanceId;
     newEntry->OfferSdAddress=address;
+    newEntry->transProtocol=type;
+    if(optionIp)
+    {
+        newEntry->userOptionIp.reset(new UsedOptionIp{optionIp->family,string(optionIp->IpString)});
+    }
     //添加事件和值
     for(auto i=0;i<serviceInfo.fieldNumber;i++){
         PFieldParamitServer pa(new FieldParamitForServer);
@@ -215,67 +216,7 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
         newEntry->MethodCallRunParamitMap.insert(std::make_pair(serviceInfo.methodId[i],ServerMethodCallForClient()));
     }
 
-    //处理选项列表
-    if(type==UseUdpOrTcp)
-    {
-        auto option=UdpForSendServiceDataEndPoint->copyComOption();
-        if(option)
-        {
-            if(option->type==Ipv4EndPointOption_Tp)
-            {
-                auto pop=static_pointer_cast<Ipv4EndPointOption>(option);
-                if(optionIp)
-                    pop->ipV4Addr=getIp4FromString(optionIp->IpString);
-            }
-            if(option->type==Ipv6EndPointOption_Tp)
-            {
-                auto pop=static_pointer_cast<Ipv6EndPointOption>(option);
-                //ipv6待添加
-            }
-            newEntry->addOption(option);
-        }
 
-        Ipv4EndPointOption* op=new Ipv4EndPointOption();
-        op->L4Protocol=0x06;
-        if(!optionIp)
-            op->ipV4Addr=getIp4FromString(interFaceIp.c_str());
-        else
-            op->ipV4Addr=getIp4FromString(optionIp->IpString);
-        op->portNumber=TcpServerPort;
-        newEntry->addOption(POption(op));
-    }
-    else
-
-    if(type==UseUdpOnly)
-    {
-        auto option=UdpForSendServiceDataEndPoint->copyComOption();
-        if(option)
-        {
-            if(option->type==Ipv4EndPointOption_Tp)
-            {
-                auto pop=static_pointer_cast<Ipv4EndPointOption>(option);
-                if(optionIp)
-                    pop->ipV4Addr=getIp4FromString(optionIp->IpString);
-            }
-            if(option->type==Ipv6EndPointOption_Tp)
-            {
-                auto pop=static_pointer_cast<Ipv6EndPointOption>(option);
-                //ipv6待添加
-            }
-            newEntry->addOption(option);
-        }
-    }
-    else
-    {
-        Ipv4EndPointOption* op=new Ipv4EndPointOption();
-        op->L4Protocol=0x06;
-        if(!optionIp)
-            op->ipV4Addr=getIp4FromString(interFaceIp.c_str());
-        else
-            op->ipV4Addr=getIp4FromString(optionIp->IpString);
-        op->portNumber=TcpServerPort;
-        newEntry->addOption(POption(op));
-    }
 
     unique_lock<shared_mutex> lock(sdMutex);
     someIpSd.entryes.offerService[serviceInfo.serviceId]=ProviceServiceEntry(newEntry);
@@ -374,6 +315,15 @@ void SomeIpManager::stopSomeIp()
             sendSdThread.join();
         cout<<"stop sd udp"<<endl;
     }
+    //关闭socket
+    stopTcpServer();
+    udpForSd.reset();
+    if(tcpServerThread.joinable())
+        tcpServerThread.join();
+
+    UdpForSendServiceDataEndPoint.reset();
+    EventGroupSubcriptedMap.clear();
+    TcpPointJustCreatByClient.clear();
 }
 
 int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit,bool needResp)
@@ -984,6 +934,74 @@ int SomeIpManager::getNotifyService(ServiceNotify *offerServices, uint32_t *offe
     *offerNumber=OfferServiceNotify.size();
     *findNumber=requiredServiceNotify.size();
     return SUCCESS;
+}
+
+vector<POption> SomeIpManager::getOptionForSd(DataTransmitProtocol type, const PUsedOptionIp &userIp)
+{
+    vector<POption> vecOption;
+    //处理选项列表
+    if(type==UseUdpOrTcp)
+    {
+        auto option=UdpForSendServiceDataEndPoint->copyComOption();
+        if(option)
+        {
+            if(option->type==Ipv4EndPointOption_Tp)
+            {
+                auto pop=static_pointer_cast<Ipv4EndPointOption>(option);
+                if(userIp)
+                    pop->ipV4Addr=getIp4FromString(userIp->ipAddr);
+            }
+            if(option->type==Ipv6EndPointOption_Tp)
+            {
+                auto pop=static_pointer_cast<Ipv6EndPointOption>(option);
+                //ipv6待添加
+            }
+            vecOption.emplace_back(option);
+        }
+
+    //生成TCP option
+        Ipv4EndPointOption* op=new Ipv4EndPointOption();
+        op->L4Protocol=0x06;
+        if(!userIp)
+            op->ipV4Addr=getIp4FromString(interFaceIp.c_str());
+        else
+            op->ipV4Addr=getIp4FromString(userIp->ipAddr);
+        op->portNumber=TcpServerPort;
+        vecOption.emplace_back(op);
+    }
+    else
+
+    if(type==UseUdpOnly)
+    {
+        auto option=UdpForSendServiceDataEndPoint->copyComOption();
+        if(option)
+        {
+            if(option->type==Ipv4EndPointOption_Tp)
+            {
+                auto pop=static_pointer_cast<Ipv4EndPointOption>(option);
+                if(userIp)
+                    pop->ipV4Addr=getIp4FromString(userIp->ipAddr);
+            }
+            if(option->type==Ipv6EndPointOption_Tp)
+            {
+                auto pop=static_pointer_cast<Ipv6EndPointOption>(option);
+                //ipv6待添加
+            }
+            vecOption.emplace_back(option);
+        }
+    }
+    else
+    {
+        Ipv4EndPointOption* op=new Ipv4EndPointOption();
+        op->L4Protocol=0x06;
+        if(!userIp)
+            op->ipV4Addr=getIp4FromString(interFaceIp.c_str());
+        else
+            op->ipV4Addr=getIp4FromString(userIp->ipAddr);
+        op->portNumber=TcpServerPort;
+        vecOption.emplace_back(POption(op));
+    }
+    return vecOption;
 }
 
 void SomeIpManager::startTcpServer()

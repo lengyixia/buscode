@@ -23,9 +23,9 @@ typedef tuple<SOCKET,vector<string>> SdSocketJionMulti;
 class SomeIpManager
 {
 public:
-    SomeIpManager(int clientId,int SdPort);
+    SomeIpManager(int clientId);
     ~SomeIpManager();
-    int startSomeIpNeededEndPoint(int udpPort,int tcpServerPort);
+    int startSomeIpNeededEndPoint(int udpPort,int tcpServerPort,int SDPort=30490);
     void setSomeIpNetworkInterface(const string& ipAddr);
     void setSdExternOptionData(const POption& optionData);
     void setSdExternOptionData(POption&& optionData);
@@ -97,6 +97,8 @@ public:
     bool AddNewSdMultiAddr(const string& addr);
     int getNotifyService(ServiceNotify* offerServices,uint32_t* offerNumber,
                          ServiceNotify* findServices,uint32_t* findNumber);
+
+    vector<POption> getOptionForSd(DataTransmitProtocol type,const PUsedOptionIp& userIp);
 private:
     shared_mutex sdMutex;
 

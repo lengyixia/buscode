@@ -76,7 +76,11 @@ public:
 
 
 int find(const POption& op, const vector<POption> &opList);
-
+struct UsedOptionIp{
+    IpFamily family;
+    string ipAddr;
+};
+typedef unique_ptr<UsedOptionIp> PUsedOptionIp;
 class SdEntryBase{
 public:
     ServiceEntryType type;
@@ -106,7 +110,7 @@ public:
         uint8_t ttlBytes[3];
     } ttlTime; //单位s
     OptionReferenced optionRefer;
-
+    PUsedOptionIp userOptionIp;
 protected:
     //在生成SD数据时，要先调用此函数
     virtual void dealOptionData(vector<POption>& optionUsedList)=0;
@@ -152,8 +156,8 @@ class ProvideServiceEntryInfo:public SdEntryBase{
 
 public:
     uint32_t minVersion;
-    void makeOfferEntryDataFromThis(AllSdMsg& ret,vector<POption>& optionList);
-    void makeOfferEntryDataFromThis(ByteArray& ret,vector<POption>& optionList);
+    void makeOfferEntryDataFromThis(AllSdMsg& ret,vector<POption>& optionList); //用于发布服务
+    void makeOfferEntryDataFromThis(ByteArray& ret,vector<POption>& optionList);//用于回复别人的find
 
     const vector<POption>& getOptions(){return m_optionList;}
     bool addOption(const POption& opt);
@@ -167,9 +171,10 @@ public:
     int setEventValuePhy(const char* name, const FieldValue &value);
     string OfferSdAddress;
     int readLastMethodCallInfo(MethodId id,FieldValue& in,FieldValue& out,char& returnCode);
+    DataTransmitProtocol transProtocol;
 private:
-    vector<POption> m_optionList;//提供服务时的选项列表
-    void dealOptionData(vector<POption>& optionUsedList);
+    vector<POption> m_optionList;//提供服务时的选项列表,只在解析别人提供的服务时使用
+    void dealOptionData(vector<POption>& optionUsedList)override;
     //存储 getter、setter,notifier,事件对应的值，getter 和 notifier和setter可能指向同一个值
     //因为此处3个map值在添加服务时就添加了，所以不需要加锁
     map<string/*事件名称*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
@@ -183,6 +188,7 @@ private:
     map<MethodId,ServerMethodCallForClient> MethodCallRunParamitMap;
 
     map<EventGroupId,uint64_t> subscriptedTimePiontMap;//事件组被订阅的最后时间点，用来判断是否被订阅
+
 
     friend class SomeIpSd;
     friend class ServieEntryData;
@@ -233,7 +239,7 @@ public:
     string RequiredSdAddress;
     int readLastMethodCallInfo(MethodId id,FieldValue& in,FieldValue& out,char& returnCode);
 private:
-    void dealOptionData(vector<POption>&);
+    void dealOptionData(vector<POption>&)override;
     //服务端提供此服务的接口信息，远端提供此服务的端口信息，用于 getter和setter时发信息
 
     mutex remoteOptionListMutex;
@@ -286,7 +292,7 @@ public:
 
 
 private:
-    void dealOptionData(vector<POption>& optionUsedList);
+    void dealOptionData(vector<POption>& optionUsedList)override;
     POption optionForSubscript=nullptr;//订阅服务时提供的option列表
 };
 typedef shared_ptr<SubcriptServiceEventEntryInfo> SubscriptServiceEntry;
@@ -404,6 +410,7 @@ public:
     //仅用于接收sd消息的处理
     vector<SubscriptServiceEntry> subscriptEvent;
 
+    //用于发布消息时处理Option
     map<string,vector<POption>> OfferServiceOptionMap;
 
 public:
