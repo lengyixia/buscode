@@ -662,7 +662,7 @@ MainWindow::MainWindow(QWidget *parent)
     qDebug()<<"start";
     QTimer *timecustom=new QTimer(this);
     connect(timecustom,&QTimer::timeout,[](){
-        qDebug()<<"aaaaaaaaaasadasdddddddddtimeout";
+        //qDebug()<<"aaaaaaaaaasadasdddddddddtimeout";
     });
     timecustom->start(1000);
 
