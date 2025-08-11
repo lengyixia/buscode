@@ -2612,7 +2612,7 @@ void DiagnoseWindow::on_pushButtonSave_clicked()
     auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
     if(realChannel.isEmpty())
     {
-        QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
         return;
     }
     char deviceNameBuffer[100]{0};
@@ -2638,7 +2638,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
     if(realChannel.isEmpty())
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
         return;
     }
     sabug<<"realChannel:"<<realChannel;
@@ -2654,7 +2654,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get IDs failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get IDs failed.\nError code=%1.").arg(ret));
         return;
     }
     wb_uint8_t enable{0};
@@ -2670,7 +2670,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get CANFD state failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get CANFD state failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2684,7 +2684,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get flow control padding data failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get flow control padding data failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2697,7 +2697,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Request Extended ID failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Request Extended ID failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2710,7 +2710,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Transmit Frame padding data failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Transmit Frame padding data failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2723,7 +2723,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Response Extended ID failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Response Extended ID failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2735,7 +2735,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Block Size failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Block Size failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2747,7 +2747,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed.\nError code=%1.").arg(ret));
         return;
     }
 }
@@ -2762,7 +2762,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
     if(realChannel.isEmpty())
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
         return;
     }
 
@@ -2782,7 +2782,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Mode failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Mode failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2803,7 +2803,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get NAD failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get NAD failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2815,7 +2815,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed.\nError code=%1.").arg(ret));
         return;
     }
 
@@ -2829,7 +2829,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Padding failed./nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Padding failed.\nError code=%1.").arg(ret));
         return;
     }
 }
