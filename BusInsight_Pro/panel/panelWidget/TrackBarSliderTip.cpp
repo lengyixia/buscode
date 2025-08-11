@@ -43,33 +43,34 @@ TrackBarSliderTip::~TrackBarSliderTip()
     labTip->deleteLater();
 }
 
-void TrackBarSliderTip::mousePressEvent(QMouseEvent *e)
-{
-    //限定必须是鼠标左键按下
-    if (e->button() != Qt::LeftButton) {
-        return;
-    }
+//void TrackBarSliderTip::mousePressEvent(QMouseEvent *e)
+//{
+//    //限定必须是鼠标左键按下
+//    if (e->button() != Qt::LeftButton)
+//    {
+//        return;
+//    }
 
-    //    if (clickEnable) {
-    //        //获取鼠标的位置
-    //        double pos, value;
-    //        if (orientation() == Qt::Horizontal) {
-    //            pos = e->pos().x() / (double)width();
-    //            value = pos * (maximum() - minimum()) + minimum();
-    //        } else {
-    //            pos = e->pos().y() / (double)height();
-    //            value = maximum() - pos * (maximum() - minimum()) + minimum();
-    //        }
+//    //    if (clickEnable) {
+//    //        //获取鼠标的位置
+//    //        double pos, value;
+//    //        if (orientation() == Qt::Horizontal) {
+//    //            pos = e->pos().x() / (double)width();
+//    //            value = pos * (maximum() - minimum()) + minimum();
+//    //        } else {
+//    //            pos = e->pos().y() / (double)height();
+//    //            value = maximum() - pos * (maximum() - minimum()) + minimum();
+//    //        }
 
-    //        setValue(value + 0.5);
+//    //        setValue(value + 0.5);
 
-    //        //发送自定义的鼠标单击信号
-    //        emit clicked();
-    //    }
-    //labTip->setVisible(true);
-    mouseMoveEvent(e);
-    QSlider::mousePressEvent(e);
-}
+//    //        //发送自定义的鼠标单击信号
+//    //        emit clicked();
+//    //    }
+//    //labTip->setVisible(true);
+//    mouseMoveEvent(e);
+//    QSlider::mousePressEvent(e);
+//}
 
 void TrackBarSliderTip::mouseReleaseEvent(QMouseEvent *e)
 {

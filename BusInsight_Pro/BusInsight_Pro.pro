@@ -779,13 +779,10 @@ RC_FILE = app.rc
 # 使用xcopy命令复制所有.py文件
 TargetPy = $$PWD/resource/SapaPyLib_Jedi
 TargetPy = $$replace(TargetPy, /, \\)  # 将正斜杠转换为反斜杠
-fin_out_dir = $$OUT_PWD/release
+fin_out_dir = $$lib_out_dir
 fin_out_dir = $$replace(fin_out_dir, /, \\)
 # QMAKE_POST_LINK += mkdir -p $$shell_path($$fin_out_dir) || exit 0
 message($$shell_path($${TargetPy}\\\*.py))
+message(fin_out_dir:$$fin_out_dir)
 QMAKE_POST_LINK += xcopy /Y /S /I $$shell_path($${TargetPy}\\\*.py) $$shell_path($$fin_out_dir\\)
 
-# QMAKE_CXXFLAGS_RELEASE = $$QMAKE_CFLAGS_RELEASE_WITH_DEBUGINFO
-# QMAKE_LFLAGS_RELEASE =   $$QMAKE_LFLAGS_RELEASE_WITH_DEBUGINFO
-
-#QMAKE_LFLAGS += -Wl,-Map=$${fin_out_dir}'/'$$TARGET'.map'

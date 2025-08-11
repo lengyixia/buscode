@@ -300,8 +300,9 @@ void pythonIDE::closeOneTabWidget(int index)
         codeEdit->setFilePath("");
         ui->twCodeWindow->setTabText(0, "new0.sapy");
         codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n");
-
-    } else {
+    }
+    else
+    {
         ui->twCodeWindow->removeTab(index);
     }
 }
@@ -523,7 +524,6 @@ void pythonIDE::testRunSapy()
     }
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     auto filePathList{bsCore.getModuleInfoHash()[ui->chanelList->currentText()].m_scriptPathList};
-    sabug<<"filePathList:"<<filePathList;
     bsCore.addNodeFiles(filePathList,ui->chanelList->currentText());
 }
 
@@ -625,6 +625,10 @@ void pythonIDE::buildModels()
         else if(chn.type==Channel::FxrChannel)
         {
             createFrxMessageItem(chnNameItem);
+        }
+        else if(chn.type==Channel::LinChannel)
+        {
+            createLinMessagesItem(chnNameItem);
         }
     }
     m_symbolSortModel->sort(0);
@@ -768,6 +772,30 @@ void pythonIDE::createFrxMessageItem(QStandardItem *chnNameItem)
                 signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
                 msgItem->appendRow(signalItem);
             }
+        }
+    }
+}
+
+void pythonIDE::createLinMessagesItem(QStandardItem *chnNameItem)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+    QStandardItem *messagesItem = new QStandardItem("Messages");
+    chnNameItem->appendRow(messagesItem);
+    for(auto &msg : network->frames())
+    {
+        QStandardItem *msgItem = new QStandardItem(msg->name());
+        msgItem->setData(msg->id(),Qt::UserRole);
+        msgItem->setData(26,Qt::UserRole+20);
+        messagesItem->appendRow(msgItem);
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id())));
+        auto &&linSignals{msg->mySignals()};
+        for(const auto &sig:linSignals)
+        {
+            QStandardItem *signalItem = new QStandardItem(sig.signal->name());
+            signalItem->setData(msg->id(),Qt::UserRole+1);
+            signalItem->setData(27,Qt::UserRole+20);
+            signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+            msgItem->appendRow(signalItem);
         }
     }
 }
@@ -938,7 +966,7 @@ int pythonIDE::saveFile(int tabIndex)
 {
     QString tabName = ui->twCodeWindow->tabText(tabIndex);
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
-    QString filePath = codeEdit->getFilePath(); 
+    QString filePath = codeEdit->getFilePath();
 
     if(filePath == "")
     {
@@ -971,6 +999,7 @@ int pythonIDE::saveFile(int tabIndex)
                 auto filePath{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex))->getFilePath()};
                 QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
                 BsCore &bsCore = AppSingleton<BsCore>::instance();
+                bsCore.addSapyFile(filePath,ui->chanelList->currentText());
                 bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
             }
         }
@@ -991,6 +1020,7 @@ int pythonIDE::saveFile(int tabIndex)
         QString text = codeEdit->text();
         file.write(text.toUtf8());
         file.close();
+        QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
         /// @date: 2024.10.17 change by mahg
         /// @brief:使用保存时的文件名来给tab重新命名
         QStringList list = filePath.split("/");
@@ -1003,16 +1033,25 @@ bool pythonIDE::saveFileAs(int tabIndex)
 {
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex));
     QString filePath =  QFileDialog::getSaveFileName(this, tr("Save %1 file as").arg(ui->twCodeWindow->tabText(tabIndex)), QDir::currentPath(), tr("File(*.sapy)"));
-    codeEdit->setFilePath(filePath);
     QFile file(filePath);
-    if (!file.open(QFile::WriteOnly)) {
+    if (!file.open(QFile::WriteOnly))
+    {
         qInfo()<<"文件打开失败.......";
         return false;
     }
     QString text = codeEdit->text();
     file.write(text.toUtf8());
     file.close();
+    auto &&lastFilePath{codeEdit->getFilePath()};
+    BsCore &bsCore = AppSingleton<BsCore>::instance();
+    QString pyPath = appsk::utils::convertSapyToPy(lastFilePath, appsk::utils::execPyDir);
+    bsCore.removeSapyFile(filePath,ui->chanelList->currentText());
+    bsCore.removeNodeFile(pyPath,ui->chanelList->currentText());
 
+    pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    bsCore.addSapyFile(filePath,ui->chanelList->currentText());
+    bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
+    codeEdit->setFilePath(filePath);
     //使用保存的文件名来给tab重新命名
     QStringList list = filePath.split("/");
     ui->twCodeWindow->setTabText(tabIndex, list.at(list.size() - 1));
@@ -1067,6 +1106,7 @@ void pythonIDE::openDemos()
     if (pyPath.isEmpty())
         return;
     BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.addSapyFile(filePath,ui->chanelList->currentText());
     bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
 }
 
@@ -1127,23 +1167,23 @@ void pythonIDE::on_newFile_clicked()
         return ;
     }
     QString text = codeEditor->text();
-
     file.write(text.toUtf8());
     file.close();
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
     QFileInfo info{pyPath};
     ui->twCodeWindow->addTab(codeEditor, info.fileName());
     BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.addSapyFile(filePath,ui->chanelList->currentText());
     bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
     newFileCount++;
-    for (int i = ui->twCodeWindow->count()-1; i>=0; i--)
-    {
-        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(i));
-        if(codeEdit->getFilePath().isEmpty())
-        {
-            closeOneTabWidget(i);
-        }
-    }
+//    for (int i = ui->twCodeWindow->count()-1; i>=0; i--)
+//    {
+//        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(i));
+//        if(codeEdit->getFilePath().isEmpty())
+//        {
+//            closeOneTabWidget(i);
+//        }
+//    }
 }
 
 void pythonIDE::on_openFile_clicked()
@@ -1164,6 +1204,7 @@ void pythonIDE::on_openFile_clicked()
     if (pyPath.isEmpty())
         return;
     BsCore &bsCore = AppSingleton<BsCore>::instance();
+    bsCore.addSapyFile(filePath,ui->chanelList->currentText());
     bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
 }
 
@@ -1213,7 +1254,8 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
         ui->testRun->setToolTip(tr("Run"));
     }
     closeAllFiles();
-    for(auto const &filePath:moduleInfo.m_scriptPathList)
+    sabug<<"moduleInfo.m_sapyPathList:"<<moduleInfo.m_sapyPathList;
+    for(auto const &filePath:moduleInfo.m_sapyPathList)
     {
         openFile(filePath);
     }
@@ -1221,10 +1263,12 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
 
 void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
 {
+    sabug;
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
     QString filePath = codeEdit->getFilePath();
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    bsCore.removeSapyFile(filePath,ui->chanelList->currentText());
     bsCore.removeNodeFile(pyPath,ui->chanelList->currentText());
 }
 
@@ -1528,12 +1572,16 @@ void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
         codeEdit->insert(code);
         break;
     }
-    case 21://msg
+    case 21://can msg
     {
+        if(nullptr==item->parent()->parent())
+        {
+            return;
+        }
+        auto &&channel{item->parent()->parent()->text()};
         auto &&messageName{item->text()};
         auto &&msgIdStr{getMessageIdByName(messageName)};
-
-        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(ui->chanelList->currentText());
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(channel);
         if(!network) return;
         auto msg{network->findMsgByName(messageName)};
         QString firstSignalName{"signal name"};
@@ -1546,7 +1594,7 @@ void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
         codeEdit->insert(code);
         break;
     }
-    case 22://signal
+    case 22://can signal
     {
         auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
         auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
@@ -1557,6 +1605,39 @@ void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
     {
         auto code{QString{"def on%1Changed(value)\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
         auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+
+    case 25://fr signal
+    {
+        auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 26://lin msg
+    {
+        if(nullptr==item->parent()->parent())
+        {
+            return;
+        }
+        auto &&channel{item->parent()->parent()->text()};
+        auto &&messageName{item->text()};
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(channel);
+        if(!network)
+            return;
+        auto msg{network->getFrameByName(messageName)};
+        QString msgIdStr{"0x"+QString{"%1"}.arg(msg->id(),2,16,QChar{'0'}).toUpper()};
+        auto code{QString{"def onReceive%1(message):\n\tprint(message.data())\nregisterFuc(EventType.eMessage, 'onReceive%1', '%2')\n"}.arg(messageName).arg(msgIdStr)};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
+        codeEdit->insert(code);
+        break;
+    }
+    case 27://lin signal
+    {
+        auto code{QString{"def onReceive%1(signal):\n\tprint(signal.getName())\n\tprint(signal.getRawValue())\n\tprint(signal.getPhyValue())\nregisterFuc(EventType.eSignal, 'onReceive%1', '%1')\n"}.arg(item->text())};
+        auto codeEdit{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
         codeEdit->insert(code);
         break;
     }
