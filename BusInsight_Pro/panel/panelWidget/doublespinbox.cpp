@@ -68,8 +68,6 @@ void DoubleSpinBox::loadCfg(const PAttriArray &attri)
     m_SingleStep = attri->getAttriValue("singleStep").toDouble();
     m_currentValue = attri->getAttriValue("currentValue").toDouble();
     m_digit = attri->getAttriValue("Mdigit").toInt();
-
-
     ui->doubleSpinBox->setSingleStep(m_SingleStep);
     if(m_currentValue != m_sig.defaultValue)
         ui->doubleSpinBox->setValue(m_currentValue);
@@ -128,7 +126,7 @@ void DoubleSpinBox::displayRealValue(double trueValue)
 void DoubleSpinBox::copyControl(PanelWidgetBase *control)
 {
     this->m_sig = control->getSigInfo();
-    if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
+    if(!this->m_sig.m_sigName.isEmpty()||!this->m_sig.m_fieldName.isEmpty())
     {
         this->updateAppearanceBySignal(this->m_sig);
     }
@@ -218,6 +216,7 @@ void DoubleSpinBox::setInputValue(const double phyValue)
     ui->doubleSpinBox->setValue(phyValue);
     ui->doubleSpinBox->blockSignals(false);
     m_currentValue = phyValue;
+    qDebug()<<"aaaaaaaa";
 }
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
@@ -241,6 +240,7 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
     {
         PanelNeedPara para;
         para.phyValue=m_currentValue;
+        qDebug()<<"m_currentValue"<<m_currentValue;
         para.chnName=m_sig.m_vname;
         para.sigName=m_sig.m_sigName;
         para.msgId=m_sig.m_msgId;
@@ -252,7 +252,8 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.m_cpp == nullptr) return;
+        if(!m_sig.m_cpp)
+            return;
         PanelNeedPara para;
         para.phyValue=m_currentValue;
         para.chnName=m_sig.m_vname;
@@ -275,6 +276,9 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
             setElementValue(eleValue, m_sig.m_cpp, m_currentValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(m_currentValue);
+        ui->doubleSpinBox->blockSignals(false);
     }
     else if(nullptr!=m_sysVar)
     {
@@ -293,7 +297,6 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
 
     if(!m_sig.m_sigName.isEmpty())
     {
-
         if(m_sig.type == signalType::signalDiscrete)
         {
             m_SingleStep = m_SingleStep > 1 ? m_SingleStep : 1;
@@ -306,14 +309,13 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
             m_digit = factorDecimalPlaces > m_digit ? factorDecimalPlaces : m_digit;
         }
-
         ui->label_2->setText(m_sig.m_unit);
         ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
         ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
+        m_MaximumValue=m_sig.m_maxPhyValue;
+        m_MinimumValue=m_sig.m_minPhyValue;
         ui->doubleSpinBox->setDecimals(m_digit);
         ui->doubleSpinBox->setValue(m_sig.defaultValue);
-
-
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     }
     else if(!m_sig.m_fieldName.isEmpty())
@@ -334,6 +336,8 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->label_2->setText(m_sig.m_unit);
         ui->doubleSpinBox->setMaximum(m_sig.m_maxPhyValue);
         ui->doubleSpinBox->setMinimum(m_sig.m_minPhyValue);
+        m_MaximumValue=m_sig.m_maxPhyValue;
+        m_MinimumValue=m_sig.m_minPhyValue;
         ui->doubleSpinBox->setDecimals(m_digit);
         ui->doubleSpinBox->setValue(m_sig.defaultValue);
 

@@ -54,7 +54,7 @@ int DbDisplayDialog::exec()
             auto s=ret.begin().value();
             if(s!=Loaded)
             {
-                if(s==NotLoad)
+                if(s==NotLoad&&AppSingleton<BsCore>::instance().m_sysVarList.isEmpty())
                 {
                     ButtonNames list;
                     list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
@@ -85,7 +85,7 @@ int DbDisplayDialog::exec()
                  if(sss==IsLoding) //还有数据库在加载
                     st2=IsLoding;
              }
-             if(st==NotLoad)
+             if(st==NotLoad&&AppSingleton<BsCore>::instance().m_sysVarList.isEmpty())
              {
                  ButtonNames list;
                  list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);

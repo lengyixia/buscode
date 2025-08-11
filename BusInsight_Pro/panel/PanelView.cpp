@@ -59,7 +59,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     //绑定bscore
     connect(&AppSingleton<BsCore>::instance(), &BsCore::regisetPanelFuc, this, &PanelView::regisetPanelFuc);  //注册bscore python脚本
     connect(&AppSingleton<BsCore>::instance(), &BsCore::deleRegisteredPanelFunc, this, &PanelView::deleRegisteredPanelFunc); //删除bscore 中的python脚本
-    connect(&AppSingleton<BsCore>::instance(),&BsCore::eventTrigger,[&,this](BsCore::eventType type, const QVariant &para){
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::eventTrigger,this,[this](BsCore::eventType type, const QVariant &para){
         if(type==BsCore::eventType::eFrame)
         {
             PanelNeedPara *panelPara=para.value<PanelNeedPara*>();
@@ -139,8 +139,8 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
                 if(module!=panelPara->pPanelControl&&module->getComType()==component::SendData)
                 {
                     auto sigInfo=module->getSigInfo();
-                    if(panelPara->chnName==sigInfo.m_vname&&panelPara->sigName==sigInfo.m_sigName
-                            &&panelPara->msgId==sigInfo.m_msgId)
+                    if(panelPara->chnName==sigInfo.m_vname
+                            &&panelPara->sigName==sigInfo.m_pathName)
                     {
                         module->setInputValue(panelPara->phyValue);
                     }
@@ -154,6 +154,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     });
 
     initShortCut();
+
 }
 
 PanelView::~PanelView()

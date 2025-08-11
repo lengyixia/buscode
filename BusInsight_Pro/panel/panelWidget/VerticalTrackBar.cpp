@@ -224,7 +224,7 @@ void VerticalTrackBar::initForm()
 void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
 {
     double trueValue{0};
-    if(!m_sig.m_sigName.isEmpty() || !m_sig.m_fieldName.isEmpty())
+    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
@@ -237,33 +237,36 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         para.phyValue=trueValue;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+//        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
         displayRealValue(trueValue);
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.m_cpp == nullptr) return;
+        if(!m_sig.m_cpp)
+            return;
         PanelNeedPara para;
         para.chnName=m_sig.m_vname;
         para.sigName=m_sig.m_pathName;
         para.phyValue=trueValue;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
+//        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
+        auto compuMethodType=compumethod->category;
+        if(compuMethodType==Linear_Type)
         {
             ElementValue eleValue;
             double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
+            setElementValue(eleValue,m_sig.m_cpp,val);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, trueValue);
+            setElementValue(eleValue,m_sig.m_cpp,trueValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         ui->horizontalSlider1->setCurValue(trueValue);
@@ -306,20 +309,23 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.m_cpp == nullptr) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
-        if(compuMethodType == Linear_Type)
+        if(!m_sig.m_cpp)
+            return;
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
+        auto compuMethodType=compumethod->category;
+        if(compuMethodType==Linear_Type)
         {
             ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
+            double val=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+            setElementValue(eleValue,m_sig.m_cpp,val);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
         else
         {
             ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, trueValue);
+            setElementValue(eleValue,m_sig.m_cpp,trueValue);
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }

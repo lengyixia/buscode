@@ -149,10 +149,6 @@ void ComboBox::decreaseModuleCount(const int &subtrahend)
 
 void ComboBox::setInputValue(const double phyValue)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-    if(!network) return;
-    auto sig = network->findSignalByName(m_sig.m_sigName);
-    if(!sig) return;
     for(auto gearIt=gearMap.begin();gearIt!=gearMap.end();gearIt++)
     {
         auto rawDesc=gearIt.key();
@@ -216,7 +212,7 @@ void ComboBox::onComboBoxTextChanged()
         auto compuMethodType = compumethod->category;
         PanelNeedPara para;
         para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_sigName;
+        para.sigName=m_sig.m_pathName;
         para.phyValue=phyvalue;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
