@@ -599,8 +599,8 @@ int wbGetDoLinPadding(const wb_int8_t *chnName,
     {
         if(response.size()<2)
             return ERR_DEVICE_RESPONSE_INVALID;
-        *enable=response.at(0);
-        *padding=response.at(1);
+        *enable=response.at(1);
+        *padding=response.at(0);
     }
     return ret;
 }
