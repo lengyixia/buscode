@@ -526,6 +526,25 @@ int wbEnableDoLin(const wb_int8_t *chnName,
     return r;
 }
 
+int wbGetDoLinEnableState(const wb_int8_t *chnName,
+                          wb_uint8_t* enable
+                          )
+{
+
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x1);
+    wbByteArray response;
+    int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *enable=response.at(0);
+    }
+    return ret;
+}
+
 int wbSetDoLinMode(const wb_int8_t *chnName,
                    wb_uint8_t mode
                    )
@@ -534,6 +553,24 @@ int wbSetDoLinMode(const wb_int8_t *chnName,
     wbByteArray cmd{0x02};
     cmd.emplace_back(mode);
     return sendLinSetCommandCheckOk(port,cmd,true);
+}
+
+int wbGetDoLinMode(const wb_int8_t *chnName,
+                   wb_uint8_t* mode
+                   )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x2);
+    wbByteArray response;
+    int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *mode=response.at(0);
+    }
+    return ret;
 }
 
 int wbSetDoLinPadding(const wb_int8_t *chnName,
@@ -548,6 +585,26 @@ int wbSetDoLinPadding(const wb_int8_t *chnName,
     return sendLinSetCommandCheckOk(port,cmd,true);
 }
 
+int wbGetDoLinPadding(const wb_int8_t *chnName,
+                      wb_uint8_t* enable,
+                      wb_uint8_t* padding  //
+                      )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x3);
+    wbByteArray response;
+    int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<2)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *enable=response.at(0);
+        *padding=response.at(1);
+    }
+    return ret;
+}
+
 int wbSetDoLinStMin(const wb_int8_t *chnName,
                     wb_uint8_t stValue  //slave or master
                     )
@@ -556,6 +613,24 @@ int wbSetDoLinStMin(const wb_int8_t *chnName,
     wbByteArray cmd{0x04};
     cmd.emplace_back(stValue);
     return sendLinSetCommandCheckOk(port,cmd,true);
+}
+
+int wbGetDoLinStMin(const wb_int8_t *chnName,
+                    wb_uint8_t* stValue  //
+                    )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x4);
+    wbByteArray response;
+    int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *stValue=response.at(0);
+    }
+    return ret;
 }
 
 int wbSetDoLinMasterNad(const wb_int8_t *chnName,
@@ -568,6 +643,24 @@ int wbSetDoLinMasterNad(const wb_int8_t *chnName,
     return sendLinSetCommandCheckOk(port,cmd,true);
 }
 
+int wbGetDoLinMasterNad(const wb_int8_t *chnName,
+                        wb_uint8_t* nadValue
+                        )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x4);
+    wbByteArray response;
+    int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *nadValue=response.at(0);
+    }
+    return ret;
+}
+
 int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
                        wb_uint8_t nadValue  //
                        )
@@ -576,6 +669,24 @@ int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
     wbByteArray cmd{0x21};
     cmd.emplace_back(nadValue);
     return sendLinSetCommandCheckOk(port,cmd,true);
+}
+
+int wbGetDoLinSlaveNad(const wb_int8_t *chnName,
+                       wb_uint8_t* nadValue  //
+                       )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x4);
+    wbByteArray response;
+    int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *nadValue=response.at(0);
+    }
+    return ret;
 }
 
 int wbSendDoLinData(const wb_int8_t *chnName,

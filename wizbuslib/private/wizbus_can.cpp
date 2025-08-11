@@ -464,6 +464,23 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
     return ret;
 }
 
+int    wbGetDoCanEnableState(const wb_int8_t *chnName,
+                          wb_uint8_t* enable)
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x1);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *enable=response.at(0);
+    }
+    return ret;
+}
+
 int    wbClearDoCanConfig(const wb_int8_t *portname)
 {
     std::string port(portname);
@@ -483,6 +500,26 @@ int    wbEnableDoCanCanfd(const wb_int8_t *portname,
     return ret;
 }
 
+int    wbGetDoCanCanfdState(const wb_int8_t *chnName,
+                         wb_uint8_t* enable,
+                         wb_uint8_t* dlc
+                         )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x2);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<2)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *enable=response.at(0);
+        *dlc=response.at(1);
+    }
+    return ret;
+}
+
 int    wbSetDoCanIds(const wb_int8_t *portname,
                   wb_uint32_t requestId,
                   wb_uint32_t responseID
@@ -497,7 +534,25 @@ int    wbSetDoCanIds(const wb_int8_t *portname,
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-
+int    wbGetDoCanIds(const wb_int8_t *chnName,
+                  wb_uint32_t* reqId, //请求的ID
+                  wb_uint32_t* resId  //应答的ID
+                  )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x10);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<8)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *reqId=*(wb_uint32_t*)response.data();
+        *resId=*(wb_uint32_t*)(response.data()+4);
+    }
+    return ret;
+}
 
 int    wbSetDoCanReqExtId(const wb_int8_t *portname,
                        wb_uint8_t requestExtId,
@@ -511,9 +566,29 @@ int    wbSetDoCanReqExtId(const wb_int8_t *portname,
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
+int    wbGetDoCanReqExtId(const wb_int8_t *chnName,
+                       wb_uint8_t* reqExtId,
+                       wb_uint8_t* enable
+                       )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x11);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<2)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *reqExtId=response.at(0);
+        *enable=response.at(1);
+    }
+    return ret;
+}
+
 int    wbSetDoCanReqPaddingData(const wb_int8_t *portname,
                              wb_uint8_t padding,
-                             bool enable
+                             wb_uint8_t enable
                              )
 {
      std::string port(portname);
@@ -521,6 +596,26 @@ int    wbSetDoCanReqPaddingData(const wb_int8_t *portname,
     arr.emplace_back(padding);
     arr.emplace_back(enable);
     return sendCanSetCommandCheckOk(port,arr,true);
+}
+
+int    wbGetDoCanReqPaddingData(const wb_int8_t *chnName,
+                             wb_uint8_t* padding,
+                             wb_uint8_t* enable
+                             )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x12);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<2)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *padding=response.at(0);
+        *enable=response.at(1);
+    }
+    return ret;
 }
 
 int    wbSetDoCanRespExtId(const wb_int8_t *portname,
@@ -535,6 +630,25 @@ int    wbSetDoCanRespExtId(const wb_int8_t *portname,
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
+int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
+                        wb_uint8_t* respExtId,
+                        wb_uint8_t* enable
+                        )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x21);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<2)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *respExtId=response.at(0);
+        *enable=response.at(1);
+    }
+    return ret;
+}
 
 int    wbSetDoCanFlowControlSTmin(const wb_int8_t *portname,
                                wb_uint8_t stmin
@@ -546,6 +660,24 @@ int    wbSetDoCanFlowControlSTmin(const wb_int8_t *portname,
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
+int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
+                               wb_uint8_t* stmin
+                               )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x32);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *stmin=response.at(0);
+    }
+    return ret;
+}
+
 int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *portname,
                                    wb_uint8_t blocksize
                                    )
@@ -554,6 +686,24 @@ int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *portname,
     wbByteArray arr={0x33};
     arr.emplace_back(blocksize);
     return sendCanSetCommandCheckOk(port,arr,true);
+}
+
+int    wbGetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
+                                   wb_uint8_t* blocksize
+                                   )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x33);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *blocksize=response.at(0);
+    }
+    return ret;
 }
 
 int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *portname,
@@ -568,6 +718,25 @@ int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *portname,
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
+int    wbGetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
+                                     wb_uint8_t* padding,
+                                     wb_uint8_t* enable
+                                     )
+{
+    std::string port(chnName);
+    wbByteArray arr;
+    arr.emplace_back(0x34);
+    wbByteArray response;
+    int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
+    if(ret==0)
+    {
+        if(response.size()<2)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *padding=response.at(0);
+        *enable=response.at(1);
+    }
+    return ret;
+}
 
 int    wbSendDoCanData(const wb_int8_t *portname,
                     wb_uint8_t* data,  //请求

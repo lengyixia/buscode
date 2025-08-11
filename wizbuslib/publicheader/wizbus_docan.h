@@ -22,6 +22,8 @@ extern "C" {
  * */
 WB_SHARED_EXPORT int    wbEnableDoCanByChn(const wb_int8_t *chnName,
                                                  wb_uint8_t enable);
+WB_SHARED_EXPORT int    wbGetDoCanEnableState(const wb_int8_t *chnName,
+                                        wb_uint8_t* enable);
 
 /*!
  *  Clear docan settings in a channel.
@@ -42,6 +44,10 @@ WB_SHARED_EXPORT int    wbEnableDoCanCanfd(const wb_int8_t *chnName,
                                            wb_uint8_t enable,
                                            wb_uint8_t dlc
                                            );
+WB_SHARED_EXPORT int    wbGetDoCanCanfdState(const wb_int8_t *chnName,
+                                        wb_uint8_t* enable,
+                                        wb_uint8_t* dlc
+                                        );
 
 /*!
  *  Set req ID and resp ID
@@ -54,6 +60,10 @@ WB_SHARED_EXPORT int    wbSetDoCanIds(const wb_int8_t *chnName,
                                              wb_uint32_t reqId, //请求的ID
                                              wb_uint32_t resId  //应答的ID
                                             );
+WB_SHARED_EXPORT int    wbGetDoCanIds(const wb_int8_t *chnName,
+                                   wb_uint32_t* reqId, //请求的ID
+                                   wb_uint32_t* resId  //应答的ID
+                                   );
 /*!
  *  Set req ext ID
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
@@ -65,6 +75,10 @@ WB_SHARED_EXPORT int    wbSetDoCanReqExtId(const wb_int8_t *chnName,
                                            wb_uint8_t reqExtId,
                                            wb_uint8_t enable
                                            );
+WB_SHARED_EXPORT int    wbGetDoCanReqExtId(const wb_int8_t *chnName,
+                                        wb_uint8_t* reqExtId,
+                                        wb_uint8_t* enable
+                                        );
 
 /*!
  *  When setting a request to be sent, the value filled in less than one frame is not set to 0
@@ -77,8 +91,12 @@ WB_SHARED_EXPORT int    wbSetDoCanReqExtId(const wb_int8_t *chnName,
  * */
 WB_SHARED_EXPORT int    wbSetDoCanReqPaddingData(const wb_int8_t *chnName,
                                                  wb_uint8_t padding,
-                                                 bool enable
+                                                 wb_uint8_t enable
                                                  );
+WB_SHARED_EXPORT int    wbGetDoCanReqPaddingData(const wb_int8_t *chnName,
+                                              wb_uint8_t* padding,
+                                              wb_uint8_t* enable
+                                              );
 
 /*!
  *  Set resp ext ID
@@ -91,6 +109,10 @@ WB_SHARED_EXPORT int    wbSetDoCanRespExtId(const wb_int8_t *chnName,
                                            wb_uint8_t respExtId,
                                            wb_uint8_t enable
                                            );
+WB_SHARED_EXPORT int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
+                                         wb_uint8_t* respExtId,
+                                         wb_uint8_t* enable
+                                         );
 
 /*!
  *  Set the value to fill in the minimum interval time field when sending Flow control,
@@ -102,6 +124,9 @@ WB_SHARED_EXPORT int    wbSetDoCanRespExtId(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int    wbSetDoCanFlowControlSTmin(const wb_int8_t *chnName,
                                                          wb_uint8_t stmin
                                                      );
+WB_SHARED_EXPORT int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
+                                                wb_uint8_t* stmin
+                                                );
 
 /*!
  *  When setting the send Flow control, the blocksize value is set to 0.
@@ -114,6 +139,9 @@ WB_SHARED_EXPORT int    wbSetDoCanFlowControlSTmin(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
                                                              wb_uint8_t blocksize
                                                         );
+WB_SHARED_EXPORT int    wbGetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
+                                                    wb_uint8_t* blocksize
+                                                    );
 /*!
  *  Set filling data with less than 8 bytes of data when sending Flow control.
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
@@ -125,6 +153,10 @@ WB_SHARED_EXPORT int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *chnNam
                                                            wb_uint8_t padding,
                                                            wb_uint8_t enable
                                                     );
+WB_SHARED_EXPORT int    wbGetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
+                                                      wb_uint8_t* padding,
+                                                      wb_uint8_t* enable
+                                                      );
 
 /*!
  *  Send a DOCAN diagnose data.
