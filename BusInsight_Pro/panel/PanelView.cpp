@@ -33,6 +33,7 @@
 #include"VerticalTrackBar.h"
 #include"someipmanager.h"
 #include"SysVar.h"
+#include"PanelWindow.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -45,7 +46,7 @@
 #include<QApplication>
 #include<QDrag>
 
-PanelView::PanelView(QWidget *parent):QWidget(parent)
+PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_belongwindow(pwindow)
 {
     setAcceptDrops(true);
     qRegisterMetaType<PanelNeedPara*>("PanelNeedPara*");
@@ -86,7 +87,7 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
             for(auto &module:m_moduleList)
             {
                 // 只有发送控件需要刷新
-                if(module->getComType()==component::SendData)
+                if(module!=sysVar->getBelongControl()&&module->getComType()==component::SendData)
                 {
                      if(sysVar==module->getSysVar())
                      {
@@ -133,16 +134,27 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
         else if(type==BsCore::eventType::ePanelInputControl)
         {
             PanelNeedPara *panelPara=para.value<PanelNeedPara*>();
+            if(!panelPara||!panelPara->pPanelControl)
+                return;
             for(auto &module:m_moduleList)
             {
-                // 只有发送控件需要刷新
-                if(module!=panelPara->pPanelControl&&module->getComType()==component::SendData)
+                if(panelPara->pPanelControl->getItemType()==ItemType::RadioButton&&module->getItemType()==ItemType::RadioButton)
+                    continue;
+                if(module->getComType()==component::SendData&&module!=panelPara->pPanelControl)
                 {
-                    auto sigInfo=module->getSigInfo();
-                    if(panelPara->chnName==sigInfo.m_vname
-                            &&panelPara->sigName==sigInfo.m_pathName)
+                    if(panelPara->chnName=="Eth")
                     {
-                        module->setInputValue(panelPara->phyValue);
+                        if(panelPara->sigName==module->getSigInfo().m_pathName)
+                            module->setInputValue(panelPara->phyValue);
+                    }
+                    else
+                    {
+                        if(panelPara->chnName==module->getSigInfo().m_vname
+                                &&panelPara->sigName==module->getSigInfo().m_sigName
+                                &&panelPara->msgId==module->getSigInfo().m_msgId)
+                        {
+                            module->setInputValue(panelPara->phyValue);
+                        }
                     }
                 }
             }
@@ -154,7 +166,6 @@ PanelView::PanelView(QWidget *parent):QWidget(parent)
     });
 
     initShortCut();
-    qDebug()<<"contrust over aaaaaaaaaaaaaaaaaaaaaaaaaaa";
 }
 
 PanelView::~PanelView()
@@ -1670,21 +1681,6 @@ QList<PanelWidgetBase*> PanelView::getModuleList()
     return this->m_moduleList;
 }
 
-void PanelView::establishSignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
-{
-    this->m_ControlAssociatedWithSignal[sigName].append(panelWidget);
-}
-
-void PanelView::destroySignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
-{
-    this->m_ControlAssociatedWithSignal[sigName].removeAll(panelWidget);
-}
-
-QList<PanelWidgetBase *> PanelView::getSignalControlAssociation(QString sigName)
-{
-    return this->m_ControlAssociatedWithSignal[sigName];
-}
-
 void PanelView::getFollowersInsideGroupBox(PanelWidgetBase* control)
 {
     QRect mainRect = dynamic_cast<ControlGroupBox*>(control)->getWidgetRect();
@@ -1908,9 +1904,12 @@ void PanelView::initConnect(PanelWidgetBase *widget)
                 m_LastCopyControlsdPos.removeAt(i);
             }
         }
-        if(item->getItemType() == ItemType::RadioButton)
+        if(item->getItemType()==ItemType::RadioButton)
         {
-            destroySignalControlAssociation(item->getSigInfo().m_sigName, item);
+            if(!item->getSigInfo().m_pathName.isEmpty())
+                PanelWindow::destroySignalControlAssociation(item->getSigInfo().m_pathName,item);
+            if(!item->getSigInfo().m_sigName.isEmpty())
+                PanelWindow::destroySignalControlAssociation(item->getSigInfo().m_sigName,item);
         }
         if(item->getBelongingGb() != nullptr)
         {

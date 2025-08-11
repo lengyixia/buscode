@@ -216,7 +216,6 @@ void DoubleSpinBox::setInputValue(const double phyValue)
     ui->doubleSpinBox->setValue(phyValue);
     ui->doubleSpinBox->blockSignals(false);
     m_currentValue = phyValue;
-    qDebug()<<"aaaaaaaa";
 }
 
 bool DoubleSpinBox::eventFilter(QObject *watched, QEvent *event)
@@ -238,16 +237,44 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
     m_currentValue=numericValue.toDouble();
     if(!m_sig.m_sigName.isEmpty())
     {
-        PanelNeedPara para;
-        para.phyValue=m_currentValue;
-        qDebug()<<"m_currentValue"<<m_currentValue;
-        para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_sigName;
-        para.msgId=m_sig.m_msgId;
-        para.pPanelControl=this;
-        QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, numericValue);
+        if(m_sig.m_vname.contains("CAN"))
+        {
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+            if(!network) return;
+            auto sig = network->findSignalByName(m_sig.m_sigName);
+            if(!sig) return;
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=m_currentValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            auto rawvalue =sig->physicalToRawValue(m_currentValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+        }
+        else if(m_sig.m_vname.contains("FlexRay")){
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+            if(!network) return;
+            auto sig = network->findSignalByName(m_sig.m_sigName);
+            if(!sig) return;
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=m_currentValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            auto rawvalue =sig->physicalToRawValue(m_currentValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+        }
+        else
+        {
+            qDebug()<<"Not correct protocol!";
+            return;
+        }
         displayRealValue(m_currentValue);
     }
     if(!m_sig.m_fieldName.isEmpty())
@@ -262,20 +289,15 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         auto compumethod = m_sig.m_cpp->computhed;
+        if(!compumethod)
+            return;
         auto compuMethodType = compumethod->category;
+        double rawvalue=m_currentValue;
         if(compuMethodType == Linear_Type)
-        {
-            ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_currentValue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
-        else
-        {
-            ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, m_currentValue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
+            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(m_currentValue).toStdString())).toDouble();
+        ElementValue eleValue;
+        setElementValue(eleValue, m_sig.m_cpp, rawvalue);
+        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         ui->doubleSpinBox->blockSignals(true);
         ui->doubleSpinBox->setValue(m_currentValue);
         ui->doubleSpinBox->blockSignals(false);
@@ -286,7 +308,7 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
         {
             return;
         }
-        m_sysVar->setValue(m_currentValue);
+        m_sysVar->setValue(m_currentValue,this);
     }
 
 }

@@ -10,12 +10,13 @@
 
 class PanelWidgetBase;
 class CanConfigurationWidget;
+class PanelWindow;
 
 class PanelView : public QWidget
 {
     Q_OBJECT
 public:
-    explicit PanelView(QWidget *parent=nullptr);
+    explicit PanelView(PanelWindow *pwindow, QWidget *parent=nullptr);
     ~PanelView();
     const QList<PanelWidgetBase*>& getAllModule()const;
     PanelWidgetBase* addModuleToScene(const int &moduleType);
@@ -45,9 +46,7 @@ public:
     void setModuleZValue(PanelWidgetBase *module);
     void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
     void clearAlignmentLine();
-
     void setCurrentMovingWidget(PanelWidgetBase* widgetBase);
-
     void removeSpecifiedControl(PanelWidgetBase* widgetBase);
     QList<PanelWidgetBase*> getModuleList();
     void establishSignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
@@ -58,6 +57,7 @@ public:
     void limitControlPos(PanelWidgetBase* control);
     void getCopyControlsFromSelectedFrames(const QList<QFrame*>&srcList,QList<QFrame*>& objList);
     void getCopyControlsFromSelectedFrames1(const QList<QFrame*>&srcList,QList<QFrame*>& objList);
+    PanelWindow* getBelongPanelWindow() { return p_belongwindow; }
 
 public slots:
     /// @date: 2024.08.22 change by jyq
@@ -194,7 +194,6 @@ private:
     bool m_drawVerticalAlignmentLine{false};
     bool m_drawHorizontalAlignmentLine{false};
     PanelWidgetBase* p_CurrentMovingWidget;
-    QMap<QString, QList<PanelWidgetBase*>> m_ControlAssociatedWithSignal;
     QList<PanelWidgetBase*> m_LastCopyControls;
     QList<QPoint> m_LastCopyControlsdPos;
     QAction* p_ActCopy;
@@ -203,6 +202,7 @@ private:
     QMenu m_Menu2;
     QPoint pastePos;
     PanelWidgetBase* p_LastClickControl = nullptr;
+    PanelWindow* p_belongwindow=nullptr;
     void getControlGroupBoxdxdy(PanelWidgetBase* controlGpBox, const QList<PanelWidgetBase*>& controls, QList<QPoint>& dxdyPos);
 
 private:

@@ -18,13 +18,9 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
-    void triggerSigValueChanged();
-
-//    int getdisplayValue() const
-//    {
-//        return m_displayValue;
-//    }
+    int getCurValue() { return m_value; }
     void resetButtonStatus();
+    void setButtonStatus();
     bool getButtonStatus();
     int getNumChange()const{return numChange;}
 
@@ -46,6 +42,7 @@ public:
     ~RadioButton();
     virtual void copyControl(PanelWidgetBase* control) override;
     virtual void customInstallFilter(bool install) override;
+    void setInputValue(const double phyValue) override;
 
 private:
     Ui::RadioButton *ui;

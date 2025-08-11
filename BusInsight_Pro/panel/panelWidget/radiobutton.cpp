@@ -2,8 +2,12 @@
 #include "ui_radiobutton.h"
 #include<QMouseEvent>
 #include<QMenu>
+#include <QObject>
 #include <QScrollArea>
+
 #include"PanelView.h"
+#include"PanelWindow.h"
+
 int RadioButton::sm_widgetCount=-1;
 RadioButton::RadioButton(QWidget *parent) :
     PanelWidgetBase(parent),
@@ -19,42 +23,65 @@ RadioButton::RadioButton(QWidget *parent) :
     setTextFont(m_textFont);
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
-
-    connect(ui->radioButton,&QRadioButton::clicked,[=](){
+    ui->radioButton->installEventFilter(this);
+    connect(ui->radioButton,&QRadioButton::clicked,this,[=](){
         QList<PanelWidgetBase *> panelList;
         if(!m_sig.m_sigName.isEmpty())
-        {
-            panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_sigName);
-        }
-        if(!m_sig.m_fieldName.isEmpty())
-        {
-            panelList = this->p_BelongPanelView->getSignalControlAssociation(m_sig.m_fieldName);
-        }
+            panelList=PanelWindow::getSignalControlAssociation(m_sig.m_sigName);
+        if(!m_sig.m_pathName.isEmpty())
+            panelList=PanelWindow::getSignalControlAssociation(m_sig.m_pathName);
         for(auto panel:panelList)
         {
-            if(panel != this)
+            if(panel!=this)
             {
-                dynamic_cast<RadioButton*>(panel)->resetButtonStatus();
+                if(!dynamic_cast<RadioButton*>(panel))
+                    continue;
+                if(m_value!=dynamic_cast<RadioButton*>(panel)->getCurValue())
+                    dynamic_cast<RadioButton*>(panel)->resetButtonStatus();
+                else
+                    dynamic_cast<RadioButton*>(panel)->setButtonStatus();
             }
         }
         auto value=this->m_value;
         if(!m_sig.m_sigName.isEmpty())
         {
-            if(m_sig.m_vname.contains("CAN")){
-                auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                if(!network) return;
-                auto sig = network->findSignalByName(m_sig.m_sigName);
-                if(!sig) return;
-                auto phyvalue =sig->rawToPhysicalValue(value);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+            if(m_sig.m_vname.contains("CAN"))
+            {
+                auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+                if(!network)
+                    return;
+                auto sig=network->findSignalByName(m_sig.m_sigName);
+                if(!sig)
+                    return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=value;
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                auto rawvalue=sig->physicalToRawValue(value);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
             }
-            else if(m_sig.m_vname.contains("FlexRay")){
-                auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
-                if(!network) return;
-                auto sig = network->findSignalByName(m_sig.m_sigName);
-                if(!sig) return;
-                auto phyvalue =sig->rawToPhysicalValue(value);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+            else if(m_sig.m_vname.contains("FlexRay"))
+            {
+                auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+                if(!network)
+                    return;
+                auto sig=network->findSignalByName(m_sig.m_sigName);
+                if(!sig)
+                    return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=value;
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                auto rawvalue =sig->physicalToRawValue(value);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
             }
             else
             {
@@ -81,22 +108,26 @@ RadioButton::RadioButton(QWidget *parent) :
         }
         if(!m_sig.m_fieldName.isEmpty())
         {
-            if(m_sig.m_cpp == nullptr) return;
-            auto compumethod = m_sig.m_cpp->computhed;
-            auto compuMethodType = compumethod->category;
-            if(compuMethodType == Linear_Type)
-            {
-                ElementValue eleValue;
-                double val = QString::fromStdString(compumethod->phyToRawString(QString::number(value).toStdString())).toDouble();
-                setElementValue(eleValue, m_sig.m_cpp, val);
-                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-            }
-            else
-            {
-                ElementValue eleValue;
-                setElementValue(eleValue, m_sig.m_cpp, value);
-                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-            }
+            if(!m_sig.m_cpp)
+                return;
+            auto compumethod=m_sig.m_cpp->computhed;
+            if(!compumethod)
+                return;
+            PanelNeedPara para;
+            para.sigName=m_sig.m_pathName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=value;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            double rawvalue=value;
+            auto compuMethodType=compumethod->category;
+            if(compuMethodType==Linear_Type)
+                rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(value).toStdString())).toDouble();
+            ElementValue eleValue;
+            setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     });
 }
@@ -126,14 +157,18 @@ void RadioButton::setTextFont(const QFont &font)
     PanelWidgetBase::setTextFont(font);
 }
 
-void RadioButton::triggerSigValueChanged()
-{
-    emit ui->radioButton->clicked(true);
-}
-
 void RadioButton::resetButtonStatus()
 {
+    ui->radioButton->blockSignals(true);
     ui->radioButton->setChecked(false);
+    ui->radioButton->blockSignals(false);
+}
+
+void RadioButton::setButtonStatus()
+{
+    ui->radioButton->blockSignals(true);
+    ui->radioButton->setChecked(true);
+    ui->radioButton->blockSignals(false);
 }
 
 bool RadioButton::getButtonStatus()
@@ -150,7 +185,7 @@ void RadioButton::loadCfg(const PAttriArray &attri)
     ui->radioButton->setChecked(attri->getAttriValue("btnStatus").toBool());
     if(ui->radioButton->isChecked())
     {
-        emit ui->radioButton->clicked(true);
+//        emit ui->radioButton->clicked(true);
     }
 }
 
@@ -194,6 +229,14 @@ void RadioButton::customInstallFilter(bool install)
     }
 }
 
+void RadioButton::setInputValue(const double phyValue)
+{
+    ui->radioButton->blockSignals(true);
+    bool checkState=phyValue==m_value?true:false;
+    ui->radioButton->setChecked(checkState);
+    ui->radioButton->blockSignals(false);
+}
+
 void RadioButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -210,12 +253,12 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
     if(!m_sig.m_sigName.isEmpty())
     {
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-        p_BelongPanelView->establishSignalControlAssociation(m_sig.m_sigName, this);
+        PanelWindow::establishSignalControlAssociation(m_sig.m_sigName, this);
     }
-    if(!m_sig.m_fieldName.isEmpty())
+    if(!m_sig.m_pathName.isEmpty())
     {
         emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
-        p_BelongPanelView->establishSignalControlAssociation(m_sig.m_fieldName, this);
+        PanelWindow::establishSignalControlAssociation(m_sig.m_pathName, this);
     }
 
 }
@@ -232,19 +275,21 @@ void RadioButton::decreaseModuleCount(const int &subtrahend)
 
 bool RadioButton::eventFilter(QObject *watched, QEvent *event)
 {
-    if(event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonDblClick)
+    if (watched==ui->radioButton&&(event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonDblClick))
     {
-        if(((QMouseEvent*)event)->button()==Qt::LeftButton)
+        QMouseEvent *mouseEvent=dynamic_cast<QMouseEvent*>(event);
+        if (!mouseEvent||mouseEvent->button()!=Qt::LeftButton)
+            return PanelWidgetBase::eventFilter(watched, event);
+        if (ui->radioButton->isChecked())
         {
-            ui->radioButton->setChecked(true);
             emit ui->radioButton->clicked(true);
+            return true;
         }
-
+        ui->radioButton->setChecked(true);
+        emit ui->radioButton->clicked(true);
+        return true;
     }
-    return watched->event(event);
-    //    Q_UNUSED(watched)
-    //    PanelWidgetBase::event(event);
-    //    return false;
+    return PanelWidgetBase::eventFilter(watched, event);
 }
 
 

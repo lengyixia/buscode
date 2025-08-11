@@ -22,6 +22,7 @@ struct PanelNeedPara
     QString sigName;
     double phyValue;
     PanelWidgetBase *pPanelControl;
+    QVariant sysVar;
 };
 Q_DECLARE_METATYPE(PanelNeedPara*)
 

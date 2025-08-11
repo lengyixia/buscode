@@ -1346,6 +1346,7 @@ int makeDataArrayFromDb(HANDLE handle, const wb_int8_t *serviceName, const wb_in
 
 int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const FieldValue *fieldValue, ElementValue *value)
 {
+
     auto us=static_cast<ArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);

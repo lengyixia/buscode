@@ -12,6 +12,7 @@
 #include <QMessageBox>
 #include <QMdiArea>
 #include <QSettings>
+#include <QTime>
 
 #include "projectobject.h"
 #include "tracepage.h"
@@ -658,7 +659,12 @@ MainWindow::MainWindow(QWidget *parent)
     PythonQt::self()->addSysPath(pythonlibpath);
     PythonQt::self()->addSysPath(pythonlibpath2);
 
-    qInfo()<<"start";
+    qDebug()<<"start";
+    QTimer *timecustom=new QTimer(this);
+    connect(timecustom,&QTimer::timeout,[](){
+        qDebug()<<"aaaaaaaaaasadasdddddddddtimeout";
+    });
+    timecustom->start(1000);
 
     /// @date: 2024.07.25 change by
     /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题
@@ -975,6 +981,7 @@ void MainWindow::openRecentProject(QAction *action)
     indicator->move(xPos, yPos);
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(path);
+    qDebug()<<"aqaqaqaqaqaqaqaqaq";
 }
 
 void MainWindow::newTraceWindow()
@@ -1805,6 +1812,7 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
     isOpenPro = false;
+    qDebug()<<"iosbdnamsywqepoujmsa,dmsalkfisa;l";
 }
 
 QTabWidget *MainWindow::getTabWidget() const
