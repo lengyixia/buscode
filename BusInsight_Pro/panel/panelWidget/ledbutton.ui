@@ -36,7 +36,11 @@
     <number>4</number>
    </property>
    <item row="0" column="0">
-    <layout class="QVBoxLayout" name="verticalLayout"/>
+    <layout class="QVBoxLayout" name="verticalLayout">
+     <property name="spacing">
+      <number>4</number>
+     </property>
+    </layout>
    </item>
   </layout>
  </widget>
