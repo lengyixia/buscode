@@ -548,8 +548,10 @@ int    wbGetDoCanIds(const wb_int8_t *chnName,
     {
         if(response.size()<8)
             return ERR_DEVICE_RESPONSE_INVALID;
-        *reqId=*(wb_uint32_t*)response.data();
-        *resId=*(wb_uint32_t*)(response.data()+4);
+        auto v=*(wb_uint32_t*)response.data();
+        *reqId=changeEndian(v);
+        v=*(wb_uint32_t*)(response.data()+4);
+        *resId=changeEndian(v);
     }
     return ret;
 }
