@@ -3,7 +3,8 @@
 #include "devicelinkmanager.h"
 #include "servicemnu.h"
 #include "servicegroupsetting.h"
-#include"wizbus_error.h"
+#include "wizbus_error.h"
+#include "wizbus_devsetting.h"
 #include <QDebug>
 #include <QThread>
 #include <QTime>
@@ -2592,4 +2593,68 @@ void DiagnoseWindow::on_pushButtonLoadCdd_clicked()
         sabug<<"m_cddData->getCddIsLoaded():"<<m_cddData->getCddIsLoaded();
     }
 
+}
+
+void DiagnoseWindow::on_pushButtonSave_clicked()
+{
+    if(ui->stackedWidget->currentIndex()==2)//Ethernet
+    {
+        return;
+    }
+
+    auto &&curDiagnosticVirtualChannel{ui->busCanChannel->currentText()};
+    if(ui->stackedWidget->currentIndex()==1)
+    {
+        curDiagnosticVirtualChannel=ui->busLinChannel->currentText();
+    }
+
+    auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
+    if(realChannel.isEmpty())
+    {
+        QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        return;
+    }
+    char deviceNameBuffer[100]{0};
+    quint8 bufferLen{100};
+    auto &&ret{wbGetDeviceNameByChn(realChannel.data(),deviceNameBuffer,bufferLen)};
+    if(ret!=SUCCESS)
+    {
+        QMessageBox::information(this,tr("Save Failed!"),tr("Get device name failed.Error code=%1").arg(ret));
+        return;
+    }
+    ret = wbSaveUserConfig(deviceNameBuffer);
+    QString text=ret==SUCCESS?"Save config to device success!":"Save config fail!";
+    QMessageBox::information(this,"Info",text);
+}
+
+void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
+{
+    auto &&curDiagnosticVirtualChannel{ui->busCanChannel->currentText()};
+    if(curDiagnosticVirtualChannel.isEmpty())
+    {
+        return;
+    }
+    auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
+    if(realChannel.isEmpty())
+    {
+        QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        return;
+    }
+    sabug<<"realChannel:"<<realChannel;
+}
+
+void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
+{
+    auto &&curDiagnosticVirtualChannel{ui->busLinChannel->currentText()};
+    if(curDiagnosticVirtualChannel.isEmpty())
+    {
+        return;
+    }
+    auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
+    if(realChannel.isEmpty())
+    {
+        QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        return;
+    }
+    sabug<<"realChannel:"<<realChannel;
 }

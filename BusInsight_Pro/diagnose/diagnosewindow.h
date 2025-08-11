@@ -367,6 +367,12 @@ private slots:
 
     void on_pushButtonLoadCdd_clicked();
 
+    void on_pushButtonSave_clicked();
+
+    void on_pushButtonRefreshCan_clicked();
+
+    void on_pushButtonRefreshLin_clicked();
+
 private:
     Ui::DiagnoseWindow *ui;
     int canNum;
