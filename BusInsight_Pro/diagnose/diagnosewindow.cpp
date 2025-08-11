@@ -2597,6 +2597,7 @@ void DiagnoseWindow::on_pushButtonLoadCdd_clicked()
 
 void DiagnoseWindow::on_pushButtonSave_clicked()
 {
+    on_applySettings_clicked();
     if(ui->stackedWidget->currentIndex()==2)//Ethernet
     {
         return;
@@ -2637,10 +2638,118 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
     if(realChannel.isEmpty())
     {
-        QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
         return;
     }
     sabug<<"realChannel:"<<realChannel;
+    wb_uint32_t reqId{0};
+    wb_uint32_t respId {0};
+    auto &&ret{wbGetDoCanIds(realChannel.data(),&reqId,&respId)};
+    sabug<<"reqId:"<<reqId;
+    sabug<<"respId:"<<respId;
+    if(ret==SUCCESS)
+    {
+        ui->leTxReqId->setText("0x"+QString::number(reqId,16));
+        ui->leRxId->setText("0x"+QString::number(respId,16));
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get IDs failed./nError code=%1.").arg(ret));
+        return;
+    }
+    wb_uint8_t enable{0};
+    wb_uint8_t dlc {0};
+    ret=wbGetDoCanCanfdState(realChannel.data(),&enable,&dlc);
+    if(ret==SUCCESS)
+    {
+        ui->CanfdDiagSetting->setChecked(enable);
+        if(dlc>0)
+        {
+            ui->canfdDLC->setCurrentText(QString::number(dlc,10));
+        }
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get CANFD state failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t padding{0};
+    ret=wbGetDoCanFlowControlPaddingData(realChannel.data(),&padding,&enable);
+    if(ret==SUCCESS)
+    {
+        ui->ckIsTxFcPadding->setChecked(enable);
+        sabug<<"padding:"<<padding;
+        ui->leTxFcPaddingValue->setText("0x"+QString{"%1"}.arg(padding,2,16,QChar{'0'}));
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get flow control padding data failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t reqExtId{0};
+    ret=wbGetDoCanReqExtId(realChannel.data(),&reqExtId,&enable);
+    if(ret==SUCCESS)
+    {
+        ui->ckIsTxExtIdIncluded->setChecked(enable);
+        ui->leTxExtId->setText("0x"+QString{"%1"}.arg(reqExtId,2,16,QChar{'0'}));
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Request Extended ID failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t reqPadding{0};
+    ret=wbGetDoCanReqPaddingData(realChannel.data(),&reqPadding,&enable);
+    if(ret==SUCCESS)
+    {
+        ui->ckIsTxFramePadding->setChecked(enable);
+        ui->leTxPaddingValue->setText("0x"+QString{"%1"}.arg(reqPadding,2,16,QChar{'0'}));
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Transmit Frame padding data failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t respExtId{0};
+    ret=wbGetDoCanRespExtId(realChannel.data(),&respExtId,&enable);
+    if(ret==SUCCESS)
+    {
+        ui->ckIsRxExtIdIncluded->setChecked(enable);
+        ui->leRxExtId->setText("0x"+QString{"%1"}.arg(respExtId,2,16,QChar{'0'}));
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Response Extended ID failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t blocksize{0};
+    ret=wbGetDoCanFlowControlBlockSize(realChannel.data(),&blocksize);
+    if(ret==SUCCESS)
+    {
+        ui->blocSize->setValue(blocksize);
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Block Size failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t stmin{0};
+    ret=wbGetDoCanFlowControlSTmin(realChannel.data(),&stmin);
+    if(ret==SUCCESS)
+    {
+        ui->Stmminvalue->setValue(stmin);
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed./nError code=%1.").arg(ret));
+        return;
+    }
 }
 
 void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
@@ -2653,8 +2762,74 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(curDiagnosticVirtualChannel).toUtf8()};
     if(realChannel.isEmpty())
     {
-        QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed./nPlease check the connection status of device."));
         return;
     }
+
     sabug<<"realChannel:"<<realChannel;
+    wb_uint8_t mode {0};
+    auto &&ret{wbGetDoLinMode(realChannel.data(),&mode)};
+    if(ret==SUCCESS)
+    {
+        if(1==mode)
+        {
+            ui->slave->setChecked(true);
+        }
+        else
+        {
+            ui->master->setChecked(true);
+        }
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Mode failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t nadValue{0};
+    if(1==mode)
+    {
+        ret=wbGetDoLinSlaveNad(realChannel.data(),&nadValue);
+    }
+    else
+    {
+        ret=wbGetDoLinMasterNad(realChannel.data(),&nadValue);
+    }
+
+    if(ret==SUCCESS)
+    {
+        sabug<<"nadValue:"<<nadValue;
+        ui->nad->setText("0x"+QString{"%1"}.arg(nadValue,2,16,QChar{'0'}));
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get NAD failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t stValue{0};
+    ret=wbGetDoLinStMin(realChannel.data(),&stValue);
+    if(ret==SUCCESS)
+    {
+        ui->linstmin->setValue(stValue);
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed./nError code=%1.").arg(ret));
+        return;
+    }
+
+    wb_uint8_t enable{0};
+    wb_uint8_t padding{0};
+    ret=wbGetDoLinPadding(realChannel.data(),&enable,&padding);
+    if(ret==SUCCESS)
+    {
+        ui->padding2->setChecked(enable);
+        ui->padding->setText("0x"+QString{"%1"}.arg(padding,2,16,QChar{'0'}));
+    }
+    else
+    {
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Padding failed./nError code=%1.").arg(ret));
+        return;
+    }
 }
