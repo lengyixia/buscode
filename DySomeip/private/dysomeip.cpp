@@ -619,7 +619,9 @@ int libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,in
     if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
         return NETWORK_INTERFACE_INVALID;
     SomeIpMng->setSomeIpNetworkInterface(string(netWorkInterface));
-    SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort,SdPort);
+    int ret=SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort,SdPort);
+    if(ret)
+        return ret;
     SomeIpMng->startTcpServer();
     SomeIpMng->startSomeIp();
     return SUCCESS;

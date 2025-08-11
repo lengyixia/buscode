@@ -51,11 +51,6 @@ struct OptionReferenced{
     }numberOfOpts;
 };
 
-struct IpEndPoint{
-    string ipAddr;
-    IpFamily family;
-};
-typedef shared_ptr<IpEndPoint> P_EndPoint;
 typedef shared_ptr<OptionDataBase> POption;
 class OptionDataBase{
 public:
@@ -234,8 +229,7 @@ public:
     //用于用户层设定和读取值
     int getEventValuePhy(const char* e,FieldValue& value);
     int setEventValuePhy(const char* e, const FieldValue &value);
-    //订阅时告诉对方的ip地址，用于需要地址转换的情形
-    P_EndPoint endPiontIpWillUse=nullptr;
+
     string RequiredSdAddress;
     int readLastMethodCallInfo(MethodId id,FieldValue& in,FieldValue& out,char& returnCode);
 private:

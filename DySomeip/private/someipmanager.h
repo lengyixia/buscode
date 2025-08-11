@@ -148,6 +148,7 @@ private:
     //serviceid:16bit,instanceid:16bit;mainverins:16bit;minversion:32bit
     std::set<__uint128_t> OfferServiceNotify;
     std::set<__uint128_t> requiredServiceNotify;
+    set<string> IpAddrToJion;
 private://functions
     void sendSdData(int mincycle, int maxCycle);
     void dealSdEntried(const vector<PSomeIpSd>& list, const string &addr, int port);

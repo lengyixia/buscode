@@ -1027,8 +1027,8 @@ POption RequiredServiceEventEntryInfo::creatSubsCriptOption()
             {
                 POption option;
                option=endPointForSubscript->copyComOption();
-              if(endPiontIpWillUse)
-                    option->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+              if(userOptionIp)
+                    option->setOptionIpAddr(userOptionIp->ipAddr.c_str());
                 return option;
             }
             else
@@ -1041,8 +1041,8 @@ POption RequiredServiceEventEntryInfo::creatSubsCriptOption()
             return nullptr;
         }
         auto op=endPointForSubscript->copyComOption();
-        if(endPiontIpWillUse)
-            op->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+        if(userOptionIp)
+            op->setOptionIpAddr(userOptionIp->ipAddr.c_str());
         return op;
     }
 }

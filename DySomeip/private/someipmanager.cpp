@@ -144,6 +144,9 @@ int SomeIpManager::startSomeIpNeededEndPoint(int udpPort, int tcpServerPort, int
    TcpServerPort=tcpServerPort;
    someIpSdPort=SDPort;
    udpForSd.reset(new UdpEndPiontForSd(someIpSdPort,someIpRunning));
+   for(auto& addr:IpAddrToJion)
+       if(!udpForSd->jionMulticast(addr))
+           return UDP_JOIN_MULTICAST_FAIL;
    creatUdpForTransferData();
    startTcpServer();
    return 0;
@@ -174,6 +177,12 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
 {
     //添加SD的Addr,如果 不一样，则需要
     string address(addr);
+    IpAddrToJion.emplace(address);
+    if(udpForSd)
+    {
+        if(!udpForSd->jionMulticast(address))
+            return UDP_JOIN_MULTICAST_FAIL;
+    }
     ProvideServiceEntryInfo* newEntry(new ProvideServiceEntryInfo);
     newEntry->type=OFFERSERVICE;
     newEntry->serviceId=serviceInfo.serviceId;
@@ -232,8 +241,12 @@ void SomeIpManager::removeOfferService(const ServiceId &serviceId)
 int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, const char *addr,const EndPoint* ipAddr)
 {
     string address(addr);
-    if(!udpForSd->jionMulticast(address))
-        return UDP_JOIN_MULTICAST_FAIL;
+    IpAddrToJion.emplace(address);
+    if(udpForSd)
+    {
+        if(!udpForSd->jionMulticast(address))
+            return UDP_JOIN_MULTICAST_FAIL;
+    }
 
     RequiredServiceEventEntryInfo* info=new  RequiredServiceEventEntryInfo();
     info->type=FINDSERVICE;
@@ -267,9 +280,9 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
 
     if(ipAddr)
     {
-        info->endPiontIpWillUse.reset(new IpEndPoint);
-        info->endPiontIpWillUse->ipAddr=string(ipAddr->IpString);
-        info->endPiontIpWillUse->family=ipAddr->family;
+        info->userOptionIp.reset(new UsedOptionIp);
+        info->userOptionIp->ipAddr=string(ipAddr->IpString);
+        info->userOptionIp->family=ipAddr->family;
     }
 
     unique_lock<shared_mutex> lock(sdMutex);
