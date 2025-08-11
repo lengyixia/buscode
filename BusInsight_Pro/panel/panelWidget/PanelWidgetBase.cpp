@@ -550,7 +550,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setText(attri->getAttriValue("text").toString());
     setEnterBorderWidth(attri->getAttriValue("enterBorderWidth").toInt());
     setLeaveBorderWidth(attri->getAttriValue("leaveBorderWidth").toInt());
-//    repaint();
+    repaint();
 }
 
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
