@@ -15,6 +15,9 @@ extern "C" {
 WB_SHARED_EXPORT int wbEnableDoLin(const wb_int8_t *chnName,
                                          wb_uint8_t enable
                                         );
+WB_SHARED_EXPORT int wbGetDoLinEnableState(const wb_int8_t *chnName,
+                                   wb_uint8_t* enable
+                                   );
 
 /*!
  *  Set the wizbus lin mode in DOLIN.
@@ -25,6 +28,9 @@ WB_SHARED_EXPORT int wbEnableDoLin(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int wbSetDoLinMode(const wb_int8_t *chnName,
                                         wb_uint8_t mode
                                         );
+WB_SHARED_EXPORT int wbGetDoLinMode(const wb_int8_t *chnName,
+                                    wb_uint8_t* mode
+                                    );
 /*!
  *  Set the data filled in dolin when data is less than one frame .
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
@@ -36,6 +42,10 @@ WB_SHARED_EXPORT int wbSetDoLinPadding(const wb_int8_t *chnName,
                                         wb_uint8_t enable,
                                         wb_uint8_t padding  //
                                         );
+WB_SHARED_EXPORT int wbGetDoLinPadding(const wb_int8_t *chnName,
+                                       wb_uint8_t* enable,
+                                       wb_uint8_t* padding  //
+                                       );
 /*!
  *  Set the stmin used in dolin.
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
@@ -45,6 +55,9 @@ WB_SHARED_EXPORT int wbSetDoLinPadding(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int wbSetDoLinStMin(const wb_int8_t *chnName,
                                        wb_uint8_t stValue  //
                                        );
+WB_SHARED_EXPORT int wbGetDoLinStMin(const wb_int8_t *chnName,
+                                     wb_uint8_t* stValue  //
+                                     );
 /*!
  *  Set the nadvalue used in dolin when in master mode.
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
@@ -54,6 +67,9 @@ WB_SHARED_EXPORT int wbSetDoLinStMin(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int wbSetDoLinMasterNad(const wb_int8_t *chnName,
                                         wb_uint8_t nadValue
                                         );
+WB_SHARED_EXPORT int wbGetDoLinMasterNad(const wb_int8_t *chnName,
+                                         wb_uint8_t* nadValue
+                                         );
 /*!
  *  Set the nadvalue used in dolin when in slave mode.
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
@@ -63,6 +79,9 @@ WB_SHARED_EXPORT int wbSetDoLinMasterNad(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
                                           wb_uint8_t nadValue  //
                                           );
+WB_SHARED_EXPORT int wbGetDoLinSlaveNad(const wb_int8_t *chnName,
+                                        wb_uint8_t* nadValue  //
+                                        );
 /*!
  *  When in master mode,send 3C+data，when dataLen is bigger than 0,or send 3D when dataLen is 0.
  *  When user send a request and need response,you may need to call this function twice,first time to send 3C+data,
