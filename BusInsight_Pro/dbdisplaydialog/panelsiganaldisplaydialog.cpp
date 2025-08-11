@@ -52,46 +52,49 @@ SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
 
 QStandardItem *PanelSiganalDisplayDialog::getSomeipItem(const QString &itemInfo)
 {
-    m_model->clear();
-    m_sortModel->clear();
-    ui->lineEdit->clear();
-    bool loadFlag = false;
-    do
+    if(m_needUpdate)
     {
-        resetChnList(getProtocolChannels(kAllFlag));
-        auto ret=buildModels();
-        if(ret.size()==1)
+        ui->lineEdit->clear();
+        bool loadFlag = false;
+        do
         {
-            auto s=ret.begin().value();
-            if(s!=Loaded && !ret.begin().key().name.contains("CAN"))
+            m_model->clear();
+            m_sortModel->clear();
+            resetChnList(getProtocolChannels(kAllFlag));
+            auto ret=buildModels();
+            if(ret.size()==1)
             {
-                loadFlag = true;
-                continue;
+                auto s=ret.begin().value();
+                if(s!=Loaded && !ret.begin().key().name.contains("CAN"))
+                {
+                    loadFlag = true;
+                    continue;
+                }
             }
-        }
-        else
-        {
-            if(ret.size()>1)
+            else
             {
-             DataBaseLoadState st=NotLoad;
-             DataBaseLoadState st2=NotLoad;
-             for(auto& sss:ret)
-             {
-                 if(sss>st)
-                     st=sss;
-                 if(sss==IsLoding) //还有数据库在加载
-                    st2=IsLoding;
-             }
-              if(st==IsLoding||(st==Loaded&&st2==IsLoding))
-              {
-                  loadFlag = true;
-                  continue;
-              }
+                if(ret.size()>1)
+                {
+                 DataBaseLoadState st=NotLoad;
+                 DataBaseLoadState st2=NotLoad;
+                 for(auto& sss:ret)
+                 {
+                     if(sss>st)
+                         st=sss;
+                     if(sss==IsLoding) //还有数据库在加载
+                        st2=IsLoding;
+                 }
+                  if(st==IsLoding||(st==Loaded&&st2==IsLoding))
+                  {
+                      loadFlag = true;
+                      continue;
+                  }
+                }
             }
-        }
-        loadFlag = false;
-    }while(loadFlag);
-    m_needUpdate = true;
+            loadFlag = false;
+        }while(loadFlag);
+        m_needUpdate = false;
+    }
     return findItemByUserRoleData(m_ethRootItem, itemInfo);
 }
 
@@ -193,6 +196,8 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     {
         sigInfo.decimalNumber = 2;
     }
+    else
+        sigInfo.decimalNumber=0;
     if(methodCategory == TextTable_Type)
     {
         auto availValues = compumethod->table->compuScales;

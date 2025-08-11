@@ -56,7 +56,7 @@ FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeri
         PanelNeedPara para;
         para.chnName=chnIndex.data().toString();
         para.sigName=nameIndex.data().toString();
-        para.msgId=idIndex.data().toUInt();
+        para.msgId=idIndex.data().toString().toUInt(nullptr,16);
         para.phyValue=valueIndex.data().toDouble();
         QVariant inValue=QVariant::fromValue(&para);
         auto &bscore=AppSingleton<BsCore>::instance();

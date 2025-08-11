@@ -57,7 +57,6 @@ SomeipOfferSubscriptInfo::SomeipOfferSubscriptInfo(QWidget *parent) :
     ServiceNotify offerServices[1024],findServices[1024];
     uint32_t offerNumber=1024,findNumber=1024;
     getServicesNotified(offerServices,&offerNumber,findServices,&findNumber);
-    qDebug()<<"offerNumber"<<offerNumber<<"findNumber"<<findNumber;
     for(int i=0;i<offerNumber;i++)
     {
         ServiceNotify offerNotify=offerServices[i];
@@ -157,7 +156,6 @@ void SomeipOfferSubscriptInfo::on_refresh_triggered()
     ServiceNotify offerServices[1024],findServices[1024];
     uint32_t offerNumber=1024,findNumber=1024;
     getServicesNotified(offerServices,&offerNumber,findServices,&findNumber);
-    qDebug()<<"offerNumber"<<offerNumber<<"findNumber"<<findNumber;
     for(int i=0;i<offerNumber;i++)
     {
         ServiceNotify offerNotify=offerServices[i];

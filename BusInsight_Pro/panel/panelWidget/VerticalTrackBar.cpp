@@ -111,19 +111,40 @@ void VerticalTrackBar::loadCustomComponentPara(const QString &customComponentNam
 
 void VerticalTrackBar::displayRealValue(double trueValue)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-    if(!network) return;
-    auto sig = network->findSignalByName(m_sig.m_sigName);
-    if(!sig) return;
-    auto rawvalue = sig->physicalToRawValue(trueValue);
-    auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
-    ui->doubleSpinBox->blockSignals(true);
-    ui->doubleSpinBox->setValue(phyvalue);
-    ui->doubleSpinBox->blockSignals(false);
+    if(m_sig.m_vname.contains("Flex"))
+    {
+        auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+        if(!network)
+            return;
+        auto signal=network->findSignalByName(m_sig.m_sigName);
+        if(!signal)
+            return;
+        auto rawvalue=signal->physicalToRawValue(trueValue);
+        auto phyvalue=signal->rawToPhysicalValue((long long)rawvalue);
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(phyvalue);
+        ui->doubleSpinBox->blockSignals(false);
 
-    ui->horizontalSlider1->blockSignals(true);
-    ui->horizontalSlider1->setCurValue(phyvalue);
-    ui->horizontalSlider1->blockSignals(false);
+        ui->horizontalSlider1->blockSignals(true);
+        ui->horizontalSlider1->setCurValue(phyvalue);
+        ui->horizontalSlider1->blockSignals(false);
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+        if(!network) return;
+        auto sig = network->findSignalByName(m_sig.m_sigName);
+        if(!sig) return;
+        auto rawvalue = sig->physicalToRawValue(trueValue);
+        auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(phyvalue);
+        ui->doubleSpinBox->blockSignals(false);
+
+        ui->horizontalSlider1->blockSignals(true);
+        ui->horizontalSlider1->setCurValue(phyvalue);
+        ui->horizontalSlider1->blockSignals(false);
+    }
 
 }
 
@@ -200,13 +221,52 @@ void VerticalTrackBar::setInputValue(const double phyValue)
     ui->doubleSpinBox->blockSignals(false);
 
     ui->horizontalSlider1->blockSignals(true);
-    double maxSlider=ui->horizontalSlider1->maximum();
-    double minSlider=ui->horizontalSlider1->minimum();
-    double maxPhy=m_sig.m_maxPhyValue;
-    double minPhy=m_sig.m_minPhyValue;
-    int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
-    ui->horizontalSlider1->setValue(value);
-    ui->horizontalSlider1->blockSignals(false);
+    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
+    {
+        double maxSlider=ui->horizontalSlider1->maximum();
+        double minSlider=ui->horizontalSlider1->minimum();
+        double maxPhy=m_sig.m_maxPhyValue;
+        double minPhy=m_sig.m_minPhyValue;
+        int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
+        ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->setCurValue(value);
+        ui->horizontalSlider1->blockSignals(false);
+    }
+    if(m_sysVar!=nullptr)
+    {
+        double minValue=0;
+        double maxValue=0;
+        double maxSlider=ui->horizontalSlider1->maximum();
+        double minSlider=ui->horizontalSlider1->minimum();
+        if(m_sysVar->m_min.type()==QVariant::Type::Invalid)
+            return;
+        else if(m_sysVar->m_min.type()==QVariant::Type::Double)
+        {
+            minValue=m_sysVar->m_min.toDouble();
+            maxValue=m_sysVar->m_max.toDouble();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::Bool)
+        {
+            minValue=m_sysVar->m_min.toBool();
+            maxValue=m_sysVar->m_max.toBool();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::Int)
+        {
+            minValue=m_sysVar->m_min.toInt();
+            maxValue=m_sysVar->m_max.toInt();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::UInt)
+        {
+            minValue=m_sysVar->m_min.toUInt();
+            maxValue=m_sysVar->m_max.toUInt();
+        }
+        else
+            return;
+        int value=((phyValue-minValue)/(maxValue-minValue))*(maxSlider-minSlider);
+        ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->setCurValue(value);
+        ui->horizontalSlider1->blockSignals(false);
+    }
 }
 
 void VerticalTrackBar::initForm()
@@ -228,22 +288,89 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
+    if(m_sysVar!=nullptr)
+    {
+        double minValue=0;
+        double maxValue=0;
+        if(m_sysVar->m_min.type()==QVariant::Type::Invalid)
+            return;
+        else if(m_sysVar->m_min.type()==QVariant::Type::Double)
+        {
+            minValue=m_sysVar->m_min.toDouble();
+            maxValue=m_sysVar->m_max.toDouble();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::Bool)
+        {
+            minValue=m_sysVar->m_min.toBool();
+            maxValue=m_sysVar->m_max.toBool();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::Int)
+        {
+            minValue=m_sysVar->m_min.toInt();
+            maxValue=m_sysVar->m_max.toInt();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::UInt)
+        {
+            minValue=m_sysVar->m_min.toUInt();
+            maxValue=m_sysVar->m_max.toUInt();
+        }
+        else
+            return;
+        trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(maxValue-minValue)+minValue;
+    }
     if(!m_sig.m_sigName.isEmpty())
     {
-        PanelNeedPara para;
-        para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_sigName;
-        para.msgId=m_sig.m_msgId;
-        para.phyValue=trueValue;
-        para.pPanelControl=this;
-        QVariant inValue=QVariant::fromValue(&para);
-//        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
+        if(m_sig.m_vname.contains("CAN"))
+        {
+            auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+            if(!network)
+                return;
+            auto sig=network->findSignalByName(m_sig.m_sigName);
+            if(!sig)
+                return;
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            auto rawvalue=sig->physicalToRawValue(trueValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+        }
+        else if(m_sig.m_vname.contains("FlexRay"))
+        {
+            auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+            if(!network)
+                return;
+            auto sig=network->findSignalByName(m_sig.m_sigName);
+            if(!sig)
+                return;
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            auto rawvalue =sig->physicalToRawValue(trueValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+        }
+        else
+        {
+            qDebug()<<"Not correct protocol!";
+            return;
+        }
         displayRealValue(trueValue);
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
         if(!m_sig.m_cpp)
+            return;
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod)
             return;
         PanelNeedPara para;
         para.chnName=m_sig.m_vname;
@@ -251,24 +378,14 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         para.phyValue=trueValue;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
-//        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        auto compumethod=m_sig.m_cpp->computhed;
-        if(!compumethod)
-            return;
-        auto compuMethodType=compumethod->category;
-        if(compuMethodType==Linear_Type)
-        {
-            ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
-            setElementValue(eleValue,m_sig.m_cpp,val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
-        else
-        {
-            ElementValue eleValue;
-            setElementValue(eleValue,m_sig.m_cpp,trueValue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        double rawvalue=trueValue;
+        auto compuType=compumethod->category;
+        if(compuType==Linear_Type)
+            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+        ElementValue eleValue;
+        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         ui->horizontalSlider1->setCurValue(trueValue);
         ui->doubleSpinBox->blockSignals(true);
         ui->doubleSpinBox->setValue(trueValue);
@@ -282,8 +399,9 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         }
         ui->doubleSpinBox->blockSignals(true);
         ui->doubleSpinBox->setValue(value);
+        ui->horizontalSlider1->setCurValue(trueValue);
         ui->doubleSpinBox->blockSignals(false);
-        m_sysVar->setValue(value);
+        m_sysVar->setValue(value,this);
     }
 }
 
@@ -296,15 +414,49 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
 
     if(!m_sig.m_sigName.isEmpty())
     {
-        PanelNeedPara para;
-        para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_pathName;
-        para.msgId=m_sig.m_msgId;
-        para.phyValue=trueValue;
-        para.pPanelControl=this;
-        QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue,'f',m_sig.decimalNumber));
+        if(m_sig.m_vname.contains("CAN"))
+        {
+            auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+            if(!network)
+                return;
+            auto sig=network->findSignalByName(m_sig.m_sigName);
+            if(!sig)
+                return;
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            auto rawvalue=sig->physicalToRawValue(trueValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+        }
+        else if(m_sig.m_vname.contains("FlexRay"))
+        {
+            auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+            if(!network)
+                return;
+            auto sig=network->findSignalByName(m_sig.m_sigName);
+            if(!sig)
+                return;
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+            auto rawvalue =sig->physicalToRawValue(trueValue);
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+        }
+        else
+        {
+            qDebug()<<"Not correct protocol!";
+            return;
+        }
         displayRealValue(trueValue);
     }
     else if(!m_sig.m_fieldName.isEmpty())
@@ -314,20 +466,24 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         auto compumethod=m_sig.m_cpp->computhed;
         if(!compumethod)
             return;
-        auto compuMethodType=compumethod->category;
-        if(compuMethodType==Linear_Type)
-        {
-            ElementValue eleValue;
-            double val=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
-            setElementValue(eleValue,m_sig.m_cpp,val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
-        else
-        {
-            ElementValue eleValue;
-            setElementValue(eleValue,m_sig.m_cpp,trueValue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
+        PanelNeedPara para;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_pathName;
+        para.phyValue=trueValue;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        double rawvalue=trueValue;
+        auto compuType=compumethod->category;
+        if(compuType==Linear_Type)
+            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+        ElementValue eleValue;
+        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
+        ui->horizontalSlider1->setCurValue(trueValue);
+        ui->doubleSpinBox->blockSignals(true);
+        ui->doubleSpinBox->setValue(trueValue);
+        ui->doubleSpinBox->blockSignals(false);
     }
     else if(m_sysVar!=nullptr)
     {
@@ -335,6 +491,6 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         {
             return;
         }
-        m_sysVar->setValue(trueValue);
+        m_sysVar->setValue(trueValue,this);
     }
 }

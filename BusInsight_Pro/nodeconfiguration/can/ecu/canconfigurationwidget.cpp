@@ -35,7 +35,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
     connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
     BsCore &bsCore=AppSingleton<BsCore>::instance();
     connect(m_sigmodel,&CanSigModel::dataChanged,[&](QModelIndex index1,QModelIndex index2){
-        if(index1!=index2||!index1.isValid()) return;
+       if(index1!=index2||!index1.isValid()) return;
         int cMsgRow=m_sigmodel->getActivedMsgIdx();
         auto chnIndex=m_msgmodel->index(cMsgRow,2);
         if(!chnIndex.isValid())
@@ -53,7 +53,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
         PanelNeedPara para;
         para.chnName=chnIndex.data().toString();
         para.sigName=nameIndex.data().toString();
-        para.msgId=idIndex.data().toUInt();
+        para.msgId=idIndex.data().toString().toUInt(nullptr,16);
         para.phyValue=valueIndex.data().toDouble();
         QVariant inValue=QVariant::fromValue(&para);
         emit bsCore.eventTrigger(BsCore::eventType::eFrame,inValue);

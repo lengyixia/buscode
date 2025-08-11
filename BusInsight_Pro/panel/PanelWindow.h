@@ -40,6 +40,10 @@ public:
     void setTabSerialNumber(const int &tabSerialNumber);
     void setUserModeEnabled(const bool &designerMode);
     static QStringList sm_componentNameList;
+    // radioButton按钮互斥使用
+    static void establishSignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
+    static void destroySignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
+    static QList<PanelWidgetBase*> getSignalControlAssociation(QString sigName);
 
 private:
     Ui::PanelWindow *ui;
@@ -74,6 +78,8 @@ private:
     bool m_isUserMode{false};
     QToolButton *mp_addTabButton{nullptr};
     QPointer<SysVarTableDialog> m_sysVarTableDialog{nullptr};
+    // radioButton按钮互斥使用
+    static QMap<QString, QList<PanelWidgetBase*>> m_ControlAssociatedWithSignal;
 
 public slots:
     void onLoadCustomComponent();

@@ -14,6 +14,7 @@
 #include"SysVarTableDialog.h"
 
 QStringList PanelWindow::sm_componentNameList;
+QMap<QString, QList<PanelWidgetBase*>> PanelWindow::m_ControlAssociatedWithSignal;
 
 PanelWindow::PanelWindow(QWidget *parent):QMainWindow(parent),
     ui(new Ui::PanelWindow)
@@ -80,6 +81,21 @@ void PanelWindow::setUserModeEnabled(const bool &designerMode)
     {
         on_action_userMode_triggered();
     }
+}
+
+void PanelWindow::establishSignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
+{
+    m_ControlAssociatedWithSignal[sigName].append(panelWidget);
+}
+
+void PanelWindow::destroySignalControlAssociation(QString sigName, PanelWidgetBase *panelWidget)
+{
+    m_ControlAssociatedWithSignal[sigName].removeAll(panelWidget);
+}
+
+QList<PanelWidgetBase *> PanelWindow::getSignalControlAssociation(QString sigName)
+{
+    return m_ControlAssociatedWithSignal[sigName];
 }
 
 void PanelWindow::initToolBar()
@@ -391,7 +407,7 @@ void PanelWindow::addTabWidgetPage(int idx, const QString &name)
     {
         ++m_tabSeriaNumber;
     }
-    auto newView{new PanelView{ui->tabWidget_main}};
+    auto newView{new PanelView{this,ui->tabWidget_main}};
     newView->setWindowTitle(workSpaceName);
     newView->configMsgWidget();
     connect(newView,&PanelView::StopchangePicture,this,&PanelWindow::StopchangePicture);

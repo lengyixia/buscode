@@ -666,6 +666,7 @@ int Cpp::configCppByRawData(vector<char> &rawData)
 
 int Cpp::configCppByCategory(FieldCategory category, vector<char> &rawData)
 {
+    std::cout<<"configCppByCategory"<<std::endl;
     switch (category)
     {
     case TYPE_REFERENCE:
@@ -1465,6 +1466,7 @@ int Cpp::modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &p
 
 int Cpp::getElementValueByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
+    std::cout<<"getElementValueByCategory"<<std::endl;
     switch (category)
     {
     case TYPE_REFERENCE:

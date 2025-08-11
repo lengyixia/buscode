@@ -4,6 +4,7 @@
 #include<QMetaType>
 #include<QMap>
 
+
 class PanelWidgetBase;
 class SysVar
 {
@@ -12,7 +13,7 @@ public:
     explicit SysVar(const QString &name);
     explicit SysVar(const SysVar &rHand);
     const QVariant &value() const;
-    void setValue(const QVariant &value);
+    void setValue(const QVariant &value, PanelWidgetBase *pcontrol=nullptr);
     void setValueAndType(const QVariant &value);
     void setInitialValue(const QVariant &newValue);
     const QVariant &initialValue()const;
@@ -21,6 +22,7 @@ public:
     static QString varValueStr(const QVariant &var);
     static QVariant strVarToVar(const QVariant &sourceVar,const int &targetType);
     void addComponentByName(const QStringList &componentNameList);
+    PanelWidgetBase *getBelongControl() const;
 
     QString m_name{"Variable"};
     QVariant m_min{0};
@@ -34,6 +36,7 @@ private:
     QVariant m_initialValue{0};
     static const QMap<QVariant::Type,int>  m_varTypeToIntMapping;
     static const QMap<QVariant::Type,QString>  m_varTypeToStrMapping;
+    PanelWidgetBase *p_belongControl=nullptr;
 };
 Q_DECLARE_METATYPE(SysVar)
 Q_DECLARE_METATYPE(SysVar*)

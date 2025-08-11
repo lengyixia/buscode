@@ -171,32 +171,32 @@ void ComboBox::onComboBoxTextChanged()
             if(!network) return;
             auto sig = network->findSignalByName(m_sig.m_sigName);
             if(!sig) return;
-            auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
             PanelNeedPara para;
             para.sigName=m_sig.m_sigName;
             para.chnName=m_sig.m_vname;
             para.msgId=m_sig.m_msgId;
-            para.phyValue=phyvalue;
+            para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+            auto rawvalue =sig->physicalToRawValue(gearMap[ui->comboBox->currentText()].toDouble());
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
         }
         else if(m_sig.m_vname.contains("FlexRay")){
             auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
             if(!network) return;
             auto sig = network->findSignalByName(m_sig.m_sigName);
             if(!sig) return;
-            auto phyvalue =sig->rawToPhysicalValue(gearMap[ui->comboBox->currentText()].toDouble());
             PanelNeedPara para;
-            para.chnName=m_sig.m_vname;
             para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
             para.msgId=m_sig.m_msgId;
-            para.phyValue=phyvalue;
+            para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+            auto rawvalue =sig->physicalToRawValue(gearMap[ui->comboBox->currentText()].toDouble());
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
         }
         else
         {
@@ -206,10 +206,10 @@ void ComboBox::onComboBoxTextChanged()
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
-        auto phyvalue =gearMap[ui->comboBox->currentText()].toDouble();
-        if(m_sig.m_cpp == nullptr) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        auto compuMethodType = compumethod->category;
+        auto phyvalue=gearMap[ui->comboBox->currentText()].toDouble();
+        if(!m_sig.m_cpp) return;
+        auto compumethod=m_sig.m_cpp->computhed;
+        if(!compumethod) return;
         PanelNeedPara para;
         para.chnName=m_sig.m_vname;
         para.sigName=m_sig.m_pathName;
@@ -217,19 +217,13 @@ void ComboBox::onComboBoxTextChanged()
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        if(compuMethodType == Linear_Type)
-        {
-            ElementValue eleValue;
-            double val = QString::fromStdString(compumethod->phyToRawString(QString::number(phyvalue).toStdString())).toDouble();
-            setElementValue(eleValue, m_sig.m_cpp, val);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
-        else
-        {
-            ElementValue eleValue;
-            setElementValue(eleValue, m_sig.m_cpp, phyvalue);
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
+        double rawvalue=phyvalue;
+        auto compuMethodType=compumethod->category;
+        if(compuMethodType==Linear_Type)
+            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(phyvalue).toStdString())).toDouble();
+        ElementValue eleValue;
+        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
     }
     else if(nullptr!=m_sysVar)
     {
@@ -237,6 +231,6 @@ void ComboBox::onComboBoxTextChanged()
         {
             return;
         }
-        m_sysVar->setValue(gearMap[ui->comboBox->currentText()].toDouble());
+        m_sysVar->setValue(gearMap[ui->comboBox->currentText()].toDouble(),this);
     }
 }

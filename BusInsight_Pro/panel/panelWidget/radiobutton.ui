@@ -61,6 +61,12 @@
      <property name="text">
       <string>RadioButton</string>
      </property>
+     <property name="autoRepeat">
+      <bool>false</bool>
+     </property>
+     <property name="autoExclusive">
+      <bool>false</bool>
+     </property>
     </widget>
    </item>
    <item row="0" column="1">

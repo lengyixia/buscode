@@ -46,8 +46,9 @@ const QVariant &SysVar::value() const
     return m_value;
 }
 
-void SysVar::setValue(const QVariant &value)
+void SysVar::setValue(const QVariant &value, PanelWidgetBase *pcontrol)
 {
+    p_belongControl=pcontrol;
     switch ((int)m_value.type())
     {
     case QVariant::Type::Bool:
@@ -204,6 +205,11 @@ void SysVar::addComponentByName(const QStringList &componentNameList)
             m_displayComponentList.append(panelWidget);
         }
     }
+}
+
+PanelWidgetBase *SysVar::getBelongControl() const
+{
+    return p_belongControl;
 }
 
 

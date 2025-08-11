@@ -601,7 +601,6 @@ void ProjectLoadHelper::loadDiagnoseWindow()
 
 void ProjectLoadHelper::loadPanelWindow()
 {
-
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"PanelWindow");
     if(!module)
         return;

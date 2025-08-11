@@ -244,7 +244,6 @@ void DisplayValue::setvalue(const SigValueInfo &value)
     {
         ui->label->setText(QString::number(value.phyValue,'f',m_sig.decimalNumber));
     }
-
     //setLabelText(value.phyValue);
 }
 

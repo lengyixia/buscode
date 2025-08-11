@@ -277,7 +277,7 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
-        if(response.size()<3)
+        if(response.size()<5)
             return ERR_DEVICE_RESPONSE_INVALID;
         *selfNegotiating=response.at(0);
         *speed=response.at(1);

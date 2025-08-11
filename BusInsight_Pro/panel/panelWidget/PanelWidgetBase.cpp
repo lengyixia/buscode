@@ -24,6 +24,7 @@
 #include "someipmanager.h"
 #include "arxmlserviceinfo.h"
 #include "someiphelp.h"
+#include<QTime>
 
 bool PanelWidgetBase::m_isExport;
 QString PanelWidgetBase::m_proPath;
@@ -479,32 +480,32 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
         {
             auto itemInfo{attri->getAttriValue("bindItemInfo").toString()};
             auto fileName{attri->getAttriValue("fileName").toString()};
-            auto instanceName = itemInfo.split('.').at(0);
-            auto fieldName = itemInfo.split('.').at(1);
-            auto instanceRole = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
-            if(instanceRole == InstanceType::PROVIDED_INSTANCE)
+            auto instanceName=itemInfo.split('.').at(0);
+            auto fieldName=itemInfo.split('.').at(1);
+            auto instanceRole=AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName,instanceName);
+            if(instanceRole==InstanceType::PROVIDED_INSTANCE)
             {
-                auto providedInstance = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, instanceName);
-                SomeIpManager::Instance()->configInstance(winId(), fileName, providedInstance, InstanceRole::Client);
+                auto providedInstance=AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName,instanceName);
+                SomeIpManager::Instance()->configInstance(winId(),fileName,providedInstance,InstanceRole::Client);
             }
             else
             {
-                auto requiredInstance = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
-                SomeIpManager::Instance()->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
+                auto requiredInstance=AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName,instanceName);
+                SomeIpManager::Instance()->configInstance(winId(),fileName,requiredInstance,InstanceRole::Server);
             }
-            auto interfacePtr = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
-            if(interfacePtr == nullptr) return;
+            auto interfacePtr=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+            if(interfacePtr==nullptr) return;
             auto someIpData{attri->getAttriValue("someipData").toString()};
-            RawDataType tmpData = hexStringToVector(someIpData);
+            RawDataType tmpData=hexStringToVector(someIpData);
             FieldValue tmpValue;
-            tmpValue.len = tmpData.size();
-            tmpValue.value = tmpData.data();
-            SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId, fieldName.toStdString().data(), &tmpValue);
-            SomeIpManager::Instance()->modifyVectorCppByRawData(fileName, itemInfo, QByteArray(tmpData.data(), tmpData.size()));
-            auto item = AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
-            if(item != nullptr)
+            tmpValue.len=tmpData.size();
+            tmpValue.value=tmpData.data();
+            SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue);
+            SomeIpManager::Instance()->modifyVectorCppByRawData(fileName,itemInfo,QByteArray(tmpData.data(),tmpData.size()));
+            auto item=AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
+            if(item!= nullptr)
             {
-                AppSingleton<PanelSiganalDisplayDialog>::instance().fillSomeIpFieldInfo(m_sig, item);
+                AppSingleton<PanelSiganalDisplayDialog>::instance().fillSomeIpFieldInfo(m_sig,item);
                 if(!m_sig.m_fieldName.isEmpty())
                 {
                     updateAppearanceBySignal(m_sig);
@@ -549,7 +550,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
     setText(attri->getAttriValue("text").toString());
     setEnterBorderWidth(attri->getAttriValue("enterBorderWidth").toInt());
     setLeaveBorderWidth(attri->getAttriValue("leaveBorderWidth").toInt());
-    repaint();
+//    repaint();
 }
 
 void PanelWidgetBase::saveCfg(PAttriArray &attri)
@@ -870,14 +871,15 @@ void PanelWidgetBase::openPanelSiganelSelect()
     }
 }
 
-void PanelWidgetBase::setFrameWidth(int width)
+void PanelWidgetBase:: setFrameWidth(int width)
 {
+    qDebug()<<QTime::currentTime().toString("hh:mm:ss");
     if(m_isUserMode)
     {
         width=m_leaveBorderWidth;
     }
     setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgba")+";}");
-    update();
+    qDebug()<<QTime::currentTime().toString("hh:mm:ss");
 }
 
 void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)

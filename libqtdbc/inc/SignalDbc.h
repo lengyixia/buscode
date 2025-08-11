@@ -102,7 +102,7 @@ public:
      *
      * Converts a value from raw to physical representation.
      */
-    double rawToPhysicalValue(double rawValue) const;
+    double rawToPhysicalValue(unsigned long long rawValue) const;
 
     /**
      * @brief Convert from Physical to Raw Value
@@ -111,7 +111,7 @@ public:
      *
      * Converts a value from physical to raw representation.
      */
-    double physicalToRawValue(double physicalValue) const;
+    unsigned long long physicalToRawValue(double physicalValue) const;
 
     int getSignalRealStartBit() const;
 

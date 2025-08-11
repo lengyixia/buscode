@@ -316,13 +316,13 @@ bool Signal::getTextValues(const uint8_t *msgData,
     return true;
 }
 
-double Signal::rawToPhysicalValue(double rawValue) const
+double Signal::rawToPhysicalValue(unsigned long long rawValue) const
 {
     /* physicalValue = rawValue * factor + offset */
     return rawValue * factor + offset;
 }
 
-double Signal::physicalToRawValue(double physicalValue) const
+unsigned long long Signal::physicalToRawValue(double physicalValue) const
 {
     /* safety check */
     if (factor == 0)

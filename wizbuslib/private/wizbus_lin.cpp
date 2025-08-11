@@ -592,15 +592,15 @@ int wbGetDoLinPadding(const wb_int8_t *chnName,
 {
     std::string port(chnName);
     wbByteArray arr;
-    arr.emplace_back(0x3);
+    arr.emplace_back(0x03);
     wbByteArray response;
     int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
         if(response.size()<2)
             return ERR_DEVICE_RESPONSE_INVALID;
-        *enable=response.at(0);
-        *padding=response.at(1);
+        *enable=response.at(1);
+        *padding=response.at(0);
     }
     return ret;
 }
@@ -649,7 +649,7 @@ int wbGetDoLinMasterNad(const wb_int8_t *chnName,
 {
     std::string port(chnName);
     wbByteArray arr;
-    arr.emplace_back(0x4);
+    arr.emplace_back(0x11);
     wbByteArray response;
     int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
@@ -677,7 +677,7 @@ int wbGetDoLinSlaveNad(const wb_int8_t *chnName,
 {
     std::string port(chnName);
     wbByteArray arr;
-    arr.emplace_back(0x4);
+    arr.emplace_back(0x21);
     wbByteArray response;
     int ret=sendLinSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
