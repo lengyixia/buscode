@@ -47,11 +47,11 @@ static QColor getColor(int idx)
 }
 
 //<是否有描述，最小值，最大值，<信号值,名称>>
-static std::tuple<bool,int,int,QMap<int,QString>> getSigLimitsAndDescriptions(const QString &chnName,const QString &sigName)
+static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescriptions(const QString &chnName,const QString &sigName)
 {
     Channel::ChannelType type = Channel::getTypeByStr(chnName);
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
-    std::tuple<bool,int,int,QMap<int,QString>> ret = std::make_tuple(false,INT_MAX,0,QMap<int,QString>());
+    std::tuple<bool,double,double,QMap<int,QString>> ret = std::make_tuple(false,INFINITY,0,QMap<int,QString>());
     auto &[has,min,max,sigMap] = ret;
 
     if(type == Channel::CanChannel)
@@ -532,6 +532,7 @@ void GraphicWidget::addCoordinatePoint(const QString realName, const SigValueInf
     if(!graph) return;
 
     m_valueMap[realName] = sigInfo.phyValue;
+    qDebug()<<"sigInfo.phyValue"<<sigInfo.phyValue;
     displayLatestData(timeStamp);
     graph->addData(timeStamp,sigInfo.phyValue);
 }
