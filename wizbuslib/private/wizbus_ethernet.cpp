@@ -261,10 +261,10 @@ int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char *mac, wb_uint16_t len)
 int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8_t speed, wb_int8_t mode, wb_int8_t settingMode)
 {
   wbByteArray arr={0x03};
+  selfNegotiating|=(settingMode<<7);
   arr.emplace_back(selfNegotiating);
   arr.emplace_back(speed);
   arr.emplace_back(mode);
-  arr.emplace_back(settingMode);
   int ret=sendEthSetCommandCheckOk(chnName,arr,false);
   return ret;
 }
@@ -277,13 +277,13 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
-        if(response.size()<5)
+        if(response.size()<4)
             return ERR_DEVICE_RESPONSE_INVALID;
-        *selfNegotiating=response.at(0);
+        *selfNegotiating=response.at(0)&0x7f;
         *speed=response.at(1);
         *mode=response.at(2);
         *workMode=response.at(3);
-        *settingMode=response.at(4);
+        *settingMode=response.at(0)&0x80?1:0;
     }
     return ret;
 }

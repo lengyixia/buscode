@@ -1135,3 +1135,473 @@ int wbRecvMsgBlockedByHandle(const WB_HANDLE handle, RxDataMessage *msg, wb_uint
 {
     return Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
 }
+
+void parseReturnCodeToString(int ret, CodeString str)
+{
+    switch ((FunctionReturnCode)ret) {
+    case SUCCESS:
+        sprintf(str, "SUCCESS");
+        return;
+    case NO_PORT_FOUND:
+        sprintf(str, "NO_PORT_FOUND");
+        return;
+    case PORT_NOT_OPEN:
+        sprintf(str, "PORT_NOT_OPEN");
+         return;
+    case NO_DEVICE_FOUND:
+        sprintf(str, "NO_DEVICE_FOUND");
+         return;
+    case IENGINE_CONNECT_FAIL:
+        sprintf(str, "IENGINE_CONNECT_FAIL");
+         return;
+    case NO_MESSAGE_RECIEVED:
+        sprintf(str, "NO_MESSAGE_RECIEVED");
+         return;
+    case DEVICE_NOT_SUPORT:
+        sprintf(str, "DEVICE_NOT_SUPORT");
+         return;
+    case LAUCH_IENGINE_FAIL:
+        sprintf(str, "LAUCH_IENGINE_FAIL");
+         return;
+    case INIT_SPDLOG_FAIL:
+        sprintf(str, "INIT_SPDLOG_FAIL");
+         return;
+    case NOT_ENOUGH_MSG_RECV_IN_TIME:
+        sprintf(str, "NOT_ENOUGH_MSG_RECV_IN_TIME");
+         return;
+    case ERR_OPERATE_NOT_MATCH_PROTOCOL:
+        sprintf(str, "ERR_OPERATE_NOT_MATCH_PROTOCOL");
+         return;
+    case ERR_FUNCTION_WRONG_PARAMIT:
+        sprintf(str, "ERR_FUNCTION_WRONG_PARAMIT");
+         return;
+    case ERR_NO_ENOUGH_SPACE:
+        sprintf(str, "ERR_NO_ENOUGH_SPACE");
+         return;
+    case ERR_NO_ENOUGH_MEMORY:
+        sprintf(str, "ERR_NO_ENOUGH_MEMORY");
+         return;
+    case ERR_DEVICE_RESPONSE_TIMEOUT:
+        sprintf(str, "ERR_DEVICE_RESPONSE_TIMEOUT");
+         return;
+    case ERR_DEVICE_EXEC_COMMAND_FAIL:
+        sprintf(str, "ERR_DEVICE_EXEC_COMMAND_FAIL");
+         return;
+    case ERR_DEVICE_RESPONSE_INVALID:
+        sprintf(str, "ERR_DEVICE_RESPONSE_INVALID");
+         return;
+    case ERR_PARA_NOT_CONFIGURED:
+        sprintf(str, "ERR_PARA_NOT_CONFIGURED");
+         return;
+    case ERR_INVALID_HANDLE:
+        sprintf(str, "ERR_INVALID_HANDLE");
+         return;
+    case ERR_TOO_MANY_HANDLE_CREATED:
+        sprintf(str, "ERR_TOO_MANY_HANDLE_CREATED");
+         return;
+    case ERR_TOO_MANY_FR_MSG:
+        sprintf(str, "ERR_TOO_MANY_FR_MSG");
+         return;
+    case ERR_BLF_CREATE_FAIL:
+        sprintf(str, "ERR_BLF_CREATE_FAIL");
+         return;
+    case ERR_BLF_FRAME_TYPE:
+        sprintf(str, "ERR_BLF_FRAME_TYPE");
+         return;
+    case ERR_BLF_WRITE_FRAME:
+        sprintf(str, "ERR_BLF_WRITE_FRAME");
+         return;
+    case ERR_COMPRESSION_FAILED:
+        sprintf(str, "ERR_COMPRESSION_FAILED");
+         return;
+    case ERR_DATA_DETRYPT_ERROR:
+        sprintf(str, "ERR_DATA_DETRYPT_ERROR");
+         return;
+    case ERR_INDEX_NOT_SUPPORT:
+        sprintf(str, "ERR_INDEX_NOT_SUPPORT");
+         return;
+    case NAME_NOT_FOUND_IN_DATABASE:
+        sprintf(str, "NAME_NOT_FOUND_IN_DATABASE");
+         return;
+    case LOAD_DLL_ERROR:
+        sprintf(str, "LOAD_DLL_ERROR");
+         return;
+    case GET_DLL_FUNC_ERROR:
+        sprintf(str, "GET_DLL_FUNC_ERROR");
+         return;
+    case OPEN_DATABASE_FILE_FAIL:
+        sprintf(str, "OPEN_DATABASE_FILE_FAIL");
+         return;
+    case DATABASE_NOT_LOADED:
+        sprintf(str, "DATABASE_NOT_LOADED");
+        return;
+    case WRITE_FILE_FAIL:
+        sprintf(str, "WRITE_FILE_FAIL");
+        return;
+    case DATABASE_PARSE_FAIL:
+        sprintf(str, "DATABASE_PARSE_FAIL");
+        return;
+    case VALUE_OVER_RANGE:
+        sprintf(str, "VALUE_OVER_RANGE");
+        return;
+    case DATABASE_ALREADY_LOADED:
+        sprintf(str, "DATABASE_ALREADY_LOADED");
+        return;
+    case SIGNAL_NAME_NOT_FOUND:
+        sprintf(str, "SIGNAL_NAME_NOT_FOUND");
+        return;
+    case SCHEDULE_NOT_FOUND:
+        sprintf(str, "SCHEDULE_NOT_FOUND");
+        return;
+    case SCHEDULE_IS_EMPTY:
+        sprintf(str, "SCHEDULE_IS_EMPTY");
+        return;
+    case FRAME_E2E_OPTION_NOT_CONFIG:
+        sprintf(str, "FRAME_E2E_OPTION_NOT_CONFIG");
+        return;
+    case FRAME_E2ESIG_NAME_NOT_FOUND:
+        sprintf(str, "FRAME_E2ESIG_NAME_NOT_FOUND");
+        return;
+    case FIND_SIGS_TO_CAL_FAIL:
+        sprintf(str, "FIND_SIGS_TO_CAL_FAIL");
+        return;
+    case FRAME_ROLLSIG_NAME_NOT_FOUND:
+        sprintf(str, "FRAME_ROLLSIG_NAME_NOT_FOUND");
+        return;
+    default:
+        break;
+    }
+
+    switch ((emErrorCode)ret)
+    {
+    case WB_FAIL:
+        sprintf(str, "WB_FAIL");
+        return;
+    case WB_FRAME_LEN_TOO_LONG:
+        sprintf(str, "WB_FRAME_LEN_TOO_LONG");
+        return;
+    case WB_FRAME_LEN_TOO_SMALL:
+        sprintf(str, "WB_FRAME_LEN_TOO_SMALL");
+        return;
+    case WB_FRAME_WRONG_FORMAT:
+        sprintf(str, "WB_FRAME_WRONG_FORMAT");
+        return;
+    case WB_FRAME_WRONG_SEQ_NUM:
+        sprintf(str, "WB_FRAME_WRONG_SEQ_NUM");
+        return;
+    case WB_FRAME_WRONG_PRO_VER:
+        sprintf(str, "WB_FRAME_WRONG_PRO_VER");
+        return;
+    case WB_FRAME_WRONG_PRO_ID:
+        sprintf(str, "WB_FRAME_WRONG_PRO_ID");
+        return;
+    case GET_MSG_128_NULL:
+        sprintf(str, "GET_MSG_128_NULL");
+        return;
+    case GET_MSG_512_NULL:
+        sprintf(str, "GET_MSG_512_NULL");
+        return;
+    case GET_MSG_4096_NULL:
+        sprintf(str, "GET_MSG_4096_NULL");
+        return;
+    case GET_MSG_CFG_NULL:
+        sprintf(str, "GET_MSG_CFG_NULL");
+        return;
+    case WB_QUEUE_FULL:
+        sprintf(str, "WB_QUEUE_FULL");
+        return;
+    case HOST_TX_QUEUE_FULL:
+        sprintf(str, "HOST_TX_QUEUE_FULL");
+        return;
+    case HOST_RX_QUEUE_FULL:
+        sprintf(str, "HOST_RX_QUEUE_FULL");
+        return;
+    case WB_HOST_TX_SW_BUF_FULL:
+        sprintf(str, "WB_HOST_TX_SW_BUF_FULL");
+        return;
+    case MSG_WRONG_BUF_TYPE:
+        sprintf(str, "MSG_WRONG_BUF_TYPE");
+        return;
+    case MSG_WRONG_OFFSET:
+        sprintf(str, "MSG_WRONG_OFFSET");
+        return;
+    case APP_MEM_PUT_PTR_NULL:
+        sprintf(str, "APP_MEM_PUT_PTR_NULL");
+        return;
+    case APP_MEM_PUT_WRONG_SIZE:
+        sprintf(str, "APP_MEM_PUT_WRONG_SIZE");
+        return;
+    case CHANNEL_USB_IS_DISABLE:
+        sprintf(str, "CHANNEL_USB_IS_DISABLE");
+        return;
+    case CHANNEL_LWIP_IS_DISABLE:
+        sprintf(str, "CHANNEL_LWIP_IS_DISABLE");
+        return;
+    case PARAM_PTR_NULL:
+        sprintf(str, "PARAM_PTR_NULL");
+        return;
+    case USER_CONFIG_SIZE_TOO_BIG:
+        sprintf(str, "USER_CONFIG_SIZE_TOO_BIG");
+        return;
+    case CAN_TX_FIFO_NO_ROOM:
+        sprintf(str, "CAN_TX_FIFO_NO_ROOM");
+        return;
+    case CAN_TX_AFTER_QUEUE_FULL:
+        sprintf(str, "CAN_TX_AFTER_QUEUE_FULL");
+        return;
+    case CAN_SEND_FIFO_FAIL:
+        sprintf(str, "CAN_SEND_FIFO_FAIL");
+        return;
+    case CAN_WRONG_LEN:
+        sprintf(str, "CAN_WRONG_LEN");
+        return;
+    case CAN_WRONG_CAN_ID:
+        sprintf(str, "CAN_WRONG_CAN_ID");
+        return;
+    case CAN_TX_AFTER_QUEUE_GET_MSG_NULL:
+        sprintf(str, "CAN_TX_AFTER_QUEUE_GET_MSG_NULL");
+        return;
+    case CAN_SEND_HOST_TX_DATA_QUEUE_ERR:
+        sprintf(str, "CAN_SEND_HOST_TX_DATA_QUEUE_ERR");
+        return;
+    case CAN_WRONG_BAUDRATE_ERROR:
+        sprintf(str, "CAN_WRONG_BAUDRATE_ERROR");
+        return;
+    case CAN_WRONG_SAMPLEPOINT_ERROR:
+        sprintf(str, "CAN_WRONG_SAMPLEPOINT_ERROR");
+        return;
+    case CAN_ACK_ERR:
+        sprintf(str, "CAN_ACK_ERR");
+        return;
+    case CAN_BIT0_ERR:
+        sprintf(str, "CAN_BIT0_ERR");
+        return;
+    case CAN_STUFF_ERR:
+        sprintf(str, "CAN_STUFF_ERR");
+        return;
+    case CAN_FORM_ERR:
+        sprintf(str, "CAN_FORM_ERR");
+        return;
+    case CAN_CRC_ERR:
+        sprintf(str, "CAN_CRC_ERR");
+        return;
+    case CAN_FD_IS_NOT_ENABLE:
+        sprintf(str, "CAN_FD_IS_NOT_ENABLE");
+        return;
+    case ISO_QUEUE_FULL:
+        sprintf(str, "ISO_QUEUE_FULL");
+        return;
+    case DOCAN_RECV_NOT_MATCH:
+        sprintf(str, "DOCAN_RECV_NOT_MATCH");
+        return;
+    case DOCAN_RECV_ERR:
+        sprintf(str, "DOCAN_RECV_ERR");
+        return;
+    case DOCAN_RECV_WRONG_LEN:
+        sprintf(str, "DOCAN_RECV_WRONG_LEN");
+        return;
+    case DOCAN_RECV_OVERFLOW:
+        sprintf(str, "DOCAN_RECV_OVERFLOW");
+        return;
+    case DOCAN_RECV_WRONG_SN:
+        sprintf(str, "DOCAN_RECV_WRONG_SN");
+        return;
+    case DOCAN_RECV_PARA:
+        sprintf(str, "DOCAN_RECV_PARA");
+        return;
+    case DOCAN_RECV_TIMEOUT:
+        sprintf(str, "DOCAN_RECV_TIMEOUT");
+        return;
+    case DOCAN_RC_NO_FC:
+        sprintf(str, "DOCAN_RC_NO_FC");
+        return;
+    case DOCAN_RC_NOT_SEND:
+        sprintf(str, "DOCAN_RC_NOT_SEND");
+        return;
+    case DOCAN_RC_NOT_CONFIG:
+        sprintf(str, "DOCAN_RC_NOT_CONFIG");
+        return;
+    case DOCAN_RC_FUN_BUSY:
+        sprintf(str, "DOCAN_RC_FUN_BUSY");
+        return;
+    case DOCAN_RC_TIMEOUT_BS:
+        sprintf(str, "DOCAN_RC_TIMEOUT_BS");
+        return;
+    case DOCAN_RC_TIMEOUT_AR:
+        sprintf(str, "DOCAN_RC_TIMEOUT_AR");
+        return;
+    case DOCAN_RC_UNKNOW_PDU:
+        sprintf(str, "DOCAN_RC_UNKNOW_PDU");
+        return;
+    case DOCAN_RC_OVERFLOW:
+        sprintf(str, "DOCAN_RC_OVERFLOW");
+        return;
+    case CAN_SW_FIFO_IS_FULL:
+        sprintf(str, "CAN_SW_FIFO_IS_FULL");
+        return;
+    case CAN_WRONG_TX_BUF_NUMBER:
+        sprintf(str, "CAN_WRONG_TX_BUF_NUMBER");
+        return;
+    case CAN_LOST_MSG:
+        sprintf(str, "CAN_LOST_MSG");
+        return;
+    case CAN_TX_SW_FIFO_FULL:
+        sprintf(str, "CAN_TX_SW_FIFO_FULL");
+        return;
+    case CAN_OTHER_ERR:
+        sprintf(str, "CAN_OTHER_ERR");
+        return;
+    case USB_IS_NOT_INIT:
+        sprintf(str, "USB_IS_NOT_INIT");
+        return;
+    case CAN_LOST_INTERRUPT:
+        sprintf(str, "CAN_LOST_INTERRUPT");
+        return;
+    case CAN_DATA_BIT0_ERR:
+        sprintf(str, "CAN_DATA_BIT0_ERR");
+        return;
+    case CAN_DATA_STUFF_ERR:
+        sprintf(str, "CAN_DATA_STUFF_ERR");
+        return;
+    case CAN_DATA_FORM_ERR:
+        sprintf(str, "CAN_DATA_FORM_ERR");
+        return;
+    case CAN_DATA_CRC_ERR:
+        sprintf(str, "CAN_DATA_CRC_ERR");
+        return;
+    case CAN_RX_FIFO_IS_NULL:
+        sprintf(str, "CAN_RX_FIFO_IS_NULL");
+        return;
+    case CAN_BUS_OFF_ERR:
+        sprintf(str, "CAN_BUS_OFF_ERR");
+        return;
+    case HOST_IS_NOT_CONNECT:
+        sprintf(str, "HOST_IS_NOT_CONNECT");
+        return;
+    case UPGRADE_MODEL_CHECK_ERR:
+        sprintf(str, "UPGRADE_MODEL_CHECK_ERR");
+        return;
+    case UPGRADE_CUSTOMER_CHECK_ERR:
+        sprintf(str, "UPGRADE_CUSTOMER_CHECK_ERR");
+        return;
+    case UPGRADE_DATE_ERR:
+        sprintf(str, "UPGRADE_DATE_ERR");
+        return;
+    case UPGRADE_HANDSHAKE_ERR:
+        sprintf(str, "UPGRADE_HANDSHAKE_ERR");
+        return;
+    case HOST_TX_BUF_IS_FULL:
+        sprintf(str, "HOST_TX_BUF_IS_FULL");
+        return;
+    case HOST_TX_TIMEOUT:
+        sprintf(str, "HOST_TX_TIMEOUT");
+        return;
+    case HOST_TX_SEND_FAIL:
+        sprintf(str, "HOST_TX_SEND_FAIL");
+        return;
+    case LWIP_IS_NOT_INIT:
+        sprintf(str, "LWIP_IS_NOT_INIT");
+        return;
+    case WB_ERROR_UNEXPECT:
+        sprintf(str, "WB_ERROR_UNEXPECT");
+        return;
+    case PERIOD_MSG_INDEX_ERROR:
+        sprintf(str, "PERIOD_MSG_INDEX_ERROR");
+        return;
+    case LIN_WORONG_VERSION:
+        sprintf(str, "LIN_WORONG_VERSION");
+        return;
+    case LIN_WRONG_ID:
+        sprintf(str, "LIN_WRONG_ID");
+        return;
+    case HOST_RX_PARAM_WRONG:
+        sprintf(str, "HOST_RX_PARAM_WRONG");
+        return;
+    case LWIP_CLIENT_FROM_ERR:
+        sprintf(str, "LWIP_CLIENT_FROM_ERR");
+        return;
+    case WB_FRAME_LEN_IS_ZERO:
+        sprintf(str, "WB_FRAME_LEN_IS_ZERO");
+        return;
+    case LIN_WRONG_BAUDRATE:
+        sprintf(str, "LIN_WRONG_BAUDRATE");
+        return;
+    case LIN_WRONG_SYNC:
+        sprintf(str, "LIN_WRONG_SYNC");
+        return;
+    case LIN_GET_HEADER_TIMEOUT:
+        sprintf(str, "LIN_GET_HEADER_TIMEOUT");
+        return;
+    case LIN_GET_WRONG_PID:
+        sprintf(str, "LIN_GET_WRONG_PID");
+        return;
+    case LIN_WRONG_FRAME_FORMAT:
+        sprintf(str, "LIN_WRONG_FRAME_FORMAT");
+        return;
+    case LIN_WRONG_CHECKSUM:
+        sprintf(str, "LIN_WRONG_CHECKSUM");
+        return;
+    case LIN_NO_RESPONSE:
+        sprintf(str, "LIN_NO_RESPONSE");
+        return;
+    case LIN_ID_MSG_NOT_CONFIG:
+        sprintf(str, "LIN_ID_MSG_NOT_CONFIG");
+        return;
+    case CAN_QUEUE_FULL:
+        sprintf(str, "CAN_QUEUE_FULL");
+        return;
+    case LIN_QUEUE_FULL:
+        sprintf(str, "LIN_QUEUE_FULL");
+        return;
+    case CAN_SEND_TIMEOUT:
+        sprintf(str, "CAN_SEND_TIMEOUT");
+        return;
+    case CAN_TXE_FL_ERR:
+        sprintf(str, "CAN_TXE_FL_ERR");
+        return;
+    case CAN_RECV_ERR:
+        sprintf(str, "CAN_RECV_ERR");
+        return;
+    case LIN_SEND_RESPONSE_ERROR:
+        sprintf(str, "LIN_SEND_RESPONSE_ERROR");
+        return;
+    case DOLIN_TX_TIMEOUT_AS:
+        sprintf(str, "DOLIN_TX_TIMEOUT_AS");
+        return;
+    case DOLIN_TX_TIMEOUT_CS:
+        sprintf(str, "DOLIN_TX_TIMEOUT_CS");
+        return;
+    case DOLIN_RX_UNKNOW_FRAME_TYPE:
+        sprintf(str, "DOLIN_RX_UNKNOW_FRAME_TYPE");
+        return;
+    case DOLIN_RX_WRONG_LEN:
+        sprintf(str, "DOLIN_RX_WRONG_LEN");
+        return;
+    case DOLIN_RX_UNEXPECT_PDU:
+        sprintf(str, "DOLIN_RX_UNEXPECT_PDU");
+        return;
+    case DOLIN_RX_WRONG_SN:
+        sprintf(str, "DOLIN_RX_WRONG_SN");
+        return;
+    case DOLIN_RX_TIMEOUT_CR:
+        sprintf(str, "DOLIN_RX_TIMEOUT_CR");
+        return;
+    case CAN_BUSLOAD_ERR:
+        sprintf(str, "CAN_BUSLOAD_ERR");
+        return;
+    case LIN_STATIC_TABLE_FULL:
+        sprintf(str, "LIN_STATIC_TABLE_FULL");
+        return;
+    case GET_MSG_1500_NULL:
+        sprintf(str, "GET_MSG_1500_NULL");
+        return;
+    default:
+        sprintf(str, "UNKNOWN_ERROR_CODE");
+        return;
+    }
+}
+
+void parseErrorCodeToString(emErrorCode code, CodeString str)
+{
+    parseReturnCodeToString(int(code),str);
+}

@@ -191,17 +191,6 @@ typedef std::shared_ptr<RawDataType> Pdt;
 typedef std::shared_ptr<vector<uint16_t>> pVec16;
 bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
-    if(m_instanceList.isEmpty())
-    {
-        if(someIpInit())
-        {
-            QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
-            SomeIpInterfaceSettingDialog dialog;
-            dialog.activateWindow();
-            dialog.exec();
-            return false;
-        }
-    }
     if(!requiredInfo)
         return false;
     auto instanceName=requiredInfo->shortName.data();
@@ -394,17 +383,6 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
 
 bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
 {
-    if(m_instanceList.isEmpty())
-    {
-        if(someIpInit())
-        {
-            QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
-            SomeIpInterfaceSettingDialog dialog;
-            dialog.activateWindow();
-            dialog.exec();
-            return false;
-        }
-    }
     if(!provideInfo)
         return false;
     auto instanceName=provideInfo->shortName.data();
@@ -665,7 +643,15 @@ int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId
     return ret;
 }
 
-int SomeIpManager::someIpInit()
+void SomeIpManager::someIpInit()
+{
+    auto set=SettingsManager::instance()->getSettings();
+    set->beginGroup(SomeIpGroup);
+    libSomeIpInit(set->value("ClientId").toInt());
+    set->endGroup();
+}
+
+bool SomeIpManager::WillStartSomeIP()
 {
     auto set=SettingsManager::instance()->getSettings();
     set->beginGroup(SomeIpGroup);
@@ -678,8 +664,7 @@ int SomeIpManager::someIpInit()
         set=SettingsManager::instance()->getSettings();
     }
     set->beginGroup(SomeIpGroup);
-    int result=libSomeIpInit(set->value("ClientId").toInt(),
-                  set->value("InterfaceForSomeIp").toString().toLatin1().data(),
+    int result=libStartSomeIp(set->value("InterfaceForSomeIp").toString().toLatin1().data(),
                   set->value("UdpPortForTransdata").toInt(),
                   set->value("TcpServerPort").toInt());
     if(!result)
@@ -701,12 +686,7 @@ int SomeIpManager::someIpInit()
         setSubscripteStateCallbackObj(stateChangeFunc);
     }
     set->endGroup();
-    return result;
-}
-
-int SomeIpManager::WillStartSomeIP()
-{
-    return libStartSomeIp();
+    return !result?true:false;
 }
 
 void SomeIpManager::WillStopSomeIP()

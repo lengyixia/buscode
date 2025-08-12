@@ -18,11 +18,21 @@ extern "C" {
 #endif
 
 /*!
+ * \brief 解析函数返回值含义，函数不可重入，后一次调用会修改前一次调用的结果
+ * \param ret 函数的返回值
+ * \return const char*：指向字符串，用户只使用，不得修改，不得delete，
+ */
+typedef char CodeString[128];
+WB_SHARED_EXPORT void parseReturnCodeToString(int ret,CodeString str);
+WB_SHARED_EXPORT void parseErrorCodeToString(emErrorCode code,CodeString str);
+
+/*!
  * \brief getDllPath get dll file path
  * \param path buffer
  * \param len buffer length
  * \return
  */
+
 WB_SHARED_EXPORT int    getDllPath(char* path,wb_uint16_t len);
 /*!
  *  Initialize the library, which must be called before starting to use the library function, otherwise the program will report an error.

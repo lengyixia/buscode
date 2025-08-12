@@ -1,6 +1,6 @@
 #ifndef MESSAGE_H
 #define MESSAGE_H
-#include "wizbus_types.h"
+#include "wizbus_error.h"
 
 namespace wizbus {
 
@@ -65,62 +65,6 @@ union OPTION{
    CanMsgOption CanOption;
    LinMsgOption LinOption;
    FlexrayMsgOption FrOption;
-};
-
-enum emModuleName:wb_uint8_t{
-    CAN_ERR_ID =0,
-    CANFD_ERR_ID =1,
-    ISO15765_ERR_ID =2,
-    LIN_ERR_ID =3,
-    ETH_ERR_ID =4,
-    FR_ERR_ID  =5,
-    UPGRADE_ERR_ID =6,
-    CONFIG_ERR_ID =7,
-    HOST_RX_ERR_ID =8,
-    HOST_TX_ERR_ID =9,
-    APP_MEM_ERR_ID =10
-};
-
-enum emErrorCode:wb_uint8_t{
-    WB_SUCCESS                     = 0x00,
-    WB_FAIL                        = 0x01,
-    WB_FRAME_LEN_TOO_LONG          = 0x02,
-    WB_FRAME_LEN_TOO_SMALL         = 0x03,
-    WB_FRAME_WRONG_FORMAT          = 0x05,
-    WB_FRAME_WRONG_SEQ_NUM         = 0x06,
-    WB_FRAME_WRONG_PRO_VER         = 0x07,
-    WB_FRAME_WRONG_PRO_ID          = 0x08,
-    GET_MSG_128_NULL               = 0x09,
-    GET_MSG_512_NULL               = 0x0A,
-    GET_MSG_4096_NULL              = 0x0B,
-    GET_MSG_CFG_NULL               = 0x0C,
-    WB_QUEUE_FULL                  = 0x0D,
-    HOST_TX_QUEUE_FULL             = 0x0E,
-    HOST_RX_QUEUE_FULL             = 0x0F,
-    WB_HOST_TX_SW_BUF_FULL         = 0x10,
-    MSG_WRONG_BUF_TYPE             = 0x11,
-    MSG_WRONG_OFFSET               = 0x12,
-    APP_MEM_PUT_PTR_NULL           = 0x13,
-    APP_MEM_PUT_WRONG_SIZE         = 0x14,
-    CHANNEL_USB_IS_DISABLE         = 0x15,
-    CHANNEL_LWIP_IS_DISABLE        = 0x16,
-    PARAM_PTR_NULL                 = 0x17,
-    USER_CONFIG_SIZE_TOO_BIG       = 0x18,
-    CAN_TX_FIFO_NO_ROOM            = 0x19,
-    CAN_TX_AFTER_QUEUE_FULL        = 0x1A,
-    CAN_SEND_FIFO_FAIL             = 0x1B,
-    CAN_WRONG_LEN                  = 0x1C,
-    CAN_WRONG_CAN_ID               = 0x1D,
-    CAN_TX_AFTER_QUEUE_GET_MSG_NULL= 0x1E,
-    CAN_SEND_HOST_TX_DATA_QUEUE_ERR= 0x1F,
-    CAN_WRONG_BAUDRATE_ERROR       = 0x20,
-    CAN_WRONG_SAMPLEPOINT_ERROR    = 0x21,
-    CAN_ACK_ERR                    = 0x22,
-    CAN_BIT0_ERR                   = 0x23,
-    CAN_STUFF_ERR                  = 0x24,
-    CAN_FORM_ERR                   = 0x25,
-    CAN_CRC_ERR                    = 0x26
-
 };
 
 typedef union ErrCode{
