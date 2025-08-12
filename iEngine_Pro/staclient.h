@@ -41,7 +41,7 @@ public slots:
     void sendFrameToUser(PChMessage);
     void sendFrameToUser(PLPChMessage list);
     QStringList getListenPortList();
-    void sendSomeIpDataToWizbus(PLPChMessage msg);
+    void sendSomeIpDataToWizbus(LPChMessage &msg);
 
 private slots:
     void sendBufferToUser();

@@ -166,7 +166,7 @@ StaClient::StaClient(qintptr socketDescriptor, qintptr timems, QObject *parent)
         UserCommProtocol::packedDataToUser(OnlyToIengine,SetWorkMode,arr,txarr);
         writeFrame(txarr);
     });
-    // detectConnectTime->start(1000);
+    detectConnectTime->start(1000);
 }
 
 StaClient::~StaClient()
@@ -288,10 +288,10 @@ QStringList StaClient::getListenPortList()
     return listenPortList;
 }
 
-void StaClient::sendSomeIpDataToWizbus(PLPChMessage msg)
+void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
 {
     QByteArray dataToTx;
-    for(auto& msgdata:*msg){
+    for(auto& msgdata:msg){
         UserCommProtocol::packedSomeIpDataToUser(msgdata->data,dataToTx);
         if(msgdata.use_count()==1)
             UserClientManager::instance()->tryPushMsg(msgdata);
