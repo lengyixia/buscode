@@ -1218,12 +1218,13 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         QString servicePath;
         if(!getDiagnosticServicePath(servicePath))
             return;
+
         if(scriptPara.isTask)
         {
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Qt::BlockingQueuedConnection,
                                       Q_ARG(const QString&,time),
-                                      Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
                                       Q_ARG(QString,servicePath),
@@ -1233,7 +1234,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         {
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Q_ARG(const QString&,time),
-                                      Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
                                       Q_ARG(QString,servicePath),

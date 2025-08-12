@@ -823,6 +823,7 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
         return QVariant{""};
     }
     sabug<<"fucName:"<<fucName;
+    sabug<<"udsDataPtr->data:"<<udsDataPtr->data;
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
     return ret;
 }
@@ -905,31 +906,6 @@ QVariantList BsCore::recvDoCanData(const QString &channelName)
     return QVariantList{ret,doCanData};
 }
 
-QVariantList BsCore::recvLinData(const QString &channelName)
-{
-    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
-    auto realChannel{realChannelStr.data()};
-
-    uint8_t bufferLen{100};
-    uint8_t buffer[100]{0};
-    wb_uint8_t flag{0};
-    wb_uint8_t id{0};
-    wb_uint8_t checkSum{0};
-    wb_uint64_t timestamp{0};
-    wb_uint16_t errorcode{0};
-    wb_uint32_t maxWaitTime{3000};
-    auto &&ret{wbEnableRecvByLinChn(realChannel,1)};
-    sabug<<"ret:"<<ret;
-    ret=wbRecvLinMsg(realChannel,&flag,&id,buffer,&bufferLen,&checkSum,&timestamp,&errorcode,maxWaitTime);
-    QByteArray linData;
-    if(SUCCESS==ret)
-    {
-        linData.setRawData((char*)buffer,bufferLen);
-        sabug<<"linData:"<<linData.toHex();
-    }
-    return QVariantList{ret,linData};
-}
-
 int BsCore::sendLinRawData(const QString &channelName, uint8_t id,const QByteArray &data,uint8_t autoChecksum)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
@@ -943,9 +919,7 @@ int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
     auto &&ret{wbEnableDoLin(realChannel,true)};
-    sabug<<"wbEnableDoLin:"<<ret;
     ret=wbSetDoLinMode(realChannel,isSlaveMode);
-
     return ret;
 }
 

@@ -218,8 +218,6 @@ public slots:
     int setDoCanIds(const QString &channelName,const int &requestId, const int &responseId);
     int sendDoCanRawData(const QString &channelName,const QByteArray &rawData);
     QVariantList recvDoCanData(const QString &channelName);
-    //lin
-    QVariantList recvLinData(const QString &channelName);
     int sendLinRawData(const QString &channelName,uint8_t id,const QByteArray &data,uint8_t autoChecksum=1);
     //do lin
     int setDoLinMode(const QString &channelName,const bool &isSlaveMode);
