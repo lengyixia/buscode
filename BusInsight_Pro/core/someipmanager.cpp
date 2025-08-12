@@ -739,7 +739,6 @@ void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
     if(proObj.isRunning())
     {
         std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(ethRawData);
-        sendSomeIpDataToDisplay(ethRawData.get());
         emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
         // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
     }

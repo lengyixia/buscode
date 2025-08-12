@@ -208,7 +208,7 @@ void UserClientManager::sendSomeIpDataToWizbusSDK(PLPChMessage msgs)
         {
             QMetaObject::invokeMethod(client.second,
                                       "sendSomeIpDataToWizbus",
-                                      Q_ARG(PLPChMessage,msgs));
+                                      Q_ARG(LPChMessage&,*msgs));
         }
     }
 }

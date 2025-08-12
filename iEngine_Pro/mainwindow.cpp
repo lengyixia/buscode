@@ -93,6 +93,7 @@ MainWindow::MainWindow(QWidget *parent) :
     qRegisterMetaType<PByteArr>("PByteArr");
     qRegisterMetaType<PByteArr>("PByteArr&");
     qRegisterMetaType<PChMessage>("PChMessage");
+    qRegisterMetaType<LPChMessage>("LPChMessage&");
     qRegisterMetaType<QList<PortClient>>("QList<PortClient>");
     qRegisterMetaType<SocketInfoMap>("SocketInfoMap");
     //初始化log
