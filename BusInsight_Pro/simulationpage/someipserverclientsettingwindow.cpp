@@ -243,14 +243,15 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
             }
         }
         else
-            continue;
-        if(!ret)
         {
             delete item;
             continue;
         }
-        else
-            p_TopInstanceItem->appendRow(item);
+        if(!ret)
+        {
+            delete item;
+            continue;
+        }       
         auto service=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,intsanceName);
         if(!service)
         {
@@ -286,6 +287,7 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
         if(instanceRoleEnum==InstanceRole::Server)
            m_pythonHandler->configPythonHandler(service->serviceInterfaceId,QFileInfo(pythonFilePath).absolutePath(),QFileInfo(pythonFilePath).baseName(),funcPairList);
         m_InstanceList.append({intsanceName,fileName});
+        p_TopInstanceItem->appendRow(item);
     }
 }
 
@@ -659,10 +661,11 @@ void SomeipServerClientSettingWindow::showFiledInfo(const QString &fieldName)
         RawDataType rawData;
         rawData.resize(fieldValue.len);
         memcpy(rawData.data(),fieldValue.value,fieldValue.len);
+        RawDataType tmpData(rawData);
         if(!buildItemsByRawData(rawData, filedInfo))
-            addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Rx,"Success",rawData);
+            addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Rx,"Success",tmpData);
         else
-            addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Rx,"Fail",rawData);
+            addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Rx,"Fail",tmpData);
     }
     ui->propertiesView->expandAll();
 }
@@ -1113,7 +1116,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             }
             if(!ret)
             {
-                QMessageBox::warning(this,tr("Waring"),tr("Instance role switch failed."));
+                QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
                 return;
             }
             item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));

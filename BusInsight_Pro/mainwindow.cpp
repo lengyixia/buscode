@@ -670,6 +670,9 @@ MainWindow::MainWindow(QWidget *parent)
     /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题
     m_curMdiArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
     //=======
+
+    // 初始化SOME/IP
+    SomeIpManager::Instance()->someIpInit();
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -1382,7 +1385,13 @@ void MainWindow::on_projectStartBtn_clicked()
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "停止" : "STOP");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_stop.png");
-        SomeIpManager::Instance()->WillStartSomeIP();
+        if(!SomeIpManager::Instance()->WillStartSomeIP())
+        {
+            QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
+            SomeIpInterfaceSettingDialog dialog;
+            dialog.activateWindow();
+            dialog.exec();
+        }
     }
 }
 

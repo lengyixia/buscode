@@ -16,6 +16,7 @@ EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     SameLevelSelectionModel* selectionModel = new SameLevelSelectionModel(m_sortModel, ui->treeView);
     ui->treeView->setSelectionModel(selectionModel);
     ui->treeView->setSelectionMode(QAbstractItemView::ContiguousSelection);
+    ui->treeView->header()->setSectionResizeMode(QHeaderView::Interactive);
     connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, [=](){
         m_model->clear();
         ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
@@ -39,16 +40,19 @@ StateMap EthernetMsgDisplayDialog::buildModels()
     for(auto &fm : fileList)
     {
         auto fileItem = new QStandardItem(fm);
+        fileItem->setToolTip(fm);
         fileItem->setData("fileName", Qt::UserRole + 2);
         auto interfaceList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fm);
         for(auto &inf : interfaceList)
         {
             auto interfaceItem = new QStandardItem(inf);
+            interfaceItem->setToolTip(inf);
             interfaceItem->setData("interface", Qt::UserRole + 2);
             auto psvNmList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fm, inf);
             for(auto &psvNm : psvNmList)
             {
                 auto psvItem = new QStandardItem(psvNm);
+                psvItem->setToolTip(psvNm);
                 psvItem->setData("instance", Qt::UserRole + 2);
                 interfaceItem->appendRow(psvItem);
             }
@@ -56,6 +60,7 @@ StateMap EthernetMsgDisplayDialog::buildModels()
             for(auto &rsvNm : rsvNmList)
             {
                 auto rsvItem = new QStandardItem(rsvNm);
+                rsvItem->setToolTip(rsvNm);
                 rsvItem->setData("instance", Qt::UserRole + 2);
                 interfaceItem->appendRow(rsvItem);
             }
