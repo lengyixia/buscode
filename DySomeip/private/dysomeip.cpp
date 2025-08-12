@@ -611,11 +611,18 @@ AdapterIps getAllComputerAdapterInterface()
 
 SomeipForDy::SomeipForDy() {}
 
-int libStartSomeIp()
+int libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort)
 {
     if(!SomeIpMng)
         return LIB_NOT_INIT;
-
+    auto interfaceIps=getAllComputerAdapterInterface();
+    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
+        return NETWORK_INTERFACE_INVALID;
+    SomeIpMng->setSomeIpNetworkInterface(string(netWorkInterface));
+    int ret=SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort,SdPort);
+    if(ret)
+        return ret;
+    SomeIpMng->startTcpServer();
     SomeIpMng->startSomeIp();
     return SUCCESS;
 }
@@ -1584,18 +1591,11 @@ int getServicesNotified(ServiceNotify *offerServices, uint32_t *offerNumber, Ser
     return SomeIpMng->getNotifyService(offerServices,offerNumber,findServices,findNumber);
 }
 
-int libSomeIpInit(int clientId, const char *netWorkInterface, int udpPort, int tcpServerPort, int SdPort)
+int libSomeIpInit(int clientId)
 {
     if(SomeIpMng)
         return SUCCESS;
-    auto interfaceIps=getAllComputerAdapterInterface();
-    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
-        return NETWORK_INTERFACE_INVALID;
-
-    SomeIpMng.reset(new SomeIpManager(clientId,SdPort));
-    SomeIpMng->setSomeIpNetworkInterface(string(netWorkInterface));
-    SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort);
-    SomeIpMng->startTcpServer();
+    SomeIpMng.reset(new SomeIpManager(clientId));
     return SUCCESS;
 }
 

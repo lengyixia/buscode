@@ -818,7 +818,8 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
 
 void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
 {
-    if(m_optionList.empty())
+    auto myOption=SomeIpMng->getOptionForSd(transProtocol,userOptionIp);
+    if(myOption.empty())
     {
         optionRefer.option1index=0;
         optionRefer.numberOfOpts.numberOfOpt.numberOfOpt1=0;
@@ -826,31 +827,31 @@ void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
         optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2=0;
         return;
     }
-    if(m_optionList.size()<2)
+    if(myOption.size()<2)
     {
         optionRefer.option2index=0;
         optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2=0;
     }
-    for(int i=0;i<m_optionList.size();i++)
+    for(size_t i=0;i<myOption.size();i++)
     {
         switch (i) {
         case 0:
             optionRefer.numberOfOpts.numberOfOpt.numberOfOpt1=1;
             if(optionUsedList.empty())
             {
-                optionUsedList.emplace_back(m_optionList.at(i));
+                optionUsedList.emplace_back(myOption.at(i));
                 optionRefer.option1index=0;
             }
             else
             {
-                int pos=find(m_optionList.at(i),optionUsedList);
+                int pos=find(myOption.at(i),optionUsedList);
                 if(pos>=0){
                     optionRefer.option1index=pos;
                 }
                 else
                 {
                     optionRefer.option1index=optionUsedList.size();
-                    optionUsedList.emplace_back(m_optionList.at(i));
+                    optionUsedList.emplace_back(myOption.at(i));
                 }
             }
             break;
@@ -858,19 +859,19 @@ void ProvideServiceEntryInfo::dealOptionData(vector<POption> &optionUsedList)
             optionRefer.numberOfOpts.numberOfOpt.numberOfOpt2=1;
             if(optionUsedList.empty())
             {
-                optionUsedList.emplace_back(m_optionList.at(i));
+                optionUsedList.emplace_back(myOption.at(i));
                 optionRefer.option2index=0;
             }
             else
             {
-                int pos=find(m_optionList.at(i),optionUsedList);
+                int pos=find(myOption.at(i),optionUsedList);
                 if(pos>=0){
                     optionRefer.option2index=pos;
                 }
                 else
                 {
                     optionRefer.option2index=optionUsedList.size();
-                    optionUsedList.emplace_back(m_optionList.at(i));
+                    optionUsedList.emplace_back(myOption.at(i));
                 }
             }
             break;
@@ -1026,8 +1027,8 @@ POption RequiredServiceEventEntryInfo::creatSubsCriptOption()
             {
                 POption option;
                option=endPointForSubscript->copyComOption();
-              if(endPiontIpWillUse)
-                    option->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+              if(userOptionIp)
+                    option->setOptionIpAddr(userOptionIp->ipAddr.c_str());
                 return option;
             }
             else
@@ -1040,8 +1041,8 @@ POption RequiredServiceEventEntryInfo::creatSubsCriptOption()
             return nullptr;
         }
         auto op=endPointForSubscript->copyComOption();
-        if(endPiontIpWillUse)
-            op->setOptionIpAddr(endPiontIpWillUse->ipAddr.c_str());
+        if(userOptionIp)
+            op->setOptionIpAddr(userOptionIp->ipAddr.c_str());
         return op;
     }
 }

@@ -18,7 +18,6 @@ public:
 private:
      explicit SettingsManager();
     QSettings* settings;
-
 };
 
 #endif // SETTINGSMANAGER_H

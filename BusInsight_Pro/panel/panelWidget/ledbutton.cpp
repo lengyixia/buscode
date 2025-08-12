@@ -22,7 +22,10 @@ LEDButton::LEDButton(QWidget *parent) :
     m_light->setCursor(Qt::ArrowCursor);
     ui->verticalLayout->addWidget(m_light);
     ui->verticalLayout->addWidget(m_label);
-    ui->verticalLayout->setContentsMargins(1, 1, 1, 1); //左，上，右，下
+    ui->verticalLayout->setContentsMargins(0, 0, 0, 0); //左，上，右，下
+    ui->verticalLayout->setStretch(0,1);
+    ui->verticalLayout->setStretch(1,0);
+    ui->verticalLayout->setSpacing(4);
     m_label->setMaximumHeight(50);
     setTextFont(m_textFont);
     m_light->setRed();

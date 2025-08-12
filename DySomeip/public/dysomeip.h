@@ -41,9 +41,9 @@ int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phy,co
 int SOMEIPFORDY_EXPORT  getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName,ServiceId* id);
 
 //someip 通信相关接口
-int SOMEIPFORDY_EXPORT libSomeIpInit(int clientId,const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
+int SOMEIPFORDY_EXPORT libSomeIpInit(int clientId);
 int SOMEIPFORDY_EXPORT libSomeIpExit();
-int SOMEIPFORDY_EXPORT libStartSomeIp();
+int SOMEIPFORDY_EXPORT libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
 int SOMEIPFORDY_EXPORT libStopSomeIp();
 int SOMEIPFORDY_EXPORT setLibSomeIpLogLevel();
 

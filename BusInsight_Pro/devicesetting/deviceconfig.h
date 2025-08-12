@@ -306,6 +306,7 @@ private:
     bool swHasIpConflicts(int num, QString &warnInfo);
     bool gwHasipConflicts(int num, QString &warnInfo);
     void installLineEditFilter();
+    int saveUserConfigByChannel(const QString &virtualName);
 
 private slots:
     void onCanNumChange(int num);
@@ -366,6 +367,8 @@ private slots:
     void on_rb_autoSearching_toggled(bool checked);
 
     void on_rb_menu_toggled(bool checked);
+
+    void on_pushButtonSave_clicked();
 
 signals:
     void deviceNumChanged(const QString  names);
