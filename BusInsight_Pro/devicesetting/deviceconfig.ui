@@ -57,7 +57,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>5</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -1855,7 +1855,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>853</width>
+               <width>790</width>
                <height>1056</height>
               </rect>
              </property>
@@ -4011,7 +4011,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>853</width>
+               <width>269</width>
                <height>1125</height>
               </rect>
              </property>

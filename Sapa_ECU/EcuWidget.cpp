@@ -897,7 +897,11 @@ void EcuWidget::sendLinResponseData(const QString &resp)
     {
         sawarn<<"converting QString to QBtyeArray failed.";
     }
-    int ret{wbSendDoLinData(ui->comboBox_curLinPort->currentText().toUtf8().data(),
+    auto &&linPort{ui->comboBox_curLinPort->currentText().toUtf8()};
+    sainfo<<"linPort:"<<linPort;
+    sainfo<<"tx:"<<tx.toHex();
+    sainfo<<"tx.length():"<<tx.length();
+    int ret{wbSendDoLinData(linPort.data(),
                             (wb_uint8_t*)tx.data(),
                             tx.length(),
                             2000)};

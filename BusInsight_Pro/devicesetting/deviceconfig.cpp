@@ -557,11 +557,11 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     auto status{resp1.right(1)};
     if(status[0]!=(char)0x00)
     {
-        QMessageBox::information(this,tr("Download information"),tr("Download failed,data incorrect.\nError code：")+status.toHex());
+        QMessageBox::information(this,tr("Upload information"),tr("Upload failed,data incorrect.\nError code：")+status.toHex());
     }
     else
     {
-        QMessageBox::information(this,tr("Download information"),tr("Download success!"));
+        QMessageBox::information(this,tr("Upload information"),tr("Upload success!"));
 
     }
 }

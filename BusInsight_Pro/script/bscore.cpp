@@ -348,6 +348,7 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 QVariant BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 {
     QVariant ret{""};
+    sabug<<"type:"<<type;
     for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++)
     {
         if(it->m_isInstalled)
@@ -816,10 +817,12 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
 
     QString fucName = "";
+    sabug<<"moduleName:"<<moduleName;
     if (!getRegisterFucByModule(moduleName, type, udsDataPtr->m_serviceName, fucName))
     {
         return QVariant{""};
     }
+    sabug<<"fucName:"<<fucName;
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
     return ret;
 }
