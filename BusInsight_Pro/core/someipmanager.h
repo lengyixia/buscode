@@ -42,8 +42,8 @@ public:
     }
 
     //在程序的最后调用
-    int someIpInit();
-    int WillStartSomeIP();
+    void someIpInit();
+    bool WillStartSomeIP();
     static void WillStopSomeIP();
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,

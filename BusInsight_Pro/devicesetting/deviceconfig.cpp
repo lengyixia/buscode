@@ -3797,9 +3797,17 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     else
     {
         if(settingMode==0)
+        {
             ui->rb_autoSearching->setChecked(true);
+            ui->stackWidget_SearchingMode->setCurrentIndex(0);
+            ui->stackWidget_SearchingMode->hide();
+        }
         else
+        {
             ui->rb_menu->setChecked(true);
+            ui->stackWidget_SearchingMode->setCurrentIndex(1);
+            ui->stackWidget_SearchingMode->show();
+        }
         if(selfNegotiating)
         {
             ui->label_105->setText("Auto-Negotiating");
