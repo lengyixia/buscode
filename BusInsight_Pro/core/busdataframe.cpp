@@ -50,6 +50,8 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     : rxMsg(msg)
 {
     vChnName = AppSingleton<DeviceLinkManager>::instance().getVirualName(QString(msg->chnName));
+    QDateTime curTime = QDateTime::fromMSecsSinceEpoch(rxMsg->m_timestamp.alltime/1000);
+    qDebug()<<curTime.toString("yyyy-MM-dd hh:mm:ss.zzz") + QString("%1").arg(rxMsg->m_timestamp.alltime%1000,3,10,QChar('0'));
     currentTime = getTimestampFromTSP(msg->m_timestamp.stamp);
     absolutTime = impl.calAbsoluteTime(currentTime);
     relativeTime = impl.calRelativeTime(getFrameKey(),absolutTime);
