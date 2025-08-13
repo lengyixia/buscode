@@ -336,8 +336,7 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue=sig->physicalToRawValue(trueValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
         }
         else if(m_sig.m_vname.contains("FlexRay"))
         {
@@ -355,8 +354,7 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue =sig->physicalToRawValue(trueValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
         }
         else
         {
@@ -379,10 +377,8 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        double rawvalue=trueValue;
-        auto compuType=compumethod->category;
-        if(compuType==Linear_Type)
-            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+        long long rawvalue=trueValue;
+        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toLongLong();
         ElementValue eleValue;
         setElementValue(eleValue,m_sig.m_cpp,rawvalue);
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
@@ -430,8 +426,7 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue=sig->physicalToRawValue(trueValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
         }
         else if(m_sig.m_vname.contains("FlexRay"))
         {
@@ -449,8 +444,7 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue =sig->physicalToRawValue(trueValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
         }
         else
         {
@@ -473,10 +467,8 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        double rawvalue=trueValue;
-        auto compuType=compumethod->category;
-        if(compuType==Linear_Type)
-            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toDouble();
+        long long rawvalue=trueValue;
+        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toLongLong();
         ElementValue eleValue;
         setElementValue(eleValue,m_sig.m_cpp,rawvalue);
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);

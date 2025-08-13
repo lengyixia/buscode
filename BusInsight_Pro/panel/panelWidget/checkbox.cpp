@@ -269,8 +269,7 @@ void CheckBox::CheckBoxState(int state)
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue=sig->physicalToRawValue(valueStr);
-            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(valueStr));
         }
         else if(m_sig.m_vname.contains("FlexRay")){
             auto valueStr = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
@@ -286,8 +285,7 @@ void CheckBox::CheckBoxState(int state)
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue =  sig->physicalToRawValue(valueStr);
-            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(valueStr));
         }
         else
         {
@@ -311,10 +309,8 @@ void CheckBox::CheckBoxState(int state)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        double rawvalue=valueStr;
-        auto compuMethodType=compumethod->category;
-        if(compuMethodType==Linear_Type)
-            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(valueStr).toStdString())).toDouble();
+        long long rawvalue=valueStr;
+        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(valueStr).toStdString())).toLongLong();
         ElementValue eleValue;
         setElementValue(eleValue,m_sig.m_cpp,rawvalue);
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);

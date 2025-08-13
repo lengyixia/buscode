@@ -383,7 +383,7 @@ void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sig
     if(index<0) return;
 
     tableWidget->item(index,2)->setText(sigInfo.valueString);
-    tableWidget->item(index,4)->setText(QString::number(sigInfo.rawValue));
+    tableWidget->item(index,4)->setText(QString::number(sigInfo.phyValue));
     QWidget* cell=tableWidget->cellWidget(index,5);
     MLabel *label=qobject_cast<MLabel*>(cell);
 
