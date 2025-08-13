@@ -21,4 +21,6 @@ extern const QString SINGLE_AXIS_MODE;
 extern const QString ALL_AXIS_MODE;
 extern const QString SEPARATE_AXIS_MODE;
 
+QString getReturnCodeStr(const int &code);
+
 #endif // GLOBALCONSTANTS_H

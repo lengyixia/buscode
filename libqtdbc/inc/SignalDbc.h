@@ -165,7 +165,8 @@ public:
 //    bool getDefaultValue(double &v) const;
 
     bool processAsText(const uint8_t *msgData, QString &outString) const;
-    bool processAsInt(const uint8_t *msgData, int32_t &outValue) const;
+    bool processAsSignedInt(const uint8_t *msgData, int64_t &outValue) const;
+    bool processAsUnSignedInt(const uint8_t *msgData, uint64_t &outValue) const;
     bool processAsDouble(const uint8_t *msgData, double &outValue) const;
     bool getTextValues(const uint8_t *msgData, QString &valueString, QString &descriptionString) const;
 	double minimumRawValue() const;

@@ -1176,14 +1176,14 @@ void pythonIDE::on_newFile_clicked()
     bsCore.addSapyFile(filePath,ui->chanelList->currentText());
     bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
     newFileCount++;
-//    for (int i = ui->twCodeWindow->count()-1; i>=0; i--)
-//    {
-//        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(i));
-//        if(codeEdit->getFilePath().isEmpty())
-//        {
-//            closeOneTabWidget(i);
-//        }
-//    }
+    for (int i = ui->twCodeWindow->count()-1; i>=0; i--)
+    {
+        QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(i));
+        if(codeEdit->getFilePath().isEmpty())
+        {
+            closeOneTabWidget(i);
+        }
+    }
 }
 
 void pythonIDE::on_openFile_clicked()

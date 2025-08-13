@@ -726,7 +726,7 @@
     <h2 id="recv_docan_data">recv_docan_data(channel_name:str)->Tuple[int,bytes]</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"CAN-1"</li>
-        <li>返回值:(ret,response),ret见UdsReturn,response=诊断结果</li>
+        <li>返回值:(ret,response),ret见UdsReturn,response=bytes类型，诊断结果</li>
     </ul>
     <p>主动接收can诊断结果数据，例:</p>
     <pre>
@@ -790,7 +790,7 @@
     <h2 id="recv_dolin_data">recv_dolin_data(channel_name:str)->Tuple[int,bytes]</h2>
     <ul>
         <li>channel_name:虚拟端口名，比如"LIN-1"</li>
-        <li>返回值:(ret,response),ret=见UdsReturn,response=诊断返回数据</li>
+        <li>返回值:(ret,response),ret=见UdsReturn,response=bytes类型，诊断返回数据</li>
     </ul>
     <p>发送dolin请求后主动接收诊断数据，例:</p>
     <pre>

@@ -1,4 +1,5 @@
 #include "globalconstants.h"
+#include "wizbus_basic.h"
 
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -74,3 +75,10 @@ const char *GC_BAUDRATES[]            = {
 const QString SINGLE_AXIS_MODE        = "Single Axis Mode";
 const QString ALL_AXIS_MODE           = "All Axis Mode";
 const QString SEPARATE_AXIS_MODE      = "Separate Axis Mode";
+
+QString getReturnCodeStr(const int &code)
+{
+    CodeString str{0};
+    parseReturnCodeToString(code,str);
+    return QString{str};
+}
