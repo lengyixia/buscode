@@ -8,7 +8,8 @@
 #include "utils.h"
 #include "fxrparameterinfo.h"
 #include "hexeditdialog.h"
-#include"lasaLog.h"
+#include "lasaLog.h"
+#include "globalconstants.h"
 #include <QDir>
 #include <QShortcut>
 #include <QInputDialog>
@@ -468,7 +469,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                             &getModelCashLen)};
     if(ret!=0)
     {
-        QMessageBox::information(this,tr("Upload information"),tr("Get device model failed!!!\nError code：%1").arg(ret));
+        QMessageBox::information(this,tr("Upload information"),tr("Get device model failed!!!\n%1").arg(getReturnCodeStr(ret)));
         return;
     }
     QByteArray module{(char*)getModelCashArr,getModelCashLen};
@@ -482,7 +483,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                         &customCashLen);
     if(ret!=0)
     {
-        QMessageBox::information(this,tr("Upload information"),tr("Get custom failed!!!\nError code：%1").arg(ret));
+        QMessageBox::information(this,tr("Upload information"),tr("Get custom failed!!!\n%1").arg(getReturnCodeStr(ret)));
         return;
     }
     QByteArray custom{(char*)customCashArr,customCashLen};
@@ -494,7 +495,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     ret=wbGetDeviceFunctionFromDevice(deviceName.toLatin1().data(),&functionInt);
     if(ret!=0)
     {
-        QMessageBox::information(this,tr("Upload information"),tr("Get device functions failed!!!\nError code：%1").arg(ret));
+        QMessageBox::information(this,tr("Upload information"),tr("Get device functions failed!!!\n%1").arg(getReturnCodeStr(ret)));
         return;
     }
     QByteArray function{reinterpret_cast<char*>(&functionInt),4};
@@ -549,7 +550,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
                                         2000)};
     if(ret1!=0)
     {
-        QMessageBox::information(this,tr("Upload information"),tr("Invoke error!!!\nError code：%1").arg(ret1));
+        QMessageBox::information(this,tr("Upload information"),tr("Invoke error!!!\n%1").arg(getReturnCodeStr(ret1)));
         return;
     }
     QByteArray resp1{(char*)callbackArray1,(int)arrayLen1};
@@ -593,7 +594,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
                                         1000)};
     if(ret0!=0)
     {
-        QMessageBox::information(this,tr("Download information"),tr("Invoke error！！！\nError code：%1").arg(ret0));
+        QMessageBox::information(this,tr("Download information"),tr("Invoke error！！！\n%1").arg(getReturnCodeStr(ret0)));
         return;
     }
     QByteArray resp0{(char*)callbackArray0,(int)arrayLen0};
@@ -5547,7 +5548,6 @@ void DeviceConfig::installLineEditFilter()
 
 int DeviceConfig::saveUserConfigByChannel(const QString &virtualName)
 {
-    sabug<<"virtualName:"<<virtualName;
     auto &&realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(virtualName).toUtf8()};
     if(realChannel.isEmpty())
     {
@@ -5559,11 +5559,11 @@ int DeviceConfig::saveUserConfigByChannel(const QString &virtualName)
     auto &&ret{wbGetDeviceNameByChn(realChannel.data(),deviceNameBuffer,bufferLen)};
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Save Failed!"),tr("Get device name failed.Error code=%1").arg(ret));
+        QMessageBox::information(this,tr("Save Failed!"),tr("Get device name failed.%1").arg(getReturnCodeStr(ret)));
         return ret;
     }
     ret = wbSaveUserConfig(deviceNameBuffer);
-    QString text=ret==SUCCESS?"Save config to device success!":"Save config fail!";
+    QString text=ret==SUCCESS?tr("Save config to device success!"):tr("Save config failed! %1").arg(getReturnCodeStr(ret));
     QMessageBox::information(this,"Info",text);
     return ret;
 }
@@ -6279,8 +6279,6 @@ void DeviceConfig::on_pushButtonSave_clicked()
         saveUserConfigByChannel(virtualChannelName);
         break;
     }
-
-        break;
     case IndexLinSettings:
     {
         if(!ui->linGroupBox->isEnabled())
