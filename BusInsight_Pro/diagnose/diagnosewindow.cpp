@@ -2620,7 +2620,7 @@ void DiagnoseWindow::on_pushButtonSave_clicked()
     auto &&ret{wbGetDeviceNameByChn(realChannel.data(),deviceNameBuffer,bufferLen)};
     if(ret!=SUCCESS)
     {
-        QMessageBox::information(this,tr("Save Failed!"),tr("Get device name failed.Error code=%1").arg(ret));
+        QMessageBox::information(this,tr("Save Failed!"),tr("Get device name failed.%1").arg(getReturnCodeStr(ret)));
         return;
     }
     ret = wbSaveUserConfig(deviceNameBuffer);
@@ -2654,7 +2654,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get IDs failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get IDs failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
     wb_uint8_t enable{0};
@@ -2670,7 +2670,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get CANFD state failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get CANFD state failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2679,12 +2679,11 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     if(ret==SUCCESS)
     {
         ui->ckIsTxFcPadding->setChecked(enable);
-        sabug<<"padding:"<<padding;
         ui->leTxFcPaddingValue->setText("0x"+QString{"%1"}.arg(padding,2,16,QChar{'0'}));
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get flow control padding data failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get flow control padding data failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2697,7 +2696,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Request Extended ID failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Request Extended ID failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2710,7 +2709,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Transmit Frame padding data failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Transmit Frame padding data failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2723,7 +2722,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Response Extended ID failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Response Extended ID failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2735,7 +2734,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Block Size failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Block Size failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2747,7 +2746,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 }
@@ -2782,7 +2781,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Mode failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Mode failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2798,12 +2797,11 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
 
     if(ret==SUCCESS)
     {
-        sabug<<"nadValue:"<<nadValue;
         ui->nad->setText("0x"+QString{"%1"}.arg(nadValue,2,16,QChar{'0'}));
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get NAD failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get NAD failed.\ngetReturnCodeStr(ret)%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2815,7 +2813,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get STmin failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 
@@ -2829,7 +2827,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
     else
     {
-        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Padding failed.\nError code=%1.").arg(ret));
+        QMessageBox::information(this,tr("Refresh Failed!"),tr("Get Padding failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
 }

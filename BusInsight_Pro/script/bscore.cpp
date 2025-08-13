@@ -348,6 +348,7 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 QVariant BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 {
     QVariant ret{""};
+    sabug<<"type:"<<type;
     for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++)
     {
         if(it->m_isInstalled)
@@ -816,10 +817,13 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
 
     QString fucName = "";
+    sabug<<"moduleName:"<<moduleName;
     if (!getRegisterFucByModule(moduleName, type, udsDataPtr->m_serviceName, fucName))
     {
         return QVariant{""};
     }
+    sabug<<"fucName:"<<fucName;
+    sabug<<"udsDataPtr->data:"<<udsDataPtr->data;
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
     return ret;
 }
@@ -902,31 +906,6 @@ QVariantList BsCore::recvDoCanData(const QString &channelName)
     return QVariantList{ret,doCanData};
 }
 
-QVariantList BsCore::recvLinData(const QString &channelName)
-{
-    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
-    auto realChannel{realChannelStr.data()};
-
-    uint8_t bufferLen{100};
-    uint8_t buffer[100]{0};
-    wb_uint8_t flag{0};
-    wb_uint8_t id{0};
-    wb_uint8_t checkSum{0};
-    wb_uint64_t timestamp{0};
-    wb_uint16_t errorcode{0};
-    wb_uint32_t maxWaitTime{3000};
-    auto &&ret{wbEnableRecvByLinChn(realChannel,1)};
-    sabug<<"ret:"<<ret;
-    ret=wbRecvLinMsg(realChannel,&flag,&id,buffer,&bufferLen,&checkSum,&timestamp,&errorcode,maxWaitTime);
-    QByteArray linData;
-    if(SUCCESS==ret)
-    {
-        linData.setRawData((char*)buffer,bufferLen);
-        sabug<<"linData:"<<linData.toHex();
-    }
-    return QVariantList{ret,linData};
-}
-
 int BsCore::sendLinRawData(const QString &channelName, uint8_t id,const QByteArray &data,uint8_t autoChecksum)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
@@ -940,9 +919,7 @@ int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
     auto &&ret{wbEnableDoLin(realChannel,true)};
-    sabug<<"wbEnableDoLin:"<<ret;
     ret=wbSetDoLinMode(realChannel,isSlaveMode);
-
     return ret;
 }
 
