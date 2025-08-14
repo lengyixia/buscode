@@ -82,7 +82,6 @@ s 5   47 46 45 44 43 42 41 40
 bool Signal::processAsText(const uint8_t *msgData, QString &outString) const
 {
     int64_t result = 0;
-    bool isSigned = false;
     double endResult;
 
     if (valueType == ValueType::String)
@@ -100,19 +99,22 @@ bool Signal::processAsText(const uint8_t *msgData, QString &outString) const
     {
         if (parentMessage->multiplexorSignal != NULL)
         {
-           int val;
-           if (!parentMessage->multiplexorSignal->processAsInt(msgData, val)) return false;
+           int64_t val;
+           if (!parentMessage->multiplexorSignal->processAsSignedInt(msgData, val)) return false;
            if (val != (int32_t)multiplexerSwitchValue) return false; //signal not found in this message
         }
         else return false;
     }
 
-    if (valueType == ValueType::Signed) isSigned = true;
-    if (valueType == ValueType::Signed || valueType == ValueType::Unsigned)
+    if (valueType == ValueType::Signed )
     {
-        result = Utility::processIntegerSignal(msgData, startBit, bitSize, byteOrder, isSigned);
+        auto result = Utility::processSignedIntegerSignal(msgData, startBit, bitSize, byteOrder);
         endResult = ((double)result * factor) + offset;
-        result = (int64_t)endResult;
+    }
+    else if(valueType == ValueType::Unsigned)
+    {
+        auto result = Utility::processUnsighedIntegerSignal(msgData, startBit, bitSize, byteOrder);
+        endResult = ((double)result * factor) + offset;
     }
     else if (valueType == ValueType::SPFloat)
     {
@@ -121,14 +123,14 @@ bool Signal::processAsText(const uint8_t *msgData, QString &outString) const
         //that the bytes that make up the integer are instead treated as having made up
         //a 32 bit single precision float. That's evil incarnate but it is very fast and small
         //in terms of new code.
-        result = Utility::processIntegerSignal(msgData, startBit, 32, byteOrder, false);
+        result = Utility::processUnsighedIntegerSignal(msgData, startBit, 32, byteOrder);
         endResult = (*((float *)(&result)) * factor) + offset;
     }
     else //double precision float
     {
         //like the above, this is rotten and evil and wrong in so many ways. Force
         //calculation of a 64 bit integer and then cast it into a double.
-        result = Utility::processIntegerSignal(msgData, 0, 64, byteOrder, false);
+        result = Utility::processUnsighedIntegerSignal(msgData, startBit, 32, byteOrder);
         endResult = (*((double *)(&result)) * factor) + offset;
     }
 
@@ -159,9 +161,9 @@ bool Signal::processAsText(const uint8_t *msgData, QString &outString) const
 //as this basically assumes the signal is an integer.
 //The call syntax is different from the more generic processSignal. Instead of returning the value we return
 //true or false to show whether the function succeeded. The variable to fill out is passed by reference.
-bool Signal::processAsInt(const uint8_t *msgData, int32_t &outValue) const
+bool Signal::processAsSignedInt(const uint8_t *msgData, int64_t &outValue) const
 {
-    int32_t result = 0;
+    int64_t result = 0;
     bool isSigned = false;
 
     if (valueType == ValueType::String ||
@@ -176,18 +178,18 @@ bool Signal::processAsInt(const uint8_t *msgData, int32_t &outValue) const
     {
         if (parentMessage->multiplexorSignal != NULL)
         {
-           int val;
-           if (!parentMessage->multiplexorSignal->processAsInt(msgData, val)) return false;
+           int64_t val;
+           if (!parentMessage->multiplexorSignal->processAsSignedInt(msgData, val)) return false;
            if (val != (int32_t)multiplexerSwitchValue) return false; //signal not found in this message
         }
         else return false;
     }
 
     if (valueType == ValueType::Signed) isSigned = true;
-    result = Utility::processIntegerSignal(msgData, startBit, bitSize, byteOrder, isSigned);
+    result = Utility::processSignedIntegerSignal(msgData, startBit, bitSize, byteOrder);
 
     double endResult = ((double)result * factor) + offset;
-    result = (int32_t)endResult;
+    result = (int64_t)endResult;
 
     outValue = result;
     return true;
@@ -199,7 +201,6 @@ bool Signal::processAsInt(const uint8_t *msgData, int32_t &outValue) const
 //Similar syntax to processSignalInt but with double instead.
 bool Signal::processAsDouble(const uint8_t *msgData, double &outValue) const
 {
-    int64_t result = 0;
     bool isSigned = false;
     double endResult;
 
@@ -213,19 +214,22 @@ bool Signal::processAsDouble(const uint8_t *msgData, double &outValue) const
     {
         if (parentMessage->multiplexorSignal != NULL)
         {
-           int val;
-           if (!parentMessage->multiplexorSignal->processAsInt(msgData, val)) return false;
+           int64_t val;
+           if (!parentMessage->multiplexorSignal->processAsSignedInt(msgData, val)) return false;
            if (val != (int32_t)multiplexerSwitchValue) return false; //signal not found in this message
         }
         else return false;
     }
 
-    if (valueType == ValueType::Signed) isSigned = true;
-    if (valueType == ValueType::Signed || valueType == ValueType::Unsigned)
+    if (valueType == ValueType::Signed )
     {
-        result = Utility::processIntegerSignal(msgData, startBit, bitSize, byteOrder, isSigned);
+        int64_t result = Utility::processSignedIntegerSignal(msgData, startBit, bitSize, byteOrder);
         endResult = ((double)result * factor) + offset;
-        result = (int64_t)endResult;
+    }
+    else if(valueType == ValueType::Unsigned)
+    {
+        uint64_t result = Utility::processUnsighedIntegerSignal(msgData, startBit, bitSize, byteOrder);
+        endResult = ((double)result * factor) + offset;
     }
     /*TODO: It should be noted that the below floating point has not even been tested. For shame! Test it!*/
     else if (valueType == ValueType::SPFloat)
@@ -235,14 +239,14 @@ bool Signal::processAsDouble(const uint8_t *msgData, double &outValue) const
         //that the bytes that make up the integer are instead treated as having made up
         //a 32 bit single precision float. That's evil incarnate but it is very fast and small
         //in terms of new code.
-        result = Utility::processIntegerSignal(msgData, startBit, 32, byteOrder, false);
+        auto result = Utility::processUnsighedIntegerSignal(msgData, startBit, 32, byteOrder);
         endResult = (*((float *)(&result)) * factor) + offset;
     }
     else //double precision float
     {
         //like the above, this is rotten and evil and wrong in so many ways. Force
         //calculation of a 64 bit integer and then cast it into a double.
-        result = Utility::processIntegerSignal(msgData, 0, 64, byteOrder, false);
+       auto  result = Utility::processUnsighedIntegerSignal(msgData, 0, 64, byteOrder);
         endResult = (*((double *)(&result)) * factor) + offset;
     }
 
@@ -254,8 +258,6 @@ bool Signal::getTextValues(const uint8_t *msgData,
                            QString &valueString,
                            QString &descriptionString) const
 {
-    int64_t result = 0;
-    bool isSigned = false;
     double endResult;
 
     valueString.clear();
@@ -273,8 +275,8 @@ bool Signal::getTextValues(const uint8_t *msgData,
     //if this is a multiplexed signal then we have to see if it is even found in the current message
     if (multiplexedSignal) {
         if (parentMessage->multiplexorSignal != NULL) {
-           int val;
-           if (!parentMessage->multiplexorSignal->processAsInt(msgData, val)) return false;
+           int64_t val;
+           if (!parentMessage->multiplexorSignal->processAsSignedInt(msgData, val)) return false;
            if (val != (int32_t)multiplexerSwitchValue) {
                return false; //signal not found in this message
            }
@@ -283,35 +285,63 @@ bool Signal::getTextValues(const uint8_t *msgData,
         }
     }
 
-    if (valueType == ValueType::Signed) isSigned = true;
-    if (valueType == ValueType::Signed || valueType == ValueType::Unsigned) {
-        result = Utility::processIntegerSignal(msgData, startBit, bitSize, byteOrder, isSigned);
+    if (valueType == ValueType::Signed ) {
+        auto result = Utility::processSignedIntegerSignal(msgData, startBit, bitSize, byteOrder);
         endResult = ((double)result * factor) + offset;
         valueString = QString::number(endResult);
-    } else if (valueType == ValueType::SPFloat) {
+        if (valueDescriptions.count() > 0) {
+            //if this is a value list type then look it up and display the proper string
+            auto it = valueDescriptions.find(result);
+            if ((it != valueDescriptions.end()) && (it.key() == result)) {
+                descriptionString = it.value();
+            }
+        }
+    }
+    else if(valueType == ValueType::Unsigned)
+    {
+        auto result = Utility::processUnsighedIntegerSignal(msgData, startBit, bitSize, byteOrder);
+        endResult = ((double)result * factor) + offset;
+        valueString = QString::number(endResult);
+        if (valueDescriptions.count() > 0) {
+            //if this is a value list type then look it up and display the proper string
+            auto it = valueDescriptions.find(result);
+            if ((it != valueDescriptions.end()) && (it.key() == result)) {
+                descriptionString = it.value();
+            }
+        }
+    }
+    else if (valueType == ValueType::SPFloat) {
         //The theory here is that we force the integer signal code to treat this as
         //a 32 bit unsigned integer. This integer is then cast into a float in such a way
         //that the bytes that make up the integer are instead treated as having made up
         //a 32 bit single precision float. That's evil incarnate but it is very fast and small
         //in terms of new code.
-        result = Utility::processIntegerSignal(msgData, startBit, 32, byteOrder, false);
+        auto result = Utility::processUnsighedIntegerSignal(msgData, startBit, 32, byteOrder);
         endResult = (*((float *)(&result)) * factor) + offset;
         valueString = QString::number(endResult, 'f', 2);
+        if (valueDescriptions.count() > 0) {
+            //if this is a value list type then look it up and display the proper string
+            auto it = valueDescriptions.find(result);
+            if ((it != valueDescriptions.end()) && (it.key() == result)) {
+                descriptionString = it.value();
+            }
+        }
     } else { //double precision float
         //like the above, this is rotten and evil and wrong in so many ways. Force
         //calculation of a 64 bit integer and then cast it into a double.
-        result = Utility::processIntegerSignal(msgData, 0, 64, byteOrder, false);
+        auto result = Utility::processUnsighedIntegerSignal(msgData, 0, 64, byteOrder);
         endResult = (*((double *)(&result)) * factor) + offset;
         valueString = QString::number(endResult, 'f', 2);
-    }
-
-    if (valueDescriptions.count() > 0) {
-        //if this is a value list type then look it up and display the proper string
-        auto it = valueDescriptions.find(result);
-        if ((it != valueDescriptions.end()) && (it.key() == result)) {
-            descriptionString = it.value();
+        if (valueDescriptions.count() > 0) {
+            //if this is a value list type then look it up and display the proper string
+            auto it = valueDescriptions.find(result);
+            if ((it != valueDescriptions.end()) && (it.key() == result)) {
+                descriptionString = it.value();
+            }
         }
     }
+
+
 
     return true;
 }

@@ -149,7 +149,7 @@ public:
         return (value1 * (1.0 - samplePoint)) + (value2 * samplePoint);
     }
 
-    static int64_t processIntegerSignal(const uint8_t *data, int startBit, int sigSize, ByteOrder byteOrder, bool isSigned)
+    static int64_t processSignedIntegerSignal(const uint8_t *data, int startBit, int sigSize, ByteOrder byteOrder)
     {
 
         int64_t result = 0;
@@ -206,8 +206,8 @@ s 5   47 46 45 44 43 42 41 40
             }
         }
 
-        if (isSigned)
-        {
+        // if (isSigned)
+        // {
             int64_t mask = (1ULL << (sigSize - 1));
             if ((result & mask) == mask) //is the highest bit possible for this signal size set?
             {
@@ -231,6 +231,66 @@ s 5   47 46 45 44 43 42 41 40
                 */
                 uint64_t signedMask = ~((1ULL << sigSize) - 1);
                 result = (-1LL & signedMask) | result;
+            }
+        // }
+
+        return result;
+    }
+
+    static int64_t processUnsighedIntegerSignal(const uint8_t *data, int startBit, int sigSize, ByteOrder byteOrder)
+    {
+
+        int64_t result = 0;
+        int bit;
+
+        if (byteOrder == ByteOrder::LittleEndian)
+        {
+            bit = startBit;
+            for (int bitpos = 0; bitpos < sigSize; bitpos++)
+            {
+                /*
+               Bits
+      7  6  5  4  3  2  1  0
+
+  0   7  6  5  4  3  2  1  0 <-- LOW
+b 1   15 14 13 12 11 10 9  8
+y 2   23 22 21 20 19 18 17 16
+t 3   31 30 29 28 27 26 25 24
+e 4   39 38 37 36 35 34 33 32
+s 5   47 46 45 44 43 42 41 40
+  6   55 54 53 52 51 50 49 48
+  7 < 63 62 61 60 59 58 57 56
+*/
+                if (data[bit / 8] & (1 << (bit % 8)))
+                    result += (1ULL << bitpos);
+                bit++;
+            }
+        }
+        else //motorola / big endian mode
+        {
+            bit = startBit;
+            for (int bitpos = 0; bitpos < sigSize; bitpos++)
+            {
+                /*
+               Bits
+      7  6  5  4  3  2  1  0
+
+  0 < 7  6  5  4  3  2  1  0
+b 1   15 14 13 12 11 10 9  8
+y 2   23 22 21 20 19 18 17 16
+t 3   31 30 29 28 27 26 25 24
+e 4   39 38 37 36 35 34 33 32
+s 5   47 46 45 44 43 42 41 40
+  6   55 54 53 52 51 50 49 48
+  7   63 62 61 60 59 58 57 56 <-- LOW
+*/
+                if (data[bit / 8] & (1 << (bit % 8)))
+                    result += (1ULL << (sigSize - bitpos - 1));
+
+                if ((bit % 8) == 0)
+                    bit += 15;
+                else bit--;
+
             }
         }
 
