@@ -348,7 +348,6 @@ int BsCore::updateFlexraySignal(quint32 slotId, qint16 baseCycle, qint16 cycleRe
 QVariant BsCore::eventOperation(BsCore::eventType type, const QVariant &para)
 {
     QVariant ret{""};
-    sabug<<"type:"<<type;
     for (auto it = m_modulesInfo.begin(); it != m_modulesInfo.end(); it++)
     {
         if(it->m_isInstalled)
@@ -719,9 +718,7 @@ void BsCore::registerUdsDataProcessEvent(int type, const QString &fucName, const
     Q_UNUSED(type);
     if (m_modulesInfo.contains(m_currentModuleName))
     {
-
         auto paraTemp = udsServiceName.simplified();
-
         auto serviceNameList = paraTemp.split(',');
         for(auto &elem : serviceNameList)
         {
@@ -810,6 +807,19 @@ QVariant BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventTy
 
 QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar)
 {
+    if("csvLogModule"==moduleName)
+    {
+
+        for(auto &moduleInfo:m_modulesInfo)
+        {
+            QString logFucName = "";
+            if(getRegisterFucByModule(moduleInfo.m_currentModuleName, type, "csv_log", logFucName))
+            {
+                auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
+                return m_container->callByModuleName(moduleInfo.m_currentModuleName, logFucName, QVariantList() << QVariant::fromValue(QDateTime::currentDateTime().toString("yyyy.MM.dd hh:mm:ss zzz"))<< QVariant::fromValue(udsDataPtr->m_channelName)<< QVariant::fromValue(udsDataPtr->type)<< QVariant::fromValue(udsDataPtr->ret)<< QVariant::fromValue(udsDataPtr->data)<< QVariant::fromValue(udsDataPtr->m_serviceName));
+            }
+        }
+    }
     if (!m_modulesInfo.contains(moduleName))
     {
         return QVariant{""};
@@ -817,13 +827,10 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     auto udsDataPtr{udsDataPtrVar.value<UdsTraceData*>()};
 
     QString fucName = "";
-    sabug<<"moduleName:"<<moduleName;
     if (!getRegisterFucByModule(moduleName, type, udsDataPtr->m_serviceName, fucName))
     {
         return QVariant{""};
     }
-    sabug<<"fucName:"<<fucName;
-    sabug<<"udsDataPtr->data:"<<udsDataPtr->data;
     auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
     return ret;
 }
@@ -885,7 +892,6 @@ int BsCore::sendDoCanRawData(const QString &channelName, const QByteArray &rawDa
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    sabug<<"realChannelStr:"<<realChannelStr<<"rawData:"<<rawData.toHex();
     auto &&ret{wbSendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
     return ret;
 }
@@ -1008,7 +1014,6 @@ QVariantList BsCore::sendDoipRequest(const int &serviceId, const QByteArray &req
     resultList.append(ackType);
     resultList.append(nackCode);
     resultList.append(result);
-    sabug<<ret<<" "<<ackType<<" "<<nackCode;
     return resultList;
 }
 
@@ -1248,6 +1253,41 @@ int BsCore::clearBlockFilter(const QString &moduleName)
     m_modulesInfo[moduleName].msgFilter.clearBlockFilter();
     wbClearRecvFilter(realChannel.toLatin1().data());
     return 0;
+}
+
+int BsCore::openCsvFile(const QString &filePath)
+{
+    if(nullptr!=m_csvWriter)
+    {
+        return 0;
+    }
+    else
+    {
+        m_csvWriter=new CsvWriter{filePath};
+        m_csvWriter->m_channelName=m_currentModuleName;
+        return m_csvWriter->open();
+    }
+}
+
+int BsCore::csvLogWriteRow(const QStringList &rowData)
+{
+    if(nullptr==m_csvWriter)
+        return 0;
+    return m_csvWriter->writeRow(rowData);
+}
+
+int BsCore::closeCsvFile()
+{
+    if(nullptr!=m_csvWriter&&m_currentModuleName==m_csvWriter->m_channelName)
+    {
+        delete m_csvWriter;
+        m_csvWriter=nullptr;
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
 }
 
 int BsCore::setActivedFilter(int t, const QString &moduleName)

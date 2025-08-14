@@ -51,7 +51,10 @@
 { "functionName": "set_doip_max_resp_time", "insertedCode": "ret=set_doip_max_resp_time(3000)" },
 { "functionName": "set_tcp_blocked_connect", "insertedCode": "ret=set_tcp_blocked_connect(True)" },
 { "functionName": "set_doip_user_src_ip", "insertedCode": "message_box('Information','Just a demo!!')" },
-{ "functionName": "send_doip_request", "insertedCode": "id=0x10\nrequest_data=bytes(b'\x01')\n(ret,ack_type, nack_code,response)=send_doip_request(id,request_data)\nprint('ret:',ret)\nprint('ack_type:',ack_type)\nprint('nack_code:',nack_code)\nprint('response:',response.hex())" }
+{ "functionName": "send_doip_request", "insertedCode": "id=0x10\nrequest_data=bytes(b'\x01')\n(ret,ack_type, nack_code,response)=send_doip_request(id,request_data)\nprint('ret:',ret)\nprint('ack_type:',ack_type)\nprint('nack_code:',nack_code)\nprint('response:',response.hex())" },
+{ "functionName": "open_csv_log_file", "insertedCode": "open_csv_log_file(r'C:/Users/lai/Desktop/test/Python/csv/data.csv')" },
+{ "functionName": "csv_log_write_row", "insertedCode": "csv_log_write_row([any_type1,any_type2,...])" },
+{ "functionName": "close_csv_log_file", "insertedCode": "close_csv_log_file()" }
 ]
 },
 {
@@ -63,7 +66,10 @@
 { "functionName": "stopTimer", "insertedCode": "stopTimer('your timer name',__name__)" },
 { "functionName": "setLogFileName", "insertedCode": "setLogFileName('d://log222.asc', __name__)" },
 { "functionName": "startLogging", "insertedCode": "startLogging(__name__)" },
-{ "functionName": "stopLogging", "insertedCode": "stopLogging(__name__)" }
+{ "functionName": "stopLogging", "insertedCode": "stopLogging(__name__)" },
+{ "functionName": "open_csv_log_file", "insertedCode": "open_csv_log_file(r'C:/Users/lai/Desktop/test/Python/csv/data.csv')" },
+{ "functionName": "csv_log_write_row", "insertedCode": "csv_log_write_row([any_type1,any_type2,...])" },
+{ "functionName": "close_csv_log_file", "insertedCode": "close_csv_log_file()" }
 ]
 },
 {
@@ -73,6 +79,13 @@
     print(uds_data.toHex())
     return 'Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_3'
 registerFuc(EventType.eUds, 'processUdsData','Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')" },
+{ "functionName": "register_uds_service_recorder_function", "insertedCode": "
+def uds_log(time,channel_name,is_response,return_value,data,service_name):#固定参数：时间，通道名，请求还是响应，诊断函数调用结果，诊断数据，诊断服务名称
+    bytes_data=data.data()
+    for i in range(0,len(bytes_data)):#处理诊断数据
+          print(hex(bytes_data[i]))
+    csv_log_write_row([time,channel_name,is_response,return_value,bytes_data.hex(),service_name])#写进日志
+registerFuc(EventType.eUds, 'uds_log','csv_log')#必须是固定的csv_log" },
 { "functionName": "UdsReturn", "insertedCode": "" },
 { "functionName": "start_uds_service", "insertedCode": "ret=start_uds_service('Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')\nprint(ret)" },
 { "functionName": "start_uds_service_task", "insertedCode": "ret=start_uds_service_task('Diagnostic Window 1.Diagnostic Task 1')\nprint(ret)" },

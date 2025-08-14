@@ -791,7 +791,6 @@ void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t 
     Q_UNUSED(id);
     Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
-    sabug;
     emit sigGetLinData(byteArray.toHex());
 }
 
@@ -960,7 +959,6 @@ void EcuWidget::on_comboBox_curLinPort_currentIndexChange(const QString &portNam
         auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen,int err){
                 recvDoLinDataCallBack(id,nad,data,dataLen,err);
             })};
-        sabug<<"ret2:"<<ret2;
     }
     else
     {

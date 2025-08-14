@@ -312,8 +312,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                 wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
                 int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QString serviceName;
+                getDiagnosticServicePath(serviceName);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
@@ -325,6 +328,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
@@ -384,6 +388,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
@@ -395,6 +400,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                               Q_ARG(bool,true),
                                               Q_ARG(int,ret));
@@ -418,6 +424,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
@@ -429,6 +436,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                               Q_ARG(bool,true),
                                               Q_ARG(int,ret));
@@ -443,8 +451,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             {
                 int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QString serviceName;
+                getDiagnosticServicePath(serviceName);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
@@ -457,6 +468,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
@@ -517,6 +529,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
@@ -529,6 +542,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                               Q_ARG(bool,true),
                                               Q_ARG(int,ret));
@@ -551,6 +565,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,ret));
@@ -563,6 +578,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                               Q_ARG(bool,true),
                                               Q_ARG(int,ret));
@@ -591,14 +607,18 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                                                 &realRetSize);
                 responseRet=(ackType==-1?nackCode:ackType);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QString serviceName;
+                getDiagnosticServicePath(serviceName);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,responseRet));
                 assertRet(ret);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
@@ -659,6 +679,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,responseRet));
@@ -666,6 +687,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                               Q_ARG(bool,true),
                                               Q_ARG(int,ret));
@@ -688,6 +710,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,name),
                                               Q_ARG(bool,false),
                                               Q_ARG(int,responseRet));
@@ -696,6 +719,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                     time=QTime::currentTime().toString("hh:mm:ss.zzz");
                     QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                               Q_ARG(const QString&,time),
+                                              Q_ARG(const QString&,serviceName),
                                               Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                               Q_ARG(bool,true),
                                               Q_ARG(int,ret));
@@ -732,8 +756,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                 wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
                 int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QString serviceName;
+                getDiagnosticServicePath(serviceName);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
@@ -745,6 +772,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
@@ -756,8 +784,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             {
                 int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QString serviceName;
+                getDiagnosticServicePath(serviceName);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
@@ -773,6 +804,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
@@ -791,8 +823,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
                 int responseRet;
                 responseRet=(ackType==-1?nackCode:ackType);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                QString serviceName;
+                getDiagnosticServicePath(serviceName);
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,responseRet));
@@ -809,6 +844,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
 
                 QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret));
@@ -835,8 +871,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             QByteArray data=getTxData();
             int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QString serviceName;
+            getDiagnosticServicePath(serviceName);
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret));
@@ -848,6 +887,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
@@ -895,6 +935,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,data),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret));
@@ -906,6 +947,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
@@ -919,8 +961,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             QByteArray data=getTxData();
             int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QString serviceName;
+            getDiagnosticServicePath(serviceName);
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret));
@@ -934,6 +979,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
@@ -979,6 +1025,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret));
@@ -993,6 +1040,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
@@ -1013,8 +1061,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             int responseRet;
             responseRet=(ackType==-1?nackCode:ackType);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            QString serviceName;
+            getDiagnosticServicePath(serviceName);
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,responseRet));
@@ -1023,6 +1074,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
@@ -1069,6 +1121,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,responseRet));
@@ -1077,6 +1130,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret));
@@ -1095,8 +1149,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         QByteArray data=getTxData();
         int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QString serviceName;
+        getDiagnosticServicePath(serviceName);
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret));
@@ -1110,6 +1167,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
@@ -1149,8 +1207,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         QByteArray data=getTxData();
         int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QString serviceName;
+        getDiagnosticServicePath(serviceName);
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret));
@@ -1166,6 +1227,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
@@ -1210,8 +1272,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         int responseRet;
         responseRet=ackType==-1?nackCode:ackType;
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QString serviceName;
+        getDiagnosticServicePath(serviceName);
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,responseRet));
@@ -1247,6 +1312,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret));
