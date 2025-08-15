@@ -237,10 +237,10 @@ s 5   47 46 45 44 43 42 41 40
         return result;
     }
 
-    static int64_t processUnsighedIntegerSignal(const uint8_t *data, int startBit, int sigSize, ByteOrder byteOrder)
+    static uint64_t processUnsighedIntegerSignal(const uint8_t *data, int startBit, int sigSize, ByteOrder byteOrder)
     {
 
-        int64_t result = 0;
+        uint64_t result = 0;
         int bit;
 
         if (byteOrder == ByteOrder::LittleEndian)

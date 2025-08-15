@@ -74,7 +74,7 @@ signals:
     // 用于将所有的SomeIp相关消息传递到Trace窗口
     void sigSomeIpDataReady(const std::shared_ptr<SomeIpRawData> ethRawData);
     void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
-    void sigsubscripteStateChange(const SubscriptState *offersState, int offersStateNumber, const SubscriptState *requiresState, int requiresNumber);
+    void sigsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
 
 private:
     static SomeIpManager* self;

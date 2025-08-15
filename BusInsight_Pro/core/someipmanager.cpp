@@ -746,7 +746,17 @@ void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
 
 void SomeIpManager::SubscripteStateCallback(const SubscriptState *offersState, int offersStateNumber, const SubscriptState *requiresState, int requiresNumber)
 {
-    emit sigsubscripteStateChange(offersState,offersStateNumber,requiresState,requiresNumber);
+    QList<SubscriptState> offerstateList;
+    for(int i=0;i<offersStateNumber;i++)
+    {
+        offerstateList.push_back(offersState[i]);
+    }
+    QList<SubscriptState> requirestateList;
+    for(int i=0;i<requiresNumber;i++)
+    {
+        requirestateList.push_back(requiresState[i]);
+    }
+    emit sigsubscripteStateChange(offerstateList,requirestateList);
 }
 
 int SomeIpManager::makeRawDataInVector(RawDataType &rawData, std::shared_ptr<Cpp> cpp)

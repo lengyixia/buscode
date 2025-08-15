@@ -56,7 +56,7 @@ public slots:
     void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode);
     void onUpdateMethodOutValueItem(ServiceId serviceId, MethodId method, RawDataType inData, RawDataType outData);
-    void onsubscripteStateChange(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
+    void onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
 
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
@@ -73,6 +73,7 @@ private slots:
 private:
     Ui::SomeipServerClientSettingWindow *ui;
     QList<QPair<QString, QString>> m_InstanceList;
+    QSet<QString> m_instanceSet;
     QStandardItem *p_CurrentClickItem = nullptr;
     QStandardItem *p_TopInstanceItem = nullptr;
     // tool bar

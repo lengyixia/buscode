@@ -1,5 +1,7 @@
 #include "methodmodel.h"
 
+#include "someiphelp.h"
+
 bool hasSameNodeInParentPath(const MethodItem* node, const MethodItem* targetNode)
 {
     const MethodItem* current = node->parentItem();
@@ -831,94 +833,163 @@ int MethodModel::getLenByType(Type type)
 bool MethodModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData)
 {
     auto type = cpp->type;
+    auto compumethod=cpp->computhed;
+    if(!compumethod)
+        return false;
     switch (type)
     {
     case bool_type:
     {
         retData.resize(1);
-        if(rawData.size() < 1) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(bool));
-        rawData.erase(rawData.begin(), rawData.begin() + 1);
+        if(rawData.size()<1)
+            return false;
+        bool phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+1);
+        SomeIPElement element(bool_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        bool rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case uint8_t_type:
     {
         retData.resize(1);
-        if(rawData.size() < 1) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(uint8_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 1);
+        if(rawData.size()<1)
+            return false;
+        uint8_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+1);
+        SomeIPElement element(uint8_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        uint8_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case int8_t_type:
     {
         retData.resize(1);
-        if(rawData.size() < 1) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(int8_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 1);
+        if(rawData.size()<1)
+            return false;
+        int8_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+1);
+        SomeIPElement element(int8_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        int8_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case uint16_t_type:
     {
         retData.resize(2);
-        if(rawData.size() < 2) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(uint16_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 2);
+        if(rawData.size()<2)
+            return false;
+        uint16_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+2);
+        SomeIPElement element(uint16_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        uint16_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case int16_t_type:
     {
         retData.resize(2);
-        if(rawData.size() < 2) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(int16_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 2);
+        if(rawData.size()<2)
+            return false;
+        int16_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+2);
+        SomeIPElement element(int16_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        int16_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case uint32_t_type:
     {
         retData.resize(4);
-        if(rawData.size() < 4) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(uint32_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 4);
+        if(rawData.size()<4)
+            return false;
+        uint32_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+4);
+        SomeIPElement element(uint32_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        uint32_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case int32_t_type:
     {
         retData.resize(4);
-        if(rawData.size() < 4) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(int32_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 4);
+        if(rawData.size()<4)
+            return false;
+        int32_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+4);
+        SomeIPElement element(int32_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        int32_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case uint64_t_type:
     {
         retData.resize(8);
-        if(rawData.size() < 8) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(uint64_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 8);
+        if(rawData.size()<8)
+            return false;
+        uint64_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+8);
+        SomeIPElement element(uint64_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        uint64_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case int64_t_type:
     {
         retData.resize(8);
-        if(rawData.size() < 8) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(int64_t));
-        rawData.erase(rawData.begin(), rawData.begin() + 8);
+        if(rawData.size()<8)
+            return false;
+        int64_t phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+8);
+        SomeIPElement element(int64_t_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        int64_t rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case float_type:
     {
-        retData.resize(sizeof(float));
-        if(rawData.size() < sizeof(float)) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(float));
-        rawData.erase(rawData.begin(), rawData.begin() + 4);
+        retData.resize(4);
+        if(rawData.size()<4)
+            return false;
+        float phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+4);
+        SomeIPElement element(float_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        float rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     case double_type:
     {
-        retData.resize(sizeof(double));
-        if(rawData.size() < sizeof(double)) return false;
-        memcpy(retData.data(), rawData.data(), sizeof(double));
-        rawData.erase(rawData.begin(), rawData.begin() + 8);
+        retData.resize(8);
+        if(rawData.size()<8)
+            return false;
+        double phyvalue;
+        memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
+        rawData.erase(rawData.begin(),rawData.begin()+8);
+        SomeIPElement element(double_type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
+        double rawvalue=getVariantValue(element.getValue());
+        memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
     default:

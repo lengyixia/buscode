@@ -479,8 +479,9 @@ int  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName)
     {
         return 1;
     }
-    std::string s=cpp->computhed->rawToPhyString(raw);
-    phy=strcpy(phy,s.c_str());
+
+//    std::string s=cpp->computhed->rawToPhyString(raw);
+//    phy=strcpy(phy,s.c_str());
     return 0;
 }
 

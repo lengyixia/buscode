@@ -7,6 +7,7 @@
 
 #include"PanelView.h"
 #include"PanelWindow.h"
+#include"someiphelp.h"
 
 int RadioButton::sm_widgetCount=-1;
 RadioButton::RadioButton(QWidget *parent) :
@@ -61,8 +62,7 @@ RadioButton::RadioButton(QWidget *parent) :
                 para.pPanelControl=this;
                 QVariant inValue=QVariant::fromValue(&para);
                 emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-                auto rawvalue=sig->physicalToRawValue(value);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value));
             }
             else if(m_sig.m_vname.contains("FlexRay"))
             {
@@ -80,8 +80,7 @@ RadioButton::RadioButton(QWidget *parent) :
                 para.pPanelControl=this;
                 QVariant inValue=QVariant::fromValue(&para);
                 emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-                auto rawvalue =sig->physicalToRawValue(value);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(value));
             }
             else
             {
@@ -121,12 +120,10 @@ RadioButton::RadioButton(QWidget *parent) :
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            double rawvalue=value;
-            auto compuMethodType=compumethod->category;
-            if(compuMethodType==Linear_Type)
-                rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(value).toStdString())).toDouble();
+            SomeIPElement element(m_sig.m_cpp->type,m_value);
+            compumethod->convertPhysicalToRaw(element);
             ElementValue eleValue;
-            setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+            setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
             emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     });

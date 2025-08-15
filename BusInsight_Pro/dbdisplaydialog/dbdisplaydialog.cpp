@@ -136,8 +136,8 @@ void DbDisplayDialog::onDatabaseUpdate()
 
 void DbDisplayDialog::on_lineEdit_textChanged(const QString &text)
 {
-    m_sortModel->setFilterFixedString(text);
-    ui->treeView->expandAll();
+//    m_sortModel->setFilterFixedString(text);
+//    ui->treeView->expandAll();
 }
 
 void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)

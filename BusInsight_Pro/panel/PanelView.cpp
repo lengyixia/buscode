@@ -34,6 +34,7 @@
 #include"someipmanager.h"
 #include"SysVar.h"
 #include"PanelWindow.h"
+#include"someiphelp.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -840,6 +841,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         //当sigvalue是[value]+description时也可以进行处理
         bool ok;
         double value = sigValue.toDouble(&ok);
+        qDebug()<<"sigValue.toDouble(&ok)"<<sigValue.toDouble(&ok);
         double rawValue = 0;
         if(ok)
         {
@@ -2292,12 +2294,11 @@ void PanelView::setSomeIpPanelValue(const ElementValue &eleValue, std::shared_pt
     {
         double val = eleValue.value();
         auto compuMethod = cpp->computhed;
-        auto compuType = compuMethod->category;
-        if(compuType == Linear_Type)
-        {
-            val = QString::fromStdString(compuMethod->rawToPhyString(val)).toDouble();
-        }
-        panelControl->setSomeipvalue(val);
+        if(!compuMethod)
+            return;
+        SomeIPElement element(cpp->type,val);
+        compuMethod->convertRawToPhysical(element);
+        panelControl->setSomeipvalue(getVariantValue(element.getValue()));
     }
 }
 
