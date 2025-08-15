@@ -318,6 +318,7 @@ HEADERS += \
     requiredinstanceeventgroupiddialog.h \
     script/HelpDialog.h \
     script/bscore.h \
+    script/csvwriter.h \
     script/eventThread.h \
     script/jedi.h \
     script/pycontainer.h \
@@ -577,6 +578,7 @@ SOURCES += \
     requiredinstanceeventgroupiddialog.cpp \
     script/HelpDialog.cpp \
     script/bscore.cpp \
+    script/csvwriter.cpp \
     script/eventThread.cpp \
     script/jedi.cpp \
     script/pycontainer.cpp \

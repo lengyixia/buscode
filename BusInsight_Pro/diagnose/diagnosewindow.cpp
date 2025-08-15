@@ -854,10 +854,20 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
     return;
 }
 
-void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray &data, bool isResponse, int ret)
+void DiagnoseWindow::showDiagnoseData(const QString &dateTime,const QString &serviceName, const QByteArray &data, bool isResponse, int ret)
 {
+    auto &&channelName{ui->busCanChannel->currentText()};
+    if("LIN"==ui->protocalBox->currentText())
+    {
+        channelName=ui->busLinChannel->currentText();
+    }
+    else if("Ethernet"==ui->protocalBox->currentText())
+    {
+        channelName="Eth";
+    }
+
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,""});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,channelName});
     traceModel->appendData(std::move(dt));
 }
 
@@ -2641,12 +2651,9 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
         return;
     }
-    sabug<<"realChannel:"<<realChannel;
     wb_uint32_t reqId{0};
     wb_uint32_t respId {0};
     auto &&ret{wbGetDoCanIds(realChannel.data(),&reqId,&respId)};
-    sabug<<"reqId:"<<reqId;
-    sabug<<"respId:"<<respId;
     if(ret==SUCCESS)
     {
         ui->leTxReqId->setText("0x"+QString::number(reqId,16));
@@ -2765,7 +2772,6 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
         return;
     }
 
-    sabug<<"realChannel:"<<realChannel;
     wb_uint8_t mode {0};
     auto &&ret{wbGetDoLinMode(realChannel.data(),&mode)};
     if(ret==SUCCESS)

@@ -54,7 +54,6 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     }
 
     bool ok = QFile::copy(QCoreApplication::applicationDirPath()+"/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
-    sabug<<"QCoreApplication::applicationDirPath():"<<QCoreApplication::applicationDirPath()+"/SapaPyLib.py";
     if (!ok) {
         qInfo()<<"Copy SapaPyLib.py file fail!";
     }
@@ -531,6 +530,7 @@ void pythonIDE::testStopSapy()
 {
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     bsCore.deleTest(ui->chanelList->currentText());
+    bsCore.closeCsvFile();
     for(int index{0};index!=ui->twCodeWindow->count();++index)
     {
         QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
@@ -1254,7 +1254,6 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
         ui->testRun->setToolTip(tr("Run"));
     }
     closeAllFiles();
-    sabug<<"moduleInfo.m_sapyPathList:"<<moduleInfo.m_sapyPathList;
     for(auto const &filePath:moduleInfo.m_sapyPathList)
     {
         openFile(filePath);
@@ -1263,7 +1262,6 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
 
 void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
 {
-    sabug;
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
     QString filePath = codeEdit->getFilePath();
     BsCore &bsCore = AppSingleton<BsCore>::instance();

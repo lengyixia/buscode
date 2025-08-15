@@ -7,10 +7,11 @@
 
 struct UdsTraceData{
     QString time;
-    bool type;
-    int ret;
+    bool type{false};
+    int ret{0};
     QByteArray data;
     QString m_serviceName;
+    QString m_channelName;
 };
 typedef QSharedPointer<UdsTraceData> pUTD;
 Q_DECLARE_METATYPE(UdsTraceData);

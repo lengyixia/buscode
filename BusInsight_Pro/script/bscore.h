@@ -4,6 +4,7 @@
 #include "eventThread.h"
 #include "SysVar.h"
 #include "blflogwritter.h"
+#include "csvwriter.h"
 #include <QSharedPointer>
 #include <functional>
 #include <QMetaType>
@@ -242,6 +243,11 @@ public slots:
     int appendBlockFilter(quint64 key, const QString &moduleName);
     int removeBlockFilter(quint64 key, const QString &moduleName);
     int clearBlockFilter(const QString &moduleName);
+    //csv
+    int openCsvFile(const QString &filePath);
+    int csvLogWriteRow(const QStringList &rowData);
+    int closeCsvFile();
+
     /// @date: 2023.02.13 change by MAHG
     /// @brief:python还没找到传递C++枚举值的办法，传递整形量，在函数里转化成枚举值
 //    int setActivedFilter(MsgFilter::FilterType t, const QString &moduleName);
@@ -334,7 +340,7 @@ signals:
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
-
+    QVariant eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
     QHash<QString, ModuleInfo> m_modulesInfo ;
@@ -361,7 +367,7 @@ private:
     QVariant eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     QVariant eventSignalOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     QVariant eventSysVarOperation(const QString &moduleName, BsCore::eventType type, const QVariant &sysVarPtr);
-    QVariant eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
+
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();
@@ -378,6 +384,7 @@ private:
     int m_maxLogFileSize = 100; //每个日志文件的大小（单位：M）
     QVariant m_invalidVar{"Invalid system variable name."};
     long long m_doipCurInstance{0};
+    CsvWriter *m_csvWriter{nullptr};
 };
 
 #endif // BSCORE_H
