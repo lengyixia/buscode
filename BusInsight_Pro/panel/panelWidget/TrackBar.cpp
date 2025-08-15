@@ -245,15 +245,15 @@ void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
     Q_UNUSED(signal);
     if(m_sig.m_maxPhyValue!=0)
     {
-      /// @date: 2024.08.26 change by jyq
-      /// @brief:此处出现死循环，阻止其信号发射
-      auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
-      ui->horizontalSlider1->blockSignals(true);
-      ui->horizontalSlider1->setValue(value);
-      ui->horizontalSlider1->blockSignals(false);
+        /// @date: 2024.08.26 change by jyq
+        /// @brief:此处出现死循环，阻止其信号发射
+        auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
+        ui->horizontalSlider1->blockSignals(true);
+        ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->blockSignals(false);
 
-      ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
-      ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
+        ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
+        ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
@@ -371,7 +371,7 @@ void TrackBar::initForm()
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
     double trueValue{0};
-    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
+    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty()||m_sysVar!=nullptr)
     {
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
@@ -452,7 +452,7 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
         }
         ui->doubleSpinBox->blockSignals(true);
         ui->doubleSpinBox->setValue(value);
-        ui->horizontalSlider1->setCurValue(trueValue);
+        ui->horizontalSlider1->setCurValue(value);
         ui->doubleSpinBox->blockSignals(false);
         m_sysVar->setValue(value,this);
     }
