@@ -4,6 +4,7 @@
 #include "TrackBarNavLabel.h"
 #include "qevent.h"
 #include "qdebug.h"
+#include "lasaLog.h"
 
 TrackBarSliderTip::TrackBarSliderTip(QWidget *parent) : QSlider(parent)
 {
@@ -51,23 +52,23 @@ TrackBarSliderTip::~TrackBarSliderTip()
 //        return;
 //    }
 
-//    //    if (clickEnable) {
-//    //        //获取鼠标的位置
-//    //        double pos, value;
-//    //        if (orientation() == Qt::Horizontal) {
-//    //            pos = e->pos().x() / (double)width();
-//    //            value = pos * (maximum() - minimum()) + minimum();
-//    //        } else {
-//    //            pos = e->pos().y() / (double)height();
-//    //            value = maximum() - pos * (maximum() - minimum()) + minimum();
-//    //        }
+//        if (clickEnable) {
+//            //获取鼠标的位置
+//            double pos, value;
+//            if (orientation() == Qt::Horizontal) {
+//                pos = e->pos().x() / (double)width();
+//                value = pos * (maximum() - minimum()) + minimum();
+//            } else {
+//                pos = e->pos().y() / (double)height();
+//                value = maximum() - pos * (maximum() - minimum()) + minimum();
+//            }
 
-//    //        setValue(value + 0.5);
+//            setValue(value + 0.5);
 
-//    //        //发送自定义的鼠标单击信号
-//    //        emit clicked();
-//    //    }
-//    //labTip->setVisible(true);
+//            //发送自定义的鼠标单击信号
+//            emit clicked();
+//        }
+//    labTip->setVisible(true);
 //    mouseMoveEvent(e);
 //    QSlider::mousePressEvent(e);
 //}
@@ -85,7 +86,6 @@ void TrackBarSliderTip::mouseMoveEvent(QMouseEvent *e)
         return;
     }
     QString str = QString::number(m_curValue,'f',m_decimal);
-
     if (showTime) {
         uint length = value() / 1000;
         str = (QString("%1:%2").arg(length / 60, 2, 10, QChar('0')).arg(length % 60, 2, 10, QChar('0')));
