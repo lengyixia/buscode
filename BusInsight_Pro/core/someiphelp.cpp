@@ -1,9 +1,8 @@
 #include "someiphelp.h"
 #include <QHostAddress>
 #include <QString>
-#include "projectobject.h"
 #include "arxmlfile.h"
-
+#include "projectobject.h"
 
 QString ipToString(const uint8_t* ip, uint8_t ipLen)
 {
@@ -196,4 +195,35 @@ bool getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tup
         return true;
     }
     return false;
+}
+
+double getVariantValue(ValueVariant variant)
+{
+    switch (variant.index())
+    {
+    case 0:
+        return std::get<bool>(variant);
+    case 1:
+        return std::get<uint8_t>(variant);
+    case 2:
+        return std::get<int8_t>(variant);
+    case 3:
+        return std::get<uint16_t>(variant);
+    case 4:
+        return std::get<int16_t>(variant);
+    case 5:
+        return std::get<uint32_t>(variant);
+    case 6:
+        return std::get<int32_t>(variant);
+    case 7:
+        return std::get<uint64_t>(variant);
+    case 8:
+        return std::get<int64_t>(variant);
+    case 9:
+        return std::get<float>(variant);
+    case 10:
+        return std::get<double>(variant);
+    default:
+        return 0;
+    }
 }

@@ -6,6 +6,7 @@ import sys
 import inspect
 from PythonQt import *
 from typing import Tuple
+import csv
 
 class EventType(Enum):
      eTimer = 0
@@ -212,4 +213,24 @@ def set_doip_user_src_ip(enable: bool, ip: str, port: int) -> int:
 def send_doip_request(service_id: int, request_data: bytes) ->Tuple[int,int, int,bytes]:
     response= m_bscore.sendDoipRequest(service_id,request_data)
     return (response[0],response[1],response[2],response[3].data())
+
+#csv log
+def open_csv_log_file(file_path:str):
+    return m_bscore.openCsvFile(file_path)
+
+def csv_log_write_row(data):
+    list_data=[]
+    for item in data:
+        list_data.append(str(item))
+    return m_bscore.csvLogWriteRow(list_data)
+
+def close_csv_log_file():
+    return m_bscore.closeCsvFile()
+
+
+
+
+
+
+
 

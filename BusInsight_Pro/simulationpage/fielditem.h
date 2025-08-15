@@ -48,7 +48,7 @@ public:
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
     void setDataExt(const QVariant &value);
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
-    FieldRawDataType getFieldRawData() const { return m_FieldRawData; }
+    FieldRawDataType getFieldRawData();
     QList<FieldItem*> getChildItems() { return m_childItems; }
     void setItemSize(int size);
     void getRawData(FieldRawDataType &rawData);

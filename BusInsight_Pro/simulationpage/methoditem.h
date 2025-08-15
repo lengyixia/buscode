@@ -29,7 +29,7 @@ public:
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
     SomeipItemType getItemType() { return m_methodItemType; }
-    FieldRawDataType getFieldRawData() const { return m_MethodRawData; }
+    FieldRawDataType getFieldRawData() const;
 
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
     QList<MethodItem*> getChildItems() { return m_childItems; }

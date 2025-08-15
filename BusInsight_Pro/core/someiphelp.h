@@ -6,6 +6,9 @@
 #include "wizbus_eth_data.h"
 #include "SomeIpDefine.h"
 #include <QtCore>
+#include <string>
+
+using ValueVariant = std::variant<bool,uint8_t,int8_t,uint16_t,int16_t,uint32_t,int32_t,uint64_t,int64_t,float,double,std::string>;
 
 class QString;
 class BusDataFrameImpl;
@@ -36,6 +39,7 @@ QString someIpMsgTypeConvertToStr(SomeIpMsgType type);
 QString uint32ToIpString(uint32_t ip);
 QString someIpReturnCodeConvertToStr(SomeIpReturnCode code);
 bool getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tuple<bool, long long, unsigned long long, QMap<int, QString> > &description);
+double getVariantValue(ValueVariant variant);
 
 extern BusDataFrameImpl impl;
 struct SomeIpRawData

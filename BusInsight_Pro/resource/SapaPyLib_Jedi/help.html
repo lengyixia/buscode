@@ -934,5 +934,75 @@
     </pre>
 </div>
 
+<div class="section">
+    <h2 id="open_csv_log_file">open_csv_log_file(file_path:str)</h2>
+    <ul>
+        <li>file_path:csv文件路径</li>
+        <li>返回值:1=成功，0=失败</li>
+    </ul>
+    <p>打开用于记录任意内容的csv文件，例:</p>
+    <pre>
+    <code>
+    csv_path = r'C:/Users/lai/Desktop/test/Python/csv/data.csv'
+    open_csv_log_file(csv_path)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="csv_log_write_row">csv_log_write_row(data)</h2>
+    <ul>
+        <li>data:列表类型的待写内容，列表里可以是任意类型数据</li>
+        <li>返回值:1=成功，0=失败</li>
+    </ul>
+    <p>往已经打开的csv文件里写内容，例:</p>
+    <pre>
+    <code>
+    csv_path = r'C:/Users/lai/Desktop/test/Python/csv/data.csv'
+    open_csv_log_file(csv_path)
+    def uds_log(time,channel_name,is_response,return_value,data,service_name):
+        bytes_data=data.data()
+        for i in range(0,len(bytes_data)):
+              print(hex(bytes_data[i]))
+        csv_log_write_row([time,channel_name,is_response,return_value,bytes_data.hex(),service_name])
+    registerFuc(EventType.eUds, 'uds_log','csv_log')
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="close_csv_log_file">close_csv_log_file()</h2>
+    <ul>
+        <li>返回值:无</li>
+    </ul>
+    <p>用于手动关闭已经打开的csv文件，即使不手动关闭，在停止运行脚本时也会自动关闭文件，例:</p>
+    <pre>
+    <code>
+    csv_path = r'C:/Users/lai/Desktop/test/Python/csv/data.csv'
+    open_csv_log_file(csv_path)
+    csv_log_write_row([time,channel_name,is_response,return_value,bytes_data.hex(),service_name])
+    close_csv_log_file()
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="register_uds_service_recorder_function">register_uds_service_recorder_function</h2>
+    <ul>
+        <li>返回值:无</li>
+    </ul>
+    <p>用于自动插入记录诊断数据的代码，例:</p>
+    <pre>
+    <code>
+    def uds_log(time,channel_name,is_response,return_value,data,service_name):#固定参数：时间，通道名，请求还是响应，诊断函数调用结果，诊断数据，诊断服务名称
+        bytes_data=data.data()
+        for i in range(0,len(bytes_data)):#处理诊断数据
+              print(hex(bytes_data[i]))
+        csv_log_write_row([time,channel_name,is_response,return_value,bytes_data.hex(),service_name])#写进日志
+    registerFuc(EventType.eUds, 'uds_log','csv_log')#必须是固定的csv_log
+    </code>
+    </pre>
+</div>
+
 </body>
 </html>

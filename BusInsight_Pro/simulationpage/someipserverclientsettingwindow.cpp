@@ -294,7 +294,7 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
 void SomeipServerClientSettingWindow::addInstance(const QString &instanceName,int role)
 {
     QString fileName=AppSingleton<ArxmlServiceInfo>::instance().getFileNameByInstanceName(instanceName);
-    if(m_InstanceList.contains({instanceName,fileName}))
+    if(m_InstanceList.contains({instanceName,fileName})||m_instanceSet.contains(instanceName))
     {
         QMessageBox::warning(this,tr("Warning"),tr("This instance is already existing."));
         return;
@@ -463,11 +463,10 @@ void SomeipServerClientSettingWindow::onUpdateMethodOutValueItem(ServiceId servi
     ui->propertiesView->expandAll();
 }
 
-void SomeipServerClientSettingWindow::onsubscripteStateChange(const SubscriptState *offersState, int offersStateNumber, const SubscriptState *requiresState, int requiresNumber)
+void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState)
 {
-    for(int i=0;i<offersStateNumber;i++)
+    for(auto &state:offersState)
     {
-        SubscriptState state=offersState[i];
         auto serviceId=state.serviceId;
         auto isSubscript=state.state;
         auto instanceItem=getInstanceItemByServiceId(serviceId);
@@ -509,9 +508,8 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const SubscriptSta
             }
         }
     }
-    for(int i=0;i<requiresNumber;i++)
+    for(auto &state:requiredState)
     {
-        SubscriptState state=requiresState[i];
         auto serviceId=state.serviceId;
         auto isSubscript=state.state;
         auto instanceItem=getInstanceItemByServiceId(serviceId);
@@ -792,6 +790,8 @@ void SomeipServerClientSettingWindow::removeInstance(const QString &fileNm, cons
         someIpManger->rmRequiredService(winId(),serviceId);
     if(m_InstanceList.contains({instanceNm,fileNm}))
         m_InstanceList.removeOne({instanceNm,fileNm});
+    if(m_instanceSet.contains(instanceNm))
+        m_instanceSet.remove(instanceNm);
     m_pythonHandler->removePythonHandler(serviceId);
 }
 
@@ -993,7 +993,7 @@ void SomeipServerClientSettingWindow::onAddInstance()
     QStringList eciList;
     for(auto& result:selResults)
     {
-        if(m_InstanceList.contains(result))
+        if(m_InstanceList.contains(result)||m_instanceSet.contains(result.first))
             continue;
         if(addInstanceItem(result)==false)
         {
@@ -1001,6 +1001,7 @@ void SomeipServerClientSettingWindow::onAddInstance()
             eciList.append(result.first);
             continue;
         }
+        m_instanceSet.insert(result.first);
         m_InstanceList.append(result);
     }
     if(!flag)

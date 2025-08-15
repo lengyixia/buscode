@@ -1,6 +1,7 @@
 #include"ComboBox.h"
 #include"ui_ComboBox.h"
 #include"lasaLog.h"
+#include"someiphelp.h"
 #include<QMouseEvent>
 #include<QMenu>
 #include<QComboBox>
@@ -179,8 +180,7 @@ void ComboBox::onComboBoxTextChanged()
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue =sig->physicalToRawValue(gearMap[ui->comboBox->currentText()].toDouble());
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
         }
         else if(m_sig.m_vname.contains("FlexRay")){
             auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
@@ -195,8 +195,7 @@ void ComboBox::onComboBoxTextChanged()
             para.pPanelControl=this;
             QVariant inValue=QVariant::fromValue(&para);
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            auto rawvalue =sig->physicalToRawValue(gearMap[ui->comboBox->currentText()].toDouble());
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(rawvalue));
+            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
         }
         else
         {
@@ -217,12 +216,10 @@ void ComboBox::onComboBoxTextChanged()
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        double rawvalue=phyvalue;
-        auto compuMethodType=compumethod->category;
-        if(compuMethodType==Linear_Type)
-            rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(phyvalue).toStdString())).toDouble();
+        SomeIPElement element(m_sig.m_cpp->type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
     }
     else if(nullptr!=m_sysVar)

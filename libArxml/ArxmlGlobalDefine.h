@@ -2,6 +2,9 @@
 #define ARXMLGLOBALDEFINE_H
 
 #include "arxmldefine.h"
+#include <variant>
+
+using ValueVariant = std::variant<bool,uint8_t,int8_t,uint16_t,int16_t,uint32_t,int32_t,uint64_t,int64_t,float,double,string>;
 
 struct CompuScale {
     LimitValue LowerLimit;
@@ -43,61 +46,367 @@ struct TextTable {
 struct Formula {
     std::string formula;
 };
+// rawvalue与phyvalue相互转换的结构体
+struct SomeIPElement
+{
+    Type elementType=Type::none_type;
+
+    SomeIPElement(Type type,double value)
+    {
+        elementType=type;
+        switch (elementType)
+        {
+        case bool_type:
+        {
+            bool tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case uint8_t_type:
+        {
+            uint8_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case int8_t_type:
+        {
+            int8_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case uint16_t_type:
+        {
+            uint16_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case int16_t_type:
+        {
+            int16_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case uint32_t_type:
+        {
+            uint32_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case int32_t_type:
+        {
+            int32_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case uint64_t_type:
+        {
+            uint64_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case int64_t_type:
+        {
+            int64_t tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case float_type:
+        {
+            float tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        case double_type:
+        {
+            double tmpvalue=value;
+            setvalue(tmpvalue);
+            break;
+        }
+        default:
+            return;
+        }
+    }
+
+    union
+    {   bool boolValue;
+        uint8_t uint8Value;
+        int8_t int8Value;
+        uint16_t uint16Value;
+        int16_t int16Value;
+        uint32_t uint32Value;
+        int32_t int32Value;
+        uint64_t uint64Value;
+        int64_t int64Value;
+        float floatValue;
+        double doubleValue;
+        char textValue[64];
+    }elementValue;
+
+    void setvalue(const ValueVariant& value)
+    {
+        switch (elementType)
+        {
+        case bool_type:
+            elementValue.boolValue=std::get<bool>(value);
+            break;
+        case uint8_t_type:
+            elementValue.uint8Value=std::get<uint8_t>(value);
+            break;
+        case int8_t_type:
+            elementValue.int8Value=std::get<int8_t>(value);
+            break;
+        case uint16_t_type:
+            elementValue.uint16Value=std::get<uint16_t>(value);
+            break;
+        case int16_t_type:
+            elementValue.int16Value=std::get<int16_t>(value);
+            break;
+        case uint32_t_type:
+            elementValue.uint32Value=std::get<uint32_t>(value);
+            break;
+        case int32_t_type:
+            elementValue.int32Value=std::get<int32_t>(value);
+            break;
+        case uint64_t_type:
+            elementValue.uint64Value=std::get<uint64_t>(value);
+            break;
+        case int64_t_type:
+            elementValue.int64Value=std::get<int64_t>(value);
+            break;
+        case float_type:
+            elementValue.floatValue=std::get<float>(value);
+            break;
+        case double_type:
+            elementValue.doubleValue=std::get<double>(value);
+            break;
+        default:
+            return;
+        }
+    }
+
+    ValueVariant getValue() const
+    {
+        switch (elementType)
+        {
+        case bool_type:
+            return elementValue.boolValue;
+        case uint8_t_type:
+            return elementValue.uint8Value;
+        case int8_t_type:
+            return elementValue.int8Value;
+        case uint16_t_type:
+            return elementValue.uint16Value;
+        case int16_t_type:
+            return elementValue.int16Value;
+        case uint32_t_type:
+            return elementValue.uint32Value;
+        case int32_t_type:
+            return elementValue.int32Value;
+        case uint64_t_type:
+            return elementValue.uint64Value;
+        case int64_t_type:
+            return elementValue.int64Value;
+        case float_type:
+            return elementValue.floatValue;
+        case double_type:
+            return elementValue.doubleValue;
+        default:
+            return 0;
+        }
+    }
+
+};
+
 // 定义通用 CompuMethod 结构体
 struct CompuMethod {
     Category category;
     std::shared_ptr<Linear> linear;
     std::shared_ptr<TextTable> table;
-    //std::shared_ptr<Formula> formula;
 
-    string rawToPhyString(long long raw) {
-        switch(category)
-        {
-        case 0:
-        {
-            return std::to_string(raw);
-            break;
-        }
-        case 1:
-        {
-            std::vector<CompuScale> compuScales=table->compuScales;
-            for(auto& tb: compuScales)
-                if(tb.isValueIn(raw))
-                    return tb.text;
-            return "";
-            // return table->getTextFromValue(raw);
-            break;
-        }
-        default:
-            return std::to_string(raw);
-        }
-        return "";
-    }
-    std::string phyToRawString(string raw)
+    void convertRawToPhysical(SomeIPElement &data)
     {
-        switch(category)
+        if(category!=Linear_Type)
+            return;
+        switch (data.getValue().index())
         {
         case 0:
         {
-            return raw;
+            bool value=std::get<bool>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
             break;
         }
         case 1:
         {
-            std::vector<CompuScale> compuScales=table->compuScales;
-            for(auto& tb: compuScales)
-                if(tb.text==raw)
-                {
-                    std::string s=std::to_string(tb.LowerLimit.value);
-                    return s;
-                }
-            return "";
-            // return table->getTextFromValue(raw);
+            uint8_t value=std::get<uint8_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 2:
+        {
+            int8_t value=std::get<int8_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 3:
+        {
+            uint16_t value=std::get<uint16_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 4:
+        {
+            int16_t value=std::get<int16_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 5:
+        {
+            uint32_t value=std::get<uint32_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 6:
+        {
+            int32_t value=std::get<int32_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 7:
+        {
+            uint64_t value=std::get<uint64_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 8:
+        {
+            int64_t value=std::get<int64_t>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 9:
+        {
+            float value=std::get<float>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
+            break;
+        }
+        case 10:
+        {
+            double value=std::get<double>(data.getValue());
+            value=linear->slope*value+linear->intercept;
+            data.setvalue(value);
             break;
         }
         default:
-            return raw;
+            return;
         }
+    }
+
+    void convertPhysicalToRaw(SomeIPElement &data)
+    {
+        if(category!=Linear_Type)
+            return;
+        switch (data.getValue().index())
+        {
+        case 0:
+        {
+            bool value=std::get<bool>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 1:
+        {
+            uint8_t value=std::get<uint8_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 2:
+        {
+            int8_t value=std::get<int8_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 3:
+        {
+            uint16_t value=std::get<uint16_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 4:
+        {
+            int16_t value=std::get<int16_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 5:
+        {
+            uint32_t value=std::get<uint32_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 6:
+        {
+            int32_t value=std::get<int32_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 7:
+        {
+            uint64_t value=std::get<uint64_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 8:
+        {
+            int64_t value=std::get<int64_t>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 9:
+        {
+            float value=std::get<float>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        case 10:
+        {
+            double value=std::get<double>(data.getValue());
+            value=(value-linear->intercept)/linear->slope;
+            data.setvalue(value);
+            break;
+        }
+        default:
+            return;
+        }
+    }
+
+    string getTextableText(long long raw)
+    {
+        if(category!=TextTable_Type)
+            return "";
+        std::vector<CompuScale> compuScales=table->compuScales;
+        for(auto& tb: compuScales)
+            if(tb.isValueIn(raw))
+                return tb.text;
         return "";
     }
 };

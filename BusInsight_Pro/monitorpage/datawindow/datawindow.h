@@ -34,9 +34,10 @@ public:
     void setEnable(bool isenable);
     void setMinimum(int min);
     void setMaximum(int max);
-    void setValue(int toValue);
+    void setValue(unsigned int toValue);
+    static unsigned int calculatePercentage(double current,double min,double max);
 private:
-    int currentVlaue = -1;
+    unsigned long long currentVlaue = 0;
     bool isEnable=false;
     int m_min=0,m_max=100;
     int range=100;
@@ -96,9 +97,9 @@ private:
     //add
 private:
     //flag,min,max,unit,rawValue
-    std::tuple<bool,double,double,QString,double> getCanSignalInfo(const QString &chnName,const QString &sigName);
-    std::tuple<bool,double,double,QString,double> getLinSignalInfo(const QString &chnName,const QString &sigName);
-    std::tuple<bool,double,double,QString,double> getFxrSignalInfo(const QString &chnName,const QString &sigName);
+    std::tuple<bool,double,double,QString,double,char,double> getCanSignalInfo(const QString &chnName,const QString &sigName);
+    std::tuple<bool,double,double,QString,double,char,double> getLinSignalInfo(const QString &chnName,const QString &sigName);
+    std::tuple<bool,double,double,QString,double,char,double> getFxrSignalInfo(const QString &chnName,const QString &sigName);
 };
 
 #endif // DATAWINDOW_H
