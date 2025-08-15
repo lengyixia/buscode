@@ -57,6 +57,7 @@ public slots:
     void onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode);
     void onUpdateMethodOutValueItem(ServiceId serviceId, MethodId method, RawDataType inData, RawDataType outData);
     void onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
+    void onInstanceRoleChange(const QString &instance,InstanceRole role);
 
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);

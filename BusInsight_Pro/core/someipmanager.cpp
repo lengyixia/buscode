@@ -26,6 +26,7 @@ SomeIpManager::SomeIpManager(QObject *parent)
 
 int SomeIpManager::addOfferService(WindowId winid, const OfferServiceInfo *serviceInfo, DataTransmitProtocol protocolType, const char *SdIpAddr, const EndPoint *GateWayMappedipAddr)
 {
+
     auto& vec=OfferedServiceInfo[serviceInfo->serviceId];
     if(vec.contains(winid))
         return 0;
@@ -37,6 +38,7 @@ int SomeIpManager::rmOfferService(WindowId winid, ServiceId id)
 {
     auto& vec=OfferedServiceInfo[id];
     vec.removeOne(winid);
+    m_serverList.removeAll(id);
     if(vec.empty())
         return ::removeOfferService(id);
     return 0;
@@ -55,6 +57,7 @@ int SomeIpManager::rmRequiredService(WindowId Winid, ServiceId id)
 {
     auto& vec=RequiredServiceInfo[id];
     vec.removeOne(Winid);
+    m_clientList.removeAll(id);
     if(vec.empty())
         return ::removeRequiredService(id);
     return 0;
@@ -197,11 +200,93 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
     auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
     if(!interface)
         return false;
+
+    if(m_serverList.contains(interface->serviceInterfaceId))
+    {
+        if(!OfferedServiceInfo[interface->serviceInterfaceId].contains(Winid))
+            OfferedServiceInfo[interface->serviceInterfaceId].push_back(Winid);
+        emit sigInstanceRoleChange(instanceName,Server);
+        return true;
+    }
+    if(m_clientList.contains(interface->serviceInterfaceId))
+    {
+        if(!RequiredServiceInfo[interface->serviceInterfaceId].contains(Winid))
+            RequiredServiceInfo[interface->serviceInterfaceId].push_back(Winid);
+        emit sigInstanceRoleChange(instanceName,Client);
+        return true;
+    }
+    if(role==Server)
+    {
+        if(configInstanceToServer(Winid,fileName,instanceName))
+        {
+            return true;
+        }
+        return false;
+    }
+    else
+    {
+        if(configInstanceToClient(Winid,fileName,instanceName,mode,id))
+        {
+            return true;
+        }
+        return false;
+    }
+}
+
+bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
+{
+    if(!provideInfo)
+        return false;
+    auto instanceName=provideInfo->shortName.data();
+    auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    if(!interface)
+        return false;
+    if(m_serverList.contains(interface->serviceInterfaceId))
+    {
+        if(!OfferedServiceInfo[interface->serviceInterfaceId].contains(Winid))
+            OfferedServiceInfo[interface->serviceInterfaceId].push_back(Winid);
+        emit sigInstanceRoleChange(instanceName,Server);
+        return true;
+    }
+    if(m_clientList.contains(interface->serviceInterfaceId))
+    {
+        if(!RequiredServiceInfo[interface->serviceInterfaceId].contains(Winid))
+            RequiredServiceInfo[interface->serviceInterfaceId].push_back(Winid);
+        emit sigInstanceRoleChange(instanceName,Client);
+        return true;
+    }
+    if(role==Server)
+    {
+        if(configInstanceToServer(Winid,fileName,instanceName))
+        {
+            return true;
+        }
+        return false;
+    }
+    else
+    {
+        if(configInstanceToClient(Winid,fileName,instanceName,mode,id))
+        {
+            return true;
+        }
+        return false;
+    }
+}
+
+bool SomeIpManager::configInstanceToServer(WindowId Winid, const QString fileName, const QString instanceName)
+{
+    auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+    if(!interface)
+        return false;
+    auto provideInstance=AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName,instanceName);
+    auto requiredInstance=AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName,instanceName);
+    if(!provideInstance&&!requiredInstance)
+        return false;
     auto fields=interface->field;
     int fieldSize=fields->size();
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
-    int inx=0;
+    int inx = 0;
     QList<Pdt> rawDataList;
     for(auto &fd:*fields)
     {
@@ -213,180 +298,153 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         if(AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(status))
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
         serviceFields[inx].fieldName=fd->shortName.c_str();
-        Pdt tmpRawData(new RawDataType) ;
-        auto ret=makeRawData(*tmpRawData,fd->Cpp);
+        Pdt tmpRawData(new RawDataType);
+        auto ret=makeRawData(*tmpRawData, fd->Cpp);
         if(!ret)
-        {
-            QMessageBox::warning(nullptr,tr("Warning"),tr("An error occurred while initializing the field data."));
-            return false;
-        }
+            continue;
         serviceFields[inx].fieldValue.value=tmpRawData->data();
         serviceFields[inx].fieldValue.len=tmpRawData->size();
         inx++;
         rawDataList.append(std::move(tmpRawData));
     }
-    auto methods=interface->method;
+    int ret=0;
+    OfferServiceInfo offer;
+    offer.serviceId=interface->serviceInterfaceId;
+    if(provideInstance)
+        offer.instanceId=provideInstance->serviceInstanceId;
+    if(requiredInstance)
+        offer.instanceId=requiredInstance->requiredServiceInstanceId;
+    offer.majorVersion=interface->interfaceMajorversion;
+    offer.minorVersion=interface->interfaceMinorVersion;
+    if(provideInstance)
+        offer.ttl=provideInstance->sd->endpoint->ttl;
+    if(requiredInstance)
+        offer.ttl=requiredInstance->sd->endpoint->ttl;
+    offer.field=serviceFields.data();
+    offer.fieldNumber=serviceFields.size();
+    auto methods = interface->method;
     vector<uint16_t> methodVec;
     for(auto &method:*methods)
     {
         methodVec.push_back(method->methodId);
-        setServiceMethodCallRun(interface->serviceInterfaceId,method->methodId);
     }
-    int ret=0;
-    if(role==Server)
+    offer.methodId=methodVec.data();
+    offer.methodIdNumber=methodVec.size();
+    auto eventGrp=interface->eventGroup;
+    vector<EventGroupInfo> eventGroups;
+    eventGroups.resize(eventGrp->size());
+    int index=0;
+    QList<pVec16> eventsList;
+    for(auto &egrp:*eventGrp)
     {
-        OfferServiceInfo offer;
-        offer.serviceId=interface->serviceInterfaceId;
-        offer.instanceId=requiredInfo->requiredServiceInstanceId;
-        offer.majorVersion=interface->interfaceMajorversion;
-        offer.minorVersion=interface->interfaceMinorVersion;
-        offer.ttl=requiredInfo->sd->endpoint->ttl;
-        offer.field=serviceFields.data();
-        offer.fieldNumber=serviceFields.size();
-        offer.methodId=methodVec.data();
-        offer.methodIdNumber=methodVec.size();
-        auto eventGrp=interface->eventGroup;
-        vector<EventGroupInfo> eventGroups;
-        eventGroups.resize(eventGrp->size());
-        int index=0;
-        QList<pVec16> eventsList;
-        for(auto &egrp:*eventGrp)
+        eventGroups[index].eventGroupId=egrp->eventGroupId;
+        pVec16 events(new vector<uint16_t>);
+        auto notifiers=egrp->notifier;
+        for(auto &event:*notifiers)
         {
-            eventGroups[index].eventGroupId=egrp->eventGroupId;
-            pVec16 events(new vector<uint16_t>);
-            auto notifiers=egrp->notifier;
-            for(auto &event:*notifiers)
-            {
-                events->push_back(event->eventId);
-            }
-            eventGroups[index].notifierId=events->data();
-            eventGroups[index].idNumber=events->size();
-            index++;
-            eventsList.append(std::move(events));
+            events->push_back(event->eventId);
         }
-        offer.eventGroup=eventGroups.data();
-        offer.eventGroupNumber=eventGroups.size();
-        auto set=SettingsManager::instance()->getSettings();
-        set->beginGroup(SomeIpGroup);
-        bool useMap=set->value("EnableOptionMap",true).toBool();
-        set->endGroup();
-        if(useMap)
+        eventGroups[index].notifierId=events->data();
+        eventGroups[index].idNumber=events->size();
+        index++;
+        eventsList.append(std::move(events));
+    }
+    offer.eventGroup=eventGroups.data();
+    offer.eventGroupNumber=eventGroups.size();
+    auto set=SettingsManager::instance()->getSettings();
+    set->beginGroup(SomeIpGroup);
+    bool useMap=set->value("EnableOptionMap",true).toBool();
+    set->endGroup();
+    if(useMap)
+    {
+        std::shared_ptr<Endpoint> endpoint;
+        if(provideInstance)
+            endpoint=provideInstance->unicastEndpoint;
+        if(requiredInstance)
+            endpoint=requiredInstance->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        auto lastp=string.lastIndexOf(".");
+        string.remove(lastp+1,string.size());
+        string.append("1");
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        QString ptcol;
+        if(provideInstance)
+            ptcol=provideInstance->protocol.data();
+        if(requiredInstance)
+            ptcol=requiredInstance->protocol.data();
+        if(ptcol=="TCP")
         {
-            std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto lastp=string.lastIndexOf(".");
-            string.remove(lastp+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            rmRequiredService(Winid, offer.serviceId);
-            if(requiredInfo->protocol=="TCP")
-            {
-                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInfo->sd->endpoint->address.data(),&first);
-            }
-            else if(requiredInfo->protocol=="UDP")
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInfo->sd->endpoint->address.data(),&first);
-            }
-            else
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInfo->sd->endpoint->address.data(),&first);
-            }
+            if(provideInstance)
+                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInstance->sd->endpoint->address.data(),&first);
+            if(requiredInstance)
+                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInstance->sd->endpoint->address.data(),&first);
+        }
+        else if(ptcol=="UDP")
+        {
+            if(provideInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInstance->sd->endpoint->address.data(),&first);
+            if(requiredInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInstance->sd->endpoint->address.data(),&first);
         }
         else
         {
-            rmRequiredService(Winid,offer.serviceId);
-            if(requiredInfo->protocol=="TCP")
-            {
-                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInfo->sd->endpoint->address.data(),nullptr);
-            }
-            else if(requiredInfo->protocol=="UDP")
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInfo->sd->endpoint->address.data(),nullptr);
-            }
-            else
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInfo->sd->endpoint->address.data(),nullptr);
-            }
-        }
-        for(auto methodId:methodVec)
-        {
-            setServiceMethodCallRun(interface->serviceInterfaceId, methodId);
+            if(provideInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInstance->sd->endpoint->address.data(),&first);
+            if(requiredInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInstance->sd->endpoint->address.data(),&first);
         }
     }
     else
     {
-        struct RequiredServiceInfo rqsInfo;
-        rqsInfo.serviceId=interface->serviceInterfaceId;
-        rqsInfo.instanceId=requiredInfo->requiredServiceInstanceId;
-        rqsInfo.majorVersion=interface->interfaceMajorversion;
-        rqsInfo.minorVersion=interface->interfaceMinorVersion;
-        rqsInfo.ttl=requiredInfo->sd->endpoint->ttl;
-        rqsInfo.field=serviceFields.data();
-        rqsInfo.fieldNumber=serviceFields.size();
-        auto eventGrps=interface->eventGroup;
-        vector<uint16_t> eventGrpVec;
-        if(mode==AllGroup)
+        QString ptcol;
+        if(provideInstance)
+            ptcol=provideInstance->protocol.data();
+        if(requiredInstance)
+            ptcol=requiredInstance->protocol.data();
+        if(ptcol=="TCP")
         {
-            for(auto &eventGrp:*eventGrps)
-            {
-                eventGrpVec.push_back(eventGrp->eventGroupId);
-            }
+            if(provideInstance)
+                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInstance->sd->endpoint->address.data(),nullptr);
+            if(requiredInstance)
+                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInstance->sd->endpoint->address.data(),nullptr);
+        }
+        else if(ptcol=="UDP")
+        {
+            if(provideInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInstance->sd->endpoint->address.data(),nullptr);
+            if(requiredInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInstance->sd->endpoint->address.data(),nullptr);
         }
         else
         {
-            for(auto &eventGrp:*eventGrps)
-            {
-                if(eventGrp->eventGroupId==id)
-                    eventGrpVec.push_back(eventGrp->eventGroupId);
-            }
+            if(provideInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInstance->sd->endpoint->address.data(),nullptr);
+            if(requiredInstance)
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInstance->sd->endpoint->address.data(),nullptr);
         }
-        rqsInfo.groupToSubscript.ttl=rqsInfo.ttl;
-        rqsInfo.groupToSubscript.isReliable=requiredInfo->protocol=="UDP"?false:true;
-        rqsInfo.groupToSubscript.initialData=false;
-        rqsInfo.groupToSubscript.eventGroupId=eventGrpVec.data();
-        rqsInfo.groupToSubscript.eventGroupNum=eventGrpVec.size();
-        rqsInfo.groupToSubscript.subscritptWhenFound=true;
-        auto set=SettingsManager::instance()->getSettings();
-        set->beginGroup(SomeIpGroup);
-        bool useMap=set->value("EnableOptionMap",true).toBool();
-        set->endGroup();
-        if(useMap)
-        {
-            std::shared_ptr<Endpoint> endpoint=requiredInfo->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto index=string.lastIndexOf(".");
-            string.remove(index+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            rmOfferService(Winid,rqsInfo.serviceId);
-            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
-        }
-        else
-        {
-            rmOfferService(Winid,rqsInfo.serviceId);
-            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
-        }
+    }
+    for(auto methodId:methodVec)
+    {
+        setServiceMethodCallRun(interface->serviceInterfaceId,methodId);
     }
     if(!ret)
     {
-        m_instanceList.removeAll(requiredInfo->shortName.data());
-        m_instanceList.append(requiredInfo->shortName.data());
+        if(!m_serverList.contains(interface->serviceInterfaceId))
+        {
+            m_serverList.append(interface->serviceInterfaceId);
+            m_clientList.removeAll(interface->serviceInterfaceId);
+        }
+        return true;
     }
-    return !ret?true:false;
+    return false;
 }
 
-bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode, EventGroupId id)
+bool SomeIpManager::configInstanceToClient(WindowId Winid, const QString fileName, const QString instanceName, EventGroupMode mode, EventGroupId id)
 {
-    if(!provideInfo)
-        return false;
-    auto instanceName=provideInfo->shortName.data();
-    auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
     if(!interface)
         return false;
     auto fields=interface->field;
@@ -415,159 +473,136 @@ bool SomeIpManager::configInstance(WindowId Winid, const QString &fileName, std:
         rawDataList.append(std::move(tmpRawData));
     }
     int ret=0;
-    if(role == Server)
+    auto requiredInfo=AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName,instanceName);
+    auto providedInfo=AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName,instanceName);
+    if(!requiredInfo&&!providedInfo)
+        return false;
+    struct RequiredServiceInfo rqsInfo;
+    rqsInfo.serviceId=interface->serviceInterfaceId;
+    if(requiredInfo)
+        rqsInfo.instanceId=requiredInfo->requiredServiceInstanceId;
+    if(providedInfo)
+        rqsInfo.instanceId=providedInfo->serviceInstanceId;
+    rqsInfo.majorVersion=interface->interfaceMajorversion;
+    rqsInfo.minorVersion=interface->interfaceMinorVersion;
+    if(requiredInfo)
+        rqsInfo.ttl=requiredInfo->sd->endpoint->ttl;
+    if(providedInfo)
+        rqsInfo.ttl=providedInfo->sd->endpoint->ttl;
+    rqsInfo.field=serviceFields.data();
+    rqsInfo.fieldNumber=serviceFields.size();
+    auto eventGrps=interface->eventGroup;
+    vector<uint16_t> eventGrpVec;
+    if(mode==AllGroup)
     {
-        OfferServiceInfo offer;
-        offer.serviceId=interface->serviceInterfaceId;
-        offer.instanceId=provideInfo->serviceInstanceId;
-        offer.majorVersion=interface->interfaceMajorversion;
-        offer.minorVersion=interface->interfaceMinorVersion;
-        offer.ttl=provideInfo->sd->endpoint->ttl;
-        offer.field=serviceFields.data();
-        offer.fieldNumber=serviceFields.size();
-        auto methods = interface->method;
-        vector<uint16_t> methodVec;
-        for(auto &method:*methods)
+        for(auto &eventGrp:*eventGrps)
         {
-            methodVec.push_back(method->methodId);
-        }
-        offer.methodId=methodVec.data();
-        offer.methodIdNumber=methodVec.size();
-        auto eventGrp=interface->eventGroup;
-        vector<EventGroupInfo> eventGroups;
-        eventGroups.resize(eventGrp->size());
-        int index=0;
-        QList<pVec16> eventsList;
-        for(auto &egrp:*eventGrp)
-        {
-            eventGroups[index].eventGroupId=egrp->eventGroupId;
-            pVec16 events(new vector<uint16_t>);
-            auto notifiers=egrp->notifier;
-            for(auto &event:*notifiers)
-            {
-                events->push_back(event->eventId);
-            }
-            eventGroups[index].notifierId=events->data();
-            eventGroups[index].idNumber=events->size();
-            index++;
-            eventsList.append(std::move(events));
-        }
-        offer.eventGroup=eventGroups.data();
-        offer.eventGroupNumber=eventGroups.size();
-        auto set=SettingsManager::instance()->getSettings();
-        set->beginGroup(SomeIpGroup);
-        bool useMap=set->value("EnableOptionMap",true).toBool();
-        set->endGroup();
-        if(useMap)
-        {
-            std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto lastp=string.lastIndexOf(".");
-            string.remove(lastp+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            rmRequiredService(Winid,offer.serviceId);
-            if(provideInfo->protocol=="TCP")
-            {
-                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInfo->sd->endpoint->address.data(),&first);
-            }
-            else if(provideInfo->protocol=="UDP")
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInfo->sd->endpoint->address.data(),&first);
-            }
-            else
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInfo->sd->endpoint->address.data(),&first);
-            }
-        }
-        else
-        {
-            rmRequiredService(Winid,offer.serviceId);
-            if(provideInfo->protocol=="TCP")
-            {
-                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInfo->sd->endpoint->address.data(),nullptr);
-            }
-            else if(provideInfo->protocol=="UDP")
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInfo->sd->endpoint->address.data(),nullptr);
-            }
-            else
-            {
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInfo->sd->endpoint->address.data(),nullptr);
-            }
-        }
-        for(auto methodId:methodVec)
-        {
-            setServiceMethodCallRun(interface->serviceInterfaceId,methodId);
+            eventGrpVec.push_back(eventGrp->eventGroupId);
         }
     }
     else
     {
-        struct RequiredServiceInfo rqsInfo;
-        rqsInfo.serviceId=interface->serviceInterfaceId;
-        rqsInfo.instanceId=provideInfo->serviceInstanceId;
-        rqsInfo.majorVersion=interface->interfaceMajorversion;
-        rqsInfo.minorVersion=interface->interfaceMinorVersion;
-        rqsInfo.ttl=provideInfo->sd->endpoint->ttl;
-        rqsInfo.field=serviceFields.data();
-        rqsInfo.fieldNumber=serviceFields.size();
-        auto eventGrps=interface->eventGroup;
-        vector<uint16_t> eventGrpVec;
-        if(mode==AllGroup)
+        for(auto &eventGrp:*eventGrps)
         {
-            for(auto &eventGrp:*eventGrps)
-            {
+            if(eventGrp->eventGroupId==id)
                 eventGrpVec.push_back(eventGrp->eventGroupId);
-            }
         }
-        else
-        {
-            for(auto &eventGrp:*eventGrps)
-            {
-                if(eventGrp->eventGroupId==id)
-                    eventGrpVec.push_back(eventGrp->eventGroupId);
-            }
-        }
-        rqsInfo.groupToSubscript.ttl=rqsInfo.ttl;
-        rqsInfo.groupToSubscript.isReliable=provideInfo->protocol == "UDP" ? false : true;
-        rqsInfo.groupToSubscript.initialData=false;
-        rqsInfo.groupToSubscript.eventGroupId=eventGrpVec.data();
-        rqsInfo.groupToSubscript.eventGroupNum=eventGrpVec.size();
-        rqsInfo.groupToSubscript.subscritptWhenFound = true;
+    }
+    rqsInfo.groupToSubscript.ttl=rqsInfo.ttl;
+    if(requiredInfo)
+        rqsInfo.groupToSubscript.isReliable=requiredInfo->protocol == "UDP" ? false : true;
+    if(providedInfo)
+        rqsInfo.groupToSubscript.isReliable=providedInfo->protocol == "UDP" ? false : true;
+    rqsInfo.groupToSubscript.initialData=false;
+    rqsInfo.groupToSubscript.eventGroupId=eventGrpVec.data();
+    rqsInfo.groupToSubscript.eventGroupNum=eventGrpVec.size();
+    rqsInfo.groupToSubscript.subscritptWhenFound = true;
 
-        auto set=SettingsManager::instance()->getSettings();
-        set->beginGroup(SomeIpGroup);
-        bool useMap=set->value("EnableOptionMap",true).toBool();
-        set->endGroup();
-        if(useMap)
-        {
-            std::shared_ptr<Endpoint> endpoint=provideInfo->unicastEndpoint;
-            auto string=QString::fromStdString(endpoint->address);
-            auto index=string.lastIndexOf(".");
-            string.remove(index+1,string.size());
-            string.append("1");
-            EndPoint first;
-            QByteArray arr=string.toLatin1();
-            first.IpString=arr.data();
-            first.family=IpV4;
-            rmOfferService(Winid,rqsInfo.serviceId);
-            ret=addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), &first);
-        }
-        else
-        {
-            rmOfferService(Winid,rqsInfo.serviceId);
-            ret=addRequiredService(Winid,&rqsInfo, provideInfo->sd->endpoint->address.data(), nullptr);
-        }
+    auto set=SettingsManager::instance()->getSettings();
+    set->beginGroup(SomeIpGroup);
+    bool useMap=set->value("EnableOptionMap",true).toBool();
+    set->endGroup();
+    if(useMap)
+    {
+        std::shared_ptr<Endpoint> endpoint;
+        if(requiredInfo)
+            endpoint=requiredInfo->unicastEndpoint;
+        if(providedInfo)
+            endpoint=providedInfo->unicastEndpoint;
+        auto string=QString::fromStdString(endpoint->address);
+        auto index=string.lastIndexOf(".");
+        string.remove(index+1,string.size());
+        string.append("1");
+        EndPoint first;
+        QByteArray arr=string.toLatin1();
+        first.IpString=arr.data();
+        first.family=IpV4;
+        if(requiredInfo)
+            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
+        if(providedInfo)
+            ret=addRequiredService(Winid,&rqsInfo, providedInfo->sd->endpoint->address.data(), &first);
+    }
+    else
+    {
+        if(requiredInfo)
+            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
+        if(providedInfo)
+            ret=addRequiredService(Winid,&rqsInfo, providedInfo->sd->endpoint->address.data(), nullptr);
     }
     if(!ret)
     {
-        m_instanceList.removeAll(provideInfo->shortName.data());
-        m_instanceList.append(provideInfo->shortName.data());
+        if(!m_clientList.contains(interface->serviceInterfaceId))
+        {
+            m_clientList.append(interface->serviceInterfaceId);
+            m_serverList.removeAll(interface->serviceInterfaceId);
+        }
+        return true;
     }
-    return !ret?true:false;
+    return false;
+}
+
+bool SomeIpManager::switchInstanceToServer(WindowId Winid, const QString &fileName, const QString instanceName)
+{
+    auto service=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+    if(!service)
+        return false;
+    if(m_serverList.contains(service->serviceInterfaceId))
+        return true;
+    if(m_clientList.contains(service->serviceInterfaceId))
+    {
+        if(::removeRequiredService(service->serviceInterfaceId))
+            return false;
+        bool flag=configInstanceToServer(Winid,fileName,instanceName);
+        if(!flag)
+            return false;
+        QList<WindowId> windowIds=RequiredServiceInfo[service->serviceInterfaceId];
+        RequiredServiceInfo.remove(service->serviceInterfaceId);
+        OfferedServiceInfo[service->serviceInterfaceId].append(windowIds);
+    }
+    emit sigInstanceRoleChange(instanceName,Server);
+    return true;
+}
+
+bool SomeIpManager::switchInstanceTClient(WindowId Winid, const QString &fileName, const QString instanceName,EventGroupMode mode, EventGroupId id)
+{
+    auto service=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+    if(!service)
+        return false;
+    if(m_clientList.contains(service->serviceInterfaceId))
+        return true;
+    if(m_serverList.contains(service->serviceInterfaceId))
+    {
+        if(::removeOfferService(service->serviceInterfaceId))
+            return false;
+        bool flag=configInstanceToClient(Winid,fileName,instanceName,mode,id);
+        if(!flag)
+            return false;
+        QList<WindowId> windowIds=RequiredServiceInfo[service->serviceInterfaceId];
+        RequiredServiceInfo.remove(service->serviceInterfaceId);
+        OfferedServiceInfo[service->serviceInterfaceId].append(windowIds);
+    }
+    emit sigInstanceRoleChange(instanceName,Client);
+    return true;
 }
 
 InstanceRole SomeIpManager::getInstanceRole(const QString &fileName, const QString &instanceName)

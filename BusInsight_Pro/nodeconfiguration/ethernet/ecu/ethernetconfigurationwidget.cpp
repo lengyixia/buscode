@@ -1,6 +1,8 @@
 #include "ethernetconfigurationwidget.h"
 #include "ui_ethernetconfigurationwidget.h"
 
+#include <QMessageBox>
+
 #include "ethernetservicemodel.h"
 #include "fieldmodel.h"
 #include "fielddelegate.h"
@@ -10,6 +12,8 @@
 #include "ethernetmsgdisplaydialog.h"
 #include "arxmlserviceinfo.h"
 #include "someipmanager.h"
+#include "ethernetservicedelegate.h"
+
 
 EthernetConfigurationWidget::EthernetConfigurationWidget(QList<EthernetPeriodicMessage*> &periodicMessages, QWidget *parent)
     : QWidget(parent)
@@ -34,6 +38,7 @@ bool EthernetConfigurationWidget::addMessage(const QString &FileName, const QStr
         m_msgmodel->removeRow(m_msgmodel->rowCount()-1);
         return false;
     }
+    configInstanceByArxml(FileName,instanceName);
     return true;
 }
 
@@ -44,7 +49,7 @@ void EthernetConfigurationWidget::delMessage(const QString &FileName, const QStr
         if (m_periodicMessages[i]->getFileName() == FileName && m_periodicMessages[i]->getInstanceName() == instanceName)
         {
             EthernetPeriodicMessage *m = m_periodicMessages[i];
-            m->removeInstanceByArxml(FileName, instanceName);
+            removeInstanceByArxml(FileName, instanceName);
             m_periodicMessages.removeAt(i);
             delete m;
             m_msgmodel->refresh();
@@ -60,8 +65,11 @@ void EthernetConfigurationWidget::initMsgView()
     hv->setSectionsClickable(true);
     ui->msgTableView->setHorizontalHeader(hv);
 
+    ui->msgTableView->setEditTriggers(QAbstractItemView::DoubleClicked);
     m_msgmodel = new EthernetServiceModel(m_periodicMessages, this);
     ui->msgTableView->setModel(m_msgmodel);
+    m_msgdelegate=new EthernetServiceDelegate(m_periodicMessages,this);
+    ui->msgTableView->setItemDelegate(m_msgdelegate);
     //设置列宽
     ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
     ui->msgTableView->verticalHeader()->setDefaultSectionSize(24);
@@ -111,4 +119,121 @@ void EthernetConfigurationWidget::on_msgTableView_clicked(const QModelIndex &ind
     m_PtModel->makePanelSomeIpMessgaeItem(fileName, instanceNm);
     m_PtModel->updateUi();
     ui->ptTreeView->expandAll();
+}
+
+bool EthernetConfigurationWidget::configInstanceByArxml(const QString &fileName, const QString &instanceName)
+{
+    auto instanceType = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
+    std::shared_ptr<ProvidedServiceInstaceInfo> providedService = nullptr;
+    std::shared_ptr<RequiredServiceInstaceInfo> requiredService = nullptr;
+    if(instanceType == PROVIDED_INSTANCE)
+    {
+        providedService = AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, instanceName);
+    }
+    else if(instanceType == REQUIRED_INSTANCE)
+    {
+        requiredService = AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
+    }
+    else
+        return false;
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    if(interface == nullptr)
+        return false;
+    if(providedService == nullptr && requiredService == nullptr)
+        return false;
+    auto someIpManager = SomeIpManager::Instance();
+    /// @date: 2025.04.30 change by wtf
+    /// @brief: realInstanceType用于指示当前运行环境下，instance实际的角色，如果返回值为unknow，
+    /// 就代表没有添加过按照数据库的role对instance进行添加
+    auto realInstanceType = someIpManager->getInstanceRole(fileName, instanceName);
+    bool ret=false;
+    if(realInstanceType == UnKnown)
+    {
+        if(instanceType == PROVIDED_INSTANCE)
+        {
+            ret=someIpManager->configInstance(WindowId(), fileName, providedService, Client, AllGroup, 0);
+        }
+        else if(instanceType == REQUIRED_INSTANCE)
+        {
+            ret=someIpManager->configInstance(WindowId(), fileName, requiredService, Server, AllGroup, 0);
+        }
+    }
+    else if(realInstanceType == Server)
+    {
+        if(instanceType == PROVIDED_INSTANCE)
+        {
+            ret=someIpManager->configInstance(WindowId(), fileName, providedService, Server, AllGroup, 0);
+        }
+        else if(instanceType == REQUIRED_INSTANCE)
+        {
+            ret=someIpManager->configInstance(WindowId(), fileName, requiredService, Server, AllGroup, 0);
+        }
+    }
+    else if(realInstanceType == Client)
+    {
+        if(instanceType == PROVIDED_INSTANCE)
+        {
+            ret=someIpManager->configInstance(WindowId(), fileName, providedService, Client, AllGroup, 0);
+        }
+        else if(instanceType == REQUIRED_INSTANCE)
+        {
+            ret=someIpManager->configInstance(WindowId(), fileName, requiredService, Client, AllGroup, 0);
+        }
+    }
+    return ret;
+}
+
+void EthernetConfigurationWidget::removeInstanceByArxml(const QString &fileName, const QString &instanceName)
+{
+    /// @date: 2025.04.30 change by wtf
+    /// @brief: 首先获取配置的intance实际运行的角色，去决定调用rmRequired还是rmOffer
+    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+    auto instanceRole = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
+    if(instanceRole == UNKNOW_INSTANCE) return;
+    if(interface == nullptr) return;
+    auto someIpManager = SomeIpManager::Instance();
+    auto realInstanceRole = someIpManager->getInstanceRole(fileName, instanceName);
+    if(realInstanceRole == UnKnown)
+    {
+        if(instanceRole == REQUIRED_INSTANCE)
+        {
+            someIpManager->rmOfferService(WindowId(), interface->serviceInterfaceId);
+        }
+        else
+        {
+            someIpManager->rmRequiredService(WindowId(), interface->serviceInterfaceId);
+        }
+    }
+    else if(realInstanceRole == Server)
+    {
+        someIpManager->rmOfferService(WindowId(), interface->serviceInterfaceId);
+    }
+    else if(realInstanceRole == Client)
+    {
+        someIpManager->rmRequiredService(WindowId(), interface->serviceInterfaceId);
+    }
+}
+
+
+bool EthernetConfigurationWidget::switchToClient(const QString &fileName, const QString &instanceName)
+{
+
+    bool ret=SomeIpManager::Instance()->switchInstanceTClient(WindowId(),fileName,instanceName,EventGroupMode::AllGroup);
+    if(!ret)
+    {
+        QMessageBox::warning(nullptr,tr("Warning"),tr("Instance Config Error"));
+        return false;
+    }
+    return true;
+}
+
+bool EthernetConfigurationWidget::switchToServer(const QString &fileName, const QString &instanceName)
+{
+    bool ret=SomeIpManager::Instance()->switchInstanceToServer(WindowId(),fileName,instanceName);
+    if(!ret)
+    {
+        QMessageBox::warning(nullptr,tr("Warning"),tr("Instance Config Error"));
+        return false;
+    }
+    return true;
 }

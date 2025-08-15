@@ -46,7 +46,6 @@ public:
     EthernertWorkMode getInstanceWorkMode();
 
     bool configInstanceByArxml(const QString &fileName, const QString &instanceName);
-    void removeInstanceByArxml(const QString &fileName, const QString &instanceName);
 
 
 private:

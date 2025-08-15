@@ -25,6 +25,8 @@ public:
     ~EthernetConfigurationWidget();
     bool addMessage(const QString&, const QString &);
     void delMessage(const QString&, const QString &);
+    bool switchToServer(const QString &fileName,const QString &instanceName);
+    bool switchToClient(const QString &fileName,const QString &instanceName);
 
 private slots:
     void on_msgTableView_clicked(const QModelIndex &index);
@@ -33,6 +35,8 @@ private:
     void initMsgView();
     void initPtView();
     void setSericeFromDb();
+    bool configInstanceByArxml(const QString &fileName, const QString &instanceName);
+    void removeInstanceByArxml(const QString &fileName, const QString &instanceName);
 
 private:
     EthernetServiceModel *m_msgmodel = nullptr;

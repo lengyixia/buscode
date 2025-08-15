@@ -750,8 +750,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
     else
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::Number);
+        qDebug()<<"after setSysVarShowType";
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
+        qDebug()<<"after showEsPanelSiganelDisDialog";
         selectSymbolDialog.setSomeipItemVisivilityType(m_signalType);
+        qDebug()<<"after setSomeipItemVisivilityType";
     }
 
     if(m_signalType != signalType::signalGroup)
@@ -769,7 +772,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_pathName.isEmpty() && m_type == component::SendData)
+            if(!m_sig.m_pathName.isEmpty())
             {
                 emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
             }
@@ -795,7 +798,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sig.m_sigName.clear();
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_pathName.isEmpty() && m_type == component::SendData)
+            if(!m_sig.m_pathName.isEmpty())
             {
                 emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
                 m_sig.m_fieldName.clear();
@@ -832,7 +835,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_pathName.isEmpty() && m_type == component::SendData)
+            if(!m_sig.m_pathName.isEmpty())
             {
                 emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
             }

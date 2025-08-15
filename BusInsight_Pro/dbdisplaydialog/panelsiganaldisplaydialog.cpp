@@ -1430,7 +1430,7 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult()
     signalInfo sigInfo;
     if(exec() != QDialog::Accepted)
         return std::make_pair(false,sigInfo);
-
+    qDebug()<<"after getAllResult";
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
 
     QString vname;
@@ -1480,8 +1480,9 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult()
             id = var.value<quint32>();
         }
     }
-
+    qDebug()<<"befoer fillSignalInfo";
     fillSignalInfo(sigInfo, vname, signame, id);
+    qDebug()<<"after fillSignalInfo";
     return std::make_pair(true,sigInfo);
 }
 

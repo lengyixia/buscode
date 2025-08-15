@@ -1,11 +1,13 @@
 #include "ethernetservicemodel.h"
 
 #include "ethernetperiodicmessage.h"
+#include "ethernetconfigurationwidget.h"
 #include "utils.h"
 
-EthernetServiceModel::EthernetServiceModel(QList<EthernetPeriodicMessage *> &periodicMessages, QObject *parent)
+EthernetServiceModel::EthernetServiceModel(QList<EthernetPeriodicMessage *> &periodicMessages,EthernetConfigurationWidget* pethWindow,QObject *parent)
     : QAbstractTableModel(parent)
     , m_periodicMessages(periodicMessages)
+    , p_ethernetWindow(pethWindow)
 {
     fillHeaderModel(m_horizontalHeaderModel);
 }
@@ -76,11 +78,43 @@ QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
+bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+    if (!index.isValid())
+        return false;
+    int row=index.row();
+    int col=index.column();
+    if(m_periodicMessages.size()<=row) return false;
+
+    EthernetPeriodicMessage *msgdata=m_periodicMessages[row];
+    EthernetServiceColumn ethMsgCol=EthernetServiceColumn(col);
+    if(ethMsgCol!=EthernetServiceColumn::WorkMode)
+        return false;
+    if(!p_ethernetWindow)
+        return false;
+    QString roleStr=value.toString();
+    QString fileName=msgdata->getFileName();
+    QString instanceName=msgdata->getInstanceName();
+    if(roleStr=="Client")
+    {
+        p_ethernetWindow->switchToClient(fileName,instanceName);
+        qDebug()<<"Client";
+    }
+    else
+    {
+        p_ethernetWindow->switchToServer(fileName,instanceName);
+        qDebug()<<"Server";
+    }
+    return true;
+}
+
 Qt::ItemFlags EthernetServiceModel::flags(const QModelIndex &index) const
 {
     if (!index.isValid()) return QAbstractItemModel::flags(index);
 
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+    if(EthernetServiceColumn(index.column())==EthernetServiceColumn::WorkMode)
+        return flags|Qt::ItemIsEditable;
     return flags & (~Qt::ItemIsEditable);
 }
 
