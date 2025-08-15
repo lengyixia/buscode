@@ -84,6 +84,7 @@ private:
     explicit SomeIpManager(QObject *parent = nullptr);
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
+    bool checkServiceIsOfferdByOtherWind();
     void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const FieldValue* value,const char* fieldName);
     void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
     void MethodRun(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);

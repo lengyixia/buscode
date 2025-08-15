@@ -232,13 +232,12 @@ int readLastResponseData(Instance ins, char *response, int responseLen, int *rea
         return InstanceInvalid;
     ByteArray data;
     std::chrono::time_point<chrono::steady_clock> startTime=std::chrono::steady_clock::now();
-    size_t number=0;
     while(true)
     {
         const ByteArray& data=client->readResponseData();
         if(data.empty())
         {
-            if(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>1000)
+            if(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>1000*8)
             {
                 *realResponseLen=0;
                 return  ResonseTimeout;
@@ -258,4 +257,40 @@ int readLastResponseData(Instance ins, char *response, int responseLen, int *rea
         return DOIP_SUCCESS;
     }
 
+}
+
+void parseDoIpReturnCodeToString(int ret, CodeString str)
+{
+    switch ((DoipReturnCode)ret) {
+    case DOIP_SUCCESS:
+        sprintf(str, "SUCCESS");
+        return;
+    case ConnectFail:
+        sprintf(str, "ConnectFail");
+        return;
+    case ResonseTimeout:
+        sprintf(str, "ResonseTimeout");
+        return;
+    case NeedMoreSpace:
+        sprintf(str, "NeedMoreSpace");
+        return;
+    case WriteDataFail:
+        sprintf(str, "WriteDataFail");
+        return;
+    case RoutingActiveFail:
+        sprintf(str, "RoutingActiveFail");
+        return;
+    case BuildSocketError:
+        sprintf(str, "BuildSocketError");
+        return;
+    case VehicleNotFounde:
+        sprintf(str, "VehicleNotFounde");
+        return;
+    case InstanceInvalid:
+        sprintf(str, "InstanceInvalid");
+        return;
+    default:
+        sprintf(str, "Unknown");
+        return;
+    }
 }

@@ -6,6 +6,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+typedef char CodeString[128];
+void DYDOIP_EXPORT parseDoIpReturnCodeToString(int ret,CodeString str);
 /**
  * @brief doIpInit：初始化库，先初始化再调用其他函数
  */

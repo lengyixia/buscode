@@ -854,17 +854,17 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
     return;
 }
 
-void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray &data, bool isResponse, int ret)
+void DiagnoseWindow::showDiagnoseData(const QString &dateTime, const QByteArray &data, bool isResponse, int, const QString &retString)
 {
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,""});
+    dt.reset(new UdsTraceData{dateTime,isResponse,0,data,"",retString});
     traceModel->appendData(std::move(dt));
 }
 
 void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result)
 {
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,""});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     *result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
 }

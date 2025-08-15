@@ -29,6 +29,7 @@ struct ResponseTableData
     ~ResponseTableData()=default;
     QString request;
     QString Resonse;
+    bool ackDelay=false;
     bool isEnable;
 };
 //Calibration
@@ -237,7 +238,6 @@ private slots:
     void controlsendDaqnumber(); //DE
     void sendDaqData();
     void clearCalibrationLog();
-    void on_pushButton_listen_clicked();
 
     void on_radioButton_master_toggled(bool checked);
     void onGetNewLinDiagData(const QString &requestData);
