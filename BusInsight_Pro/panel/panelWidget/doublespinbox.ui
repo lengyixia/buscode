@@ -77,6 +77,12 @@
          <property name="alignment">
           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
          </property>
+         <property name="minimum">
+          <double>-999999999999999945575230987042816.000000000000000</double>
+         </property>
+         <property name="maximum">
+          <double>999999999999999945575230987042816.000000000000000</double>
+         </property>
         </widget>
        </item>
        <item>
