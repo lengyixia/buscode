@@ -34,6 +34,7 @@
 #include"someipmanager.h"
 #include"SysVar.h"
 #include"PanelWindow.h"
+#include"someiphelp.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -2293,12 +2294,11 @@ void PanelView::setSomeIpPanelValue(const ElementValue &eleValue, std::shared_pt
     {
         double val = eleValue.value();
         auto compuMethod = cpp->computhed;
-        auto compuType = compuMethod->category;
-        if(compuType == Linear_Type)
-        {
-            val = QString::fromStdString(compuMethod->rawToPhyString(val)).toDouble();
-        }
-        panelControl->setSomeipvalue(val);
+        if(!compuMethod)
+            return;
+        SomeIPElement element(cpp->type,val);
+        compuMethod->convertRawToPhysical(element);
+        panelControl->setSomeipvalue(getVariantValue(element.getValue()));
     }
 }
 

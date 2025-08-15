@@ -4,6 +4,7 @@
 #include "TrackBarFlatUI.h"
 #include"lasaLog.h"
 #include"globalconstants.h"
+#include"someiphelp.h"
 #include<QSizePolicy>
 #include<QDir>
 #include<QSettings>
@@ -377,10 +378,10 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        long long rawvalue=trueValue;
-        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toLongLong();
+        SomeIPElement element(m_sig.m_cpp->type,trueValue);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         ui->horizontalSlider1->setCurValue(trueValue);
         ui->doubleSpinBox->blockSignals(true);
@@ -467,10 +468,10 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        long long rawvalue=trueValue;
-        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(trueValue).toStdString())).toLongLong();
+        SomeIPElement element(m_sig.m_cpp->type,trueValue);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         ui->horizontalSlider1->setCurValue(trueValue);
         ui->doubleSpinBox->blockSignals(true);

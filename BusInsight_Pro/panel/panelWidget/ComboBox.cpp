@@ -1,6 +1,7 @@
 #include"ComboBox.h"
 #include"ui_ComboBox.h"
 #include"lasaLog.h"
+#include"someiphelp.h"
 #include<QMouseEvent>
 #include<QMenu>
 #include<QComboBox>
@@ -215,10 +216,10 @@ void ComboBox::onComboBoxTextChanged()
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        long long rawvalue=phyvalue;
-        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(phyvalue).toStdString())).toLongLong();
+        SomeIPElement element(m_sig.m_cpp->type,phyvalue);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
     }
     else if(nullptr!=m_sysVar)

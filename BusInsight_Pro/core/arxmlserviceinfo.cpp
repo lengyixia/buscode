@@ -587,6 +587,9 @@ QStringList ArxmlServiceInfo::getFieldListByEventGroupId(quint16 sericeId, quint
             auto fields=service->field;
             for(auto &field:*fields)
             {
+                auto methodFlag=field->hasGetSetNotifier;
+                if(!AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(methodFlag))
+                    continue;
                 if(eventIdList.contains(field->notifier->eventId))
                     result.push_back(field->shortName.data());
             }

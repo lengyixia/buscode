@@ -1,5 +1,6 @@
 #include "doublespinbox.h"
 #include "ui_doublespinbox.h"
+#include "someiphelp.h"
 
 int DoubleSpinBox::sm_widgetCount=-1;
 DoubleSpinBox::DoubleSpinBox(QWidget *parent) :
@@ -289,10 +290,10 @@ void DoubleSpinBox::on_doubleSpinBox_textChanged(const QString &arg1)
         auto compumethod = m_sig.m_cpp->computhed;
         if(!compumethod)
             return;
-        long long rawvalue=m_currentValue;
-        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(m_currentValue).toStdString())).toLongLong();
+        SomeIPElement element(m_sig.m_cpp->type,m_currentValue);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue, m_sig.m_cpp, rawvalue);
+        setElementValue(eleValue, m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         ui->doubleSpinBox->blockSignals(true);
         ui->doubleSpinBox->setValue(m_currentValue);

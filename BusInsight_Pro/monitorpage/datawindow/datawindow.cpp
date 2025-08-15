@@ -308,7 +308,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     const QString realname = QString("%1:%2").arg(vname,signame);
     int row = tableWidget->rowCount();
 
-    std::tuple<bool,double,double,QString,double> sigInfo;
+    std::tuple<bool,double,double,QString,double,char,double> sigInfo;
     Channel::ChannelType type = Channel::getTypeByStr(vname);
     if(type == Channel::CanChannel) sigInfo = getCanSignalInfo(vname,signame);
     else if(type == Channel::LinChannel) sigInfo = getLinSignalInfo(vname,signame);
@@ -316,18 +316,17 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     else Q_ASSERT(false);
 
 
-    auto &[flag,min,max,unit,rawValue] = sigInfo;
+    auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
     if(!flag) return;
 
     tableWidget->insertRow(row);
     signalRowMap.insert(realname,row);
     tableWidget->setRowHeight(row,ROW_HEIGHT);
     tableWidget->setItem(row,0,new QTableWidgetItem(vname));
-    tableWidget->setItem(row, 1, new QTableWidgetItem(signame));
+    tableWidget->setItem(row,1,new QTableWidgetItem(signame));
     tableWidget->setItem(row,2,new QTableWidgetItem(""));
     tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
-    tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawValue,'f',6)));
-    if(rawValue<0) return;
+    tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawvalue,'f',6)));
 
     if(min==0 && max==1)
     {
@@ -340,9 +339,10 @@ void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame
     else
     {
         MProgress* bar=new MProgress;
-        bar->setMinimum(min);
-        bar->setMaximum(max);
-        bar->setValue(rawValue);
+        bar->setMinimum(0);
+        bar->setMaximum(100);
+        unsigned int percentage=MProgress::calculatePercentage((unsigned long long)phyvalue,(unsigned long long)min,(unsigned long long)max);
+        bar->setValue(percentage);
         bar->setEnable(false);
         tableWidget->setCellWidget(row,5,bar);
         QSTime time(new QElapsedTimer);
@@ -383,7 +383,7 @@ void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sig
     if(index<0) return;
 
     tableWidget->item(index,2)->setText(sigInfo.valueString);
-    tableWidget->item(index,4)->setText(QString::number(sigInfo.phyValue));
+    tableWidget->item(index,4)->setText(QString::number(sigInfo.rawValue));
     QWidget* cell=tableWidget->cellWidget(index,5);
     MLabel *label=qobject_cast<MLabel*>(cell);
 
@@ -404,7 +404,22 @@ void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sig
         MProgress* bar=qobject_cast<MProgress*>(cell);
         if(bar)
         {
-            bar->setValue(sigInfo.rawValue);
+            Channel::ChannelType type = Channel::getTypeByStr(sigName);
+            QStringList sigNameList=sigName.split(":");
+            if(sigNameList.size()<1)
+                return;
+            QString realChnName=sigNameList.at(0);
+            sigNameList.removeFirst();
+            QString realSigName=sigNameList.join("");
+            std::tuple<bool,double,double,QString,double,char,double> sigTuple;
+            if(type == Channel::CanChannel) sigTuple = getCanSignalInfo(realChnName,realSigName);
+            else if(type == Channel::LinChannel) sigTuple = getLinSignalInfo(realChnName,realSigName);
+            else if(type == Channel::FxrChannel) sigTuple = getFxrSignalInfo(realChnName,realSigName);
+            else Q_ASSERT(false);
+            auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigTuple;
+            if(!flag) return;
+            unsigned int barValue=MProgress::calculatePercentage(sigInfo.phyValue,min,max);
+            bar->setValue(barValue);
             bar->setEnable(true);
         }
     }
@@ -453,21 +468,32 @@ void MProgress::setMaximum(int max)
    QProgressBar::setMaximum(100);
 }
 
-void MProgress::setValue(int toValue)
+void MProgress::setValue(unsigned int toValue)
 {
     //qDebug()<<"toValue:"<<toValue;
    if(currentVlaue!=toValue)
    {
       currentVlaue=toValue;
-      //qDebug()<<"currentVlaue:"<<currentVlaue;
-      QProgressBar::setValue((float(currentVlaue-m_min)/float(range))*100);
+      QProgressBar::setValue(currentVlaue);
    }
 }
 
-std::tuple<bool, double, double, QString, double> DataWindow::getCanSignalInfo(const QString &chnName,const QString &sigName)
+unsigned int MProgress::calculatePercentage(double current,double min,double max)
 {
-    auto sigInfo = std::make_tuple<bool,double,double,QString,double>(false,-1,-1,QString(),-1);
-    auto &[flag,min,max,unit,rawValue] = sigInfo;
+    if(max==min)
+        return (current==min)?100:0;
+    if(current<=min)
+        return 0;
+    if(current>=max)
+        return 100;
+    const double percentage=((current-min)*100+(max-min)/2)/(max-min);
+    return static_cast<unsigned int>(std::round(std::clamp(percentage,0.0,100.0)));
+}
+
+std::tuple<bool, double, double, QString, double,char,double> DataWindow::getCanSignalInfo(const QString &chnName,const QString &sigName)
+{
+    auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
+    auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
 
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
     if(!network) return sigInfo;
@@ -475,17 +501,19 @@ std::tuple<bool, double, double, QString, double> DataWindow::getCanSignalInfo(c
     if(!sig) return sigInfo;
 
     flag = true;
-    min = sig->minimumRawValue();
-    max = sig->maximumRawValue();
+    min = sig->minimumPhyValue();
+    max = sig->maximumPhyValue();
     unit = sig->unit;
-    rawValue = sig->m_rawValue;
+    rawvalue = sig->m_rawValue;
+    symbolFlag=(char)sig->valueType;
+    phyvalue=sig->rawToPhysicalValue(sig->m_rawValue);
     return sigInfo;
 }
 
-std::tuple<bool, double, double, QString, double> DataWindow::getLinSignalInfo(const QString &chnName,const QString &sigName)
+std::tuple<bool, double, double, QString, double,char,double> DataWindow::getLinSignalInfo(const QString &chnName,const QString &sigName)
 {
-    auto sigInfo = std::make_tuple<bool,double,double,QString,double>(false,-1,-1,QString(),-1);
-    auto &[flag,min,max,unit,rawValue] = sigInfo;
+    auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
+    auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
 
     auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
     if(!network) return sigInfo;
@@ -496,14 +524,16 @@ std::tuple<bool, double, double, QString, double> DataWindow::getLinSignalInfo(c
     min = sig->minimumRawValue();
     max = sig->maximumRawValue();
     unit = sig->getUnit();
-    rawValue = min;
+    rawvalue = sig->rawValue;
+    symbolFlag='+';
+    phyvalue=sig->rawToPhysicalValue(sig->rawValue);
     return sigInfo;
 }
 
-std::tuple<bool, double, double, QString, double> DataWindow::getFxrSignalInfo(const QString &chnName,const QString &sigName)
+std::tuple<bool, double, double, QString, double,char,double> DataWindow::getFxrSignalInfo(const QString &chnName,const QString &sigName)
 {
-    auto sigInfo = std::make_tuple<bool,double,double,QString,double>(false,-1,-1,QString(),-1);
-    auto &[flag,min,max,unit,rawValue] = sigInfo;
+    auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
+    auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
 
     auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
     if(!network) return sigInfo;
@@ -514,7 +544,8 @@ std::tuple<bool, double, double, QString, double> DataWindow::getFxrSignalInfo(c
     min = sig->minimumRawValue();
     max = sig->maximumRawValue();
     unit = sig->m_unit;
-    sig->getSigCurRawValue(rawValue);
+    sig->getSigCurRawValue(rawvalue);
+            phyvalue=sig->getSigCurPhyValue();
     return sigInfo;
 }
 

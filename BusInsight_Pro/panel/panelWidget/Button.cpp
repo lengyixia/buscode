@@ -1,6 +1,8 @@
 #include "Button.h"
 #include "ui_Button.h"
 #include "someipmanager.h"
+#include"arxmldefine.h"
+#include"someiphelp.h"
 
 int Button::sm_widgetCount=-1;
 Button::Button(QWidget *parent):PanelWidgetBase(parent),
@@ -248,10 +250,10 @@ void Button::on_pushButton_pressed()
         para.pPanelControl=this;
         QVariant invalue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-        long long rawvalue=m_pressedValue;
-        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(m_pressedValue).toStdString())).toLongLong();
+        SomeIPElement element(m_sig.m_cpp->type,m_pressedValue);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
     }
     else if(m_sysVar!=nullptr)
@@ -327,10 +329,10 @@ void Button::on_pushButton_released()
         para.pPanelControl=this;
         QVariant invalue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-        long long rawvalue=m_releasedValue;
-        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(m_releasedValue).toStdString())).toLongLong();
+        SomeIPElement element(m_sig.m_cpp->type,m_releasedValue);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
     }
     else if(m_sysVar!=nullptr)

@@ -280,7 +280,7 @@ QWidget *MethodDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &c
         int index = 0;
         for(auto &val : avails)
         {
-            cb->addItem(compuMethod->rawToPhyString(val.LowerLimit.value).data());
+            cb->addItem(compuMethod->getTextableText(val.LowerLimit.value).data());
             cb->setItemData(index++, val.LowerLimit.value, Qt::UserRole + 1);
         }
         auto type = cpp->type;
@@ -289,68 +289,68 @@ QWidget *MethodDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &c
         case bool_type:
         {
             bool tmpVal = item->getDataExt(cpp).toBool();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint8_t_type:
         {
             uint8_t tmpVal = item->getDataExt(cpp).toUInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int8_t_type:
         {
             int8_t tmpVal = item->getDataExt(cpp).toInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint16_t_type:
         {
             uint16_t tmpVal = item->getDataExt(cpp).toUInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int16_t_type:
         {
             int16_t tmpVal = item->getDataExt(cpp).toInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint32_t_type:
         {
             uint32_t tmpVal = item->getDataExt(cpp).toUInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int32_t_type:
         {
             int32_t tmpVal = item->getDataExt(cpp).toInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint64_t_type:
         {
             uint64_t tmpVal = item->getDataExt(cpp).toULongLong();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int64_t_type:
         {
             int64_t tmpVal = item->getDataExt(cpp).toLongLong();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case float_type:
         {
             float tmpVal = item->getDataExt(cpp).toFloat();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
 
         }
         case double_type:
         {
             double tmpVal = item->getDataExt(cpp).toDouble();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         default:

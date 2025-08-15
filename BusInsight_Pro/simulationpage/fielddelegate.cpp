@@ -21,59 +21,59 @@ FieldDelegate::~FieldDelegate()
 
 QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-    QWidget *edit = nullptr;
-    FieldItem *fieldItem = static_cast<FieldItem*>(index.internalPointer());
+    QWidget *edit=nullptr;
+    FieldItem *fieldItem=static_cast<FieldItem*>(index.internalPointer());
     if (!fieldItem) return edit;
-    auto fieldItemType = fieldItem->getItemType();
+    auto fieldItemType=fieldItem->getItemType();
     switch (fieldItemType)
     {
     case TYPEREFERENCE_ROOT:
     case TYPEREFERENCE_IN_ARRAY:
     case TYPEREFERENCE_IN_VECTOR:
     {
-        auto cppType = fieldItem->getCppStructure();
-        edit = makeEditorData(parent, cppType, fieldItem);
+        auto cppType=fieldItem->getCppStructure();
+        edit=makeEditorData(parent,cppType,fieldItem);
         break;
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto cppType = fieldItem->getCppStructure();
-        edit = makeEditorData(parent, cppType, fieldItem);
+        auto cppType=fieldItem->getCppStructure();
+        edit=makeEditorData(parent,cppType,fieldItem);
         break;
     }
     case VECTOR_ELE1:
     {
-        int vectorSize = fieldItem->childCount();
-        auto cppType = fieldItem->getCppStructure();
-        QSpinBox *sp = new QSpinBox(parent);
-        auto maxSize = cppType->vectorMaxSize;
-        sp->setRange(0, maxSize);
+        int vectorSize=fieldItem->childCount();
+        auto cppType=fieldItem->getCppStructure();
+        QSpinBox *sp=new QSpinBox(parent);
+        auto maxSize=cppType->vectorMaxSize;
+        sp->setRange(0,maxSize);
         sp->setValue(vectorSize);
-        edit = sp;
+        edit=sp;
         break;
     }
     case STRING_ROOT:
     {
-        auto cppType = fieldItem->getCppStructure();
-        QLineEdit *le = new QLineEdit(parent);
+        auto cppType=fieldItem->getCppStructure();
+        QLineEdit *le=new QLineEdit(parent);
         le->setText(cppType->string.data());
-        edit = le;
+        edit=le;
         break;
     }
     case STRING_IN_STRUCTURE:
     {
-        auto cppType = fieldItem->getCppStructure();
-        QLineEdit *le = new QLineEdit(parent);
+        auto cppType=fieldItem->getCppStructure();
+        QLineEdit *le=new QLineEdit(parent);
         le->setText(cppType->string.data());
-        edit = le;
+        edit=le;
         break;
     }
     case STRING_IN_ARRAY:
     {
-        auto cppType = fieldItem->getCppStructure();
-        QLineEdit *le = new QLineEdit(parent);
+        auto cppType=fieldItem->getCppStructure();
+        QLineEdit *le=new QLineEdit(parent);
         le->setText(cppType->string.data());
-        edit = le;
+        edit=le;
         break;
     }
     case STRING_IN_VECTOR:
@@ -192,168 +192,174 @@ void FieldDelegate::updateEditorGeometry(QWidget *editor, const QStyleOptionView
 
 QWidget *FieldDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &cpp, FieldItem *item) const
 {
-    QWidget *edit = nullptr;
-    auto compuMethod = cpp->computhed;
-    if(compuMethod == nullptr) return nullptr;
-    auto compuCategory = compuMethod->category;
-    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
+    QWidget *edit=nullptr;
+    auto compuMethod=cpp->computhed;
+    if(!compuMethod)
+        return nullptr;
+    auto compuCategory=compuMethod->category;
+    if(compuCategory==Linear_Type||compuCategory==Identical_Type)
     {
-        QLineEdit *leEdit = new QLineEdit(parent);
-        auto type = cpp->type;
-        switch (type)
+        auto type=cpp->type;
+        if(type==bool_type)
         {
-        case bool_type:
-        {
-            bool tmpVal = item->getDataExt(cpp).toBool();
-            leEdit->setText(QString::number(tmpVal));
-            break;
+            bool phyvalue=item->getDataExt(cpp).toBool();
+            QComboBox *comb=new QComboBox(parent);
+            comb->addItems(QStringList()<<"False"<<"True");
+            comb->setCurrentText(phyvalue==0?"False":"True");
+            edit=comb;
         }
-        case uint8_t_type:
+        else
         {
-            uint8_t tmpVal = item->getDataExt(cpp).toUInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = item->getDataExt(cpp).toInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = item->getDataExt(cpp).toUInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int16_t_type:
-        {
-            int16_t tmpVal = item->getDataExt(cpp).toInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = item->getDataExt(cpp).toUInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = item->getDataExt(cpp).toInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = item->getDataExt(cpp).toULongLong();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = item->getDataExt(cpp).toLongLong();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = item->getDataExt(cpp).toFloat();
-            leEdit->setText(QString::number(tmpVal));
-            break;
+            QLineEdit *leEdit = new QLineEdit(parent);
+            switch (type)
+            {
+            case uint8_t_type:
+            {
+                uint8_t phyvalue=item->getDataExt(cpp).toUInt();
+                leEdit->setText(QString::number(phyvalue));
+                break;
+            }
+            case int8_t_type:
+            {
+                int8_t tmpVal=item->getDataExt(cpp).toInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case uint16_t_type:
+            {
+                uint16_t tmpVal=item->getDataExt(cpp).toUInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case int16_t_type:
+            {
+                int16_t tmpVal=item->getDataExt(cpp).toInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case uint32_t_type:
+            {
+                uint32_t tmpVal=item->getDataExt(cpp).toUInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case int32_t_type:
+            {
+                int32_t tmpVal=item->getDataExt(cpp).toInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case uint64_t_type:
+            {
+                uint64_t tmpVal=item->getDataExt(cpp).toULongLong();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case int64_t_type:
+            {
+                int64_t tmpVal=item->getDataExt(cpp).toLongLong();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case float_type:
+            {
+                float tmpVal=item->getDataExt(cpp).toFloat();
+                leEdit->setText(QString::number(tmpVal));
+                break;
 
+            }
+            case double_type:
+            {
+                double tmpVal = item->getDataExt(cpp).toDouble();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            default:
+            {
+                break;
+            }
+            }
+            edit = leEdit;
         }
-        case double_type:
-        {
-            double tmpVal = item->getDataExt(cpp).toDouble();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-        edit = leEdit;
     }
     else
     {
-        QComboBox *cb = new QComboBox(parent);
-        auto avails = compuMethod->table->compuScales;
-        int index = 0;
+        QComboBox *cb=new QComboBox(parent);
+        auto avails=compuMethod->table->compuScales;
+        int index=0;
         for(auto &val : avails)
         {
-            cb->addItem(compuMethod->rawToPhyString(val.LowerLimit.value).data());
-            cb->setItemData(index++, val.LowerLimit.value, Qt::UserRole + 1);
+            cb->addItem(compuMethod->getTextableText(val.LowerLimit.value).data());
+            cb->setItemData(index++,val.LowerLimit.value,Qt::UserRole + 1);
         }
-        auto type = cpp->type;
+        auto type=cpp->type;
         switch (type)
         {
         case bool_type:
         {
-            bool tmpVal = item->getDataExt(cpp).toBool();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            bool tmpVal=item->getDataExt(cpp).toBool();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint8_t_type:
         {
-            uint8_t tmpVal = item->getDataExt(cpp).toUInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            uint8_t tmpVal=item->getDataExt(cpp).toUInt();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int8_t_type:
         {
-            int8_t tmpVal = item->getDataExt(cpp).toInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            int8_t tmpVal=item->getDataExt(cpp).toInt();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint16_t_type:
         {
-            uint16_t tmpVal = item->getDataExt(cpp).toUInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            uint16_t tmpVal=item->getDataExt(cpp).toUInt();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int16_t_type:
         {
-            int16_t tmpVal = item->getDataExt(cpp).toInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            int16_t tmpVal=item->getDataExt(cpp).toInt();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint32_t_type:
         {
-            uint32_t tmpVal = item->getDataExt(cpp).toUInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            uint32_t tmpVal=item->getDataExt(cpp).toUInt();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int32_t_type:
         {
-            int32_t tmpVal = item->getDataExt(cpp).toInt();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            int32_t tmpVal=item->getDataExt(cpp).toInt();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case uint64_t_type:
         {
-            uint64_t tmpVal = item->getDataExt(cpp).toULongLong();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            uint64_t tmpVal=item->getDataExt(cpp).toULongLong();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case int64_t_type:
         {
-            int64_t tmpVal = item->getDataExt(cpp).toLongLong();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            int64_t tmpVal=item->getDataExt(cpp).toLongLong();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         case float_type:
         {
-            float tmpVal = item->getDataExt(cpp).toFloat();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            float tmpVal=item->getDataExt(cpp).toFloat();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
 
         }
         case double_type:
         {
-            double tmpVal = item->getDataExt(cpp).toDouble();
-            cb->setCurrentText(compuMethod->rawToPhyString(tmpVal).data());
+            double tmpVal=item->getDataExt(cpp).toDouble();
+            cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
             break;
         }
         default:
@@ -368,91 +374,94 @@ QWidget *FieldDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &cp
 
 void FieldDelegate::setEditorDataExt(QWidget *editor, QVariant value, std::shared_ptr<Cpp> &cpp) const
 {
-    auto compuMethod = cpp->computhed;
-    if(compuMethod == nullptr) return;
-    auto compuCategory = compuMethod->category;
-    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
+    auto compuMethod=cpp->computhed;
+    if(!compuMethod) return;
+    auto compuCategory=compuMethod->category;
+    if(compuCategory==Linear_Type||compuCategory==Identical_Type)
     {
-        auto type = cpp->type;
-        QLineEdit *leEdit = static_cast<QLineEdit*>(editor);
-        switch (type)
+        auto type=cpp->type;
+        if(type==bool_type)
         {
-        case bool_type:
-        {
-            bool tmpVal = value.toBool();
-            leEdit->setText(QString::number(tmpVal));
-            break;
+            bool tmpVal=value.toBool();
+            QComboBox *combox=static_cast<QComboBox*>(editor);
+            combox->setCurrentText(tmpVal==0?"False":"True");
         }
-        case uint8_t_type:
+        else
         {
-            uint8_t tmpVal = value.toUInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int8_t_type:
-        {
-            int8_t tmpVal = value.toInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case uint16_t_type:
-        {
-            uint16_t tmpVal = value.toUInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int16_t_type:
-        {
-            int16_t tmpVal = value.toInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case uint32_t_type:
-        {
-            uint32_t tmpVal = value.toUInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int32_t_type:
-        {
-            int32_t tmpVal = value.toInt();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case uint64_t_type:
-        {
-            uint64_t tmpVal = value.toULongLong();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case int64_t_type:
-        {
-            int64_t tmpVal = value.toLongLong();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case float_type:
-        {
-            float tmpVal = value.toFloat();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        case double_type:
-        {
-            double tmpVal = value.toDouble();
-            leEdit->setText(QString::number(tmpVal));
-            break;
-        }
-        default:
-        {
-            break;
-        }
+            QLineEdit *leEdit=static_cast<QLineEdit*>(editor);
+            switch (type)
+            {
+            case uint8_t_type:
+            {
+                uint8_t tmpVal=value.toUInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case int8_t_type:
+            {
+                int8_t tmpVal=value.toInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case uint16_t_type:
+            {
+                uint16_t tmpVal=value.toUInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case int16_t_type:
+            {
+                int16_t tmpVal=value.toInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case uint32_t_type:
+            {
+                uint32_t tmpVal=value.toUInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case int32_t_type:
+            {
+                int32_t tmpVal=value.toInt();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case uint64_t_type:
+            {
+                uint64_t tmpVal=value.toULongLong();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case int64_t_type:
+            {
+                int64_t tmpVal=value.toLongLong();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case float_type:
+            {
+                float tmpVal=value.toFloat();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            case double_type:
+            {
+                double tmpVal=value.toDouble();
+                leEdit->setText(QString::number(tmpVal));
+                break;
+            }
+            default:
+            {
+                break;
+            }
+            }
         }
     }
     else
     {
-        auto type = cpp->type;
-        QComboBox *cb = static_cast<QComboBox*>(editor);
+        auto type=cpp->type;
+        QComboBox *cb=static_cast<QComboBox*>(editor);
         switch (type)
         {
         case bool_type:
@@ -523,10 +532,18 @@ void FieldDelegate::setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
     auto compuMethod = cpp->computhed;
     if(compuMethod == nullptr) return;
     auto compuCategory = compuMethod->category;
-    if(compuCategory == Linear_Type || compuCategory == Identical_Type)
+    if(compuCategory == Linear_Type||compuCategory == Identical_Type)
     {
-        QLineEdit *leEdit = static_cast<QLineEdit*>(editor);
-        judgeDataRange(editor, cpp, variant, leEdit->text());
+        if(cpp->type==bool_type)
+        {
+            QComboBox *comb=static_cast<QComboBox*>(editor);
+            variant=comb->currentText()=="False"?0:1;
+        }
+        else
+        {
+            QLineEdit *leEdit=static_cast<QLineEdit*>(editor);
+            judgeDataRange(editor,cpp,variant,leEdit->text());
+        }
     }
     else
     {
@@ -599,218 +616,217 @@ void FieldDelegate::setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
 
 void FieldDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, QVariant &variant, const QString &text) const
 {
-    auto upperLimit = cpp->dataConstrs->upperLimit;
-    auto lowerLimit = cpp->dataConstrs->lowerLimit;
-    auto type = cpp->type;
+    auto upperLimit=cpp->dataConstrs->upperLimit;
+    auto lowerLimit=cpp->dataConstrs->lowerLimit;
+    auto type=cpp->type;
     switch (type)
     {
     case bool_type:
     {
-        bool val = text.toUInt();
-        if(text.toInt() > upperLimit)
+        bool val=text.toUInt();
+        if(text.toInt()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
         else if(text.toInt() < lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
-        variant = val;
         break;
     }
     case uint8_t_type:
     {
-        uint8_t val = text.toUInt();
-        if(text.toUInt() > upperLimit)
+        uint8_t val=text.toUInt();
+        if(text.toUInt()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toUInt() < lowerLimit)
+        else if(text.toUInt()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case int8_t_type:
     {
-        int8_t val = text.toInt();
-        if(text.toInt() > upperLimit)
+        int8_t val=text.toInt();
+        if(text.toInt()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toInt() < lowerLimit)
+        else if(text.toInt()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case uint16_t_type:
     {
-        uint16_t val = text.toUInt();
-        if(text.toUInt() > upperLimit)
+        uint16_t val=text.toUInt();
+        if(text.toUInt()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
             variant = upperLimit;
         }
-        else if(text.toUInt() < lowerLimit)
+        else if(text.toUInt()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
             variant = lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case int16_t_type:
     {
-        int16_t val = text.toInt();
-        if(text.toInt() > upperLimit)
+        int16_t val=text.toInt();
+        if(text.toInt()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toInt() < lowerLimit)
+        else if(text.toInt()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case uint32_t_type:
     {
-        uint32_t val = text.toUInt();
-        if(text.toUInt() > upperLimit)
+        uint32_t val=text.toUInt();
+        if(text.toUInt()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toUInt() < lowerLimit)
+        else if(text.toUInt()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case int32_t_type:
     {
-        int32_t val = text.toInt();
-        if(text.toInt() > upperLimit)
+        int32_t val=text.toInt();
+        if(text.toInt()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toInt() < lowerLimit)
+        else if(text.toInt()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
             variant = lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case uint64_t_type:
     {
-        uint64_t val = text.toULongLong();
-        if(text.toULongLong() > upperLimit)
+        uint64_t val=text.toULongLong();
+        if(text.toULongLong()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toULongLong() < lowerLimit)
+        else if(text.toULongLong()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case int64_t_type:
     {
-        int64_t val = text.toLongLong();
-        if(text.toLongLong() > upperLimit)
+        int64_t val=text.toLongLong();
+        if(text.toLongLong()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toLongLong() < lowerLimit)
+        else if(text.toLongLong()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case float_type:
     {
-        float val = text.toFloat();
-        if(text.toFloat() > upperLimit)
+        float val=text.toFloat();
+        if(text.toFloat()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toFloat() < lowerLimit)
+        else if(text.toFloat()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }
     case double_type:
     {
-        double val = text.toDouble();
-        if(text.toDouble() > upperLimit)
+        double val=text.toDouble();
+        if(text.toDouble()>upperLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data exceeds the upper limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = upperLimit;
+            QMessageBox::warning(editor,"warning","The data exceeds the upper limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=upperLimit;
         }
-        else if(text.toDouble() < lowerLimit)
+        else if(text.toDouble()<lowerLimit)
         {
-            QMessageBox::warning(editor, "warning", "The data is lower than the lower limit value." + QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
-            variant = lowerLimit;
+            QMessageBox::warning(editor,"warning","The data is lower than the lower limit value."+QString("[%1, %2]").arg(lowerLimit).arg(upperLimit));
+            variant=lowerLimit;
         }
         else
         {
-            variant = val;
+            variant=val;
         }
         break;
     }

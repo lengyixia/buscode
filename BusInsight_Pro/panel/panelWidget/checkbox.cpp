@@ -1,5 +1,6 @@
 #include "checkbox.h"
 #include "ui_checkbox.h"
+#include "someiphelp.h"
 
 int CheckBox::sm_widgetCount=-1;
 CheckBox::CheckBox(QWidget *parent) :
@@ -65,20 +66,11 @@ void CheckBox::setcheckedValue(const int &checkedValue)
             auto compumethod=m_sig.m_cpp->computhed;
             if(!compumethod)
                 return;
-            auto compuMethodType=compumethod->category;
-            if(compuMethodType==Linear_Type)
-            {
-                ElementValue eleValue;
-                double val = QString::fromStdString(compumethod->phyToRawString(QString::number(m_checkedValue).toStdString())).toDouble();
-                setElementValue(eleValue,m_sig.m_cpp,val);
-                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-            }
-            else
-            {
-                ElementValue eleValue;
-                setElementValue(eleValue,m_sig.m_cpp,m_checkedValue);
-                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-            }
+            SomeIPElement element(m_sig.m_cpp->type,m_checkedValue);
+            compumethod->convertPhysicalToRaw(element);
+            ElementValue eleValue;
+            setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
 }
@@ -104,20 +96,11 @@ void CheckBox::setuncheckedValue(const int &uncheckedValue)
             auto compumethod=m_sig.m_cpp->computhed;
             if(!compumethod)
                 return;
-            auto compuMethodType=compumethod->category;
-            if(compuMethodType==Linear_Type)
-            {
-                ElementValue eleValue;
-                double val=QString::fromStdString(compumethod->phyToRawString(QString::number(m_uncheckedValue).toStdString())).toDouble();
-                setElementValue(eleValue,m_sig.m_cpp,val);
-                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-            }
-            else
-            {
-                ElementValue eleValue;
-                setElementValue(eleValue,m_sig.m_cpp,m_uncheckedValue);
-                emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-            }
+            SomeIPElement element(m_sig.m_cpp->type,m_uncheckedValue);
+            compumethod->convertPhysicalToRaw(element);
+            ElementValue eleValue;
+            setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         }
     }
 }
@@ -309,10 +292,10 @@ void CheckBox::CheckBoxState(int state)
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        long long rawvalue=valueStr;
-        rawvalue=QString::fromStdString(compumethod->phyToRawString(QString::number(valueStr).toStdString())).toLongLong();
+        SomeIPElement element(m_sig.m_cpp->type,valueStr);
+        compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,rawvalue);
+        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
     }
     else if(nullptr!=m_sysVar)
