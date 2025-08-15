@@ -108,6 +108,10 @@ void Lcd::updateAppearanceBySignal(const signalInfo &signal)
         m_un=signal.m_unit;
     else
         m_un="("+signal.m_unit+")";
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+    }
 }
 
 void Lcd::updateAppearanceBySysVar()

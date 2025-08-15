@@ -3,6 +3,7 @@
 #include "appsingleton.h"
 #include "arxmlserviceinfo.h"
 #include "someipmanager.h"
+#include <QMessageBox>
 
 QMutex EthernetPeriodicMessage::m_allMsgMutex=QMutex();
 QList<EthernetPeriodicMessage*> EthernetPeriodicMessage::m_allCycleMessage;
@@ -66,75 +67,5 @@ bool EthernetPeriodicMessage::configInstanceByArxml(const QString &fileName, con
     setSdAddress(providedService != nullptr ? providedService->sd->endpoint->address.data() : requiredService->sd->endpoint->address.data());
     setProtocolVersion(QString::number(interface->interfaceMajorversion));
     setFileName(fileName);
-    auto someIpManager = SomeIpManager::Instance();
-    /// @date: 2025.04.30 change by wtf
-    /// @brief: realInstanceType用于指示当前运行环境下，instance实际的角色，如果返回值为unknow，
-    /// 就代表没有添加过按照数据库的role对instance进行添加
-    auto realInstanceType = someIpManager->getInstanceRole(fileName, instanceName);
-    bool ret=false;
-    if(realInstanceType == UnKnown)
-    {
-        if(instanceType == PROVIDED_INSTANCE)
-        {
-            ret=someIpManager->configInstance(WindowId(), fileName, providedService, Client, AllGroup, 0);
-        }
-        else if(instanceType == REQUIRED_INSTANCE)
-        {
-            ret=someIpManager->configInstance(WindowId(), fileName, requiredService, Server, AllGroup, 0);
-        }
-    }
-    else if(realInstanceType == Server)
-    {
-        if(instanceType == PROVIDED_INSTANCE)
-        {
-            ret=someIpManager->configInstance(WindowId(), fileName, providedService, Server, AllGroup, 0);
-        }
-        else if(instanceType == REQUIRED_INSTANCE)
-        {
-            ret=someIpManager->configInstance(WindowId(), fileName, requiredService, Server, AllGroup, 0);
-        }
-    }
-    else if(realInstanceType == Client)
-    {
-        if(instanceType == PROVIDED_INSTANCE)
-        {
-            ret=someIpManager->configInstance(WindowId(), fileName, providedService, Client, AllGroup, 0);
-        }
-        else if(instanceType == REQUIRED_INSTANCE)
-        {
-            ret=someIpManager->configInstance(WindowId(), fileName, requiredService, Client, AllGroup, 0);
-        }
-    }
-    return ret;
-}
-
-void EthernetPeriodicMessage::removeInstanceByArxml(const QString &fileName, const QString &instanceName)
-{
-    /// @date: 2025.04.30 change by wtf
-    /// @brief: 首先获取配置的intance实际运行的角色，去决定调用rmRequired还是rmOffer
-    auto interface = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
-    auto instanceRole = AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
-    if(instanceRole == UNKNOW_INSTANCE) return;
-    if(interface == nullptr) return;
-    auto someIpManager = SomeIpManager::Instance();
-    auto realInstanceRole = someIpManager->getInstanceRole(fileName, instanceName);
-    if(realInstanceRole == UnKnown)
-    {
-        if(instanceRole == REQUIRED_INSTANCE)
-        {
-            someIpManager->rmOfferService(WindowId(), interface->serviceInterfaceId);
-        }
-        else
-        {
-            someIpManager->rmRequiredService(WindowId(), interface->serviceInterfaceId);
-        }
-    }
-    else if(realInstanceRole == Server)
-    {
-        someIpManager->rmOfferService(WindowId(), interface->serviceInterfaceId);
-    }
-    else if(realInstanceRole == Client)
-    {
-        someIpManager->rmRequiredService(WindowId(), interface->serviceInterfaceId);
-    }
+    return true;
 }

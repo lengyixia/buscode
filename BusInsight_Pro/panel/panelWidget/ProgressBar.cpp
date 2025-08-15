@@ -267,6 +267,10 @@ void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
 {
     ui->progressBar->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
     ui->progressBar->setValue(signal.defaultValue);
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+    }
 }
 
 void ProgressBar::updateAppearanceBySysVar()

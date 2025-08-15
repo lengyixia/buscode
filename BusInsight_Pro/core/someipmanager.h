@@ -58,6 +58,10 @@ public:
     bool makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp);
     bool configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<RequiredServiceInstaceInfo> requiredInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
     bool configInstance(WindowId Winid, const QString &fileName, std::shared_ptr<ProvidedServiceInstaceInfo> provideInfo, InstanceRole role, EventGroupMode mode = EventGroupMode::AllGroup, EventGroupId id = 0);
+    bool configInstanceToServer(WindowId Winid,const QString fileName,const QString instanceName);
+    bool configInstanceToClient(WindowId Winid,const QString fileName,const QString instanceName,EventGroupMode mode=EventGroupMode::AllGroup,EventGroupId id=0);
+    bool switchInstanceToServer(WindowId Winid, const QString &fileName,const QString instanceName);
+    bool switchInstanceTClient(WindowId Winid, const QString &fileName,const QString instanceName,EventGroupMode mode=EventGroupMode::AllGroup, EventGroupId id=0);
     InstanceRole getInstanceRole(const QString &fileName,const QString &instanceName);
     int getElementValueByRaw(const QString &fileName, const QString &pathName, const QByteArray &bytes, ElementValue *elevalue);
     int setElementValueInRaw(const QString &fileName, const QString &pathName, RawDataType &rawData, ElementValue elementValue);
@@ -75,12 +79,14 @@ signals:
     void sigSomeIpDataReady(const std::shared_ptr<SomeIpRawData> ethRawData);
     void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
+    void sigInstanceRoleChange(const QString &instanceName,InstanceRole role);
 
 private:
     static SomeIpManager* self;
     static QMutex mutex;
     // 用于记录已经加载的服务实例
-    QStringList m_instanceList;
+    QList<uint16_t> m_serverList;
+    QList<uint16_t> m_clientList;
     explicit SomeIpManager(QObject *parent = nullptr);
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;

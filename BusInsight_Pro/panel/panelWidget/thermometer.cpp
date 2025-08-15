@@ -129,27 +129,27 @@ void Thermometer::addPropToEditor(PanelPropertyEditorDialog *editor)
 void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal)
-//    if(!m_sig.m_sigName.isEmpty())
-    //        emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
-//    if(!m_sig.m_fieldName.isEmpty())
-//    {
-//        int minPhyValue = -50;
-//        int maxPhyValue = 300;
-//        if(m_sig.m_minPhyValue > minPhyValue)
-//        {
-//            minPhyValue = m_sig.m_minPhyValue;
-//        }
-//        if(m_sig.m_maxPhyValue < maxPhyValue)
-//        {
-//            maxPhyValue = m_sig.m_maxPhyValue;
-//        }
-//        int singleStep = (m_sig.m_maxPhyValue - m_sig.m_minPhyValue) / 1000;
-//        if(singleStep < 1) singleStep = 2;
-//        ui->widget->setAnimationStep(singleStep);
-//        ui->widget->setRange(minPhyValue, maxPhyValue);
-//        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
-//        ui->widget->setValue(m_sig.defaultValue);
-//    }
+    if(!m_sig.m_sigName.isEmpty())
+            emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        int minPhyValue = -50;
+        int maxPhyValue = 300;
+        if(m_sig.m_minPhyValue > minPhyValue)
+        {
+            minPhyValue = m_sig.m_minPhyValue;
+        }
+        if(m_sig.m_maxPhyValue < maxPhyValue)
+        {
+            maxPhyValue = m_sig.m_maxPhyValue;
+        }
+        int singleStep = (m_sig.m_maxPhyValue - m_sig.m_minPhyValue) / 1000;
+        if(singleStep < 1) singleStep = 2;
+        ui->widget->setAnimationStep(singleStep);
+        ui->widget->setRange(minPhyValue, maxPhyValue);
+        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        ui->widget->setValue(m_sig.defaultValue);
+    }
 }
 
 void Thermometer::updateAppearanceBySysVar()

@@ -554,6 +554,30 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
     }
 }
 
+void SomeipServerClientSettingWindow::onInstanceRoleChange(const QString &instance, InstanceRole role)
+{
+    if(!p_TopInstanceItem)
+        return;
+    auto counts=p_TopInstanceItem->rowCount();
+    for(int i=0;i<counts;i++)
+    {
+        auto instanceItem=p_TopInstanceItem->child(i,0);
+        if(!instanceItem)
+            continue;
+        if(instanceItem->text()==instance)
+        {
+            if(role==Server)
+            {
+                instanceItem->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            }
+            else
+            {
+                instanceItem->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            }
+        }
+    }
+}
+
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
 {
     int nIndex = getNodeLevel(index);
@@ -1093,28 +1117,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             int ret=0;
             auto instanceName=item->text();
             auto fileName=item->data(FILE_NAME_ROLE).toString();
-            auto insType=AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName, instanceName);
-            auto service=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
-            if(insType==REQUIRED_INSTANCE)
-            {
-                auto requiredInstance=AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName, instanceName);
-                if(!requiredInstance)
-                {
-                    QMessageBox::warning(this,tr("Waring"),tr("Failed to retrieve the instance."));
-                    return;
-                }
-                ret=someIpManger->configInstance(winId(),fileName,requiredInstance,InstanceRole::Server);
-            }
-            else
-            {
-                auto providedInstance=AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName, instanceName);
-                if(providedInstance==nullptr)
-                {
-                    QMessageBox::warning(this,tr("Waring"),tr("Failed to retrieve the instance."));
-                    return;
-                }
-                ret=someIpManger->configInstance(winId(),fileName,providedInstance,InstanceRole::Server);
-            }
+            ret=someIpManger->switchInstanceToServer(winId(),fileName,instanceName);
             if(!ret)
             {
                 QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
@@ -1140,41 +1143,15 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             auto ret=dialog.getComboxStr(selEventGrpStr);
             if(ret==-1)
                 return;
-            if(insType==REQUIRED_INSTANCE)
-            {
-                auto requiredInstance=AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName,instanceName);
-                if(requiredInstance==nullptr)
-                {
-                    QMessageBox::warning(this,tr("Waring"),tr("Failed to retrieve the instance."));
-                    return;
-                }
-                if(selEventGrpStr=="All EventGroup")
-                    ret=someIpManger->configInstance(winId(),fileName,requiredInstance,InstanceRole::Client,EventGroupMode::AllGroup);
-                else
-                {
-                    auto leftIndex=selEventGrpStr.indexOf("(");
-                    int len=selEventGrpStr.size()-leftIndex-2;
-                    selEventGrpStr=selEventGrpStr.mid(leftIndex+1,len);
-                    ret=someIpManger->configInstance(winId(),fileName,requiredInstance,InstanceRole::Client,EventGroupMode::SingleGroup,selEventGrpStr.toUInt(nullptr, 16));
-                }
-            }
+
+            if(selEventGrpStr=="All EventGroup")
+                ret=someIpManger->switchInstanceTClient(winId(),fileName,instanceName,EventGroupMode::AllGroup);
             else
             {
-                auto providedInstance=AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName,instanceName);
-                if(providedInstance==nullptr)
-                {
-                    QMessageBox::warning(this,tr("Waring"),tr("Failed to retrieve the instance."));
-                    return;
-                }
-                if(selEventGrpStr=="All EventGroup")
-                    ret=someIpManger->configInstance(winId(),fileName,providedInstance,InstanceRole::Client,EventGroupMode::AllGroup);
-                else
-                {
-                    auto leftIndex=selEventGrpStr.indexOf("(");
-                    int len=selEventGrpStr.size()-leftIndex-2;
-                    selEventGrpStr=selEventGrpStr.mid(leftIndex+1,len);
-                    ret=someIpManger->configInstance(winId(),fileName,providedInstance,InstanceRole::Client,EventGroupMode::SingleGroup,selEventGrpStr.toUInt(nullptr,16));
-                }
+                auto leftIndex=selEventGrpStr.indexOf("(");
+                int len=selEventGrpStr.size()-leftIndex-2;
+                selEventGrpStr=selEventGrpStr.mid(leftIndex+1,len);
+                ret=someIpManger->switchInstanceTClient(winId(),fileName,instanceName,EventGroupMode::SingleGroup,selEventGrpStr.toUInt(nullptr, 16));
             }
             if(!ret)
             {
@@ -1369,6 +1346,7 @@ void SomeipServerClientSettingWindow::initWindow()
     connect(someIpManger,&SomeIpManager::sigRecvMethodValue,this,&SomeipServerClientSettingWindow::onSigRecvMethodValue);
     connect(someIpManger,&SomeIpManager::updataMethodOutValueItem,this,&SomeipServerClientSettingWindow::onUpdateMethodOutValueItem);
     connect(someIpManger,&SomeIpManager::sigsubscripteStateChange,this,&SomeipServerClientSettingWindow::onsubscripteStateChange);
+    connect(someIpManger,&SomeIpManager::sigInstanceRoleChange,this,&SomeipServerClientSettingWindow::onInstanceRoleChange);
     auto &pythonHandler=AppSingleton<PythonHandlerControl>::instance();
     m_pythonHandler=&pythonHandler;
 
