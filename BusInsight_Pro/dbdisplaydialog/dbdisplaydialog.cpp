@@ -22,6 +22,7 @@ DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     , m_sortModel(nullptr)
 {
     ui->setupUi(this);
+
     setWindowFlag(Qt::Drawer);
     ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
