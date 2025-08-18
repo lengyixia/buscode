@@ -132,8 +132,8 @@ void DoubleSpinBox::copyControl(PanelWidgetBase *control)
         this->updateAppearanceBySignal(this->m_sig);
     }
     this->setSingleStep(dynamic_cast<DoubleSpinBox*>(control)->getSingleStep());
-    this->setMaximumValue(dynamic_cast<DoubleSpinBox*>(control)->getMaximumValue());
-    this->setMininumValue(dynamic_cast<DoubleSpinBox*>(control)->getMininumValue());
+   // this->setMaximumValue(dynamic_cast<DoubleSpinBox*>(control)->getMaximumValue());
+    //this->setMininumValue(dynamic_cast<DoubleSpinBox*>(control)->getMininumValue());
     this->setDigit(dynamic_cast<DoubleSpinBox*>(control)->getDigit());
     this->setText(dynamic_cast<DoubleSpinBox*>(control)->getText());
     this->setTextColor(dynamic_cast<DoubleSpinBox*>(control)->getTextColor());
