@@ -377,7 +377,7 @@ void TrackBar::initForm()
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
     double trueValue{0};
-    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty()||m_sysVar!=nullptr)
+    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
         if((ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum())*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)==0)
             return;
