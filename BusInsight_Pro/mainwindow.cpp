@@ -1385,12 +1385,15 @@ void MainWindow::on_projectStartBtn_clicked()
             emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
         ui->projectStartBtn->setText(isChinese ? "停止" : "STOP");
         ui->projectStartBtn->setImagePath(":/resource/mainwindow/bs_stop.png");
-        if(!SomeIpManager::Instance()->WillStartSomeIP())
+        if(SomeIpManager::Instance()->isUsingSomeip())
         {
-            QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
-            SomeIpInterfaceSettingDialog dialog;
-            dialog.activateWindow();
-            dialog.exec();
+            if(!SomeIpManager::Instance()->WillStartSomeIP())
+            {
+                QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
+                SomeIpInterfaceSettingDialog dialog;
+                dialog.activateWindow();
+                dialog.exec();
+            }
         }
     }
 }

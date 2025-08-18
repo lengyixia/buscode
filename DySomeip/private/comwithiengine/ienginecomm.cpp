@@ -277,7 +277,7 @@ void IEngineConnect::connectEngineWhenStart()
     serverAddr.sin_family = AF_INET;
     ret=readPortFromShanm(m_usedServerPort);
     if(!ret){
-        std::cout << "readPortFromShanm fail" <<endl;
+//        std::cout << "readPortFromShanm fail" <<endl;
         connectState.store(ConnectFail,std::memory_order_relaxed);
         goto CERROR;
     }

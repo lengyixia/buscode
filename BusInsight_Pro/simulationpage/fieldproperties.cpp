@@ -12,6 +12,7 @@ FieldProperties::FieldProperties(const QString &fileNm, const QString &fieldName
     , m_fieldName(fieldName)
 {
     ui->setupUi(this);
+    setWindowTitle(tr("Field Properties Dialog"));
     QTimer::singleShot(100, [=]() {
         ui->tableWidget->setColumnWidth(0, ui->tableWidget->width() / 2);
         ui->tableWidget->setColumnWidth(1, ui->tableWidget->width() / 2);

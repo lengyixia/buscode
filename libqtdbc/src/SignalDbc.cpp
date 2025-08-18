@@ -359,6 +359,7 @@ unsigned long long Signal::physicalToRawValue(double physicalValue) const
         return 0;
 
     /* rawValue = (physicalValue - offset) / factor */
+    unsigned long long tmpval=(physicalValue - offset) / factor;
     return (physicalValue - offset) / factor;
 }
 

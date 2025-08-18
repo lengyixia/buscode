@@ -50,6 +50,16 @@ void Lcd::setTextFont(const QFont &font)
     PanelWidgetBase::setTextFont(font);
 }
 
+double Lcd::getpi()
+{
+    return m_pi;
+}
+
+void Lcd::setpi(double pi)
+{
+    m_pi=pi;
+}
+
 Lcd::~Lcd()
 {
     delete ui;
@@ -67,6 +77,7 @@ void Lcd::copyControl(PanelWidgetBase *control)
     this->setTextColor(dynamic_cast<Lcd*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<Lcd*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<Lcd*>(control)->getBackgroundColor());
+    this->setpi(dynamic_cast<Lcd*>(control)->getpi());
     PanelWidgetBase::copyControl(control);
 }
 

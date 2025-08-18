@@ -48,6 +48,19 @@ SomeipServerClientSettingWindow::SomeipServerClientSettingWindow(QWidget *parent
 
 SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
 {
+    while(p_TopInstanceItem->rowCount())
+    {
+        auto rowItems=p_TopInstanceItem->takeRow(0);
+        if(rowItems.size()==0)
+            continue;
+        auto instanceItem=rowItems[0];
+        if(instanceItem==nullptr)
+            continue;
+        auto fileName=instanceItem->data(FILE_NAME_ROLE).toString();
+        auto instanceName=instanceItem->text();
+        removeInstance(fileName,instanceName);
+        delete instanceItem;
+    }
     delete ui;
 }
 
@@ -1048,18 +1061,21 @@ void SomeipServerClientSettingWindow::onAddInstance()
 
 void SomeipServerClientSettingWindow::onClearAllInstance()
 {
-    while(p_TopInstanceItem->rowCount())
+    if(QMessageBox::Yes==QMessageBox::question(this,tr("Confirmation"),tr("Are you sure you want to delete?")))
     {
-        auto rowItems=p_TopInstanceItem->takeRow(0);
-        if(rowItems.size()==0)
-            continue;
-        auto instanceItem=rowItems[0];
-        if(instanceItem==nullptr)
-            continue;
-        auto fileName=instanceItem->data(FILE_NAME_ROLE).toString();
-        auto instanceName=instanceItem->text();
-        removeInstance(fileName,instanceName);
-        delete instanceItem;
+        while(p_TopInstanceItem->rowCount())
+        {
+            auto rowItems=p_TopInstanceItem->takeRow(0);
+            if(rowItems.size()==0)
+                continue;
+            auto instanceItem=rowItems[0];
+            if(instanceItem==nullptr)
+                continue;
+            auto fileName=instanceItem->data(FILE_NAME_ROLE).toString();
+            auto instanceName=instanceItem->text();
+            removeInstance(fileName,instanceName);
+            delete instanceItem;
+        }
     }
 }
 

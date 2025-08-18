@@ -49,6 +49,8 @@ SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
 
 QStandardItem *PanelSiganalDisplayDialog::getSomeipItem(const QString &itemInfo)
 {
+    if(itemInfo.contains('['))
+        m_needUpdate=true;
     if(m_needUpdate)
     {
         ui->lineEdit->clear();
@@ -1592,9 +1594,7 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult()
             id = var.value<quint32>();
         }
     }
-    qDebug()<<"befoer fillSignalInfo";
     fillSignalInfo(sigInfo, vname, signame, id);
-    qDebug()<<"after fillSignalInfo";
     return std::make_pair(true,sigInfo);
 }
 

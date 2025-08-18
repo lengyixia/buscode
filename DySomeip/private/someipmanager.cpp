@@ -36,7 +36,7 @@ SomeIpManager::~SomeIpManager()
     }
 
     WSACleanup();
-    cout<<"Exit SomeIpManager success"<<endl;
+//    cout<<"Exit SomeIpManager success"<<endl;
 }
 
 union IpV4{
@@ -255,7 +255,7 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
     info->eventGroupIdsToSubscript=vector<EventGroupId>(required.groupToSubscript.eventGroupId,required.groupToSubscript.eventGroupId+required.groupToSubscript.eventGroupNum);
     info->majorVersion=required.majorVersion;
     info->ttlTime.ttlRaw.ttl=required.ttl;
-    std::cout << "info->ttlTime.ttlRaw.ttl" << info->ttlTime.ttlRaw.ttl << endl;
+//    std::cout << "info->ttlTime.ttlRaw.ttl" << info->ttlTime.ttlRaw.ttl << endl;
     info->flags.flag.initialDataRequestFlag=required.groupToSubscript.initialData;
     info->flags.flag.counter=0;
     info->flags.flag.reserved2=0;
@@ -326,7 +326,7 @@ void SomeIpManager::stopSomeIp()
         condition.notify_all();
         if(sendSdThread.joinable())
             sendSdThread.join();
-        cout<<"stop sd udp"<<endl;
+//        cout<<"stop sd udp"<<endl;
     }
     //关闭socket
     stopTcpServer();
@@ -342,7 +342,7 @@ void SomeIpManager::stopSomeIp()
 int SomeIpManager::callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit,bool needResp)
 {
     try{
-        std::cout << "service=someIpSd.entryes.findService.at(serviceId)" << serviceId << endl;
+//        std::cout << "service=someIpSd.entryes.findService.at(serviceId)" << serviceId << endl;
         auto& service=someIpSd.entryes.findService.at(serviceId);
         return service->sendRemoteCallMethod(methodId,paramit,needResp);
     }
@@ -1024,7 +1024,7 @@ void SomeIpManager::startTcpServer()
     TcpServerSocket=socket(AF_INET,SOCK_STREAM,0);//确定用什么协议，用tcp ip 小于0代表失败
     if(TcpServerSocket==INVALID_SOCKET)
     {
-        cout<<"Open Tcp Server fail!"<<endl;
+//        cout<<"Open Tcp Server fail!"<<endl;
         return;
     }
 
@@ -1036,11 +1036,11 @@ void SomeIpManager::startTcpServer()
     // socket 和 端口ip等信息绑定
     if(bind(TcpServerSocket,(sockaddr*)&saddr,sizeof(saddr))!=0)
     {
-        cout<<"Bind Tcp Server fail!"<<endl;
+//        cout<<"Bind Tcp Server fail!"<<endl;
         return;
     }
 
-    cout<<"Bind Tcp Server success!"<<endl;
+//    cout<<"Bind Tcp Server success!"<<endl;
 
     //开始监听
     int ret =listen(TcpServerSocket,10);
@@ -1057,12 +1057,12 @@ void SomeIpManager::startTcpServer()
         {
             sockaddr_storage  caddr;//使用sockaddr_storage 可以存储Ipv4
             socklen_t len=sizeof(caddr);
-            cout<<"start accept!"<<endl;
+//            cout<<"start accept!"<<endl;
             int client_sock=accept(TcpServerSocket,(sockaddr*)&caddr,&len);
             std::unique_lock<shared_mutex> lock(TcpPointCreatMutex);
             if(client_sock==-1)
             {
-                cout<<"Accept error!"<<WSAGetLastError()<<endl;
+//                cout<<"Accept error!"<<WSAGetLastError()<<endl;
                 break;
             }
             onTcpClientConnect(client_sock,&caddr);
@@ -1156,8 +1156,8 @@ void SomeIpManager::flushSubscriptState(vector<SubscriptState> &offers, vector<S
             auto nowtime = std::chrono::steady_clock::now().time_since_epoch();
             auto now=std::chrono::duration_cast<std::chrono::milliseconds>(nowtime).count();
 
-            std::cout<<"states.second"<<states.second<<std::endl;
-            std::cout<<"offerName"<<back.serviceId;
+//            std::cout<<"states.second"<<states.second<<std::endl;
+//            std::cout<<"offerName"<<back.serviceId;
             if(now-states.second<=6000)//3S以内
             {
                 ids.emplace_back(states.first);

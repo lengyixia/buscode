@@ -675,6 +675,7 @@ void ProjectLoadHelper::loadPanelWindow()
                 }
         }
        panel->setUserModeEnabled(false);
+       emit AppSingleton<ArxmlServiceInfo>::instance().arxmlFileUpdate();
     }
 }
 

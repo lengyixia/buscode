@@ -678,6 +678,11 @@ int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId
     return ret;
 }
 
+bool SomeIpManager::isUsingSomeip()
+{
+    return (!m_serverList.isEmpty())||(!m_clientList.isEmpty());
+}
+
 void SomeIpManager::someIpInit()
 {
     auto set=SettingsManager::instance()->getSettings();

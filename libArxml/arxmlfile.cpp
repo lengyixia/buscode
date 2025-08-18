@@ -641,12 +641,6 @@ int Cpp::getElementValueByName(const FieldValue *fieldValue, vector<std::string>
 
     std::shared_ptr<Cpp> tmpCpp(new Cpp(*this));
     configCppByRawData(tmpCpp, valueData);
-    for(auto &name : namePath)
-    {
-        std::cout << name << " ";
-    }
-    std::cout << endl;
-    std::cout << tmpCpp->categry << endl;
     return getElementValueByCategory(tmpCpp, tmpCpp->categry, namePath, *value, nullptr);
 }
 
@@ -666,7 +660,6 @@ int Cpp::configCppByRawData(vector<char> &rawData)
 
 int Cpp::configCppByCategory(FieldCategory category, vector<char> &rawData)
 {
-    std::cout<<"configCppByCategory"<<std::endl;
     switch (category)
     {
     case TYPE_REFERENCE:
@@ -1466,7 +1459,6 @@ int Cpp::modifyCppInString(std::shared_ptr<Cpp> cpp, std::vector<std::string> &p
 
 int Cpp::getElementValueByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    std::cout<<"getElementValueByCategory"<<std::endl;
     switch (category)
     {
     case TYPE_REFERENCE:
@@ -1507,7 +1499,6 @@ int Cpp::getElementValueInVector(std::shared_ptr<Cpp> cpp, std::vector<std::stri
     if(vectorNumIndexl == std::string::npos || vectorNumIndexr == std::string::npos)
         return -104;
     vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl));
-    std::cout << "getElementValueInVector" << cpp->subElements->size() - 1 << endl;
     if(vectorIndex > (cpp->subElements->size() - 1)) return -104; // index 越界
     auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
     auto vectorEleCategory = vectrorEleCpp->categry;
@@ -1533,7 +1524,6 @@ int Cpp::getElementValueInArray(std::shared_ptr<Cpp> cpp, std::vector<std::strin
 
 int Cpp::getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string> &pathList, ElementValue &value, std::shared_ptr<Cpp> parentCpp)
 {
-    std::cout << "getElementValueInStructure" << pathList.size() << endl;
     if(pathList.size() == 0) return -104;
     auto structEleName = pathList[0];
     auto structEles = cpp->subElements;
@@ -1561,7 +1551,6 @@ int Cpp::getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<st
 {
     /// @date: 2025.05.21 change by name
     /// @brief: 如果field的第一级就是Typereference，即pathList.size() == 0，正常进行处理不需要判断路径有效性
-    std::cout << "getElementValueInTypeReference" << pathList.size() << endl;
     if(pathList.size() != 0) return -104;
     auto typeReferenceType = cpp->type;
     switch (typeReferenceType)
@@ -1576,7 +1565,6 @@ int Cpp::getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<st
     {
         uint8_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_UCHAR, tmpVal);
-        std::cout << "setValue(ElementValueType::E_UCHAR, tmpVal)" << endl;
         break;
     }
     case int8_t_type:

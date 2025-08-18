@@ -98,12 +98,10 @@ bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &val
     if(roleStr=="Client")
     {
         p_ethernetWindow->switchToClient(fileName,instanceName);
-        qDebug()<<"Client";
     }
     else
     {
         p_ethernetWindow->switchToServer(fileName,instanceName);
-        qDebug()<<"Server";
     }
     return true;
 }

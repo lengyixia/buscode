@@ -535,7 +535,6 @@ int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 int LibArxml::makefieldMap()
 {
     for (auto it = this->interfaceInformationMap->begin(); it != this->interfaceInformationMap->end(); ++it) {
-            std::cout << "Key: " << it->first << ", Value: " << it->second << std::endl;
             std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> fieldInfo=it->second->field;
             std::shared_ptr<std::vector<std::shared_ptr<Field>>> field=std::make_shared<std::vector<std::shared_ptr<Field>>>();
             for(int i=0;i<fieldInfo->size();i++)

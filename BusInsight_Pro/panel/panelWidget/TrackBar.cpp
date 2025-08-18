@@ -217,7 +217,11 @@ void TrackBar::copyControl(PanelWidgetBase *control)
     this->m_sig = dynamic_cast<TrackBar*>(control)->getSigInfo();
     if(!this->m_sig.m_sigName.isEmpty() || !this->m_sig.m_fieldName.isEmpty())
     {
+        ui->horizontalSlider1->blockSignals(true);
+        ui->doubleSpinBox->blockSignals(true);
         this->updateAppearanceBySignal(this->m_sig);
+        ui->horizontalSlider1->blockSignals(false);
+        ui->doubleSpinBox->blockSignals(false);
     }
     this->setText(dynamic_cast<TrackBar*>(control)->getText());
     this->setTextColor(dynamic_cast<TrackBar*>(control)->getTextColor());

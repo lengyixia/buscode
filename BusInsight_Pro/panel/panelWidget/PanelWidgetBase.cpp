@@ -834,7 +834,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sysVar=nullptr;
             }
             m_sig=sig;
-            setText(m_sig.m_fieldName+"."+m_sig.m_pathName.split('.').last());
+            setText(m_sig.m_pathName);
             setPanelToolTips(m_sig.m_pathName);
             updateAppearanceBySignal(m_sig);
             addPropToEditor(m_editor);
@@ -862,13 +862,11 @@ void PanelWidgetBase::openPanelSiganelSelect()
 
 void PanelWidgetBase:: setFrameWidth(int width)
 {
-    qDebug()<<QTime::currentTime().toString("hh:mm:ss");
     if(m_isUserMode)
     {
         width=m_leaveBorderWidth;
     }
     setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgba")+";}");
-    qDebug()<<QTime::currentTime().toString("hh:mm:ss");
 }
 
 void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
@@ -1686,7 +1684,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             }
             else if(!m_sig.m_fieldName.isEmpty())
             {
-                editor->editStrByChoose("Symbol",tr("Symbol"), m_sig.m_fieldName, true, false);
+                editor->editStrByChoose("Symbol",tr("Symbol"), m_sig.m_pathName, true, false);
             }
             else
             {

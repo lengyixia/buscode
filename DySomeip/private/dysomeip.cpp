@@ -64,7 +64,7 @@ int getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t l
     if(index==RecvHandleMap.end())
         return INVALID_ARXML_HANDLE;
     ret=us->getAllServiceInterfaceNames(serviceInterfaceNames);
-    std::cout<<"n: "<<ret<<std::endl;
+//    std::cout<<"n: "<<ret<<std::endl;
     if(ret != 0)
     {
         return ret;
@@ -879,7 +879,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName,
     if(iter==RecvHandleMap.end())
         return INVALID_ARXML_HANDLE;
     std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(interfaceName));
-    std::cout << string(instanceName) << endl;
+//    std::cout << string(instanceName) << endl;
     if(iface == nullptr)
         return SERVICE_NAME_NOT_FOUND;
     auto fields = iface->field;
@@ -1248,7 +1248,7 @@ int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementVal
         return ret;
     if(!cpp)
         return PATH_IS_INVALID;
-    std::cout << cpp->shortName.data() << (int)getCppPhyType(cpp) << endl;
+//    std::cout << cpp->shortName.data() << (int)getCppPhyType(cpp) << endl;
     value->elementType=(ElementValueType)getCppPhyType(cpp);
     switch (value->elementType) {
     case E_BOOL:

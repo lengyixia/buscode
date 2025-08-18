@@ -17,7 +17,7 @@ ArxmlFileDialog::ArxmlFileDialog(QWidget *parent) :
     m_sortModel(nullptr)
 {
     ui->setupUi(this);
-    setWindowTitle("Arxml File Load Page");
+    setWindowTitle(tr("Arxml File Load Page"));
     ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->treeView->setUniformRowHeights(true);
@@ -138,7 +138,7 @@ void ArxmlFileDialog::on_treeView_customContextMenuRequested(const QPoint &pos)
 
 void ArxmlFileDialog::on_load_Btn_clicked()
 {
-    QStringList fileNames = QFileDialog::getOpenFileNames(this, tr("Load Arxml File."), QDir::currentPath(), "ARXML Files (*.arxml)");
+    QStringList fileNames = QFileDialog::getOpenFileNames(this, tr("Load Arxml File"), QDir::currentPath(), "ARXML Files (*.arxml)");
     if(fileNames.isEmpty()) return;
     for (const QString& fileName : fileNames)
     {
