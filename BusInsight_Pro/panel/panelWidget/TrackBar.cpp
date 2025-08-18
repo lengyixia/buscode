@@ -226,44 +226,50 @@ void TrackBar::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-//void TrackBar::addPropToEditor(PanelPropertyEditorDialog *editor)
-//{
-//    PanelWidgetBase::addPropToEditor(editor);
-//    editor->insertSplitLine(tr("Module Setting"));
-//    if(ui->horizontalSlider1->orientation()==Qt::Horizontal)
-//    {
-//        editor->editEnum("Orientation",tr("Orientation"),tr("Horizontal"),m_orientationMap);
-//    }
-//    else
-//    {
-//        editor->editEnum("Orientation",tr("Orientation"),tr("Vertical"),m_orientationMap);
-//    }
-//}
+void TrackBar::setSomeipvalue(const double val)
+{
+    SomeIPElement element(m_sig.m_cpp->type,val);
+    auto compumethod=m_sig.m_cpp->computhed;
+    compumethod->convertRawToPhysical(element);
+    double phyValue=getVariantValue(element.getValue());
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(phyValue);
+    ui->doubleSpinBox->blockSignals(false);
+    double maxSlider=ui->horizontalSlider1->maximum();
+    double minSlider=ui->horizontalSlider1->minimum();
+    double maxPhy=m_sig.m_maxPhyValue;
+    double minPhy=m_sig.m_minPhyValue;
+    int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
+    ui->horizontalSlider1->blockSignals(true);
+    ui->horizontalSlider1->setValue(value);
+    ui->horizontalSlider1->setCurValue(value);
+    ui->horizontalSlider1->blockSignals(false);
+}
 
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal);
-    if(m_sig.m_maxPhyValue!=0)
-    {
-        /// @date: 2024.08.26 change by jyq
-        /// @brief:此处出现死循环，阻止其信号发射
-        auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
-        ui->horizontalSlider1->blockSignals(true);
-        ui->horizontalSlider1->setValue(value);
-        ui->horizontalSlider1->blockSignals(false);
-
-        ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
-        ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
-    }
     if(!m_sig.m_fieldName.isEmpty())
     {
-        ui->horizontalSlider1->blockSignals(true);
+        ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
         ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
-        ui->horizontalSlider1->setValue(m_sig.defaultValue);
-        ui->horizontalSlider1->blockSignals(false);
+        ui->doubleSpinBox->setValue(m_sig.defaultValue);
+        ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
     }
     else if(!m_sig.m_sigName.isEmpty())
     {
+        if(m_sig.m_maxPhyValue!=0)
+        {
+            /// @date: 2024.08.26 change by jyq
+            /// @brief:此处出现死循环，阻止其信号发射
+            auto value = (m_sig.defaultValue/m_sig.m_maxPhyValue)*100;
+            ui->horizontalSlider1->blockSignals(true);
+            ui->horizontalSlider1->setValue(value);
+            ui->horizontalSlider1->blockSignals(false);
+
+            ui->horizontalSlider1->setCurValue(m_sig.defaultValue);
+            ui->horizontalSlider1->setDecimals(m_sig.decimalNumber);
+        }
         ui->doubleSpinBox->setValue(m_sig.defaultValue);
         ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
         ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
@@ -373,6 +379,8 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     double trueValue{0};
     if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty()||m_sysVar!=nullptr)
     {
+        if((ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum())*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)==0)
+            return;
         trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
     if(!m_sig.m_sigName.isEmpty())
@@ -460,6 +468,8 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
 
 void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
 {
+    if((ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())==0)
+        return;
     ui->horizontalSlider1->blockSignals(true);
     ui->horizontalSlider1->setCurValue(trueValue);
     ui->horizontalSlider1->setValue(qRound(((trueValue-ui->doubleSpinBox->minimum()))/(ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())*100));
@@ -529,10 +539,6 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         ElementValue eleValue;
         setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
         emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        ui->horizontalSlider1->setCurValue(trueValue);
-        ui->doubleSpinBox->blockSignals(true);
-        ui->doubleSpinBox->setValue(trueValue);
-        ui->doubleSpinBox->blockSignals(false);
     }
     else if(m_sysVar!=nullptr)
     {

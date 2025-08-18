@@ -306,7 +306,6 @@ void RulerTemp::drawBar(QPainter *painter)
             painter->drawPolygon(pts);
         }
     }
-
     painter->restore();
 }
 

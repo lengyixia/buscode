@@ -41,6 +41,11 @@ DbDisplayDialog::~DbDisplayDialog()
     delete ui;
 }
 
+void DbDisplayDialog::resetNeedUpdate()
+{
+    m_needUpdate=true;
+}
+
 int DbDisplayDialog::exec()
 {
     if(m_needUpdate)

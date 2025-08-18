@@ -45,6 +45,23 @@ void CheckBox::setTextFont(const QFont &font)
     PanelWidgetBase::setTextFont(font);
 }
 
+void CheckBox::setSomeipvalue(const double val)
+{
+    SomeIPElement element(m_sig.m_cpp->type,val);
+    auto compumethod=m_sig.m_cpp->computhed;
+    compumethod->convertRawToPhysical(element);
+    double phyValue=getVariantValue(element.getValue());
+    Qt::CheckState state;
+    if(m_uncheckedValue==phyValue)
+        state=Qt::Unchecked;
+    else if(m_checkedValue==phyValue)
+        state=Qt::Checked;
+    else return;
+    ui->checkBox->blockSignals(true);
+    ui->checkBox->setCheckState(state);
+    ui->checkBox->blockSignals(false);
+}
+
 void CheckBox::setcheckedValue(const int &checkedValue)
 {
     m_checkedValue=checkedValue;

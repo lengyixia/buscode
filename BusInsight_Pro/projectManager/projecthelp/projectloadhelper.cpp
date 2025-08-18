@@ -62,7 +62,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadDiagnoseWindow();
     loadPanelWindow();
     loadSysVar();
-    loadSomeIpSimulationWindow();
+    loadSomeIpSimulationWindow(path);
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
@@ -747,7 +747,7 @@ void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkM
     }
 }
 
-void ProjectLoadHelper::loadSomeIpSimulationWindow()
+void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
 {
     PModule module{ProjectManager::instance()->getModule(NoTypeModule,"someIpSimulationPage")};
     if(!module)
@@ -764,6 +764,13 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow()
             auto instanceName{child.second->getName()};
             auto& atti=child.second.get()->getAttriMap();
             auto fileName{atti.value("fileName").toString()};
+            // 如果更换到别的电脑上绝对路径可能找不到
+            if(!AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded().contains(fileName))
+            {
+                QString filepath = QString("%1/%2").arg(QFileInfo(proPath).path())
+                        .arg(QFileInfo(fileName).fileName());
+                if(QFileInfo(filepath).isFile()) { fileName = filepath;}
+            }
             auto role{atti.value("instanceRole").toString()};
             auto egrps{atti.value("egrpIds").toString().split(',')};
             auto pythonPath{atti.value("pythonPath").toString()};
@@ -807,5 +814,6 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow()
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(csWindow);
         auto amp=item.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
+        emit AppSingleton<ArxmlServiceInfo>::instance().arxmlFileUpdate();
     }
 }

@@ -161,6 +161,7 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
             }
         }
     });
+    connect(SomeIpManager::Instance(),&SomeIpManager::sigRecvFieldValue,this,&PanelView::onRecvFieldValue);
     QTimer::singleShot(5,this,[&](){
         m_tabWidget->setGeometry(this->geometry());
         m_tabWidget->hide();
@@ -427,10 +428,6 @@ void PanelView::processCachedData()
 
         const signalInfo &sigInfo = item->getSigInfo();
 
-        if (!sigInfo.m_fieldName.isEmpty())
-        {
-            processSomeipSignal(sigInfo, item);
-        }
         // 跳过信号名为空的项
         if (sigInfo.m_sigName.isEmpty()) continue;
         processSignal(sigInfo, item);
@@ -1281,22 +1278,6 @@ void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
         }
 
     }
-}
-
-void PanelView::processSomeipSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
-{
-    auto someIpMananger = SomeIpManager::Instance();
-    auto fieldName = sigInfo.m_fieldName;
-    auto serviceId = sigInfo.m_serviceId;
-    auto fileName = sigInfo.m_fileName;
-    auto pathName = sigInfo.m_pathName;
-    FieldValue readValue;
-    auto ret = someIpMananger->readFieldValue(serviceId, fieldName.toStdString().data(), &readValue);
-    if(ret) return;
-    ElementValue elementValue;
-    QByteArray bytes(readValue.value, readValue.len);
-    SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
-    setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
 }
 
 void PanelView::keyPressEvent(QKeyEvent *event)
@@ -2345,6 +2326,23 @@ void PanelView::addCopyControls(PanelWidgetBase *control)
 void PanelView::setLastClickControl(PanelWidgetBase *control)
 {
     p_LastClickControl = control;
+}
+
+void PanelView::onRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+{
+    // 遍历 m_moduleList
+    for (PanelWidgetBase* item : m_moduleList)
+    {
+        const signalInfo &sigInfo=item->getSigInfo();
+        if(sigInfo.m_fieldName==fieldName&&sigInfo.m_serviceId==serviceId)
+        {
+            ElementValue elementValue;
+            QString fileName=sigInfo.m_fileName;
+            QString pathName=sigInfo.m_pathName;
+            SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
+            setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
+        }
+    }
 }
 
 

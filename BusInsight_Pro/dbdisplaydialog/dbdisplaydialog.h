@@ -31,6 +31,7 @@ public:
 
     explicit DbDisplayDialog(QWidget *parent = nullptr);
     ~DbDisplayDialog();
+    void resetNeedUpdate();
 
     int exec() override;
 

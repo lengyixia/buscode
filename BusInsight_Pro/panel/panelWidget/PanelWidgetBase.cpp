@@ -721,14 +721,6 @@ void PanelWidgetBase::setProjectSaveStatus(bool isExport, const QString &path)
     m_proPath=path;
 }
 
-//void PanelWidgetBase::setSysVar(SysVar *newSyaVar)
-//{
-//    m_sig.reset();
-//    m_sysVar=newSyaVar;
-//    updateAppearanceBySysVar();
-//}
-
-
 void PanelWidgetBase::openPanelSiganelSelect()
 {
     DbDisplayDialog::ChannelFlag flag{DbDisplayDialog::kCanFlag};
@@ -739,22 +731,16 @@ void PanelWidgetBase::openPanelSiganelSelect()
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::String);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
-        selectSymbolDialog.setSomeipItemVisivilityType(m_signalType);
     }
     else if(ItemType::DisplayValue==m_ItemType)
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::All);
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
-        selectSymbolDialog.setSomeipItemVisivilityType(m_signalType);
     }
     else
     {
         selectSymbolDialog.setSysVarShowType(SysVarType::Number);
-        qDebug()<<"after setSysVarShowType";
         selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
-        qDebug()<<"after showEsPanelSiganelDisDialog";
-        selectSymbolDialog.setSomeipItemVisivilityType(m_signalType);
-        qDebug()<<"after setSomeipItemVisivilityType";
     }
 
     if(m_signalType != signalType::signalGroup)

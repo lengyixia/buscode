@@ -597,9 +597,9 @@ bool SomeIpManager::switchInstanceTClient(WindowId Winid, const QString &fileNam
         bool flag=configInstanceToClient(Winid,fileName,instanceName,mode,id);
         if(!flag)
             return false;
-        QList<WindowId> windowIds=RequiredServiceInfo[service->serviceInterfaceId];
-        RequiredServiceInfo.remove(service->serviceInterfaceId);
-        OfferedServiceInfo[service->serviceInterfaceId].append(windowIds);
+        QList<WindowId> windowIds=OfferedServiceInfo[service->serviceInterfaceId];
+        OfferedServiceInfo.remove(service->serviceInterfaceId);
+        RequiredServiceInfo[service->serviceInterfaceId].append(windowIds);
     }
     emit sigInstanceRoleChange(instanceName,Client);
     return true;

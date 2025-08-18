@@ -1300,6 +1300,7 @@ void SomeipServerClientSettingWindow::initWindow()
 {
     qRegisterMetaType<ElementValue>("ElementValue");
     qRegisterMetaType<RawDataType>("RawDataType");
+    qRegisterMetaType<QList<SubscriptState>>("QList<SubscriptState>");
 
     p_ServiceModel=new QStandardItemModel(this);
     ui->serviceView->setModel(p_ServiceModel);

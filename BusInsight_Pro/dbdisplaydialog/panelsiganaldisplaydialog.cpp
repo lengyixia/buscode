@@ -27,9 +27,6 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
 
     auto &arxmlInfo=AppSingleton<ArxmlServiceInfo>::instance();
     connect(&arxmlInfo,&ArxmlServiceInfo::arxmlFileUpdate,this,&DbDisplayDialog::onDatabaseUpdate);
-
-
-
 }
 
 SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
@@ -353,23 +350,9 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(signalType type)
         //显示所有...
         break;
     }
-    if(nullptr == m_ethRootItem) return;
-    setSomeipItemVisivilityType(m_type);
-    switch (m_fieldShowType)
-    {
-    case SysVarType::All:
-        setAllSomeipItemVisibility(m_ethRootItem);
-        break;
-    case SysVarType::Number:
-        setSomeipItemVisibility(m_ethRootItem, "Number");
-        break;
-    case SysVarType::String:
-        setSomeipItemVisibility(m_ethRootItem, "String");
-        break;
-    default:
-        //显示所有...
-        break;
-    }
+    if(!m_ethRootItem) return;
+    updateSomeIpNodeDisplayStateSignalType(m_sysVarShowType);
+    updateSomeIpNodeDisplayStateValueType(m_type);
  }
 
 void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signalType type)
@@ -377,6 +360,8 @@ void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signa
     for (int row = 0; row < m_model->rowCount(); ++row)
     {
         QStandardItem *item = m_model->item(row, 0)->child(row1,0);
+        if(item==m_ethRootItem)
+            return;
         if (item)
         {
             //递归进行设置子项的可见性
@@ -441,6 +426,36 @@ void PanelSiganalDisplayDialog::setItemVisibilityFlags(QStandardItem *item, bool
     }
 }
 
+void PanelSiganalDisplayDialog::updateSomeIpNodeDisplayStateValueType(signalType type)
+{
+    ui->treeView->setUpdatesEnabled(false);
+    m_type=type;
+    if(!m_ethRootItem)
+        return;
+    switch(m_type)
+    {
+    case signalType::signalAll:
+        setItemFlagsRecursively(m_ethRootItem,signalType::signalContinuous,true);
+        setItemFlagsRecursively(m_ethRootItem,signalType::signalDiscrete,true);
+        break;
+    case signalType::signalDiscrete:
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, false);  //把模拟量置灰
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, true);  //把模拟量置灰
+        break;
+    case signalType::signalContinuous:
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, true);
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, false);
+        break;
+    case signalType::noSiganl:
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, false);
+        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, false);
+        break;
+    default:
+        break;
+    }
+    ui->treeView->setUpdatesEnabled(true);
+}
+
 void PanelSiganalDisplayDialog::setSomeipItemVisibility(QStandardItem *item, const QString &target)
 {
     if(nullptr == item) return;
@@ -469,61 +484,22 @@ void PanelSiganalDisplayDialog::setSomeipItemVisibility(QStandardItem *item, con
     }
 }
 
-void PanelSiganalDisplayDialog::setAllSomeipItemVisibility(QStandardItem *item)
-{
-    if(nullptr == item) return;
-    if(item->rowCount() == 0)
-    {
-
-        setItemVisibilityFlags(item, true);
-    }
-    else
-    {
-        for(int i = 0; i < item->rowCount(); ++i)
-        {
-            for(int j = 0; j < item->columnCount(); ++j)
-            {
-                QStandardItem *child = item->child(i, j);
-                if(child) setAllSomeipItemVisibility(child);
-            }
-        }
-    }
-}
-
 void PanelSiganalDisplayDialog::setSysVarShowType(const SysVarType &showType)
 {
     m_sysVarShowType=showType;
 }
 
-void PanelSiganalDisplayDialog::setSomeIpShowType(const SysVarType &showType)
+void PanelSiganalDisplayDialog::updateSomeIpNodeDisplayStateSignalType(const SysVarType &showType)
 {
-    m_fieldShowType = showType;
-}
-
-void PanelSiganalDisplayDialog::setSomeipItemVisivilityType(signalType type)
-{
-    if(m_ethRootItem == nullptr) return;
-    switch (type)
+    switch (showType)
     {
-    case signalType::signalAll:
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, true);
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, true);
+    case SysVarType::All:
+        setAllNodenable();
         break;
-    case signalType::signalDiscrete:
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, false);  //把模拟量置灰
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, true);  //把模拟量置灰
-        break;
-    case signalType::signalContinuous:
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, true);
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, false);
-        break;
-    case signalType::noSiganl:
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalContinuous, false);
-        setItemFlagsRecursively(m_ethRootItem, signalType::signalDiscrete, false);
-        break;
-    default:
-        //显示所有...
-        break;
+    case SysVarType::String:
+        setTextNodeEnable();
+    case SysVarType::Number:
+        setNumberNodeEnable();
     }
 }
 
@@ -1001,6 +977,10 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         }
         case STRING:
         {
+            auto strItem=new QStandardItem(QString("Item[%1]").arg(i));
+            strItem->setData(25,Qt::UserRole+20);
+            strItem->setData("STRING",Qt::UserRole+21);
+            vectorEle2_1->appendRow(strItem);
             break;
         }
         default:
@@ -1085,6 +1065,10 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         }
         case STRING:
         {
+            auto strItem=new QStandardItem(QString("Item[%1]").arg(i));
+            strItem->setData(25,Qt::UserRole+20);
+            strItem->setData("STRING",Qt::UserRole+21);
+            arrayEle2_1->appendRow(strItem);
             break;
         }
         default:
@@ -1156,6 +1140,10 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
         }
         case STRING:
         {
+            auto strItem=new QStandardItem(subEle->structEleName.data());
+            strItem->setData(25,Qt::UserRole+20);
+            strItem->setData("STRING",Qt::UserRole+21);
+            structItem_1->appendRow(strItem);
             break;
         }
         default:
@@ -1196,7 +1184,7 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
     }
     case STRING:
     {
-        break;
+        parentItem->setData("STRING",Qt::UserRole+21);
     }
     default:
     {
@@ -1347,51 +1335,43 @@ void PanelSiganalDisplayDialog::updateItemVisable()
 
 void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem, signalType type, bool enableItem)
 {
-    if (!rootItem) return; // 安全检查，防止空指针
+    if (!rootItem) return;
 
-    // 检查当前节点的Qt::UserRole+2值是否与目标值匹配
-    bool valueMatches = (rootItem->data(Qt::UserRole + 2).toInt() == type);
-    if(rootItem->data(Qt::UserRole + 2).toString() == "VECTOR_SIZE")
+    bool valueMatches=(rootItem->data(Qt::UserRole + 2).toInt()==type);
+    if(rootItem->data(Qt::UserRole + 2).toString()=="VECTOR_SIZE")
     {
-        valueMatches = false;
+        valueMatches=false;
     }
-
-    // 递归处理所有子节点
-    for (int row = 0; row < rootItem->rowCount(); ++row) {
-        for (int col = 0; col < rootItem->columnCount(); ++col) {
-            QStandardItem* childItem = rootItem->child(row, col);
-            if (childItem) {
-                setItemFlagsRecursively(childItem, type, enableItem);
-            }
-        }
-    }
-
-    // 仅当当前节点是叶子节点且值匹配时才设置标志
-    if (valueMatches && rootItem->rowCount() == 0 && rootItem->column() == 0) {
-        // 获取当前行的父节点
-        QStandardItem* parent = rootItem->parent();
-        if (!parent) return; // 如果没有父节点，直接返回
-
-        // 获取当前项所在的行
-        int row = rootItem->row();
-
-        // 对同一行的所有列项设置相同的标志和样式
-        for (int col = 0; col < parent->columnCount(); ++col) {
-            QStandardItem* siblingItem = parent->child(row, col);
-            if (siblingItem) {
-                if (enableItem) {
-                    // 启用节点并允许选择
-                    siblingItem->setFlags(siblingItem->flags() | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-                    siblingItem->setData(QVariant(), Qt::ForegroundRole); // 恢复默认文本颜色
-                } else {
+    if (valueMatches&&rootItem->rowCount()==0&&rootItem->column()==0)
+    {
+        QStandardItem* parent=rootItem->parent();
+        if (!parent) return;
+        int row=rootItem->row();
+        for (int col=0;col<parent->columnCount();++col)
+        {
+            QStandardItem* siblingItem=parent->child(row,col);
+            if (siblingItem)
+            {
+                if (enableItem)
+                {
+                    siblingItem->setFlags(siblingItem->flags()|Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+                    siblingItem->setData(QVariant(),Qt::ForegroundRole); // 恢复默认文本颜色
+                }
+                else
+                {
                     // 禁用节点并禁止选择
-                    siblingItem->setFlags(siblingItem->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
+                    siblingItem->setFlags(siblingItem->flags()&~Qt::ItemIsEnabled&~Qt::ItemIsSelectable);
                     siblingItem->setData(QColor(Qt::gray), Qt::ForegroundRole); // 设置灰色文本
                 }
-                QModelIndex index = siblingItem->index();
-                emit m_model->dataChanged(index, index, {Qt::ForegroundRole,Qt::ItemIsEnabled,Qt::ItemIsSelectable});
             }
         }
+    }
+    // 递归处理所有子节点
+    for (int row=0;row<rootItem->rowCount();++row)
+    {
+        QStandardItem* childItem=rootItem->child(row,0);
+        if (childItem)
+            setItemFlagsRecursively(childItem,type,enableItem);
     }
 }
 
@@ -1425,12 +1405,127 @@ QStandardItem *PanelSiganalDisplayDialog::findItemByUserRoleData(QStandardItem *
         return nullptr;
 }
 
+void PanelSiganalDisplayDialog::setTextNodeEnable()
+{
+    if(!m_ethRootItem)
+        return;
+    setRecursiveTextNodeEnable(m_ethRootItem);
+}
+
+void PanelSiganalDisplayDialog::setRecursiveTextNodeEnable(QStandardItem *item)
+{
+    if(!item) return;  // 空指针检查
+
+        // 处理叶子节点（仅判断是否为叶子节点，去掉column()判断，或根据实际需求保留）
+        if(item->rowCount() == 0)  // 仅判断是否为叶子节点（无子项）
+        {
+            QString typeFlag = item->data(Qt::UserRole+21).toString().toUpper();  // 统一转为大写，避免大小写问题
+            QStandardItem* parent = item->parent();
+            if(!parent) return;
+
+            int row = item->row();
+            // 处理同一行的所有列
+            for(int col = 0; col < parent->columnCount(); ++col)
+            {
+                QStandardItem* siblingItem = parent->child(row, col);
+                if(!siblingItem) continue;
+
+                // 基于siblingItem自身的标志修改，而非当前item
+                if(typeFlag == "NUMBER")
+                {
+                    siblingItem->setFlags(siblingItem->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
+                }
+                else // 统一大写，与toUpper()对应
+                {
+                    siblingItem->setFlags(siblingItem->flags() | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+                }
+            }
+        }
+
+        // 递归处理子项（修正参数，传入子项tmpItem）
+        int rowCount = item->rowCount();
+        for(int i = 0; i < rowCount; ++i)
+        {
+            QStandardItem* tmpItem = item->child(i, 0);  // 获取子项
+            if(tmpItem)
+                setRecursiveTextNodeEnable(tmpItem);  // 传入子项，而非当前item
+        }
+}
+
+void PanelSiganalDisplayDialog::setNumberNodeEnable()
+{
+    if(!m_ethRootItem)
+        return;
+    setRecursiveNumberNodeEnable(m_ethRootItem);
+}
+
+void PanelSiganalDisplayDialog::setRecursiveNumberNodeEnable(QStandardItem *item)
+{
+    if(!item) return;
+    if(item->rowCount()==0&&item->column()==0)
+    {
+        QString typeFlag=item->data(Qt::UserRole+21).toString();
+        QStandardItem* parent=item->parent();
+        if (!parent) return;
+        int row=item->row();
+        for (int col=0;col<parent->columnCount();++col)
+        {
+            QStandardItem* siblingItem=parent->child(row,col);
+            if(!siblingItem)
+                continue;
+            if(typeFlag=="STRING")
+                siblingItem->setFlags(siblingItem->flags()&~Qt::ItemIsEnabled&~Qt::ItemIsSelectable);
+            else
+                siblingItem->setFlags(siblingItem->flags()|Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+        }
+    }
+    int rowCount=item->rowCount();
+    for(int i=0;i<rowCount;i++)
+    {
+        QStandardItem *tmpItem=item->child(i,0);
+        if(tmpItem)
+            setRecursiveTextNodeEnable(item);
+    }
+}
+
+void PanelSiganalDisplayDialog::setAllNodenable()
+{
+    if(!m_ethRootItem)
+        return;
+    setRecursiveAllNodenable(m_ethRootItem);
+}
+
+void PanelSiganalDisplayDialog::setRecursiveAllNodenable(QStandardItem *item)
+{
+    if(!item) return;
+    if(item->rowCount()==0&&item->column()==0)
+    {
+        QString typeFlag=item->data(Qt::UserRole+21).toString();
+        QStandardItem* parent=item->parent();
+        if (!parent) return;
+        int row=item->row();
+        for (int col=0;col<parent->columnCount();++col)
+        {
+            QStandardItem* siblingItem=parent->child(row,col);
+            if(!siblingItem)
+                continue;
+            siblingItem->setFlags(siblingItem->flags()|Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+        }
+    }
+    int rowCount=item->rowCount();
+    for(int i=0;i<rowCount;i++)
+    {
+        QStandardItem *tmpItem=item->child(i,0);
+        if(tmpItem)
+            setRecursiveTextNodeEnable(item);
+    }
+}
+
 SelectedResult PanelSiganalDisplayDialog::getAllResult()
 {
     signalInfo sigInfo;
     if(exec() != QDialog::Accepted)
         return std::make_pair(false,sigInfo);
-    qDebug()<<"after getAllResult";
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
 
     QString vname;
@@ -1460,6 +1555,23 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult()
         else if(24 == item->data(Qt::UserRole + 20).toInt())
         {
             fillSomeIpFieldInfo(sigInfo, item);
+            return std::make_pair(true,sigInfo);
+        }
+        else if(25 == item->data(Qt::UserRole + 20).toInt())
+        {
+            auto fieldItem=getFieldItem(item);
+            auto fileName=fieldItem->data(Qt::UserRole + 3).toString();
+            auto itemInfo=item->data(Qt::UserRole + 5).toString();
+            sigInfo.m_itemInfo=itemInfo;
+            sigInfo.m_instanceName=itemInfo.split('.').at(0);
+            sigInfo.m_fieldName=fieldItem->text();
+            sigInfo.m_fileName=fileName;
+            QStringList pathList = itemInfo.split('.');
+            pathList.pop_front();
+            sigInfo.m_interfaceName = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(sigInfo.m_fileName, sigInfo.m_instanceName);
+            pathList.push_front(sigInfo.m_interfaceName);
+            sigInfo.m_pathName=pathList.join('.');
+            sigInfo.m_serviceId=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)->serviceInterfaceId;
             return std::make_pair(true,sigInfo);
         }
         else

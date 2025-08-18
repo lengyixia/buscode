@@ -67,6 +67,24 @@ void ComboBox::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
+void ComboBox::setSomeipvalue(const double val)
+{
+    SomeIPElement element(m_sig.m_cpp->type,val);
+    auto compumethod=m_sig.m_cpp->computhed;
+    compumethod->convertRawToPhysical(element);
+    double phyValue=getVariantValue(element.getValue());
+    for(auto gearIt=gearMap.begin();gearIt!=gearMap.end();gearIt++)
+    {
+        auto rawDesc=gearIt.key();
+        if(phyValue==gearIt.value().toDouble())
+        {
+            ui->comboBox->blockSignals(true);
+            ui->comboBox->setCurrentText(rawDesc);
+            ui->comboBox->blockSignals(false);
+        }
+    }
+}
+
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);

@@ -69,6 +69,7 @@ void Thermometer::copyControl(PanelWidgetBase *control)
     this->setText(dynamic_cast<Thermometer*>(control)->getText());
     this->setTextColor(dynamic_cast<Thermometer*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<Thermometer*>(control)->getTextFont());
+    ui->widget->setAnimation(true);
     this->setBackgroundColor(dynamic_cast<Thermometer*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
 }
@@ -95,14 +96,12 @@ void Thermometer::initForm()
     ui->widget->setAnimation(true);
     ui->widget->setBarColor(QColor(255, 107, 107));
     ui->widget->setAnimation(true);
-
     ui->widget->setBarBgColor(Qt::blue);
 }
 
 
 void Thermometer::updateValue(double tmp)
 {
-
     ui->widget->setValue(tmp);
 }
 
@@ -119,12 +118,11 @@ void Thermometer::setmaxValue(const int maxValue)
 void Thermometer::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    if(!m_sig.m_sigName.isEmpty())
+    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
         editor->editInt("MinValue",tr("Min Value"),ui->widget->getMinValue(),1);
         editor->editInt("MaxValue",tr("Max Value"),ui->widget->getMaxValue(),1);
     }
-
 }
 void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
 {
@@ -133,22 +131,7 @@ void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
             emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     if(!m_sig.m_fieldName.isEmpty())
     {
-        int minPhyValue = -50;
-        int maxPhyValue = 300;
-        if(m_sig.m_minPhyValue > minPhyValue)
-        {
-            minPhyValue = m_sig.m_minPhyValue;
-        }
-        if(m_sig.m_maxPhyValue < maxPhyValue)
-        {
-            maxPhyValue = m_sig.m_maxPhyValue;
-        }
-        int singleStep = (m_sig.m_maxPhyValue - m_sig.m_minPhyValue) / 1000;
-        if(singleStep < 1) singleStep = 2;
-        ui->widget->setAnimationStep(singleStep);
-        ui->widget->setRange(minPhyValue, maxPhyValue);
         emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
-        ui->widget->setValue(m_sig.defaultValue);
     }
 }
 
@@ -169,7 +152,6 @@ void Thermometer::setvalue(const SigValueInfo &value)
 {
     m_tmp=value.phyValue;
     updateValue(m_tmp);
-
 }
 
 void Thermometer::decreaseModuleCount(const int &subtrahend)

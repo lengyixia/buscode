@@ -57,11 +57,11 @@ public:
     void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
     void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
-    void setSomeipItemVisibility(QStandardItem *item, const QString &target);
-    void setAllSomeipItemVisibility(QStandardItem *item);
     void setSysVarShowType(const SysVarType& showType);
-    void setSomeIpShowType(const SysVarType& showType);
-    void setSomeipItemVisivilityType(signalType type);
+    // SOME/IP节点可见性相关函数
+    void updateSomeIpNodeDisplayStateValueType(signalType type);
+    void updateSomeIpNodeDisplayStateSignalType(const SysVarType& showType);
+    void setSomeipItemVisibility(QStandardItem *item, const QString &target);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:计算数据库默认值的小数点位数
@@ -105,8 +105,15 @@ private:
     void setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp);
     void updateItemVisable() override;
     void setItemFlagsRecursively(QStandardItem* rootItem, signalType type, bool enableItem);
+    void processProxyNodeRecursive(const QModelIndex &proxyIndex,signalType type,bool enableItem);
     QStandardItem* findItemByUserRoleData(QStandardItem *item, const QString &itemInfo);
 
+    void setTextNodeEnable();
+    void setRecursiveTextNodeEnable(QStandardItem *item);
+    void setNumberNodeEnable();
+    void setRecursiveNumberNodeEnable(QStandardItem *item);
+    void setAllNodenable();
+    void setRecursiveAllNodenable(QStandardItem *item);
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
     SelectedResult getAllResult();
