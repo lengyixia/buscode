@@ -854,7 +854,8 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
     return;
 }
 
-void DiagnoseWindow::showDiagnoseData(const QString &dateTime,const QString &serviceName, const QByteArray &data, bool isResponse, int ret)
+
+void DiagnoseWindow::showDiagnoseData(const QString &dateTime,const QString &serviceName, const QByteArray &data, bool isResponse, int ret,const QString &retString)
 {
     auto &&channelName{ui->busCanChannel->currentText()};
     if("LIN"==ui->protocalBox->currentText())
@@ -867,14 +868,14 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime,const QString &ser
     }
 
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,channelName});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,channelName,retString});
     traceModel->appendData(std::move(dt));
 }
 
 void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result)
 {
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,"",""});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     *result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
 }
@@ -892,7 +893,7 @@ void DiagnoseWindow::showKeyOrDllErrorDialog()
 
 void DiagnoseWindow::showKeyOrDllLoadErrorDialog()
 {
-    QMessageBox::warning(this, tr("error"), tr("Please select the generation method of the Key.(Manual\Script)"));
+    QMessageBox::warning(this, tr("error"), tr("Please select the generation method of the Key.(Manual\\Script)"));
 }
 
 QString DiagnoseWindow::getCalculateSeedErrorString(int ret)

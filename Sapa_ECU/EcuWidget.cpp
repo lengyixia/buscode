@@ -87,14 +87,19 @@ EcuWidget::~EcuWidget()
 
 void EcuWidget::onGetNewDiagData(const QString &requestData)
 {
-    for(auto data:ResponseDataList)
+    ui->textBrowser_canData->append("\n["+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toUtf8());
+    ui->textBrowser_canData->update();
+    for(auto& data:ResponseDataList)
     {
         if(!data->isEnable)
             continue;
         if(data->request==requestData)
         {
-            ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toUtf8());
-            ui->textBrowser_canData->update();
+            if(data->ackDelay)
+            {
+                QString dlayData=QString("7f%1%78").arg(requestData.left(2),2,'0');
+                sendResponseData(dlayData);
+            }
             sendResponseData(data->Resonse);
         }
     }
@@ -339,13 +344,18 @@ void EcuWidget::clearCalibrationLog()
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
-    for(auto data:ResponseDataList)
+    for(auto& data:ResponseDataList)
     {
         if(!data->isEnable)
             continue;
         if(data->request==requestData)
         {
-            ui->textBrowser_canData->append('['+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toUtf8());
+            ui->textBrowser_canData->append("\n["+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toUtf8());
+            if(data->ackDelay)
+            {
+                QString dlayData=QString("7f%1%78").arg(requestData.left(2),2,'0');
+                sendLinResponseData(dlayData);
+            }
             sendLinResponseData(data->Resonse);
         }
     }
@@ -622,7 +632,7 @@ void EcuWidget::recvDaqCanDataCallBack(PRxMsg msg)
 void EcuWidget::adjusttableWidget_canDataColumnWidth()
 {
     int totalWidth = this->ui->tableWidget_canData->viewport()->width();
-    float proportions[] = {0.35f, 0.06f,0.35f, 0.06f,0.1f,0.08f}; // 列宽比例
+    float proportions[] = {0.30f, 0.06f,0.35f, 0.06f,0.06f,0.1f,0.06f}; // 列宽比例
     for (int i = 0; i < this->ui->tableWidget_canData->columnCount(); ++i)
     {
         int columnWidth = static_cast<int>(totalWidth * proportions[i]);
@@ -659,9 +669,34 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
         column2item->setToolTip(data.second);
     });
 
+    //添加使能回复 0x7f xx 78的功能
+    QCheckBox *dleay = new QCheckBox;
+    dleay->setChecked(data->ackDelay);
+    // 创建一个QWidget作为单元格的容器，并设置布局
+    QWidget *dlContanner = new QWidget();
+    QHBoxLayout *dlayBoxLayout = new QHBoxLayout(dlContanner);
+    dlayBoxLayout->addWidget(dleay);
+    dlayBoxLayout->setAlignment(Qt::AlignCenter); // 水平和垂直居中对齐
+    dlayBoxLayout->setContentsMargins(0, 0, 0, 0); // 移除边距
+    dlayBoxLayout->setSpacing(0); // 移除布局中的控件间距
+
+    dlContanner->setLayout(dlayBoxLayout); // 应用布局
+    ui->tableWidget_canData->scrollToBottom();
+    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 4, dlContanner);
+
+    connect(dleay, &QCheckBox::clicked, this, [=]()
+            {
+                bool isChecked = dleay->isChecked();
+                data->ackDelay=isChecked;
+            });
+
+
+    //-----------------------
+
+
     auto selectFileBtn{new QPushButton{tr("打开文件")}};
     connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
-    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,4,selectFileBtn);
+    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,5,selectFileBtn);
 
     QCheckBox *checkBox = new QCheckBox;
     checkBox->setChecked(data->isEnable);
@@ -675,7 +710,7 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
 
     checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
     ui->tableWidget_canData->scrollToBottom();
-    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 5, checkBoxContainer);
+    ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1, 6, checkBoxContainer);
 
     connect(checkBox, &QCheckBox::clicked, this, [=]()
     {
@@ -854,7 +889,7 @@ void EcuWidget::sendResponseData(const QString &resp)
     sainfo<<"wbSendDoCanData:"<<ret;
     if(ret==SUCCESS)
     {
-        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex());
         ui->textBrowser_canData->update();
     }
 }
@@ -2070,6 +2105,7 @@ void EcuWidget::onTcpReadyRead()
     {
 
     }
+
     }
 }
 
@@ -2208,26 +2244,48 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
     if(activeSourceId.contains(externalSA)&&ackCode=="00")
     {
         //对诊断报文进行响应
-        auto response0{QByteArray::fromHex("02fd8001")};
-        for(auto data:ResponseDataList)
+
+        for(auto& data:ResponseDataList)
         {
             if(!data->isEnable)
                 continue;
             if(data->request==diagnosticID)
             {
                 //回复doip层的肯定响应
-                auto response{QByteArray::fromHex("02fd8002")};
-                auto userDataStr{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+ackCode};
-                auto userData{QByteArray::fromHex(userDataStr.toUtf8())};
-                QDataStream out{&response,QIODevice::Append};//***
-                out<<userData;
-                auto sendNum{m_tcpSocket->write(response)};
-                m_tcpSocket->flush();
-                if(sendNum==response.length())
+                if(data->ackDelay)
                 {
-                    ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' '));
+                    auto response{QByteArray::fromHex("02fd8003")};
+                    QString NRC("7F%1%78");
+                    NRC=NRC.arg(data->request.left(2));
+                    auto userDataStr{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+NRC};
+                    auto userData{QByteArray::fromHex(userDataStr.toUtf8())};
+
+                    QDataStream out{&response,QIODevice::Append};//***
+                    out<<userData;
+                    auto sendNum{m_tcpSocket->write(response)};
+                    m_tcpSocket->flush();
+                    if(sendNum==response.length())
+                    {
+                        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' '));
+                    }
+                }
+                else
+                {
+                    auto response{QByteArray::fromHex("02fd8002")};
+                    auto userDataStr{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+ackCode};
+                    auto userData{QByteArray::fromHex(userDataStr.toUtf8())};
+                    QDataStream out{&response,QIODevice::Append};//***
+                    out<<userData;
+                    auto sendNum{m_tcpSocket->write(response)};
+                    m_tcpSocket->flush();
+                    if(sendNum==response.length())
+                    {
+                        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response.toHex(' '));
+                    }
                 }
 
+                //发送诊断数据
+                auto response0{QByteArray::fromHex("02fd8001")};
                 auto userDataStr0{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+data->Resonse};
                 auto userData0{QByteArray::fromHex(userDataStr0.toUtf8())};
                 QDataStream out0{&response0,QIODevice::Append};//***
@@ -2243,6 +2301,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
     }
     else
     {
+        //发送诊断否定响应
         auto response{QByteArray::fromHex("02fd8003")};
         auto userDataStr{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()+ackCode};
         auto userData{QByteArray::fromHex(userDataStr.toUtf8())};
@@ -2546,13 +2605,6 @@ void EcuWidget::on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q,
 //    ui->fxrTableWidget->removeRow(row);
 //    FrChnFilter.removeAt(row);
 //}
-
-
-
-void EcuWidget::on_pushButton_listen_clicked()
-{
-
-}
 
 
 void EcuWidget::on_radioButton_master_toggled(bool checked)

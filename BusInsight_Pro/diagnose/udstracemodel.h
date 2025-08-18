@@ -12,6 +12,7 @@ struct UdsTraceData{
     QByteArray data;
     QString m_serviceName;
     QString m_channelName;
+    QString retString;
 };
 typedef QSharedPointer<UdsTraceData> pUTD;
 Q_DECLARE_METATYPE(UdsTraceData);
@@ -52,7 +53,6 @@ private:
     QList<pUTD> modelData;
     QStringList headName;
 
-    static QString parseWizbusLibResult(int result);
 
 private:
 };

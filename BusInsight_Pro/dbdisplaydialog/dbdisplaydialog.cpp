@@ -22,6 +22,7 @@ DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     , m_sortModel(nullptr)
 {
     ui->setupUi(this);
+
     setWindowFlag(Qt::Drawer);
     ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
     ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -141,8 +142,8 @@ void DbDisplayDialog::onDatabaseUpdate()
 
 void DbDisplayDialog::on_lineEdit_textChanged(const QString &text)
 {
-    m_sortModel->setFilterFixedString(text);
-    ui->treeView->expandAll();
+   m_sortModel->setFilterFixedString(text);
+   ui->treeView->expandAll();
 }
 
 void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)

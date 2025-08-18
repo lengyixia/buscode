@@ -25,6 +25,7 @@ RadioButton::RadioButton(QWidget *parent) :
     setModuleName(name);
     setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
     ui->radioButton->installEventFilter(this);
+    ui->label->installEventFilter(this);
     connect(ui->radioButton,&QRadioButton::clicked,this,[=](){
         QList<PanelWidgetBase *> panelList;
         if(!m_sig.m_sigName.isEmpty())
@@ -272,7 +273,7 @@ void RadioButton::decreaseModuleCount(const int &subtrahend)
 
 bool RadioButton::eventFilter(QObject *watched, QEvent *event)
 {
-    if (watched==ui->radioButton&&(event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonDblClick))
+    if (event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonDblClick)
     {
         QMouseEvent *mouseEvent=dynamic_cast<QMouseEvent*>(event);
         if (!mouseEvent||mouseEvent->button()!=Qt::LeftButton)

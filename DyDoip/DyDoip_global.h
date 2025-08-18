@@ -12,7 +12,7 @@
 #  define DYDOIP_EXPORT Q_DECL_IMPORT
 #endif
 
-enum DoipAckType{
+enum DoipReturnCode{
     DOIP_SUCCESS = 0,
     ConnectFail=-1,
     ResonseTimeout = -2,
