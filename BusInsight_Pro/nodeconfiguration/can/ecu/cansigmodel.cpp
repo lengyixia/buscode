@@ -4,6 +4,7 @@
 #include "DBCHelper.h"
 #include "appsingleton.h"
 #include "databasemanager.h"
+#include "lasaLog.h"
 
 CanSigModel::CanSigModel(const Channel &chn, QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
@@ -168,7 +169,10 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     {
         bool ok;
         double r = value.toDouble(&ok);
-        if(!ok) return false;
+        if(!ok)
+        {
+            return false;
+        }
         it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),r);
         emit dataChanged(index,index);
         return true;
