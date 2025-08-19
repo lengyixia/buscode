@@ -2016,3 +2016,15 @@ void MainWindow::on_actionSomeIpSetting_triggered()
     dialog.exec();
 }
 
+
+void MainWindow::on_actionOpenDemo_triggered()
+{
+    auto &&demoDir{QCoreApplication::applicationDirPath()+"/Demos/"};
+    isOpenPro = true;
+    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),demoDir,tr("Project File(*.xml *.bip)"));
+    if(fileName.isEmpty())
+    {
+        return;
+    }
+    openPorject(fileName);
+}

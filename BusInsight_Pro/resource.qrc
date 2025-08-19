@@ -257,5 +257,9 @@
         <file>resource/mainwindow/IOControl.svg</file>
         <file>resource/mainwindow/SOMEIP.svg</file>
         <file>resource/mainwindow/uds ECU.svg</file>
+        <file>resource/mainwindow/open demo.svg</file>
+        <file>resource/mainwindow/demo.svg</file>
+        <file>resource/mainwindow/DEMO_12.svg</file>
+        <file>resource/mainwindow/demo0.svg</file>
     </qresource>
 </RCC>

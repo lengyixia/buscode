@@ -164,6 +164,8 @@ private slots:
 
     void on_actionSomeIpSetting_triggered();
 
+    void on_actionOpenDemo_triggered();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

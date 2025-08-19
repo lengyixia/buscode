@@ -1387,7 +1387,7 @@ QPushButton:checked{
      <x>0</x>
      <y>0</y>
      <width>1332</width>
-     <height>25</height>
+     <height>28</height>
     </rect>
    </property>
    <property name="font">
@@ -1431,8 +1431,8 @@ QPushButton:checked{
      <rect>
       <x>329</x>
       <y>101</y>
-      <width>146</width>
-      <height>94</height>
+      <width>192</width>
+      <height>104</height>
      </rect>
     </property>
     <property name="minimumSize">
@@ -1536,6 +1536,7 @@ QPushButton:checked{
     </property>
     <addaction name="actionabout"/>
     <addaction name="actionNew_Version"/>
+    <addaction name="actionOpenDemo"/>
    </widget>
    <widget class="QMenu" name="menuSystem">
     <property name="title">
@@ -1775,6 +1776,15 @@ QPushButton:checked{
     <string>CAN E2E Setting</string>
    </property>
   </action>
+  <action name="actionOpenDemo">
+   <property name="icon">
+    <iconset resource="resource.qrc">
+     <normaloff>:/resource/mainwindow/demo0.svg</normaloff>:/resource/mainwindow/demo0.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Open Demo</string>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>
@@ -1783,6 +1793,8 @@ QPushButton:checked{
    <header>mybutton.h</header>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="resource.qrc"/>
+ </resources>
  <connections/>
 </ui>
