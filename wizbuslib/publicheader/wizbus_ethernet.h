@@ -113,7 +113,7 @@ WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNeg
  * @return int 操作结果状态码
  */
 WB_SHARED_EXPORT int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t* selfNegotiating,
-                                     wb_int8_t* speed, wb_int8_t* mode, wb_int8_t* workMode, wb_int8_t *settingMode);
+                                     wb_int8_t* speed, wb_int8_t* mode, wb_int8_t* workMode, wb_int8_t *enableSetMd, wb_int8_t *settingMode);
 
 /**
  * @brief wbSetTargetEcuIpv4 设置目标ECU的IPv4地址

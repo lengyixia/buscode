@@ -3789,36 +3789,59 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     wb_int8_t speed = 0;
     wb_int8_t mode = 0;
     wb_int8_t state = 0;
+    wb_int8_t enaSettingMode=0;
     wb_int8_t settingMode=0;
-    ret=wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state,&settingMode);
+    ret=wbGetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state,&enaSettingMode,&settingMode);
     if(ret != SUCCESS)
     {
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
     }
     else
     {
+        ui->rb_menu->setEnabled(enaSettingMode?true:false);
         if(settingMode==0)
         {
             ui->rb_autoSearching->setChecked(true);
-            ui->stackWidget_SearchingMode->setCurrentIndex(0);
-            ui->stackWidget_SearchingMode->hide();
+            ui->cb_customMode->setEnabled(false);
         }
         else
         {
             ui->rb_menu->setChecked(true);
-            ui->stackWidget_SearchingMode->setCurrentIndex(1);
-            ui->stackWidget_SearchingMode->show();
+            ui->cb_customMode->setEnabled(true);
+            if(selfNegotiating)
+            {
+                ui->cb_customMode->setCurrentIndex(0);
+            }
+            else
+            {
+                if(speed==1&&mode==0)
+                {
+                    ui->cb_customMode->setCurrentIndex(1);
+                }
+                else if(speed==1&&mode==1)
+                {
+                    ui->cb_customMode->setCurrentIndex(2);
+                }
+                else if(speed==0&&mode==0)
+                {
+                    ui->cb_customMode->setCurrentIndex(3);
+                }
+                else if(speed==0&&mode==1)
+                {
+                    ui->cb_customMode->setCurrentIndex(4);
+                }
+            }
         }
         if(selfNegotiating)
         {
             ui->label_105->setText("Auto-Negotiating");
-            QString speedStr = speed?"1000M":"100M";
+            QString speedStr=speed?"1000M":"100M";
             ui->lmode->setText(speedStr);
         }
         else
         {
-            QString speedStr = speed?"1000M":"100M";
-            QString modeStr = mode?"Slave":"Master";
+            QString speedStr=speed?"1000M":"100M";
+            QString modeStr=mode?"Slave":"Master";
             ui->label_105->setText(speedStr);
             ui->lmode->setText(modeStr);
         }
@@ -6233,16 +6256,14 @@ void DeviceConfig::on_rb_autoSearching_toggled(bool checked)
 {
     if(!checked)
         return;
-    ui->stackWidget_SearchingMode->setCurrentIndex(0);
-    ui->stackWidget_SearchingMode->hide();
+    ui->cb_customMode->setEnabled(false);
 }
 
 void DeviceConfig::on_rb_menu_toggled(bool checked)
 {
     if(!checked)
         return;
-    ui->stackWidget_SearchingMode->setCurrentIndex(1);
-    ui->stackWidget_SearchingMode->show();
+    ui->cb_customMode->setEnabled(true);
 }
 
 void DeviceConfig::on_pushButtonSave_clicked()

@@ -683,6 +683,14 @@ bool SomeIpManager::isUsingSomeip()
     return (!m_serverList.isEmpty())||(!m_clientList.isEmpty());
 }
 
+bool SomeIpManager::isInstanceExisting(const QString &fileName,const QString &instanceName)
+{
+    auto interface=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+    if(!interface)
+        return false;
+    return m_serverList.contains(interface->serviceInterfaceId)||m_clientList.contains(interface->serviceInterfaceId);
+}
+
 void SomeIpManager::someIpInit()
 {
     auto set=SettingsManager::instance()->getSettings();

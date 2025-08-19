@@ -521,10 +521,10 @@ Setting </string>
                  <enum>QFrame::Sunken</enum>
                 </property>
                 <property name="lineWidth">
-                 <number>0</number>
+                 <number>1</number>
                 </property>
                 <property name="midLineWidth">
-                 <number>1</number>
+                 <number>0</number>
                 </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
@@ -568,10 +568,10 @@ Mapping</string>
                  <enum>QFrame::Sunken</enum>
                 </property>
                 <property name="lineWidth">
-                 <number>0</number>
+                 <number>1</number>
                 </property>
                 <property name="midLineWidth">
-                 <number>1</number>
+                 <number>0</number>
                 </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
@@ -615,10 +615,10 @@ Loading</string>
                  <enum>QFrame::Sunken</enum>
                 </property>
                 <property name="lineWidth">
-                 <number>0</number>
+                 <number>1</number>
                 </property>
                 <property name="midLineWidth">
-                 <number>1</number>
+                 <number>0</number>
                 </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
@@ -662,10 +662,10 @@ Setting   </string>
                  <enum>QFrame::Sunken</enum>
                 </property>
                 <property name="lineWidth">
-                 <number>0</number>
+                 <number>1</number>
                 </property>
                 <property name="midLineWidth">
-                 <number>1</number>
+                 <number>0</number>
                 </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
@@ -746,10 +746,10 @@ Setting   </string>
                  <enum>QFrame::Sunken</enum>
                 </property>
                 <property name="lineWidth">
-                 <number>0</number>
+                 <number>1</number>
                 </property>
                 <property name="midLineWidth">
-                 <number>1</number>
+                 <number>0</number>
                 </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
@@ -1198,7 +1198,7 @@ IDE</string>
               <item>
                <widget class="Line" name="line_21">
                 <property name="frameShadow">
-                 <enum>QFrame::Plain</enum>
+                 <enum>QFrame::Sunken</enum>
                 </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
@@ -1236,7 +1236,7 @@ Console</string>
               <item>
                <widget class="Line" name="line_22">
                 <property name="frameShadow">
-                 <enum>QFrame::Plain</enum>
+                 <enum>QFrame::Sunken</enum>
                 </property>
                 <property name="orientation">
                  <enum>Qt::Vertical</enum>
@@ -1268,6 +1268,16 @@ Console</string>
                 <property name="text">
                  <string>System
 Variables</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="Line" name="line_39">
+                <property name="frameShadow">
+                 <enum>QFrame::Sunken</enum>
+                </property>
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
                 </property>
                </widget>
               </item>
@@ -1377,7 +1387,7 @@ QPushButton:checked{
      <x>0</x>
      <y>0</y>
      <width>1332</width>
-     <height>28</height>
+     <height>25</height>
     </rect>
    </property>
    <property name="font">
@@ -1421,8 +1431,8 @@ QPushButton:checked{
      <rect>
       <x>329</x>
       <y>101</y>
-      <width>192</width>
-      <height>104</height>
+      <width>146</width>
+      <height>94</height>
      </rect>
     </property>
     <property name="minimumSize">
@@ -1740,6 +1750,9 @@ QPushButton:checked{
    </property>
   </action>
   <action name="ioController">
+   <property name="enabled">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>IO Controller</string>
    </property>

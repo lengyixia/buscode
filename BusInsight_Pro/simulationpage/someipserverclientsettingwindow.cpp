@@ -279,6 +279,7 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
             FieldValue fieldValue;
             fieldValue.value=hexStringToVector(fieldData).data();
             fieldValue.len=hexStringToVector(fieldData).size();
+            qDebug()<<QString(fieldData);
             someIpManger->setFielValue(service->serviceInterfaceId,fieldName.toStdString().data(),&fieldValue);
         }
         if(instanceRoleEnum==InstanceRole::Client)

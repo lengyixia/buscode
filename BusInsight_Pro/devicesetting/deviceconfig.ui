@@ -1855,8 +1855,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>790</width>
-               <height>1056</height>
+               <width>641</width>
+               <height>957</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -4011,8 +4011,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>269</width>
-               <height>1125</height>
+               <width>244</width>
+               <height>1072</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_11">
@@ -24270,6 +24270,41 @@
                   </widget>
                  </item>
                  <item>
+                  <widget class="QComboBox" name="cb_customMode">
+                   <property name="font">
+                    <font>
+                     <weight>50</weight>
+                     <bold>false</bold>
+                    </font>
+                   </property>
+                   <item>
+                    <property name="text">
+                     <string>Auto-Negotiating</string>
+                    </property>
+                   </item>
+                   <item>
+                    <property name="text">
+                     <string>1000M-Master</string>
+                    </property>
+                   </item>
+                   <item>
+                    <property name="text">
+                     <string>1000M-Slave</string>
+                    </property>
+                   </item>
+                   <item>
+                    <property name="text">
+                     <string>100M-Master</string>
+                    </property>
+                   </item>
+                   <item>
+                    <property name="text">
+                     <string>100M-Slave</string>
+                    </property>
+                   </item>
+                  </widget>
+                 </item>
+                 <item>
                   <spacer name="horizontalSpacer_22">
                    <property name="orientation">
                     <enum>Qt::Horizontal</enum>
@@ -24283,99 +24318,6 @@
                   </spacer>
                  </item>
                 </layout>
-               </item>
-               <item>
-                <widget class="QStackedWidget" name="stackWidget_SearchingMode">
-                 <property name="currentIndex">
-                  <number>0</number>
-                 </property>
-                 <widget class="QWidget" name="page_7">
-                  <layout class="QHBoxLayout" name="horizontalLayout_30">
-                   <property name="spacing">
-                    <number>0</number>
-                   </property>
-                   <property name="leftMargin">
-                    <number>0</number>
-                   </property>
-                   <property name="topMargin">
-                    <number>0</number>
-                   </property>
-                   <property name="rightMargin">
-                    <number>0</number>
-                   </property>
-                   <property name="bottomMargin">
-                    <number>0</number>
-                   </property>
-                  </layout>
-                 </widget>
-                 <widget class="QWidget" name="page_8">
-                  <layout class="QHBoxLayout" name="horizontalLayout_132" stretch="2,7">
-                   <property name="spacing">
-                    <number>0</number>
-                   </property>
-                   <property name="leftMargin">
-                    <number>0</number>
-                   </property>
-                   <property name="topMargin">
-                    <number>0</number>
-                   </property>
-                   <property name="rightMargin">
-                    <number>0</number>
-                   </property>
-                   <property name="bottomMargin">
-                    <number>0</number>
-                   </property>
-                   <item>
-                    <widget class="QComboBox" name="cb_customMode">
-                     <property name="font">
-                      <font>
-                       <weight>50</weight>
-                       <bold>false</bold>
-                      </font>
-                     </property>
-                     <item>
-                      <property name="text">
-                       <string>Auto-Negotiating</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>1000M-Master</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>1000M-Slave</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>100M-Master</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>100M-Slave</string>
-                      </property>
-                     </item>
-                    </widget>
-                   </item>
-                   <item>
-                    <spacer name="horizontalSpacer_39">
-                     <property name="orientation">
-                      <enum>Qt::Horizontal</enum>
-                     </property>
-                     <property name="sizeHint" stdset="0">
-                      <size>
-                       <width>40</width>
-                       <height>20</height>
-                      </size>
-                     </property>
-                    </spacer>
-                   </item>
-                  </layout>
-                 </widget>
-                </widget>
                </item>
               </layout>
              </item>

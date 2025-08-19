@@ -253,5 +253,9 @@
         <file>resource/someip/someipinfo.svg</file>
         <file>resource/someip/apply_settings.svg</file>
         <file>resource/someip/refresh.svg</file>
+        <file>resource/mainwindow/canE2E.svg</file>
+        <file>resource/mainwindow/IOControl.svg</file>
+        <file>resource/mainwindow/SOMEIP.svg</file>
+        <file>resource/mainwindow/uds ECU.svg</file>
     </qresource>
 </RCC>

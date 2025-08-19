@@ -261,7 +261,7 @@ int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char *mac, wb_uint16_t len)
 int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8_t speed, wb_int8_t mode, wb_int8_t settingMode)
 {
   wbByteArray arr={0x03};
-  selfNegotiating|=(settingMode<<7);
+  selfNegotiating|=(settingMode<<6);
   arr.emplace_back(selfNegotiating);
   arr.emplace_back(speed);
   arr.emplace_back(mode);
@@ -269,7 +269,7 @@ int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8
   return ret;
 }
 
-int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int8_t *speed, wb_int8_t *mode, wb_int8_t *workMode, wb_int8_t *settingMode)
+int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int8_t *speed, wb_int8_t *mode, wb_int8_t *workMode, wb_int8_t *enableSetMd ,wb_int8_t *settingMode)
 {
     std::string port(chnName);
     wbByteArray arr{0x3};
@@ -279,11 +279,12 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
     {
         if(response.size()<4)
             return ERR_DEVICE_RESPONSE_INVALID;
-        *selfNegotiating=response.at(0)&0x7f;
+        *selfNegotiating=response.at(0)&0x01;
         *speed=response.at(1);
         *mode=response.at(2);
         *workMode=response.at(3);
-        *settingMode=response.at(0)&0x80?1:0;
+        *enableSetMd=response.at(0)&0x80?1:0;
+        *settingMode=response.at(0)&0x40?1:0;
     }
     return ret;
 }

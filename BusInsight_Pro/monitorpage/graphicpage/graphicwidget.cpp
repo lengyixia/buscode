@@ -432,6 +432,12 @@ bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
     }
     else
     {
+        QString instanceName=sigInfo.m_sigName.split('.').at(0);
+        if(!SomeIpManager::Instance()->isInstanceExisting(sigInfo.m_fileName,instanceName))
+        {
+            QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
+            return true;
+        }
         std::tuple<bool, long long, unsigned long long, QMap<int, QString>> description;
         bool flag=getSomeipPropertyDescription(sigInfo.m_cpp,description);
         if(!flag)
@@ -532,7 +538,6 @@ void GraphicWidget::addCoordinatePoint(const QString realName, const SigValueInf
     if(!graph) return;
 
     m_valueMap[realName] = sigInfo.phyValue;
-    qDebug()<<"sigInfo.phyValue"<<sigInfo.phyValue;
     displayLatestData(timeStamp);
     graph->addData(timeStamp,sigInfo.phyValue);
 }

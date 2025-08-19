@@ -71,6 +71,7 @@ public:
     void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
     int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, RawDataType &in, RawDataType &out, char &returnCode);
     bool isUsingSomeip();
+    bool isInstanceExisting(const QString &fileName,const QString &instanceName);
 
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
