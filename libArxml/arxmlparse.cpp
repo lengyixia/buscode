@@ -140,10 +140,6 @@ void ArxmlParse::setTransformationPropSet (std::shared_ptr<std::unordered_map <s
 
 ArxmlParse::ArxmlParse(const char* filePath )
 {
-    //创建DOC
-    //const char* filePath = "C:/Users/wangjian/Desktop/arxml/12.arxml";
-    //std::cout<<"filePath: "<<filePath<<std::endl;
-
     xmlDoc* doc = xmlReadFile(filePath, nullptr, 0);
     if (doc == nullptr) {
         std::cerr << "Failed to parse XML file." << std::endl;
@@ -345,7 +341,6 @@ int ArxmlParse::computhedTextTable(xmlNode* xnode, std::shared_ptr<TextTable> te
         this->xpathCtx->node = node;
         if (node->type == XML_ELEMENT_NODE)
         {
-           // // std::cout << "attr:   " << attrName << std::endl;
             //LOWER-LIMIT
             xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:LOWER-LIMIT", this->xpathCtx);
             if (xpathObj2 == nullptr || xpathObj2->nodesetval->nodeNr == 0)
@@ -1830,7 +1825,6 @@ int ArxmlParse::stdCppImplementationDataTypeElementType(xmlNode* node, std::shar
                     xmlNode* node22=node2;
                     this->xpathCtx->node=node22->next->next;
                     xpathObj3 = xmlXPathEvalExpression((const xmlChar*)".//ns:SD", this->xpathCtx);
-                    std::cout<<"size: "<<xpathObj3->nodesetval->nodeNr<<std::endl;
                     if (xpathObj3 != nullptr && xpathObj3->nodesetval != nullptr && xpathObj3->nodesetval->nodeNr!=0)
                     {
                         nodes3 = xpathObj3->nodesetval;

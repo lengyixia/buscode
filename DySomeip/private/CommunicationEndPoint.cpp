@@ -70,7 +70,7 @@ POption CommunicationEndPointBase::copyComOption() const
 
 CommunicationEndPointBase::~CommunicationEndPointBase()
 {
-    cout<<"close socket!"<<endl;
+//    cout<<"close socket!"<<endl;
     close();
     if(readingThread.joinable())
         readingThread.join();
@@ -122,13 +122,13 @@ TcpEndPoint::TcpEndPoint(const string &serverAddr, int port):CommunicationEndPoi
 
     if (connect(m_socket, (struct sockaddr*)&addr, sizeof(addr))<0)
     {
-        cout << "tcp connect to server fail" <<WSAGetLastError()<< endl;
+//        cout << "tcp connect to server fail" <<WSAGetLastError()<< endl;
         closesocket(m_socket);
         m_socket=INVALID_SOCKET;
         return;
     }
     else {
-        cout << "tcp connect to server success" << endl;
+//        cout << "tcp connect to server success" << endl;
     }
     Ipv4EndPointOption* op(new Ipv4EndPointOption);
     int len=sizeof(sockaddr_in);
@@ -181,7 +181,7 @@ int TcpEndPoint::writeTcpData(const ByteArray &data)
     int ret= send(m_socket,data.data(),data.size(),0);
     if(ret<0)
     {
-        cout<<"write tcp data fail!"<<endl;
+//        cout<<"write tcp data fail!"<<endl;
         return ret;
     }
     if(SomeIpMng->getSomeipRawDataRecvCb()){
@@ -488,7 +488,7 @@ void UdpEndPoint::readingUdpData()
         }
         else{
             auto err=WSAGetLastError();
-            cout<<"recv udp data error:"<<err<<endl;
+//            cout<<"recv udp data error:"<<err<<endl;
             if(err==WSAEINTR||err==WSAEMSGSIZE)
                 continue;
         }
@@ -512,7 +512,7 @@ bool UdpEndPoint::buildUdpSocket()
     local_addr.sin_port = htons(m_port);
     while(bind(m_socket,(sockaddr*)&local_addr,sizeof(sockaddr_in))<0)
     {
-        cout<<"bind udp error"<<WSAGetLastError()<<endl;
+//        cout<<"bind udp error"<<WSAGetLastError()<<endl;
         m_port++;
         local_addr.sin_port = htons(m_port);
     }
@@ -531,14 +531,14 @@ bool UdpEndPoint::buildUdpSocket()
 void UdpEndPoint::startRead()
 {
     readingThread=thread(&UdpEndPoint::readingUdpData,this);
-    cout<<"creat udp success!"<<endl;
+//    cout<<"creat udp success!"<<endl;
 }
 
 bool UdpEndPoint::udpJionMulticast(const string &addr)
 {
 
     struct ip_mreq mreq;
-    cout<<"sd addr:"<<addr<<endl;
+//    cout<<"sd addr:"<<addr<<endl;
     int ret;
     mreq.imr_multiaddr.s_addr = inet_addr(addr.c_str());
     mreq.imr_interface.s_addr = htonl(getIp4FromString(SomeIpMng->getInterfaceIp().c_str()));
@@ -586,7 +586,7 @@ bool UdpEndPoint::buildMultiSocket(const string &serverAddr)
     local_addr.sin_port = htons(m_port);
     while(bind(m_socket,(sockaddr*)&local_addr,sizeof(sockaddr_in))<0)
     {
-        cout<<"bind udp error"<<WSAGetLastError()<<endl;
+//        cout<<"bind udp error"<<WSAGetLastError()<<endl;
         m_port++;
         local_addr.sin_port = htons(m_port);
     }
@@ -639,7 +639,7 @@ bool UdpEndPiontForSd::jionMulticast(const string &addr)
 bool UdpEndPiontForSd::leaveMulticast(const string &addr)
 {
     struct ip_mreq mreq;
-    cout<<"sd addr:"<<addr<<endl;
+//    cout<<"sd addr:"<<addr<<endl;
     int ret;
     mreq.imr_multiaddr.s_addr = inet_addr(addr.c_str());
     mreq.imr_interface.s_addr = htonl(getIp4FromString(SomeIpMng->getInterfaceIp().c_str()));

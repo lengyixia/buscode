@@ -13,6 +13,7 @@ EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
     ui->treeView->setModel(m_sortModel);
+    setWindowTitle(tr("Select Instance"));
     SameLevelSelectionModel* selectionModel = new SameLevelSelectionModel(m_sortModel, ui->treeView);
     ui->treeView->setSelectionModel(selectionModel);
     ui->treeView->setSelectionMode(QAbstractItemView::ContiguousSelection);

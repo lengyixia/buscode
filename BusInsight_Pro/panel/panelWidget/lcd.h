@@ -15,6 +15,8 @@ public:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont &font) override;
+    double getpi();
+    void setpi(double pi);
     ~Lcd();
 
     int getDecimal() const

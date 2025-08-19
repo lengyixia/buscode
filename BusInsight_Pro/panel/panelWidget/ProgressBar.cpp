@@ -24,6 +24,7 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     auto colorStr=color2rgb(m_indicatorColor,"RGB");
     auto qss="QProgressBar::chunk { background-color:"+colorStr+";}";
     ui->progressBar->setStyleSheet(qss);
+    ui->progressBar->setRange(0,100);
 }
 
 ProgressBar::~ProgressBar()
@@ -240,7 +241,8 @@ void ProgressBar::loadCustomComponentPara(const QString &customComponentName)
 
 void ProgressBar::setCurrentValue(const int &currentValue)
 {
-    ui->progressBar->setValue(currentValue);
+    uint barvalue=double(currentValue-m_sig.m_minPhyValue)/double(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)*100;
+    ui->progressBar->setValue(barvalue);
 }
 
 void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
@@ -265,8 +267,8 @@ void ProgressBar::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void ProgressBar::updateAppearanceBySignal(const signalInfo &signal)
 {
-    ui->progressBar->setRange(signal.m_minPhyValue,signal.m_maxPhyValue);
-    ui->progressBar->setValue(signal.defaultValue);
+    uint value=double(signal.defaultValue-signal.m_minPhyValue)/double(signal.m_maxPhyValue-signal.m_minPhyValue)*100;
+    ui->progressBar->setValue(value);
     if(!m_sig.m_fieldName.isEmpty())
     {
         emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
@@ -282,7 +284,8 @@ void ProgressBar::updateAppearanceBySysVar()
 
 void ProgressBar::setvalue(const SigValueInfo &value)
 {
-    ui->progressBar->setValue(value.phyValue);
+    uint barvalue=double(value.phyValue-m_sig.m_minPhyValue)/double(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)*100;
+    ui->progressBar->setValue(barvalue);
     if(m_decimalPlace!=0)
     {
      ui->progressBar->setFormat(QString("%1").arg(QString::number(value.phyValue,'f',m_decimalPlace))+value.unit);

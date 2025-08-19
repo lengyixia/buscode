@@ -70,6 +70,8 @@ public:
     int modifyVectorCppByRawData(const QString &fileName, const QString &pathName, const QByteArray &bytes);
     void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
     int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, RawDataType &in, RawDataType &out, char &returnCode);
+    bool isUsingSomeip();
+
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);

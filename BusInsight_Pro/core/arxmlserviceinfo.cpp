@@ -19,13 +19,6 @@ int arxmlFileInit(HANDLE* h, std::string name)
 
 ArxmlServiceInfo::ArxmlServiceInfo(QObject *parent) : QObject(parent)
 {
-//    qDebug()<<"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-//    auto &arxmlDialog = AppSingleton<ArxmlFileDialog>::instance();
-//    connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &arxmlDialog, &ArxmlFileDialog::updateDialog);
-//    qDebug()<<"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-//    auto &panelDialog = AppSingleton<PanelSiganalDisplayDialog>::instance();
-//    connect(this, &ArxmlServiceInfo::arxmlFileUpdate, &panelDialog, &DbDisplayDialog::onDatabaseUpdate);
-//    qDebug()<<"ccccccccccccccccccccccccccccccccccccccccccc";
 }
 
 QString getLastDirectoryName(const QString& path)
