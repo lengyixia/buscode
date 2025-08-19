@@ -421,12 +421,11 @@ double Signal::minimumRawValue() const
     switch (valueType) {
     	case ValueType::Unsigned:
     	case ValueType::Signed:
-//        	if (valueType == ValueType::Signed) {
-//                minimumRawValue = -(2<<(bitSize-2));
-//                minimumRawValue = -(1<<(bitSize-1));
-//        	} else {
-//            	minimumRawValue = 0.0;
-//        	}
+        if (valueType == ValueType::Signed) {
+               minimumRawValue = -(2LL<<(bitSize-2))+1;
+        } else {
+            minimumRawValue = 0.0;
+        }
         	break;
 
     	case ValueType::SPFloat:
@@ -453,9 +452,11 @@ double Signal::maximumRawValue() const
     	case ValueType::Unsigned:
     	case ValueType::Signed:
         	if (valueType == ValueType::Signed) {
-                maximumRawValue = (bitSize<2)?0:(2<<(bitSize-2))-1;
+                maximumRawValue = (bitSize<2)?0:(2LL<<(bitSize-2))-1;
         	} else {
-                maximumRawValue = (bitSize<1)?0:(2<<(bitSize-1))-1;
+                /// @date: 2025.08.19 change by mahg
+                /// @brief:由2改为2ULL，防止64bit数计算出来为-1
+                maximumRawValue = (bitSize<1)?0:(2ULL<<(bitSize-1))-1;
         	}
         	break;
 

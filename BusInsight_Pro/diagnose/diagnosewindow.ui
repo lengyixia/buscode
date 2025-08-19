@@ -195,7 +195,7 @@
               <item>
                <widget class="QStackedWidget" name="stackedWidget">
                 <property name="currentIndex">
-                 <number>0</number>
+                 <number>1</number>
                 </property>
                 <widget class="QWidget" name="page_6">
                  <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -263,6 +263,13 @@
                     </item>
                     <item>
                      <widget class="QPushButton" name="pushButtonRefreshCan">
+                      <property name="font">
+                       <font>
+                        <pointsize>9</pointsize>
+                        <weight>50</weight>
+                        <bold>false</bold>
+                       </font>
+                      </property>
                       <property name="text">
                        <string>Refresh</string>
                       </property>
@@ -351,6 +358,12 @@
                     </item>
                     <item>
                      <widget class="QPushButton" name="pushButtonRefreshLin">
+                      <property name="font">
+                       <font>
+                        <weight>50</weight>
+                        <bold>false</bold>
+                       </font>
+                      </property>
                       <property name="text">
                        <string>Refresh</string>
                       </property>
@@ -405,6 +418,11 @@
              </item>
              <item>
               <widget class="QPushButton" name="applySettings">
+               <property name="font">
+                <font>
+                 <pointsize>9</pointsize>
+                </font>
+               </property>
                <property name="text">
                 <string>Apply</string>
                </property>
@@ -1944,8 +1962,8 @@
                          <rect>
                           <x>0</x>
                           <y>0</y>
-                          <width>666</width>
-                          <height>180</height>
+                          <width>154</width>
+                          <height>144</height>
                          </rect>
                         </property>
                         <layout class="QGridLayout" name="gridLayout_9">
@@ -2003,7 +2021,7 @@ QGroupBox::title { margin-left: 0px; }</string>
                                  <rect>
                                   <x>0</x>
                                   <y>0</y>
-                                  <width>629</width>
+                                  <width>452</width>
                                   <height>366</height>
                                  </rect>
                                 </property>

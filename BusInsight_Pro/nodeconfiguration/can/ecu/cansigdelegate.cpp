@@ -47,7 +47,7 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         QLineEdit *le = new QLineEdit(parent);
         QDoubleValidator *validator = new QDoubleValidator(
                     it->minimumRawValue(),
-                    it->minimumRawValue(),
+                    it->maximumRawValue(),
                     dec, //根据factor的位数确定phy可以输入多少位小数
                     le);
         validator->setNotation(QDoubleValidator::StandardNotation);
