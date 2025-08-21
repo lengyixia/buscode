@@ -208,15 +208,46 @@ int wbClearRecvQueue(const wb_int8_t *portname)
     return Usermanager->clearRxMessageBuffer(port,NOT_CERTAIN);
 }
 
+#ifdef INIT_ON_LOAD_DLL
+//测试:由于无法执行复杂操作，所以不能在此函数执行初始化和exit相关操作
+//定义dll的入口和出口函数
+#ifdef _WIN32
+BOOL APIENTRY DllMain(HANDLE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
+    switch (ul_reason_for_call) {
+    case DLL_PROCESS_ATTACH:
+        // 当DLL被加载时执行
+        break;
+    case DLL_THREAD_ATTACH:
+        // 当创建线程时执行
+        break;
+    case DLL_THREAD_DETACH:
+        // 当线程结束时执行
+        break;
+    case DLL_PROCESS_DETACH:
+        // 当DLL被卸载或进程终止时执行
+        break;
+    }
+    return TRUE;
+}
+#else //linux
+//动态库被加载时执行
+__attribute__((constructor)) void lib_init() {
+    //由用户调用init初始化
+}
+
+//动态库被卸载时执行
+__attribute__((destructor)) void lib_cleanup() {
+}
+
+#endif
+#endif
+
 int wbLibInit()
 {
-    std::cout << "wbLibInit wbLibInit" << endl;
   if(!Usermanager)
         Usermanager=std::make_shared<UserManager>();
-  std::cout << "wbLibInit Success1"<< endl;
   if(!CommInstance)
     CommInstance=std::make_shared<ICommunication>(Usermanager.get());
-  std::cout << "wbLibInit Success2"<< endl;
   return SUCCESS;
 }
 
@@ -436,7 +467,6 @@ int    wbEnableCycleMsgInHw(const wb_int8_t *portname,
                          wb_uint8_t enable
                          )
 {
-
     if(index>15)
         return ERR_FUNCTION_WRONG_PARAMIT;
     wbByteArray data{0xd1};

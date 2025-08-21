@@ -8,7 +8,7 @@
 #include "binlog.h"
 
 static const int MaxDataQueSize = 5000;
-static const int CacheSize = 2000;
+static const int CacheSize = 100;
 
 ReplayParseThread::ReplayParseThread(QQueue<std::shared_ptr<BusDataFrame> > &q, QMutex &m,const ReplayInfo &info, QObject *parent)
     : QThread(parent)
@@ -462,7 +462,8 @@ void ReplaySendThread::sendOneRound()
 
         sum += (elapse * speed);
         sendtime += elapse;
-        frames.reset(new std::vector<std::shared_ptr<BusDataFrame>>());
+        if(!frames)
+            frames.reset(new std::vector<std::shared_ptr<BusDataFrame>>());
         {
             QMutexLocker guard(&m_mutex);
             while(!m_dataQueue.empty())
@@ -482,12 +483,15 @@ void ReplaySendThread::sendOneRound()
             sendLogFrame(frames);
             sendtime = 0;
             frames.reset();
+
         }
     }
 
     //如果frames中还有缓存，需要发送出去
     if(frames)
+    {
         sendLogFrame(frames);
+    }
 }
 
 void ReplaySendThread::sendLogFrame(PDataFrames &dataFrames)

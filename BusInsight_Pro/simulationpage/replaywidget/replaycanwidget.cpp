@@ -376,7 +376,6 @@ void ReplayCanWidget::on_startBtn_clicked()
     if(!m_sendThread)
     {
         m_sendThread = new ReplaySendThread(m_replayInfo,this);
-//        connect(m_sendThread, &ReplaySendThread::vnameListUpdated1, this, &ReplayCanWidget::handleVnameListUpdate);
         connect(m_sendThread,&ReplaySendThread::replayOver,this,&ReplayCanWidget::onReplayOver,Qt::QueuedConnection);
         connect(m_sendThread,&ReplaySendThread::logDataReadyRead,this,&ReplayCanWidget::onLogDataReadyRead,Qt::QueuedConnection);
 

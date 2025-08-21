@@ -41,7 +41,7 @@ WB_SHARED_EXPORT int    getDllPath(char* path,wb_uint16_t len);
 WB_SHARED_EXPORT int    wbLibInit();
 /*!
  *  Initialize the library and start the iengine programme, which must be called before starting to use the library function, otherwise the program will report an error.
- * \param ienginePath the iEngine_Pro programe path,the SDK will open iEngine_pro if the ienginePath is valid.
+ * \param ienginePath the iEngine_Pro programe path,the SDK will open iEngine_pro if the ienginePath is valid. The path must be utf-8 codec.
  * \param asWindService if true,start iengine as a windows service and did not show iengine window.
  * \return Function execution result，see wizbus_error.h defined.
  * */
