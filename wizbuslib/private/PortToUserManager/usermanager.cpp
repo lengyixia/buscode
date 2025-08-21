@@ -894,7 +894,6 @@ void* UserManager::getDatabaseFuncAddr(const char *name)
 #ifdef _WIN32  // Windows平台
         SetDllDirectoryW(wizbusLibDllPath.c_str());
         std::wstring LibPath=wizbusLibDllPath+L"\\wizbus_database_manager.dll";
-        std::wcout<<"dll path:"<<LibPath<<std::endl;
 #elif __linux__
         std::string LibPath=wizbusLibDllPath+"/libwizbus_database_manager.so";
         std::cout<<"so path:"<<LibPath<<std::endl;

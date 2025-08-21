@@ -11,6 +11,17 @@ using namespace std;
 const char* iEngineName="iEngine_Pro.exe";
 #include <windows.h>
 #include <tlhelp32.h>
+
+std::wstring Utf8ToWchar(const std::string& utf8Str) {
+    int len = MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, NULL, 0);
+    if (len == 0) {
+        return L"";
+    }
+    std::wstring wstr(len, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, &wstr[0], len);
+    return wstr;
+}
+
 bool launch_iEngine(const char *iEnginePath,bool asService) {
     bool res = false;
     HANDLE hToolHelp32Snapshot;
@@ -39,7 +50,12 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
         std::string processName(iEnginePath);
         si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
         si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
-        std::wstring wstr(processName.begin(),processName.end());       
+        /// @date: 2025.08.20 change by mahg
+        /// @brief:输入字符串改为UTF-8编码，以支持中文路径
+        // std::wstring wstr(processName.begin(),processName.end());
+        std::wstring wstr=Utf8ToWchar(processName);
+        if(wstr.empty()) //字符转化失败
+            return false;
         if(!asService)
         {
             bool ret=::CreateProcess(wstr.c_str(),

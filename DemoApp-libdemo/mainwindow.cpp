@@ -82,7 +82,7 @@ MainWindow::MainWindow(QWidget *parent)
         wb_uint64_t time=0;
         int ret=wbReadCanErrorStatistics(ui->comboBox_2->currentText().toLatin1().data(),
                                   &rxErrNum,&txErrNum,&lostNum,&time);
-        if(ret==wizbus::WB_SUCCESS)
+        if(ret==SUCCESS)
         {
             ui->label_25->setText(QString::number(rxErrNum));
             ui->label_32->setText(QString::number(txErrNum));
