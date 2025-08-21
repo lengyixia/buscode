@@ -127,6 +127,7 @@ void ProjectManager::saveConfgiToFile(const QString &path)
     QFile file(mpath);
     if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
     {
+        QMessageBox::information(nullptr,tr("Save Project"),tr("Save Project failed. %1\nPlease try Save As.").arg(file.errorString()));
         return;
     }
     QTextStream out(&file);

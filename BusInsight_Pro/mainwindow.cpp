@@ -199,7 +199,10 @@ MainWindow::MainWindow(QWidget *parent)
     ui->actionCAN_Db_Browser->setIcon(QIcon(":/resource/mainwindow/dbcbrowser.png"));
     ui->actionLIN_LDF_Browser->setIcon(QIcon(":/resource/mainwindow/ldfbrowser.png"));
     ui->actionCarConfigure->setIcon(QIcon(":/resource/mainwindow/mapping.png"));
-
+    ui->ioController->setIcon(QIcon(":/resource/mainwindow/IOControl.svg"));
+    ui->actionUDS_ECU_Simulation->setIcon(QIcon(":/resource/mainwindow/uds ECU.svg"));
+    ui->actionSomeIpSetting->setIcon(QIcon(":/resource/mainwindow/SOMEIP.svg"));
+    ui->actionCAN_E2E_Settings->setIcon(QIcon(":/resource/mainwindow/canE2E.svg"));
     auto &&fileFullName{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
 
     if(QFileInfo::exists(fileFullName))
@@ -270,13 +273,13 @@ MainWindow::MainWindow(QWidget *parent)
         ui->pushButtonSystemVariables->setImagePosition(5);
 
         ui->sapyide->setImagePath(":/resource/mainwindow/pythonWin.png");
-        ui->sapyide->setImagePosition(25);
+        ui->sapyide->setImagePosition(5);
 
 
         //仿真页面
         //ecu
         ui->ecuWBtn->setImagePath(":/resource/mainwindow/ecuNodeWin.png");
-        ui->ecuWBtn->setImagePosition(26);
+        ui->ecuWBtn->setImagePosition(24);
 
         //SMS
         ui->sendMsgWBtn->setImagePath(":/resource/mainwindow/sendMsgWin.png");
@@ -488,7 +491,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->line_20->setStyleSheet("QFrame#line_20{background-color:#8A8D90;color:#8A8D90}");
     ui->line_21->setStyleSheet("QFrame#line_21{background-color:#8A8D90;color:#8A8D90}");
     ui->line_22->setStyleSheet("QFrame#line_22{background-color:#8A8D90;color:#8A8D90}");
-
+    ui->line_39->setStyleSheet("QFrame#line_39{background-color:#8A8D90;color:#8A8D90}");
     ui->tabWidget->setStyleSheet("QTabWidget::pane#tabWidget{border: 1px solid #D2DEE7;background:#F2F2F2;}");
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
     addPage(0,"Page 1");
@@ -2013,3 +2016,15 @@ void MainWindow::on_actionSomeIpSetting_triggered()
     dialog.exec();
 }
 
+
+void MainWindow::on_actionOpenDemo_triggered()
+{
+    auto &&demoDir{QCoreApplication::applicationDirPath()+"/Demos/"};
+    isOpenPro = true;
+    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),demoDir,tr("Project File(*.xml *.bip)"));
+    if(fileName.isEmpty())
+    {
+        return;
+    }
+    openPorject(fileName);
+}

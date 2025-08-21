@@ -50,6 +50,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
 
     loadHardwareWindow();
     loadTraceWinow();
+    loadSomeIpSimulationWindow(path);
     loadGraphicWindow();
     loadDataWindow();
     loadStatisticsWindow();
@@ -62,7 +63,6 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadDiagnoseWindow();
     loadPanelWindow();
     loadSysVar();
-    loadSomeIpSimulationWindow(path);
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
@@ -259,6 +259,7 @@ void ProjectLoadHelper::loadGraphicWindow()
                     continue;
                 sigInfo.m_cpp=cpp;
             }
+            sigInfo.m_sigName=list[1];
             g->addSignal(chnName,sigInfo);
         }
         const QString windowTitle = pageMap["Title"].toString();
