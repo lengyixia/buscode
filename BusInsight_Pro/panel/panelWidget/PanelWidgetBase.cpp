@@ -482,6 +482,11 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             auto fileName{attri->getAttriValue("fileName").toString()};
             auto instanceName=itemInfo.split('.').at(0);
             auto fieldName=itemInfo.split('.').at(1);
+            QString propath=attri->getAttriValue("ProPath").toString();
+            if(!QFileInfo(fileName).isFile())
+            {
+                fileName=QString("%1/%2").arg(QFileInfo(propath).path()).arg(QFileInfo(fileName).fileName());
+            }
             auto instanceRole=AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName,instanceName);
             if(instanceRole==InstanceType::PROVIDED_INSTANCE)
             {
@@ -500,7 +505,13 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             FieldValue tmpValue;
             tmpValue.len=tmpData.size();
             tmpValue.value=tmpData.data();
-            SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue);
+            if(fieldName.contains('['))
+            {
+                auto leftIndex=fieldName.indexOf('[');
+                fieldName=fieldName.left(leftIndex);
+            }
+            qDebug()<<fieldName;
+            qDebug()<<"SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue)"<<SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue);
             SomeIpManager::Instance()->modifyVectorCppByRawData(fileName,itemInfo,QByteArray(tmpData.data(),tmpData.size()));
             auto item=AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
             if(item!= nullptr)

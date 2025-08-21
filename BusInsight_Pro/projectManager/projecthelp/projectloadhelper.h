@@ -23,7 +23,7 @@ private:
     void loadDatabaseWindow(const QString &proPath);
     void loadHardwareWindow();
     void loadTraceWinow();
-    void loadGraphicWindow();
+    void loadGraphicWindow(const QString &proPath);
     void loadDataWindow();
     void loadStatisticsWindow();
     void loadLoggingWindow();
@@ -35,7 +35,7 @@ private:
     // void loadFxrPanelWindow();
     void loadReplayWindow();
     void loadDiagnoseWindow();
-    void loadPanelWindow();
+    void loadPanelWindow(const QString &proPath);
     void loadSysVar();
     void loadWorkWindowGeometry(const QVariantMap &pageMap,WorkMdiSubWindow *sub);
     void loadSomeIpSimulationWindow(const QString &proPath);

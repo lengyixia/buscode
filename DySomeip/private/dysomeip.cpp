@@ -681,13 +681,6 @@ int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const Field
 {
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
-    std::cout<<string(fieldName)<<std::endl;
-    for(int i=0;i<value->len;i++)
-    {
-        std::cout<<(int)value->value[i];
-    }
-    std::cout<<std::endl;
-    string fieldvalue(value->value,value->len);
     return SomeIpMng->setServiceFieldValue(serviceId,fieldName,*value);
 }
 

@@ -51,7 +51,8 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadHardwareWindow();
     loadTraceWinow();
     loadSomeIpSimulationWindow(path);
-    loadGraphicWindow();
+    loadPanelWindow(path);
+    loadGraphicWindow(path);
     loadDataWindow();
     loadStatisticsWindow();
     loadLoggingWindow();
@@ -61,7 +62,6 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     // loadFxrPanelWindow();
     loadReplayWindow();
     loadDiagnoseWindow();
-    loadPanelWindow();
     loadSysVar();
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
@@ -219,7 +219,7 @@ void ProjectLoadHelper::loadTraceWinow()
     }
 }
 
-void ProjectLoadHelper::loadGraphicWindow()
+void ProjectLoadHelper::loadGraphicWindow(const QString &proPath)
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Graphic");
     for(int i =0;;++i)
@@ -245,7 +245,7 @@ void ProjectLoadHelper::loadGraphicWindow()
                 {
                     sigInfo.m_sigName=list[1];
                     sigInfo.m_isField=true;
-                    sigInfo.m_sigName=list[2];
+                    sigInfo.m_fileName=list[2];
                 }
                 else
                 {
@@ -253,6 +253,11 @@ void ProjectLoadHelper::loadGraphicWindow()
                     sigInfo.m_isField=true;
                     auto tmplist=list.mid(2);
                     sigInfo.m_fileName=tmplist.join(":");
+                }
+                if(!QFileInfo(sigInfo.m_fileName).isFile())
+                {
+                    sigInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
+                                        .arg(QFileInfo(sigInfo.m_fileName).fileName());
                 }
                 std::shared_ptr<Cpp> cpp=AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(sigInfo.m_fileName,sigInfo.m_sigName);
                 if(!cpp)
@@ -600,7 +605,7 @@ void ProjectLoadHelper::loadDiagnoseWindow()
     }
 }
 
-void ProjectLoadHelper::loadPanelWindow()
+void ProjectLoadHelper::loadPanelWindow(const QString &proPath)
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"PanelWindow");
     if(!module)
@@ -634,6 +639,7 @@ void ProjectLoadHelper::loadPanelWindow()
                     auto& moduleAttri=module.second.get()->getAttriMap();
                     auto moduleObject=viewObject->addModuleToScene(moduleAttri.value("itemType").toInt());
                     viewObject->setModuleZValue(moduleObject);
+                    module.second->setAttribute("ProPath",proPath);
                     moduleObject->loadCfg(module.second);
                 }
                 auto list = viewObject->getModuleList();
@@ -808,7 +814,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
             }
             mpList.push_back(mp);
         }
-        csWindow->loadConfigInstance(mpList);
+        csWindow->loadConfigInstance(mpList,proPath);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
                                                                   csWindow,
                                                                   windowNm,

@@ -189,6 +189,8 @@ bool getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tup
         for(int i=minValue;i<=maxValue;i++)
         {
             QString valueText=compuMethod->table->getTextFromValue(i).data();
+            if(valueText.isEmpty())
+                continue;
             textMap.insert(i,valueText);
         }
         description={true,minValue,maxValue,textMap};
