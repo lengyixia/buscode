@@ -1996,8 +1996,7 @@ void MainWindow::on_actionUDS_ECU_Simulation_triggered()
     m_udsEcuSimulationProcess->start("\""+udsEcuSimulationPath+"\"");
     if(!m_udsEcuSimulationProcess->waitForStarted(5000))
     {
-        QMessageBox::information(this,tr("Information"),tr("Start UDS ECU Simulation Failed.\n%1").arg(udsEcuSimulationPath));
-        //QMessageBox::information(this,tr("Information"),tr("Start UDS ECU Simulation Failed.\n%1").arg(m_udsEcuSimulationProcess->errorString()));
+        QMessageBox::information(this,tr("Information"),tr("Start UDS ECU Simulation Failed.\n%1").arg(m_udsEcuSimulationProcess->errorString()));
 
     }
 }
