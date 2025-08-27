@@ -18,6 +18,7 @@ class Service_FB :public ServiceBase
 public:
     explicit Service_FB(ModelItem* item,QWidget *parent = nullptr);
     ~Service_FB();
+    static void startDiagnose(int protocol,const QByteArray &name,int option,ModelItem *tmpitem);
 
     QByteArray hexString2ByteArray(const QString &s)
     {
@@ -51,6 +52,7 @@ private:
 
     void addItemsList(const QStringList&);
     void collectDataToStrData(QtCSV::StringData &data);
+    static void assertRet(DiagnoseWindow *window, int retVal);
 };
 
 #endif // SERVICE_FB_H

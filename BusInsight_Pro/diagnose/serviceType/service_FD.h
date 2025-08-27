@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <qprocess.h>
+#include <QTableWidgetItem>
 #include "servicebase.h"
 #include "srecfile.h"
 
@@ -19,23 +20,18 @@ public:
     ~Service_FD();
 
     QByteArray hexString2ByteArray(const QString &s);
+    static void startDiagnose(int protocol,const QByteArray &name,int option,const ModelItem *item);
 
 private slots:
     void on_pbLoadFirmware0xFD_clicked();
+    void on_tableWidget_itemChanged(QTableWidgetItem *clickeditem);
 
 private:
     Ui::Service_FD *ui;
     int parseFileToDownloadInfo(const QString &fileName,QList<DownloadContent>& ret);
+    void updatePageInfoByLoadedFile();
 
-    QString m_downloadfuncBlockFilePath;
-    QByteArray m_memoryAddress;
-
-    quint64 m_memorySize=0;
-    quint8 dataFormatIdentifier=0;
-    quint8 addressAndLengthIdentifier=0;
-    // 默认
-    quint8 m_memorySizeLen=2;
-    quint8 m_addressLen=2;
+    QString m_loadedFile;
 };
 
 #endif // SERVICE_FD_H

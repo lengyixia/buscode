@@ -296,19 +296,17 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
     QString retString;
     if(serviceId==0xfd)
     {
-        Service_FD::startDiagnose(this);
         return;
     }
 
     if(serviceId==0xfb)
     {
-        Service_FB::startDiagnose(this);
+//        Service_FB::startDiagnose(this);
         return;
     }
 
     if(serviceId==0xfc)
     {
-        Service_FC::startDiagnose(this);
         return;
     }
     switch(protocol)
@@ -569,6 +567,7 @@ QByteArray ModelItem::getTxData() const
     }
     return ret;
 }
+
 void ModelItem::updateUserData(bool isRequestSeed,QByteArray key)
 {
     QByteArrayList infoList=userDefineData2.split(';');
@@ -629,6 +628,41 @@ QList<ModelItem *> ModelItem::getAllServiceGroup()
 }
 
 bool ModelItem::getDiagnosticServicePath(QString &servicePath)
+{
+    if(kind==ServiceGroup)
+    {
+        QStringList pathList;
+        if(!this->m_window)
+        {
+            return false;
+        }
+        QString dagWnName=this->m_window->windowName;
+        pathList.append(dagWnName);
+        QString taskName=this->Name;
+        pathList.append(taskName);
+        servicePath=pathList.join(".");
+    }
+    else if(kind==ServiceItem)
+    {
+        QStringList pathList;
+        if(!this->m_window)
+            return false;
+        QString dagWnName=this->m_window->windowName;
+        pathList.append(dagWnName);
+        if(!this->m_parent)
+            return false;
+        QString taskName=this->m_parent->Name;
+        pathList.append(taskName);
+        QString serviceName=QString::number(serviceId,16).toUpper()+"_"+this->Name;
+        pathList.append(serviceName);
+        servicePath=pathList.join(".");
+    }
+    else
+        return false;
+    return true;
+}
+
+bool ModelItem::getDiagnosticServicePath(QString &servicePath) const
 {
     if(kind==ServiceGroup)
     {

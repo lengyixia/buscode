@@ -2,6 +2,16 @@
 #include "ui_service_FD.h"
 #include <QFileDialog>
 #include "appmessagebox.h"
+#include "diagnosewindow.h"
+#include "wizbus_can.h"
+#include "wizbus_docan.h"
+#include "wizbus_dolin.h"
+#include "ServiceInfo.h"
+#include "utils.h"
+#include <QTime>
+#include <QThread>
+
+const int maxRecvTime =2000;
 
 Service_FD::Service_FD(ModelItem* item,QWidget *parent)
     : ServiceBase(item,parent)
@@ -17,9 +27,10 @@ Service_FD::Service_FD(ModelItem* item,QWidget *parent)
     ui->cmbDataFormatIdentifier0xFD->addItems(identifierList);
     if(item->p_downloadContentList->size()==0)
     {
-        ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x00");
+        ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x22");
         ui->cmbDataFormatIdentifier0xFD->setCurrentIndex(0x00);
     }
+    ui->tableWidget->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);
     connect(ui->serviceName,&QLineEdit::editingFinished,this,&ServiceBase::setName);
@@ -35,40 +46,34 @@ QByteArray Service_FD::hexString2ByteArray(const QString &s)
     return QByteArray::fromHex(s.toLatin1());
 }
 
-void Service_FD::startDiagnose(const ModelItem *tmpitem)
+void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,const ModelItem *tmpitem)
 {
-    setServiceState(RUNNING);
+    CodeString resultCode;
+    QString retString;
     QList<PDownloadContent> dataTotx;
-    if(parseFileToDownloadInfo(DllPath,dataTotx)!=0)//解析失败
-    {
-        if(m_window->getIsDignosing())
-        {
-            m_window->stopGrpService();
-        }
-        return;
-    }
     for(auto& data:dataTotx)
     {
         //发送"$34 - Request Download"服务
-        ModelItem item(this->m_window);
+        ModelItem item(tmpitem->m_window);
         item.serviceId=0x34;
         item.useDataKind=0;
-        item.serviceData.append(serviceData);
-        item.serviceData.append(userDefineData);
-        item.serviceData.append(userDefineData2);
+        item.serviceData.append(tmpitem->serviceData);
+        item.serviceData.append(tmpitem->userDefineData);
+        item.serviceData.append(tmpitem->userDefineData2);
         item.serviceData.append(data->memSize);
         QByteArray arr=item.getTxData();
 
         switch(protocol){
         case 0: //CAN
         {
-            wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+            wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
             int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
-            parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+            parseReturnCodeToString(ret,resultCode);
+            retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
             QString serviceName;
-            getDiagnosticServicePath(serviceName);
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+            tmpitem->getDiagnosticServicePath(serviceName);
+            QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,name),
@@ -76,14 +81,14 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                                       Q_ARG(int,ret),
                                       Q_ARG(const QString&,retString)
                                       );
-            assertRet(ret);
+//            assertRet(ret);
             QThread::msleep(100);
             wb_uint8_t response[4096];
             wb_uint16_t sz=sizeof(response);
             ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+            QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
@@ -92,7 +97,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                                       Q_ARG(const QString&,retString)
                                       );
             //判断是否正反馈
-            assertRet(ret);
+//            assertRet(ret);
             QByteArray m_data;
             QByteArray byteArray(reinterpret_cast<char*>(response), sz);
             if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
@@ -102,18 +107,18 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 }
             } else {
                 if (byteArray.size() < 3) {  //负响应
-                    if(m_window->getIsDignosing())
+                    if(tmpitem->m_window->getIsDignosing())
                     {
-                        m_window->stopGrpService();
+                        tmpitem->m_window->stopGrpService();
                     }
                     return;
                 }
             }
 
             if (m_data.size() <= 2) {
-                if(m_window->getIsDignosing())
+                if(tmpitem->m_window->getIsDignosing())
                 {
-                    m_window->stopGrpService();
+                    tmpitem->m_window->stopGrpService();
                 }
                 return;
             }
@@ -121,9 +126,9 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
             quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
             if (maxNumberOfBlockLength == 0) {
-                if(m_window->getIsDignosing())
+                if(tmpitem->m_window->getIsDignosing())
                 {
-                    m_window->stopGrpService();
+                    tmpitem->m_window->stopGrpService();
                 }
                 return;
             }
@@ -142,24 +147,24 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 item.serviceData.append(rawData);
                 QByteArray arr=item.getTxData();
 
-                wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+                wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
                 int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-                assertRet(ret);
+//                assertRet(ret);
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
                 ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
@@ -167,7 +172,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
                 //判断是否超时
-                assertRet(ret);
+//                assertRet(ret);
                 blockSequence++;
                 if (blockSequence % 0xFF == 0) {
                     QCoreApplication::processEvents();
@@ -180,24 +185,24 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             item.serviceData.clear();
             QByteArray arr=item.getTxData();
             {
-                wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+                wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
                 ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-                assertRet(ret);
+//                assertRet(ret);
                 QThread::msleep(100);
                 wb_uint8_t response[4096];
                 wb_uint16_t sz=sizeof(response);
                 ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
@@ -205,7 +210,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
                 //判断是否是正反馈
-                assertRet(ret);
+//                assertRet(ret);
             }
 
         }
@@ -217,14 +222,14 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
             QString serviceName;
-            getDiagnosticServicePath(serviceName);
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+            tmpitem->getDiagnosticServicePath(serviceName);
+            QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,name),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret),Q_ARG(const QString&,retString));
-            assertRet(ret);
+//            assertRet(ret);
             QThread::msleep(option);
             wb_uint8_t id ,nad;
             wb_uint8_t response[4096];
@@ -233,7 +238,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+            QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
@@ -242,7 +247,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
 
 
             //判断是否正反馈
-            assertRet(ret);
+//            assertRet(ret);
             QByteArray m_data;
             QByteArray byteArray(reinterpret_cast<char*>(response), sz);
             if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
@@ -252,18 +257,18 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 }
             } else {
                 if (byteArray.size() < 3) {  //负响应
-                    if(m_window->getIsDignosing())
+                    if(tmpitem->m_window->getIsDignosing())
                     {
-                        m_window->stopGrpService();
+                        tmpitem->m_window->stopGrpService();
                     }
                     return;
                 }
             }
 
             if (m_data.size() <= 2) {
-                if(m_window->getIsDignosing())
+                if(tmpitem->m_window->getIsDignosing())
                 {
-                    m_window->stopGrpService();
+                    tmpitem->m_window->stopGrpService();
                 }
                 return;
             }
@@ -271,9 +276,9 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
             quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
             if (maxNumberOfBlockLength == 0) {
-                if(m_window->getIsDignosing())
+                if(tmpitem->m_window->getIsDignosing())
                 {
-                    m_window->stopGrpService();
+                    tmpitem->m_window->stopGrpService();
                 }
                 return;
             }
@@ -296,13 +301,13 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-                assertRet(ret);
+//                assertRet(ret);
                 QThread::msleep(option);
                 wb_uint8_t id ,nad;
                 wb_uint8_t response[4096];
@@ -311,7 +316,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
@@ -319,7 +324,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
                 //判断是否超时
-                assertRet(ret);
+//                assertRet(ret);
                 blockSequence++;
                 if (blockSequence % 0xFF == 0) {
                     QCoreApplication::processEvents();
@@ -336,13 +341,13 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-                assertRet(ret);
+//                assertRet(ret);
                 QThread::msleep(option);
                 wb_uint8_t id ,nad;
                 wb_uint8_t response[4096];
@@ -351,7 +356,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
@@ -359,7 +364,7 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
                 //判断是否是正反馈
-                assertRet(ret);
+//                assertRet(ret);
             }
         }
         break;
@@ -371,8 +376,8 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             int respSz=sizeof(response);
             int realRetSize{0};
 
-            int ret=sendRequestWaitResponse(m_window->getInstance(),
-                                            serviceId,
+            int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),
+                                            tmpitem->serviceId,
                                             arr.data()+1,
                                             arr.size()-1
                                             ,&ackType,
@@ -384,15 +389,15 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
             QString serviceName;
-            getDiagnosticServicePath(serviceName);
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+            tmpitem->getDiagnosticServicePath(serviceName);
+            QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,name),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret),Q_ARG(const QString&,retString));
-            assertRet(ret);
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+//            assertRet(ret);
+            QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
@@ -408,18 +413,18 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 }
             } else {
                 if (byteArray.size() < 3) {  //负响应
-                    if(m_window->getIsDignosing())
+                    if(tmpitem->m_window->getIsDignosing())
                     {
-                        m_window->stopGrpService();
+                        tmpitem->m_window->stopGrpService();
                     }
                     return;
                 }
             }
 
             if (m_data.size() <= 2) {
-                if(m_window->getIsDignosing())
+                if(tmpitem->m_window->getIsDignosing())
                 {
-                    m_window->stopGrpService();
+                    tmpitem->m_window->stopGrpService();
                 }
                 return;
             }
@@ -427,9 +432,9 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
             quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
             if (maxNumberOfBlockLength == 0) {
-                if(m_window->getIsDignosing())
+                if(tmpitem->m_window->getIsDignosing())
                 {
-                    m_window->stopGrpService();
+                    tmpitem->m_window->stopGrpService();
                 }
                 return;
             }
@@ -449,20 +454,20 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                 QByteArray arr=item.getTxData();
                 nackCode=-1,ackType=-1;
 
-                int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
+                int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),tmpitem->serviceId,arr.data()+1,arr.size()-1
                                                 ,&ackType,&nackCode,response,respSz,&realRetSize);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-                assertRet(ret);
+//                assertRet(ret);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
@@ -481,21 +486,21 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
             QByteArray arr=item.getTxData();
             {
                 ackType=-1,nackCode=-1;
-                int ret=sendRequestWaitResponse(m_window->getInstance(),serviceId,arr.data()+1,arr.size()-1
+                int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),tmpitem->serviceId,arr.data()+1,arr.size()-1
                                                 ,&ackType,&nackCode,response,respSz,&realRetSize);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,name),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-                assertRet(ret);
+//                assertRet(ret);
                 QThread::msleep(option);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
@@ -503,27 +508,31 @@ void Service_FD::startDiagnose(const ModelItem *tmpitem)
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
                 //判断是否是正反馈
-                assertRet(ret);
+//                assertRet(ret);
 
            }
         }
     return;
-}
-
-void Service_FD::startDiagnose(const ModelItem &item)
-{
-
+        }
+    }
 }
 
 void Service_FD::on_pbLoadFirmware0xFD_clicked()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
                                                     tr("Open Firmware"),
-                                                    m_downloadfuncBlockFilePath,
+                                                    "",
                                                     tr("Firmware (*.hex *.bin *.s19)"));
     delete item->p_downloadContentList;
     item->p_downloadContentList=new QList<DownloadContent>;
     auto result=parseFileToDownloadInfo(fileName,*item->p_downloadContentList);
+    if(result)
+    {
+        QMessageBox::warning(this,tr("Warning"),tr("File parsing failed. Check file validity."));
+        return;
+    }
+    ui->leBinFileFullName0xFD->setText(fileName);
+    updatePageInfoByLoadedFile();
 }
 
 int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadContent> &ret)
@@ -536,6 +545,29 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
             return -1;
         }
         // bin文件memAddress刚开始默认为0x0000，memSize
+        quint8 aalFormatIndetifier=ui->leAddressAndLengthFormatIdentifier0xFD->text().toUInt(nullptr,16);
+        quint8 memAddressLength=aalFormatIndetifier>>4;
+        quint8 memSizeLength=aalFormatIndetifier&0x0f;
+        quint64 fileSize=file.size();
+        memSizeLength=2;
+        if(fileSize>65535)
+        {
+            memSizeLength=4;
+        }
+        if(fileSize>4294967295)
+        {
+            memSizeLength=8;
+        }
+        aalFormatIndetifier=memAddressLength<<4|memSizeLength;
+        dt.addressIdentifier=aalFormatIndetifier;
+        ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(aalFormatIndetifier,2,16,QLatin1Char('0')));
+        dt.dataFormatIdentifier=ui->cmbDataFormatIdentifier0xFD->currentIndex();
+        dt.memAddress.clear();
+        dt.memAddress.append(hexString2ByteArray(QString("%1").arg(0,memAddressLength*2,16,QLatin1Char('0'))));
+        dt.memSize.clear();
+        dt.memSize.append(hexString2ByteArray(QString("%1").arg(fileSize,memSizeLength*2,16,QLatin1Char('0'))));
+        dt.fileName=fileName;
+
         QDataStream stream(&file);
         dt.data.resize(file.size());
         stream.readRawData(dt.data.data(), file.size());
@@ -604,4 +636,56 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
 //        }
     }
     return 0;
+}
+
+void Service_FD::updatePageInfoByLoadedFile()
+{
+    if(item->p_downloadContentList==nullptr)
+        return;
+    ui->tableWidget->setRowCount(item->p_downloadContentList->size());
+    for(int i=0;i<item->p_downloadContentList->size();i++)
+    {
+        DownloadContent downloadContent=item->p_downloadContentList->at(i);
+        QTableWidgetItem *memAddressItem=new QTableWidgetItem("0x"+QString::fromUtf8(downloadContent.memAddress.toHex().toUpper()));
+        QTableWidgetItem *memSizeItem=new QTableWidgetItem("0x"+QString::fromUtf8(downloadContent.memSize.toHex().toUpper()));
+        ui->tableWidget->setItem(i,0,memAddressItem);
+        ui->tableWidget->setItem(i,1,memSizeItem);
+        memSizeItem->setFlags(memSizeItem->flags()&(~Qt::ItemIsEditable));
+    }
+}
+
+void Service_FD::on_tableWidget_itemChanged(QTableWidgetItem *clickeditem)
+{
+    int row=clickeditem->row();
+    int col=clickeditem->column();
+    // hex,s19文件不能进行更改
+    if(row>0||row>item->p_downloadContentList->size()||col!=0)
+        return;
+    quint8 aafi=ui->leAddressAndLengthFormatIdentifier0xFD->text().toUInt(nullptr,16);
+    QString dataStr=clickeditem->text();
+    if(dataStr.contains("0x"))
+    {
+        dataStr.remove("0x");
+    }
+    QByteArray memAddressArray=hexString2ByteArray(dataStr);
+    quint8 memAddressLen=memAddressArray.size();
+    aafi&=0x0f;
+    aafi|=memAddressLen<<4;
+    if(memAddressArray.size()<memAddressLen)
+    {
+        QByteArray tmpArray;
+        QString tmpStr('0',(memAddressLen-memAddressArray.size())*2);
+        tmpArray.append(hexString2ByteArray(tmpStr));
+    }
+    else
+    {
+        int diffSize=memAddressArray.size()-memAddressLen;
+        while(diffSize--)
+        {
+            memAddressArray.remove(0,1);
+        }
+    }
+    (*item->p_downloadContentList)[row].memAddress.clear();
+    (*item->p_downloadContentList)[row].memAddress.append(memAddressArray);
+    ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(aafi,2,16,QLatin1Char('0')));
 }

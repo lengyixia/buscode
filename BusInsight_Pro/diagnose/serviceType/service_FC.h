@@ -16,22 +16,16 @@ public:
 
     explicit Service_FC(ModelItem* item,QWidget *parent = nullptr);
     ~Service_FC();
+    static void startDiagnose(int protocol,const QByteArray &name,int option,ModelItem *tmpitem);
 
 private slots:
     void on_pbLoadAlgrthmScript0xFC_clicked();
-
     void on_cmbAccessTypeReqSeed0xFC_currentIndexChanged(int index);
-
     void on_cmbAccessTypeSendKey0xFC_currentIndexChanged(int index);
-
     void on_ckSuppressPosRes0xFC_toggled(bool checked);
-
     void on_leDataRecord0xFC_editingFinished();
-
     void on_cmbLoadKeyBy0xFC_currentIndexChanged(int index);
-
     void on_leKey0xFC_editingFinished();
-
     void on_lineEdit_Cariant_editingFinished();
 
 private:
@@ -40,6 +34,7 @@ private:
 
     void initPageInfo();
     void updateFocusUserDefineData(int index);
+    static void assertRet(DiagnoseWindow *window,int retVal);
 };
 
 #endif // SERVICE_FC_H

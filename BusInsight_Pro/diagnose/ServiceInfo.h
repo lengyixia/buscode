@@ -88,6 +88,7 @@ public:
 
     void updateUserData(bool isRequestSeed,QByteArray key=QByteArray());
 
+
     //basic
     QString Name;
     ItemKind kind;
@@ -139,6 +140,7 @@ public:
 
 public:
     bool getDiagnosticServicePath(QString &servicePath);
+    bool getDiagnosticServicePath(QString &servicePath) const;
 
 };
 #endif // SERVICEINFO_H
