@@ -159,7 +159,7 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     {
         minPhyValue = 0;
     }
-    int value = signal.defaultValue;
+    double value = signal.defaultValue;
     if(value > maxPhyValue)
     {
         value = maxPhyValue;

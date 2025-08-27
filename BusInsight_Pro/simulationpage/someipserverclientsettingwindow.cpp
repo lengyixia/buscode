@@ -120,7 +120,7 @@ void SomeipServerClientSettingWindow::getInstanceList(QList<QMap<QString, QVaria
         QString pythonPath;
         if(m_pythonHandler->getInstanceBindPython(interface->serviceInterfaceId, pythonPath))
         {
-            mp.insert("pythonFilePython", pythonPath);
+            mp.insert("pythonFilePython", pythonPath+".py");
         }
         QMap<QString, QString> fieldDataMap;
         auto fields = interface->field;
@@ -149,7 +149,8 @@ void SomeipServerClientSettingWindow::getInstanceList(QList<QMap<QString, QVaria
             RawDataType fieldInRawData,fieldOutRawData;
             char returnCode;
             auto serviceId = interface->serviceInterfaceId;
-            someIpManger->readLastMethodCallInfo(serviceId,method->methodId,fieldInRawData,fieldOutRawData,returnCode);
+            auto ret=someIpManger->readLastMethodCallInfo(serviceId,method->methodId,fieldInRawData,fieldOutRawData,returnCode);
+            if(ret) continue;
             methodDataMap.insert(method->methodId, vectorToHexString(fieldInRawData));
         }
         mp.insert("MethodData", QVariant::fromValue(methodDataMap));
@@ -160,7 +161,7 @@ void SomeipServerClientSettingWindow::getInstanceList(QList<QMap<QString, QVaria
 
 /// @date: 2025.07.03 change by wtf
 /// @brief: 用于加载项目时使用，将上次项目保存的项目发送到someip服务当中
-void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QString, QVariant>> &mpList)
+void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QString, QVariant>> &mpList,const QString &proPath)
 {
     for(auto &mp:mpList)
     {
@@ -221,7 +222,7 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
             else
             {
                 ret=someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
-                item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+                item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
             }
         }
         else if(roleInArxml==PROVIDED_INSTANCE)
@@ -299,7 +300,14 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
         for(auto &interfaceMethod:*service->method)
             funcPairList.append({interfaceMethod->shortName.data(),interfaceMethod->methodId});
         if(instanceRoleEnum==InstanceRole::Server)
+        {
+            if(!QFileInfo(pythonFilePath).isFile())
+            {
+                pythonFilePath=QString("%1/%2").arg(QFileInfo(proPath).path())
+                        .arg(QFileInfo(pythonFilePath).fileName());
+            }
            m_pythonHandler->configPythonHandler(service->serviceInterfaceId,QFileInfo(pythonFilePath).absolutePath(),QFileInfo(pythonFilePath).baseName(),funcPairList);
+        }
         m_InstanceList.append({intsanceName,fileName});
         p_TopInstanceItem->appendRow(item);
     }
@@ -938,7 +946,7 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
         return;
     }
     addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Tx,"Success",rawData);
-    static QByteArray fieldBytes(rawData.data(),rawData.size());
+    QByteArray fieldBytes(rawData.data(),rawData.size());
     emit someIpManger->sigUpDateFieldData(0,0,filedInfo->shortName.data(),fieldBytes);
 }
 
@@ -1112,8 +1120,8 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 if(p_CurrentClickItem==item)
                     p_CurrentClickItem=nullptr;
             }
-            ui->serviceView->reset();
-            ui->serviceView->expandAll();
+            ui->serviceView->update();
+//            ui->serviceView->expandAll();
         });
         p_instanceMenu->addAction(&actRemove);
         QAction actProperties;

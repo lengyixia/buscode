@@ -43,7 +43,7 @@ public:
     void addCallProcess(const QString& name, Direction_ENUM direction, const QString &status, const RawByteArray &rawData);
     // 项目保存使用
     void getInstanceList(QList<QMap<QString, QVariant>> &result);
-    void loadConfigInstance(const QList<QMap<QString, QVariant>> &mp);
+    void loadConfigInstance(const QList<QMap<QString, QVariant>> &mp,const QString &proPath);
     // role0:client 1:service
     void addInstance(const QString &instanceName,int role);
 

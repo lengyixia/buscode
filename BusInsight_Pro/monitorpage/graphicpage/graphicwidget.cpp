@@ -1255,9 +1255,9 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
         QString sigPath=sigItem->text();
         QString fileName=sigItem->data(RESTORE_FILE_NAME).toString();
         if(fileName.isEmpty())
-            return;
+            continue;
         if(sigPath.size()<2)
-            return;
+            continue;
         QString sigName=sigPath.split('.').at(1);
         // 比对第二个字段是否包含field名称
         if(sigName.contains(fieldName))
@@ -1270,7 +1270,7 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
                 double yValue=someipValue.value();
                 QString realName=chnName+":"+sigPath;
                 QCPGraph *graph=m_graphMap.value(realName);
-                if(!graph) return;
+                if(!graph) continue;
                 m_valueMap[realName]=yValue;
                 displayLatestData(xValue);
                 graph->addData(xValue,yValue);

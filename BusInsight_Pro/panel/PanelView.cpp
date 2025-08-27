@@ -936,7 +936,27 @@ void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const
     someIpManager->setElementValueInRaw(fileName, pathName, rawData, eleValue);
     value.value = rawData.data();
     value.len = rawData.size();
+    QByteArray bytes(rawData.data(),rawData.size());
     ret=someIpManager->setFielValue(serviceId, fieldName.toStdString().data(), &value);
+    if(someIpManager->getInstanceRole(fileName,instanceName)==InstanceRole::Server)
+    {
+        // 遍历 m_moduleList
+        for (PanelWidgetBase* item : m_moduleList)
+        {
+            //对mdiaplayer组件的特殊处理
+            if(item->getItemType()==ItemType::MediaPlayer)
+                continue;
+            const signalInfo &sigInfo = item->getSigInfo();
+            if(sigInfo.m_fieldName==fieldName&&sigInfo.m_serviceId==serviceId)
+            {
+                ElementValue elementValue;
+                QString fileName=sigInfo.m_fileName;
+                QString pathName=sigInfo.m_pathName;
+                SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
+                setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
+            }
+        }
+    }
     if(!ret)
     {
         static QByteArray dataBytes;

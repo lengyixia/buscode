@@ -271,15 +271,33 @@ void FilterTreeWidget::onItemClicked(QTreeWidgetItem *item, int column)
         if(item->checkState(0)==Qt::Unchecked)
         {
             addDataToFilter(text,FilterColumns(idx));
-
+            if(idx==0)
+            {
+                auto idCount=item->childCount();
+                for(int i=0;i<idCount;i++)
+                {
+                    auto idItem=item->child(i);
+                    addDataToFilter(item->text(0)+" "+idItem->text(0),FilterColumns::ID);
+                    idItem->setCheckState(0,Qt::Unchecked);
+                }
+            }
         }
         else if(item->checkState(0)==Qt::Checked)
         {
+            if(idx==0)
+            {
+                auto idCount=item->childCount();
+                for(int i=0;i<idCount;i++)
+                {
+                    auto idItem=item->child(i);
+                    delDataToFilter(item->text(0)+" "+idItem->text(0),FilterColumns::ID);
+                    idItem->setCheckState(0,Qt::Checked);
+                }
+            }
             delDataToFilter(text,FilterColumns(idx));
             if(isIdClicked)
                 //当CHN为不选中状态时，点击ID，使能该通道显示
                 delDataToFilter(parent->text(0),CHN);
-
         }
         setParentItemChecked(item->parent());
     }
