@@ -685,7 +685,9 @@ WB_SHARED_EXPORT int wbDestroyScheduleTable(const char* chnName,const char* sche
  * @param delayTime：延迟时间（ms）
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,const char* scheduleTableName,wb_uint8_t id,
+WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,
+                                        const char* scheduleTableName,
+                                        wb_uint8_t id,
                                         wb_uint8_t* data=nullptr,
                                         wb_uint8_t dataLen=0,
                                         wb_uint8_t autoCheckSum=true,
@@ -727,7 +729,9 @@ WB_SHARED_EXPORT int wbRemoveScheduleData(const char* chnName,const char* schedu
  * @param frameName：帧名称
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbRemoveScheduleLdfFrame(const char* chnName,const char* scheduleTableName,const char* frameName);
+WB_SHARED_EXPORT int wbRemoveScheduleLdfFrame(const char* chnName,
+                                              const char* scheduleTableName,
+                                              const char* frameName);
 
 /**
  * @brief wbStartScheduleTable：启动调度表

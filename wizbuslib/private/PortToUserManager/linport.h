@@ -39,7 +39,15 @@ public:
     void clearDoLinRecvFunction();
     /// @date: 2024.09.12 change by mahg
     /// @brief:解决发3D时下位机不回复，提示超时问题
-    virtual int sendDiagnoseData(TxDataMessage* message, uint32_t maxWaitTime);
+    virtual int sendDiagnoseData(TxDataMessage* message, uint32_t maxWaitTime)override;
+    virtual int sendDiagnoseDataWaitResp(TxDataMessage* message,
+                                         uint32_t maxSendReqTime,
+                                         bool needResp,
+                                         uint32_t usedForLin,
+                                         wbByteArray& resp,
+                                         uint8_t &recvNRC78,
+                                         uint32_t maxRecvTime,
+                                         uint32_t NRC78WaitTime)override;
 
 
     void creatSchedule(const std::string& name);
@@ -63,6 +71,7 @@ private:
     std::mutex ScheduleMutex;
 
     void runSchedule(const ScheduleTable& table);
+    int dealDiagResp(const TxDataMessage& msg3d,std::unique_lock<std::mutex>& lock,wbByteArray& respData,uint8_t& recv78Times,int nrc78waitime);
 
 };
 

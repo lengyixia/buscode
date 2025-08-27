@@ -706,25 +706,24 @@ int wbSendDoLinData(const wb_int8_t *chnName,
     return ret;
 }
 
-int wbSendDoLinDataExt(const wb_int8_t *chnName,
-                       wb_uint8_t*  data,
-                       wb_uint16_t  dataLen,
-                       wb_uint32_t  maxTimeBeforeSend3D,
-                       wb_uint8_t   alsoSend3D,
-                       wb_uint16_t  send3DDelay,
-                       wb_uint32_t  maxTimeSend3D
-                       )
+int wbSendDoLinDataWithOption(const wb_int8_t *chnName,
+                              wb_uint8_t*  data,
+                              wb_uint16_t  dataLen,
+                              wb_uint8_t   useNad7f,
+                              wb_uint32_t  maxTime
+                              )
 {
-    int ret=wbSendDoLinData(chnName,data,dataLen,maxTimeBeforeSend3D);
-    if(ret)
-        return ret;
-    if(alsoSend3D)
-    {
-        std::this_thread::sleep_for(std::chrono::milliseconds(send3DDelay));
-        return wbSendDoLinData(chnName,nullptr,0,maxTimeSend3D);
-    }
+    std::string port(chnName);
+    TxDataMessage message;
+    message.data=data;
+    message.dataLen=dataLen;
+    message.m_Id.msgid=0;
+    message.option.LinOption.needAddChecksum=useNad7f;
+
+    int ret=Usermanager->sendMessage(port,WizbusLIN,&message,true,maxTime);
     return ret;
 }
+
 
 int wbRecvDoLinData(const wb_int8_t *chnName,
                     wb_uint8_t* linId,
@@ -1258,5 +1257,59 @@ int wbStopScheduleTable(const char *chnName)
     if(openPort.first!=WizbusLIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     std::static_pointer_cast<LinPort>(openPort.second)->stopSchedule();
+    return SUCCESS;
+}
+
+int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
+                            wb_uint8_t*  data,
+                            wb_uint16_t  dataLen,
+                            wb_uint8_t   useNad7f,
+                            wb_uint32_t  maxSendReqTime, //ms
+                            wb_uint8_t   needResp,
+                            wb_uint16_t  recvRespDelay, //ms
+                            wb_uint32_t  maxRecvRespTime, //ms
+                            wb_uint32_t  maxTimeIfNRC78,//ms
+                            wb_uint8_t*  recvNRC78,
+                            wb_uint8_t* respNad,
+                            wb_uint8_t* respData,
+                            wb_uint16_t* respDataLen
+                            )
+{
+    std::string port(chnName);
+    TxDataMessage message;
+    message.data=data;
+    message.dataLen=dataLen;
+    message.m_Id.msgid=0;
+    message.option.LinOption.needAddChecksum=useNad7f;
+    wbByteArray resp;
+    uint8_t nrc78=0;
+    int ret=Usermanager->sendDiagnoseMessageWaitResp(port,WizbusLIN,
+                                                       &message,
+                                                       maxSendReqTime,
+                                                       needResp,recvRespDelay,
+                                                       resp,
+                                                       nrc78,maxRecvRespTime,maxTimeIfNRC78);
+    *recvNRC78=nrc78;
+    if(ret)
+        return ret;
+    wbByteArray last(resp.end()-8-2,resp.end());
+    if(last.at(1)) //下位机返回错误
+    {
+        *respDataLen=0;
+        /// @date: 2025.06.23 change by mahg
+        /// @brief:有错误时不只返回错误，也会返回错误模块
+        // return data.at(1);
+        return changeEndian(*(wb_uint16_t*)(last.data()));
+    }
+    *respNad=resp.at(6);
+
+    resp.erase(resp.begin(),
+              resp.begin()+2/*协议头和实例*/+1/*控制字节*/+4/*id字段*/);
+    resp.erase(resp.end()-8/*时间戳*/-2/*故障码*/,resp.end());
+
+    if(resp.size()>*respDataLen)
+        return ERR_NO_ENOUGH_SPACE;
+    memcpy(respData,resp.data(),resp.size());
+    *respDataLen=resp.size();
     return SUCCESS;
 }

@@ -101,7 +101,11 @@ WB_SHARED_EXPORT int wbSetEthChnLanMacAddr(const wb_int8_t *chnName, char *macSt
  */
 WB_SHARED_EXPORT int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char* mac, wb_uint16_t len);
 
-WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8_t speed, wb_int8_t mode, wb_int8_t settingMode);
+WB_SHARED_EXPORT int wbSetEthChnMode(const wb_int8_t *chnName,
+                                     wb_int8_t selfNegotiating,
+                                     wb_int8_t speed,
+                                     wb_int8_t mode,
+                                     wb_int8_t settingMode);
 
 /**
  * @brief wbGetEthChnMode 获取以太网通道的工作模式

@@ -69,6 +69,11 @@ void Service_FD::updateRawData()
     item->m_addressAndLengthFormatIdentifier = m_addressAndLengthFormatIdentifier;
 }
 
+void Service_FD::startDiagnose(const ModelItem &item)
+{
+
+}
+
 void Service_FD::on_pbLoadFirmware0xFD_clicked()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
