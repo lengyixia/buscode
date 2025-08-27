@@ -12,6 +12,9 @@
 #include <QTimer>
 #include <QHeaderView>
 #include "appmessagebox.h"
+#include "arxmlfile.h"
+#include "someipmanager.h"
+#include "someiphelp.h"
 
 #define  ROW_HEIGHT 30
 
@@ -44,6 +47,8 @@ QString enable = "QProgressBar {\
 
 //const QStringList DataWindow::headerLabel = {tr("Channel"),tr("Name"), tr("Value"), tr("Unit"), tr("Raw Value"), tr("Value Bar")};
 const char *DataWindow::dataWindow = "DataWindow";
+
+Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 DataWindow::DataWindow(QWidget *parent)
     : QWidget(parent)
@@ -92,10 +97,11 @@ DataWindow::DataWindow(QWidget *parent)
     time->start(1000);
 
     refreshTimer.setInterval(100);
-
+    qRegisterMetaType<std::shared_ptr<Cpp>>("std::shared_ptr<Cpp>");
     connect(&refreshTimer,&QTimer::timeout,this,&DataWindow::processData);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
-
+    connect(SomeIpManager::Instance(),&SomeIpManager::sigRecvFieldValue,this,&DataWindow::onSigRecvFieldValue);
+    connect(SomeIpManager::Instance(),&SomeIpManager::sigUpDateFieldData,this,&DataWindow::onSigRecvFieldValue);
     refreshTimer.start();
 }
 
@@ -111,7 +117,8 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
     {
         const QString chnName = tableWidget->item(i,0)->text();
         const QString sigName = tableWidget->item(i,1)->text();
-        list.append(qMakePair(chnName,sigName));
+        const QString fileName=tableWidget->item(i,1)->data(RESTORE_FILE_NAME).toString();
+        list.append(qMakePair(chnName,sigName+":"+fileName));
     }
     return list;
 }
@@ -129,7 +136,7 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
             hasRepeat = true;
             continue;
         }
-        addTableWidgetItem(chnname,signame);
+        addTableWidgetItem(chnname,sigList[i].second);
     }
     if(hasRepeat)
     {
@@ -145,6 +152,78 @@ void DataWindow::addselectSignal(QString chnname, QString signalName)
     pair.second.m_sigName = signalName;
     sigList.append(pair);
     addNewSignals(sigList);
+}
+
+void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+{
+    Q_UNUSED(serviceId);
+    Q_UNUSED(method);
+    if(!AppSingleton<ProjectObject>::instance().isRunning())
+        return;
+    for(int row=0;row<tableWidget->rowCount();row++)
+    {
+        auto chnItem=tableWidget->item(row,0);
+        auto sigItem=tableWidget->item(row,1);
+        QString chnName=chnItem->text();
+        QString sigPath=sigItem->text();
+        QString fileName=sigItem->data(RESTORE_FILE_NAME).toString();
+        QString realName=chnName+":"+sigPath;
+        if(fileName.isEmpty())
+            continue;
+        if(sigPath.size()<2)
+            continue;
+        QString sigName=sigPath.split('.').at(1);
+        if(sigName.contains('['))
+        {
+            auto index=sigName.indexOf('[');
+            sigName=sigName.left(index);
+        }
+        // 比对第二个字段是否包含field名称
+        if(sigName==fieldName)
+        {
+            QWidget* cell=tableWidget->cellWidget(row,5);
+            MLabel *label=qobject_cast<MLabel*>(cell);
+
+            QSTime tm=delayTimeMap.value(realName).first;
+            if(!tm.isNull())
+            {
+                if(!tm.data()->isValid())
+                    tm->start();
+                else
+                    tm->restart();
+            }
+            ElementValue someipValue;
+            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
+            if(ret)
+                return;
+            tableWidget->item(row,2)->setText(QString::number(someipValue.value()));
+            auto cpp=sigItem->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
+            if(!cpp)
+                return;
+            SomeIPElement element(cpp->type,someipValue.value());
+            auto compumethod=cpp->computhed;
+            if(!compumethod)
+                return;
+            compumethod->convertRawToPhysical(element);
+            double phyvalue=getVariantValue(element.getValue());
+            tableWidget->item(row,4)->setText(QString::number(phyvalue));
+            if(label)
+            {
+                label->setState(phyvalue==1?true:false);
+            }
+            else
+            {
+                MProgress* bar=qobject_cast<MProgress*>(cell);
+                if(bar)
+                {
+
+                    unsigned int barValue=MProgress::calculatePercentage(phyvalue,cpp->dataConstrs->lowerLimit,cpp->dataConstrs->upperLimit);
+                    bar->setValue(barValue);
+                    bar->setEnable(true);
+                }
+            }
+        }
+    }
 }
 
 void DataWindow::addSignal()
@@ -303,50 +382,99 @@ QWidget* DataWindow::createCoreWidget()
     return tableWidget;
 }
 
-void DataWindow::addTableWidgetItem(const QString &vname, const QString &signame)
+void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo)
 {
+    const QString signame=siginfo.m_sigName;
     const QString realname = QString("%1:%2").arg(vname,signame);
     int row = tableWidget->rowCount();
 
-    std::tuple<bool,double,double,QString,double,char,double> sigInfo;
-    Channel::ChannelType type = Channel::getTypeByStr(vname);
-    if(type == Channel::CanChannel) sigInfo = getCanSignalInfo(vname,signame);
-    else if(type == Channel::LinChannel) sigInfo = getLinSignalInfo(vname,signame);
-    else if(type == Channel::FxrChannel) sigInfo = getFxrSignalInfo(vname,signame);
-    else Q_ASSERT(false);
-
-
-    auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
-    if(!flag) return;
-
-    tableWidget->insertRow(row);
-    signalRowMap.insert(realname,row);
-    tableWidget->setRowHeight(row,ROW_HEIGHT);
-    tableWidget->setItem(row,0,new QTableWidgetItem(vname));
-    tableWidget->setItem(row,1,new QTableWidgetItem(signame));
-    tableWidget->setItem(row,2,new QTableWidgetItem(""));
-    tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
-    tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawvalue,'f',6)));
-
-    if(min==0 && max==1)
+    if(!siginfo.m_isField)
     {
-        MLabel* light=new MLabel;
-        light->setAlignment(Qt::AlignCenter);
-        tableWidget->setCellWidget(row,5,light);
-        QSTime time(new QElapsedTimer);
-        delayTimeMap.insert(realname,qMakePair(time,light));
+        std::tuple<bool,double,double,QString,double,char,double> sigInfo;
+        Channel::ChannelType type = Channel::getTypeByStr(vname);
+        if(type == Channel::CanChannel) sigInfo = getCanSignalInfo(vname,signame);
+        else if(type == Channel::LinChannel) sigInfo = getLinSignalInfo(vname,signame);
+        else if(type == Channel::FxrChannel) sigInfo = getFxrSignalInfo(vname,signame);
+        else Q_ASSERT(false);
+
+        auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
+        if(!flag) return;
+
+        tableWidget->insertRow(row);
+        signalRowMap.insert(realname,row);
+        tableWidget->setRowHeight(row,ROW_HEIGHT);
+        tableWidget->setItem(row,0,new QTableWidgetItem(vname));
+        tableWidget->setItem(row,1,new QTableWidgetItem(signame));
+        tableWidget->setItem(row,2,new QTableWidgetItem(""));
+        tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
+        tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawvalue,'f',6)));
+
+        if(min==0 && max==1)
+        {
+            MLabel* light=new MLabel;
+            light->setAlignment(Qt::AlignCenter);
+            tableWidget->setCellWidget(row,5,light);
+            QSTime time(new QElapsedTimer);
+            delayTimeMap.insert(realname,qMakePair(time,light));
+        }
+        else
+        {
+            MProgress* bar=new MProgress;
+            bar->setMinimum(0);
+            bar->setMaximum(100);
+            unsigned int percentage=MProgress::calculatePercentage((unsigned long long)phyvalue,(unsigned long long)min,(unsigned long long)max);
+            bar->setValue(percentage);
+            bar->setEnable(false);
+            tableWidget->setCellWidget(row,5,bar);
+            QSTime time(new QElapsedTimer);
+            delayTimeMap.insert(realname,qMakePair(time,bar));
+        }
     }
     else
     {
-        MProgress* bar=new MProgress;
-        bar->setMinimum(0);
-        bar->setMaximum(100);
-        unsigned int percentage=MProgress::calculatePercentage((unsigned long long)phyvalue,(unsigned long long)min,(unsigned long long)max);
-        bar->setValue(percentage);
-        bar->setEnable(false);
-        tableWidget->setCellWidget(row,5,bar);
-        QSTime time(new QElapsedTimer);
-        delayTimeMap.insert(realname,qMakePair(time,bar));
+        QString instanceName=siginfo.m_sigName.split('.').at(0);
+        if(!SomeIpManager::Instance()->isInstanceExisting(siginfo.m_fileName,instanceName))
+        {
+            QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
+            return;
+        }
+        std::tuple<bool, double, double, QMap<int, QString> > description;
+        bool flag=getSomeipPropertyDescription(siginfo.m_cpp,description);
+        if(!flag)
+            return;
+        double lowerLimit=std::get<1>(description);
+        double upperLimit=std::get<2>(description);
+        QMap<int,QString> textTable=std::get<3>(description);
+        tableWidget->insertRow(row);
+        signalRowMap.insert(realname,row);
+        tableWidget->setRowHeight(row,ROW_HEIGHT);
+        tableWidget->setItem(row,0,new QTableWidgetItem(vname));
+        tableWidget->setItem(row,1,new QTableWidgetItem(signame));
+        tableWidget->item(row,1)->setData(RESTORE_FILE_NAME,siginfo.m_fileName);
+        tableWidget->item(row,1)->setData(STORAGE_CPPSTRUCT,QVariant::fromValue(siginfo.m_cpp));
+        tableWidget->setItem(row,2,new QTableWidgetItem(""));
+        tableWidget->setItem(row,3,new QTableWidgetItem("-"));
+        tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(lowerLimit)));
+        if(lowerLimit==0&&upperLimit==1)
+        {
+            MLabel* light=new MLabel;
+            light->setAlignment(Qt::AlignCenter);
+            tableWidget->setCellWidget(row,5,light);
+            QSTime time(new QElapsedTimer);
+            delayTimeMap.insert(realname,qMakePair(time,light));
+        }
+        else
+        {
+            MProgress* bar=new MProgress;
+            bar->setMinimum(0);
+            bar->setMaximum(100);
+            unsigned int percentage=MProgress::calculatePercentage((unsigned long long)lowerLimit,(unsigned long long)lowerLimit,(unsigned long long)upperLimit);
+            bar->setValue(percentage);
+            bar->setEnable(false);
+            tableWidget->setCellWidget(row,5,bar);
+            QSTime time(new QElapsedTimer);
+            delayTimeMap.insert(realname,qMakePair(time,bar));
+        }
     }
 }
 
@@ -546,6 +674,33 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getFxr
     unit = sig->m_unit;
     sig->getSigCurRawValue(rawvalue);
             phyvalue=sig->getSigCurPhyValue();
-    return sigInfo;
+            return sigInfo;
+    }
+
+bool DataWindow::getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tuple<bool, double, double, QMap<int, QString> > &description)
+{
+    auto compuMethod=cppStruct->computhed;
+    auto dataConstrs=cppStruct->dataConstrs;
+    auto minValue=dataConstrs->lowerLimit;
+    auto maxValue=dataConstrs->upperLimit;
+    if(compuMethod->category==Linear_Type||compuMethod->category==Identical_Type)
+    {
+        description={false,minValue,maxValue,QMap<int, QString>()};
+        return true;
+    }
+    else if(compuMethod->category==TextTable_Type)
+    {
+        QMap<int,QString> textMap;
+        for(int i=minValue;i<=maxValue;i++)
+        {
+            QString valueText=compuMethod->table->getTextFromValue(i).data();
+            if(valueText.isEmpty())
+                continue;
+            textMap.insert(i,valueText);
+        }
+        description={true,minValue,maxValue,textMap};
+        return true;
+    }
+    return false;
 }
 

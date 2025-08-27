@@ -70,6 +70,303 @@ Service_FC::~Service_FC()
     delete ui;
 }
 
+void Service_FC::startDiagnose(const ModelItem *item)
+{
+    updateUserData(true);
+    QByteArrayList infoList=userDefineData2.split(';');
+    switch(protocol)
+    {
+    case 0:
+    {
+        wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+        QByteArray data=getTxData();
+        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+        QString serviceName;
+        getDiagnosticServicePath(serviceName);
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        QThread::msleep(100);
+        wb_uint8_t response[4096];
+        wb_uint16_t sz=sizeof(response);
+        ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),sz);
+        seed=seed.right(seed.size() - 2);
+        QByteArray key=infoList[3];
+        if(infoList[1].isEmpty())
+        {
+            QMetaObject::invokeMethod(m_window,"showKeyOrDllLoadErrorDialog");
+            if(m_window->getIsDignosing())
+            {
+                m_window->stopGrpService();
+            }
+            return;
+        }
+
+        if(!infoList[1].toInt())
+        {
+            ret = getKeyByDLL(seed,key);
+            // 通过种子计算key值错误弹窗提醒，如果这个服务是通过组的形式运行就停止该组诊断服务
+            if(ret)
+            {
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
+                QMetaObject::invokeMethod(m_window,"showKeyValueCalculationFailurePromptBox",
+                                              Q_ARG(int,ret));
+                return;
+            }
+        }
+        if(key.isEmpty())
+        {
+            QMetaObject::invokeMethod(m_window,"showKeyOrDllErrorDialog");
+            if(m_window->getIsDignosing())
+            {
+                m_window->stopGrpService();
+            }
+            return;
+        }
+        updateUserData(false,key);
+        data=getTxData();
+        ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                      Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                      Q_ARG(const QByteArray&,data),
+                                      Q_ARG(bool,false),
+                                      Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        QThread::msleep(100);
+        ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
+        if(sz==0)
+            return;
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        return ;
+    }
+
+    case 1:
+    {
+
+        QByteArray data=getTxData();
+        int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QString serviceName;
+        getDiagnosticServicePath(serviceName);
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        QThread::msleep(option);
+        wbSendDoLinData(name.data(),nullptr,0);
+        wb_uint8_t id ,nad;
+        wb_uint8_t response[4096];
+        wb_uint16_t respSz=sizeof(response);
+        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        QByteArray seed=QByteArray::fromRawData(reinterpret_cast<const char*>(response),respSz);
+        seed=seed.right(seed.size() - 2);
+        QByteArray key=infoList[3];
+        if(infoList[1].isEmpty())
+        {
+            QMetaObject::invokeMethod(m_window,"showKeyOrDllLoadErrorDialog");
+            if(m_window->getIsDignosing())
+            {
+                m_window->stopGrpService();
+            }
+            return;
+        }
+        if(!infoList[1].toInt())
+        {
+            ret = getKeyByDLL(seed,key);
+            if(ret)
+            {
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
+                QMetaObject::invokeMethod(m_window,"showKeyValueCalculationFailurePromptBox",
+                                              Q_ARG(int,ret));
+                return;
+            }
+        }
+        if(key.isEmpty())
+        {
+            QMetaObject::invokeMethod(m_window,"showKeyOrDllErrorDialog");
+            if(m_window->getIsDignosing())
+            {
+                m_window->stopGrpService();
+            }
+            return;
+        }
+        updateUserData(false,key);
+        data=getTxData();
+        ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        QThread::msleep(option);
+        wbSendDoLinData(name.data(),nullptr,0);
+        memset(response,0,sizeof (response));
+        respSz=sizeof(response);
+        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
+        if(respSz==0)
+            return;
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        assertRet(ret);
+        return ;
+    }
+        break;
+    case 2: //DOIP
+    {
+        QByteArray data=getTxData();
+        int ackType=-1,nackCode=-1;
+        char response[4096];
+        int respSz=sizeof(response);
+        int realRetSize;
+        //发送seed request
+        int ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
+                                        ,&ackType,&nackCode,response,respSz,&realRetSize);
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QString serviceName;
+        getDiagnosticServicePath(serviceName);
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        //ret不为0，没有成功接收到种子
+        assertRet(ret);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),realRetSize);
+        seed=seed.right(seed.size() - 2);
+        QByteArray key=infoList[3];
+        if(infoList[1].isEmpty())
+        {
+            QMetaObject::invokeMethod(m_window,"showKeyOrDllLoadErrorDialog");
+            if(m_window->getIsDignosing())
+            {
+                m_window->stopGrpService();
+            }
+            return;
+        }
+        if(!infoList[1].toInt())
+        {
+            ret = getKeyByDLL(seed,key);
+            if(ret)
+            {
+                if(m_window->getIsDignosing())
+                {
+                    m_window->stopGrpService();
+                }
+                QMetaObject::invokeMethod(m_window,"showKeyValueCalculationFailurePromptBox",
+                                              Q_ARG(int,ret));
+                return;
+            }
+        }
+        if(key.isEmpty())
+        {
+            QMetaObject::invokeMethod(m_window,"showKeyOrDllErrorDialog");
+            if(m_window->getIsDignosing())
+            {
+                m_window->stopGrpService();
+            }
+            return;
+        }
+        updateUserData(false,key);
+        data=getTxData();
+        ret=sendRequestWaitResponse(m_window->getInstance(),0x27,data.data()+1,data.size()-1
+                                                    ,&ackType,&nackCode,response,respSz,&realRetSize);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,data),
+                                  Q_ARG(bool,false),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        //ret不为0，没有成功接收到种子
+        assertRet(ret);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QString&,serviceName),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                  Q_ARG(bool,true),
+                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+
+
+        return ;
+    }
+}
+
 void Service_FC::on_pbLoadAlgrthmScript0xFC_clicked()
 {
     QString fileName=QFileDialog::getOpenFileName(this,"打开一个DLL文件",".");

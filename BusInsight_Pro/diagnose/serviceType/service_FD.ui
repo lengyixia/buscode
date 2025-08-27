@@ -95,7 +95,7 @@
      <property name="title">
       <string>Request Download</string>
      </property>
-     <layout class="QHBoxLayout" name="horizontalLayout_98">
+     <layout class="QVBoxLayout" name="verticalLayout_2">
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout_99">
         <item>
@@ -130,20 +130,6 @@
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QLabel" name="label_185">
-            <property name="text">
-             <string>MemoryAddress:</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="label_186">
-            <property name="text">
-             <string>MemorySize:</string>
-            </property>
-           </widget>
-          </item>
          </layout>
         </item>
         <item>
@@ -152,30 +138,45 @@
            <widget class="QComboBox" name="cmbDataFormatIdentifier0xFD"/>
           </item>
           <item>
-           <widget class="QComboBox" name="cmbAddressAndLengthFormatIdentifier0xFD"/>
-          </item>
-          <item>
-           <widget class="QLineEdit" name="leMemoryAddress0xFD"/>
-          </item>
-          <item>
-           <widget class="QLineEdit" name="leMemorySize0xFD"/>
+           <widget class="QLineEdit" name="leAddressAndLengthFormatIdentifier0xFD">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
          </layout>
+        </item>
+        <item>
+         <spacer name="horizontalSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
         </item>
        </layout>
       </item>
       <item>
-       <spacer name="horizontalSpacer_139">
-        <property name="orientation">
-         <enum>Qt::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>40</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
+       <widget class="QTableWidget" name="tableWidget">
+        <attribute name="verticalHeaderStretchLastSection">
+         <bool>true</bool>
+        </attribute>
+        <column>
+         <property name="text">
+          <string>memoryAddress</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>memorySize (unCompressedMemorySize)</string>
+         </property>
+        </column>
+       </widget>
       </item>
      </layout>
     </widget>

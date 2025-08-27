@@ -53,7 +53,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadSomeIpSimulationWindow(path);
     loadPanelWindow(path);
     loadGraphicWindow(path);
-    loadDataWindow();
+    loadDataWindow(path);
     loadStatisticsWindow();
     loadLoggingWindow();
     loadEcuWindow();
@@ -277,7 +277,7 @@ void ProjectLoadHelper::loadGraphicWindow(const QString &proPath)
     }
 }
 
-void ProjectLoadHelper::loadDataWindow()
+void ProjectLoadHelper::loadDataWindow(const QString &proPath)
 {
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Data");
     for(int i =0;;++i)
@@ -294,6 +294,34 @@ void ProjectLoadHelper::loadDataWindow()
             const QStringList list = pageMap[rowName].toString().split(":");
             SigInfo sigInfo;
             sigInfo.m_sigName=list[1];
+            QString chnName=list[0];
+            if(chnName=="Eth")
+            {
+                if(list.size()<3)
+                    return;
+                else if(list.size()==3)
+                {
+                    sigInfo.m_sigName=list[1];
+                    sigInfo.m_isField=true;
+                    sigInfo.m_fileName=list[2];
+                }
+                else
+                {
+                    sigInfo.m_sigName=list[1];
+                    sigInfo.m_isField=true;
+                    auto tmplist=list.mid(2);
+                    sigInfo.m_fileName=tmplist.join(":");
+                }
+                if(!QFileInfo(sigInfo.m_fileName).isFile())
+                {
+                    sigInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
+                                        .arg(QFileInfo(sigInfo.m_fileName).fileName());
+                }
+                std::shared_ptr<Cpp> cpp=AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(sigInfo.m_fileName,sigInfo.m_sigName);
+                if(!cpp)
+                    continue;
+                sigInfo.m_cpp=cpp;
+            }
             vrList.push_back(std::make_pair(list[0],sigInfo));
         }
 

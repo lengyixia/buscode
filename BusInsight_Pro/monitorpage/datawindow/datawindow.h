@@ -10,9 +10,11 @@
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
 #include "periodicmsgreceiver.h"
+#include "SomeIpDefine.h"
 
 class QVBoxLayout;
 class SigInfo;
+class Cpp;
 
 /// @date: 2023.03.06 change by mahg
 /// @brief:添加2个类，解决在值不变时也不停刷新页面，导致卡顿问题
@@ -58,6 +60,7 @@ public:
 
 public slots:
     void addselectSignal(QString,QString);
+    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
 
 private slots:
     void customMenuRequested(QPoint pos);
@@ -87,7 +90,7 @@ private:
 
     QWidget* createToolBar();
     QWidget* createCoreWidget();
-    void addTableWidgetItem(const QString &vname, const QString &signame);
+    void addTableWidgetItem(const QString &vname, const SigInfo &siginfo);
     void appendOneSignal(const QString &sigAncestor, const SigValueInfo &sigInfo);
     QMap<QString,int> signalRowMap;
 
@@ -100,6 +103,7 @@ private:
     std::tuple<bool,double,double,QString,double,char,double> getCanSignalInfo(const QString &chnName,const QString &sigName);
     std::tuple<bool,double,double,QString,double,char,double> getLinSignalInfo(const QString &chnName,const QString &sigName);
     std::tuple<bool,double,double,QString,double,char,double> getFxrSignalInfo(const QString &chnName,const QString &sigName);
+    bool getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tuple<bool, double, double, QMap<int, QString> > &description);
 };
 
 #endif // DATAWINDOW_H
