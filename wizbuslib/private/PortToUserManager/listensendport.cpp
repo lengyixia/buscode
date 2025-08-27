@@ -6,7 +6,7 @@
 
 ListenSendPort::ListenSendPort(const std::string &portName, const PortOption & option, int maxbuffer):
     PortBasic(maxbuffer,false),m_portName(portName)
-    ,DeviceDiagnoseData(maxbuffer),portOption(option)
+    ,portOption(option),DeviceDiagnoseData(maxbuffer)
 {
 
 }
@@ -34,20 +34,52 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTim
     TxDataArray tx=std::make_shared<wbByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
-
+    std::unique_lock <std::mutex> lck(diagnoseMutex);
     int ret=CommInstance->addDataToTxList(tx);
-    /// @date: 2024.08.26 change by mahg
-    /// @brief:每次发送时把接收区删除，防止数据错位
-    std::vector<PPortNameData> throwaway;
-    throwaway.resize(1000);
-    clearDiagnoseDataBufer(throwaway);
+    if(ret==SUCCESS)
+    {
+        sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
+        unique_lock lock(recvDiagnoseDataMutex);
+        diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxWaitTime));
+        return sendDiagnoseRet.load(std::memory_order_acquire);
+    }
+
+    return ret;
+}
+
+int ListenSendPort::sendDiagnoseDataWaitResp(TxDataMessage *message, uint32_t maxSendReqTime,
+                                             bool needResp, uint32_t usedForLin, wbByteArray &resp, uint8_t& recvNRC78,
+                                             uint32_t maxRecvTime,
+                                             uint32_t NRC78WaitTime
+                                             )
+{
+    if(!CommInstance->isPortNameValid(m_portName))
+        return NO_PORT_FOUND;
+    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    tx->reserve(1024);
+    packSendDiagnoseData(message,*tx);
+    std::unique_lock <std::mutex> lck(diagnoseMutex);
+    int ret=CommInstance->addDataToTxList(tx);
+
     //------------------
     if(ret==SUCCESS)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
-        std::unique_lock <std::mutex> lck(diagnoseMutex);
-        diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxWaitTime));
-        return sendDiagnoseRet.load(std::memory_order_acquire);
+        unique_lock lock(recvDiagnoseDataMutex);
+        diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxSendReqTime));
+        if(sendDiagnoseRet.load(std::memory_order_acquire)!=SUCCESS||!needResp)
+            return sendDiagnoseRet.load();
+        //接收回复
+        RespIsRecv.store(IsWaitingForResp);
+        int state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxRecvTime),
+                                        [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
+        if(!state)
+        {
+            RespIsRecv.store(DoNotWaitForResp);
+            return  RECV_Diag_RESP_OVERTIME;
+        }
+
+        return dealDiagResp(lock,resp,recvNRC78,NRC78WaitTime);
     }
 
     return ret;
@@ -185,4 +217,29 @@ void ListenSendPort::clearRawDataBufer(std::vector<PPortNameData> &throwAway)
 void ListenSendPort::clearDiagnoseDataBufer(std::vector<PPortNameData> &throwAway)
 {
    while(DeviceDiagnoseData.try_dequeue_bulk(throwAway.begin(),throwAway.size())!=0);
+}
+
+int ListenSendPort::dealDiagResp(std::unique_lock<std::mutex> &lock, wbByteArray& respData, uint8_t &recv78Times, int NRC78WaitTime)
+{
+    if(diagRespDataThisTime->at(0)==0x7f&&diagRespDataThisTime->at(2)==0x78)
+    {
+        if(++recv78Times>=5)
+            return RECV_NRC78_OVER_TIMES;
+        RespIsRecv.store(IsWaitingForResp,std::memory_order_release);
+        auto state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(NRC78WaitTime),
+                                    [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
+        if(!state)
+        {
+            RespIsRecv.store(DoNotWaitForResp);
+            return  RECV_Diag_RESP_OVERTIME;
+        }
+        //递归调用处理多次收到NRC78的情形
+       return dealDiagResp(lock,respData,recv78Times,NRC78WaitTime);
+    }
+    else
+    {
+        respData.swap(*diagRespDataThisTime);
+        RespIsRecv.store(DoNotWaitForResp);
+        return SUCCESS;
+    }
 }

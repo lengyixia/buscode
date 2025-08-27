@@ -40,6 +40,17 @@ public:
     typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
     ProPortl getOpendPort(const std::string& portName);
     int sendMessage(const std::string& port, WizbusProtocol_T p, TxDataMessage* message, bool isDiagnose,uint32_t diagnoseWaitTime=1000);//向某个端口发送数据
+    int sendDiagnoseMessageWaitResp(const std::string& port,
+                                    WizbusProtocol_T p,
+                                    TxDataMessage* message,
+                                    uint32_t sendRequestTime,
+                                    bool needResp,
+                                    uint32_t linSend3DDelay,
+                                    wbByteArray& resp,
+                                    wb_uint8_t &recvNRC78,
+                                    uint32_t recvRespTime,
+                                    uint32_t recvRespTimeIfNRC78
+                                    );//向某个端口发送数据
     int readMessage(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint32_t *realread, int maxtime);
     int readMessage(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, wb_uint32_t* realread, int maxtime);
     int readMessageBlocked(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, wb_uint32_t *realread, int maxtime);

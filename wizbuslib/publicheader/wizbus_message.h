@@ -52,7 +52,7 @@ struct CanMsgOption{
 };
 
 struct LinMsgOption{
-    wb_uint8_t needAddChecksum;  //需要添加校验码,bit0为1需要计算checksum
+   wb_uint8_t needAddChecksum;  //需要添加校验码,bit0为1需要计算checksum
    wb_uint8_t reserved2;
 };
 

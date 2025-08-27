@@ -206,8 +206,19 @@ WB_SHARED_EXPORT int    wbSetRecvDoCanDataCallBack(const wb_int8_t *chnName,
 WB_SHARED_EXPORT int    wbClearRecvDoCanDataCallBack(const wb_int8_t *chnName
                                                 );
 
-//Tester Present
-WB_SHARED_EXPORT int    wbSetDoCanAutoTesterPresent(const wb_int8_t *chnName,bool enable,wb_uint32_t cycle);
+//发送诊断请求并等待回复
+WB_SHARED_EXPORT int    wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
+                                             wb_uint8_t*  data,
+                                             wb_uint16_t  dataLen,
+                                             wb_uint8_t   option,  //选项：bit0：当使用canfd时是否使用brs
+                                             wb_uint32_t  maxSendReqTime, //ms
+                                             wb_uint8_t   needResp,
+                                             wb_uint32_t  maxRecvRespTime, //ms
+                                             wb_uint32_t  maxTimeIfNRC78, //ms
+                                             wb_uint8_t*  recvNRC78,
+                                             wb_uint8_t*  respData,
+                                             wb_uint16_t* respDataLen
+                                             );
 #ifdef __cplusplus
 } // extern "C"
 #endif

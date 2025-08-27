@@ -54,7 +54,11 @@ enum FunctionReturnCode{
  FRAME_E2E_OPTION_NOT_CONFIG   =       -301,             //E2E参数没配置
  FRAME_E2ESIG_NAME_NOT_FOUND   =       -302,             //E2E参数没配置
  FIND_SIGS_TO_CAL_FAIL         =       -303,             //
- FRAME_ROLLSIG_NAME_NOT_FOUND  =       -304             //
+ FRAME_ROLLSIG_NAME_NOT_FOUND  =       -304,              //
+
+//UDS
+ RECV_NRC78_OVER_TIMES          =      -400,              //UDS诊断接收NRC78超次数
+ RECV_Diag_RESP_OVERTIME        =      -401
 };
 
 

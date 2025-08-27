@@ -1,7 +1,6 @@
 #ifndef WIZBUS_DOLIN_H
 #define WIZBUS_DOLIN_H
 #include "wizbus_types.h"
-#include "wizbus_error.h"
 typedef void (*DOLINRECVFUNC)(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t datalen,int error);
 #ifdef __cplusplus
 extern "C" {
@@ -91,6 +90,8 @@ WB_SHARED_EXPORT int wbGetDoLinSlaveNad(const wb_int8_t *chnName,
  * \param@in data：the data array value to be set.
  * \param@in dataLen：the data array's size.
  * \return Function execution result，see wizbus_error.h defined.
+ *
+ * warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbSendDoLinData
  * */
 WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
                                         wb_uint8_t*  data,
@@ -98,27 +99,16 @@ WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
                                         wb_uint32_t  maxTime=1000
                                         );
 
-/**
- * @brief wbSendDoLinDataExtWhen：in master mode,send 3C+data，when dataLen is bigger than 0,or send 3D when dataLen is 0.
- *  When user send a request and need response,you may need to call this function twice,first time to send 3C+data,
- *  second to send 3D
- * @param chnName: chn's name to operate,which is a string end with '\0
- * @param data：the data array value to be set.
- * @param dataLen：the data array's size.
- * @param maxTimeBeforeSend3D：the max time wait for 3c response
- * @param alsoSend3D：send 3d after 3c response
- * @param send3DDelay：the time between 3c response and 3d
- * @param maxTimeSend3D：the max time wait for 3d response
- * @return
- */
-WB_SHARED_EXPORT int wbSendDoLinDataExt(const wb_int8_t *chnName,
+/// @date: 2025.08.22 change by mahg
+/// @brief:DO LIN中有一种情形，需要master发送的NAD为7f，但是用配置的NAD收的情形
+/// warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbSendDoLinDataWithOption
+WB_SHARED_EXPORT int wbSendDoLinDataWithOption(const wb_int8_t *chnName,
                                      wb_uint8_t*  data,
                                      wb_uint16_t  dataLen,
-                                     wb_uint32_t  maxTimeBeforeSend3D, //ms
-                                     wb_uint8_t   alsoSend3D,
-                                     wb_uint16_t  send3DDelay, //ms
-                                     wb_uint32_t  maxTimeSend3D //ms
+                                     wb_uint8_t   useNad7f=false,
+                                     wb_uint32_t  maxTime=1000
                                      );
+
 
 /*!
  *  when in master mode,use this function to recv the slave's response data.
@@ -127,6 +117,8 @@ WB_SHARED_EXPORT int wbSendDoLinDataExt(const wb_int8_t *chnName,
  * \param@in data：the data array value to be set.
  * \param@in dataLen：the data array's size.
  * \return Function execution result，see wizbus_error.h defined.
+ *
+ * warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbRecvDoLinData
  * */
 WB_SHARED_EXPORT int wbRecvDoLinData(const wb_int8_t *chnName,
                                      wb_uint8_t* linId,
@@ -151,6 +143,22 @@ WB_SHARED_EXPORT int wbSetRecvDoLinDataCallBack(const wb_int8_t *chnName,
  * */
 WB_SHARED_EXPORT int wbClearRecvDoLinDataCallBack(const wb_int8_t *chnName
                                                 );
+
+//发送诊断请求并等待回复
+WB_SHARED_EXPORT int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
+                                             wb_uint8_t*  data,
+                                             wb_uint16_t  dataLen,        //数据长度
+                                             wb_uint8_t   useNad7f,       //发送请求时，是否使用NAD 7f
+                                             wb_uint32_t  maxSendReqTime, //ms，发送3C和数据最长等待时间
+                                             wb_uint8_t   needResp,       //是否需要接收回复
+                                             wb_uint16_t  recvRespDelay, //ms，发送万3C数据到发送3D等待的时间
+                                             wb_uint32_t  maxRecvRespTime, //ms，第一次接收到回复最长等待时间
+                                             wb_uint32_t  maxTimeIfNRC78,//ms，回复78时继续等待的时间
+                                             wb_uint8_t*  recvNRC78Times,//收到NRC78回复的次数，最大5次
+                                             wb_uint8_t*  respNad,
+                                             wb_uint8_t*  respData,
+                                             wb_uint16_t* respDataLen
+                                                  );
 
 
 #ifdef __cplusplus

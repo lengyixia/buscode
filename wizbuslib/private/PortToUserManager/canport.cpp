@@ -139,6 +139,27 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
         diagnoseCv.notify_all();
         return;
     }
+    /// @date: 2025.08.25 change by mahg
+    /// @brief:添加发送直接读取接口功能
+
+    {
+      std::unique_lock lock(recvDiagnoseDataMutex);
+      if(RespIsRecv.load()>DoNotWaitForResp)
+      {
+          while(RespIsRecv.load()==RespIsRecieved)
+          {
+              std::this_thread::yield();
+              continue;
+          }
+          RespIsRecv.store(RespIsRecieved);
+          diagRespDataThisTime=std::move(data);
+          diagnoseCv.notify_all();
+          return;
+      }
+
+    }
+
+
     if(f_DiagnoseData)
     {
             wbByteArray arr(data->begin()+7,data->end()-8-2);
