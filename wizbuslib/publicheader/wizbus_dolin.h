@@ -127,6 +127,8 @@ WB_SHARED_EXPORT int wbRecvDoLinData(const wb_int8_t *chnName,
                                      wb_uint16_t* dataLen,
                                      wb_uint16_t maxWaitTime //最长读取时间
                                      );
+WB_SHARED_EXPORT int wbClearDoLinRespBuffer(const wb_int8_t *chnName
+                                     );
 /*!
  *  Set the callback function for reading DOLIN data
  * \param@in chnName: the dest device to operate

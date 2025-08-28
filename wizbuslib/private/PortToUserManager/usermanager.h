@@ -81,6 +81,7 @@ public:
     int setRxMessageCallBack(const std::string&,WizbusProtocol_T,RECV_FUNCITON_OBJECT);
     int clearRxMessageCallBack(const std::string&, WizbusProtocol_T p);
     int clearRxMessageBuffer(const std::string& portname, WizbusProtocol_T p);
+    int clearDiagRespBuffer(const std::string& portname, WizbusProtocol_T p);
     int getRxMsgNum(const std::string& portname,wb_uint32_t* number);
     wbByteArray getLastDeviceErrorCode()const{return lastDeviceErrorCode;}
     int setRecvBusLoadCallback(const std::string&,BUSLOAD_FUNCTION_OBJ);

@@ -642,6 +642,11 @@ void PortBasic::readBusError(wb_uint64_t * time, wb_uint8_t * rxeff,wb_uint8_t *
     *lost=std::get<3>(busError);
 }
 
+void PortBasic::clearDiagRespBuffer()
+{
+
+}
+
 bool PortBasic::ifMessageMatchFilter(const SPData &data)
 {
     std::unique_lock<std::mutex> lock(filterMutex);

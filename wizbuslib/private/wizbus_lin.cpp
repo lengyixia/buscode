@@ -1291,7 +1291,12 @@ int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
                                                        nrc78,maxRecvRespTime,maxTimeIfNRC78);
     *recvNRC78=nrc78;
     if(ret)
+    {
+        *respDataLen=0;
         return ret;
+    }
+    if(!needResp)
+        return SUCCESS;
     wbByteArray last(resp.end()-8-2,resp.end());
     if(last.at(1)) //下位机返回错误
     {
@@ -1312,4 +1317,10 @@ int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
     memcpy(respData,resp.data(),resp.size());
     *respDataLen=resp.size();
     return SUCCESS;
+}
+
+int wbClearDoLinRespBuffer(const wb_int8_t *chnName)
+{
+    std::string port(chnName);
+    return Usermanager->clearDiagRespBuffer(port,NOT_CERTAIN);
 }

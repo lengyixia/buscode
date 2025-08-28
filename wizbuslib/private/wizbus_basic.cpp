@@ -1298,6 +1298,12 @@ void parseReturnCodeToString(int ret, CodeString str)
     case FRAME_ROLLSIG_NAME_NOT_FOUND:
         sprintf(str, "FRAME_ROLLSIG_NAME_NOT_FOUND");
         return;
+    case RECV_NRC78_OVER_TIMES:
+        sprintf(str, "RECV_NRC78_OVER_TIMES");
+        return;
+    case RECV_Diag_RESP_OVERTIME:
+        sprintf(str, "RECV_Diag_RESP_OVERTIME");
+        return;
     default:
         break;
     }

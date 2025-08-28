@@ -187,6 +187,8 @@ WB_SHARED_EXPORT int    wbRecvDoCanData(const wb_int8_t *chnName,
                                         wb_uint16_t* dataLen, //数据长度
                                         wb_uint16_t maxWaitTime //最长读取时间
                                         );
+WB_SHARED_EXPORT int    wbClearDoCanRespBuffer(const wb_int8_t *chnName
+                                     );
 
 /*!
  *  Set a callback function for reading DOCAN data

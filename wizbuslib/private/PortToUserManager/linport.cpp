@@ -132,7 +132,10 @@ int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
         diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxSendReqTime));
         ret=sendDiagnoseRet.load();
         if(ret!=SUCCESS||!needResp)
+        {
+            recvNRC78=0;
             return ret;
+        }
         //发送3D的延迟
         std::this_thread::sleep_for(std::chrono::milliseconds(usedForLin));
         //发3D
@@ -291,7 +294,7 @@ void LinPort::runSchedule(const ScheduleTable& table)
 
 int LinPort::dealDiagResp(const TxDataMessage &msg3d,unique_lock<mutex>& lock, wbByteArray &respData, uint8_t &recv78Times, int nrc78tm)
 {
-    if(diagRespDataThisTime->at(0)==0x7f&&diagRespDataThisTime->at(2)==0x78)
+    if(diagRespDataThisTime->at(7)==0x7f&&diagRespDataThisTime->at(9)==0x78)
     {
         if(++recv78Times>=5)
             return RECV_NRC78_OVER_TIMES;
