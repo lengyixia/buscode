@@ -10,8 +10,33 @@
 #include "utils.h"
 #include <QTime>
 #include <QThread>
+#include <QtEndian>
 
 const int maxRecvTime =2000;
+
+quint8 calculateChecksum(const QByteArray &data,int dataSize)
+{
+    int actualSize=qMin(dataSize, data.size());
+    if (actualSize<=0)
+    {
+        return 0;
+    }
+    quint32 sum=0;
+    for (int i=0;i<actualSize;++i)
+    {
+        sum+=static_cast<quint8>(data.at(i));
+    }
+    return static_cast<quint8>(sum & 0xFF);
+}
+
+QByteArray toBigEndian(uint32_t value)
+{
+    QByteArray byteArray;
+    QDataStream stream(&byteArray,QIODevice::WriteOnly);
+    stream.setByteOrder(QDataStream::BigEndian);
+    stream << value; // 写入数据，自动按设置的字节序转换
+    return byteArray;
+}
 
 Service_FD::Service_FD(ModelItem* item,QWidget *parent)
     : ServiceBase(item,parent)
@@ -50,24 +75,44 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
 {
     CodeString resultCode;
     QString retString;
-    QList<PDownloadContent> dataTotx;
-    for(auto& data:dataTotx)
+    if(tmpitem->p_downloadContentList==nullptr)
+    {
+        return;
+    }
+    for(auto& data:*(tmpitem->p_downloadContentList))
     {
         //发送"$34 - Request Download"服务
         ModelItem item(tmpitem->m_window);
         item.serviceId=0x34;
         item.useDataKind=0;
-        item.serviceData.append(tmpitem->serviceData);
-        item.serviceData.append(tmpitem->userDefineData);
-        item.serviceData.append(tmpitem->userDefineData2);
-        item.serviceData.append(data->memSize);
+        item.serviceData.append(data.dataFormatIdentifier);
+        item.serviceData.append(data.addressIdentifier);
+        QByteArray memAddressArray(data.memAddress);
+        std::reverse(memAddressArray.begin(),memAddressArray.end());
+        QByteArray memSizeArray(data.memSize);
+        std::reverse(memSizeArray.begin(),memSizeArray.end());
+        item.serviceData.append(memAddressArray);
+        item.serviceData.append(memSizeArray);
+        item.useDataKind=2;
         QByteArray arr=item.getTxData();
 
         switch(protocol){
         case 0: //CAN
         {
+            uint8_t recvNRC78=0;
+            uint8_t respData[4096];
+            uint16_t respLen=4096;
             wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-            int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+            int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
+                                            1000,true,1000,10000,&recvNRC78,respData,&respLen);
+            if(ret)
+            {
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
             parseReturnCodeToString(ret,resultCode);
             retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
@@ -76,36 +121,33 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
-                                      Q_ARG(const QByteArray&,name),
+                                      Q_ARG(const QByteArray&,QByteArray(arr.data(),arr.size())),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret),
                                       Q_ARG(const QString&,retString)
                                       );
-//            assertRet(ret);
-            QThread::msleep(100);
-            wb_uint8_t response[4096];
-            wb_uint16_t sz=sizeof(response);
-            ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
-            time=QTime::currentTime().toString("hh:mm:ss.zzz");
-            parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+            parseReturnCodeToString(ret,resultCode);
+            retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
             QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
-                                      Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
                                       Q_ARG(const QString&,retString)
                                       );
-            //判断是否正反馈
-//            assertRet(ret);
-            QByteArray m_data;
-            QByteArray byteArray(reinterpret_cast<char*>(response), sz);
-            if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
+            QByteArray serviceData;
+            QByteArray byteArray(reinterpret_cast<char*>(respData), respLen);
+            if (byteArray.at(0)!=UDS_NEGATIVE_RESPONSE_SID)
+            { // 正响应
                 // e.g. 71(0x31+0x40) 01 02 03
-                if (byteArray.size() > 1) {
-                    m_data = byteArray.mid(1);
+                if (byteArray.size()>1)
+                {
+                    serviceData = byteArray.mid(1);
                 }
-            } else {
+            }
+            else
+            {
                 if (byteArray.size() < 3) {  //负响应
                     if(tmpitem->m_window->getIsDignosing())
                     {
@@ -115,7 +157,61 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 }
             }
 
-            if (m_data.size() <= 2) {
+            if (serviceData.size() <= 2) {
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            quint8 maxBufferLength=serviceData.front()>>4;
+            if(maxBufferLength==0)
+            {
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            serviceData=serviceData.mid(1);
+            if(maxBufferLength!=serviceData.size())
+            {
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            quint64 maxNumberOfBlockLength=0;
+            if(maxBufferLength==1)
+            {
+                quint8 tmpMaxBlockSize;
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==2)
+            {
+                quint16 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==4)
+            {
+                quint32 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==8)
+            {
+                quint64 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else
+            {
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -123,56 +219,91 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 return;
             }
 
-            QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
-            quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
-            if (maxNumberOfBlockLength == 0) {
-                if(tmpitem->m_window->getIsDignosing())
-                {
-                    tmpitem->m_window->stopGrpService();
-                }
-                return;
+            // docan最多只能发送4096字节，超过4096字节，按4096处理
+            if(maxNumberOfBlockLength>4096)
+            {
+                maxNumberOfBlockLength=4096;
             }
 
             //发送"$36 - Transfer Data"服务
-            item.serviceId = 0x36;
-            item.useDataKind=0;
+            item.serviceId=0x36;
+            item.useDataKind=2;
             item.serviceData.clear();
-            int pos = 0;
-            quint8 blockSequence = 1;
-            while (pos < data->data.size()) {
-                QByteArray rawData = data->data.mid(pos, maxNumberOfBlockLength - 2);
-                pos += (maxNumberOfBlockLength - 2);
-
+            int pos=0;
+            quint8 blockSequence=1;
+            while (pos<data.data.size())
+            {
+                QByteArray rawData=data.data.mid(pos,maxNumberOfBlockLength-2);
+                pos+=(maxNumberOfBlockLength-2);
+                item.serviceData.clear();
                 item.serviceData.append(blockSequence);
                 item.serviceData.append(rawData);
+                // 根据自己定义的算法计算一个校验和，接收到服务器对36服务的肯定应答时，将传出的校验和与该校验和做比较
+                quint8 checksum=calculateChecksum(rawData,rawData.size());
                 QByteArray arr=item.getTxData();
-
+                uint8_t recvNRC78=0;
+                uint8_t respData[4096];
+                uint16_t respLen=4096;
                 wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-                int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+                int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
+                                                1000,true,1000,100000,&recvNRC78,respData,&respLen);
+                if(ret)
+                {
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+                parseReturnCodeToString(ret,resultCode);
+                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 //                assertRet(ret);
-                QThread::msleep(100);
-                wb_uint8_t response[4096];
-                wb_uint16_t sz=sizeof(response);
-                ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
-                time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+                // 自己计算一个checksum，与服务器传出的checksum做对比
+                QByteArray response36((char*)respData,respLen);
+                if(response36.size()<3)
+                {
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
+                response36=response36.mid(1);
+                quint8 blockNumber=response36.front();
+                if(blockSequence!=blockNumber)
+                {
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
+                response36=response36.mid(1);
+                quint8 obtainedCk=response36.front();
+                if(checksum!=obtainedCk)
+                {
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
+                parseReturnCodeToString(ret,resultCode);
+                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
-                //判断是否超时
-//                assertRet(ret);
                 blockSequence++;
                 if (blockSequence % 0xFF == 0) {
                     QCoreApplication::processEvents();
@@ -185,27 +316,29 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             item.serviceData.clear();
             QByteArray arr=item.getTxData();
             {
+                uint8_t recvNRC78=0;
+                uint8_t respData[4096];
+                uint16_t respLen=4096;
                 wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-                ret=wbSendDoCanData(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option);
+                int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
+                                                1000,true,1000,10000,&recvNRC78,respData,&respLen);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 //                assertRet(ret);
                 QThread::msleep(100);
-                wb_uint8_t response[4096];
-                wb_uint16_t sz=sizeof(response);
-                ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+                parseReturnCodeToString(ret,resultCode);
+                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
@@ -289,8 +422,8 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             item.serviceData.clear();
             int pos = 0;
             quint8 blockSequence = 1;
-            while (pos < data->data.size()) {
-                QByteArray rawData = data->data.mid(pos, maxNumberOfBlockLength - 2);
+            while (pos < data.data.size()) {
+                QByteArray rawData = data.data.mid(pos, maxNumberOfBlockLength - 2);
                 pos += (maxNumberOfBlockLength - 2);
 
                 item.serviceData.append(blockSequence);
@@ -445,8 +578,8 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             item.serviceData.clear();
             int pos = 0;
             quint8 blockSequence = 1;
-            while (pos < data->data.size()) {
-                QByteArray rawData = data->data.mid(pos, maxNumberOfBlockLength - 2);
+            while (pos < data.data.size()) {
+                QByteArray rawData = data.data.mid(pos, maxNumberOfBlockLength - 2);
                 pos += (maxNumberOfBlockLength - 2);
 
                 item.serviceData.append(blockSequence);
@@ -571,6 +704,7 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
         QDataStream stream(&file);
         dt.data.resize(file.size());
         stream.readRawData(dt.data.data(), file.size());
+        qDebug()<<dt.data.toHex();
         ret.append(dt);
     }
     else if (fileName.endsWith("hex", Qt::CaseInsensitive)) {
