@@ -67,8 +67,12 @@ int ListenSendPort::sendDiagnoseDataWaitResp(TxDataMessage *message, uint32_t ma
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
         unique_lock lock(recvDiagnoseDataMutex);
         diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxSendReqTime));
-        if(sendDiagnoseRet.load(std::memory_order_acquire)!=SUCCESS||!needResp)
+        if(!needResp||sendDiagnoseRet.load(std::memory_order_acquire)!=SUCCESS)
+        {
+            recvNRC78=0;
             return sendDiagnoseRet.load();
+        }
+
         //接收回复
         RespIsRecv.store(IsWaitingForResp);
         int state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxRecvTime),
@@ -154,6 +158,12 @@ void ListenSendPort::clearRxBuffer()
     std::vector<PPortNameData> throwaway;
     throwaway.resize(1000);
     clearRawDataBufer(throwaway);
+}
+
+void ListenSendPort::clearDiagRespBuffer()
+{
+    std::vector<PPortNameData> throwaway;
+    throwaway.resize(1000);
     clearDiagnoseDataBufer(throwaway);
 }
 
@@ -221,7 +231,7 @@ void ListenSendPort::clearDiagnoseDataBufer(std::vector<PPortNameData> &throwAwa
 
 int ListenSendPort::dealDiagResp(std::unique_lock<std::mutex> &lock, wbByteArray& respData, uint8_t &recv78Times, int NRC78WaitTime)
 {
-    if(diagRespDataThisTime->at(0)==0x7f&&diagRespDataThisTime->at(2)==0x78)
+    if(diagRespDataThisTime->at(7)==0x7f&&diagRespDataThisTime->at(9)==0x78)
     {
         if(++recv78Times>=5)
             return RECV_NRC78_OVER_TIMES;

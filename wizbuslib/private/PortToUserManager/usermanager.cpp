@@ -1202,6 +1202,26 @@ int UserManager::clearRxMessageBuffer(const std::string &name,WizbusProtocol_T p
   return SUCCESS;
 }
 
+int UserManager::clearDiagRespBuffer(const string &portname, WizbusProtocol_T prtc)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(portname);
+            if(prtc&&prtc!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range&)
+        {
+            return PORT_NOT_OPEN;
+        }
+    }
+    p->clearDiagRespBuffer();
+    return SUCCESS;
+}
+
 int UserManager::getRxMsgNum(const std::string &portname, wb_uint32_t *number)
 {
     ListenAndSendPort p=nullptr;

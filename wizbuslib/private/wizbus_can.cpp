@@ -1573,14 +1573,16 @@ int wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
                                                        nrc78,maxRecvRespTime,maxTimeIfNRC78);
     *recvNRC78=nrc78;
     if(ret)
-        return ret;   
+    {
+        *respDataLen=0;
+        return ret;
+    }
+    if(!needResp)
+        return SUCCESS;
     wbByteArray last(resp.end()-8-2,resp.end());
     if(last.at(1)) //下位机返回错误
     {
         *respDataLen=0;
-        /// @date: 2025.06.23 change by mahg
-        /// @brief:有错误时不只返回错误，也会返回错误模块
-        // return data.at(1);
         return changeEndian(*(wb_uint16_t*)(last.data()));
     }
     resp.erase(resp.begin(),
@@ -1591,4 +1593,10 @@ int wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
     memcpy(respData,resp.data(),resp.size());
     *respDataLen=resp.size();
     return SUCCESS;
+}
+
+int    wbClearDoCanRespBuffer(const wb_int8_t *chnName)
+{
+    std::string port(chnName);
+    return Usermanager->clearDiagRespBuffer(port,NOT_CERTAIN);
 }

@@ -26,6 +26,7 @@ public:
     virtual void recieveCommanAnswer(const SPData&);
     void setEnalbePolling(bool v) override;
     void clearRxBuffer()override;
+    void clearDiagRespBuffer()override;
     void updatePortOption();
     std::string getDeviceName();
     //获取端口属于第几路
