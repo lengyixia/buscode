@@ -286,7 +286,6 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
     {
         QSequentialIterable iterable = ret.value<QSequentialIterable>();
         serviceDataFromScript=QByteArray::fromHex(iterable.at(1).toString().toUtf8());
-        sabug<<"serviceDataFromScript:"<<serviceDataFromScript.toHex();
     }
 
     scriptPara.result.clear();
