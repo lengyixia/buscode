@@ -730,44 +730,31 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
     }
     else if (fileName.endsWith("s19", Qt::CaseInsensitive))
     {
-//        QSharedPointer<SrecFile> m_pFullSrecordFile(new SrecFile());
-//        if (m_pFullSrecordFile->load("DllPath") == -1) {
-//            return -1;
-//        }
+        QSharedPointer<SrecFile> m_pFullSrecordFile(new SrecFile());
+        if (m_pFullSrecordFile->load(fileName) == -1) {
+            return -1;
+        }
 
-//        QByteArray block;
-//        quint32 startAddr = 0;
-//        int index = 0;
-//        while (m_pFullSrecordFile->getNextContinuousBlock(&startAddr, &block) != -1)
-//        {
-//            PDownloadContent tmpDownloadContent(new DownloadContent);
-//            if(index==0)
-//            {
-//                tmpDownloadContent->dataFormatIdentifier = m_addressAndLengthFormatIdentifier;
-//                tmpDownloadContent->addressIdentifier = m_dataFormatIdentifier;
-//                tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
-//                tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
-//                tmpDownloadContent->data.append(block);
+        QByteArray block;
+        quint32 startAddr = 0;
+        int index = 0;
+        while (m_pFullSrecordFile->getNextContinuousBlock(&startAddr, &block) != -1)
+        {
 
-//                quint8 memAddressLength = m_addressAndLengthFormatIdentifier & 0x0F;
-//                tmpDownloadContent->memAddress = tmpDownloadContent->memAddress.rightJustified(memAddressLength, 0, true);
+            DownloadContent tmpDownloadContent;
+            tmpDownloadContent.dataFormatIdentifier=ui->cmbDataFormatIdentifier0xFD->currentIndex();;
+            tmpDownloadContent.memAddress=Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
+            tmpDownloadContent.memSize=Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
+            quint8 memAddressLength=tmpDownloadContent.memAddress.size();
+            quint8 memSizeLength=tmpDownloadContent.memSize.size();
+            quint8 addressIdentifier=memAddressLength<<4|memSizeLength;
+            tmpDownloadContent.addressIdentifier=addressIdentifier;
+            tmpDownloadContent.data.append(block);
+            ret.push_back(tmpDownloadContent);
+            startAddr = startAddr + block.size();
 
-//                quint8 memAddrSizeLength = (m_addressAndLengthFormatIdentifier >> 4) & 0x0F;
-//                tmpDownloadContent->memSize = tmpDownloadContent->memSize.rightJustified(memAddrSizeLength, 0, true);
-//            }
-//            else
-//            {
-//                tmpDownloadContent->dataFormatIdentifier = m_addressAndLengthFormatIdentifier;
-//                tmpDownloadContent->addressIdentifier = m_dataFormatIdentifier;
-//                tmpDownloadContent->memAddress = Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
-//                tmpDownloadContent->memSize = Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
-//                tmpDownloadContent->data.append(block);
-//            }
-//            ret.push_back(tmpDownloadContent);
-//            startAddr = startAddr + block.size();
-
-//            index++;
-//        }
+            index++;
+        }
     }
     return 0;
 }
