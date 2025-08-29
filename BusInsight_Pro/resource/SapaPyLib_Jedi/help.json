@@ -77,7 +77,7 @@
 "sections": [
 { "functionName": "register_uds_service_process_function", "insertedCode": "def processUdsData(uds_data):
     print(uds_data.toHex())
-    return 'Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_3'
+    return 'Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_3','3c3d'#指定下一个执行服务和相应数据，可不返回值，返回'false'中断服务组继续执行
 registerFuc(EventType.eUds, 'processUdsData','Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')" },
 { "functionName": "register_uds_service_recorder_function", "insertedCode": "
 def uds_log(time,channel_name,is_response,return_value,data,service_name):#固定参数：时间，通道名，请求还是响应，诊断函数调用结果，诊断数据，诊断服务名称
