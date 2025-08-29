@@ -24,7 +24,7 @@ private:
     void loadHardwareWindow();
     void loadTraceWinow();
     void loadGraphicWindow(const QString &proPath);
-    void loadDataWindow();
+    void loadDataWindow(const QString &proPath);
     void loadStatisticsWindow();
     void loadLoggingWindow();
     void loadEcuWindow();

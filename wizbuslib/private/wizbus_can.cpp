@@ -1544,3 +1544,59 @@ int    wbSetDoCanAutoTesterPresent(const wb_int8_t *chnName,
     auto cb=std::bind(sendTesterPresent,nm,option);
     return  Usermanager->setAutoTesterPresent(nm,enable,cycle,cb);
 }
+
+int wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
+                            wb_uint8_t*  data,
+                            wb_uint16_t  dataLen,
+                            wb_uint8_t   option,
+                            wb_uint32_t  maxSendReqTime, //ms
+                            wb_uint8_t   needResp,
+                            wb_uint32_t  maxRecvRespTime, //ms
+                            wb_uint32_t  maxTimeIfNRC78,//ms
+                            wb_uint8_t*  recvNRC78,
+                            wb_uint8_t*  respData,
+                            wb_uint16_t* respDataLen
+                            )
+{
+    std::string port(chnName);
+    TxDataMessage message;
+    message.data=data;
+    message.dataLen=dataLen;
+    message.option.CanOption.option=option<<6;
+    wbByteArray resp;
+    uint8_t nrc78=0;
+    int ret=Usermanager->sendDiagnoseMessageWaitResp(port,WizbusCAN,
+                                                       &message,
+                                                       maxSendReqTime,
+                                                       needResp,0,
+                                                       resp,
+                                                       nrc78,maxRecvRespTime,maxTimeIfNRC78);
+    *recvNRC78=nrc78;
+    if(ret)
+    {
+        *respDataLen=0;
+        return ret;
+    }
+    if(!needResp)
+        return SUCCESS;
+    wbByteArray last(resp.end()-8-2,resp.end());
+    if(last.at(1)) //下位机返回错误
+    {
+        *respDataLen=0;
+        return changeEndian(*(wb_uint16_t*)(last.data()));
+    }
+    resp.erase(resp.begin(),
+              resp.begin()+2/*协议头和实例*/+1/*控制字节*/+4/*id字段*/);
+    resp.erase(resp.end()-8/*时间戳*/-2/*故障码*/,resp.end());
+    if(resp.size()>*respDataLen)
+        return ERR_NO_ENOUGH_SPACE;
+    memcpy(respData,resp.data(),resp.size());
+    *respDataLen=resp.size();
+    return SUCCESS;
+}
+
+int    wbClearDoCanRespBuffer(const wb_int8_t *chnName)
+{
+    std::string port(chnName);
+    return Usermanager->clearDiagRespBuffer(port,NOT_CERTAIN);
+}

@@ -79,6 +79,37 @@ int UserManager::sendMessage(const std::string &port,
       return p->sendData(message);
 }
 
+int UserManager::sendDiagnoseMessageWaitResp(const string &port,
+                                             WizbusProtocol_T prtc,
+                                             TxDataMessage *message,
+                                             uint32_t sendRequestTime,
+                                             bool needResp,
+                                             uint32_t linSend3DDelay,
+                                             wbByteArray &resp,
+                                             wb_uint8_t & recvNRC78,
+                                             uint32_t recvRespTime,
+                                             uint32_t recvRespTimeIfNRC78)
+{
+    if(!message)
+        return ERR_FUNCTION_WRONG_PARAMIT;
+
+    ListenAndSendPort p=nullptr;
+    {
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(port);
+            if(prtc&&prtc!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range&)
+        {
+            return PORT_NOT_OPEN;
+        }
+    }
+    return p->sendDiagnoseDataWaitResp(message,sendRequestTime,needResp,linSend3DDelay,resp,recvNRC78,recvRespTime,recvRespTimeIfNRC78);
+}
+
 int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
 {
   if(!message)
@@ -1169,6 +1200,26 @@ int UserManager::clearRxMessageBuffer(const std::string &name,WizbusProtocol_T p
   }
   p->clearRxBuffer();
   return SUCCESS;
+}
+
+int UserManager::clearDiagRespBuffer(const string &portname, WizbusProtocol_T prtc)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        try{
+            std::shared_lock<std::shared_mutex> lock(portMutex);
+            OpenedPort openedPort= userPortMap.at(portname);
+            if(prtc&&prtc!=openedPort.first)
+                return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+            p=openedPort.second;
+        }
+        catch(std::out_of_range&)
+        {
+            return PORT_NOT_OPEN;
+        }
+    }
+    p->clearDiagRespBuffer();
+    return SUCCESS;
 }
 
 int UserManager::getRxMsgNum(const std::string &portname, wb_uint32_t *number)

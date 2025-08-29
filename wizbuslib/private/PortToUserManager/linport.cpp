@@ -32,9 +32,23 @@ void LinPort::recvDiagnoseMessage(const SPData &data)
         diagnoseCv.notify_all();
         return;
     }
-    //处理发送完3D下位机反馈,3D下位机反馈以A6 00反上来
-    sendDiagnoseRet.store(arr.at(1),std::memory_order_release);
-    diagnoseCv.notify_all();
+
+    {
+        std::unique_lock lock(recvDiagnoseDataMutex);
+        if(RespIsRecv.load()>DoNotWaitForResp)
+        {
+            while(RespIsRecv.load()==RespIsRecieved)
+            {
+                std::this_thread::yield();
+                continue;
+            }
+            RespIsRecv.store(RespIsRecieved);
+            diagRespDataThisTime=std::move(data);
+            diagnoseCv.notify_all();
+            return;
+        }
+    }
+
 
     if(doLinRecvCallBack)
     {
@@ -86,6 +100,61 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
         diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxWaitTime));
         SPDLOG_DEBUG("send do lin data ack={}",sendDiagnoseRet.load());
         return sendDiagnoseRet.load(std::memory_order_acquire);
+    }
+
+    return ret;
+}
+
+int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
+                                      uint32_t maxSendReqTime,
+                                      bool needResp, uint32_t usedForLin,
+                                      wbByteArray &resp,
+                                      uint8_t &recvNRC78,
+                                      uint32_t maxRecvTime,
+                                      uint32_t NRC78WaitTime)
+{
+    if(!CommInstance->isPortNameValid(m_portName))
+        return NO_PORT_FOUND;
+    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    tx->reserve(1024);
+    std::unique_lock <std::mutex> lock(diagnoseMutex);
+    packSendDiagnoseData(message,*tx);   //3C
+    int ret=CommInstance->addDataToTxList(tx);
+    //长度为0时为只发3D,此时下位机没回复
+    if(message->dataLen==0)
+        return ret;
+    //------------------
+    if(ret==SUCCESS)
+    {
+        //3C下位机的回复
+        sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
+        std::unique_lock <std::mutex> lck(recvDiagnoseDataMutex);
+        diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxSendReqTime));
+        ret=sendDiagnoseRet.load();
+        if(ret!=SUCCESS||!needResp)
+        {
+            recvNRC78=0;
+            return ret;
+        }
+        //发送3D的延迟
+        std::this_thread::sleep_for(std::chrono::milliseconds(usedForLin));
+        //发3D
+        TxDataMessage msg3D{MessageID{0},0,nullptr,OPTION{0}};
+        TxDataArray tx2=std::make_shared<wbByteArray>(0);
+        packSendDiagnoseData(&msg3D,*tx2);
+        ret=CommInstance->addDataToTxList(tx2);
+        if(ret)
+            return ret;
+        //接收回复
+        RespIsRecv.store(IsWaitingForResp);
+        int state=diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxRecvTime),
+                                        [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
+        if(!state)
+        {
+            RespIsRecv.store(DoNotWaitForResp);
+            return  RECV_Diag_RESP_OVERTIME;
+        }
+        return dealDiagResp(msg3D,lck,resp,recvNRC78,NRC78WaitTime);
     }
 
     return ret;
@@ -220,6 +289,37 @@ void LinPort::runSchedule(const ScheduleTable& table)
 
         if(++iter==table.end())
             iter=table.begin();
+    }
+}
+
+int LinPort::dealDiagResp(const TxDataMessage &msg3d,unique_lock<mutex>& lock, wbByteArray &respData, uint8_t &recv78Times, int nrc78tm)
+{
+    if(diagRespDataThisTime->at(7)==0x7f&&diagRespDataThisTime->at(9)==0x78)
+    {
+        if(++recv78Times>=5)
+            return RECV_NRC78_OVER_TIMES;
+        //再发一次3D
+        TxDataArray tx3=std::make_shared<wbByteArray>(0);
+        packSendDiagnoseData(&msg3d,*tx3);
+        int ret=CommInstance->addDataToTxList(tx3);
+        if(ret)
+            return ret;
+
+        RespIsRecv.store(IsWaitingForResp,std::memory_order_release);
+        auto state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(nrc78tm),
+                                    [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
+        if(!state)
+        {
+            RespIsRecv.store(DoNotWaitForResp);
+            return  RECV_Diag_RESP_OVERTIME;
+        }
+        return dealDiagResp(msg3d,lock,respData,recv78Times,nrc78tm);
+    }
+    else
+    {
+        respData.swap(*diagRespDataThisTime);
+        RespIsRecv.store(DoNotWaitForResp);
+        return SUCCESS;
     }
 }
 

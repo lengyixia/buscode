@@ -108,7 +108,7 @@ private:
     void saveHardwareWindow();
     void saveTraceWinow();
     void saveGraphicWindow(const QString &path, bool isExport);
-    void saveDataWindow();
+    void saveDataWindow(const QString &path, bool isExport);
     void saveStatisticsWindow();
     void saveLoggingWindow();
     void saveEcuWindow();

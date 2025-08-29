@@ -820,31 +820,72 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
             data.append((wb_uint8_t)0x3e);
             data.append((wb_uint8_t)0x00);
         }
-        wbSendDoCanData(name.data(),
+        wb_uint8_t nrc78times=0;
+        wb_uint8_t respData[128];
+        wb_uint16_t sz=sizeof(respData);
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+
+        int ret=wbSendDoCanDataWaitResp(name.data(),
                         (wb_uint8_t*)data.data(),
                         data.size(),
-                        ui->enableCanfdBrs->isChecked());
+                        ui->enableCanfdBrs->isChecked(),
+                        1000,!ui->ckSuppressPosRes0x3E_Cyclic->isChecked(),2000,2000*5,&nrc78times,
+                                respData,&sz);
+        char resultCode[128];
+        parseReturnCodeToString(ret,resultCode);
+        QString retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+        showDiagnoseData(time,"",data,false,ret,retString);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        if(!ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
+        {
+            QByteArray resparr((char*)respData,sz);
+            showDiagnoseData(time,"",resparr,true,ret,retString);
+        }
         return ;
     }
-        break;
     case 1:
     {
         QByteArray name=obj.getRealName(ui->busLinChannel->currentText()).toLatin1();
         QByteArray data;
         if(ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
         {
+            data.append((wb_uint8_t)0x3e);
             data.append((wb_uint8_t)0x80);
         }
         else
         {
+            data.append((wb_uint8_t)0x3e);
             data.append((wb_uint8_t)0x00);
         }
         if(name.isEmpty())
             return ;
-        wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
-        return ;
+        wb_uint8_t nrc78times=0;
+        wb_uint8_t nad=0;
+        wb_uint8_t respData[128];
+        wb_uint16_t sz=sizeof(respData);
+        QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+
+        int ret=wbSendDoLinDataWaitResp(name.data(),
+                                          (wb_uint8_t*)data.data(),
+                                          data.size(),
+                                          false,
+                                          1000,
+                                          !ui->ckSuppressPosRes0x3E_Cyclic->isChecked(),
+                                          100,
+                                          2000,
+                                          2000*5,&nrc78times,
+                                          &nad,respData,&sz);
+        char resultCode[128];
+        parseReturnCodeToString(ret,resultCode);
+        QString retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+        showDiagnoseData(time,"",data,false,ret,retString);
+        time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        if(!ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
+        {
+            QByteArray resparr((char*)respData,sz);
+            showDiagnoseData(time,"",resparr,true,ret,retString);
+        }         return ;
     }
-        break;
     case 2: //DOIP
     {
         sendKeepAliveResponse(doipInstance);

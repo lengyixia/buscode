@@ -1259,8 +1259,13 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
         if(sigPath.size()<2)
             continue;
         QString sigName=sigPath.split('.').at(1);
+        if(sigName.contains('['))
+        {
+            auto index=sigName.indexOf('[');
+            sigName=sigName.left(index);
+        }
         // 比对第二个字段是否包含field名称
-        if(sigName.contains(fieldName))
+        if(sigName==fieldName)
         {
             ElementValue someipValue;
             auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);

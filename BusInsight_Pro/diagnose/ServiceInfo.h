@@ -30,8 +30,8 @@ enum VKeyGenResultEx
 };
 
 struct DownloadContent {
-    quint8 dataFormatIdentifier;
-    quint8 addressIdentifier;
+    quint8 dataFormatIdentifier=-1;
+    quint8 addressIdentifier=-1;
     QByteArray memAddress;
     QByteArray memSize;
     QByteArray data;
@@ -88,6 +88,7 @@ public:
 
     void updateUserData(bool isRequestSeed,QByteArray key=QByteArray());
 
+
     //basic
     QString Name;
     ItemKind kind;
@@ -100,11 +101,11 @@ public:
     int intermalResponseId;//本诊断服务使用的id
 
     //最终发送的数据由id，serviceData，userDefineData拼接而成。
-    QByteArray serviceData;
-    QByteArray userDefineData;
+    QByteArray serviceData; // fd中占两字节第一字节存储dataforamt，第二字节存储addressFromat
+    QByteArray userDefineData; // fd中存储MemoryAddress
 
     //某些页面额外的数据
-    QByteArray userDefineData2;
+    QByteArray userDefineData2; // fd中存储MemorySize
     char comboxIndex=0;
     bool otherBool1=false;
     bool otherBool2=false;
@@ -123,7 +124,8 @@ public:
     //fd数据
     quint8 m_dataFormatIdentifier;
     quint8 m_addressAndLengthFormatIdentifier;
-
+    QByteArray m_memoryAccess;
+    QList<DownloadContent> *p_downloadContentList=nullptr;
     //fb数据
     QList<DIDData> m_didList;
     void assertRet(int retVal);
@@ -138,6 +140,7 @@ public:
 
 public:
     bool getDiagnosticServicePath(QString &servicePath);
+    bool getDiagnosticServicePath(QString &servicePath) const;
 
 };
 #endif // SERVICEINFO_H

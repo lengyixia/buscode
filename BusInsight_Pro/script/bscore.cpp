@@ -37,6 +37,7 @@
 #include "SysVar.h"
 #include "framedata.h"
 #include "udstracemodel.h"
+#include "wizbus_dolin.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {
@@ -941,8 +942,9 @@ int BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawDa
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
-    return ret;
+//    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
+//    return ret;
+    return 1122121;
 }
 
 QVariantList BsCore::recvDoLinData(const QString &channelName)

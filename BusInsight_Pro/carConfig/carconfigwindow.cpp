@@ -470,10 +470,12 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
                                        frameName.toLatin1().data(),
                                        sigNames[i].toLatin1().data(),
                                        sigPhyValue[i]);
-        if(ret!=SUCCESS) qDebug() << ret;
+        if(ret!=SUCCESS)
+            qDebug() <<"change sig value fail:"<< ret;
     }
     ret = wbStartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data(),0x04);
-    if(ret!=SUCCESS) qDebug() << ret << rChnName << frameName;
+    if(ret!=SUCCESS)
+        qDebug()<< "start send fr:"<< ret << rChnName << frameName;
 }
 
 //通知sdk停止发送carconfig数据

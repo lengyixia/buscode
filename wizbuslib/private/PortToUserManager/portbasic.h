@@ -101,6 +101,7 @@ public:
     void readBusLoad(wb_uint64_t*,wb_uint16_t*);
     void readBusError(wb_uint64_t*, wb_uint8_t*rxeff, wb_uint8_t *txeff, wb_uint32_t *lost);
     virtual void clearRxBuffer()=0;//清空当前缓冲区数据
+    virtual void clearDiagRespBuffer();
     virtual bool ifMessageMatchFilter(const SPData& data);
     virtual bool ifPortListened(const std::string& str);
     virtual void addListenPort(const std::string& str);

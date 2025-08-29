@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <qprocess.h>
+#include <QTableWidgetItem>
 #include "servicebase.h"
 #include "srecfile.h"
 
@@ -19,38 +20,18 @@ public:
     ~Service_FD();
 
     QByteArray hexString2ByteArray(const QString &s);
+    static void startDiagnose(int protocol,const QByteArray &name,int option,const ModelItem *item);
 
-    void setFileName(const QString &fileName);
-    void setAddressAndLengthFormatIdentifier(const quint8 &addressAndLengthFormatIdentifier);
-    void setDataFormatIdentifier(const quint8 &dataFormatIdentifier);
-    void updateRawData();
-
-    quint8 dataFormatIdentifier(){return m_dataFormatIdentifier;}
-    quint8 addressAndLengthFormatIdentifier(){return m_addressAndLengthFormatIdentifier;}
-    QByteArray memoryAddress(){return m_memoryAddress;}
-    QByteArray memorySize(){return m_memorySize;}
 private slots:
     void on_pbLoadFirmware0xFD_clicked();
-
-    void on_cmbDataFormatIdentifier0xFD_currentIndexChanged(int index);
-
-    void on_cmbAddressAndLengthFormatIdentifier0xFD_currentIndexChanged(int index);
-
-    void on_leMemoryAddress0xFD_editingFinished();
-
-    void on_leMemorySize0xFD_editingFinished();
+    void on_tableWidget_itemChanged(QTableWidgetItem *clickeditem);
 
 private:
     Ui::Service_FD *ui;
+    int parseFileToDownloadInfo(const QString &fileName,QList<DownloadContent>& ret);
+    void updatePageInfoByLoadedFile();
 
-    QString m_fileName;
-    QString m_downloadfuncBlockFilePath;
-
-    QByteArray m_requestBytes;
-    quint8 m_dataFormatIdentifier;
-    quint8 m_addressAndLengthFormatIdentifier;
-    QByteArray m_memoryAddress;
-    QByteArray m_memorySize;
+    QString m_loadedFile;
 };
 
 #endif // SERVICE_FD_H

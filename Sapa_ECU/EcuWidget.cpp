@@ -24,8 +24,29 @@
 #include<QTime>
 #include<QUuid>
 #include<QPair>
+#include<QDataStream>
 
 #define DataRole Qt::UserRole+1
+
+quint8 calculateChecksum(const QByteArray &data,int dataSize)
+{
+    int actualSize=qMin(dataSize, data.size());
+    if (actualSize<=0)
+    {
+        return 0;
+    }
+    quint32 sum=0;
+    for (int i=0;i<actualSize;++i)
+    {
+        sum+=static_cast<quint8>(data.at(i));
+    }
+    return static_cast<quint8>(sum & 0xFF);
+}
+
+QByteArray hexString2ByteArray(const QString &s)
+{
+    return QByteArray::fromHex(s.toLatin1());
+}
 
 EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
@@ -89,6 +110,54 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
 {
     ui->textBrowser_canData->append("\n["+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toUtf8());
     ui->textBrowser_canData->update();
+    if(requestData.startsWith("36"))
+    {
+        QString tmpRequestData=requestData.mid(2);
+        quint8 blockNumber=tmpRequestData.left(2).toUInt(nullptr,16);
+        // 判断接收到的块序号与期望接收到的块序号作比较，如果不同返回否定应答
+        if(blockNumber!=m_nextBlockNumber)
+        {
+            QString responseData;
+            responseData.append("7f");
+            responseData.append("73");
+            sendResponseData(responseData);
+            return;
+        }
+        tmpRequestData=tmpRequestData.mid(2);
+        auto tmpRequestArray=QByteArray::fromHex(tmpRequestData.toLatin1());
+        QDataStream stream(p_corefile);
+        stream.writeRawData((char*)tmpRequestArray.data(),tmpRequestArray.size());
+        quint8 checkSum=calculateChecksum(tmpRequestArray,tmpRequestArray.size());
+        QString responseData;
+        responseData.append("76"); // 肯定应答
+        responseData.append(QString("%1").arg(blockNumber,2,16,QLatin1Char('0')));
+        responseData.append(QString::number(checkSum,16));
+        sendResponseData(responseData);
+        m_nextBlockNumber++;
+        return;
+    }
+    if(requestData.startsWith("34"))
+    {
+        m_nextBlockNumber=1;
+        if(p_corefile==nullptr)
+        {
+            p_corefile=new QFile("./demoCore.bin");
+            if(!p_corefile->open(QIODevice::WriteOnly))
+            {
+                qDebug()<<"无法打开文件:"<<p_corefile->errorString();
+                return;
+            }
+        }
+        else
+        {
+            p_corefile->close();
+            p_corefile->open(QIODevice::WriteOnly);
+        }
+    }
+    if(requestData.startsWith("37"))
+    {
+        p_corefile->close();
+    }
     for(auto& data:ResponseDataList)
     {
         if(!data->isEnable)

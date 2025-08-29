@@ -18,6 +18,7 @@
 #include<QSpinBox>
 #include<QComboBox>
 #include<QTimer>
+#include<QFile>
 //ECU
 struct ResponseTableData
 {
@@ -265,6 +266,8 @@ private:
     int m_odtNumber;
     int m_entryNumber;
     QString currentOpenchn;
+    quint8 m_nextBlockNumber=1;
+    QFile *p_corefile=nullptr;
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

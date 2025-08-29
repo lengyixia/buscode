@@ -144,7 +144,7 @@ void ProjectSaveHelper::saveProject(const QString &path,bool isExport)
     saveHardwareWindow();
     saveTraceWinow();
     saveGraphicWindow(path,isExport);
-    saveDataWindow();
+    saveDataWindow(path,isExport);
     saveStatisticsWindow();
     saveLoggingWindow();
     saveEcuWindow();
@@ -515,7 +515,6 @@ void ProjectSaveHelper::saveTraceWinow()
 void ProjectSaveHelper::saveGraphicWindow(const QString &path, bool isExport)
 {
     QString proPath=QFileInfo(path).absolutePath();
-
     PModule module = ProjectManager::instance()->creatModule("Graphic",NoTypeModule);
 
     for(int i =0;i<m_graphicList.size();++i)
@@ -527,16 +526,16 @@ void ProjectSaveHelper::saveGraphicWindow(const QString &path, bool isExport)
         for(int j =0;j<list.size();++j)
         {
             QString sigName=list[j].second;
-            if(isExport)
+            if(sigName.contains(":"))
             {
-                if(sigName.contains(":"))
+                QStringList tmpPath=sigName.split(":");
+                tmpPath.removeAt(0);
+                QString arxmlPath=tmpPath.join(":");
+                if(isExport)
                 {
-                    QStringList tmpPath=sigName.split(":");
-                    tmpPath.removeAt(0);
-                    QString arxmlPath=tmpPath.join(":");
                     arxmlPath=proPath+"/"+QFileInfo(arxmlPath).fileName();
-                    sigName=sigName.split(":").at(0)+":"+arxmlPath;
                 }
+                sigName=sigName.split(":").at(0)+":"+arxmlPath;
             }
             const QString rowName = QString("Row%1").arg(j);
             pageArray->setAttribute(rowName,list[j].first+":"+sigName);
@@ -552,8 +551,9 @@ void ProjectSaveHelper::saveGraphicWindow(const QString &path, bool isExport)
     }
 }
 
-void ProjectSaveHelper::saveDataWindow()
+void ProjectSaveHelper::saveDataWindow(const QString &path, bool isExport)
 {
+    QString proPath=QFileInfo(path).absolutePath();
     PModule module = ProjectManager::instance()->creatModule("Data",NoTypeModule);
 
     for(int i =0;i<m_dataList.size();++i)
@@ -564,8 +564,20 @@ void ProjectSaveHelper::saveDataWindow()
         saveWorkWindowGeometry(pageArray,m_dataList[i]);
         for(int j =0;j<list.size();++j)
         {
+            QString sigName=list[j].second;
+            if(sigName.contains(":"))
+            {
+                QStringList tmpPath=sigName.split(":");
+                tmpPath.removeAt(0);
+                QString arxmlPath=tmpPath.join(":");
+                if(isExport)
+                {
+                    arxmlPath=proPath+"/"+QFileInfo(arxmlPath).fileName();
+                }
+                sigName=sigName.split(":").at(0)+":"+arxmlPath;
+            }
             const QString rowName = QString("Row%1").arg(j);
-            pageArray->setAttribute(rowName,list[j].first+":"+list[j].second);
+            pageArray->setAttribute(rowName,list[j].first+":"+sigName);
         }
     }
 }
