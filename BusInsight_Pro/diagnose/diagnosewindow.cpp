@@ -1709,13 +1709,24 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             }
             QMutexLocker lock(&mutex);
             ModelItem *nextExecItem=nullptr;
-            if(scriptPara.result.toString()=="")
+            QString serviceName;
+            if(scriptPara.result.canConvert<QVariantList>())
+            {
+                QSequentialIterable iterable = scriptPara.result.value<QSequentialIterable>();
+                serviceName=iterable.at(0).toString();
+            }
+            else if(scriptPara.result.canConvert<QString>())
+            {
+                serviceName=scriptPara.result.toString();
+            }
+
+            if(serviceName.isEmpty())
             {
                 nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
             }
             else
             {
-                nextExecItem=getModelItemByName(scriptPara.result.toString(),serviceItemList);
+                nextExecItem=getModelItemByName(serviceName,serviceItemList);
                 if(nextExecItem==nullptr)
                 {
                     auto &&bscore=AppSingleton<BsCore>::instance();

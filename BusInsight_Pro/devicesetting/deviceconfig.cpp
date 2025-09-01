@@ -1686,13 +1686,13 @@ void DeviceConfig::configureCanFilter()
     wbMessageFilter filter;
     std::vector<MessageID> filterIDList;
     //direction filter
-    filter.directionFilter=ui->comboBox_canDirection->currentIndex();
+    filter.directionFilter=(FilterDirection)ui->comboBox_canDirection->currentIndex();
     //filter mode
-    filter.filterMode=ui->comboBox_canMode->currentIndex();
+    filter.filterMode=(FilterMode)ui->comboBox_canMode->currentIndex();
     //protocol
-    filter.protocol=ui->comboBox_canProtocol->currentIndex();
+    filter.protocol=(FilterProtocol)ui->comboBox_canProtocol->currentIndex();
     //filter type
-    filter.filterType=ui->comboBox_canType->currentIndex()-1;
+    filter.filterType=(FilterType)(ui->comboBox_canType->currentIndex()-1);
     if(filter.filterType==2)
     {
         const auto&& idLen{ui->tableWidget_canIdList->rowCount()};
@@ -1719,8 +1719,6 @@ void DeviceConfig::configureCanFilter()
     }
     else if(filter.filterType==1)
     {
-        filter.filterType=1;
-
         // auto filterIDList{new MessageID[2]};
         filterIDList.resize(2);
 
@@ -1744,8 +1742,6 @@ void DeviceConfig::configureCanFilter()
 
     else if(filter.filterType==0)
     {
-        filter.filterType=0;
-
         // auto filterIDList{new MessageID[2]};
         filterIDList.resize(2);
         bool castOK{false};
@@ -1875,11 +1871,11 @@ void DeviceConfig::configureLinFilter()
     wbMessageFilter filter;
     std::vector<MessageID> filterIDList;
     //direction filter
-    filter.directionFilter=ui->comboBox_linDirection->currentIndex();
+    filter.directionFilter=(FilterDirection)ui->comboBox_linDirection->currentIndex();
     //filter mode
-    filter.filterMode=ui->comboBox_linMode->currentIndex();
+    filter.filterMode=(FilterMode)ui->comboBox_linMode->currentIndex();
     //filter type
-    filter.filterType=ui->comboBox_linType->currentIndex()-1;
+    filter.filterType=FilterType(ui->comboBox_linType->currentIndex()-1);
 
     if(filter.filterType==2)
     {
@@ -1927,7 +1923,6 @@ void DeviceConfig::configureLinFilter()
     }
     else if(filter.filterType==0)
     {
-        filter.filterType=0;
         filterIDList.resize(2);
 
         bool castOK{false};

@@ -106,13 +106,10 @@ EcuWidget::EcuWidget(QWidget *parent)
             m_announceVinTimer.stop();
         }
     });
-    //m_announceVinTimer.start();
     connect(&m_timer,&QTimer::timeout,this,&EcuWidget::sendDaqData);
-    m_clearLogTimer.setTimerType(Qt::PreciseTimer);
-    m_clearLogTimer.setInterval(60*1000*5);
+    m_clearLogTimer.setInterval(60*1000*60);
     connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
     m_clearLogTimer.start();
-    //ui->tabWidget_0->removeTab(1);
 }
 
 EcuWidget::~EcuWidget()
@@ -442,6 +439,7 @@ void EcuWidget::sendDaqData()
 void EcuWidget::clearCalibrationLog()
 {
     ui->textBrowser_canData_4->clear();
+    ui->textBrowser_canData->clear();
 }
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
@@ -1060,7 +1058,12 @@ void EcuWidget::sendResponseData(const QString &resp)
     {
         ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex());
         ui->textBrowser_canData->update();
+    }else
+    {
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+QString("---fail:%1").arg(ret));
+        ui->textBrowser_canData->update();
     }
+
 }
 
 void EcuWidget::sendCtoResponseData(const QString &resp)
@@ -1107,7 +1110,11 @@ void EcuWidget::sendLinResponseData(const QString &resp)
                             2000)};
     if(ret==SUCCESS)
     {
-        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+'\n');
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex());
+        ui->textBrowser_canData->update();
+    }else
+    {
+        ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+QString("----fail:%1").arg(ret));
         ui->textBrowser_canData->update();
     }
 }

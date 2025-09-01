@@ -7,17 +7,7 @@
 #include <unordered_map>
 using namespace wizbus;
 
-enum FilterType:unsigned char{
-    NoFilter=0,
-    BlackFilter=1,
-    WhileFilter=2
-};
 
-enum WIZBUS_PROTOCOL_VERSION
-{
-    WIZBUS_V1,
-    WIZBUS_V2
-};
 typedef TxDataArray SPData;
 typedef std::pair<std::string,SPData> PortNameData;
 typedef std::shared_ptr<PortNameData> PPortNameData;
@@ -59,10 +49,10 @@ public:
         }
     }
     ~Filter(){}
-    wb_uint8_t directionFilter;
-    wb_uint8_t filterType;
-    wb_uint8_t filterMode;
-    wb_uint8_t  protocol;
+    FilterDirection directionFilter;
+    FilterType filterType;
+    FilterMode filterMode;
+    FilterProtocol  protocol;
     std::vector<uint32_t> idList;
     wb_uint32_t reserved[4]; //保留字节,扩展用
 };
