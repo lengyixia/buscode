@@ -11,7 +11,6 @@ class ListenSendPort : public PortBasic
 public:
     ListenSendPort(const std::string& portName,const PortOption&,int maxbuffer);
     virtual ~ListenSendPort();
-    void setWizbusProtocol(WIZBUS_PROTOCOL_VERSION ver);
     int sendData(TxDataMessage* message);
     /// @date: 2024.09.12 change by mahg
     /// @brief:改为虚函数，在linport中重写此函数，解决LIN 诊断发 3D下位机不回复提示超时问题

@@ -1117,10 +1117,10 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
 
     //设置filter
     wbMessageFilter filter;
-    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-    filter.filterMode = 0;      //过滤模式：0时为白名单（white），1时为black
-    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    filter.directionFilter = BothRxAndTx;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    filter.filterType = IdList;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.filterMode = White;      //过滤模式：0时为白名单（white），1时为black
+    filter.protocol = CanAndCanfd;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
     int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
     MessageID idlist[size];
@@ -1307,10 +1307,10 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
 
     //设置filter
     wbMessageFilter filter;
-    filter.directionFilter = 2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-    filter.filterType = 2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-    filter.filterMode = t;      //过滤模式：0时为白名单（white），1时为black
-    filter.protocol = 0;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
+    filter.directionFilter = (FilterDirection)2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+    filter.filterType = (FilterType)2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.filterMode = (FilterMode)t;      //过滤模式：0时为白名单（white），1时为black
+    filter.protocol = FilterProtocol(0);        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
     if(1==filter.filterMode)
     {

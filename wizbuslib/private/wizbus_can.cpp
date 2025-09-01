@@ -1064,24 +1064,24 @@ int wbSetCanRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb
 {
     std::string port(chnName);
     wbMessageFilter filter;
-    filter.directionFilter=direction;
-    filter.filterType=filterType;
-    filter.filterMode=filterMode;
+    filter.directionFilter=(FilterDirection)direction;
+    filter.filterType=(FilterType)filterType;
+    filter.filterMode=(FilterMode)filterMode;
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
-    filter.protocol=protocol;
+    filter.protocol=(FilterProtocol)protocol;
     return Usermanager->addmessageFilter(port,WizbusCAN,&filter);
 }
 
 int wbSetFilterParaOfCanHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
 {
     wbMessageFilter filter;
-    filter.directionFilter=direction;
-    filter.filterType=filterType;
-    filter.filterMode=filterMode;
+    filter.directionFilter=(FilterDirection)direction;
+    filter.filterType=(FilterType)filterType;
+    filter.filterMode=(FilterMode)filterMode;
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
-    filter.protocol=protocol;
+    filter.protocol=(FilterProtocol)protocol;
    return Usermanager->setHandleMessageFilter(handle,WizbusCAN,&filter);
 }
 

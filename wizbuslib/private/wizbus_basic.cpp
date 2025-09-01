@@ -432,12 +432,12 @@ int wbSetRecvFilterParamit(const wb_int8_t *chnName,
 {
      std::string name(chnName);
      wbMessageFilter filter;
-     filter.directionFilter=direction;
-     filter.filterType=filterType;
-     filter.filterMode=filterMode;
+     filter.directionFilter=(FilterDirection)direction;
+     filter.filterType=(FilterType)filterType;
+     filter.filterMode=(FilterMode)filterMode;
      filter.idList=idList;
      filter.idLeng=idLen;
-     filter.protocol=protocol;
+     filter.protocol=(FilterProtocol)protocol;
      return Usermanager->addmessageFilter(name,NOT_CERTAIN,&filter);
 }
 
@@ -447,12 +447,12 @@ int wbSetFilterParaOfHandle(const WB_HANDLE handle, PROTOCOL pt, wb_uint8_t dire
     if(p==WizbusUNKNOWN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
      wbMessageFilter filter;
-     filter.directionFilter=direction;
-     filter.filterType=filterType;
-     filter.filterMode=filterMode;
+     filter.directionFilter=(FilterDirection)direction;
+     filter.filterType=(FilterType)filterType;
+     filter.filterMode=(FilterMode)filterMode;
      filter.idList=idList;
      filter.idLeng=idLen;
-     filter.protocol=protocol;
+     filter.protocol=(FilterProtocol)protocol;
    return Usermanager->setHandleMessageFilter(handle,p,&filter);
 }
 
