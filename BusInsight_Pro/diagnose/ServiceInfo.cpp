@@ -50,7 +50,7 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, Diagnose
         chd->isExpand=false;
         this->child<<chd;
     }
-    break;
+        break;
     case ServiceGroup:
     {
         auto chd=new ModelItem("New Diagnostic Service",ModelItem::NewService,this,m_window);
@@ -58,7 +58,7 @@ ModelItem::ModelItem(const QString &nm, ItemKind kd, ModelItem* parent, Diagnose
         chd->isExpand=false;
         this->child<<chd;
     }
-    break;
+        break;
     case ServiceItem:
     case NewGroup:
     case NewService:
@@ -172,7 +172,7 @@ int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadCo
         QFileInfo fileInfo(fileName);
         QFileInfo programInfo(program);
         if (!programInfo.exists()) {
-//            AppMessageBox::information(nullptr,tr("Tip"),tr("There are added signals that have been ignored."));
+            //            AppMessageBox::information(nullptr,tr("Tip"),tr("There are added signals that have been ignored."));
             return -1;
         }
         QString outputfileName = fileInfo.absolutePath() +"/"+ fileInfo.baseName() + ".s19";
@@ -280,6 +280,14 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
 void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,DiagnoseScriptPara &scriptPara)
 {
     QString path;
+    auto ret{scriptPara.result};
+    QByteArray serviceDataFromScript;
+    if(ret.canConvert<QVariantList>())
+    {
+        QSequentialIterable iterable = ret.value<QSequentialIterable>();
+        serviceDataFromScript=QByteArray::fromHex(iterable.at(1).toString().toUtf8());
+    }
+
     scriptPara.result.clear();
     getDiagnosticServicePath(path);
     if(kind!=ModelItem::ServiceItem)
@@ -306,14 +314,14 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
 
     if(serviceId==0xfc)
     {
-        return;
     }
+
     switch(protocol)
     {
     case 0:
     {
         wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
-        QByteArray data=getTxData();
+        QByteArray data=getTxData(serviceDataFromScript);
         wb_uint8_t nrcTimes=0;
         wb_uint8_t response[4096];
         wb_uint16_t sz=sizeof(response);
@@ -389,7 +397,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         wb_uint8_t nad;
         wb_uint8_t response[4096];
         wb_uint16_t respSz=sizeof(response);
-        QByteArray data=getTxData();
+        QByteArray data=getTxData(serviceDataFromScript);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
         int ret=wbSendDoLinDataWaitResp(name.data(),
                                           (wb_uint8_t*)data.data(),
@@ -456,7 +464,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         break;
     case 2: //DOIP
     {
-        QByteArray data=getTxData();
+        QByteArray data=getTxData(serviceDataFromScript);
         int ackType=-1,nackCode=-1;
         char response[4096];
         int respSz=sizeof(response);
@@ -520,8 +528,16 @@ void ModelItem::setServiceState(ServiceState s)
     state=s;
 }
 
-QByteArray ModelItem::getTxData() const
+QByteArray ModelItem::getTxData(const QByteArray &scriptServiceData) const
 {
+    auto tmp{userDefineData};
+    QByteArray userDefineData{tmp};
+    auto tmp2{userDefineData2};
+    QByteArray userDefineData2{tmp2};
+    if(!scriptServiceData.isEmpty())
+    {
+        userDefineData=userDefineData2=scriptServiceData;
+    }
     QByteArray ret;
     if(serviceId==0xfc)
         ret.append(0x27);

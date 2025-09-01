@@ -79,7 +79,7 @@ public:
     void setServiceState(ServiceState s);
 
     //获取最终发送的数据
-    QByteArray getTxData()const;
+    QByteArray getTxData(const QByteArray &scriptServiceData=QByteArray())const;
 
     //0xfd
     int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret);

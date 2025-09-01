@@ -832,8 +832,7 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     {
         return QVariant{""};
     }
-    auto ret{m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data))};
-    return ret;
+    return m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->data));
 }
 
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)
