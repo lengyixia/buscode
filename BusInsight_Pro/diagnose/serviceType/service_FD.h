@@ -20,11 +20,13 @@ public:
     ~Service_FD();
 
     QByteArray hexString2ByteArray(const QString &s);
-    static void startDiagnose(int protocol,const QByteArray &name,int option,const ModelItem *item);
+    static void startDiagnose(int protocol,const QByteArray &name,int option,DiagnoseScriptPara &scriptPara,const ModelItem *item);
 
 private slots:
     void on_pbLoadFirmware0xFD_clicked();
     void on_tableWidget_itemChanged(QTableWidgetItem *clickeditem);
+
+    void on_cmbDataFormatIdentifier0xFD_currentIndexChanged(int index);
 
 private:
     Ui::Service_FD *ui;

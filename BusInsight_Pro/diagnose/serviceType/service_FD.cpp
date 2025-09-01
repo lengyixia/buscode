@@ -11,6 +11,7 @@
 #include <QTime>
 #include <QThread>
 #include <QtEndian>
+#include <QProcess>
 
 const int maxRecvTime =2000;
 
@@ -49,12 +50,17 @@ Service_FD::Service_FD(ModelItem* item,QWidget *parent)
     {
         identifierList<<"0x"+QString("%1").arg(i,2,16,QLatin1Char('0'));
     }
+    // 如果之前配置过cmbDataFormatIdentifier0xFD的参数，按之前配置进行显示
     ui->cmbDataFormatIdentifier0xFD->addItems(identifierList);
-    if(item->p_downloadContentList->size()==0)
+    if(item->userDefineData.size()==2)
     {
-        ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x22");
-        ui->cmbDataFormatIdentifier0xFD->setCurrentIndex(0x00);
+        quint8 dataFormatIdentifier=item->userDefineData.at(0);
+        ui->cmbDataFormatIdentifier0xFD->setCurrentIndex(dataFormatIdentifier);
+        quint8 addressLengthIndentifier=item->userDefineData.at(1);
+        ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(addressLengthIndentifier,2,16,QLatin1Char('0')));
     }
+    updatePageInfoByLoadedFile();
+    ui->leBinFileFullName0xFD->setText(item->DllPath);
     ui->tableWidget->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     connect(ui->launch,&QPushButton::clicked,this,&ServiceBase::launch);
     ui->serviceName->setText(item->Name);
@@ -71,7 +77,7 @@ QByteArray Service_FD::hexString2ByteArray(const QString &s)
     return QByteArray::fromHex(s.toLatin1());
 }
 
-void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,const ModelItem *tmpitem)
+void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,DiagnoseScriptPara &scriptPara,const ModelItem *tmpitem)
 {
     CodeString resultCode;
     QString retString;
@@ -105,14 +111,7 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
             int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
                                             1000,true,1000,10000,&recvNRC78,respData,&respLen);
-            if(ret)
-            {
-                if(tmpitem->m_window->getIsDignosing())
-                {
-                    tmpitem->m_window->stopGrpService();
-                }
-                return;
-            }
+
             parseReturnCodeToString(ret,resultCode);
             retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
@@ -136,6 +135,36 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                                       Q_ARG(int,ret),
                                       Q_ARG(const QString&,retString)
                                       );
+            if(ret)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.result=ret;
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
             QByteArray serviceData;
             QByteArray byteArray(reinterpret_cast<char*>(respData), respLen);
             if (byteArray.at(0)!=UDS_NEGATIVE_RESPONSE_SID)
@@ -148,7 +177,31 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             }
             else
             {
-                if (byteArray.size() < 3) {  //负响应
+                if (byteArray.size() < 3)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.result=ret;
+                    //负响应
                     if(tmpitem->m_window->getIsDignosing())
                     {
                         tmpitem->m_window->stopGrpService();
@@ -157,7 +210,30 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 }
             }
 
-            if (serviceData.size() <= 2) {
+            if (serviceData.size() <= 2)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.result=ret;
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -167,6 +243,28 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             quint8 maxBufferLength=serviceData.front()>>4;
             if(maxBufferLength==0)
             {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.result=ret;
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -176,6 +274,28 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             serviceData=serviceData.mid(1);
             if(maxBufferLength!=serviceData.size())
             {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.result=ret;
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -212,6 +332,28 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             }
             else
             {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.result=ret;
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -247,14 +389,6 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
                 int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
                                                 1000,true,1000,100000,&recvNRC78,respData,&respLen);
-                if(ret)
-                {
-                    if(tmpitem->m_window->getIsDignosing())
-                    {
-                        tmpitem->m_window->stopGrpService();
-                    }
-                    return;
-                }
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);
                 retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
@@ -264,11 +398,70 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                                           Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-//                assertRet(ret);
+                parseReturnCodeToString(ret,resultCode);
+                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
+                                          Q_ARG(const QString&,time),
+                                          Q_ARG(const QString&,serviceName),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                          Q_ARG(bool,true),
+                                          Q_ARG(int,ret),Q_ARG(const QString&,retString));
+                if(ret)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.result=ret;
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
                 // 自己计算一个checksum，与服务器传出的checksum做对比
                 QByteArray response36((char*)respData,respLen);
                 if(response36.size()<3)
                 {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.result=ret;
                     if(tmpitem->m_window->getIsDignosing())
                     {
                         tmpitem->m_window->stopGrpService();
@@ -289,20 +482,34 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 quint8 obtainedCk=response36.front();
                 if(checksum!=obtainedCk)
                 {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.result=ret;
                     if(tmpitem->m_window->getIsDignosing())
                     {
                         tmpitem->m_window->stopGrpService();
                     }
                     return;
                 }
-                parseReturnCodeToString(ret,resultCode);
-                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-                QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
-                                          Q_ARG(const QString&,time),
-                                          Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
-                                          Q_ARG(bool,true),
-                                          Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
                 blockSequence++;
                 if (blockSequence % 0xFF == 0) {
@@ -330,7 +537,6 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                                           Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-//                assertRet(ret);
                 QThread::msleep(100);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);
@@ -341,55 +547,136 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                                           Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-
-                //判断是否是正反馈
-//                assertRet(ret);
+                if(ret)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.result=ret;
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
             }
 
         }
             break;
         case 1: //lin
         {
-            int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
+            wb_uint8_t nrcTimes=0;
+            wb_uint8_t nad;
+            wb_uint8_t response[4096];
+            wb_uint16_t respSz=sizeof(response);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+            int ret=wbSendDoLinDataWaitResp(name.data(),
+                                              (wb_uint8_t*)arr.data(),
+                                              arr.size(),false,1000*30,!tmpitem->noResponse,option,
+                                              maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
             parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
             QString serviceName;
             tmpitem->getDiagnosticServicePath(serviceName);
             QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
-                                      Q_ARG(const QByteArray&,name),
+                                      Q_ARG(const QByteArray&,arr),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret),Q_ARG(const QString&,retString));
-//            assertRet(ret);
             QThread::msleep(option);
-            wb_uint8_t id ,nad;
-            wb_uint8_t response[4096];
-            wb_uint16_t sz=sizeof(response);
-            ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,maxRecvTime);
             time=QTime::currentTime().toString("hh:mm:ss.zzz");
             parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
             QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
-                                      Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                      Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),Q_ARG(const QString&,retString));
-
-
-            //判断是否正反馈
-//            assertRet(ret);
-            QByteArray m_data;
-            QByteArray byteArray(reinterpret_cast<char*>(response), sz);
-            if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
-                // e.g. 71(0x31+0x40) 01 02 03
-                if (byteArray.size() > 1) {
-                    m_data = byteArray.mid(1);
+            if(ret)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
                 }
-            } else {
-                if (byteArray.size() < 3) {  //负响应
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            QByteArray serviceData;
+            QByteArray byteArray(reinterpret_cast<char*>(response), respSz);
+            if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID)
+            { // 正响应
+                // e.g. 71(0x31+0x40) 01 02 03
+                if (byteArray.size() > 1)
+                {
+                    serviceData = byteArray.mid(1);
+                }
+            }
+            else
+            {
+                if (byteArray.size() < 3)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    //负响应
                     if(tmpitem->m_window->getIsDignosing())
                     {
                         tmpitem->m_window->stopGrpService();
@@ -398,7 +685,30 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 }
             }
 
-            if (m_data.size() <= 2) {
+            if (serviceData.size() <= 2)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -406,14 +716,131 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 return;
             }
 
-            QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
-            quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
-            if (maxNumberOfBlockLength == 0) {
+            quint8 maxBufferLength=serviceData.front()>>4;
+            if(maxBufferLength==0)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
                 }
                 return;
+            }
+            serviceData=serviceData.mid(1);
+            if(maxBufferLength!=serviceData.size())
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            quint64 maxNumberOfBlockLength=0;
+            if(maxBufferLength==1)
+            {
+                quint8 tmpMaxBlockSize;
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==2)
+            {
+                quint16 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==4)
+            {
+                quint32 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==8)
+            {
+                quint64 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+
+            // docan最多只能发送4096字节，超过4096字节，按4096处理
+            if(maxNumberOfBlockLength>4096)
+            {
+                maxNumberOfBlockLength=4096;
             }
 
             //发送"$36 - Transfer Data"服务
@@ -422,42 +849,72 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             item.serviceData.clear();
             int pos = 0;
             quint8 blockSequence = 1;
-            while (pos < data.data.size()) {
+            while (pos < data.data.size())
+            {
                 QByteArray rawData = data.data.mid(pos, maxNumberOfBlockLength - 2);
                 pos += (maxNumberOfBlockLength - 2);
+                item.serviceData.clear();
 
                 item.serviceData.append(blockSequence);
                 item.serviceData.append(rawData);
                 QByteArray arr=item.getTxData();
 
-                int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
+                wb_uint8_t nrcTimes=0;
+                wb_uint8_t nad;
+                wb_uint8_t response[4096];
+                wb_uint16_t respSz=sizeof(response);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                int ret=wbSendDoLinDataWaitResp(name.data(),
+                                                  (wb_uint8_t*)arr.data(),
+                                                  arr.size(),false,1000*30,!tmpitem->noResponse,option,
+                                                  maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-//                assertRet(ret);
                 QThread::msleep(option);
-                wb_uint8_t id ,nad;
-                wb_uint8_t response[4096];
-                wb_uint16_t sz=sizeof(response);
-                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-
-                //判断是否超时
-//                assertRet(ret);
+                if(ret)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
                 blockSequence++;
                 if (blockSequence % 0xFF == 0) {
                     QCoreApplication::processEvents();
@@ -470,82 +927,161 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             item.serviceData.clear();
             QByteArray arr=item.getTxData();
             {
-                int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)arr.data(),arr.size());
-                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                wb_uint8_t nrcTimes=0;
+                wb_uint8_t nad;
+                wb_uint8_t response[4096];
+                wb_uint16_t respSz=sizeof(response);
+                QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                int ret=wbSendDoLinDataWaitResp(name.data(),
+                                                  (wb_uint8_t*)arr.data(),
+                                                  arr.size(),false,1000*30,!tmpitem->noResponse,option,
+                                                  maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-//                assertRet(ret);
                 QThread::msleep(option);
-                wb_uint8_t id ,nad;
-                wb_uint8_t response[4096];
-                wb_uint16_t sz=sizeof(response);
-                ret=wbRecvDoLinData(name.data(),&id,&nad,response,&sz,maxRecvTime);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                          Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-
-                //判断是否是正反馈
-//                assertRet(ret);
+                if(ret)
+                {
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    return;
+                }
             }
         }
         break;
-
         case 2:
         {
-            int ackType=-1,nackCode=-1;
+            int ackType,nackCode;
             char response[4096];
-            int respSz=sizeof(response);
-            int realRetSize{0};
+            int respSize=sizeof(response);
+            int realRetSize=0;
 
-            int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),
-                                            tmpitem->serviceId,
-                                            arr.data()+1,
-                                            arr.size()-1
-                                            ,&ackType,
-                                            &nackCode,
-                                            response,
-                                            respSz,
-                                            &realRetSize);
+            int ret=sendRequestWaitResponse(item.m_window->getInstance(),item.serviceId,
+                                            arr.data()+1,arr.size()-1,&ackType,&nackCode,
+                                            response,respSize,&realRetSize);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-            parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
+            parseDoIpReturnCodeToString(ret,resultCode);
+            retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
             QString serviceName;
-            tmpitem->getDiagnosticServicePath(serviceName);
+            if(!tmpitem->getDiagnosticServicePath(serviceName))
+                return;
             QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
-                                      Q_ARG(const QByteArray&,name),
+                                      Q_ARG(const QByteArray&,arr),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret),Q_ARG(const QString&,retString));
-//            assertRet(ret);
+            // 显示诊断结果
             QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                       Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),Q_ARG(const QString&,retString));
-
-            QByteArray m_data;
-            QByteArray byteArray(reinterpret_cast<char*>(response), realRetSize);
-            if (byteArray.at(0) != UDS_NEGATIVE_RESPONSE_SID) { // 正响应
-                // e.g. 71(0x31+0x40) 01 02 03
-                if (byteArray.size() > 1) {
-                    m_data = byteArray.mid(1);
+            if(ret)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
                 }
-            } else {
-                if (byteArray.size() < 3) {  //负响应
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
+                if(item.m_window->getIsDignosing())
+                {
+                    item.m_window->stopGrpService();
+                }
+                return;
+            }
+
+            QByteArray serviceData;
+            QByteArray byteArray(reinterpret_cast<char*>(response),realRetSize);
+            if (byteArray.at(0)!=UDS_NEGATIVE_RESPONSE_SID)
+            { // 正响应
+                // e.g. 71(0x31+0x40) 01 02 03
+                if (byteArray.size()>1)
+                {
+                    serviceData = byteArray.mid(1);
+                }
+            }
+            else
+            {
+                if (byteArray.size() < 3)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    //负响应
                     if(tmpitem->m_window->getIsDignosing())
                     {
                         tmpitem->m_window->stopGrpService();
@@ -554,7 +1090,150 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 }
             }
 
-            if (m_data.size() <= 2) {
+            if (serviceData.size() <= 2)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            quint8 maxBufferLength=serviceData.front()>>4;
+            if(maxBufferLength==0)
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            serviceData=serviceData.mid(1);
+            if(maxBufferLength!=serviceData.size())
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
+                if(tmpitem->m_window->getIsDignosing())
+                {
+                    tmpitem->m_window->stopGrpService();
+                }
+                return;
+            }
+            quint64 maxNumberOfBlockLength=0;
+            if(maxBufferLength==1)
+            {
+                quint8 tmpMaxBlockSize;
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==2)
+            {
+                quint16 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==4)
+            {
+                quint32 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else if(maxBufferLength==8)
+            {
+                quint64 tmpMaxBlockSize;
+                std::reverse(serviceData.begin(),serviceData.end());
+                memcpy(&tmpMaxBlockSize,serviceData.data(),serviceData.size());
+                maxNumberOfBlockLength=tmpMaxBlockSize;
+            }
+            else
+            {
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,serviceName),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -562,50 +1241,179 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                 return;
             }
 
-            QByteArray maxNumberOfBlockLengthBa = m_data.right(m_data.size() - 2);
-            quint32 maxNumberOfBlockLength = Utils::Base::byteArray2Ux(maxNumberOfBlockLengthBa, maxNumberOfBlockLengthBa.size());
-            if (maxNumberOfBlockLength == 0) {
-                if(tmpitem->m_window->getIsDignosing())
-                {
-                    tmpitem->m_window->stopGrpService();
-                }
-                return;
+            // docan最多只能发送4096字节，超过4096字节，按4096处理
+            if(maxNumberOfBlockLength>4096)
+            {
+                maxNumberOfBlockLength=4096;
             }
 
             //发送"$36 - Transfer Data"服务
-            item.serviceId = 0x36;
-            item.useDataKind=0;
+            item.serviceId=0x36;
+            item.useDataKind=2;
             item.serviceData.clear();
-            int pos = 0;
-            quint8 blockSequence = 1;
-            while (pos < data.data.size()) {
-                QByteArray rawData = data.data.mid(pos, maxNumberOfBlockLength - 2);
-                pos += (maxNumberOfBlockLength - 2);
-
+            int pos=0;
+            quint8 blockSequence=1;
+            while (pos<data.data.size())
+            {
+                QByteArray rawData=data.data.mid(pos,maxNumberOfBlockLength-2);
+                pos+=(maxNumberOfBlockLength-2);
+                item.serviceData.clear();
                 item.serviceData.append(blockSequence);
                 item.serviceData.append(rawData);
+                // 根据自己定义的算法计算一个校验和，接收到服务器对36服务的肯定应答时，将传出的校验和与该校验和做比较
+                quint8 checksum=calculateChecksum(rawData,rawData.size());
                 QByteArray arr=item.getTxData();
-                nackCode=-1,ackType=-1;
+                int ackType,nackCode;
+                char response[4096];
+                int respSize=sizeof(response);
+                int realRetSize=0;
 
-                int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),tmpitem->serviceId,arr.data()+1,arr.size()-1
-                                                ,&ackType,&nackCode,response,respSz,&realRetSize);
+                int ret=sendRequestWaitResponse(item.m_window->getInstance(),item.serviceId,
+                                                arr.data()+1,arr.size()-1,&ackType,&nackCode,
+                                                response,respSize,&realRetSize);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
+                parseReturnCodeToString(ret,resultCode);
+                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
-//                assertRet(ret);
-                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                parseReturnCodeToString(ret,resultCode);
+                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
                                           Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
+                if(ret)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    if(item.m_window->getIsDignosing())
+                    {
+                        item.m_window->stopGrpService();
+                    }
+                    return;
+                }
+                QByteArray response36((char*)response,realRetSize);
+                if(response36.size()<3)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    if(item.m_window->getIsDignosing())
+                    {
+                        item.m_window->stopGrpService();
+                    }
+                    return;
+                }
+                response36=response36.mid(1);
+                quint8 blockNumber=response36.front();
+                if(blockSequence!=blockNumber)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
+                response36=response36.mid(1);
+                quint8 obtainedCk=response36.front();
+                if(checksum!=obtainedCk)
+                {
+                    if(scriptPara.isTask)
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Qt::BlockingQueuedConnection,
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    else
+                    {
+                        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                                  Q_ARG(const QString&,time),
+                                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                                  Q_ARG(bool,true),
+                                                  Q_ARG(int,ret),
+                                                  Q_ARG(QString,serviceName),
+                                                  Q_ARG(QVariant*,&scriptPara.result));
+                    }
+                    scriptPara.response=ret;
+                    if(tmpitem->m_window->getIsDignosing())
+                    {
+                        tmpitem->m_window->stopGrpService();
+                    }
+                    return;
+                }
+
                 blockSequence++;
                 if (blockSequence % 0xFF == 0) {
                     QCoreApplication::processEvents();
@@ -618,21 +1426,27 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
             item.serviceData.clear();
             QByteArray arr=item.getTxData();
             {
-                ackType=-1,nackCode=-1;
-                int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),tmpitem->serviceId,arr.data()+1,arr.size()-1
-                                                ,&ackType,&nackCode,response,respSz,&realRetSize);
-                time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+                int ackType,nackCode;
+                char response[4096];
+                int respSize=sizeof(response);
+                int realRetSize=0;
 
+                int ret=sendRequestWaitResponse(item.m_window->getInstance(),item.serviceId,
+                                                arr.data()+1,arr.size()-1,&ackType,&nackCode,
+                                                response,respSize,&realRetSize);
+                time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
-                                          Q_ARG(const QByteArray&,name),
+                                          Q_ARG(const QByteArray&,arr),
                                           Q_ARG(bool,false),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 //                assertRet(ret);
-                QThread::msleep(option);
+                QThread::msleep(100);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
+                parseReturnCodeToString(ret,resultCode);
+                retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
                 QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                           Q_ARG(const QString&,time),
                                           Q_ARG(const QString&,serviceName),
@@ -640,12 +1454,33 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,co
                                           Q_ARG(bool,true),
                                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
 
-                //判断是否是正反馈
-//                assertRet(ret);
-
-           }
+                QString servicePath;
+                if(!tmpitem->getDiagnosticServicePath(servicePath))
+                    return;
+                if(scriptPara.isTask)
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Qt::BlockingQueuedConnection,
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,servicePath),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                else
+                {
+                    QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                              Q_ARG(const QString&,time),
+                                              Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
+                                              Q_ARG(bool,true),
+                                              Q_ARG(int,ret),
+                                              Q_ARG(QString,servicePath),
+                                              Q_ARG(QVariant*,&scriptPara.result));
+                }
+                scriptPara.response=ret;
         }
-    return;
+        }
         }
     }
 }
@@ -656,8 +1491,6 @@ void Service_FD::on_pbLoadFirmware0xFD_clicked()
                                                     tr("Open Firmware"),
                                                     "",
                                                     tr("Firmware (*.hex *.bin *.s19)"));
-    delete item->p_downloadContentList;
-    item->p_downloadContentList=new QList<DownloadContent>;
     auto result=parseFileToDownloadInfo(fileName,*item->p_downloadContentList);
     if(result)
     {
@@ -665,11 +1498,13 @@ void Service_FD::on_pbLoadFirmware0xFD_clicked()
         return;
     }
     ui->leBinFileFullName0xFD->setText(fileName);
+    item->DllPath=fileName;
     updatePageInfoByLoadedFile();
 }
 
 int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadContent> &ret)
 {
+    item->p_downloadContentList->clear();
     if (fileName.endsWith("bin", Qt::CaseInsensitive))
     {
         DownloadContent dt;
@@ -694,6 +1529,9 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
         aalFormatIndetifier=memAddressLength<<4|memSizeLength;
         dt.addressIdentifier=aalFormatIndetifier;
         ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(aalFormatIndetifier,2,16,QLatin1Char('0')));
+        item->userDefineData.resize(1);
+        item->userDefineData.push_back(aalFormatIndetifier);
+
         dt.dataFormatIdentifier=ui->cmbDataFormatIdentifier0xFD->currentIndex();
         dt.memAddress.clear();
         dt.memAddress.append(hexString2ByteArray(QString("%1").arg(0,memAddressLength*2,16,QLatin1Char('0'))));
@@ -740,7 +1578,6 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
         int index = 0;
         while (m_pFullSrecordFile->getNextContinuousBlock(&startAddr, &block) != -1)
         {
-
             DownloadContent tmpDownloadContent;
             tmpDownloadContent.dataFormatIdentifier=ui->cmbDataFormatIdentifier0xFD->currentIndex();;
             tmpDownloadContent.memAddress=Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
@@ -763,6 +1600,7 @@ void Service_FD::updatePageInfoByLoadedFile()
 {
     if(item->p_downloadContentList==nullptr)
         return;
+    ui->tableWidget->clear();
     ui->tableWidget->setRowCount(item->p_downloadContentList->size());
     for(int i=0;i<item->p_downloadContentList->size();i++)
     {
@@ -809,4 +1647,10 @@ void Service_FD::on_tableWidget_itemChanged(QTableWidgetItem *clickeditem)
     (*item->p_downloadContentList)[row].memAddress.clear();
     (*item->p_downloadContentList)[row].memAddress.append(memAddressArray);
     ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(aafi,2,16,QLatin1Char('0')));
+}
+
+void Service_FD::on_cmbDataFormatIdentifier0xFD_currentIndexChanged(int index)
+{
+    item->userDefineData.remove(0,1);
+    item->userDefineData.push_front(char(index));
 }
