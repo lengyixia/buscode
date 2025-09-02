@@ -30,28 +30,21 @@ quint8 calculateChecksum(const QByteArray &data,int dataSize)
     return static_cast<quint8>(sum & 0xFF);
 }
 
-QByteArray toBigEndian(uint32_t value)
-{
-    QByteArray byteArray;
-    QDataStream stream(&byteArray,QIODevice::WriteOnly);
-    stream.setByteOrder(QDataStream::BigEndian);
-    stream << value; // 写入数据，自动按设置的字节序转换
-    return byteArray;
-}
-
 Service_FD::Service_FD(ModelItem* item,QWidget *parent)
     : ServiceBase(item,parent)
     , ui(new Ui::Service_FD)
 {
     ui->setupUi(this);
-    //初始化
+    //初始化dataformatIdentifier combox
     QStringList identifierList;
     for(uint16_t i=0;i<0xff;i++)
     {
         identifierList<<"0x"+QString("%1").arg(i,2,16,QLatin1Char('0'));
     }
     // 如果之前配置过cmbDataFormatIdentifier0xFD的参数，按之前配置进行显示
+    ui->cmbDataFormatIdentifier0xFD->blockSignals(true);
     ui->cmbDataFormatIdentifier0xFD->addItems(identifierList);
+    ui->cmbDataFormatIdentifier0xFD->blockSignals(false);
     if(item->userDefineData.size()==2)
     {
         quint8 dataFormatIdentifier=item->userDefineData.at(0);
@@ -72,7 +65,7 @@ Service_FD::~Service_FD()
     delete ui;  
 }
 
-QByteArray Service_FD::hexString2ByteArray(const QString &s)
+QByteArray hexString2ByteArray(const QString &s)
 {
     return QByteArray::fromHex(s.toLatin1());
 }
@@ -1491,7 +1484,7 @@ void Service_FD::on_pbLoadFirmware0xFD_clicked()
                                                     tr("Open Firmware"),
                                                     "",
                                                     tr("Firmware (*.hex *.bin *.s19)"));
-    auto result=parseFileToDownloadInfo(fileName,*item->p_downloadContentList);
+    auto result=parseFileToDownloadInfo(fileName,item);
     if(result)
     {
         QMessageBox::warning(this,tr("Warning"),tr("File parsing failed. Check file validity."));
@@ -1499,10 +1492,11 @@ void Service_FD::on_pbLoadFirmware0xFD_clicked()
     }
     ui->leBinFileFullName0xFD->setText(fileName);
     item->DllPath=fileName;
+    item->userDefineData2=QByteArrayLiteral("\x00\x00");
     updatePageInfoByLoadedFile();
 }
 
-int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadContent> &ret)
+int Service_FD::parseFileToDownloadInfo(const QString &fileName,ModelItem *item)
 {
     item->p_downloadContentList->clear();
     if (fileName.endsWith("bin", Qt::CaseInsensitive))
@@ -1513,11 +1507,9 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
             return -1;
         }
         // bin文件memAddress刚开始默认为0x0000，memSize
-        quint8 aalFormatIndetifier=ui->leAddressAndLengthFormatIdentifier0xFD->text().toUInt(nullptr,16);
-        quint8 memAddressLength=aalFormatIndetifier>>4;
-        quint8 memSizeLength=aalFormatIndetifier&0x0f;
+        quint8 memAddressLength=item->userDefineData2.size();
         quint64 fileSize=file.size();
-        memSizeLength=2;
+        quint8 memSizeLength=2;
         if(fileSize>65535)
         {
             memSizeLength=4;
@@ -1526,15 +1518,13 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
         {
             memSizeLength=8;
         }
-        aalFormatIndetifier=memAddressLength<<4|memSizeLength;
+        quint8 aalFormatIndetifier=memAddressLength<<4|memSizeLength;
         dt.addressIdentifier=aalFormatIndetifier;
-        ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(aalFormatIndetifier,2,16,QLatin1Char('0')));
         item->userDefineData.resize(1);
         item->userDefineData.push_back(aalFormatIndetifier);
-
-        dt.dataFormatIdentifier=ui->cmbDataFormatIdentifier0xFD->currentIndex();
+        dt.dataFormatIdentifier=item->userDefineData.at(0);
         dt.memAddress.clear();
-        dt.memAddress.append(hexString2ByteArray(QString("%1").arg(0,memAddressLength*2,16,QLatin1Char('0'))));
+        dt.memAddress.append(item->userDefineData2);
         dt.memSize.clear();
         dt.memSize.append(hexString2ByteArray(QString("%1").arg(fileSize,memSizeLength*2,16,QLatin1Char('0'))));
         dt.fileName=fileName;
@@ -1542,8 +1532,7 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
         QDataStream stream(&file);
         dt.data.resize(file.size());
         stream.readRawData(dt.data.data(), file.size());
-        qDebug()<<dt.data.toHex();
-        ret.append(dt);
+        item->p_downloadContentList->append(dt);
     }
     else if (fileName.endsWith("hex", Qt::CaseInsensitive)) {
 
@@ -1564,7 +1553,7 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
         args.append("-Motorola");
         args.append("-address-length=3");
         m_process->start(program, args);
-        parseFileToDownloadInfo(outputfileName,ret);
+        parseFileToDownloadInfo(outputfileName,item);
     }
     else if (fileName.endsWith("s19", Qt::CaseInsensitive))
     {
@@ -1579,7 +1568,7 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
         while (m_pFullSrecordFile->getNextContinuousBlock(&startAddr, &block) != -1)
         {
             DownloadContent tmpDownloadContent;
-            tmpDownloadContent.dataFormatIdentifier=ui->cmbDataFormatIdentifier0xFD->currentIndex();;
+            tmpDownloadContent.dataFormatIdentifier=item->userDefineData.at(0);
             tmpDownloadContent.memAddress=Utils::Base::hexString2ByteArray(QString::number(startAddr, 16));
             tmpDownloadContent.memSize=Utils::Base::hexString2ByteArray(QString::number(block.size(), 16));
             quint8 memAddressLength=tmpDownloadContent.memAddress.size();
@@ -1587,7 +1576,7 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
             quint8 addressIdentifier=memAddressLength<<4|memSizeLength;
             tmpDownloadContent.addressIdentifier=addressIdentifier;
             tmpDownloadContent.data.append(block);
-            ret.push_back(tmpDownloadContent);
+            item->p_downloadContentList->push_back(tmpDownloadContent);
             startAddr = startAddr + block.size();
 
             index++;
@@ -1596,12 +1585,14 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName, QList<DownloadC
     return 0;
 }
 
+// 加载完刷写文件后或者项目加载后使用
 void Service_FD::updatePageInfoByLoadedFile()
 {
     if(item->p_downloadContentList==nullptr)
         return;
     ui->tableWidget->clear();
     ui->tableWidget->setRowCount(item->p_downloadContentList->size());
+    ui->tableWidget->blockSignals(true);
     for(int i=0;i<item->p_downloadContentList->size();i++)
     {
         DownloadContent downloadContent=item->p_downloadContentList->at(i);
@@ -1611,6 +1602,11 @@ void Service_FD::updatePageInfoByLoadedFile()
         ui->tableWidget->setItem(i,1,memSizeItem);
         memSizeItem->setFlags(memSizeItem->flags()&(~Qt::ItemIsEditable));
     }
+    ui->tableWidget->blockSignals(false);
+    if(item->p_downloadContentList->size()==0)
+        return;
+    quint8 addressIndetifier=(*item->p_downloadContentList)[0].addressIdentifier;
+    ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(addressIndetifier,2,16,QLatin1Char('0')));
 }
 
 void Service_FD::on_tableWidget_itemChanged(QTableWidgetItem *clickeditem)
@@ -1620,7 +1616,10 @@ void Service_FD::on_tableWidget_itemChanged(QTableWidgetItem *clickeditem)
     // hex,s19文件不能进行更改
     if(row>0||row>item->p_downloadContentList->size()||col!=0)
         return;
-    quint8 aafi=ui->leAddressAndLengthFormatIdentifier0xFD->text().toUInt(nullptr,16);
+    DownloadContent &downloadContent=(*item->p_downloadContentList)[row];
+    // 获取memSizeLen
+    quint8 aafi=downloadContent.addressIdentifier;
+    aafi&=0x0f;
     QString dataStr=clickeditem->text();
     if(dataStr.contains("0x"))
     {
@@ -1628,29 +1627,45 @@ void Service_FD::on_tableWidget_itemChanged(QTableWidgetItem *clickeditem)
     }
     QByteArray memAddressArray=hexString2ByteArray(dataStr);
     quint8 memAddressLen=memAddressArray.size();
-    aafi&=0x0f;
     aafi|=memAddressLen<<4;
-    if(memAddressArray.size()<memAddressLen)
-    {
-        QByteArray tmpArray;
-        QString tmpStr('0',(memAddressLen-memAddressArray.size())*2);
-        tmpArray.append(hexString2ByteArray(tmpStr));
-    }
-    else
-    {
-        int diffSize=memAddressArray.size()-memAddressLen;
-        while(diffSize--)
-        {
-            memAddressArray.remove(0,1);
-        }
-    }
-    (*item->p_downloadContentList)[row].memAddress.clear();
-    (*item->p_downloadContentList)[row].memAddress.append(memAddressArray);
-    ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(aafi,2,16,QLatin1Char('0')));
+    downloadContent.memAddress.clear();
+    downloadContent.memAddress.append(memAddressArray);
+    downloadContent.addressIdentifier=aafi;
+    item->userDefineData2=memAddressArray;
+    on_tableWidget_itemClicked(clickeditem);
 }
 
 void Service_FD::on_cmbDataFormatIdentifier0xFD_currentIndexChanged(int index)
 {
     item->userDefineData.remove(0,1);
     item->userDefineData.push_front(char(index));
+    if(!item->p_downloadContentList)
+        return;
+    for(int i=0;i<item->p_downloadContentList->size();i++)
+    {
+        DownloadContent &downLoadContent=(*item->p_downloadContentList)[i];
+        downLoadContent.dataFormatIdentifier=index;
+    }
+}
+
+void Service_FD::on_tableWidget_itemClicked(QTableWidgetItem *clickeditem)
+{
+    int column=clickeditem->column();
+    if(column>=2) return;
+    int row=clickeditem->row();
+    if(row>ui->tableWidget->rowCount()) return;
+    QTableWidgetItem *item1=ui->tableWidget->item(row,0);
+    QTableWidgetItem *item2=ui->tableWidget->item(row,1);
+    if(!item1||!item2) return;
+    if(!item->p_downloadContentList||row>(item->p_downloadContentList->size()-1))
+        return;
+    DownloadContent content=(*item->p_downloadContentList)[row];
+    quint8 dataFormatIdentifier=content.dataFormatIdentifier;
+    quint8 addressFormatIdentifier=content.addressIdentifier;
+    ui->leAddressAndLengthFormatIdentifier0xFD->blockSignals(true);
+    ui->leAddressAndLengthFormatIdentifier0xFD->setText(QString("0x%1").arg(addressFormatIdentifier,2,16,QLatin1Char('0')));
+    ui->leAddressAndLengthFormatIdentifier0xFD->blockSignals(false);
+    ui->cmbDataFormatIdentifier0xFD->blockSignals(true);
+    ui->cmbDataFormatIdentifier0xFD->setCurrentIndex(dataFormatIdentifier);
+    ui->cmbDataFormatIdentifier0xFD->blockSignals(false);
 }

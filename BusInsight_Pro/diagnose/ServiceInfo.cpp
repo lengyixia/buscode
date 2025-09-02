@@ -132,6 +132,9 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             // memoryAddress为0x0000  memorySize为0
             userDefineData.clear();
             userDefineData=QByteArrayLiteral("\x00\x22");
+            userDefineData2.clear();
+            // 默认的memAddess
+            userDefineData2=QByteArrayLiteral("\x00\x00");
             useServiceId=false;
             break;
         case 0x23:
