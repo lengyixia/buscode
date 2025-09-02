@@ -343,7 +343,10 @@ ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg,DiagnoseWindow* w
     item->serviceData= QByteArray::fromHex(cfg->getAttriMap().value("serviceData").toString().toLatin1());
     item->userDefineData= QByteArray::fromHex(cfg->getAttriMap().value("userDefineData").toString().toLatin1());
     item->userDefineData2= QByteArray::fromHex(cfg->getAttriMap().value("userDefineData2").toString().toLatin1());
-
+    if(item->serviceId==0xfd&&!item->DllPath.isEmpty())
+    {
+        Service_FD::parseFileToDownloadInfo(item->DllPath,item);
+    }
     return item;
 
 }

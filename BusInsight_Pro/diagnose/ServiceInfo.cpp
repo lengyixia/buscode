@@ -130,6 +130,11 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
         case 0xFD://此4个可能不需要发id，只发用户数据
             // 默认dataformatIdentifier位0x00,addressFormatIdetifier位0x22
             // memoryAddress为0x0000  memorySize为0
+            userDefineData.clear();
+            userDefineData=QByteArrayLiteral("\x00\x22");
+            userDefineData2.clear();
+            // 默认的memAddess
+            userDefineData2=QByteArrayLiteral("\x00\x00");
             useServiceId=false;
             break;
         case 0x23:
@@ -302,7 +307,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
     QString retString;
     if(serviceId==0xfd)
     {
-        Service_FD::startDiagnose(protocol,name,option,this);
+        Service_FD::startDiagnose(protocol,name,option,scriptPara,this);
         return;
     }
 

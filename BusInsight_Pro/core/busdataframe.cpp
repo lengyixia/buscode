@@ -136,7 +136,7 @@ QString BusDataFrame::getInfo()
 {
     if(errorMap.contains(rxMsg->m_errCode.errCode.codeNumber))
     {
-        return errorMap[rxMsg->m_errCode.errCode.codeNumber];
+        return "("+QString::number(rxMsg->m_errCode.errCode.codeNumber)+")"+errorMap[rxMsg->m_errCode.errCode.codeNumber];
     }
     return "Other Error";
 }

@@ -104,21 +104,41 @@ struct TxDataMessage{
     OPTION option;
 };
 
+enum FilterDirection:wb_uint8_t{
+    OnlyRx,
+    OnlyTx,
+    BothRxAndTx
+};
+enum FilterType:wb_uint8_t{
+    IdSegment,
+    IdMask,
+    IdList
+};
+enum FilterMode:wb_uint8_t{
+    White,
+    Black
+};
+enum FilterProtocol:wb_uint8_t{
+    CanAndCanfd,
+    OnlyCan,
+    OnlyCanfd
+};
+
 //消息过滤规则结构体
 struct wbMessageFilter {
     //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-    wb_uint8_t directionFilter;
+    FilterDirection directionFilter;
 
     //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-    wb_uint8_t filterType;
+    FilterType filterType;
 
     //过滤模式：0时为白名单（white），1时为black
-    wb_uint8_t filterMode;
+    FilterMode filterMode;
 
     //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd
     //当为LIN总线时，该字段无效
     //当为Flexray总线时，只校验slot id字段，该字段无效
-    wb_uint8_t  protocol;
+    FilterProtocol  protocol;
 
     //用户定义的id数组的首地址，必须至少有2个元素
     //当为id段过滤时,id[0]为起始地址，id[1]为结束地址

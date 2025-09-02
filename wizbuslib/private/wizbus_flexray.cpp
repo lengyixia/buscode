@@ -204,12 +204,12 @@ int wbSetFrRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_
 {
     std::string port(chnName);
     wbMessageFilter filter;
-    filter.directionFilter=direction;
-    filter.filterType=filterType;
-    filter.filterMode=filterMode;
+    filter.directionFilter=(FilterDirection)direction;
+    filter.filterType=(FilterType)filterType;
+    filter.filterMode=(FilterMode)filterMode;
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
-    filter.protocol=protocol;
+    filter.protocol=(FilterProtocol)protocol;
     return Usermanager->addmessageFilter(port,WizbusFLEXRAY,&filter);
 }
 
@@ -262,12 +262,12 @@ int wbSetFilterParaOfFrHandle(const WB_HANDLE handle,
                                 wb_uint8_t protocol)
 {
     wbMessageFilter filter;
-    filter.directionFilter=direction;
-    filter.filterType=filterType;
-    filter.filterMode=filterMode;
+    filter.directionFilter=(FilterDirection)direction;
+    filter.filterType=(FilterType)filterType;
+    filter.filterMode=(FilterMode)filterMode;
     filter.idList=filterPara1;
     filter.idLeng=filterPara2;
-    filter.protocol=protocol;
+    filter.protocol=(FilterProtocol)protocol;
     return Usermanager->setHandleMessageFilter(handle,WizbusFLEXRAY,&filter);
 }
 
