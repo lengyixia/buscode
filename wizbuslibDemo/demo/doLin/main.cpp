@@ -52,7 +52,7 @@ int main()
     cout<<"wbGetPortCommWithIengine:"<<ret<<endl;
     cout <<"port:" << (int)port << " state:" << (int)state << endl;
 
-    wb_int8_t linChns[100];
+    wb_int8_t linChns[1000];
     ret=wbGetAvaliableLinChns(linChns,sizeof (linChns));//获取总线上所有的lin端口
     cout<<"wbGetAvaliableLinChns:"<<ret<<endl;
     string portNames{linChns};
@@ -77,7 +77,7 @@ int main()
 
     ret = wbSetRecvDoLinDataCallBack(lin1,doLinRecvCallback);//注册接收诊断消息的回调函数
     cout<<"wbSetRecvDoLinDataCallBack:"<<ret<<endl;
-    wb_uint8_t nadValue = 0x13;
+    wb_uint8_t nadValue = 0x3;
     wb_uint8_t nadValue_slave = 0x14;
     ret = wbSetDoLinMasterNad(lin1,nadValue);//设置Nad
     cout<<"wbSetDoLinMasterNad:"<<ret<<endl;
@@ -85,7 +85,7 @@ int main()
     cout<<"wbSetDoLinSlaveNad:"<<ret<<endl;
 
     //发送诊断数据
-    wb_uint8_t data[] = {0x10,0x01};
+    wb_uint8_t data[] = {0x10,0x11};
     wb_uint16_t dataLen = sizeof (data);
     ret=wbSendDoLinData(lin1,data,dataLen);//发送3c
     cout<<"wbSendDoLinData1:"<<ret<<endl;

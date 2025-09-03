@@ -23,7 +23,7 @@ using  namespace std;
 void DOCANRECVFUNC_(const wb_uint8_t* data,wb_uint16_t datalen,int error)
 {
     cout << "rxDoCandataLen : "<< (int)datalen <<"error:"<<error<< endl;
-    cout << "recv message : ";
+    cout << "recv message : "<<endl;
     for(auto i = 0;i < datalen; ++i)
     {
         if(data[i] == '\0')
@@ -44,8 +44,7 @@ void DOCANRECVFUNC_(const wb_uint8_t* data,wb_uint16_t datalen,int error)
 
 int main()
 {
-    int ret;//接口返回值，一般0为成功，其他请详细查阅wizbus_error.h
-
+    int ret{-1};//接口返回值，一般0为成功，其他请详细查阅wizbus_error.h
     ret = wbLibInit();//初始化库
     cout<<"wbLibInit:"<<ret<<endl;
 
@@ -73,23 +72,28 @@ int main()
     ret = wbEnableDoCanByChn(can1,enable);//使能”CAN1”DoCan功能
     cout<<"wbEnableDoCanByChn:"<<ret<<endl;
 
-    wb_uint32_t reqId = 0x11;//设置诊断请求id为0x11
-    wb_uint32_t resId = 0x13;//设置诊断回复id为0x13
+    ret=wbEnableDoCanCanfd(can1,true,64);
+    cout<<"wbEnableDoCanCanfd:"<<ret<<endl;
+
+    wb_uint32_t reqId = 0x1;//设置诊断请求id为0x11
+    wb_uint32_t resId = 0x2;//设置诊断回复id为0x13
 
     ret = wbSetDoCanIds(can1,reqId,resId);
     cout<<"wbSetDoCanIds:"<<ret<<endl;
+
+
+
+    //注册接收诊断消息的回调函数
+    ret = wbSetRecvDoCanDataCallBack(can1,DOCANRECVFUNC_);
+    cout<<"wbSetRecvDoCanDataCallBack:"<<ret<<endl;
 
     //可以继续设置docan的设置...//例如使用wbEnableDoCanCanfd接口使能CANFD功能，//使用wbSetDoCanReqExtId设置发送请求扩展id等}
     //发送诊断数据
     wb_uint8_t data[] = {0x10,0x01};
     wb_uint16_t dataLen = sizeof (data);
-    wb_uint8_t option = 0;
+    wb_uint8_t option = 1;
     ret=wbSendDoCanData(can1,data,dataLen,option);
     cout<<"wbSendDoCanData:"<<ret<<endl;
-
-    //注册接收诊断消息的回调函数
-    ret = wbSetRecvDoCanDataCallBack(can1,DOCANRECVFUNC_);
-    cout<<"wbSetRecvDoCanDataCallBack:"<<ret<<endl;
 
     //等待回调函数被触发
     while(!DoCanRecvTriggered)
