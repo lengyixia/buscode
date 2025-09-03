@@ -262,7 +262,7 @@
              </size>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="page_32">
              <layout class="QVBoxLayout" name="verticalLayout_154">
@@ -281,7 +281,7 @@
                 <item>
                  <widget class="QLineEdit" name="leKey0xFC">
                   <property name="sizePolicy">
-                   <sizepolicy hsizetype="Expanding" vsizetype="Minimum">
+                   <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                     <horstretch>0</horstretch>
                     <verstretch>0</verstretch>
                    </sizepolicy>
@@ -289,7 +289,13 @@
                   <property name="minimumSize">
                    <size>
                     <width>0</width>
-                    <height>28</height>
+                    <height>20</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>16777215</width>
+                    <height>20</height>
                    </size>
                   </property>
                  </widget>
@@ -331,6 +337,24 @@
               </property>
               <item>
                <widget class="QLabel" name="label_180">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>12</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>12</height>
+                 </size>
+                </property>
                 <property name="text">
                  <string>DLL:  </string>
                 </property>
@@ -341,7 +365,7 @@
                 <item>
                  <widget class="QLineEdit" name="leScriptFileName0xFC">
                   <property name="sizePolicy">
-                   <sizepolicy hsizetype="Expanding" vsizetype="Minimum">
+                   <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                     <horstretch>0</horstretch>
                     <verstretch>0</verstretch>
                    </sizepolicy>
@@ -349,7 +373,7 @@
                   <property name="maximumSize">
                    <size>
                     <width>255</width>
-                    <height>16777215</height>
+                    <height>20</height>
                    </size>
                   </property>
                  </widget>
@@ -375,9 +399,12 @@
                  </widget>
                 </item>
                 <item>
-                 <spacer name="horizontalSpacer_134">
+                 <spacer name="horizontalSpacer">
                   <property name="orientation">
                    <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Preferred</enum>
                   </property>
                   <property name="sizeHint" stdset="0">
                    <size>
@@ -423,7 +450,7 @@
               <item>
                <widget class="QLineEdit" name="lineEdit_Cariant">
                 <property name="sizePolicy">
-                 <sizepolicy hsizetype="Expanding" vsizetype="Minimum">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                   <horstretch>0</horstretch>
                   <verstretch>0</verstretch>
                  </sizepolicy>
@@ -437,10 +464,23 @@
                 <property name="maximumSize">
                  <size>
                   <width>255</width>
-                  <height>16777215</height>
+                  <height>20</height>
                  </size>
                 </property>
                </widget>
+              </item>
+              <item>
+               <spacer name="verticalSpacer_3">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>20</width>
+                  <height>40</height>
+                 </size>
+                </property>
+               </spacer>
               </item>
              </layout>
             </widget>

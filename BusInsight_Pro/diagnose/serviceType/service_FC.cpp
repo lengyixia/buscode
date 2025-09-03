@@ -10,6 +10,32 @@
 
 const int maxRecvTime=2000;
 
+void preCallPythonScript(ModelItem* tmpitem,const QString &time,const QByteArray &arr,bool flag,const QString &serviceName,DiagnoseScriptPara &scriptPara,int ret)
+{
+    if(scriptPara.isTask)
+    {
+        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                  Qt::BlockingQueuedConnection,
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,arr),
+                                  Q_ARG(bool,flag),
+                                  Q_ARG(int,ret),
+                                  Q_ARG(QString,serviceName),
+                                  Q_ARG(QVariant*,&scriptPara.result));
+    }
+    else
+    {
+        QMetaObject::invokeMethod(tmpitem->m_window,"callPythonScript",
+                                  Q_ARG(const QString&,time),
+                                  Q_ARG(const QByteArray&,arr),
+                                  Q_ARG(bool,flag),
+                                  Q_ARG(int,ret),
+                                  Q_ARG(QString,serviceName),
+                                  Q_ARG(QVariant*,&scriptPara.result));
+    }
+    scriptPara.response=ret;
+}
+
 Service_FC::Service_FC(ModelItem *item, QWidget *parent)
     : ServiceBase(item,parent)
     , ui(new Ui::Service_FC)
@@ -78,7 +104,7 @@ Service_FC::~Service_FC()
     delete ui;
 }
 
-void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,ModelItem *tmpitem)
+void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,DiagnoseScriptPara &scriptPara,ModelItem *tmpitem)
 {
     CodeString resultCode;
     QString retString;
@@ -90,8 +116,13 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
     {
         wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
         QByteArray data=tmpitem->getTxData();
-        int ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
+        uint8_t recvNRC78=0;
+        uint8_t respData[4096];
+        uint16_t respLen=4096;
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)data.data(),data.size(),option,
+                                        1000,true,1000,10000,&recvNRC78,respData,&respLen);
+
         parseReturnCodeToString(ret,resultCode);
         retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QString serviceName;
@@ -102,27 +133,21 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        assertRet(tmpitem->m_window,ret);
-        QThread::msleep(100);
-        wb_uint8_t response[4096];
-        wb_uint16_t sz=sizeof(response);
-        ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
         assertRet(tmpitem->m_window,ret);
-        QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),sz);
+        QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(respData),respLen);
         seed=seed.right(seed.size() - 2);
         QByteArray key=infoList[3];
         if(infoList[1].isEmpty())
         {
             QMetaObject::invokeMethod(tmpitem->m_window,"showKeyOrDllLoadErrorDialog");
+            preCallPythonScript(tmpitem,time,QByteArray((char*)respData,respLen),true,serviceName,scriptPara,ret);
             if(tmpitem->m_window->getIsDignosing())
             {
                 tmpitem->m_window->stopGrpService();
@@ -136,6 +161,7 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
             // 通过种子计算key值错误弹窗提醒，如果这个服务是通过组的形式运行就停止该组诊断服务
             if(ret)
             {
+                preCallPythonScript(tmpitem,time,QByteArray((char*)respData,respLen),true,serviceName,scriptPara,ret);
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -148,6 +174,7 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
         if(key.isEmpty())
         {
             QMetaObject::invokeMethod(tmpitem->m_window,"showKeyOrDllErrorDialog");
+            preCallPythonScript(tmpitem,time,QByteArray((char*)respData,respLen),true,serviceName,scriptPara,ret);
             if(tmpitem->m_window->getIsDignosing())
             {
                 tmpitem->m_window->stopGrpService();
@@ -156,42 +183,60 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
         }
         tmpitem->updateUserData(false,key);
         data=tmpitem->getTxData();
-        ret=wbSendDoCanData(name.data(),(wb_uint8_t*)data.data(),data.size(),option);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
+        ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)data.data(),data.size(),option,
+                                                1000,true,1000,10000,&recvNRC78,respData,&respLen);
 
+        parseReturnCodeToString(ret,resultCode);
+        retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                       Q_ARG(const QString&,time),
                                   Q_ARG(const QString&,serviceName),
                                       Q_ARG(const QByteArray&,data),
                                       Q_ARG(bool,false),
                                       Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        assertRet(tmpitem->m_window,ret);
-        QThread::msleep(100);
-        ret=wbRecvDoCanData(name.data(),response,&sz,maxRecvTime);
-        if(sz==0)
+        if(respLen==0)
+        {
+            preCallPythonScript(tmpitem,time,QByteArray((char*)respData,respLen),true,serviceName,scriptPara,ret);
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
             return;
+        }
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
 
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
+                                  Q_ARG(const QByteArray&,QByteArray((char*)respData,respLen)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        assertRet(tmpitem->m_window,ret);
-        return ;
+        preCallPythonScript(tmpitem,time,QByteArray((char*)respData,respLen),true,serviceName,scriptPara,ret);
+        if(ret)
+        {
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
+            return;
+        }
     }
-
+    break;
     case 1:
     {
-
         QByteArray data=tmpitem->getTxData();
-        int ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
+        wb_uint8_t nrcTimes=0;
+        wb_uint8_t nad;
+        wb_uint8_t response[4096];
+        wb_uint16_t respSz=sizeof(response);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
+        int ret=wbSendDoLinDataWaitResp(name.data(),
+                                          (wb_uint8_t*)data.data(),
+                                          data.size(),false,1000*30,!tmpitem->noResponse,option,
+                                          maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
         parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
         QString serviceName;
         tmpitem->getDiagnosticServicePath(serviceName);
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
@@ -200,29 +245,32 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        assertRet(tmpitem->m_window,ret);
         QThread::msleep(option);
-        wbSendDoLinData(name.data(),nullptr,0);
-        wb_uint8_t id ,nad;
-        wb_uint8_t response[4096];
-        wb_uint16_t respSz=sizeof(response);
-        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
+        parseReturnCodeToString(ret,resultCode);
+        retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        assertRet(tmpitem->m_window,ret);
+        if(ret)
+        {
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,respSz),true,serviceName,scriptPara,ret);
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
+            return;
+        }
         QByteArray seed=QByteArray::fromRawData(reinterpret_cast<const char*>(response),respSz);
         seed=seed.right(seed.size() - 2);
         QByteArray key=infoList[3];
         if(infoList[1].isEmpty())
         {
             QMetaObject::invokeMethod(tmpitem->m_window,"showKeyOrDllLoadErrorDialog");
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,respSz),true,serviceName,scriptPara,ret);
             if(tmpitem->m_window->getIsDignosing())
             {
                 tmpitem->m_window->stopGrpService();
@@ -234,6 +282,7 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
             ret = tmpitem->getKeyByDLL(seed,key);
             if(ret)
             {
+                preCallPythonScript(tmpitem,time,QByteArray((char*)response,respSz),true,serviceName,scriptPara,ret);
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -246,6 +295,7 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
         if(key.isEmpty())
         {
             QMetaObject::invokeMethod(tmpitem->m_window,"showKeyOrDllErrorDialog");
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,respSz),true,serviceName,scriptPara,ret);
             if(tmpitem->m_window->getIsDignosing())
             {
                 tmpitem->m_window->stopGrpService();
@@ -254,50 +304,59 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
         }
         tmpitem->updateUserData(false,key);
         data=tmpitem->getTxData();
-        ret=wbSendDoLinData(name.data(),(wb_uint8_t*)data.data(),data.size());
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
+        ret=wbSendDoLinDataWaitResp(name.data(),(wb_uint8_t*)data.data(),
+                                    data.size(),false,1000*30,!tmpitem->noResponse,option,
+                                    maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
+        parseReturnCodeToString(ret,resultCode);
+        retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        assertRet(tmpitem->m_window,ret);
         QThread::msleep(option);
-        wbSendDoLinData(name.data(),nullptr,0);
-        memset(response,0,sizeof (response));
-        respSz=sizeof(response);
-        ret=wbRecvDoLinData(name.data(),&id,&nad,response,&respSz,maxRecvTime);
         if(respSz==0)
+        {
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,respSz),true,serviceName,scriptPara,ret);
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
             return;
+        }
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        assertRet(tmpitem->m_window,ret);
-        return ;
+        preCallPythonScript(tmpitem,time,QByteArray((char*)response,respSz),true,serviceName,scriptPara,ret);
+        if(ret)
+        {
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
+            return;
+        }
     }
-        break;
+    break;
     case 2: //DOIP
     {
         QByteArray data=tmpitem->getTxData();
-        int ackType=-1,nackCode=-1;
-        char response[4096];
-        int respSz=sizeof(response);
-        int realRetSize;
-        //发送seed request
-        int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),0x27,data.data()+1,data.size()-1
-                                        ,&ackType,&nackCode,response,respSz,&realRetSize);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
+        int ackType,nackCode;
+        char response[4096];
+        int respSize=sizeof(response);
+        int realRetSize=0;
+        int ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),0x27,
+                                        data.data()+1,data.size()-1,&ackType,&nackCode,
+                                        response,respSize,&realRetSize);
+        parseDoIpReturnCodeToString(ret,resultCode);
+        retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QString serviceName;
         tmpitem->getDiagnosticServicePath(serviceName);
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
@@ -306,8 +365,6 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        //ret不为0，没有成功接收到种子
-        assertRet(tmpitem->m_window,ret);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
@@ -315,12 +372,22 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        if(ret)
+        {
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,realRetSize),true,serviceName,scriptPara,ret);
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
+            return;
+        }
         QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(response),realRetSize);
         seed=seed.right(seed.size() - 2);
         QByteArray key=infoList[3];
         if(infoList[1].isEmpty())
         {
             QMetaObject::invokeMethod(tmpitem->m_window,"showKeyOrDllLoadErrorDialog");
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,realRetSize),true,serviceName,scriptPara,ret);
             if(tmpitem->m_window->getIsDignosing())
             {
                 tmpitem->m_window->stopGrpService();
@@ -332,6 +399,7 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
             ret = tmpitem->getKeyByDLL(seed,key);
             if(ret)
             {
+                preCallPythonScript(tmpitem,time,QByteArray((char*)response,realRetSize),true,serviceName,scriptPara,ret);
                 if(tmpitem->m_window->getIsDignosing())
                 {
                     tmpitem->m_window->stopGrpService();
@@ -344,6 +412,7 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
         if(key.isEmpty())
         {
             QMetaObject::invokeMethod(tmpitem->m_window,"showKeyOrDllErrorDialog");
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,realRetSize),true,serviceName,scriptPara,ret);
             if(tmpitem->m_window->getIsDignosing())
             {
                 tmpitem->m_window->stopGrpService();
@@ -352,19 +421,27 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
         }
         tmpitem->updateUserData(false,key);
         data=tmpitem->getTxData();
-        ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),0x27,data.data()+1,data.size()-1
-                                                    ,&ackType,&nackCode,response,respSz,&realRetSize);
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
-
+        ret=sendRequestWaitResponse(tmpitem->m_window->getInstance(),0x27,
+                                    data.data()+1,data.size()-1,&ackType,&nackCode,
+                                    response,respSize,&realRetSize);
+        parseDoIpReturnCodeToString(ret,resultCode);
+        retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
                                   Q_ARG(const QString&,serviceName),
                                   Q_ARG(const QByteArray&,data),
                                   Q_ARG(bool,false),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-        //ret不为0，没有成功接收到种子
-        assertRet(tmpitem->m_window,ret);
+        if(realRetSize==0)
+        {
+            preCallPythonScript(tmpitem,time,QByteArray((char*)response,realRetSize),true,serviceName,scriptPara,ret);
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
+            return;
+        }
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
         QMetaObject::invokeMethod(tmpitem->m_window,"showDiagnoseData",
                                   Q_ARG(const QString&,time),
@@ -372,10 +449,17 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Mo
                                   Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                   Q_ARG(bool,true),
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
-
-
-        return ;
+        preCallPythonScript(tmpitem,time,QByteArray((char*)response,realRetSize),true,serviceName,scriptPara,ret);
+        if(ret)
+        {
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
+            return;
+        }
     }
+    break;
     }
 }
 

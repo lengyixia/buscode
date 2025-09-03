@@ -28,6 +28,23 @@
 
 #define DataRole Qt::UserRole+1
 
+QString transformString(const QString& input) {
+    // 检查输入字符串长度是否为偶数
+    if (input.length() % 2 != 0) {
+        return input; // 若长度为奇数，返回原字符串
+    }
+
+    QString result;
+    // 从后往前，每两个字符为一组添加到结果中
+    for (int i = input.length(); i > 0; i -= 2) {
+        if (i >= 2) {
+            result += input.mid(i - 2, 2);
+        }
+    }
+
+    return result;
+}
+
 quint8 calculateChecksum(const QByteArray &data,int dataSize)
 {
     int actualSize=qMin(dataSize, data.size());
@@ -122,13 +139,18 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
         }
         tmpRequestData=tmpRequestData.mid(2);
         auto tmpRequestArray=QByteArray::fromHex(tmpRequestData.toLatin1());
-        QDataStream stream(p_corefile);
+        QFile *lastDownLoadFile=m_downLoadFileMap[m_lastDownLoadFile];
+        if(!lastDownLoadFile)
+        {
+            return;
+        }
+        QDataStream stream(lastDownLoadFile);
         stream.writeRawData((char*)tmpRequestArray.data(),tmpRequestArray.size());
         quint8 checkSum=calculateChecksum(tmpRequestArray,tmpRequestArray.size());
         QString responseData;
         responseData.append("76"); // 肯定应答
         responseData.append(QString("%1").arg(blockNumber,2,16,QLatin1Char('0')));
-        responseData.append(QString::number(checkSum,16));
+        responseData.append(QString("%1").arg(checkSum,2,16,QLatin1Char('0')));
         sendResponseData(responseData);
         m_nextBlockNumber++;
         return;
@@ -136,24 +158,35 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
     if(requestData.startsWith("34"))
     {
         m_nextBlockNumber=1;
-        if(p_corefile==nullptr)
+        QString tmpRequestData=requestData.mid(4);
+        quint8 addressAndLengthIdentifier=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 memoryAddressSize=addressAndLengthIdentifier>>4;
+        tmpRequestData=tmpRequestData.mid(2);
+        QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
+        memoryAddress=transformString(memoryAddress);
+        qDebug()<<memoryAddress;
+        QFile *downLoadFile=new QFile(QString("./demodownloadfile/%1.txt").arg(memoryAddress));
+        if(!downLoadFile->open(QIODevice::WriteOnly))
         {
-            p_corefile=new QFile("./demoCore.bin");
-            if(!p_corefile->open(QIODevice::WriteOnly))
-            {
-                qDebug()<<"无法打开文件:"<<p_corefile->errorString();
-                return;
-            }
+            qDebug()<<"无法打开文件:"<<downLoadFile->errorString();
+            delete downLoadFile;
+            return;
         }
-        else
-        {
-            p_corefile->close();
-            p_corefile->open(QIODevice::WriteOnly);
-        }
+        m_downLoadFileMap.insert(memoryAddress,downLoadFile);
+        m_lastDownLoadFile=memoryAddress;
     }
     if(requestData.startsWith("37"))
     {
-        p_corefile->close();
+        if(m_downLoadFileMap.contains(m_lastDownLoadFile))
+        {
+            QFile *lastDownLoadFile=m_downLoadFileMap[m_lastDownLoadFile];
+            if(!lastDownLoadFile)
+                return;
+            lastDownLoadFile->close();
+            delete lastDownLoadFile;
+            m_downLoadFileMap.remove(m_lastDownLoadFile);
+            m_lastDownLoadFile.clear();
+        }
     }
     for(auto& data:ResponseDataList)
     {
@@ -411,6 +444,73 @@ void EcuWidget::clearCalibrationLog()
 
 void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 {
+    if(requestData.startsWith("36"))
+    {
+        qDebug()<<requestData.size();
+        QString tmpRequestData=requestData.mid(2);
+        quint8 blockNumber=tmpRequestData.left(2).toUInt(nullptr,16);
+        qDebug()<<"blockNumber"<<blockNumber;
+        // 判断接收到的块序号与期望接收到的块序号作比较，如果不同返回否定应答
+        if(blockNumber!=m_nextBlockNumber)
+        {
+            QString responseData;
+            responseData.append("7f");
+            responseData.append("73");
+            sendLinResponseData(responseData);
+            return;
+        }
+        tmpRequestData=tmpRequestData.mid(2);
+        auto tmpRequestArray=QByteArray::fromHex(tmpRequestData.toLatin1());
+        QFile *lastDownLoadFile=m_downLoadFileMap[m_lastDownLoadFile];
+        if(!lastDownLoadFile)
+        {
+            return;
+        }
+        QDataStream stream(lastDownLoadFile);
+        stream.writeRawData((char*)tmpRequestArray.data(),tmpRequestArray.size());
+        quint8 checkSum=calculateChecksum(tmpRequestArray,tmpRequestArray.size());
+        QString responseData;
+        responseData.append("76"); // 肯定应答
+        responseData.append(QString("%1").arg(blockNumber,2,16,QLatin1Char('0')));
+        responseData.append(QString("%1").arg(checkSum,2,16,QLatin1Char('0')));
+        sendLinResponseData(responseData);
+        qDebug()<<"responseData"<<responseData;
+        m_nextBlockNumber++;
+        return;
+    }
+    if(requestData.startsWith("34"))
+    {
+        m_nextBlockNumber=1;
+        QString tmpRequestData=requestData.mid(4);
+        quint8 addressAndLengthIdentifier=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 memoryAddressSize=addressAndLengthIdentifier>>4;
+        tmpRequestData=tmpRequestData.mid(2);
+        QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
+        memoryAddress=transformString(memoryAddress);
+        qDebug()<<memoryAddress;
+        QFile *downLoadFile=new QFile(QString("./demodownloadfile/%1.txt").arg(memoryAddress));
+        if(!downLoadFile->open(QIODevice::WriteOnly))
+        {
+            qDebug()<<"无法打开文件:"<<downLoadFile->errorString();
+            delete downLoadFile;
+            return;
+        }
+        m_downLoadFileMap.insert(memoryAddress,downLoadFile);
+        m_lastDownLoadFile=memoryAddress;
+    }
+    if(requestData.startsWith("37"))
+    {
+        if(m_downLoadFileMap.contains(m_lastDownLoadFile))
+        {
+            QFile *lastDownLoadFile=m_downLoadFileMap[m_lastDownLoadFile];
+            if(!lastDownLoadFile)
+                return;
+            lastDownLoadFile->close();
+            delete lastDownLoadFile;
+            m_downLoadFileMap.remove(m_lastDownLoadFile);
+            m_lastDownLoadFile.clear();
+        }
+    }
     for(auto& data:ResponseDataList)
     {
         if(!data->isEnable)
@@ -2320,7 +2420,90 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
     if(activeSourceId.contains(externalSA)&&ackCode=="00")
     {
         //对诊断报文进行响应
+        QString userData=frame.right(frame.size()-12).toHex();
+        qDebug()<<"userData"<<userData;
+        if(userData.startsWith("34"))
+        {
+            m_nextBlockNumber=1;
+            QString tmpRequestData=userData.mid(4);
+            quint8 addressAndLengthIdentifier=tmpRequestData.left(2).toUInt(nullptr,16);
+            quint8 memoryAddressSize=addressAndLengthIdentifier>>4;
+            tmpRequestData=tmpRequestData.mid(2);
+            QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
+            memoryAddress=transformString(memoryAddress);
+            qDebug()<<memoryAddress;
+            QFile *downLoadFile=new QFile(QString("./demodownloadfile/%1.txt").arg(memoryAddress));
+            if(!downLoadFile->open(QIODevice::WriteOnly))
+            {
+                qDebug()<<"无法打开文件:"<<downLoadFile->errorString();
+                delete downLoadFile;
+                return;
+            }
+            m_downLoadFileMap.insert(memoryAddress,downLoadFile);
+            m_lastDownLoadFile=memoryAddress;
+        }
+        if(userData.startsWith("37"))
+        {
+            if(m_downLoadFileMap.contains(m_lastDownLoadFile))
+            {
+                QFile *lastDownLoadFile=m_downLoadFileMap[m_lastDownLoadFile];
+                if(!lastDownLoadFile)
+                    return;
+                lastDownLoadFile->close();
+                delete lastDownLoadFile;
+                m_downLoadFileMap.remove(m_lastDownLoadFile);
+                m_lastDownLoadFile.clear();
+            }
+        }
+        if(userData.startsWith("36"))
+        {
+            QString tmpRequestData=userData.mid(2);
+            quint8 blockNumber=tmpRequestData.left(2).toUInt(nullptr,16);
+            if(blockNumber!=m_nextBlockNumber)
+            {
+                auto response0{QByteArray::fromHex("02fd8001")};
+                auto userDataStr0{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()};
+                userDataStr0.append("7f");
+                userDataStr0.append("73");
+                auto userData0{QByteArray::fromHex(userDataStr0.toUtf8())};
+                QDataStream out0{&response0,QIODevice::Append};//***
+                out0<<userData0;
+                auto sendNum0{m_tcpSocket->write(response0)};
+                m_tcpSocket->flush();
+                if(sendNum0==response0.length())
+                {
+                    ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response0.toHex(' ')+'\n');
+                }
+                return;
+            }
+            tmpRequestData=tmpRequestData.mid(2);
+            auto tmpRequestArray=QByteArray::fromHex(tmpRequestData.toLatin1());
+            QFile *lastDownLoadFile=m_downLoadFileMap[m_lastDownLoadFile];
+            if(!lastDownLoadFile)
+            {
+                return;
+            }
+            QDataStream stream(lastDownLoadFile);
+            stream.writeRawData((char*)tmpRequestArray.data(),tmpRequestArray.size());
+            quint8 checkSum=calculateChecksum(tmpRequestArray,tmpRequestArray.size());
+            auto response0{QByteArray::fromHex("02fd8001")};
+            auto userDataStr0{ui->lineEdit_sourceAddress->text()+ui->lineEdit_targetAddress->text()};
+            userDataStr0.append("76"); // 肯定应答
+            userDataStr0.append(QString("%1").arg(blockNumber,2,16,QLatin1Char('0')));
+            userDataStr0.append(QString("%1").arg(checkSum,2,16,QLatin1Char('0')));
 
+            auto userData0{QByteArray::fromHex(userDataStr0.toUtf8())};
+            QDataStream out0{&response0,QIODevice::Append};//***
+            out0<<userData0;
+            auto sendNum0{m_tcpSocket->write(response0)};
+            m_tcpSocket->flush();
+            if(sendNum0==response0.length())
+            {
+                ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+response0.toHex(' ')+'\n');
+            }
+            m_nextBlockNumber++;
+            return;
+        }
         for(auto& data:ResponseDataList)
         {
             if(!data->isEnable)

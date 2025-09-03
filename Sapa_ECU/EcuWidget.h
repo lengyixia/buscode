@@ -267,7 +267,8 @@ private:
     int m_entryNumber;
     QString currentOpenchn;
     quint8 m_nextBlockNumber=1;
-    QFile *p_corefile=nullptr;
+    QMap<QString,QFile*> m_downLoadFileMap;
+    QString m_lastDownLoadFile;
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
