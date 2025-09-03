@@ -16,7 +16,7 @@ public:
 
     explicit Service_FC(ModelItem* item,QWidget *parent = nullptr);
     ~Service_FC();
-    static void startDiagnose(int protocol,const QByteArray &name,int option,ModelItem *tmpitem);
+    static void startDiagnose(int protocol,const QByteArray &name,int option,DiagnoseScriptPara &scriptPara,ModelItem *tmpitem);
 
 private slots:
     void on_pbLoadAlgrthmScript0xFC_clicked();

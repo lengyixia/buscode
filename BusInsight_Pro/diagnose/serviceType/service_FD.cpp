@@ -52,6 +52,7 @@ Service_FD::Service_FD(ModelItem* item,QWidget *parent)
         quint8 addressLengthIndentifier=item->userDefineData.at(1);
         ui->leAddressAndLengthFormatIdentifier0xFD->setText("0x"+QString("%1").arg(addressLengthIndentifier,2,16,QLatin1Char('0')));
     }
+    // 如果之前加载过core文件，就按之前解析出的结果显示
     updatePageInfoByLoadedFile();
     ui->leBinFileFullName0xFD->setText(item->DllPath);
     ui->tableWidget->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
@@ -1475,6 +1476,10 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
         }
         }
         }
+        if(!tmpitem->m_window->isDiagnosing&&tmpitem->m_window->getIsDignosing())
+        {
+            return;
+        }
     }
 }
 
@@ -1603,6 +1608,10 @@ void Service_FD::updatePageInfoByLoadedFile()
         memSizeItem->setFlags(memSizeItem->flags()&(~Qt::ItemIsEditable));
     }
     ui->tableWidget->blockSignals(false);
+    if(ui->tableWidget->rowCount()>1)
+    {
+        ui->tableWidget->setSelectionMode(QAbstractItemView::NoSelection);
+    }
     if(item->p_downloadContentList->size()==0)
         return;
     quint8 addressIndetifier=(*item->p_downloadContentList)[0].addressIdentifier;

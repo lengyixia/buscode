@@ -186,6 +186,7 @@ public:
     ModelItem* getRootItem()const{return model->getRootItem();}
     bool getneededInfo(QString& name,int&,int&);
     Instance getInstance()const;
+    bool isDiagnosing=false;
 public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
@@ -396,7 +397,6 @@ private:
     QThread* thread=nullptr;
     QWaitCondition diagcondition;
     QMutex mutex;
-    bool isDiagnosing=false;
 
     void * pSendSeedBuffer=nullptr;
     HANDLE seedMap=nullptr;

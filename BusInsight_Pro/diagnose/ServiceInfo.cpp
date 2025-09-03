@@ -127,6 +127,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             useServiceId=false;
             userDefineData2.clear();
             userDefineData2.append("1;1;;;;0;");
+            break;
         case 0xFD://此4个可能不需要发id，只发用户数据
             // 默认dataformatIdentifier位0x00,addressFormatIdetifier位0x22
             // memoryAddress为0x0000  memorySize为0
@@ -307,18 +308,23 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
     QString retString;
     if(serviceId==0xfd)
     {
+        setServiceState(RUNNING);
         Service_FD::startDiagnose(protocol,name,option,scriptPara,this);
         return;
     }
 
     if(serviceId==0xfb)
     {
-//        Service_FB::startDiagnose(this);
+        setServiceState(RUNNING);
+        Service_FB::startDiagnose(protocol,name,option,scriptPara,this);
         return;
     }
 
     if(serviceId==0xfc)
     {
+        setServiceState(RUNNING);
+        Service_FC::startDiagnose(protocol,name,option,scriptPara,this);
+        return;
     }
 
     switch(protocol)
@@ -533,7 +539,7 @@ void ModelItem::setServiceState(ServiceState s)
     state=s;
 }
 
-QByteArray ModelItem::getTxData(const QByteArray &scriptServiceData) const
+ QByteArray ModelItem::getTxData(const QByteArray &scriptServiceData) const
 {
     auto tmp{userDefineData};
     QByteArray userDefineData{tmp};
