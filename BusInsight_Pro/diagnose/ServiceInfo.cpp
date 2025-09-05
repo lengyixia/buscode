@@ -158,6 +158,11 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
 ModelItem::~ModelItem()
 {
     qDeleteAll(child);
+    if(p_downloadContentList)
+    {
+        delete p_downloadContentList;
+        p_downloadContentList=nullptr;
+    }
 }
 
 int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret)
