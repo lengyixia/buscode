@@ -418,7 +418,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
         int ret=wbSendDoLinDataWaitResp(name.data(),
                                           (wb_uint8_t*)data.data(),
-                                          data.size(),enableNadfd,1000*30,!noResponse,option,
+                                          data.size(),enableNad7f,1000*30,!noResponse,option,
                                           maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
 
         parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));

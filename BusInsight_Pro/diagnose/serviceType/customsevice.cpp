@@ -27,7 +27,7 @@ CustomSevice::CustomSevice(ModelItem *item, QWidget *parent)
     {
         ui->ckEnableNad7f->hide();
     }
-    ui->ckEnableNad7f->setCheckState(item->enableNadfd?Qt::Checked:Qt::Unchecked);
+    ui->ckEnableNad7f->setCheckState(item->enableNad7f?Qt::Checked:Qt::Unchecked);
     connect(ui->isFunctionalRequest,&QRadioButton::toggled,this,&ServiceBase::setIsFunctional);
     connect(item->m_window,&DiagnoseWindow::notifyCustomCheckBoxStateChanged,this,&CustomSevice::on_1checkBoxStateChanged);
 }
@@ -45,7 +45,7 @@ void CustomSevice::on_ckSuppressPosRes0xFF_toggled(bool checked)
 
 void CustomSevice::on_ckEnableNad7f_toggled(bool checked)
 {
-    item->enableNadfd=checked;
+    item->enableNad7f=checked;
 }
 
 void CustomSevice::on_1checkBoxStateChanged(bool checked)
