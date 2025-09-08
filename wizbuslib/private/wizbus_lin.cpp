@@ -1290,7 +1290,7 @@ int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
                                                        resp,
                                                        nrc78,maxRecvRespTime,maxTimeIfNRC78);
     *recvNRC78=nrc78;
-    if(ret)
+    if(ret||message.dataLen==0)
     {
         *respDataLen=0;
         return ret;
