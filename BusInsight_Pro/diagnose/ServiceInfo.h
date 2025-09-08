@@ -99,6 +99,7 @@ public:
     bool isFunctionalRequest;//0:physical,1:function
     int internalRequestId; //本诊断服务使用的id
     int intermalResponseId;//本诊断服务使用的id
+    bool enableNadfd=false;
 
     //最终发送的数据由id，serviceData，userDefineData拼接而成。
     QByteArray serviceData; // fd中占两字节第一字节存储dataforamt，第二字节存储addressFromat

@@ -15,9 +15,12 @@ public:
     explicit CustomSevice(ModelItem* item,QWidget *parent = nullptr);
     ~CustomSevice();
 
-private slots:
+public slots:
+    void on_1checkBoxStateChanged(bool checked);
 
+private slots:
     void on_ckSuppressPosRes0xFF_toggled(bool checked);
+    void on_ckEnableNad7f_toggled(bool checked);
 
 private:
     Ui::CustomSevice *ui;

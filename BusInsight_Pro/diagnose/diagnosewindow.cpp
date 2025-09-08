@@ -738,7 +738,6 @@ DiagnoseWindow::DiagnoseWindow(const WizbusPorject::PAttriArray &config, QWidget
 
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsService,this,&DiagnoseWindow::onStartUdsService,Qt::DirectConnection);
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigStartUdsServiceGroup,this,&DiagnoseWindow::onStartUdsServiceGroup,Qt::DirectConnection);
-
 }
 
 DiagnoseWindow::~DiagnoseWindow()
@@ -1070,6 +1069,9 @@ void DiagnoseWindow::on_applySettings_clicked()
         wbSetDoCanFlowControlSTmin(name.data(),ui->Stmminvalue->value());
 
         wbSetDoCanFlowControlBlockSize(name.data(),ui->blocSize->value());
+
+        emit notifyCustomCheckBoxStateChanged(false);
+        m_enableNad7f=false;
     }
         break;
     case 1:
@@ -1090,7 +1092,8 @@ void DiagnoseWindow::on_applySettings_clicked()
             wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
         else
             wbSetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
-
+        emit notifyCustomCheckBoxStateChanged(true);
+        m_enableNad7f=true;
     }
         break;
     case 2: //DOIP
@@ -1118,6 +1121,8 @@ void DiagnoseWindow::on_applySettings_clicked()
         const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
         QSettings settings{fileName,QSettings::IniFormat};
         settings.setValue("doipEntityIpAddr",ui->le_Ipv41->text()+"."+ui->le_Ipv42->text()+"."+ui->le_Ipv43->text()+"."+ui->le_Ipv44->text());
+        emit notifyCustomCheckBoxStateChanged(false);
+        m_enableNad7f=false;
     }
     }
 }
