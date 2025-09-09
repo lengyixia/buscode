@@ -93,6 +93,8 @@ QVariant LinMsgModel::data(const QModelIndex &index, int role) const
             if(linMsg->getMessageLen() > idx) return Utils::Base::formatHexNumber(linMsg->getBitData(idx)&0xFF);
             return QVariant();
         }
+        case LinMsgColumn::Add:
+            return QString("...");
         case LinMsgColumn::Checksum:
         {
             return Utils::Base::formatHexNumber(linMsg->getChecksumData()&0xFF);
@@ -374,7 +376,7 @@ void LinMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     rootItem = new QStandardItem(tr("Checksum"));
     headerModel.setItem(0,4,rootItem);
     l.clear();
-    l.push_back(new QStandardItem(tr("User Checksum")));
+    l.push_back(new QStandardItem(tr("User Defined")));
     rootItem->appendColumn(l);
     l.clear();
     l.push_back(new QStandardItem(tr("Checksum")));

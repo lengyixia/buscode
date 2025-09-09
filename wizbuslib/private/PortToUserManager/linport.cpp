@@ -107,7 +107,8 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
 
 int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
                                       uint32_t maxSendReqTime,
-                                      bool needResp, uint32_t usedForLin,
+                                      bool needResp,
+                                      uint32_t usedForLin,
                                       wbByteArray &resp,
                                       uint8_t &recvNRC78,
                                       uint32_t maxRecvTime,

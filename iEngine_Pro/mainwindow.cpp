@@ -979,6 +979,7 @@ void MainWindow::on_actionExit_triggered()
 void MainWindow::on_actionDevice_Ip_Info_triggered()
 {
     ShowDeviceIpInfoDialog dialog(this);
+    dialog.setWindowTitle("Device Information");
     dialog.exec();
 }
 

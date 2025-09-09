@@ -347,6 +347,10 @@ ModelItem* makeItemByCfg(const WizbusPorject::PAttriArray& cfg,DiagnoseWindow* w
     {
         Service_FD::parseFileToDownloadInfo(item->DllPath,item);
     }
+    if(item->serviceId==0xfb)
+    {
+        Service_FB::preparedLoadService(item);
+    }
     return item;
 
 }

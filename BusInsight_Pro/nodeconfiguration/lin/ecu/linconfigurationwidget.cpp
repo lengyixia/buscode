@@ -176,7 +176,7 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
 
     QVector<int> msgTableWidths = {
-        111,69,87,63,53,61,61
+        111,69,79,63,53,61,61
     };
 
     const int num = static_cast<int>(LinMsgColumn::Comment);
@@ -187,7 +187,7 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
             ui->msgTableView->setColumnWidth(i,msgTableWidths[i]);
         }
         else
-        {
+        {            
             ui->msgTableView->setColumnWidth(i,29);
         }
     }

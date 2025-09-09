@@ -18,8 +18,8 @@ class Service_FB :public ServiceBase
 public:
     explicit Service_FB(ModelItem* item,QWidget *parent = nullptr);
     ~Service_FB();
-    static void startDiagnose(int protocol,const QByteArray &name,int option,ModelItem *tmpitem);
-
+    static void startDiagnose(int protocol,const QByteArray &name,int option,DiagnoseScriptPara &scriptPara,const ModelItem *tmpitem);
+    static void preparedLoadService(ModelItem *item);
     QByteArray hexString2ByteArray(const QString &s)
     {
         QString tmpStr = s;
@@ -51,7 +51,9 @@ private:
     QStandardItemModel *m_readDIDModel;
 
     void addItemsList(const QStringList&);
+    void configDidPairItem(const QList<QPair<QString, QByteArray>>& didlist);
     void collectDataToStrData(QtCSV::StringData &data);
+    void updateDidList(const QList<QPair<QString, QByteArray>>& didlist);
     static void assertRet(DiagnoseWindow *window, int retVal);
 };
 

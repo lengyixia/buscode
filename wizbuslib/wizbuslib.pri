@@ -20,6 +20,7 @@ SOURCES += \
     $$PWD/private/processmanager.cpp \
     $$PWD/private/CommiEngine/icommunication.cpp \
     $$PWD/private/utils.cpp \
+    $$PWD/private/wizbus_J1939.cpp \
     $$PWD/private/wizbus_basic.cpp \
     $$PWD/private/wizbus_basic_c++.cpp \
     $$PWD/private/wizbus_can.cpp \
@@ -51,6 +52,7 @@ HEADERS += \
     $$PWD/private/app_version.h \
     $$PWD/private/CommiEngine/icommunication.h \
     $$PWD/publicheader/wizbus_FixbexType.h \
+    $$PWD/publicheader/wizbus_J1939.h \
     $$PWD/publicheader/wizbus_basic.h \
     $$PWD/publicheader/wizbus_basic_c++.h \
     $$PWD/publicheader/wizbus_can.h \
