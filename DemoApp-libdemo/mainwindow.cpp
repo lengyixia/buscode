@@ -158,19 +158,19 @@ void MainWindow::on_pushButton_6_clicked()
 }
 
 
-void MainWindow::on_pushButton_7_clicked()
-{
-    wbMessageFilter filter;
-    qDebug()<<"size:"<<sizeof(wbMessageFilter);
-    wb_uint32_t s[2]={0x22,0x33};
-    filter.directionFilter=0;
-    filter.filterMode=1;
-    filter.idList=(MessageID*)&s;
-    filter.idLeng=2;
-    filter.filterType=1;
-    wbSetRecvFilter(ui->comboBox->currentText().toLatin1().data()
-                    ,&filter);
-}
+//void MainWindow::on_pushButton_7_clicked()
+//{
+//    wbMessageFilter filter;
+//    qDebug()<<"size:"<<sizeof(wbMessageFilter);
+//    wb_uint32_t s[2]={0x22,0x33};
+//    filter.directionFilter=0;
+//    filter.filterMode=1;
+//    filter.idList=(MessageID*)&s;
+//    filter.idLeng=2;
+//    filter.filterType=1;
+//    wbSetRecvFilter(ui->comboBox->currentText().toLatin1().data()
+//                    ,&filter);
+//}
 
 
 void MainWindow::on_pushButton_8_clicked()
@@ -634,37 +634,37 @@ void MainWindow::on_pushButton_35_clicked()
 }
 
 
-void MainWindow::on_pushButton_36_clicked()
-{
-  wbMessageFilter filter;
+//void MainWindow::on_pushButton_36_clicked()
+//{
+//  wbMessageFilter filter;
 
-  QStringList list=ui->lineEdit_15->text().split(";",QString::SkipEmptyParts);
-  if(list.isEmpty())
-     return;
-  filter.filterType=ui->comboBox_8->currentIndex();
-  if(filter.filterType==2)
-  {
-     std::vector<int> idList;
-     for(int i=0;i<list.size();i++)
-            idList.emplace_back(list.at(i).toInt(nullptr,16));
-     int* p=idList.data();
-     filter.idList=(MessageID*)p;
-     filter.idLeng=idList.size();
-  }
-  else{
-     if(list.size()<2)
-            return;
-     wb_uint32_t s=list.at(0).toInt(nullptr,16);
-  filter.idLeng=list.at(1).toInt(nullptr,16);
-  }
-  filter.directionFilter=ui->comboBox_10->currentIndex();
-  filter.filterMode=ui->comboBox_9->currentIndex();
+//  QStringList list=ui->lineEdit_15->text().split(";",QString::SkipEmptyParts);
+//  if(list.isEmpty())
+//     return;
+//  filter.filterType=ui->comboBox_8->currentIndex();
+//  if(filter.filterType==2)
+//  {
+//     std::vector<int> idList;
+//     for(int i=0;i<list.size();i++)
+//            idList.emplace_back(list.at(i).toInt(nullptr,16));
+//     int* p=idList.data();
+//     filter.idList=(MessageID*)p;
+//     filter.idLeng=idList.size();
+//  }
+//  else{
+//     if(list.size()<2)
+//            return;
+//     wb_uint32_t s=list.at(0).toInt(nullptr,16);
+//  filter.idLeng=list.at(1).toInt(nullptr,16);
+//  }
+//  filter.directionFilter=ui->comboBox_10->currentIndex();
+//  filter.filterMode=ui->comboBox_9->currentIndex();
 
-  filter.protocol=ui->comboBox_11->currentIndex();
-  wbBindFilterToHandle(recvHandle,BusCAN,&filter);
-  wbSetCanRecvFilter(ui->comboBox_2->currentText().toLatin1().data(),&filter);
+//  filter.protocol=ui->comboBox_11->currentIndex();
+//  wbBindFilterToHandle(recvHandle,BusCAN,&filter);
+//  wbSetCanRecvFilter(ui->comboBox_2->currentText().toLatin1().data(),&filter);
 
-}
+//}
 
 
 void MainWindow::on_checkBox_4_toggled(bool checked)
@@ -2513,3 +2513,27 @@ void MainWindow::on_pushButton_161_clicked()
     normalSendTime.start(100);
 }
 
+
+void MainWindow::on_pb_loadDbc_clicked()
+{
+    QString fileName=QFileDialog::getOpenFileName(this, tr("Open File"));
+    qDebug()<<ui->comboBox_2->currentText();
+    int ret = wbLoadDbcFile(ui->comboBox_2->currentText().toLatin1().data(), fileName.toLatin1().data());
+    qDebug() << "wbLoadDbcFile" << ret;
+}
+
+void MainWindow::on_pushButton_162_clicked()
+{
+    QString frameName=ui->lineEdit_37->text();
+    QString signalName=ui->lineEdit_38->text();
+    int ret = wbChangeCanSignalRawValue(ui->comboBox_2->currentText().toLatin1().data(), frameName.toLatin1().data(), signalName.toLatin1().data(), ui->spinBox_28->value());
+    qDebug() << "wbChangeCanSignalPhyValue" << ret;
+    qDebug() << "ui->spinBox_28->value()" << ui->spinBox_28->value();
+}
+
+void MainWindow::on_pushButton_163_clicked()
+{
+    QString frameName=ui->lineEdit_37->text();
+    int ret = wbSendCanFrame(ui->comboBox_2->currentText().toLatin1().data(), frameName.toLatin1().data(), 0);
+    qDebug() << "wbSendCanFrame" << ret;
+}
