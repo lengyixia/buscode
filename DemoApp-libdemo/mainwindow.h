@@ -383,6 +383,14 @@ private slots:
 
     void on_pushButton_161_clicked();
 
+    void on_comboBox_28_currentIndexChanged(int index);
+
+    void on_spinBox_28_valueChanged(int arg1);
+
+    void on_spinBox_29_valueChanged(int arg1);
+
+    void on_pushButton_162_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();

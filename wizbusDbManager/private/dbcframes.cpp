@@ -119,7 +119,7 @@ int DbcFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
 
     for(auto& sig:frm->m_signals)
     {
-        sig.encode(data.data(),data.size());
+        sig.encode(data.data());
     }
     return SUCCESS;
 
