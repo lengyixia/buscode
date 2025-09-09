@@ -1541,7 +1541,7 @@ int Service_FD::parseFileToDownloadInfo(const QString &fileName,ModelItem *item)
     }
     else if (fileName.endsWith("hex", Qt::CaseInsensitive)) {
 
-        QString program = "srec_cat.exe";
+        QString program = "./bin/srec_cat.exe";
         QFileInfo fileInfo(fileName);
         QFileInfo programInfo(program);
         if (!programInfo.exists()) {

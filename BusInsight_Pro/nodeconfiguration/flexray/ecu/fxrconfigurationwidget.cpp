@@ -126,6 +126,11 @@ void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString sig
     }
 }
 
+void FxrConfigurationWidget::startAll()
+{
+    on_enablebtn_clicked();
+}
+
 void FxrConfigurationWidget::onFxrMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
     if(topLeft!=bottomRight || !topLeft.isValid()) return;

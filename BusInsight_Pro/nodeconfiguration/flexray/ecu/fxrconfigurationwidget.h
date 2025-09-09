@@ -29,6 +29,7 @@ public:
     void panelEnable();
     void hideSomeAction();
     void delesignal(QString,quint32,QString);
+    void startAll();
     //panel使用
     void addMessage(const QString , FibexFrameKey);
 

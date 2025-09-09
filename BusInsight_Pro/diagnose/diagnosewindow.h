@@ -187,6 +187,7 @@ public:
     bool getneededInfo(QString& name,int&,int&);
     Instance getInstance()const;
     bool isDiagnosing=false;
+    bool m_enableNad7f=false;
 public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
@@ -209,6 +210,7 @@ signals:
     void showDiagnoseError(const QString& error);
     void flushGrpSerice();
     void recvDoIpData(PDgDoIpData);
+    void notifyCustomCheckBoxStateChanged(bool state);
 
 
 private slots:

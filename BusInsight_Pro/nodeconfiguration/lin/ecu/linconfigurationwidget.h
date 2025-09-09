@@ -22,6 +22,7 @@ public:
     explicit LinConfigurationWidget(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs,
                                     bool isMaster,bool isCustom,QWidget *parent = nullptr);
     ~LinConfigurationWidget();
+    void startAll();
     void setActive(bool active);
 
 private slots:

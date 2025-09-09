@@ -29,6 +29,7 @@ public:
     void delesignal(QString,quint32);
     void panelDisbale();
     void penelEnable();
+    void startAll();
 
     //panel特殊使用
     void hideSomeAction();

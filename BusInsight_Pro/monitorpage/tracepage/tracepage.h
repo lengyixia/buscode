@@ -10,7 +10,7 @@
 class TraceModel;
 class TraceFoldModel;
 class TraceProxyModel;
-class BusDataFrame;
+struct BusDataFrame;
 
 class FilterTreeWidget;
 class BlfLogWritter;

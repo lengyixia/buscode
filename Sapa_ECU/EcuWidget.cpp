@@ -25,6 +25,7 @@
 #include<QUuid>
 #include<QPair>
 #include<QDataStream>
+#include<QStandardPaths>
 
 #define DataRole Qt::UserRole+1
 
@@ -43,6 +44,14 @@ QString transformString(const QString& input) {
     }
 
     return result;
+}
+
+QString getTmpDir()
+{
+    QString dirPath=QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/"+"SapaProject/"+"test0xfd";
+    QDir dir;
+    dir.mkdir(dirPath);
+    return dirPath;
 }
 
 quint8 calculateChecksum(const QByteArray &data,int dataSize)
@@ -165,7 +174,9 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
         QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
         memoryAddress=transformString(memoryAddress);
         qDebug()<<memoryAddress;
-        QFile *downLoadFile=new QFile(QString("./demodownloadfile/%1.txt").arg(memoryAddress));
+        QString dirPath=getTmpDir();
+        qDebug()<<dirPath;
+        QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath).arg(memoryAddress));
         if(!downLoadFile->open(QIODevice::WriteOnly))
         {
             qDebug()<<"无法打开文件:"<<downLoadFile->errorString();
@@ -488,7 +499,8 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
         QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
         memoryAddress=transformString(memoryAddress);
         qDebug()<<memoryAddress;
-        QFile *downLoadFile=new QFile(QString("./demodownloadfile/%1.txt").arg(memoryAddress));
+        QString dirPath=getTmpDir();
+        QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath).arg(memoryAddress));
         if(!downLoadFile->open(QIODevice::WriteOnly))
         {
             qDebug()<<"无法打开文件:"<<downLoadFile->errorString();
@@ -2432,7 +2444,9 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
             QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
             memoryAddress=transformString(memoryAddress);
             qDebug()<<memoryAddress;
-            QFile *downLoadFile=new QFile(QString("./demodownloadfile/%1.txt").arg(memoryAddress));
+            QString dirPath=getTmpDir();
+            QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath).arg(memoryAddress));
+            qDebug()<<dirPath;
             if(!downLoadFile->open(QIODevice::WriteOnly))
             {
                 qDebug()<<"无法打开文件:"<<downLoadFile->errorString();

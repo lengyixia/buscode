@@ -157,17 +157,16 @@ void MainWindow::on_pushButton_6_clicked()
     qDebug()<<"ret:"<<ret;
 }
 
-
 void MainWindow::on_pushButton_7_clicked()
 {
     wbMessageFilter filter;
     qDebug()<<"size:"<<sizeof(wbMessageFilter);
     wb_uint32_t s[2]={0x22,0x33};
-    filter.directionFilter=0;
-    filter.filterMode=1;
+    filter.directionFilter=OnlyRx;
+    filter.filterMode=Black;
     filter.idList=(MessageID*)&s;
     filter.idLeng=2;
-    filter.filterType=1;
+    filter.filterType=IdMask;
     wbSetRecvFilter(ui->comboBox->currentText().toLatin1().data()
                     ,&filter);
 }
@@ -365,14 +364,14 @@ void MainWindow::on_pushButton_24_clicked()
      boj->moveToThread(txthread);
      txthread->start();
      connect(boj,&SendObject::finished,txthread,&QThread::quit);
-     connect(boj,&SendObject::finished,this,&MainWindow::txFinished);     
+     connect(boj,&SendObject::finished,this,&MainWindow::txFinished);
      connect(txthread,&QThread::finished,txthread,&QThread::deleteLater);
      connect(boj,&SendObject::allSendFrame,this,&MainWindow::displaySendnum);
 }
 
 void MainWindow::on_checkBox_toggled(bool checked)
 {
-     int ret=wbSetCanfdOption(CANPORT,checked,ui->checkBox_2->isChecked());   
+     int ret=wbSetCanfdOption(CANPORT,checked,ui->checkBox_2->isChecked());
 }
 
 void MainWindow::on_pushButton_25_clicked()
@@ -632,40 +631,6 @@ void MainWindow::on_pushButton_35_clicked()
   ui->spinBox_16->setValue(allrecvErrornum);
   SendObject::clearAllSend();
 }
-
-
-void MainWindow::on_pushButton_36_clicked()
-{
-  wbMessageFilter filter;
-
-  QStringList list=ui->lineEdit_15->text().split(";",QString::SkipEmptyParts);
-  if(list.isEmpty())
-     return;
-  filter.filterType=ui->comboBox_8->currentIndex();
-  if(filter.filterType==2)
-  {
-     std::vector<int> idList;
-     for(int i=0;i<list.size();i++)
-            idList.emplace_back(list.at(i).toInt(nullptr,16));
-     int* p=idList.data();
-     filter.idList=(MessageID*)p;
-     filter.idLeng=idList.size();
-  }
-  else{
-     if(list.size()<2)
-            return;
-     wb_uint32_t s=list.at(0).toInt(nullptr,16);
-  filter.idLeng=list.at(1).toInt(nullptr,16);
-  }
-  filter.directionFilter=ui->comboBox_10->currentIndex();
-  filter.filterMode=ui->comboBox_9->currentIndex();
-
-  filter.protocol=ui->comboBox_11->currentIndex();
-  wbBindFilterToHandle(recvHandle,BusCAN,&filter);
-  wbSetCanRecvFilter(ui->comboBox_2->currentText().toLatin1().data(),&filter);
-
-}
-
 
 void MainWindow::on_checkBox_4_toggled(bool checked)
 {
@@ -2106,9 +2071,29 @@ void MainWindow::on_pushButton_134_clicked()
     QString path=QFileDialog::getOpenFileName(this,"Open DBC","","DBC File (*.dbc *.DBC)");
     if(path.isEmpty())
         return;
-    int ret=wbLoadDbcFile(ui->comboBox_2->currentText().toLatin1().data(),path.toLatin1().data());
+    QByteArray chnNmae=ui->comboBox_2->currentText().toLatin1();
+    int ret=wbLoadDbcFile(chnNmae.data(),path.toLatin1().data());
     qDebug()<<"ret:"<<ret;
     ui->loaddbcret->setText(QString::number(ret));
+
+    char arr[1024][120];
+    int num=1024;
+    wbGetAllCanFrameNames(chnNmae.data(),arr,&num);
+    ui->comboBox_28->blockSignals(true);
+    ui->comboBox_28->clear();
+    for(auto i=0;i<num;i++)
+    {
+        ui->comboBox_28->addItem(QString(arr[i]));
+    }
+    ui->comboBox_28->blockSignals(false);
+    num=1024;
+    wbGetCanSignalsInFrame(chnNmae.data(),ui->comboBox_28->currentText().toLatin1().data(),
+                           arr,&num);
+    ui->comboBox_29->clear();
+    for(auto i=0;i<num;i++)
+    {
+        ui->comboBox_29->addItem(QString(arr[i]));
+    }
 }
 
 
@@ -2512,4 +2497,64 @@ void MainWindow::on_pushButton_161_clicked()
 {
     normalSendTime.start(100);
 }
+
+void MainWindow::on_pb_loadDbc_clicked()
+{
+    QString fileName=QFileDialog::getOpenFileName(this, tr("Open File"));
+    qDebug()<<ui->comboBox_2->currentText();
+    int ret = wbLoadDbcFile(ui->comboBox_2->currentText().toLatin1().data(), fileName.toLatin1().data());
+    qDebug() << "wbLoadDbcFile" << ret;
+}
+
+void MainWindow::on_pushButton_162_clicked()
+{
+    QString frameName=ui->lineEdit_37->text();
+    QString signalName=ui->lineEdit_38->text();
+    int ret = wbChangeCanSignalRawValue(ui->comboBox_2->currentText().toLatin1().data(), frameName.toLatin1().data(), signalName.toLatin1().data(), ui->spinBox_28->value());
+    qDebug() << "wbChangeCanSignalPhyValue" << ret;
+    qDebug() << "ui->spinBox_28->value()" << ui->spinBox_28->value();
+}
+
+void MainWindow::on_pushButton_163_clicked()
+{
+    QString frameName=ui->lineEdit_37->text();
+    int ret = wbSendCanFrame(ui->comboBox_2->currentText().toLatin1().data(), frameName.toLatin1().data(), 0);
+    qDebug() << "wbSendCanFrame" << ret;
+}
+
+void MainWindow::on_comboBox_28_currentIndexChanged(int index)
+{
+    char arr[1024][120];
+    int num=1024;
+    QByteArray chnNmae=ui->comboBox_2->currentText().toLatin1();
+    QByteArray fname=ui->comboBox_28->currentText().toLatin1();
+    wbGetCanSignalsInFrame(chnNmae.data(),fname.data(),
+                           arr,&num);
+    ui->comboBox_29->clear();
+    for(auto i=0;i<num;i++)
+    {
+        ui->comboBox_29->addItem(QString(arr[i]));
+    }
+}
+
+
+void MainWindow::on_spinBox_28_valueChanged(int arg1)
+{
+    QByteArray chnNmae=ui->comboBox_2->currentText().toLatin1();
+    QByteArray fname=ui->comboBox_28->currentText().toLatin1();
+    QByteArray sname=ui->comboBox_29->currentText().toLatin1();
+    int ret=wbChangeCanSignalRawValue(chnNmae.data(),fname.data(),sname.data(),arg1);
+    qDebug()<<"change raw ret:"<<ret;
+}
+
+
+void MainWindow::on_spinBox_29_valueChanged(int arg1)
+{
+    QByteArray chnNmae=ui->comboBox_2->currentText().toLatin1();
+    QByteArray fname=ui->comboBox_28->currentText().toLatin1();
+    QByteArray sname=ui->comboBox_29->currentText().toLatin1();
+    int ret=wbChangeCanSignalPhyValue(chnNmae.data(),fname.data(),sname.data(),arg1);
+    qDebug()<<"change phy ret:"<<ret;
+}
+
 

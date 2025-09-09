@@ -15,6 +15,8 @@
 #include "projectobject.h"
 #include "appmessagebox.h"
 #include "nodedisplaydialog.h"
+#include "projectsavehelper.h"
+#include "mainwindow.h"
 
 extern bool isChinese;
 SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
@@ -263,6 +265,18 @@ VirtualNode *SimulationArea::createLinNode()
     }
     else if(choose == tabAct)
     {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(m_channel.name);
+        if(!network)
+        {
+            ButtonNames list;
+            list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+            ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
+            if(ret==ButtonValue::Yes)
+            {
+                AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+            }
+            return nullptr;
+        }
         return new LinScheduleNode(m_channel.name,m_centerWidget);
     }
     return nullptr;

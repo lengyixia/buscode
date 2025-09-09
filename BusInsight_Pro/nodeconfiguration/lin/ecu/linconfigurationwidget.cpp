@@ -92,6 +92,11 @@ LinConfigurationWidget::~LinConfigurationWidget()
     delete ui;
 }
 
+void LinConfigurationWidget::startAll()
+{
+    on_enablebtn_clicked();
+}
+
 void LinConfigurationWidget::setActive(bool active)
 {
     if((this->windowTitle() != "Schedule Table")&&!m_isMaster)

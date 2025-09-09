@@ -13,6 +13,8 @@ FxrPredefinedNode::FxrPredefinedNode(const QString &chnName, const QString &dbNo
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1100,700);
     m_nodeConfigureWidget->setWindowTitle(this->getName());
+
+    m_nodeConfigureWidget->startAll();
 }
 
 FxrPredefinedNode::~FxrPredefinedNode()

@@ -1055,6 +1055,7 @@ static void saveModelItem(PAttriArray array, ModelItem *item)
     root->setAttribute("otherBool1",item->otherBool1);
     root->setAttribute("otherBool2",item->otherBool2);
     root->setAttribute("DllPath",item->DllPath);
+    root->setAttribute("enableNad7f",item->enableNad7f);
 
     for(int i=0;i<item->child.size();i++)
     {

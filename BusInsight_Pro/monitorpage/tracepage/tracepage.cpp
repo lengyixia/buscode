@@ -512,8 +512,10 @@ void TracePage::onClearActTriggered()
     m_unfoldModel->updateUi();
     m_foldModel->removeAllData();
     m_foldModel->updateUi();
-    m_filterTreeWidget->removeAllData();
-    m_filterTreeWidget->updateUi();
+    /// @date: 2025.09.09 change by mahg
+    /// @brief:清除数据的时候不把过滤器设置删掉
+    // m_filterTreeWidget->removeAllData();
+    // m_filterTreeWidget->updateUi();
     m_needUpdate = true;
     m_unfoldModel->setSliderPosition(true);
 }

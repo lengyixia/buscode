@@ -8,6 +8,7 @@ LinScheduleNode::LinScheduleNode(const QString &chnName, QWidget *parent)
     m_linScheduleDialog = new LinScheduleDialog(m_chnName,this);
     m_linScheduleDialog->setWindowTitle("Schedule Table");
     m_linScheduleDialog->resize(500,400);
+    m_linScheduleDialog->startAll();
 }
 
 void LinScheduleNode::onLeftButtonDoubleClicked()
