@@ -243,6 +243,11 @@ void CanConfigurationWidget::penelEnable()
     on_enablebtn_clicked();
 }
 
+void CanConfigurationWidget::startAll()
+{
+    on_enablebtn_clicked();
+}
+
 void CanConfigurationWidget::hideSomeAction()
 {
     ui->copyBtn->hide();

@@ -20,6 +20,8 @@ public:
 
      void setActive(bool active);
 
+    void startAll();
+
 private slots:
     void onTreeWidgetItemClicked(QTreeWidgetItem *item, int column);
 

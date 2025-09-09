@@ -13,6 +13,7 @@ LinPredefinedNode::LinPredefinedNode(const QString &chnName, const QString &dbNo
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1000,700);
     m_nodeConfigureWidget->setWindowTitle(this->getName());
+    m_nodeConfigureWidget->startAll();
 }
 
 LinPredefinedNode::~LinPredefinedNode()

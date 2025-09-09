@@ -9,6 +9,8 @@ LinCustomNode::LinCustomNode(const QString &chnName,QWidget *parent)
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1000,700);
     m_nodeConfigureWidget->setWindowTitle(this->getName());
+
+    m_nodeConfigureWidget->startAll();
 }
 
 LinCustomNode::~LinCustomNode()

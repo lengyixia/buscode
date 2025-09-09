@@ -36,6 +36,11 @@ void LinScheduleDialog::setActive(bool active)
     setAllMessagesEnable(active);
 }
 
+void LinScheduleDialog::startAll()
+{
+    on_enableBtn_clicked();
+}
+
 void LinScheduleDialog::onTreeWidgetItemClicked(QTreeWidgetItem *item, int column)
 {
     //只处理子项的第三列（enable）点击事件

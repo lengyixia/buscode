@@ -16,6 +16,9 @@ CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNo
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1000,700);
     m_nodeConfigureWidget->setWindowTitle(getName());
+    /// @date: 2025.09.09 change by mahg
+    /// @brief:创建时就开始发送
+    m_nodeConfigureWidget->startAll();
 }
 
 CanPredefinedNode::~CanPredefinedNode()
