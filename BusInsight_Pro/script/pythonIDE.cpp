@@ -1601,7 +1601,7 @@ void pythonIDE::on_treeViewSymbols_doubleClicked(const QModelIndex &index)
     }
     case 23://sys var
     {
-        auto code{QString{"def on%1Changed(value)\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
+        auto code{QString{"def on%1Changed(value):\n\tprint(value)\nregisterFuc(EventType.eSysVar,'on%1Changed','%1')\n"}.arg(item->text()).arg(item->text())};
         auto codeEdit{dynamic_cast<QsciScintilla *>(ui->twCodeWindow->currentWidget())};
         codeEdit->insert(code);
         break;
