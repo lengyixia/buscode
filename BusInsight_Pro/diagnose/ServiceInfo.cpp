@@ -120,6 +120,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
             break;
         case 0xFF: //此4个可能不需要发id，只发用户数据
             serviceData=QByteArrayLiteral("");
+            serviceId=0xff;
             useServiceId=false;
             break;
         case 0xFB:
@@ -158,6 +159,11 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
 ModelItem::~ModelItem()
 {
     qDeleteAll(child);
+    if(p_downloadContentList)
+    {
+        delete p_downloadContentList;
+        p_downloadContentList=nullptr;
+    }
 }
 
 int ModelItem::parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret)
@@ -412,7 +418,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
         int ret=wbSendDoLinDataWaitResp(name.data(),
                                           (wb_uint8_t*)data.data(),
-                                          data.size(),false,1000*10,!noResponse,option,
+                                          data.size(),enableNad7f,1000*30,!noResponse,option,
                                           maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
 
         parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));

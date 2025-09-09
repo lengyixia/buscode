@@ -40,7 +40,7 @@ private slots:
 
     void on_pushButton_6_clicked();
 
-    void on_pushButton_7_clicked();
+//    void on_pushButton_7_clicked();
 
     void on_pushButton_8_clicked();
 
@@ -110,7 +110,7 @@ private slots:
 
     void on_pushButton_35_clicked();
 
-    void on_pushButton_36_clicked();
+//    void on_pushButton_36_clicked();
 
     void on_checkBox_4_toggled(bool checked);
     void getbuslod(float rate,wizbus::TIMESTAMP time,char* portname);
@@ -383,13 +383,18 @@ private slots:
 
     void on_pushButton_161_clicked();
 
+    void on_pb_loadDbc_clicked();
+
+    void on_pushButton_162_clicked();
+
+    void on_pushButton_163_clicked();
+
     void on_comboBox_28_currentIndexChanged(int index);
 
     void on_spinBox_28_valueChanged(int arg1);
 
     void on_spinBox_29_valueChanged(int arg1);
-
-    void on_pushButton_162_clicked();
+    void on_pushButton_7_clicked();
 
 signals:
     void stopTestLin();

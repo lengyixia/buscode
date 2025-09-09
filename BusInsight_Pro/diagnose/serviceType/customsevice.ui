@@ -104,7 +104,7 @@
         <height>431</height>
        </rect>
       </property>
-      <layout class="QVBoxLayout" name="verticalLayout_145">
+      <layout class="QVBoxLayout" name="verticalLayout_2">
        <item>
         <widget class="QGroupBox" name="groupBox_159">
          <property name="title">
@@ -185,50 +185,70 @@
         </widget>
        </item>
        <item>
-        <layout class="QVBoxLayout" name="verticalLayout_146">
+        <layout class="QHBoxLayout" name="horizontalLayout_49">
          <item>
-          <layout class="QHBoxLayout" name="horizontalLayout_49">
-           <item>
-            <widget class="QLabel" name="label_160">
-             <property name="text">
-              <string>Raw Data(hex):</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <spacer name="horizontalSpacer_125">
-             <property name="orientation">
-              <enum>Qt::Horizontal</enum>
-             </property>
-             <property name="sizeHint" stdset="0">
-              <size>
-               <width>458</width>
-               <height>20</height>
-              </size>
-             </property>
-            </spacer>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <widget class="QPlainTextEdit" name="userRawData">
-           <property name="maximumSize">
-            <size>
-             <width>16777215</width>
-             <height>173</height>
-            </size>
-           </property>
-           <property name="plainText">
-            <string/>
+          <widget class="QLabel" name="label_160">
+           <property name="text">
+            <string>Raw Data(hex):</string>
            </property>
           </widget>
          </item>
+         <item>
+          <spacer name="horizontalSpacer_125">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>458</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="userRawData">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>173</height>
+          </size>
+         </property>
+         <property name="plainText">
+          <string/>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout">
          <item>
           <widget class="QCheckBox" name="ckSuppressPosRes0xFF">
            <property name="text">
             <string>Request with no response</string>
            </property>
           </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="ckEnableNad7f">
+           <property name="text">
+            <string>Enable Nad 7F</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
          </item>
         </layout>
        </item>
