@@ -1755,32 +1755,6 @@ wait resp</string>
        </property>
       </widget>
      </widget>
-     <widget class="QPushButton" name="pushButton_134">
-      <property name="geometry">
-       <rect>
-        <x>1104</x>
-        <y>90</y>
-        <width>121</width>
-        <height>51</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Load dbc</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="loaddbcret">
-      <property name="geometry">
-       <rect>
-        <x>1100</x>
-        <y>160</y>
-        <width>121</width>
-        <height>61</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
      <widget class="QPushButton" name="pushButton_155">
       <property name="geometry">
        <rect>
@@ -1842,7 +1816,7 @@ wait resp</string>
       <property name="geometry">
        <rect>
         <x>380</x>
-        <y>100</y>
+        <y>110</y>
         <width>171</width>
         <height>51</height>
        </rect>
@@ -2017,8 +1991,8 @@ wait resp</string>
      <widget class="QPushButton" name="pushButton_157">
       <property name="geometry">
        <rect>
-        <x>300</x>
-        <y>340</y>
+        <x>210</x>
+        <y>250</y>
         <width>171</width>
         <height>61</height>
        </rect>
@@ -2056,8 +2030,8 @@ wait resp</string>
      <widget class="QPushButton" name="pushButton_160">
       <property name="geometry">
        <rect>
-        <x>580</x>
-        <y>230</y>
+        <x>210</x>
+        <y>320</y>
         <width>161</width>
         <height>61</height>
        </rect>
@@ -2069,15 +2043,165 @@ wait resp</string>
      <widget class="QPushButton" name="pushButton_161">
       <property name="geometry">
        <rect>
-        <x>580</x>
-        <y>320</y>
+        <x>210</x>
+        <y>400</y>
         <width>161</width>
-        <height>51</height>
+        <height>61</height>
        </rect>
       </property>
       <property name="text">
        <string>start send normal</string>
       </property>
+     </widget>
+     <widget class="QGroupBox" name="groupBox_4">
+      <property name="geometry">
+       <rect>
+        <x>580</x>
+        <y>90</y>
+        <width>571</width>
+        <height>361</height>
+       </rect>
+      </property>
+      <property name="title">
+       <string>数据库操作</string>
+      </property>
+      <widget class="QPushButton" name="pushButton_134">
+       <property name="geometry">
+        <rect>
+         <x>100</x>
+         <y>30</y>
+         <width>111</width>
+         <height>41</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>Load dbc</string>
+       </property>
+      </widget>
+      <widget class="QLabel" name="label_58">
+       <property name="geometry">
+        <rect>
+         <x>20</x>
+         <y>90</y>
+         <width>101</width>
+         <height>41</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>Frames：</string>
+       </property>
+      </widget>
+      <widget class="QComboBox" name="comboBox_28">
+       <property name="geometry">
+        <rect>
+         <x>100</x>
+         <y>90</y>
+         <width>131</width>
+         <height>41</height>
+        </rect>
+       </property>
+      </widget>
+      <widget class="QLabel" name="label_59">
+       <property name="geometry">
+        <rect>
+         <x>20</x>
+         <y>150</y>
+         <width>53</width>
+         <height>15</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>Signals:</string>
+       </property>
+      </widget>
+      <widget class="QComboBox" name="comboBox_29">
+       <property name="geometry">
+        <rect>
+         <x>100</x>
+         <y>140</y>
+         <width>131</width>
+         <height>41</height>
+        </rect>
+       </property>
+      </widget>
+      <widget class="QLabel" name="label_60">
+       <property name="geometry">
+        <rect>
+         <x>270</x>
+         <y>100</y>
+         <width>81</width>
+         <height>21</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>RawValue</string>
+       </property>
+      </widget>
+      <widget class="QLabel" name="label_61">
+       <property name="geometry">
+        <rect>
+         <x>400</x>
+         <y>100</y>
+         <width>81</width>
+         <height>21</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>PhyValue</string>
+       </property>
+      </widget>
+      <widget class="QSpinBox" name="spinBox_28">
+       <property name="geometry">
+        <rect>
+         <x>260</x>
+         <y>140</y>
+         <width>91</width>
+         <height>41</height>
+        </rect>
+       </property>
+       <property name="maximum">
+        <number>9999999</number>
+       </property>
+      </widget>
+      <widget class="QSpinBox" name="spinBox_29">
+       <property name="geometry">
+        <rect>
+         <x>380</x>
+         <y>140</y>
+         <width>91</width>
+         <height>41</height>
+        </rect>
+       </property>
+       <property name="maximum">
+        <number>9999999</number>
+       </property>
+      </widget>
+      <widget class="QPushButton" name="pushButton_162">
+       <property name="geometry">
+        <rect>
+         <x>240</x>
+         <y>300</y>
+         <width>111</width>
+         <height>41</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>SendFrame</string>
+       </property>
+      </widget>
+      <widget class="QLabel" name="loaddbcret">
+       <property name="geometry">
+        <rect>
+         <x>250</x>
+         <y>30</y>
+         <width>111</width>
+         <height>31</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+      </widget>
      </widget>
     </widget>
     <widget class="QWidget" name="tab_3">
@@ -4662,7 +4786,7 @@ dolin nad</string>
  <resources/>
  <connections/>
  <buttongroups>
-  <buttongroup name="buttonGroup_2"/>
   <buttongroup name="buttonGroup"/>
+  <buttongroup name="buttonGroup_2"/>
  </buttongroups>
 </ui>
