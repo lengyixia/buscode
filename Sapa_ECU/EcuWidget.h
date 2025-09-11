@@ -61,18 +61,18 @@ struct Odt{
 };
 
 //DAQ
-struct DAQTableData{
-    //驼峰形式，带m_
-    int m_daqNumber;// 存放当前daq序号
-    int m_period;
-    bool m_isEnable;
-    std::vector<Odt> odts;
-    DAQTableData():m_isEnable(true){}
-    void createOdts(int odtCount);
-    DAQTableData(const DAQTableData& other):
-    m_daqNumber(other.m_daqNumber),m_isEnable(other.m_isEnable){}
+//struct DAQTableData{
+//    //驼峰形式，带m_
+//    int m_daqNumber;// 存放当前daq序号
+//    int m_period;
+//    bool m_isEnable;
+//    std::vector<Odt> odts;
+//    DAQTableData():m_isEnable(true){}
+//    void createOdts(int odtCount);
+//    DAQTableData(const DAQTableData& other):
+//    m_daqNumber(other.m_daqNumber),m_isEnable(other.m_isEnable){}
 
-};
+//};
 
 Q_DECLARE_METATYPE(ResponseTableData)
 Q_DECLARE_METATYPE(ResponseTableData*)
@@ -134,6 +134,7 @@ private:
     void setDoLinPadding(const char* chnName);//LIN数据填充
     void setDoLinStMin(const char* chnName);
     void setSlaveNad(const char* chnName);
+    void showLogOnUi(const QString &content,const bool &isReceived);
      //doip
     enum class UdsTableColumn:int
     {
@@ -182,7 +183,6 @@ private:
      //calibration
      QList<ResponseTableData*>  ResponseDataList;//ECU
      QList<CTOTableData*> CtodataList; //Calibration
-     QList<DAQTableData*> DaqdataList;//DAQ
      QTimer m_timer;
      quint32 m_responseValue{0};
      QTimer m_clearLogTimer;
@@ -224,13 +224,8 @@ private slots:
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
     void sendCtoResponseData(const QString& resp);//回复
     //DAQ
-    void on_pushButton_addNewCanResponse_3_clicked(int i,int j,int q);//基础配置   E2
-    void setEntryData(int dn,int on,int en,wb_uint8_t data);  //配置entry数据   E1
-    void updateSecondColumn(int row,int i,int j,int q, const QString &type);
-    void on_tableWidget_DAQcanData_customContextMenuRequeste();//删除daq   D6
-    void on_tableWidget_DAQcanData_cellDoubleClicke(int row, int column);
-    void on_tableWidget_DAQcanData_cellChanged(int row,int i,int j,int q, int column);
-    void onGetNewDaqData(PRxMsg msg);//接收DAQ指令
+    void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令
+    void onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void setDaqPeriod();//配置周期  //E0
     void createodtchild(wb_uint8_t data); //创建多个odt  //D4
     void createentrychild(wb_uint8_t data0,wb_uint8_t data);//创建多个entry  //D3
@@ -243,32 +238,36 @@ private slots:
     void on_radioButton_master_toggled(bool checked);
     void onGetNewLinDiagData(const QString &requestData);
 
+    void on_lineEdit_canRequestID_2_textChanged(const QString &arg1);
+
+    void on_lineEdit_canResponseID_2_textChanged(const QString &arg1);
+
 private:
-    enum class DataType
+    enum class DataType:quint8
     {
-        clearDAQ=0Xd6,
-        createDAQ=0Xd5,
-        createODT=0Xd4,
-        createEntry=0Xd3,
-        controlDAQ=0Xdd,
-        controlDAQNumber=0Xde,
-        configureEntry=0Xe2,
-        configureEntryextend=0Xe1,
-        setSendCycle=0Xe0
+        clearDAQ=0xD6,
+        createDAQ=0xD5,
+        createODT=0xD4,
+        createEntry=0xD3,
+        controlDAQ=0xDD,
+        controlDAQNumber=0xDE,
+        configureEntry=0xE2,
+        configureEntryextend=0xE1,
+        setSendCycle=0xE0
     };
     QByteArray ms;
-    void recvCalibrationCanDataCallBack(PRxMsg msg);
-    void recvDaqCanDataCallBack(PRxMsg msg);
     void adjusttableWidget_canDataColumnWidth();
     void addNewDoipLine(ResponseTableData *data);
     QString findSecondFromPairList(const QString &key,const QList<QPair<QString,QString>> &pairList);
-    int m_daqNumber;
-    int m_odtNumber;
-    int m_entryNumber;
+    quint16 m_daqListNumber;
+    quint8 m_odtNumber;
+    quint8 m_odtEntryNumber;
     QString currentOpenchn;
     quint8 m_nextBlockNumber=1;
     QMap<QString,QFile*> m_downLoadFileMap;
     QString m_lastDownLoadFile;
+    quint32 m_txId{0};
+    quint32 m_rxId{0};
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -276,8 +275,8 @@ protected:
 signals:
     void sigGetCanData(const QString &data);
     void sigGetLinData(const QString &data);
-    void sigGetCalibrationCanData(const QString &data);
-    void sigGetDaqCanData(PRxMsg msg);
+    //void sigGetCalibrationCanData(const QString &data);
+    void sigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void sigChNamesChanged(const QString &nameList);
 };
 
