@@ -162,6 +162,29 @@ void FilterTreeWidget::appendData(const std::shared_ptr<BusDataFrame> &dataframe
     // appendDataHelp(m_idMap,dataframe->vChnName+" "+dataframe->getIdStr(),isFiltered);
 }
 
+void FilterTreeWidget::appendData(const std::shared_ptr<DgDoIpData> &dataFrame, bool isFiltered)
+{
+    if(!m_chnMap.contains("Ethernet"))
+        m_chnMap.insert("Ethernet",ChnItermFilterItem{});
+    m_chnMap["Ethernet"].number++;
+    auto& idmp=m_chnMap["Ethernet"].m_idMap;
+    if(!idmp.contains("Doip"))
+        idmp.insert("Doip",qMakePair(0,nullptr));
+    idmp["Doip"].first++;
+}
+
+void FilterTreeWidget::appendData(const std::shared_ptr<SomeIpRawData> &dataFrame, bool isFiltered)
+{
+    if(!m_chnMap.contains("Ethernet"))
+        m_chnMap.insert("Ethernet",ChnItermFilterItem{});
+    m_chnMap["Ethernet"].number++;
+    QString frameType=dataFrame->isSomeIpSd()?"SOME/IP SD":"SOME/IP";
+    auto& idmp=m_chnMap["Ethernet"].m_idMap;
+    if(!idmp.contains(frameType))
+        idmp.insert(frameType,qMakePair(0,nullptr));
+    idmp[frameType].first++;
+}
+
 void FilterTreeWidget::removeAllData()
 {
     m_chnMap.clear();
@@ -187,6 +210,30 @@ void FilterTreeWidget::pythonSetFilter(const QString &data)
 void FilterTreeWidget::pythonRemoveFilter(const QString &data)
 {
     delDataToFilter(data,FilterColumns::ID);
+}
+
+void FilterTreeWidget::resetCount()
+{
+    for(auto it=m_chnMap.begin();it!=m_chnMap.end();it++)
+    {
+        auto &filterItem=it.value();
+        filterItem.number=0;
+        auto &idMap=filterItem.m_idMap;
+        for(auto iter=idMap.begin();iter!=idMap.end();iter++)
+        {
+            auto &pair=iter.value();
+            pair.first=0;
+        }
+    }
+    for(auto it=m_dirMap.begin();it!=m_dirMap.end();it++)
+    {
+        it.value().first=0;
+    }
+    for(auto it=m_typeMap.begin();it!=m_typeMap.end();it++)
+    {
+        it.value().first=0;
+    }
+    emit filterDataChange();
 }
 
 void FilterTreeWidget::initParentItem()

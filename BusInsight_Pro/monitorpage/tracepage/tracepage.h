@@ -84,6 +84,7 @@ private:
     FilterTreeWidget *m_filterTreeWidget = nullptr;
     BlfLogWritter *m_blfLogger = nullptr;
     AscLogWritter *m_ascLogger = nullptr;
+    QLabel *m_statusLabel=nullptr;
 
 
     //QMap<QString,double> m_lastRecvTimeMap;

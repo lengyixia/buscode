@@ -25,6 +25,8 @@ private slots:
     void on_leGroupServiceName_editingFinished();
     void on_leGroupServicesDelay_editingFinished();
 
+    void on_spMaxSendRequestTime_valueChanged(int arg1);
+
 signals:
     void onRunInThread(ModelItem* modelItem);
     void onStopService();

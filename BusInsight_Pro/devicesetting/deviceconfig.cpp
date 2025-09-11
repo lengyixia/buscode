@@ -642,7 +642,9 @@ void DeviceConfig::handleCellDoubleClicked(int row, int column)
         QTableWidgetItem *dataItem = ui->tblPeriodicMsg->item(row, column);
         if (dataItem)
         {
-            const QString vChnName = ui->cycMsgListGb->title();
+            if(ui->cycMsgListGb->title().split(":").size()<2)
+                return;
+            const QString vChnName = ui->cycMsgListGb->title().split(":")[1];
             Channel::ChannelType type = Channel::getTypeByStr(vChnName);
             bool isFd{false};
             if(type==ChannelType::CAN)
@@ -1037,7 +1039,13 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
     auto tblPeriodicMsg = ui->tblPeriodicMsg;
 
     cycMsgListGb->setEnabled(false);
-    cycMsgListGb->setTitle(vChnName);
+    char devNames[255];
+    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+    QString deviceName(devNames);
+    if(!ret)
+        cycMsgListGb->setTitle(deviceName+":"+vChnName);
+    else
+        cycMsgListGb->setTitle(vChnName);
     onPortNameChanged(vChnName);
 
     if (rChnName.isEmpty()) return;
@@ -1101,8 +1109,14 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
     auto cycMsgListGb = ui->cycMsgListGb;
     auto tblPeriodicMsg = ui->tblPeriodicMsg;
 
+    char deviceNames[255];
+    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),deviceNames,255);
     cycMsgListGb->setEnabled(false);
-    cycMsgListGb->setTitle(vChnName);
+    QString deviceName(deviceNames);
+    if(!ret)
+        cycMsgListGb->setTitle(deviceName+":"+vChnName);
+    else
+        cycMsgListGb->setTitle(vChnName);
     onPortNameChanged(vChnName);
 
     if (rChnName.isEmpty()) return;
@@ -1161,7 +1175,9 @@ void DeviceConfig::configureCyclicMessage()
 {
     if(!ui->tblPeriodicMsg->isEnabled()) return;
     //    const QString vChnName = ui->cycChnNameCb->currentText();
-    const QString vChnName = ui->cycMsgListGb->title();
+    if(ui->cycMsgListGb->title().split(":").size()<2)
+        return;
+    const QString vChnName = ui->cycMsgListGb->title().split(":")[1];
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -1836,7 +1852,9 @@ void DeviceConfig::queryLinFilter(int index)
 void DeviceConfig::configureLinFilter()
 {
     if(!ui->groupBox_linMain->isEnabled()) return;
-    const QString vChnName = ui->linGroupBox->title();
+    if(ui->linGroupBox->title().split(":").size()<2)
+        return;
+    const QString vChnName = ui->linGroupBox->title().split(":")[1];
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -2014,11 +2032,16 @@ void DeviceConfig::queryCanSettings(int chnIdx)
     ui->canGroupBox->setEnabled(false);
     const QString vChnName = QString("CAN-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    ui->canGroupBox->setTitle(vChnName);
+    char devNames[255];
+    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+    if(!ret)
+        ui->canGroupBox->setTitle(QString(devNames)+":"+vChnName);
+    else
+        ui->canGroupBox->setTitle(vChnName);
     if(rChnName.isEmpty()) return;
     ui->canGroupBox->setEnabled(true);
 
-    int ret = 0;
+    ret = 0;
     //1.获取终端电阻是否enable
     {
         quint8 enable = 0;
@@ -2152,7 +2175,11 @@ void DeviceConfig::queryCanSettings(int chnIdx)
 void DeviceConfig::configureCanSettings()
 {
     if(!ui->canGroupBox->isEnabled()) return;
-    const QString vChnName = ui->canGroupBox->title();
+    QStringList strList=ui->canGroupBox->title().split(":");
+    if(strList.size()<2)
+        return;
+
+    const QString vChnName = strList[1];
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -2286,11 +2313,17 @@ void DeviceConfig::queryLinSettings(int chnIdx)
     ui->linGroupBox->setEnabled(false);
     const QString vChnName = QString("LIN-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    ui->linGroupBox->setTitle(vChnName);
+    char devNames[255];
+    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+    QString deviceName(devNames);
+    if(!ret)
+        ui->linGroupBox->setTitle(deviceName+":"+vChnName);
+    else
+        ui->linGroupBox->setTitle(vChnName);
     if(rChnName.isEmpty()) return;
     ui->linGroupBox->setEnabled(true);
 
-    int ret = 0;
+    ret = 0;
     //1.获取lin版本
     {
         quint8 version = 0;
@@ -2348,7 +2381,9 @@ void DeviceConfig::queryLinSettings(int chnIdx)
 void DeviceConfig::configureLinSettings()
 {
     if(!ui->linGroupBox->isEnabled()) return;
-    const QString vChnName = ui->linGroupBox->title();
+    if(ui->linGroupBox->title().split(":").size()<2)
+        return;
+    const QString vChnName = ui->linGroupBox->title().split(":")[1];
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -2471,7 +2506,13 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
         }
     }
     ui->fxrGroupBox->setEnabled(false);
-    ui->fxrGroupBox->setTitle(vChnName);
+    char deviceNames[255];
+    int ret=wbGetDeviceNameByChn(rChnName.toLatin1().data(),deviceNames,255);
+    QString deviceName(deviceNames);
+    if(!ret)
+        ui->fxrGroupBox->setTitle(deviceName+":"+vChnName);
+    else
+        ui->fxrGroupBox->setTitle(vChnName);
     ui->cbFR1DbName->clear();
     ui->cbFR1Controller->clear();
     if(rChnName.isEmpty()) return;
@@ -2523,10 +2564,12 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
 
 void DeviceConfig::configureFxrSettings()
 {
+    if(ui->fxrGroupBox->title().split(":").size()<2)
+        return;
     if(!ui->fxrGroupBox->isEnabled()) return;
     bool isMaster = (ui->comboBox_2->currentIndex()==0);
 
-    const QString vChnName = ui->fxrGroupBox->title();
+    const QString vChnName = ui->fxrGroupBox->title().split(":")[1];
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -2871,7 +2914,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     }
     if(!((workMode >= 0) && (workMode <= 2))) return;
     QString title;
-    title = vChnName + "(" + tr("The current working mode : ") + tipInfo[workMode] + tr(". If you want to change the working mode, please go to the deviceSetting page.") + ")";
+    title = QString(devName)+":"+vChnName + "(" + tr("The current working mode : ") + tipInfo[workMode] + tr(". If you want to change the working mode, please go to the deviceSetting page.") + ")";
     ui->ethnetSet->setTitle(title);
     ui->ethnetSet->setEnabled(!rChnName.isEmpty());
     if(rChnName.isEmpty()) return;
@@ -3867,8 +3910,10 @@ void DeviceConfig::queryEthSettings(int chnIdx)
 
 void DeviceConfig::configureEthSettings()
 {
+    if(ui->ethnetSet->title().split(":").size()<2)
+        return;
     if(!ui->ethnetSet->isEnabled()) return;
-    const QString vChnName = ui->ethnetSet->title();
+    const QString vChnName = ui->ethnetSet->title().split(":")[1];
     QString tmpVChnName = vChnName.mid(0, vChnName.indexOf('('));
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(tmpVChnName);
     if(rChnName.isEmpty()) return;
@@ -5835,7 +5880,9 @@ void DeviceConfig::on_pbLIN1SSTDeleteAll_clicked()
 
 void DeviceConfig::on_comboBox_2_currentIndexChanged(int index)
 {
-    int chnIdx = ui->fxrGroupBox->title().split("-").at(1).toInt();
+    if(ui->fxrGroupBox->title().split(":").size()<2)
+        return;
+    int chnIdx = ui->fxrGroupBox->title().split(":")[1].split("-").at(1).toInt();
 
     if(index==0)
     {
@@ -6068,7 +6115,9 @@ void DeviceConfig::hideGateWaySettingItem()
 
 void DeviceConfig::on_checkBox_isEnableFlexRayChannel2_clicked(bool checked)
 {
-    QString curFrVirtulName{ui->fxrGroupBox->title()};
+    if(ui->fxrGroupBox->title().split(":").size()<2)
+        return;
+    QString curFrVirtulName{ui->fxrGroupBox->title().split(":")[1]};
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(curFrVirtulName);
     if(rChnName.isEmpty())
     {
@@ -6274,12 +6323,14 @@ void DeviceConfig::on_pushButtonSave_clicked()
     }
     case IndexCyclicMessage:
     {
+        if(ui->cycMsgListGb->title().split(":").size()<2)
+            return;
         if(!ui->cycMsgListGb->isEnabled())
         {
             QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
             return;
         }
-        auto &&virtualChannelName{ui->cycMsgListGb->title()};
+        auto &&virtualChannelName{ui->cycMsgListGb->title().split(":")[1]};
         saveUserConfigByChannel(virtualChannelName);
         break;
     }
@@ -6291,42 +6342,53 @@ void DeviceConfig::on_pushButtonSave_clicked()
             QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
             return;
         }
-        auto &&virtualChannelName{ui->canGroupBox->title()};
+        QStringList strList=ui->canGroupBox->title().split(":");
+        if(strList.size()<2)
+            return;
+
+        auto &&virtualChannelName{strList[1]};
+        qDebug()<<strList[1];
         saveUserConfigByChannel(virtualChannelName);
         break;
     }
     case IndexLinSettings:
     {
+        if(ui->linGroupBox->title().split(":").size()<2)
+            return;
         if(!ui->linGroupBox->isEnabled())
         {
             QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
             return;
         }
-        auto &&virtualChannelName{ui->linGroupBox->title()};
+        auto &&virtualChannelName{ui->linGroupBox->title().split(":")[1]};
         saveUserConfigByChannel(virtualChannelName);
         break;
     }
         break;
     case IndexFxrSettings:
     {
+        if(ui->fxrGroupBox->title().split(":").size()<2)
+            return;
         if(!ui->fxrGroupBox->isEnabled())
         {
             QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
             return;
         }
-        auto &&virtualChannelName{ui->fxrGroupBox->title()};
+        auto &&virtualChannelName{ui->fxrGroupBox->title().split(":")[1]};
         saveUserConfigByChannel(virtualChannelName);
         break;
     }
         break;
     case IndexEthSettings:
     {
+        if(ui->ethnetSet->title().split(":").size()<2)
+            return;
         if(!ui->ethnetSet->isEnabled())
         {
             QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
             return;
         }
-        const QString vChnName = ui->ethnetSet->title();
+        const QString vChnName = ui->ethnetSet->title().split(":")[1];
         QString tmpVChnName = vChnName.mid(0, vChnName.indexOf('('));
         saveUserConfigByChannel(tmpVChnName);
         break;

@@ -74,10 +74,6 @@ bool TraceProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source
     {
         TraceModel *model =  static_cast<TraceModel*>(sourceModel());
         TraceItem *item = model->root()->child(source_row);
-        if(item->getDoipDataFrame())
-            return true;
-        if(item->getSomeipDataFrame())
-            return true;
         return m_filterData.isNeedShow(item);
     }
     return true;

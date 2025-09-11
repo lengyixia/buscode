@@ -14,6 +14,7 @@ ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *w
 
     ui->leGroupServiceName->setText(GroupItem->Name);
     ui->leGroupServicesDelay->setText(GroupItem->userDefineData);
+    ui->spMaxSendRequestTime->setValue(groupItem->m_maxSendRequestTime);
     flushBtnStatus();
 }
 
@@ -89,3 +90,9 @@ void ServiceGroupSetting::flushBtnStatus()
     }
 }
 
+
+void ServiceGroupSetting::on_spMaxSendRequestTime_valueChanged(int arg1)
+{
+    groupItem->m_maxSendRequestTime=arg1;
+    qDebug()<<"arg1"<<arg1;
+}

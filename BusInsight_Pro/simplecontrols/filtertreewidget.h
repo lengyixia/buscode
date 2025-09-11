@@ -4,6 +4,8 @@
 #include <QTreeWidget>
 class BusDataFrame;
 class TraceFilterData;
+class DgDoIpData;
+class SomeIpRawData;
 
 struct ChnItermFilterItem{
     quint64 number=0;
@@ -21,10 +23,13 @@ public:
     FilterTreeWidget(TraceFilterData &filterData,QWidget *parent = nullptr);
 
     void appendData(const std::shared_ptr<BusDataFrame> &dataframe,bool isFiltered = false);
+    void appendData(const std::shared_ptr<DgDoIpData> &dataFrame, bool isFiltered = false);
+    void appendData(const std::shared_ptr<SomeIpRawData> &dataFrame, bool isFiltered = false);
     void removeAllData();
     void updateUi();
     void pythonSetFilter(const QString &data);
     void pythonRemoveFilter(const QString &data);
+    void resetCount();
 
 signals:
     void filterDataChange();
