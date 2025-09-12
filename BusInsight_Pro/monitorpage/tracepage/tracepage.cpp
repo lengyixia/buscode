@@ -28,6 +28,9 @@
 #include "someiphelp.h"
 #include "signaldisplaydialog.h"
 #include "mainwindow.h"
+#include <QVBoxLayout>
+#include <QLabel>
+#include <QPushButton>
 
 TracePage::TracePage(QWidget *parent) :
     QWidget(parent),
@@ -39,9 +42,26 @@ TracePage::TracePage(QWidget *parent) :
     initToolBar();      //初始化化时会用到model的header，应该晚于mvd的初始化
     qRegisterMetaType<std::shared_ptr<SomeIpRawData>>("std::shared_ptr<SomeIpRawData>");
     //添加过滤的窗口
+
+    QWidget *widget=new QWidget(this);
+    QVBoxLayout *vboxlayout=new QVBoxLayout(this);
+    QHBoxLayout *hboxlayout=new QHBoxLayout();
+    QLabel *labelkey=new QLabel("Flush State: ");
+    QPushButton *pushbutton=new QPushButton("Reset");
+    connect(pushbutton,&QPushButton::clicked,this,[this](){
+        this->m_filterTreeWidget->resetCount();
+    });
+    m_statusLabel=new QLabel("off");
+    hboxlayout->addWidget(labelkey);
+    hboxlayout->addWidget(m_statusLabel);
+    hboxlayout->addSpacing(50);
+    hboxlayout->addWidget(pushbutton);
     m_filterTreeWidget = new FilterTreeWidget(m_filterData,this);
+    vboxlayout->addWidget(m_filterTreeWidget);
+    vboxlayout->addLayout(hboxlayout);
+    widget->setLayout(vboxlayout);
     connect(m_filterTreeWidget,&FilterTreeWidget::filterDataChange,this,&TracePage::onFilterDataChange);
-    ui->splitter->addWidget(m_filterTreeWidget);
+    ui->splitter->addWidget(widget);
     ui->splitter->setSizes(QList<int>()<<1<<0);
 
     //初始化刷新窗口的timer
@@ -462,8 +482,14 @@ void TracePage::onDataFrameReadyRead(const PDataFrames &dataframes)
 void TracePage::onDoipDataFrameReadyRead(PDgDoIpData dataframes)
 {
     if(m_pauseAct->isChecked()) return;
+    if(!m_filterData.isNeedShow(dataframes))
+    {
+        m_filterTreeWidget->appendData(dataframes,true);
+        return;
+    }
     //添加到模型、统计、日志
     getCurModel()->appendData(dataframes);
+    m_filterTreeWidget->appendData(dataframes);
     getCurModel()->removeExcessData();
     m_needUpdate = true;
 }
@@ -471,8 +497,14 @@ void TracePage::onDoipDataFrameReadyRead(PDgDoIpData dataframes)
 void TracePage::onSomeipDataFrameReadyRead(const std::shared_ptr<SomeIpRawData> ethRawData)
 {
     if(m_pauseAct->isChecked()) return;
+    if(!m_filterData.isNeedShow(ethRawData))
+    {
+        m_filterTreeWidget->appendData(ethRawData,true);
+        return;
+    }
     //添加到模型、统计、日志
     getCurModel()->appendData(ethRawData);
+    m_filterTreeWidget->appendData(ethRawData);
     getCurModel()->removeExcessData();
     m_needUpdate = true;
 }
@@ -700,6 +732,14 @@ bool TracePage::eventFilter(QObject *watched, QEvent *event)
             TraceModel* model=qobject_cast<TraceModel*>(md->sourceModel());
             model->setSliderPosition(ui->treeView->verticalScrollBar()->value()==ui->treeView->verticalScrollBar()->maximum());
         }
+    }
+    if(ui->treeView->verticalScrollBar()->value()==ui->treeView->verticalScrollBar()->maximum())
+    {
+        m_statusLabel->setText("on");
+    }
+    else
+    {
+        m_statusLabel->setText("off");
     }
     return ret;
 }

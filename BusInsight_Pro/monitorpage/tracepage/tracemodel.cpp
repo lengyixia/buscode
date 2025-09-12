@@ -1447,11 +1447,6 @@ void TraceModel::setSliderPosition(bool b)
     isSliderInBottom=b;
 }
 
-bool TraceModel::isOverMax() const
-{
-    return m_rootItem->childCount()>=m_maxRow;
-}
-
 QModelIndex TraceModel::indexFromItem(const TraceItem *item) const
 {
     if (!item) return QModelIndex();

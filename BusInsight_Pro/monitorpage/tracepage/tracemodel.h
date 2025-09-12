@@ -55,7 +55,6 @@ public:
     virtual QVariant getTimeStamp(const QModelIndex &index,TraceItem *item) const;
     QModelIndex searchText(const QString &text,bool findNext);
     void setSliderPosition(bool b);
-    bool isOverMax()const;
     // 新增：通过 TraceItem* 获取 QModelIndex
     QModelIndex indexFromItem(const TraceItem* item) const;
 

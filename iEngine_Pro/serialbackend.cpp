@@ -136,7 +136,6 @@ int SerialBackend::open()
     if(ret==0)
     {
         requestDeviceInfo();
-        m_WriteTimer->start();
         startAutoRead();
     }
     return ret;
@@ -144,7 +143,6 @@ int SerialBackend::open()
 
 int SerialBackend::close()
 {
-   m_WriteTimer->stop();
    sendEnable=false;
    stopAutoRead();
    return  d_ptr->close();

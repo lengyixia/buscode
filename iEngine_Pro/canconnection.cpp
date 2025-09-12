@@ -10,12 +10,12 @@ CANConnection::CANConnection(const ConnectKey& ckey,  QObject *parent, int maxpa
     m_sendPeriod(period),packedVersion(version)
 {
     m_parent=qobject_cast<DevClient*>(parent);
-    m_WriteTimer=new QTimer(this);
-    m_WriteTimer->setInterval(period);
+    // m_WriteTimer=new QTimer(this);
+    // m_WriteTimer->setInterval(period);
 
-    /// @date: 2024.09.05 change by mahg
-    /// @brief:提高定时器精度
-    m_WriteTimer->setTimerType(Qt::PreciseTimer);
+    // /// @date: 2024.09.05 change by mahg
+    // /// @brief:提高定时器精度
+    // m_WriteTimer->setTimerType(Qt::PreciseTimer);
 }
 
 CANConnection::~CANConnection()
@@ -38,11 +38,17 @@ void CANConnection::enquequeDataToSend(QByteArray &data)
         QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ")
                             .arg(connectKey.getConnectKeyStr());
     }
+    if(workHighSped)
+    {
+        newUserDataCome.store(true,std::memory_order_release);
+        writeDataCv.notify_all();
+    }
 }
 
 void CANConnection::setHighSpeedEnable(bool b)
 {
-    m_WriteTimer->setInterval(b?0:10);
+    workHighSped=b;
+    // m_WriteTimer->setInterval(b?0:10);
 }
 
 void CANConnection::requestDeviceInfo()

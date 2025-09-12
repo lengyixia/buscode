@@ -706,13 +706,15 @@ void MainWindow::on_pushButton_41_clicked()
   ui->lineEdit_10->clear();
   auto port=ui->comboBox_3->currentText().toLatin1();
   QByteArray arr=QByteArray::fromHex(ui->lineEdit_9->text().remove(QRegExp("\\s")).toLatin1());
+  qDebug()<<"tx arr:"<<arr.toHex(' ');
   QElapsedTimer time;
   time.start();
   int ret=wbSendDoCanData(port.data(),(wb_uint8_t*)arr.data()
-                                   ,arr.size(),ui->checkBox_5->isChecked(),20000);
+                                   ,arr.size(),ui->checkBox_5->isChecked(),7000);
   qDebug()<<"ret:"<<ret<<time.elapsed();
   if(ret==SUCCESS)
   {
+
   }
   else
       ui->lineEdit_10->setText("send request error");

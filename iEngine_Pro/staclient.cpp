@@ -144,27 +144,33 @@ void StaClientPrivate::_q_disconnected()
 
 StaClient::StaClient(qintptr socketDescriptor, qintptr timems, QObject *parent)
     :QTcpSocket(parent),d_ptr(new StaClientPrivate(this)),myClientId(socketDescriptor+timems),
-    TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000)
+    TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000),ArrHasRequested(500)
 {
-    txToUserArr.reserve(8192);
+    // txToUserArr.reserve(8192);
     setSocketDescriptor(socketDescriptor);
     d_ptr->init(socketDescriptor);
 
-    sendToUserDlay=new QTimer(this);
+    /// @date: 2025.09.11 change by mahg
+    /// @brief:用户反应使用标定时，CPU占有率过高，改为使用独立线程配合条件变量，有数据时发送
+    // sendToUserDlay=new QTimer(this);
     /// @date: 2024.10.30 change by mahg
     /// @brief:测试实时性，由10改为0
     /// @date: 2024.11.12 change by mahg
     /// @brief:发现改为0，无数据时占用CPU过高，改为动态调整时钟，SDK中添加一个接口，由用户来启用高性能模式
-    sendToUserDlay->start(20);
-    sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
 
+    // sendToUserDlay->start(20);
+    // sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
+
+    //改为
+    txDataToUserThread=std::thread(&StaClient::sendBufferToUser,this);
+    //---------
     detectConnectTime=new QTimer(this);
     detectConnectTime->callOnTimeout(this,[this](){
         QByteArray txarr;
         QByteArray arr;
         arr.append('\0');
         UserCommProtocol::packedDataToUser(OnlyToIengine,SetWorkMode,arr,txarr);
-        writeFrame(txarr);
+        writeFrame(std::move(txarr));
     });
     detectConnectTime->start(1000);
 }
@@ -193,7 +199,7 @@ void StaClient::getAllDeviceNames()
     sendDeviceListToUser(arr);
 }
 
-void StaClient::writeFrame(const QByteArray &data)
+void StaClient::writeFrame(QByteArray data)
 {
     if(!isOpen())
         return;
@@ -211,6 +217,26 @@ void StaClient::writeFrame(const QByteArray &data)
     }
 }
 
+void StaClient::writeFrame(PByteArr data)
+{
+    if(!isOpen())
+        return;
+    int nums=this->write(*data);
+    if(nums!=data->size()) //写入错误
+    {
+        emit writeToSocketError(myClientId);
+    }
+    else
+    {
+        QLOG_TRACE()<<
+            QString("Tx data to User[%2]:%1")
+                .arg(QString(data->toHex(' ')))
+                .arg(d_ptr->m_descriptor);
+    }
+
+    ArrHasRequested.enqueue(std::move(data));
+}
+
 void StaClient::checkTxBufferSize()
 {
     while(TxBuffer.size_approx()>MAX_TX_BUFFER_SIZE+OVER_BUFFER_LIMIT_SIZE)
@@ -226,7 +252,7 @@ void StaClient::checkTxBufferSize()
 
 void StaClient::setHighSped(const QString &str, bool enable)
 {
-    sendToUserDlay->setInterval(enable?0:20);
+    // sendToUserDlay->setInterval(enable?0:20);
     bool lastState=highSpedState.value(str,false);
     if(lastState)
     {
@@ -239,13 +265,27 @@ void StaClient::setHighSped(const QString &str, bool enable)
             emit signalSetHighSpeedMode(str,true);
     }
     highSpedState[str]=enable;
+    for(auto& state:highSpedState)
+        if(state)
+        {
+            isHighSped=true;
+            return;
+        }
+    isHighSped=false;
 }
 
 void StaClient::quit()
 {
-    sendBufferToUser();
-    sendToUserDlay->stop();
-    sendToUserDlay->deleteLater();
+    /// @date: 2025.09.11 change by mahg
+    /// @brief:发送放在单独线程
+    // sendBufferToUser();
+    // sendToUserDlay->stop();
+    // sendToUserDlay->deleteLater();
+    sendEnable=false;
+    newDevDataCome.store(true,std::memory_order_release);
+    txDataCv.notify_all();
+    if(txDataToUserThread.joinable())
+        txDataToUserThread.join();
 
     detectConnectTime->stop();
     detectConnectTime->deleteLater();
@@ -261,26 +301,36 @@ void StaClient::sendPortListToUser(const QByteArray &arr)
 {
     QByteArray txarr;
     UserCommProtocol::packedDataToUser(OnlyToIengine,RequestPort,arr,txarr);
-    writeFrame(txarr);
+    writeFrame(std::move(txarr));
 }
 
 void StaClient::sendDeviceListToUser(const QByteArray &arr)
 {
     QByteArray txarr;
     UserCommProtocol::packedDataToUser(OnlyToIengine,RequestDevice,arr,txarr);
-    writeFrame(txarr);
+    writeFrame(std::move(txarr));
 }
 
 void StaClient::sendFrameToUser(PChMessage msg)
 {   
     TxBuffer.enqueue(std::move(msg));
     checkTxBufferSize();
+    if(isHighSped)
+    {
+        newDevDataCome.store(true,std::memory_order_release);
+        txDataCv.notify_all();
+    }
 }
 
 void StaClient::sendFrameToUser(PLPChMessage list)
 {
     TxBuffer.enqueue_bulk(list->begin(),list->size());
     checkTxBufferSize();
+    if(isHighSped) //如果是高性能模式立即通知发送
+    {
+        newDevDataCome.store(true,std::memory_order_release);
+        txDataCv.notify_all();
+    }
 }
 
 QStringList StaClient::getListenPortList()
@@ -296,24 +346,66 @@ void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
         if(msgdata.use_count()==1)
             UserClientManager::instance()->tryPushMsg(msgdata);
     }
-    writeFrame(dataToTx);
+    writeFrame(std::move(dataToTx));
 }
 
 void StaClient::sendBufferToUser()
 {
+    /// @date: 2025.09.11 change by mahg
+    /// @brief:改为单线程发送，满足条件才返回
+//     int num=0;
+//     while((num=TxBuffer.try_dequeue_bulk(vecTx.begin(),1000))>0)
+//     {
+// #ifdef TEST_USB_PERFERMENCE
+//         allWillTxSize+=num;
+//         qDebug()<<"tx to user frames:"<<allWillTxSize;
+// #endif
+//         for(int i=0;i<num;i++)
+//         {
+//             UserCommProtocol::packedDataToUser(vecTx[i],txToUserArr);
+//         }
+//         writeFrame(txToUserArr);
+//         txToUserArr.clear();
+//     }
+
+    //改为
     int num=0;
-    while((num=TxBuffer.try_dequeue_bulk(vecTx.begin(),1000))>0)
+    int sz=vecTx.size();
+    PByteArr arr;
+    while(true)
     {
-#ifdef TEST_USB_PERFERMENCE
-        allWillTxSize+=num;
-        qDebug()<<"tx to user frames:"<<allWillTxSize;
-#endif
-        for(int i=0;i<num;i++)
+        if((num=TxBuffer.try_dequeue_bulk(vecTx.begin(),sz))>0)
         {
-            UserCommProtocol::packedDataToUser(vecTx[i],txToUserArr);
+            if(Q_LIKELY(ArrHasRequested.try_dequeue(arr)))
+                arr->clear();
+            else
+            {
+                arr.reset(new QByteArray);
+                arr->reserve(8192);
+            }
+
+            for(int i=0;i<num;i++)
+            {
+                UserCommProtocol::packedDataToUser(vecTx[i],*arr);
+            }
+            QMetaObject::invokeMethod(this,"writeFrame",
+                                      Qt::QueuedConnection,
+                                      Q_ARG(PByteArr,
+                                      std::move(arr)));
+
+            continue;
         }
-        writeFrame(txToUserArr);
-        txToUserArr.clear();
+        if(!sendEnable) //结束发送
+            return;
+        std::mutex mutex;
+        std::unique_lock<std::mutex> lock(mutex);
+        if(txDataCv.wait_for(lock,std::chrono::milliseconds(20),[this](){
+            return newDevDataCome.load(std::memory_order_acquire);
+            }))
+        {
+            //谓词返回true
+            newDevDataCome.store(false,std::memory_order_release);
+        }
     }
 }
 

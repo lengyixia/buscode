@@ -399,17 +399,26 @@ int FTUSBBackend::open()
     int ret=d->open();
     if(ret<0)
         return -1;
-    connect(m_WriteTimer,&QTimer::timeout,this,&FTUSBBackend::PackDataAndSendToDev);
     requestDeviceInfo();
     startAutoRead();
-    m_WriteTimer->start();
+    /// @date: 2025.09.11 change by mahg
+    /// @brief:改为在独立线程
+    // connect(m_WriteTimer,&QTimer::timeout,this,&FTUSBBackend::PackDataAndSendToDev);
+    // m_WriteTimer->start();
+    //改为
+    writeThread=std::thread(&FTUSBBackend::sendUsersDataToDev,this);
+    //-----------
     return 0;
 }
 
 int FTUSBBackend::close()
 {
-    m_WriteTimer->stop();
+    // m_WriteTimer->stop();
     sendEnable=false;
+    newUserDataCome.store(true,std::memory_order_release);
+    writeDataCv.notify_all();
+    if(writeThread.joinable())
+        writeThread.join();
     stopAutoRead();
     Q_D(FTUSBBackend);
     return  d->close();
@@ -578,6 +587,24 @@ void FTUSBBackend::rmFFinByteArr(QByteArray &buffer)
             startpo=index+1;
         }
    }
+}
+
+void FTUSBBackend::sendUsersDataToDev()
+{
+    while(true){
+        PackDataAndSendToDev();
+        if(!sendEnable)
+            return;
+        std::mutex mutex;
+        std::unique_lock lock(mutex);
+
+        if(writeDataCv.wait_for(lock,std::chrono::milliseconds(10),[this](){
+                return newUserDataCome.load(std::memory_order_acquire);
+            }))
+        {
+            newUserDataCome.store(false,std::memory_order_release);
+        }
+    }
 }
 
 void FTUSBBackend::PackDataAndSendToDev()

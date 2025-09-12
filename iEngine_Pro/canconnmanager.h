@@ -54,7 +54,7 @@ public:
 
     int getDevcieUdpPort()const;
     QList<QPair<QString,DeviceIpAddrInfo>> getDevIpInfoList()const;
-    quint16 getUdpDetectSelfPort()const{return m_UdpDetectSelfPort;}
+    quint16 getUdpDetectSelfPort()const{return m_UdpDetectDeviceIpPort;}
 
 signals:
     void protocolPortChanged(PDeviceChannelInfo info);//通知界面更新
@@ -90,10 +90,19 @@ private:
     //=====================
     QStringList allValidPort;
     QPDevClient getClientByDeviceKey(const ConnectKey& key);
-    QUdpSocket *m_UdpDetectSocket = nullptr;
+    /// @date: 2025.09.12 change by mahg
+    /// @brief:为了解决多个网卡可能出现IP地址冲突问题，使用单个UDP发送数据时，操作
+    /// 系统可能会把消息路由到错误的网卡上，导致发现不了设备，改为根据网卡的IP个数创建UDP
+    /// 每个UDP绑定不同的地址
+    // QUdpSocket *m_UdpDetectSocket = nullptr;
+    QMap<QString,QUdpSocket*> m_UdpDetectSocketMap;
+    //----------------------------------
+    //用于侦探下位机的IP地址
+    const quint16 m_UdpDetectDeviceIpPort=51073; //用于侦测下位机发送的255.255.255.255消息端口
+    QUdpSocket *m_UdpDetectDeviceIpSocket = nullptr;
+    //
     QTimer* m_UdpDetectTimer=nullptr;
     quint16 m_UdpDetectPort=8093; //用于向下位机发送发现设备使用的目标端口
-    const quint16 m_UdpDetectSelfPort=51073; //用于向下位机发送发现设备使用的目标端口
     void CloseAllDev();
 
     QByteArray seperateLongData;//含有分片包的数据缓存
