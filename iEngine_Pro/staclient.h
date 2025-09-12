@@ -12,6 +12,10 @@ class StaClientPrivate;
 class StaServer;
 using PortClient=QPair<QString,qintptr>;
 //用户端连接类
+/// @date: 2025.09.12 change by mahg
+/// @brief:由于使用QTcpSocket，导致没法跨线程写数据
+/// 导致必须用invoke 函数，后期可考虑改为 SOCKET，不用QTCPSOKCET
+/// 以提升性能
 class StaClient : public QTcpSocket
 {
     Q_OBJECT
