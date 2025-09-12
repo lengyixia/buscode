@@ -140,7 +140,8 @@ void ProgressBar::setFormat(const int &place)
     }
     else
     {
-        ui->progressBar->setFormat(QString("%1").arg(QString::number(m_sig.m_maxPhyValue,'f',place))+m_sig.m_unit);
+        auto preValue{ui->progressBar->value()};
+        ui->progressBar->setFormat(QString("%1").arg(QString::number(preValue,'f',place)));
     }
     m_decimalPlace=place;
     ui->progressBar->update();

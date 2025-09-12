@@ -67,7 +67,6 @@ public:
         NewGroup,
         NewService
     };
-
     ModelItem(DiagnoseWindow* window);
     ModelItem(const QString& nm, ItemKind kd, ModelItem *parent,DiagnoseWindow* window,bool creatFromConfig=false);
     ModelItem(const QString& nm,int serviceId,const QByteArray& initdata,const QByteArray& userData,DiagnoseWindow* window);
@@ -83,11 +82,11 @@ public:
 
     //0xfd
     int parseFileToDownloadInfo(const QString &fileName,QList<PDownloadContent>& ret);
-
     VKeyGenResultEx getKeyByDLL(const QByteArray& seed,QByteArray& key);
-
     void updateUserData(bool isRequestSeed,QByteArray key=QByteArray());
 
+    // 诊断时间参数，标记发送诊断请求的时间
+    uint64_t m_maxSendRequestTime=1000;
 
     //basic
     QString Name;
