@@ -4,7 +4,8 @@
 #include"wizbus_types.h"
 #include"wizbus_basic_c++.h"
 #include"CellEditorDialog.h"
-#include <QWidget>
+#include"DaqEvent.h"
+#include<QWidget>
 #include<QMenu>
 #include<QHash>
 #include<QPointer>
@@ -33,6 +34,7 @@ struct ResponseTableData
     bool ackDelay=false;
     bool isEnable;
 };
+
 //Calibration
 struct CTOTableData{
     QString request;
@@ -44,35 +46,6 @@ struct CTOTableData{
     request(other.request),Resonse(other.Resonse),isEnable(other.isEnable){}
     ~CTOTableData()=default;
 };
-
-struct Entry{
-    int m_entryNumber;//存放当前entry序号
-    QString m_adress;
-    QString m_extendAdress;
-    QVariant m_entryData;
-    QString m_byteNumber="char"; //char double int float short
-
-};
-
-struct Odt{
-    std::vector<Entry> entries;
-    int m_odtNumber;  //存放当前odt序号
-    void createentrys(int entryCount);
-};
-
-//DAQ
-//struct DAQTableData{
-//    //驼峰形式，带m_
-//    int m_daqNumber;// 存放当前daq序号
-//    int m_period;
-//    bool m_isEnable;
-//    std::vector<Odt> odts;
-//    DAQTableData():m_isEnable(true){}
-//    void createOdts(int odtCount);
-//    DAQTableData(const DAQTableData& other):
-//    m_daqNumber(other.m_daqNumber),m_isEnable(other.m_isEnable){}
-
-//};
 
 Q_DECLARE_METATYPE(ResponseTableData)
 Q_DECLARE_METATYPE(ResponseTableData*)
@@ -224,42 +197,38 @@ private slots:
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
     void sendCtoResponseData(const QString& resp);//回复
     //DAQ
-    void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令
+
     void onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void setDaqPeriod();//配置周期  //E0
     void createodtchild(wb_uint8_t data); //创建多个odt  //D4
     void createentrychild(wb_uint8_t data0,wb_uint8_t data);//创建多个entry  //D3
-//发送
     void controlsendDaqenable(); //DD
     void controlsendDaqnumber(); //DE
     void sendDaqData();
     void clearCalibrationLog();
-
     void on_radioButton_master_toggled(bool checked);
     void onGetNewLinDiagData(const QString &requestData);
-
     void on_lineEdit_canRequestID_2_textChanged(const QString &arg1);
-
     void on_lineEdit_canResponseID_2_textChanged(const QString &arg1);
 
 private:
     enum class DataType:quint8
     {
-        clearDAQ=0xD6,
-        createDAQ=0xD5,
-        createODT=0xD4,
-        createEntry=0xD3,
-        controlDAQ=0xDD,
-        controlDAQNumber=0xDE,
-        configureEntry=0xE2,
-        configureEntryextend=0xE1,
-        setSendCycle=0xE0
+        ClearDaq=0xD6,
+        CreateDaq=0xD5,
+        CreateOdt=0xD4,
+        CreateEntry=0xD3,
+        StartStopSynch=0xDD,
+        GetDaqClock=0xDC,
+        ControlDaqNumber=0xDE,
+        ConfigureEntry=0xE2,
+        WriteDaq=0xE1,
+        SetDaqListMode=0xE0
     };
     QByteArray ms;
     void adjusttableWidget_canDataColumnWidth();
     void addNewDoipLine(ResponseTableData *data);
     QString findSecondFromPairList(const QString &key,const QList<QPair<QString,QString>> &pairList);
-    quint16 m_daqListNumber;
     quint8 m_odtNumber;
     quint8 m_odtEntryNumber;
     QString currentOpenchn;
@@ -275,9 +244,17 @@ protected:
 signals:
     void sigGetCanData(const QString &data);
     void sigGetLinData(const QString &data);
-    //void sigGetCalibrationCanData(const QString &data);
     void sigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void sigChNamesChanged(const QString &nameList);
+    /************************daq************************/
+private:
+    QList<DaqEvent> m_daqEventList;
+    QList<DaqList> m_tmpDaqList;
+    DaqPtr m_daqPtr;
+
+
+private slots:
+    void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令
 };
 
 
