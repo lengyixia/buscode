@@ -6,6 +6,7 @@
 #include "GlobalDefine.h"
 #include <QTimer>
 #include "WbChnMessage.h"
+#include <condition_variable>
 
 #define RXBUFFERHEAD 1024
 /// @date: 2024.04.18 change by mahg
@@ -61,11 +62,23 @@ protected:
     bool m_isOpen=false;
     std::atomic_int8_t m_Enable;
     PBConcurrentQue dataToTxDev;
-    bool sendEnable=true;
+
     int maxPackSize;
     int m_sendPeriod; //数据发送周期
     int packedVersion=0;
-    QTimer* m_WriteTimer=nullptr;
+
+    /// @date: 2025.09.11 change by mahg
+    /// @brief:用定时器，当在标定时，设interval为0会导致占用CPU过高，不用定时器了
+    /// 改用线程和条件变量
+    // QTimer* m_WriteTimer=nullptr;
+    //改为
+    bool workHighSped=false;
+    std::thread writeThread;
+    bool sendEnable=true;
+    std::condition_variable writeDataCv;
+    std::atomic_char newUserDataCome=false;
+    //----------------
+
     DevClient* m_parent;
 
 private:

@@ -32,9 +32,10 @@ int UDPBackend::open()
    int ret=openWinUdpSocket();
    if(ret<0)
        return ret;
-   connect(m_WriteTimer,&QTimer::timeout,this,&UDPBackend::PackDataAndSendToDev);
    requestDeviceInfo();
-   m_WriteTimer->start();
+   // connect(m_WriteTimer,&QTimer::timeout,this,&UDPBackend::PackDataAndSendToDev);
+   // m_WriteTimer->start();
+   writeThread=std::thread(&UDPBackend::sendUsersDataToDev,this);
    startAutoRead();
    return 0;
 }
@@ -127,6 +128,24 @@ void UDPBackend::PackDataAndSendToDev()
         write(willTxData);
 }
 
+void UDPBackend::sendUsersDataToDev()
+{
+    while(true){
+        PackDataAndSendToDev();
+        if(!sendEnable)
+            return;
+        std::mutex mutex;
+        std::unique_lock lock(mutex);
+
+        if(writeDataCv.wait_for(lock,std::chrono::milliseconds(10),[this](){
+                return newUserDataCome.load(std::memory_order_acquire);
+            }))
+        {
+            newUserDataCome.store(false,std::memory_order_release);
+        }
+    }
+}
+
 
 void UDPBackend::readPendingDatagrams()
 {
@@ -169,8 +188,12 @@ void UDPBackend::recvAndAnalysisRxData()
 
 int UDPBackend::close()
 {
-    m_WriteTimer->stop();
+    // m_WriteTimer->stop();
     sendEnable=false;
+    newUserDataCome.store(true,std::memory_order_release);
+    writeDataCv.notify_all();
+    if(writeThread.joinable())
+        writeThread.join();
     stopAutoRead();
     qInfo()<<QString("close UDP device:%1!").arg(connectKey.getConnectName());
     return 0;

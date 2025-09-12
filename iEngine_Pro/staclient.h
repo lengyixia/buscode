@@ -6,6 +6,7 @@
 #include <QMultiHash>
 #include "WbChnMessage.h"
 #include "QTimer"
+#include <condition_variable>
 
 class StaClientPrivate;
 class StaServer;
@@ -45,7 +46,8 @@ public slots:
 
 private slots:
     void sendBufferToUser();
-
+    void writeFrame(QByteArray data);
+    void writeFrame(PByteArr data);
 signals:
     void clientDisconnect(qintptr);
     void writeToSocketError(qintptr);
@@ -62,16 +64,19 @@ private:
     const qintptr myClientId;
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;
-    QTimer* sendToUserDlay;
+    /// @date: 2025.09.11 change by mahg
+    /// @brief:修改原因见87行
+    // QTimer* sendToUserDlay;
     QTimer* detectConnectTime;
     moodycamel::ConcurrentQueue<PChMessage> TxBuffer;
 
     void addConnectAlias(const QString&);//增加监视的设备
     void removeConnectAlias(const QString&); //删除监视的设备
-    void writeFrame(const QByteArray& data);
+
+
     void checkTxBufferSize();
     std::vector<PChMessage> vecTx;
-    QByteArray txToUserArr;
+    // QByteArray txToUserArr;
 
     QMap<QString,bool> highSpedState;
 
@@ -81,7 +86,15 @@ private:
 #ifdef TEST_USB_PERFERMENCE
     int allWillTxSize=0;
 #endif
-
+    moodycamel::ConcurrentQueue<PByteArr> ArrHasRequested; //已经动态申请的QBytArray
+    /// @date: 2025.09.11 change by mahg
+    /// @brief:修改：用QTimer没法做到实时性和低CPU占用率兼得，
+    /// 改用独立线程和条件变量
+    std::thread txDataToUserThread;
+    bool sendEnable=true;
+    bool isHighSped=false;
+    std::condition_variable txDataCv;
+    std::atomic_char newDevDataCome=false;
 };
 
 #endif // STACLIENT_H

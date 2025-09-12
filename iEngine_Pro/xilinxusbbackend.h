@@ -55,6 +55,7 @@ private:
 #ifdef TEST_USB_PERFERMENCE
     int allSize=0;
 #endif
+    void sendUsersDataToDev();
 
 };
 

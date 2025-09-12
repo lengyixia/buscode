@@ -77,6 +77,7 @@ private:
 
 private slots:
     void PackDataAndSendToDev();
+    void sendUsersDataToDev();
 };
 
 #endif // UDPBACKEND_H

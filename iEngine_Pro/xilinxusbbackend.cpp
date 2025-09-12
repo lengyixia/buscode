@@ -109,6 +109,24 @@ bool XilinxUsbBackend::detectRxError()
     return false ;
 }
 
+void XilinxUsbBackend::sendUsersDataToDev()
+{
+    while(true){
+        PackDataAndSendToDev();
+        if(!sendEnable)
+            return;
+        std::mutex mutex;
+        std::unique_lock lock(mutex);
+
+        if(writeDataCv.wait_for(lock,std::chrono::milliseconds(10),[this](){
+            return newUserDataCome.load(std::memory_order_acquire);
+            }))
+        {
+            newUserDataCome.store(false,std::memory_order_release);
+        }
+    }
+}
+
 int XilinxUsbBackend::open()
 {
     if(commEnable)
@@ -164,8 +182,10 @@ int XilinxUsbBackend::open()
     }
     commEnable=true;
     requestDeviceInfo();
-    connect(m_WriteTimer,&QTimer::timeout,this,&XilinxUsbBackend::PackDataAndSendToDev);
-    m_WriteTimer->start();
+    // connect(m_WriteTimer,&QTimer::timeout,this,&XilinxUsbBackend::PackDataAndSendToDev);
+    // m_WriteTimer->start();
+    writeThread=std::thread(&XilinxUsbBackend::sendUsersDataToDev,this);
+
     startAutoRead();    
     return 0;
 }
@@ -207,7 +227,11 @@ void XilinxUsbBackend::PackDataAndSendToDev()
 int XilinxUsbBackend::close()
 {
     sendEnable=false;
-    m_WriteTimer->stop();;
+    // m_WriteTimer->stop();
+    newUserDataCome.store(true,std::memory_order_release);
+    writeDataCv.notify_all();
+    if(writeThread.joinable())
+        writeThread.join();
     stopAutoRead();
     if(handle)
     {
