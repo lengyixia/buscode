@@ -229,14 +229,14 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
         }
     }
 
-    if(requestData=="dd01")
-    {
-        m_timer.start();
-    }
-    else if(requestData=="dd00")
-    {
-        m_timer.stop();
-    }
+//    if(requestData=="dd01")
+//    {
+//        m_timer.start();
+//    }
+//    else if(requestData=="dd00")
+//    {
+//        m_timer.stop();
+//    }
 
     if(!hasUserRespose)
     {
@@ -277,6 +277,9 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
     case DataType::ClearDaq://d6
     {
         m_daqEventList.clear();
+        m_tmpDaqList.clear();
+        m_odtNumber=0;
+        sendDaqResponseData(0xff);
         break;
     }
     case DataType::CreateDaq://d5
@@ -290,6 +293,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             daqList.m_daqListNumber=i;
             m_tmpDaqList.append(daqList);
         }
+        sendDaqResponseData(0xff);
         break;
     }
     case DataType::CreateOdt://d4
@@ -314,8 +318,11 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         DaqOdt daqOdt;
         for(qint8 i{0};i<odtCount;++i)
         {
+            daqOdt.m_daqOdtNumber=m_odtNumber;
+            ++m_odtNumber;
             targetDaqList->m_odtList.append(daqOdt);
         }
+        sendDaqResponseData(0xff);
         break;
     }
     case DataType::CreateEntry://d3
@@ -326,6 +333,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         quint8 odtNumber{0};
         in>>odtNumber;
         quint8 odtEntriesCount{0};
+        in>>odtEntriesCount;
         DaqOdt *targetDaqOdt{nullptr};
         for(auto &daqList:m_tmpDaqList)
         {
@@ -342,30 +350,85 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             }
         }
         if(nullptr==targetDaqOdt)
+        {
+            sawarn<<"nullptr==targetDaqOdt";
             return;
+        }
         OdtEntry entry;
         for(quint8 i{0};i<odtEntriesCount;++i)
         {
             entry.m_odtEntryNumber=i;
             targetDaqOdt->m_odtEntryList.append(entry);
         }
+        sendDaqResponseData(0xff);
+        break;
+    }
+    case DataType::GetDaqResolutionInfo://d9
+    {
+        QByteArray data;
+        QDataStream out{&data,QIODevice::WriteOnly};
+        out.setByteOrder(QDataStream::LittleEndian);
+        out<<(quint8)0xFF;
+        out<<(quint8)0x01;//GRANULARITY_ODT_ENTRY_SIZE_DAQ
+        out<<(quint8)0xFF;//MAX_ODT_ENTRY_SIZE_DAQ
+        out<<(quint8)0x01;//GRANULARITY_ODT_ENTRY_SIZE_STIM
+        out<<(quint8)0xFF;//MAX_ODT_ENTRY_SIZE_STIM
+        out<<(quint8)0x62;
+        out<<(quint16)0x01;
+        onSendDaqResponseData(data);
+        break;
+    }
+    case DataType::GetDaqProcessorInfo://da
+    {
+        QByteArray data;
+        QDataStream out{&data,QIODevice::WriteOnly};
+        out.setByteOrder(QDataStream::LittleEndian);
+        out<<(quint8)0xFF;
+        out<<(quint8)0x93;//DAQ_PROPERTIES
+        out<<(quint16)65535;//MAX_DAQ
+        out<<(quint16)0x0A;//MAX_EVENT_CHANNEL
+        out<<(quint8)0x00;
+        out<<(quint8)0x20;
+        onSendDaqResponseData(data);
         break;
     }
     case DataType::StartStopSynch://dd
     {
-        for(auto &event:m_daqEventList)
+        quint8 mode{0};
+        in>>mode;
+        if(0x00==mode)
         {
-            event.m_cycleTimer.start();
+            for(auto &event:m_daqEventList)
+            {
+                event.m_cycleTimer.stop();
+            }
         }
+        else
+        {
+            for(auto &event:m_daqEventList)
+            {
+                event.m_cycleTimer.start(100);
+                sabug<<"event.m_cycleTimer.isActive():"<<event.m_cycleTimer.isActive();
+            }
+        }
+        sendDaqResponseData(0xff);
         break;
     }
     case DataType::GetDaqClock://dc
     {
-        quint16 timestamp=QTime::currentTime().msec()%65535;
-        //*****send timestamp
+        quint32 timestamp=(QTime::currentTime().msecsSinceStartOfDay()%65535);
+        QByteArray data;
+        QDataStream out{&data,QIODevice::WriteOnly};
+        out.setByteOrder(QDataStream::LittleEndian);
+        out<<(quint8)0xFF;
+        out<<(quint8)0x00;
+        out<<(quint8)0x00;
+        out<<(quint8)0x00;
+        out<<timestamp;
+        onSendDaqResponseData(data);
         break;
     }
-    case DataType::ControlDaqNumber://de
+    case DataType::StartStopDaqList://de
     {
         quint8 mode{0};//00 = stop 01 = start 02 = select
         in>>mode;
@@ -383,14 +446,22 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         if(nullptr==targetDaqList)
             return;
         targetDaqList->m_start=mode;
+
+        QByteArray data;
+        QDataStream out{&data,QIODevice::WriteOnly};
+        out.setByteOrder(QDataStream::LittleEndian);
+        out<<(quint8)0xff;
+        out<<(quint8)0x00;
+        onSendDaqResponseData(data);
         break;
     }
-    case DataType::ConfigureEntry://e2
+    case DataType::SetDaqPtr://e2
     {
         in.skipRawData(1);
         in>>m_daqPtr.m_daqListNumber;
         in>>m_daqPtr.m_odtNumber;
         in>>m_daqPtr.m_odtEntryNumber;
+        sendDaqResponseData(0xff);
         break;
     }
     case DataType::WriteDaq://e1
@@ -406,22 +477,27 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
                     {
                         for(auto &odtEntry:daqOdt.m_odtEntryList)
                         {
-                            if(m_daqPtr.m_odtEntryNumber==odtEntry.m_odtEntryNumber)
+                           if(m_daqPtr.m_odtEntryNumber==odtEntry.m_odtEntryNumber)
                             {
                                 targetOdtEntry=&odtEntry;
+                                break;
                             }
                         }
-                        break;
                     }
                 }
             }
         }
         if(nullptr==targetOdtEntry)
+        {
+            sawarn<<"nullptr==targetOdtEntry";
             return;
+        }
         in>>targetOdtEntry->m_bitOffset;
         in>>targetOdtEntry->m_byteSize;
         in>>targetOdtEntry->m_extensionAddress;
         in>>targetOdtEntry->m_address;
+        targetOdtEntry->setOdtEntryValue();
+        sendDaqResponseData(0xff);
         break;
     }
     case DataType::SetDaqListMode://e0
@@ -451,6 +527,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             event.m_eventChannelNumber=eventChannelNumber;
             m_daqEventList.append(event);
             targetEvent=&m_daqEventList[m_daqEventList.length()-1];
+            connect(targetEvent,&DaqEvent::sigCycleTimerOut,this,&EcuWidget::onSendDaqResponseData);
         }
         DaqList *targetDaqList{nullptr};
         for(auto &daqList:m_tmpDaqList)
@@ -465,7 +542,8 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             return;
         targetDaqList->m_daqListPriority=daqListPriority;
         targetDaqList->m_mode=mode;
-        targetEvent->m_daqLists.append(*targetDaqList);
+        targetEvent->m_daqLists.append(targetDaqList);
+        sendDaqResponseData(0xff);
         break;
     }
     }
@@ -489,80 +567,80 @@ void EcuWidget::onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray
 
 void EcuWidget::setDaqPeriod()
 {
-//    QString hexString=ms.toHex();
-//    bool ok;
-//    for(int i=0;i<DaqdataList.size();i++)
-//    {
-//        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
-//        {
-//            if(hexString.mid(8,4)==0)
-//                DaqdataList.at(i)->m_period=10;
-//            else if(hexString.mid(8,4)==1)
-//                DaqdataList.at(i)->m_period=100;
-//            else if(hexString.mid(8,4)==2)
-//                DaqdataList.at(i)->m_period=1000;
-//            break;
-//        }
-//    }
+    //    QString hexString=ms.toHex();
+    //    bool ok;
+    //    for(int i=0;i<DaqdataList.size();i++)
+    //    {
+    //        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
+    //        {
+    //            if(hexString.mid(8,4)==0)
+    //                DaqdataList.at(i)->m_period=10;
+    //            else if(hexString.mid(8,4)==1)
+    //                DaqdataList.at(i)->m_period=100;
+    //            else if(hexString.mid(8,4)==2)
+    //                DaqdataList.at(i)->m_period=1000;
+    //            break;
+    //        }
+    //    }
 }
 
 void EcuWidget::createodtchild(wb_uint8_t data)
 {
-//    QString hexString=ms.toHex();
-//    bool ok;
-//    for(int i=0;i<DaqdataList.size();i++)
-//    {
-//        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
-//        {
-//            DaqdataList[i]->createOdts(data);
-//            for(int k=0;k<data;k++)
-//            {
-//                DaqdataList[i]->odts[k].m_odtNumber=k;
-//            }
-//            break;
-//        }
-//    }
+    //    QString hexString=ms.toHex();
+    //    bool ok;
+    //    for(int i=0;i<DaqdataList.size();i++)
+    //    {
+    //        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
+    //        {
+    //            DaqdataList[i]->createOdts(data);
+    //            for(int k=0;k<data;k++)
+    //            {
+    //                DaqdataList[i]->odts[k].m_odtNumber=k;
+    //            }
+    //            break;
+    //        }
+    //    }
 
 }
 
 void EcuWidget::createentrychild(wb_uint8_t data0,wb_uint8_t data)
 {
-//    if(data==0)
-//        return ;
-//    QString hexString=ms.toHex();
-//    bool ok;
-//    for(int i=0;i<DaqdataList.size();i++)
-//    {
-//        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
-//        {
-//            Odt& chooseOdt=DaqdataList[i]->odts[data0];
-//            chooseOdt.createentrys(data);
-//            for(int k=0;k<data;k++)
-//            {
-//                chooseOdt.entries[k].m_entryNumber=k;
-//            }
-//            break;
-//        }
-//    }
+    //    if(data==0)
+    //        return ;
+    //    QString hexString=ms.toHex();
+    //    bool ok;
+    //    for(int i=0;i<DaqdataList.size();i++)
+    //    {
+    //        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
+    //        {
+    //            Odt& chooseOdt=DaqdataList[i]->odts[data0];
+    //            chooseOdt.createentrys(data);
+    //            for(int k=0;k<data;k++)
+    //            {
+    //                chooseOdt.entries[k].m_entryNumber=k;
+    //            }
+    //            break;
+    //        }
+    //    }
 }
 
 void EcuWidget::controlsendDaqenable()
 {
-//    QString hexString=ms.toHex();
-//    if(hexString.mid(2,2)==0)
-//    {
+    //    QString hexString=ms.toHex();
+    //    if(hexString.mid(2,2)==0)
+    //    {
 
-//    }
-//    else if(hexString.mid(2,2)==1)
-//    {
-//        for(auto data:DaqdataList)
-//        {
-//            if(!data->m_isEnable)
-//                continue;
+    //    }
+    //    else if(hexString.mid(2,2)==1)
+    //    {
+    //        for(auto data:DaqdataList)
+    //        {
+    //            if(!data->m_isEnable)
+    //                continue;
 
 
-//        }
-//    }
+    //        }
+    //    }
 
 }
 
@@ -1033,6 +1111,34 @@ void EcuWidget::resizeEvent(QResizeEvent *event)
 {
     adjusttableWidget_canDataColumnWidth();
     QWidget::resizeEvent(event);
+}
+
+void EcuWidget::sendDaqResponseData(const quint8 &command, const QByteArray &data)
+{
+    QByteArray data0;
+    QDataStream out{&data0,QIODevice::WriteOnly};
+    out.setByteOrder(QDataStream::LittleEndian);
+    out<<command;
+    onSendDaqResponseData(data0);
+}
+
+void EcuWidget::onSendDaqResponseData(const QByteArray &resp)
+{
+    if(resp.isEmpty())
+    {
+        sawarn<<"data empty.";
+        return;
+    }
+    int ret= wbSendCanDataMsg(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
+                              ui->lineEdit_canRequestID_2->text().toUInt(nullptr,16),
+                              (wb_uint8_t*)resp.data(),
+                              resp.size(),
+                              false);
+    if(ret==SUCCESS)
+    {
+        ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+resp.toHex()+'\n');
+        ui->textBrowser_canData_4->update();
+    }
 }
 
 bool EcuWidget::isValidDoipProtocolVersion(const QByteArray &wholeFrame,QPointer<QTcpSocket> &tcpSocket)

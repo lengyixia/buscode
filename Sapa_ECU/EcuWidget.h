@@ -197,7 +197,6 @@ private slots:
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
     void sendCtoResponseData(const QString& resp);//回复
     //DAQ
-
     void onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void setDaqPeriod();//配置周期  //E0
     void createodtchild(wb_uint8_t data); //创建多个odt  //D4
@@ -218,18 +217,20 @@ private:
         CreateDaq=0xD5,
         CreateOdt=0xD4,
         CreateEntry=0xD3,
+        GetDaqResolutionInfo=0xD9,
+        GetDaqProcessorInfo=0xDA,
         StartStopSynch=0xDD,
         GetDaqClock=0xDC,
-        ControlDaqNumber=0xDE,
-        ConfigureEntry=0xE2,
+        StartStopDaqList=0xDE,
+        SetDaqPtr=0xE2,
         WriteDaq=0xE1,
         SetDaqListMode=0xE0
+
     };
     QByteArray ms;
     void adjusttableWidget_canDataColumnWidth();
     void addNewDoipLine(ResponseTableData *data);
     QString findSecondFromPairList(const QString &key,const QList<QPair<QString,QString>> &pairList);
-    quint8 m_odtNumber;
     quint8 m_odtEntryNumber;
     QString currentOpenchn;
     quint8 m_nextBlockNumber=1;
@@ -248,14 +249,14 @@ signals:
     void sigChNamesChanged(const QString &nameList);
     /************************daq************************/
 private:
+    void sendDaqResponseData(const quint8 &command,const QByteArray &data=QByteArray{});
     QList<DaqEvent> m_daqEventList;
     QList<DaqList> m_tmpDaqList;
     DaqPtr m_daqPtr;
-
+    quint8 m_odtNumber{0};
 
 private slots:
     void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令
+    void onSendDaqResponseData(const QByteArray& resp);//回复
 };
-
-
 #endif // ECUWIDGET_H

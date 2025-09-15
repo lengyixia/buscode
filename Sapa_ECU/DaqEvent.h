@@ -2,17 +2,20 @@
 #include <QObject>
 #include <QTimer>
 #include <QVariant>
+#include <QDataStream>
 
 class OdtEntry
 {
 public:
     explicit OdtEntry();
+    void setOdtEntryValue();
+    void getOdtEntryValue(QDataStream &out);
     quint8 m_odtEntryNumber{0};
     quint8 m_bitOffset{0};
     quint8 m_byteSize{0};
     quint8 m_extensionAddress{0};
     quint32 m_address{0};
-    QVariant m_value{0};
+    QVariant m_odtEntryValue{0};
 };
 
 class DaqOdt
@@ -36,12 +39,16 @@ public:
 
 class DaqEvent:public QObject
 {
+    Q_OBJECT
 public:
     explicit DaqEvent(QObject *parent = nullptr );
     DaqEvent(const DaqEvent &rHand,QObject *parent = nullptr);
-    QList<DaqList> m_daqLists;
+    void initTimer();
+    QList<DaqList*> m_daqLists;
     quint16 m_eventChannelNumber{0};
     QTimer m_cycleTimer;
+signals:
+    void sigCycleTimerOut(const QByteArray &data);
 };
 
 struct DaqPtr
