@@ -1,6 +1,5 @@
 #include"EcuWidget.h"
 #include"ui_EcuWidget.h"
-
 #include"wizbus_basic.h"
 #include"lasaLog.h"
 #include"wizbus_can.h"
@@ -275,52 +274,198 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
     in>>cmd;
     switch (cmd)
     {
-    case DataType::clearDAQ://d6
+    case DataType::ClearDaq://d6
     {
+        m_daqEventList.clear();
         break;
     }
-    case DataType::createDAQ://d5
+    case DataType::CreateDaq://d5
     {
         in.skipRawData(1);
         quint16 daqCount{0};
         in>>daqCount;
-        for( int i=0;i<daqCount;i++)
+        DaqList daqList;
+        for( quint16 i=0;i<daqCount;++i)
         {
+            daqList.m_daqListNumber=i;
+            m_tmpDaqList.append(daqList);
         }
         break;
     }
-    case DataType::createODT://d4
-    {
-        //createodtchild(msg[4]);
-        break;
-    }
-    case DataType::createEntry://d3
-    {
-        break;
-    }
-    case DataType::controlDAQ://dd
-    {
-        break;
-    }
-    case DataType::controlDAQNumber://de
-    {
-        break;
-    }
-    case DataType::configureEntry://e2
+    case DataType::CreateOdt://d4
     {
         in.skipRawData(1);
-        in>>m_daqListNumber;
-        in>>m_odtNumber;
-        in>>m_odtEntryNumber;
+        quint16 targetDaqListNumber{0};
+        in>>targetDaqListNumber;
+        quint8 odtCount{0};
+        in>>odtCount;
+
+        DaqList *targetDaqList{nullptr};
+        for(auto &daqList:m_tmpDaqList)
+        {
+            if(daqList.m_daqListNumber==targetDaqListNumber)
+            {
+                targetDaqList=&daqList;
+                break;
+            }
+        }
+        if(nullptr==targetDaqList)
+            return;
+        DaqOdt daqOdt;
+        for(qint8 i{0};i<odtCount;++i)
+        {
+            targetDaqList->m_odtList.append(daqOdt);
+        }
         break;
     }
-    case DataType::configureEntryextend://e1
+    case DataType::CreateEntry://d3
     {
+        in.skipRawData(1);
+        quint16 daqListNumber{0};
+        in>>daqListNumber;
+        quint8 odtNumber{0};
+        in>>odtNumber;
+        quint8 odtEntriesCount{0};
+        DaqOdt *targetDaqOdt{nullptr};
+        for(auto &daqList:m_tmpDaqList)
+        {
+            if(daqList.m_daqListNumber==daqListNumber)
+            {
+                for(auto &daqOdt:daqList.m_odtList)
+                {
+                    if(odtNumber==daqOdt.m_daqOdtNumber)
+                    {
+                        targetDaqOdt=&daqOdt;
+                        break;
+                    }
+                }
+            }
+        }
+        if(nullptr==targetDaqOdt)
+            return;
+        OdtEntry entry;
+        for(quint8 i{0};i<odtEntriesCount;++i)
+        {
+            entry.m_odtEntryNumber=i;
+            targetDaqOdt->m_odtEntryList.append(entry);
+        }
         break;
     }
-    case DataType::setSendCycle://e1
+    case DataType::StartStopSynch://dd
     {
-        //setDaqPeriod();
+        for(auto &event:m_daqEventList)
+        {
+            event.m_cycleTimer.start();
+        }
+        break;
+    }
+    case DataType::GetDaqClock://dc
+    {
+        quint16 timestamp=QTime::currentTime().msec()%65535;
+        //*****send timestamp
+        break;
+    }
+    case DataType::ControlDaqNumber://de
+    {
+        quint8 mode{0};//00 = stop 01 = start 02 = select
+        in>>mode;
+        quint16 daqListNumber{0};
+        in>>daqListNumber;
+        DaqList *targetDaqList{nullptr};
+        for(auto &daqList:m_tmpDaqList)
+        {
+            if(daqList.m_daqListNumber==daqListNumber)
+            {
+                targetDaqList=&daqList;
+                break;
+            }
+        }
+        if(nullptr==targetDaqList)
+            return;
+        targetDaqList->m_start=mode;
+        break;
+    }
+    case DataType::ConfigureEntry://e2
+    {
+        in.skipRawData(1);
+        in>>m_daqPtr.m_daqListNumber;
+        in>>m_daqPtr.m_odtNumber;
+        in>>m_daqPtr.m_odtEntryNumber;
+        break;
+    }
+    case DataType::WriteDaq://e1
+    {
+        OdtEntry *targetOdtEntry{nullptr};
+        for(auto &daqList:m_tmpDaqList)
+        {
+            if(daqList.m_daqListNumber==m_daqPtr.m_daqListNumber)
+            {
+                for(auto &daqOdt:daqList.m_odtList)
+                {
+                    if(m_daqPtr.m_odtNumber==daqOdt.m_daqOdtNumber)
+                    {
+                        for(auto &odtEntry:daqOdt.m_odtEntryList)
+                        {
+                            if(m_daqPtr.m_odtEntryNumber==odtEntry.m_odtEntryNumber)
+                            {
+                                targetOdtEntry=&odtEntry;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        if(nullptr==targetOdtEntry)
+            return;
+        in>>targetOdtEntry->m_bitOffset;
+        in>>targetOdtEntry->m_byteSize;
+        in>>targetOdtEntry->m_extensionAddress;
+        in>>targetOdtEntry->m_address;
+        break;
+    }
+    case DataType::SetDaqListMode://e0
+    {
+        quint8 mode{0};
+        in>>mode;
+        quint16 daqListNumber{0};
+        in>>daqListNumber;
+        quint16 eventChannelNumber{0};
+        in>>eventChannelNumber;
+        quint8 transmissionRatePrescaler{0};
+        in>>transmissionRatePrescaler;
+        quint8 daqListPriority{0};
+        in>>daqListPriority;
+        DaqEvent *targetEvent{nullptr};
+        for(auto &daqEvent:m_daqEventList)
+        {
+            if(daqEvent.m_eventChannelNumber==eventChannelNumber)
+            {
+                targetEvent=&daqEvent;
+                break;
+            }
+        }
+        if(nullptr==targetEvent)
+        {
+            DaqEvent event;
+            event.m_eventChannelNumber=eventChannelNumber;
+            m_daqEventList.append(event);
+            targetEvent=&m_daqEventList[m_daqEventList.length()-1];
+        }
+        DaqList *targetDaqList{nullptr};
+        for(auto &daqList:m_tmpDaqList)
+        {
+            if(daqList.m_daqListNumber==daqListNumber)
+            {
+                targetDaqList=&daqList;
+                break;
+            }
+        }
+        if(nullptr==targetDaqList)
+            return;
+        targetDaqList->m_daqListPriority=daqListPriority;
+        targetDaqList->m_mode=mode;
+        targetEvent->m_daqLists.append(*targetDaqList);
         break;
     }
     }
@@ -572,15 +717,6 @@ void EcuWidget::setLineEditValidator(QLineEdit *lineEdit)
     QRegExp hexRegExp("[0-9a-fA-F]+"); //十六进制数正则表达式
     QRegExpValidator *hexValidator = new QRegExpValidator(hexRegExp, lineEdit);
     lineEdit->setValidator(hexValidator);
-}
-
-void Odt::createentrys(int entryCount)
-{
-    for(int i=0;i<entryCount;++i)
-    {
-        Entry newEntry;
-        entries.push_back(newEntry);
-    }
 }
 
 void EcuWidget::loadSetting()
