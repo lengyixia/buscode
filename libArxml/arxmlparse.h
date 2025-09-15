@@ -46,8 +46,6 @@ private:
 
     //字符串分割处理函数 InterfaceField
     std::vector<std::string>splitString(std::string str, std::string delimiter);
-    //处理computedTextTable信息
-    int computhedTextTable(xmlNode* node, std::shared_ptr<TextTable> textTable);
     //CppImplementationDataTypes标签中的CPP-IMPLEMENTATION-DATA-TYPE-ELEMENT标签解析函数
     int cppImplementationDataTypeElementTypeStruct(xmlNode * node,std::shared_ptr<CppImplementationDataType> cppImplementtationDataType,std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
     //CppImplementationDataTypes标签中的CPP-TEMPLATE-ARGUMENT标签解析函数
