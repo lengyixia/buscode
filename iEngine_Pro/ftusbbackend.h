@@ -51,6 +51,7 @@ private:
     FTUSBBackendPrivate * const d_ptr;
     void rmFFinByteArr(QByteArray& buffer);
     QTimer* requestDevInfoTime=nullptr;
+    void sendUsersDataToDev();
 
 private slots:
     void PackDataAndSendToDev();

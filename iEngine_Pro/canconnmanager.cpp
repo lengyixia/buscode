@@ -21,7 +21,7 @@
 #include "ftusbbackend.h"
 
 CANConnManager::CANConnManager(QObject *parent)
-    : QObject(parent),m_UdpDetectSocket(new QUdpSocket(this)),
+    : QObject(parent),m_UdpDetectDeviceIpSocket(new QUdpSocket(this)),
     m_UdpDetectTimer(new QTimer(this))
 {
     qRegisterMetaType<PDeviceChannelInfo>("PDeviceChannelInfo");
@@ -33,8 +33,8 @@ CANConnManager::CANConnManager(QObject *parent)
     if (port != 0) {
         m_UdpDetectPort = port;
     }
-    m_UdpDetectSocket->bind(m_UdpDetectSelfPort);
-    connect(m_UdpDetectSocket, &QUdpSocket::readyRead,this,&CANConnManager::recvUdpDetectData);
+    m_UdpDetectDeviceIpSocket->bind(m_UdpDetectDeviceIpPort);
+    connect(m_UdpDetectDeviceIpSocket, &QUdpSocket::readyRead,this,&CANConnManager::recvUdpDetectData);
 
     m_UdpDetectTimer->setInterval(500);
     connect(m_UdpDetectTimer, &QTimer::timeout,this,&CANConnManager::sendUdpDetectCommand);
@@ -316,25 +316,44 @@ void CANConnManager::manageDev(const ConnectKey& key, libusb_device *dev)
 }
 
 void CANConnManager::sendUdpDetectCommand()
-{
-    QList<QNetworkAddressEntry> m_interface;
-    refreshAvailableInterfaces(m_interface);
+{    
     QByteArray arr;
     arr.append(0xaf);
     arr.append(0x80);
     arr.append(0xa5);
-
     Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
-    for (auto& entry : m_interface) {
-        QHostAddress hostAddr = entry.broadcast();
-     qint64 ret= m_UdpDetectSocket->writeDatagram(arr, hostAddr, m_UdpDetectPort);
-        QLOG_DEBUG()<<QString("Send %3 to address:%1,byte:%2")
-                      .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
+    auto NetworkInterfaceList=QNetworkInterface::allInterfaces();
+    for(auto& interface:NetworkInterfaceList)
+    {
+        if(interface.type()!=QNetworkInterface::Ethernet||!interface.isValid())
+        {
+            continue;
+        }
+        auto entries=interface.addressEntries();
+        for(auto& entry:entries)
+        {
+            if(entry.ip().protocol()!=QAbstractSocket::IPv4Protocol)
+                continue;
+            QString name=interface.name()+entry.ip().toString();
+            auto udp=m_UdpDetectSocketMap.value(name,nullptr);
+            if(!udp)
+            {
+                udp=new QUdpSocket(this);
+                udp->bind(entry.ip(),0);
+                m_UdpDetectSocketMap.insert(name,udp);
+                connect(udp, &QUdpSocket::readyRead,this,&CANConnManager::recvUdpDetectData);
+            }
+            QHostAddress hostAddr = entry.broadcast();
+            qint64 ret= udp->writeDatagram(arr, hostAddr, m_UdpDetectPort);
+            QLOG_DEBUG()<<QString("Send %3 to address:%1,byte:%2")
+                                .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
+        }
     }
 }
 
 void CANConnManager::recvUdpDetectData()
 {
+    auto m_UdpDetectSocket=qobject_cast<QUdpSocket*>(sender());
     while (m_UdpDetectSocket->hasPendingDatagrams()) {
         QNetworkDatagram datagram = m_UdpDetectSocket->receiveDatagram();
         if (datagram.data().size() < 2) {
@@ -663,7 +682,16 @@ void CANConnManager::startDetectUdp()
 void CANConnManager::stopDetectUdp()
 {
     m_UdpDetectTimer->stop();
-    m_UdpDetectSocket->close();
+    // m_UdpDetectSocket->close();
+    for(auto& udp:m_UdpDetectSocketMap)
+    {
+        udp->close();
+    }
+    qDeleteAll(m_UdpDetectSocketMap);
+    m_UdpDetectSocketMap.clear();
+
+    m_UdpDetectDeviceIpSocket->close();
+    m_UdpDetectDeviceIpSocket->deleteLater();
 }
 
 //检测FT公司USB设备
