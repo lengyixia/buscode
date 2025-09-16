@@ -71,3 +71,8 @@ DEPENDPATH += $$PWD/../wizbuslib/publicheader
 
 RESOURCES += \
     icons.qrc
+
+win32: LIBS += -L$$PWD/'DyXcpSDK _Dll_V1.1.0/dll_x64/' -lDyXcplib
+
+INCLUDEPATH += $$PWD/'DyXcpSDK _Dll_V1.1.0'
+DEPENDPATH += $$PWD/'DyXcpSDK _Dll_V1.1.0'

@@ -22,7 +22,7 @@ ui_*.h
 Makefile*
 *-build-*
 build-*
-
+DyXcpSDK _Dll_V1.1.0
 # QtCreator
 *.autosave
 

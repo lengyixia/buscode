@@ -1,9 +1,12 @@
 #pragma once
+
 #include <QObject>
 #include <QTimer>
 #include <QVariant>
 #include <QDataStream>
 
+namespace ECU
+{
 class OdtEntry
 {
 public:
@@ -16,6 +19,7 @@ public:
     quint8 m_extensionAddress{0};
     quint32 m_address{0};
     QVariant m_odtEntryValue{0};
+    char m_odtEntryValueType{0};
 };
 
 class DaqOdt
@@ -57,3 +61,4 @@ struct DaqPtr
     quint8 m_odtNumber{0};
     quint8 m_odtEntryNumber{0};
 };
+}

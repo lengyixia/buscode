@@ -10,6 +10,7 @@
 #include"DataReceiver.h"
 #include"RequestWidget.h"
 #include"ResponseWidget.h"
+
 #include<QMenu>
 #include<QAction>
 #include<QMouseEvent>
@@ -72,6 +73,8 @@ QByteArray hexString2ByteArray(const QString &s)
 {
     return QByteArray::fromHex(s.toLatin1());
 }
+
+QMap<uint32_t,MeasuredInfo> EcuWidget::m_measurementAddrInfoMapping;
 
 EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
@@ -228,16 +231,6 @@ void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
             hasUserRespose=true;
         }
     }
-
-//    if(requestData=="dd01")
-//    {
-//        m_timer.start();
-//    }
-//    else if(requestData=="dd00")
-//    {
-//        m_timer.stop();
-//    }
-
     if(!hasUserRespose)
     {
         if(requestData.left(2).toUpper()=="F4")
@@ -287,7 +280,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         in.skipRawData(1);
         quint16 daqCount{0};
         in>>daqCount;
-        DaqList daqList;
+        ECU::DaqList daqList;
         for( quint16 i=0;i<daqCount;++i)
         {
             daqList.m_daqListNumber=i;
@@ -304,7 +297,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         quint8 odtCount{0};
         in>>odtCount;
 
-        DaqList *targetDaqList{nullptr};
+        ECU::DaqList *targetDaqList{nullptr};
         for(auto &daqList:m_tmpDaqList)
         {
             if(daqList.m_daqListNumber==targetDaqListNumber)
@@ -315,7 +308,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         }
         if(nullptr==targetDaqList)
             return;
-        DaqOdt daqOdt;
+        ECU::DaqOdt daqOdt;
         for(qint8 i{0};i<odtCount;++i)
         {
             daqOdt.m_daqOdtNumber=m_odtNumber;
@@ -334,7 +327,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         in>>odtNumber;
         quint8 odtEntriesCount{0};
         in>>odtEntriesCount;
-        DaqOdt *targetDaqOdt{nullptr};
+        ECU::DaqOdt *targetDaqOdt{nullptr};
         for(auto &daqList:m_tmpDaqList)
         {
             if(daqList.m_daqListNumber==daqListNumber)
@@ -354,7 +347,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             sawarn<<"nullptr==targetDaqOdt";
             return;
         }
-        OdtEntry entry;
+        ECU::OdtEntry entry;
         for(quint8 i{0};i<odtEntriesCount;++i)
         {
             entry.m_odtEntryNumber=i;
@@ -407,8 +400,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         {
             for(auto &event:m_daqEventList)
             {
-                event.m_cycleTimer.start(100);
-                sabug<<"event.m_cycleTimer.isActive():"<<event.m_cycleTimer.isActive();
+                event.m_cycleTimer.start();
             }
         }
         sendDaqResponseData(0xff);
@@ -434,7 +426,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         in>>mode;
         quint16 daqListNumber{0};
         in>>daqListNumber;
-        DaqList *targetDaqList{nullptr};
+        ECU::DaqList *targetDaqList{nullptr};
         for(auto &daqList:m_tmpDaqList)
         {
             if(daqList.m_daqListNumber==daqListNumber)
@@ -466,7 +458,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
     }
     case DataType::WriteDaq://e1
     {
-        OdtEntry *targetOdtEntry{nullptr};
+        ECU::OdtEntry *targetOdtEntry{nullptr};
         for(auto &daqList:m_tmpDaqList)
         {
             if(daqList.m_daqListNumber==m_daqPtr.m_daqListNumber)
@@ -477,7 +469,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
                     {
                         for(auto &odtEntry:daqOdt.m_odtEntryList)
                         {
-                           if(m_daqPtr.m_odtEntryNumber==odtEntry.m_odtEntryNumber)
+                            if(m_daqPtr.m_odtEntryNumber==odtEntry.m_odtEntryNumber)
                             {
                                 targetOdtEntry=&odtEntry;
                                 break;
@@ -512,7 +504,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         in>>transmissionRatePrescaler;
         quint8 daqListPriority{0};
         in>>daqListPriority;
-        DaqEvent *targetEvent{nullptr};
+        ECU::DaqEvent *targetEvent{nullptr};
         for(auto &daqEvent:m_daqEventList)
         {
             if(daqEvent.m_eventChannelNumber==eventChannelNumber)
@@ -523,13 +515,13 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         }
         if(nullptr==targetEvent)
         {
-            DaqEvent event;
+            ECU::DaqEvent event;
             event.m_eventChannelNumber=eventChannelNumber;
             m_daqEventList.append(event);
             targetEvent=&m_daqEventList[m_daqEventList.length()-1];
-            connect(targetEvent,&DaqEvent::sigCycleTimerOut,this,&EcuWidget::onSendDaqResponseData);
+            connect(targetEvent,&ECU::DaqEvent::sigCycleTimerOut,this,&EcuWidget::onSendDaqResponseData);
         }
-        DaqList *targetDaqList{nullptr};
+        ECU::DaqList *targetDaqList{nullptr};
         for(auto &daqList:m_tmpDaqList)
         {
             if(daqList.m_daqListNumber==daqListNumber)
@@ -563,91 +555,6 @@ void EcuWidget::onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray
     showLogOnUi(hexString,true);
     onGetNewDaqData(data);
     onGetNewCtoDiagData(hexString);
-}
-
-void EcuWidget::setDaqPeriod()
-{
-    //    QString hexString=ms.toHex();
-    //    bool ok;
-    //    for(int i=0;i<DaqdataList.size();i++)
-    //    {
-    //        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
-    //        {
-    //            if(hexString.mid(8,4)==0)
-    //                DaqdataList.at(i)->m_period=10;
-    //            else if(hexString.mid(8,4)==1)
-    //                DaqdataList.at(i)->m_period=100;
-    //            else if(hexString.mid(8,4)==2)
-    //                DaqdataList.at(i)->m_period=1000;
-    //            break;
-    //        }
-    //    }
-}
-
-void EcuWidget::createodtchild(wb_uint8_t data)
-{
-    //    QString hexString=ms.toHex();
-    //    bool ok;
-    //    for(int i=0;i<DaqdataList.size();i++)
-    //    {
-    //        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
-    //        {
-    //            DaqdataList[i]->createOdts(data);
-    //            for(int k=0;k<data;k++)
-    //            {
-    //                DaqdataList[i]->odts[k].m_odtNumber=k;
-    //            }
-    //            break;
-    //        }
-    //    }
-
-}
-
-void EcuWidget::createentrychild(wb_uint8_t data0,wb_uint8_t data)
-{
-    //    if(data==0)
-    //        return ;
-    //    QString hexString=ms.toHex();
-    //    bool ok;
-    //    for(int i=0;i<DaqdataList.size();i++)
-    //    {
-    //        if(DaqdataList.at(i)->m_daqNumber==hexString.mid(4,4).toInt(&ok,16))
-    //        {
-    //            Odt& chooseOdt=DaqdataList[i]->odts[data0];
-    //            chooseOdt.createentrys(data);
-    //            for(int k=0;k<data;k++)
-    //            {
-    //                chooseOdt.entries[k].m_entryNumber=k;
-    //            }
-    //            break;
-    //        }
-    //    }
-}
-
-void EcuWidget::controlsendDaqenable()
-{
-    //    QString hexString=ms.toHex();
-    //    if(hexString.mid(2,2)==0)
-    //    {
-
-    //    }
-    //    else if(hexString.mid(2,2)==1)
-    //    {
-    //        for(auto data:DaqdataList)
-    //        {
-    //            if(!data->m_isEnable)
-    //                continue;
-
-
-    //        }
-    //    }
-
-}
-
-void EcuWidget::controlsendDaqnumber()
-{
-
-
 }
 
 void EcuWidget::sendDaqData()
@@ -875,7 +782,7 @@ void EcuWidget::loadSetting()
 
     auto curLinPort{mp_setting->value("curLinPort","LIN3").toString()};
     ui->comboBox_curLinPort->setCurrentText(curLinPort);
-
+    m_a2lFileFullName=mp_setting->value("m_a2lFileFullName").toString();
     //ip
     auto ipID{mp_setting->value("m_ipResponseDataHashID").toStringList()};
     auto ipData{mp_setting->value("m_ipResponseDataHashData").toStringList()};
@@ -953,10 +860,8 @@ void EcuWidget::saveSetting()
     mp_setting->setValue("canSTmin",ui->lineEdit_STmin->text());
     mp_setting->setValue("sourceAddress",ui->lineEdit_sourceAddress->text());
     mp_setting->setValue("targetAddress",ui->lineEdit_targetAddress->text());
+    mp_setting->setValue("m_a2lFileFullName",m_a2lFileFullName);
     mp_setting->beginWriteArray("ResponseDataArray");
-
-
-
     for(int i=0;i<ResponseDataList.size();i++)
     {
         mp_setting->setArrayIndex(i);
@@ -1058,10 +963,6 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
         data->ackDelay=isChecked;
     });
 
-
-    //-----------------------
-
-
     auto selectFileBtn{new QPushButton{tr("打开文件")}};
     connect(selectFileBtn,&QPushButton::clicked,this,&EcuWidget::onLoadResponseFromFile);
     ui->tableWidget_canData->setCellWidget(ui->tableWidget_canData->rowCount()-1,5,selectFileBtn);
@@ -1084,13 +985,7 @@ void EcuWidget::addNewDoipLine(ResponseTableData *data)
     {
         bool isChecked = checkBox->isChecked();
         data->isEnable=isChecked;
-        //column0item->setEnabled(isChecked);
-        //column1item->setEnabled(isChecked);
-        //column0item->setFlags(isChecked?column0item->flags() | Qt::ItemIsEnabled : column0item->flags() & ~Qt::ItemIsEnabled);
-        //column0item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
         selectFileBtn->setEnabled(isChecked);//设置文件选择按钮状态
-        //column1item->setFlags(isChecked?column1item->flags() | Qt::ItemIsEnabled : column1item->flags() & ~Qt::ItemIsEnabled);
-        //column1item->setForeground(isChecked ? QBrush(Qt::black) : QBrush(Qt::gray));
     });
     ui->tableWidget_canData->blockSignals(false);
 }
@@ -1134,11 +1029,11 @@ void EcuWidget::onSendDaqResponseData(const QByteArray &resp)
                               (wb_uint8_t*)resp.data(),
                               resp.size(),
                               false);
-    if(ret==SUCCESS)
-    {
-        ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+resp.toHex()+'\n');
-        ui->textBrowser_canData_4->update();
-    }
+//    if(ret!=SUCCESS)
+//    {
+//        ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+resp.toHex()+'\n');
+//        ui->textBrowser_canData_4->update();
+//    }
 }
 
 bool EcuWidget::isValidDoipProtocolVersion(const QByteArray &wholeFrame,QPointer<QTcpSocket> &tcpSocket)
@@ -1201,13 +1096,6 @@ bool EcuWidget::announceVin(const QHostAddress &targetAddr, const int &targetPor
 bool EcuWidget::broadInfo(const QHostAddress &targetAddr, const int &targetPort)
 {
     auto response{QByteArray::fromHex("ffffff010000000cff01061f0306010001000000")};
-    //    auto vin{ui->textEdit_vin->toPlainText()};
-    //    vin.remove('\n');
-    //    response.append(vin);
-    //    response.append(QByteArray::fromHex(ui->lineEdit_sourceAddress->text().toUtf8()));
-    //    response.append(QByteArray::fromHex(ui->lineEdit_eid->text().toUtf8()));
-    //    response.append(QByteArray::fromHex(ui->lineEdit_gid->text().toUtf8()));
-    //    response.append(QByteArray::fromHex(ui->lineEdit_furtherAction->text().toUtf8()));
     auto sendNum{m_udpSocket.writeDatagram(response,targetAddr,targetPort)};
     if(sendNum==response.length())
     {
@@ -1247,25 +1135,6 @@ void EcuWidget::onIdChanged()
     sainfo<<"wbSetDoCanIds:"<<setDoCanIdRet;
 }
 
-//void EcuWidget::onIdChanged2()
-//{
-//    if(ui->lineEdit_canRequestID_2->text().isEmpty()||ui->lineEdit_canResponseID_2->text().isEmpty())
-//    {
-//        sawarn<<"Calibration ID empty.";
-//        return;
-//    }
-//    bool requestclib{false};
-//    bool responseclib{false};
-//    auto requestclibID{ui->lineEdit_canRequestID_2->text().toUInt(&requestclib,16)};
-//    auto responseclibID{ui->lineEdit_canResponseID_2->text().toUInt(&responseclib,16)};
-//    if(!(requestclib&&responseclib))
-//    {
-//        sawarn<<"Invalide Calibration ID.";
-//        return;
-//    }
-//    auto setDoClinCanIdRet{wbSetDoCanIds(ui->comboBox_curCanPort->currentText().toUtf8().data(),requestclibID,responseclibID)};
-//    sainfo<<"wbSetDoCanIds666:"<<setDoClinCanIdRet;
-//}
 void EcuWidget::sendResponseData(const QString &resp)
 {
     if(resp.isEmpty())
@@ -2776,4 +2645,59 @@ void EcuWidget::on_lineEdit_canRequestID_2_textChanged(const QString &arg1)
 void EcuWidget::on_lineEdit_canResponseID_2_textChanged(const QString &arg1)
 {
     m_rxId=arg1.toUInt(nullptr,16);
+}
+
+void EcuWidget::on_pushButtonLoadA2l_clicked()
+{
+    auto file =QFileDialog::getOpenFileName(this,
+                                            tr("select an Asap file (A2L)"), m_a2lFileFullName,
+                                            tr("ASAP files (*.a2l);;all files (*.*)"));
+    if(file.isEmpty())
+    {
+        return;
+    }
+    m_a2lFileFullName=file;
+
+    //填充 A2L file信息
+    ui->labelA2lFilePath->setText(m_a2lFileFullName);
+    int ret=openA2LFile(m_a2lFileFullName.toUtf8().data());
+    ui->comboBoxCurEcu->clear();
+    char ecus[2048]{0};
+    ret=getECUListInA2L(ecus,sizeof(ecus));
+    QStringList list=QString(ecus).split(";",Qt::SkipEmptyParts);
+    ui->comboBoxCurEcu->blockSignals(true);
+    ui->comboBoxCurEcu->addItems(list);
+    ui->comboBoxCurEcu->blockSignals(false);
+    if((list.length()>1)&&(!ui->comboBoxCurEcu->currentText().isEmpty()))
+    {
+        setA2LUsedEcuName(ui->comboBoxCurEcu->currentText().toUtf8().data());
+    }
+    else if(list.length()<1)
+    {
+        QMessageBox::information(this,tr("Information"),tr("Invalid A2l file."));
+    }
+    CanParameters para;
+    ret=getECUInfoOfCAN(&para);
+    ui->lineEdit_canResponseID_2->setText(para.m_masterCanId);
+    ui->lineEdit_canRequestID_2->setText(para.m_slaveCanId);
+    QTimer::singleShot(1000,this,[&]()
+    {
+        constexpr int bufferSize{10*1024};
+        QScopedPointer<char> buffer{new char[bufferSize]};
+        getMeasurementList(buffer.data(),bufferSize);
+        QString measurementNames{buffer.data()};
+        QStringList list;
+        auto  measurementNameList{measurementNames.split(';',Qt::SkipEmptyParts)};
+        MeasuredInfo info;
+        foreach(auto name,measurementNameList)
+        {
+            viewMeasureOptionExt(name.toUtf8().data(),&info);
+            m_measurementAddrInfoMapping.insert(info.address,info);
+        }
+    });
+}
+
+void EcuWidget::on_comboBoxCurEcu_currentIndexChanged(const QString &arg1)
+{
+    setA2LUsedEcuName(arg1.toUtf8().data());
 }

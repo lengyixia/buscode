@@ -5,6 +5,7 @@
 #include"wizbus_basic_c++.h"
 #include"CellEditorDialog.h"
 #include"DaqEvent.h"
+#include"dyxcplib.h"
 #include<QWidget>
 #include<QMenu>
 #include<QHash>
@@ -198,11 +199,6 @@ private slots:
     void sendCtoResponseData(const QString& resp);//回复
     //DAQ
     void onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
-    void setDaqPeriod();//配置周期  //E0
-    void createodtchild(wb_uint8_t data); //创建多个odt  //D4
-    void createentrychild(wb_uint8_t data0,wb_uint8_t data);//创建多个entry  //D3
-    void controlsendDaqenable(); //DD
-    void controlsendDaqnumber(); //DE
     void sendDaqData();
     void clearCalibrationLog();
     void on_radioButton_master_toggled(bool checked);
@@ -225,7 +221,6 @@ private:
         SetDaqPtr=0xE2,
         WriteDaq=0xE1,
         SetDaqListMode=0xE0
-
     };
     QByteArray ms;
     void adjusttableWidget_canDataColumnWidth();
@@ -248,15 +243,20 @@ signals:
     void sigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void sigChNamesChanged(const QString &nameList);
     /************************daq************************/
+public:
+    static QMap<uint32_t,MeasuredInfo> m_measurementAddrInfoMapping;
 private:
     void sendDaqResponseData(const quint8 &command,const QByteArray &data=QByteArray{});
-    QList<DaqEvent> m_daqEventList;
-    QList<DaqList> m_tmpDaqList;
-    DaqPtr m_daqPtr;
+    QList<ECU::DaqEvent> m_daqEventList;
+    QList<ECU::DaqList> m_tmpDaqList;
+    ECU::DaqPtr m_daqPtr;
     quint8 m_odtNumber{0};
+    QString m_a2lFileFullName;
 
 private slots:
     void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令
     void onSendDaqResponseData(const QByteArray& resp);//回复
+    void on_pushButtonLoadA2l_clicked();
+    void on_comboBoxCurEcu_currentIndexChanged(const QString &arg1);
 };
 #endif // ECUWIDGET_H
