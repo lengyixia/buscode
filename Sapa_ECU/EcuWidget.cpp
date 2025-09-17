@@ -10,7 +10,7 @@
 #include"DataReceiver.h"
 #include"RequestWidget.h"
 #include"ResponseWidget.h"
-
+#include"DaqTreeModel.h"
 #include<QMenu>
 #include<QAction>
 #include<QMouseEvent>
@@ -86,7 +86,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     setWindowTitle(tr("UDS ECU Simulation"));
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_CalibrationcanData->setContextMenuPolicy(Qt::CustomContextMenu);
-    ui->tableWidget_DAQcanData->setContextMenuPolicy(Qt::CustomContextMenu);
+    //ui->tableWidget_DAQcanData->setContextMenuPolicy(Qt::CustomContextMenu);
     initUi();
     initConnect();
     loadSetting();
@@ -272,6 +272,14 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         m_daqEventList.clear();
         m_tmpDaqList.clear();
         m_odtNumber=0;
+        if(nullptr!=m_daqTreeModel)
+        {
+            m_daqTreeModel->updateData();
+            delete m_daqTreeModel;
+            m_daqTreeModel=nullptr;
+        }
+        ui->treeViewDaq->setModel(nullptr);
+        ui->treeViewDaq->update();
         sendDaqResponseData(0xff);
         break;
     }
@@ -398,10 +406,49 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         }
         else
         {
+            int row{0};
+            for(auto &daqEvent:m_daqEventList)
+            {
+                daqEvent.m_row=row;
+                daqEvent.m_name=QString{"Channel %1"}.arg(daqEvent.m_eventChannelNumber);
+                ++row;
+                for(auto &daqList:daqEvent.m_daqLists)
+                {
+                    daqList->m_row=row;
+                    daqList->m_name=QString{"DAQ List %1"}.arg(daqList->m_daqListNumber);
+                    ++row;
+                    for(auto &daqOdt:daqList->m_odtList)
+                    {
+                        daqOdt.m_row=row;
+                        daqOdt.m_name=QString{"ODT %1"}.arg(daqOdt.m_daqOdtNumber);
+                        ++row;
+                        for(auto &odtEntry:daqOdt.m_odtEntryList)
+                        {
+                            odtEntry.m_row=row;
+                            odtEntry.m_name=QString{"ODT Entry %1"}.arg(odtEntry.m_odtEntryNumber);
+                            ++row;
+                        }
+                    }
+                }
+            }
             for(auto &event:m_daqEventList)
             {
                 event.m_cycleTimer.start();
             }
+            if(nullptr==m_daqTreeModel)
+            {
+                m_daqTreeModel=new DaqTreeModel{m_daqEventList,ui->treeViewDaq};
+                sabug<<"m_daqTreeModel";
+            }
+            else
+            {
+                delete m_daqTreeModel;
+                m_daqTreeModel=new DaqTreeModel{m_daqEventList,ui->treeViewDaq};
+                sabug<<"m_daqTreeModel";
+            }
+            ui->treeViewDaq->setModel(m_daqTreeModel);
+            ui->treeViewDaq->expandAll();
+
         }
         sendDaqResponseData(0xff);
         break;
@@ -677,7 +724,7 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
 void EcuWidget::initUi()
 {
     ui->tableWidget_CalibrationcanData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    ui->tableWidget_DAQcanData->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->treeViewDaq->header()->setSectionResizeMode(QHeaderView::Stretch);
     mp_cellEdtorDialog->setFont(this->font());
     ui->comboBox_curIP->addItems(getAvailableIP());
     setLineEditValidator(ui->lineEdit_sourceAddress);
@@ -1029,11 +1076,11 @@ void EcuWidget::onSendDaqResponseData(const QByteArray &resp)
                               (wb_uint8_t*)resp.data(),
                               resp.size(),
                               false);
-//    if(ret!=SUCCESS)
-//    {
-//        ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+resp.toHex()+'\n');
-//        ui->textBrowser_canData_4->update();
-//    }
+    //    if(ret!=SUCCESS)
+    //    {
+    //        ui->textBrowser_canData_4->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+resp.toHex()+'\n');
+    //        ui->textBrowser_canData_4->update();
+    //    }
 }
 
 bool EcuWidget::isValidDoipProtocolVersion(const QByteArray &wholeFrame,QPointer<QTcpSocket> &tcpSocket)

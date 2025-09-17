@@ -5,7 +5,7 @@
 #include <QObject>
 #include <QDataStream>
 
-ECU::OdtEntry::OdtEntry()
+ECU::OdtEntry::OdtEntry():ModelPara{}
 {
 }
 
@@ -15,6 +15,7 @@ void ECU::OdtEntry::setOdtEntryValue()
     {
         auto entryInfo{EcuWidget::m_measurementAddrInfoMapping.value(m_address)};
         m_odtEntryValueType=entryInfo.valueType;
+        m_measurementName=QString{entryInfo.name};
     }
     else
     {
@@ -105,6 +106,87 @@ void ECU::OdtEntry::setOdtEntryValue()
     case ElementsType::E_DOUBLE:
     {
         qreal value{10.99};
+        m_odtEntryValue=value;
+        break;
+    }
+    default:
+    {
+        sabug<<"Wrong type:"<<m_odtEntryValueType;
+    }
+    }
+}
+
+void ECU::OdtEntry::updateOdtEntryValue(const QVariant &value)
+{
+    switch (m_odtEntryValueType)
+    {
+    case ElementsType::E_UNKOWN_TYPE:
+    {
+        auto &&tmp{value.toUInt()};
+        quint8 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_CHAR:
+    {
+        auto &&tmp{value.toInt()};
+        qint8 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_UCHAR:
+    {
+        auto &&tmp{value.toUInt()};
+        quint8 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_WORD:
+    {
+        auto &&tmp{value.toInt()};
+        qint16 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_UWORD:
+    {
+        auto &&tmp{value.toUInt()};
+        quint16 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_DWORD:
+    {
+        auto &&tmp{value.toInt()};
+        qint32 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_UDWORD:
+    {
+        auto &&tmp{value.toUInt()};
+        quint32 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_FLOAT:
+    {
+        auto &&tmp{value.toFloat()};
+        float value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_LONGLONG:
+    {
+        auto &&tmp{value.toInt()};
+        qint64 value=tmp;
+        m_odtEntryValue=value;
+        break;
+    }
+    case ElementsType::E_DOUBLE:
+    {
+        auto &&tmp{value.toDouble()};
+        qreal value=tmp;
         m_odtEntryValue=value;
         break;
     }
@@ -212,23 +294,23 @@ void ECU::OdtEntry::getOdtEntryValue(QDataStream &out)
     }
 }
 
-ECU::DaqOdt::DaqOdt()
+ECU::DaqOdt::DaqOdt():ModelPara{}
 {
 
 }
 
-ECU::DaqList::DaqList()
+ECU::DaqList::DaqList():ModelPara{}
 {
 
 }
 
-ECU::DaqEvent::DaqEvent(QObject *parent):QObject(parent)
+ECU::DaqEvent::DaqEvent(QObject *parent):QObject(parent),ModelPara{}
 {
     m_cycleTimer.setInterval(10);
     initTimer();
 }
 
-ECU::DaqEvent::DaqEvent(const ECU::DaqEvent &rHand,QObject *parent):QObject(parent)
+ECU::DaqEvent::DaqEvent(const ECU::DaqEvent &rHand,QObject *parent):QObject(parent),ModelPara{}
 {
     if(this==&rHand)
         return;
@@ -273,4 +355,212 @@ void ECU::DaqEvent::initTimer()
             }
         }
     });
+}
+
+ECU::DaqTreeItem::DaqTreeItem(DataType type,ECU::DaqTreeItem *parent):m_parent{parent},m_dataType{type}
+{
+
+}
+
+ECU::DaqTreeItem *ECU::DaqTreeItem::child(const int index)
+{
+    if(index<0||index>m_childList.length()-1)
+    {
+        return nullptr;
+    }
+    return m_childList[index];
+}
+
+int ECU::DaqTreeItem::childCount() const
+{
+    return m_childList.length();
+}
+
+int ECU::DaqTreeItem::columnCount() const
+{
+    return 3;
+}
+
+int ECU::DaqTreeItem::index() const
+{
+    if(nullptr==m_parent)
+        return m_parent->m_childList.indexOf(const_cast<DaqTreeItem*>(this));
+    return 0;
+}
+
+ECU::DaqTreeItem *ECU::DaqTreeItem::parent()
+{
+    return m_parent;
+}
+
+bool ECU::DaqTreeItem::operator==(const ECU::DaqTreeItem &rHand) const
+{
+    return this==&rHand;
+}
+
+void ECU::DaqTreeItem::appentChild(ECU::DaqTreeItem *child)
+{
+    m_childList.append(child);
+}
+
+void ECU::DaqTreeItem::removeChild(ECU::DaqTreeItem *child)
+{
+    m_childList.removeAll(child);
+}
+
+void ECU::DaqTreeItem::setData(void *dataPtr)
+{
+    m_data=dataPtr;
+}
+
+bool ECU::DaqTreeItem::setValue(const QVariant &value)
+{
+    if(DataType::OdtEntryType!=m_dataType&&DataType::DaqEventType!=m_dataType)
+    {
+        return false;
+    }
+    if(DataType::OdtEntryType==m_dataType)
+    {
+        auto odtEntry{static_cast<ECU::OdtEntry*>(m_data)};
+        if(nullptr==odtEntry)
+        {
+           return false;
+        }
+        odtEntry->updateOdtEntryValue(value);
+    }
+    else
+    {
+        auto daqEvent{static_cast<ECU::DaqEvent*>(m_data)};
+        if(nullptr==daqEvent)
+        {
+           return false;
+        }
+        daqEvent->m_cycleTimer.setInterval(value.toInt());
+    }
+    return true;
+}
+
+QVariant ECU::DaqTreeItem::data(const int &column) const
+{
+    if(column<0||column>2)
+        sawarn<<"Wrong column :"<<column;
+
+    switch (m_dataType)
+    {
+    case DataType::DaqTreeItemType:
+    {
+        switch (column)
+        {
+        case 0:
+        {
+            return "Root";
+            break;
+        }
+        default:
+        {
+            return QVariant{};
+        }
+        }
+        break;
+    }
+    case DataType::DaqEventType:
+    {
+        auto daqEvent{static_cast<ECU::DaqEvent*>(m_data)};
+        if(nullptr==daqEvent)
+        {
+           return QVariant{};
+        }
+        switch (column)
+        {
+        case 0:
+        {
+            return daqEvent->m_name;
+            break;
+        }
+        case 1:
+        {
+            return daqEvent->m_cycleTimer.interval();
+            break;
+        }
+        default:
+        {
+            return QVariant{};
+        }
+        }
+        break;
+    }
+    case DataType::DaqListType:
+    {
+        auto daqEvent{static_cast<ECU::DaqList*>(m_data)};
+        if(nullptr==daqEvent)
+        {
+           return QVariant{};
+        }
+        switch (column)
+        {
+        case 0:
+        {
+            return daqEvent->m_name;
+            break;
+        }
+        default:
+        {
+            return QVariant{};
+        }
+        }
+        break;
+    }
+    case DataType::DaqOdtType:
+    {
+        auto daqEvent{static_cast<ECU::DaqOdt*>(m_data)};
+        if(nullptr==daqEvent)
+        {
+           return QVariant{};
+        }
+        switch (column)
+        {
+        case 0:
+        {
+            return daqEvent->m_name;
+            break;
+        }
+        default:
+        {
+            return QVariant{};
+        }
+        }
+        break;
+    }
+    case DataType::OdtEntryType:
+    {
+        auto daqEvent{static_cast<ECU::OdtEntry*>(m_data)};
+        if(nullptr==daqEvent)
+        {
+           return QVariant{};
+        }
+        switch (column)
+        {
+        case 0:
+        {
+            return daqEvent->m_name;
+            break;
+        }
+        case 1:
+        {
+            return daqEvent->m_odtEntryValue;
+            break;
+        }
+        case 2:
+        {
+            return daqEvent->m_measurementName;
+            break;
+        }
+        default:
+        {
+            return QVariant{};
+        }
+        }
+        break;
+    }
+    }
 }

@@ -58,6 +58,7 @@ QT_END_NAMESPACE
  * @brief The EcuWidget class
  * 主界面类
  */
+class DaqTreeModel;
 class EcuWidget : public QWidget
 {
     Q_OBJECT
@@ -252,6 +253,7 @@ private:
     ECU::DaqPtr m_daqPtr;
     quint8 m_odtNumber{0};
     QString m_a2lFileFullName;
+    DaqTreeModel *m_daqTreeModel{nullptr};
 
 private slots:
     void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令

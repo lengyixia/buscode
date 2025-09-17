@@ -18,6 +18,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     CellEditorDialog.cpp \
     DaqEvent.cpp \
+    DaqTreeModel.cpp \
     RequestMappingDialog.cpp \
     RequestMappingModel.cpp \
     RequestWidget.cpp \
@@ -33,6 +34,7 @@ SOURCES += \
 HEADERS += \
     CellEditorDialog.h \
     DaqEvent.h \
+    DaqTreeModel.h \
     EcuWidget.h \
     RequestMappingDialog.h \
     RequestMappingModel.h \
