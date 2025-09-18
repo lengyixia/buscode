@@ -3,6 +3,7 @@
 #include <libxml/xpathInternals.h>
 #include <libxml/parser.h>
 #include <QVariant>
+#include <QDebug>
 
 //字符串分割函数
 std::vector<std::string> splitString(std::string str, std::string delimiter)
@@ -466,9 +467,73 @@ void AutosarArxmlParser::parsePDU()
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         //提取lenth
         QString lenStr(".//LENGTH");
-        auto lenth=getXmlElementText(lenStr,p_curXpathPtr);
+        auto lenth=getXmlElementText(lenStr,p_curXpathPtr).toUInt();
         PduMap.insert(name,std::make_shared<tagPDUInfo>(lenth));
     }
+    xmlXPathFreeObject(xpathObj);
+
+    //提取 I-SIGNAL-I-PDU信息
+    xpathExpr=".//I-SIGNAL-I-PDU";
+    xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
+    if(!xpathObj||!xpathObj->nodesetval)
+    {
+        xmlXPathFreeObject(xpathObj);
+        return;
+    }
+    //解析
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<nodes->nodeNr;i++)
+    {
+        node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
+            continue;
+        this->p_curXpathPtr->node=node;
+
+        // 提取SHORT-NAME
+        QString snmStr(".//SHORT-NAME");
+        auto name=getXmlElementText(snmStr,p_curXpathPtr);
+        //提取lenth
+        QString lenStr(".//LENGTH");
+        auto lenth=getXmlElementText(lenStr,p_curXpathPtr).toUInt();
+        //提取TIME-OFFSET
+        QString str(".//TIME-OFFSET");
+        auto obj=xmlXPathEvalExpression((xmlChar*)str.toUtf8().data(),p_curXpathPtr);
+        str=".//VALUE";
+        str=getXmlElementText(str,obj);
+        float offset=str.toFloat();
+        str=".//TIME-PERIOD";
+        str=getXmlElementText(str,obj);
+        float cycle=str.toFloat();
+        xmlXPathFreeObject(obj);
+        str=".//I-SIGNAL-TO-I-PDU-MAPPING";
+        obj=xmlXPathEvalExpression((xmlChar*)str.toUtf8().data(),p_curXpathPtr);
+        if(!obj||!obj->nodesetval)
+        {
+            xmlXPathFreeObject(obj);
+            continue;
+        }
+        auto nd=obj->nodesetval;
+        QList<SigToPduMapping> mp;
+        for(int j=0;j<nd->nodeNr;j++)
+        {
+            auto hs=nd->nodeTab[j];
+            if(hs->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
+                continue;
+            p_curXpathPtr->node=hs;
+            auto sigRefStr=getXmlElementText(".//I-SIGNAL-REF",p_curXpathPtr);
+            auto byteOrderStr=getXmlElementText(".//PACKING-BYTE-ORDER",p_curXpathPtr);
+            auto startPositionStr=getXmlElementText(".//START-POSITION",p_curXpathPtr);
+            if(sigRefStr.isEmpty()||byteOrderStr.isEmpty()||startPositionStr.isEmpty())
+            {
+                qDebug()<<"Parse I-PDU-I-SIGNAL fail";
+                continue;
+            }
+            auto refstr=sigRefStr.split("/",Qt::SkipEmptyParts).last();
+            mp.append({ISignalMap.value(refstr),byteOrderStr,startPositionStr.toUInt()});
+        }
+        PISigIPduMap.insert(name,std::make_shared<tagISigIPduInfo>(lenth,offset,cycle,std::move(mp)));
+    }
+    xmlXPathFreeObject(xpathObj);
 }
 
 void AutosarArxmlParser::parsePDUGroups()
@@ -517,7 +582,7 @@ void AutosarArxmlParser::parsePDUGroups()
             pdus<<p;
         }
 
-        PduGroupMap.insert(name,std::make_shared<tagPduGroup>(dir,pdus));
+        PduGroupMap.insert(name,std::make_shared<tagPduGroup>(std::move(dir),std::move(pdus)));
     }
 }
 
@@ -555,7 +620,7 @@ void AutosarArxmlParser::parseSystemSignal()
         QStringList strlist=compumethdstr.split("/",Qt::SkipEmptyParts);
         if(strlist.isEmpty())
             continue;
-        auto compu=m_compuMethodMap[strlist.last()];
+        auto compu=m_compuMethodMap.value(strlist.last());
         SystemSignalMap.insert(name,std::make_shared<tagSystemSignal>(isDynamic,compu));
     }
 }
@@ -592,17 +657,39 @@ void AutosarArxmlParser::parseISignal()
         QString sigLenStr(".//LENGTH");
         auto sigLen=getXmlElementText(sigLenStr,p_curXpathPtr).toUInt();
         QString sigBaseTypeStr(".//BASE-TYPE-REF");
+        //解析信号的初始值
+        uint64_t initVlaue=0;
+        QString initValStr(".//INIT-VALUE");
+        auto pth=xmlXPathEvalExpression((xmlChar*)initValStr.toUtf8().data(),p_curXpathPtr);
+        if(pth)//包含 initvalue 模块
+        {
+            auto node=p_curXpathPtr->node;
+            p_curXpathPtr->node=pth->nodesetval->nodeTab[0];
+            QString initValStr(".//VALUE");
+            QString valueStr=getXmlElementText(initValStr,p_curXpathPtr);
+            initVlaue=  valueStr.toULongLong();
+            p_curXpathPtr->node=node;
+        }
         QString baseTypeStr=getXmlElementText(sigBaseTypeStr,p_curXpathPtr);
         auto list=baseTypeStr.split("/",Qt::SkipEmptyParts);
+        AutosarSwBaseTypePtr pbase=nullptr;
+        if(!list.isEmpty())
+            pbase=m_basetypeMap.value(list.last());
 
-        //提取compumethd
-        QString pdustrcondi(".//COMPU-METHOD-REF");
+        //提取systemsignal
+        QString pdustrcondi(".//SYSTEM-SIGNAL-REF");
         auto compumethdstr=getXmlElementText(pdustrcondi,p_curXpathPtr);
         QStringList strlist=compumethdstr.split("/",Qt::SkipEmptyParts);
         if(strlist.isEmpty())
             continue;
         auto compu=m_compuMethodMap[strlist.last()];
+        PSystemSignal sysSignal=nullptr;
+        if(!strlist.isEmpty())
+            sysSignal=SystemSignalMap.value(strlist.last());
+        ISignalMap.insert(name,std::make_shared<ISignal>
+                          (std::move(dataTypePolycy),std::move(iSigType),sigLen,initVlaue,pbase,sysSignal));
     }
+    //此部分还有 SignalGroup 未解析
 }
 
 void AutosarArxmlParser::parseECUNode()
@@ -626,4 +713,15 @@ QString AutosarArxmlParser::getXmlElementText(const QString &path, xmlXPathConte
     xmlFree(contentSn);
     xmlXPathFreeObject(xpathObjSn);
     return text;
+}
+
+QString AutosarArxmlParser::getXmlElementText(const QString &path, xmlXPathObjectPtr ptr)
+{
+    if(!ptr)
+        return "";
+    auto node=p_curXpathPtr->node;
+    p_curXpathPtr->node=ptr->nodesetval->nodeTab[0];
+    QString valueStr=getXmlElementText(path,p_curXpathPtr);
+    p_curXpathPtr->node=node;
+    return  valueStr;
 }
