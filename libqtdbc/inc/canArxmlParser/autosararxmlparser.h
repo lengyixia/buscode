@@ -91,6 +91,16 @@ struct AutosarCompuMethod
 };
 typedef std::shared_ptr<AutosarCompuMethod> AutosarCompuMethodPtr;
 
+struct AutosarCanFrame
+{
+    QString shortname;
+    QString desc;
+    int64_t frameLength;
+    std::vector<PPduInfo> pduInfo;
+    QString packingByteOrder;
+    int64_t startPosition;
+};
+typedef std::shared_ptr<AutosarCanFrame> AutosarCanFramePtr;
 
 class AutosarArxmlParser
 {
@@ -105,6 +115,7 @@ private:
     bool fillLinearCompuScales(std::vector<AutosarCompuScalePtr> &compuscaleVec);
     bool parseDataTypesNode();
     bool parseCompuMethodsNode();
+    bool parseCanFrameNode();
 
 private:
     xmlDoc *p_arxmlDocPtr=nullptr;

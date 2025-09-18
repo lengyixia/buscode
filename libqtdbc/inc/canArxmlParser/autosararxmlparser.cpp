@@ -412,6 +412,129 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
     return true;
 }
 
+bool AutosarArxmlParser::parseCanFrameNode()
+{
+    xmlXPathObject* xpathObj;
+    xmlNodeSet* nodes;
+    xmlNode* node;
+    xmlXPathObject* xpathObj2;
+    xmlNodeSet* nodes2;
+    xmlNode* node2;
+    xmlXPathObject* xpathObj3;
+    xmlNodeSet* nodes3;
+    xmlNode* node3;
+    xpathObj=xmlXPathEvalExpression((xmlChar*)"//CAN-FRAME",p_rootXpathPtr);
+    if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
+        return false;
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<nodes->nodeNr;i++)
+    {
+        AutosarCanFramePtr canFramePtr;
+        // 切换上下文
+        node=nodes->nodeTab[i];
+        p_curXpathPtr->node=node;
+
+        // 解析SHORT-NAME
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//SHORT-NAME",p_rootXpathPtr);
+        if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
+            return false;
+        nodes2=xpathObj2->nodesetval;
+        node2=nodes2->nodeTab[0];
+        xmlChar* content=xmlNodeGetContent(node2);
+        if(!content)
+            continue;
+        canFramePtr->shortname=(const char*)content;
+        xmlFree(content);
+        xmlXPathFreeObject(xpathObj2);
+
+        // 解析DESC
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//L-2",p_rootXpathPtr);
+        if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
+            return false;
+        nodes2=xpathObj2->nodesetval;
+        node2=nodes2->nodeTab[0];
+        content=xmlNodeGetContent(node2);
+        if(content)
+        {
+            canFramePtr->shortname=(const char*)content;
+            xmlFree(content);
+        }
+        xmlXPathFreeObject(xpathObj2);
+
+        // 解析FRAME-LENGTH
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//FRAME-LENGTH",p_rootXpathPtr);
+        if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
+            return false;
+        nodes2=xpathObj2->nodesetval;
+        node2=nodes2->nodeTab[0];
+        content=xmlNodeGetContent(node2);
+        if(!content)
+            continue;
+        canFramePtr->frameLength=std::stoll((const char*)content);
+        xmlFree(content);
+        xmlXPathFreeObject(xpathObj2);
+
+        // 解析PDU-TO-FRAME-MAPPING
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//PDU-TO-FRAME-MAPPING",p_rootXpathPtr);
+        if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
+            continue;
+        nodes2=xpathObj2->nodesetval;
+        for(int i=0;i<nodes2->nodeNr;i++)
+        {
+            node2=nodes2->nodeTab[i];
+            p_curXpathPtr->node=node2;
+            // 解析PACKING-BYTE-ORDER
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//PACKING-BYTE-ORDER",p_rootXpathPtr);
+            if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
+                continue;
+            nodes3=xpathObj3->nodesetval;
+            node3=nodes3->nodeTab[0];
+            content=xmlNodeGetContent(node3);
+            if(content)
+            {
+                canFramePtr->packingByteOrder=(const char*)content;
+                xmlFree(content);
+            }
+            xmlXPathFreeObject(xpathObj3);
+
+            // 解析START-POSITION
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//START-POSITION",p_rootXpathPtr);
+            if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
+                continue;
+            nodes3=xpathObj3->nodesetval;
+            node3=nodes3->nodeTab[0];
+            content=xmlNodeGetContent(node3);
+            if(content)
+            {
+                canFramePtr->startPosition=std::stoll((const char*)content);
+                xmlFree(content);
+            }
+            xmlXPathFreeObject(xpathObj3);
+
+            // 解析PDU-REF
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//PDU-REF",p_rootXpathPtr);
+            if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
+                continue;
+            nodes3=xpathObj3->nodesetval;
+            node3=nodes3->nodeTab[0];
+            content=xmlNodeGetContent(node3);
+            if(content)
+            {
+                QString pduRef=(const char*)content;
+                QStringList pduRefList=pduRef.split('.');
+                QString pduKey=pduRefList.last();
+                if(PduMap.find(pduKey)!=PduMap.end())
+                {
+                    auto pdu=PduMap[pduKey];
+                    canFramePtr->pduInfo=pdu;
+                }
+                xmlFree(content);
+            }
+        }
+    }
+    return true;
+}
+
 void AutosarArxmlParser::parsePDU()
 {
     xmlXPathObject* xpathObj;
