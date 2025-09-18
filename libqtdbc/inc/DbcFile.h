@@ -8,7 +8,7 @@
 #include "Network.h"
 #include "Status.h"
 #include "DbcHandle.h"
-#include "ArxmlParser.h"
+// #include "ArxmlParser.h"
 
 namespace Vector {
 namespace DBC {
@@ -69,7 +69,7 @@ private:
     QString m_fileName;
     Network *m_pNetwork;
     NetworkHandle *m_pNetHandle;
-    ArxmlParser *m_arxmlParser;
+    // ArxmlParser *m_arxmlParser;
 };
 
 }

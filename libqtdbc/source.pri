@@ -10,7 +10,7 @@ SOURCES += \
     ./src/SignalGroup.cpp \
     ./src/Utility.cpp \
     ./src/DBCHelper.cpp \
-    ./src/ArxmlParser.cpp \
+    # ./src/ArxmlParser.cpp \
     ./src/pdu.cpp
 
 HEADERS += \
@@ -37,7 +37,7 @@ HEADERS += \
     ./inc/ValueType.h \
     ./inc/vector_dbc_export.h \
     ./inc/DBCHelper.h \
-    ./inc/ArxmlParser.h \
+    # ./inc/ArxmlParser.h \
     ./inc/pdu.h
 
 

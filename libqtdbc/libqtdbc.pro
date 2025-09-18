@@ -1,6 +1,6 @@
 TEMPLATE = lib
 
-QT += xml
+# QT += xml
 
 CONFIG += libqtdbc-buildlib
 CONFIG += c++17

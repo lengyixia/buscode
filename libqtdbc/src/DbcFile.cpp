@@ -35,7 +35,7 @@ DbcFile::DbcFile()
     /* nothing to do here */
     m_pNetHandle = new NetworkHandle();
     m_pNetwork = m_pNetHandle->getNetwork();
-    m_arxmlParser=NULL;
+    // m_arxmlParser=NULL;
 }
 
 DbcFile::~DbcFile()
@@ -770,12 +770,12 @@ Status DbcFile::load(const QString &fileName)
 
     if(fileName.endsWith(".arxml"))
     {
-        if(!m_arxmlParser)
-            m_arxmlParser=new ArxmlParser(m_pNetwork);
-        Status status= m_arxmlParser->loadArxml(fileName);
-        delete m_arxmlParser;
-        m_arxmlParser=NULL;
-        return status;
+        // if(!m_arxmlParser)
+        //     m_arxmlParser=new ArxmlParser(m_pNetwork);
+        // Status status= m_arxmlParser->loadArxml(fileName);
+        // delete m_arxmlParser;
+        // m_arxmlParser=NULL;
+        return Status::Error;
     }
 
     QFile *inFile = new QFile(fileName);
