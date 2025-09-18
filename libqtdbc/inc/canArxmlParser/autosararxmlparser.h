@@ -58,9 +58,9 @@ struct AutosarCompuScale
     int64_t lowerlimit;
     int64_t upperlimit;
     // 分子多项式
-    std::vector<int64_t> numberList;
+    std::vector<double> numberList;
     // 分母多项式
-    std::vector<int64_t> denominatorList;
+    std::vector<double> denominatorList;
 };
 typedef std::shared_ptr<AutosarCompuScale> AutosarCompuScalePtr;
 struct AutosarCompuMethod;

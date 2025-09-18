@@ -83,6 +83,15 @@ bool AutosarArxmlParser::initParser(const char *filePath)
         xmlCleanupParser();
         return false;
     }
+    if(xmlXPathRegisterNs(this->p_curXpathPtr,(const xmlChar*)"ns",(const xmlChar*)xmlns.c_str()))
+    {
+
+        fprintf(stderr, "命名空间注册失败\n");
+        xmlXPathFreeContext(this->p_rootXpathPtr);
+        xmlFreeDoc(p_arxmlDocPtr);
+        xmlCleanupParser();
+        return false;
+    }
     if(!parseDataTypesNode())
         return false;
     if(!parseCompuMethodsNode())
@@ -192,7 +201,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
                 xmlChar* content=xmlNodeGetContent(node3);
                 if(content)
                 {
-                    int64_t value=std::stoll((const char*)xmlNodeGetContent(node3));
+                    double value=std::stod((const char*)xmlNodeGetContent(node3));
                     compuScalePtr->numberList.push_back(value);
                     xmlFree(content);
                 }
@@ -220,7 +229,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
                 xmlChar* content=xmlNodeGetContent(node3);
                 if(content)
                 {
-                    int64_t value=std::stoll((const char*)xmlNodeGetContent(node3));
+                    double value=std::stod((const char*)xmlNodeGetContent(node3));
                     compuScalePtr->denominatorList.push_back(value);
                     xmlFree(content);
                 }
@@ -237,6 +246,9 @@ bool AutosarArxmlParser::parseDataTypesNode()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
+    xmlXPathObject* xpathObj2;
+    xmlNodeSet* nodes2;
+    xmlNode* node2;
     xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:SW-BASE-TYPE",p_rootXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
@@ -282,7 +294,7 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
     nodes=xpathObj->nodesetval;
     for(int i=0;i<xpathObj->nodesetval->nodeNr;i++)
     {
-        AutosarCompuMethodPtr compumethodPtr;
+        AutosarCompuMethodPtr compumethodPtr=std::make_shared<AutosarCompuMethod>();
         // 切换上下文环境置COMPU-METHOD标签
         node=nodes->nodeTab[i];
         if(node->type!=XML_ELEMENT_NODE)
@@ -307,7 +319,7 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
 
         // 解析UNIT-REF有的COMPU-METHOD可能没有
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:UNIT-REF",p_curXpathPtr);
-        if(xpathObj2)
+        if(xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr!=0)
         {
             nodes2=xpathObj2->nodesetval;
             node2=nodes2->nodeTab[0];
