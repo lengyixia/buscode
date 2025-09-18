@@ -2,6 +2,7 @@
 #include <iostream>
 #include <libxml/xpathInternals.h>
 #include <libxml/parser.h>
+#include <QVariant>
 
 //字符串分割函数
 std::vector<std::string> splitString(std::string str, std::string delimiter)
@@ -458,7 +459,7 @@ void AutosarArxmlParser::parsePDUGroups()
     }
 }
 
-void AutosarArxmlParser::parseSignal()
+void AutosarArxmlParser::parseSystemSignal()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -470,41 +471,76 @@ void AutosarArxmlParser::parseSignal()
         xmlXPathFreeObject(xpathObj);
         return;
     }
-    //解析PDU Groups
+
     nodes=xpathObj->nodesetval;
     for(int i=0;i<nodes->nodeNr;i++)
     {
         node=nodes->nodeTab[i];
         if(node->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
             continue;
-        // 这里对COMPU-METHOD的UUID属性没有进行存储，后续如果该属性需要再进行存储
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
         QString snmStr(".//SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
-        //提取 COMMUNICATION-DIRECTION
-        QString dirStr(".//COMMUNICATION-DIRECTION");
-        auto dir=getXmlElementText(dirStr,p_curXpathPtr);
-        //提取包含的PDU
-        QString pdustrcondi(".//I-SIGNAL-I-PDU-REF-CONDITIONAL");
-        auto pducondiObj=xmlXPathEvalExpression((xmlChar*)pdustrcondi.toUtf8().data(),this->p_curXpathPtr);
-        if(!pducondiObj)
+        //提取 DYNAMIC-LENGTH
+        QString dirStr(".//DYNAMIC-LENGTH");
+        auto dynmic=getXmlElementText(dirStr,p_curXpathPtr);
+        bool isDynamic=QVariant(dynmic).toBool();
+        //提取compumethd
+        QString pdustrcondi(".//COMPU-METHOD-REF");
+        auto compumethdstr=getXmlElementText(pdustrcondi,p_curXpathPtr);
+        QStringList strlist=compumethdstr.split("/",Qt::SkipEmptyParts);
+        if(strlist.isEmpty())
             continue;
-        auto pdunotes=pducondiObj->nodesetval;
-        QList<PPduInfo> pdus;
-        for(auto m=0;m<pdunotes->nodeNr;m++){
-            auto n=pdunotes->nodeTab[m];
-            p_curXpathPtr->node=n;
-            QString pdustr(".//I-SIGNAL-I-PDU-REF");
-            auto PduName=getXmlElementText(pdustr,p_curXpathPtr);
-            auto p=PduMap.value(PduName,nullptr);
-            if(!p)
-                continue;
-            pdus<<p;
-        }
+        auto compu=m_compuMethodMap[strlist.last().toStdString()];
+        SystemSignalMap.insert(name,std::make_shared<tagSystemSignal>(isDynamic,compu));
+    }
+}
 
-        PduGroupMap.insert(name,std::make_shared<tagPduGroup>(dir,pdus));
+void AutosarArxmlParser::parseISignal()
+{
+    xmlXPathObject* xpathObj;
+    xmlNodeSet* nodes;
+    xmlNode* node;
+    std::string xpathExpr=".//I-SIGNAL";
+    xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
+    if(!xpathObj||!xpathObj->nodesetval)
+    {
+        xmlXPathFreeObject(xpathObj);
+        return;
+    }
+
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<nodes->nodeNr;i++)
+    {
+        node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
+            continue;
+        this->p_curXpathPtr->node=node;
+
+        // 提取SHORT-NAME
+        QString snmStr(".//SHORT-NAME");
+        auto name=getXmlElementText(snmStr,p_curXpathPtr);
+        //提取 DATA-TYPE-POLICY
+        QString dirStr(".//DATA-TYPE-POLICY");
+        auto dataTypePolycy=getXmlElementText(dirStr,p_curXpathPtr);
+        QString isigTypeStr(".//I-SIGNAL-TYPE");
+        auto iSigType=getXmlElementText(isigTypeStr,p_curXpathPtr);
+        QString sigLenStr(".//LENGTH");
+        auto sigLen=getXmlElementText(sigLenStr,p_curXpathPtr).toUInt();
+        QString sigBaseTypeStr(".//BASE-TYPE-REF");
+        QString baseTypeStr=getXmlElementText(sigBaseTypeStr,p_curXpathPtr);
+        auto list=baseTypeStr.split("/",Qt::SkipEmptyParts);
+
+        //提取compumethd
+        QString pdustrcondi(".//COMPU-METHOD-REF");
+        auto compumethdstr=getXmlElementText(pdustrcondi,p_curXpathPtr);
+        QStringList strlist=compumethdstr.split("/",Qt::SkipEmptyParts);
+        if(strlist.isEmpty())
+            continue;
+        auto compu=m_compuMethodMap[strlist.last().toStdString()];
+        SystemSignalMap.insert(name,std::make_shared<tagSystemSignal>(isDynamic,compu));
     }
 }
 
