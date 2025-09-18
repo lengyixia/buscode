@@ -547,8 +547,8 @@ struct ServiceInterfaceDeployment
     std::uint16_t serviceInterfaceId;
     std::uint16_t majorversion;
     std::uint32_t minorVersion;
-    std::shared_ptr<std::vector<std::string>> serviceInstanceNames;
-
+    std::shared_ptr<std::vector<std::string>> requiredInstanceNames;
+    std::shared_ptr<std::vector<std::string>> providedInstanceNames;
 };
 
 //服务实例(client)

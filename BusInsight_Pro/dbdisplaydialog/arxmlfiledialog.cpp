@@ -69,16 +69,26 @@ void ArxmlFileDialog::updateDialog()
         {
             QStandardItem *interfaceItem = new QStandardItem(itf);
             auto psvList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fl, itf);
-            for(auto psv : psvList)
+            if(psvList.size()!=0)
             {
-                QStandardItem *psvItem = new QStandardItem(psv);
-                interfaceItem->appendRow(psvItem);
+                QStandardItem *psvTitleItem=new QStandardItem("Provided Instances");
+                interfaceItem->appendRow(psvTitleItem);
+                for(auto psv:psvList)
+                {
+                    QStandardItem *psvItem=new QStandardItem(psv);
+                    psvTitleItem->appendRow(psvItem);
+                }
             }
             auto rsvList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(fl, itf);
-            for(auto rsv : rsvList)
+            if(rsvList.size()!=0)
             {
-                QStandardItem *rsvItem = new QStandardItem(rsv);
-                interfaceItem->appendRow(rsvItem);
+                QStandardItem *rsvTitleItem=new QStandardItem("Required Instances");
+                interfaceItem->appendRow(rsvTitleItem);
+                for(auto rsv:rsvList)
+                {
+                    QStandardItem *rsvItem=new QStandardItem(rsv);
+                    rsvTitleItem->appendRow(rsvItem);
+                }
             }
             fileItem->appendRow(interfaceItem);
         }

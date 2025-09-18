@@ -33,37 +33,51 @@ EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
 
 StateMap EthernetMsgDisplayDialog::buildModels()
 {
-    QStandardItem *it = new QStandardItem("Eth");
+    QStandardItem *it=new QStandardItem("Eth");
     m_model->appendRow(it);
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Id"));
 //    QList<QString> inifList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationsStr();
-    auto fileList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
-    for(auto &fm : fileList)
+    auto fileList=AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
+    for(auto &fm:fileList)
     {
-        auto fileItem = new QStandardItem(fm);
+        auto fileItem=new QStandardItem(fm);
         fileItem->setToolTip(fm);
         fileItem->setData("fileName", Qt::UserRole + 2);
-        auto interfaceList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fm);
-        for(auto &inf : interfaceList)
+        auto interfaceList=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fm);
+        for(auto &inf:interfaceList)
         {
-            auto interfaceItem = new QStandardItem(inf);
+            auto interfaceItem=new QStandardItem(inf);
             interfaceItem->setToolTip(inf);
-            interfaceItem->setData("interface", Qt::UserRole + 2);
-            auto psvNmList = AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fm, inf);
-            for(auto &psvNm : psvNmList)
+            interfaceItem->setData("interface",Qt::UserRole+2);
+            auto psvNmList=AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fm,inf);
+            if(psvNmList.size()!=0)
             {
-                auto psvItem = new QStandardItem(psvNm);
-                psvItem->setToolTip(psvNm);
-                psvItem->setData("instance", Qt::UserRole + 2);
-                interfaceItem->appendRow(psvItem);
+                auto ProvideTitle=new QStandardItem("Provided Instances");
+                interfaceItem->appendRow(ProvideTitle);
+                for(auto &psvNm:psvNmList)
+                {
+                    auto psvItem = new QStandardItem(psvNm);
+                    psvItem->setToolTip(psvNm);
+                    psvItem->setData("instance", Qt::UserRole + 2);
+                    psvItem->setData(fm,Qt::UserRole+4);
+                    ProvideTitle->appendRow(psvItem);
+                }
+
             }
+
             auto rsvNmList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(fm, inf);
-            for(auto &rsvNm : rsvNmList)
+            if(rsvNmList.size()!=0)
             {
-                auto rsvItem = new QStandardItem(rsvNm);
-                rsvItem->setToolTip(rsvNm);
-                rsvItem->setData("instance", Qt::UserRole + 2);
-                interfaceItem->appendRow(rsvItem);
+                auto RequiredTitle=new QStandardItem("Required Instances");
+                interfaceItem->appendRow(RequiredTitle);
+                for(auto &rsvNm:rsvNmList)
+                {
+                    auto rsvItem = new QStandardItem(rsvNm);
+                    rsvItem->setToolTip(rsvNm);
+                    rsvItem->setData("instance", Qt::UserRole + 2);
+                    rsvItem->setData(fm,Qt::UserRole+4);
+                    RequiredTitle->appendRow(rsvItem);
+                }
             }
             fileItem->appendRow(interfaceItem);
         }
@@ -90,57 +104,9 @@ QList<QPair<QString, QString>> EthernetMsgDisplayDialog::getSelectResult()
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
         if(item == nullptr) continue;
         QString itemConStr = item->data(Qt::UserRole + 2).toString();
-        if(itemConStr == "fileName")
+        if(item->data(Qt::UserRole + 2)=="instance")
         {
-            int interfaceNum = item->rowCount();
-            for(int i = 0; i < interfaceNum; i++)
-            {
-                auto interfaceItem = item->child(i);
-                if(interfaceItem == nullptr) continue;
-                int instanceNum = interfaceItem->rowCount();
-                for(int j = 0; j < instanceNum; j++)
-                {
-                    auto instanceItem = interfaceItem->child(j);
-                    if(instanceItem->data(Qt::UserRole + 2) == "instance")
-                    {
-                        if(instanceItem->parent() != nullptr)
-                        {
-                            if(instanceItem->parent()->parent() != nullptr)
-                            {
-                                retList.append({instanceItem->text(), item->text()});
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        else if(itemConStr == "interface")
-        {
-            int instanceNum = item->rowCount();
-            for(int i = 0; i < instanceNum; i++)
-            {
-                auto instanceItem = item->child(i);
-                if(instanceItem->data(Qt::UserRole + 2) == "instance")
-                {
-                    if(instanceItem->parent() != nullptr)
-                    {
-                        if(instanceItem->parent()->parent() != nullptr)
-                        {
-                            retList.append({instanceItem->text(), item->parent()->text()});
-                        }
-                    }
-                }
-            }
-        }
-        if(item->data(Qt::UserRole + 2) == "instance")
-        {
-            if(item->parent() != nullptr)
-            {
-                if(item->parent()->parent() != nullptr)
-                {
-                    retList.append({item->text(), item->parent()->parent()->text()});
-                }
-            }
+            retList.append({item->text(),item->data(Qt::UserRole+4).toString()});
         }
     }
     ui->treeView->clearSelection();
