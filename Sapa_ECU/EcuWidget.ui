@@ -1248,7 +1248,7 @@ color: rgb(0, 0, 0);
           <attribute name="title">
            <string>Can</string>
           </attribute>
-          <layout class="QVBoxLayout" name="verticalLayout_15">
+          <layout class="QVBoxLayout" name="verticalLayout_14">
            <item>
             <widget class="QGroupBox" name="groupBox_canSetting_4">
              <property name="minimumSize">
@@ -1268,7 +1268,7 @@ color: rgb(0, 0, 0);
              </property>
              <layout class="QGridLayout" name="gridLayout_3">
               <item row="0" column="0">
-               <layout class="QHBoxLayout" name="horizontalLayout">
+               <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,2,0,2,0,2,1,2,9,1">
                 <item>
                  <widget class="QLabel" name="Label_currentPort_4">
                   <property name="text">
@@ -1342,17 +1342,46 @@ color: rgb(0, 0, 0);
                  </widget>
                 </item>
                 <item>
-                 <spacer name="horizontalSpacer">
-                  <property name="orientation">
-                   <enum>Qt::Horizontal</enum>
+                 <widget class="QPushButton" name="pushButtonLoadA2l">
+                  <property name="text">
+                   <string>Load A2l</string>
                   </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>40</width>
-                    <height>20</height>
-                   </size>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="comboBoxCurEcu"/>
+                </item>
+                <item>
+                 <widget class="QLabel" name="labelA2lFilePath">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
                   </property>
-                 </spacer>
+                  <property name="font">
+                   <font>
+                    <family>Microsoft YaHei</family>
+                    <pointsize>8</pointsize>
+                    <italic>false</italic>
+                   </font>
+                  </property>
+                  <property name="styleSheet">
+                   <string notr="true"/>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="scaledContents">
+                   <bool>true</bool>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>false</bool>
+                  </property>
+                  <property name="textInteractionFlags">
+                   <set>Qt::LinksAccessibleByMouse|Qt::TextSelectableByMouse</set>
+                  </property>
+                 </widget>
                 </item>
                 <item>
                  <widget class="QPushButton" name="pushButton_apply_2">
@@ -1378,83 +1407,48 @@ color: rgb(0, 0, 0);
             </widget>
            </item>
            <item>
-            <layout class="QVBoxLayout" name="verticalLayout_14">
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_8">
-               <item>
-                <widget class="QLabel" name="label_44">
-                 <property name="text">
-                  <string>DAQ Data</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="horizontalSpacer_11">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>40</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <widget class="QTableWidget" name="tableWidget_DAQcanData">
-               <property name="font">
-                <font>
-                 <family>Microsoft YaHei</family>
-                 <pointsize>12</pointsize>
-                 <italic>false</italic>
-                </font>
-               </property>
-               <column>
-                <property name="text">
-                 <string>Address</string>
-                </property>
-               </column>
-               <column>
-                <property name="text">
-                 <string>Length</string>
-                </property>
-               </column>
-               <column>
-                <property name="text">
-                 <string>Entry</string>
-                </property>
-               </column>
-               <column>
-                <property name="text">
-                 <string>ODT Number</string>
-                </property>
-               </column>
-               <column>
-                <property name="text">
-                 <string>DAQ Number</string>
-                </property>
-               </column>
-               <column>
-                <property name="text">
-                 <string>Period</string>
-                </property>
-               </column>
-               <column>
-                <property name="text">
-                 <string>Enable</string>
-                </property>
-               </column>
-              </widget>
-             </item>
-            </layout>
-           </item>
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="2,1">
+            <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="3,1">
              <item>
               <layout class="QVBoxLayout" name="verticalLayout_13">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_8">
+                 <item>
+                  <widget class="QLabel" name="label_44">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>29</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>DAQ Data</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="horizontalSpacer_11">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>40</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="QTreeView" name="treeViewDaq"/>
+               </item>
                <item>
                 <layout class="QHBoxLayout" name="horizontalLayout_6">
                  <item>
