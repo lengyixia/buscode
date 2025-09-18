@@ -320,6 +320,8 @@ bool SomeIpManager::configInstanceToServer(WindowId Winid, const QString fileNam
         offer.ttl=provideInstance->sd->endpoint->ttl;
     if(requiredInstance)
         offer.ttl=requiredInstance->sd->endpoint->ttl;
+    if(offer.ttl==0)
+        offer.ttl=32;
     offer.field=serviceFields.data();
     offer.fieldNumber=serviceFields.size();
     auto methods = interface->method;
@@ -489,6 +491,8 @@ bool SomeIpManager::configInstanceToClient(WindowId Winid, const QString fileNam
         rqsInfo.ttl=requiredInfo->sd->endpoint->ttl;
     if(providedInfo)
         rqsInfo.ttl=providedInfo->sd->endpoint->ttl;
+    if(rqsInfo.ttl==0)
+        rqsInfo.ttl=32;
     rqsInfo.field=serviceFields.data();
     rqsInfo.fieldNumber=serviceFields.size();
     auto eventGrps=interface->eventGroup;

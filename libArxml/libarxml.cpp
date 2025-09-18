@@ -86,24 +86,8 @@ std::shared_ptr<ServiceInterface> LibArxml::interfaceDeploymentToserviceInterfac
 
 std::shared_ptr<ServiceInterfaceDeployment> LibArxml::serviceInterfaceToInterfaceDeployment(std::string shortName)
 {
-     std::shared_ptr<ServiceInterface> serviceInterface;
-     std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>> serviceInterfaceDeploymentMap=this->getServiceInterfaceDeploymentMap();
-     for(auto it =serviceInterfaceDeploymentMap->begin();it!=serviceInterfaceDeploymentMap->end();it++)
-     {
-         std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment=it->second;
-         if(serviceInterfaceDeployment->fieldDeployment!=nullptr && serviceInterfaceDeployment->fieldDeployment->size()!=0)
-         {//使用fieldDeployment第一个标是因为Field始终指向interface
-             serviceInterface=serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
-         }else if(serviceInterfaceDeployment->methodDeployment!=nullptr && serviceInterfaceDeployment->methodDeployment->size()!=0)
-         {
-             serviceInterface=serviceInterfaceDeployment->methodDeployment->at(0)->serviceInterface;
-         }
-
-         if(serviceInterface->shortName==shortName)
-         {
-             return serviceInterfaceDeployment;
-         }
-     }
+     if(m_interfaceMptoDeployment->find(shortName)!=m_interfaceMptoDeployment->end())
+         return m_interfaceMptoDeployment->at(shortName);
      return nullptr;
 }
 
@@ -132,6 +116,8 @@ int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::s
        std::string key=interface->shortName;
        std::shared_ptr<ServiceInterfaceDeployment> serviceInterfaceDeployment;
        serviceInterfaceDeployment=this->serviceInterfaceToInterfaceDeployment(key);
+       if(!serviceInterfaceDeployment)
+           continue;
        std::shared_ptr<std::vector<std::shared_ptr<FieldDeployment>>>fieldDeployment=serviceInterfaceDeployment->fieldDeployment;
        //id和版本信息
        interfaceInformation->serviceInterfaceId=serviceInterfaceDeployment->serviceInterfaceId;
@@ -221,59 +207,58 @@ int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::s
       //RequiredServiceInstace
       std::string key2=serviceInterfaceDeployment->shortName;
       std::string instanceShortName;
-      std::shared_ptr<std::vector<std::string>> serviceInstanceNames=serviceInterfaceDeployment->serviceInstanceNames;
-      for(int i=0;i<serviceInstanceNames->size();i++)
+      auto requiredInstanceNames=serviceInterfaceDeployment->requiredInstanceNames;
+      auto providedInstanceNames=serviceInterfaceDeployment->providedInstanceNames;
+      auto requiredServiceInstaceMap=this->getRequiredServiceInstaceMap();
+      auto providedServiceInstanceMap=this->getProvidedServiceInstaceMap();
+      for(auto &requiedInstance:*requiredInstanceNames)
       {
-          std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace >>>requiredServiceInstaceMap=this->getRequiredServiceInstaceMap();
-          std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ProvidedServiceInstace >>>providedServiceInstaceMap=this->getProvidedServiceInstaceMap();
-          if(requiredServiceInstaceMap!=nullptr)
+          if(!requiredServiceInstaceMap)
+              break;
+          auto it=requiredServiceInstaceMap->find(requiedInstance);
+          if(it!=requiredServiceInstaceMap->end())
           {
-              auto it3=requiredServiceInstaceMap->find(serviceInstanceNames->at(i));
-              if(it3!=requiredServiceInstaceMap->end())
-              {
-                  instanceShortName=it3->second->shortName;
-                  std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstaceInfo= std::make_shared<RequiredServiceInstaceInfo>();
-                  std::shared_ptr<ServiceDiscocery> sd=this->serviceInstanceNameToSd(instanceShortName);
-                  requiredServiceInstaceInfo->sd=sd;
-                  requiredServiceInstaceInfo->shortName=it3->second->shortName;
-                  requiredServiceInstaceInfo->config=it3->second->config;
-                  requiredServiceInstaceInfo->requiredMinorVersion=it3->second->requiredMinorVersion;
-                  requiredServiceInstaceInfo->requiredServiceInstanceId=it3->second->requiredServiceInstanceId;
-                  requiredServiceInstaceInfo->protocol=it3->second->protocol;
-                  requiredServiceInstaceInfo->port=it3->second->port;
-                  requiredServiceInstaceInfo->shortName=it3->second->shortName;
-                  requiredServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
-                  interfaceInformation->requiredServiceInstaceInfo->push_back(requiredServiceInstaceInfo);
-                  //interfaceInformation->serviceInstaceType=RequiredServiceInstace_Type;
-                  this->requiredServiceInstaceInfoMap->insert(std::make_pair(instanceShortName,requiredServiceInstaceInfo));
-
-              }
+              instanceShortName=it->second->shortName;
+              std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstaceInfo=std::make_shared<RequiredServiceInstaceInfo>();
+              std::shared_ptr<ServiceDiscocery> sd=this->serviceInstanceNameToSd(instanceShortName);
+              requiredServiceInstaceInfo->sd=sd;
+              requiredServiceInstaceInfo->shortName=it->second->shortName;
+              requiredServiceInstaceInfo->config=it->second->config;
+              requiredServiceInstaceInfo->requiredMinorVersion=it->second->requiredMinorVersion;
+              requiredServiceInstaceInfo->requiredServiceInstanceId=it->second->requiredServiceInstanceId;
+              requiredServiceInstaceInfo->protocol=it->second->protocol;
+              requiredServiceInstaceInfo->port=it->second->port;
+              requiredServiceInstaceInfo->shortName=it->second->shortName;
+              requiredServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
+              interfaceInformation->requiredServiceInstaceInfo->push_back(requiredServiceInstaceInfo);
+              //interfaceInformation->serviceInstaceType=RequiredServiceInstace_Type;
+              this->requiredServiceInstaceInfoMap->insert(std::make_pair(instanceShortName,requiredServiceInstaceInfo));
           }
-          if(providedServiceInstaceMap!=nullptr)
-          {
-              auto it4=providedServiceInstaceMap->find(serviceInstanceNames->at(i));
-              if(it4!=providedServiceInstaceMap->end())
-              {
-                  instanceShortName=it4->second->shortName;
-                  std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaceInfo=std::make_shared<ProvidedServiceInstaceInfo>();
-                  std::shared_ptr<ServiceDiscocery> sd=this->serviceInstanceNameToSd(instanceShortName);
-                  providedServiceInstaceInfo->sd=sd;
-                  providedServiceInstaceInfo->shortName=it4->second->shortName;
-                  providedServiceInstaceInfo->config=it4->second->config;
-                  //providedServiceInstaceInfo->rerequiredMinorVersion=it4->second
-                  providedServiceInstaceInfo->serviceInstanceId=it4->second->serviceInstanceId;
-                  providedServiceInstaceInfo->protocol=it4->second->protocol;
-                  providedServiceInstaceInfo->port=it4->second->port;
-                  providedServiceInstaceInfo->shortName=it4->second->shortName;
-                  providedServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
-                  interfaceInformation->providedServiceInstaceInfo->push_back(providedServiceInstaceInfo);
-                  this->providedServiceInstaceInfoMap->insert(std::make_pair(instanceShortName,providedServiceInstaceInfo));
-              }
-
-          }
-
       }
 
+      for(auto &providedInstance:*providedInstanceNames)
+      {
+          if(!providedServiceInstanceMap)
+              break;
+          auto it=providedServiceInstanceMap->find(providedInstance);
+          if(it!=providedServiceInstanceMap->end())
+          {
+              instanceShortName=it->second->shortName;
+              std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaceInfo=std::make_shared<ProvidedServiceInstaceInfo>();
+              std::shared_ptr<ServiceDiscocery> sd=this->serviceInstanceNameToSd(instanceShortName);
+              providedServiceInstaceInfo->sd=sd;
+              providedServiceInstaceInfo->shortName=it->second->shortName;
+              providedServiceInstaceInfo->config=it->second->config;
+              //providedServiceInstaceInfo->rerequiredMinorVersion=it4->second
+              providedServiceInstaceInfo->serviceInstanceId=it->second->serviceInstanceId;
+              providedServiceInstaceInfo->protocol=it->second->protocol;
+              providedServiceInstaceInfo->port=it->second->port;
+              providedServiceInstaceInfo->shortName=it->second->shortName;
+              providedServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
+              interfaceInformation->providedServiceInstaceInfo->push_back(providedServiceInstaceInfo);
+              this->providedServiceInstaceInfoMap->insert(std::make_pair(instanceShortName,providedServiceInstaceInfo));
+          }
+      }
       //transformationPropSet
       for(auto it=this->getTransformationPropSet()->begin();it!=this->getTransformationPropSet()->end();it++)
       {
@@ -401,7 +386,8 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
                std::shared_ptr<DataConstrs>  dataConstrs=cpp->dataConstrs;
                cpp->currntValue=dataConstrs->lowerLimit;
        }
-    }else
+    }
+    else
     {
         cpp->dataConstrs=nullptr;
         cpp->computhed=nullptr;
@@ -421,7 +407,8 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
         if(it!=ca.end())
         {
             cpp->categry=it->second;
-        }else
+        }
+        else
         {
             cpp->categry=NONE;
         }
