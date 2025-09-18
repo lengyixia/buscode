@@ -16,6 +16,7 @@ struct tagPDUInfo{
     uint bitlen;
 };
 typedef std::shared_ptr<tagPDUInfo> PPduInfo;
+
 struct ISignal;
 using PISignal=std::shared_ptr<ISignal>;
 struct SigToPduMapping{
@@ -135,6 +136,25 @@ struct ISignal{
     PSystemSignal systemSignal;
 };
 
+struct FrameInfo{
+    bool isCanFd;
+    uint32_t id;
+    AutosarCanFramePtr ptr;
+};
+
+using PFrameInfo=std::shared_ptr<FrameInfo>;
+struct CanEcu{
+    QList<PFrameInfo> RxFrames;
+    QList<PFrameInfo> TxFrames;
+};
+using PCanEcu=std::shared_ptr<CanEcu>;
+
+struct FramePort{
+    FramePort(bool b,PCanEcu pecu):isTx(b),myEcu(pecu){}
+    bool isTx;
+    PCanEcu myEcu;
+};
+using PFramePort=std::shared_ptr<FramePort>;
 
 class AutosarArxmlParser
 {
@@ -173,6 +193,8 @@ private:
     QMap<QString/*name*/,PPduGroupInfo> PduGroupMap;
     QMap<QString/*name*/,PSystemSignal> SystemSignalMap;
     QMap<QString/*name*/,PISignal> ISignalMap;
+    QMap<QString/*name*/,PCanEcu> CanECUMap;
+
     // 存储解析出来的所有BaseType
     QMap<QString,AutosarSwBaseTypePtr> m_basetypeMap;
     // 存储解析出来的所有CompuMethod
