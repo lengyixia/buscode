@@ -96,6 +96,12 @@ bool AutosarArxmlParser::initParser(const char *filePath)
         return false;
     if(!parseCompuMethodsNode())
         return false;
+    parseSystemSignal();
+    parseISignal();
+    parsePDU();
+    parsePDUGroups();
+    parseCanFrameNode();
+    parseECUNode();
     return true;
 
 }
@@ -354,7 +360,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
     nodes=xpathObj->nodesetval;
     for(int i=0;i<nodes->nodeNr;i++)
     {
-        AutosarCanFramePtr canFramePtr;
+        AutosarCanFramePtr canFramePtr=std::make_shared<AutosarCanFrame>();
         // 切换上下文
         node=nodes->nodeTab[i];
         p_curXpathPtr->node=node;
@@ -381,7 +387,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         content=xmlNodeGetContent(node2);
         if(content)
         {
-            canFramePtr->shortname=(const char*)content;
+            canFramePtr->desc=(const char*)content;
             xmlFree(content);
         }
         xmlXPathFreeObject(xpathObj2);
@@ -389,7 +395,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         // 解析FRAME-LENGTH
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-LENGTH",p_rootXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
-            return false;
+            continue;
         nodes2=xpathObj2->nodesetval;
         node2=nodes2->nodeTab[0];
         content=xmlNodeGetContent(node2);
@@ -695,7 +701,7 @@ void AutosarArxmlParser::parseISignal()
         uint64_t initVlaue=0;
         QString initValStr(".//ns:INIT-VALUE");
         auto pth=xmlXPathEvalExpression((xmlChar*)initValStr.toUtf8().data(),p_curXpathPtr);
-        if(pth)//包含 initvalue 模块
+        if(pth&&pth->nodesetval&&pth->nodesetval->nodeNr!=0)//包含 initvalue 模块
         {
             auto node=p_curXpathPtr->node;
             p_curXpathPtr->node=pth->nodesetval->nodeTab[0];
@@ -842,7 +848,7 @@ QString AutosarArxmlParser::getXmlElementText(const QString &path, xmlXPathConte
 
 QString AutosarArxmlParser::getXmlElementText(const QString &path, xmlXPathObjectPtr ptr)
 {
-    if(!ptr)
+    if(!ptr||!ptr->nodesetval||ptr->nodesetval->nodeNr==0)
         return "";
     auto node=p_curXpathPtr->node;
     p_curXpathPtr->node=ptr->nodesetval->nodeTab[0];
