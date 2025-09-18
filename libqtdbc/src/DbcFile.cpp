@@ -7,6 +7,7 @@
 #include <QDebug>
 
 #include <QTextCodec>
+#include "inc/canArxmlParser/autosararxmlparser.h"
 
 //#define F_NO_DEBUG
 
@@ -775,6 +776,8 @@ Status DbcFile::load(const QString &fileName)
         // Status status= m_arxmlParser->loadArxml(fileName);
         // delete m_arxmlParser;
         // m_arxmlParser=NULL;
+        std::unique_ptr<AutosarArxmlParser> p(new AutosarArxmlParser);
+        p->initParser(fileName.toUtf8().data());
         return Status::Error;
     }
 
