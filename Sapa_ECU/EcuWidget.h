@@ -5,6 +5,7 @@
 #include"wizbus_basic_c++.h"
 #include"CellEditorDialog.h"
 #include"DaqEvent.h"
+#include"dyxcplib.h"
 #include<QWidget>
 #include<QMenu>
 #include<QHash>
@@ -57,6 +58,7 @@ QT_END_NAMESPACE
  * @brief The EcuWidget class
  * 主界面类
  */
+class DaqTreeModel;
 class EcuWidget : public QWidget
 {
     Q_OBJECT
@@ -197,13 +199,7 @@ private slots:
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
     void sendCtoResponseData(const QString& resp);//回复
     //DAQ
-
     void onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
-    void setDaqPeriod();//配置周期  //E0
-    void createodtchild(wb_uint8_t data); //创建多个odt  //D4
-    void createentrychild(wb_uint8_t data0,wb_uint8_t data);//创建多个entry  //D3
-    void controlsendDaqenable(); //DD
-    void controlsendDaqnumber(); //DE
     void sendDaqData();
     void clearCalibrationLog();
     void on_radioButton_master_toggled(bool checked);
@@ -218,10 +214,12 @@ private:
         CreateDaq=0xD5,
         CreateOdt=0xD4,
         CreateEntry=0xD3,
+        GetDaqResolutionInfo=0xD9,
+        GetDaqProcessorInfo=0xDA,
         StartStopSynch=0xDD,
         GetDaqClock=0xDC,
-        ControlDaqNumber=0xDE,
-        ConfigureEntry=0xE2,
+        StartStopDaqList=0xDE,
+        SetDaqPtr=0xE2,
         WriteDaq=0xE1,
         SetDaqListMode=0xE0
     };
@@ -229,7 +227,6 @@ private:
     void adjusttableWidget_canDataColumnWidth();
     void addNewDoipLine(ResponseTableData *data);
     QString findSecondFromPairList(const QString &key,const QList<QPair<QString,QString>> &pairList);
-    quint8 m_odtNumber;
     quint8 m_odtEntryNumber;
     QString currentOpenchn;
     quint8 m_nextBlockNumber=1;
@@ -247,15 +244,23 @@ signals:
     void sigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void sigChNamesChanged(const QString &nameList);
     /************************daq************************/
+public:
+    static QMap<uint32_t,MeasuredInfo> m_measurementAddrInfoMapping;
+    static QMap<uint32_t,QVariant> m_historyValue;
 private:
-    QList<DaqEvent> m_daqEventList;
-    QList<DaqList> m_tmpDaqList;
-    DaqPtr m_daqPtr;
-
+    void sendDaqResponseData(const quint8 &command,const QByteArray &data=QByteArray{});
+    void saveLastValue();
+    QList<ECU::DaqEvent> m_daqEventList;
+    QList<ECU::DaqList> m_tmpDaqList;
+    ECU::DaqPtr m_daqPtr;
+    quint8 m_odtNumber{0};
+    QString m_a2lFileFullName;
+    DaqTreeModel *m_daqTreeModel{nullptr};
 
 private slots:
     void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令
+    void onSendDaqResponseData(const QByteArray& resp);//回复
+    void on_pushButtonLoadA2l_clicked();
+    void on_comboBoxCurEcu_currentIndexChanged(const QString &arg1);
 };
-
-
 #endif // ECUWIDGET_H

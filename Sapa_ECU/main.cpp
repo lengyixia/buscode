@@ -1,6 +1,7 @@
 #include"EcuWidget.h"
 #include"wizbus_basic.h"
 #include"lasaLog.h"
+#include"dyxcplib.h"
 #include<QApplication>
 #include<QApplication>
 #include<QProcess>
@@ -68,10 +69,12 @@ int main(int argc, char *argv[])
 
     openBusEngine();
     auto initRet{wbLibInit()};
+    xcpDllInit();
     sainfo<<"wbLibInit:"<<initRet;
     EcuWidget w;
     w.showMaximized();
     auto ret{a.exec()};
+    xcpDllExit();
     auto exitRet{wbLibExit()};
     sainfo<<"wbLibExit:"<<exitRet;
     return ret;

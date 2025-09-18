@@ -334,45 +334,35 @@ int ArxmlFile::getMethodInfoByName(const wb_int8_t * methodName,std::shared_ptr<
 //通过ServiceInstance获取服务
 int ArxmlFile::getServiceInterfacebyServiceIntanceName(const wb_int8_t * instanceName,std::shared_ptr<InterfaceInformation> &interfaceInfo)
 {
-    std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace >>> requiredServiceInstaceMap =libArxml->getRequiredServiceInstaceMap();
+    auto interfaceDeploymrnt=libArxml->getinterfaceMptoDeployment();
+    if(!interfaceDeploymrnt)
+        return 1;
+    std::string interfaceName;
+    auto requiredServiceInstaceMap=libArxml->getRequiredServiceInstaceMap();
+    auto providedServiceInstaceMap=libArxml->getProvidedServiceInstaceMap();
     auto it=requiredServiceInstaceMap->find(instanceName);
-    std::shared_ptr<ServiceInterface> serviceInterface;
     if(it!=requiredServiceInstaceMap->end())
     {
-        if(it->second->serviceInterfaceDeployment->fieldDeployment->size()>0)
+        for(auto &interfaceDeployPair:*interfaceDeploymrnt)
         {
-             serviceInterface=it->second->serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
-        }else if(it->second->serviceInterfaceDeployment->methodDeployment->size()>0)
-        {
-            serviceInterface=it->second->serviceInterfaceDeployment->methodDeployment->at(0)->serviceInterface;
-        }else
-        {
-            return 1;
-        }
-
-        this->getServiceInterfaceInformation(serviceInterface->shortName.c_str(),interfaceInfo);
-        return 0;
-    }else
-    {
-        std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ProvidedServiceInstace >>> ProvidedServiceInstaceMap =libArxml->getProvidedServiceInstaceMap();
-        auto it=ProvidedServiceInstaceMap->find(instanceName);
-        if(it!=ProvidedServiceInstaceMap->end())
-        {
-            if(it->second->serviceInterfaceDeployment->fieldDeployment->size()>0)
+            if(interfaceDeployPair.second==it->second->serviceInterfaceDeployment)
             {
-                serviceInterface=it->second->serviceInterfaceDeployment->fieldDeployment->at(0)->serviceInterface;
-            }else if(it->second->serviceInterfaceDeployment->methodDeployment->size()>0)
-            {
-                serviceInterface=it->second->serviceInterfaceDeployment->methodDeployment->at(0)->serviceInterface;
-            }else {
-                return 1;
-
+                interfaceName=interfaceDeployPair.first;
             }
-            this->getServiceInterfaceInformation(serviceInterface->shortName.c_str(),interfaceInfo);
-            return 0;
         }
     }
-    return 1;
+    auto it2=providedServiceInstaceMap->find(instanceName);
+    if(it2!=providedServiceInstaceMap->end())
+    {
+        for(auto &interfaceDeployPair:*interfaceDeploymrnt)
+        {
+            if(interfaceDeployPair.second==it2->second->serviceInterfaceDeployment)
+            {
+                interfaceName=interfaceDeployPair.first;
+            }
+        }
+    }
+    return getServiceInterfaceInformation(interfaceName.data(),interfaceInfo);
 }
 //通过服务实例判断服务实例是provided还是required,参数isRequired为true就是Required类型，反之为Provided
 int ArxmlFile::getServiceInstanceType(const wb_int8_t * instanceName,bool &isRequired)

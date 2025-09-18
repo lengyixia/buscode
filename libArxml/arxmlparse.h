@@ -24,6 +24,7 @@ private:
     //xml解析库用的变量
     xmlDoc* doc;
     xmlXPathContext* xpathCtx;
+    xmlXPathContext* defaultxpathCtx;
     //将解析的所有信息都放入了map集合中，外部通过相应的get和set函数获取和设置
     std::shared_ptr<std::unordered_map<std::string,  std::shared_ptr<InterfaceField>>> interfaceFieldMap;
     std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ArgumentDataPrototype>>> interfaceMethodArgumentMap;
@@ -46,8 +47,6 @@ private:
 
     //字符串分割处理函数 InterfaceField
     std::vector<std::string>splitString(std::string str, std::string delimiter);
-    //处理computedTextTable信息
-    int computhedTextTable(xmlNode* node, std::shared_ptr<TextTable> textTable);
     //CppImplementationDataTypes标签中的CPP-IMPLEMENTATION-DATA-TYPE-ELEMENT标签解析函数
     int cppImplementationDataTypeElementTypeStruct(xmlNode * node,std::shared_ptr<CppImplementationDataType> cppImplementtationDataType,std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CppImplementationDataType>>> cppImplementationDataType);
     //CppImplementationDataTypes标签中的CPP-TEMPLATE-ARGUMENT标签解析函数
@@ -65,9 +64,9 @@ private:
     //ServiceInterfaceDeployments标签中的eventGroupDeployment处理解析
     int eventGroupDeployment(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<EventGroup>>> eventGroup);
     //ServiceInterfaceb标签中的fieldInterface
-    int fieldInterface(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>>interfaceField);
+    int fieldInterface(std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>>interfaceField);
     //ServiceInterfaceb标签中的methodInterface
-    int methodInterface(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr<InterfaceMethod>>> interfaceMethod);
+    int methodInterface(std::shared_ptr<std::vector<std::shared_ptr<InterfaceMethod>>> interfaceMethod);
     //ServiceInterfaceb标签中的methodInterface中的argument标签
     int methodInterfaceArgument(xmlNode* xnode, std::shared_ptr<std::vector<std::shared_ptr< ArgumentDataPrototype>>>argumentDataPrototype);
     //获取文件的命名空间
@@ -147,6 +146,9 @@ public:
     int parseTransformationPropSet(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<TransformationPropSet>>> transformationPropSet);
     //此函数暂时无实现
     int close();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterfaceDeployment>>> getinterfaceMptoDeployment();
+ protected:
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterfaceDeployment>>> m_interfaceMptoDeployment;
 };
 
 #endif // ARXMLPARSE_H
