@@ -202,6 +202,8 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
     for(int i=0;i<xpathObj->nodesetval->nodeNr;i++)
     {
         node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)
+            continue;
         p_curXpathPtr->node=node;
         AutosarCompuScalePtr compuScalePtr=std::make_shared<AutosarCompuScale>();
         // 解析SHORT-LABEL
@@ -304,6 +306,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
         }
         compuscaleVec.push_back(compuScalePtr);
     }
+    xmlXPathFreeObject(xpathObj);
     return true;
 }
 
@@ -323,6 +326,8 @@ bool AutosarArxmlParser::parseDataTypesNode()
     {
         AutosarSwBaseTypePtr swBasetypePtr=std::make_shared<AutosarSwBaseType>();
         node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)
+            continue;
         // 切换上下文环境置SW-BASE-TYPE标签
         p_curXpathPtr->node=node;
 
@@ -402,6 +407,8 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
         AutosarCompuMethodPtr compumethodPtr;
         // 切换上下文环境置COMPU-METHOD标签
         node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)
+            continue;
         p_curXpathPtr->node=node;
 
         // 解析SHORT-NAME
@@ -580,6 +587,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             }
         }
     }
+    xmlXPathFreeObject(xpathObj);
     return true;
 }
 
