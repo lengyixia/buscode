@@ -138,6 +138,7 @@ struct ISignal{
 };
 
 struct FrameInfo{
+
     bool isCanFd;
     uint32_t id;
     AutosarCanFramePtr ptr;

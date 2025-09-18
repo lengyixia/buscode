@@ -786,18 +786,23 @@ void AutosarArxmlParser::parseECUNode()
             this->p_curXpathPtr->node=nss;
             auto fp=getXmlElementText(".//FRAME-PORT-REF",p_curXpathPtr);
             auto fr=getXmlElementText(".//FRAME-REF",p_curXpathPtr);
+            auto isCanFdStr=getXmlElementText(".//CAN-FD-FRAME-SUPPORT",p_curXpathPtr);
+            bool isCanFd=QVariant(isCanFdStr).toBool();
+            auto Id=getXmlElementText(".//IDENTIFIER",p_curXpathPtr).toUInt();
             if(fp.isEmpty()||fr.isEmpty())
                 continue;
             auto fpStr=fp.split("/",Qt::SkipEmptyParts).last();
             auto frStr=fr.split("/",Qt::SkipEmptyParts).last();
             auto& pfr=FramPortMap.value(fpStr);
             if(pfr){
+                auto pf=m_canFrameMap.value(frStr);
+                PFrameInfo fi(new FrameInfo{isCanFd,Id,pf});
                 if(pfr->isTx)
                 {
-                    pfr->myEcu->TxFrames.append();
+                    pfr->myEcu->TxFrames.append(fi);
                 }
                 else
-                    pfr->myEcu->RxFrames.append();
+                    pfr->myEcu->RxFrames.append(fi);
             }
         }
         xmlXPathFreeObject(conn);
