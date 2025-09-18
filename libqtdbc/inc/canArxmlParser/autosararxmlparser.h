@@ -20,14 +20,6 @@ struct tagPduGroup{
     QList<PPduInfo> pdus;
 };
 typedef std::shared_ptr<tagPduGroup> PPduGroupInfo;
-
-struct tagSystemSignal{
-    bool dyanmicLength;
-    void* compuMethod;
-};
-typedef std::shared_ptr<tagSystemSignal> PSystemSignal;
-
-
 struct AutosarSwBaseType
 {
     QString shortname;
@@ -49,6 +41,11 @@ struct AutosarCompuScale
     std::vector<int64_t> denominatorList;
 };
 typedef std::shared_ptr<AutosarCompuScale> AutosarCompuScalePtr;
+struct tagSystemSignal{
+    bool dyanmicLength;
+    AutosarCompuScalePtr compuMethod;
+};
+typedef std::shared_ptr<tagSystemSignal> PSystemSignal;
 
 struct AutosarCompuMethod
 {
@@ -100,7 +97,16 @@ struct AutosarCanFrame
     QString packingByteOrder;
     int64_t startPosition;
 };
+
 typedef std::shared_ptr<AutosarCanFrame> AutosarCanFramePtr;
+struct ISignal{
+    QString DataTypePolicy;
+    QString ISignalType;
+    uint bitleng;
+    AutosarSwBaseTypePtr baseType;
+    PSystemSignal systemSignal;
+};
+using PISignal=std::shared_ptr<ISignal>;
 
 class AutosarArxmlParser
 {
@@ -126,7 +132,7 @@ private:
 
     void parsePDU();
     void parsePDUGroups();
-    void parseSignal();
+    void parseSystemSignal();
     void parseISignal();
     void parseECUNode();
     void parseCANFrame();
@@ -137,6 +143,7 @@ private:
     QMap<QString/*name*/,PPduInfo> PduMap;
     QMap<QString/*name*/,PPduGroupInfo> PduGroupMap;
     QMap<QString/*name*/,PSystemSignal> SystemSignalMap;
+    QMap<QString/*name*/,PISignal> ISignalMap;
     // 存储解析出来的所有BaseType
     QMap<QString,AutosarSwBaseTypePtr> m_basetypeMap;
     // 存储解析出来的所有CompuMethod
