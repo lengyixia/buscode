@@ -118,6 +118,7 @@ struct AutosarCanFrame
     QString desc;
     int64_t frameLength;
     std::vector<PPduInfo> pduInfo;
+    std::vector<PISigiPdu> isigPduInfo;
     QString packingByteOrder;
     int64_t startPosition;
 };
@@ -177,6 +178,8 @@ private:
     QMap<QString,AutosarSwBaseTypePtr> m_basetypeMap;
     // 存储解析出来的所有CompuMethod
     QMap<QString,AutosarCompuMethodPtr> m_compuMethodMap;
+    // 存储解析出来的所有CanFrame
+    QMap<QString,AutosarCanFramePtr> m_canFrameMap;
 };
 
 #endif // AUTOSARARXMLPARSER_H
