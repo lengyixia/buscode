@@ -46,7 +46,8 @@ bool AutosarArxmlParser::initParser(const char *filePath)
     }
 
     p_rootXpathPtr=xmlXPathNewContext(p_arxmlDocPtr);
-    if(!p_rootXpathPtr)
+    p_curXpathPtr=xmlXPathNewContext(p_arxmlDocPtr);
+    if(!p_rootXpathPtr||!p_curXpathPtr)
     {
         std::cerr<<"Failed to parse XML file."<<std::endl;
         xmlFreeDoc(p_arxmlDocPtr);
@@ -72,7 +73,8 @@ bool AutosarArxmlParser::initParser(const char *filePath)
         xmlFreeNode(rootPtr);
         return false;
     }
-    if(!xmlXPathRegisterNs(this->p_rootXpathPtr,(const xmlChar*)"ns",(const xmlChar*)xmlns.c_str()))
+
+    if(xmlXPathRegisterNs(this->p_rootXpathPtr,(const xmlChar*)"ns",(const xmlChar*)xmlns.c_str()))
     {
 
         fprintf(stderr, "命名空间注册失败\n");
@@ -81,24 +83,31 @@ bool AutosarArxmlParser::initParser(const char *filePath)
         xmlCleanupParser();
         return false;
     }
+    if(!parseDataTypesNode())
+        return false;
+    if(!parseCompuMethodsNode())
+        return false;
     return true;
 
 }
 
 bool AutosarArxmlParser::parseFileXMLNNode(std::string &xmln,xmlNodePtr rootNodePtr)
 {
-    if(rootNodePtr)
-    {
-        xmlChar* nsAttr = xmlGetProp(rootNodePtr,(const xmlChar*)"xmlns");
-        if (nsAttr!=nullptr)
-        {
-            xmln=reinterpret_cast<const char*>(nsAttr);
-            xmlFree(nsAttr); // 使用完后需要释放内存
-            return true;
+    for (xmlNodePtr curNode = rootNodePtr; curNode; curNode = curNode->next) {
+        if (curNode->type == XML_ELEMENT_NODE) {
+            // 遍历节点的命名空间
+            for (xmlNsPtr ns = curNode->nsDef; ns; ns = ns->next) {
+                if (ns->prefix) {
+                    std::cout << "Namespace prefix: " << (const char*)ns->prefix
+                              << ", URI: " << (const char*)ns->href << std::endl;
+                } else {
+//                    std::cout << "Default namespace URI: " << (const char*)ns->href << std::endl;
+                    xmln=(const char*)ns->href;
+                }
+            }
         }
     }
-    std::cout<<"xmln"<<xmln<<std::endl;
-    return false;
+    return true;
 }
 
 bool AutosarArxmlParser::fillTextTableCompuScales(std::vector<AutosarCompuScalePtr> &compuscaleVec)
@@ -106,7 +115,7 @@ bool AutosarArxmlParser::fillTextTableCompuScales(std::vector<AutosarCompuScaleP
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    xpathObj=xmlXPathEvalExpression((xmlChar*)".//COMPU-SCALE",p_curXpathPtr);
+    xpathObj=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-SCALE",p_curXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
     nodes=xpathObj->nodesetval;
@@ -118,16 +127,16 @@ bool AutosarArxmlParser::fillTextTableCompuScales(std::vector<AutosarCompuScaleP
         p_curXpathPtr->node=node;
 
         // 解析SHORT-LABEL
-        compuScalePtr->shortlabel=getXmlElementText(".//SHORT-LABEL",p_curXpathPtr);
+        compuScalePtr->shortlabel=getXmlElementText(".//ns:SHORT-LABEL",p_curXpathPtr);
 
         // 解析VT
-        compuScalePtr->compuConst=getXmlElementText(".//VT",p_curXpathPtr);
+        compuScalePtr->compuConst=getXmlElementText(".//ns:VT",p_curXpathPtr);
 
         // 解析LOWER-LIMIT
-        compuScalePtr->lowerlimit=getXmlElementText(".//LOWER-LIMIT",p_curXpathPtr).toLongLong();
+        compuScalePtr->lowerlimit=getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathPtr).toLongLong();
 
         // 解析UPPER-LIMIT
-        compuScalePtr->upperlimit=getXmlElementText(".//UPPER-LIMIT",p_curXpathPtr).toLongLong();
+        compuScalePtr->upperlimit=getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathPtr).toLongLong();
 
         compuscaleVec.push_back(compuScalePtr);
     }
@@ -142,7 +151,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    xpathObj=xmlXPathEvalExpression((xmlChar*)".//COMPU-SCALE",p_curXpathPtr);
+    xpathObj=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-SCALE",p_curXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
     nodes=xpathObj->nodesetval;
@@ -154,17 +163,17 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
         p_curXpathPtr->node=node;
         AutosarCompuScalePtr compuScalePtr=std::make_shared<AutosarCompuScale>();
         // 解析SHORT-LABEL
-        compuScalePtr->shortlabel=getXmlElementText(".//SHORT-LABEL",p_curXpathPtr);
+        compuScalePtr->shortlabel=getXmlElementText(".//ns:SHORT-LABEL",p_curXpathPtr);
 
         // 解析LOWER-LIMIT
-        compuScalePtr->lowerlimit=getXmlElementText(".//LOWER-LIMIT",p_curXpathPtr).toLongLong();
+        compuScalePtr->lowerlimit=getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathPtr).toLongLong();
 
 
         // 解析UPPER-LIMIT
-        compuScalePtr->upperlimit=getXmlElementText(".//UPPER-LIMIT",p_curXpathPtr).toLongLong();
+        compuScalePtr->upperlimit=getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathPtr).toLongLong();
 
         // 解析COMPU-NUMERATOR
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//COMPU-NUMERATOR",p_curXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-NUMERATOR",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
@@ -173,7 +182,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             node2=nodes2->nodeTab[j];
             // 切换上下文环境至COMPU-NUMERATOR，准备解析分子多项式
             p_curXpathPtr->node=node2;
-            xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//V",p_curXpathPtr);;
+            xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
             if(!xpathObj3)
                 return false;
             xmlNodeSet* nodes3=xpathObj3->nodesetval;
@@ -192,7 +201,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
         p_curXpathPtr->node=node;
 
         // 解析COMPU-DENOMINATOR
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//COMPU-DENOMINATOR",p_curXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-DENOMINATOR",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
@@ -201,7 +210,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             node2=nodes2->nodeTab[j];
             // 切换上下文环境至COMPU-DENOMINATOR，准备解析分子多项式
             p_curXpathPtr->node=node2;
-            xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//V",p_curXpathPtr);;
+            xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
             if(!xpathObj3)
                 return false;
             xmlNodeSet* nodes3=xpathObj3->nodesetval;
@@ -228,7 +237,7 @@ bool AutosarArxmlParser::parseDataTypesNode()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    xpathObj=xmlXPathEvalExpression((xmlChar*)"//SW-BASE-TYPE",p_rootXpathPtr);
+    xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:SW-BASE-TYPE",p_rootXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
     nodes=xpathObj->nodesetval;
@@ -242,16 +251,16 @@ bool AutosarArxmlParser::parseDataTypesNode()
         p_curXpathPtr->node=node;
 
         // 解析SHORT-NAME
-        swBasetypePtr->shortname=getXmlElementText(".//SHORT-NAME",p_curXpathPtr);
+        swBasetypePtr->shortname=getXmlElementText(".//ns:SHORT-NAME",p_curXpathPtr);
 
         // 解析CATEGORY
-        swBasetypePtr->category=getXmlElementText(".//CATEGORY",p_curXpathPtr);
+        swBasetypePtr->category=getXmlElementText(".//ns:CATEGORY",p_curXpathPtr);
 
         // 解析BASE-TYPE-ENCODING
-        swBasetypePtr->basetypeEncoding=getXmlElementText(".//BASE-TYPE-ENCODING",p_curXpathPtr);
+        swBasetypePtr->basetypeEncoding=getXmlElementText(".//ns:BASE-TYPE-ENCODING",p_curXpathPtr);
 
         // 解析BASE-TYPE-SIZE
-        swBasetypePtr->basetypeSize=getXmlElementText(".//BASE-TYPE-SIZE",p_curXpathPtr).toUInt();
+        swBasetypePtr->basetypeSize=getXmlElementText(".//ns:BASE-TYPE-SIZE",p_curXpathPtr).toUInt();
 
         m_basetypeMap.insert(swBasetypePtr->shortname,swBasetypePtr);
     }
@@ -267,7 +276,7 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
     xmlXPathObject* xpathObj2;
     xmlNodeSet* nodes2;
     xmlNode* node2;
-    xpathObj=xmlXPathEvalExpression((xmlChar*)"//COMPU-METHOD",p_rootXpathPtr);
+    xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:COMPU-METHOD",p_rootXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
     nodes=xpathObj->nodesetval;
@@ -281,10 +290,10 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
         p_curXpathPtr->node=node;
 
         // 解析SHORT-NAME
-        compumethodPtr->shortname=getXmlElementText(".//SHORT-NAME",p_curXpathPtr);
+        compumethodPtr->shortname=getXmlElementText(".//ns:SHORT-NAME",p_curXpathPtr);
 
         // 解析CATEGORY
-        compumethodPtr->category=getXmlElementText(".//CATEGORY",p_curXpathPtr);
+        compumethodPtr->category=getXmlElementText(".//ns:CATEGORY",p_curXpathPtr);
 
         // COMPU-SCALE
         if(compumethodPtr->category=="TEXTTABLE")
@@ -297,7 +306,7 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
         }
 
         // 解析UNIT-REF有的COMPU-METHOD可能没有
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//UNIT-REF",p_curXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:UNIT-REF",p_curXpathPtr);
         if(xpathObj2)
         {
             nodes2=xpathObj2->nodesetval;
@@ -327,7 +336,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
     xmlXPathObject* xpathObj3;
     xmlNodeSet* nodes3;
     xmlNode* node3;
-    xpathObj=xmlXPathEvalExpression((xmlChar*)"//CAN-FRAME",p_rootXpathPtr);
+    xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:CAN-FRAME",p_rootXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
     nodes=xpathObj->nodesetval;
@@ -339,7 +348,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         p_curXpathPtr->node=node;
 
         // 解析SHORT-NAME
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//SHORT-NAME",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME",p_rootXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             return false;
         nodes2=xpathObj2->nodesetval;
@@ -352,7 +361,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         xmlXPathFreeObject(xpathObj2);
 
         // 解析DESC
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//L-2",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:L-2",p_rootXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             return false;
         nodes2=xpathObj2->nodesetval;
@@ -366,7 +375,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         xmlXPathFreeObject(xpathObj2);
 
         // 解析FRAME-LENGTH
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//FRAME-LENGTH",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-LENGTH",p_rootXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             return false;
         nodes2=xpathObj2->nodesetval;
@@ -379,7 +388,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         xmlXPathFreeObject(xpathObj2);
 
         // 解析PDU-TO-FRAME-MAPPING
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//PDU-TO-FRAME-MAPPING",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-TO-FRAME-MAPPING",p_rootXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
@@ -388,7 +397,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             node2=nodes2->nodeTab[i];
             p_curXpathPtr->node=node2;
             // 解析PACKING-BYTE-ORDER
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//PACKING-BYTE-ORDER",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PACKING-BYTE-ORDER",p_rootXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -402,7 +411,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             xmlXPathFreeObject(xpathObj3);
 
             // 解析START-POSITION
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//START-POSITION",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:START-POSITION",p_rootXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -416,25 +425,38 @@ bool AutosarArxmlParser::parseCanFrameNode()
             xmlXPathFreeObject(xpathObj3);
 
             // 解析PDU-REF
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//PDU-REF",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-REF",p_rootXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
             node3=nodes3->nodeTab[0];
+            QString destAttr=(const char *)xmlGetProp(node3,(const xmlChar*)"DEST");
             content=xmlNodeGetContent(node3);
             if(content)
             {
                 QString pduRef=(const char*)content;
                 QStringList pduRefList=pduRef.split('.');
                 QString pduKey=pduRefList.last();
-                if(PduMap.find(pduKey)!=PduMap.end())
+                if(destAttr=="I-SIGNAL-I-PDU")
                 {
-                    auto pdu=PduMap[pduKey];
-                    canFramePtr->pduInfo.push_back(pdu);
+                    if(PISigIPduMap.find(pduKey)!=PISigIPduMap.end())
+                    {
+                        auto isignalPdu=PISigIPduMap[pduKey];
+                        canFramePtr->isigPduInfo.push_back(isignalPdu);
+                    }
+                }
+                else
+                {
+                    if(PduMap.find(pduKey)!=PduMap.end())
+                    {
+                        auto pdu=PduMap[pduKey];
+                        canFramePtr->pduInfo.push_back(pdu);
+                    }
                 }
                 xmlFree(content);
             }
         }
+        m_canFrameMap.insert(canFramePtr->shortname,canFramePtr);
     }
     xmlXPathFreeObject(xpathObj);
     return true;
@@ -445,7 +467,7 @@ void AutosarArxmlParser::parsePDU()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//DCM-I-PDU|.//N-PUD";
+    std::string xpathExpr=".//ns:DCM-I-PDU|.//ns:N-PDU";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -463,17 +485,17 @@ void AutosarArxmlParser::parsePDU()
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
-        QString snmStr(".//SHORT-NAME");
+        QString snmStr(".//ns:SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         //提取lenth
-        QString lenStr(".//LENGTH");
+        QString lenStr(".//ns:LENGTH");
         auto lenth=getXmlElementText(lenStr,p_curXpathPtr).toUInt();
         PduMap.insert(name,std::make_shared<tagPDUInfo>(lenth));
     }
     xmlXPathFreeObject(xpathObj);
 
     //提取 I-SIGNAL-I-PDU信息
-    xpathExpr=".//I-SIGNAL-I-PDU";
+    xpathExpr=".//ns:I-SIGNAL-I-PDU";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -490,22 +512,22 @@ void AutosarArxmlParser::parsePDU()
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
-        QString snmStr(".//SHORT-NAME");
+        QString snmStr(".//ns:SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         //提取lenth
-        QString lenStr(".//LENGTH");
+        QString lenStr(".//ns:LENGTH");
         auto lenth=getXmlElementText(lenStr,p_curXpathPtr).toUInt();
         //提取TIME-OFFSET
-        QString str(".//TIME-OFFSET");
+        QString str(".//ns:TIME-OFFSET");
         auto obj=xmlXPathEvalExpression((xmlChar*)str.toUtf8().data(),p_curXpathPtr);
-        str=".//VALUE";
+        str=".//ns:VALUE";
         str=getXmlElementText(str,obj);
         float offset=str.toFloat();
-        str=".//TIME-PERIOD";
+        str=".//ns:TIME-PERIOD";
         str=getXmlElementText(str,obj);
         float cycle=str.toFloat();
         xmlXPathFreeObject(obj);
-        str=".//I-SIGNAL-TO-I-PDU-MAPPING";
+        str=".//ns:I-SIGNAL-TO-I-PDU-MAPPING";
         obj=xmlXPathEvalExpression((xmlChar*)str.toUtf8().data(),p_curXpathPtr);
         if(!obj||!obj->nodesetval)
         {
@@ -520,9 +542,9 @@ void AutosarArxmlParser::parsePDU()
             if(hs->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
                 continue;
             p_curXpathPtr->node=hs;
-            auto sigRefStr=getXmlElementText(".//I-SIGNAL-REF",p_curXpathPtr);
-            auto byteOrderStr=getXmlElementText(".//PACKING-BYTE-ORDER",p_curXpathPtr);
-            auto startPositionStr=getXmlElementText(".//START-POSITION",p_curXpathPtr);
+            auto sigRefStr=getXmlElementText(".//ns:I-SIGNAL-REF",p_curXpathPtr);
+            auto byteOrderStr=getXmlElementText(".//ns:PACKING-BYTE-ORDER",p_curXpathPtr);
+            auto startPositionStr=getXmlElementText(".//ns:START-POSITION",p_curXpathPtr);
             if(sigRefStr.isEmpty()||byteOrderStr.isEmpty()||startPositionStr.isEmpty())
             {
                 qDebug()<<"Parse I-PDU-I-SIGNAL fail";
@@ -541,7 +563,7 @@ void AutosarArxmlParser::parsePDUGroups()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//I-SIGNAL-I-PDU-GROUP";
+    std::string xpathExpr=".//ns:I-SIGNAL-I-PDU-GROUP";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -559,13 +581,13 @@ void AutosarArxmlParser::parsePDUGroups()
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
-        QString snmStr(".//SHORT-NAME");
+        QString snmStr(".//ns:SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         //提取 COMMUNICATION-DIRECTION
-        QString dirStr(".//COMMUNICATION-DIRECTION");
+        QString dirStr(".//ns:COMMUNICATION-DIRECTION");
         auto dir=getXmlElementText(dirStr,p_curXpathPtr);
         //提取包含的PDU
-        QString pdustrcondi(".//I-SIGNAL-I-PDU-REF-CONDITIONAL");
+        QString pdustrcondi(".//ns:I-SIGNAL-I-PDU-REF-CONDITIONAL");
         auto pducondiObj=xmlXPathEvalExpression((xmlChar*)pdustrcondi.toUtf8().data(),this->p_curXpathPtr);
         if(!pducondiObj)
             continue;
@@ -574,7 +596,7 @@ void AutosarArxmlParser::parsePDUGroups()
         for(auto m=0;m<pdunotes->nodeNr;m++){
             auto n=pdunotes->nodeTab[m];
             p_curXpathPtr->node=n;
-            QString pdustr(".//I-SIGNAL-I-PDU-REF");
+            QString pdustr(".//ns:I-SIGNAL-I-PDU-REF");
             auto PduName=getXmlElementText(pdustr,p_curXpathPtr);
             auto p=PduMap.value(PduName,nullptr);
             if(!p)
@@ -591,7 +613,7 @@ void AutosarArxmlParser::parseSystemSignal()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//SYSTEM-SIGNAL";
+    std::string xpathExpr=".//ns:SYSTEM-SIGNAL";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -608,14 +630,14 @@ void AutosarArxmlParser::parseSystemSignal()
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
-        QString snmStr(".//SHORT-NAME");
+        QString snmStr(".//ns:SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         //提取 DYNAMIC-LENGTH
-        QString dirStr(".//DYNAMIC-LENGTH");
+        QString dirStr(".//ns:DYNAMIC-LENGTH");
         auto dynmic=getXmlElementText(dirStr,p_curXpathPtr);
         bool isDynamic=QVariant(dynmic).toBool();
         //提取compumethd
-        QString pdustrcondi(".//COMPU-METHOD-REF");
+        QString pdustrcondi(".//ns:COMPU-METHOD-REF");
         auto compumethdstr=getXmlElementText(pdustrcondi,p_curXpathPtr);
         QStringList strlist=compumethdstr.split("/",Qt::SkipEmptyParts);
         if(strlist.isEmpty())
@@ -630,7 +652,7 @@ void AutosarArxmlParser::parseISignal()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//I-SIGNAL";
+    std::string xpathExpr=".//ns:I-SIGNAL";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -647,25 +669,25 @@ void AutosarArxmlParser::parseISignal()
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
-        QString snmStr(".//SHORT-NAME");
+        QString snmStr(".//ns:SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         //提取 DATA-TYPE-POLICY
-        QString dirStr(".//DATA-TYPE-POLICY");
+        QString dirStr(".//ns:DATA-TYPE-POLICY");
         auto dataTypePolycy=getXmlElementText(dirStr,p_curXpathPtr);
-        QString isigTypeStr(".//I-SIGNAL-TYPE");
+        QString isigTypeStr(".//ns:I-SIGNAL-TYPE");
         auto iSigType=getXmlElementText(isigTypeStr,p_curXpathPtr);
-        QString sigLenStr(".//LENGTH");
+        QString sigLenStr(".//ns:LENGTH");
         auto sigLen=getXmlElementText(sigLenStr,p_curXpathPtr).toUInt();
-        QString sigBaseTypeStr(".//BASE-TYPE-REF");
+        QString sigBaseTypeStr(".//ns:BASE-TYPE-REF");
         //解析信号的初始值
         uint64_t initVlaue=0;
-        QString initValStr(".//INIT-VALUE");
+        QString initValStr(".//ns:INIT-VALUE");
         auto pth=xmlXPathEvalExpression((xmlChar*)initValStr.toUtf8().data(),p_curXpathPtr);
         if(pth)//包含 initvalue 模块
         {
             auto node=p_curXpathPtr->node;
             p_curXpathPtr->node=pth->nodesetval->nodeTab[0];
-            QString initValStr(".//VALUE");
+            QString initValStr(".//ns:VALUE");
             QString valueStr=getXmlElementText(initValStr,p_curXpathPtr);
             initVlaue=  valueStr.toULongLong();
             p_curXpathPtr->node=node;
@@ -677,7 +699,7 @@ void AutosarArxmlParser::parseISignal()
             pbase=m_basetypeMap.value(list.last());
 
         //提取systemsignal
-        QString pdustrcondi(".//SYSTEM-SIGNAL-REF");
+        QString pdustrcondi(".//ns:SYSTEM-SIGNAL-REF");
         auto compumethdstr=getXmlElementText(pdustrcondi,p_curXpathPtr);
         QStringList strlist=compumethdstr.split("/",Qt::SkipEmptyParts);
         if(strlist.isEmpty())
