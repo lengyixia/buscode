@@ -728,7 +728,98 @@ void AutosarArxmlParser::parseISignal()
 
 void AutosarArxmlParser::parseECUNode()
 {
+    xmlXPathObject* xpathObj;
+    xmlNodeSet* nodes;
+    xmlNode* node;
+    std::string xpathExpr=".//ECU-INSTANCE";
+    xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
+    if(!xpathObj||!xpathObj->nodesetval)
+    {
+        xmlXPathFreeObject(xpathObj);
+        return;
+    }
 
+    nodes=xpathObj->nodesetval;
+    QMap<QString,PFramePort> FramPortMap;
+    for(int i=0;i<nodes->nodeNr;i++)
+    {
+        node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
+            continue;
+        this->p_curXpathPtr->node=node;
+
+        // 提取SHORT-NAME
+        QString snmStr(".//SHORT-NAME");
+        auto name=getXmlElementText(snmStr,p_curXpathPtr);
+        PCanEcu ecu(new CanEcu);
+        CanECUMap.insert(name,ecu);
+        auto conn=xmlXPathEvalExpression((xmlChar*)".//FRAME-PORT",this->p_curXpathPtr);
+        if(!conn)
+            continue;
+        auto ns=conn->nodesetval;
+        for(int j=0;j<ns->nodeNr;j++)
+        {
+            auto nss=ns->nodeTab[j];
+            if(nss->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
+                continue;
+            this->p_curXpathPtr->node=nss;
+            auto nms=getXmlElementText(snmStr,p_curXpathPtr);
+            auto dir=getXmlElementText(".//COMMUNICATION-DIRECTION",p_curXpathPtr).compare("IN",Qt::CaseInsensitive)?true:false;
+            FramPortMap.insert(nms,std::make_shared<FramePort>(dir,ecu));
+        }
+        xmlXPathFreeObject(conn);
+    }
+    xmlXPathFreeObject(xpathObj);
+
+//从 CLUSTER中解析实际的帧
+    xpathExpr=".//CAN-CLUSTER";
+    xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
+    if(!xpathObj||!xpathObj->nodesetval)
+    {
+        xmlXPathFreeObject(xpathObj);
+        return;
+    }
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<nodes->nodeNr;i++)
+    {
+        node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
+            continue;
+        this->p_curXpathPtr->node=node;
+        auto conn=xmlXPathEvalExpression((xmlChar*)".//CAN-FRAME-TRIGGERING",this->p_curXpathPtr);
+        if(!conn)
+            continue;
+        auto ns=conn->nodesetval;
+        for(int j=0;j<ns->nodeNr;j++)
+        {
+            auto nss=ns->nodeTab[j];
+            if(nss->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
+                continue;
+            this->p_curXpathPtr->node=nss;
+            auto fp=getXmlElementText(".//FRAME-PORT-REF",p_curXpathPtr);
+            auto fr=getXmlElementText(".//FRAME-REF",p_curXpathPtr);
+            auto isCanFdStr=getXmlElementText(".//CAN-FD-FRAME-SUPPORT",p_curXpathPtr);
+            bool isCanFd=QVariant(isCanFdStr).toBool();
+            auto Id=getXmlElementText(".//IDENTIFIER",p_curXpathPtr).toUInt();
+            if(fp.isEmpty()||fr.isEmpty())
+                continue;
+            auto fpStr=fp.split("/",Qt::SkipEmptyParts).last();
+            auto frStr=fr.split("/",Qt::SkipEmptyParts).last();
+            auto& pfr=FramPortMap.value(fpStr);
+            if(pfr){
+                auto pf=m_canFrameMap.value(frStr);
+                PFrameInfo fi(new FrameInfo{isCanFd,Id,pf});
+                if(pfr->isTx)
+                {
+                    pfr->myEcu->TxFrames.append(fi);
+                }
+                else
+                    pfr->myEcu->RxFrames.append(fi);
+            }
+        }
+        xmlXPathFreeObject(conn);
+    }
+    xmlXPathFreeObject(xpathObj);
 }
 
 QString AutosarArxmlParser::getXmlElementText(const QString &path, xmlXPathContextPtr ptr)
