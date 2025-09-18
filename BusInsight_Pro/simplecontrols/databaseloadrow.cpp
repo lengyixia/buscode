@@ -123,7 +123,7 @@ void DatabaseLoadRow::onLoadBtnClicked()
     if(m_channel.type == Channel::CanChannel)
     {
         caption = tr("Open DBC File");
-        filter = tr("Database files (*.dbc)");
+        filter = tr("Database files (*.dbc *.arxml)");
     }
     else if(m_channel.type == Channel::LinChannel)
     {

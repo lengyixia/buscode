@@ -40,16 +40,6 @@ public:
     /**
      * @brief Load database file
      * @param[out] network Network
-     * @param[in] filename File name
-     * @return Status code
-     *
-     * Loads database file.
-     */
-    Status load(const char *fileName);
-
-    /**
-     * @brief Load database file
-     * @param[out] network Network
      * @param[in] filename File Name
      * @return Status code
      *
