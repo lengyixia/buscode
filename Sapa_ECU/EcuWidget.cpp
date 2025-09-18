@@ -75,6 +75,7 @@ QByteArray hexString2ByteArray(const QString &s)
 }
 
 QMap<uint32_t,MeasuredInfo> EcuWidget::m_measurementAddrInfoMapping;
+QMap<uint32_t,QVariant> EcuWidget::m_historyValue;
 
 EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
@@ -269,6 +270,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
     {
     case DataType::ClearDaq://d6
     {
+        saveLastValue();
         m_daqEventList.clear();
         m_tmpDaqList.clear();
         m_odtNumber=0;
@@ -1062,6 +1064,20 @@ void EcuWidget::sendDaqResponseData(const quint8 &command, const QByteArray &dat
     out.setByteOrder(QDataStream::LittleEndian);
     out<<command;
     onSendDaqResponseData(data0);
+}
+
+void EcuWidget::saveLastValue()
+{
+    for(auto &daqList:m_tmpDaqList)
+    {
+        for(auto &daqOdt:daqList.m_odtList)
+        {
+            for(auto &odtEntry:daqOdt.m_odtEntryList)
+            {
+                m_historyValue[odtEntry.m_address]=odtEntry.m_odtEntryValue;
+            }
+        }
+    }
 }
 
 void EcuWidget::onSendDaqResponseData(const QByteArray &resp)
@@ -2736,6 +2752,8 @@ void EcuWidget::on_pushButtonLoadA2l_clicked()
         QStringList list;
         auto  measurementNameList{measurementNames.split(';',Qt::SkipEmptyParts)};
         MeasuredInfo info;
+        m_measurementAddrInfoMapping.clear();
+        m_historyValue.clear();
         foreach(auto name,measurementNameList)
         {
             viewMeasureOptionExt(name.toUtf8().data(),&info);

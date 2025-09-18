@@ -246,8 +246,10 @@ signals:
     /************************daq************************/
 public:
     static QMap<uint32_t,MeasuredInfo> m_measurementAddrInfoMapping;
+    static QMap<uint32_t,QVariant> m_historyValue;
 private:
     void sendDaqResponseData(const quint8 &command,const QByteArray &data=QByteArray{});
+    void saveLastValue();
     QList<ECU::DaqEvent> m_daqEventList;
     QList<ECU::DaqList> m_tmpDaqList;
     ECU::DaqPtr m_daqPtr;

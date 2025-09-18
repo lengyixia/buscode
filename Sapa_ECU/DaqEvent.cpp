@@ -16,6 +16,11 @@ void ECU::OdtEntry::setOdtEntryValue()
         auto entryInfo{EcuWidget::m_measurementAddrInfoMapping.value(m_address)};
         m_odtEntryValueType=entryInfo.valueType;
         m_measurementName=QString{entryInfo.name};
+        if(EcuWidget::m_historyValue.contains(m_address))
+        {
+            m_odtEntryValue=EcuWidget::m_historyValue.value(m_address);
+            return;
+        }
     }
     else
     {
