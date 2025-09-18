@@ -12,14 +12,36 @@
 #include <vector>
 #include <QtMath>
 struct tagPDUInfo{
+    tagPDUInfo(uint b):bitlen(b){}
     uint bitlen;
 };
 typedef std::shared_ptr<tagPDUInfo> PPduInfo;
+struct ISignal;
+using PISignal=std::shared_ptr<ISignal>;
+struct SigToPduMapping{
+    PISignal iSignal;
+    QString byteOrder;
+    uint startPosition;
+};
+
+
+struct tagISigIPduInfo{
+    tagISigIPduInfo(uint a,float b,float c,QList<SigToPduMapping>&& l):
+        bitlen(a),timeOffset(b),timeCycle(c),iSignals(l){}
+    uint bitlen;
+    float timeOffset; //s
+    float timeCycle; //S
+    QList<SigToPduMapping> iSignals;
+};
+using PISigiPdu=std::shared_ptr<tagISigIPduInfo>;
+
 struct tagPduGroup{
+    tagPduGroup(QString&& d,QList<PPduInfo>&& l):Direction(d),pdus(l){}
     QString Direction; //"IN"/"OUT"
     QList<PPduInfo> pdus;
 };
 typedef std::shared_ptr<tagPduGroup> PPduGroupInfo;
+
 struct AutosarSwBaseType
 {
     QString shortname;
@@ -42,6 +64,7 @@ struct AutosarCompuScale
 };
 typedef std::shared_ptr<AutosarCompuScale> AutosarCompuScalePtr;
 struct tagSystemSignal{
+    tagSystemSignal(bool a,AutosarCompuScalePtr p):dyanmicLength(a),compuMethod(p){}
     bool dyanmicLength;
     AutosarCompuScalePtr compuMethod;
 };
@@ -89,13 +112,17 @@ struct AutosarCompuMethod
 typedef std::shared_ptr<AutosarCompuMethod> AutosarCompuMethodPtr;
 
 struct ISignal{
+    ISignal(QString&& a,QString&& b,uint c,uint64_t r,AutosarSwBaseTypePtr p,
+            PSystemSignal ps):DataTypePolicy(a),ISignalType(b),bitleng(c),
+        initRawValue(r),baseType(p),systemSignal(ps){}
     QString DataTypePolicy;
     QString ISignalType;
     uint bitleng;
+    uint64_t initRawValue;
     AutosarSwBaseTypePtr baseType;
     PSystemSignal systemSignal;
 };
-using PISignal=std::shared_ptr<ISignal>;
+
 
 class AutosarArxmlParser
 {
@@ -126,9 +153,10 @@ private:
     void parseCANFrame();
 
     QString getXmlElementText(const QString& path,xmlXPathContextPtr ptr);
-
+    QString getXmlElementText(const QString& path,xmlXPathObjectPtr ptr);
 private:
     QMap<QString/*name*/,PPduInfo> PduMap;
+    QMap<QString/*name*/,PISigiPdu> PISigIPduMap;
     QMap<QString/*name*/,PPduGroupInfo> PduGroupMap;
     QMap<QString/*name*/,PSystemSignal> SystemSignalMap;
     QMap<QString/*name*/,PISignal> ISignalMap;
