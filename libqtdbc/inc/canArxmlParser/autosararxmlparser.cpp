@@ -333,9 +333,6 @@ bool AutosarArxmlParser::parseDataTypesNode()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    xmlXPathObject* xpathObj2;
-    xmlNodeSet* nodes2;
-    xmlNode* node2;
     xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:SW-BASE-TYPE",p_rootXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
@@ -447,7 +444,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         p_curXpathPtr->node=node;
 
         // 解析SHORT-NAME
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             return false;
         nodes2=xpathObj2->nodesetval;
@@ -460,7 +457,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         xmlXPathFreeObject(xpathObj2);
 
         // 解析DESC
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:L-2",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:L-2",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             return false;
         nodes2=xpathObj2->nodesetval;
@@ -474,7 +471,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         xmlXPathFreeObject(xpathObj2);
 
         // 解析FRAME-LENGTH
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-LENGTH",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-LENGTH",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
@@ -487,7 +484,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         xmlXPathFreeObject(xpathObj2);
 
         // 解析PDU-TO-FRAME-MAPPING
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-TO-FRAME-MAPPING",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-TO-FRAME-MAPPING",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
@@ -496,7 +493,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             node2=nodes2->nodeTab[i];
             p_curXpathPtr->node=node2;
             // 解析PACKING-BYTE-ORDER
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PACKING-BYTE-ORDER",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PACKING-BYTE-ORDER",p_curXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -510,7 +507,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             xmlXPathFreeObject(xpathObj3);
 
             // 解析START-POSITION
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:START-POSITION",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:START-POSITION",p_curXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -524,7 +521,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             xmlXPathFreeObject(xpathObj3);
 
             // 解析PDU-REF
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-REF",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-REF",p_curXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -534,7 +531,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             if(content)
             {
                 QString pduRef=(const char*)content;
-                QStringList pduRefList=pduRef.split('.');
+                QStringList pduRefList=pduRef.split('/');
                 QString pduKey=pduRefList.last();
                 if(destAttr=="I-SIGNAL-I-PDU")
                 {
@@ -589,7 +586,7 @@ void AutosarArxmlParser::parsePDU()
         //提取lenth
         QString lenStr(".//ns:LENGTH");
         auto lenth=getXmlElementText(lenStr,p_curXpathPtr).toUInt();
-        PduMap.insert(name,std::make_shared<tagPDUInfo>(lenth));
+        PduMap.insert(name,std::make_shared<tagPDUInfo>(name,lenth));
     }
     xmlXPathFreeObject(xpathObj);
 
@@ -623,6 +620,8 @@ void AutosarArxmlParser::parsePDU()
         str=getXmlElementText(str,obj);
         float offset=str.toFloat();
         str=".//ns:TIME-PERIOD";
+        obj=xmlXPathEvalExpression((xmlChar*)str.toUtf8().data(),p_curXpathPtr);
+        str=".//ns:VALUE";
         str=getXmlElementText(str,obj);
         float cycle=str.toFloat();
         xmlXPathFreeObject(obj);
@@ -652,7 +651,8 @@ void AutosarArxmlParser::parsePDU()
             auto refstr=sigRefStr.split("/",Qt::SkipEmptyParts).last();
             mp.append({ISignalMap.value(refstr),byteOrderStr,startPositionStr.toUInt()});
         }
-        PISigIPduMap.insert(name,std::make_shared<tagISigIPduInfo>(lenth,offset,cycle,std::move(mp)));
+        QString tmpName=name;
+        PISigIPduMap.insert(name,std::make_shared<tagISigIPduInfo>(std::move(tmpName),lenth,offset,cycle,std::move(mp)));
     }
     xmlXPathFreeObject(xpathObj);
 }
@@ -807,8 +807,9 @@ void AutosarArxmlParser::parseISignal()
         PSystemSignal sysSignal=nullptr;
         if(!strlist.isEmpty())
             sysSignal=SystemSignalMap.value(strlist.last());
+        QString tmpName=name;
         ISignalMap.insert(name,std::make_shared<ISignal>
-                          (std::move(dataTypePolycy),std::move(iSigType),sigLen,initVlaue,pbase,sysSignal));
+                          (std::move(dataTypePolycy),std::move(iSigType),sigLen,initVlaue,pbase,sysSignal,std::move(tmpName)));
     }
     //此部分还有 SignalGroup 未解析
 }
