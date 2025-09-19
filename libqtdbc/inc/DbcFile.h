@@ -8,7 +8,7 @@
 #include "Network.h"
 #include "Status.h"
 #include "DbcHandle.h"
-#include "ArxmlParser.h"
+// #include "ArxmlParser.h"
 
 namespace Vector {
 namespace DBC {
@@ -36,16 +36,6 @@ public:
     NetworkHandle *netHandle() {return m_pNetHandle;}
     Network *network() {return m_pNetwork;}
     QString filename() {return m_fileName;}
-
-    /**
-     * @brief Load database file
-     * @param[out] network Network
-     * @param[in] filename File name
-     * @return Status code
-     *
-     * Loads database file.
-     */
-    Status load(const char *fileName);
 
     /**
      * @brief Load database file
@@ -79,7 +69,7 @@ private:
     QString m_fileName;
     Network *m_pNetwork;
     NetworkHandle *m_pNetHandle;
-    ArxmlParser *m_arxmlParser;
+    // ArxmlParser *m_arxmlParser;
 };
 
 }

@@ -281,6 +281,56 @@ struct CanE2EOption{ //X86:40字节 ,X64:52字节
     wb_uint32_t reserved;
 };
 
+struct EthStaticsticData{
+    struct{
+        struct{
+            int totalRecievePacket;
+            int totalArpPacket;
+            int totalArpReqThisIp;
+            int totalArpReqOtherIp;
+            int totalArpReply;
+        }RecvPackets;
+        struct{
+            int totalIpv4Packet;
+            int totalIpv4UnicastPacket;
+            int totalIpv4MulticastPacket;
+            int totalIpv4BroadcastPacket;
+        }Ipv4Packets;
+        struct{
+            int totalIpv6Packet;
+            int totalNeighborAdvertisment;
+            int totalNeighborSolisitation;
+            int totalIpv6UnicastPacket;
+            int totalIpv6MulticastPacket;
+        }Ipv6Packets;
+        int totalUnknownProtocolPacket;
+    }Recieved;
+
+    struct{
+        struct
+        {
+            int totalSendPacket;
+            int totalSendArpPacket;
+            int totalSendArpReqPacket;
+            int totalSendArpReplyPacket;
+        }SendPackets;
+
+        struct{
+            int totalIpv4Packet;
+            int totalIpv4UnicastPacket;
+            int totalIpv4MulticastPacket;
+            int totalIpv4BroadcastPacket;
+        }Ipv4Packets;
+
+        struct{
+            int totalIpv6Packet;
+            int totalNeighborAdvertisment;
+            int totalNeighborSolisitation;
+            int totalIpv6UnicastPacket;
+            int totalIpv6MulticastPacket;
+        }Ipv6Packets;
+    }Sended;
+};
 
 
 #endif // MESSAGE_H

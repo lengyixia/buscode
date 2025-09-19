@@ -1368,3 +1368,27 @@ int wbSetEthRawDataCallBack(EthRawDataCallback cb)
     CommInstance->setEthRawDataCallback(f);
     return SUCCESS;
 }
+
+int wbSetEthVPortStatisticEnable(const wb_int8_t *chnName, wb_int8_t enable)
+{
+    wbByteArray arr{0x20};
+    arr.emplace_back(enable);
+    int ret= sendEthSetCommandCheckOk(chnName,arr,false);
+    return ret;
+}
+
+int wbGetEthVPortStatisticEnable(const wb_int8_t *chnName, wb_int8_t *enable)
+{
+    std::string ports(chnName);
+    wbByteArray arr{0x20};
+    wbByteArray response;
+    int ret= sendEthSetCommandWaitResponse(ports,arr,false,response,MAX_RESPONSE_TIME);
+    if(ret==SUCCESS)
+    {
+        if(int(response.size())<1)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *enable=response.at(0);
+        return SUCCESS;
+    }
+    return ret;
+}
