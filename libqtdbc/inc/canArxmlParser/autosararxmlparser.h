@@ -12,7 +12,7 @@
 #include <vector>
 #include <QtMath>
 struct tagPDUInfo{
-    tagPDUInfo(uint b):bitlen(b){}
+    tagPDUInfo(const QString& s,uint b):shortname(s),bitlen(b){}
     QString shortname;
     uint bitlen;
 };
@@ -28,8 +28,8 @@ struct SigToPduMapping{
 
 
 struct tagISigIPduInfo{
-    tagISigIPduInfo(uint a,float b,float c,QList<SigToPduMapping>&& l):
-        bitlen(a),timeOffset(b),timeCycle(c),iSignals(l){}
+    tagISigIPduInfo(const QString& d,uint a,float b,float c,QList<SigToPduMapping>&& l):
+        shortname(d),bitlen(a),timeOffset(b),timeCycle(c),iSignals(l){}
     QString shortname;
     uint bitlen;
     float timeOffset; //s
@@ -130,7 +130,7 @@ typedef std::shared_ptr<AutosarCanFrame> AutosarCanFramePtr;
 struct ISignal{
     ISignal(QString&& a,QString&& b,uint c,uint64_t r,AutosarSwBaseTypePtr p,
             PSystemSignal ps,QString&& d):DataTypePolicy(a),ISignalType(b),bitleng(c),
-        initRawValue(r),baseType(p),systemSignal(ps){}
+        initRawValue(r),baseType(p),systemSignal(ps),shortname(d){}
     QString DataTypePolicy;
     QString ISignalType;
     uint bitleng;
