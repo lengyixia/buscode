@@ -125,6 +125,7 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
             msg->frameSize=txMsg->ptr->frameLength;
             msg->multiplexorSignal=nullptr;
             msg->transmitter=node.name;
+            msg->isCanfd=txMsg->isCanFd;
             net->addMessage(msg);
             //添加PDU
             auto& pdu=txMsg->ptr->pduInfo;
@@ -145,6 +146,11 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                 pdu->triggeringName=pduIter->get()->shortname;
                 msg->addPdu(pdu);
                 pdu->parentMsg=WPMsg(msg);
+                Attribute attri;
+                attri.name="TimeCycle";
+                attri.valueType=AttributeValueType::Int;
+                attri.integerValue=pduIter->get()->timeCycle*1000;
+                msg->attributeValues.insert("CycleTime",attri);
 
                 //添加信号
                 auto& sigs=pduIter->get()->iSignals;
@@ -200,6 +206,7 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
             msg->isExtended=rxMsg->id&0x80000000;
             msg->frameSize=rxMsg->ptr->frameLength;
             msg->multiplexorSignal=nullptr;
+            msg->isCanfd=rxMsg->isCanFd;
             net->addMessage(msg);
             //添加PDU
             auto& pdu=rxMsg->ptr->pduInfo;
@@ -220,6 +227,11 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                 pdu->triggeringName=pduIter->get()->shortname;
                 msg->addPdu(pdu);
                 pdu->parentMsg=WPMsg(msg);
+                Attribute attri;
+                attri.name="TimeCycle";
+                attri.valueType=AttributeValueType::Int;
+                attri.integerValue=pduIter->get()->timeCycle*1000;
+                msg->attributeValues.insert("CycleTime",attri);
 
                 //添加信号
                 auto& sigs=pduIter->get()->iSignals;
@@ -1077,7 +1089,7 @@ void AutosarArxmlParser::parseECUNode()
             auto& pfr=FramPortMap.value(fpStr);
             if(pfr){
                 auto pf=m_canFrameMap.value(frStr);
-                PFrameInfo fi(new FrameInfo{isCanFd,Id,pf});
+                PFrameInfo fi(new FrameInfo{isCanFd,false,Id,pf});
                 if(pfr->isTx)
                 {
                     pfr->myEcu->TxFrames.append(fi);
