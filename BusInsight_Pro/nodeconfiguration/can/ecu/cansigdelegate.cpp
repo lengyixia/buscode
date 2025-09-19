@@ -41,13 +41,13 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
 
     case CanSigColumn::RawValue:
     {
-        auto factorDecimalPlaces = getDecimalPlaces(it->factor);
-        auto offsetDecimalPlaces = getDecimalPlaces(it->offset);
+        auto factorDecimalPlaces = getDecimalPlaces(it.value()->factor);
+        auto offsetDecimalPlaces = getDecimalPlaces(it.value()->offset);
         auto dec = factorDecimalPlaces > offsetDecimalPlaces ? factorDecimalPlaces : offsetDecimalPlaces;
         QLineEdit *le = new QLineEdit(parent);
         QDoubleValidator *validator = new QDoubleValidator(
-                    it->minimumRawValue(),
-                    it->maximumRawValue(),
+                    it.value()->minimumRawValue(),
+                    it.value()->maximumRawValue(),
                     dec, //根据factor的位数确定phy可以输入多少位小数
                     le);
         validator->setNotation(QDoubleValidator::StandardNotation);
@@ -60,8 +60,8 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     {
         QLineEdit *lineEdit = new QLineEdit(parent);
         QDoubleValidator *validator = new QDoubleValidator(
-                    it->minimumPhyValue(),
-                    it->maximumPhyValue(),
+                    it.value()->minimumPhyValue(),
+                    it.value()->maximumPhyValue(),
                     2,
                     lineEdit);
         validator->setNotation(QDoubleValidator::StandardNotation);
@@ -72,8 +72,8 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     }
     case CanSigColumn::PhyDescription:
     {
-        QStringList valueList = DBCHelper::getSignalDescriptionValues(&(it.value()));
-        auto valuelist = DBCHelper::getSignalDescriptionPairs(&(it.value()));
+        QStringList valueList = DBCHelper::getSignalDescriptionValues(it.value().get());
+        auto valuelist = DBCHelper::getSignalDescriptionPairs(it.value().get());
         QStringList list;
         for(auto& p:valuelist)
         {
@@ -86,8 +86,8 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         {
             QLineEdit *le = new QLineEdit(parent);
             QDoubleValidator *validator = new QDoubleValidator(
-                        it->minimumPhyValue(),
-                        it->maximumPhyValue(),
+                        it.value()->minimumPhyValue(),
+                        it.value()->maximumPhyValue(),
                         2,
                         editor);
             validator->setNotation(QDoubleValidator::StandardNotation);

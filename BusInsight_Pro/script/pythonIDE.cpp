@@ -415,8 +415,8 @@ bool pythonIDE::isMsgName(QString name, Vector::DBC::Node &node, Vector::DBC::Me
 {
 
     for (auto &messageElem : node.messages) {
-        if (messageElem.name == name) {
-            message = messageElem;
+        if (messageElem->name == name) {
+            message = *messageElem;
             return true;
         }
     }
@@ -480,16 +480,16 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
         QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
         for(auto nodeIter = nodes.cbegin(); nodeIter != nodes.cend(); nodeIter++)
         {
-            QMap<unsigned int, Vector::DBC::Message> messages = nodeIter.value().messages;
+            QMap<unsigned int, Vector::DBC::PMessage> messages = nodeIter.value().messages;
             for(auto msgIter = messages.cbegin(); msgIter != messages.cend(); msgIter++)
             {
                 Vector::DBC::Message *msg = canNet->findMsgByID(msgIter.key());
                 if (msg == nullptr)
                     continue;
-                QMap<QString, Vector::DBC::Signal> sig = msg->m_signals;
+                QMap<QString, Vector::DBC::PSignal> sig = msg->m_signals;
                 for(auto sigIter = sig.cbegin(); sigIter != sig.cend(); sigIter++)
                 {
-                    m_database[nodeIter.key()][msgIter.value().name].append(sigIter.value().name);
+                    m_database[nodeIter.key()][msgIter.value()->name].append(sigIter.value()->name);
                 }
             }
         }
@@ -673,24 +673,24 @@ void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
     chnNameItem->appendRow(messagesItem);
     for(auto &msg : network->messages)
     {
-        QStandardItem *msgItem = new QStandardItem(msg.name);
-        msgItem->setData(msg.id,Qt::UserRole);
+        QStandardItem *msgItem = new QStandardItem(msg->name);
+        msgItem->setData(msg->id,Qt::UserRole);
         msgItem->setData(21,Qt::UserRole+20);
         messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg.id)));
-        for(const auto &sig : msg.m_signals)
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id)));
+        for(const auto &sig : msg->m_signals)
         {
-            if(sig.getValueDescriptionTextAll().size() < 2)
+            if(sig->getValueDescriptionTextAll().size() < 2)
             {
-                QStandardItem *signalItem = new QStandardItem(sig.name);
-                signalItem->setData(msg.id,Qt::UserRole+1);
+                QStandardItem *signalItem = new QStandardItem(sig->name);
+                signalItem->setData(msg->id,Qt::UserRole+1);
                 signalItem->setData(22,Qt::UserRole+20);
                 signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
                 msgItem->appendRow(signalItem);
             }else
             {
-                QStandardItem *signalItem = new QStandardItem(sig.name);
-                signalItem->setData(msg.id, Qt::UserRole+1);
+                QStandardItem *signalItem = new QStandardItem(sig->name);
+                signalItem->setData(msg->id, Qt::UserRole+1);
                 signalItem->setData(22,Qt::UserRole+20);
                 signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
                 msgItem->appendRow(signalItem);

@@ -125,7 +125,7 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
             msg->isExtended=txMsg->id&0x80000000;
             msg->frameSize=txMsg->ptr->frameLength;
             msg->multiplexorSignal=nullptr;
-
+            net->addMessage(msg);
             //添加PDU
             auto& pdu=txMsg->ptr->pduInfo;
             for(auto pduIter=pdu.begin();pduIter!=pdu.end();pduIter++)
@@ -152,6 +152,7 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                 for(auto sig:sigs)
                 {
                   PSignal signal(new Signal);
+                    signal->name=sig.iSignal->shortname;
                     signal->multiplexedSignal=false;
                   signal->multiplexorSwitch=false;
                     signal->startBit=sig.startPosition;
@@ -179,6 +180,8 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                     signal->parentPdu=pdu.get();
 
                     pdu->addSignal(sig.iSignal->shortname,signal);
+                    net->addSignalPointer(signal);
+                    msg->addSignal(signal);
                 }
             }
             node.messages.insert(msg->id,msg);

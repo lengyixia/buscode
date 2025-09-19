@@ -271,16 +271,16 @@ void BusDataFrame::fillCanDbSigInfo()
     if(!dbcMsg) return;
     for(auto it = dbcMsg->m_signals.constBegin();it!=dbcMsg->m_signals.constEnd();++it)
     {
-        Vector::DBC::Signal sig = it.value();
+        Vector::DBC::PSignal sig = it.value();
         SigValueInfo info;
-        info.rawValue = sig.decode(rxMsg->data);
-        info.phyValue = sig.rawToPhysicalValue(info.rawValue);
-        info.unit = sig.unit;
-        info.description = sig.comment;
-        info.maxRawValue = sig.maximumRawValue();
-        info.minRawValue = sig.minimumRawValue();
-        bool ret = sig.getTextValues(rxMsg->data,info.valueString,info.valueDescription);
-        if(ret) sigMap.insert(sig.name,info);
+        info.rawValue = sig->decode(rxMsg->data);
+        info.phyValue = sig->rawToPhysicalValue(info.rawValue);
+        info.unit = sig->unit;
+        info.description = sig->comment;
+        info.maxRawValue = sig->maximumRawValue();
+        info.minRawValue = sig->minimumRawValue();
+        bool ret = sig->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+        if(ret) sigMap.insert(sig->name,info);
     }
 }
 

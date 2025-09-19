@@ -57,10 +57,10 @@ void CanMsgDisplayDialog::createCanMessagesItem(QStandardItem *chnNameItem)
     chnNameItem->appendRow(messagesItem);
     for(auto &msg : network->messages)
     {
-        QStandardItem *msgItem = new QStandardItem(msg.name);
-        msgItem->setData(msg.id,Qt::UserRole);
+        QStandardItem *msgItem = new QStandardItem(msg->name);
+        msgItem->setData(msg->id,Qt::UserRole);
         messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg.id)));
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id)));
     }
 }
 

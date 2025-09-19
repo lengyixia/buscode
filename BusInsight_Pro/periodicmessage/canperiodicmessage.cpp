@@ -178,9 +178,9 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     QByteArray tmpdata(msg->frameSize,'0');
     for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
     {
-        const Vector::DBC::Signal *pSignal = &it.value();
+        const Vector::DBC::PSignal pSignal = it.value();
         bool ok = false;
-        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal, network, &ok);
+        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal.get(), network, &ok);
         pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
     }
     this->m_message = tmpdata;

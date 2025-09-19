@@ -30,7 +30,7 @@ public:
 
 private:
     void fillHeaderModel(QStandardItemModel &headerModel);
-    QMap<QString,Vector::DBC::Signal> getDbcSignalMap(Vector::DBC::Network *network) const;
+    QMap<QString, Vector::DBC::PSignal> getDbcSignalMap(Vector::DBC::Network *network) const;
 
     int m_activedMsgIdx = -1;
     QStandardItemModel m_horizontalHeaderModel;
