@@ -5,6 +5,7 @@
 
 #include "Attribute.h"
 #include "Message.h"
+#include <memory>
 
 namespace Vector {
 namespace DBC {
@@ -12,6 +13,7 @@ namespace DBC {
 /**
  * Node (BU)
  */
+
 class VECTOR_DBC_EXPORT Node
 {
 public:
@@ -24,7 +26,7 @@ public:
     /** Attribute Values (BA) */
     QMap<QString, Attribute> attributeValues;
 
-    QMap<unsigned int, Message> messages;
+    QMap<unsigned int, PMessage> messages;
 };
 
 }

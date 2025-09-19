@@ -4,9 +4,10 @@
 #include <libxml/parser.h>
 #include <QVariant>
 #include <QDebug>
+
 #include "Node.h"
 #include "Message.h"
-using namespace Vector::DBC;
+
 
 //字符串分割函数
 std::vector<std::string> splitString(std::string str, std::string delimiter)
@@ -109,7 +110,7 @@ bool AutosarArxmlParser::initParser(const char *filePath)
 
 }
 
-void AutosarArxmlParser::copyParaToNetWork(Vector::DBC::Network *net)
+void AutosarArxmlParser::copyParaToNetWork(Network *net)
 {
     for(auto iter=CanECUMap.begin();iter!=CanECUMap.end();iter++){
         Vector::DBC::Node node;
@@ -118,23 +119,71 @@ void AutosarArxmlParser::copyParaToNetWork(Vector::DBC::Network *net)
         auto& txMsgs=iter.value()->TxFrames;
         for(auto &txMsg:txMsgs)
         {
-            Message msg;
-            msg.id=txMsg->id;
-            msg.name=txMsg->ptr->shortname;
-            msg.isExtended=txMsg->id&0x80000000;
-            msg.frameSize=txMsg->ptr->frameLength;
-            msg.multiplexorSignal=nullptr;
+            PMessage msg(new Message);
+            msg->id=txMsg->id;
+            msg->name=txMsg->ptr->shortname;
+            msg->isExtended=txMsg->id&0x80000000;
+            msg->frameSize=txMsg->ptr->frameLength;
+            msg->multiplexorSignal=nullptr;
 
             //添加PDU
             auto& pdu=txMsg->ptr->pduInfo;
             for(auto pduIter=pdu.begin();pduIter!=pdu.end();pduIter++)
             {
-                Pdu pdu;
-                pdu.setName()
+                PPdu pdu(new Pdu);
+                pdu->setName(pduIter->get()->shortname);
+                pdu->triggeringName=pduIter->get()->shortname;
+                pdu->parentMsg=WPMsg(msg);
+                msg->addPdu(pdu);
             }
+            auto ipud=txMsg->ptr->isigPduInfo;
+            for(auto pduIter=ipud.begin();pduIter!=ipud.end();pduIter++)
+            {
 
+                PPdu pdu;
+                pdu->setName(pduIter->get()->shortname);
+                pdu->triggeringName=pduIter->get()->shortname;
+                msg->addPdu(pdu);
+                pdu->parentMsg=WPMsg(msg);
+
+                //添加信号
+
+                auto& sigs=pduIter->get()->iSignals;
+                for(auto sig:sigs)
+                {
+                  PSignal signal(new Signal);
+                    signal->multiplexedSignal=false;
+                  signal->multiplexorSwitch=false;
+                    signal->startBit=sig.startPosition;
+                  signal->bitSize=sig.iSignal->bitleng;
+                    signal->byteOrder=sig.byteOrder.compare("MOST-SIGNIFICANT-BYTE-LAST",Qt::CaseInsensitive)==0?ByteOrder::LittleEndian:ByteOrder::BigEndian;
+                  //这里后续需要修改.mahg
+                  signal->valueType=ValueType::Unsigned;
+                    if(sig.iSignal->systemSignal->compuMethod->category.contains("LINEAR",Qt::CaseInsensitive))
+                  {
+                      signal->factor=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(1);
+                        signal->offset=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(0);
+                    }
+                    else
+                    {
+                        signal->factor=1.0;
+                        signal->offset=0;
+                    }
+                    signal->minimumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->lowerlimit;
+                    signal->maximumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->upperlimit;
+                    signal->unit=sig.iSignal->systemSignal->compuMethod->unit;
+                    //还有些其他的没添加
+
+                    //
+                    signal->parentMessage=WPMsg(msg);
+                    signal->parentPdu=WPPdu(pdu);
+
+                    pdu->addSignal();
+                }
+            }
+            node.messages.insert(msg->id,msg);
         }
-        node.messages
+        net.
 
     }
 }

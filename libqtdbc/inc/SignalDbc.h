@@ -8,12 +8,15 @@
 #include "ExtendedMultiplexor.h"
 #include "ValueDescriptions.h"
 #include "ValueType.h"
+#include <memory>
 
 namespace Vector {
 namespace DBC {
 
 class Message;
 class Pdu;
+using WPPdu=std::weak_ptr<Pdu>;
+using WPMsg=std::weak_ptr<Message>;
 /**
  * Signal (SG)
  */
@@ -90,9 +93,9 @@ public:
     /** Extended Multiplexors (SG_MUL_VAL) */
     QList<ExtendedMultiplexor> extendedMultiplexors;
 
-    Message *parentMessage;
+    WPMsg parentMessage;
 	
-	Pdu *parentPdu;
+    WPPdu parentPdu;
 
     //const ValueType *m_fxSignal = nullptr;
     /**
@@ -181,5 +184,7 @@ public:
     uint64_t m_rawValue = 0;
 
 };
+using PSignal=std::shared_ptr<Signal>;
 }
 }
+

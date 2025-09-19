@@ -21,20 +21,20 @@ Signal *Message::findSignalByName(QString name) const
 {
     auto it = m_signals.find(name);
     if (it != m_signals.end())
-        return const_cast<Signal *>(&it.value());
+        return it.value().get();
 
     return NULL;
 }
 
-bool Message::addSignal(Signal &sig)
+bool Message::addSignal(PSignal sig)
 {
-    m_signals.insert(sig.name, sig);
+    m_signals.insert(sig->name, sig);
     return true;
 }
 
-bool Message::addPdu(Pdu &pdu)
+bool Message::addPdu(PPdu pdu)
 {
-    m_pdus.insert(pdu.triggeringName, pdu);
+    m_pdus.insert(pdu->triggeringName, pdu);
     return true;
 }
 

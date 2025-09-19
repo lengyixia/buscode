@@ -11,6 +11,9 @@
 #include <unordered_map>
 #include <vector>
 #include <QtMath>
+#include "Network.h"
+
+using namespace Vector::DBC;
 struct tagPDUInfo{
     tagPDUInfo(uint b):bitlen(b){}
     QString shortname;
@@ -166,7 +169,7 @@ public:
     AutosarArxmlParser();
     ~AutosarArxmlParser();
     bool initParser(const char* filePath);
-
+    void copyParaToNetWork(Network *net);
 private:
     bool parseFileXMLNNode(std::string &xmln,xmlNodePtr rootNodePtr);
     bool fillTextTableCompuScales(std::vector<AutosarCompuScalePtr> &compuscaleVec);

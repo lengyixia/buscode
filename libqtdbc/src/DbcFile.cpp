@@ -36,7 +36,6 @@ DbcFile::DbcFile()
     /* nothing to do here */
     m_pNetHandle = new NetworkHandle();
     m_pNetwork = m_pNetHandle->getNetwork();
-    // m_arxmlParser=NULL;
 }
 
 DbcFile::~DbcFile()
@@ -777,8 +776,12 @@ Status DbcFile::load(const QString &fileName)
         // delete m_arxmlParser;
         // m_arxmlParser=NULL;
         std::unique_ptr<AutosarArxmlParser> p(new AutosarArxmlParser);
-        p->initParser(fileName.toUtf8().data());
-        return Status::Error;
+        if(!p->initParser(fileName.toUtf8().data()))
+            return Status::Error;
+        m_pNetwork->nodes.clear();
+        m_pNetwork->removeAllMessages();
+        p->copyParaToNetWork(m_pNetwork);
+        return Status::Ok;
     }
 
     QFile *inFile = new QFile(fileName);
