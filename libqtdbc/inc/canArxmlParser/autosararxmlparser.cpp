@@ -4,6 +4,9 @@
 #include <libxml/parser.h>
 #include <QVariant>
 #include <QDebug>
+#include "Node.h"
+#include "Message.h"
+using namespace Vector::DBC;
 
 //字符串分割函数
 std::vector<std::string> splitString(std::string str, std::string delimiter)
@@ -104,6 +107,36 @@ bool AutosarArxmlParser::initParser(const char *filePath)
     parseECUNode();
     return true;
 
+}
+
+void AutosarArxmlParser::copyParaToNetWork(Vector::DBC::Network *net)
+{
+    for(auto iter=CanECUMap.begin();iter!=CanECUMap.end();iter++){
+        Vector::DBC::Node node;
+        node.name=iter.key();
+        //添加消息
+        auto& txMsgs=iter.value()->TxFrames;
+        for(auto &txMsg:txMsgs)
+        {
+            Message msg;
+            msg.id=txMsg->id;
+            msg.name=txMsg->ptr->shortname;
+            msg.isExtended=txMsg->id&0x80000000;
+            msg.frameSize=txMsg->ptr->frameLength;
+            msg.multiplexorSignal=nullptr;
+
+            //添加PDU
+            auto& pdu=txMsg->ptr->pduInfo;
+            for(auto pduIter=pdu.begin();pduIter!=pdu.end();pduIter++)
+            {
+                Pdu pdu;
+                pdu.setName()
+            }
+
+        }
+        node.messages
+
+    }
 }
 
 bool AutosarArxmlParser::parseFileXMLNNode(std::string &xmln,xmlNodePtr rootNodePtr)
