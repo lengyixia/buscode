@@ -669,7 +669,7 @@ void AutosarArxmlParser::parsePDU()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//ns:DCM-I-PDU|.//ns:N-PDU";
+    std::string xpathExpr=".//ns:DCM-I-PDU|.//ns:N-PDU|.//ns:GENERAL-PURPOSE-PDU";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
