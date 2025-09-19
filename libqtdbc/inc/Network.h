@@ -128,8 +128,8 @@ public:
     SignalGroup *findSigGroupByName(QString name);
     Signal *findSignalByName(const QString name);
     Signal *findSignalBytriName(const QString name);
-    bool addMessage(Message &msg);
-    bool addSignalPointer(Signal *sig);
+    bool addMessage(PMessage &msg);
+    bool addSignalPointer(PSignal sig);
     Pdu *findPduBytriName(QString triName);
     AttributeDefinition *findAttributeDefinitionByName(QString name);
     EnvironmentVariable *findEnvrionmentVariablebyName(QString name);

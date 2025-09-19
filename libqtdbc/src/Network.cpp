@@ -72,7 +72,7 @@ Message *Network::findMsgByID(unsigned int id)
 {
     auto it = messages.find(id);
     if (it != messages.end())
-        return &it.value();
+        return it.value().get();
 
     return NULL;
 }
@@ -83,9 +83,9 @@ Message *Network::findMsgByName(QString name)
         ciMsg != messages.constEnd();
         ciMsg++)
     {
-        if (ciMsg.value().name == name)
+        if (ciMsg.value()->name == name)
         {
-            return const_cast<Message *>(&ciMsg.value());
+            return ciMsg.value().get();
         }
     }
 
@@ -98,9 +98,9 @@ Pdu *Network::findPduBytriName(QString triName)
         ciMsg != messages.constEnd();
         ciMsg++)
     {
-        auto it=ciMsg.value().m_pdus.find(triName);
-        if (it != ciMsg.value().m_pdus.end())
-            return const_cast<Pdu *>(&(it.value()));
+        auto it=ciMsg.value()->m_pdus.find(triName);
+        if (it != ciMsg.value()->m_pdus.end())
+            return it.value().get();
     }
     return NULL;
 }
@@ -111,12 +111,12 @@ Pdu *Network::findPduByName(QString name)
         ciMsg != messages.constEnd();
         ciMsg++)
     {
-        auto pdus=ciMsg.value().m_pdus;
+        auto pdus=ciMsg.value()->m_pdus;
         for(auto pdu=pdus.constBegin();pdu!=pdus.constEnd();pdu++)
         {
-            if(pdu.value().name==name)
+            if(pdu.value()->name==name)
             {
-                return const_cast<Pdu *>(&(pdu.value()));
+                return pdu.value().get();
             }
         }
     }
@@ -129,7 +129,7 @@ SignalGroup *Network::findSigGroupByName(QString name)
         ciMsg != messages.constEnd();
         ciMsg++)
     {
-        auto siggroups=ciMsg.value().signalGroups;
+        auto siggroups=ciMsg.value()->signalGroups;
         for(auto siggroup=siggroups.constBegin();siggroup!=siggroups.constEnd();siggroup++)
         {
             if(siggroup.value().name==name)
@@ -143,12 +143,12 @@ Signal * Network::findSignalBytriName(const QString name)
 {
     for (auto ciMsg= messages.constBegin() ; ciMsg!=messages.constEnd(); ciMsg++ )
     {
-        for(auto pdu=ciMsg.value().m_pdus.constBegin();pdu!=ciMsg.value().m_pdus.constEnd();pdu++)
+        for(auto pdu=ciMsg.value()->m_pdus.constBegin();pdu!=ciMsg.value()->m_pdus.constEnd();pdu++)
         {
-            auto it=pdu.value().m_signals.find(name);
-            if (it != pdu.value().m_signals.end())
+            auto it=pdu.value()->m_signals.find(name);
+            if (it != pdu.value()->m_signals.end())
             {
-                return const_cast<Signal *>(&(it.value()));
+                return it.value().get();
             }
         }
     }
@@ -162,9 +162,9 @@ Signal *Network::findSignalByName(const QString name)
         ciMsg != messages.constEnd();
         ciMsg++)
     {
-        auto it = ciMsg.value().m_signals.find(name);
-        if (it != ciMsg.value().m_signals.end())
-            return const_cast<Signal *>(&(it.value()));
+        auto it = ciMsg.value()->m_signals.find(name);
+        if (it != ciMsg.value()->m_signals.end())
+            return it.value().get();
     }
 #else
 
@@ -182,14 +182,14 @@ Signal *Network::findSignalByName(const QString name)
     return NULL;
 }
 
-bool Network::addMessage(Message &msg)
+bool Network::addMessage(PMessage &msg)
 {
-    messages.insert(msg.id, msg);
+    messages.insert(msg->id, msg);
     return true;
 }
 
 #ifdef SUPPORT_NETWORK_SIGNAL
-bool Network::addSignalPointer(Signal *sig)
+bool Network::addSignalPointer(PSignal sig)
 {
 #ifndef F_NO_DEBUG
     if (pSignals.find(sig->name) != pSignals.end())
@@ -238,7 +238,7 @@ void Vector::DBC::Network::e2eVerification(quint32 id, QByteArray &rawData, quin
         bool isBigEnd = true;
         if(messages.contains(id))
         {
-            for(auto it = messages[id].m_signals.begin();it!=messages[id].m_signals.end();++it)
+            for(auto it = messages[id]->m_signals.begin();it!=messages[id]->m_signals.end();++it)
             {
                 //正则表达式匹配Crc+数字+Val 5.29（jyq）
                 QRegularExpression regex("Crc\\d+Val");
@@ -246,7 +246,7 @@ void Vector::DBC::Network::e2eVerification(quint32 id, QByteArray &rawData, quin
                 {
                     hasCrc = true;
                     auto a = it.value();
-                    isBigEnd = (it.value().byteOrder == ByteOrder::BigEndian);
+                    isBigEnd = (it.value()->byteOrder == ByteOrder::BigEndian);
                 }
 
                 QRegularExpression regex2("AlvCnt\\d+Val");

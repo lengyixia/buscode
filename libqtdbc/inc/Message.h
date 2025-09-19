@@ -59,6 +59,5 @@ public:
   //  void setPduByTriname(QString triName,Pdu &pdu);
 };
 using PMessage=std::shared_ptr<Message>;
-using WPMessage=std::weak_ptr<Message>;
 }
 }

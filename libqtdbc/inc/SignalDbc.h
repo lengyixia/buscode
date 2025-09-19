@@ -93,9 +93,9 @@ public:
     /** Extended Multiplexors (SG_MUL_VAL) */
     QList<ExtendedMultiplexor> extendedMultiplexors;
 
-    WPMsg parentMessage;
+    Message* parentMessage;
 	
-    WPPdu parentPdu;
+    Pdu* parentPdu;
 
     //const ValueType *m_fxSignal = nullptr;
     /**

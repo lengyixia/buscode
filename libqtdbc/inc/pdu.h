@@ -34,7 +34,6 @@ public:
     /** Attribute Values (BA) */
 };
 using PPdu=std::shared_ptr<Pdu>;
-using WPPdu=std::weak_ptr<Pdu>;
 }
 }
 

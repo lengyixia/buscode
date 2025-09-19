@@ -175,16 +175,15 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                     //还有些其他的没添加
 
                     //
-                    signal->parentMessage=WPMsg(msg);
-                    signal->parentPdu=WPPdu(pdu);
+                    signal->parentMessage=msg.get();
+                    signal->parentPdu=pdu.get();
 
-                    pdu->addSignal();
+                    pdu->addSignal(sig.iSignal->shortname,signal);
                 }
             }
             node.messages.insert(msg->id,msg);
         }
-        net.
-
+        net->addNode(node);
     }
 }
 
