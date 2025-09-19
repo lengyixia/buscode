@@ -374,7 +374,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             p_curXpathPtr->node=node2;
             xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
             if(!xpathObj3)
-                return false;
+                continue;
             xmlNodeSet* nodes3=xpathObj3->nodesetval;
             for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
             {
@@ -402,7 +402,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             p_curXpathPtr->node=node2;
             xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
             if(!xpathObj3)
-                return false;
+                continue;
             xmlNodeSet* nodes3=xpathObj3->nodesetval;
             for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
             {
@@ -464,7 +464,7 @@ bool AutosarArxmlParser::fillScaleLinearAndTextTable(std::vector<AutosarCompuSca
                 p_curXpathPtr->node=node2;
                 xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
                 if(!xpathObj3)
-                    return false;
+                    continue;
                 xmlNodeSet* nodes3=xpathObj3->nodesetval;
                 for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
                 {
@@ -493,7 +493,7 @@ bool AutosarArxmlParser::fillScaleLinearAndTextTable(std::vector<AutosarCompuSca
                 p_curXpathPtr->node=node2;
                 xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
                 if(!xpathObj3)
-                    return false;
+                    continue;
                 xmlNodeSet* nodes3=xpathObj3->nodesetval;
                 for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
                 {
@@ -639,12 +639,15 @@ bool AutosarArxmlParser::parseCanFrameNode()
         // 解析SHORT-NAME
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
-            return false;
+            continue;
         nodes2=xpathObj2->nodesetval;
         node2=nodes2->nodeTab[0];
         xmlChar* content=xmlNodeGetContent(node2);
         if(!content)
+        {
+            xmlXPathFreeObject(xpathObj2);
             continue;
+        }
         canFramePtr->shortname=(const char*)content;
         xmlFree(content);
         xmlXPathFreeObject(xpathObj2);
@@ -652,7 +655,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
         // 解析DESC
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:L-2",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
-            return false;
+            continue;
         nodes2=xpathObj2->nodesetval;
         node2=nodes2->nodeTab[0];
         content=xmlNodeGetContent(node2);
@@ -671,7 +674,10 @@ bool AutosarArxmlParser::parseCanFrameNode()
         node2=nodes2->nodeTab[0];
         content=xmlNodeGetContent(node2);
         if(!content)
+        {
+            xmlXPathFreeObject(xpathObj2);
             continue;
+        }
         canFramePtr->frameLength=std::stoll((const char*)content);
         xmlFree(content);
         xmlXPathFreeObject(xpathObj2);
