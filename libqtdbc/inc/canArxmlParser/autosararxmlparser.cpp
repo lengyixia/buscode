@@ -330,6 +330,101 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             }
         }
         compuscaleVec.push_back(compuScalePtr);
+
+    }
+    xmlXPathFreeObject(xpathObj);
+    return true;
+}
+
+bool AutosarArxmlParser::fillScaleLinearAndTextTable(std::vector<AutosarCompuScalePtr> &compuscaleVec)
+{
+    xmlXPathObject* xpathObj;
+    xmlNodeSet* nodes;
+    xmlNode* node;
+    xmlXPathObject* xpathObj2;
+    xmlNodeSet* nodes2;
+    xmlNode* node2;
+    xpathObj=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-SCALE",p_curXpathPtr);
+    if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
+        return false;
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<xpathObj->nodesetval->nodeNr;i++)
+    {
+        node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)
+            continue;
+        p_curXpathPtr->node=node;
+        AutosarCompuScalePtr compuScalePtr=std::make_shared<AutosarCompuScale>();
+        // 解析SHORT-LABEL
+        compuScalePtr->shortlabel=getXmlElementText(".//ns:SHORT-LABEL",p_curXpathPtr);
+
+        // 解析LOWER-LIMIT
+        compuScalePtr->lowerlimit=getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathPtr).toLongLong();
+
+
+        // 解析UPPER-LIMIT
+        compuScalePtr->upperlimit=getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathPtr).toLongLong();
+
+        // 解析COMPU-NUMERATOR
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-NUMERATOR",p_curXpathPtr);
+        if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
+        {
+            nodes2=xpathObj2->nodesetval;
+            for(int j=0;j<xpathObj2->nodesetval->nodeNr;j++)
+            {
+                node2=nodes2->nodeTab[j];
+                // 切换上下文环境至COMPU-NUMERATOR，准备解析分子多项式
+                p_curXpathPtr->node=node2;
+                xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
+                if(!xpathObj3)
+                    return false;
+                xmlNodeSet* nodes3=xpathObj3->nodesetval;
+                for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
+                {
+                    xmlNode *node3=nodes3->nodeTab[k];
+                    xmlChar* content=xmlNodeGetContent(node3);
+                    if(content)
+                    {
+                        double value=std::stod((const char*)xmlNodeGetContent(node3));
+                        compuScalePtr->numberList.push_back(value);
+                        xmlFree(content);
+                    }
+                }
+            }
+        }
+        p_curXpathPtr->node=node;
+
+        // 解析COMPU-DENOMINATOR
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-DENOMINATOR",p_curXpathPtr);
+        if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
+        {
+            nodes2=xpathObj2->nodesetval;
+            for(int j=0;j<xpathObj2->nodesetval->nodeNr;j++)
+            {
+                node2=nodes2->nodeTab[j];
+                // 切换上下文环境至COMPU-DENOMINATOR，准备解析分子多项式
+                p_curXpathPtr->node=node2;
+                xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
+                if(!xpathObj3)
+                    return false;
+                xmlNodeSet* nodes3=xpathObj3->nodesetval;
+                for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
+                {
+                    xmlNode *node3=nodes3->nodeTab[k];
+                    xmlChar* content=xmlNodeGetContent(node3);
+                    if(content)
+                    {
+                        double value=std::stod((const char*)xmlNodeGetContent(node3));
+                        compuScalePtr->denominatorList.push_back(value);
+                        xmlFree(content);
+                    }
+                }
+            }
+        }
+
+        compuScalePtr->compuConst=getXmlElementText(".//ns:VT",p_curXpathPtr);
+        compuscaleVec.push_back(compuScalePtr);
+
     }
     xmlXPathFreeObject(xpathObj);
     return true;
@@ -403,9 +498,13 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
         {
             fillTextTableCompuScales(compumethodPtr->compuscaleVec);
         }
-        else if(compumethodPtr->category=="LINEAR")
+        else if(compumethodPtr->category=="LINEAR"||compumethodPtr->category=="SCALE_LINEAR")
         {
             fillLinearCompuScales(compumethodPtr->compuscaleVec);
+        }
+        else if(compumethodPtr->category=="SCALE_LINEAR_AND_TEXTTABLE")
+        {
+            fillScaleLinearAndTextTable(compumethodPtr->compuscaleVec);
         }
 
         // 解析UNIT-REF有的COMPU-METHOD可能没有
@@ -418,7 +517,7 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
             if(content)
             {
                 std::string refpath=(const char*)content;
-                std::vector<std::string> refList=splitString(refpath,".");
+                std::vector<std::string> refList=splitString(refpath,"/");
                 compumethodPtr->unit=refList.back().data();
             }
         }
