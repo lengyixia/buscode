@@ -124,6 +124,7 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
             msg->isExtended=txMsg->id&0x80000000;
             msg->frameSize=txMsg->ptr->frameLength;
             msg->multiplexorSignal=nullptr;
+            msg->transmitter=node.name;
             net->addMessage(msg);
             //添加PDU
             auto& pdu=txMsg->ptr->pduInfo;
@@ -188,7 +189,6 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                 }
             }
             node.messages.insert(msg->id,msg);
-            qDebug()<<node.name<<"add msg:"<<msg->id;
         }
 
         auto& rxMsgs=iter.value()->RxFrames;
@@ -264,7 +264,6 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                 }
             }
             node.messages.insert(msg->id,msg);
-            qDebug()<<node.name<<"add msg:"<<msg->id;
         }
         net->addNode(node);
     }
