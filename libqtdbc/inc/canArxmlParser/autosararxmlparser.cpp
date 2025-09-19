@@ -738,7 +738,7 @@ void AutosarArxmlParser::parseECUNode()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//ECU-INSTANCE";
+    std::string xpathExpr=".//ns:ECU-INSTANCE";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -756,11 +756,11 @@ void AutosarArxmlParser::parseECUNode()
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
-        QString snmStr(".//SHORT-NAME");
+        QString snmStr(".//ns:SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         PCanEcu ecu(new CanEcu);
         CanECUMap.insert(name,ecu);
-        auto conn=xmlXPathEvalExpression((xmlChar*)".//FRAME-PORT",this->p_curXpathPtr);
+        auto conn=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-PORT",this->p_curXpathPtr);
         if(!conn)
             continue;
         auto ns=conn->nodesetval;
@@ -771,7 +771,7 @@ void AutosarArxmlParser::parseECUNode()
                 continue;
             this->p_curXpathPtr->node=nss;
             auto nms=getXmlElementText(snmStr,p_curXpathPtr);
-            auto dir=getXmlElementText(".//COMMUNICATION-DIRECTION",p_curXpathPtr).compare("IN",Qt::CaseInsensitive)?true:false;
+            auto dir=getXmlElementText(".//ns:COMMUNICATION-DIRECTION",p_curXpathPtr).compare("IN",Qt::CaseInsensitive)?true:false;
             FramPortMap.insert(nms,std::make_shared<FramePort>(dir,ecu));
         }
         xmlXPathFreeObject(conn);
@@ -779,7 +779,7 @@ void AutosarArxmlParser::parseECUNode()
     xmlXPathFreeObject(xpathObj);
 
 //从 CLUSTER中解析实际的帧
-    xpathExpr=".//CAN-CLUSTER";
+    xpathExpr=".//ns:CAN-CLUSTER";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -793,7 +793,7 @@ void AutosarArxmlParser::parseECUNode()
         if(node->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
             continue;
         this->p_curXpathPtr->node=node;
-        auto conn=xmlXPathEvalExpression((xmlChar*)".//CAN-FRAME-TRIGGERING",this->p_curXpathPtr);
+        auto conn=xmlXPathEvalExpression((xmlChar*)".//ns:CAN-FRAME-TRIGGERING",this->p_curXpathPtr);
         if(!conn)
             continue;
         auto ns=conn->nodesetval;
@@ -803,11 +803,11 @@ void AutosarArxmlParser::parseECUNode()
             if(nss->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
                 continue;
             this->p_curXpathPtr->node=nss;
-            auto fp=getXmlElementText(".//FRAME-PORT-REF",p_curXpathPtr);
-            auto fr=getXmlElementText(".//FRAME-REF",p_curXpathPtr);
-            auto isCanFdStr=getXmlElementText(".//CAN-FD-FRAME-SUPPORT",p_curXpathPtr);
+            auto fp=getXmlElementText(".//ns:FRAME-PORT-REF",p_curXpathPtr);
+            auto fr=getXmlElementText(".//ns:FRAME-REF",p_curXpathPtr);
+            auto isCanFdStr=getXmlElementText(".//ns:CAN-FD-FRAME-SUPPORT",p_curXpathPtr);
             bool isCanFd=QVariant(isCanFdStr).toBool();
-            auto Id=getXmlElementText(".//IDENTIFIER",p_curXpathPtr).toUInt();
+            auto Id=getXmlElementText(".//ns:IDENTIFIER",p_curXpathPtr).toUInt();
             if(fp.isEmpty()||fr.isEmpty())
                 continue;
             auto fpStr=fp.split("/",Qt::SkipEmptyParts).last();
