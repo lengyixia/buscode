@@ -6,6 +6,7 @@ CellEditorDialog::CellEditorDialog(QWidget *parent) :
     ui(new Ui::CellEditorDialog)
 {
     ui->setupUi(this);
+    setWindowFlags(windowFlags()&(~Qt::WindowContextHelpButtonHint));
 }
 
 CellEditorDialog::~CellEditorDialog()
