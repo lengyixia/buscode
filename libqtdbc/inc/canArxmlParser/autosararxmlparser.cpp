@@ -107,7 +107,6 @@ bool AutosarArxmlParser::initParser(const char *filePath)
     parseCanFrameNode();
     parseECUNode();
     return true;
-
 }
 
 void AutosarArxmlParser::copyParaToNetWork(Network *net)
@@ -140,16 +139,15 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
             for(auto pduIter=ipud.begin();pduIter!=ipud.end();pduIter++)
             {
 
-                PPdu pdu;
+                PPdu pdu(new Pdu);
                 pdu->setName(pduIter->get()->shortname);
                 pdu->triggeringName=pduIter->get()->shortname;
                 msg->addPdu(pdu);
                 pdu->parentMsg=WPMsg(msg);
 
                 //添加信号
-
                 auto& sigs=pduIter->get()->iSignals;
-                for(auto sig:sigs)
+                for(auto& sig:sigs)
                 {
                   PSignal signal(new Signal);
                     signal->name=sig.iSignal->shortname;
@@ -162,18 +160,23 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                   signal->valueType=ValueType::Unsigned;
                     if(sig.iSignal->systemSignal->compuMethod->category.contains("LINEAR",Qt::CaseInsensitive))
                   {
+                      if(sig.iSignal->systemSignal->compuMethod->compuscaleVec.empty())
+                            continue;
                       signal->factor=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(1);
-                        signal->offset=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(0);
+                      signal->offset=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(0);
+                      signal->minimumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->lowerlimit;
+                      signal->maximumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->upperlimit;
                     }
                     else
                     {
                         signal->factor=1.0;
                         signal->offset=0;
+                        signal->minimumPhysicalValue=0;
+                        signal->maximumPhysicalValue=LONG_MAX;
                     }
-                    signal->minimumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->lowerlimit;
-                    signal->maximumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->upperlimit;
+
                     signal->unit=sig.iSignal->systemSignal->compuMethod->unit;
-                    //还有些其他的没添加
+                    //还有些其他的属性赋值没添加
 
                     //
                     signal->parentMessage=msg.get();
@@ -185,6 +188,7 @@ void AutosarArxmlParser::copyParaToNetWork(Network *net)
                 }
             }
             node.messages.insert(msg->id,msg);
+            qDebug()<<node.name<<"add msg:"<<msg->id;
         }
         net->addNode(node);
     }

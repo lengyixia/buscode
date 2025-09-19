@@ -37,7 +37,7 @@ public:
 
     /** Signals (SG) */
     QMap<QString, PSignal> m_signals;
-    QMap<QString,PPdu> m_pdus;
+    QMap<QString, PPdu> m_pdus;
 
     /** Message Transmitters (BO_TX_BU) */
     QStringList transmitters;
