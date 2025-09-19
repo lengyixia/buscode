@@ -175,6 +175,7 @@ private:
     bool parseFileXMLNNode(std::string &xmln,xmlNodePtr rootNodePtr);
     bool fillTextTableCompuScales(std::vector<AutosarCompuScalePtr> &compuscaleVec);
     bool fillLinearCompuScales(std::vector<AutosarCompuScalePtr> &compuscaleVec);
+    bool fillScaleLinearAndTextTable(std::vector<AutosarCompuScalePtr> &compuscaleVec);
     bool parseDataTypesNode();
     bool parseCompuMethodsNode();
     bool parseCanFrameNode();
