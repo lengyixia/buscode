@@ -48,44 +48,15 @@ QVariant DaqTreeModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid())
         return QVariant();
-    if(role==2)
-        sabug<<"role:"<<role;
-    /* if(role == Qt::DecorationRole)
-    {
-        return QColor(Qt::white);
-    }
-    else if(role == Qt::TextAlignmentRole)
-    {
-        return Qt::AlignLeft;
-    }
-    else if(role == Qt::BackgroundColorRole)
-    {
-        return QBrush{Qt::white};
-    }
-    else if(role == Qt::ForegroundRole)
-    {
-        return QBrush{Qt::black};
-    }
-    else if(role == Qt::CheckStateRole)
-    {
-        return Qt::Unchecked;
-    }
-
-    else if(role == Qt::SizeHintRole)
-    {
-        return QSize{50,30};
-    }
-    else if(role == Qt::FontRole)
+    if (role == Qt::DisplayRole||role == Qt::EditRole)
     {
         auto item{static_cast<ECU::DaqTreeItem*>(index.internalPointer())};
         return item->data(index.column());
     }
-    else */if (role == Qt::DisplayRole||role == Qt::EditRole)
+    else if(role==Qt::FontRole)
     {
-        auto item{static_cast<ECU::DaqTreeItem*>(index.internalPointer())};
-        return item->data(index.column());
+        return m_font;
     }
-
     else
     {
         return QVariant{};
@@ -94,7 +65,6 @@ QVariant DaqTreeModel::data(const QModelIndex &index, int role) const
 
 bool DaqTreeModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    sabug<<"role:"<<role;
     if (!index.isValid())
         return false;
     if (role != Qt::EditRole)

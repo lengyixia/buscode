@@ -412,7 +412,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             for(auto &daqEvent:m_daqEventList)
             {
                 daqEvent.m_row=row;
-                daqEvent.m_name=QString{"Channel %1"}.arg(daqEvent.m_eventChannelNumber);
+                daqEvent.m_name=QString{"DAQ Event Channel %1"}.arg(daqEvent.m_eventChannelNumber);
                 ++row;
                 for(auto &daqList:daqEvent.m_daqLists)
                 {
@@ -440,13 +440,13 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             if(nullptr==m_daqTreeModel)
             {
                 m_daqTreeModel=new DaqTreeModel{m_daqEventList,ui->treeViewDaq};
-                sabug<<"m_daqTreeModel";
+                m_daqTreeModel->m_font=this->font();
             }
             else
             {
                 delete m_daqTreeModel;
                 m_daqTreeModel=new DaqTreeModel{m_daqEventList,ui->treeViewDaq};
-                sabug<<"m_daqTreeModel";
+                m_daqTreeModel->m_font=this->font();
             }
             ui->treeViewDaq->setModel(m_daqTreeModel);
             ui->treeViewDaq->expandAll();
@@ -1367,27 +1367,6 @@ void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portNam
     }
 }
 
-void EcuWidget::on_comboBox_curCanPort_2_currentIndexChange(const QString &portName)
-{
-    wbCloseCanChn(currentOpenchn.toUtf8().data());
-    int openCanChRet{wbOpenCanChn(portName.toUtf8().data(),1000)};
-    if(openCanChRet==SUCCESS)
-    {
-        currentOpenchn=portName;
-        wbEnableRecvByChn(portName.toUtf8().data(),1);
-        auto setCallBackRet{wbSetRecvCallBackObj(portName.toUtf8().data(),[&](PRxMsg par){
-                QByteArray byteArray(reinterpret_cast<const char*>(par->data), par->dataLeng);
-                emit sigGetCalibrationCanData(par->m_Id.msgid,byteArray);
-            })};
-        sainfo<<"wbSetRecvCallBackObj:"<<setCallBackRet;
-    }
-    else
-    {
-        QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(openCanChRet));
-    }
-}
-
-
 void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 {
 
@@ -1408,8 +1387,6 @@ void EcuWidget::on_pushButton_addNewCanResponse_2_clicked()
     auto column1item{new QTableWidgetItem{data->Resonse}};
     ui->tableWidget_CalibrationcanData->setItem(ui->tableWidget_CalibrationcanData->rowCount()-1,1,column1item);
 
-
-
     QCheckBox *checkBox = new QCheckBox;
     checkBox->setChecked(data->isEnable);
     // 创建一个QWidget作为单元格的容器，并设置布局
@@ -1422,9 +1399,6 @@ void EcuWidget::on_pushButton_addNewCanResponse_2_clicked()
 
     checkBoxContainer->setLayout(checkBoxLayout); // 应用布局
     ui->tableWidget_CalibrationcanData->setCellWidget(ui->tableWidget_CalibrationcanData->rowCount()-1, 2, checkBoxContainer);
-
-
-
     connect(checkBox, &QCheckBox::clicked, this, [=](){
         bool isChecked = checkBox->isChecked();
         data->isEnable=isChecked;
@@ -1622,7 +1596,36 @@ void EcuWidget::on_pushButton_apply_clicked()
 
 void EcuWidget::on_pushButton_apply_2_clicked()
 {
-    on_comboBox_curCanPort_2_currentIndexChange(ui->comboBox_curCanPort_2->currentText());
+    auto &&portName{ui->comboBox_curCanPort_2->currentText()};
+    if(m_isRunning)
+    {
+        wbClearMsgRecvCallBack(portName.toUtf8().data());
+        wbCloseCanChn(currentOpenchn.toUtf8().data());
+        ui->pushButton_apply_2->setIcon(QIcon{":/icons/start .svg"});
+        ui->pushButton_apply_2->setToolTip(tr("Start"));
+        m_isRunning=false;
+    }
+    else
+    {
+        int openCanChRet{wbOpenCanChn(portName.toUtf8().data(),1000)};
+        if(openCanChRet==SUCCESS)
+        {
+            currentOpenchn=portName;
+            wbEnableRecvByChn(portName.toUtf8().data(),1);
+            auto setCallBackRet{wbSetRecvCallBackObj(portName.toUtf8().data(),[&](PRxMsg par){
+                    QByteArray byteArray(reinterpret_cast<const char*>(par->data), par->dataLeng);
+                    emit sigGetCalibrationCanData(par->m_Id.msgid,byteArray);
+                })};
+            sainfo<<"wbSetRecvCallBackObj:"<<setCallBackRet;
+            ui->pushButton_apply_2->setIcon(QIcon{":/icons/stop.svg"});
+            ui->pushButton_apply_2->setToolTip(tr("Stop"));
+            m_isRunning=true;
+        }
+        else
+        {
+            QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(openCanChRet));
+        }
+    }
 }
 
 void EcuWidget::on_checkBox_canPadding_clicke()
@@ -2765,4 +2768,26 @@ void EcuWidget::on_pushButtonLoadA2l_clicked()
 void EcuWidget::on_comboBoxCurEcu_currentIndexChanged(const QString &arg1)
 {
     setA2LUsedEcuName(arg1.toUtf8().data());
+}
+bool compare(int a, int b)
+{
+    return a > b; // 降序：如果 a > b，则 a 排在前面
+}
+void EcuWidget::on_pushButtonDeleteSelectedCtoRow_clicked()
+{
+    auto selectedItemList{ui->tableWidget_CalibrationcanData->selectedItems()};
+    QSet<int> selectedRowSet;
+    for(auto item:selectedItemList)
+    {
+        if(nullptr==item)
+            continue;
+        selectedRowSet.insert(item->row());
+    }
+    auto list{selectedRowSet.values()};
+    std::sort(list.begin(),list.end(),compare);
+    for(const auto &row:selectedRowSet)
+    {
+        CtodataList.removeAt(row);
+        ui->tableWidget_CalibrationcanData->removeRow(row);
+    }
 }
