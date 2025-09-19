@@ -74,6 +74,7 @@ private:
     QHash<QString,QString> m_linResponseDataHash;//LIN
     QPointer<CellEditorDialog> mp_cellEdtorDialog{nullptr};//编辑数据对话框
     QPointer<QSettings> mp_setting{nullptr};
+    bool m_isRunning{false};
     int m_canMessageCount=0;
     void initUi();
     void initConnect();
@@ -190,7 +191,6 @@ private slots:
     void on_lineEdit_eid_editingFinished();
     void on_lineEdit_gid_editingFinished();
     void on_pushButton_addNewCanResponse_2_clicked();
-    void on_comboBox_curCanPort_2_currentIndexChange(const QString &arg1);//calibration can
     void on_pushButton_apply_2_clicked();
     void on_pushButton_clearLinRecv_4_clicked();
     void on_tableWidget_CalibrationcanData_cellChanged(int row, int column);//编辑表格后更新
@@ -262,5 +262,6 @@ private slots:
     void onSendDaqResponseData(const QByteArray& resp);//回复
     void on_pushButtonLoadA2l_clicked();
     void on_comboBoxCurEcu_currentIndexChanged(const QString &arg1);
+    void on_pushButtonDeleteSelectedCtoRow_clicked();
 };
 #endif // ECUWIDGET_H

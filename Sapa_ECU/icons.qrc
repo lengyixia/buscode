@@ -1,5 +1,11 @@
 <RCC>
     <qresource prefix="/">
         <file>icons/select.svg</file>
+        <file>icons/pause.svg</file>
+        <file>icons/start .svg</file>
+        <file>icons/stop.svg</file>
+        <file>icons/minus.svg</file>
+        <file>icons/plus.svg</file>
+        <file>icons/clear.svg</file>
     </qresource>
 </RCC>
