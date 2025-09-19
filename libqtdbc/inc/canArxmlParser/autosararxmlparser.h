@@ -13,6 +13,7 @@
 #include <QtMath>
 struct tagPDUInfo{
     tagPDUInfo(uint b):bitlen(b){}
+    QString shortname;
     uint bitlen;
 };
 typedef std::shared_ptr<tagPDUInfo> PPduInfo;
@@ -29,6 +30,7 @@ struct SigToPduMapping{
 struct tagISigIPduInfo{
     tagISigIPduInfo(uint a,float b,float c,QList<SigToPduMapping>&& l):
         bitlen(a),timeOffset(b),timeCycle(c),iSignals(l){}
+    QString shortname;
     uint bitlen;
     float timeOffset; //s
     float timeCycle; //S
