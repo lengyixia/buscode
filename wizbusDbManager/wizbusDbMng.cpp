@@ -1,4 +1,4 @@
-#include "wizbusDbMng.h"
+﻿#include "wizbusDbMng.h"
 #include <QTextStream>
 #include <QDomDocument>
 #include <QtXml>
@@ -1225,7 +1225,7 @@ int GetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     QString ecustr=list.join(",");
     if(length<ecustr.size()+1)
         return ERR_NO_ENOUGH_SPACE;
-    strcpy(ecuName,ecustr.toLatin1().data());
+    strncpy(ecuName,ecustr.toLatin1().data(),length);
     return SUCCESS;
 }
 
@@ -1289,7 +1289,7 @@ int GetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
     int i=0;
     for(auto& msg:file->network()->messages)
     {
-        strcpy(msgsName[i],msg.name.toLatin1().data());
+        strncpy(msgsName[i],msg->name.toLatin1().data(),120);
         i++;
     }
     return SUCCESS;
@@ -1316,7 +1316,7 @@ int GetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgs
     int i=0;
     for(auto& msg:msgs)
     {
-        strcpy(msgsName[i],msg.name.toLatin1().data());
+        strncpy(msgsName[i],msg->name.toLatin1().data(),120);
         i++;
     }
     return SUCCESS;
@@ -1340,7 +1340,7 @@ int GetAllCanSignalNames(const char *chnName, char signalNames[][120], int *numb
     int i=0;
     for(auto& sigName:sigs)
     {
-        strcpy(signalNames[i],sigName.toLatin1().data());
+        strncpy(signalNames[i],sigName.toLatin1().data(),120);
         i++;
     }
     return SUCCESS;
@@ -1367,7 +1367,7 @@ int GetCanSignalsInFrame(const char *chnName, const char *frameName, char signal
     int i=0;
     for(auto& sig:sigs)
     {
-        strcpy(signalNames[i],sig.toLatin1().data());
+        strncpy(signalNames[i],sig.toLatin1().data(),120);
         i++;
     }
     return SUCCESS;
@@ -1426,7 +1426,7 @@ int GetLdfEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     QString ecustr=list.join(",");
     if(length<ecustr.size()+1)
         return ERR_NO_ENOUGH_SPACE;
-    strcpy(ecuName,ecustr.toLatin1().data());
+    strncpy(ecuName,ecustr.toLatin1().data(),length);
     return SUCCESS;
 }
 
@@ -1513,7 +1513,7 @@ int GetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
     int i=0;
     for(auto& msg:file->network()->frames())
     {
-        strcpy(msgsName[i],msg->name().toLatin1().data());
+        strncpy(msgsName[i],msg->name().toLatin1().data(),120);
         i++;
     }
     return SUCCESS;
@@ -1541,7 +1541,7 @@ int GetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgs
     int i=0;
     for(auto& msg:txList)
     {
-        strcpy(msgsName[i],msg->name().toLatin1().data());
+        strncpy(msgsName[i],msg->name().toLatin1().data(),120);
         i++;
     }
     return SUCCESS;
@@ -1565,7 +1565,7 @@ int GetAllLinSignalNames(const char *chnName, char signalNames[][120], int *numb
     int i=0;
     for(auto& sigName:ldfSignals)
     {
-        strcpy(signalNames[i],sigName->name().toLatin1().data());
+        strncpy(signalNames[i],sigName->name().toLatin1().data(),120);
         i++;
     }
     return SUCCESS;
@@ -1592,7 +1592,7 @@ int GetLinSignalsInFrame(const char *chnName, const char *frameName, char signal
     int i=0;
     for(auto& sig:sigs)
     {
-        strcpy(signalNames[i],sig.toLatin1().data());
+        strncpy(signalNames[i],sig.toLatin1().data(),120);
         i++;
     }
     return SUCCESS;

@@ -59,7 +59,7 @@ int DbcFrames::calSignalRawValue(const QString &frameName, const QString& sigNam
     if(!frm->m_signals.contains(sigName))
             return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    ret=sig.decode(data);
+    ret=sig->decode(data);
     return SUCCESS;
 }
 
@@ -75,7 +75,7 @@ int DbcFrames::calSignalPhyValue(const QString &frameName, const QString& sigNam
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    ret=sig.decodePhy(data);
+    ret=sig->decodePhy(data);
     return SUCCESS;
 }
 
@@ -89,7 +89,7 @@ int DbcFrames::getSignalRawValue(const QString& frameName, const QString& sigNam
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    ret=sig.m_rawValue;
+    ret=sig->m_rawValue;
     return SUCCESS;
 }
 
@@ -103,7 +103,7 @@ int DbcFrames::getSignalPhyValue(const QString& frameName, const QString& sigNam
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    ret=sig.rawToPhysicalValue(sig.m_rawValue);
+    ret=sig->rawToPhysicalValue(sig->m_rawValue);
     return SUCCESS;
 }
 
@@ -119,7 +119,7 @@ int DbcFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
 
     for(auto& sig:frm->m_signals)
     {
-        sig.encode(data.data());
+        sig->encode(data.data());
     }
     return SUCCESS;
 
@@ -135,7 +135,7 @@ int DbcFrames::setSigRawValue(const QString &frameName, const QString &sigName, 
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    sig.m_rawValue= value;
+    sig->m_rawValue= value;
     return SUCCESS;
 }
 
@@ -149,7 +149,7 @@ int DbcFrames::setSigPhyValue(const QString &frameName, const QString &sigName, 
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    sig.setPhyValue(value);
+    sig->setPhyValue(value);
     return SUCCESS;
 }
 
@@ -165,7 +165,7 @@ int DbcFrames::setSigPhyValueToFrameRaw(const QString &frameName, const QString 
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    sig.encodePhy(data,value);
+    sig->encodePhy(data,value);
     return SUCCESS;
 }
 
@@ -181,7 +181,7 @@ int DbcFrames::setSigRawValueToFrameRaw(const QString &frameName, const QString 
     if(!frm->m_signals.contains(sigName))
         return SIGNAL_NAME_NOT_FOUND;
     auto& sig=frm->m_signals[sigName];
-    sig.encode(data,value);
+    sig->encode(data,value);
     return SUCCESS;
 }
 
@@ -223,6 +223,14 @@ struct Comparer{
             return a.getSignalRealStartBit()/8<b.getSignalRealStartBit()/8;
     }
     bool operator()(const DyDbcSignal* a,const DyDbcSignal* b)
+    {
+        //在同一个字节时，起始bit高的在前面,降序
+        if(a->getSignalRealStartBit()/8==b->getSignalRealStartBit()/8)
+            return a->getSignalRealStartBit()>b->getSignalRealStartBit();
+        else  //不在同一个字节时，bit高的在后面,升序
+            return a->getSignalRealStartBit()/8<b->getSignalRealStartBit()/8;
+    }
+    bool operator()(const Vector::DBC::PSignal a,const Vector::DBC::PSignal b)
     {
         //在同一个字节时，起始bit高的在前面,降序
         if(a->getSignalRealStartBit()/8==b->getSignalRealStartBit()/8)
@@ -403,7 +411,7 @@ void DbcFrames::CalcCanMsgById(int,const wizbus::MessageID & id, std::string &ms
     if(!pDbcFile)
         return;
     const auto & frm=pDbcFile->network()->messages.value(id.canId);
-    msgName=frm.name.toStdString();
+    msgName=frm->name.toStdString();
 }
 
 
@@ -432,9 +440,9 @@ QCanE2EOption::QCanE2EOption(const char *sname,
 
     for(int i=0,j=sigList.size();i<j;i++)
     {
-        if(sigList.at(i).name.contains(crc_count_sig.at(0)))
+        if(sigList.at(i)->name.contains(crc_count_sig.at(0)))
         {
-            realE2eSigName=sigList.at(i).name;
+            realE2eSigName=sigList.at(i)->name;
             checkSumSigIndex=i; //checksum 信号是第几个
             break;
         }
@@ -448,18 +456,18 @@ QCanE2EOption::QCanE2EOption(const char *sname,
     {
         if(checkSumSigIndex==0)
         {
-            rollName= sigList.at(checkSumSigIndex+1).name;
+            rollName= sigList.at(checkSumSigIndex+1)->name;
         }
         else
-            rollName= sigList.at(checkSumSigIndex-1).name;
+            rollName= sigList.at(checkSumSigIndex-1)->name;
     }
     else
     {
         for(int i=0,j=sigList.size();i<j;i++)
         {
-            if(sigList.at(i).name.contains(crc_count_sig.at(1)))
+            if(sigList.at(i)->name.contains(crc_count_sig.at(1)))
             {
-                rollName=sigList.at(i).name;
+                rollName=sigList.at(i)->name;
                 break;
             }
         }
@@ -483,10 +491,10 @@ QCanE2EOption::QCanE2EOption(const char *sname,
         {
             for(auto& sig:sigList)
             {
-                if(sig.comment.contains(sKey)) //包含key字段
+                if(sig->comment.contains(sKey)) //包含key字段
                 {
                     //把需要参与计算的信号存在列表里
-                    calSigsList.append(Msg->findSignalByName(sig.name));
+                    calSigsList.append(Msg->findSignalByName(sig->name));
                 }
             }
         }
