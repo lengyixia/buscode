@@ -607,6 +607,7 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
                 std::vector<std::string> refList=splitString(refpath,"/");
                 compumethodPtr->unit=refList.back().data();
             }
+            xmlXPathFreeObject(xpathObj2);
         }
         m_compuMethodMap.insert(compumethodPtr->shortname,compumethodPtr);
     }
@@ -750,7 +751,9 @@ bool AutosarArxmlParser::parseCanFrameNode()
                 }
                 xmlFree(content);
             }
+            xmlXPathFreeObject(xpathObj3);
         }
+        xmlXPathFreeObject(xpathObj2);
         m_canFrameMap.insert(canFramePtr->shortname,canFramePtr);
     }
     xmlXPathFreeObject(xpathObj);
