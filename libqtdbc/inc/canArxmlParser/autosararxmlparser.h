@@ -129,7 +129,7 @@ struct AutosarCanFrame
 typedef std::shared_ptr<AutosarCanFrame> AutosarCanFramePtr;
 struct ISignal{
     ISignal(QString&& a,QString&& b,uint c,uint64_t r,AutosarSwBaseTypePtr p,
-            PSystemSignal ps):DataTypePolicy(a),ISignalType(b),bitleng(c),
+            PSystemSignal ps,QString&& d):DataTypePolicy(a),ISignalType(b),bitleng(c),
         initRawValue(r),baseType(p),systemSignal(ps){}
     QString DataTypePolicy;
     QString ISignalType;
@@ -137,6 +137,7 @@ struct ISignal{
     uint64_t initRawValue;
     AutosarSwBaseTypePtr baseType;
     PSystemSignal systemSignal;
+    QString shortname;
 };
 
 struct FrameInfo{
