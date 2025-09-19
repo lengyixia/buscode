@@ -513,7 +513,7 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
             if(content)
             {
                 std::string refpath=(const char*)content;
-                std::vector<std::string> refList=splitString(refpath,".");
+                std::vector<std::string> refList=splitString(refpath,"/");
                 compumethodPtr->unit=refList.back().data();
             }
         }
