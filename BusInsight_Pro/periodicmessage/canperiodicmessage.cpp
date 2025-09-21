@@ -178,13 +178,15 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     QByteArray tmpdata(msg->frameSize,'0');
     for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
     {
-        const Vector::DBC::Signal *pSignal = &it.value();
+        const Vector::DBC::PSignal pSignal = it.value();
         bool ok = false;
-        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal, network, &ok);
+        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal.get(), network, &ok);
         pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
     }
     this->m_message = tmpdata;
     setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
+    setFd(msg->isCanfd);
+    setBrs(msg->useBrs);
     setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
     /// @date: 2024.05.23 change by mahg
     /// @brief:解决panel添加信号会自动启动发送问题

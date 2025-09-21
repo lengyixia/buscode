@@ -57,7 +57,7 @@ void NetworkHandle::dumpMessages()
         ci != network.messages.constEnd();
         ci++)
     {
-        qDebug() << ci.key() << " : " << ci.value().name;
+        qDebug() << ci.key() << " : " << ci.value()->name;
         count++;
     }
 
@@ -75,17 +75,17 @@ void NetworkHandle::dumpMessagesTransmitters()
         ci++)
     {
         tempString.clear();
-        tempString.append(QString("Message(%1)[%2].transmitters: ").arg(ci.key()).arg(ci.value().name));
+        tempString.append(QString("Message(%1)[%2].transmitters: ").arg(ci.key()).arg(ci.value()->name));
 
-        if (!ci.value().transmitter.isEmpty())
+        if (!ci.value()->transmitter.isEmpty())
         {
-            tempString.append(ci.value().transmitter);
+            tempString.append(ci.value()->transmitter);
         }
         else
         {
-            for (int i = 0; i < ci.value().transmitters.length(); i++)
+            for (int i = 0; i < ci.value()->transmitters.length(); i++)
             {
-                tempString.append(ci.value().transmitters[i]);
+                tempString.append(ci.value()->transmitters[i]);
                 tempString.append(" ");
             }
         }
@@ -106,9 +106,9 @@ void NetworkHandle::dumpMessagesSignalGroups()
         ci != network.messages.constEnd();
         ci++)
     {
-        qDebug() << QString("Message(%1)[%2].signalGroup: ").arg(ci.key()).arg(ci.value().name);
+        qDebug() << QString("Message(%1)[%2].signalGroup: ").arg(ci.key()).arg(ci.value()->name);
 
-        for (auto sg : ci.value().signalGroups)
+        for (auto sg : ci.value()->signalGroups)
         {
             tempString.clear();
             tempString.append("\t" + sg.name + " : ");
@@ -126,22 +126,22 @@ void NetworkHandle::dumpMessagesSignalGroups()
 
 void NetworkHandle::dumpSignals()
 {
-    QMap<unsigned int, Message>::const_iterator ciMsg;
-    QMap<QString, Signal>::const_iterator ciSig;
+    QMap<unsigned int, PMessage>::const_iterator ciMsg;
+    QMap<QString, PSignal>::const_iterator ciSig;
     int count = 0, subCount = 0;
 
     for (ciMsg = network.messages.constBegin();
         ciMsg != network.messages.constEnd();
         ciMsg++)
     {
-        qDebug() << "Message : " << ciMsg.value().id << " " << ciMsg.value().name;
+        qDebug() << "Message : " << ciMsg.value()->id << " " << ciMsg.value()->name;
         subCount = 0;
 
-        for (ciSig = ciMsg.value().m_signals.constBegin();
-            ciSig != ciMsg.value().m_signals.constEnd();
+        for (ciSig = ciMsg.value()->m_signals.constBegin();
+            ciSig != ciMsg.value()->m_signals.constEnd();
             ciSig++)
         {
-            qDebug() << "    Signal : " << ciSig.value().name;
+            qDebug() << "    Signal : " << ciSig.value()->name;
             subCount++;
             count++;
         }
@@ -153,31 +153,31 @@ void NetworkHandle::dumpSignals()
 
 void NetworkHandle::dumpSignalsReceivers()
 {
-    QMap<unsigned int, Message>::const_iterator ciMsg;
-    QMap<QString, Signal>::const_iterator ciSig;
+    QMap<unsigned int, PMessage>::const_iterator ciMsg;
+    QMap<QString, PSignal>::const_iterator ciSig;
     int count = 0, subCount = 0;
 
     for (ciMsg = network.messages.constBegin();
         ciMsg != network.messages.constEnd();
         ciMsg++)
     {
-        qDebug() << "Message : " << ciMsg.value().id << " " << ciMsg.value().name;
+        qDebug() << "Message : " << ciMsg.value()->id << " " << ciMsg.value()->name;
         subCount = 0;
 
-        for (ciSig = ciMsg.value().m_signals.constBegin();
-            ciSig != ciMsg.value().m_signals.constEnd();
+        for (ciSig = ciMsg.value()->m_signals.constBegin();
+            ciSig != ciMsg.value()->m_signals.constEnd();
             ciSig++)
         {
-            qDebug() << "    Signal : " << ciSig.value().name;
+            qDebug() << "    Signal : " << ciSig.value()->name;
 
             QString tempString;
-            for (int i = 0; i < ciSig.value().receivers.size(); i++)
+            for (int i = 0; i < ciSig.value()->receivers.size(); i++)
             {
-                tempString.append(ciSig.value().receivers.at(i));
-                if (i < ciSig.value().receivers.size()-1)
+                tempString.append(ciSig.value()->receivers.at(i));
+                if (i < ciSig.value()->receivers.size()-1)
                     tempString.append(",");
             }
-            qDebug() << "      RCV(" << ciSig.value().receivers.size() << "): " << tempString;
+            qDebug() << "      RCV(" << ciSig.value()->receivers.size() << "): " << tempString;
 
             subCount++;
             count++;
@@ -202,32 +202,32 @@ void NetworkHandle::dumpMappedSignalsbyMsgId(int id)
         ci != msg->m_signals.constEnd();
         ci++)
     {
-        qDebug() << ci.value().name << ", receivers: " << ci.value().receivers;
+        qDebug() << ci.value()->name << ", receivers: " << ci.value()->receivers;
     }
 }
 
 void NetworkHandle::dumpSignalValueDecriptionByName(QString name)
 {
-    QMap<unsigned int, Message>::const_iterator ciMsg;
-    QMap<QString, Signal>::const_iterator ciSig;
+    QMap<unsigned int, PMessage>::const_iterator ciMsg;
+    QMap<QString, PSignal>::const_iterator ciSig;
 
     for (ciMsg = network.messages.constBegin();
         ciMsg != network.messages.constEnd();
         ciMsg++)
     {
-        qDebug() << "Message : " << ciMsg.value().id;
-        for (ciSig = ciMsg.value().m_signals.constBegin();
-            ciSig != ciMsg.value().m_signals.constEnd();
+        qDebug() << "Message : " << ciMsg.value()->id;
+        for (ciSig = ciMsg.value()->m_signals.constBegin();
+            ciSig != ciMsg.value()->m_signals.constEnd();
             ciSig++)
         {
-            qDebug() << "    Signal : " << ciSig.value().name;
-            if (name == ciSig.value().name)
+            qDebug() << "    Signal : " << ciSig.value()->name;
+            if (name == ciSig.value()->name)
             {
-                qDebug() << "find signal " << ciSig.value().name;
+                qDebug() << "find signal " << ciSig.value()->name;
                 break;
             }
         }
-        if(ciSig != ciMsg.value().m_signals.constEnd())
+        if(ciSig != ciMsg.value()->m_signals.constEnd())
             break;
     }
     if (ciMsg == network.messages.constEnd())
@@ -235,11 +235,11 @@ void NetworkHandle::dumpSignalValueDecriptionByName(QString name)
         qDebug() << QString("The signal(%1) has not found").arg(name);
         return;
     }
-    for (auto ci = ciSig.value().valueDescriptions.constBegin();
-        ci != ciSig.value().valueDescriptions.constEnd();
+    for (auto ci = ciSig.value()->valueDescriptions.constBegin();
+        ci != ciSig.value()->valueDescriptions.constEnd();
         ci++)
     {
-        qDebug() << QString("sig(%1) val ").arg(ciSig.value().name) << ci.key() << ", desc " << ci.value();
+        qDebug() << QString("sig(%1) val ").arg(ciSig.value()->name) << ci.key() << ", desc " << ci.value();
     }
 }
 
@@ -323,15 +323,15 @@ void NetworkHandle::dumpNodesAttributes()
 void NetworkHandle::dumpMessagesAttributes()
 {
     QString tempString;
-    QMap<unsigned int, Message>::const_iterator ciObject;
+    QMap<unsigned int, PMessage>::const_iterator ciObject;
 
     for (ciObject = network.messages.constBegin();
         ciObject != network.messages.constEnd();
         ciObject++)
     {
-        qDebug() << QString("Message: [%1]%2").arg(ciObject.value().id).arg(ciObject.value().name);
-        for (auto ci = ciObject.value().attributeValues.constBegin();
-            ci != ciObject.value().attributeValues.constEnd();
+        qDebug() << QString("Message: [%1]%2").arg(ciObject.value()->id).arg(ciObject.value()->name);
+        for (auto ci = ciObject.value()->attributeValues.constBegin();
+            ci != ciObject.value()->attributeValues.constEnd();
             ci++)
         {
             tempString = buildAttributeString(ci.value());
@@ -343,21 +343,21 @@ void NetworkHandle::dumpMessagesAttributes()
 void NetworkHandle::dumpSignalsAttributes()
 {
     QString tempString;
-    QMap<unsigned int, Message>::const_iterator ciMsg;
+    QMap<unsigned int, PMessage>::const_iterator ciMsg;
 
     for (ciMsg = network.messages.constBegin();
         ciMsg != network.messages.constEnd();
         ciMsg++)
     {
-        qDebug() << QString("Message: [%1]%2").arg(ciMsg.value().id).arg(ciMsg.value().name);
+        qDebug() << QString("Message: [%1]%2").arg(ciMsg.value()->id).arg(ciMsg.value()->name);
 
-        for (auto ciObject = ciMsg.value().m_signals.constBegin();
-            ciObject != ciMsg.value().m_signals.constEnd();
+        for (auto ciObject = ciMsg.value()->m_signals.constBegin();
+            ciObject != ciMsg.value()->m_signals.constEnd();
             ciObject++)
         {
-            qDebug() << "\tSignal : " << ciObject.value().name;
-            for (auto ci = ciObject.value().attributeValues.constBegin();
-                ci != ciObject.value().attributeValues.constEnd();
+            qDebug() << "\tSignal : " << ciObject.value()->name;
+            for (auto ci = ciObject.value()->attributeValues.constBegin();
+                ci != ciObject.value()->attributeValues.constEnd();
                 ci++)
             {
                 tempString = buildAttributeString(ci.value());
@@ -439,17 +439,17 @@ void NetworkHandle::dumpMessageSampleData()
         ci != msg->m_signals.constEnd();
         ci++)
     {
-        qDebug() << ci.value().name << ", startBit: " << ci.value().startBit << ", bitSize: " << ci.value().bitSize;
+        qDebug() << ci.value()->name << ", startBit: " << ci.value()->startBit << ", bitSize: " << ci.value()->bitSize;
     }
 
     QByteArray canData;
     canData.resize(msg->frameSize);
 
     //network.messages[canIdentifier].signals["multiplexor"].encode(canData, 0);
-    network.messages[canIdentifier].m_signals["RrWndDfgInhRq"].encode((uint8_t *)canData.data(), 0x01);
-    network.messages[canIdentifier].m_signals["RrWndDfgSwAtv"].encode((uint8_t *)canData.data(), 0x01);
+    network.messages[canIdentifier]->m_signals["RrWndDfgInhRq"]->encode((uint8_t *)canData.data(), 0x01);
+    network.messages[canIdentifier]->m_signals["RrWndDfgSwAtv"]->encode((uint8_t *)canData.data(), 0x01);
 
-    qDebug() << "msg id = 0x" + QString::number(canIdentifier, 16).toUpper() + ", msg name = " + network.messages[canIdentifier].name;
+    qDebug() << "msg id = 0x" + QString::number(canIdentifier, 16).toUpper() + ", msg name = " + network.messages[canIdentifier]->name;
     qDebug() << "msg id raw = 0x" + QString::number(((canIdentifier >> 8)& 0x7), 16).toUpper() + " 0x" + QString::number(((canIdentifier)& 0xff), 16).toUpper();
 
     dumpRawBits(canData);
@@ -469,18 +469,18 @@ void NetworkHandle::dumpMessageSampleData_2()
         ci != msg->m_signals.constEnd();
         ci++)
     {
-        qDebug() << ci.value().name << ", startBit: " << ci.value().startBit << ", bitSize: " << ci.value().bitSize;
+        qDebug() << ci.value()->name << ", startBit: " << ci.value()->startBit << ", bitSize: " << ci.value()->bitSize;
     }
 
     QByteArray canData;
     canData.resize(msg->frameSize);
     //network.messages[canIdentifier].signals["multiplexor"].encode(canData, 0);
-    network.messages[canIdentifier].m_signals["SIRDpl"].encode((uint8_t *)canData.data(), 0x01);
-    network.messages[canIdentifier].m_signals["NotDrvSeatStat"].encode((uint8_t *)canData.data(), 0x03);
-    network.messages[canIdentifier].m_signals["NotiEventCount"].encode((uint8_t *)canData.data(), 0x10);
-    network.messages[canIdentifier].m_signals["NotSndRwLtSeatStat"].encode((uint8_t *)canData.data(), 0x02);
+    network.messages[canIdentifier]->m_signals["SIRDpl"]->encode((uint8_t *)canData.data(), 0x01);
+    network.messages[canIdentifier]->m_signals["NotDrvSeatStat"]->encode((uint8_t *)canData.data(), 0x03);
+    network.messages[canIdentifier]->m_signals["NotiEventCount"]->encode((uint8_t *)canData.data(), 0x10);
+    network.messages[canIdentifier]->m_signals["NotSndRwLtSeatStat"]->encode((uint8_t *)canData.data(), 0x02);
 
-    qDebug() << "msg id = 0x" + QString::number(canIdentifier, 16).toUpper() + ", msg name = " + network.messages[canIdentifier].name;
+    qDebug() << "msg id = 0x" + QString::number(canIdentifier, 16).toUpper() + ", msg name = " + network.messages[canIdentifier]->name;
     qDebug() << "msg id raw = 0x" + QString::number(((canIdentifier >> 8)& 0x7), 16).toUpper() + " 0x" + QString::number(((canIdentifier)& 0xff), 16).toUpper();
 
     dumpRawBits(canData);
@@ -500,16 +500,16 @@ void NetworkHandle::dumpMessageSampleData_3()
         ci != msg->m_signals.constEnd();
         ci++)
     {
-        qDebug() << ci.value().name << ", startBit: " << ci.value().startBit << ", bitSize: " << ci.value().bitSize;
+        qDebug() << ci.value()->name << ", startBit: " << ci.value()->startBit << ", bitSize: " << ci.value()->bitSize;
     }
 
     QByteArray canData;
     canData.resize(msg->frameSize);
     //network.messages[canIdentifier].signals["multiplexor"].encode(canData, 0);
-    network.messages[canIdentifier].m_signals["SrcNodeID"].encode((uint8_t *)canData.data(), 0x25);
-    network.messages[canIdentifier].m_signals["UDat"].encode((uint8_t *)canData.data(), 0xFFFFFFFF);
+    network.messages[canIdentifier]->m_signals["SrcNodeID"]->encode((uint8_t *)canData.data(), 0x25);
+    network.messages[canIdentifier]->m_signals["UDat"]->encode((uint8_t *)canData.data(), 0xFFFFFFFF);
 
-    qDebug() << "msg id = 0x" + QString::number(canIdentifier, 16).toUpper() + ", msg name = " + network.messages[canIdentifier].name;
+    qDebug() << "msg id = 0x" + QString::number(canIdentifier, 16).toUpper() + ", msg name = " + network.messages[canIdentifier]->name;
     qDebug() << "msg id raw = 0x" + QString::number(((canIdentifier >> 8)& 0x7), 16).toUpper() + " 0x" + QString::number(((canIdentifier)& 0xff), 16).toUpper();
 
     dumpRawBits(canData);

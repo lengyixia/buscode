@@ -282,13 +282,13 @@ QList<Vector::DBC::Message *> DBCHelper::getTxMessages4Node(
 		)
 {
 	QList<Vector::DBC::Message *> xMsgs;
-	QMap<unsigned int, Vector::DBC::Message>::const_iterator ci;
+    QMap<unsigned int, Vector::DBC::PMessage>::const_iterator ci;
 
 	for (ci = pNetwork->messages.constBegin();
 			ci != pNetwork->messages.constEnd();
 			ci++)
 	{
-		Vector::DBC::Message *pMsg = const_cast<Vector::DBC::Message *>(&ci.value());
+        Vector::DBC::Message *pMsg = ci.value().get();
 
 		if (pMsg->transmitter.isEmpty())
 		{
@@ -311,16 +311,16 @@ QList<Vector::DBC::Message *> DBCHelper::getRxMessages4Node(
 		)
 {
 	QList<Vector::DBC::Message *> xMsgs;
-	QMap<unsigned int, Vector::DBC::Message>::const_iterator ci;
+    QMap<unsigned int, Vector::DBC::PMessage>::const_iterator ci;
 
 	for (ci = pNetwork->messages.constBegin();
 			ci != pNetwork->messages.constEnd();
 			ci++)
 	{
-		Vector::DBC::Message *pMsg = const_cast<Vector::DBC::Message *>(&ci.value());
-		for (auto sig : ci.value().m_signals)
+        Vector::DBC::Message *pMsg = ci.value().get();
+        for (auto sig : ci.value()->m_signals)
 		{
-			if (sig.receivers.contains(nodeName))
+            if (sig->receivers.contains(nodeName))
 			{
 				xMsgs.append(pMsg);
 				break;
@@ -572,14 +572,14 @@ int DBCHelper::getMessageCycleTime(const Vector::DBC::Message *pMessage,
 		//bool isContinue = false;
 		for (auto sig : pMessage->m_signals) {
 			int sigGenSigInactiveValue = DBCHelper::getAttributeValueInt(
-					&sig,
+                    sig.get(),
 					pNetwork,
 					"GenSigInactiveValue",
 					&ok
 					);
 			if (!ok) continue;
 
-			if (sig.decode(data) != (quint64)sigGenSigInactiveValue) {
+            if (sig->decode(data) != (quint64)sigGenSigInactiveValue) {
 				return msgGenMsgCycleTimeFast;
 			}
 		}
@@ -591,7 +591,7 @@ int DBCHelper::getMessageCycleTime(const Vector::DBC::Message *pMessage,
 		// The message is sent at a fixed cycle time independent of signal values
 		// (attribute: GenMsgCycleTime).
 		QString sigGenSigSendType = DBCHelper::getAttributeValueEnum(
-				&sig,
+                sig.get(),
 				pNetwork,
 				"GenSigSendType",
 				&ok
@@ -599,7 +599,7 @@ int DBCHelper::getMessageCycleTime(const Vector::DBC::Message *pMessage,
 		if (!ok) return 0;
 
 		int sigGenSigInactiveValue = DBCHelper::getAttributeValueInt(
-				&sig,
+                sig.get(),
 				pNetwork,
 				"GenSigInactiveValue",
 				&ok
@@ -607,7 +607,7 @@ int DBCHelper::getMessageCycleTime(const Vector::DBC::Message *pMessage,
 		if (!ok) return 0;
 
 		if (sigGenSigSendType == "IfActive") {
-			if (sig.decode((quint8 *)data) != (quint64)sigGenSigInactiveValue)
+            if (sig->decode((quint8 *)data) != (quint64)sigGenSigInactiveValue)
 				return msgGenMsgCycleTimeFast;
 		}
 	}
@@ -663,14 +663,14 @@ int DBCHelper::getMessageCycleTimeStrict(const Vector::DBC::Message *pMessage,
 		//bool isContinue = false;
 		for (auto sig : pMessage->m_signals) {
 			int sigGenSigInactiveValue = DBCHelper::getAttributeValueInt(
-					&sig,
+                    sig.get(),
 					pNetwork,
 					"GenSigInactiveValue",
 					&ok
 					);
 			if (!ok) continue;
 
-			if (sig.decode(data) != (quint64)sigGenSigInactiveValue) {
+            if (sig->decode(data) != (quint64)sigGenSigInactiveValue) {
 				return msgGenMsgCycleTimeFast;
 			}
 		}
@@ -683,7 +683,7 @@ int DBCHelper::getMessageCycleTimeStrict(const Vector::DBC::Message *pMessage,
 		// The message is sent at a fixed cycle time independent of signal values
 		// (attribute: GenMsgCycleTime).
 		QString sigGenSigSendType = DBCHelper::getAttributeValueEnum(
-				&sig,
+                sig.get(),
 				pNetwork,
 				"GenSigSendType",
 				&ok
@@ -695,7 +695,7 @@ int DBCHelper::getMessageCycleTimeStrict(const Vector::DBC::Message *pMessage,
 		}
 
 		int sigGenSigInactiveValue = DBCHelper::getAttributeValueInt(
-				&sig,
+                sig.get(),
 				pNetwork,
 				"GenSigInactiveValue",
 				&ok
@@ -703,7 +703,7 @@ int DBCHelper::getMessageCycleTimeStrict(const Vector::DBC::Message *pMessage,
 		if (!ok) return 0;
 
 		if (sigGenSigSendType == "IfActive") {
-			if (sig.decode((quint8 *)data) != (quint64)sigGenSigInactiveValue)
+            if (sig->decode((quint8 *)data) != (quint64)sigGenSigInactiveValue)
 				return msgGenMsgCycleTimeFast;
 		}
 

@@ -97,13 +97,13 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
     chnNameItem->appendRow(messagesItem);
     for(const auto &message : network->messages)
     {
-        QStandardItem *msgItem = new QStandardItem(message.name);
+        QStandardItem *msgItem = new QStandardItem(message->name);
         messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
-        for(const auto &sig : message.m_signals)
+        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
+        for(const auto &sig : message->m_signals)
         {
-            QStandardItem *signalItem = new QStandardItem(sig.name);
-            signalItem->setData(message.id, Qt::UserRole+1);
+            QStandardItem *signalItem = new QStandardItem(sig->name);
+            signalItem->setData(message->id, Qt::UserRole+1);
             msgItem->appendRow(signalItem);
         }
     }
@@ -116,12 +116,12 @@ void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
     chnNameItem->appendRow(signalsItem);
     for(const auto &message : network->messages)
     {
-        for(const auto &sig : message.m_signals)
+        for(const auto &sig : message->m_signals)
         {
-            QStandardItem *sigItem = new QStandardItem(sig.name);
-            sigItem->setData(message.id, Qt::UserRole+1);
+            QStandardItem *sigItem = new QStandardItem(sig->name);
+            sigItem->setData(message->id, Qt::UserRole+1);
             signalsItem->appendRow(sigItem);
-            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message.id)));
+            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
         }
     }
 }

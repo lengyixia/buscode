@@ -5,6 +5,10 @@
 #include <QVariant>
 #include <QDebug>
 
+#include "Node.h"
+#include "Message.h"
+
+
 //字符串分割函数
 std::vector<std::string> splitString(std::string str, std::string delimiter)
 {
@@ -103,7 +107,178 @@ bool AutosarArxmlParser::initParser(const char *filePath)
     parseCanFrameNode();
     parseECUNode();
     return true;
+}
 
+void AutosarArxmlParser::copyParaToNetWork(Network *net)
+{
+    for(auto iter=CanECUMap.begin();iter!=CanECUMap.end();iter++){
+        Vector::DBC::Node node;
+        node.name=iter.key();
+        //添加消息
+        auto& txMsgs=iter.value()->TxFrames;
+        for(auto &txMsg:txMsgs)
+        {
+            PMessage msg(new Message);
+            msg->id=txMsg->id;
+            msg->name=txMsg->ptr->shortname;
+            msg->isExtended=txMsg->id&0x80000000;
+            msg->frameSize=txMsg->ptr->frameLength;
+            msg->multiplexorSignal=nullptr;
+            msg->transmitter=node.name;
+            msg->isCanfd=txMsg->isCanFd;
+            net->addMessage(msg);
+            //添加PDU
+            auto& pdu=txMsg->ptr->pduInfo;
+            for(auto pduIter=pdu.begin();pduIter!=pdu.end();pduIter++)
+            {
+                PPdu pdu(new Pdu);
+                pdu->setName(pduIter->get()->shortname);
+                pdu->triggeringName=pduIter->get()->shortname;
+                pdu->parentMsg=WPMsg(msg);
+                msg->addPdu(pdu);
+            }
+            auto ipud=txMsg->ptr->isigPduInfo;
+            for(auto pduIter=ipud.begin();pduIter!=ipud.end();pduIter++)
+            {
+
+                PPdu pdu(new Pdu);
+                pdu->setName(pduIter->get()->shortname);
+                pdu->triggeringName=pduIter->get()->shortname;
+                msg->addPdu(pdu);
+                pdu->parentMsg=WPMsg(msg);
+                Attribute attri;
+                attri.name="TimeCycle";
+                attri.valueType=AttributeValueType::Int;
+                attri.integerValue=pduIter->get()->timeCycle*1000;
+                msg->attributeValues.insert("CycleTime",attri);
+
+                //添加信号
+                auto& sigs=pduIter->get()->iSignals;
+                for(auto& sig:sigs)
+                {
+                  PSignal signal(new Signal);
+                    signal->name=sig.iSignal->shortname;
+                    signal->multiplexedSignal=false;
+                  signal->multiplexorSwitch=false;
+                    signal->startBit=sig.startPosition;
+                  signal->bitSize=sig.iSignal->bitleng;
+                    signal->byteOrder=sig.byteOrder.compare("MOST-SIGNIFICANT-BYTE-LAST",Qt::CaseInsensitive)==0?ByteOrder::LittleEndian:ByteOrder::BigEndian;
+                  //这里后续需要修改.mahg
+                  signal->valueType=ValueType::Unsigned;
+                    if(sig.iSignal->systemSignal->compuMethod->category.contains("LINEAR",Qt::CaseInsensitive))
+                  {
+                      if(sig.iSignal->systemSignal->compuMethod->compuscaleVec.empty())
+                            continue;
+                      signal->factor=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(1);
+                      signal->offset=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(0);
+                      signal->minimumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->lowerlimit;
+                      signal->maximumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->upperlimit;
+                    }
+                    else
+                    {
+                        signal->factor=1.0;
+                        signal->offset=0;
+                        signal->minimumPhysicalValue=0;
+                        signal->maximumPhysicalValue=LONG_MAX;
+                    }
+
+                    signal->unit=sig.iSignal->systemSignal->compuMethod->unit;
+                    //还有些其他的属性赋值没添加
+
+                    //
+                    signal->parentMessage=msg.get();
+                    signal->parentPdu=pdu.get();
+
+                    pdu->addSignal(sig.iSignal->shortname,signal);
+                    net->addSignalPointer(signal);
+                    msg->addSignal(signal);
+                }
+            }
+            node.messages.insert(msg->id,msg);
+        }
+
+        auto& rxMsgs=iter.value()->RxFrames;
+        for(auto &rxMsg:rxMsgs)
+        {
+            PMessage msg(new Message);
+            msg->id=rxMsg->id;
+            msg->name=rxMsg->ptr->shortname;
+            msg->isExtended=rxMsg->id&0x80000000;
+            msg->frameSize=rxMsg->ptr->frameLength;
+            msg->multiplexorSignal=nullptr;
+            msg->isCanfd=rxMsg->isCanFd;
+            net->addMessage(msg);
+            //添加PDU
+            auto& pdu=rxMsg->ptr->pduInfo;
+            for(auto pduIter=pdu.begin();pduIter!=pdu.end();pduIter++)
+            {
+                PPdu pdu(new Pdu);
+                pdu->setName(pduIter->get()->shortname);
+                pdu->triggeringName=pduIter->get()->shortname;
+                pdu->parentMsg=WPMsg(msg);
+                msg->addPdu(pdu);
+            }
+            auto ipud=rxMsg->ptr->isigPduInfo;
+            for(auto pduIter=ipud.begin();pduIter!=ipud.end();pduIter++)
+            {
+
+                PPdu pdu(new Pdu);
+                pdu->setName(pduIter->get()->shortname);
+                pdu->triggeringName=pduIter->get()->shortname;
+                msg->addPdu(pdu);
+                pdu->parentMsg=WPMsg(msg);
+                Attribute attri;
+                attri.name="TimeCycle";
+                attri.valueType=AttributeValueType::Int;
+                attri.integerValue=pduIter->get()->timeCycle*1000;
+                msg->attributeValues.insert("CycleTime",attri);
+
+                //添加信号
+                auto& sigs=pduIter->get()->iSignals;
+                for(auto& sig:sigs)
+                {
+                    PSignal signal(new Signal);
+                    signal->name=sig.iSignal->shortname;
+                    signal->multiplexedSignal=false;
+                    signal->multiplexorSwitch=false;
+                    signal->startBit=sig.startPosition;
+                    signal->bitSize=sig.iSignal->bitleng;
+                    signal->byteOrder=sig.byteOrder.compare("MOST-SIGNIFICANT-BYTE-LAST",Qt::CaseInsensitive)==0?ByteOrder::LittleEndian:ByteOrder::BigEndian;
+                    //这里后续需要修改.mahg
+                    signal->valueType=ValueType::Unsigned;
+                    if(sig.iSignal->systemSignal->compuMethod->category.contains("LINEAR",Qt::CaseInsensitive))
+                    {
+                        if(sig.iSignal->systemSignal->compuMethod->compuscaleVec.empty())
+                            continue;
+                        signal->factor=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(1);
+                        signal->offset=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->numberList.at(0);
+                        signal->minimumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->lowerlimit;
+                        signal->maximumPhysicalValue=sig.iSignal->systemSignal->compuMethod->compuscaleVec[0]->upperlimit;
+                    }
+                    else
+                    {
+                        signal->factor=1.0;
+                        signal->offset=0;
+                        signal->minimumPhysicalValue=0;
+                        signal->maximumPhysicalValue=LONG_MAX;
+                    }
+
+                    signal->unit=sig.iSignal->systemSignal->compuMethod->unit;
+                    //还有些其他的属性赋值没添加
+
+                    //
+                    signal->parentMessage=msg.get();
+                    signal->parentPdu=pdu.get();
+
+                    pdu->addSignal(sig.iSignal->shortname,signal);
+                    net->addSignalPointer(signal);
+                    msg->addSignal(signal);
+                }
+            }
+            node.messages.insert(msg->id,msg);
+        }
+        net->addNode(node);
+    }
 }
 
 bool AutosarArxmlParser::parseFileXMLNNode(std::string &xmln,xmlNodePtr rootNodePtr)
@@ -199,7 +374,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             p_curXpathPtr->node=node2;
             xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
             if(!xpathObj3)
-                return false;
+                continue;
             xmlNodeSet* nodes3=xpathObj3->nodesetval;
             for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
             {
@@ -227,7 +402,7 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             p_curXpathPtr->node=node2;
             xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
             if(!xpathObj3)
-                return false;
+                continue;
             xmlNodeSet* nodes3=xpathObj3->nodesetval;
             for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
             {
@@ -242,6 +417,101 @@ bool AutosarArxmlParser::fillLinearCompuScales(std::vector<AutosarCompuScalePtr>
             }
         }
         compuscaleVec.push_back(compuScalePtr);
+
+    }
+    xmlXPathFreeObject(xpathObj);
+    return true;
+}
+
+bool AutosarArxmlParser::fillScaleLinearAndTextTable(std::vector<AutosarCompuScalePtr> &compuscaleVec)
+{
+    xmlXPathObject* xpathObj;
+    xmlNodeSet* nodes;
+    xmlNode* node;
+    xmlXPathObject* xpathObj2;
+    xmlNodeSet* nodes2;
+    xmlNode* node2;
+    xpathObj=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-SCALE",p_curXpathPtr);
+    if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
+        return false;
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<xpathObj->nodesetval->nodeNr;i++)
+    {
+        node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)
+            continue;
+        p_curXpathPtr->node=node;
+        AutosarCompuScalePtr compuScalePtr=std::make_shared<AutosarCompuScale>();
+        // 解析SHORT-LABEL
+        compuScalePtr->shortlabel=getXmlElementText(".//ns:SHORT-LABEL",p_curXpathPtr);
+
+        // 解析LOWER-LIMIT
+        compuScalePtr->lowerlimit=getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathPtr).toLongLong();
+
+
+        // 解析UPPER-LIMIT
+        compuScalePtr->upperlimit=getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathPtr).toLongLong();
+
+        // 解析COMPU-NUMERATOR
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-NUMERATOR",p_curXpathPtr);
+        if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
+        {
+            nodes2=xpathObj2->nodesetval;
+            for(int j=0;j<xpathObj2->nodesetval->nodeNr;j++)
+            {
+                node2=nodes2->nodeTab[j];
+                // 切换上下文环境至COMPU-NUMERATOR，准备解析分子多项式
+                p_curXpathPtr->node=node2;
+                xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
+                if(!xpathObj3)
+                    continue;
+                xmlNodeSet* nodes3=xpathObj3->nodesetval;
+                for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
+                {
+                    xmlNode *node3=nodes3->nodeTab[k];
+                    xmlChar* content=xmlNodeGetContent(node3);
+                    if(content)
+                    {
+                        double value=std::stod((const char*)xmlNodeGetContent(node3));
+                        compuScalePtr->numberList.push_back(value);
+                        xmlFree(content);
+                    }
+                }
+            }
+        }
+        p_curXpathPtr->node=node;
+
+        // 解析COMPU-DENOMINATOR
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-DENOMINATOR",p_curXpathPtr);
+        if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
+        {
+            nodes2=xpathObj2->nodesetval;
+            for(int j=0;j<xpathObj2->nodesetval->nodeNr;j++)
+            {
+                node2=nodes2->nodeTab[j];
+                // 切换上下文环境至COMPU-DENOMINATOR，准备解析分子多项式
+                p_curXpathPtr->node=node2;
+                xmlXPathObject* xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:V",p_curXpathPtr);;
+                if(!xpathObj3)
+                    continue;
+                xmlNodeSet* nodes3=xpathObj3->nodesetval;
+                for(int k=0;k<xpathObj3->nodesetval->nodeNr;k++)
+                {
+                    xmlNode *node3=nodes3->nodeTab[k];
+                    xmlChar* content=xmlNodeGetContent(node3);
+                    if(content)
+                    {
+                        double value=std::stod((const char*)xmlNodeGetContent(node3));
+                        compuScalePtr->denominatorList.push_back(value);
+                        xmlFree(content);
+                    }
+                }
+            }
+        }
+
+        compuScalePtr->compuConst=getXmlElementText(".//ns:VT",p_curXpathPtr);
+        compuscaleVec.push_back(compuScalePtr);
+
     }
     xmlXPathFreeObject(xpathObj);
     return true;
@@ -252,9 +522,6 @@ bool AutosarArxmlParser::parseDataTypesNode()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    xmlXPathObject* xpathObj2;
-    xmlNodeSet* nodes2;
-    xmlNode* node2;
     xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:SW-BASE-TYPE",p_rootXpathPtr);
     if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
         return false;
@@ -318,9 +585,13 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
         {
             fillTextTableCompuScales(compumethodPtr->compuscaleVec);
         }
-        else if(compumethodPtr->category=="LINEAR")
+        else if(compumethodPtr->category=="LINEAR"||compumethodPtr->category=="SCALE_LINEAR")
         {
             fillLinearCompuScales(compumethodPtr->compuscaleVec);
+        }
+        else if(compumethodPtr->category=="SCALE_LINEAR_AND_TEXTTABLE")
+        {
+            fillScaleLinearAndTextTable(compumethodPtr->compuscaleVec);
         }
 
         // 解析UNIT-REF有的COMPU-METHOD可能没有
@@ -333,9 +604,10 @@ bool AutosarArxmlParser::parseCompuMethodsNode()
             if(content)
             {
                 std::string refpath=(const char*)content;
-                std::vector<std::string> refList=splitString(refpath,".");
+                std::vector<std::string> refList=splitString(refpath,"/");
                 compumethodPtr->unit=refList.back().data();
             }
+            xmlXPathFreeObject(xpathObj2);
         }
         m_compuMethodMap.insert(compumethodPtr->shortname,compumethodPtr);
     }
@@ -366,22 +638,25 @@ bool AutosarArxmlParser::parseCanFrameNode()
         p_curXpathPtr->node=node;
 
         // 解析SHORT-NAME
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:SHORT-NAME",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
-            return false;
+            continue;
         nodes2=xpathObj2->nodesetval;
         node2=nodes2->nodeTab[0];
         xmlChar* content=xmlNodeGetContent(node2);
         if(!content)
+        {
+            xmlXPathFreeObject(xpathObj2);
             continue;
+        }
         canFramePtr->shortname=(const char*)content;
         xmlFree(content);
         xmlXPathFreeObject(xpathObj2);
 
         // 解析DESC
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:L-2",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:L-2",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
-            return false;
+            continue;
         nodes2=xpathObj2->nodesetval;
         node2=nodes2->nodeTab[0];
         content=xmlNodeGetContent(node2);
@@ -393,20 +668,23 @@ bool AutosarArxmlParser::parseCanFrameNode()
         xmlXPathFreeObject(xpathObj2);
 
         // 解析FRAME-LENGTH
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-LENGTH",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-LENGTH",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
         node2=nodes2->nodeTab[0];
         content=xmlNodeGetContent(node2);
         if(!content)
+        {
+            xmlXPathFreeObject(xpathObj2);
             continue;
+        }
         canFramePtr->frameLength=std::stoll((const char*)content);
         xmlFree(content);
         xmlXPathFreeObject(xpathObj2);
 
         // 解析PDU-TO-FRAME-MAPPING
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-TO-FRAME-MAPPING",p_rootXpathPtr);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-TO-FRAME-MAPPING",p_curXpathPtr);
         if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
@@ -415,7 +693,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             node2=nodes2->nodeTab[i];
             p_curXpathPtr->node=node2;
             // 解析PACKING-BYTE-ORDER
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PACKING-BYTE-ORDER",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PACKING-BYTE-ORDER",p_curXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -429,7 +707,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             xmlXPathFreeObject(xpathObj3);
 
             // 解析START-POSITION
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:START-POSITION",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:START-POSITION",p_curXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -443,7 +721,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             xmlXPathFreeObject(xpathObj3);
 
             // 解析PDU-REF
-            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-REF",p_rootXpathPtr);
+            xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:PDU-REF",p_curXpathPtr);
             if (!xpathObj3||!xpathObj3->nodesetval||!xpathObj3->nodesetval->nodeNr)
                 continue;
             nodes3=xpathObj3->nodesetval;
@@ -453,7 +731,7 @@ bool AutosarArxmlParser::parseCanFrameNode()
             if(content)
             {
                 QString pduRef=(const char*)content;
-                QStringList pduRefList=pduRef.split('.');
+                QStringList pduRefList=pduRef.split('/');
                 QString pduKey=pduRefList.last();
                 if(destAttr=="I-SIGNAL-I-PDU")
                 {
@@ -473,7 +751,9 @@ bool AutosarArxmlParser::parseCanFrameNode()
                 }
                 xmlFree(content);
             }
+            xmlXPathFreeObject(xpathObj3);
         }
+        xmlXPathFreeObject(xpathObj2);
         m_canFrameMap.insert(canFramePtr->shortname,canFramePtr);
     }
     xmlXPathFreeObject(xpathObj);
@@ -485,7 +765,7 @@ void AutosarArxmlParser::parsePDU()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//ns:DCM-I-PDU|.//ns:N-PDU";
+    std::string xpathExpr=".//ns:DCM-I-PDU|.//ns:N-PDU|.//ns:GENERAL-PURPOSE-PDU";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -508,7 +788,7 @@ void AutosarArxmlParser::parsePDU()
         //提取lenth
         QString lenStr(".//ns:LENGTH");
         auto lenth=getXmlElementText(lenStr,p_curXpathPtr).toUInt();
-        PduMap.insert(name,std::make_shared<tagPDUInfo>(lenth));
+        PduMap.insert(name,std::make_shared<tagPDUInfo>(name,lenth));
     }
     xmlXPathFreeObject(xpathObj);
 
@@ -542,6 +822,8 @@ void AutosarArxmlParser::parsePDU()
         str=getXmlElementText(str,obj);
         float offset=str.toFloat();
         str=".//ns:TIME-PERIOD";
+        obj=xmlXPathEvalExpression((xmlChar*)str.toUtf8().data(),p_curXpathPtr);
+        str=".//ns:VALUE";
         str=getXmlElementText(str,obj);
         float cycle=str.toFloat();
         xmlXPathFreeObject(obj);
@@ -571,7 +853,8 @@ void AutosarArxmlParser::parsePDU()
             auto refstr=sigRefStr.split("/",Qt::SkipEmptyParts).last();
             mp.append({ISignalMap.value(refstr),byteOrderStr,startPositionStr.toUInt()});
         }
-        PISigIPduMap.insert(name,std::make_shared<tagISigIPduInfo>(lenth,offset,cycle,std::move(mp)));
+        QString tmpName=name;
+        PISigIPduMap.insert(name,std::make_shared<tagISigIPduInfo>(std::move(tmpName),lenth,offset,cycle,std::move(mp)));
     }
     xmlXPathFreeObject(xpathObj);
 }
@@ -726,8 +1009,9 @@ void AutosarArxmlParser::parseISignal()
         PSystemSignal sysSignal=nullptr;
         if(!strlist.isEmpty())
             sysSignal=SystemSignalMap.value(strlist.last());
+        QString tmpName=name;
         ISignalMap.insert(name,std::make_shared<ISignal>
-                          (std::move(dataTypePolycy),std::move(iSigType),sigLen,initVlaue,pbase,sysSignal));
+                          (std::move(dataTypePolycy),std::move(iSigType),sigLen,initVlaue,pbase,sysSignal,std::move(tmpName)));
     }
     //此部分还有 SignalGroup 未解析
 }
@@ -737,7 +1021,7 @@ void AutosarArxmlParser::parseECUNode()
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
     xmlNode* node;
-    std::string xpathExpr=".//ECU-INSTANCE";
+    std::string xpathExpr=".//ns:ECU-INSTANCE";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -755,11 +1039,11 @@ void AutosarArxmlParser::parseECUNode()
         this->p_curXpathPtr->node=node;
 
         // 提取SHORT-NAME
-        QString snmStr(".//SHORT-NAME");
+        QString snmStr(".//ns:SHORT-NAME");
         auto name=getXmlElementText(snmStr,p_curXpathPtr);
         PCanEcu ecu(new CanEcu);
         CanECUMap.insert(name,ecu);
-        auto conn=xmlXPathEvalExpression((xmlChar*)".//FRAME-PORT",this->p_curXpathPtr);
+        auto conn=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-PORT",this->p_curXpathPtr);
         if(!conn)
             continue;
         auto ns=conn->nodesetval;
@@ -770,7 +1054,7 @@ void AutosarArxmlParser::parseECUNode()
                 continue;
             this->p_curXpathPtr->node=nss;
             auto nms=getXmlElementText(snmStr,p_curXpathPtr);
-            auto dir=getXmlElementText(".//COMMUNICATION-DIRECTION",p_curXpathPtr).compare("IN",Qt::CaseInsensitive)?true:false;
+            auto dir=getXmlElementText(".//ns:COMMUNICATION-DIRECTION",p_curXpathPtr).compare("IN",Qt::CaseInsensitive)?true:false;
             FramPortMap.insert(nms,std::make_shared<FramePort>(dir,ecu));
         }
         xmlXPathFreeObject(conn);
@@ -778,7 +1062,7 @@ void AutosarArxmlParser::parseECUNode()
     xmlXPathFreeObject(xpathObj);
 
 //从 CLUSTER中解析实际的帧
-    xpathExpr=".//CAN-CLUSTER";
+    xpathExpr=".//ns:CAN-CLUSTER";
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->p_rootXpathPtr);
     if(!xpathObj||!xpathObj->nodesetval)
     {
@@ -792,7 +1076,7 @@ void AutosarArxmlParser::parseECUNode()
         if(node->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
             continue;
         this->p_curXpathPtr->node=node;
-        auto conn=xmlXPathEvalExpression((xmlChar*)".//CAN-FRAME-TRIGGERING",this->p_curXpathPtr);
+        auto conn=xmlXPathEvalExpression((xmlChar*)".//ns:CAN-FRAME-TRIGGERING",this->p_curXpathPtr);
         if(!conn)
             continue;
         auto ns=conn->nodesetval;
@@ -802,11 +1086,11 @@ void AutosarArxmlParser::parseECUNode()
             if(nss->type!=XML_ELEMENT_NODE)  // 跳过非元素节点
                 continue;
             this->p_curXpathPtr->node=nss;
-            auto fp=getXmlElementText(".//FRAME-PORT-REF",p_curXpathPtr);
-            auto fr=getXmlElementText(".//FRAME-REF",p_curXpathPtr);
-            auto isCanFdStr=getXmlElementText(".//CAN-FD-FRAME-SUPPORT",p_curXpathPtr);
+            auto fp=getXmlElementText(".//ns:FRAME-PORT-REF",p_curXpathPtr);
+            auto fr=getXmlElementText(".//ns:FRAME-REF",p_curXpathPtr);
+            auto isCanFdStr=getXmlElementText(".//ns:CAN-FD-FRAME-SUPPORT",p_curXpathPtr);
             bool isCanFd=QVariant(isCanFdStr).toBool();
-            auto Id=getXmlElementText(".//IDENTIFIER",p_curXpathPtr).toUInt();
+            auto Id=getXmlElementText(".//ns:IDENTIFIER",p_curXpathPtr).toUInt();
             if(fp.isEmpty()||fr.isEmpty())
                 continue;
             auto fpStr=fp.split("/",Qt::SkipEmptyParts).last();
@@ -814,7 +1098,7 @@ void AutosarArxmlParser::parseECUNode()
             auto& pfr=FramPortMap.value(fpStr);
             if(pfr){
                 auto pf=m_canFrameMap.value(frStr);
-                PFrameInfo fi(new FrameInfo{isCanFd,Id,pf});
+                PFrameInfo fi(new FrameInfo{isCanFd,false,Id,pf});
                 if(pfr->isTx)
                 {
                     pfr->myEcu->TxFrames.append(fi);

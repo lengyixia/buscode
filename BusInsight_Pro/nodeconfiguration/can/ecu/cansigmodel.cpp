@@ -53,7 +53,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     int row = index.row();
     int col = index.column();
 
-    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalMap(network);
+    QMap<QString,Vector::DBC::PSignal> sigmap = getDbcSignalMap(network);
     if(sigmap.count() <= row) return QVariant();
     //sigmap.first().name;
     auto it = sigmap.begin() + row;
@@ -65,33 +65,33 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
             {
                 case CanSigColumn::Name:
                 {
-                    return it->name;
+                    return it.value()->name;
                 }
                 case CanSigColumn::RawValue:
                 {
                     double p = 0;
-                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
-                    double r = it->physicalToRawValue(p);
+                    it.value()->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                    double r = it.value()->physicalToRawValue(p);
                     return static_cast<quint64>(llround(r));
                 }
                 case CanSigColumn::PhyValue:
                 {
                     double p = 0;
-                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                    it.value()->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
                     return p;
                 }
                 case CanSigColumn::PhyDescription:
                 {
                     double p = 0;
-                    it->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
-                    quint32 r = static_cast<quint64>(llround(it->physicalToRawValue(p)));
-                    QString s = DBCHelper::getSignalDescriptionValue(&(it.value()),r);
+                    it.value()->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                    quint32 r = static_cast<quint64>(llround(it.value()->physicalToRawValue(p)));
+                    QString s = DBCHelper::getSignalDescriptionValue(it.value().get(),r);
                     if(s.isEmpty()) return p;
                     return QString("[")+QString::number(r)+QString("]")+s;
                 }
                 case CanSigColumn::Unit:
                 {
-                    QString unit = it->unit;
+                    QString unit = it.value()->unit;
                     if(unit.size() == 3) {
                         QChar *p = unit.data();
                         if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
@@ -107,7 +107,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
                 }
                 case CanSigColumn::Comment:
                 {
-                    QString s = QString("Value Range: %1 ~ %2").arg(it->minimumPhyValue()).arg(it->maximumPhyValue());
+                    QString s = QString("Value Range: %1 ~ %2").arg(it.value()->minimumPhyValue()).arg(it.value()->maximumPhyValue());
                     return s;
                 }
                 default:
@@ -157,7 +157,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     if(!network) return false;
     if(m_activedMsgIdx==-1 || m_periodicMessages.count()<=m_activedMsgIdx) return false;
 
-    QMap<QString,Vector::DBC::Signal> sigmap = getDbcSignalMap(network);
+    QMap<QString,Vector::DBC::PSignal> sigmap = getDbcSignalMap(network);
     int row = index.row();
     int col = index.column();
     if(sigmap.count()<=row) return false;
@@ -173,7 +173,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
         {
             return false;
         }
-        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),r);
+        it.value()->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),r);
         emit dataChanged(index,index);
         return true;
     }
@@ -184,8 +184,8 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
         double valueNum = value.toDouble(&ok);
         if(!ok) return false;
         double rawValue = 0;
-        rawValue = it->physicalToRawValue(valueNum);
-        it->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue);
+        rawValue = it.value()->physicalToRawValue(valueNum);
+        it.value()->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue);
         emit dataChanged(index, index);
         return true;
     }
@@ -272,9 +272,9 @@ void CanSigModel::fillHeaderModel(QStandardItemModel &headerModel)
     headerModel.setItem(0, 2, rootItem);
 }
 
-QMap<QString,Vector::DBC::Signal> CanSigModel::getDbcSignalMap(Vector::DBC::Network *network) const
+QMap<QString,Vector::DBC::PSignal> CanSigModel::getDbcSignalMap(Vector::DBC::Network *network) const
 {
     quint32 id = m_periodicMessages.at(m_activedMsgIdx)->getId();
     Vector::DBC::Message *pMessage = network->findMsgByID(id);
-    return pMessage ? pMessage->m_signals : QMap<QString,Vector::DBC::Signal>();
+    return pMessage ? pMessage->m_signals : QMap<QString,Vector::DBC::PSignal>();
 }

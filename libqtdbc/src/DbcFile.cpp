@@ -36,7 +36,6 @@ DbcFile::DbcFile()
     /* nothing to do here */
     m_pNetHandle = new NetworkHandle();
     m_pNetwork = m_pNetHandle->getNetwork();
-    // m_arxmlParser=NULL;
 }
 
 DbcFile::~DbcFile()
@@ -662,7 +661,7 @@ void DbcFile::readSignalGroup(QString &line)
     {
         unsigned int id = match.captured(1).toUInt() & EXTENTED_ID_MASK;
         QString sigGroupName = match.captured(2);
-        SignalGroup &signalGroup = m_pNetwork->messages[id].signalGroups[sigGroupName];
+        SignalGroup &signalGroup = m_pNetwork->messages[id]->signalGroups[sigGroupName];
 
         /* Message Identifier */
         signalGroup.messageId = id;
@@ -677,25 +676,25 @@ void DbcFile::readSignalGroup(QString &line)
 
 void DbcFile::updateSignalsNameByAttribute()
 {
-    QMap<unsigned int, Message>::iterator it;
+    QMap<unsigned int, PMessage>::iterator it;
 
     for (it = m_pNetwork->messages.begin();
          it != m_pNetwork->messages.end();
          it++) {
 
-        Message &msg = it.value();
-        QMap<QString, Signal> changedSignals;
+        Message &msg = *(it.value());
+        QMap<QString, PSignal> changedSignals;
 
-        QMap<QString, Signal>::iterator is;
+        QMap<QString, PSignal>::iterator is;
         for (is = msg.m_signals.begin();
              is != msg.m_signals.end();) {
-            Signal &sig = is.value();
+            PSignal& sig = is.value();
 
             const QString attrName = "SystemSignalLongSymbol";
             QString longName =
-                    DBCHelper::getAttributeValueString(&sig, m_pNetwork, attrName, NULL);
+                    DBCHelper::getAttributeValueString(sig.get(), m_pNetwork, attrName, NULL);
             if (!longName.isEmpty()) {
-                sig.name = longName;
+                sig->name = longName;
                 changedSignals.insert(longName, sig);
 
                 is = msg.m_signals.erase(is);
@@ -716,7 +715,7 @@ void DbcFile::updateSignalsNameByAttribute()
         unsigned int realSigSize=0;
         foreach(auto& sig,msg.m_signals)
         {
-            unsigned int pos=sig.getSignalRealStartBit()/8;
+            unsigned int pos=sig->getSignalRealStartBit()/8;
             if(pos>realSigSize)
                 realSigSize=pos;
         }
@@ -777,8 +776,12 @@ Status DbcFile::load(const QString &fileName)
         // delete m_arxmlParser;
         // m_arxmlParser=NULL;
         std::unique_ptr<AutosarArxmlParser> p(new AutosarArxmlParser);
-        p->initParser(fileName.toUtf8().data());
-        return Status::Error;
+        if(!p->initParser(fileName.toUtf8().data()))
+            return Status::Error;
+        m_pNetwork->nodes.clear();
+        m_pNetwork->removeAllMessages();
+        p->copyParaToNetWork(m_pNetwork);
+        return Status::Ok;
     }
 
     QFile *inFile = new QFile(fileName);
@@ -845,25 +848,25 @@ Status DbcFile::load(const QString &fileName)
             // captured 4 = the NODE responsible for this message
             if (match.hasMatch())
             {
-                Message msg;
-                msg.id = match.captured(1).toUInt(); //the ID is always stored in decimal format
-                msg.isExtended = false;
-                if (idb::isExtendId(msg.id)) {
-                    msg.id &= EXTENTED_ID_MASK;
-                    msg.isExtended = true;
+                PMessage msg(new Message);
+                msg->id = match.captured(1).toUInt(); //the ID is always stored in decimal format
+                msg->isExtended = false;
+                if (idb::isExtendId(msg->id)) {
+                    msg->id &= EXTENTED_ID_MASK;
+                    msg->isExtended = true;
                 }
-                msg.name = match.captured(2);
-                msg.frameSize = match.captured(3).toInt();
-                msg.transmitter = match.captured(4);
+                msg->name = match.captured(2);
+                msg->frameSize = match.captured(3).toInt();
+                msg->transmitter = match.captured(4);
                 //wj
-                Node *node = m_pNetwork->findNodeByName(msg.transmitter);
+                Node *node = m_pNetwork->findNodeByName(msg->transmitter);
                 if (node != nullptr)
-                    node->messages.insert(msg.id, msg);
+                    node->messages.insert(msg->id, msg);
 #ifndef F_NO_DEBUG
                 qDebug() << QString("id = %1, name = %2, size = %3, tr = %4").arg(msg.id).arg(msg.name).arg(msg.size).arg(msg.transmitter);
 #endif
                 m_pNetwork->addMessage(msg);
-                currentMessage = m_pNetwork->findMsgByID(msg.id);
+                currentMessage = m_pNetwork->findMsgByID(msg->id);
             }
         }
         if (line.startsWith("SG_ ")) //defines a signal
@@ -871,11 +874,11 @@ Status DbcFile::load(const QString &fileName)
             int offset = 0;
             //bool isMultiplexor = false;
             //bool isMultiplexed = false;
-            Signal sig;
+            PSignal sig(new Signal);
 
-            sig.multiplexerSwitchValue = 0;
-            sig.multiplexedSignal = false;
-            sig.multiplexorSwitch = false;
+            sig->multiplexerSwitchValue = 0;
+            sig->multiplexedSignal = false;
+            sig->multiplexorSwitch = false;
 
 #ifndef F_NO_DEBUG
             qDebug() << "Found a SG line";
@@ -902,7 +905,7 @@ Status DbcFile::load(const QString &fileName)
 #endif
 
                 //isMultiplexor = true;
-                sig.multiplexorSwitch = true;
+                sig->multiplexorSwitch = true;
             }
             else
             {
@@ -915,16 +918,16 @@ Status DbcFile::load(const QString &fileName)
 #endif
 
                     //isMultiplexed = true;
-                    sig.multiplexedSignal = true;
-                    sig.multiplexerSwitchValue = match.captured(2).toInt();
+                    sig->multiplexedSignal = true;
+                    sig->multiplexerSwitchValue = match.captured(2).toInt();
                     offset = 1;
                 }
                 else
                 {
                     regex.setPattern("^SG\\_ *(\\w+) *: *(\\d+)\\|(\\d+)@(\\d+)([\\+|\\-]) \\(([0-9.+\\-eE]+),[ ]*([0-9.+\\-eE]+)\\) \\[([0-9.+\\-eE]+)\\|([0-9.+\\-eE]+)\\] \\\"(.*)\\\" (.*)");
                     match = regex.match(line);
-                    sig.multiplexedSignal = false;
-                    sig.multiplexorSwitch = false;
+                    sig->multiplexedSignal = false;
+                    sig->multiplexorSwitch = false;
                 }
             }
 
@@ -946,55 +949,55 @@ Status DbcFile::load(const QString &fileName)
 #ifndef F_NO_DEBUG
                 qDebug() << "Normal signal, name " << match.captured(1);
 #endif
-                sig.name = match.captured(1);
-                sig.startBit = match.captured(2 + offset).toInt();
-                sig.bitSize = match.captured(3 + offset).toInt();
+                sig->name = match.captured(1);
+                sig->startBit = match.captured(2 + offset).toInt();
+                sig->bitSize = match.captured(3 + offset).toInt();
                 int val = match.captured(4 + offset).toInt();
                 if (val < 2)
                 {
-                    if (match.captured(5 + offset) == "+") sig.valueType = ValueType::Unsigned;
-                    else sig.valueType = ValueType::Signed;
+                    if (match.captured(5 + offset) == "+") sig->valueType = ValueType::Unsigned;
+                    else sig->valueType = ValueType::Signed;
                 }
                 switch (val)
                 {
                 case 0: //big endian mode
-                    sig.byteOrder = ByteOrder::Motorola;
+                    sig->byteOrder = ByteOrder::Motorola;
                     break;
                 case 1: //little endian mode
-                    sig.byteOrder = ByteOrder::Intel;
+                    sig->byteOrder = ByteOrder::Intel;
                     break;
                 case 2:
-                    sig.valueType = ValueType::SPFloat;
+                    sig->valueType = ValueType::SPFloat;
                     break;
                 case 3:
-                    sig.valueType = ValueType::DPFloat;
+                    sig->valueType = ValueType::DPFloat;
                     break;
                 case 4:
-                    sig.valueType = ValueType::String;
+                    sig->valueType = ValueType::String;
                     break;
                 }
-                sig.factor = match.captured(6 + offset).toDouble();
-                sig.offset = match.captured(7 + offset).toDouble();
-                sig.minimumPhysicalValue = match.captured(8 + offset).toDouble();
-                sig.maximumPhysicalValue = match.captured(9 + offset).toDouble();
-                sig.unit = match.captured(10 + offset);
+                sig->factor = match.captured(6 + offset).toDouble();
+                sig->offset = match.captured(7 + offset).toDouble();
+                sig->minimumPhysicalValue = match.captured(8 + offset).toDouble();
+                sig->maximumPhysicalValue = match.captured(9 + offset).toDouble();
+                sig->unit = match.captured(10 + offset);
 
                 //if (match.captured(11 + offset).contains(','))
                 if (match.captured(11 + offset) != "Vector__XXX")
                 {
-                    sig.receivers = match.captured(11 + offset).split(',');
+                    sig->receivers = match.captured(11 + offset).split(',');
                 }
 
-                sig.parentMessage = currentMessage;
+                sig->parentMessage = currentMessage;
                 /// @date: 2025.07.10 change by mahg
                 /// @brief:
                 assert(currentMessage);
                 currentMessage->addSignal(sig);
 #ifdef SUPPORT_NETWORK_SIGNAL
-                m_pNetwork->addSignalPointer(currentMessage->findSignalByName(sig.name));
+                m_pNetwork->addSignalPointer(sig);
 #endif
-                if (sig.multiplexorSwitch)
-                    currentMessage->multiplexorSignal = currentMessage->findSignalByName(sig.name);
+                if (sig->multiplexorSwitch)
+                    currentMessage->multiplexorSignal = currentMessage->findSignalByName(sig->name);
             }
 
         }

@@ -7,13 +7,14 @@
 #include "SignalDbc.h"
 #include "SignalGroup.h"
 #include "pdu.h"
+#include <memory>
 
 namespace Vector {
 namespace DBC {
-class Pdu;
 /**
  * Message (BO)
  */
+
 class VECTOR_DBC_EXPORT Message
 {
 public:
@@ -35,8 +36,8 @@ public:
     QString transmitter;
 
     /** Signals (SG) */
-    QMap<QString, Signal> m_signals;
-    QMap<QString,Pdu> m_pdus;
+    QMap<QString, PSignal> m_signals;
+    QMap<QString, PPdu> m_pdus;
 
     /** Message Transmitters (BO_TX_BU) */
     QStringList transmitters;
@@ -53,10 +54,15 @@ public:
     Signal *multiplexorSignal;
 
     Signal *findSignalByName(QString name) const;
-    bool addSignal(Signal &sig);
-    bool addPdu(Pdu &pdu);
+    bool addSignal(PSignal sig);
+    bool addPdu(PPdu pdu);
   //  void setPduByTriname(QString triName,Pdu &pdu);
-};
 
+    /// @date: 2025.09.19 change by mahg
+    /// @brief:AUTOSAR ARxml 能解析出来是否是CAN FD和brs
+    bool isCanfd=false;
+    bool useBrs=false;
+};
+using PMessage=std::shared_ptr<Message>;
 }
 }

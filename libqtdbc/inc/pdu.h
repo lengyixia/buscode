@@ -5,14 +5,14 @@
 #include "vector_dbc_export.h"
 
 #include "SignalDbc.h"
-
+#include <memory>
 namespace Vector {
 namespace DBC {
 /**
  * Node (BU)
  */
 class Message;
-class Signal;
+using WPMsg=std::weak_ptr<Message>;
 class VECTOR_DBC_EXPORT Pdu
 {
 public:
@@ -22,19 +22,18 @@ public:
     QString name;
     QString portName;
     QString triggeringName;
-    Message *parentMsg;
-    QMap<QString,Signal> m_signals;
+    WPMsg parentMsg;
+    QMap<QString,PSignal> m_signals;
     QStringList sigGroupNames;
     /** Comment (CM) */
 
-    bool addSignal(QString triName,Signal &sig);
+    bool addSignal(QString triName,PSignal sig);
     void setName(QString str){name=str;}
     void setPortName(QString str){portName=str;}
     Signal* findSigByName(QString name);
     /** Attribute Values (BA) */
-
 };
-
+using PPdu=std::shared_ptr<Pdu>;
 }
 }
 

@@ -48,11 +48,11 @@ public:
 //    QMap<QString, ValueTable> valueTables;
 
     /** Messages (BO) */
-    QMap<unsigned int, Message> messages;
+    QMap<unsigned int, PMessage> messages;
 
 #ifdef SUPPORT_NETWORK_SIGNAL
     /** ordered Signals(name maybe duplicate), real object stored in message */
-    QMultiMap<QString, Signal *> pSignals;
+    QMultiMap<QString, PSignal> pSignals;
 #endif
     /* Message Transmitters (BO_TX_BU) */
     // moved to Message (BO)
@@ -128,8 +128,8 @@ public:
     SignalGroup *findSigGroupByName(QString name);
     Signal *findSignalByName(const QString name);
     Signal *findSignalBytriName(const QString name);
-    bool addMessage(Message &msg);
-    bool addSignalPointer(Signal *sig);
+    bool addMessage(PMessage &msg);
+    bool addSignalPointer(PSignal sig);
     Pdu *findPduBytriName(QString triName);
     AttributeDefinition *findAttributeDefinitionByName(QString name);
     EnvironmentVariable *findEnvrionmentVariablebyName(QString name);

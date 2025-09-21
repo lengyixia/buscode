@@ -48,7 +48,7 @@ Vector::DBC::Message *DataBaseManager::getDbcMessagePtr(const QString &chnName, 
     {
         return nullptr;
     }
-    return &(network->messages[id]);
+    return network->messages[id].get();
 }
 
 ASAM::LDF::File *DataBaseManager::getLdfHandle(const QString &chnName)
@@ -329,18 +329,18 @@ QList<quint32> DataBaseManager::getIdByDbNodeName(Vector::DBC::Network *network,
     for(const auto &message : network->messages)
     {
         bool isExist = false;
-        if(message.transmitter.isEmpty())
+        if(message->transmitter.isEmpty())
         {
-            if(message.transmitters.contains(dbNodeName)) isExist = true;
+            if(message->transmitters.contains(dbNodeName)) isExist = true;
         }
         else
         {
-            if(message.transmitter == dbNodeName) isExist = true;
+            if(message->transmitter == dbNodeName) isExist = true;
         }
 
         if(isExist)
         {
-            idList.push_back(message.id);
+            idList.push_back(message->id);
         }
     }
     return idList;
