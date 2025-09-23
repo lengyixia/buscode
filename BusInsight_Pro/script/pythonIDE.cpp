@@ -664,6 +664,8 @@ void pythonIDE::initUi()
     ui->splitter->setSizes(QList<int>()<<4000<<1000);
     ui->splitter->setStretchFactor(0,4);
     ui->splitter->setStretchFactor(1,1);
+    ui->labelChannelSelect->hide();
+    ui->chanelList->hide();
 }
 
 void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)

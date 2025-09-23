@@ -942,8 +942,8 @@ int BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawDa
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-//    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
-//    return ret;
+    //    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
+    //    return ret;
     return 1122121;
 }
 
@@ -1504,5 +1504,12 @@ QVariant BsCore::getSysVarValue(const QString &sysVarName)
         }
     }
     return m_invalidVar;
+}
+
+bool BsCore::loadDb(const QString &channelName, const QString &fileFullName)
+{
+    bool result{false};
+    emit sigLoadDb(channelName,fileFullName,result);
+    return result;
 }
 

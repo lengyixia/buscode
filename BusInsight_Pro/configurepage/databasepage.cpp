@@ -2,10 +2,10 @@
 #include "ui_databasepage.h"
 #include "projectobject.h"
 #include "databaseloadrow.h"
-#include "databasemanager.h"
 #include "appmessagebox.h"
 #include "arxmlfiledialog.h"
 #include "arxmlserviceinfo.h"
+#include "bscore.h"
 
 QStringList DatabasePage::arxmlFileList;
 DatabasePage::DatabasePage(QWidget *parent) :
@@ -35,7 +35,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     connect(&arxmlInfo,&ArxmlServiceInfo::arxmlFileUpdate,[this](){
         doUpgradeList(DatabasePage::arxmlFileList);
     });
-
+    //connect(&AppSingleton<BsCore>::instance(),&BsCore::sigLoadDb,this,&DatabasePage::onLoadOneRowDb);
 }
 
 DatabasePage::~DatabasePage()
@@ -63,7 +63,27 @@ void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
                 }
                 dbRow->loadDbFile(pathMap[vName],true);
             }
+    }
+}
+
+void DatabasePage::onLoadOneRowDb(const QString &channelName, const QString dbFullName,bool &result)
+{
+    for(auto oneRow:m_dbLoadRowList)
+    {
+        auto [vName,path] = oneRow->getRowData();
+        if(vName==channelName)
+        {
+            if(!path.isEmpty())
+            {
+                oneRow->unloadDbFile();
+            }
+            oneRow->loadDbFile(dbFullName,true);
+            result=true;
+            return;
         }
+    }
+    result=false;
+    return;
 }
 
 //当项目重新设置可用的CAN接口时会调用的槽函数
