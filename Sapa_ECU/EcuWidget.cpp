@@ -2761,6 +2761,8 @@ void EcuWidget::on_pushButtonLoadA2l_clicked()
     //填充 A2L file信息
     ui->labelA2lFilePath->setText(m_a2lFileFullName);
     int ret=openA2LFile(m_a2lFileFullName.toUtf8().data());
+    if(0!=ret)
+        showLogOnUi(tr("Parse a2l file failed."),false);
     ui->comboBoxCurEcu->clear();
     char ecus[2048]{0};
     ret=getECUListInA2L(ecus,sizeof(ecus));
@@ -2778,11 +2780,23 @@ void EcuWidget::on_pushButtonLoadA2l_clicked()
     }
     CanParameters para;
     ret=getECUInfoOfCAN(&para);
-    ui->lineEdit_canResponseID_2->setText(para.m_masterCanId);
-    ui->lineEdit_canRequestID_2->setText(para.m_slaveCanId);
-    QTimer::singleShot(1000,this,[&]()
+    bool ok{false};
+    quint32 masterId{para.m_masterCanId.toUInt(&ok,16)&0x1fffffff};
+    quint32 slaveId{para.m_slaveCanId.toUInt(&ok,16)&0x1fffffff};
+
+    if(ok)
     {
-        constexpr int bufferSize{10*1024};
+        ui->lineEdit_canResponseID_2->setText(QString::number(masterId,16).prepend("0x"));
+        ui->lineEdit_canRequestID_2->setText(QString::number(slaveId,16).prepend("0x"));
+    }
+    else
+    {
+        ui->lineEdit_canResponseID_2->setText(para.m_masterCanId);
+        ui->lineEdit_canRequestID_2->setText(para.m_slaveCanId);
+    }
+    QTimer::singleShot(100,this,[&]()
+    {
+        constexpr int bufferSize{1000*1024};
         QScopedPointer<char> buffer{new char[bufferSize]};
         getMeasurementList(buffer.data(),bufferSize);
         QString measurementNames{buffer.data()};

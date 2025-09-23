@@ -11,6 +11,7 @@ ECU::OdtEntry::OdtEntry():ModelPara{}
 
 void ECU::OdtEntry::setOdtEntryValue()
 {
+    sabug<<"size:"<<EcuWidget::m_measurementAddrInfoMapping.size();
     if(EcuWidget::m_measurementAddrInfoMapping.contains(m_address))
     {
         auto entryInfo{EcuWidget::m_measurementAddrInfoMapping.value(m_address)};
@@ -49,7 +50,7 @@ void ECU::OdtEntry::setOdtEntryValue()
             sabug<<"Wrong length:"<<m_byteSize;
         }
         }
-        sawarn<<QString{"Unknow measurement,address=%1."}.arg(m_address,16);
+        sawarn<<QString{"Unknow measurement,address=%1."}.arg(QString::number(m_address,16));
         return;
     }
     switch (m_odtEntryValueType)
