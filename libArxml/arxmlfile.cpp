@@ -1,8 +1,8 @@
-#include "arxmlfile.h"
+﻿#include "arxmlfile.h"
 #include "libarxml.h"
 #include <string>
-using namespace std;
 
+using namespace std;
 std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const string& name)
 {
     switch (cpp->categry) {
@@ -486,7 +486,7 @@ Cpp::Cpp(const Cpp &other){
     structEleName=other.structEleName;
 }
 
-int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
+int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData)
 {
     auto category = this->categry;
     int ret = -1;
@@ -609,7 +609,7 @@ int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData)
     return ret == -1 ? -1 : 0;
 }
 
-int Cpp::modifyRawDataByName(FieldValue* rawData, vector<std::string> &path, ElementValue value)
+int Cpp::modifyRawDataByName(FieldValue* rawData, std::vector<std::string> &path, ElementValue value)
 {
     auto elementType = value.elementType;
     vector<char> tmpData(rawData->value,rawData->value+rawData->len);
@@ -625,7 +625,7 @@ int Cpp::modifyRawDataByName(FieldValue* rawData, vector<std::string> &path, Ele
     return 0;
 }
 
-int Cpp::getElementValueByName(const FieldValue *fieldValue, vector<std::string> &namePath, ElementValue *value)
+int Cpp::getElementValueByName(const FieldValue *fieldValue, std::vector<std::string> &namePath, ElementValue *value)
 {
     std::vector<char> valueData(fieldValue->value,fieldValue->value+fieldValue->len);
 
@@ -750,7 +750,7 @@ int Cpp::configCppInTypeReference(vector<char> &rawData)
     return 0; // success
 }
 
-int Cpp::configCppInVector(vector<char> &rawData)
+int Cpp::configCppInVector(std::vector<char> &rawData)
 {
     int vectorSize = 0;
     if(!getLengthData(rawData, vectorSize)) return -2; // rawDataInvalid
@@ -779,7 +779,7 @@ int Cpp::configCppInVector(vector<char> &rawData)
     return 0;
 }
 
-int Cpp::configCppInArray(vector<char> &rawData)
+int Cpp::configCppInArray(std::vector<char> &rawData)
 {
     int arraySize = 0;
     if(!getLengthData(rawData, arraySize)) return -2; // rawDataInvalid
