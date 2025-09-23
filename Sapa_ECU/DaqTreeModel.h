@@ -1,14 +1,17 @@
-#pragma once
+﻿#pragma once
 #include "DaqEvent.h"
 #include <QAbstractItemModel>
 #include <QObject>
 #include <QFont>
 
+
+
+
 class DaqTreeModel : public QAbstractItemModel
 {
     Q_OBJECT
 public:
-    DaqTreeModel(QList<ECU::DaqEvent> &daqEventList,QObject *parent = nullptr);
+    DaqTreeModel(QList<PDaqEvent> &daqEventList, QObject *parent = nullptr);
     ~DaqTreeModel();
 
     QVariant data(const QModelIndex &index, int role) const override;
@@ -26,7 +29,7 @@ public:
 
 private:
     ECU::DaqTreeItem *m_rootItem{nullptr};
-    QList<ECU::DaqEvent> &m_daqEventList;
+    QList<PDaqEvent> &m_daqEventList;
     QStringList m_header;
 };
 

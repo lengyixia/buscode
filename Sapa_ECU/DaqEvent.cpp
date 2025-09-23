@@ -1,4 +1,4 @@
-#include "DaqEvent.h"
+﻿#include "DaqEvent.h"
 #include "lasaLog.h"
 #include "dyxcplib.h"
 #include "EcuWidget.h"
@@ -315,15 +315,15 @@ ECU::DaqEvent::DaqEvent(QObject *parent):QObject(parent),ModelPara{}
     initTimer();
 }
 
-ECU::DaqEvent::DaqEvent(const ECU::DaqEvent &rHand,QObject *parent):QObject(parent),ModelPara{}
-{
-    if(this==&rHand)
-        return;
-    m_daqLists=rHand.m_daqLists;
-    m_eventChannelNumber=rHand.m_eventChannelNumber;
-    m_cycleTimer.setInterval(rHand.m_cycleTimer.interval());
-    initTimer();
-}
+// ECU::DaqEvent::DaqEvent(const ECU::DaqEvent &rHand,QObject *parent):QObject(parent),ModelPara{}
+// {
+//     if(this==&rHand)
+//         return;
+//     m_daqLists=rHand.m_daqLists;
+//     m_eventChannelNumber=rHand.m_eventChannelNumber;
+//     m_cycleTimer.setInterval(rHand.m_cycleTimer.interval());
+//     initTimer();
+// }
 
 void ECU::DaqEvent::initTimer()
 {

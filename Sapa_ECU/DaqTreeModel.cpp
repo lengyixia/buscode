@@ -1,20 +1,20 @@
-#include "DaqTreeModel.h"
+﻿#include "DaqTreeModel.h"
 #include "lasaLog.h"
 #include <QColor>
 #include <QBrush>
 
-DaqTreeModel::DaqTreeModel(QList<ECU::DaqEvent> &daqEventList,QObject *parent):
+DaqTreeModel::DaqTreeModel(QList<PDaqEvent> &daqEventList,QObject *parent):
     QAbstractItemModel(parent),
     m_daqEventList{daqEventList}
 {
     m_header<<tr("Name")<<tr("Value(Cycle)")<<tr("Measurement Name");
     m_rootItem=new ECU::DaqTreeItem{ECU::DaqTreeItem::DataType::DaqTreeItemType};
-    for(auto &daqEvent:m_daqEventList)
+    for(auto& daqEvent:m_daqEventList)
     {
         auto eventItem{new ECU::DaqTreeItem{ECU::DaqTreeItem::DataType::DaqEventType,m_rootItem}};
-        eventItem->setData(&daqEvent);
+        eventItem->setData(daqEvent.get());
         m_rootItem->appentChild(eventItem);
-        for(auto daqList:daqEvent.m_daqLists)
+        for(auto daqList:daqEvent->m_daqLists)
         {
             auto daqListItem{new ECU::DaqTreeItem{ECU::DaqTreeItem::DataType::DaqListType,eventItem}};
             daqListItem->setData(daqList);

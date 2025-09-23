@@ -1,10 +1,10 @@
-#pragma once
+﻿#pragma once
 
 #include <QObject>
 #include <QTimer>
 #include <QVariant>
 #include <QDataStream>
-
+#include <QSharedPointer>
 namespace ECU
 {
 class ModelPara
@@ -93,7 +93,7 @@ class DaqEvent:public QObject,public ModelPara
     Q_OBJECT
 public:
     explicit DaqEvent(QObject *parent = nullptr );
-    DaqEvent(const DaqEvent &rHand,QObject *parent = nullptr);
+    // DaqEvent(const DaqEvent &rHand,QObject *parent = nullptr);
     void initTimer();
     QList<DaqList*> m_daqLists;
     quint16 m_eventChannelNumber{0};
@@ -109,3 +109,4 @@ struct DaqPtr
     quint8 m_odtEntryNumber{0};
 };
 }
+using PDaqEvent=QSharedPointer<ECU::DaqEvent>;

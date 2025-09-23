@@ -1,4 +1,4 @@
-#include"EcuWidget.h"
+﻿#include"EcuWidget.h"
 #include"ui_EcuWidget.h"
 #include"wizbus_basic.h"
 #include"lasaLog.h"
@@ -404,7 +404,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         {
             for(auto &event:m_daqEventList)
             {
-                event.m_cycleTimer.stop();
+                event->m_cycleTimer.stop();
             }
         }
         else
@@ -412,10 +412,10 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             int row{0};
             for(auto &daqEvent:m_daqEventList)
             {
-                daqEvent.m_row=row;
-                daqEvent.m_name=QString{"DAQ Event Channel %1"}.arg(daqEvent.m_eventChannelNumber);
+                daqEvent->m_row=row;
+                daqEvent->m_name=QString{"DAQ Event Channel %1"}.arg(daqEvent->m_eventChannelNumber);
                 ++row;
-                for(auto &daqList:daqEvent.m_daqLists)
+                for(auto &daqList:daqEvent->m_daqLists)
                 {
                     daqList->m_row=row;
                     daqList->m_name=QString{"DAQ List %1"}.arg(daqList->m_daqListNumber);
@@ -436,7 +436,7 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             }
             for(auto &event:m_daqEventList)
             {
-                event.m_cycleTimer.start();
+                event->m_cycleTimer.start();
             }
             if(nullptr==m_daqTreeModel)
             {
@@ -557,18 +557,18 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
         ECU::DaqEvent *targetEvent{nullptr};
         for(auto &daqEvent:m_daqEventList)
         {
-            if(daqEvent.m_eventChannelNumber==eventChannelNumber)
+            if(daqEvent->m_eventChannelNumber==eventChannelNumber)
             {
-                targetEvent=&daqEvent;
+                targetEvent=daqEvent.get();
                 break;
             }
         }
         if(nullptr==targetEvent)
         {
-            ECU::DaqEvent event;
-            event.m_eventChannelNumber=eventChannelNumber;
+            PDaqEvent event(new ECU::DaqEvent);
+            event->m_eventChannelNumber=eventChannelNumber;
             m_daqEventList.append(event);
-            targetEvent=&m_daqEventList[m_daqEventList.length()-1];
+            targetEvent=event.get();
             connect(targetEvent,&ECU::DaqEvent::sigCycleTimerOut,this,&EcuWidget::onSendDaqResponseData);
         }
         ECU::DaqList *targetDaqList{nullptr};

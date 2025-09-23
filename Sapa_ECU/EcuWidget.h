@@ -1,4 +1,4 @@
-#ifndef ECUWIDGET_H
+﻿#ifndef ECUWIDGET_H
 #define ECUWIDGET_H
 #define MAX_LOG_COUNT 5000
 #include"wizbus_types.h"
@@ -250,7 +250,7 @@ public:
 private:
     void sendDaqResponseData(const quint8 &command,const QByteArray &data=QByteArray{});
     void saveLastValue();
-    QList<ECU::DaqEvent> m_daqEventList;
+    QList<PDaqEvent> m_daqEventList;
     QList<ECU::DaqList> m_tmpDaqList;
     ECU::DaqPtr m_daqPtr;
     quint8 m_odtNumber{0};
