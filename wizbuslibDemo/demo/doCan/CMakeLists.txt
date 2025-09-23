@@ -14,7 +14,8 @@ set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../lib)
 message(LIB_DIR ${LIB_DIR})
 target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
 message(INCLUDE_DIR ${LIB_DIR}/headfiles)
-target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/libwizbus_lib.a")
+target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/wizbus_lib.lib")
+#target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/libwizbus_lib.a")
 
 # add_custom_command(
 #   TARGET ${PROJECT_NAME}

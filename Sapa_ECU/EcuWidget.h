@@ -89,8 +89,6 @@ private:
     void sendLinResponseData(const QString& resp);//lin
     void onGetNewDiagData(const QString &requestData);//往界面写收到的数据
 
-    void on_comboBox_curLinPort_currentIndexChange(const QString &arg1);//使能端口DOLIN
-    void on_comboBox_curCanPort_currentIndexChange(const QString &arg1);//CAN
     void on_tableWidget_canData_cellDoubleClicke(int row, int column);//弹出编辑单元格对话框
     void on_checkBox_enableCanFD_clicke(bool checked);//设置CAN FD相关参数
     void on_lineEdit_canPadding_textChange(const QString &arg1);//can 帧填充
@@ -111,6 +109,7 @@ private:
     void setDoLinStMin(const char* chnName);
     void setSlaveNad(const char* chnName);
     void showLogOnUi(const QString &content,const bool &isReceived);
+    void removeTableWidgetCanDataSelectedRows();
      //doip
     enum class UdsTableColumn:int
     {
@@ -184,7 +183,7 @@ private slots:
     void diagnosticResponse(const QByteArray& frame);
     void onNewConnection();
     void on_pushButton_clearIpRecv_clicked();
-    void on_pushButton_listen_clicked(bool checked);
+    void on_pushButton_listen_clicked();
     void on_lineEdit_sourceAddress_editingFinished();
     void on_lineEdit_targetAddress_editingFinished();
     void on_lineEdit_furtherAction_editingFinished();
@@ -198,6 +197,7 @@ private slots:
     void on_tableWidget_CalibrationcanData_cellDoubleClicke(int row, int column);
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
     void sendCtoResponseData(const QString& resp);//回复
+
     //DAQ
     void onSigGetCalibrationCanData(const quint32 &msgId,const QByteArray &data);
     void sendDaqData();
@@ -256,6 +256,9 @@ private:
     quint8 m_odtNumber{0};
     QString m_a2lFileFullName;
     DaqTreeModel *m_daqTreeModel{nullptr};
+    bool m_doCanRunning{0};
+    bool m_doLinRunning{0};
+    bool m_doIpRunning{0};
 
 private slots:
     void onGetNewDaqData(const QByteArray &msg);//接收DAQ指令
@@ -263,5 +266,12 @@ private slots:
     void on_pushButtonLoadA2l_clicked();
     void on_comboBoxCurEcu_currentIndexChanged(const QString &arg1);
     void on_pushButtonDeleteSelectedCtoRow_clicked();
+    void on_pushButtonDeleteSelectedUdsRow_clicked();
+    void on_tabWidget_0_currentChanged(int index);
+    void on_checkBox_extdID_stateChanged(int arg1);
+    void on_checkBox_respExtdID_stateChanged(int arg1);
+    void on_checkBox_canPadding_stateChanged(int arg1);
+    void on_checkBox_canFlowPadding_stateChanged(int arg1);
+    void on_checkBox_linPadding_stateChanged(int arg1);
 };
 #endif // ECUWIDGET_H

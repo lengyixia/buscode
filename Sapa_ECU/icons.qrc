@@ -7,5 +7,7 @@
         <file>icons/minus.svg</file>
         <file>icons/plus.svg</file>
         <file>icons/clear.svg</file>
+        <file>icons/calibration.svg</file>
+        <file>icons/diagnostics.svg</file>
     </qresource>
 </RCC>

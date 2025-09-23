@@ -100,6 +100,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     ui->checkBox_enableBrs->setEnabled(false);
     ui->comboBox_canFdDataLen->setEnabled(false);
     ui->comboBox_canFdBaudrate->setEnabled(false);
+    ui->labelEnableBrs->setEnabled(false);
     ui->label->setEnabled(false);
     ui->label_19->setEnabled(false);
     connect(ui->checkBox_enableCanFD,SIGNAL(clicked()),this,SLOT(on_CanfdcheckboxClicked()));
@@ -734,6 +735,7 @@ void EcuWidget::initUi()
     setLineEditValidator(ui->lineEdit_eid);
     setLineEditValidator(ui->lineEdit_gid);
     setLineEditValidator(ui->lineEdit_furtherAction);
+    ui->gridLayout_3->addWidget(ui->labelA2lFilePath,1,1,1,2);
 }
 
 void EcuWidget::initConnect()
@@ -1311,70 +1313,12 @@ void EcuWidget::onChNamesChanged(const QString &nameList)
     ui->comboBox_curLinPort->setCurrentIndex(0);
 }
 
-
-void EcuWidget::on_comboBox_curLinPort_currentIndexChange(const QString &portName)
-{
-    auto const chnName{portName.toUtf8()};
-    int ret{wbOpenLinChn(chnName,1000)};
-    sainfo<<"wbOpenLinChn:"<<ret;
-    if(ret==SUCCESS)
-    {
-        auto ret0{wbEnableRecvByChn(chnName.data(),1)};
-        sainfo<<"wbEnableRecvByChn:"<<ret0;
-        auto ret1{wbEnableDoLin(chnName.data(),true)};
-        sainfo<<"wbEnableDoLin:"<<ret1;
-        for(int i{0};i!=ui->comboBox_curLinPort->count();++i)
-        {
-            auto ret{wbClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toUtf8().data())};
-            sainfo<<"wbClearRecvDoLinDataCallBack:"<<ret;
-        }
-        auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen,int err){
-                recvDoLinDataCallBack(id,nad,data,dataLen,err);
-            })};
-    }
-    else
-    {
-        QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(ret));
-    }
-}
-
-void EcuWidget::on_comboBox_curCanPort_currentIndexChange(const QString &portName)
-{
-    int openCanChRet{wbOpenCanChn(portName.toUtf8().data(),1000)};
-    sainfo<<"wbOpenCanChn:"<<openCanChRet;
-    if(openCanChRet==SUCCESS)
-    {
-        int clearRet{wbClearDoCanConfig(portName.toUtf8().data())};
-        sainfo<<"wbClearDoCanConfig:"<<clearRet;
-        auto enableRecvByChn{wbEnableRecvByChn(portName.toUtf8().data(),1)};
-        sainfo<<"wbEnableRecvByChn:"<<enableRecvByChn;
-        auto enableDoCanRet{wbEnableDoCanByChn(portName.toUtf8().data(),true)};
-        sainfo<<"wbEnableDoCanByChn:"<<enableDoCanRet;
-        for(int i{0};i!=ui->comboBox_curCanPort->count();++i)
-        {
-            wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toUtf8().data());
-        }
-        auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toUtf8().data(),[=](const wb_uint8_t* data,wb_uint16_t dataLen,int err)
-            {
-                recvDoCanDataCallBack(data,dataLen,err);
-
-            })};
-        sainfo<<"wbSetDoCanRecvDataCallBackObj:"<<setCallBackRet;
-    }
-    else
-    {
-        QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(openCanChRet));
-    }
-}
-
 void EcuWidget::on_pushButton_addNewCanResponse_clicked()
 {
-
     auto data=new ResponseTableData;
     ResponseDataList.append(data);
     addNewDoipLine(data);
 }
-
 
 void EcuWidget::on_pushButton_addNewCanResponse_2_clicked()
 {
@@ -1421,20 +1365,7 @@ void EcuWidget::on_tableWidget_canData_customContextMenuRequested(const QPoint &
     menu.addAction(removeItemAction);
     connect(removeItemAction,&QAction::triggered,[&]()
     {
-        auto &&selectedItems{ui->tableWidget_canData->selectedItems()};
-        QSet<int> selectedRows;
-        for(auto selectedItem:selectedItems)
-        {
-            selectedRows.insert(selectedItem->row());
-        }
-
-        auto  &&selectedList{selectedRows.values()};
-        std::sort(selectedList.begin(),selectedList.end(),[](int a, int b) {return a > b; });
-        for(auto selectedRow:selectedList)
-        {
-            ResponseDataList.removeAt(selectedRow);
-            ui->tableWidget_canData->removeRow(selectedRow);
-        }
+        removeTableWidgetCanDataSelectedRows();
     });
 
     auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_canData}};
@@ -1582,16 +1513,55 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 
 void EcuWidget::on_pushButton_apply_clicked()
 {
-    on_comboBox_curCanPort_currentIndexChange(ui->comboBox_curCanPort->currentText());
-    setCanBaudrate();
-    onIdChanged();
-    on_checkBox_enableCanFD_clicke(ui->checkBox_enableCanFD->isChecked());
-    on_checkBox_canPadding_clicke();
-    on_checkBox_extdID_clicke();
-    on_checkBox_respExtdID_clicke();
-    on_checkBox_canFlowPadding_clicke();
-    on_lineEdit_STmin_textChange(ui->lineEdit_STmin->text());
-    on_lineEdit_blockSize_textChange(ui->lineEdit_blockSize->text());
+    auto &&portName{ui->comboBox_curCanPort->currentText()};
+    if(m_doCanRunning)
+    {
+        wbClearRecvDoCanDataCallBack(portName.toUtf8().data());
+        wbCloseCanChn(portName.toUtf8().data());
+        ui->pushButton_apply->setIcon(QIcon{":/icons/start .svg"});
+        ui->pushButton_apply->setToolTip(tr("Start"));
+        m_doCanRunning=false;
+        ui->comboBox_curCanPort->setEnabled(true);
+    }
+    else
+    {
+        int openCanChRet{wbOpenCanChn(portName.toUtf8().data(),1000)};
+        if(openCanChRet==SUCCESS)
+        {
+            int clearRet{wbClearDoCanConfig(portName.toUtf8().data())};
+            sainfo<<"wbClearDoCanConfig:"<<clearRet;
+            auto enableRecvByChn{wbEnableRecvByChn(portName.toUtf8().data(),1)};
+            sainfo<<"wbEnableRecvByChn:"<<enableRecvByChn;
+            auto enableDoCanRet{wbEnableDoCanByChn(portName.toUtf8().data(),true)};
+            sainfo<<"wbEnableDoCanByChn:"<<enableDoCanRet;
+            for(int i{0};i!=ui->comboBox_curCanPort->count();++i)
+            {
+                wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toUtf8().data());
+            }
+            auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toUtf8().data(),[=](const wb_uint8_t* data,wb_uint16_t dataLen,int err)
+                {
+                    recvDoCanDataCallBack(data,dataLen,err);
+                })};
+            setCanBaudrate();
+            onIdChanged();
+            on_checkBox_enableCanFD_clicke(ui->checkBox_enableCanFD->isChecked());
+            on_checkBox_canPadding_clicke();
+            on_checkBox_extdID_clicke();
+            on_checkBox_respExtdID_clicke();
+            on_checkBox_canFlowPadding_clicke();
+            on_lineEdit_STmin_textChange(ui->lineEdit_STmin->text());
+            on_lineEdit_blockSize_textChange(ui->lineEdit_blockSize->text());
+            m_doCanRunning=true;
+
+            ui->pushButton_apply->setIcon(QIcon{":/icons/stop.svg"});
+            ui->pushButton_apply->setToolTip(tr("Stop"));
+            ui->comboBox_curCanPort->setEnabled(false);
+        }
+        else
+        {
+            QMessageBox::warning(this,tr("警告！"),tr("端口%1打开失败:%2").arg(portName).arg(openCanChRet));
+        }
+    }
 }
 
 void EcuWidget::on_pushButton_apply_2_clicked()
@@ -1623,7 +1593,7 @@ void EcuWidget::on_pushButton_apply_2_clicked()
         }
         else
         {
-            QMessageBox::warning(this,tr("打开端口警告！"),tr("端口%1打开失败:%2").arg(portName).arg(openCanChRet));
+            QMessageBox::warning(this,tr("警告！"),tr("端口%1打开失败:%2").arg(portName).arg(openCanChRet));
         }
     }
 }
@@ -1966,6 +1936,24 @@ void EcuWidget::showLogOnUi(const QString &content, const bool &isReceived)
     ui->textBrowser_canData_4->update();
 }
 
+void EcuWidget::removeTableWidgetCanDataSelectedRows()
+{
+    auto &&selectedItems{ui->tableWidget_canData->selectedItems()};
+    QSet<int> selectedRows;
+    for(auto selectedItem:selectedItems)
+    {
+        selectedRows.insert(selectedItem->row());
+    }
+
+    auto  &&selectedList{selectedRows.values()};
+    std::sort(selectedList.begin(),selectedList.end(),[](int a, int b) {return a > b; });
+    for(auto selectedRow:selectedList)
+    {
+        ResponseDataList.removeAt(selectedRow);
+        ui->tableWidget_canData->removeRow(selectedRow);
+    }
+}
+
 QStringList EcuWidget::getAvailableIP()
 {
     QStringList ipv4Andipv6;
@@ -2030,17 +2018,55 @@ void EcuWidget::on_pushButton_clearLinRecv_clicked()
 void EcuWidget::on_pushButton_linApply_clicked()
 {
     const auto chnName{ui->comboBox_curLinPort->currentText().toUtf8()};
-    on_comboBox_curLinPort_currentIndexChange(ui->comboBox_curLinPort->currentText());
-    setLinBaudrate();
-    auto openRet{wbOpenLinChn(chnName.data(),1000)};
-    sainfo<<"wbOpenLinChn:"<<openRet;
-    auto ret{wbEnableDoLin(chnName.data(),true)};
-    sainfo<<"wbEnableDoLin:"<<ret;
-    auto ret0{wbSetDoLinMode(chnName.data(),ui->radioButton_slave->isChecked())};//slave mode
-    sainfo<<"wbSetDoLinMode:"<<ret0;
-    setDoLinPadding(chnName.data());
-    setDoLinStMin(chnName.data());
-    setSlaveNad(chnName.data());
+    if(m_doLinRunning)
+    {
+        wbClearRecvDoLinDataCallBack(chnName.data());
+        wbEnableDoLin(chnName.data(),false);
+        wbCloseLinChn(chnName.data());
+        ui->pushButton_linApply->setIcon(QIcon{":/icons/start .svg"});
+        ui->pushButton_linApply->setToolTip(tr("Start"));
+        m_doLinRunning=false;
+        ui->comboBox_curLinPort->setEnabled(true);
+    }
+    else
+    {
+        int ret{wbOpenLinChn(chnName,1000)};
+        if(ret==SUCCESS)
+        {
+            auto ret0{wbEnableRecvByChn(chnName.data(),1)};
+            sainfo<<"wbEnableRecvByChn:"<<ret0;
+            auto ret1{wbEnableDoLin(chnName.data(),true)};
+            sainfo<<"wbEnableDoLin:"<<ret1;
+            for(int i{0};i!=ui->comboBox_curLinPort->count();++i)
+            {
+                auto ret{wbClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toUtf8().data())};
+                sainfo<<"wbClearRecvDoLinDataCallBack:"<<ret;
+            }
+            auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen,int err){
+                    recvDoLinDataCallBack(id,nad,data,dataLen,err);
+                })};
+
+            setLinBaudrate();
+            auto openRet{wbOpenLinChn(chnName.data(),1000)};
+            sainfo<<"wbOpenLinChn:"<<openRet;
+            auto ret{wbEnableDoLin(chnName.data(),true)};
+            sainfo<<"wbEnableDoLin:"<<ret;
+            wbSetDoLinMode(chnName.data(),ui->radioButton_slave->isChecked());//slave mode
+            setDoLinPadding(chnName.data());
+            setDoLinStMin(chnName.data());
+            setSlaveNad(chnName.data());
+
+            m_doLinRunning=true;
+
+            ui->pushButton_linApply->setIcon(QIcon{":/icons/stop.svg"});
+            ui->pushButton_linApply->setToolTip(tr("Stop"));
+            ui->comboBox_curLinPort->setEnabled(false);
+        }
+        else
+        {
+            QMessageBox::warning(this,tr("警告！"),tr("端口%1打开失败:%2").arg(ui->comboBox_curLinPort->currentText()).arg(ret));
+        }
+    }
 }
 
 void EcuWidget::on_CanfdcheckboxClicked()
@@ -2052,6 +2078,7 @@ void EcuWidget::on_CanfdcheckboxClicked()
         ui->comboBox_canFdDataLen->setEnabled(true);
         ui->label_19->setEnabled(true);
         ui->label->setEnabled(true);
+        ui->labelEnableBrs->setEnabled(true);
     }
     else
     {
@@ -2060,6 +2087,7 @@ void EcuWidget::on_CanfdcheckboxClicked()
         ui->comboBox_canFdDataLen->setEnabled(false);
         ui->label_19->setEnabled(false);
         ui->label->setEnabled(false);
+        ui->labelEnableBrs->setEnabled(false);
     }
 }
 
@@ -2576,9 +2604,25 @@ void EcuWidget::on_pushButton_clearIpRecv_clicked()
     ui->textBrowser_canData->clear();
 }
 
-void EcuWidget::on_pushButton_listen_clicked(bool checked)
+void EcuWidget::on_pushButton_listen_clicked()
 {
-    if(checked)
+    if(m_doIpRunning)
+    {
+        m_udpSocket.disconnectFromHost();
+        m_tcpServer.close();
+        if(m_tcpSocket!=nullptr)
+        {
+            m_tcpSocket->disconnectFromHost();
+            delete m_tcpSocket;
+        }
+        ui->label_connectedIP->setText(tr("Stoped."));
+        ui->comboBox_curIP->setEnabled(true);
+        ui->lineEdit_port->setEnabled(true);
+        ui->pushButton_listen->setIcon(QIcon{":/icons/start .svg"});
+        ui->pushButton_listen->setToolTip(tr("Start"));
+        m_doIpRunning=false;
+    }
+    else
     {
         if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
@@ -2595,19 +2639,9 @@ void EcuWidget::on_pushButton_listen_clicked(bool checked)
         ui->label_connectedIP->setText(tr("Listening..."));
         ui->comboBox_curIP->setEnabled(false);
         ui->lineEdit_port->setEnabled(false);
-    }
-    else
-    {
-        m_udpSocket.disconnectFromHost();
-        m_tcpServer.close();
-        if(m_tcpSocket!=nullptr)
-        {
-            m_tcpSocket->disconnectFromHost();
-            delete m_tcpSocket;
-        }
-        ui->label_connectedIP->setText(tr("Stoped."));
-        ui->comboBox_curIP->setEnabled(true);
-        ui->lineEdit_port->setEnabled(true);
+        ui->pushButton_listen->setIcon(QIcon{":/icons/stop.svg"});
+        ui->pushButton_listen->setToolTip(tr("Stop"));
+        m_doIpRunning=true;
     }
 }
 
@@ -2790,4 +2824,48 @@ void EcuWidget::on_pushButtonDeleteSelectedCtoRow_clicked()
         CtodataList.removeAt(row);
         ui->tableWidget_CalibrationcanData->removeRow(row);
     }
+}
+
+void EcuWidget::on_pushButtonDeleteSelectedUdsRow_clicked()
+{
+    removeTableWidgetCanDataSelectedRows();
+}
+
+void EcuWidget::on_tabWidget_0_currentChanged(int index)
+{
+    if(0==index)
+    {
+        adjusttableWidget_canDataColumnWidth();
+    }
+}
+
+void EcuWidget::on_checkBox_extdID_stateChanged(int arg1)
+{
+    ui->labelRequestExtendedId->setEnabled(arg1);
+    ui->lineEdit_extdID->setEnabled(arg1);
+}
+
+void EcuWidget::on_checkBox_respExtdID_stateChanged(int arg1)
+{
+    ui->labelResponseExtendedId->setEnabled(arg1);
+    ui->lineEdit_respExtdID->setEnabled(arg1);
+}
+
+void EcuWidget::on_checkBox_canPadding_stateChanged(int arg1)
+{
+    ui->labelPadding->setEnabled(arg1);
+    ui->lineEdit_canPadding->setEnabled(arg1);
+}
+
+void EcuWidget::on_checkBox_canFlowPadding_stateChanged(int arg1)
+{
+    ui->labelFlowControlPadding->setEnabled(arg1);
+    ui->lineEdit_canFlowPadding->setEnabled(arg1);
+
+}
+
+void EcuWidget::on_checkBox_linPadding_stateChanged(int arg1)
+{
+    ui->labelDoLinPadding->setEnabled(arg1);
+    ui->lineEdit_linPadding->setEnabled(arg1);
 }
