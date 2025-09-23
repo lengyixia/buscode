@@ -85,7 +85,7 @@ border-bottom-color:rgb(0, 170, 255);
       <enum>QTabWidget::North</enum>
      </property>
      <property name="currentIndex">
-      <number>0</number>
+      <number>1</number>
      </property>
      <property name="iconSize">
       <size>
@@ -237,6 +237,12 @@ border-bottom-color:rgb(0, 170, 255);
            </item>
            <item>
             <widget class="QPushButton" name="pushButton_clearLinRecv">
+             <property name="font">
+              <font>
+               <family>Microsoft YaHei</family>
+               <pointsize>12</pointsize>
+              </font>
+             </property>
              <property name="text">
               <string>Clear Trace</string>
              </property>
@@ -1809,6 +1815,12 @@ p, li { white-space: pre-wrap; }
            </item>
            <item>
             <widget class="QPushButton" name="pushButton_clearLinRecv_4">
+             <property name="font">
+              <font>
+               <family>Microsoft YaHei</family>
+               <pointsize>12</pointsize>
+              </font>
+             </property>
              <property name="text">
               <string>Clear Trace</string>
              </property>

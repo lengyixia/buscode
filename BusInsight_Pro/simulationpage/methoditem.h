@@ -39,7 +39,7 @@ public:
 private:
     SomeipItemType m_methodItemType;
     std::shared_ptr<MethodInfo> m_MethodPtr;
-    shared_ptr<ArgumentData> m_ArgumentPtr;
+    std::shared_ptr<ArgumentData> m_ArgumentPtr;
     std::shared_ptr<Cpp> m_CppPtr;
     MethodItem *p_ParentItem = nullptr;
     QList<MethodItem*> m_childItems;

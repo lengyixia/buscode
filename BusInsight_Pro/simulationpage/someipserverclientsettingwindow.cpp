@@ -31,8 +31,8 @@
 #include <QToolBar>
 
 
-typedef vector<uint16_t> VecUint16;
-typedef shared_ptr<VecUint16> PVecUint16;
+typedef std::vector<uint16_t> VecUint16;
+typedef std::shared_ptr<VecUint16> PVecUint16;
 
 #define FILE_NAME_ROLE Qt::UserRole + 3
 #define ITEM_FUNCTION_ROLE Qt::UserRole + 2

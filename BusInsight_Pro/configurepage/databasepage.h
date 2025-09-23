@@ -23,6 +23,9 @@ public:
     void clearAllPathDisp();
     static void setArxmlFileList(QStringList& klist);
 
+public slots:
+    void onLoadOneRowDb(const QString &channelName,const QString dbFullName,bool &result);
+
 private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);

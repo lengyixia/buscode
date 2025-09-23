@@ -321,6 +321,7 @@ public slots:
     }
     int setSysVarValue(const QString &sysVarName,const QVariant &newValue);
     QVariant getSysVarValue(const QString &sysVarName);
+    bool loadDb(const QString &channelName,const QString &fileFullName);
 
 signals:
     void frameReceived(QVariant);
@@ -336,6 +337,7 @@ signals:
     void sigShowInfoOnConsole(const QString &info);//python ide console
     void sigShowWarningOnConsole(const QString &warn);
     void sigShowErrorOnConsole(const QString &error);
+    void sigLoadDb(const QString &channelName,const QString &fileFullName,bool &result);
 
 public:
     QMutex m_containerMutex;

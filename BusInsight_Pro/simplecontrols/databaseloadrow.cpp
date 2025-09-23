@@ -11,6 +11,7 @@
 #include "databasemanager.h"
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
+#include "lasaLog.h"
 
 extern bool isChinese;
 static QString lastPath = "./";
@@ -91,9 +92,14 @@ QPair<QString, QString> DatabaseLoadRow::getRowData()
 void DatabaseLoadRow::loadDbFile(const QString &fileName,bool isSync)
 {
     using namespace std::placeholders;
+    sabug;
     m_pathLineEdit->setText(fileName);
+    sabug;
     auto result=std::bind(&DatabaseLoadRow::loadDataBaseResult,this,_1);
+
+    sabug<<"fileName:"<<fileName<<"isSync:"<<isSync;
     AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel,fileName,result,isSync);
+    sabug;
     return ;
 }
 

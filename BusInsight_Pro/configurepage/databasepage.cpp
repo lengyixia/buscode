@@ -2,10 +2,11 @@
 #include "ui_databasepage.h"
 #include "projectobject.h"
 #include "databaseloadrow.h"
-#include "databasemanager.h"
 #include "appmessagebox.h"
 #include "arxmlfiledialog.h"
 #include "arxmlserviceinfo.h"
+#include "bscore.h"
+#include "lasaLog.h"
 
 QStringList DatabasePage::arxmlFileList;
 DatabasePage::DatabasePage(QWidget *parent) :
@@ -15,7 +16,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     ui->setupUi(this);
     setWindowFlags((windowFlags() | Qt::Drawer) & ~Qt::WindowContextHelpButtonHint);
 
-//    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
+    //    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&DatabasePage::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DatabasePage::onLinNumChange);
@@ -25,7 +26,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     ui->listView->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     //ethernet暂时不需要绑定数据库
-//    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
+    //    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
 
     //初始化数量
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
@@ -36,6 +37,12 @@ DatabasePage::DatabasePage(QWidget *parent) :
         doUpgradeList(DatabasePage::arxmlFileList);
     });
 
+    QTimer::singleShot(50,this,[&]()
+    {
+        sabug;
+        connect(&AppSingleton<BsCore>::instance(),&BsCore::sigLoadDb,this,&DatabasePage::onLoadOneRowDb);
+        sabug;
+    });
 }
 
 DatabasePage::~DatabasePage()
@@ -49,21 +56,53 @@ DatabasePage::~DatabasePage()
 void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
 {
     for(auto &dbRow : m_dbLoadRowList)
+    {
+        auto [vName,path] = dbRow->getRowData();
+                if(!path.isEmpty())
         {
-            auto [vName,path] = dbRow->getRowData();
+            dbRow->unloadDbFile();
+        }
+        if(pathMap.contains(vName))
+        {
+            if(pathMap[vName].isEmpty())
+            {
+                continue;
+            }
+            dbRow->loadDbFile(pathMap[vName],true);
+        }
+    }
+}
+
+void DatabasePage::onLoadOneRowDb(const QString &channelName, const QString dbFullName,bool &result)
+{
+    sabug<<"channelName:"<<channelName<<"dbFullName:"<<dbFullName;
+    for(auto oneRow:m_dbLoadRowList)
+    {
+        if(nullptr==oneRow)
+        {
+            sabug<<"nullptr==oneRow";
+            continue;
+        }
+        sabug;
+        auto [vName,path] = oneRow->getRowData();
+                sabug;
+        if(vName==channelName)
+        {
+            sabug;
             if(!path.isEmpty())
             {
-                dbRow->unloadDbFile();
+                sabug;
+                oneRow->unloadDbFile();
             }
-            if(pathMap.contains(vName))
-            {
-                if(pathMap[vName].isEmpty())
-                {
-                    continue;
-                }
-                dbRow->loadDbFile(pathMap[vName],true);
-            }
+            sabug;
+            oneRow->loadDbFile(dbFullName,false);
+            sabug;
+            result=true;
+            return;
         }
+    }
+    result=false;
+    return;
 }
 
 //当项目重新设置可用的CAN接口时会调用的槽函数
@@ -150,6 +189,6 @@ void DatabasePage::doUpgradeList(const QStringList &list)
 
 void DatabasePage::showEvent(QShowEvent *e)
 {
-  m_arxmlFileModel->setStringList(arxmlFileList);
+    m_arxmlFileModel->setStringList(arxmlFileList);
     return QDialog::showEvent(e);
 }

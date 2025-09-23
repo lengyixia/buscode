@@ -10,7 +10,7 @@
 #include "someipinterfacesettingdialog.h"
 #include <QMessageBox>
 
-
+using namespace std;
 SomeIpManager* SomeIpManager::self=nullptr;
 QMutex SomeIpManager::mutex;
 bool SomeIpManager::m_configStatus=false;
