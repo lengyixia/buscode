@@ -1,9 +1,11 @@
-#ifndef ARXMLFILE_H
+﻿#ifndef ARXMLFILE_H
 #define ARXMLFILE_H
 #include "arxmldefine.h"
 #include "libArxml_global.h"
 #include "ArxmlGlobalDefine.h"
 #include "libarxml.h"
+
+using namespace std;
 
 //函数返回码
 // 0:正常

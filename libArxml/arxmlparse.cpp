@@ -1,4 +1,4 @@
-#include "arxmlparse.h"
+﻿#include "arxmlparse.h"
 //#include "ArxmlParse.h"
 #include <string>
 #include <vector>
@@ -6,6 +6,7 @@
 #include <libxml/xpathInternals.h>
 #include <libxml/parser.h>
 
+using namespace std;
 
 void ArxmlParse::setInterfaceFieldMap(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<InterfaceField>>> interfaceFieldMap)
 {

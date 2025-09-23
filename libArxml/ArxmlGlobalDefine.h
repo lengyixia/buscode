@@ -1,10 +1,10 @@
-#ifndef ARXMLGLOBALDEFINE_H
+﻿#ifndef ARXMLGLOBALDEFINE_H
 #define ARXMLGLOBALDEFINE_H
 
 #include "arxmldefine.h"
 #include <variant>
 
-using ValueVariant = std::variant<bool,uint8_t,int8_t,uint16_t,int16_t,uint32_t,int32_t,uint64_t,int64_t,float,double,string>;
+using ValueVariant = std::variant<bool,uint8_t,int8_t,uint16_t,int16_t,uint32_t,int32_t,uint64_t,int64_t,float,double,std::string>;
 
 struct CompuScale {
     LimitValue LowerLimit;
@@ -34,7 +34,7 @@ struct CompuScale {
 
 struct TextTable {
     std::vector<CompuScale> compuScales;
-    string getTextFromValue(long long v) {
+    std::string getTextFromValue(long long v) {
         for(auto& tb: compuScales)
             if(tb.isValueIn(v))
                 return tb.text;
@@ -399,7 +399,7 @@ struct CompuMethod {
         }
     }
 
-    string getTextableText(long long raw)
+    std::string getTextableText(long long raw)
     {
         if(category!=TextTable_Type)
             return "";
