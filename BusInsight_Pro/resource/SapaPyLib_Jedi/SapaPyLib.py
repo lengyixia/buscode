@@ -227,6 +227,9 @@ def csv_log_write_row(data):
 def close_csv_log_file():
     return m_bscore.closeCsvFile()
 
+def load_db(channel_name:str,file_full_name:str)->bool:
+    return m_bscore.loadDb(channel_name,file_full_name)
+
 
 
 

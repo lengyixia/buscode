@@ -6,6 +6,7 @@
 #include "arxmlfiledialog.h"
 #include "arxmlserviceinfo.h"
 #include "bscore.h"
+#include "lasaLog.h"
 
 QStringList DatabasePage::arxmlFileList;
 DatabasePage::DatabasePage(QWidget *parent) :
@@ -15,7 +16,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     ui->setupUi(this);
     setWindowFlags((windowFlags() | Qt::Drawer) & ~Qt::WindowContextHelpButtonHint);
 
-//    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
+    //    setWindowFlags(windowFlags()|Qt::WindowStaysOnTopHint);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&DatabasePage::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DatabasePage::onLinNumChange);
@@ -25,7 +26,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     ui->listView->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     //ethernet暂时不需要绑定数据库
-//    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
+    //    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
 
     //初始化数量
     onCanNumChange(obj.getChannelNum(Channel::CanChannel));
@@ -35,7 +36,13 @@ DatabasePage::DatabasePage(QWidget *parent) :
     connect(&arxmlInfo,&ArxmlServiceInfo::arxmlFileUpdate,[this](){
         doUpgradeList(DatabasePage::arxmlFileList);
     });
-    //connect(&AppSingleton<BsCore>::instance(),&BsCore::sigLoadDb,this,&DatabasePage::onLoadOneRowDb);
+
+    QTimer::singleShot(50,this,[&]()
+    {
+        sabug;
+        connect(&AppSingleton<BsCore>::instance(),&BsCore::sigLoadDb,this,&DatabasePage::onLoadOneRowDb);
+        sabug;
+    });
 }
 
 DatabasePage::~DatabasePage()
@@ -49,35 +56,47 @@ DatabasePage::~DatabasePage()
 void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
 {
     for(auto &dbRow : m_dbLoadRowList)
+    {
+        auto [vName,path] = dbRow->getRowData();
+                if(!path.isEmpty())
         {
-            auto [vName,path] = dbRow->getRowData();
-            if(!path.isEmpty())
+            dbRow->unloadDbFile();
+        }
+        if(pathMap.contains(vName))
+        {
+            if(pathMap[vName].isEmpty())
             {
-                dbRow->unloadDbFile();
+                continue;
             }
-            if(pathMap.contains(vName))
-            {
-                if(pathMap[vName].isEmpty())
-                {
-                    continue;
-                }
-                dbRow->loadDbFile(pathMap[vName],true);
-            }
+            dbRow->loadDbFile(pathMap[vName],true);
+        }
     }
 }
 
 void DatabasePage::onLoadOneRowDb(const QString &channelName, const QString dbFullName,bool &result)
 {
+    sabug<<"channelName:"<<channelName<<"dbFullName:"<<dbFullName;
     for(auto oneRow:m_dbLoadRowList)
     {
+        if(nullptr==oneRow)
+        {
+            sabug<<"nullptr==oneRow";
+            continue;
+        }
+        sabug;
         auto [vName,path] = oneRow->getRowData();
+                sabug;
         if(vName==channelName)
         {
+            sabug;
             if(!path.isEmpty())
             {
+                sabug;
                 oneRow->unloadDbFile();
             }
-            oneRow->loadDbFile(dbFullName,true);
+            sabug;
+            oneRow->loadDbFile(dbFullName,false);
+            sabug;
             result=true;
             return;
         }
@@ -170,6 +189,6 @@ void DatabasePage::doUpgradeList(const QStringList &list)
 
 void DatabasePage::showEvent(QShowEvent *e)
 {
-  m_arxmlFileModel->setStringList(arxmlFileList);
+    m_arxmlFileModel->setStringList(arxmlFileList);
     return QDialog::showEvent(e);
 }

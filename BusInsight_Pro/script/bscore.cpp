@@ -1510,6 +1510,7 @@ bool BsCore::loadDb(const QString &channelName, const QString &fileFullName)
 {
     bool result{false};
     emit sigLoadDb(channelName,fileFullName,result);
+    sabug<<"channelName:"<<channelName<<"fileFullName:"<<fileFullName<<"result:"<<result;
     return result;
 }
 
