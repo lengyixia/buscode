@@ -1,4 +1,4 @@
-#ifndef DYSOMEIP_H
+﻿#ifndef DYSOMEIP_H
 #define DYSOMEIP_H
 
 #include "SomeipForDy_global.h"
@@ -187,7 +187,7 @@ int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
 int SOMEIPFORDY_EXPORT setMethodCallRespCallbackObj(MethodCallRespCallbackObj);
 int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
 //查询当前服务订阅了哪些事件组
-int SOMEIPFORDY_EXPORT getEventGroupsSubscripted(ServiceId serviceId,vector<EventGroupId>& ret);
+int SOMEIPFORDY_EXPORT getEventGroupsSubscripted(ServiceId serviceId,std::vector<EventGroupId>& ret);
 int SOMEIPFORDY_EXPORT setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb);
 
 
@@ -195,7 +195,7 @@ int SOMEIPFORDY_EXPORT setSubscripteStateCallbackObj(SubscripteStateCallbackObj)
 //解析Someip raw数据，结果存在SomeIpRawDataParsed 类里;
 class SomeIpRawDataParsed;
 using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
-using SomeIpRawDataParsedVec=vector<PSomeIpRawDataParsed>;
+using SomeIpRawDataParsedVec=std::vector<PSomeIpRawDataParsed>;
 int SOMEIPFORDY_EXPORT parseSomeIpRawData(const wb_int8_t* data,wb_uint64_t datalen,SomeIpRawDataParsedVec& result);
 
 

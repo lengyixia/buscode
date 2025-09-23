@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace Core {
 namespace Constants {
@@ -7,9 +7,9 @@ namespace Constants {
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
 #define APP_VERSION_MAJOR   1
-#define APP_VERSION_MINOR   5
+#define APP_VERSION_MINOR   6
 
-#define APP_VERSION_RELEASE 2
+#define APP_VERSION_RELEASE 0
 
 #define APP_VERSION APP_VERSION_MAJOR.APP_VERSION_MINOR.APP_VERSION_RELEASE
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
