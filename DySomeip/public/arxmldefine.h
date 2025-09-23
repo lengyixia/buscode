@@ -1,11 +1,11 @@
-#ifndef ARXMLDEFINE_H
+﻿#ifndef ARXMLDEFINE_H
 #define ARXMLDEFINE_H
 
 #include <string>
 #include <vector>
 #include "SomeIpDefine.h"
 
-using namespace std;
+// using namespace std;
 //CppImplementationDataType相关
 //数据类型定义
 typedef char wb_int8_t;
