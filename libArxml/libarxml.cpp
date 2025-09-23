@@ -1,6 +1,7 @@
-#include "libarxml.h"
+﻿#include "libarxml.h"
 #include "arxmlfile.h"
 
+using namespace std;
 int LibArxml::parse()
 {
     parseFile();

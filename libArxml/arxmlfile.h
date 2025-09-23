@@ -5,13 +5,12 @@
 #include "ArxmlGlobalDefine.h"
 #include "libarxml.h"
 
-using namespace std;
-
 //函数返回码
 // 0:正常
 // 1:未找到信息
 // 2:空指针异常
 // 3：解析出错
+
 
 enum CppError
 {
@@ -23,9 +22,9 @@ class LIBARXML_EXPORT Cpp
 public:
     Cpp();
     Cpp(const Cpp& other);
-    int makeRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    int modifyRawDataByName(FieldValue* rawData, vector<std::string>& path, ElementValue value);
-    int getElementValueByName(const FieldValue* fieldValue, vector<std::string>& namePath, ElementValue* value);
+    int makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
+    int modifyRawDataByName(FieldValue* rawData, std::vector<std::string>& path, ElementValue value);
+    int getElementValueByName(const FieldValue* fieldValue, std::vector<std::string>& namePath, ElementValue* value);
     int modifyVectorCppByRawData(const FieldValue* fieldValue);
     std::string shortName;
     FieldCategory categry;
@@ -47,27 +46,27 @@ public:
     std::string structEleName;
     // uint32_t stringSize;
     double currntValue;//dataConstrs下限
-    int configCppByRawData(vector<char> &rawData);
-    int configCppByCategory(FieldCategory category, vector<char> &rawData);
-    int configCppInTypeReference(vector<char> &rawData);
-    int configCppInVector(vector<char> &rawData);
-    int configCppInArray(vector<char> &rawData);
-    int configCppInStructure(vector<char> &rawData);
-    int configCppInString(vector<char> &rawData);
+    int configCppByRawData(std::vector<char> &rawData);
+    int configCppByCategory(FieldCategory category, std::vector<char> &rawData);
+    int configCppInTypeReference(std::vector<char> &rawData);
+    int configCppInVector(std::vector<char> &rawData);
+    int configCppInArray(std::vector<char> &rawData);
+    int configCppInStructure(std::vector<char> &rawData);
+    int configCppInString(std::vector<char> &rawData);
 private:
-    static int makeRawDataInVector(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
-    static int makeRawDataInArray(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
-    static int makeRawDataInStructure(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
-    static int makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
-    static int makeRawDataInString(vector<char> &rawData, std::shared_ptr<Cpp> cpp);
-    static int makeRawDataByCategory(vector<char> &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category);
-    static int configCppByRawData(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    static int configCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, vector<char> &rawData);
-    static int configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    static int configCppInVector(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    static int configCppInArray(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    static int configCppInStructure(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
-    static int configCppInString(std::shared_ptr<Cpp> cpp, vector<char> &rawData);
+    static int makeRawDataInVector(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    static int makeRawDataInArray(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    static int makeRawDataInStructure(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    static int makeRawDataInTypeReference(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    static int makeRawDataInString(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp);
+    static int makeRawDataByCategory(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp, FieldCategory category);
+    static int configCppByRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
+    static int configCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<char> &rawData);
+    static int configCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
+    static int configCppInVector(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
+    static int configCppInArray(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
+    static int configCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
+    static int configCppInString(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
     static int modifyCppByCategory(std::shared_ptr<Cpp> cpp, FieldCategory category, std::vector<std::string>& pathList, ElementValue value);
     static int modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
     static int modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue value);
@@ -80,8 +79,8 @@ private:
     static int getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
     static int getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
     static int getElementValueInString(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pathList, ElementValue& value, std::shared_ptr<Cpp> parentCpp);
-    static void insertLengthData(vector<char> &rawData, int len);
-    static bool getLengthData(vector<char> &rawData, int &len);
+    static void insertLengthData(std::vector<char> &rawData, int len);
+    static bool getLengthData(std::vector<char> &rawData, int &len);
 };
 
 class  LibArxml;
@@ -134,7 +133,7 @@ public:
     int getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
 
 private:
-    unique_ptr<LibArxml> libArxml=nullptr;
+    std::unique_ptr<LibArxml> libArxml=nullptr;
 };
 
 typedef std::shared_ptr<ArxmlFile> PArxmlFile;
