@@ -222,6 +222,7 @@ EnvironmentVariable *Network::findEnvrionmentVariablebyName(QString name)
 
 void Vector::DBC::Network::e2eVerification(quint32 id, QByteArray &rawData, quint16 poly, quint16 init, quint16 xorout)
 {
+    return;
     if(id > 0x7FF) return;
     if(rawData.size() < 3) return;
 //    qInfo() << "raw data: "<< rawData.toHex(' ');
