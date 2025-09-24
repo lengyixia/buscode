@@ -7,6 +7,7 @@
 #include <QXmlStreamReader>
 #include <QDomDocument>
 #include <QDomElement>
+#include "flexrayArxmlParser/autosararxmlparser.h"
 
 //#define F_NO_DEBUG
 
@@ -40,6 +41,9 @@ bool File::load(const QString &fileName, const QString &externalPath)
     if(fileName.isEmpty())
         return false;
     QFile inFile(fileName);
+    std::shared_ptr<AutosarArxmlParser> parser=std::make_shared<AutosarArxmlParser>();
+    parser->initParser(fileName);
+
 
 #ifndef F_NO_DEBUG
     qDebug() << "Fibex File: " << fileName;

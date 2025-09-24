@@ -139,7 +139,7 @@ void DatabaseLoadRow::onLoadBtnClicked()
     else if(m_channel.type == Channel::FxrChannel)
     {
         caption = tr("Open FIBEX File");
-        filter = tr("Database files(*.xml)");
+        filter = tr("Database files(*.xml *.arxml)");
     }
     else
     {
