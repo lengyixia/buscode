@@ -75,28 +75,20 @@ void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
 
 void DatabasePage::onLoadOneRowDb(const QString &channelName, const QString dbFullName,bool &result)
 {
-    sabug<<"channelName:"<<channelName<<"dbFullName:"<<dbFullName;
     for(auto oneRow:m_dbLoadRowList)
     {
         if(nullptr==oneRow)
         {
-            sabug<<"nullptr==oneRow";
             continue;
         }
-        sabug;
         auto [vName,path] = oneRow->getRowData();
-                sabug;
-        if(vName==channelName)
+                if(vName==channelName)
         {
-            sabug;
-            if(!path.isEmpty())
+            if(path==dbFullName)
             {
-                sabug;
-                oneRow->unloadDbFile();
+                return;
             }
-            sabug;
             oneRow->loadDbFile(dbFullName,false);
-            sabug;
             result=true;
             return;
         }
