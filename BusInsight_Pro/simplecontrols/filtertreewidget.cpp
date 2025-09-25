@@ -348,23 +348,23 @@ void FilterTreeWidget::onItemClicked(QTreeWidgetItem *item, int column)
         }
         setParentItemChecked(item->parent());
     }
-    else
-    {
-        bool f = item->checkState(0)==Qt::Checked;
-        int idx = indexOfTopLevelItem(item);
-        for(int i =0;i<item->childCount();++i)
-        {
-            QTreeWidgetItem *child = item->child(i);
-            if(f)
-            {
-                delDataToFilter(child->text(0),FilterColumns(idx));
-                child->setCheckState(0,Qt::Checked);
-            }
-            else
-            {
-                addDataToFilter(child->text(0),FilterColumns(idx));
-                child->setCheckState(0,Qt::Unchecked);
-            }
-        }
-    }
+//    else
+//    {
+//        bool f = item->checkState(0)==Qt::Checked;
+//        int idx = indexOfTopLevelItem(item);
+//        for(int i =0;i<item->childCount();++i)
+//        {
+//            QTreeWidgetItem *child = item->child(i);
+//            if(f)
+//            {
+//                delDataToFilter(child->text(0),FilterColumns(idx));
+//                child->setCheckState(0,Qt::Checked);
+//            }
+//            else
+//            {
+//                addDataToFilter(child->text(0),FilterColumns(idx));
+//                child->setCheckState(0,Qt::Unchecked);
+//            }
+//        }
+//    }
 }

@@ -1283,6 +1283,7 @@ void DeviceConfig::configureCyclicMessage()
 
 void DeviceConfig::e2eVerification(QByteArray &res, QByteArray data, quint32 id)
 {
+    return;
     // 获取E2E计算参数
     quint16 poly = AppSingleton<ProjectObject>::instance().e2ePram.poly;
     quint16 init = AppSingleton<ProjectObject>::instance().e2ePram.init;

@@ -90,7 +90,11 @@ static std::string getLogFilePath(const char* prifix)
     std::string path(prifix);
     if(path.empty())
         path= getLogFilePath();
+#ifdef _WIN32
     int ret=_access(path.c_str(),6);
+#else
+    int ret=access(path.c_str(),6);
+#endif
     if(ret<0)
         createDir(path);
     path.append("/");
