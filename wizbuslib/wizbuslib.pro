@@ -12,6 +12,8 @@ CONFIG -= qt
 TARGET = wizbus_lib
 TEMPLATE = lib
 
+CONFIG += dynamic
+
 DEFINES += WIZBUS_LIBRARY
 
 DEFINES += QT_DEPRECATED_WARNINGS
@@ -30,6 +32,7 @@ QMAKE_LFLAGS += /DEBUG /OPT:REF
 unix {
     target.path = /usr/lib
     INSTALLS += target
+
 }
 
 #DISTFILES += \
