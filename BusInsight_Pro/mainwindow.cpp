@@ -67,6 +67,7 @@
 #include "someipserverclientsettingwindow.h"
 #include "graphicwidget.h"
 
+
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
@@ -676,6 +677,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     // 初始化SOME/IP
     SomeIpManager::Instance()->someIpInit();
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigAddEcuNodeByScript,this,&MainWindow::onAddEcuNodeByScript);
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -1074,6 +1076,24 @@ void MainWindow::newFlexRayEcuWindow()
     SimulationPage *s = new SimulationPage(Channel::FxrChannel);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+}
+
+void MainWindow::onAddEcuNodeByScript(const QString &simulationWindowName,
+                                      const QString &channelName,
+                                      const QString &nodeName,
+                                      const QString &linNodeType,
+                                      QString &result)
+{
+    auto &&pageList{AppSingleton<ProjectSaveHelper>::instance().getSimulationPageList()};
+    for(auto simulationPage:pageList)
+    {
+        if(simulationPage->windowTitle()==simulationWindowName)
+        {
+            result= simulationPage->addNewNodeFromDb(channelName,nodeName,linNodeType);
+            return;
+        }
+    }
+    result=QString{"There no window named %1"}.arg(simulationWindowName);
 }
 
 void MainWindow::newEthernetWindow()

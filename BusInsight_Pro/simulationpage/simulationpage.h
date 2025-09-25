@@ -16,10 +16,12 @@ public:
 
     Channel::ChannelType getChannelType() {return m_chnType;}
     QList<SimulationArea*> getAllSimulationPages() {return m_simulationPages;}
+    QString addNewNodeFromDb(const QString &channelName,const QString &nodeNameInDb,const QString &linNodeType);//add node by script
 
 private slots:
     void onCustomItemClicked(int row);
     void onChannelNumChange(int num);
+
 
 private:
     QStackedWidget *m_stackedWidget = nullptr;

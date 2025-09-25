@@ -158,25 +158,25 @@ void SimulationArea::onAddNodeClicked()
     VirtualNode *vnode = nullptr;
     switch(m_channel.type)
     {
-        case Channel::CanChannel:
-        {
-            vnode = createCanNode();
-            break;
-        }
-        case Channel::LinChannel:
-        {
-            vnode = createLinNode();
-            break;
-        }
-        case Channel::FxrChannel:
-        {
-            vnode = createFxrNode();
-            break;
-        }
-        default:
-        {
-            break;
-        }
+    case Channel::CanChannel:
+    {
+        vnode = createCanNode();
+        break;
+    }
+    case Channel::LinChannel:
+    {
+        vnode = createLinNode();
+        break;
+    }
+    case Channel::FxrChannel:
+    {
+        vnode = createFxrNode();
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
     if(!vnode) return;
     vnode->initDisplayBtn();
@@ -292,4 +292,50 @@ VirtualNode *SimulationArea::createFxrNode()
 QString SimulationArea::getDbNodeName()
 {
     return AppSingleton<NodeDisplayDialog>::instance().getNodeName(m_channel);
+}
+
+QString SimulationArea::getChannelName() const
+{
+    return m_channel.name;
+}
+
+QString SimulationArea::addNodeFromDb(const QString &nodeNameInDb,const QString &linNodeType)
+{
+    VirtualNode *vNode = nullptr;
+    auto &dbManager{AppSingleton<DataBaseManager>::instance()};
+    if(m_channel.type==Channel::ChannelType::CanChannel)
+    {
+        auto network{dbManager.getDbcNetwork(m_channel.name)};
+        QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,nodeNameInDb);
+        if(idList.isEmpty())
+            return QString{"There no %1 node in %2."}.arg(nodeNameInDb).arg(dbManager.getDbFilePath(m_channel.name));
+        vNode=new CanPredefinedNode(m_channel.name,nodeNameInDb,m_centerWidget);
+    }
+    else if(m_channel.type==Channel::ChannelType::LinChannel)
+    {
+        auto network = dbManager.getLdfNetwork(m_channel.name);
+        if(nullptr==network)
+        {
+            return QString{m_channel.name+" has no database."};
+        }
+        auto &&idList{DataBaseManager::getIdByDbNodeName(network,nodeNameInDb)};
+        if(idList.isEmpty())
+            return QString{"There no %1 node in %2."}.arg(nodeNameInDb).arg(dbManager.getDbFilePath(m_channel.name));
+        if(linNodeType=="slave")
+        {
+            vNode=new LinPredefinedNode(m_channel.name,nodeNameInDb,m_centerWidget);
+        }
+        else if(linNodeType=="schedule")
+        {
+            vNode=new LinScheduleNode(m_channel.name,m_centerWidget);
+        }
+    }
+    if(nullptr==vNode)
+        return "Not supported bus type";
+    vNode->initDisplayBtn();
+    connect(vNode,&VirtualNode::removeThisNode,[this,vNode](){
+        delVirtualNode(vNode);
+    });
+    addVirtualNode(vNode);
+    return "success";
 }

@@ -105,6 +105,11 @@ private slots:
     void newCanEcuWindow();
     void newLinEcuWindow();
     void newFlexRayEcuWindow();
+    void onAddEcuNodeByScript(const QString &simulationWindowName,
+                                 const QString &channelName,
+                                 const QString &nodeName,
+                                 const QString &linNodeType,
+                                 QString &result);//linNodeType slave or schedule
     void newEthernetWindow();
     void newCanMsgWindow();
     void newLinMsgWindow();
