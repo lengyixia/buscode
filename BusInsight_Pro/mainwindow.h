@@ -105,6 +105,7 @@ private slots:
     void newCanEcuWindow();
     void newLinEcuWindow();
     void newFlexRayEcuWindow();
+    void newEcuWindowByScript(const QString &windowType,QString &result);//windowType=CAN LIN FR
     void onAddEcuNodeByScript(const QString &simulationWindowName,
                                  const QString &channelName,
                                  const QString &nodeName,

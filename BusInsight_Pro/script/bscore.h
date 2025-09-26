@@ -326,6 +326,7 @@ public slots:
                                   const QString &channelName,
                                   const QString &nodeName,
                                   const QString &linNodeType);
+    QString onNewEcuWindowByScript(const QString &windowType);//windowType=CAN LIN FR
 
 signals:
     void frameReceived(QVariant);
@@ -347,6 +348,7 @@ signals:
                                const QString &nodeName,
                                const QString &linNodeType,
                                QString &result);
+    void sigNewEcuWindowByScript(const QString &windowType,QString &result);//windowType=CAN LIN FR
 
 public:
     QMutex m_containerMutex;

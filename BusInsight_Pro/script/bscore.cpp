@@ -1520,3 +1520,10 @@ QString BsCore::onAddEcuNodeByScript(const QString &ecuWindowName, const QString
     return result;
 }
 
+QString BsCore::onNewEcuWindowByScript(const QString &windowType)
+{
+    QString result;
+    emit sigNewEcuWindowByScript(windowType,result);
+    return result;
+}
+

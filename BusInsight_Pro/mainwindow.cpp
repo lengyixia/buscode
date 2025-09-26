@@ -678,6 +678,7 @@ MainWindow::MainWindow(QWidget *parent)
     // 初始化SOME/IP
     SomeIpManager::Instance()->someIpInit();
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigAddEcuNodeByScript,this,&MainWindow::onAddEcuNodeByScript);
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigNewEcuWindowByScript,this,&MainWindow::newEcuWindowByScript);
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -1076,6 +1077,36 @@ void MainWindow::newFlexRayEcuWindow()
     SimulationPage *s = new SimulationPage(Channel::FxrChannel);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+}
+
+void MainWindow::newEcuWindowByScript(const QString &windowType,QString &result)
+{
+    QString windowName;;
+    SimulationPage *s{nullptr};
+    if(windowType=="CAN")
+    {
+        windowName=QString{"CAN ECU Window %1"}.arg(m_ecuNum);
+        s = new SimulationPage(Channel::CanChannel);
+    }
+
+    else if(windowType=="LIN")
+    {
+        windowName=QString{"LIN ECU Window %1"}.arg(m_ecuNum);
+        s = new SimulationPage(Channel::LinChannel);
+    }
+    else if(windowType=="FR")
+    {
+        windowName=QString{"FlexRay ECU Window %1"}.arg(m_ecuNum);
+        s = new SimulationPage(Channel::FxrChannel);
+    }
+    if(nullptr==s)
+    {
+        result= QString{"Failed.Wrong window type %1"}.arg(windowType);
+        return;
+    }
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+    createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+    result=windowName;
 }
 
 void MainWindow::onAddEcuNodeByScript(const QString &simulationWindowName,
