@@ -31,10 +31,14 @@ unix{
     # }else {
     #     out_dir = $$PWD/../make-out-linux/x86
     #     }
-    contains(QT_ARCH,x86_64) {
-        out_dir = /home/guang/make-out/Qt$${QT_VERSION}x64
-    }else {
-        out_dir = /home/guang/make-out/Qt$${QT_VERSION}x86
+    ARCH=desktop
+    contains(QT_ARCH,arm|arm64){
+        ARCH=arm
+    }
+    contains(QT_ARCH,i386) {
+        out_dir = /home/guang/make-out/$${ARCH}/Qt$${QT_VERSION}x86
+    }else {       
+        out_dir = /home/guang/make-out/$${ARCH}/Qt$${QT_VERSION}x64
         }
 
 }

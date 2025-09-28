@@ -229,6 +229,12 @@ def close_csv_log_file():
 
 def load_db(channel_name:str,file_full_name:str)->bool:
     return m_bscore.loadDb(channel_name,file_full_name)
+#lin_node_type=slave or schedule
+def add_node_to_ecu_window(ecu_window_name:str,channel_name:str,db_node_name:str,lin_node_type="slave")->str:
+    return m_bscore.onAddEcuNodeByScript(ecu_window_name,channel_name,db_node_name,lin_node_type)
+
+def new_ecu_window(window_type:str)->str:
+    return m_bscore.onNewEcuWindowByScript(window_type)
 
 
 

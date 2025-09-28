@@ -250,7 +250,7 @@ public slots:
 
     /// @date: 2023.02.13 change by MAHG
     /// @brief:python还没找到传递C++枚举值的办法，传递整形量，在函数里转化成枚举值
-//    int setActivedFilter(MsgFilter::FilterType t, const QString &moduleName);
+    //    int setActivedFilter(MsgFilter::FilterType t, const QString &moduleName);
     int setActivedFilter(int t, const QString &moduleName);
 
     //接收总线消息
@@ -322,6 +322,11 @@ public slots:
     int setSysVarValue(const QString &sysVarName,const QVariant &newValue);
     QVariant getSysVarValue(const QString &sysVarName);
     bool loadDb(const QString &channelName,const QString &fileFullName);
+    QString onAddEcuNodeByScript(const QString &ecuWindowName,
+                                  const QString &channelName,
+                                  const QString &nodeName,
+                                  const QString &linNodeType);
+    QString onNewEcuWindowByScript(const QString &windowType);//windowType=CAN LIN FR
 
 signals:
     void frameReceived(QVariant);
@@ -338,6 +343,12 @@ signals:
     void sigShowWarningOnConsole(const QString &warn);
     void sigShowErrorOnConsole(const QString &error);
     void sigLoadDb(const QString &channelName,const QString &fileFullName,bool &result);
+    void sigAddEcuNodeByScript(const QString &ecuWindowName,
+                               const QString &channelName,
+                               const QString &nodeName,
+                               const QString &linNodeType,
+                               QString &result);
+    void sigNewEcuWindowByScript(const QString &windowType,QString &result);//windowType=CAN LIN FR
 
 public:
     QMutex m_containerMutex;

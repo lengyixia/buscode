@@ -1510,7 +1510,20 @@ bool BsCore::loadDb(const QString &channelName, const QString &fileFullName)
 {
     bool result{false};
     emit sigLoadDb(channelName,fileFullName,result);
-    sabug<<"channelName:"<<channelName<<"fileFullName:"<<fileFullName<<"result:"<<result;
+    return result;
+}
+
+QString BsCore::onAddEcuNodeByScript(const QString &ecuWindowName, const QString &channelName, const QString &nodeName, const QString &linNodeType)
+{
+    QString result;
+    emit sigAddEcuNodeByScript(ecuWindowName,channelName,nodeName,linNodeType,result);
+    return result;
+}
+
+QString BsCore::onNewEcuWindowByScript(const QString &windowType)
+{
+    QString result;
+    emit sigNewEcuWindowByScript(windowType,result);
     return result;
 }
 
