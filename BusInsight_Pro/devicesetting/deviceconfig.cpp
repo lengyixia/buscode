@@ -619,7 +619,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
 void DeviceConfig::on_cbFR1Controller_currentIndexChanged(int index)
 {
     if(index==-1) return;
-    queryFxrDbHelper(ui->fxrGroupBox->title());
+    queryFxrDbHelper(ui->fxrGroupBox->title().split(":").last());
 }
 
 int DeviceConfig::getSampleList(const QString &rChnName,wb_uint64_t rate, bool isDataField)
