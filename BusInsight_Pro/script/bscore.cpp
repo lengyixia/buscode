@@ -1520,10 +1520,24 @@ QString BsCore::onAddEcuNodeByScript(const QString &ecuWindowName, const QString
     return result;
 }
 
+QString BsCore::onAddSendMessageByScript(const QString &messgeWindowName, const QString &channelName, const QString &messageName)
+{
+    QString result;
+    emit sigAddSendMessageByScript(messgeWindowName,channelName,messageName,result);
+    return result;
+}
+
 QString BsCore::onNewEcuWindowByScript(const QString &windowType)
 {
     QString result;
     emit sigNewEcuWindowByScript(windowType,result);
+    return result;
+}
+
+QString BsCore::onNewMessageWindowByScript(const QString &windowType)
+{
+    QString result;
+    emit sigNewMessageWindowByScript(windowType,result);
     return result;
 }
 

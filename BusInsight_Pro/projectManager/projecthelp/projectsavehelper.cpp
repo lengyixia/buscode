@@ -228,6 +228,11 @@ QList<SendCanMsgWidget *> ProjectSaveHelper::getCanMsgWidgetList()
     return m_sendCanMsgList;
 }
 
+QList<SendLinMsgWidget *> ProjectSaveHelper::getLinMsgWidgetList()
+{
+    return m_sendLinMsgList;
+}
+
 QList<SendFxrMsgWidget *> ProjectSaveHelper::getFxrMsgWidgetList()
 {
     return m_sendFxrMsgList;

@@ -37,3 +37,8 @@ void SendLinMsgWidget::addNewPeriodicMessage(const QStringList &list)
         m_linperiodicMsgs.append(linMsg);
     }
 }
+
+QString SendLinMsgWidget::addPeriodicMessageByScript(const QString channelName, const QString &messageName)
+{
+    return m_configWidget->addPeriodicMessageByScript(channelName,messageName);
+}

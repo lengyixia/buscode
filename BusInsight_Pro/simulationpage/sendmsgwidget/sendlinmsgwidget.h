@@ -17,6 +17,9 @@ public:
     QStringList getMessageData();
     void addNewPeriodicMessage(const QStringList &list);
 
+public slots:
+    QString addPeriodicMessageByScript(const QString channelName,const QString &messageName);
+
 private:
     QList<LinPeriodicMessage*> m_linperiodicMsgs;
     LinConfigurationWidget *m_configWidget = nullptr;

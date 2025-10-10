@@ -99,6 +99,31 @@ void LinPeriodicMessage::setEnable(bool enable)
     }
 }
 
+QString LinPeriodicMessage::setDataFromDbByScript(const QString &chnName, const QString &messageName)
+{
+    setEnable(false);
+    m_chnName = chnName;
+    auto ldfNetwork = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
+    if(!ldfNetwork)
+        return QString{"Get channel %1 network failed."}.arg(chnName);
+    auto pMessage{ldfNetwork->getFrameByName(messageName)};
+    if(nullptr==pMessage)
+        return QString{"Get message %1 failed."}.arg(messageName);
+    m_id=pMessage->id();
+    setMessageLen(pMessage->size());
+    auto itEnd = pMessage->mySignals().constEnd();
+    for(auto it = pMessage->mySignals().constBegin();it!=itEnd;++it)
+    {
+        const ASAM::LDF::LdfSignal *pSignal = it.value().signal;
+        auto defValueVec = pSignal->defaultValue();
+        if(defValueVec.isEmpty()) continue;
+        double rawValue = defValueVec.at(0);
+        pMessage->encode((uint8_t*)m_message.data(),rawValue,pSignal->name());
+    }
+    setEnable(true);
+    return "Success";
+}
+
 void LinPeriodicMessage::setMessage(const QByteArray &msg)
 {
     bool old = isEnable();

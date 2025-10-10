@@ -54,7 +54,12 @@
 { "functionName": "send_doip_request", "insertedCode": "id=0x10\nrequest_data=bytes(b'\x01')\n(ret,ack_type, nack_code,response)=send_doip_request(id,request_data)\nprint('ret:',ret)\nprint('ack_type:',ack_type)\nprint('nack_code:',nack_code)\nprint('response:',response.hex())" },
 { "functionName": "open_csv_log_file", "insertedCode": "open_csv_log_file(r'C:/Users/lai/Desktop/test/Python/csv/data.csv')" },
 { "functionName": "csv_log_write_row", "insertedCode": "csv_log_write_row([any_type1,any_type2,...])" },
-{ "functionName": "close_csv_log_file", "insertedCode": "close_csv_log_file()" }
+{ "functionName": "close_csv_log_file", "insertedCode": "close_csv_log_file()" },
+{ "functionName": "load_db", "insertedCode": "ret=load_db('CAN-2','C:/Users/lai/Desktop/db/demoDBC.dbc')" },
+{ "functionName": "new_ecu_window", "insertedCode": "can_window_name=new_ecu_window('CAN')" },
+{ "functionName": "add_node_to_ecu_window", "insertedCode": "ret=add_node_to_ecu_window(can_window_name,'CAN-2','ACD')#can_window_name=CAN ECU Window 1" },
+{ "functionName": "new_message_window", "insertedCode": "window_name=new_message_window('CAN')" },
+{ "functionName": "add_send_message_to_window", "insertedCode": "ret=add_send_message_to_window(window_name,'CAN-2','AC1')#window_name=Send CAN Message Window 1" }
 ]
 },
 {
@@ -131,13 +136,23 @@ registerFuc(EventType.eUds, 'uds_log','csv_log')#必须是固定的csv_log" },
 { "functionName": "appendBlockFilter", "insertedCode": "appendBlockFilter(0x02FD,__name__)" },
 { "functionName": "removeBlockFilter", "insertedCode": "removeBlockFilter(0x02FD,__name__)" },
 { "functionName": "clearBlockFilter", "insertedCode": "clearBlockFilter(__name__)" },
-{ "functionName": "setActivedFilter", "insertedCode": "setActivedFilter(FilterType.eBlockFilter, __name__)" }
+{ "functionName": "setActivedFilter", "insertedCode": "setActivedFilter(FilterType.eBlockFilter, __name__)" },
+{ "functionName": "load_db", "insertedCode": "ret=load_db('CAN-2','C:/Users/lai/Desktop/db/demoDBC.dbc')" },
+{ "functionName": "new_ecu_window", "insertedCode": "can_window_name=new_ecu_window('CAN')" },
+{ "functionName": "add_node_to_ecu_window", "insertedCode": "ret=add_node_to_ecu_window(can_window_name,'CAN-2','ACD')#can_window_name=CAN ECU Window 1" },
+{ "functionName": "new_message_window", "insertedCode": "window_name=new_message_window('CAN')" },
+{ "functionName": "add_send_message_to_window", "insertedCode": "ret=add_send_message_to_window(window_name,'CAN-2','AC1')#window_name=Send CAN Message Window 1" }
 ]
 },
 {
 "functionGroup": "LIN",
 "sections": [
-{ "functionName": "sendMsg", "insertedCode": "sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" }
+{ "functionName": "sendMsg", "insertedCode": "sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
+{ "functionName": "load_db", "insertedCode": "ret=load_db('LIN-2','C:/Users/lai/Desktop/db/demoLDF.ldf')" },
+{ "functionName": "new_ecu_window", "insertedCode": "window_name=new_ecu_window('LIN')" },
+{ "functionName": "add_node_to_ecu_window", "insertedCode": "ret=add_node_to_ecu_window(window_name,'LIN-2','ASWSR')#window_name=LIN ECU Window 1" },
+{ "functionName": "new_message_window", "insertedCode": "window_name=new_message_window('LIN')" },
+{ "functionName": "add_send_message_to_window", "insertedCode": "ret=add_send_message_to_window(window_name,'LIN-2','DimDim_Lin1Fr02')#window_name=Send LIN Message Window 1" }
 ]
 },
 {

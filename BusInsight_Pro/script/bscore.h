@@ -323,10 +323,14 @@ public slots:
     QVariant getSysVarValue(const QString &sysVarName);
     bool loadDb(const QString &channelName,const QString &fileFullName);
     QString onAddEcuNodeByScript(const QString &ecuWindowName,
-                                  const QString &channelName,
-                                  const QString &nodeName,
-                                  const QString &linNodeType);
+                                 const QString &channelName,
+                                 const QString &nodeName,
+                                 const QString &linNodeType);
+    QString onAddSendMessageByScript(const QString &messgeWindowName,
+                                 const QString &channelName,
+                                 const QString &messageName);
     QString onNewEcuWindowByScript(const QString &windowType);//windowType=CAN LIN FR
+    QString onNewMessageWindowByScript(const QString &windowType);//windowType=CAN LIN FR
 
 signals:
     void frameReceived(QVariant);
@@ -349,6 +353,12 @@ signals:
                                const QString &linNodeType,
                                QString &result);
     void sigNewEcuWindowByScript(const QString &windowType,QString &result);//windowType=CAN LIN FR
+    void sigNewMessageWindowByScript(const QString &windowType,QString &result);//windowType=CAN LIN FR
+    void sigAddSendMessageByScript(const QString &messgeWindowName,
+                                   const QString &channelName,
+                                   const QString &messageName,
+                                   QString &result);
+
 
 public:
     QMutex m_containerMutex;
