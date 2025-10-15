@@ -120,7 +120,7 @@ int main(int argc, char *argv[])
     ret=wbLibInit(); //初始化库
     cout<<"wbLibInit:"<<ret<<endl;
 
-    //获取iengine通信端口和连接状态
+    //获取iengine通信端口和连接状态，可选
     wb_uint16_t port;
     wb_uint8_t state;
     ret=wbGetPortCommWithIengine(&port,&state);
@@ -128,7 +128,7 @@ int main(int argc, char *argv[])
     cout <<"port:" <<(int)port<<" state:" <<(int)state<<endl;
 
     wb_int8_t Libversion[10];
-    ret = wbGetLibVersion(Libversion, sizeof(Libversion)); //获取SDK当前版本
+    ret = wbGetLibVersion(Libversion, sizeof(Libversion)); //获取SDK当前版本，可选
     cout<<"wbGetLibVersion:"<<ret<<endl;
     cout << "libversion :" << Libversion << endl;
 
@@ -136,7 +136,6 @@ int main(int argc, char *argv[])
     wb_int8_t chns[100];
     ret = wbGetAvaliableChns(chns,sizeof (chns));//获取当前总线的所有接口
     cout<<"wbGetAvaliableChns:"<<ret<<endl;
-
     string names{chns};
     cout<<"names:"<<names;//打印出所有的端口名
 
