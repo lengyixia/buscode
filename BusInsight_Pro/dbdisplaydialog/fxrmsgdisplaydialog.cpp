@@ -2,6 +2,8 @@
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
 #include "utils.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <QVariant>
 #include <QStandardItemModel>
@@ -51,56 +53,122 @@ StateMap FxrMsgDisplayDialog::buildModels()
 
 void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-    auto channel = network->m_channels.values().at(0);
-    QStandardItem *messagesItem = new QStandardItem("Messages");
-    chnNameItem->appendRow(messagesItem);
-    for(auto &msg : channel->m_frames)
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *msgItem = new QStandardItem(msg->name());
-        msgItem->setData(QVariant::fromValue(FibexFrameKey(msg->m_slotId,msg->m_baseCycle,msg->m_cycleRepetition)),Qt::UserRole);
-        messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->m_slotId)));
-        messagesItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(msg->m_baseCycle)));
-        messagesItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(msg->m_cycleRepetition)));
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto frames=arxmlHandle->getAllFlexrayFrames();
+        if(frames.size()!=0)
+        {
+            chnNameItem->appendRow(messagesItem);
+            for(const auto &frame:frames)
+            {
+                QStandardItem *msgItem = new QStandardItem(frame->name.data());
+                msgItem->setData(QVariant::fromValue(FibexFrameKey(frame->slotId,frame->offset,frame->repetation)),Qt::UserRole);
+                messagesItem->appendRow(msgItem);
+                messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(frame->slotId)));
+                messagesItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(frame->offset)));
+                messagesItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(frame->repetation)));
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+        auto channel = network->m_channels.values().at(0);
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        for(auto &msg : channel->m_frames)
+        {
+            QStandardItem *msgItem = new QStandardItem(msg->name());
+            msgItem->setData(QVariant::fromValue(FibexFrameKey(msg->m_slotId,msg->m_baseCycle,msg->m_cycleRepetition)),Qt::UserRole);
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->m_slotId)));
+            messagesItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(msg->m_baseCycle)));
+            messagesItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(msg->m_cycleRepetition)));
+        }
     }
 }
 
 void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-    auto channel = network->m_channels.values().at(0);
-    QStandardItem *nodesItem = new QStandardItem("Nodes");
-    chnNameItem->appendRow(nodesItem);
-    for(auto &node : channel->m_ecus)
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *nodeItem = new QStandardItem(node->name());
-        nodesItem->appendRow(nodeItem);
-        QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
-        nodeItem->appendRow(txMsgItem);
-        QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
-        nodeItem->appendRow(rxMsgItem);
-
-        //tx
-        for(auto &txMsg : node->m_outputFrames)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto ecus=arxmlHandle->getEcuFlexrayMap();
+        for(auto ecu:ecus)
         {
-            QStandardItem *msgItem = new QStandardItem(txMsg->name());
-            msgItem->setData(QVariant::fromValue(FibexFrameKey(txMsg->m_slotId, txMsg->m_baseCycle, txMsg->m_cycleRepetition)),Qt::UserRole);
-            txMsgItem->appendRow(msgItem);
-            txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_slotId)));
-            txMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_baseCycle)));
-            txMsgItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_cycleRepetition)));
+            auto ecuName=ecu.first;
+            auto ecuInstance=ecu.second;
+            QStandardItem *nodeItem = new QStandardItem(ecuName.data());
+            nodesItem->appendRow(nodeItem);
+            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            nodeItem->appendRow(txMsgItem);
+            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            nodeItem->appendRow(rxMsgItem);
+            for(auto txMsg:ecuInstance->txFrames)
+            {
+                QStandardItem *msgItem = new QStandardItem(txMsg->name.data());
+                msgItem->setData(txMsg->identifier,Qt::UserRole);
+                txMsgItem->appendRow(msgItem);
+                txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->identifier)));
+            }
+
+            for(auto rxMsg:ecuInstance->rxFrames)
+            {
+                QStandardItem *msgItem = new QStandardItem(rxMsg->name.data());
+                msgItem->setData(rxMsg->identifier,Qt::UserRole);
+                rxMsgItem->appendRow(msgItem);
+                rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->identifier)));
+            }
         }
-
-        //rx
-        for(auto &rxMsg : node->m_inputFrames)
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+        auto channel = network->m_channels.values().at(0);
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(auto &node : channel->m_ecus)
         {
-            QStandardItem *msgItem = new QStandardItem(rxMsg->name());
-            msgItem->setData(QVariant::fromValue(FibexFrameKey(rxMsg->m_slotId, rxMsg->m_baseCycle, rxMsg->m_cycleRepetition)),Qt::UserRole);
-            rxMsgItem->appendRow(msgItem);
-            rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_slotId)));
-            rxMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_baseCycle)));
-            rxMsgItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_cycleRepetition)));
+            QStandardItem *nodeItem = new QStandardItem(node->name());
+            nodesItem->appendRow(nodeItem);
+            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            nodeItem->appendRow(txMsgItem);
+            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            nodeItem->appendRow(rxMsgItem);
+
+            //tx
+            for(auto &txMsg : node->m_outputFrames)
+            {
+                QStandardItem *msgItem = new QStandardItem(txMsg->name());
+                msgItem->setData(QVariant::fromValue(FibexFrameKey(txMsg->m_slotId, txMsg->m_baseCycle, txMsg->m_cycleRepetition)),Qt::UserRole);
+                txMsgItem->appendRow(msgItem);
+                txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_slotId)));
+                txMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_baseCycle)));
+                txMsgItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_cycleRepetition)));
+            }
+
+            //rx
+            for(auto &rxMsg : node->m_inputFrames)
+            {
+                QStandardItem *msgItem = new QStandardItem(rxMsg->name());
+                msgItem->setData(QVariant::fromValue(FibexFrameKey(rxMsg->m_slotId, rxMsg->m_baseCycle, rxMsg->m_cycleRepetition)),Qt::UserRole);
+                rxMsgItem->appendRow(msgItem);
+                rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_slotId)));
+                rxMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_baseCycle)));
+                rxMsgItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_cycleRepetition)));
+            }
         }
     }
 }

@@ -9,6 +9,8 @@
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
 #include "conversion.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
@@ -243,78 +245,217 @@ void BusDataFrame::fillDbFrameNameInfo()
 
 void BusDataFrame::fillCanDbFrameNameInfo()
 {
-    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
-    if(!dbcMsg) return;
-    nodeName = dbcMsg->name;
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vChnName));
+    if(isArxml)
+    {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(vChnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto frame=arxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
+        if(!frame)
+            return;
+        nodeName = frame->name.data();
+    }
+    else
+    {
+        auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
+        if(!dbcMsg) return;
+        nodeName = dbcMsg->name;
+    }
 }
 
 void BusDataFrame::fillLinDbFrameNameInfo()
 {
-    auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
-    if(!ldfFrame) return;
-    nodeName = ldfFrame->name();
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
+    if(isArxml)
+    {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(vChnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto frame=arxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
+        if(!frame)
+            return;
+        nodeName=frame->name.data();
+    }
+    else
+    {
+        auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
+        if(!ldfFrame) return;
+        nodeName = ldfFrame->name();
+    }
 }
 
 void BusDataFrame::fillFxrDbFrameNameInfo()
 {
-    auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
-    if(!fxrFrame) return;
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    if(isArxml)
+    {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto fbFrame=arxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+        if(!fbFrame)
+            return;
+        nodeName = fbFrame->name.data();
+        rxMsg->m_Id.flexrayId.offset = fbFrame->offset;
+        rxMsg->m_Id.flexrayId.repetition = fbFrame->repetation;
+    }
+    else
+    {
+        auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+        if(!fxrFrame) return;
 
-    nodeName = fxrFrame->name();
-    rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
-    rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
+        nodeName = fxrFrame->name();
+        rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
+        rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
+    }
 }
 
 void BusDataFrame::fillCanDbSigInfo()
 {
-    auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
-    if(!dbcMsg) return;
-    for(auto it = dbcMsg->m_signals.constBegin();it!=dbcMsg->m_signals.constEnd();++it)
+    Channel chn(Channel::CanChannel,vChnName);
+    if(AppSingleton<DataBaseManager>::instance().isLoadArxml(chn))
     {
-        Vector::DBC::PSignal sig = it.value();
-        SigValueInfo info;
-        info.rawValue = sig->decode(rxMsg->data);
-        info.phyValue = sig->rawToPhysicalValue(info.rawValue);
-        info.unit = sig->unit;
-        info.description = sig->comment;
-        info.maxRawValue = sig->maximumRawValue();
-        info.minRawValue = sig->minimumRawValue();
-        bool ret = sig->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
-        if(ret) sigMap.insert(sig->name,info);
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(vChnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto objFrame=arxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
+        if(!objFrame)
+            return;
+        for(const auto &pdu:objFrame->containPdus)
+        {
+            for(const auto &signal:pdu->containSignals)
+            {
+                SigValueInfo info;
+                info.rawValue=signal->decode(rxMsg->data);
+                info.phyValue=signal->convertRawToPhysical(info.rawValue);
+                info.unit = signal->getUnit().data();
+                info.maxRawValue = signal->maximumRawValue();
+                info.minRawValue = signal->minimumRawValue();
+                std::string valueString;
+                std::string descriptionString;
+                bool ret = signal->getTextValues(rxMsg->data,valueString,descriptionString);
+                info.valueString=valueString.data();
+                info.valueString=descriptionString.data();
+                if(ret) sigMap.insert(signal->name.data(),info);
+            }
+        }
+    }
+    else
+    {
+        auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
+        if(!dbcMsg) return;
+        for(auto it = dbcMsg->m_signals.constBegin();it!=dbcMsg->m_signals.constEnd();++it)
+        {
+            Vector::DBC::PSignal sig = it.value();
+            SigValueInfo info;
+            info.rawValue = sig->decode(rxMsg->data);
+            info.phyValue = sig->rawToPhysicalValue(info.rawValue);
+            info.unit = sig->unit;
+            info.description = sig->comment;
+            info.maxRawValue = sig->maximumRawValue();
+            info.minRawValue = sig->minimumRawValue();
+            bool ret = sig->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+            if(ret) sigMap.insert(sig->name,info);
+        }
     }
 }
 
 void BusDataFrame::fillLinDbSigInfo()
 {
-    auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
-    if(!ldfFrame) return;
-    for(auto it = ldfFrame->mySignals().constBegin();it!=ldfFrame->mySignals().constEnd();++it)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
+    if(isArxml)
     {
-        auto sig = it->signal;
-        SigValueInfo info;
-        info.rawValue = ldfFrame->decode(rxMsg->data,it.value().signal->name());
-        info.phyValue = sig->rawToPhysicalValue(info.rawValue);
-        info.unit = sig->getUnit();
-        sig->getValueDescription(info.rawValue,info.valueDescription);
-        sigMap.insert(it.key(),info);
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(vChnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto linFrame=arxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
+        if(!linFrame)
+            return;
+        for(const auto &pdu:linFrame->containPdus)
+        {
+            for(const auto &signal:pdu->containSignals)
+            {
+                SigValueInfo info;
+                info.rawValue=signal->decode(rxMsg->data);
+                info.phyValue=signal->convertRawToPhysical(info.rawValue);
+                info.unit=signal->getUnit().data();
+                std::string valueString,valueDescription;
+                signal->getTextValues(rxMsg->data,valueString,valueDescription);
+                info.valueDescription=valueDescription.data();
+                sigMap.insert(signal->name.data(),info);
+            }
+        }
+    }
+    else
+    {
+        auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
+        if(!ldfFrame) return;
+        for(auto it = ldfFrame->mySignals().constBegin();it!=ldfFrame->mySignals().constEnd();++it)
+        {
+            auto sig = it->signal;
+            SigValueInfo info;
+            info.rawValue = ldfFrame->decode(rxMsg->data,it.value().signal->name());
+            info.phyValue = sig->rawToPhysicalValue(info.rawValue);
+            info.unit = sig->getUnit();
+            sig->getValueDescription(info.rawValue,info.valueDescription);
+            sigMap.insert(it.key(),info);
+        }
     }
 }
 
 void BusDataFrame::fillFxrDbSigInfo()
 {
-    auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
-    if(!fxrFrame) return;
-    if(fxrFrame->byteLength()<=rxMsg->dataLeng)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    if(isArxml)
     {
-        for(const auto &it : fxrFrame->m_signals)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto fbFrame=arxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+        if(!fbFrame)
+            return;
+        if(fbFrame->length<=rxMsg->dataLeng)
         {
-            SigValueInfo info;
-            info.rawValue = it->decode(rxMsg->data);
-            info.phyValue = it->rawToPhysicalValue(info.rawValue);
-            info.unit = it->m_unit;
-            info.description = it->description();
-            it->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
-            sigMap.insert(it->name(),info);
+            for(const auto &pdu:fbFrame->containPdus)
+            {
+                for(const auto &signal:pdu->containSignals)
+                {
+                    SigValueInfo info;
+                    info.rawValue=signal->decode(rxMsg->data);
+                    info.phyValue=signal->convertRawToPhysical(info.rawValue);
+                    info.unit=signal->getUnit().data();
+                    std::string valueString,valueDescription;
+                    signal->getTextValues(rxMsg->data,valueString,valueDescription);
+                    info.valueString=valueString.data();
+                    info.valueDescription=valueDescription.data();
+                    sigMap.insert(signal->name.data(),info);
+                }
+            }
+        }
+    }
+    else
+    {
+        auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+        if(!fxrFrame) return;
+        if(fxrFrame->byteLength()<=rxMsg->dataLeng)
+        {
+            for(const auto &it : fxrFrame->m_signals)
+            {
+                SigValueInfo info;
+                info.rawValue = it->decode(rxMsg->data);
+                info.phyValue = it->rawToPhysicalValue(info.rawValue);
+                info.unit = it->m_unit;
+                info.description = it->description();
+                it->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+                sigMap.insert(it->name(),info);
+            }
         }
     }
 }

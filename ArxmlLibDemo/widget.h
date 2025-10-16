@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include "arxmllib.h"
+#include <QTreeWidget>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class Widget; }
@@ -17,10 +18,15 @@ public:
     ~Widget();
 
 private slots:
-    void on_toolButton_triggered(QAction *arg1);
+
+    void on_pushButton_clicked();
 
 private:
     Ui::Widget *ui;
     ArxmlLib *p_arxmlLib=nullptr;
+
+    void queryDataBaseInfo();
+    void querySwDataTypesInfo();
+    void queryCompuMethodsInfo();
 };
 #endif // WIDGET_H

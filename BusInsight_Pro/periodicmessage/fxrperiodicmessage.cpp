@@ -10,6 +10,8 @@
 
 #include "wizbus_flexray.h"
 #include "wizbus_error.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 QVector<FxrPeriodicMessage*> FxrPeriodicMessage::m_allFxrMsg = initAllFxrMsg();
 
@@ -195,27 +197,64 @@ void FxrPeriodicMessage::setActive(bool active)
 void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKey &key)
 {
     m_chnName = chnName;
-    auto frame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
-    if(frame)
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+    if(isArxml)
     {
-        setId(frame->m_slotId);
-        setOffset(frame->m_baseCycle);
-        setRepetition(frame->m_cycleRepetition);
-
-        QByteArray rawData(frame->m_fxFrame->m_byteLength,0);
-        for(auto& pSignal : frame->m_signals)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName.toUtf8().data());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto frame=arxmlHandle->getFbFrame(key.m_slotId,key.m_baseCycle,key.m_cycleRepetition);
+        if(frame)
         {
-            double value = 0.0;
-            pSignal->getSigCurRawValue(value);
-            pSignal->encode((uint8_t *)rawData.data(),value);
+            setId(frame->slotId);
+            setOffset(frame->offset);
+            setRepetition(frame->repetation);
+            QByteArray rawData(frame->length,0);
+            for(const auto &pdu:frame->containPdus)
+            {
+                QByteArray tmpData(pdu->length,0);
+                if(pdu->startPosition>=tmpData.size()-1)
+                    return;
+                for(const auto &signal:pdu->containSignals)
+                {
+                    signal->encode((uint8_t*)tmpData.data(),signal->initValue);
+                }
+                memcpy(rawData.data()+pdu->startPosition,tmpData.data(),tmpData.size());
+            }
+            setMessage(rawData);
         }
-        setMessage(rawData);
+        else
+        {
+            setId(key.m_slotId);
+            setOffset(key.m_baseCycle);
+            setRepetition(key.m_cycleRepetition);
+        }
     }
     else
     {
-        setId(key.m_slotId);
-        setOffset(key.m_baseCycle);
-        setRepetition(key.m_cycleRepetition);
+        auto frame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
+        if(frame)
+        {
+            setId(frame->m_slotId);
+            setOffset(frame->m_baseCycle);
+            setRepetition(frame->m_cycleRepetition);
+
+            QByteArray rawData(frame->m_fxFrame->m_byteLength,0);
+            for(auto& pSignal : frame->m_signals)
+            {
+                double value = 0.0;
+                pSignal->getSigCurRawValue(value);
+                pSignal->encode((uint8_t *)rawData.data(),value);
+            }
+            setMessage(rawData);
+        }
+        else
+        {
+            setId(key.m_slotId);
+            setOffset(key.m_baseCycle);
+            setRepetition(key.m_cycleRepetition);
+        }
     }
 }
 

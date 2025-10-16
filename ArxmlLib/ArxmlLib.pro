@@ -16,13 +16,19 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    Utility.cpp \
+    arxmlhandle.cpp \
     arxmllib.cpp \
-    data_enums.cpp
+    public_functions.cpp
 
 HEADERS += \
+    Utility.h \
+    arxmlLib_global.h \
+    arxmlhandle.h \
     arxmllib.h \
     data_enums.h \
     data_structures.h \
+    public_functions.h \
     return_value_defs.h
 
 # Default rules for deployment.

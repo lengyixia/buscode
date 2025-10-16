@@ -1,6 +1,8 @@
 #include "nodedisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
@@ -49,41 +51,100 @@ StateMap NodeDisplayDialog::buildModels()
 
 void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-    QStandardItem *nodesItem = new QStandardItem("Nodes");
-    chnNameItem->appendRow(nodesItem);
-    for(auto &node : network->nodes)
+    Channel channel(Channel::ChannelType::CanChannel,chnNameItem->text());
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
+    if(isArxml)
     {
-        QStandardItem *nodeItem = new QStandardItem(node.name);
-        nodeItem->setData(node.name,Qt::UserRole+1);
-        nodesItem->appendRow(nodeItem);
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(const auto &node:arxmlHandle->getEcuCanMap())
+        {
+            QStandardItem *nodeItem = new QStandardItem(node.first.data());
+            nodeItem->setData(node.first.data(),Qt::UserRole+1);
+            nodesItem->appendRow(nodeItem);
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(auto &node : network->nodes)
+        {
+            QStandardItem *nodeItem = new QStandardItem(node.name);
+            nodeItem->setData(node.name,Qt::UserRole+1);
+            nodesItem->appendRow(nodeItem);
+        }
     }
 }
 
 void NodeDisplayDialog::createLinNodeItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-    QStandardItem *nodesItem = new QStandardItem("Nodes");
-    chnNameItem->appendRow(nodesItem);
-    for(auto &node : network->nodes())
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *nodeItem = new QStandardItem(node->name());
-        nodeItem->setData(node->name(),Qt::UserRole+1);
-        nodesItem->appendRow(nodeItem);
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(const auto &node:arxmlHandle->getEcuLinMap())
+        {
+            QStandardItem *nodeItem = new QStandardItem(node.first.data());
+            nodeItem->setData(node.first.data(),Qt::UserRole+1);
+            nodesItem->appendRow(nodeItem);
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(auto &node : network->nodes())
+        {
+            QStandardItem *nodeItem = new QStandardItem(node->name());
+            nodeItem->setData(node->name(),Qt::UserRole+1);
+            nodesItem->appendRow(nodeItem);
+        }
     }
 }
 
 void NodeDisplayDialog::createFxrNodeItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-    QStandardItem *nodesItem = new QStandardItem("Nodes");
-    chnNameItem->appendRow(nodesItem);
-    for(auto &node : network->m_channels.values().at(0)->m_ecus)
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *nodeItem = new QStandardItem(node->name());
-        nodeItem->setData(node->name(),Qt::UserRole+1);
-        nodesItem->appendRow(nodeItem);
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(const auto &node:arxmlHandle->getEcuFlexrayMap())
+        {
+            QStandardItem *nodeItem = new QStandardItem(node.first.data());
+            nodeItem->setData(node.first.data(),Qt::UserRole+1);
+            nodesItem->appendRow(nodeItem);
+        }
     }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(auto &node : network->m_channels.values().at(0)->m_ecus)
+        {
+            QStandardItem *nodeItem = new QStandardItem(node->name());
+            nodeItem->setData(node->name(),Qt::UserRole+1);
+            nodesItem->appendRow(nodeItem);
+        }
+    }
+
 }
 
 QList<QPair<QString,QString>> NodeDisplayDialog::getSelectResult()

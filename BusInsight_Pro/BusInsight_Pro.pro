@@ -721,6 +721,7 @@ INCLUDEPATH += $$PWD/../libArxml
 INCLUDEPATH += $$PWD/../libArxml/libxml
 INCLUDEPATH += $$PWD/../DySomeIp/public
 INCLUDEPATH += $$PWD/../DySomeIp/private
+INCLUDEPATH += $$PWD/../ArxmlLib
 
 include($$PWD/../common.pri)
 
@@ -735,6 +736,7 @@ LIBS += -L$$lib_out_dir \
         -lDyDoip        \       
         -llibArxml      \
         -lDySomeIp      \
+        -lArxmlLib
 
 PLAT= x86
 PYTHON_PATH = $$(PYTHON_PATH)

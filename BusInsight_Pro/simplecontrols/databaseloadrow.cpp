@@ -134,7 +134,7 @@ void DatabaseLoadRow::onLoadBtnClicked()
     else if(m_channel.type == Channel::LinChannel)
     {
         caption = tr("Open LDF File");
-        filter = tr("Database files (*.ldf)");
+        filter = tr("Database files (*.ldf *.arxml)");
     }
     else if(m_channel.type == Channel::FxrChannel)
     {

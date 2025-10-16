@@ -6,7 +6,7 @@
 
 namespace Autosar
 {
-enum EnodingType
+enum class EnodingType
 {
     SINT,
     UINT,
@@ -17,22 +17,54 @@ enum EnodingType
     UINT8_N_UTF_8,
     UINT8_N_UCS_2,
     BOOLEAN,
-    UNKNOW
+    NONE
 };
 
-EnodingType encodeingTypeFromStringToEnum(std::string type);
-
-enum CompuMethodCategory
+enum class CompuMethodCategory
 {
     NONE,
     LINEAR,
     TEXTTABLE,
     SCALE_LINEAR,
-    SCALE_LINEAR_AND_TEXTABLE
+    SCALE_LINEAR_AND_TEXTABLE,
+    INDENTICAL
 };
 
-CompuMethodCategory compuMethodCategoryFromStringToEnum(std::string type);
+enum class DataType
+{
+    Legacy,
+    NetworkRepresentationFromComSpec,
+    Override,
+    TransformingISignal,
+    None
+};
+
+#undef OPAQUE
+
+enum class ByteOrder
+{
+    MOST_SIGNIFICANT_BYTE_LAST,
+    MOST_SIGNIFICANT_BYTE_FIRST,
+    OPAQUE,
+    NONE
+};
+
+enum class TransferProperty
+{
+    None,
+    Pending,
+    Triggered,
+    TriggeredOnChange,
+    TriggeredWithoutRepetition,
+    TriggeredOnChangeWithoutRepetition
+};
+
+enum class PackingByteOrder
+{
+
+};
 
 }
 
 #endif // DATA_ENUMS_H
+

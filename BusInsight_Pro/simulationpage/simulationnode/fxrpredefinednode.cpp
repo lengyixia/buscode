@@ -2,6 +2,7 @@
 #include "fxrconfigurationwidget.h"
 #include "fxrperiodicmessage.h"
 #include "databasemanager.h"
+#include "arxmlhandle.h"
 
 FxrPredefinedNode::FxrPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -44,38 +45,69 @@ void FxrPredefinedNode::setMessageDatas(const QStringList &list)
 
 void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_chnName);
-    const auto *fbEcu = network->getNodeByName(dbNodeName);
-    if(!fbEcu) return;
-
-    //排序
-    QList<QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey>> sortList;
-    const auto *fbChannel = network->getChannelByName();
-    for(auto frame : fbEcu->m_outputFrames)
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_chnName));
+    if(isArxml)
     {
-        FibexFrameKey key(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
-        ASAM::FIBEX::FBFrame *fbFrame = fbChannel->m_frames.value(key,nullptr);
-
-        if(fbFrame) sortList.push_back(qMakePair(fbFrame,key));
-    }
-    std::sort(sortList.begin(),sortList.end(),[](const QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey> &l,const QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey> &r){
-        return l.first->name() < r.first->name();
-    });
-
-    //创建
-    for(int i = 0;i<sortList.size();++i)
-    {
-        auto &[fbFrame,key] = sortList[i];
-        FxrPeriodicMessage *fpm = new FxrPeriodicMessage(m_chnName,key);
-        fpm->setEnable(true);
-        m_fxrperiodicMsgs.push_back(fpm);
-    }
-    }
-
-                void FxrPredefinedNode::setNodeConfigureWidgetName(const QString &nodeConfigureWidgetName)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(m_chnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto fbEcu=arxmlHandle->getFlexrayNodeByName(dbNodeName.toUtf8().data());
+        if(!fbEcu)
+            return;
+        QList<QPair<QString,FibexFrameKey>> sortList;
+        for(const auto &txFrame:fbEcu->txFrames)
         {
-            m_nodeConfigureWidget->setWindowTitle(nodeConfigureWidgetName);
+            FibexFrameKey key(txFrame->slotId,txFrame->offset,txFrame->repetation);
+            sortList.push_back({txFrame->name.data(),key});
         }
+        std::sort(sortList.begin(),sortList.end(),[](const QPair<QString,FibexFrameKey> &l,const QPair<QString,FibexFrameKey> &r){
+            return l.first < r.first;
+        });
+        for(int i = 0;i<sortList.size();++i)
+        {
+            auto &[fbFrame,key] = sortList[i];
+            FxrPeriodicMessage *fpm = new FxrPeriodicMessage(m_chnName,key);
+            fpm->setEnable(true);
+            m_fxrperiodicMsgs.push_back(fpm);
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_chnName);
+        const auto *fbEcu = network->getNodeByName(dbNodeName);
+        if(!fbEcu) return;
+
+        //排序
+        QList<QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey>> sortList;
+        const auto *fbChannel = network->getChannelByName();
+        for(auto frame : fbEcu->m_outputFrames)
+        {
+            FibexFrameKey key(frame->m_slotId,frame->m_baseCycle,frame->m_cycleRepetition);
+            ASAM::FIBEX::FBFrame *fbFrame = fbChannel->m_frames.value(key,nullptr);
+
+            if(fbFrame) sortList.push_back(qMakePair(fbFrame,key));
+        }
+        std::sort(sortList.begin(),sortList.end(),[](const QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey> &l,const QPair<ASAM::FIBEX::FBFrame*,FibexFrameKey> &r){
+            return l.first->name() < r.first->name();
+        });
+
+        //创建
+        for(int i = 0;i<sortList.size();++i)
+        {
+            auto &[fbFrame,key] = sortList[i];
+            FxrPeriodicMessage *fpm = new FxrPeriodicMessage(m_chnName,key);
+            fpm->setEnable(true);
+            m_fxrperiodicMsgs.push_back(fpm);
+        }
+    }
+
+}
+
+void FxrPredefinedNode::setNodeConfigureWidgetName(const QString &nodeConfigureWidgetName)
+{
+    m_nodeConfigureWidget->setWindowTitle(nodeConfigureWidgetName);
+}
 
 void FxrPredefinedNode::onLeftButtonDoubleClicked()
 {

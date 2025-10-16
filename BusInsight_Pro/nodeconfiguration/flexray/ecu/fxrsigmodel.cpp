@@ -2,6 +2,9 @@
 #include "fxrperiodicmessage.h"
 #include "databasemanager.h"
 
+#include "arxmllib.h"
+#include "arxmlhandle.h"
+
 FxrSigModel::FxrSigModel(const QString &chnName, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, QObject *parent)
     : QAbstractTableModel(parent)
     , m_activedMsgIdx(-1)
@@ -15,11 +18,34 @@ int FxrSigModel::rowCount(const QModelIndex &parent) const
 {
     if(m_activedMsgIdx == -1 || m_fxrPeriodicMsgs.size() <= m_activedMsgIdx) return 0;
     FxrPeriodicMessage *msg = m_fxrPeriodicMsgs[m_activedMsgIdx];
-    FibexFrameKey key(msg->getId(),msg->getOffset(),msg->getRepetition());
-    auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(m_chnName,key);
-    if(!fbFrame) return 0;
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
+    if(isArxml)
+    {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(msg->getChnName());
+        if(arxmlLib&&arxmlLib->getArxmlHandle())
+        {
+            auto arxmlHandle=arxmlLib->getArxmlHandle();
+            auto fbFrame=arxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
+            if(fbFrame)
+            {
+                int count=0;
+                for(const auto &pdu:fbFrame->containPdus)
+                {
+                    count+=pdu->containSignals.size();
+                }
+                return count;
+            }
+        }
+    }
+    else
+    {
+        FibexFrameKey key(msg->getId(),msg->getOffset(),msg->getRepetition());
+        auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(m_chnName,key);
+        if(!fbFrame) return 0;
 
-    return fbFrame->m_signals.count();
+        return fbFrame->m_signals.count();
+    }
+    return 0;
 }
 
 int FxrSigModel::columnCount(const QModelIndex &parent) const
@@ -45,79 +71,171 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
 
     if(m_activedMsgIdx == -1 || m_fxrPeriodicMsgs.size()<=m_activedMsgIdx) return QVariant();
     if(!index.isValid()) return QVariant();
-    FxrPeriodicMessage *msg = m_fxrPeriodicMsgs[m_activedMsgIdx];
-    FibexFrameKey key(msg->getId(),msg->getOffset(),msg->getRepetition());
-    auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(m_chnName,key);
-    if(!fbFrame) return QVariant();
     const int curRow = index.row();
     const int curCol = index.column();
-
-    if(fbFrame->m_signals.size()<=curRow) return QVariant();
-    auto values = fbFrame->m_signals.values();
-    std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
-        return lhs->name() < rhs->name();
-    });
-    auto fbSig = values[curRow];
-
-    switch (FxrSigColumn(curCol))
+    FxrPeriodicMessage *msg = m_fxrPeriodicMsgs[m_activedMsgIdx];
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
+    if(isArxml)
     {
-        case FxrSigColumn::Name:
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(msg->getChnName());
+        if(arxmlLib&&arxmlLib->getArxmlHandle())
         {
-            return fbSig->name();
-            break;
-        }
-        case FxrSigColumn::RawValue:
-        {
-            return fbSig->decode((uint8_t*)msg->getMessage().data());
-            break;
-        }
-        case FxrSigColumn::PhyValue:
-        {
-            return fbSig->decode((uint8_t*)msg->getMessage().data());
-            break;
-        }
-        case FxrSigColumn::PhyDescription:
-        {
-            qint64 rawValue = fbSig->decode((uint8_t*)msg->getMessage().data());
-            QString description = fbSig->getValueDescriptionText(rawValue);
-            if(description.isEmpty())
+            auto arxmlHandle=arxmlLib->getArxmlHandle();
+            auto fbFrame=arxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
+            AutosarSignalPtr objSignal=nullptr;
+            if(fbFrame)
             {
-                return fbSig->rawToPhysicalValue(rawValue);
-            }
-            else
-            {
-                return QString("[")+QString::number(rawValue)+QString("]")+description;
-            }
-            break;
-        }
-        case FxrSigColumn::Unit:
-        {
-            QString unit = fbSig->m_unit;
-            if(unit.size() == 3) {
-                QChar *p = unit.data();
-                if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
-                        (!((p[1] >='a' && p[1] <= 'z') || (p[1] >='A' && p[1] <= 'Z')))) {
-
-                    if(p[2] == 'C')
-                        return ("°C");
-                    else if(p[2] == 'F')
-                        return ("°F");
+                int count=0;
+                for(const auto &pdu:fbFrame->containPdus)
+                {
+                    for(const auto &signal:pdu->containSignals)
+                    {
+                        if(index.row()==count)
+                        {
+                            objSignal=signal;
+                            break;
+                        }
+                        count++;
+                    }
                 }
             }
-            return unit;
-            break;
-        }
-        case FxrSigColumn::Comment:
-        {
-            QString s = QString("Value Range: %1 ~ %2").arg(fbSig->minimumPhyValue()).arg(fbSig->maximumPhyValue());
-            return s;
-            break;
-        }
-        default:
-        {
-            break;
+            if(!objSignal)
+                return QVariant();
+            switch (FxrSigColumn(curCol))
+            {
+                case FxrSigColumn::Name:
+                {
+                    return objSignal->name.data();
+                    break;
+                }
+                case FxrSigColumn::RawValue:
+                {
+                    return objSignal->decode((uint8_t*)msg->getMessage().data());
+                    break;
+                }
+                case FxrSigColumn::PhyValue:
+                {
+                    return objSignal->decode((uint8_t*)msg->getMessage().data());
+                    break;
+                }
+                case FxrSigColumn::PhyDescription:
+                {
+                    qint64 rawValue = objSignal->decode((uint8_t*)msg->getMessage().data());
+                    QString description = objSignal->getSignalDescriptionValue(rawValue).data();
+                    if(description.isEmpty())
+                    {
+                        return objSignal->convertRawToPhysical(rawValue);
+                    }
+                    else
+                    {
+                        return QString("[")+QString::number(rawValue)+QString("]")+description;
+                    }
+                    break;
+                }
+                case FxrSigColumn::Unit:
+                {
+                    QString unit = objSignal->getUnit().data();
+                    if(unit.size() == 3) {
+                        QChar *p = unit.data();
+                        if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
+                                (!((p[1] >='a' && p[1] <= 'z') || (p[1] >='A' && p[1] <= 'Z')))) {
+
+                            if(p[2] == 'C')
+                                return ("°C");
+                            else if(p[2] == 'F')
+                                return ("°F");
+                        }
+                    }
+                    return unit;
+                    break;
+                }
+                case FxrSigColumn::Comment:
+                {
+                    QString s = QString("Value Range: %1 ~ %2").arg(objSignal->minimumPhyValue()).arg(objSignal->maximumPhyValue());
+                    return s;
+                    break;
+                }
+                default:
+                {
+                    break;
+                }
+            }
         }
     }
+    else
+    {
+        FibexFrameKey key(msg->getId(),msg->getOffset(),msg->getRepetition());
+        auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(m_chnName,key);
+        if(!fbFrame) return QVariant();
+
+        if(fbFrame->m_signals.size()<=curRow) return QVariant();
+        auto values = fbFrame->m_signals.values();
+        std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
+            return lhs->name() < rhs->name();
+        });
+        auto fbSig = values[curRow];
+
+        switch (FxrSigColumn(curCol))
+        {
+            case FxrSigColumn::Name:
+            {
+                return fbSig->name();
+                break;
+            }
+            case FxrSigColumn::RawValue:
+            {
+                return fbSig->decode((uint8_t*)msg->getMessage().data());
+                break;
+            }
+            case FxrSigColumn::PhyValue:
+            {
+                return fbSig->decode((uint8_t*)msg->getMessage().data());
+                break;
+            }
+            case FxrSigColumn::PhyDescription:
+            {
+                qint64 rawValue = fbSig->decode((uint8_t*)msg->getMessage().data());
+                QString description = fbSig->getValueDescriptionText(rawValue);
+                if(description.isEmpty())
+                {
+                    return fbSig->rawToPhysicalValue(rawValue);
+                }
+                else
+                {
+                    return QString("[")+QString::number(rawValue)+QString("]")+description;
+                }
+                break;
+            }
+            case FxrSigColumn::Unit:
+            {
+                QString unit = fbSig->m_unit;
+                if(unit.size() == 3) {
+                    QChar *p = unit.data();
+                    if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
+                            (!((p[1] >='a' && p[1] <= 'z') || (p[1] >='A' && p[1] <= 'Z')))) {
+
+                        if(p[2] == 'C')
+                            return ("°C");
+                        else if(p[2] == 'F')
+                            return ("°F");
+                    }
+                }
+                return unit;
+                break;
+            }
+            case FxrSigColumn::Comment:
+            {
+                QString s = QString("Value Range: %1 ~ %2").arg(fbSig->minimumPhyValue()).arg(fbSig->maximumPhyValue());
+                return s;
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+
     return QVariant();
 }
 
@@ -154,50 +272,111 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     if (!index.isValid()) return false;
     if(m_activedMsgIdx<0 || m_activedMsgIdx>=m_fxrPeriodicMsgs.size()) return false;
     FxrPeriodicMessage *fpm = m_fxrPeriodicMsgs[m_activedMsgIdx];
-    QString chnName = fpm->getChnName();
-    FibexFrameKey key(fpm->getId(),fpm->getOffset(),fpm->getRepetition());
-    auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
-    if(!fbFrame) return false;
-
     const int curRow = index.row();
     const int curCol = index.column();
-
-    auto sigMap = fbFrame->m_signals;
-    if(sigMap.count()<curRow) return false;
-    auto values = fbFrame->m_signals.values();
-    std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
-        return lhs->name() < rhs->name();
-    });
-    auto curSig = values[curRow];
-    switch (FxrSigColumn(curCol))
+    QString chnName = fpm->getChnName();
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,fpm->getChnName()));
+    if(isArxml)
     {
-        case FxrSigColumn::RawValue:
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return false;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto fbFrame=arxmlHandle->getFbFrame(fpm->getId(),fpm->getOffset(),fpm->getRepetition());
+        if(!fbFrame)
+            return false;
+        int count=0;
+        AutosarSignalPtr objSignal=nullptr;
+        for(const auto &pdu:fbFrame->containPdus)
         {
-            bool ok;
-            double r = value.toDouble(&ok);
-            if(!ok) return false;
-            QByteArray ba = fpm->getMessage();
-            curSig->encode((uint8_t*)ba.data(),r);
-            fpm->setMessage(ba);
-            emit dataChanged(index, index);
-            return true;
-            break;
+            for(const auto &signal:pdu->containSignals)
+            {
+                if(count==curRow)
+                {
+                    objSignal=signal;
+                    break;
+                }
+                count++;
+            }
         }
-        case FxrSigColumn::PhyValue:
-        {   
-            bool ok;
-            double r = value.toDouble(&ok);
-            if(!ok) return false;
-            double rawValue = curSig->physicalToRawValue(r);
+        if(!objSignal)
+            return false;
+        switch (FxrSigColumn(curCol))
+        {
+            case FxrSigColumn::RawValue:
+            {
+                bool ok;
+                double r = value.toDouble(&ok);
+                if(!ok) return false;
+                QByteArray ba = fpm->getMessage();
+                objSignal->encode((uint8_t*)ba.data(),r);
+                fpm->setMessage(ba);
+                emit dataChanged(index, index);
+                return true;
+                break;
+            }
+            case FxrSigColumn::PhyValue:
+            {
+                bool ok;
+                double r = value.toDouble(&ok);
+                if(!ok) return false;
+                double rawValue = objSignal->convertPhysicalToRaw(r);
 
-            QByteArray ba = fpm->getMessage();
-            curSig->encode((uint8_t*)ba.data(),rawValue);
-            fpm->setMessage(ba);
-            emit dataChanged(index, index);
-            return true;
-            break;
+                QByteArray ba = fpm->getMessage();
+                objSignal->encode((uint8_t*)ba.data(),rawValue);
+                fpm->setMessage(ba);
+                emit dataChanged(index, index);
+                return true;
+                break;
+            }
+                case FxrSigColumn::PhyDescription:
+                {
+                    bool ok;
+                    double r = value.toDouble(&ok);
+                    if(!ok) return false;
+                    double rawValue = objSignal->convertPhysicalToRaw(r);
+
+                    QByteArray ba = fpm->getMessage();
+                    objSignal->encode((uint8_t*)ba.data(),rawValue);
+                    fpm->setMessage(ba);
+                    emit dataChanged(index, index);
+                    return true;
+                    break;
+                }
+            default:
+            {
+                break;
+            }
         }
-            case FxrSigColumn::PhyDescription:
+    }
+    else
+    {
+        FibexFrameKey key(fpm->getId(),fpm->getOffset(),fpm->getRepetition());
+        auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
+        if(!fbFrame) return false;
+
+        auto sigMap = fbFrame->m_signals;
+        if(sigMap.count()<curRow) return false;
+        auto values = fbFrame->m_signals.values();
+        std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
+            return lhs->name() < rhs->name();
+        });
+        auto curSig = values[curRow];
+        switch (FxrSigColumn(curCol))
+        {
+            case FxrSigColumn::RawValue:
+            {
+                bool ok;
+                double r = value.toDouble(&ok);
+                if(!ok) return false;
+                QByteArray ba = fpm->getMessage();
+                curSig->encode((uint8_t*)ba.data(),r);
+                fpm->setMessage(ba);
+                emit dataChanged(index, index);
+                return true;
+                break;
+            }
+            case FxrSigColumn::PhyValue:
             {
                 bool ok;
                 double r = value.toDouble(&ok);
@@ -211,11 +390,27 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 return true;
                 break;
             }
-        default:
-        {
-            break;
+                case FxrSigColumn::PhyDescription:
+                {
+                    bool ok;
+                    double r = value.toDouble(&ok);
+                    if(!ok) return false;
+                    double rawValue = curSig->physicalToRawValue(r);
+
+                    QByteArray ba = fpm->getMessage();
+                    curSig->encode((uint8_t*)ba.data(),rawValue);
+                    fpm->setMessage(ba);
+                    emit dataChanged(index, index);
+                    return true;
+                    break;
+                }
+            default:
+            {
+                break;
+            }
         }
     }
+
     return false;
 }
 

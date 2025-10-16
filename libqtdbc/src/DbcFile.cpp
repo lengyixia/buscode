@@ -117,7 +117,7 @@ bool DbcFile::readValueDescriptionSignal(QString &line)
                     match = regex.match(tokenString);
                     if (match.hasMatch())
                     {
-                        sig->valueDescriptions.insert(
+                        sig->  valueDescriptions.insert(
                             match.captured(1).toInt(),
                             match.captured(2));
 #ifndef F_NO_DEBUG

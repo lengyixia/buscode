@@ -3,6 +3,8 @@
 #include "utils.h"
 #include "FibexKey.h"
 #include "databasemanager.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 static const QStringList syncList = { "None","Sync","Startup" };
 static const QStringList txFlagList = { "Event Triggered","Time Triggered" };
@@ -61,11 +63,28 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
             {
                 case FxrMsgColumn::Name:
                 {
-                    quint16 id = msgData->getId();
-                    FibexFrameKey key(id,msgData->getOffset(),msgData->getRepetition());
-                    auto frame = AppSingleton<DataBaseManager>::instance().getFbFrame(msgData->getChnName(),key);
-                    if(frame) return frame->name();
-                    return Utils::Base::formatHexNum(id);
+                    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msgData->getChnName()));
+                    if(isArxml)
+                    {
+                        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(msgData->getChnName());
+                        if(arxmlLib&&arxmlLib->getArxmlHandle())
+                        {
+                            auto arxmlHandle=arxmlLib->getArxmlHandle();
+                            auto fbFrame=arxmlHandle->getFbFrame(msgData->getId(),msgData->getOffset(),msgData->getRepetition());
+                            if(fbFrame)
+                            {
+                                return fbFrame->name.data();
+                            }
+                        }
+                    }
+                    else
+                    {
+                        quint16 id = msgData->getId();
+                        FibexFrameKey key(id,msgData->getOffset(),msgData->getRepetition());
+                        auto frame = AppSingleton<DataBaseManager>::instance().getFbFrame(msgData->getChnName(),key);
+                        if(frame) return frame->name();
+                    }
+                    return Utils::Base::formatHexNum(msgData->getId());
                     break;
                 }
                 case FxrMsgColumn::Id:

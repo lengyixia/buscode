@@ -8,6 +8,8 @@
 #include "FibexFile.h"
 #include <functional>
 
+class ArxmlLib;
+
 typedef enum {
     NotLoad=0,
     IsLoding=1,
@@ -27,6 +29,9 @@ public:
 
     Vector::DBC::DbcFile *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
+    ArxmlLib *getCanArxmlLib(const QString &chnName);
+    ArxmlLib *getLinArxmlLib(const QString &chnName);
+    ArxmlLib *getFlexrayArxmlLib(const QString &chnName);
     /// @date: 2024.08.07 change by mahg
     /// @brief:按值返回改为按指针返回
 //    Vector::DBC::Message getDbcMessage(const QString &chnName,quint32 id,bool &ok);
@@ -47,6 +52,8 @@ public:
     void unLoadDatabase(const Channel &chn);
     void unLoadAllDatabases();
     DataBaseLoadState getDataBaseLoadState(const Channel &chn);
+    // 判断某一路通道是否加载的是Arxml文件
+    bool isLoadArxml(const Channel &chn);
 
     static QList<quint32> getIdByDbNodeName(Vector::DBC::Network *network,const QString &dbNodeName);
     static QList<quint32> getIdByDbNodeName(ASAM::LDF::LdfNetwork *network,const QString &dbNodeName);
@@ -54,10 +61,13 @@ public:
 
 signals:
     void networkDbUpdated(void *,const Channel &);
+    void networkArxmlUpdated(void *,const Channel &);
 
 private:
     QMap<Channel,QPair<DataBaseLoadState,void*>> m_dbFileMap;        //保存所有端口已加载的数据库内容
+    QMap<Channel,QPair<DataBaseLoadState,void*>> m_arxmlFileMap;    //保存所有端口已加载的Arxml数据库内容
     QMap<QString,QString> m_dbFilePathMap;  //保存已加载的数据库的路径（保存项目使用）
+    QMap<QString,QString> m_arxmlFilePathMap;  //保存已加载的Arxml数据库的路径（保存项目使用）
 };
 
 #endif // DATABASEMANAGER_H

@@ -7,6 +7,8 @@
 #include "DBCHelper.h"
 #include "databasemanager.h"
 #include "lasaLog.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 CanSigDelegate::CanSigDelegate(QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QStyledItemDelegate(parent)
@@ -20,99 +22,198 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     if(!model) return nullptr;
     int msgIdx = model->getActivedMsgIdx();
     if(msgIdx<0 || msgIdx>=m_periodicMessages.size()) return nullptr;
-
+    QWidget *editor = nullptr;
     CanPeriodicMessage *msgdata = m_periodicMessages[msgIdx];
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
-    auto message = dbObj.getDbcMessagePtr(msgdata->getChnName(),msgdata->getId());
-    if(!message)
-        return nullptr;
-
-    auto it = message->m_signals.cbegin();
-    for(int i =0;it!=message->m_signals.cend() && i<index.row();++i)
+    if(msgdata->isArxml())
     {
-        ++it;
-    }
-    if(it==message->m_signals.cend()) return nullptr;
-
-    QWidget *editor = nullptr;
-    CanSigColumn canSigCol = CanSigColumn(index.column());
-    switch(canSigCol)
-    {
-
-    case CanSigColumn::RawValue:
-    {
-        auto factorDecimalPlaces = getDecimalPlaces(it.value()->factor);
-        auto offsetDecimalPlaces = getDecimalPlaces(it.value()->offset);
-        auto dec = factorDecimalPlaces > offsetDecimalPlaces ? factorDecimalPlaces : offsetDecimalPlaces;
-        QLineEdit *le = new QLineEdit(parent);
-        QDoubleValidator *validator = new QDoubleValidator(
-                    it.value()->minimumRawValue(),
-                    it.value()->maximumRawValue(),
-                    dec, //根据factor的位数确定phy可以输入多少位小数
-                    le);
-        validator->setNotation(QDoubleValidator::StandardNotation);
-        le->setValidator(validator);
-        editor = le;
-        break;
-    }
-
-    case CanSigColumn::PhyValue:
-    {
-        QLineEdit *lineEdit = new QLineEdit(parent);
-        QDoubleValidator *validator = new QDoubleValidator(
-                    it.value()->minimumPhyValue(),
-                    it.value()->maximumPhyValue(),
-                    2,
-                    lineEdit);
-        validator->setNotation(QDoubleValidator::StandardNotation);
-        lineEdit->setValidator(validator);
-        editor = lineEdit;
-        break;
-
-    }
-    case CanSigColumn::PhyDescription:
-    {
-        QStringList valueList = DBCHelper::getSignalDescriptionValues(it.value().get());
-        auto valuelist = DBCHelper::getSignalDescriptionPairs(it.value().get());
-        QStringList list;
-        for(auto& p:valuelist)
+        auto arxmlLib=dbObj.getCanArxmlLib(msgdata->getChnName());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return nullptr;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto frame=arxmlHandle->getCanFrameById(msgdata->getId());
+        AutosarSignalPtr signalPtr=nullptr;
+        int count=0;
+        for(const auto &pdu:frame->containPdus)
         {
-            list<<QString("[%1]%2").arg(p.first).arg(p.second);
+            auto containSignals=pdu->containSignals;
+            for(const auto &signal:containSignals)
+            {
+                if(count==index.row())
+                {
+                    signalPtr=signal;
+                }
+                count++;
+            }
+        }
+        if(!signalPtr)
+            return nullptr;
+        CanSigColumn canSigCol = CanSigColumn(index.column());
+        switch (canSigCol)
+        {
+        case CanSigColumn::RawValue:
+        {
+            auto dec=signalPtr->getDecimalPlaces();
+            QLineEdit *le = new QLineEdit(parent);
+            QDoubleValidator *validator = new QDoubleValidator(
+                        signalPtr->minimumRawValue(),
+                        signalPtr->maximumRawValue(),
+                        dec, //根据factor的位数确定phy可以输入多少位小数
+                        le);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            le->setValidator(validator);
+            editor = le;
+            break;
+        }
+        case CanSigColumn::PhyValue:
+        {
+            QLineEdit *lineEdit = new QLineEdit(parent);
+            QDoubleValidator *validator = new QDoubleValidator(
+                        signalPtr->minimumPhyValue(),
+                        signalPtr->maximumPhyValue(),
+                        2,
+                        lineEdit);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
+            break;
+        }
+        case CanSigColumn::PhyDescription:
+        {
+            auto valueList=signalPtr->getSignalDescriptionValues();
+            QStringList list;
+            for(auto& p:valueList)
+            {
+                list<<QString("[%1]%2").arg(p.first).arg(p.second.data());
+            }
+
+            std::sort(list.begin(),list.end());
+
+            if(valueList.size()==0)
+            {
+                QLineEdit *le = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                            signalPtr->minimumPhyValue(),
+                            signalPtr->maximumPhyValue(),
+                            2,
+                            editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                le->setValidator(validator);
+                editor = le;
+            }
+            else
+            {
+                QComboBox *cb = new QComboBox(parent);
+                for(auto& it : list)
+                {
+                    auto bg=it.indexOf('[')+1;
+                    auto ed=it.indexOf(']');
+                    auto mid=it.mid(bg,ed-bg);
+                    cb->addItem(it,mid);
+                }
+
+                editor = cb;
+            }
+            break;
+        }
+        default:
+        {
+            return QStyledItemDelegate::createEditor(parent, option, index);
+        }
+        }
+    }
+    else
+    {
+        auto message = dbObj.getDbcMessagePtr(msgdata->getChnName(),msgdata->getId());
+        if(!message)
+            return nullptr;
+
+        auto it = message->m_signals.cbegin();
+        for(int i =0;it!=message->m_signals.cend() && i<index.row();++i)
+        {
+            ++it;
+        }
+        if(it==message->m_signals.cend()) return nullptr;
+
+        CanSigColumn canSigCol = CanSigColumn(index.column());
+        switch(canSigCol)
+        {
+
+        case CanSigColumn::RawValue:
+        {
+            auto factorDecimalPlaces = getDecimalPlaces(it.value()->factor);
+            auto offsetDecimalPlaces = getDecimalPlaces(it.value()->offset);
+            auto dec = factorDecimalPlaces > offsetDecimalPlaces ? factorDecimalPlaces : offsetDecimalPlaces;
+            QLineEdit *le = new QLineEdit(parent);
+            QDoubleValidator *validator = new QDoubleValidator(
+                        it.value()->minimumRawValue(),
+                        it.value()->maximumRawValue(),
+                        dec, //根据factor的位数确定phy可以输入多少位小数
+                        le);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            le->setValidator(validator);
+            editor = le;
+            break;
         }
 
-        std::sort(list.begin(),list.end());
-
-        if(valueList.isEmpty())
+        case CanSigColumn::PhyValue:
         {
-            QLineEdit *le = new QLineEdit(parent);
+            QLineEdit *lineEdit = new QLineEdit(parent);
             QDoubleValidator *validator = new QDoubleValidator(
                         it.value()->minimumPhyValue(),
                         it.value()->maximumPhyValue(),
                         2,
-                        editor);
+                        lineEdit);
             validator->setNotation(QDoubleValidator::StandardNotation);
-            le->setValidator(validator);
-            editor = le;
+            lineEdit->setValidator(validator);
+            editor = lineEdit;
+            break;
+
         }
-        else
+        case CanSigColumn::PhyDescription:
         {
-            QComboBox *cb = new QComboBox(parent);
-            for(auto& it : list)
+            QStringList valueList = DBCHelper::getSignalDescriptionValues(it.value().get());
+            auto valuelist = DBCHelper::getSignalDescriptionPairs(it.value().get());
+            QStringList list;
+            for(auto& p:valuelist)
             {
-                auto bg=it.indexOf('[')+1;
-                auto ed=it.indexOf(']');
-                auto mid=it.mid(bg,ed-bg);
-                cb->addItem(it,mid);
+                list<<QString("[%1]%2").arg(p.first).arg(p.second);
             }
 
-            editor = cb;
+            std::sort(list.begin(),list.end());
+
+            if(valueList.isEmpty())
+            {
+                QLineEdit *le = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                            it.value()->minimumPhyValue(),
+                            it.value()->maximumPhyValue(),
+                            2,
+                            editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                le->setValidator(validator);
+                editor = le;
+            }
+            else
+            {
+                QComboBox *cb = new QComboBox(parent);
+                for(auto& it : list)
+                {
+                    auto bg=it.indexOf('[')+1;
+                    auto ed=it.indexOf(']');
+                    auto mid=it.mid(bg,ed-bg);
+                    cb->addItem(it,mid);
+                }
+
+                editor = cb;
+            }
+            break;
         }
-        break;
-    }
-    default:
-    {
-        return QStyledItemDelegate::createEditor(parent, option, index);
-    }
+        default:
+        {
+            return QStyledItemDelegate::createEditor(parent, option, index);
+        }
+        }
     }
     return editor;
 }
@@ -151,6 +252,7 @@ void CanSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
     case CanSigColumn::RawValue:
     {
         value = static_cast<QLineEdit*>(editor)->text();
+        qDebug()<<"value"<<value;
         break;
     }
     case CanSigColumn::PhyValue:

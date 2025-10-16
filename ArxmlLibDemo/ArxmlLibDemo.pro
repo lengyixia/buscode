@@ -25,8 +25,10 @@ HEADERS += \
 FORMS += \
     widget.ui
 
+include(../common.pri)
 
-INCLUDEPATH += $$PWD/../../ArxmlLib
+
+INCLUDEPATH += $$PWD/../ArxmlLib
 INCLUDEPATH += $$(XML2_INCLUDE)
 
 LIBS += -L$${lib_out_dir} \

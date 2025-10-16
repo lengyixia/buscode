@@ -2,6 +2,8 @@
 #include "databasemanager.h"
 #include "linconfigurationwidget.h"
 #include "lintransmitter.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 LinPredefinedNode::LinPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -46,14 +48,33 @@ void LinPredefinedNode::setMessageDatas(const QStringList &list)
 
 void LinPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(m_chnName);
-    QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,dbNodeName);
-
-    for(const auto &id : idList)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_chnName));
+    if(isArxml)
     {
-        LinPeriodicMessage *lpm = new LinPeriodicMessage(false);
-        lpm->setDataFromDb(m_chnName,id);
-        m_linperiodicMsgs.push_back(lpm);
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(m_chnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto idList=arxmlHandle->getLinIdByDbNodeName(dbNodeName.toUtf8().data());
+
+        for(const auto &id : idList)
+        {
+            LinPeriodicMessage *lpm = new LinPeriodicMessage(false);
+            lpm->setDataFromDb(m_chnName,id);
+            m_linperiodicMsgs.push_back(lpm);
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(m_chnName);
+        QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,dbNodeName);
+
+        for(const auto &id : idList)
+        {
+            LinPeriodicMessage *lpm = new LinPeriodicMessage(false);
+            lpm->setDataFromDb(m_chnName,id);
+            m_linperiodicMsgs.push_back(lpm);
+        }
     }
 }
 
