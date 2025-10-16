@@ -1012,5 +1012,102 @@
     </pre>
 </div>
 
+<div class="section">
+    <h2 id="load_db">load_db</h2>
+    <ul>
+    <li>channel_name:通道名，比如'CAN-1','LIN-1'</li>
+    <li>file_full_name:数据库绝对路径，比如'C:/Users/lai/Desktop/db/demoLDF.ldf','C:/Users/lai/Desktop/db/demoDBC.dbc'</li>
+    <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
+    </ul>
+    <p>用于从脚本加载CAN LIN数据库，例:</p>
+    <pre>
+    <code>
+    ret=load_db('CAN-2','C:/Users/lai/Desktop/db/demoDBC.dbc')
+    print("load_db:",ret)
+    ret=load_db('LIN-2','C:/Users/lai/Desktop/db/demoLDF.ldf')
+    print("load_db:",ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="new_ecu_window">new_ecu_window</h2>
+    <ul>
+    <li>window_type:窗口类型，比如'CAN','LIN'</li>
+    <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
+    </ul>
+    <p>用于从脚本创建CAN/LIN ECU Window，例:</p>
+    <pre>
+    <code>
+    can_window_name=new_ecu_window("CAN")
+    print('canWindowName:',can_window_name)
+    window_name=new_ecu_window("LIN")
+    print('windowName:',window_name)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="add_node_to_ecu_window">add_node_to_ecu_window</h2>
+    <ul>
+    <li>ecu_window_name:窗口名称，比如'CAN ECU Window 1','LIN ECU Window 1'</li>
+    <li>channel_name:通道名，比如'CAN-1','LIN-1'</li>
+    <li>db_node_name:数据库中节点名称，比如'ACD','ASWSR'</li>
+    <li>lin_node_type="slave":配置LIN节点时用于指定节点是调度表还是slave节点，配置CAN和LIN slave节点时可直接省略，配置调度表时=schedule</li>
+    <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
+    </ul>
+    <p>用于从脚本创建CAN/LIN ECU Window的数据库节点，例:</p>
+    <pre>
+    <code>
+    can_window_name=new_ecu_window("CAN")
+    print('can_window_name:',can_window_name)
+    ret=add_node_to_ecu_window(can_window_name,"CAN-2","ACD")
+    print('add_node_to_ecu_window:',ret)
+
+    window_name=new_ecu_window("LIN")
+    print('window_name:',window_name)
+    ret=add_node_to_ecu_window(window_name,"LIN-2","ASWSR")
+    print('add_node_to_ecu_window:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="new_message_window">new_message_window</h2>
+    <ul>
+    <li>window_type:窗口类型，比如'CAN','LIN'</li>
+    <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
+    </ul>
+    <p>用于从脚本创建Send CAN/LIN Message Window，例:</p>
+    <pre>
+    <code>
+    window_name=new_message_window("CAN")
+    print("window name:",window_name)
+    window_name=new_message_window("LIN")
+    print("window name:",window_name)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="add_send_message_to_window">add_send_message_to_window</h2>
+    <ul>
+    <li>send_message_window_name:窗口名称，比如'Send CAN Message Window 1','Send LIN Message Window 1'</li>
+    <li>channel_name:通道名，比如'CAN-1','LIN-1'</li>
+    <li>message_name:数据库中消息名称，加载了数据库后可从代码编辑区右侧Symbols一栏查看，比如'AC1','ASWSLDim_Lin1Fr01'</li>
+    <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
+    </ul>
+    <p>用于从脚本中往周期性消息窗口添加数据库中CAN/LIN消息，例:</p>
+    <pre>
+    <code>
+    ret=add_send_message_to_window(window_name,"CAN-2","AP1")
+    print("add_send_message_to_window:",ret)
+
+    ret=add_send_message_to_window(window_name,"LIN-2","DimDim_Lin1Fr02")
+    print("add_send_message_to_window:",ret)
+    </code>
+    </pre>
+</div>
+
 </body>
 </html>

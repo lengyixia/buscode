@@ -86,9 +86,10 @@ void DatabasePage::onLoadOneRowDb(const QString &channelName, const QString dbFu
         {
             if(path==dbFullName)
             {
+                result=true;
                 return;
             }
-            oneRow->loadDbFile(dbFullName,false);
+            oneRow->loadDbFile(dbFullName,true);
             result=true;
             return;
         }

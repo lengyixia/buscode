@@ -61,6 +61,7 @@ public:
     void sendMessage();
 
     void setDataFromDb(const QString &chnName,quint32 id);
+    QString setDataFromDbByScript(const QString &chnName,const QString &messageName);
 
 private:
     quint32 m_id;

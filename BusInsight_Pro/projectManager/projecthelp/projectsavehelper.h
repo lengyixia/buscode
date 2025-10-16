@@ -47,6 +47,7 @@ public:
     QList<GraphicWidget*> getGraphicList();
     QList<DataWindow*> getDataWindowList();
     QList<SendCanMsgWidget* >getCanMsgWidgetList();
+    QList<SendLinMsgWidget* >getLinMsgWidgetList();
     QList<SendFxrMsgWidget* >getFxrMsgWidgetList();
     QList<SimulationPage* >getSimulationPageList();
     QList<TracePage* >getTracePageList();

@@ -86,3 +86,8 @@ void SendCanMsgWidget::addNewPeriodicMessage(const QList<QString> &list)
         msg->setComment(comment);
     }
 }
+
+QString SendCanMsgWidget::addPeriodicMessageByScript(const QString channelName,const QString &messageName)
+{
+    return m_configWidget->addPeriodicMessageByScript(channelName,messageName);
+}

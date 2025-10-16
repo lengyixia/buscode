@@ -31,6 +31,8 @@ public:
     void addVirtualNode(BusNode *virtualNode);
     void delVirtualNode(BusNode *virtualNode);
     void addRealNode(BusNode *realNode);
+    QString getChannelName() const;
+    QString addNodeFromDb(const QString &nodeNameInDb,const QString &linNodeType="");//linNodeType=slave or schedule
 
 private slots:
     void onAddNodeClicked();
@@ -46,6 +48,7 @@ private:
     VirtualNode *createFxrNode();
 
     QString getDbNodeName();
+
 
 private:
     static const int m_leftMargin = 80;    //离左边的间距

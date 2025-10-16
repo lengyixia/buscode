@@ -60,6 +60,7 @@ public:
     bool addElapsed(int elapsed);
     void sendMasterMessage();
     void setEnable(bool enable);
+    QString setDataFromDbByScript(const QString &chnName,const QString &messageName);
 
 private:
     //slave

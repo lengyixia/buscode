@@ -24,6 +24,7 @@ public:
     ~LinConfigurationWidget();
     void startAll();
     void setActive(bool active);
+    QString addPeriodicMessageByScript(const QString channelName,const QString &messageName);
 
 private slots:
     void onLinMsgModelDataChanged(const QModelIndex &topLeft,const QModelIndex &bottomRight);

@@ -35,7 +35,7 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
     connect(m_sigmodel,&CanSigModel::dataChanged,this,&CanConfigurationWidget::onCanSigModelDataChanged);
     BsCore &bsCore=AppSingleton<BsCore>::instance();
     connect(m_sigmodel,&CanSigModel::dataChanged,[&](QModelIndex index1,QModelIndex index2){
-       if(index1!=index2||!index1.isValid()) return;
+        if(index1!=index2||!index1.isValid()) return;
         int cMsgRow=m_sigmodel->getActivedMsgIdx();
         auto chnIndex=m_msgmodel->index(cMsgRow,2);
         if(!chnIndex.isValid())
@@ -152,7 +152,7 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<CanPeriodicMes
 
 void CanConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName,const QString &chnname)
 {
-//    QString chnname = m_channel.name;
+    //    QString chnname = m_channel.name;
 
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
@@ -185,7 +185,7 @@ void CanConfigurationWidget::addsignalselect(const QString &winName, const QStri
 
 void CanConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName,const QString &chnname)
 {
-//    QString chnname = m_channel.name;
+    //    QString chnname = m_channel.name;
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
         obj.getMainwindow()->quickCreateData();
@@ -257,6 +257,15 @@ void CanConfigurationWidget::hideSomeAction()
     m_doubleClickEnabled = false;
 }
 
+QString CanConfigurationWidget::addPeriodicMessageByScript(const QString channelName,const QString &messageName)
+{
+    int row = m_periodicMessages.size();
+    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,false);
+    //修改数据内容
+    auto ret{m_periodicMessages[row]->setDataFromDbByScript(channelName,messageName)};
+    m_periodicMessages[row]->setEnable(true);
+    return ret;
+}
 
 void CanConfigurationWidget::panelDisbale()
 {
@@ -304,7 +313,7 @@ void CanConfigurationWidget::setMessageFromDb()
     if(m_canSetChannel) selectMsg = canMsgDialog.getMessage();
     else selectMsg = canMsgDialog.getMessage(m_channel);
     if(!std::get<0>(selectMsg))
-            return;
+        return;
 
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())//创建
@@ -320,36 +329,36 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
     CanMsgColumn canMsgCol = CanMsgColumn(index.column());
     switch (canMsgCol)
     {
-        case CanMsgColumn::Name:
+    case CanMsgColumn::Name:
+    {
+        if (!m_doubleClickEnabled)
         {
-            if (!m_doubleClickEnabled)
-            {
-                return;
-            }
-            if(m_periodicMessages.count() < index.row()) return;
-            setMessageFromDb();
-            break;
+            return;
         }
-        case CanMsgColumn::Id:
+        if(m_periodicMessages.count() < index.row()) return;
+        setMessageFromDb();
+        break;
+    }
+    case CanMsgColumn::Id:
+    {
+        if (!m_doubleClickEnabled)
         {
-            if (!m_doubleClickEnabled)
-            {
-                return;
-            }
-            m_msgmodel->addNewRow(index.row(),m_active,false);
-            break;
+            return;
         }
-        case CanMsgColumn::Add:
-        {
-            if(m_periodicMessages.count() <= index.row()) return;
-            HexEditDialog dialog(&m_periodicMessages[index.row()]->getMessageRef(),ChannelType::CAN,m_periodicMessages[index.row()]->isFd(),this);
-            dialog.exec();
-            break;
-        }
-        default:
-        {
-            break;
-        }
+        m_msgmodel->addNewRow(index.row(),m_active,false);
+        break;
+    }
+    case CanMsgColumn::Add:
+    {
+        if(m_periodicMessages.count() <= index.row()) return;
+        HexEditDialog dialog(&m_periodicMessages[index.row()]->getMessageRef(),ChannelType::CAN,m_periodicMessages[index.row()]->isFd(),this);
+        dialog.exec();
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
 }
 
@@ -458,21 +467,21 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
     graphicMenu.addSeparator();
     for(auto& str:list)
     {
-       QAction *action2 = graphicMenu.addAction(str);
-       connect(action2, &QAction::triggered, this,[=](){
-           QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
-           QModelIndex msgindex = msgModel->index(m_sigmodel->getActivedMsgIdx(), 2);
-           QString chnname = msgModel->data(msgindex).toString();
+        QAction *action2 = graphicMenu.addAction(str);
+        connect(action2, &QAction::triggered, this,[=](){
+            QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
+            QModelIndex msgindex = msgModel->index(m_sigmodel->getActivedMsgIdx(), 2);
+            QString chnname = msgModel->data(msgindex).toString();
 
-           QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
-           QModelIndex index = ui->sigTableView->indexAt(pos);
-           QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
-           QString name = model->data(index1).toString();
-           addsignalselect(str,name,chnname);
-       });
+            QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+            QModelIndex index = ui->sigTableView->indexAt(pos);
+            QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+            QString name = model->data(index1).toString();
+            addsignalselect(str,name,chnname);
+        });
     }
 
-//==========================================================
+    //==========================================================
     connect(action3, &QAction::triggered, this,[=](){
         QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
         QModelIndex msgindex = msgModel->index(m_sigmodel->getActivedMsgIdx(), 2);
@@ -515,9 +524,9 @@ void CanConfigurationWidget::on_findBtn_clicked()
     if(sigInfoList.isEmpty()) return;
     auto &[vName,sigName,id] = sigInfoList.last();
 
-    //先选择对应信号的消息
-    int msgIdx = -1;
-    for(int i =0;i<m_periodicMessages.size();++i)
+            //先选择对应信号的消息
+            int msgIdx = -1;
+            for(int i =0;i<m_periodicMessages.size();++i)
     {
         if(m_periodicMessages[i]->getId()==id)
         {

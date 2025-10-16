@@ -13,9 +13,11 @@ class SendCanMsgWidget : public QWidget
 public:
     explicit SendCanMsgWidget(QWidget *parent = nullptr);
     ~SendCanMsgWidget();
-
     QList<QString> getMessageData();
     void addNewPeriodicMessage(const QList<QString> &list);
+
+public slots:
+    QString addPeriodicMessageByScript(const QString channelName,const QString &messageName);
 
 private:
     QList<CanPeriodicMessage*> m_periodicMessages;
