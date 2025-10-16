@@ -91,20 +91,20 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSendFrMsg(byte* chnName, byte option,ushort slotId,byte offset,byte repetition,byte* data,byte dataLen);
 
-        unsafe public RESULT sendFrMsg(ushort slotId,byte offset,byte repetition,ref byte[] data)
+        unsafe public CANRESULT sendFrMsg(ushort slotId,byte offset,byte repetition,ref byte[] data)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte len = (byte)data.Length;
             fixed (byte* pCSArray = &nm[0])
             {
                 if (len == 0)
-                    ret = (RESULT)wbSendFrMsg(pCSArray, m_option, slotId, offset, repetition, null,0);
+                    ret = (CANRESULT)wbSendFrMsg(pCSArray, m_option, slotId, offset, repetition, null,0);
                 else
                 {
                     fixed (byte* dt = &data[0])
                     {
-                        ret = (RESULT)wbSendFrMsg(pCSArray, m_option, slotId, offset, repetition, dt, len);
+                        ret = (CANRESULT)wbSendFrMsg(pCSArray, m_option, slotId, offset, repetition, dt, len);
                     }
                 }
 
@@ -115,20 +115,20 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetFrTimeTriggerMsg(byte* chnName, byte option, ushort slotId, byte offset, byte repetition, byte* data, byte dataLen);
 
-        unsafe public RESULT setFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition, ref byte[] data)
+        unsafe public CANRESULT setFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition, ref byte[] data)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte len = (byte)data.Length;
             fixed (byte* pCSArray = &nm[0])
             {
                 if (len == 0)
-                    ret = (RESULT)wbSetFrTimeTriggerMsg(pCSArray, m_option, slotId, offset, repetition, null, 0);
+                    ret = (CANRESULT)wbSetFrTimeTriggerMsg(pCSArray, m_option, slotId, offset, repetition, null, 0);
                 else
                 {
                     fixed (byte* dt = &data[0])
                     {
-                        ret = (RESULT)wbSetFrTimeTriggerMsg(pCSArray, m_option, slotId, offset, repetition, dt, len);
+                        ret = (CANRESULT)wbSetFrTimeTriggerMsg(pCSArray, m_option, slotId, offset, repetition, dt, len);
                     }
                 }
 
@@ -139,13 +139,13 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbEnableFrTimeTriggerMsg(byte* chnName, ushort slotId, byte offset, byte repetition, byte enable);
 
-        unsafe public RESULT enableFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition, byte enable)
+        unsafe public CANRESULT enableFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition, byte enable)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbEnableFrTimeTriggerMsg(pCSArray, slotId, offset, repetition, enable);
+                ret = (CANRESULT)wbEnableFrTimeTriggerMsg(pCSArray, slotId, offset, repetition, enable);
             }
             return ret;
         }
@@ -153,13 +153,13 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSaveFrTimeTriggerMsg(byte* chnName, ushort slotId, byte offset, byte repetition);
 
-        unsafe public RESULT saveFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition)
+        unsafe public CANRESULT saveFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSaveFrTimeTriggerMsg(pCSArray, slotId, offset, repetition);
+                ret = (CANRESULT)wbSaveFrTimeTriggerMsg(pCSArray, slotId, offset, repetition);
             }
             return ret;
         }
@@ -167,13 +167,13 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbDelFrTimeTriggerMsg(byte* chnName, ushort slotId, byte offset, byte repetition);
 
-        unsafe public RESULT delFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition)
+        unsafe public CANRESULT delFrTimeTriggerMsg(ushort slotId, byte offset, byte repetition)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbDelFrTimeTriggerMsg(pCSArray, slotId, offset, repetition);
+                ret = (CANRESULT)wbDelFrTimeTriggerMsg(pCSArray, slotId, offset, repetition);
             }
             return ret;
         }
@@ -181,13 +181,13 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbDelAllFrTimeTriggerMsg(byte* chnName);
 
-        unsafe public RESULT delAllFrTimeTriggerMsg()
+        unsafe public CANRESULT delAllFrTimeTriggerMsg()
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbDelAllFrTimeTriggerMsg(pCSArray);
+                ret = (CANRESULT)wbDelAllFrTimeTriggerMsg(pCSArray);
             }
             return ret;
         }
@@ -207,10 +207,10 @@ namespace WizbusFlexray
                                              byte* msgName,
                                              UInt32 maxWaitTime);
 
-        unsafe public RESULT recvFrMsg(ref byte flag,ref ushort id,ref byte offset,ref byte repetition,ref byte cyclecount,ref byte[] data,ref UInt64 time,
+        unsafe public CANRESULT recvFrMsg(ref byte flag,ref ushort id,ref byte offset,ref byte repetition,ref byte cyclecount,ref byte[] data,ref UInt64 time,
                                        ref ushort errorCode,ref string msgName,UInt32 maxWaitTime)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte len = 255;
             byte[] rxdata = new byte[len];
@@ -223,11 +223,11 @@ namespace WizbusFlexray
                 {
                     fixed (UInt64* pt = &time)
                     {
-                        ret = (RESULT)wbRecvFrMsg(pCSArray,pf,pid,po,pr,pc,pd,&len,pt,pe,pn, maxWaitTime);
+                        ret = (CANRESULT)wbRecvFrMsg(pCSArray,pf,pid,po,pr,pc,pd,&len,pt,pe,pn, maxWaitTime);
                     }
                 }
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 data = rxdata.Take(len).ToArray();
                 msgName = System.Text.Encoding.UTF8.GetString(msgnm);
@@ -238,14 +238,14 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbLoadFibexFile(byte* chnName,byte* fileName);
 
-        unsafe public RESULT loadFibexFile(ref string fileName)
+        unsafe public CANRESULT loadFibexFile(ref string fileName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fn= Encoding.UTF8.GetBytes(fileName);
             fixed (byte* pCSArray = &nm[0],pf=&fn[0])
             {
-                ret = (RESULT)wbLoadFibexFile(pCSArray, pf);
+                ret = (CANRESULT)wbLoadFibexFile(pCSArray, pf);
             }
             return ret;
         }
@@ -253,13 +253,13 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbUnloadFibexFile(byte* chnName);
 
-        unsafe public RESULT unloadFibexFile()
+        unsafe public CANRESULT unloadFibexFile()
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbUnloadFibexFile(pCSArray);
+                ret = (CANRESULT)wbUnloadFibexFile(pCSArray);
             }
             return ret;
         }
@@ -267,16 +267,16 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetFibexEcuList(byte* chnName,byte* ecus,UInt16 len);
 
-        unsafe public RESULT getFibexEcuList(ref string[] ecus)
+        unsafe public CANRESULT getFibexEcuList(ref string[] ecus)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] data = new byte[4096];
             fixed (byte* pCSArray = &nm[0], pd = &data[0])
             {
-                ret = (RESULT)wbGetFibexEcuList(pCSArray, pd, 4096);
+                ret = (CANRESULT)wbGetFibexEcuList(pCSArray, pd, 4096);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             { 
                 string str = System.Text.Encoding.UTF8.GetString(data);
                 ecus = str.Split(',');
@@ -287,15 +287,15 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbExportEcuParaToFile(byte* chnName, byte* ecuName, byte* fileName);
 
-        unsafe public RESULT exportEcuParaToFile(ref string ecuName,ref string fileName)
+        unsafe public CANRESULT exportEcuParaToFile(ref string ecuName,ref string fileName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fe = Encoding.UTF8.GetBytes(ecuName);
             byte[] fn = Encoding.UTF8.GetBytes(fileName);
             fixed (byte* pCSArray = &nm[0], pe = &fe[0],pf=&fn[0])
             {
-                ret = (RESULT)wbExportEcuParaToFile(pCSArray, pe, pf);
+                ret = (CANRESULT)wbExportEcuParaToFile(pCSArray, pe, pf);
             }
             return ret;
         }
@@ -303,28 +303,28 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetFrProtocolParaInFibex(byte* chnName, byte* ecuName, ref Fr_ControllerParamit paramit);
 
-        unsafe public RESULT getFrProtocolParaInFibex(ref string ecuName, ref Fr_ControllerParamit para)
+        unsafe public CANRESULT getFrProtocolParaInFibex(ref string ecuName, ref Fr_ControllerParamit para)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fe = Encoding.UTF8.GetBytes(ecuName);
             fixed (byte* pCSArray = &nm[0], pe = &fe[0])
             {
-                ret = (RESULT)wbGetFrProtocolParaInFibex(pCSArray, pe, ref para);
+                ret = (CANRESULT)wbGetFrProtocolParaInFibex(pCSArray, pe, ref para);
             }
             return ret;
         }
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbImportEcuParaFromFile(byte* chnName, byte* fileName);
 
-        unsafe public RESULT importEcuParaFromFile(ref string fileName)
+        unsafe public CANRESULT importEcuParaFromFile(ref string fileName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fe = Encoding.UTF8.GetBytes(fileName);
             fixed (byte* pCSArray = &nm[0], pe = &fe[0])
             {
-                ret = (RESULT)wbImportEcuParaFromFile(pCSArray, pe);
+                ret = (CANRESULT)wbImportEcuParaFromFile(pCSArray, pe);
             }
             return ret;
         }
@@ -332,15 +332,15 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetFrProtocolPara(byte* chnName, byte* ecuName,byte toSlave);
 
-        unsafe public RESULT setFrProtocolPara(ref string ecuName,bool toSlave)
+        unsafe public CANRESULT setFrProtocolPara(ref string ecuName,bool toSlave)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fe = Encoding.UTF8.GetBytes(ecuName);
             byte s = (byte)(toSlave ? 1 : 0);
             fixed (byte* pCSArray = &nm[0], pe = &fe[0])
             {
-                ret = (RESULT)wbSetFrProtocolPara(pCSArray, pe,s);
+                ret = (CANRESULT)wbSetFrProtocolPara(pCSArray, pe,s);
             }
             return ret;
         }
@@ -348,15 +348,15 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetFrProtocolParaExt(byte* chnName,ref Fr_ControllerParamit para, byte* ecuName, byte toSlave);
 
-        unsafe public RESULT setFrProtocolParaExt(ref Fr_ControllerParamit para,ref string ecuName, bool toSlave)
+        unsafe public CANRESULT setFrProtocolParaExt(ref Fr_ControllerParamit para,ref string ecuName, bool toSlave)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fe = Encoding.UTF8.GetBytes(ecuName);
             byte s = (byte)(toSlave ? 1 : 0);
             fixed (byte* pCSArray = &nm[0], pe = &fe[0])
             {
-                ret = (RESULT)wbSetFrProtocolParaExt(pCSArray,ref para ,pe, s);
+                ret = (CANRESULT)wbSetFrProtocolParaExt(pCSArray,ref para ,pe, s);
             }
             return ret;
         }
@@ -364,9 +364,9 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetFrSignalRawValue(byte* chnName, byte* frameName,byte* signalName, Int64* value);
 
-        unsafe public RESULT getFrSignalRawValue(ref string frameName, ref string signalName, ref Int64 value)
+        unsafe public CANRESULT getFrSignalRawValue(ref string frameName, ref string signalName, ref Int64 value)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             byte[] fs = Encoding.UTF8.GetBytes(signalName);
@@ -374,7 +374,7 @@ namespace WizbusFlexray
             {
                 fixed(Int64* pi=&value)
                 {
-                    ret = (RESULT)wbGetFrSignalRawValue(pCSArray, pe, pf, pi);
+                    ret = (CANRESULT)wbGetFrSignalRawValue(pCSArray, pe, pf, pi);
                 }              
             }
             return ret;
@@ -383,15 +383,15 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbChangeFrSignalRawValue(byte* chnName, byte* frameName, byte* signalName, Int64 value);
 
-        unsafe public RESULT changeFrSignalRawValue(ref string frameName, ref string signalName, Int64 value)
+        unsafe public CANRESULT changeFrSignalRawValue(ref string frameName, ref string signalName, Int64 value)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             byte[] fs = Encoding.UTF8.GetBytes(signalName);
             fixed (byte* pCSArray = &nm[0], pe = &ff[0], pf = &fs[0])
             {
-                ret = (RESULT)wbChangeFrSignalRawValue(pCSArray, pe, pf, value);
+                ret = (CANRESULT)wbChangeFrSignalRawValue(pCSArray, pe, pf, value);
             }
             return ret;
         }
@@ -399,9 +399,9 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetFrSignalPhyValue(byte* chnName, byte* frameName, byte* signalName, double* value);
 
-        unsafe public RESULT getFrSignalPhyValue(ref string frameName, ref string signalName, ref double value)
+        unsafe public CANRESULT getFrSignalPhyValue(ref string frameName, ref string signalName, ref double value)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             byte[] fs = Encoding.UTF8.GetBytes(signalName);
@@ -409,7 +409,7 @@ namespace WizbusFlexray
             {
                 fixed(double* v=&value)
                 {
-                    ret = (RESULT)wbGetFrSignalPhyValue(pCSArray, pe, pf, v);
+                    ret = (CANRESULT)wbGetFrSignalPhyValue(pCSArray, pe, pf, v);
                 }             
             }
             return ret;
@@ -418,15 +418,15 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbChangeFrSignalPhyValue(byte* chnName, byte* frameName, byte* signalName, double value);
 
-        unsafe public RESULT changeFrSignalPhyValue(ref string frameName, ref string signalName, double value)
+        unsafe public CANRESULT changeFrSignalPhyValue(ref string frameName, ref string signalName, double value)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             byte[] fs = Encoding.UTF8.GetBytes(signalName);
             fixed (byte* pCSArray = &nm[0], pe = &ff[0], pf = &fs[0])
             {
-                ret = (RESULT)wbChangeFrSignalPhyValue(pCSArray, pe, pf, value);
+                ret = (CANRESULT)wbChangeFrSignalPhyValue(pCSArray, pe, pf, value);
             }
             return ret;
         }
@@ -434,14 +434,14 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSendFrFrameOnce(byte* chnName, byte* frameName,byte option);
 
-        unsafe public RESULT sendFrFrameOnce(ref string frameName)
+        unsafe public CANRESULT sendFrFrameOnce(ref string frameName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             fixed (byte* pCSArray = &nm[0], pe = &ff[0])
             {
-                ret = (RESULT)wbSendFrFrameOnce(pCSArray, pe,m_option);
+                ret = (CANRESULT)wbSendFrFrameOnce(pCSArray, pe,m_option);
             }
             return ret;
         }
@@ -449,14 +449,14 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbStartSendFrFrame(byte* chnName, byte* frameName, byte option);
 
-        unsafe public RESULT startSendFrFrame(ref string frameName)
+        unsafe public CANRESULT startSendFrFrame(ref string frameName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             fixed (byte* pCSArray = &nm[0], pe = &ff[0])
             {
-                ret = (RESULT)wbStartSendFrFrame(pCSArray, pe, m_option);
+                ret = (CANRESULT)wbStartSendFrFrame(pCSArray, pe, m_option);
             }
             return ret;
         }
@@ -464,14 +464,14 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbStopSendFrFrame(byte* chnName, byte* frameName);
 
-        unsafe public RESULT stopSendFrFrame(ref string frameName)
+        unsafe public CANRESULT stopSendFrFrame(ref string frameName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             fixed (byte* pCSArray = &nm[0], pe = &ff[0])
             {
-                ret = (RESULT)wbStopSendFrFrame(pCSArray, pe);
+                ret = (CANRESULT)wbStopSendFrFrame(pCSArray, pe);
             }
             return ret;
         }
@@ -479,14 +479,14 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSaveFrFrameToDevice(byte* chnName, byte* frameName);
 
-        unsafe public RESULT saveFrFrameToDevice(ref string frameName)
+        unsafe public CANRESULT saveFrFrameToDevice(ref string frameName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             fixed (byte* pCSArray = &nm[0], pe = &ff[0])
             {
-                ret = (RESULT)wbSaveFrFrameToDevice(pCSArray, pe);
+                ret = (CANRESULT)wbSaveFrFrameToDevice(pCSArray, pe);
             }
             return ret;
         }
@@ -494,14 +494,14 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbDelFrFrameFromDevice(byte* chnName, byte* frameName);
 
-        unsafe public RESULT delFrFrameFromDevice(ref string frameName)
+        unsafe public CANRESULT delFrFrameFromDevice(ref string frameName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ff = Encoding.UTF8.GetBytes(frameName);
             fixed (byte* pCSArray = &nm[0], pe = &ff[0])
             {
-                ret = (RESULT)wbDelFrFrameFromDevice(pCSArray, pe);
+                ret = (CANRESULT)wbDelFrFrameFromDevice(pCSArray, pe);
             }
             return ret;
         }
@@ -509,18 +509,18 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetAllFrFrameNames(byte* chnName, byte* frameName,int* number);
 
-        unsafe public RESULT getAllFrFrameNames(ref string[] frameName)
+        unsafe public CANRESULT getAllFrFrameNames(ref string[] frameName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             int number = 1024;
             byte[] doubleArr= new byte[number*120];
             fixed (byte* pCSArray = &nm[0], pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetAllFrFrameNames(pCSArray, pe,&number);
+                ret = (CANRESULT)wbGetAllFrFrameNames(pCSArray, pe,&number);
             }
 
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list=new List<string>();
                 for(int i=0;i<number;i++)
@@ -536,19 +536,19 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetAllFrFrameNamesInEcu(byte* chnName, byte* ecuname,byte* frameName, int* number,bool getOutputFrame);
 
-        unsafe public RESULT getAllFrFrameNamesInEcu(ref string ecuName, ref string[] frameNames, bool getOutputFrame)
+        unsafe public CANRESULT getAllFrFrameNamesInEcu(ref string ecuName, ref string[] frameNames, bool getOutputFrame)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ecu = Encoding.UTF8.GetBytes(ecuName);
             int number = 1024;
             byte[] doubleArr = new byte[number * 120];
             fixed (byte* pCSArray = &nm[0], pecu=&ecu[0],pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetAllFrFrameNamesInEcu(pCSArray, pecu, pe, &number, getOutputFrame);
+                ret = (CANRESULT)wbGetAllFrFrameNamesInEcu(pCSArray, pecu, pe, &number, getOutputFrame);
             }
 
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
                 for (int i = 0; i < number; i++)
@@ -564,18 +564,18 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetAllFrSignalNames(byte* chnName,byte* signalName, int* number);
 
-        unsafe public RESULT getAllFrSignalNames(ref string[] signalNames)
+        unsafe public CANRESULT getAllFrSignalNames(ref string[] signalNames)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             int number = 2048;
             byte[] doubleArr = new byte[number * 120];
             fixed (byte* pCSArray = &nm[0], pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetAllFrSignalNames(pCSArray,pe, &number);
+                ret = (CANRESULT)wbGetAllFrSignalNames(pCSArray,pe, &number);
             }
 
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
                 for (int i = 0; i < number; i++)
@@ -591,19 +591,19 @@ namespace WizbusFlexray
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetFrSignalsInFrame(byte* chnName,byte* frameName, byte* signalName, int* number);
 
-        unsafe public RESULT getFrSignalsInFrame(ref string frameName,ref string[]signalNames)
+        unsafe public CANRESULT getFrSignalsInFrame(ref string frameName,ref string[]signalNames)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fm = Encoding.UTF8.GetBytes(frameName);
             int number = 512;
             byte[] doubleArr = new byte[number * 120];
             fixed (byte* pCSArray = &nm[0],pf=&fm[0], pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetFrSignalsInFrame(pCSArray,pf, pe, &number);
+                ret = (CANRESULT)wbGetFrSignalsInFrame(pCSArray,pf, pe, &number);
             }
 
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
                 for (int i = 0; i < number; i++)

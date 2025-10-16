@@ -1,4 +1,4 @@
-#ifndef GLOBALDEFINE_H
+﻿#ifndef GLOBALDEFINE_H
 #define GLOBALDEFINE_H
 #include <string>
 #include <vector>
@@ -35,7 +35,7 @@ enum Function{
     OnlyToIengine
 };
 //端口的详细信息
-typedef struct{
+typedef struct tagDevInfo{
     std::string devKey; //设备的key，包括名称和通信类型
     char commType; //通信类型
     std::string fmversion/*固件版本*/;

@@ -44,13 +44,13 @@ namespace WizbusCan
         * \paramit baudrate: CanBaudrate to be set.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setCanBaudrate(CanBaudrate baudrate)
+        unsafe public CANRESULT setCanBaudrate(CanBaudrate baudrate)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetCanBaudrate(pCSArray, (UInt64)baudrate);
+                ret = (CANRESULT)wbSetCanBaudrate(pCSArray, (UInt64)baudrate);
             }
             return ret;
         }
@@ -63,13 +63,13 @@ namespace WizbusCan
         * \paramit fdEnable: 1,enable,0:disable.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setCanfdEnable(byte fdEnable)
+        unsafe public CANRESULT setCanfdEnable(byte fdEnable)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetCanfdOption(pCSArray, fdEnable,0);
+                ret = (CANRESULT)wbSetCanfdOption(pCSArray, fdEnable,0);
             }
             return ret;
         }
@@ -81,13 +81,13 @@ namespace WizbusCan
         * \paramit baudrate: CanBaudrate to be set.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setCanDataBaudrate(UInt64 baudrate)
+        unsafe public CANRESULT setCanDataBaudrate(UInt64 baudrate)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetCanDataBaudrate(pCSArray, baudrate);
+                ret = (CANRESULT)wbSetCanDataBaudrate(pCSArray, baudrate);
             }
             return ret;
         }
@@ -100,13 +100,13 @@ namespace WizbusCan
         * \paramit mode: 0,normal mode(default),1:listen only mode.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setCanWorkMode(byte mode)
+        unsafe public CANRESULT setCanWorkMode(byte mode)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetCanWorkMode(pCSArray, mode);
+                ret = (CANRESULT)wbSetCanWorkMode(pCSArray, mode);
             }
             return ret;
         }
@@ -119,13 +119,13 @@ namespace WizbusCan
         * \paramit type: 0 turbo mode(default),1:fifo mode.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setCanTxQueueType(byte type)
+        unsafe public CANRESULT setCanTxQueueType(byte type)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetCanTxQueueType(pCSArray, type);
+                ret = (CANRESULT)wbSetCanTxQueueType(pCSArray, type);
             }
             return ret;
         }
@@ -138,13 +138,13 @@ namespace WizbusCan
         * \paramit enable: 0 disable,1:enable(default).
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setCanResistorState(byte enable)
+        unsafe public CANRESULT setCanResistorState(byte enable)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbEnableCanResistor(pCSArray, enable);
+                ret = (CANRESULT)wbEnableCanResistor(pCSArray, enable);
             }
             return ret;
         }
@@ -158,9 +158,9 @@ namespace WizbusCan
         * \paramit isDataFiled: Indicator if get the arbit paramit or datafield paramit(CAN FD).
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT getCanSamplePoint(UInt64 baudrate, ref SamplePoint[] sampleList, bool isDataFiled)
+        unsafe public CANRESULT getCanSamplePoint(UInt64 baudrate, ref SamplePoint[] sampleList, bool isDataFiled)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             SamplePoint[] mid = new SamplePoint[128];
             ushort len = (ushort)mid.Length;
@@ -169,10 +169,10 @@ namespace WizbusCan
             {
                 fixed(SamplePoint* s=&mid[0])
                 {
-                    ret = (RESULT)wbGetCanSamplePointList(pCSArray,baudrate,s,&len,isdt);
+                    ret = (CANRESULT)wbGetCanSamplePointList(pCSArray,baudrate,s,&len,isdt);
                 }
             }
-            if(ret== RESULT.SUCCESS)
+            if(ret== CANRESULT.SUCCESS)
             {
                 sampleList = mid.Take(len).ToArray();
             }
@@ -190,16 +190,16 @@ namespace WizbusCan
         * \paramit isDataFiled: Indicator if set the arbit paramit or datafield paramit(CAN FD).
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setCanSamplePoint(ref SamplePoint sample,bool isDataField)
+        unsafe public CANRESULT setCanSamplePoint(ref SamplePoint sample,bool isDataField)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte isDt = (byte)(isDataField ? 1 : 0);
             fixed (byte* pCSArray = &nm[0])
             {
                 fixed(SamplePoint* s=&sample)
                 {
-                    ret = (RESULT)wbSetCanSamplePoint(pCSArray, s, 1, isDt);
+                    ret = (CANRESULT)wbSetCanSamplePoint(pCSArray, s, 1, isDt);
 
                 }
             }
@@ -217,20 +217,20 @@ namespace WizbusCan
         * \paramit option: Bit7=0：canstd;=1:CANFD,bit6=1:brs;=0:no brs.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT sendCanMsg(UInt32 canid, ref byte[] data, byte option)
+        unsafe public CANRESULT sendCanMsg(UInt32 canid, ref byte[] data, byte option)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte len = (byte)data.Length;
             fixed (byte* pCSArray = &nm[0])
             {
                 if(len==0)
-                    ret = (RESULT)wbSendCanDataMsg(pCSArray, canid, null, len, option);
+                    ret = (CANRESULT)wbSendCanDataMsg(pCSArray, canid, null, len, option);
                 else
                 {
                     fixed (byte* dt = &data[0])
                     {
-                        ret = (RESULT)wbSendCanDataMsg(pCSArray, canid, dt, len, option);
+                        ret = (CANRESULT)wbSendCanDataMsg(pCSArray, canid, dt, len, option);
                     }
                 }
                 
@@ -252,10 +252,10 @@ namespace WizbusCan
         * \paramit waitTime: input:max read time before one msg recieved.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT recvCanMsg(ref byte flag, ref UInt32 canid, ref byte[] data, ref UInt64 time,
+        unsafe public CANRESULT recvCanMsg(ref byte flag, ref UInt32 canid, ref byte[] data, ref UInt64 time,
             ref short errcode, UInt32 waitTime)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
 
             byte len = 255;
@@ -269,13 +269,13 @@ namespace WizbusCan
                     {
                         fixed (short* ed = &errcode)
                         {
-                            ret = (RESULT)wbRecvCanMsg(pCSArray, fg, id, bf, &len, tm, ed, waitTime);
+                            ret = (CANRESULT)wbRecvCanMsg(pCSArray, fg, id, bf, &len, tm, ed, waitTime);
                         }
                     }
                 }
 
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 data = rx.Take(len).ToArray();
             }
@@ -286,14 +286,14 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static  int wbLoadDbcFile(byte* chnName,byte* dbcPath);
 
-        unsafe public RESULT loadDbcFile(ref string  dbcPath)
+        unsafe public CANRESULT loadDbcFile(ref string  dbcPath)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] pa = Encoding.UTF8.GetBytes(dbcPath);
             fixed (byte* pCSArray = &nm[0] , path = &pa[0])
             {
-                 ret = (RESULT)wbLoadDbcFile(pCSArray,path);
+                 ret = (CANRESULT)wbLoadDbcFile(pCSArray,path);
             }
             return ret;
 
@@ -303,13 +303,13 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbUnloadDbcFile(byte* chnName, byte* dbcPath);
 
-        unsafe public RESULT unloadDbcFile()
+        unsafe public CANRESULT unloadDbcFile()
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbUnloadDbcFile(pCSArray, null);
+                ret = (CANRESULT)wbUnloadDbcFile(pCSArray, null);
             }
             return ret;
         }
@@ -318,16 +318,16 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetDbcEcuList(byte* chnName,byte* ecuName, UInt16 listLen);
 
-        unsafe public RESULT getDbcEculist(ref string[] ecuName)
+        unsafe public CANRESULT getDbcEculist(ref string[] ecuName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ecu = new byte[4096];
             fixed (byte* pCSArray = &nm[0],rx=&ecu[0])
             {
-                ret = (RESULT)wbGetDbcEcuList(pCSArray, rx, 4096);
+                ret = (CANRESULT)wbGetDbcEcuList(pCSArray, rx, 4096);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 string str = System.Text.Encoding.UTF8.GetString(ecu);
                 ecuName = str.Split(',');
@@ -341,15 +341,15 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbChangeCanSignalRawValue(byte* chnName, byte* frameName, byte* signalName , Int64 rawValue);
 
-        unsafe public RESULT ChangeCanSignalRawValue(ref string frameName,ref string siganlName,Int64 rawValue)
+        unsafe public CANRESULT ChangeCanSignalRawValue(ref string frameName,ref string siganlName,Int64 rawValue)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fr = Encoding.UTF8.GetBytes(frameName);
             byte[] si = Encoding.UTF8.GetBytes(siganlName);
             fixed (byte* pCSArray = &nm[0],cfr=&fr[0],csi=&si[0])
             {
-                ret = (RESULT)wbChangeCanSignalRawValue(pCSArray, cfr, csi, rawValue);
+                ret = (CANRESULT)wbChangeCanSignalRawValue(pCSArray, cfr, csi, rawValue);
             }
             return ret;
         }
@@ -358,32 +358,31 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbChangeCanSignalPhyValue(byte* chnName, byte* frameName, byte* signalName, double phyNalue);
 
-        unsafe public RESULT changeCanSignalPhyValue(ref string frameName, ref string siganlName, double phyNalue)
+        unsafe public CANRESULT changeCanSignalPhyValue(ref string frameName, ref string siganlName, double phyNalue)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fr = Encoding.UTF8.GetBytes(frameName);
             byte[] si = Encoding.UTF8.GetBytes(siganlName);
             fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0])
             {
-                ret = (RESULT)wbChangeCanSignalPhyValue(pCSArray, cfr, csi, phyNalue);
+                ret = (CANRESULT)wbChangeCanSignalPhyValue(pCSArray, cfr, csi, phyNalue);
             }
             return ret;
         }
 
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
-        unsafe extern static int wbSendCanFrame(byte* chnName, byte* frameName, byte* signalName, byte option);
+        unsafe extern static int wbSendCanFrame(byte* chnName, byte* frameName, byte option);
 
-        unsafe public RESULT sendCanFrame(ref string frameName, ref string siganlName, byte option)
+        unsafe public CANRESULT sendCanFrame(ref string frameName, byte option)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fr = Encoding.UTF8.GetBytes(frameName);
-            byte[] si = Encoding.UTF8.GetBytes(siganlName);
-            fixed (byte* pCSArray = &nm[0], cfr = &fr[0], csi = &si[0])
+            fixed (byte* pCSArray = &nm[0], cfr = &fr[0])
             {
-                ret = (RESULT)wbChangeCanSignalPhyValue(pCSArray, cfr, csi, option);
+                ret = (CANRESULT)wbSendCanFrame(pCSArray, cfr, option);
             }
             return ret;
         }
@@ -391,9 +390,9 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetCanSignalRawValue(byte* chnName, byte* frameName, byte* signalName, Int64* rawValue);
 
-        unsafe public RESULT getCanSignalRawValue(ref string frameName, ref string siganlName,  ref Int64 rawValue)
+        unsafe public CANRESULT getCanSignalRawValue(ref string frameName, ref string siganlName,  ref Int64 rawValue)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fr = Encoding.UTF8.GetBytes(frameName);
             byte[] si = Encoding.UTF8.GetBytes(siganlName);
@@ -401,7 +400,7 @@ namespace WizbusCan
             {
                 fixed (Int64* pi = &rawValue)
                 {
-                    ret = (RESULT)wbGetCanSignalRawValue(pCSArray, cfr, csi, pi);
+                    ret = (CANRESULT)wbGetCanSignalRawValue(pCSArray, cfr, csi, pi);
                 }
                    
             }
@@ -412,9 +411,9 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetCanSignalPhyValue(byte* chnName, byte* frameName, byte* signalName, double* phyValue);
 
-        unsafe public RESULT getCanSignalPhyValue(ref string frameName, ref string siganlName, ref double phyValue)
+        unsafe public CANRESULT getCanSignalPhyValue(ref string frameName, ref string siganlName, ref double phyValue)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fr = Encoding.UTF8.GetBytes(frameName);
             byte[] si = Encoding.UTF8.GetBytes(siganlName);   
@@ -422,7 +421,7 @@ namespace WizbusCan
             {
                 fixed (double* v = &phyValue)
                 {
-                    ret = (RESULT)wbGetCanSignalPhyValue(pCSArray, cfr, csi,v);
+                    ret = (CANRESULT)wbGetCanSignalPhyValue(pCSArray, cfr, csi,v);
                 }
             }
             return ret;
@@ -432,9 +431,9 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetCanSignalPhyValueFromRaw(byte* chnName, byte* frameName, byte* signalName, byte* rawData,byte* rawDataLen,double* phyValue);
 
-        unsafe public RESULT getCanSignalPhyValueFromRaw(ref string frameName, ref string siganlName,  ref string rawData, ref double phyValue)
+        unsafe public CANRESULT getCanSignalPhyValueFromRaw(ref string frameName, ref string siganlName,  ref string rawData, ref double phyValue)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fr = Encoding.UTF8.GetBytes(frameName);
             byte[] si = Encoding.UTF8.GetBytes(siganlName);
@@ -444,7 +443,7 @@ namespace WizbusCan
             {
                 fixed (double* v = &phyValue)
                 {
-                    ret = (RESULT)wbGetCanSignalPhyValueFromRaw(pCSArray, cfr, csi,cra,&len,v);
+                    ret = (CANRESULT)wbGetCanSignalPhyValueFromRaw(pCSArray, cfr, csi,cra,&len,v);
                 }
 
             }
@@ -455,18 +454,18 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetAllCanFrameNames(byte* chnName, byte* msgsName, int* number);
 
-        unsafe public RESULT getAllCanFrameNames(ref string[] msgsName)
+        unsafe public CANRESULT getAllCanFrameNames(ref string[] msgsName)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             int number = 1024;
             byte[] doubleArr = new byte[number * 120];
             fixed (byte* pCSArray = &nm[0], pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetAllCanFrameNames(pCSArray, pe, &number);
+                ret = (CANRESULT)wbGetAllCanFrameNames(pCSArray, pe, &number);
             }
 
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
                 list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));   
@@ -479,18 +478,18 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetAllCanFrameNamesInEcu(byte* chnName, byte* ecuname, byte* msgsName, int* number, bool getOutputFrame);
 
-        unsafe public RESULT getAllCanFrameNamesInEcu(ref string ecuName, ref string[] msgsName, bool getOutputFrame)
+        unsafe public CANRESULT getAllCanFrameNamesInEcu(ref string ecuName, ref string[] msgsName, bool getOutputFrame)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] ecu = Encoding.UTF8.GetBytes(ecuName);
             int number = 1024;
             byte[] doubleArr = new byte[number * 120];
             fixed (byte* pCSArray = &nm[0], pecu = &ecu[0], pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetAllCanFrameNamesInEcu(pCSArray, pecu, pe, &number, getOutputFrame);
+                ret = (CANRESULT)wbGetAllCanFrameNamesInEcu(pCSArray, pecu, pe, &number, getOutputFrame);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
                 list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));
@@ -503,18 +502,18 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetAllCanSignalNames(byte* chnName, byte* signalName, int* number);
 
-        unsafe public RESULT getAllCanSignalNames(ref string[] signalNames)
+        unsafe public CANRESULT getAllCanSignalNames(ref string[] signalNames)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             int number = 2048;
             byte[] doubleArr = new byte[number * 120];
             fixed (byte* pCSArray = &nm[0], pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetAllCanSignalNames(pCSArray, pe, &number);
+                ret = (CANRESULT)wbGetAllCanSignalNames(pCSArray, pe, &number);
             }
 
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
                 list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));
@@ -528,19 +527,19 @@ namespace WizbusCan
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbGetCanSignalsInFrame(byte* chnName, byte* frameName, byte* signalName, int* number);
 
-        unsafe public RESULT getCanSignalsInFrame(ref string frameName, ref string[] signalNames)
+        unsafe public CANRESULT getCanSignalsInFrame(ref string frameName, ref string[] signalNames)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             byte[] fm = Encoding.UTF8.GetBytes(frameName);
             int number = 512;
             byte[] doubleArr = new byte[number * 120];
             fixed (byte* pCSArray = &nm[0], pf = &fm[0], pe = &doubleArr[0])
             {
-                ret = (RESULT)wbGetCanSignalsInFrame(pCSArray, pf, pe, &number);
+                ret = (CANRESULT)wbGetCanSignalsInFrame(pCSArray, pf, pe, &number);
             }
 
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 List<string> list = new List<string>();
                 list.Add(System.Text.Encoding.UTF8.GetString(doubleArr.Take(number*120).ToArray()));

@@ -247,7 +247,7 @@ void UDPBackend::stopAutoRead()
 #ifdef __WIN32__
     closesocket(sockServer);
 #elif __linux__
-    ::close(sockServer);
+    shutdown(sockServer,SHUT_RD);
 #endif
     analysisEnable=false;
     if(readAndAnalysisThread)
@@ -257,6 +257,11 @@ void UDPBackend::stopAutoRead()
         readAndAnalysisThread=nullptr;
     }
     openState=false;
+#ifdef __WIN32__
+    //donothing
+#elif __linux__
+    ::close(sockServer);
+#endif
 
 }
 
