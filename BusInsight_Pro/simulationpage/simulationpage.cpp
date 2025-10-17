@@ -78,3 +78,15 @@ void SimulationPage::onChannelNumChange(int num)
         }
     }
 }
+
+QString SimulationPage::addNewNodeFromDb(const QString &channelName, const QString &nodeNameInDb,const QString &linNodeType)
+{
+    for(auto simulationArea:m_simulationPages)
+    {
+        if(simulationArea->getChannelName()==channelName)
+        {
+            return simulationArea->addNodeFromDb(nodeNameInDb,linNodeType);
+        }
+    }
+    return QString{"There no channel named %1 in %2."}.arg(channelName).arg(this->windowTitle());
+}

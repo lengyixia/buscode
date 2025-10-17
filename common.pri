@@ -25,16 +25,14 @@ win32{
 }
 unix{
     CONFIG += plugin
-
-    # contains(QT_ARCH,x86_64) {
-    #     out_dir = $$PWD/../make-out-linux/x64
-    # }else {
-    #     out_dir = $$PWD/../make-out-linux/x86
-    #     }
-    contains(QT_ARCH,x86_64) {
-        out_dir = /home/guang/make-out/Qt$${QT_VERSION}x64
-    }else {
-        out_dir = /home/guang/make-out/Qt$${QT_VERSION}x86
+    ARCH=desktop
+    contains(QT_ARCH,arm|arm64){
+        ARCH=arm
+    }
+    contains(QT_ARCH,i386) {
+        out_dir = /home/guang/LinuxQtPrograme/make-out/$${ARCH}/Qt$${QT_VERSION}x86
+    }else {       
+        out_dir = /home/guang/LinuxQtPrograme/make-out/$${ARCH}/Qt$${QT_VERSION}x64
         }
 
 }
@@ -92,8 +90,9 @@ UI_DIR      =  $$mid_out_dir/$$TARGET/$$build_type
 message(middir:$$UI_DIR)
 
 contains(QT_ARCH,arm64) {
+#shezhi  bushu de lujing
     contains(TEMPLATE, app ) {
-        target.path = /home/
+        target.path = /home/DyPrograme
     }else {
            contains(DEFINES, SCY_DRIVER ) {
                 target.path = /home/wizbus/driver/

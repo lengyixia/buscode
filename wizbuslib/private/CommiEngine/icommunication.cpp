@@ -1,4 +1,4 @@
-#include "icommunication.h"
+﻿#include "icommunication.h"
 #include "ienginecommprotocol.h"
 #include "wizbus_error.h"
 #include "GlobalDefine.h"
@@ -343,12 +343,10 @@ bool ICommunication::getPortOption(const std::string &name, PortOption & option)
 WizbusProtocol ICommunication::getPortProtocol(const std::string &name)
 {
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
-    for(auto iter=m_PortMap.begin();iter!=m_PortMap.end();iter++)
-    {
-        if(iter->first==name)
-            return std::get<0>(iter->second);
-    }
-    return WizbusUNKNOWN;
+    auto iter=m_PortMap.find(name);
+    if(iter==m_PortMap.end())
+        return WizbusUNKNOWN;
+    return std::get<0>(iter->second);
 }
 
 bool ICommunication::isPortNameValid(const std::string &portname) const

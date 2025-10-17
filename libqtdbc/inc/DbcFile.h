@@ -8,7 +8,6 @@
 #include "Network.h"
 #include "Status.h"
 #include "DbcHandle.h"
-// #include "ArxmlParser.h"
 
 namespace Vector {
 namespace DBC {

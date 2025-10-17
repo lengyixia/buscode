@@ -1,4 +1,4 @@
-#include "linport.h"
+﻿#include "linport.h"
 #include "factoryglobal.h"
 #include "wizbus_error.h"
 #include "icommunication.h"
@@ -210,19 +210,17 @@ int LinPort::removeScheduleData(const std::string &name, LINID id)
 
 int LinPort::startSchedule(const std::string &name)
 {
-    try{
-        auto&& ptr=ScheduleMap.at(name);
-        if(ptr->empty())
-            return SCHEDULE_IS_EMPTY;
-        stopSchedule();
-        ScheduleRunningState=true;
-        ScheduleThread=std::thread(&LinPort::runSchedule,this,*ptr);
-        return SUCCESS;
-    }
-    catch(std::out_of_range&)
-    {
+    auto iter=ScheduleMap.find(name);
+    if(iter==ScheduleMap.end())
         return SCHEDULE_NOT_FOUND;
-    }
+    auto&& ptr=iter->second;
+    if(ptr->empty())
+        return SCHEDULE_IS_EMPTY;
+    stopSchedule();
+    ScheduleRunningState=true;
+    ScheduleThread=std::thread(&LinPort::runSchedule,this,*ptr);
+    return SUCCESS;
+
 }
 
 void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)

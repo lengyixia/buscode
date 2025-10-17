@@ -4,6 +4,7 @@ CONFIG += libqtldf-buildlib
 include(libqtldf.pri)
 include($$PWD/../common.pri)
 
+QT -= gui
 
 TARGET = $$LIB_NAME
 

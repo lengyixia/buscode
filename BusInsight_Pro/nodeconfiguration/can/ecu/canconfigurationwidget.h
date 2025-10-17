@@ -33,6 +33,7 @@ public:
 
     //panel特殊使用
     void hideSomeAction();
+    QString addPeriodicMessageByScript(const QString channelName,const QString &messageName);
 
 private:
     void initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages);

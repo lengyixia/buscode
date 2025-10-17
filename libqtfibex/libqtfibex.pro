@@ -3,6 +3,7 @@
 TEMPLATE = lib
 CONFIG += libqtdbc-buildlib
 
+QT -= gui
 include(libqtfibex.pri)
 include(sorcefile.pri)
 include($$PWD/../common.pri)

@@ -229,5 +229,34 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
 
     /// @date: 2024.05.23 change by mahg
     /// @brief:解决panel添加信号会自动启动发送问题
-//    if(getPeriod()!=0) setEnable(true);
+    //    if(getPeriod()!=0) setEnable(true);
+}
+
+QString CanPeriodicMessage::setDataFromDbByScript(const QString &chnName, const QString &messageName)
+{
+    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+    if(!network)
+        return QString{"There no database at channel %1"}.arg(chnName);
+    auto msg = network->findMsgByName(messageName);
+    if(!msg)
+        return QString{"There no message named %1 in database."}.arg(messageName);
+
+    this->m_id = msg->id;
+    setChnName(chnName);
+    this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
+    //通过每个信号获取对应位置的值
+    QByteArray tmpdata(msg->frameSize,'0');
+    for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
+    {
+        const Vector::DBC::PSignal pSignal = it.value();
+        bool ok = false;
+        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal.get(), network, &ok);
+        pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
+    }
+    this->m_message = tmpdata;
+    setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
+    setFd(msg->isCanfd);
+    setBrs(msg->useBrs);
+    setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
+    return "Success";
 }

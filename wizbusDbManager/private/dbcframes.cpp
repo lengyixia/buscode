@@ -423,7 +423,7 @@ QCanE2EOption::QCanE2EOption(const char *sname,
                              Vector::DBC::Message* Msg, int &ret):
     e2eType(tp),e2eOption(op){
 
-    QStringList crc_count_sig=QString(sname).split("/",Qt::SkipEmptyParts);
+    QStringList crc_count_sig=QString(sname).split("/",QString::SkipEmptyParts);
     if(crc_count_sig.empty())
     {
         ret= FRAME_E2ESIG_NAME_NOT_FOUND;

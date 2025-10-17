@@ -128,6 +128,14 @@ void LinConfigurationWidget::setActive(bool active)
     }
 }
 
+QString LinConfigurationWidget::addPeriodicMessageByScript(const QString channelName, const QString &messageName)
+{
+    int row = m_linPeriodicMsgs.size();
+    m_msgModel->addNewRow(m_linPeriodicMsgs.size(),m_active);
+    //修改数据内容
+    return m_linPeriodicMsgs[row]->setDataFromDbByScript(channelName,messageName);
+}
+
 void LinConfigurationWidget::onLinMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
     if(topLeft!=bottomRight || !topLeft.isValid()) return;
@@ -172,7 +180,7 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
     ui->msgTableView->setItemDelegate(m_msgDelegate);
 
     //设置列宽
-//    ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    //    ui->msgTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->msgTableView->verticalHeader()->setDefaultSectionSize(16);
     ui->msgTableView->verticalHeader()->setMinimumSectionSize(16);
     ui->msgTableView->verticalHeader()->setMinimumWidth(25);
@@ -192,7 +200,7 @@ void LinConfigurationWidget::initMsgView(const Channel &chn, QList<LinPeriodicMe
             ui->msgTableView->setColumnWidth(i,msgTableWidths[i]);
         }
         else
-        {            
+        {
             ui->msgTableView->setColumnWidth(i,29);
         }
     }
@@ -231,7 +239,7 @@ void LinConfigurationWidget::initSigView(const Channel &chn, QList<LinPeriodicMe
 
 void LinConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName,const QString &chnname)
 {
-//    QString chnname = m_channel.name;
+    //    QString chnname = m_channel.name;
     SigInfo sigInfo;
     sigInfo.m_sigName=signalName;
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
@@ -261,7 +269,7 @@ void LinConfigurationWidget::addsignalselect(const QString &winName, const QStri
 
 void LinConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName,const QString &chnname)
 {
-//    QString chnname = m_channel.name;
+    //    QString chnname = m_channel.name;
     ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
     if(winName == ""){
         obj.getMainwindow()->quickCreateData();
@@ -291,10 +299,10 @@ void LinConfigurationWidget::setMessageFromDb()
     if(m_isMaster) selectMsg = linMsgDialog.getMessage();
     else selectMsg = linMsgDialog.getMessage(m_channel);
     auto &[ret,chnName,msgName,id] = selectMsg;
-    if(!ret) return;
+            if(!ret) return;
 
-    int row = ui->msgTableView->currentIndex().row();
-    if(row == m_linPeriodicMsgs.size())//创建
+            int row = ui->msgTableView->currentIndex().row();
+            if(row == m_linPeriodicMsgs.size())//创建
     {
         m_msgModel->addNewRow(m_linPeriodicMsgs.size(),m_active);
     }
@@ -306,29 +314,29 @@ void LinConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
 {
     switch (LinMsgColumn(index.column()))
     {
-        case LinMsgColumn::Name:
-        {
-            if(m_linPeriodicMsgs.count() < index.row()) return;
-            setMessageFromDb();
-            break;
-        }
-        case LinMsgColumn::Id:
-        {
-            if(!m_isMaster && !m_isCustom) return;
-            m_msgModel->addNewRow(index.row(),m_active);
-            break;
-        }
-        case LinMsgColumn::Add:
-        {
-            if(m_linPeriodicMsgs.count() <= index.row()) return;
-            HexEditDialog dialog(&m_linPeriodicMsgs[index.row()]->getMessageRef(),ChannelType::LIN,false, this);
-            dialog.exec();
-            break;
-        }
-        default:
-        {
-            break;
-        }
+    case LinMsgColumn::Name:
+    {
+        if(m_linPeriodicMsgs.count() < index.row()) return;
+        setMessageFromDb();
+        break;
+    }
+    case LinMsgColumn::Id:
+    {
+        if(!m_isMaster && !m_isCustom) return;
+        m_msgModel->addNewRow(index.row(),m_active);
+        break;
+    }
+    case LinMsgColumn::Add:
+    {
+        if(m_linPeriodicMsgs.count() <= index.row()) return;
+        HexEditDialog dialog(&m_linPeriodicMsgs[index.row()]->getMessageRef(),ChannelType::LIN,false, this);
+        dialog.exec();
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
 }
 
@@ -364,7 +372,7 @@ void LinConfigurationWidget::on_enablebtn_clicked()
     {
         m_linPeriodicMsgs[i]->setEnable(true);
     }
-    m_msgModel->refresh();  
+    m_msgModel->refresh();
 }
 
 void LinConfigurationWidget::on_disableBtn_clicked()
@@ -437,20 +445,20 @@ void LinConfigurationWidget::onContextMenuRequested(const QPoint &pos)
     graphicMenu.addSeparator();
     for(auto& str:list)
     {
-       QAction *action2 = graphicMenu.addAction(str);
-       connect(action2, &QAction::triggered, this,[=](){
-           QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
-           QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 2);
-           QString chnname = msgModel->data(msgindex).toString();
+        QAction *action2 = graphicMenu.addAction(str);
+        connect(action2, &QAction::triggered, this,[=](){
+            QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
+            QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 2);
+            QString chnname = msgModel->data(msgindex).toString();
 
-           QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
-           QModelIndex index = ui->sigTableView->indexAt(pos);
-           QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
-           QString name = model->data(index1).toString();
-           addsignalselect(str,name,chnname);
-       });
+            QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
+            QModelIndex index = ui->sigTableView->indexAt(pos);
+            QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
+            QString name = model->data(index1).toString();
+            addsignalselect(str,name,chnname);
+        });
     }
-//==========================================================
+    //==========================================================
     connect(action3, &QAction::triggered, this,[=](){
         QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
         QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 2);
@@ -493,9 +501,9 @@ void LinConfigurationWidget::on_findBtn_clicked()
 
     if(sigInfoList.isEmpty()) return;
     auto &[vName,sigName,id] = sigInfoList.last();
-    //先选择对应信号的消息
-    int msgIdx = -1;
-    for(int i =0;i<m_linPeriodicMsgs.size();++i)
+            //先选择对应信号的消息
+            int msgIdx = -1;
+            for(int i =0;i<m_linPeriodicMsgs.size();++i)
     {
         if(m_linPeriodicMsgs[i]->getId()==id)
         {

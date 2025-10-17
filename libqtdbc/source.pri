@@ -14,10 +14,10 @@ SOURCES += \
     ./src/pdu.cpp
 
 HEADERS += \
-    ./libqtdbc_global.h\
-    ./Attribute.h \
-    ./AttributeDefinition.h \
-    ./AttributeValueType.h \
+    #./libqtdbc_global.h\
+    #./Attribute.h \
+    #./AttributeDefinition.h \
+    #./AttributeValueType.h \
     ./inc/BitTiming.h \
     ./inc/ByteOrder.h \
     ./inc/DbcHandle.h \

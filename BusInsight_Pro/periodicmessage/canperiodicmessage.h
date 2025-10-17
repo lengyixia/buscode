@@ -62,6 +62,7 @@ public:
 
     void setDataFromDb(const QString &chnName,quint32 id);
     bool isArxml() { return m_isArxml; }
+    QString setDataFromDbByScript(const QString &chnName,const QString &messageName);
 
 private:
     quint32 m_id;

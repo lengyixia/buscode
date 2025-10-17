@@ -1271,11 +1271,13 @@ void EcuWidget::sendLinResponseData(const QString &resp)
                             (wb_uint8_t*)tx.data(),
                             tx.length(),
                             2000)};
+    sabug<<"wbSendDoLinData:"<<ret;
     if(ret==SUCCESS)
     {
         ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex());
         ui->textBrowser_canData->update();
-    }else
+    }
+    else
     {
         ui->textBrowser_canData->append("["+QTime::currentTime().toString("HH:mm:ss zzz")+"]<--"+tx.toHex()+QString("----fail:%1").arg(ret));
         ui->textBrowser_canData->update();

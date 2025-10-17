@@ -300,7 +300,7 @@ namespace WizbusTest
                 ret = canChannel.getCanSignalPhyValue(ref frame, ref singnl2, ref phyvalue);
                 Console.WriteLine("getCanSignalPhyValue: " + ret + "res:" +  phyvalue);
 
-                ret=canChannel.sendCanFrame(ref frame, ref singnl,0);
+                ret=canChannel.sendCanFrame(ref frame, 0);
                 Console.WriteLine("sendCanFrame: " + ret);
 
                 ret = canChannel.getCanSignalPhyValueFromRaw(ref frame, ref singnl2, ref rawdata, ref phyvalue);

@@ -141,12 +141,16 @@ INCLUDEPATH += $$(BOOST)
 USBLIBOPTION= static  ##or dynamic
 PLAT= x86
 contains(QT_ARCH, i386){
-        message("32-bit")
         PLAT= x86
     } else {
-        message("64-bit")
         PLAT= x64
     }
+contains(QT_ARCH,arm|arm64){
+    PLAT = arm_$${PLAT}
+}
+
+message(PLAT:$${PLAT})
+
 LIBFTDI = $${TOPSRCDIR}/libs/ftdi
 
 INCLUDEPATH += $$LIBFTDI/include

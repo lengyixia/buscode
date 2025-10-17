@@ -29,15 +29,15 @@ namespace WizbusForUds
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbEnableDoLin(byte* chnName, byte enable);
 
-        unsafe private RESULT enableDoLin(bool enable)
+        unsafe private CANRESULT enableDoLin(bool enable)
         {
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             byte v = (byte)(enable ? 1 : 0);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbEnableDoLin(pCSArray, v);
+                ret = (CANRESULT)wbEnableDoLin(pCSArray, v);
             }
             return ret;
         }
@@ -51,20 +51,20 @@ namespace WizbusForUds
         unsafe extern static int wbSetDoLinSlaveNad(byte* chnName, byte nad);
 
         //Set the wizbus DoLIN workmode:Master or slave, master is default.
-        unsafe public RESULT setDoLinMode(DoLINWorkMode mode,byte nad)
+        unsafe public CANRESULT setDoLinMode(DoLINWorkMode mode,byte nad)
         {
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoLinMode(pCSArray,(byte)mode);
-                if (ret != RESULT.SUCCESS)
+                ret = (CANRESULT)wbSetDoLinMode(pCSArray,(byte)mode);
+                if (ret != CANRESULT.SUCCESS)
                     return ret;
                 if (mode == DoLINWorkMode.Master)
-                    ret = (RESULT)wbSetDoLinMasterNad(pCSArray, nad);
+                    ret = (CANRESULT)wbSetDoLinMasterNad(pCSArray, nad);
                 else
-                    ret= (RESULT)wbSetDoLinSlaveNad(pCSArray, nad);
+                    ret= (CANRESULT)wbSetDoLinSlaveNad(pCSArray, nad);
             }
             return ret;
         }
@@ -72,49 +72,49 @@ namespace WizbusForUds
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoLinPadding(byte* chnName, byte enable,byte padding);
 
-        unsafe public RESULT setDoLinPadding(byte enable, byte padding)
+        unsafe public CANRESULT setDoLinPadding(byte enable, byte padding)
         {
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoLinPadding(pCSArray, enable, padding);
+                ret = (CANRESULT)wbSetDoLinPadding(pCSArray, enable, padding);
             }
             return ret;
         }
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoLinStMin(byte* chnName, byte stMin);
 
-        unsafe public RESULT setDoLinStMin(byte stMin)
+        unsafe public CANRESULT setDoLinStMin(byte stMin)
         {
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoLinStMin(pCSArray, stMin);
+                ret = (CANRESULT)wbSetDoLinStMin(pCSArray, stMin);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSendDoLinDataExt(byte* chnName, byte* data,ushort dataLen,UInt32 maxTimeBeforeSend3D,byte send3D,ushort send3dDelay,UInt32 maxTimeSend3D);
-        unsafe public RESULT sendDoLinData(ref byte[] data, UInt32 maxTimeBeforeSend3D,byte needResp, ushort send3dDelay, UInt32 maxTimeSend3D)
+        unsafe public CANRESULT sendDoLinData(ref byte[] data, UInt32 maxTimeBeforeSend3D,byte needResp, ushort send3dDelay, UInt32 maxTimeSend3D)
         {
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
             ushort len = (ushort)data.Length;
-            RESULT ret;
+            CANRESULT ret;
             if (len==0)
             {
-                return RESULT.ERR_FUNCTION_WRONG_PARAMIT;
+                return CANRESULT.ERR_FUNCTION_WRONG_PARAMIT;
             }
             else
             {
                 fixed (byte* pCSArray = &nm[0], pData = &data[0])
                 {
-                    ret = (RESULT)wbSendDoLinDataExt(pCSArray, pData,len, maxTimeBeforeSend3D, needResp, send3dDelay, maxTimeSend3D);
+                    ret = (CANRESULT)wbSendDoLinDataExt(pCSArray, pData,len, maxTimeBeforeSend3D, needResp, send3dDelay, maxTimeSend3D);
                 }
             }
             
@@ -122,18 +122,18 @@ namespace WizbusForUds
         }
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbRecvDoLinData(byte* chnName, byte* linId,byte* nad,byte* data,ushort* dataLen,ushort maxWaitTime);
-        unsafe public RESULT recvDoLinData(ref byte linId,ref byte Nad,ref byte[] data, ushort maxWaitTime)
+        unsafe public CANRESULT recvDoLinData(ref byte linId,ref byte Nad,ref byte[] data, ushort maxWaitTime)
         {
             ushort len = 4096;
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
             byte[] rx = new byte[len];
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0], pData = &rx[0],pId=&linId,pNad=&Nad)
             {
-                ret = (RESULT)wbRecvDoLinData(pCSArray, pId,pNad,pData, &len, maxWaitTime);
+                ret = (CANRESULT)wbRecvDoLinData(pCSArray, pId,pNad,pData, &len, maxWaitTime);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 data = rx.Take(len).ToArray();
             }
@@ -153,15 +153,15 @@ namespace WizbusForUds
         * \paramit cb: A callback function which defined by the user.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setRecvDoCanDataCallBack(CallbackDelegate cb)
+        unsafe public CANRESULT setRecvDoCanDataCallBack(CallbackDelegate cb)
         {
-            RESULT ret;
+            CANRESULT ret;
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
 
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetRecvDoLinDataCallBack(pCSArray, cb);
+                ret = (CANRESULT)wbSetRecvDoLinDataCallBack(pCSArray, cb);
             }
             return ret;
         }
@@ -173,15 +173,15 @@ namespace WizbusForUds
         * \brief Clear the callback for reading msgs .
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT clearRecvDoLinDataCallBack()
+        unsafe public CANRESULT clearRecvDoLinDataCallBack()
         {
-            RESULT ret;
+            CANRESULT ret;
             string name = LinChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
 
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbClearRecvDoLinDataCallBack(pCSArray);
+                ret = (CANRESULT)wbClearRecvDoLinDataCallBack(pCSArray);
             }
             return ret;
         }

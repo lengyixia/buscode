@@ -67,6 +67,7 @@
 #include "someipserverclientsettingwindow.h"
 #include "graphicwidget.h"
 
+
 extern bool isChinese;
 int MainWindow::cannums=0;
 int MainWindow::linnums=0;
@@ -676,6 +677,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     // 初始化SOME/IP
     SomeIpManager::Instance()->someIpInit();
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigAddEcuNodeByScript,this,&MainWindow::onAddEcuNodeByScript);
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigNewEcuWindowByScript,this,&MainWindow::newEcuWindowByScript);
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigNewMessageWindowByScript,this,&MainWindow::newMessageWindowByScript);
+    connect(&AppSingleton<BsCore>::instance(),&BsCore::sigAddSendMessageByScript,this,&MainWindow::onAddSendMessageByScript);
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -1074,6 +1079,118 @@ void MainWindow::newFlexRayEcuWindow()
     SimulationPage *s = new SimulationPage(Channel::FxrChannel);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+}
+
+void MainWindow::newEcuWindowByScript(const QString &windowType,QString &result)
+{
+    QString windowName;;
+    SimulationPage *s{nullptr};
+    if(windowType=="CAN")
+    {
+        windowName=QString{"CAN ECU Window %1"}.arg(m_ecuNum);
+        s = new SimulationPage(Channel::CanChannel);
+    }
+
+    else if(windowType=="LIN")
+    {
+        windowName=QString{"LIN ECU Window %1"}.arg(m_ecuNum);
+        s = new SimulationPage(Channel::LinChannel);
+    }
+    else if(windowType=="FR")
+    {
+        windowName=QString{"FlexRay ECU Window %1"}.arg(m_ecuNum);
+        s = new SimulationPage(Channel::FxrChannel);
+    }
+    if(nullptr==s)
+    {
+        result= QString{"Failed.Wrong window type %1"}.arg(windowType);
+        return;
+    }
+    AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+    createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
+    result=windowName;
+}
+
+void MainWindow::newMessageWindowByScript(const QString &windowType, QString &result)
+{
+    if("CAN"==windowType)
+    {
+        QString windowName=QString{"Send CAN Message Window %1"}.arg(m_sendMsgNum);
+        auto s = new SendCanMsgWidget;
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
+        result=windowName;
+    }
+    else if("LIN"==windowType)
+    {
+        QString windowName = QString{"Send LIN Message Window %1"}.arg(m_sendMsgNum);
+        auto s = new SendLinMsgWidget;
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum);
+        result=windowName;
+    }
+    else if("FR"==windowType)
+    {
+        QString windowName = QString{"Send FlexRay Message Window %1"}.arg(m_sendMsgNum);
+        auto s = new SendFxrMsgWidget;
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
+        createWorkWidnow(m_sendMsgMenu,s,windowName,m_sendMsgNum,QSize(1100,700));
+        result=windowName;
+    }
+    else
+    {
+        result=QString{"Wrong window type:%1"}.arg(windowType);
+    }
+}
+
+void MainWindow::onAddEcuNodeByScript(const QString &simulationWindowName,
+                                      const QString &channelName,
+                                      const QString &nodeName,
+                                      const QString &linNodeType,
+                                      QString &result)
+{
+    auto &&pageList{AppSingleton<ProjectSaveHelper>::instance().getSimulationPageList()};
+    for(auto simulationPage:pageList)
+    {
+        if(simulationPage->windowTitle()==simulationWindowName)
+        {
+            result= simulationPage->addNewNodeFromDb(channelName,nodeName,linNodeType);
+            return;
+        }
+    }
+    result=QString{"There no window named %1"}.arg(simulationWindowName);
+}
+
+void MainWindow::onAddSendMessageByScript(const QString &messgeWindowName, const QString &channelName, const QString &messageName, QString &result)
+{
+    auto &&canWindowList{AppSingleton<ProjectSaveHelper>::instance().getCanMsgWidgetList()};
+    for(auto canMessageWindow:canWindowList)
+    {
+        if(canMessageWindow->windowTitle()==messgeWindowName)
+        {
+            result= canMessageWindow->addPeriodicMessageByScript(channelName,messageName);
+            return;
+        }
+    }
+    auto &&linWindowList{AppSingleton<ProjectSaveHelper>::instance().getLinMsgWidgetList()};
+    for(auto linMessageWindow:linWindowList)
+    {
+        if(linMessageWindow->windowTitle()==messgeWindowName)
+        {
+            result= linMessageWindow->addPeriodicMessageByScript(channelName,messageName);
+            return;
+        }
+    }
+    //    auto &&windowList{AppSingleton<ProjectSaveHelper>::instance().getCanMsgWidgetList()};
+    //    for(auto canMessageWindow:windowList)
+    //    {
+    //        if(canMessageWindow->windowTitle()==messgeWindowName)
+    //        {
+    //            result= canMessageWindow->addPeriodicMessageByScript(channelName,messageName);
+    //            return;
+    //        }
+    //    }
+    result=QString{"There is no window named %1"}.arg(messgeWindowName);
 }
 
 void MainWindow::newEthernetWindow()
