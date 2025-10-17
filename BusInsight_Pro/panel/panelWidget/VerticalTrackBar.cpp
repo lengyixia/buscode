@@ -5,6 +5,8 @@
 #include"lasaLog.h"
 #include"globalconstants.h"
 #include"someiphelp.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 #include<QSizePolicy>
 #include<QDir>
 #include<QSettings>
@@ -353,21 +355,44 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     {
         if(m_sig.m_vname.contains("CAN"))
         {
-            auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-            if(!network)
-                return;
-            auto sig=network->findSignalByName(m_sig.m_sigName);
-            if(!sig)
-                return;
-            PanelNeedPara para;
-            para.sigName=m_sig.m_sigName;
-            para.chnName=m_sig.m_vname;
-            para.msgId=m_sig.m_msgId;
-            para.phyValue=trueValue;
-            para.pPanelControl=this;
-            QVariant inValue=QVariant::fromValue(&para);
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
+            if(isArxml)
+            {
+                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_sig.m_vname);
+                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                    return;
+                auto arxmlHandle=arxmlLib->getArxmlHandle();
+                auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+                if(!signal)
+                    return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=trueValue;
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+            }
+            else
+            {
+                auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+                if(!network)
+                    return;
+                auto sig=network->findSignalByName(m_sig.m_sigName);
+                if(!sig)
+                    return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=trueValue;
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+            }
         }
         else if(m_sig.m_vname.contains("FlexRay"))
         {
