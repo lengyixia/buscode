@@ -152,7 +152,7 @@ namespace WizbusBasic
         public UInt32[] reserved; //reserved,not used
     }
 
-    enum RESULT
+    enum CANRESULT
     {
         SUCCESS = 0,
         NO_PORT_FOUND = -1,
@@ -212,7 +212,7 @@ namespace WizbusBasic
         * \return Function execution result，see RESULT defined.
         * */
         unsafe extern static int getDllPath(byte* dllPath, ushort len);
-        unsafe public static RESULT LibInit()
+        unsafe public static CANRESULT LibInit()
         {
             byte[] dllpath = new byte[512];
             fixed (byte* pCSArray = &dllpath[0])
@@ -222,11 +222,11 @@ namespace WizbusBasic
             string dllpathstr = System.Text.Encoding.UTF8.GetString(dllpath).Trim('\0');
 
             string iEnginePath = dllpathstr + "\\iEngine_Pro.exe";
-            RESULT ret;
+            CANRESULT ret;
             byte[] bytes = Encoding.UTF8.GetBytes(iEnginePath);
             fixed (byte* pCSArray = &bytes[0])
             {
-                ret = (RESULT)wbLibInitAndStartIengine(pCSArray, startIengineAsSevice);
+                ret = (CANRESULT)wbLibInitAndStartIengine(pCSArray, startIengineAsSevice);
             }
             return ret;
         }
@@ -274,34 +274,34 @@ namespace WizbusBasic
       * \paramit chns: a ref string[] which will output the founded channels.
       * \return Function execution result，see RESULT defined.
       * */
-        unsafe public static RESULT getAvaliableChannel(ProtocolType type, ref string[] chns)
+        unsafe public static CANRESULT getAvaliableChannel(ProtocolType type, ref string[] chns)
         {
             short len = 2048;
             byte[] arr = new byte[len];
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &arr[0])
             {
                 switch(type)
                 {
                     case ProtocolType.CAN:
-                        ret = (RESULT)wbGetAvaliableCanChns(pCSArray, len);
+                        ret = (CANRESULT)wbGetAvaliableCanChns(pCSArray, len);
                         break;
                     case ProtocolType.LIN:
-                        ret = (RESULT)wbGetAvaliableLinChns(pCSArray, len);
+                        ret = (CANRESULT)wbGetAvaliableLinChns(pCSArray, len);
                         break;
                     case ProtocolType.FLEXRAY:
-                        ret = (RESULT)wbGetAvaliableFrChns(pCSArray, len);
+                        ret = (CANRESULT)wbGetAvaliableFrChns(pCSArray, len);
                         break;
                     case ProtocolType.ETHERNET:
-                        ret = (RESULT)wbGetAvaliableFrChns(pCSArray, len);
+                        ret = (CANRESULT)wbGetAvaliableFrChns(pCSArray, len);
                         break;
 
                     default:
-                        ret = RESULT.NO_PORT_FOUND;
+                        ret = CANRESULT.NO_PORT_FOUND;
                         break;
                 }
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 string str = System.Text.Encoding.UTF8.GetString(arr);
                 chns = str.Split(',');
@@ -313,16 +313,16 @@ namespace WizbusBasic
         unsafe extern static int wbGetDevNames(byte* devName, short len);
 
         //Get all devices's names connected.
-        unsafe public static RESULT getDeviceNames(ref string[] deviceList)
+        unsafe public static CANRESULT getDeviceNames(ref string[] deviceList)
         {
             short len = 2048;
             byte[] arr = new byte[len];
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &arr[0])
             {
-                ret = (RESULT)wbGetDevNames(pCSArray, len);
+                ret = (CANRESULT)wbGetDevNames(pCSArray, len);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 string str = System.Text.Encoding.UTF8.GetString(arr);
                 deviceList = str.Split(',');
@@ -336,13 +336,13 @@ namespace WizbusBasic
         unsafe extern static int wbRebootDevice(byte* devName);
 
         //Reboot the device by device name.
-        unsafe public static RESULT rebootDevice(ref string name)
+        unsafe public static CANRESULT rebootDevice(ref string name)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(name);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbRebootDevice(pCSArray);
+                ret = (CANRESULT)wbRebootDevice(pCSArray);
             }
 
             return ret;
@@ -375,14 +375,14 @@ namespace WizbusBasic
         * \paramit bufferLen: set the max buffer len ,recommend 5000.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe private RESULT openChannel(ref string name, short bufferLen)
+        unsafe private CANRESULT openChannel(ref string name, short bufferLen)
         {
             Console.WriteLine("open channel:{0}", name);
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(name);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbOpenChn(pCSArray, bufferLen);
+                ret = (CANRESULT)wbOpenChn(pCSArray, bufferLen);
             }
             return ret;
         }
@@ -391,9 +391,9 @@ namespace WizbusBasic
         * \brief Open the channel and start recieve.
         * \return Function execution result，see RESULT defined.
         * */
-        public RESULT open()
+        public CANRESULT open()
         {
-            RESULT ret;
+            CANRESULT ret;
             ret=openChannel(ref channelName, bufferSize);
             setRecieveEnabled(true);
             return ret;
@@ -403,7 +403,7 @@ namespace WizbusBasic
         * \brief Close the channel.
         * \return Function execution result，see RESULT defined.
         * */
-        public RESULT close()
+        public CANRESULT close()
         {
             return closeChannel(ref channelName);
         }
@@ -416,13 +416,13 @@ namespace WizbusBasic
         * \paramit enable: true :recieve,false:ignore.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setRecieveEnabled(bool enable)
+        unsafe public CANRESULT setRecieveEnabled(bool enable)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbEnableRecvByChn(pCSArray, enable);
+                ret = (CANRESULT)wbEnableRecvByChn(pCSArray, enable);
             }
             return ret;
         }
@@ -431,17 +431,17 @@ namespace WizbusBasic
         unsafe extern static int wbGetDeviceNameByChn(byte* chnName, byte* devName, short len);
 
         //Get the device name which the channel belongs to.
-        unsafe public  RESULT getDeviceName(ref string devcieName)
+        unsafe public  CANRESULT getDeviceName(ref string devcieName)
         {
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             short len = 20;
             byte[] devName = new byte[len];
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0], pdev = &devName[0])
             {
-                ret = (RESULT)wbGetDeviceNameByChn(pCSArray, pdev, len);
+                ret = (CANRESULT)wbGetDeviceNameByChn(pCSArray, pdev, len);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 devcieName = System.Text.Encoding.UTF8.GetString(devName);
             }
@@ -456,13 +456,13 @@ namespace WizbusBasic
         * \paramit name: the channel's name which will be closed.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe private RESULT closeChannel(ref string name)
+        unsafe private CANRESULT closeChannel(ref string name)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(name);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbCloseChn(pCSArray);
+                ret = (CANRESULT)wbCloseChn(pCSArray);
             }
             return ret;
         }
@@ -479,20 +479,20 @@ namespace WizbusBasic
         * When filterType==1,the first id id plate,the second is id mask.When filterType==2,ids to be checked.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setFilter(byte direction, byte filterType, byte filterMode, MsgID[] idList, byte protocol)
+        unsafe public CANRESULT setFilter(byte direction, byte filterType, byte filterMode, MsgID[] idList, byte protocol)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             UInt32 idLen = (UInt32)idList.Length;
             fixed (byte* pCSArray = &nm[0])
             {
                 if(idLen==0)
-                    ret= (RESULT)wbSetRecvFilterParamit(pCSArray, direction, filterType, filterMode, null, idLen, protocol);
+                    ret= (CANRESULT)wbSetRecvFilterParamit(pCSArray, direction, filterType, filterMode, null, idLen, protocol);
                 else
                 {
                     fixed (MsgID* id = &idList[0])
                     {
-                        ret = (RESULT)wbSetRecvFilterParamit(pCSArray, direction, filterType, filterMode, id, idLen, protocol);
+                        ret = (CANRESULT)wbSetRecvFilterParamit(pCSArray, direction, filterType, filterMode, id, idLen, protocol);
                     }
                 }
             }
@@ -506,13 +506,13 @@ namespace WizbusBasic
         * \brief Clear the filter used by the channel.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT clearFilter()
+        unsafe public CANRESULT clearFilter()
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbClearRecvFilter(pCSArray);
+                ret = (CANRESULT)wbClearRecvFilter(pCSArray);
             }
             return ret;
         }
@@ -524,13 +524,13 @@ namespace WizbusBasic
         * \brief Clear the msgs in recieve buffer.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT clearRecvQueue()
+        unsafe public CANRESULT clearRecvQueue()
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbClearRecvQueue(pCSArray);
+                ret = (CANRESULT)wbClearRecvQueue(pCSArray);
             }
             return ret;
         }
@@ -543,15 +543,15 @@ namespace WizbusBasic
         * \paramit number: output the msg's count.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT getMsgNumberInRxQueue(ref UInt32 number)
+        unsafe public CANRESULT getMsgNumberInRxQueue(ref UInt32 number)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
                 fixed (UInt32* num = &number)
                 {
-                    ret = (RESULT)wbGetMsgNumInRecvQueue(pCSArray, num);
+                    ret = (CANRESULT)wbGetMsgNumInRecvQueue(pCSArray, num);
                 }
                     
             }
@@ -566,15 +566,15 @@ namespace WizbusBasic
         * \paramit msg: msg to send,which defined the msg's id and msg's data and option. the msg can be CAN msg or LIN msg,which determined by the channel type.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT sendMsg(ref TxMsg msg)
+        unsafe public CANRESULT sendMsg(ref TxMsg msg)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
                fixed(TxMsg* txMsg=&msg)
                 {
-                    ret = (RESULT)wbSendMsg(pCSArray, txMsg);
+                    ret = (CANRESULT)wbSendMsg(pCSArray, txMsg);
                 }
                
             }
@@ -592,21 +592,21 @@ namespace WizbusBasic
         * \paramit maxWaitTime: max wait time(ms) before the buffer is full.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT recvMsg(ref RxMsg[] msgs, UInt32 maxWaitTime)
+        unsafe public CANRESULT recvMsg(ref RxMsg[] msgs, UInt32 maxWaitTime)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             short len = (short)msgs.Length;
             if (len == 0)
-                return RESULT.ERR_NO_ENOUGH_SPACE;
+                return CANRESULT.ERR_NO_ENOUGH_SPACE;
 
             IntPtr pt = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(RxMsg)) * len);
 
             fixed (byte* pCSArray = &nm[0])
             {
-                 ret = (RESULT)wbRecvMsg(pCSArray, pt, &len, maxWaitTime);
+                 ret = (CANRESULT)wbRecvMsg(pCSArray, pt, &len, maxWaitTime);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
 
                 for (int i = 0; i < len; i++)
@@ -635,14 +635,14 @@ namespace WizbusBasic
         * \paramit cb: A callback function which defined by the user.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setMsgRecvCallback(CallbackDelegate cb)
+        unsafe public CANRESULT setMsgRecvCallback(CallbackDelegate cb)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
 
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetMsgRecvCallBack(pCSArray, cb);
+                ret = (CANRESULT)wbSetMsgRecvCallBack(pCSArray, cb);
             }
             return ret;
         }
@@ -654,14 +654,14 @@ namespace WizbusBasic
         * \brief Clear the callback for reading msgs .
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT clearMsgRecvCallback()
+        unsafe public CANRESULT clearMsgRecvCallback()
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
 
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbClearMsgRecvCallBack(pCSArray);
+                ret = (CANRESULT)wbClearMsgRecvCallBack(pCSArray);
             }
             return ret;
         }
@@ -669,15 +669,15 @@ namespace WizbusBasic
         unsafe extern static int wbSetCycleMsgInHw(byte* chnName,short index,ushort cycle,ushort delay, TxMsg* msg);
 
         //Set cycle msg in hardware,the msg can be saved in hardware.
-        unsafe public RESULT setCycleMsgInHw(short index,ushort cycle,ushort delay,ref TxMsg msg)
+        unsafe public CANRESULT setCycleMsgInHw(short index,ushort cycle,ushort delay,ref TxMsg msg)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
                 fixed (TxMsg* txMsg = &msg)
                 {
-                    ret = (RESULT)wbSetCycleMsgInHw(pCSArray, index, cycle, delay, txMsg);
+                    ret = (CANRESULT)wbSetCycleMsgInHw(pCSArray, index, cycle, delay, txMsg);
                 }                   
             }
             return ret;
@@ -689,13 +689,13 @@ namespace WizbusBasic
 
         //Set cycle msg in hardware enable or not.
         //When index<0,enable/disable all
-        unsafe public RESULT setCycleMsgEnabled(short index)
+        unsafe public CANRESULT setCycleMsgEnabled(short index)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-               ret = (RESULT)wbEnableCycleMsgInHw(pCSArray, index);
+               ret = (CANRESULT)wbEnableCycleMsgInHw(pCSArray, index);
             }
             return ret;
         }
@@ -705,13 +705,13 @@ namespace WizbusBasic
 
         //Delete a cycle msg in hardware by index.
         //When index<0, delete all.
-        unsafe public RESULT delCycleMsgInHw(short index)
+        unsafe public CANRESULT delCycleMsgInHw(short index)
         {
-            RESULT ret;
+            CANRESULT ret;
             byte[] nm = Encoding.UTF8.GetBytes(channelName);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbDelCycleMsgInHw(pCSArray, index);
+                ret = (CANRESULT)wbDelCycleMsgInHw(pCSArray, index);
             }
             return ret;
         }

@@ -25,22 +25,22 @@ namespace WizbusForUds
         {
             CANChannel = canChn;
             
-            RESULT ret= enableDoCan(true);
+            CANRESULT ret= enableDoCan(true);
             Console.WriteLine("Enable doCAN ret:{0}", ret);
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbEnableDoCanByChn(byte* chnName, byte enable);
 
-        unsafe private RESULT enableDoCan(bool enable)
+        unsafe private CANRESULT enableDoCan(bool enable)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             byte v = (byte)(enable ? 1 : 0);
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbEnableDoCanByChn(pCSArray, v);
+                ret = (CANRESULT)wbEnableDoCanByChn(pCSArray, v);
             }
             return ret;
         }
@@ -48,14 +48,14 @@ namespace WizbusForUds
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbClearDoCanConfig(byte* chnName);
 
-        unsafe public RESULT clearDOCanConfig()
+        unsafe public CANRESULT clearDOCanConfig()
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbClearDoCanConfig(pCSArray);
+                ret = (CANRESULT)wbClearDoCanConfig(pCSArray);
             }
             return ret;
         }
@@ -63,150 +63,150 @@ namespace WizbusForUds
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbEnableDoCanCanfd(byte* chnName,byte enable,byte dlc);
 
-        unsafe public RESULT enableCanfdForDoCAN(byte enable, byte dlc)
+        unsafe public CANRESULT enableCanfdForDoCAN(byte enable, byte dlc)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbEnableDoCanCanfd(pCSArray, enable,dlc);
+                ret = (CANRESULT)wbEnableDoCanCanfd(pCSArray, enable,dlc);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoCanIds(byte* chnName, CANID reqID, CANID respID);
-        unsafe public RESULT setDoCANIds(CANID reqID, CANID respID)
+        unsafe public CANRESULT setDoCANIds(CANID reqID, CANID respID)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoCanIds(pCSArray, reqID, respID);
+                ret = (CANRESULT)wbSetDoCanIds(pCSArray, reqID, respID);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoCanReqExtId(byte* chnName, byte reqExtID, byte enable);
-        unsafe public RESULT setDoCANExtId(byte reqExtID, byte enable)
+        unsafe public CANRESULT setDoCANExtId(byte reqExtID, byte enable)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoCanReqExtId(pCSArray, reqExtID, enable);
+                ret = (CANRESULT)wbSetDoCanReqExtId(pCSArray, reqExtID, enable);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoCanReqPaddingData(byte* chnName, byte reqPadding, bool enable);
-        unsafe public RESULT setDoCanReqPaddingData(byte reqPadding, bool enable)
+        unsafe public CANRESULT setDoCanReqPaddingData(byte reqPadding, bool enable)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoCanReqPaddingData(pCSArray, reqPadding, enable);
+                ret = (CANRESULT)wbSetDoCanReqPaddingData(pCSArray, reqPadding, enable);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoCanRespExtId(byte* chnName, byte respExtId, byte enable);
-        unsafe public RESULT setDoCanRespExtId(byte respExtId, byte enable)
+        unsafe public CANRESULT setDoCanRespExtId(byte respExtId, byte enable)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoCanRespExtId(pCSArray, respExtId, enable);
+                ret = (CANRESULT)wbSetDoCanRespExtId(pCSArray, respExtId, enable);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoCanFlowControlSTmin(byte* chnName, byte stMin);
-        unsafe public RESULT setDoCanFlowControlSTmin(byte stMin)
+        unsafe public CANRESULT setDoCanFlowControlSTmin(byte stMin)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoCanFlowControlSTmin(pCSArray, stMin);
+                ret = (CANRESULT)wbSetDoCanFlowControlSTmin(pCSArray, stMin);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoCanFlowControlBlockSize(byte* chnName, byte blockSize);
-        unsafe public RESULT setDoCanFlowControlBlockSize(byte blockSize)
+        unsafe public CANRESULT setDoCanFlowControlBlockSize(byte blockSize)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoCanFlowControlBlockSize(pCSArray, blockSize);
+                ret = (CANRESULT)wbSetDoCanFlowControlBlockSize(pCSArray, blockSize);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSetDoCanFlowControlPaddingData(byte* chnName, byte padding, byte enable);
-        unsafe public RESULT setDoCanFlowControlPaddingData(byte padding, byte enable)
+        unsafe public CANRESULT setDoCanFlowControlPaddingData(byte padding, byte enable)
         {
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetDoCanFlowControlPaddingData(pCSArray, padding, enable);
+                ret = (CANRESULT)wbSetDoCanFlowControlPaddingData(pCSArray, padding, enable);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbSendDoCanData(byte* chnName, byte* data, ushort dataLen,byte option, ushort maxTime);
-        unsafe public RESULT sendDoCanData(ref byte[] data, ushort maxTime)
+        unsafe public CANRESULT sendDoCanData(ref byte[] data, ushort maxTime)
         {
             ushort len = (ushort)data.Length;
             if (len == 0)
-                return RESULT.ERR_FUNCTION_WRONG_PARAMIT;
+                return CANRESULT.ERR_FUNCTION_WRONG_PARAMIT;
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
             byte useBrs =(byte)(useBrsDiagnostic ? 1 : 0);
 
 
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0],pData=&data[0])
             {
-                ret = (RESULT)wbSendDoCanData(pCSArray, pData, len, useBrs, maxTime);
+                ret = (CANRESULT)wbSendDoCanData(pCSArray, pData, len, useBrs, maxTime);
             }
             return ret;
         }
 
         [DllImport("wizbus_lib.dll", CallingConvention = CallingConvention.Cdecl)]
         unsafe extern static int wbRecvDoCanData(byte* chnName, byte* data, ushort* dataLen, ushort maxTime);
-        unsafe public RESULT recvDoCANData(ref byte[] data, ushort maxTime)
+        unsafe public CANRESULT recvDoCANData(ref byte[] data, ushort maxTime)
         {
             ushort len = 4096 ;
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
             byte[] rx = new byte[len];
-            RESULT ret;
+            CANRESULT ret;
             fixed (byte* pCSArray = &nm[0], pData = &rx[0])
             {
-                ret = (RESULT)wbRecvDoCanData(pCSArray, pData, &len, maxTime);
+                ret = (CANRESULT)wbRecvDoCanData(pCSArray, pData, &len, maxTime);
             }
-            if (ret == RESULT.SUCCESS)
+            if (ret == CANRESULT.SUCCESS)
             {
                 data = rx.Take(len).ToArray();
             }
@@ -225,15 +225,15 @@ namespace WizbusForUds
         * \paramit cb: A callback function which defined by the user.
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT setRecvDoCanDataCallBack(CallbackDelegate cb)
+        unsafe public CANRESULT setRecvDoCanDataCallBack(CallbackDelegate cb)
         {
-            RESULT ret;
+            CANRESULT ret;
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
 
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbSetRecvDoCanDataCallBack(pCSArray, cb);
+                ret = (CANRESULT)wbSetRecvDoCanDataCallBack(pCSArray, cb);
             }
             return ret;
         }
@@ -245,15 +245,15 @@ namespace WizbusForUds
         * \brief Clear the callback for reading msgs .
         * \return Function execution result，see RESULT defined.
         * */
-        unsafe public RESULT clearRecvDoCanDataCallBack()
+        unsafe public CANRESULT clearRecvDoCanDataCallBack()
         {
-            RESULT ret;
+            CANRESULT ret;
             string name = CANChannel.getChannelName();
             byte[] nm = Encoding.UTF8.GetBytes(name);
 
             fixed (byte* pCSArray = &nm[0])
             {
-                ret = (RESULT)wbClearRecvDoCanDataCallBack(pCSArray);
+                ret = (CANRESULT)wbClearRecvDoCanDataCallBack(pCSArray);
             }
             return ret;
         }

@@ -25,10 +25,6 @@ LIB_NAME = $$qtLibraryTarget(libQtLdf)
     INCLUDEPATH += $$LIB_SRCPATH
     INCLUDEPATH += $$LIB_SRCPATH/inc
 
-    unix:!macx{
-        # linux only
-        QMAKE_CXX = ccache g++
-    }
 
     !contains(DEFINES, LIB_STATIC) {
         DEFINES += LIBQTLDF_LIBRARY

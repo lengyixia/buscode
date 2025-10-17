@@ -2,6 +2,8 @@ TEMPLATE = lib
 
 # QT += xml
 
+QT -= gui
+
 CONFIG += libqtdbc-buildlib
 CONFIG += c++17
 
@@ -11,6 +13,14 @@ DEFINES += F_NO_DEBUG
 
 include($$PWD/../common.pri)
 
+
+# @date: 2025.09.28 change by mahg
+# @brief:Arm版本先不使用arxml
+
+contains(QT_ARCH,arm|arm64){
+DEFINES += BUILD_FOR_ARM
+}
+else{
 HEADERS += \
     inc/canArxmlParser/autosararxmlparser.h
 
@@ -29,3 +39,5 @@ LIBS += -L$$(GZLIB) \
 
 LIBS += -L$$(ICONVLIB) \
         -llibiconv-2
+
+}

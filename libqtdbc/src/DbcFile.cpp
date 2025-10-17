@@ -1,4 +1,4 @@
-#include "DbcFile.h"
+﻿#include "DbcFile.h"
 #include "DBCHelper.h"
 
 #include <QRegularExpression>
@@ -7,7 +7,10 @@
 #include <QDebug>
 
 #include <QTextCodec>
+
+#ifndef BUILD_FOR_ARM
 #include "inc/canArxmlParser/autosararxmlparser.h"
+#endif
 
 //#define F_NO_DEBUG
 
@@ -255,9 +258,8 @@ void DbcFile::readAttributeDefinition(QString &line)
         ad.valueType = AttributeValueType::Enum;
         valueStringList = match.captured(4).split(",");
         for (int i = 0; i < valueStringList.size(); i++)
-            ad.enumValues << valueStringList[i].split("\"", Qt::SkipEmptyParts);
+            ad.enumValues << valueStringList[i].split("\"", QString::SkipEmptyParts);
     }
-
 }
 
 void DbcFile::readAttributeDefault(QString &line)
@@ -770,11 +772,7 @@ Status DbcFile::load(const QString &fileName)
 
     if(fileName.endsWith(".arxml"))
     {
-        // if(!m_arxmlParser)
-        //     m_arxmlParser=new ArxmlParser(m_pNetwork);
-        // Status status= m_arxmlParser->loadArxml(fileName);
-        // delete m_arxmlParser;
-        // m_arxmlParser=NULL;
+#ifndef BUILD_FOR_ARM
         std::unique_ptr<AutosarArxmlParser> p(new AutosarArxmlParser);
         if(!p->initParser(fileName.toUtf8().data()))
             return Status::Error;
@@ -782,6 +780,10 @@ Status DbcFile::load(const QString &fileName)
         m_pNetwork->removeAllMessages();
         p->copyParaToNetWork(m_pNetwork);
         return Status::Ok;
+#else
+
+        return Status::Error;
+#endif
     }
 
     QFile *inFile = new QFile(fileName);

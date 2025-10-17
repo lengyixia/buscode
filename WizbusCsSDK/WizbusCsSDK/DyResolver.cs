@@ -79,7 +79,7 @@ namespace Resolver
             Array.Reverse(arr);
             return arr;
         }
-        public RESULT setResolverParameter(short speed, byte polarPair,short ratio)
+        public CANRESULT setResolverParameter(short speed, byte polarPair,short ratio)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -95,7 +95,7 @@ namespace Resolver
 
         }
 
-        public RESULT setFaultInjection(byte sinConnection,byte cosConnection,short phaseDeviation)
+        public CANRESULT setFaultInjection(byte sinConnection,byte cosConnection,short phaseDeviation)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -107,7 +107,7 @@ namespace Resolver
             return wbChanel.sendCanMsg(getChannelCanId(0x2), ref txData, 0);
         }
 
-        public RESULT setTempOutput(short temp1,short temp2)
+        public CANRESULT setTempOutput(short temp1,short temp2)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -116,7 +116,7 @@ namespace Resolver
             byte[] txData = data.ToArray();
             return wbChanel.sendCanMsg(getChannelCanId(0x3), ref txData, 0);
         }
-        public RESULT setElectricalAngle(short angle)
+        public CANRESULT setElectricalAngle(short angle)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -125,7 +125,7 @@ namespace Resolver
             return wbChanel.sendCanMsg(getChannelCanId(0x4), ref txData, 0);
         }
 
-        public RESULT setAcceleration(short rate)
+        public CANRESULT setAcceleration(short rate)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -134,7 +134,7 @@ namespace Resolver
             return wbChanel.sendCanMsg(getChannelCanId(0x5), ref txData, 0);
         }
 
-        public RESULT setChannelEnable(bool enable)
+        public CANRESULT setChannelEnable(bool enable)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -143,7 +143,7 @@ namespace Resolver
             return wbChanel.sendCanMsg(getChannelCanId(0xA), ref txData, 0);
         }
 
-        public RESULT setRotateSpeed(int speed)
+        public CANRESULT setRotateSpeed(int speed)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -158,7 +158,7 @@ namespace Resolver
         }
 
 
-        public RESULT setPolarPair(byte polarPair)
+        public CANRESULT setPolarPair(byte polarPair)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);
@@ -167,7 +167,7 @@ namespace Resolver
             return wbChanel.sendCanMsg(getChannelCanIdExt(0x1), ref txData, 0);
         }
 
-        public RESULT setRatio(short ratio)
+        public CANRESULT setRatio(short ratio)
         {
             List<byte> data = new List<byte>();
             data.Add(DevNumber);

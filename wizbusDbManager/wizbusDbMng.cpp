@@ -194,7 +194,8 @@ static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFra
 {
     if (pFrame == nullptr || sigName.empty()) return nullptr;
 
-    for (auto iter = pFrame->m_signals.begin(); iter != pFrame->m_signals.end(); iter++) {
+    for (auto iter = pFrame->m_signals.begin(); iter != pFrame->m_signals.end(); iter++)
+    {
         if (iter.value()->name().toStdString() == sigName) {
             return iter.value();
         }
