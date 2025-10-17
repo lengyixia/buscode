@@ -440,6 +440,71 @@ AutosarEcuPtr ArxmlHandle::getFlexrayNodeByName(const std::string &node)
     return nullptr;
 }
 
+AutosarSignalPtr ArxmlHandle::getCanSignalByName(const std::string &name)
+{
+    for(const auto &frame:m_canFrameVec)
+    {
+        for(const auto &pdu:frame->containPdus)
+        {
+            for(const auto &signal:pdu->containSignals)
+            {
+                if(signal->name==name)
+                    return signal;
+            }
+        }
+    }
+    return nullptr;
+}
+
+AutosarSignalPtr ArxmlHandle::getLinSignalByName(const std::string &name)
+{
+    for(const auto &frame:m_linFrameVec)
+    {
+        for(const auto &pdu:frame->containPdus)
+        {
+            for(const auto &signal:pdu->containSignals)
+            {
+                if(signal->name==name)
+                    return signal;
+            }
+        }
+    }
+    return nullptr;
+}
+
+AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
+{
+    for(const auto &frame:m_flexrayFrameVec)
+    {
+        for(const auto &pdu:frame->containPdus)
+        {
+            for(const auto &signal:pdu->containSignals)
+            {
+                if(signal->name==name)
+                    return signal;
+            }
+        }
+    }
+    return nullptr;
+}
+
+std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findSignalAndFrameByName(const std::string &name)
+{
+    std::pair<AutosarSignalPtr, AutosarFramePtr> result={nullptr,nullptr};
+    for(const auto &frame:m_flexrayFrameVec)
+    {
+        for(const auto &pdu:frame->containPdus)
+        {
+            for(const auto &signal:pdu->containSignals)
+            {
+                if(signal->name==name)
+                    result=std::make_pair(signal,frame);
+            }
+        }
+    }
+    return result;
+}
+
 uint64_t AutosarSignal::decode(const uint8_t *msgData) const
 {
     std::uint64_t retVal = 0;
@@ -778,6 +843,19 @@ void AutosarSignal::initPhysicalValue()
         }
     }
 
+}
+
+bool AutosarSignal::isDiscrete()
+{
+    if(!compuMethod)
+        return true;
+    if(compuMethod->category==Autosar::CompuMethodCategory::LINEAR
+            ||compuMethod->category==Autosar::CompuMethodCategory::SCALE_LINEAR
+            ||compuMethod->category==Autosar::CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE)
+    {
+        return false;
+    }
+    return true;
 }
 
 AutosarFramePtr ArxmlHandle::getLinFrameById(uint32_t id)

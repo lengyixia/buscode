@@ -18,6 +18,8 @@
 #include "appmessagebox.h"
 #include "mainwindow.h"
 #include "bscore.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <QTimer>
 #include <QDebug>
@@ -107,20 +109,41 @@ void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString sig
         {
             FxrPeriodicMessage *m = m_fxrPeriodicMsgs[i];
 
-            //有些繁琐，不频繁调用对性能影响不大
-            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
-            if(!network)
-                return;
-
-            auto [sig, frame] = network->findSignalAndFrameByName(signalName);
-            if(!sig)
-                return;
-            if(frame->m_baseCycle == m->getOffset() && frame->m_cycleRepetition == m->getRepetition())
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+            if(isArxml)
             {
-                m_fxrPeriodicMsgs.removeOne(m);
-                delete m;
-                m_msgModel->refresh();
-                break;
+                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnName);
+                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                    return;
+                auto arxmlHandle=arxmlLib->getArxmlHandle();
+                auto [signal,frame]=arxmlHandle->findSignalAndFrameByName(signalName.toUtf8().data());
+                if(!signal)
+                    return;
+                if(frame->offset==m->getOffset()&&frame->repetation==m->getRepetition())
+                {
+                    m_fxrPeriodicMsgs.removeOne(m);
+                    delete m;
+                    m_msgModel->refresh();
+                    break;
+                }
+            }
+            else
+            {
+                //有些繁琐，不频繁调用对性能影响不大
+                auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+                if(!network)
+                    return;
+
+                auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+                if(!sig)
+                    return;
+                if(frame->m_baseCycle == m->getOffset() && frame->m_cycleRepetition == m->getRepetition())
+                {
+                    m_fxrPeriodicMsgs.removeOne(m);
+                    delete m;
+                    m_msgModel->refresh();
+                    break;
+                }
             }
         }
     }

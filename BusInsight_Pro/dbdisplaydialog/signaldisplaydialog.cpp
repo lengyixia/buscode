@@ -5,6 +5,8 @@
 #include "arxmlserviceinfo.h"
 #include "arxmlfile.h"
 #include "GlobalDefine.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
@@ -92,108 +94,277 @@ StateMap SignalDisplayDialog::buildModels()
 
 void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-    QStandardItem *messagesItem = new QStandardItem("Messages");
-    chnNameItem->appendRow(messagesItem);
-    for(const auto &message : network->messages)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *msgItem = new QStandardItem(message->name);
-        messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
-        for(const auto &sig : message->m_signals)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        QStandardItem *messagesItem=new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto canFrames=arxmlHandle->getAllCanFrames();
+        for(const auto &canFrame:canFrames)
         {
-            QStandardItem *signalItem = new QStandardItem(sig->name);
-            signalItem->setData(message->id, Qt::UserRole+1);
-            msgItem->appendRow(signalItem);
+            QStandardItem *msgItem=new QStandardItem(canFrame->name.data());
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(canFrame->identifier)));
+            for(const auto &pdu:canFrame->containPdus)
+            {
+                for(const auto &signal:pdu->containSignals)
+                {
+                    QStandardItem *signalItem=new QStandardItem(signal->name.data());
+                    signalItem->setData(canFrame->identifier,Qt::UserRole+1);
+                    msgItem->appendRow(signalItem);
+                }
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        for(const auto &message : network->messages)
+        {
+            QStandardItem *msgItem = new QStandardItem(message->name);
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
+            for(const auto &sig : message->m_signals)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig->name);
+                signalItem->setData(message->id, Qt::UserRole+1);
+                msgItem->appendRow(signalItem);
+            }
         }
     }
 }
 
 void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-    QStandardItem *signalsItem = new QStandardItem("Signals");
-    chnNameItem->appendRow(signalsItem);
-    for(const auto &message : network->messages)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        for(const auto &sig : message->m_signals)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
         {
-            QStandardItem *sigItem = new QStandardItem(sig->name);
-            sigItem->setData(message->id, Qt::UserRole+1);
-            signalsItem->appendRow(sigItem);
-            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
+            QStandardItem *signalsItem=new QStandardItem("Signals");
+            chnNameItem->appendRow(signalsItem);
+            auto arxmlHandle=arxmlLib->getArxmlHandle();
+            auto linFrames=arxmlHandle->getAllLinFrames();
+            for(const auto &linFrame:linFrames)
+            {
+                for(const auto &pdu:linFrame->containPdus)
+                {
+                    for(const auto &signal:pdu->containSignals)
+                    {
+                        QStandardItem *sigItem=new QStandardItem(signal->name.data());
+                        sigItem->setData(linFrame->identifier,Qt::UserRole+1);
+                        signalsItem->appendRow(sigItem);
+                        signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
+        QStandardItem *signalsItem = new QStandardItem("Signals");
+        chnNameItem->appendRow(signalsItem);
+        for(const auto &message : network->messages)
+        {
+            for(const auto &sig : message->m_signals)
+            {
+                QStandardItem *sigItem = new QStandardItem(sig->name);
+                sigItem->setData(message->id, Qt::UserRole+1);
+                signalsItem->appendRow(sigItem);
+                signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
+            }
         }
     }
 }
 
 void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-    QStandardItem *messagesItem = new QStandardItem("Messages");
-    chnNameItem->appendRow(messagesItem);
-    for (const auto &message : network->frames())
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *msgItem = new QStandardItem(message->name());
-        messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
-        for(const auto &sig : message->mySignals())
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        auto linFrames=arxmlHandle->getAllLinFrames();
+        for(const auto &linFrame:linFrames)
         {
-            QStandardItem *signalItem = new QStandardItem(sig.signal->name());
-            signalItem->setData(message->id(), Qt::UserRole+1);
-            msgItem->appendRow(signalItem);
+            QStandardItem *msgItem=new QStandardItem(linFrame->name.data());
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
+            for(const auto &pdu:linFrame->containPdus)
+            {
+                for(const auto &signal:pdu->containSignals)
+                {
+                    QStandardItem *signalItem=new QStandardItem(signal->name.data());
+                    signalItem->setData(linFrame->identifier,Qt::UserRole+1);
+                    msgItem->appendRow(signalItem);
+                }
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        for (const auto &message : network->frames())
+        {
+            QStandardItem *msgItem = new QStandardItem(message->name());
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
+            for(const auto &sig : message->mySignals())
+            {
+                QStandardItem *signalItem = new QStandardItem(sig.signal->name());
+                signalItem->setData(message->id(), Qt::UserRole+1);
+                msgItem->appendRow(signalItem);
+            }
         }
     }
 }
 
 void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-    QStandardItem *signalsItem = new QStandardItem("Signals");
-    chnNameItem->appendRow(signalsItem);
-    for(const auto &message : network->frames())
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        for(const auto &sig : message->mySignals())
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *signalsItem=new QStandardItem("Signals");
+        chnNameItem->appendRow(signalsItem);
+        auto linFrames=arxmlHandle->getAllLinFrames();
+        for(const auto &linFrame:linFrames)
         {
-            QStandardItem *sigItem = new QStandardItem(sig.signal->name());
-            sigItem->setData(message->id(), Qt::UserRole+1);
-            signalsItem->appendRow(sigItem);
-            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
+            for(const auto &pdu:linFrame->containPdus)
+            {
+                for(const auto &signal:pdu->containSignals)
+                {
+                    QStandardItem *sigItem=new QStandardItem(signal->name.data());
+                    sigItem->setData(linFrame->identifier,Qt::UserRole+1);
+                    signalsItem->appendRow(sigItem);
+                    signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
+                }
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+        QStandardItem *signalsItem = new QStandardItem("Signals");
+        chnNameItem->appendRow(signalsItem);
+        for(const auto &message : network->frames())
+        {
+            for(const auto &sig : message->mySignals())
+            {
+                QStandardItem *sigItem = new QStandardItem(sig.signal->name());
+                sigItem->setData(message->id(), Qt::UserRole+1);
+                signalsItem->appendRow(sigItem);
+                signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
+            }
         }
     }
 }
 
 void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-    QStandardItem *messagesItem = new QStandardItem("Messages");
-    chnNameItem->appendRow(messagesItem);
-    for(const auto &message : network->m_frames)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *msgItem = new QStandardItem(message->name());
-        messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
-        for(const auto &sig : message->m_signals)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *messagesItem=new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
+        for(const auto &flexrayFrame:flexrayFrames)
         {
-            QStandardItem *signalItem = new QStandardItem(sig->name());
-            signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
-            msgItem->appendRow(signalItem);
+            QStandardItem *msgItem = new QStandardItem(flexrayFrame->name.data());
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));
+            for(const auto &pdu:flexrayFrame->containPdus)
+            {
+                for(const auto &signal:pdu->containSignals)
+                {
+                    QStandardItem *signalItem=new QStandardItem(signal->name.data());
+                    signalItem->setData(QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation)),Qt::UserRole+1);
+                    msgItem->appendRow(signalItem);
+                }
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        for(const auto &message : network->m_frames)
+        {
+            QStandardItem *msgItem = new QStandardItem(message->name());
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+            for(const auto &sig : message->m_signals)
+            {
+                QStandardItem *signalItem = new QStandardItem(sig->name());
+                signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                msgItem->appendRow(signalItem);
+            }
         }
     }
 }
 
 void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-    QStandardItem *signalsItem = new QStandardItem("Signals");
-    chnNameItem->appendRow(signalsItem);
-    for(const auto &message : network->m_frames)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        for(const auto &sig : message->m_signals)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
+        QStandardItem *signalsItem=new QStandardItem("Signals");
+        chnNameItem->appendRow(signalsItem);
+        for(const auto &flexrayFrame:flexrayFrames)
         {
-            QStandardItem *sigItem = new QStandardItem(sig->name());
-            sigItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
-            signalsItem->appendRow(sigItem);
-            signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+            for(const auto &pdu:flexrayFrame->containPdus)
+            {
+                for(const auto &signal:pdu->containSignals)
+                {
+                    QStandardItem *sigItem=new QStandardItem(signal->name.data());
+                    sigItem->setData(QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation)),Qt::UserRole+1);
+                    signalsItem->appendRow(sigItem);
+                    signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));
+                }
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+        QStandardItem *signalsItem = new QStandardItem("Signals");
+        chnNameItem->appendRow(signalsItem);
+        for(const auto &message : network->m_frames)
+        {
+            for(const auto &sig : message->m_signals)
+            {
+                QStandardItem *sigItem = new QStandardItem(sig->name());
+                sigItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                signalsItem->appendRow(sigItem);
+                signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
+            }
         }
     }
 }

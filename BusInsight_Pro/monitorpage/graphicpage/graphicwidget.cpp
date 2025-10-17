@@ -19,6 +19,8 @@
 #include "appsingleton.h"
 #include "dysomeip.h"
 #include "someipmanager.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 //static const QString deleteSignalStr = QObject::tr("Delete Signal");
 //static const QString changeValueStr = QObject::tr("Change Value");
@@ -53,57 +55,121 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
     std::tuple<bool,double,double,QMap<int,QString>> ret = std::make_tuple(false,INFINITY,0,QMap<int,QString>());
     auto &[has,min,max,sigMap] = ret;
-
-    if(type == Channel::CanChannel)
+    bool isArxml=obj.isLoadArxml(Channel(type,chnName));
+    if(isArxml)
     {
-        Vector::DBC::Network *network = obj.getDbcNetwork(chnName);
-        if(!network) return ret;
-        Vector::DBC::Signal *sig = network->findSignalByName(sigName);
-        if(!sig) return ret;
-        has = true;
-        min = sig->minimumPhyValue();
-        max = sig->maximumPhyValue();
-        for(auto it = sig->valueDescriptions.constBegin();it!=sig->valueDescriptions.constEnd();++it)
+        if(type == Channel::CanChannel)
         {
-            sigMap.insert(it.key(),it.value());
-        }
-    }
-    else if(type == Channel::LinChannel)
-    {
-        auto network = obj.getLdfNetwork(chnName);
-        if(!network) return ret;
-        auto sig = network->getSignalByName(sigName);
-        if(!sig) return ret;
-        has = true;
-        min = sig->minimumPhyValue();
-        max = sig->maximumPhyValue();
-        for(const auto &description : sig->getValueDescriptionTextAll())
-        {
-            quint64 rawValue = 0;
-            if(sig->getRawValueByDescription(rawValue,description))
+            auto arxmlLib=obj.getCanArxmlLib(chnName);
+            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                return ret;
+            auto arxmlHandle=arxmlLib->getArxmlHandle();
+            auto canSignal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
+            if(!canSignal)
+                return ret;
+            has=true;
+            min=canSignal->minimumPhyValue();
+            max=canSignal->maximumPhyValue();
+            auto valueDescriptions=canSignal->getSignalDescriptionValues();
+            for(const auto &valueDescription:valueDescriptions)
             {
-                double pv = sig->rawToPhysicalValue(rawValue);
-                sigMap.insert(pv,description);
+                sigMap.insert(valueDescription.first,valueDescription.second.data());
             }
         }
-    }
-    else if(type == Channel::FxrChannel)
-    {
-        auto network = obj.getFibexNetwork(chnName);
-        if(!network) return ret;
-        auto sig = network->findSignalByName(sigName);
-        if(!sig) return ret;
-        has = true;
-        min = sig->m_minimumPhysicalValue;
-        max = sig->m_maximumPhysicalValue;
-        for(auto it = sig->m_valueDescriptions.constBegin();it!=sig->m_valueDescriptions.constEnd();++it)
+        else if(type==Channel::LinChannel)
         {
-            sigMap.insert(it.key(),it.value());
+            auto arxmlLib=obj.getLinArxmlLib(chnName);
+            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                return ret;
+            auto arxmlHandle=arxmlLib->getArxmlHandle();
+            auto linSignal=arxmlHandle->getLinSignalByName(sigName.toUtf8().data());
+            if(!linSignal)
+                return ret;
+            has=true;
+            min=linSignal->minimumPhyValue();
+            max=linSignal->maximumPhyValue();
+            auto valueDescriptions=linSignal->getSignalDescriptionValues();
+            for(const auto &valueDescription:valueDescriptions)
+            {
+                sigMap.insert(valueDescription.first,valueDescription.second.data());
+            }
+        }
+        else if(type==Channel::FxrChannel)
+        {
+            auto arxmlLib=obj.getFlexrayArxmlLib(chnName);
+            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                return ret;
+            auto arxmlHandle=arxmlLib->getArxmlHandle();
+            auto fxrSignal=arxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
+            if(!fxrSignal)
+                return ret;
+            has=true;
+            min=fxrSignal->minimumPhyValue();
+            max=fxrSignal->maximumPhyValue();
+            auto valueDescriptions=fxrSignal->getSignalDescriptionValues();
+            for(const auto &valueDescription:valueDescriptions)
+            {
+                sigMap.insert(valueDescription.first,valueDescription.second.data());
+            }
+        }
+        else
+        {
+            Q_ASSERT(false);
         }
     }
     else
     {
-        Q_ASSERT(false);
+        if(type == Channel::CanChannel)
+        {
+            Vector::DBC::Network *network = obj.getDbcNetwork(chnName);
+            if(!network) return ret;
+            Vector::DBC::Signal *sig = network->findSignalByName(sigName);
+            if(!sig) return ret;
+            has = true;
+            min = sig->minimumPhyValue();
+            max = sig->maximumPhyValue();
+            for(auto it = sig->valueDescriptions.constBegin();it!=sig->valueDescriptions.constEnd();++it)
+            {
+                sigMap.insert(it.key(),it.value());
+            }
+        }
+        else if(type == Channel::LinChannel)
+        {
+            auto network = obj.getLdfNetwork(chnName);
+            if(!network) return ret;
+            auto sig = network->getSignalByName(sigName);
+            if(!sig) return ret;
+            has = true;
+            min = sig->minimumPhyValue();
+            max = sig->maximumPhyValue();
+            for(const auto &description : sig->getValueDescriptionTextAll())
+            {
+                quint64 rawValue = 0;
+                if(sig->getRawValueByDescription(rawValue,description))
+                {
+                    double pv = sig->rawToPhysicalValue(rawValue);
+                    sigMap.insert(pv,description);
+                }
+            }
+        }
+        else if(type == Channel::FxrChannel)
+        {
+            auto network = obj.getFibexNetwork(chnName);
+            if(!network) return ret;
+            auto sig = network->findSignalByName(sigName);
+            if(!sig) return ret;
+            has = true;
+            min = sig->m_minimumPhysicalValue;
+            max = sig->m_maximumPhysicalValue;
+            for(auto it = sig->m_valueDescriptions.constBegin();it!=sig->m_valueDescriptions.constEnd();++it)
+            {
+                sigMap.insert(it.key(),it.value());
+            }
+        }
+        else
+        {
+            Q_ASSERT(false);
+        }
     }
     return ret;
 }

@@ -154,6 +154,7 @@ struct LIBARXML_EXPORT AutosarSignal
      * @brief 初始化信号的物理值（根据初始原始值计算）
      */
     void initPhysicalValue();
+    bool isDiscrete();
 };
 
 class LIBARXML_EXPORT ArxmlHandle
@@ -174,6 +175,10 @@ public:
     AutosarFramePtr getFbFrame(uint32_t slotId,uint16_t baseCycle,uint16_t cycleRepetition);
     AutosarFramePtr getFbFrame(int slotId, quint8 cycle);
     AutosarEcuPtr getFlexrayNodeByName(const std::string &node);
+    AutosarSignalPtr getCanSignalByName(const std::string &name);
+    AutosarSignalPtr getLinSignalByName(const std::string &name);
+    AutosarSignalPtr getFlexraySignalByName(const std::string &name);
+    std::pair<AutosarSignalPtr,AutosarFramePtr> findSignalAndFrameByName(const std::string &name);
 
 private:
     std::unordered_map<std::string,AutosarEcuPtr> m_ecuCanMap;

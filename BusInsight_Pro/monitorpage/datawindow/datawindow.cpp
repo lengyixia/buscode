@@ -15,6 +15,8 @@
 #include "arxmlfile.h"
 #include "someipmanager.h"
 #include "someiphelp.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #define  ROW_HEIGHT 30
 
@@ -622,19 +624,38 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getCan
 {
     auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
     auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnName));
+    if(isArxml)
+    {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return sigInfo;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto signal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
+        if(!signal)
+            return sigInfo;
+        flag=true;
+        min=signal->minimumPhyValue();
+        max=signal->maximumPhyValue();
+        unit=signal->getUnit().data();
+        rawvalue=signal->initValue;
+        phyvalue=signal->convertRawToPhysical(signal->initValue);
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
+        if(!network) return sigInfo;
+        auto sig = network->findSignalByName(sigName);
+        if(!sig) return sigInfo;
 
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
-    if(!network) return sigInfo;
-    auto sig = network->findSignalByName(sigName);
-    if(!sig) return sigInfo;
-
-    flag = true;
-    min = sig->minimumPhyValue();
-    max = sig->maximumPhyValue();
-    unit = sig->unit;
-    rawvalue = sig->m_rawValue;
-    symbolFlag=(char)sig->valueType;
-    phyvalue=sig->rawToPhysicalValue(sig->m_rawValue);
+        flag = true;
+        min = sig->minimumPhyValue();
+        max = sig->maximumPhyValue();
+        unit = sig->unit;
+        rawvalue = sig->m_rawValue;
+        symbolFlag=(char)sig->valueType;
+        phyvalue=sig->rawToPhysicalValue(sig->m_rawValue);
+    }
     return sigInfo;
 }
 
@@ -643,18 +664,38 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getLin
     auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
     auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
 
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
-    if(!network) return sigInfo;
-    auto sig = network->getSignalByName(sigName);
-    if(!sig) return sigInfo;
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnName));
+    if(isArxml)
+    {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return sigInfo;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto signal=arxmlHandle->getLinSignalByName(sigName.toUtf8().data());
+        if(!signal)
+            return sigInfo;
+        flag=true;
+        min=signal->minimumRawValue();
+        max=signal->maximumRawValue();
+        unit=signal->getUnit().data();
+        rawvalue=signal->initValue;
+        phyvalue=signal->convertRawToPhysical(rawvalue);
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnName);
+        if(!network) return sigInfo;
+        auto sig = network->getSignalByName(sigName);
+        if(!sig) return sigInfo;
 
-    flag = true;
-    min = sig->minimumRawValue();
-    max = sig->maximumRawValue();
-    unit = sig->getUnit();
-    rawvalue = sig->rawValue;
-    symbolFlag='+';
-    phyvalue=sig->rawToPhysicalValue(sig->rawValue);
+        flag = true;
+        min = sig->minimumRawValue();
+        max = sig->maximumRawValue();
+        unit = sig->getUnit();
+        rawvalue = sig->rawValue;
+        symbolFlag='+';
+        phyvalue=sig->rawToPhysicalValue(sig->rawValue);
+    }
     return sigInfo;
 }
 
@@ -663,19 +704,39 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getFxr
     auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
     auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
 
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
-    if(!network) return sigInfo;
-    auto sig = network->findSignalByName(sigName);
-    if(!sig) return sigInfo;
-
-    flag = true;
-    min = sig->minimumRawValue();
-    max = sig->maximumRawValue();
-    unit = sig->m_unit;
-    sig->getSigCurRawValue(rawvalue);
-            phyvalue=sig->getSigCurPhyValue();
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+    if(isArxml)
+    {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
             return sigInfo;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto signal=arxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
+        if(!signal)
+            return sigInfo;
+        flag=true;
+        min=signal->minimumRawValue();
+        max=signal->maximumRawValue();
+        unit=signal->getUnit().data();
+        rawvalue=signal->initValue;
+        phyvalue=signal->convertRawToPhysical(rawvalue);
     }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+        if(!network) return sigInfo;
+        auto sig = network->findSignalByName(sigName);
+        if(!sig) return sigInfo;
+
+        flag = true;
+        min = sig->minimumRawValue();
+        max = sig->maximumRawValue();
+        unit = sig->m_unit;
+        sig->getSigCurRawValue(rawvalue);
+        phyvalue=sig->getSigCurPhyValue();
+    }
+    return sigInfo;
+}
 
 bool DataWindow::getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tuple<bool, double, double, QMap<int, QString> > &description)
 {
