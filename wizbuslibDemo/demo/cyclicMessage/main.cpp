@@ -55,7 +55,6 @@ int main(int argc, char *argv[])
     cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
     wbEnableCycleMsgInHw(can1,1,true);
 
-
     message.m_Id.canId=3;
     data[0]=0x03;
     ret=wbSetCycleMsgInHw(can1,2,500,15,&message);
@@ -101,9 +100,9 @@ int main(int argc, char *argv[])
     char deviceName[100];
     ret=wbGetDeviceNameByChn(can1,deviceName,sizeof(deviceName));
     cout<<"wbGetDeviceNameByChn:"<<ret<<endl;
-
-    ret=wbSaveUserConfig(deviceName);
+    ret=wbSaveUserConfig(deviceName);//周期性消息永久保存
     cout<<"wbSaveUserConfig:"<<ret<<endl;
+
     wbCloseChn(can1);
     wbLibExit();
     return 0;
