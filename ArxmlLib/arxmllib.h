@@ -48,6 +48,8 @@ private:
     std::unordered_map<std::string,Autosar::CanClusterPtr> m_canClusterMap;
     std::unordered_map<std::string,Autosar::LinClusterPtr> m_linClusterMap;
     std::unordered_map<std::string,Autosar::UnitPtr> m_unitMap;
+    std::unordered_map<std::string,Autosar::ISignalGroupPtr> m_isignalGroupMap;
+    std::unordered_map<std::string,Autosar::SignalToPduMappingPtr> m_signalToPduMappingMap;
     std::set<std::string> m_set;
 
     int parseBaseTypes();
@@ -55,6 +57,7 @@ private:
     int parseCompuMethods();
     int parseSystemSignal();
     int parseISignal();
+    int parseISignalGroup();
     int parseISignalIPdu();
     int parsePdu();
     int parseCanFrame();

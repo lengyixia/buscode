@@ -72,6 +72,7 @@ int ArxmlLib::libInit(const std::string &filePath)
 
     parseSystemSignal();
     parseISignal();
+    parseISignalGroup();
     parseISignalIPdu();
     parsePdu();
     parseCanFrame();
@@ -413,6 +414,48 @@ int ArxmlLib::parseISignal()
     return ArxmlLib_SUCCESS;
 }
 
+int ArxmlLib::parseISignalGroup()
+{
+    xmlXPathObject* xpathObj;
+    xmlNodeSet* nodes;
+    xmlNode* node;
+    xmlXPathObject* xpathObj2;
+    xmlNodeSet* nodes2;
+    xmlNode* node2;
+    xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:I-SIGNAL-GROUP",p_curXpathctx);
+    if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
+        return ArxmlLib_CompuMethod_LoadFailed;
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<nodes->nodeNr;i++)
+    {
+        Autosar::ISignalGroupPtr isignalGroupPtr=std::make_shared<Autosar::ISignalGroup>();
+        node=nodes->nodeTab[i];
+        if(node->type!=XML_ELEMENT_NODE)
+            continue;
+        p_curXpathctx->node=node;
+        isignalGroupPtr->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:I-SIGNAL-REF",p_curXpathctx);
+        if(!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
+            continue;
+        nodes2=xpathObj2->nodesetval;
+        for(int j=0;j<nodes2->nodeNr;j++)
+        {
+            node2=nodes2->nodeTab[j];
+            this->p_curXpathctx->node=node2;
+            std::string signalRef;
+            try {
+                signalRef=Autosar::Stringsplit((char*)xmlNodeGetContent(node2),"/").back();
+            } catch (std::exception &e) {
+                signalRef="";
+            }
+            if(signalRef!="")
+                isignalGroupPtr->isignalstrs.push_back(signalRef);
+        }
+        m_isignalGroupMap.insert({isignalGroupPtr->shortName.data(),isignalGroupPtr});
+    }
+    return ArxmlLib_SUCCESS;
+}
+
 int ArxmlLib::parseISignalIPdu()
 {
     xmlXPathObject* xpathObj;
@@ -450,7 +493,7 @@ int ArxmlLib::parseISignalIPdu()
         }
         // 解析I-SIGNAL-TO-PDU-MAPPINGS
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:I-SIGNAL-TO-I-PDU-MAPPING",p_curXpathctx);
-        if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
+        if (!xpathObj2||!xpathObj2->nodesetval||!xpathObj2->nodesetval->nodeNr)
             continue;
         nodes2=xpathObj2->nodesetval;
         for(int j=0;j<nodes2->nodeNr;j++)
@@ -469,10 +512,20 @@ int ArxmlLib::parseISignalIPdu()
             {
                 signalToPduMappingPtr->isignal=m_isignalMap[isignalRef];
             }
-            else
+            std::vector<std::string> isignalGroupRefList=Autosar::Stringsplit(getXmlElementText(".//ns:I-SIGNAL-GROUP-REF",p_curXpathctx),"/");
+            std::string isignalGroupRef;
+            if(isignalGroupRefList.size()!=0)
+                isignalGroupRef=isignalGroupRefList.back();
+            if(m_isignalGroupMap.find(isignalGroupRef)!=m_isignalGroupMap.end())
             {
-                continue;
+                signalToPduMappingPtr->isignalGroup=m_isignalGroupMap[isignalGroupRef];
+                for(auto &signame:signalToPduMappingPtr->isignalGroup->isignalstrs)
+                {
+                    if(m_signalToPduMappingMap.find(signame)!=m_signalToPduMappingMap.end())
+                        signalToPduMappingPtr->isignalGroup->isignals.push_back(m_signalToPduMappingMap[signame]);
+                }
             }
+
             signalToPduMappingPtr->packingByteOrder=Autosar::byteOrderFromStringToEnum(getXmlElementText(".//ns:PACKING-BYTE-ORDER",p_curXpathctx));
             try {
                 signalToPduMappingPtr->startPosition=std::stoi(getXmlElementText(".//ns:START-POSITION",p_curXpathctx));
@@ -480,6 +533,11 @@ int ArxmlLib::parseISignalIPdu()
                 signalToPduMappingPtr->startPosition=0;
             }
             iSignalIPduPtr->isignalIpduMappings.push_back(signalToPduMappingPtr);
+            if(signalToPduMappingPtr->isignal)
+            {
+                m_signalToPduMappingMap.insert({signalToPduMappingPtr->isignal->shortName,signalToPduMappingPtr});
+            }
+
         }
         m_isignalIPduMap.insert({iSignalIPduPtr->shortName,iSignalIPduPtr});
     }

@@ -78,11 +78,10 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                                 auto containedSignals=pdu->isignalIpduPtr->isignalIpduMappings;
                                 for(const auto &signal:containedSignals)
                                 {
-                                    AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
-                                    pduPtr->containSignals.push_back(signalPtr);
-                                    auto obtainedSignal=signal->isignal;
-                                    if(obtainedSignal)
+                                    if(signal->isignal)
                                     {
+                                        AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
+                                        auto obtainedSignal=signal->isignal;
                                         signalPtr->length=obtainedSignal->length;
                                         signalPtr->baseType=obtainedSignal->baseType;
                                         if(obtainedSignal->compuMethod)
@@ -101,6 +100,30 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                                         signalPtr->packingByteOrder=signal->packingByteOrder;
                                         signalPtr->initValue=obtainedSignal->initValue;
                                         signalPtr->name=obtainedSignal->shortName;
+                                        pduPtr->containSignals.push_back(signalPtr);
+                                    }
+                                    if(signal->isignalGroup)
+                                    {
+                                        AutosarSignalGroupPtr signalGroupPtr=std::make_shared<AutosarSignalGroup>();
+                                        auto obtainedSignalGroup=signal->isignalGroup;
+                                        signalGroupPtr->name=obtainedSignalGroup->shortName;
+                                        auto containSignals=obtainedSignalGroup->isignals;
+                                        for(const auto &obtainSignal:containSignals)
+                                        {
+                                            AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
+                                            signalGroupPtr->containSignals.push_back(signalPtr);
+                                            if(obtainSignal->isignal)
+                                            {
+                                                signalPtr->length=obtainSignal->isignal->length;
+                                                signalPtr->name=obtainSignal->isignal->shortName;
+                                                signalPtr->baseType=obtainSignal->isignal->baseType;
+                                                signalPtr->initValue=obtainSignal->isignal->initValue;
+                                                signalPtr->compuMethod=obtainSignal->isignal->compuMethod;
+                                                signalPtr->startPosition=obtainSignal->startPosition;
+                                                signalPtr->packingByteOrder=obtainSignal->packingByteOrder;
+                                            }
+                                        }
+                                        pduPtr->containSignalGroups.push_back(signalGroupPtr);
                                     }
                                 }
                             }
@@ -146,6 +169,7 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
             }
         }
     }
+    return;
     // LIN类型总线相关信息导出
     auto linClusters=arxmlLib->getLinCluster();
     for(const auto &linCluster:linClusters)

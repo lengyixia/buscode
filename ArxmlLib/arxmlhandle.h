@@ -8,12 +8,14 @@ struct AutosarEcu;
 struct AutosarFrame;
 struct AutosarPdu;
 struct AutosarSignal;
+struct AutosarSignalGroup;
 class FibexFrameKey;
 
 using AutosarEcuPtr    = std::shared_ptr<AutosarEcu>;    ///< ECU对象的智能指针
 using AutosarFramePtr  = std::shared_ptr<AutosarFrame>;  ///< 帧对象的智能指针
 using AutosarPduPtr    = std::shared_ptr<AutosarPdu>;    ///< PDU对象的智能指针
 using AutosarSignalPtr = std::shared_ptr<AutosarSignal>; ///< 信号对象的智能指针
+using AutosarSignalGroupPtr = std::shared_ptr<AutosarSignalGroup>;
 
 struct LIBARXML_EXPORT AutosarEcu
 {
@@ -44,6 +46,7 @@ struct LIBARXML_EXPORT AutosarPdu
     int32_t                       updateBitPosition; ///< 更新位位置（用于指示数据是否更新）
     int64_t                       length;            ///< PDU长度（单位：位）
     std::vector<AutosarSignalPtr> containSignals;    ///< PDU所包含的信号列表
+    std::vector<AutosarSignalGroupPtr> containSignalGroups;
 };
 
 struct LIBARXML_EXPORT AutosarSignal
@@ -155,6 +158,12 @@ struct LIBARXML_EXPORT AutosarSignal
      */
     void initPhysicalValue();
     bool isDiscrete();
+};
+
+struct AutosarSignalGroup
+{
+    std::string name;
+    std::vector<AutosarSignalPtr> containSignals;
 };
 
 class LIBARXML_EXPORT ArxmlHandle

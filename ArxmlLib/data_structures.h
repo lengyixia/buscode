@@ -35,6 +35,7 @@ struct LinCluster;
 struct CanCluster;
 struct FlexrayCluster;
 struct Unit;
+struct ISignalGroup;
 
 // 类型重命名
 typedef std::shared_ptr<SwBaseType> SwBaseTypePtr;
@@ -62,6 +63,7 @@ typedef std::shared_ptr<LinCluster> LinClusterPtr;
 typedef std::shared_ptr<CanCluster> CanClusterPtr;
 typedef std::shared_ptr<FlexrayCluster> FlexrayClusterPtr;
 typedef std::shared_ptr<Unit> UnitPtr;
+typedef std::shared_ptr<ISignalGroup> ISignalGroupPtr;
 
 // 类型定义
 struct SwBaseType
@@ -124,6 +126,7 @@ struct SignalToPduMapping
 {
     std::string shortName;
     ISignalPtr isignal;
+    ISignalGroupPtr isignalGroup;
     ByteOrder packingByteOrder;
     uint16_t startPosition;
 };
@@ -261,6 +264,14 @@ struct FlexrayCluster
     std::string protocolName;
     std::string protocolVersion;
 };
+
+struct ISignalGroup
+{
+    std::string shortName;
+    std::vector<std::string> isignalstrs;
+    std::vector<SignalToPduMappingPtr> isignals;
+};
+
 }
 
 #endif // DATA_STRUCTURES_H
