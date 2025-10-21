@@ -964,10 +964,10 @@ int UserManager::setAutoTesterPresent(const string &name, bool enable,
     return SUCCESS;
 }
 
-void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticCbObj obj)
-{
+//void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticCbObj obj)
+//{
 
-}
+//}
 
 int UserManager::ClosePort(const std::string &port)
 {

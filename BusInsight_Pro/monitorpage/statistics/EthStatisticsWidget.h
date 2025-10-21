@@ -16,5 +16,11 @@ public:
 
 private:
     Ui::EthStatisticsWidget *ui;
+    QStringList m_gatewayNameList;
+    void updateOneDeviceValue(const QString &deviceName);
+    void createOneDeviceUi(const QString &deviceName);
+
+private slots:
+    void onDeviceConnectionChanged();
 };
 
