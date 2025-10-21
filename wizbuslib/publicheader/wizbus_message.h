@@ -1,4 +1,4 @@
-#ifndef MESSAGE_H
+﻿#ifndef MESSAGE_H
 #define MESSAGE_H
 #include "wizbus_error.h"
 
@@ -289,7 +289,7 @@ struct EthStaticsticData{
             int totalArpReqThisIp;
             int totalArpReqOtherIp;
             int totalArpReply;
-        }RecvPackets;
+        }TotalRecvPackets;
         struct{
             int totalIpv4Packet;
             int totalIpv4UnicastPacket;
@@ -313,7 +313,7 @@ struct EthStaticsticData{
             int totalSendArpPacket;
             int totalSendArpReqPacket;
             int totalSendArpReplyPacket;
-        }SendPackets;
+        }TotalSendPackets;
 
         struct{
             int totalIpv4Packet;

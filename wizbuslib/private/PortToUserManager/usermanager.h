@@ -1,4 +1,4 @@
-#ifndef USERMANAGER_H
+﻿#ifndef USERMANAGER_H
 #define USERMANAGER_H
 
 #include "wizbus_message.h"
@@ -162,9 +162,6 @@ private:
     std::shared_mutex funcmutex;
     std::atomic_int32_t funcnumber=0;
     std::unordered_map<int,GlobalResponseFunction> m_GlobalResponseFunc;
-    /// @date: 2024.10.23 change by mahg
-    /// @brief:修改，增加一个参数
-//    void recvDeviceResponse(const std::string&,SPData& data);
     void recvDeviceResponse(const std::string&,SPData& data,bool isdevname);
 
 
@@ -206,6 +203,11 @@ private:
 
     std::shared_mutex AutoTesterPresentMapMutex;
     std::unordered_map<string,Ptime> AutoTesterPresentMap;
+
+    //以太网网关的C口统计数据
+    std::shared_mutex CPortStatisticMutex;
+    std::unordered_map<string,SPData> EthDevCPortStatisticData;
+    std::unordered_map<string,EthDataStatisticCbObj> EthCPortStatisticCbMap;
 
 };
 using OpenedPort=UserManager::ProPortl;

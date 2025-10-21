@@ -1,4 +1,4 @@
-#include "ServiceInfo.h"
+﻿#include "ServiceInfo.h"
 #include "QThread"
 #include <QDebug>
 #include <windows.h>
@@ -19,6 +19,7 @@
 #include "service_FC.h"
 #include "service_FD.h"
 const int maxRecvTime =2000;
+const int maxSendReqTime =2000;
 
 typedef Function<VKeyGenResultEx,const unsigned char*,unsigned int,const unsigned int,
 const char*,unsigned char*,unsigned int,unsigned int&> dllFunc;
@@ -345,37 +346,37 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
         int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)data.data(),
                                           data.size(),
-                                          option,1000,!noResponse,
+                                          option,maxSendReqTime,!noResponse,
                                           maxRecvTime,1000*10,&nrcTimes,response,&sz);
         parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QString serviceName;
         getDiagnosticServicePath(serviceName);
-        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                  Q_ARG(const QString&,time),
-                                  Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,data),
-                                  Q_ARG(bool,false),
-                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        /// @date: 2025.10.16 change by mahg
+        /// @brief:改为lamda函数形式
+        // QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+        //                           Q_ARG(const QString&,time),
+        //                           Q_ARG(const QString&,serviceName),
+        //                           Q_ARG(const QByteArray&,data),
+        //                           Q_ARG(bool,false),
+        //                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        QMetaObject::invokeMethod(m_window,[=](){
+            m_window->showDiagnoseData(time,serviceName,data,false,ret,retString);
+        });
         //NRC78
         while(nrcTimes-->0)
         {
             QByteArray Nrc78Arr;
             Nrc78Arr.append(0x7f).append(serviceId).append(0x78);
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                      Q_ARG(const QString&,time),
-                                      Q_ARG(const QString&,serviceName),
-                                      Q_ARG(const QByteArray&,Nrc78Arr),
-                                      Q_ARG(bool,true),
-                                      Q_ARG(int,ret),Q_ARG(const QString&,retString));
+            QMetaObject::invokeMethod(m_window,[=](){
+                m_window->showDiagnoseData(time,serviceName,Nrc78Arr,true,ret,retString);
+            });
         }
         //显示诊断回复
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                  Q_ARG(const QString&,time),
-                                  Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
-                                  Q_ARG(bool,true),
-                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        QByteArray rspData=ret==0?QByteArray((char*)response,sz):QByteArray();
+        QMetaObject::invokeMethod(m_window,[=](){
+            m_window->showDiagnoseData(time,serviceName,rspData,true,ret,retString);
+        });
 
         QString servicePath;
         if(!getDiagnosticServicePath(servicePath))
@@ -424,32 +425,30 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QString serviceName;
         getDiagnosticServicePath(serviceName);
-        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                  Q_ARG(const QString&,time),
-                                  Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,data),
-                                  Q_ARG(bool,false),
-                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        QMetaObject::invokeMethod(m_window,[=](){
+            m_window->showDiagnoseData(time,serviceName,data,false,ret,retString);
+        });
 
         //NRC78
         while(nrcTimes-->0)
         {
             QByteArray Nrc78Arr;
             Nrc78Arr.append(0x7f).append(serviceId).append(0x78);
-            QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                      Q_ARG(const QString&,time),
-                                      Q_ARG(const QString&,serviceName),
-                                      Q_ARG(const QByteArray&,Nrc78Arr),
-                                      Q_ARG(bool,true),
-                                      Q_ARG(int,ret),Q_ARG(const QString&,retString));
+            // QMetaObject::invokeMethod(m_window,"showDiagnoseData",
+            //                           Q_ARG(const QString&,time),
+            //                           Q_ARG(const QString&,serviceName),
+            //                           Q_ARG(const QByteArray&,Nrc78Arr),
+            //                           Q_ARG(bool,true),
+            //                           Q_ARG(int,ret),Q_ARG(const QString&,retString));
+            QMetaObject::invokeMethod(m_window,[=](){
+                m_window->showDiagnoseData(time,serviceName,Nrc78Arr,true,ret,retString);
+            });
         }
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                  Q_ARG(const QString&,time),
-                                  Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
-                                  Q_ARG(bool,true),
-                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        QByteArray rspData=ret==0?QByteArray((char*)response,respSz):QByteArray();
+        QMetaObject::invokeMethod(m_window,[=](){
+            m_window->showDiagnoseData(time,serviceName,rspData,true,ret,retString);
+        });
         QString servicePath;
         if(!getDiagnosticServicePath(servicePath))
             return;
@@ -492,12 +491,9 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         parseDoIpReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
         QString serviceName;
         getDiagnosticServicePath(serviceName);
-        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                  Q_ARG(const QString&,time),
-                                  Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,data),
-                                  Q_ARG(bool,false),
-                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        QMetaObject::invokeMethod(m_window,[=](){
+            m_window->showDiagnoseData(time,serviceName,data,false,ret,retString);
+        });
         QString servicePath;
         if(!getDiagnosticServicePath(servicePath))
             return;
@@ -528,12 +524,10 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         if(noResponse)
             return ;
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        QMetaObject::invokeMethod(m_window,"showDiagnoseData",
-                                  Q_ARG(const QString&,time),
-                                  Q_ARG(const QString&,serviceName),
-                                  Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
-                                  Q_ARG(bool,true),
-                                  Q_ARG(int,ret),Q_ARG(const QString&,retString));
+        QByteArray rspData=ret==0?QByteArray((char*)response,respSz):QByteArray();
+        QMetaObject::invokeMethod(m_window,[=](){
+            m_window->showDiagnoseData(time,serviceName,rspData,true,ret,retString);
+        });
         return ;
     }
     }

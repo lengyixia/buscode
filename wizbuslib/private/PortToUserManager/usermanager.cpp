@@ -964,6 +964,11 @@ int UserManager::setAutoTesterPresent(const string &name, bool enable,
     return SUCCESS;
 }
 
+void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticCbObj obj)
+{
+
+}
+
 int UserManager::ClosePort(const std::string &port)
 {
   {
@@ -1202,11 +1207,9 @@ void UserManager::recvDeviceResponse(const string &name, SPData &data, bool isde
       std::shared_lock<std::shared_mutex> lock(funcmutex);
       for(auto& func :m_GlobalResponseFunc)
           if(func.second(name,data))
-              /// @date: 2024.07.09 change by mahg
-              /// @brief:添加IO数据读取功能，当为IO时返回false
-              //break;
-              //改为
               return;
+      /// @date: 2025.10.21 change by mahg
+      /// @brief:处理下位机主动上报的一些数据：如IO状态，以太网统计
       analysisUnexpectedData(name,data);
   }
   else
@@ -1222,7 +1225,6 @@ void UserManager::recvDeviceResponse(const string &name, SPData &data, bool isde
     for(auto& func :m_GlobalResponseFunc)
         if(func.second(devnm,data))
             return;
-
   }
 }
 
@@ -1299,11 +1301,10 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
   if(data->size()<14)
       return;
   if(data->at(2)==0xab) //DI数据上传
-     {
-
+  {
       {
-        std::unique_lock<std::shared_mutex> lock(DIInputMutex);
-        DIInputMap[name]=data->at(3);
+          std::unique_lock<std::shared_mutex> lock(DIInputMutex);
+          DIInputMap[name]=data->at(3);
       }
       {
           std::shared_lock<std::shared_mutex> lock(DIInputCbMutex);
@@ -1311,6 +1312,11 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
           if(ptr)
               ptr(data->at(3));
       }
+  }
+
+  //以太网C口统计数据上报
+  if(data->at(2)==0){
+
   }
 
 }

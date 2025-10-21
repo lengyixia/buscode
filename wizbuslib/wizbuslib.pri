@@ -32,6 +32,7 @@ SOURCES += \
 HEADERS += \
     $$PWD/private/CommiEngine/ienginecomm.h \
     $$PWD/private/CommiEngine/ienginecommprotocol.h \
+    $$PWD/private/PortToUserManager/DecodeDataToMyPdu.h \
     $$PWD/private/PortToUserManager/canport.h \
     $$PWD/private/PortToUserManager/ethernetport.h \
     $$PWD/private/PortToUserManager/flexrayport.h \
