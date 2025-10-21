@@ -1,4 +1,4 @@
-#include "wizbus_can.h"
+﻿#include "wizbus_can.h"
 #include <list>
 #include <string>
 #include "wizbus_error.h"
@@ -995,7 +995,7 @@ int  wbSetCanBusloadCallback(const wb_int8_t *portname,
 int wbClearCanBusloadCallback(const wb_int8_t *portname)
 {
     std::string port(portname);
-    return Usermanager->clearRecvBusLoadCallback(port);
+    return Usermanager->setRecvBusLoadCallback(port,nullptr);
 }
 
 int wbSetCanErrorCallback(const wb_int8_t *chnName,

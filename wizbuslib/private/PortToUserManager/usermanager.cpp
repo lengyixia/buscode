@@ -6,6 +6,7 @@
 #include "linport.h"
 #include "flexrayport.h"
 #include "icommunication.h"
+#include "DecodeDataToMyPdu.h"
 
 using namespace  std ;
 
@@ -303,7 +304,6 @@ void UserManager::messageFromDev(SMessage mess)
             break;
         case WizbusLIN:
         case WizbusFLEXRAY:
-        case WizbusETHERNET:
         {
             if(mess->at(1)&0x80)  //端口配置数据
             {
@@ -329,6 +329,47 @@ void UserManager::messageFromDev(SMessage mess)
                 {
                     for(auto& handle:RecvHandleMap)
                         handle.first->recvDataMessage(mess,name);
+                }
+            }
+        }
+        break;
+        case WizbusETHERNET:
+        {
+            if(mess->at(1)&0x80)  //端口配置数据
+            {
+                ListenAndSendPort p=nullptr;
+                {
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    auto iter=userPortMap.find(name);
+                    if(iter==userPortMap.end())
+                        break;
+                    p=iter->second.second;
+                }
+                p->recieveCommanAnswer(mess);
+            }
+            else
+            {
+                if(mess->at(2)&0x01)//以太网VPort统计数据
+                {
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    auto iter=userPortMap.find(name);
+                    if(iter==userPortMap.end())
+                        break;
+                    iter->second.second->recvBusLoadMessage(mess,name);
+                }
+                else
+                {
+                    PortBasic::RecvResult result{PortBasic::RecvSuccess};
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    auto iter=userPortMap.find(name);
+                    if(iter!=userPortMap.end())
+                        result=iter->second.second->recvDataMessage(mess,name);
+                    //当端口设置了filter时，不符合filter的，handle也收不到
+                    if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
+                    {
+                        for(auto& handle:RecvHandleMap)
+                            handle.first->recvDataMessage(mess,name);
+                    }
                 }
             }
         }
@@ -377,22 +418,7 @@ int UserManager::setRecvBusLoadCallback(const std::string & port, BUSLOAD_FUNCTI
       OpenedPort& openedPort= iter->second;
       p=openedPort.second;
   }
-  p->regestBusLoadCallBack(func);
-  return SUCCESS;
-}
-
-int UserManager::clearRecvBusLoadCallback(const std::string & port)
-{
-  ListenAndSendPort p=nullptr;
-  {
-      std::shared_lock<std::shared_mutex> lock(portMutex);
-      auto iter=userPortMap.find(port);
-      if(iter==userPortMap.end())
-          return PORT_NOT_OPEN;
-      OpenedPort& openedPort= iter->second;
-      p=openedPort.second;
-  }
-  p->clearBusLoadCallBack();
+  p->setBusLoadCallBack(func);
   return SUCCESS;
 }
 
@@ -447,7 +473,7 @@ int UserManager::setRecvErrCallback(const std::string & port,WizbusProtocol_T pr
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
-  p->regestBusEffCallBack(obj);
+  p->setBusEffCallBack(obj);
   return SUCCESS;
 }
 
@@ -462,7 +488,7 @@ int UserManager::clearRecvErrCallback(const std::string & port)
       OpenedPort& openedPort= iter->second;
       p=openedPort.second;
   }
-  p->clearBusEffCallBack();
+  p->setBusEffCallBack(nullptr);
   return SUCCESS;
 }
 
@@ -565,7 +591,7 @@ int UserManager::setHandleRxCallBack(WB_HANDLE handle, RECV_FUNCITON_OBJECT fobj
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  us->regesterRecvCallBack(fobj);
+  us->setRecvCallBack(fobj);
   return SUCCESS;
 }
 
@@ -575,7 +601,7 @@ int UserManager::clearHandleRxCallBack(WB_HANDLE handle)
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  us->clearRecvCallBack();
+  us->setRecvCallBack(nullptr);
   return SUCCESS;
 }
 
@@ -631,7 +657,7 @@ int UserManager::setHandleRecvBusLoadCallback(WB_HANDLE handle, BUSLOAD_FUNCTION
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  us->regestBusLoadCallBack(obj);
+  us->setBusLoadCallBack(obj);
   return SUCCESS;
 }
 
@@ -641,7 +667,7 @@ int UserManager::clearHandleRecvBusLoadCallback(WB_HANDLE handle)
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  us->clearBusLoadCallBack();
+  us->setBusLoadCallBack(nullptr);
   return SUCCESS;
 }
 
@@ -966,7 +992,79 @@ int UserManager::setAutoTesterPresent(const string &name, bool enable,
 
 void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticCbObj obj)
 {
+    std::shared_lock<std::shared_mutex> lock(CPortStatisticMutex);
+    if(!obj)
+        EthCPortStatisticCbMap.erase(devName);
+    else
+        EthCPortStatisticCbMap[devName]=obj;
+}
 
+int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *stdata)
+{
+    auto iter=EthDevCPortStatisticData.find(devName);
+    if(iter==EthDevCPortStatisticData.end())
+        return NO_MESSAGE_RECIEVED;
+    parseDataToPara(*iter->second,3,
+                    stdata->Recieved.TotalRecvPackets.totalRecievePacket,
+                    stdata->Recieved.TotalRecvPackets.totalArpPacket,
+                    stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
+                    stdata->Recieved.TotalRecvPackets.totalArpReqOtherIp,
+                    stdata->Recieved.TotalRecvPackets.totalArpReply,
+                    stdata->Recieved.Ipv4Packets.totalIpv4Packet,
+                    stdata->Recieved.Ipv4Packets.totalIpv4UnicastPacket,
+                    stdata->Recieved.Ipv4Packets.totalIpv4MulticastPacket,
+                    stdata->Recieved.Ipv4Packets.totalIpv4BroadcastPacket,
+                    stdata->Recieved.Ipv6Packets.totalIpv6Packet,
+                    stdata->Recieved.Ipv6Packets.totalNeighborAdvertisment,
+                    stdata->Recieved.Ipv6Packets.totalNeighborSolisitation,
+                    stdata->Recieved.Ipv6Packets.totalIpv6UnicastPacket,
+                    stdata->Recieved.Ipv6Packets.totalIpv6MulticastPacket,
+                    stdata->Recieved.totalUnknownProtocolPacket,
+                    stdata->Sended.TotalSendPackets.totalSendPacket,
+                    stdata->Sended.TotalSendPackets.totalSendArpPacket,
+                    stdata->Sended.TotalSendPackets.totalSendArpReqPacket,
+                    stdata->Sended.TotalSendPackets.totalSendArpReplyPacket,
+                    stdata->Sended.Ipv4Packets.totalIpv4Packet,
+                    stdata->Sended.Ipv4Packets.totalIpv4UnicastPacket,
+                    stdata->Sended.Ipv4Packets.totalIpv4MulticastPacket,
+                    stdata->Sended.Ipv4Packets.totalIpv4BroadcastPacket,
+                    stdata->Sended.Ipv6Packets.totalIpv6Packet,
+                    stdata->Sended.Ipv6Packets.totalNeighborAdvertisment,
+                    stdata->Sended.Ipv6Packets.totalNeighborSolisitation,
+                    stdata->Sended.Ipv6Packets.totalIpv6UnicastPacket,
+                    stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket);
+    return SUCCESS;
+}
+
+int UserManager::setEthVPortStatisticDataCb(const string &portname, EthDataStatisticCbObj obj)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        auto iter=userPortMap.find(portname);
+        if(iter==userPortMap.end())
+            return PORT_NOT_OPEN;
+        OpenedPort& openedPort= iter->second;
+        p=openedPort.second;
+    }
+    p->setBusStatisticCallBack(obj);
+    return SUCCESS;
+}
+
+int UserManager::readEthVPortStatisticData(const string &portname, EthStaticsticData *data)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        auto iter=userPortMap.find(portname);
+        if(iter==userPortMap.end())
+            return PORT_NOT_OPEN;
+        OpenedPort& openedPort= iter->second;
+        p=openedPort.second;
+    }
+    wb_uint64_t time;
+    p->readBusStatistic(&time,data);
+    return SUCCESS;
 }
 
 int UserManager::ClosePort(const std::string &port)
@@ -1072,7 +1170,7 @@ int UserManager::setRxMessageCallBack(const std::string &name, WizbusProtocol_T 
             return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         p=openedPort.second;
     }
-    p->regesterRecvCallBack(obj);
+    p->setRecvCallBack(obj);
     return SUCCESS;
 }
 
@@ -1089,7 +1187,7 @@ int UserManager::clearRxMessageCallBack(const std::string &name,WizbusProtocol_T
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
-  p->clearRecvCallBack();
+  p->setRecvCallBack(nullptr);
   return  SUCCESS;
 }
 
@@ -1302,23 +1400,68 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
       return;
   if(data->at(2)==0xab) //DI数据上传
   {
+
+      {
+          std::shared_lock<std::shared_mutex> lock(DIInputCbMutex);
+          auto ptr=DIInputCallBackMap.find(name);
+          if(ptr!=DIInputCallBackMap.end())
+          {
+              ptr->second(data->at(3));
+              return;
+          }
+      }
       {
           std::unique_lock<std::shared_mutex> lock(DIInputMutex);
           DIInputMap[name]=data->at(3);
       }
-      {
-          std::shared_lock<std::shared_mutex> lock(DIInputCbMutex);
-          auto ptr=DIInputCallBackMap[name];
-          if(ptr)
-              ptr(data->at(3));
-      }
   }
 
   //以太网C口统计数据上报
-  if(data->at(2)==0){
-
+  if(data->at(2)==0x06){
+      {
+        std::shared_lock<std::shared_mutex> lock(CPortStatisticMutex);
+          auto iter=EthCPortStatisticCbMap.find(name);
+        if(iter!=EthCPortStatisticCbMap.end()){
+            auto stdata=std::make_shared<EthStaticsticData>();
+            parseDataToPara(*data,3,
+                            stdata->Recieved.TotalRecvPackets.totalRecievePacket,
+                            stdata->Recieved.TotalRecvPackets.totalArpPacket,
+                            stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
+                            stdata->Recieved.TotalRecvPackets.totalArpReqOtherIp,
+                            stdata->Recieved.TotalRecvPackets.totalArpReply,
+                            stdata->Recieved.Ipv4Packets.totalIpv4Packet,
+                            stdata->Recieved.Ipv4Packets.totalIpv4UnicastPacket,
+                            stdata->Recieved.Ipv4Packets.totalIpv4MulticastPacket,
+                            stdata->Recieved.Ipv4Packets.totalIpv4BroadcastPacket,
+                            stdata->Recieved.Ipv6Packets.totalIpv6Packet,
+                            stdata->Recieved.Ipv6Packets.totalNeighborAdvertisment,
+                            stdata->Recieved.Ipv6Packets.totalNeighborSolisitation,
+                            stdata->Recieved.Ipv6Packets.totalIpv6UnicastPacket,
+                            stdata->Recieved.Ipv6Packets.totalIpv6MulticastPacket,
+                            stdata->Recieved.totalUnknownProtocolPacket,
+                            stdata->Sended.TotalSendPackets.totalSendPacket,
+                            stdata->Sended.TotalSendPackets.totalSendArpPacket,
+                            stdata->Sended.TotalSendPackets.totalSendArpReqPacket,
+                            stdata->Sended.TotalSendPackets.totalSendArpReplyPacket,
+                            stdata->Sended.Ipv4Packets.totalIpv4Packet,
+                            stdata->Sended.Ipv4Packets.totalIpv4UnicastPacket,
+                            stdata->Sended.Ipv4Packets.totalIpv4MulticastPacket,
+                            stdata->Sended.Ipv4Packets.totalIpv4BroadcastPacket,
+                            stdata->Sended.Ipv6Packets.totalIpv6Packet,
+                            stdata->Sended.Ipv6Packets.totalNeighborAdvertisment,
+                            stdata->Sended.Ipv6Packets.totalNeighborSolisitation,
+                            stdata->Sended.Ipv6Packets.totalIpv6UnicastPacket,
+                            stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket
+            );
+            iter->second(std::move(stdata));
+            return;
+        }
+      }
+      {
+        std::unique_lock<std::shared_mutex> lock(CPortStatisticMutex);
+        EthDevCPortStatisticData[name]=data;
+      }
   }
-
 }
 
 

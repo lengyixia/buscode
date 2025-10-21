@@ -4,21 +4,26 @@
 #include <string>
 #include "icommunication.h"
 #include "usermanager.h"
+#include "factoryglobal.h"
 constexpr size_t total_size() {
     return 0;
-}
-
-template<typename T,typename... Args>
-void parseDataToPara(wbByteArray& srcData,int beginIndex,T& p1,Args&...p2)
-{
-    p1 = *static_cast<T*>(srcData.data()+beginIndex);
-    beginIndex+=sizeof(T);
-    parseDataToPara(srcData,beginIndex,p2...);
 }
 
 template <typename T, typename... Args>
 constexpr size_t total_size(const T& first, const Args&... rest) {
     return sizeof(first) + total_size(rest...);
+}
+
+//作为可变参数模板递归终止条件
+void parseDataToPara(wbByteArray& srcData,int beginIndex);
+
+template<typename T,typename... Args>
+void parseDataToPara(wbByteArray& srcData,int beginIndex,T& p1,Args&...p2)
+{
+    p1 = *reinterpret_cast<T*>(srcData.data()+beginIndex);
+    changeEndianSelf(p1);
+    beginIndex+=sizeof(T);
+    parseDataToPara(srcData,beginIndex,p2...);
 }
 
 template<typename T,typename... Args>

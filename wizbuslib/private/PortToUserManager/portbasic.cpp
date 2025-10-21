@@ -1,8 +1,9 @@
-#include "portbasic.h"
+﻿#include "portbasic.h"
 #include "wizbus_error.h"
 #include "global/factoryglobal.h"
 #include <string.h>
 #include "usermanager.h"
+#include "DecodeDataToMyPdu.h"
 
 #define MAX_OVER_BUFFER 1000
 PortBasic::PortBasic(uint16_t maxbuffer, bool enablePolling):
@@ -172,49 +173,91 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
 
 void PortBasic::recvBusLoadMessage(const SPData &data, const std::string &portName)
 {
-      if(data->size()<17)
+    if(data->size()<17)
         return;
-       wb_uint64_t time_Us;
-       time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+    if(busLoadCallback)
+    {
+        wb_uint64_t time_Us;
+        time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
         wb_uint16_t busload=*(wb_uint16_t*)(data->data()+7);
         busload=changeEndian(busload);
         TIMESTAMP stamp;
         stamp.stamp.time_t=time_Us/1000000;
         stamp.stamp.millisecond=(time_Us/1000)%1000;
         stamp.stamp.microsecond=time_Us%1000;
-        if(busLoadCallback)
-        {
-            float rate=busload/100.0;
-            busLoadCallback(rate,stamp,(char*)portName.c_str());
-            return;
-        }
-        busLoad.first=stamp.alltime;
-        busLoad.second=busload;
+        float rate=busload/100.0;
+        busLoadCallback(rate,stamp,(char*)portName.c_str());
         return;
+    }
+    busLoad=data;
+    return;
 }
 
 void PortBasic::recvBusErrorMessage(const SPData &data, const std::string &portName)
 {
       if(data->size()<17)
         return;
-      wb_uint64_t time_Us;
-      time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-        TIMESTAMP stamp;
-        stamp.stamp.time_t=time_Us/1000000;
-        stamp.stamp.millisecond=(time_Us/1000)%1000;
-        stamp.stamp.microsecond=time_Us%1000;
-        wb_uint8_t rxErr=*(data->data()+7);
-        wb_uint8_t txErr=*(data->data()+8);
-        wb_uint32_t lostNum=*(wb_uint32_t*)(data->data()+9);
-        lostNum=changeEndian(lostNum);
-
-        if(effCallback)
+      if(effCallback)
         {
+          wb_uint64_t time_Us;
+          time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+          TIMESTAMP stamp;
+          stamp.stamp.time_t=time_Us/1000000;
+          stamp.stamp.millisecond=(time_Us/1000)%1000;
+          stamp.stamp.microsecond=time_Us%1000;
+          wb_uint8_t rxErr=*(data->data()+7);
+          wb_uint8_t txErr=*(data->data()+8);
+          wb_uint32_t lostNum=*(wb_uint32_t*)(data->data()+9);
+          lostNum=changeEndian(lostNum);
             effCallback(rxErr,txErr,lostNum,stamp,(char*)portName.c_str());
             return;
         }
-        busError=std::make_tuple(stamp.alltime,rxErr,txErr,lostNum);
+        busError=data;
         return;
+}
+
+void PortBasic::recvBusStatisticMessage(const SPData &data, const std::string &portName)
+{
+    if(data->size()<17)
+        return;
+    if(busStatisticCallback)
+    {
+        auto stdata=std::make_shared<EthStaticsticData>();
+        parseDataToPara(*data,3,
+                        stdata->Recieved.TotalRecvPackets.totalRecievePacket,
+                        stdata->Recieved.TotalRecvPackets.totalArpPacket,
+                        stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
+                        stdata->Recieved.TotalRecvPackets.totalArpReqOtherIp,
+                        stdata->Recieved.TotalRecvPackets.totalArpReply,
+                        stdata->Recieved.Ipv4Packets.totalIpv4Packet,
+                        stdata->Recieved.Ipv4Packets.totalIpv4UnicastPacket,
+                        stdata->Recieved.Ipv4Packets.totalIpv4MulticastPacket,
+                        stdata->Recieved.Ipv4Packets.totalIpv4BroadcastPacket,
+                        stdata->Recieved.Ipv6Packets.totalIpv6Packet,
+                        stdata->Recieved.Ipv6Packets.totalNeighborAdvertisment,
+                        stdata->Recieved.Ipv6Packets.totalNeighborSolisitation,
+                        stdata->Recieved.Ipv6Packets.totalIpv6UnicastPacket,
+                        stdata->Recieved.Ipv6Packets.totalIpv6MulticastPacket,
+                        stdata->Recieved.totalUnknownProtocolPacket,
+                        stdata->Sended.TotalSendPackets.totalSendPacket,
+                        stdata->Sended.TotalSendPackets.totalSendArpPacket,
+                        stdata->Sended.TotalSendPackets.totalSendArpReqPacket,
+                        stdata->Sended.TotalSendPackets.totalSendArpReplyPacket,
+                        stdata->Sended.Ipv4Packets.totalIpv4Packet,
+                        stdata->Sended.Ipv4Packets.totalIpv4UnicastPacket,
+                        stdata->Sended.Ipv4Packets.totalIpv4MulticastPacket,
+                        stdata->Sended.Ipv4Packets.totalIpv4BroadcastPacket,
+                        stdata->Sended.Ipv6Packets.totalIpv6Packet,
+                        stdata->Sended.Ipv6Packets.totalNeighborAdvertisment,
+                        stdata->Sended.Ipv6Packets.totalNeighborSolisitation,
+                        stdata->Sended.Ipv6Packets.totalIpv6UnicastPacket,
+                        stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket
+                        );
+        busStatisticCallback(std::move(stdata));
+        return;
+    }
+    busStaticticsData=data;
+    return;
 }
 
 int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint32_t *realnum, uint64_t waitTime)
@@ -596,50 +639,100 @@ int PortBasic::getMsgNum() const
     return DeviceRawData.size_approx();
 }
 
-void PortBasic::regesterRecvCallBack(RECV_FUNCITON_OBJECT obj)
+void PortBasic::setRecvCallBack(RECV_FUNCITON_OBJECT obj)
 {
     std::unique_lock<std::mutex> lock(cbFunctionMutex);
     callBackFunction=obj;
 }
 
-void PortBasic::clearRecvCallBack()
-{
-    std::unique_lock<std::mutex> lock(cbFunctionMutex);
-    callBackFunction=nullptr;
-}
-
-void PortBasic::regestBusLoadCallBack(BUSLOAD_FUNCTION_OBJ func)
+void PortBasic::setBusLoadCallBack(BUSLOAD_FUNCTION_OBJ func)
 {
     busLoadCallback=func;
 }
 
-void PortBasic::clearBusLoadCallBack()
-{
-    busLoadCallback=nullptr;
-}
-
-void PortBasic::regestBusEffCallBack(BUS_ERROR_FUNCTION_OBJ obj)
+void PortBasic::setBusEffCallBack(BUS_ERROR_FUNCTION_OBJ obj)
 {
     effCallback=obj;
 }
 
-void PortBasic::clearBusEffCallBack()
+void PortBasic::setBusStatisticCallBack(EthDataStatisticCbObj obj)
 {
-    effCallback=nullptr;
+    busStatisticCallback=obj;
 }
 
 void PortBasic::readBusLoad(wb_uint64_t *time, wb_uint16_t *rate)
 {
-    * time=busLoad.first;
-    * rate=busLoad.second;
+    if(!busLoad)
+        return;
+    wb_uint64_t time_Us;
+    time_Us=changeEndian(*(wb_uint64_t*)(busLoad->data()+busLoad->size()-sizeof(TIMESTAMP)));
+    wb_uint16_t busload=*(wb_uint16_t*)(busLoad->data()+7);
+    *rate=changeEndian(busload);
+    TIMESTAMP stamp;
+    stamp.stamp.time_t=time_Us/1000000;
+    stamp.stamp.millisecond=(time_Us/1000)%1000;
+    stamp.stamp.microsecond=time_Us%1000;
+    * time=stamp.alltime;
 }
 
 void PortBasic::readBusError(wb_uint64_t * time, wb_uint8_t * rxeff,wb_uint8_t * txeff,wb_uint32_t* lost)
 {
-    *time=std::get<0>(busError);
-    *rxeff=std::get<1>(busError);
-    *txeff=std::get<2>(busError);
-    *lost=std::get<3>(busError);
+    if(!busError)
+        return;
+    wb_uint64_t time_Us;
+    time_Us=changeEndian(*(wb_uint64_t*)(busError->data()+busError->size()-sizeof(TIMESTAMP)));
+    TIMESTAMP stamp;
+    stamp.stamp.time_t=time_Us/1000000;
+    stamp.stamp.millisecond=(time_Us/1000)%1000;
+    stamp.stamp.microsecond=time_Us%1000;
+    *rxeff=*(busError->data()+7);
+    *txeff=*(busError->data()+8);
+    wb_uint32_t lostNum=*(wb_uint32_t*)(busError->data()+9);
+    *lost=changeEndian(lostNum);
+    *time=stamp.alltime;
+}
+
+void PortBasic::readBusStatistic(wb_uint64_t *time, EthStaticsticData *stdata)
+{
+    if(!busStaticticsData)
+        return;
+    wb_uint64_t time_Us;
+    time_Us=changeEndian(*(wb_uint64_t*)(busStaticticsData->data()+busStaticticsData->size()-sizeof(TIMESTAMP)));
+    TIMESTAMP stamp;
+    stamp.stamp.time_t=time_Us/1000000;
+    stamp.stamp.millisecond=(time_Us/1000)%1000;
+    stamp.stamp.microsecond=time_Us%1000;
+    *time=stamp.alltime;
+    parseDataToPara(*busStaticticsData,7,
+                    stdata->Recieved.TotalRecvPackets.totalRecievePacket,
+                    stdata->Recieved.TotalRecvPackets.totalArpPacket,
+                    stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
+                    stdata->Recieved.TotalRecvPackets.totalArpReqOtherIp,
+                    stdata->Recieved.TotalRecvPackets.totalArpReply,
+                    stdata->Recieved.Ipv4Packets.totalIpv4Packet,
+                    stdata->Recieved.Ipv4Packets.totalIpv4UnicastPacket,
+                    stdata->Recieved.Ipv4Packets.totalIpv4MulticastPacket,
+                    stdata->Recieved.Ipv4Packets.totalIpv4BroadcastPacket,
+                    stdata->Recieved.Ipv6Packets.totalIpv6Packet,
+                    stdata->Recieved.Ipv6Packets.totalNeighborAdvertisment,
+                    stdata->Recieved.Ipv6Packets.totalNeighborSolisitation,
+                    stdata->Recieved.Ipv6Packets.totalIpv6UnicastPacket,
+                    stdata->Recieved.Ipv6Packets.totalIpv6MulticastPacket,
+                    stdata->Recieved.totalUnknownProtocolPacket,
+                    stdata->Sended.TotalSendPackets.totalSendPacket,
+                    stdata->Sended.TotalSendPackets.totalSendArpPacket,
+                    stdata->Sended.TotalSendPackets.totalSendArpReqPacket,
+                    stdata->Sended.TotalSendPackets.totalSendArpReplyPacket,
+                    stdata->Sended.Ipv4Packets.totalIpv4Packet,
+                    stdata->Sended.Ipv4Packets.totalIpv4UnicastPacket,
+                    stdata->Sended.Ipv4Packets.totalIpv4MulticastPacket,
+                    stdata->Sended.Ipv4Packets.totalIpv4BroadcastPacket,
+                    stdata->Sended.Ipv6Packets.totalIpv6Packet,
+                    stdata->Sended.Ipv6Packets.totalNeighborAdvertisment,
+                    stdata->Sended.Ipv6Packets.totalNeighborSolisitation,
+                    stdata->Sended.Ipv6Packets.totalIpv6UnicastPacket,
+                    stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket
+                    );
 }
 
 void PortBasic::clearDiagRespBuffer()

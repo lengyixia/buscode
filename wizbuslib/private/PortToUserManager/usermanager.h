@@ -85,7 +85,6 @@ public:
     int getRxMsgNum(const std::string& portname,wb_uint32_t* number);
     wbByteArray getLastDeviceErrorCode()const{return lastDeviceErrorCode;}
     int setRecvBusLoadCallback(const std::string&,BUSLOAD_FUNCTION_OBJ);
-    int clearRecvBusLoadCallback(const std::string&);
     int readCurrentBusLoad(const std::string&,wb_uint16_t* percent,wb_uint64_t* time);
     int getDiinputData(const std::string&);
     //CAN错误帧
@@ -147,6 +146,14 @@ public:
    CalcCanE2eCallbackFuncObj getCalcCanE2eCallback(const string& name);
 
    int setAutoTesterPresent(const string& name, bool enable, wb_uint32_t cycle, FCallback sendTesterPresnent);
+
+   //以太网C口统计数据读取
+   void setEthStatisticDataCb(const string& devName,EthDataStatisticCbObj obj);
+   int readEthStatisticData(const string& devName,EthStaticsticData* data);
+
+   //以太网V口统计数据读取
+   int setEthVPortStatisticDataCb(const string& portname,EthDataStatisticCbObj obj);
+   int readEthVPortStatisticData(const string& portname,EthStaticsticData* data);
 private:
 
     //接收到的所有消息列表
