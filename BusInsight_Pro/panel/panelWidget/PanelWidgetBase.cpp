@@ -1717,11 +1717,25 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr("Channel",tr("Channel"),m_sig.m_vname,true);
-            if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
+            if(m_sig.type == signalType::signalDiscrete)
             {
-                editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
-                auto splitted{splitSignalValueList(m_sig.m_valueList)};
-                editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
+                if(!m_sig.m_valueList.isEmpty())
+                {
+                    editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
+                    auto splitted{splitSignalValueList(m_sig.m_valueList)};
+                    editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
+                }
+                else
+                {
+                    QStringList tmpList;
+                    for(int i=m_sig.m_minPhyValue;i<=m_sig.m_maxPhyValue;i++)
+                    {
+                        tmpList<<QString::number(i);
+                    }
+                    if(!tmpList.isEmpty())
+                        editor->showStrList("ValueList",tr("Value List"),tmpList.at(0),tmpList);
+                    editor->editStr("Default",tr("Default"),QString::number(m_sig.defaultValue),true);
+                }
             }
             if(m_sig.type == signalType::signalContinuous)
             {

@@ -340,7 +340,7 @@ void BusDataFrame::fillCanDbSigInfo()
                 std::string descriptionString;
                 bool ret = signal->getTextValues(rxMsg->data,valueString,descriptionString);
                 info.valueString=valueString.data();
-                info.valueString=descriptionString.data();
+                info.valueDescription=descriptionString.data();
                 if(ret) sigMap.insert(signal->name.data(),info);
             }
         }

@@ -20,6 +20,7 @@ public:
     explicit DatabasePage(QWidget *parent = nullptr);
     ~DatabasePage();
     void resetDbFilePath(const QMap<QString,QString> &pathMap);
+    void resetArxmlFilePath(const QMap<QString,QString> &pathMap);
     void clearAllPathDisp();
     static void setArxmlFileList(QStringList& klist);
 

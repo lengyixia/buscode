@@ -22,6 +22,11 @@ QMap<QString, QString> DataBaseManager::getDbFilePathMap()
     return m_dbFilePathMap;
 }
 
+QMap<QString, QString> DataBaseManager::getArxmlFilePathMap()
+{
+    return m_arxmlFilePathMap;
+}
+
 //返回对应端口加载的数据库
 QString DataBaseManager::getDbFilePath(const QString &chnName)
 {

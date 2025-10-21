@@ -812,7 +812,7 @@ std::vector<std::pair<uint32_t,std::string>> AutosarSignal::getSignalDescription
 
 bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueString, std::string &descriptionString) const
 {
-    double endResult;
+    int endResult;
 
     valueString.clear();
     descriptionString.clear();
@@ -890,4 +890,18 @@ AutosarFramePtr ArxmlHandle::getLinFrameById(uint32_t id)
             return linFrame;
     }
     return nullptr;
+}
+
+bool AutosarFrame::hasSignalGroup()
+{
+    bool flag=false;
+    for(const auto &containPdu:containPdus)
+    {
+        if(containPdu->containSignalGroups.size()!=0)
+        {
+            flag=true;
+            break;
+        }
+    }
+    return flag;
 }

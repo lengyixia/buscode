@@ -148,7 +148,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             auto valueList=signal->getSignalDescriptionValues();
             for(const auto &value:valueList)
             {
-                sigInfo.m_valueList.append(value.second.data());
+                sigInfo.m_valueList.append(QString("[%1]%2").arg(value.first).arg(value.second.data()));
             }
             sigInfo.m_minPhyValue=signal->minimumPhyValue();
             sigInfo.m_maxPhyValue=signal->maximumPhyValue();
@@ -737,7 +737,38 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        return;
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *messagesItem = new QStandardItem("Signal Groups");
+        messagesItem->setData(signalType::signalGroup,Qt::UserRole+2);
+        chnNameItem->appendRow(messagesItem);
+        auto canFrames=arxmlHandle->getAllCanFrames();
+        for(const auto &canFrame:canFrames)
+        {
+            if(canFrame->hasSignalGroup())
+            {
+                QStandardItem *msgItem = new QStandardItem(canFrame->name.data());
+                messagesItem->appendRow(msgItem);
+                messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(canFrame->identifier)));
+                for(const auto &pdu:canFrame->containPdus)
+                {
+                    for(const auto &signalGroup:pdu->containSignalGroups)
+                    {
+                        QStandardItem *groupItem=new QStandardItem(signalGroup->name.data());
+                        groupItem->setData(canFrame->identifier,Qt::UserRole+1);
+                        msgItem->appendRow(groupItem);
+                        for(const auto &signal:signalGroup->containSignals)
+                        {
+                            QStandardItem *signalItem = new QStandardItem(signal->name.data());
+                            signalItem->setData(canFrame->identifier,Qt::UserRole+1);
+                            groupItem->appendRow(signalItem);
+                        }
+                    }
+                }
+            }
+        }
     }
     else
     {

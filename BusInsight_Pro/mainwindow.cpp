@@ -1660,6 +1660,13 @@ void MainWindow::on_actionExport_Project_triggered()
         const QString newName = QString("%1/%2").arg(dir,info.fileName());
         QFile::copy(it.value(),newName);
     }
+    auto arxmlMap=AppSingleton<DataBaseManager>::instance().getArxmlFilePathMap();
+    for(auto it=arxmlMap.begin();it!=arxmlMap.end();++it)
+    {
+        QFileInfo info(it.value());
+        const QString newName=QString("%1/%2").arg(dir,info.fileName());
+        QFile::copy(it.value(),newName);
+    }
     // 移动Arxml文件
     auto arxmlFiles=AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
     for(auto &filePath:arxmlFiles)

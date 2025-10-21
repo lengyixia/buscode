@@ -90,9 +90,19 @@ void ComboBox::setSomeipvalue(const double val)
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    for (int i = 0; i<number.size(); ++i)
+    if(number.size()!=str.size())
     {
-        editor->editStr(str.at(i),str.at(i), number.at(i),true);
+        for(int i=0;i<number.size();++i)
+        {
+            editor->editStr("","",number.at(i),true);
+        }
+    }
+    else
+    {
+        for(int i=0;i<number.size();++i)
+        {
+            editor->editStr(str.at(i),str.at(i),number.at(i),true);
+        }
     }
 }
 
@@ -102,26 +112,37 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
     number.clear();
     str.clear();
     maplist=signal.m_valueList;
-    for (int i=0;i<maplist.size();++i)
+    if(!maplist.isEmpty())
     {
-        QString item=maplist.at(i);
-        int endIndex = item.indexOf(']');
-        if (endIndex != -1) {
-            // 提取数字部分（包括'['但不包括']'）
-            QString numberPart = item.mid(1, endIndex - 1);
-            // 提取字符串部分（']'之后的部分）
-            QString stringPart = item.mid(endIndex + 1);
-            // 将结果添加到列表中
-            number.append(numberPart);
-            str.append(stringPart);
+        for (int i=0;i<maplist.size();++i)
+        {
+            QString item=maplist.at(i);
+            int endIndex = item.indexOf(']');
+            if (endIndex != -1) {
+                // 提取数字部分（包括'['但不包括']'）
+                QString numberPart = item.mid(1, endIndex - 1);
+                // 提取字符串部分（']'之后的部分）
+                QString stringPart = item.mid(endIndex + 1);
+                // 将结果添加到列表中
+                number.append(numberPart);
+                str.append(stringPart);
+            }
+        }
+        gearMap.clear();
+        for(int i=0;i<maplist.size();i++)
+        {
+            ui->comboBox->addItem(maplist.at(i));
+            gearMap[maplist.at(i)] = number.at(i);
         }
     }
-    gearMap.clear();
-    for(int i=0;i<maplist.size();i++)
+    else
     {
-        ui->comboBox->addItem(maplist.at(i));
-        gearMap[maplist.at(i)] = number.at(i);
+        for(int i=signal.m_minPhyValue;i<=signal.m_maxPhyValue;i++)
+        {
+            ui->comboBox->addItem(QString::number(i));
+        }
     }
+
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     if(!m_sig.m_fieldName.isEmpty())
@@ -228,11 +249,11 @@ void ComboBox::onComboBoxTextChanged()
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_sig.m_vname);
+                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(m_sig.m_vname);
                 if(!arxmlLib||!arxmlLib->getArxmlHandle())
                     return;
                 auto arxmlHandle=arxmlLib->getArxmlHandle();
-                auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=arxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;

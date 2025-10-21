@@ -854,7 +854,14 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
                 int pos=sigText.indexOf(']');
                 if(pos!=-1)
                     sigText=sigText.mid(pos+1);
-                sigText=signal->getSignalDescriptionValue(rawValue).data();
+                auto valuePairs=signal->getSignalDescriptionValues();
+                for(const auto &valuePair:valuePairs)
+                {
+                    auto value=valuePair.first;
+                    auto description=valuePair.second;
+                    if(QString(description.data())==sigText)
+                        rawValue=value;
+                }
             }
             QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
             for(const auto &pmsg:CanPeriodicMessage::m_allCycleMessage)

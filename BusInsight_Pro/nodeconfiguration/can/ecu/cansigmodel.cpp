@@ -19,7 +19,8 @@ CanSigModel::CanSigModel(const Channel &chn, QList<CanPeriodicMessage*> &periodi
 int CanSigModel::rowCount(const QModelIndex &parent) const
 {
     if(m_activedMsgIdx == -1 || m_periodicMessages.size() <= m_activedMsgIdx) return 0;
-    if(m_periodicMessages[m_activedMsgIdx]->isArxml())
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_periodicMessages[m_activedMsgIdx]->getChnName()));
+    if(isArxml)
     {
         int count=0;
         auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_periodicMessages[m_activedMsgIdx]->getChnName());
@@ -79,81 +80,78 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     int row = index.row();
     int col = index.column();
 
-    if(m_periodicMessages[m_activedMsgIdx]->isArxml())
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_periodicMessages[m_activedMsgIdx]->getChnName()));
+    if(isArxml)
     {
         auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_periodicMessages[m_activedMsgIdx]->getChnName());
-        if(arxmlLib)
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return QVariant();
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto canFrame=arxmlHandle->getCanFrameById(m_periodicMessages[m_activedMsgIdx]->getId());
+        if(canFrame)
         {
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
-            if(arxmlHandle)
+            auto containedPdus=canFrame->containPdus;
+            AutosarSignalPtr objSignal=nullptr;
+            int count=0;
+            for(const auto &pdu:containedPdus)
             {
-                auto canFrame=arxmlHandle->getCanFrameById(m_periodicMessages[m_activedMsgIdx]->getId());
-                if(canFrame)
+                for(const auto &signal:pdu->containSignals)
                 {
-                    auto containedPdus=canFrame->containPdus;
-                    AutosarSignalPtr objSignal=nullptr;
-                    int count=0;
-                    for(const auto &pdu:containedPdus)
+                    if(count==index.row())
+                        objSignal=signal;
+                    count++;
+                }
+            }
+            if(!objSignal)
+                return QVariant();
+            switch (role)
+            {
+                case Qt::DisplayRole:
+                {
+                    switch (CanSigColumn(col))
                     {
-                        for(const auto &signal:pdu->containSignals)
+                        case CanSigColumn::Name:
                         {
-                            if(count==index.row())
-                                objSignal=signal;
-                            count++;
+                            return objSignal->name.data();
                         }
-                    }
-                    if(!objSignal)
-                        return QVariant();
-                    switch (role)
-                    {
-                        case Qt::DisplayRole:
+                        case CanSigColumn::RawValue:
                         {
-                            switch (CanSigColumn(col))
-                            {
-                                case CanSigColumn::Name:
-                                {
-                                    return objSignal->name.data();
-                                }
-                                case CanSigColumn::RawValue:
-                                {
-                                    double p = 0;
-                                    objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
-                                    double r = objSignal->convertPhysicalToRaw(p);
-                                    return static_cast<quint64>(llround(r));
-                                }
-                                case CanSigColumn::PhyValue:
-                                {
-                                    double p = 0;
-                                    objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
-                                    return p;
-                                }
-                                case CanSigColumn::PhyDescription:
-                                {
-                                    double p = 0;
-                                    objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
-                                    quint32 r = static_cast<quint64>(llround(objSignal->convertPhysicalToRaw(p)));
-                                    QString s = objSignal->getSignalDescriptionValue(r).data();
-                                    if(s.isEmpty()) return p;
-                                    return QString("[")+QString::number(r)+QString("]")+s;
-                                }
-                                case CanSigColumn::Unit:
-                                {
-                                    return objSignal->getUnit().data();
-                                }
-                                case CanSigColumn::Comment:
-                                {
-                                    QString s = QString("Value Range: %1 ~ %2").arg(objSignal->minimumPhyValue()).arg(objSignal->maximumPhyValue());
-                                    return s;
-                                }
-                                default:
-                                    break;
-                            }
-                            break;
+                            double p = 0;
+                            objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                            double r = objSignal->convertPhysicalToRaw(p);
+                            return static_cast<quint64>(llround(r));
+                        }
+                        case CanSigColumn::PhyValue:
+                        {
+                            double p = 0;
+                            objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                            return p;
+                        }
+                        case CanSigColumn::PhyDescription:
+                        {
+                            double p = 0;
+                            objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                            quint32 r = static_cast<quint64>(llround(objSignal->convertPhysicalToRaw(p)));
+                            QString s = objSignal->getSignalDescriptionValue(r).data();
+                            if(s.isEmpty()) return p;
+                            return QString("[")+QString::number(r)+QString("]")+s;
+                        }
+                        case CanSigColumn::Unit:
+                        {
+                            return objSignal->getUnit().data();
+                        }
+                        case CanSigColumn::Comment:
+                        {
+                            QString s = QString("Value Range: %1 ~ %2").arg(objSignal->minimumPhyValue()).arg(objSignal->maximumPhyValue());
+                            return s;
                         }
                         default:
                             break;
                     }
+                    break;
                 }
+                default:
+                    break;
             }
         }
     }
@@ -266,8 +264,9 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
 
     if(m_activedMsgIdx==-1 || m_periodicMessages.count()<=m_activedMsgIdx) return false;
 
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_periodicMessages[m_activedMsgIdx]->getChnName()));
     auto message=m_periodicMessages[m_activedMsgIdx];
-    if(message->isArxml())
+    if(isArxml)
     {
         auto arxmlLib=obj.getCanArxmlLib(message->getChnName());
         if(!arxmlLib||!arxmlLib->getArxmlHandle())

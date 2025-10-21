@@ -25,6 +25,7 @@ class DataBaseManager: public QObject
 public:
     DataBaseManager(QObject* parent=nullptr);
     QMap<QString,QString> getDbFilePathMap();
+    QMap<QString,QString> getArxmlFilePathMap();
     QString getDbFilePath(const QString &chnName);
 
     Vector::DBC::DbcFile *getDbcHandle(const QString &chnName);

@@ -196,15 +196,26 @@ void CheckBox::updateAppearanceBySignal(const signalInfo &signal)
     m_map=signal.m_valueList;
     if(m_type==signalType::signalDiscrete)
     {
-        for(int i =0;i<m_map.size();i++)
+        if(!m_map.isEmpty())
         {
-            QString item=m_map.at(i);
-            int endIndex = item.indexOf(']');
-            if (endIndex != -1)
+            for(int i =0;i<m_map.size();i++)
             {
-                // 提取数字部分（包括'['但不包括']'）
-                QString numberPart = item.mid(1, endIndex - 1);
-                CheckMap[numberPart.toInt()]=item;
+                QString item=m_map.at(i);
+                int endIndex = item.indexOf(']');
+                if (endIndex != -1)
+                {
+                    // 提取数字部分（包括'['但不包括']'）
+                    QString numberPart = item.mid(1, endIndex - 1);
+                    CheckMap[numberPart.toInt()]=item;
+                }
+            }
+        }
+        else
+        {
+            for(int i=signal.m_minPhyValue;i<=signal.m_maxPhyValue;i++)
+            {
+                CheckMap[i]=QString::number(i);
+                m_map<<CheckMap[i];
             }
         }
     }

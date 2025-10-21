@@ -25,7 +25,8 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     QWidget *editor = nullptr;
     CanPeriodicMessage *msgdata = m_periodicMessages[msgIdx];
     DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
-    if(msgdata->isArxml())
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,msgdata->getChnName()));
+    if(isArxml)
     {
         auto arxmlLib=dbObj.getCanArxmlLib(msgdata->getChnName());
         if(!arxmlLib||!arxmlLib->getArxmlHandle())

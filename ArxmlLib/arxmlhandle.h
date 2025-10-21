@@ -37,6 +37,7 @@ struct LIBARXML_EXPORT AutosarFrame
     uint8_t         offset;         ///< 相对于周期的偏移量（单位：秒）
     uint16_t        slotId;
     std::vector<AutosarPduPtr> containPdus;  ///< 帧所包含的PDU列表
+    bool hasSignalGroup();
 };
 
 struct LIBARXML_EXPORT AutosarPdu

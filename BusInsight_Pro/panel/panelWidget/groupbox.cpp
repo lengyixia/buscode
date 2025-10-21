@@ -159,11 +159,13 @@ void GroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     //editor->insertSplitLine(tr("Module Setting"));
     if(!m_groupBox.isEmpty())
     {
-        const auto& itemList = m_groupBox.constBegin().value();
-        for (const auto& item : itemList)
+        auto& itemList = m_groupBox.begin().value();
+        for (auto& item : itemList)
         {
-           if(item.m_sigName.isEmpty())                        //避免选择父节点崩溃
-               return;
+            if(item.m_sigName.isEmpty())                        //避免选择父节点崩溃
+                return;
+            if(item.m_valueList.isEmpty())
+                item.m_valueList.append(QString::number(item.decimalNumber));
             editor->showStrList(item.m_sigName,item.m_sigName,item.m_valueList.at(0),item.m_valueList);
         }
     }
