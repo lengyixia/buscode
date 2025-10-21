@@ -1,4 +1,4 @@
-#include <string>
+﻿#include <string>
 #include "wizbus_error.h"
 #include "factoryglobal.h"
 #include "usermanager.h"
@@ -1391,4 +1391,9 @@ int wbGetEthVPortStatisticEnable(const wb_int8_t *chnName, wb_int8_t *enable)
         return SUCCESS;
     }
     return ret;
+}
+
+int wbReadEthVPortStatistic(const wb_int8_t *chnName, EthStaticsticData *statistic)
+{
+
 }
