@@ -11,6 +11,7 @@
 #include"RequestWidget.h"
 #include"ResponseWidget.h"
 #include"DaqTreeModel.h"
+#include<QProcess>
 #include<QMenu>
 #include<QAction>
 #include<QMouseEvent>
@@ -81,13 +82,17 @@ EcuWidget::EcuWidget(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::EcuWidget)
     ,mp_cellEdtorDialog{new CellEditorDialog{this}}
-    ,mp_setting{new QSettings{QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini",QSettings::IniFormat,this}}
 {
     ui->setupUi(this);
     setWindowTitle(tr("UDS ECU Simulation"));
+    m_projectFilePath=m_settings.value("m_projectFilePath",QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini").toString();
+    if(!QFile::exists(m_projectFilePath))
+    {
+        m_projectFilePath=QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini";
+    }
+    mp_setting=new QSettings{m_projectFilePath,QSettings::IniFormat,this};
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tableWidget_CalibrationcanData->setContextMenuPolicy(Qt::CustomContextMenu);
-    //ui->tableWidget_DAQcanData->setContextMenuPolicy(Qt::CustomContextMenu);
     initUi();
     initConnect();
     loadSetting();
@@ -2884,4 +2889,67 @@ void EcuWidget::on_checkBox_linPadding_stateChanged(int arg1)
 {
     ui->labelDoLinPadding->setEnabled(arg1);
     ui->lineEdit_linPadding->setEnabled(arg1);
+}
+
+void EcuWidget::on_toolButton_file_clicked()
+{
+    on_toolButton_hideToolBar_toggled(false);
+    ui->stackedWidget_toolBar->setCurrentIndex(0);
+}
+
+void EcuWidget::on_toolButton_configuration_clicked()
+{
+    on_toolButton_hideToolBar_toggled(false);
+    ui->stackedWidget_toolBar->setCurrentIndex(1);
+}
+
+void EcuWidget::on_toolButton_help_clicked()
+{
+    on_toolButton_hideToolBar_toggled(false);
+    ui->stackedWidget_toolBar->setCurrentIndex(2);
+}
+
+void EcuWidget::on_toolButton_hideToolBar_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->toolButton_hideToolBar->setIcon(QIcon{":/icons/inverted triangle.svg"});
+        ui->stackedWidget_toolBar->hide();
+        ui->toolButton_hideToolBar->setToolTip(tr("Show Tool Bar"));
+    }
+    else
+    {
+        ui->toolButton_hideToolBar->setIcon(QIcon{":/icons/triangle.svg"});
+        ui->stackedWidget_toolBar->show();
+        ui->toolButton_hideToolBar->setToolTip(tr("Hide Tool Bar"));
+    }
+}
+
+void EcuWidget::on_toolButton_saveAsProject_clicked()
+{
+    saveSetting();
+    auto projectPath{QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini"};
+    QString fileName = QFileDialog::getSaveFileName(this,"Project Save As",m_projectFilePath,"(*.ini)");
+    if(fileName.isEmpty())
+    {
+        return;
+    }
+    auto &&ret{QFile::copy(m_projectFilePath,fileName)};
+    sabug<<"ret:"<<ret;
+}
+
+void EcuWidget::on_toolButton_openProject_clicked()
+{
+    saveSetting();
+    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),m_projectFilePath,"(*.ini)");
+    if(fileName.isEmpty())
+        return;
+    m_settings.setValue("m_projectFilePath",fileName);
+    qApp->quit();
+    QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
+}
+
+void EcuWidget::on_toolButton_saveProject_clicked()
+{
+    saveSetting();
 }

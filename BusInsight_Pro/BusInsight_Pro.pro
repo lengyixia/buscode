@@ -69,6 +69,7 @@ FORMS += \
     mainwindow.ui \
     monitorpage/graphicpage/graphicvaluechangedialog.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
+    monitorpage/statistics/EthStatisticsWidget.ui \
     monitorpage/statistics/canstatisticswidget.ui \
     monitorpage/statistics/linstatisticswidget.ui \
     monitorpage/tracepage/tracepage.ui \
@@ -225,6 +226,7 @@ HEADERS += \
     mainwindow.h \
     monitorpage/datawindow/datawindow.h \
     monitorpage/graphicpage/indexallocater.h \
+    monitorpage/statistics/EthStatisticsWidget.h \
     monitorpage/statistics/canstatisticswidget.h \
     monitorpage/statistics/linstatisticswidget.h \
     monitorpage/tracepage/DiagnosticParser.h \
@@ -486,6 +488,7 @@ SOURCES += \
     mainwindow.cpp \
     monitorpage/datawindow/datawindow.cpp \
     monitorpage/graphicpage/indexallocater.cpp \
+    monitorpage/statistics/EthStatisticsWidget.cpp \
     monitorpage/statistics/canstatisticswidget.cpp \
     monitorpage/statistics/linstatisticswidget.cpp \
     monitorpage/tracepage/DiagnosticParser.cpp \
