@@ -9,5 +9,148 @@
         <file>icons/clear.svg</file>
         <file>icons/calibration.svg</file>
         <file>icons/diagnostics.svg</file>
+        <file>icons/about.png</file>
+        <file>icons/AnalyssisMenu.png</file>
+        <file>icons/auto.png</file>
+        <file>icons/AutotestMenu.png</file>
+        <file>icons/bs_datawindow.png</file>
+        <file>icons/bs_device setting.png</file>
+        <file>icons/bs_Diagnostic Window.png</file>
+        <file>icons/bs_graphic window.png</file>
+        <file>icons/bs_Log Viewer.png</file>
+        <file>icons/bs_message.png</file>
+        <file>icons/bs_NewProject.png</file>
+        <file>icons/bs_Panel_editor.png</file>
+        <file>icons/bs_python.png</file>
+        <file>icons/bs_setting.png</file>
+        <file>icons/bs_start.png</file>
+        <file>icons/bs_statistics.png</file>
+        <file>icons/bs_stop.png</file>
+        <file>icons/btnAutotest.png</file>
+        <file>icons/btnCAN.png</file>
+        <file>icons/btnDatabase.png</file>
+        <file>icons/btnDataWindowd.png</file>
+        <file>icons/btnStatistics.png</file>
+        <file>icons/bus.png</file>
+        <file>icons/C.svg</file>
+        <file>icons/canlin.png</file>
+        <file>icons/carToy_32x32.ico</file>
+        <file>icons/carToy_48x48.png</file>
+        <file>icons/carToy_96x96.png</file>
+        <file>icons/cascades.png</file>
+        <file>icons/chn.png</file>
+        <file>icons/chnmapping.png</file>
+        <file>icons/chnsetting.png</file>
+        <file>icons/collapse.png</file>
+        <file>icons/company_logo.png</file>
+        <file>icons/company_logo2.png</file>
+        <file>icons/convert.png</file>
+        <file>icons/creatstim.svg</file>
+        <file>icons/d443e998024296efeea30400d46a0efb.png</file>
+        <file>icons/data1.png</file>
+        <file>icons/database.png</file>
+        <file>icons/datafill.png</file>
+        <file>icons/dataWin.png</file>
+        <file>icons/dbcbrowser.png</file>
+        <file>icons/DiagnoseMenu.png</file>
+        <file>icons/diagnoses.png</file>
+        <file>icons/diagnoseWin.png</file>
+        <file>icons/diagsession.png</file>
+        <file>icons/ecu.png</file>
+        <file>icons/ecuNodeWin.png</file>
+        <file>icons/eng.png</file>
+        <file>icons/exit.png</file>
+        <file>icons/expand.png</file>
+        <file>icons/export.png</file>
+        <file>icons/graphic.png</file>
+        <file>icons/graphicWin.png</file>
+        <file>icons/hwsetting.png</file>
+        <file>icons/import.png</file>
+        <file>icons/interface.png</file>
+        <file>icons/inverted triangle.svg</file>
+        <file>icons/lddatabase.png</file>
+        <file>icons/ldfbrowser.png</file>
+        <file>icons/List.png</file>
+        <file>icons/log.png</file>
+        <file>icons/log1.png</file>
+        <file>icons/logo.png</file>
+        <file>icons/logWin.png</file>
+        <file>icons/M.svg</file>
+        <file>icons/mapping.png</file>
+        <file>icons/messagesender.png</file>
+        <file>icons/monitor.png</file>
+        <file>icons/new.png</file>
+        <file>icons/newproject.png</file>
+        <file>icons/opena2lfile.png</file>
+        <file>icons/openproject.png</file>
+        <file>icons/openstim.svg</file>
+        <file>icons/panel.png</file>
+        <file>icons/panelWin.png</file>
+        <file>icons/project.png</file>
+        <file>icons/Python2.png</file>
+        <file>icons/python3.png</file>
+        <file>icons/pythonWin.png</file>
+        <file>icons/recently.png</file>
+        <file>icons/replay.png</file>
+        <file>icons/replayWin.png</file>
+        <file>icons/sapyWin.png</file>
+        <file>icons/save.png</file>
+        <file>icons/saveas.png</file>
+        <file>icons/sendMsgWin.png</file>
+        <file>icons/setting.png</file>
+        <file>icons/SettingMenu.png</file>
+        <file>icons/simulate.png</file>
+        <file>icons/SimulationMenu.png</file>
+        <file>icons/SMS.png</file>
+        <file>icons/start.png</file>
+        <file>icons/statisticWin.png</file>
+        <file>icons/stimwind.svg</file>
+        <file>icons/stop.png</file>
+        <file>icons/tb_clear.png</file>
+        <file>icons/tiled.png</file>
+        <file>icons/traceWin.png</file>
+        <file>icons/triangle.svg</file>
+        <file>icons/writeLog.png</file>
+        <file>icons/24gf-network2.svg</file>
+        <file>icons/1211 (1).svg</file>
+        <file>icons/1211 (2).svg</file>
+        <file>icons/1211 (3).svg</file>
+        <file>icons/1211 (4).svg</file>
+        <file>icons/1211 (5).svg</file>
+        <file>icons/1211 (6).svg</file>
+        <file>icons/1211 (7).svg</file>
+        <file>icons/1211 (8).svg</file>
+        <file>icons/connect.svg</file>
+        <file>icons/customGraphic.svg</file>
+        <file>icons/disconnect.svg</file>
+        <file>icons/disconnect1.svg</file>
+        <file>icons/downArrow.svg</file>
+        <file>icons/invalid.svg</file>
+        <file>icons/newWorkSpace.svg</file>
+        <file>icons/showAnalysisWindow.svg</file>
+        <file>icons/tmp (1).svg</file>
+        <file>icons/tmp (2).svg</file>
+        <file>icons/tmp (3).svg</file>
+        <file>icons/tmp (4).svg</file>
+        <file>icons/tmp (5).svg</file>
+        <file>icons/tmp (6).svg</file>
+        <file>icons/tmp (7).svg</file>
+        <file>icons/tmp (8).svg</file>
+        <file>icons/tmp (9).svg</file>
+        <file>icons/tmp (10).svg</file>
+        <file>icons/tmp (11).svg</file>
+        <file>icons/tmp (12).svg</file>
+        <file>icons/tmp (13).svg</file>
+        <file>icons/tmp (14).svg</file>
+        <file>icons/tmp (15).svg</file>
+        <file>icons/tmp (16).svg</file>
+        <file>icons/tmp (17).svg</file>
+        <file>icons/tmp (18).svg</file>
+        <file>icons/tmp (19).svg</file>
+        <file>icons/tmp (20).svg</file>
+        <file>icons/tmp (21).svg</file>
+        <file>icons/upArrow.svg</file>
+        <file>icons/valid.svg</file>
+        <file>icons/xcpSetting.svg</file>
     </qresource>
 </RCC>

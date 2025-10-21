@@ -1,12 +1,9 @@
 #ifndef PROJECTSAVEHELPER_H
 #define PROJECTSAVEHELPER_H
-
 #include <QString>
 #include <QObject>
 #include <QMenu>
-
 #include <QList>
-
 #include "projectmanager.h"
 #include "diagnosewindow.h"
 #include "workwindowmanager.h"
@@ -17,6 +14,7 @@ class GraphicWidget;
 class DataWindow;
 class CanStatisticsWidget;
 class LinStatisticsWidget;
+class EthStatisticsWidget;
 class LogViewWidget;
 class SimulationPage;
 class SendCanMsgWidget;
@@ -54,6 +52,7 @@ public:
     QList<SomeipServerClientSettingWindow*> getSomeipSimulationList();
     int getCanStatWindowNum() { return m_canStatisticsList.size();}
     int getLinStatWindowNum() { return m_linStatisticsList.size();}
+    int getEthStatWindowNum() { return m_ethStatisticsList.size();}
     static QString getCurSavePath();
     template<typename T>
     void keepWorkWidget(T *w)
@@ -72,6 +71,7 @@ private:
     void addWidget(DataWindow *w);
     void addWidget(CanStatisticsWidget *w);
     void addWidget(LinStatisticsWidget *w);
+    void addWidget(EthStatisticsWidget *w);
     void addWidget(LogViewWidget *w);
     void addWidget(SimulationPage *w);
     void addWidget(SendCanMsgWidget *w);
@@ -88,6 +88,7 @@ private:
     void removeWidget(DataWindow *w);
     void removeWidget(CanStatisticsWidget *w);
     void removeWidget(LinStatisticsWidget *w);
+    void removeWidget(EthStatisticsWidget *w);
     void removeWidget(LogViewWidget *w);
     void removeWidget(SimulationPage *w);
     void removeWidget(SendCanMsgWidget *w);
@@ -143,6 +144,8 @@ private:
     QList<DataWindow*> m_dataList;
     QList<CanStatisticsWidget*> m_canStatisticsList;
     QList<LinStatisticsWidget*> m_linStatisticsList;
+    QList<EthStatisticsWidget*> m_ethStatisticsList;
+
     QList<LogViewWidget*> m_loggingList;
     QList<SimulationPage*> m_ecuList;
     QList<SendCanMsgWidget*> m_sendCanMsgList;
