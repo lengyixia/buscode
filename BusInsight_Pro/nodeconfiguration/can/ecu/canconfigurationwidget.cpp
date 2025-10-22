@@ -556,3 +556,9 @@ void CanConfigurationWidget::on_findBtn_clicked()
         ui->sigTableView->scrollTo(modelIdx);
     }
 }
+
+void CanConfigurationWidget::on_addFromDbBtn_clicked()
+{
+    ui->msgTableView->setCurrentIndex(m_msgmodel->index(m_periodicMessages.size(),0));
+    setMessageFromDb();
+}

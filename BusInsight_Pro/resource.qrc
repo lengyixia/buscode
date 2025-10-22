@@ -261,5 +261,6 @@
         <file>resource/mainwindow/demo.svg</file>
         <file>resource/mainwindow/DEMO_12.svg</file>
         <file>resource/mainwindow/demo0.svg</file>
+        <file>resource/monitorpage/addFromDb.svg</file>
     </qresource>
 </RCC>
