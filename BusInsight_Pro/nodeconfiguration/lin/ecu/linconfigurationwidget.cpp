@@ -533,3 +533,9 @@ void LinConfigurationWidget::on_findBtn_clicked()
         ui->sigTableView->scrollTo(modelIdx);
     }
 }
+
+void LinConfigurationWidget::on_addFromDbBtn_clicked()
+{
+    ui->msgTableView->setCurrentIndex(m_msgModel->index(m_linPeriodicMsgs.size(),0));
+    setMessageFromDb();
+}
