@@ -2,24 +2,33 @@
 #include "ui_EthStatisticsWidget.h"
 #include "wizbus_devsetting.h"
 #include "wizbus_ethernet.h"
+#include "wizbus_basic.h"
+#include "lasaLog.h"
+#include "wizbus_error.h"
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 
+QList<EthStatisticsWidget*> EthStatisticsWidget::m_ethStatisticsWidgetList;
 EthStatisticsWidget::EthStatisticsWidget(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::EthStatisticsWidget)
 {
     ui->setupUi(this);
+    wbSetDevChangeCallBack(deviceChangeCallback);
     onDeviceConnectionChanged();
-    ui->tableView->setIndexWidget()
+    m_ethStatisticsWidgetList.append(this);
+    connect(this,&EthStatisticsWidget::sigDeviceConnectionChanged,this,&EthStatisticsWidget::onDeviceConnectionChanged);
+    m_updateValueTimer.setInterval(1000);
+    connect(&m_updateValueTimer,&QTimer::timeout,this,&EthStatisticsWidget::onUpdateValue);
+    m_updateValueTimer.start();
 }
 
 EthStatisticsWidget::~EthStatisticsWidget()
 {
+    m_ethStatisticsWidgetList.removeAll(this);
+    wbClearDevChangeCallBack();
     delete ui;
 }
-
-
 
 void EthStatisticsWidget::updateOneDeviceValue(const QString &deviceName)
 {
@@ -28,30 +37,43 @@ void EthStatisticsWidget::updateOneDeviceValue(const QString &deviceName)
 
 void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 {
+    auto ret{wbSetEthCPortStatisticEnable(deviceName.toUtf8().data(),true)};
+    sabug<<"wbSetEthCPortStatisticEnable:"<<ret;
     QTreeWidgetItem* deviceNameItem{new QTreeWidgetItem{QStringList{deviceName}}};
     ui->treeWidget->insertTopLevelItem(ui->treeWidget->topLevelItemCount(),deviceNameItem);
     auto cPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("CPort")}}};
     EthStaticsticData staticData;
-//    auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData)};
-//    if(ret!=0)
-//        return;
+    ret=wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData);
+    sabug<<"wbReadEthCPortStatistic:"<<ret;
+    if(ret!=0)
+    {
+
+        return;
+    }
     createPort(cPortItem,staticData);
 
     auto vPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("VPort")}}};
 
     const wb_uint16_t bufferLen{500};
     wb_int8_t ethChannelNameBuffer[bufferLen]{0};
-    auto ret{wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen)};
+    ret=wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen);
+    sabug<<"wbGetAvaliableEthChns:"<<ret;
     auto ethChannelNameList{QString{ethChannelNameBuffer}.split(',',Qt::SkipEmptyParts)};
     if(ethChannelNameList.isEmpty())
+    {
+        sabug<<"ethChannelNameList.isEmpty()";
         return;
+    }
     foreach(auto &ethChannelName,ethChannelNameList)
     {
+        wbSetEthVPortStatisticEnable(ethChannelName.toUtf8().data(),true);
         auto ethChannelItem{new QTreeWidgetItem{vPortItem,QStringList{ethChannelName}}};
         EthStaticsticData staticData0;
-//        ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0);
-//        if(ret!=0)
-//            return;
+        ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0);
+        sabug<<"wbReadEthVPortStatistic:"<<ret;
+
+        if(ret!=0)
+            return;
         createPort(ethChannelItem,staticData0);
     }
     ui->treeWidget->expandAll();
@@ -59,7 +81,6 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 
 void EthStatisticsWidget::createPort(QTreeWidgetItem *portItem,const EthStaticsticData &staticData)
 {
-
     portItem->setFlags(portItem->flags() | Qt::ItemIsUserCheckable);
     portItem->setCheckState(0,Qt::Unchecked);
 
@@ -163,14 +184,23 @@ void EthStatisticsWidget::createPort(QTreeWidgetItem *portItem,const EthStaticst
 void EthStatisticsWidget::createVports(QTreeWidgetItem *vPortItem)
 {
 
+}
 
-
-
-
+void EthStatisticsWidget::deviceChangeCallback(const char *deviceNames)
+{
+    Q_UNUSED(deviceNames);
+    foreach(auto oneEthStatisticsWidget,m_ethStatisticsWidgetList)
+    {
+        emit oneEthStatisticsWidget->sigDeviceConnectionChanged();
+    }
 }
 
 void EthStatisticsWidget::onDeviceConnectionChanged()
 {
+    for(int i{0};i!=ui->treeWidget->topLevelItemCount();++i)
+    {
+        ui->treeWidget->takeTopLevelItem(i);
+    }
     const wb_uint16_t bufferLen{500};
     wb_int8_t nameListBuffer[bufferLen]{0};
     auto ret{wbGetDevNames(nameListBuffer,bufferLen)};
@@ -193,5 +223,13 @@ void EthStatisticsWidget::onDeviceConnectionChanged()
                 createOneDeviceUi(deviceName);
             }
         }
+    }
+}
+
+void EthStatisticsWidget::onUpdateValue()
+{
+    foreach(auto gatewayName,m_gatewayNameList)
+    {
+
     }
 }
