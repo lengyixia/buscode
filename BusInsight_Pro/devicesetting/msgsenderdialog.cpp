@@ -137,7 +137,17 @@ void MsgSenderDialog::on_clearBtn_clicked()
 
 void MsgSenderDialog::on_devNamesCb_currentTextChanged(const QString &arg1)
 {
-    if(arg1.isEmpty()) return;
+    if(arg1.isEmpty())
+        return;
+
+    for(int i{0};i!=ui->devNamesCb->count();++i)
+    {
+        auto &&deviceName{ui->devNamesCb->itemText(i)};
+        int ret = 0;
+        ret = wbSetDevRawDataCallBackObj(deviceName.toLatin1().data(),nullptr);
+        if(ret != SUCCESS)
+            qDebug() << __LINE__ << ret;
+    }
 
     int ret = 0;
     ret = wbSetDevRawDataCallBackObj(arg1.toLatin1().data(),std::bind(&MsgSenderDialog::devRawDataCb,this,std::placeholders::_1,std::placeholders::_2));
