@@ -926,3 +926,11 @@ int wbGetEthCPortStatisticEnable(const wb_int8_t *devName, wb_int8_t *enable)
     }
     return ret;
 }
+
+int wbReadEthCPortStatistic(const wb_int8_t *devName, EthStaticsticData *staticticData)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    return Usermanager->readEthStatisticData(ports,staticticData);
+}

@@ -1,4 +1,4 @@
-#ifndef USERTOPORT_H
+﻿#ifndef USERTOPORT_H
 #define USERTOPORT_H
 #include "wizbus_basic_c++.h"
 #include "blockingconcurrentqueue.h"
@@ -12,12 +12,6 @@ typedef TxDataArray SPData;
 typedef std::pair<std::string,SPData> PortNameData;
 typedef std::shared_ptr<PortNameData> PPortNameData;
 typedef moodycamel::BlockingConcurrentQueue<PPortNameData> DevData;
-typedef std::pair<std::atomic_uint64_t,std::atomic_uint16_t> BusLoad;
-typedef std::tuple<std::atomic_uint64_t,
-                   std::atomic_uint8_t,
-                   std::atomic_uint8_t,
-                   std::atomic_uint32_t
-                   > BusError;
 typedef std::function<void(int/*Fr:cycylecount,Others:not used*/,MessageID&,std::string& msgName)> IdCalcFunc;
 class Filter
 {
@@ -75,21 +69,23 @@ public:
     RecvResult recvDataMessage(const SPData& data,const std::string& portName);
     void recvBusLoadMessage(const SPData& data,const std::string& portName);
     void recvBusErrorMessage(const SPData& data,const std::string& portName);
+    void recvBusStatisticMessage(const SPData& data,const std::string& portName);
     int readDataMessages(RxDataMessage* msg, wb_uint32_t *realnum, uint64_t waitTime);//读取数据
     int readDataMessages(PRxMsgVec& vec,wb_uint32_t *realnum,uint64_t waitTime);//读取数据
     int readDataMessagesBlocked(RxDataMessage* msg, wb_uint32_t *realnum, uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
     int readDataMessagesBlocked(PRxMsgVec& vec,wb_uint32_t *realnum,uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
     int getMsgNum()const;
-    void regesterRecvCallBack(RECV_FUNCITON_OBJECT obj);
-    void clearRecvCallBack();
+    void setRecvCallBack(RECV_FUNCITON_OBJECT obj);
     virtual void setEnalbePolling(bool v){m_enablePolling=v;}
-    //注册负载率的回调函数
-    void regestBusLoadCallBack(BUSLOAD_FUNCTION_OBJ);
-    void clearBusLoadCallBack();
-    void regestBusEffCallBack(BUS_ERROR_FUNCTION_OBJ);
-    void clearBusEffCallBack();
-    void readBusLoad(wb_uint64_t*,wb_uint16_t*);
-    void readBusError(wb_uint64_t*, wb_uint8_t*rxeff, wb_uint8_t *txeff, wb_uint32_t *lost);
+    //注册/清除回调函数
+    void setBusLoadCallBack(BUSLOAD_FUNCTION_OBJ);
+    void setBusEffCallBack(BUS_ERROR_FUNCTION_OBJ);
+    void setBusStatisticCallBack(EthDataStatisticCbObj obj);
+
+    void readBusLoad(wb_uint64_t* time,wb_uint16_t*);
+    void readBusError(wb_uint64_t* time, wb_uint8_t*rxeff, wb_uint8_t *txeff, wb_uint32_t *lost);
+    void readBusStatistic(wb_uint64_t* time,EthStaticsticData* statistic);
+
     virtual void clearRxBuffer()=0;//清空当前缓冲区数据
     virtual void clearDiagRespBuffer();
     virtual bool ifMessageMatchFilter(const SPData& data);
@@ -105,14 +101,18 @@ protected:
     RECV_FUNCITON_OBJECT callBackFunction=nullptr;
     BUSLOAD_FUNCTION_OBJ busLoadCallback=nullptr;
     BUS_ERROR_FUNCTION_OBJ effCallback=nullptr;
+    EthDataStatisticCbObj busStatisticCallback=nullptr;
 
     std::mutex filterMutex;
     typedef std::shared_ptr<Filter> PFilter;
 
     std::unordered_map<WizbusProtocol,PFilter> msgFilterMap;
-
-    BusLoad  busLoad; //负载率
-    BusError busError;  //错误帧
+    //负载率数据
+    SPData busLoad=nullptr;
+    //错误数据
+    SPData busError=nullptr;
+    //统计数据
+    SPData busStaticticsData=nullptr;
     void checkRxBufferSize();
     int allThrowAway=0;
     bool m_enablePolling;

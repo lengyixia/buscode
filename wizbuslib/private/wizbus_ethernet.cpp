@@ -1395,5 +1395,6 @@ int wbGetEthVPortStatisticEnable(const wb_int8_t *chnName, wb_int8_t *enable)
 
 int wbReadEthVPortStatistic(const wb_int8_t *chnName, EthStaticsticData *statistic)
 {
-
+    std::string ports(chnName);
+    return Usermanager->readEthVPortStatisticData(ports,statistic);
 }
