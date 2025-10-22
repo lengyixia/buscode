@@ -2,6 +2,7 @@
 #include <QWidget>
 #include <QTreeWidgetItem>
 #include <QTimer>
+#include <QMap>
 
 namespace Ui {
 class EthStatisticsWidget;
@@ -21,16 +22,22 @@ private:
     QStringList m_gatewayNameList;
     static QList<EthStatisticsWidget*> m_ethStatisticsWidgetList;
     QTimer m_updateValueTimer;
-    void updateOneDeviceValue(const QString &deviceName);
+    QMap<QString,QList<QTreeWidgetItem*>> m_deviceValuesMap;
     void createOneDeviceUi(const QString &deviceName);
-    void createPort(QTreeWidgetItem *portItem,const EthStaticsticData &staticData);
-    void createVports(QTreeWidgetItem *vPortItem);
+    void createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData);
+    inline void updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData);
     static void deviceChangeCallback(const char *deviceNames);
-
+    enum class ItemType:int
+    {
+        CportType=100,
+        VportType
+    };
 
 private slots:
     void onDeviceConnectionChanged();
     void onUpdateValue();
+
+    void on_treeWidget_itemClicked(QTreeWidgetItem *item, int column);
 
 signals:
     void sigDeviceConnectionChanged();
