@@ -1,4 +1,4 @@
-#include "logparser.h"
+﻿#include "logparser.h"
 #include <QThread>
 #include <QApplication>
 #include "conversion.h"
@@ -68,6 +68,42 @@ bool BLFLogParser::parseObjectToCanFrame(BusDataFrame *frame,const VBLCANMessage
     return true;
 }
 
+bool BLFLogParser::parseObjectToCanFrame(BusDataFrame *frame, const VBLCANErrorFrameExt &canMsg, qint64 StartTimeStamp)
+{
+    if(canMsg.mDLC>8) return false;
+
+    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canMsg.mID;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
+    frame->rxMsg->m_errCode.errCode.codeNumber = emErrorCode(canMsg.mFlagsExt);
+    frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
+    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
+    return true;
+}
+
+bool BLFLogParser::parseObjectToCanFdFrame(BusDataFrame *frame, const VBLCANFDErrorFrame64 &canFdMsg, qint64 StartTimeStamp)
+{
+    if(canFdMsg.mDLC>15) return false;
+
+    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->currentTime = calCurrentTime(frame->absolutTime,StartTimeStamp);
+    frame->relativeTime = calRelativeTime(frame->absolutTime);
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canFdMsg.mID;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->option.CanOption.option =canFdMsg.mExtFlags;
+    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
+    frame->rxMsg->isTx = canFdMsg.mFlags;
+    frame->rxMsg->m_errCode.errCode.codeNumber = emErrorCode(canFdMsg.mErrorCodeExt);
+    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
+    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    return true;
+}
+
 bool BLFLogParser::parseObjectToCanFdFrame(BusDataFrame *frame,const VBLCANFDMessage64_1 &canFdMsg, qint64 StartTimeStamp)
 {
     if(canFdMsg.mDLC>15) return false;
@@ -133,6 +169,14 @@ bool BLFLogParser::parseFileToList()
     VBLFLEXRAYVFrReceiveMsgEx flexrayFrm;
     VBLLINMessage linFrm;
     VBLObjectHeaderBase base;
+
+    /// @date: 2025.10.22 change by mahg
+    /// @brief:添加CAN错误帧的存储
+    VBLCANErrorFrameExt m_canErrFrm;
+    /// @date: 2025.10.22 change by mahg
+    /// @brief:添加CAN FD错误帧的存储
+    VBLCANFDErrorFrame64 m_canFdErrFrm;
+
     m_parseState = ParseRunning;
 
     QDate day(m_Statistic.mMeasurementStartTime.wYear, m_Statistic.mMeasurementStartTime.wMonth
@@ -157,6 +201,14 @@ bool BLFLogParser::parseFileToList()
         BusDataFrame dataframe;
 
         switch(base.mObjectType) {
+        case BL_OBJ_TYPE_CAN_ERROR_EXT:
+        {
+            m_canErrFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &m_canErrFrm.mHeader.mBase, sizeof(m_canErrFrm));
+            parseObjectToCanFrame(&dataframe,m_canErrFrm,StartTimeStamp);
+            bSuccess = bSuccess && BLFreeObject(blfFile, &m_canErrFrm.mHeader.mBase);
+            break;
+        }
         case BL_OBJ_TYPE_CAN_MESSAGE:
         {
             canFrm.mHeader.mBase = base;
@@ -171,6 +223,14 @@ bool BLFLogParser::parseFileToList()
             bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm.mHeader.mBase, sizeof(canFdFrm));
             parseObjectToCanFdFrame(&dataframe,canFdFrm,StartTimeStamp);
             bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm.mHeader.mBase);
+            break;
+        }
+        case BL_OBJ_TYPE_CAN_FD_ERROR_64:
+        {
+            m_canFdErrFrm.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &m_canFdErrFrm.mHeader.mBase, sizeof(m_canFdErrFrm));
+            parseObjectToCanFdFrame(&dataframe,m_canFdErrFrm,StartTimeStamp);
+            bSuccess = bSuccess && BLFreeObject(blfFile, &m_canFdErrFrm.mHeader.mBase);
             break;
         }
 
@@ -208,7 +268,6 @@ bool BLFLogParser::parseFileToList()
     m_parseState = ParseStopped;
     m_running=false;
     BLCloseHandle(blfFile);
-    blfFile=INVALID_HANDLE_VALUE;
     return true;
 }
 

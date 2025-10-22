@@ -1,4 +1,4 @@
-#ifndef BINLOG_OBJECTS_H
+﻿#ifndef BINLOG_OBJECTS_H
 #define BINLOG_OBJECTS_H
 /*----------------------------------------------------------------------------
 |
@@ -26,6 +26,7 @@
 |
 -----------------------------------------------------------------------------*/
 
+#include <minwindef.h>
 #define BL_OBJ_SIGNATURE                 0x4A424F4C       /* object signature */
 
 #define BL_OBJ_TYPE_UNKNOWN                       0       /* unknown object */

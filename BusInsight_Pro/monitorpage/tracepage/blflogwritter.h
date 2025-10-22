@@ -1,4 +1,4 @@
-#ifndef BLFLOGWRITTER_H
+﻿#ifndef BLFLOGWRITTER_H
 #define BLFLOGWRITTER_H
 
 #include <QObject>
@@ -41,9 +41,17 @@ private:
     qint64 m_firstTime = 0;
     //can
     VBLCANMessage1 m_canFrm;
+    /// @date: 2025.10.22 change by mahg
+    /// @brief:添加CAN错误帧的存储
+    VBLCANErrorFrameExt m_canErrFrm;
     VBLCANFDMessage64_1 m_canFdFrm;
+    /// @date: 2025.10.22 change by mahg
+    /// @brief:添加CAN FD错误帧的存储
+    VBLCANFDErrorFrame64 m_canFdErrFrm;
     //lin
     VBLLINMessage2 m_linFrm;
+    VBLLINReceiveError_t m_LinRecvErrFrm;
+    VBLLINSendError_t m_LinSendErrFrm;
     //fxr
     VBLFLEXRAYVFrReceiveMsgEx m_fxrFrm;
 };
