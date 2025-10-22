@@ -532,6 +532,13 @@ int ArxmlLib::parseISignalIPdu()
             } catch (std::exception &e) {
                 signalToPduMappingPtr->startPosition=0;
             }
+            try {
+                signalToPduMappingPtr->ubPosition=std::stoul(getXmlElementText(".//ns:UPDATE-INDICATION-BIT-POSITION",p_curXpathctx));
+                signalToPduMappingPtr->hasUB=true;
+            } catch (std::exception &e) {
+                signalToPduMappingPtr->startPosition=0;
+                signalToPduMappingPtr->hasUB=false;
+            }
             iSignalIPduPtr->isignalIpduMappings.push_back(signalToPduMappingPtr);
             if(signalToPduMappingPtr->isignal)
             {

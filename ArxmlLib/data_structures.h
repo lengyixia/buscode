@@ -124,11 +124,13 @@ struct ISignal
 
 struct SignalToPduMapping
 {
+    bool hasUB=false;
     std::string shortName;
     ISignalPtr isignal;
     ISignalGroupPtr isignalGroup;
     ByteOrder packingByteOrder;
     uint16_t startPosition;
+    uint32_t ubPosition=0;
 };
 
 struct ISignalIPdu

@@ -53,6 +53,8 @@ struct LIBARXML_EXPORT AutosarPdu
 struct LIBARXML_EXPORT AutosarSignal
 {
     std::string name;                                  ///< 信号名称
+    bool hasUB;
+    uint32_t ubPosition=0;
     Autosar::ByteOrder packingByteOrder;               ///< 信号打包的字节序
     uint16_t startPosition;                            ///< 在PDU中的起始位置（单位：位）
     Autosar::CompuMethodPtr compuMethod;               ///< 信号的计算方法（用于原始值与物理值转换）
@@ -159,6 +161,8 @@ struct LIBARXML_EXPORT AutosarSignal
      */
     void initPhysicalValue();
     bool isDiscrete();
+    static uint16_t getStartBitByPosition(uint16_t bitPosition,bool isHighLowByteOrder,uint16_t bitSize);
+    bool setStartBitByPosition(uint16_t bitPosition);
 };
 
 struct AutosarSignalGroup
@@ -189,6 +193,7 @@ public:
     AutosarSignalPtr getLinSignalByName(const std::string &name);
     AutosarSignalPtr getFlexraySignalByName(const std::string &name);
     std::pair<AutosarSignalPtr,AutosarFramePtr> findSignalAndFrameByName(const std::string &name);
+    void dealSignalsContainUB();
 
 private:
     std::unordered_map<std::string,AutosarEcuPtr> m_ecuCanMap;

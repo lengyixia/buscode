@@ -316,6 +316,8 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                                 signalPtr->startPosition=signal->startPosition;
                                 signalPtr->packingByteOrder=signal->packingByteOrder;
                                 signalPtr->initPhysicalValue();
+                                signalPtr->hasUB=signal->hasUB;
+                                signalPtr->ubPosition=signal->ubPosition;
                                 pduPtr->containSignals.push_back(signalPtr);
                             }
                             std::sort(pduPtr->containSignals.begin(), pduPtr->containSignals.end(),
@@ -527,6 +529,21 @@ std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findSignalAndFrameByNa
         }
     }
     return result;
+}
+
+void ArxmlHandle::dealSignalsContainUB()
+{
+    for(auto flexrayFrame:m_flexrayFrameVec)
+    {
+        for(auto pdu:flexrayFrame->containPdus)
+        {
+            for(auto signal:pdu->containSignals)
+            {
+                if(signal->hasUB)
+                    signal->setStartBitByPosition(signal->ubPosition);
+            }
+        }
+    }
 }
 
 uint64_t AutosarSignal::decode(const uint8_t *msgData) const
@@ -879,6 +896,46 @@ bool AutosarSignal::isDiscrete()
     {
         return false;
     }
+    return true;
+}
+
+uint16_t AutosarSignal::getStartBitByPosition(uint16_t bitPosition, bool isHighLowByteOrder, uint16_t bitSize)
+{
+    uint16_t startBit = 0;
+    // startbit is lsb
+    if (isHighLowByteOrder)
+    {
+        // bitPostion is the highest bit(at lower byte) of the signal
+        uint16_t lowerByteBits=(bitPosition%8+1);
+        bool isMultiBytes=(lowerByteBits<bitSize)?true:false;
+        if (!isMultiBytes)
+        {
+            startBit=bitPosition-bitSize+1;
+        }
+        else
+        {
+            // get next byte highest bit position
+            quint16 nextByteMsbPostion=((bitPosition)/8+2)*8-1;  //wj
+            quint16 leftBits=static_cast<quint16>(bitSize)-lowerByteBits;
+            while (leftBits>8)
+            {
+                nextByteMsbPostion+=8;
+                leftBits-=8;
+            }
+            startBit=nextByteMsbPostion-leftBits+1;
+        }
+    }
+    else
+    {
+        startBit=bitPosition;
+    }
+    return startBit;
+}
+
+bool AutosarSignal::setStartBitByPosition(uint16_t bitPosition)
+{
+    bool isHsb=packingByteOrder==Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_LAST?true:false;
+    startPosition=getStartBitByPosition(bitPosition,isHsb,length);
     return true;
 }
 
