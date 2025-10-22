@@ -1,4 +1,4 @@
-#include "logviewthread.h"
+﻿#include "logviewthread.h"
 #include "utils.h"
 
 #include "blflogparser.h"
@@ -162,18 +162,24 @@ void LogViewThread::readOneTextPageBlfFramesToList()
         switch (base.mObjectType)
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:
+        {
+            canFrm1.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
+            dataframe = blp.parseObjectToCanFrame(canFrm1);
+            bSuccess = bSuccess && BLFreeObject(blfFile, &canFrm1.mHeader.mBase);
+        }
+
+            break;
             /// @date: 2025.02.11 change by MAHG
-            /// @brief:添加：CAN扩展帧标识
+            /// @brief:
             case BL_OBJ_TYPE_CAN_MESSAGE2:
             {
-            /// @date: 2025.02.11 change by name
-            /// @brief:此处可能应当判断 mHeaderVersion，根据版本来选择结构体，目前只用了1
-                canFrm1.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
-                dataframe = blp.parseObjectToCanFrame(canFrm1);
-                bSuccess = bSuccess && BLFreeObject(blfFile, &canFrm1.mHeader.mBase);
-                break;
+            canFrmV2_1.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrmV2_1.mHeader.mBase, sizeof(canFrmV2_1));
+            dataframe = blp.parseObject2ToCanFrame(canFrmV2_1);
+            bSuccess = bSuccess && BLFreeObject(blfFile, &canFrmV2_1.mHeader.mBase);
             }
+            break;
             case BL_OBJ_TYPE_CAN_FD_MESSAGE_64:
                 /// @date: 2025.02.11 change by mahg
                 /// @brief:添加另一个CANFD标识
@@ -190,7 +196,7 @@ void LogViewThread::readOneTextPageBlfFramesToList()
             {
                 linFrm.mHeader.mBase = base;
                 bSuccess = bSuccess && BLReadObjectSecure(blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
-                dataframe = blp.parseObjectToLinFrame(linFrm);
+                dataframe = blp.parseObject2ToLinFrame(linFrm);
                 bSuccess = bSuccess && BLFreeObject(blfFile,&linFrm.mHeader.mBase);
                 break;
             }

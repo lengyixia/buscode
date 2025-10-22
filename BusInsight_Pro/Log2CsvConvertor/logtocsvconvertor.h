@@ -1,4 +1,4 @@
-#ifndef LOGTOCSVCONVERTOR_H
+﻿#ifndef LOGTOCSVCONVERTOR_H
 #define LOGTOCSVCONVERTOR_H
 
 #define SAPA_SUPPORT
@@ -9,7 +9,6 @@
 #include "stringdata.h"
 #include "notifier.h"
 #include "busdataframe.h"
-#include "logparser.h"
 #include "replaythread.h"
 
 enum ConvertFinishedState {
