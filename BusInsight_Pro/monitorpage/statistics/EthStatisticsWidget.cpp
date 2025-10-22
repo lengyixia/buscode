@@ -11,6 +11,7 @@ EthStatisticsWidget::EthStatisticsWidget(QWidget *parent) :
 {
     ui->setupUi(this);
     onDeviceConnectionChanged();
+    ui->tableView->setIndexWidget()
 }
 
 EthStatisticsWidget::~EthStatisticsWidget()
@@ -30,13 +31,40 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
     QTreeWidgetItem* deviceNameItem{new QTreeWidgetItem{QStringList{deviceName}}};
     ui->treeWidget->insertTopLevelItem(ui->treeWidget->topLevelItemCount(),deviceNameItem);
     auto cPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("CPort")}}};
-
-   // auto txItem{new QTreeWidgetItem{cPortItem,QStringList{"TX"}}};
     EthStaticsticData staticData;
-    auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData)};
-    if(ret!=0)
+//    auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData)};
+//    if(ret!=0)
+//        return;
+    createPort(cPortItem,staticData);
+
+    auto vPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("VPort")}}};
+
+    const wb_uint16_t bufferLen{500};
+    wb_int8_t ethChannelNameBuffer[bufferLen]{0};
+    auto ret{wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen)};
+    auto ethChannelNameList{QString{ethChannelNameBuffer}.split(',',Qt::SkipEmptyParts)};
+    if(ethChannelNameList.isEmpty())
         return;
-    auto rxItem{new QTreeWidgetItem{cPortItem,QStringList{tr("RX")}}};
+    foreach(auto &ethChannelName,ethChannelNameList)
+    {
+        auto ethChannelItem{new QTreeWidgetItem{vPortItem,QStringList{ethChannelName}}};
+        EthStaticsticData staticData0;
+//        ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0);
+//        if(ret!=0)
+//            return;
+        createPort(ethChannelItem,staticData0);
+    }
+    ui->treeWidget->expandAll();
+}
+
+void EthStatisticsWidget::createPort(QTreeWidgetItem *portItem,const EthStaticsticData &staticData)
+{
+
+    portItem->setFlags(portItem->flags() | Qt::ItemIsUserCheckable);
+    portItem->setCheckState(0,Qt::Unchecked);
+
+
+    auto rxItem{new QTreeWidgetItem{portItem,QStringList{tr("RX")}}};
     auto totalPacketsItem{new QTreeWidgetItem{rxItem,QStringList{tr("Total Packets")}}};
 
     auto totalReceivePacketsItem{new QTreeWidgetItem{totalPacketsItem,QStringList{tr("Receive Total Packets")}}};
@@ -48,7 +76,7 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
     auto arpPacketsReqForThisIp{new QTreeWidgetItem{totalPacketsItem,QStringList{tr("ARP packets requests for this IP")}}};
     arpPacketsReqForThisIp->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpReqThisIp);
 
-    auto arpPacketsReqForOtherIp{new QTreeWidgetItem{totalPacketsItem,QStringList{tr("Total Receive Packets")}}};
+    auto arpPacketsReqForOtherIp{new QTreeWidgetItem{totalPacketsItem,QStringList{tr("ARP packets requests for other IP")}}};
     arpPacketsReqForOtherIp->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpReqOtherIp);
 
     auto arpReply{new QTreeWidgetItem{totalPacketsItem,QStringList{tr("Total Reply ARP")}}};
@@ -84,6 +112,61 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 
     auto ipv6MulticastPacketItem{new QTreeWidgetItem{ipv6Item,QStringList{tr("Multicast Packets")}}};
     ipv6MulticastPacketItem->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalIpv6MulticastPacket);
+
+    auto txItem{new QTreeWidgetItem{portItem,QStringList{"TX"}}};
+    auto totalPacketsItem0{new QTreeWidgetItem{txItem,QStringList{tr("Total Packets")}}};
+
+    auto totalReceivePacketsItem0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("Send Total Packets")}}};
+    totalReceivePacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalRecievePacket);
+
+    auto arpPacketsItem0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("ARP Packets")}}};
+    arpPacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpPacket);
+
+    auto arpPacketsReqForThisIp0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("ARP Request Packets ")}}};
+    arpPacketsReqForThisIp0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpReqThisIp);
+
+    auto arpReply0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("Reply ARP")}}};
+    arpReply0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpReply);
+
+    auto ipv4Item0{new QTreeWidgetItem{txItem,QStringList{tr("IPV4")}}};
+
+    auto totalIpv4PacketsItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Total Packets")}}};
+    totalIpv4PacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4Packet);
+
+    auto Ipv4UnicastPacketItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Unicast Packets")}}};
+    Ipv4UnicastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4UnicastPacket);
+
+    auto ipv4MulticastPacketItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Multicast Packets")}}};
+    ipv4MulticastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4MulticastPacket);
+
+    auto ipv4BroadcastPacketItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Broadcast Packets")}}};
+    ipv4BroadcastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4BroadcastPacket);
+
+    auto ipv6Item0{new QTreeWidgetItem{txItem,QStringList{tr("IPV6")}}};
+
+    auto totalIpv6PacketsItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Total Packets")}}};
+    totalIpv6PacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalIpv6Packet);
+
+    auto ipv6NeighborAdvertisementItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Neighbor Advertisement")}}};
+    ipv6NeighborAdvertisementItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalNeighborAdvertisment);
+
+    auto ipv6NeighborSolicitationItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Neighbor Solicitation")}}};
+    ipv6NeighborSolicitationItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalNeighborSolisitation);
+
+    auto ipv6UnicastPacketItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Unicast Packets")}}};
+    ipv6UnicastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalIpv6UnicastPacket);
+
+    auto ipv6MulticastPacketItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Multicast Packets")}}};
+    ipv6MulticastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalIpv6MulticastPacket);
+}
+
+void EthStatisticsWidget::createVports(QTreeWidgetItem *vPortItem)
+{
+
+
+
+
+
 }
 
 void EthStatisticsWidget::onDeviceConnectionChanged()
