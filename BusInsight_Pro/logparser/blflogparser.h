@@ -1,4 +1,4 @@
-#ifndef BLFLOGPARSER_H
+﻿#ifndef BLFLOGPARSER_H
 #define BLFLOGPARSER_H
 
 
@@ -16,8 +16,12 @@ public:
     BlfLogParser(qint64 recordTime);
 
     std::shared_ptr<BusDataFrame> parseObjectToCanFrame(const VBLCANMessage1 &canMsg);
+    std::shared_ptr<BusDataFrame> parseObject2ToCanFrame(const VBLCANMessage2_t &canMsg);
+    std::shared_ptr<BusDataFrame> parseErrObjectToCanFrame(const VBLCANErrorFrameExt &canMsg);
     std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg);
-    std::shared_ptr<BusDataFrame> parseObjectToLinFrame(const VBLLINMessage2 &linMsg);
+    std::shared_ptr<BusDataFrame> parseErrObjectToCanFdFrame(const VBLCANFDErrorFrame64 &canFdMsg);
+    std::shared_ptr<BusDataFrame> parseObjectToLinFrame(const VBLLINMessage &linMsg);
+    std::shared_ptr<BusDataFrame> parseObject2ToLinFrame(const VBLLINMessage2 &linMsg);
     std::shared_ptr<BusDataFrame> parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg);
 
 private:

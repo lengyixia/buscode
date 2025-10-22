@@ -1,4 +1,4 @@
-#include "busdataframe.h"
+﻿#include "busdataframe.h"
 #include "utils.h"
 #include "devicelinkmanager.h"
 #include "projectobject.h"
@@ -233,6 +233,7 @@ QString BusDataFrame::getLinChecksum()
         return "";
     }
 }
+
 
 void BusDataFrame::fillDbFrameNameInfo()
 {

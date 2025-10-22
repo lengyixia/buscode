@@ -1,4 +1,4 @@
-#include "ienginecomm.h"
+﻿#include "ienginecomm.h"
 #include "icommunication.h"
 #include <codecvt>
 #include <locale>
@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <thread>
 #include <iostream>
+#include "factoryglobal.h"
 
 #if defined(__WIN32__)
 #include <shlobj.h>
@@ -201,7 +202,7 @@ void IEngineConnect::readTask()
                     len = recv(m_socket, (char*)rxVector.data()+RXHEADERSIZE,RXBODYSIZE , 0);
                     if (len > 0)
                     {
-                        // coutVectorData(wbByteArray(rxVector.begin()+RXHEADERSIZE,rxVector.begin()+RXHEADERSIZE+len),"rx device data:");
+                        coutVectorData(wbByteArray(rxVector.begin()+RXHEADERSIZE,rxVector.begin()+RXHEADERSIZE+len),"rx device data:");
                         int leftsize=lastTimeLeft.size();
                         int coeff=RXHEADERSIZE;
                         if(!lastTimeLeft.empty()&&leftsize<=RXHEADERSIZE)

@@ -1,4 +1,4 @@
-#include "blflogparser.h"
+﻿#include "blflogparser.h"
 #include "busdataframe.h"
 #include "conversion.h"
 
@@ -26,6 +26,43 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFrame(const VBLCANMe
     return frame;
 }
 
+std::shared_ptr<BusDataFrame> BlfLogParser::parseObject2ToCanFrame(const VBLCANMessage2_t &canMsg)
+{
+    if(canMsg.mDLC>8) return nullptr;
+
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canMsg.mID&0x1fffffff;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
+    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
+    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime);
+    return frame;
+}
+
+std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFrame(const VBLCANErrorFrameExt &canMsg)
+{
+    if(canMsg.mDLC>8) return nullptr;
+
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canMsg.mID&0x1fffffff;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
+    frame->rxMsg->m_errCode.errCode.codeNumber = emErrorCode(canMsg.mFlagsExt);
+    frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
+    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
+    frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime);
+
+    return frame;
+}
+
 std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg)
 {
     if(canFdMsg.mDLC>15) return nullptr;
@@ -46,7 +83,27 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
     return frame;
 }
 
-std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToLinFrame(const VBLLINMessage2 &linMsg)
+std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFdFrame(const VBLCANFDErrorFrame64 &canFdMsg)
+{
+    if(canFdMsg.mDLC>15) return nullptr;
+
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canFdMsg.mID&0x1fffffff;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->option.CanOption.option =canFdMsg.mExtFlags;
+    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
+    frame->rxMsg->isTx = canFdMsg.mFlags;
+    frame->rxMsg->m_errCode.errCode.codeNumber = emErrorCode(canFdMsg.mErrorCodeExt);
+    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
+    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime);
+    return frame;
+}
+
+std::shared_ptr<BusDataFrame> BlfLogParser::parseObject2ToLinFrame(const VBLLINMessage2 &linMsg)
 {
     auto frame = std::make_shared<BusDataFrame>();
     frame->vChnName = QString("LIN-%1").arg(static_cast<int>(linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel));

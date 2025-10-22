@@ -1,4 +1,4 @@
-
+﻿
 #include "devclient.h"
 #include <QThread>
 #include "canconnfactory.h"
@@ -202,7 +202,7 @@ int DevClient::connectToWizbus()
     return ret;
 }
 
-void DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
+bool DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
 {
     for(int i=0;i<functionList.size();i++)
     {
@@ -216,9 +216,10 @@ void DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
         if(ret==1)
         {
           functionList.removeAt(i);
-          break;
+          return true;
         }
     }
+    return false;
 }
 
 QString DevClient::getChannelNameByRec(const QByteArray &arr) const
@@ -493,12 +494,6 @@ void DevClient::recDevData(PLPChMessage list)
                   //-------------------
                   continue;
               }
-              //下位机上报的DI端口采集信息
-              if(iscommand&&command==0xab)
-              {
-                 emit recvDIPortData(m_DeviceName,pmsg);
-                 continue;
-              }
 
               if(iscommand&&command==0xa1) //下位机错误上报
               {
@@ -506,7 +501,10 @@ void DevClient::recDevData(PLPChMessage list)
                   continue;
               }
               QString dname="";
-              analysisCommandAnswer(dname,pmsg);
+              /// @date: 2025.10.22 change by mahg
+              /// @brief:修改：如果不是命令的回复，统一把数据上报给上位机，可能是下位机主动上传的数据
+              if(!analysisCommandAnswer(dname,pmsg))
+                  emit recvDeviceReportData(m_DeviceName,pmsg);
               continue;
           }
           case 0xe: //更新软件回复

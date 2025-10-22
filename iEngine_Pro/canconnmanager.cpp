@@ -1,4 +1,4 @@
-#include "canconnmanager.h"
+﻿#include "canconnmanager.h"
 #include "canconnection.h"
 #include "QsLog.h"
 #include "settingsmanager.h"
@@ -223,7 +223,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
     }
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
-    connect(newClinet,&DevClient::recvDIPortData,UserClientManager::instance(),&UserClientManager::rxDevDIPortData);
+    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
 
     //要在获取下位机能力列表之后发送此信号
@@ -271,7 +271,7 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
-    connect(newClinet,&DevClient::recvDIPortData,UserClientManager::instance(),&UserClientManager::rxDevDIPortData);
+    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
         allValidPort.clear();
@@ -303,7 +303,7 @@ void CANConnManager::manageDev(const ConnectKey& key, libusb_device *dev)
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
-    connect(newClinet,&DevClient::recvDIPortData,UserClientManager::instance(),&UserClientManager::rxDevDIPortData);
+    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::recvDeviceErrorCode,this,&CANConnManager::recvErrCode);
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);

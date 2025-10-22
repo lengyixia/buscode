@@ -1,4 +1,4 @@
-#ifndef LOGPARSER_H
+﻿#ifndef LOGPARSER_H
 #define LOGPARSER_H
 
 #include <QList>
@@ -103,6 +103,8 @@ class BLFLogParser : public LogParser
     BLFLogParser(const QString &fileName, QObject *parent = nullptr);
     virtual ~BLFLogParser();
     bool parseObjectToCanFrame(BusDataFrame *busframe,const VBLCANMessage1 &canMsg, qint64 StartTimeStamp);
+    bool parseObjectToCanFrame(BusDataFrame *busframe,const VBLCANErrorFrameExt &canErrMsg, qint64 StartTimeStamp);
+    bool parseObjectToCanFdFrame(BusDataFrame *busframe,const VBLCANFDErrorFrame64 &canFdErrMsg, qint64 StartTimeStamp);
     bool parseObjectToCanFdFrame(BusDataFrame *busframe,const VBLCANFDMessage64_1 &canFdMsg,qint64 StartTimeStamp);
     bool parseObjectToFlexRayFrame(BusDataFrame* busframe,const VBLFLEXRAYVFrReceiveMsgEx &flexRayMsg,qint64 StartTimeStamp);
     bool parseObjectToLinFrame(BusDataFrame *busframe,const VBLLINMessage &linMsg,qint64 StartTimeStamp);
