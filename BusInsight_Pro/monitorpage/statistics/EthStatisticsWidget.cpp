@@ -33,9 +33,7 @@ EthStatisticsWidget::~EthStatisticsWidget()
 
 void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 {
-    sabug;
-    auto ret{wbSetEthCPortStatisticEnable(deviceName.toUtf8().data(),true)};
-    sabug;
+    auto ret{wbSetEthCPortStatisticEnable(deviceName.toUtf8().data(),false)};
     QTreeWidgetItem* deviceNameItem{new QTreeWidgetItem{QStringList{deviceName}}};
     ui->treeWidget->insertTopLevelItem(ui->treeWidget->topLevelItemCount(),deviceNameItem);
 
@@ -54,9 +52,7 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 
     const wb_uint16_t bufferLen{500};
     wb_int8_t ethChannelNameBuffer[bufferLen];
-    sabug;
     ret=wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen);
-    sabug;
     if(ret!=0)
     {
         sawarn<<"wbGetAvaliableEthChns:"<<ret;
@@ -72,7 +68,8 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
     auto vPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("VPort")}}};
     foreach(auto &ethChannelName,ethChannelNameList)
     {
-        wbSetEthVPortStatisticEnable(ethChannelName.toUtf8().data(),true);
+        wbSetEthVPortStatisticEnable(ethChannelName.toUtf8().data(),false);
+        wbEnableRecvByChn(ethChannelName.toUtf8().data(),true);
         auto ethChannelItem{new QTreeWidgetItem{vPortItem,QStringList{ethChannelName},(int)ItemType::VportType}};
         ethChannelItem->setData(0,Qt::UserRole,ethChannelName);
         EthStaticsticData staticData0;
@@ -90,7 +87,7 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 void EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData)
 {
     portItem->setFlags(portItem->flags() | Qt::ItemIsUserCheckable);
-    portItem->setCheckState(0,Qt::Checked);
+    portItem->setCheckState(0,Qt::Unchecked);
 
 
     auto rxItem{new QTreeWidgetItem{portItem,QStringList{tr("RX")}}};
@@ -266,16 +263,9 @@ void EthStatisticsWidget::deviceChangeCallback(const char *deviceNames)
 
 void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
 {
-    sabug<<"deviceNames:"<<deviceNames;
-    sabug<<"m_deviceNamesStr:"<<m_deviceNamesStr;
     if(deviceNames==m_deviceNamesStr)
         return;
     ui->treeWidget->clear();
-    //    for(int i{ui->treeWidget->topLevelItemCount()};i>0;--i)
-    //    {
-    //        sabug<<"aa";
-    //        ui->treeWidget->takeTopLevelItem(i);
-    //    }
     m_deviceValuesMap.clear();
     m_gatewayNameList.clear();
     if(deviceNames.isEmpty())
@@ -289,7 +279,7 @@ void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
     auto ret{wbGetDevNames(nameListBuffer,bufferLen)};
     if(ret!=0)
     {
-        sabug<<"wbGetDevNames:"<<ret;
+        sawarn<<"wbGetDevNames:"<<ret;
         return;
     }
 
@@ -297,25 +287,21 @@ void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
     auto &&nameList{nameListStr.split(',',Qt::SkipEmptyParts)};
     if(nameList.isEmpty())
     {
-        sabug<<"nameList.isEmpty()";
+        sawarn<<"nameList.isEmpty()";
         return;
     }
-    sabug<<"nameList:"<<nameList;
     wb_int8_t deviceType{90};
     foreach(auto deviceName,nameList)
     {
-        sabug<<"deviceName:"<<deviceName;
         ret=wbGetDevType(deviceName.toUtf8().data(),&deviceType);
         if(ret!=0)
         {
             sawarn<<"Get device type failed.Error code="<<ret;
             continue;
         }
-        sabug<<"deviceType:"<<(int)deviceType;
         if(deviceType==1)//0=wizbus,1=网关
         {
             m_gatewayNameList.append(deviceName);
-            sabug<<"m_gatewayNameList:"<<m_gatewayNameList;
             createOneDeviceUi(deviceName);
         }
     }
@@ -339,17 +325,18 @@ void EthStatisticsWidget::onUpdateValue()
         }
         else
         {
-            foreach(auto valueItem,values)
+            if(!values.isEmpty())
             {
-                valueItem->setData(1,Qt::DisplayRole,"-");
+                for(int i{values.size()-1};i>0;--i)
+                {
+                    values[i]->setData(1,Qt::DisplayRole,"-");
+                }
             }
         }
 
         const wb_uint16_t bufferLen{500};
         wb_int8_t ethChannelNameBuffer[bufferLen]{0};
-        sawarn<<"cc";
         auto ret{wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen)};
-        sawarn<<"dd";
         if(ret!=0)
         {
             sawarn<<"wbGetAvaliableEthChns:"<<ret;
@@ -367,20 +354,23 @@ void EthStatisticsWidget::onUpdateValue()
             auto &&values0{m_deviceValuesMap.value(deviceName+'.'+ethChannelName)};
             if(values0.size()==29&&values0[0]->checkState(0)==Qt::Checked)
             {
-                EthStaticsticData staticData;
-                auto ret{wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData)};
+                EthStaticsticData staticData0;
+                auto ret{wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0)};
                 if(ret!=0)
                 {
                     sawarn<<"wbReadEthVPortStatistic:"<<ret;
                     continue;
                 }
-                updatePort(values0,staticData);
+                updatePort(values0,staticData0);
             }
             else
             {
-                foreach(auto valueItem,values0)
+                if(!values0.isEmpty())
                 {
-                    valueItem->setData(1,Qt::DisplayRole,"-");
+                    for(int i{values0.size()-1};i>0;--i)
+                    {
+                        values0[i]->setData(1,Qt::DisplayRole,"-");
+                    }
                 }
             }
         }
