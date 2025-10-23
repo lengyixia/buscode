@@ -43,12 +43,12 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 
     EthStaticsticData staticData;
     ret=wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData);
+    auto &&valueItems{createPort(deviceName,cPortItem,staticData)};
     if(ret!=0)
     {
-        sawarn<<"wbGetAvaliableEthChns:"<<ret;
-        return;
+        sawarn<<"wbReadEthCPortStatistic:"<<ret;
+        setItemsNull(valueItems);
     }
-    createPort(deviceName,cPortItem,staticData);
 
     const wb_uint16_t bufferLen{500};
     wb_int8_t ethChannelNameBuffer[bufferLen];
@@ -74,21 +74,21 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
         ethChannelItem->setData(0,Qt::UserRole,ethChannelName);
         EthStaticsticData staticData0;
         ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0);
+        sawarn<<"wbReadEthVPortStatistic:"<<ret;
+        auto &&valueItems{createPort(deviceName,ethChannelItem,staticData0)};
         if(ret!=0)
         {
             sawarn<<"wbReadEthVPortStatistic:"<<ret;
-            return;
+            setItemsNull(valueItems);
         }
-        createPort(deviceName,ethChannelItem,staticData0);
     }
     ui->treeWidget->expandAll();
 }
 
-void EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData)
+QList<QTreeWidgetItem*> EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData)
 {
     portItem->setFlags(portItem->flags() | Qt::ItemIsUserCheckable);
     portItem->setCheckState(0,Qt::Unchecked);
-
 
     auto rxItem{new QTreeWidgetItem{portItem,QStringList{tr("RX")}}};
     auto totalPacketsItem{new QTreeWidgetItem{rxItem,QStringList{tr("Total Packets")}}};
@@ -218,6 +218,7 @@ void EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *
     ipv6MulticastPacketItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalIpv6MulticastPacket);
     valueItems.append(ipv6MulticastPacketItem0);
     m_deviceValuesMap.insert(deviceName+'.'+portItem->data(0,Qt::UserRole).toString(),valueItems);
+    return valueItems;
 }
 
 void EthStatisticsWidget::updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData)
@@ -258,6 +259,17 @@ void EthStatisticsWidget::deviceChangeCallback(const char *deviceNames)
     foreach(auto oneEthStatisticsWidget,m_ethStatisticsWidgetList)
     {
         emit oneEthStatisticsWidget->sigDeviceConnectionChanged(deviceNamesStr);
+    }
+}
+
+void EthStatisticsWidget::setItemsNull(const QList<QTreeWidgetItem *> &valueItems)
+{
+    if(!valueItems.isEmpty())
+    {
+        for(int i{valueItems.size()-1};i>0;--i)
+        {
+            valueItems[i]->setData(1,Qt::DisplayRole,"-");
+        }
     }
 }
 
@@ -325,13 +337,7 @@ void EthStatisticsWidget::onUpdateValue()
         }
         else
         {
-            if(!values.isEmpty())
-            {
-                for(int i{values.size()-1};i>0;--i)
-                {
-                    values[i]->setData(1,Qt::DisplayRole,"-");
-                }
-            }
+            setItemsNull(values);
         }
 
         const wb_uint16_t bufferLen{500};
@@ -365,13 +371,7 @@ void EthStatisticsWidget::onUpdateValue()
             }
             else
             {
-                if(!values0.isEmpty())
-                {
-                    for(int i{values0.size()-1};i>0;--i)
-                    {
-                        values0[i]->setData(1,Qt::DisplayRole,"-");
-                    }
-                }
+                setItemsNull(values);
             }
         }
     }
