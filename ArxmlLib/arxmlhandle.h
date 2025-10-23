@@ -20,6 +20,9 @@ using AutosarSignalGroupPtr = std::shared_ptr<AutosarSignalGroup>;
 struct LIBARXML_EXPORT AutosarEcu
 {
     std::string ecuName;
+    Autosar::FlexrayClusterParaInfoPtr flexrayClusterParaInfoPtr;
+    Autosar::FlexrayControllerPtr flexrayControllerPtr;
+    bool wakeUpChannel=false;
     std::vector<AutosarFramePtr> txFrames;
     std::vector<AutosarFramePtr> rxFrames;
 };
@@ -54,6 +57,7 @@ struct LIBARXML_EXPORT AutosarSignal
 {
     std::string name;                                  ///< 信号名称
     bool hasUB;
+    bool isUB;
     uint32_t ubPosition=0;
     Autosar::ByteOrder packingByteOrder;               ///< 信号打包的字节序
     uint16_t startPosition;                            ///< 在PDU中的起始位置（单位：位）
@@ -61,7 +65,7 @@ struct LIBARXML_EXPORT AutosarSignal
     Autosar::SwBaseTypePtr baseType;                   ///< 信号的基础数据类型
     uint32_t length;                                   ///< 信号长度（单位：位）
     double initValue;                                  ///< 信号的初始值（物理值）
-
+    AutosarSignalPtr ubSignal;
     /**
      * @brief 从原始消息数据中解码出信号的原始值
      * @param msgData 原始消息数据指针
@@ -179,9 +183,9 @@ public:
     std::unordered_map<std::string,AutosarEcuPtr> getEcuCanMap();
     std::unordered_map<std::string,AutosarEcuPtr> getEcuLinMap();
     std::unordered_map<std::string,AutosarEcuPtr> getEcuFlexrayMap();
-    std::vector<AutosarFramePtr> getAllCanFrames();
-    std::vector<AutosarFramePtr> getAllLinFrames();
-    std::vector<AutosarFramePtr> getAllFlexrayFrames();
+    std::unordered_map<uint32_t,AutosarFramePtr> getAllCanFrames();
+    std::unordered_map<uint32_t,AutosarFramePtr> getAllLinFrames();
+    std::unordered_map<std::string,AutosarFramePtr> getAllFlexrayFrames();
     AutosarFramePtr getCanFrameById(uint32_t id);
     AutosarFramePtr getLinFrameById(uint32_t id);
     std::vector<uint32_t> getIdByDbNodeName(const std::string &nodeName);
@@ -193,6 +197,8 @@ public:
     AutosarSignalPtr getLinSignalByName(const std::string &name);
     AutosarSignalPtr getFlexraySignalByName(const std::string &name);
     std::pair<AutosarSignalPtr,AutosarFramePtr> findSignalAndFrameByName(const std::string &name);
+    std::vector<Autosar::FlexrayClusterPtr> getAllFlexrayClusters();
+    Autosar::FlexrayClusterPtr getFirstFlexrayCluster();
     void dealSignalsContainUB();
 
 private:
@@ -200,9 +206,10 @@ private:
     std::unordered_map<std::string,AutosarEcuPtr> m_ecuLinMap;
     std::unordered_map<std::string,AutosarEcuPtr> m_ecuFlexrayMap;
     // 记录当前Arxml文件中所有ECU拥有的Frame
-    std::vector<AutosarFramePtr> m_canFrameVec;
-    std::vector<AutosarFramePtr> m_linFrameVec;
-    std::vector<AutosarFramePtr> m_flexrayFrameVec;
+    std::unordered_map<uint32_t,AutosarFramePtr> m_canFrameMap;
+    std::unordered_map<uint32_t,AutosarFramePtr> m_linFrameMap;
+    std::unordered_map<std::string,AutosarFramePtr> m_flexrayFrameMap;
+    ArxmlLib *p_arxmlLib=nullptr;
 };
 
 #endif // ARXMLHANDLE_H

@@ -2,9 +2,11 @@
 
 #include <libxml/xpathInternals.h>
 #include <libxml/parser.h>
+#include <libxml/tree.h>
 #include "return_value_defs.h"
 #include "public_functions.h"
 #include "arxmlhandle.h"
+#include "iostream"
 
 std::string getFileXmlns(xmlNodePtr root)
 {
@@ -59,17 +61,9 @@ int ArxmlLib::libInit(const std::string &filePath)
         xmlCleanupParser();
         return ArxmlLibReturnType::ArxmlLib_XPathRegister_Failed;
     }
-    int ret=parseBaseTypes();
-    if(ret)
-    {
-        xmlXPathFreeContext(xpathCtx);
-        xmlFreeDoc(doc);
-        xmlCleanupParser();
-        return ret;
-    }
+    parseBaseTypes();
     parseUnit();
-    ret=parseCompuMethods();
-
+    parseCompuMethods();
     parseSystemSignal();
     parseISignal();
     parseISignalGroup();
@@ -84,6 +78,24 @@ int ArxmlLib::libInit(const std::string &filePath)
     parseLinCluster();
     p_arxmlHandle=new ArxmlHandle;
     p_arxmlHandle->arxmlHandleInit(this);
+    auto flexrayClusters=p_arxmlHandle->getEcuFlexrayMap();
+    for(const auto &flexrayCluster:flexrayClusters)
+    {
+        if(flexrayCluster.first=="ACSM")
+        {
+            for(const auto &txFrame:flexrayCluster.second->txFrames)
+            {
+                std::cout<<txFrame->name+"_"+std::to_string(txFrame->slotId)+"_"+std::to_string(txFrame->offset)+"_"+std::to_string(txFrame->repetation)<<std::endl;
+                if(txFrame->name+"_"+std::to_string(txFrame->slotId)+"_"+std::to_string(txFrame->offset)+"_"+std::to_string(txFrame->repetation)=="SecocCntResyncReq_173_1_2")
+                    std::cout<<"ok"<<std::endl;
+            }
+            std::cout<<std::endl<<std::endl;
+            for(const auto &rxFrame:flexrayCluster.second->rxFrames)
+            {
+                std::cout<<rxFrame->name+"_"+std::to_string(rxFrame->slotId)+"_"+std::to_string(rxFrame->offset)+"_"+std::to_string(rxFrame->repetation)<<std::endl;
+            }
+        }
+    }
     return ArxmlLibReturnType::ArxmlLib_SUCCESS;
 }
 
@@ -244,10 +256,14 @@ int ArxmlLib::parseCompuMethods()
         compumethodPtr->category=Autosar::compuMethodCategoryFromStringToEnum(getXmlElementText(".//ns:CATEGORY",p_curXpathctx));
         // UNIT-REF
         try {
-            std::string unitRef=Autosar::Stringsplit(getXmlElementText(".//ns:UNIT-REF",p_curXpathctx),"/").back();
-            if(m_unitMap.find(unitRef)!=m_unitMap.end())
+            std::string unitRefPath=getXmlElementText(".//ns:UNIT-REF",p_curXpathctx);
+            if(unitRefPath!="")
             {
-                compumethodPtr->unit=m_unitMap[unitRef]->displayName;
+                std::string unitRef=Autosar::Stringsplit(getXmlElementText(".//ns:UNIT-REF",p_curXpathctx),"/").back();
+                if(m_unitMap.find(unitRef)!=m_unitMap.end())
+                {
+                    compumethodPtr->unit=m_unitMap[unitRef]->displayName;
+                }
             }
         } catch (std::exception &e) {
             compumethodPtr->unit="";
@@ -397,7 +413,9 @@ int ArxmlLib::parseISignal()
         }
         std::string compuMethodRef;
         try {
-            compuMethodRef=Autosar::Stringsplit(getXmlElementText(".//ns:COMPU-METHOD-REF",p_curXpathctx),"/").back();
+            std::string compuMethodRefPath=getXmlElementText(".//ns:COMPU-METHOD-REF",p_curXpathctx);
+            if(compuMethodRefPath!="")
+                compuMethodRef=Autosar::Stringsplit(compuMethodRefPath,"/").back();
         } catch (std::exception &e) {
             compuMethodRef="";
         }
@@ -536,7 +554,7 @@ int ArxmlLib::parseISignalIPdu()
                 signalToPduMappingPtr->ubPosition=std::stoul(getXmlElementText(".//ns:UPDATE-INDICATION-BIT-POSITION",p_curXpathctx));
                 signalToPduMappingPtr->hasUB=true;
             } catch (std::exception &e) {
-                signalToPduMappingPtr->startPosition=0;
+                signalToPduMappingPtr->ubPosition=0;
                 signalToPduMappingPtr->hasUB=false;
             }
             iSignalIPduPtr->isignalIpduMappings.push_back(signalToPduMappingPtr);
@@ -841,8 +859,154 @@ int ArxmlLib::parseEcuInstance()
             ecuInstance->wakeUpOverBusSusport=false;
         }
 
+        // 解析所有的Controller，其中定义了通道使用的参数
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FLEXRAY-COMMUNICATION-CONTROLLER",p_curXpathctx);
+        if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
+        {
+            nodes2=xpathObj2->nodesetval;
+            for(int i=0;i<nodes2->nodeNr;i++)
+            {
+                node2=nodes2->nodeTab[i];
+                p_curXpathctx->node=node2;
+                Autosar::FlexrayControllerPtr controller=std::make_shared<Autosar::FlexrayController>();
+                controller->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+                try {
+                    controller->m_acceptedStartupRange=std::stoul(getXmlElementText(".//ns:ACCEPTED-STARTUP-RANGE",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_acceptedStartupRange=0;
+                }
+                try {
+                    controller->m_allowHaltDueToClock=getXmlElementText(".//ns:ALLOW-HALT-DUE-TO-CLOCK",p_curXpathctx)=="true"?true:false;
+                } catch (std::exception &e) {
+                    controller->m_allowHaltDueToClock=0;
+                }
+                try {
+                    controller->m_allowPassiveToActive=std::stoul(getXmlElementText(".//ns:ALLOW-PASSIVE-TO-ACTIVE",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_allowPassiveToActive=0;
+                }
+                try {
+                    controller->m_clusterDriftDamping=std::stoul(getXmlElementText(".//ns:CLUSTER-DRIFT-DAMPING",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_clusterDriftDamping=0;
+                }
+                try {
+                    controller->m_decodingCorrection=std::stoul(getXmlElementText(".//ns:DECODING-CORRECTION",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_decodingCorrection=0;
+                }
+                try {
+                    controller->m_delayCompensatiion_a=std::stoul(getXmlElementText(".//ns:DELAY-COMPENSATION-A",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_delayCompensatiion_a=0;
+                }
+                try {
+                    controller->m_delaycompensation_b=std::stoul(getXmlElementText(".//ns:DELAY-COMPENSATION-B",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_delaycompensation_b=0;
+                }
+                try {
+                    controller->m_externOffsetCorrection=std::stoul(getXmlElementText(".//ns:EXTERN-OFFSET-CORRECTION",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_externOffsetCorrection=0;
+                }
+                try {
+                    controller->m_externRateCorrection=std::stoul(getXmlElementText(".//ns:EXTERN-RATE-CORRECTION",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_externRateCorrection=0;
+                }
+                try {
+                    controller->m_keySlotId=std::stoul(getXmlElementText(".//ns:KEY-SLOT-ID",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_keySlotId=0;
+                }
+                try {
+                    controller->m_keySlotOnlyEanbled=getXmlElementText(".//ns:KEY-SLOT-ID",p_curXpathctx)=="true"?true:false;
+                } catch (std::exception &e) {
+                    controller->m_keySlotOnlyEanbled=false;
+                }
+                try {
+                    controller->m_keySlotUsedForStartUp=getXmlElementText(".//ns:KEY-SLOT-USED-FOR-START-UP",p_curXpathctx)=="true"?true:false;
+                } catch (std::exception &e) {
+                    controller->m_keySlotUsedForStartUp=false;
+                }
+                try {
+                    controller->m_keySlotUsedForSync=getXmlElementText(".//ns:KEY-SLOT-USED-FOR-SYNC",p_curXpathctx)=="true"?true:false;
+                } catch (std::exception &e) {
+                    controller->m_keySlotUsedForSync=false;
+                }
+                try {
+                    controller->m_latestTx=std::stoul(getXmlElementText(".//ns:KEY-SLOT-USED-FOR-SYNC",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_latestTx=0;
+                }
+                try {
+                    controller->m_listenTimeout=std::stoul(getXmlElementText(".//ns:LISTEN-TIMEOUT",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_listenTimeout=0;
+                }
+                try {
+                    controller->m_macroInitialOffset_a=std::stoul(getXmlElementText(".//ns:MACRO-INITIAL-OFFSET-A",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_macroInitialOffset_a=0;
+                }
+                try {
+                    controller->m_macroInitialOffset_b=std::stoul(getXmlElementText(".//ns:MACRO-INITIAL-OFFSET-B",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_macroInitialOffset_b=0;
+                }
+                try {
+                    controller->m_maximumDynamicPayloadLength=std::stoul(getXmlElementText(".//ns:MAXIMUM-DYNAMIC-PAYLOAD-LENGTH",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_maximumDynamicPayloadLength=0;
+                }
+                try {
+                    controller->m_microInitialOffset_a=std::stoul(getXmlElementText(".//ns:MICRO-INITIAL-OFFSET-A",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_microInitialOffset_a=0;
+                }
+                try {
+                    controller->m_microInitialOffset_b=std::stoul(getXmlElementText(".//ns:MICRO-INITIAL-OFFSET-A",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_microInitialOffset_b=0;
+                }
+                try {
+                    controller->m_microPerCycle=std::stoul(getXmlElementText(".//ns:MICRO-PER-CYCLE",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_microPerCycle=0;
+                }
+                try {
+                    controller->m_microtickDuration=std::stof(getXmlElementText(".//ns:MICROTICK-DURATION",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_microtickDuration=0;
+                }
+                try {
+                    controller->m_offsetCorrectionOut=std::stoul(getXmlElementText(".//ns:OFFSET-CORRECTION-OUT",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_offsetCorrectionOut=0;
+                }
+                try {
+                    controller->m_rateCorrectionOut=std::stoul(getXmlElementText(".//ns:RATE-CORRECTION-OUT",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_rateCorrectionOut=0;
+                }
+                try {
+                    controller->m_samplesPerMicrotick=std::stoul(getXmlElementText(".//ns:SAMPLES-PER-MICROTICK",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_samplesPerMicrotick=0;
+                }
+                try {
+                    controller->m_wakeUpPattern=std::stoul(getXmlElementText(".//ns:WAKE-UP-PATTERN",p_curXpathctx));
+                } catch (std::exception &e) {
+                    controller->m_wakeUpPattern=0;
+                }
+                m_flerxrayControllerMap.insert({controller->shortName,controller});
+            }
+
+        }
+        p_curXpathctx->node=node;
         // 解析所有的CONNECTOR中的FramePort，用于确定帧流向
-        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:CAN-COMMUNICATION-CONNECTOR|.//ns:LIN-COMMUNICATION-CONNECTOR|.//ns:FLEXRAY-COMMUNICATION-CONNECTOR",p_curXpathctx);
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:CAN-COMMUNICATION-CONNECTOR",p_curXpathctx);
         if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
         {
             nodes2=xpathObj2->nodesetval;
@@ -854,6 +1018,78 @@ int ArxmlLib::parseEcuInstance()
                 p_curXpathctx->node=node2;
                 Autosar::CommunicationConnectorPtr connector=std::make_shared<Autosar::CommunicationConnector>();
                 connector->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+                connector->wakeUpChannel=getXmlElementText(".//ns:WAKE-UP-CHANNEL",p_curXpathctx)=="true"?true:false;
+                xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-PORT",p_curXpathctx);
+                if(xpathObj3&&xpathObj3->nodesetval&&xpathObj3->nodesetval->nodeNr)
+                {
+                    nodes3=xpathObj3->nodesetval;
+                    for(int k=0;k<nodes3->nodeNr;k++)
+                    {
+                        node3=nodes3->nodeTab[k];
+                        if(node3->type!=XML_ELEMENT_NODE)
+                            continue;
+                        p_curXpathctx->node=node3;
+                        Autosar::FramePortPtr framePort=std::make_shared<Autosar::FramePort>();
+                        framePort->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+                        framePort->direction=getXmlElementText(".//ns:COMMUNICATION-DIRECTION",p_curXpathctx);
+                        connector->portInstances.insert({framePort->shortName,framePort});
+                    }
+                }
+                ecuInstance->connectors.insert({connector->shortName,connector});
+            }
+        }
+        p_curXpathctx->node=node;
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:LIN-COMMUNICATION-CONNECTOR",p_curXpathctx);
+        if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
+        {
+            nodes2=xpathObj2->nodesetval;
+            for(int j=0;j<nodes2->nodeNr;j++)
+            {
+                node2=nodes2->nodeTab[j];
+                if(node2->type!=XML_ELEMENT_NODE)
+                    continue;
+                p_curXpathctx->node=node2;
+                Autosar::CommunicationConnectorPtr connector=std::make_shared<Autosar::CommunicationConnector>();
+                connector->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+                connector->wakeUpChannel=getXmlElementText(".//ns:WAKE-UP-CHANNEL",p_curXpathctx)=="true"?true:false;
+                xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-PORT",p_curXpathctx);
+                if(xpathObj3&&xpathObj3->nodesetval&&xpathObj3->nodesetval->nodeNr)
+                {
+                    nodes3=xpathObj3->nodesetval;
+                    for(int k=0;k<nodes3->nodeNr;k++)
+                    {
+                        node3=nodes3->nodeTab[k];
+                        if(node3->type!=XML_ELEMENT_NODE)
+                            continue;
+                        p_curXpathctx->node=node3;
+                        Autosar::FramePortPtr framePort=std::make_shared<Autosar::FramePort>();
+                        framePort->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+                        framePort->direction=getXmlElementText(".//ns:COMMUNICATION-DIRECTION",p_curXpathctx);
+                        connector->portInstances.insert({framePort->shortName,framePort});
+                    }
+                }
+                ecuInstance->connectors.insert({connector->shortName,connector});
+            }
+        }
+        xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FLEXRAY-COMMUNICATION-CONNECTOR",p_curXpathctx);
+        if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
+        {
+            nodes2=xpathObj2->nodesetval;
+            for(int j=0;j<nodes2->nodeNr;j++)
+            {
+                node2=nodes2->nodeTab[j];
+                if(node2->type!=XML_ELEMENT_NODE)
+                    continue;
+                p_curXpathctx->node=node2;
+                Autosar::CommunicationConnectorPtr connector=std::make_shared<Autosar::CommunicationConnector>();
+                connector->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+                connector->wakeUpChannel=getXmlElementText(".//ns:WAKE-UP-CHANNEL",p_curXpathctx)=="true"?true:false;
+                std::vector<std::string> controllerRefList=Autosar::Stringsplit(getXmlElementText(".//ns:COMM-CONTROLLER-REF",p_curXpathctx),"/");
+                std::string controllerRef;
+                if(controllerRefList.size())
+                    controllerRef=controllerRefList.back();
+                if(m_flerxrayControllerMap.find(controllerRef)!=m_flerxrayControllerMap.end())
+                    connector->flexrayControllerPtr=m_flerxrayControllerMap[controllerRef];
                 xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:FRAME-PORT",p_curXpathctx);
                 if(xpathObj3&&xpathObj3->nodesetval&&xpathObj3->nodesetval->nodeNr)
                 {
@@ -907,6 +1143,177 @@ int ArxmlLib::parseFlexrayCluster()
             flexrayCluster->baudRate=std::stoul(getXmlElementText(".//ns:BAUDRATE",p_curXpathctx));
             flexrayCluster->protocolName=getXmlElementText(".//ns:PROTOCOL-NAME",p_curXpathctx);
             flexrayCluster->protocolVersion=getXmlElementText(".//ns:PROTOCOL-VERSION",p_curXpathctx);
+            flexrayCluster->flexrayParaInfo=std::make_shared<Autosar::FlexrayClusterParaInfo>();
+            try {
+                flexrayCluster->flexrayParaInfo->m_actionPointOffset=std::stoul(getXmlElementText(".//ns:ACTION-POINT-OFFSET",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_actionPointOffset=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_bit=std::stoul(getXmlElementText(".//ns:BIT",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_bit=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_casRxLowMax=std::stoul(getXmlElementText(".//ns:CAS-RX-LOW-MAX",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_casRxLowMax=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_coldStartAttempts=std::stoul(getXmlElementText(".//ns:COLD-START-ATTEMPTS",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_coldStartAttempts=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_cycle=std::stoul(getXmlElementText(".//ns:CYCLE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_cycle=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_cycleCountMax=std::stoul(getXmlElementText(".//ns:CYCLE-COUNT-MAX",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_cycleCountMax=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_detectNitError=getXmlElementText(".//ns:DETECT-NIT-ERROR",p_curXpathctx)=="true"?true:false;
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_detectNitError=false;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_dynamicSlotIdlePhase=std::stoul(getXmlElementText(".//ns:DYNAMIC-SLOT-IDLE-PHASE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_dynamicSlotIdlePhase=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_ignoreAfterTx=std::stoul(getXmlElementText(".//ns:IGNORE-AFTER-TX",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_ignoreAfterTx=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_listenNoise=std::stoul(getXmlElementText(".//ns:LISTEN-NOISE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_listenNoise=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_macroPerCycle=std::stoul(getXmlElementText(".//ns:MACRO-PER-CYCLE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_macroPerCycle=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_macrotickDuration=std::stof(getXmlElementText(".//ns:MACROTICK-DURATION",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_macrotickDuration=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_maxWithoutClockCorrectionFatal=std::stoul(getXmlElementText(".//ns:MAX-WITHOUT-CLOCK-CORRECTION-FATAL",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_maxWithoutClockCorrectionFatal=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_maxWithoutClockCorrectionPassive=std::stoul(getXmlElementText(".//ns:MAX-WITHOUT-CLOCK-CORRECTION-PASSIVE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_maxWithoutClockCorrectionPassive=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_minislotActionPointOffset=std::stoul(getXmlElementText(".//ns:MINISLOT-ACTION-POINT-OFFSET",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_minislotActionPointOffset=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_minislotDuration=std::stoul(getXmlElementText(".//ns:MINISLOT-DURATION",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_minislotDuration=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_networkIdleTime=std::stoul(getXmlElementText(".//ns:NETWORK-IDLE-TIME",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_networkIdleTime=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_networkMVL=std::stoul(getXmlElementText(".//ns:NETWORK-MANAGEMENT-VECTOR-LENGTH",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_networkMVL=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_numberOfMinislots=std::stoul(getXmlElementText(".//ns:NUMBER-OF-MINISLOTS",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_numberOfMinislots=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_numberOfStaticSlots=std::stoul(getXmlElementText(".//ns:NUMBER-OF-STATIC-SLOTS",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_numberOfStaticSlots=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_offsetCorrectionStart=std::stoul(getXmlElementText(".//ns:OFFSET-CORRECTION-START",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_offsetCorrectionStart=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_payloadLengthStatic=std::stoul(getXmlElementText(".//ns:PAYLOAD-LENGTH-STATIC",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_payloadLengthStatic=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_safetyMargin=std::stoul(getXmlElementText(".//ns:SAFETY-MARGIN",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_safetyMargin=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_sampleClockPeriod=std::stof(getXmlElementText(".//ns:SAMPLE-CLOCK-PERIOD",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_sampleClockPeriod=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_staticSlotDuration=std::stoul(getXmlElementText(".//ns:STATIC-SLOT-DURATION",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_staticSlotDuration=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_symbolWindow=std::stoul(getXmlElementText(".//ns:SYMBOL-WINDOW",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_symbolWindow=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_swapo=std::stoul(getXmlElementText(".//ns:SYMBOL-WINDOW-ACTION-POINT-OFFSET",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_swapo=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_syncFrameIdCountMax=std::stoul(getXmlElementText(".//ns:SYNC-FRAME-ID-COUNT-MAX",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_syncFrameIdCountMax=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_transStartSeqDuration=std::stoul(getXmlElementText(".//ns:TRANSMISSION-START-SEQUENCE-DURATION",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_transStartSeqDuration=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_wakeUpRxIdle=std::stoul(getXmlElementText(".//ns:WAKEUP-RX-IDLE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_wakeUpRxIdle=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_wakeRxLow=std::stoul(getXmlElementText(".//ns:WAKEUP-RX-LOW",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_wakeRxLow=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_wakeUpRxWindow=std::stoul(getXmlElementText(".//ns:WAKEUP-RX-WINDOW",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_wakeUpRxWindow=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_wakeUpTxActive=std::stoul(getXmlElementText(".//ns:WAKEUP-TX-ACTIVE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_wakeUpTxActive=0;
+            }
+            try {
+                flexrayCluster->flexrayParaInfo->m_wakeUpTxIdle=std::stoul(getXmlElementText(".//ns:WAKEUP-TX-IDLE",p_curXpathctx));
+            } catch (std::exception &e) {
+                flexrayCluster->flexrayParaInfo->m_wakeUpTxIdle=0;
+            }
             xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FLEXRAY-PHYSICAL-CHANNEL",p_curXpathctx);
             if(xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
             {
@@ -975,6 +1382,7 @@ int ArxmlLib::parseFlexrayCluster()
                                             if(connector!=nullptr)
                                             {
                                                 framePort=connector->portInstances[framePortRef];
+                                                framePort->belongConnectorPtr=connector;
                                             }
                                         }
                                     } catch (std::exception &e) {
@@ -1101,6 +1509,7 @@ int ArxmlLib::parseCanCluster()
                                             if(connector!=nullptr)
                                             {
                                                 framePort=connector->portInstances[framePortRef];
+                                                framePort->belongConnectorPtr=connector;
                                             }
                                         }
                                     } catch (std::exception &e) {
@@ -1225,6 +1634,7 @@ int ArxmlLib::parseLinCluster()
                                             if(connector!=nullptr)
                                             {
                                                 framePort=connector->portInstances[framePortRef];
+                                                framePort->belongConnectorPtr=connector;
                                             }
                                         }
                                     } catch (std::exception &e) {

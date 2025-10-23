@@ -40,6 +40,7 @@ ArxmlHandle::ArxmlHandle()
 
 void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
 {
+    p_arxmlLib=arxmlLib;
     // CAN类型总线相关信息导出
     auto canClusters=arxmlLib->getCanCluster();
     for(auto canCluster:canClusters)
@@ -56,7 +57,7 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                 for(auto framePort:framePorts)
                 {
                     AutosarFramePtr frame=std::make_shared<AutosarFrame>();
-                    m_canFrameVec.push_back(frame);
+                    m_canFrameMap.insert({frame->identifier,frame});
                     frame->isTransmit=framePort->direction=="OUT"?true:false;
                     if(frameTriggering->frame)
                     {
@@ -169,7 +170,6 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
             }
         }
     }
-    return;
     // LIN类型总线相关信息导出
     auto linClusters=arxmlLib->getLinCluster();
     for(const auto &linCluster:linClusters)
@@ -263,7 +263,7 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                         }
                         m_ecuLinMap.insert({ecu->ecuName,ecu});
                     }
-                    m_linFrameVec.push_back(framePtr);
+                    m_linFrameMap.insert({framePtr->identifier,framePtr});
                 }
             }
         }
@@ -307,23 +307,68 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                             auto containedSignals=pdu->isignalIpduPtr->isignalIpduMappings;
                             for(const auto &signal:containedSignals)
                             {
-                                AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
-                                signalPtr->name=signal->isignal->shortName;
-                                signalPtr->length=signal->isignal->length;
-                                signalPtr->baseType=signal->isignal->baseType;
-                                signalPtr->initValue=signal->isignal->initValue;
-                                signalPtr->compuMethod=signal->isignal->compuMethod;
-                                signalPtr->startPosition=signal->startPosition;
-                                signalPtr->packingByteOrder=signal->packingByteOrder;
-                                signalPtr->initPhysicalValue();
-                                signalPtr->hasUB=signal->hasUB;
-                                signalPtr->ubPosition=signal->ubPosition;
-                                pduPtr->containSignals.push_back(signalPtr);
+                                if(signal->isignal)
+                                {
+                                    AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
+                                    signalPtr->name=signal->isignal->shortName;
+                                    signalPtr->length=signal->isignal->length;
+                                    signalPtr->baseType=signal->isignal->baseType;
+                                    signalPtr->initValue=signal->isignal->initValue;
+                                    signalPtr->compuMethod=signal->isignal->compuMethod;
+                                    signalPtr->startPosition=signal->startPosition;
+                                    signalPtr->packingByteOrder=signal->packingByteOrder;
+                                    signalPtr->initPhysicalValue();
+                                    signalPtr->hasUB=signal->hasUB;
+                                    signalPtr->ubPosition=signal->ubPosition;
+                                    pduPtr->containSignals.push_back(signalPtr);
+
+                                }
+                                else if(signal->isignalGroup)
+                                {
+                                    AutosarSignalGroupPtr signalGroupPtr=std::make_shared<AutosarSignalGroup>();
+                                    signalGroupPtr->name=signal->isignalGroup->shortName;
+                                    for(const auto &containSignal:signal->isignalGroup->isignals)
+                                    {
+                                        AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
+                                        if(!containSignal->isignal)
+                                            continue;
+                                        signalPtr->name=containSignal->isignal->shortName;
+                                        signalPtr->hasUB=containSignal->hasUB;
+                                        signalPtr->startPosition=containSignal->startPosition;
+                                        signalPtr->packingByteOrder=containSignal->packingByteOrder;
+                                        signalPtr->length=containSignal->isignal->length;
+                                        signalPtr->baseType=containSignal->isignal->baseType;
+                                        signalPtr->compuMethod=containSignal->isignal->compuMethod;
+                                        signalPtr->initValue=containSignal->isignal->initValue;
+                                        signalPtr->ubPosition=containSignal->ubPosition;
+                                        signalGroupPtr->containSignals.push_back(signalPtr);
+                                    }
+                                    pduPtr->containSignalGroups.push_back(signalGroupPtr);
+                                }
                             }
                             std::sort(pduPtr->containSignals.begin(), pduPtr->containSignals.end(),
                                        [](const AutosarSignalPtr& a, const AutosarSignalPtr& b) {
-                                           return a->startPosition < b->startPosition;
+                                           return a->name < b->name;
                                        });
+                            std::vector<AutosarSignalPtr> tmpVec;
+                            for(const auto &pduPtrSignal:pduPtr->containSignals)
+                            {
+                                tmpVec.push_back(pduPtrSignal);
+                                if(pduPtrSignal->hasUB)
+                                {
+                                    AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
+                                    signalPtr->isUB=true;
+                                    signalPtr->name=pduPtrSignal->name+"_UB";
+                                    signalPtr->length=1;
+                                    signalPtr->baseType=pduPtrSignal->baseType;
+                                    signalPtr->compuMethod=pduPtrSignal->compuMethod;
+                                    signalPtr->packingByteOrder=pduPtrSignal->packingByteOrder;
+                                    bool isHighLowByteOrder=signalPtr->packingByteOrder==Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_LAST?true:false;
+                                    signalPtr->startPosition=signalPtr->getStartBitByPosition(pduPtrSignal->startPosition,isHighLowByteOrder,pduPtrSignal->length);
+                                    tmpVec.push_back(signalPtr);
+                                }
+                            }
+                            pduPtr->containSignals.swap(tmpVec);
                         }
                         else if(pdu->pdu)
                         {
@@ -353,6 +398,13 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                     else
                     {
                         AutosarEcuPtr ecu=std::make_shared<AutosarEcu>();
+                        if(framePort->belongConnectorPtr)
+                        {
+                            ecu->wakeUpChannel=framePort->belongConnectorPtr->wakeUpChannel;
+                            ecu->flexrayControllerPtr=framePort->belongConnectorPtr->flexrayControllerPtr;
+                        }
+                        ecu->flexrayClusterParaInfoPtr=flexrayCluster->flexrayParaInfo;
+
                         ecu->ecuName=ecuName;
                         if(framePtr->isTransmit)
                         {
@@ -364,7 +416,7 @@ void ArxmlHandle::arxmlHandleInit(ArxmlLib *arxmlLib)
                         }
                         m_ecuFlexrayMap.insert({ecu->ecuName,ecu});
                     }
-                    m_flexrayFrameVec.push_back(framePtr);
+                    m_flexrayFrameMap.insert({std::to_string(framePtr->slotId)+"_"+std::to_string(framePtr->offset)+"_"+std::to_string(framePtr->repetation),framePtr});
                 }
             }
         }
@@ -386,28 +438,25 @@ std::unordered_map<std::string, AutosarEcuPtr> ArxmlHandle::getEcuFlexrayMap()
     return m_ecuFlexrayMap;
 }
 
-std::vector<AutosarFramePtr> ArxmlHandle::getAllCanFrames()
+std::unordered_map<uint32_t,AutosarFramePtr> ArxmlHandle::getAllCanFrames()
 {
-    return m_canFrameVec;
+    return m_canFrameMap;
 }
 
-std::vector<AutosarFramePtr> ArxmlHandle::getAllLinFrames()
+std::unordered_map<uint32_t,AutosarFramePtr> ArxmlHandle::getAllLinFrames()
 {
-    return m_linFrameVec;
+    return m_linFrameMap;
 }
 
-std::vector<AutosarFramePtr> ArxmlHandle::getAllFlexrayFrames()
+std::unordered_map<std::string,AutosarFramePtr> ArxmlHandle::getAllFlexrayFrames()
 {
-    return m_flexrayFrameVec;
+    return m_flexrayFrameMap;
 }
 
 AutosarFramePtr ArxmlHandle::getCanFrameById(uint32_t id)
 {
-    for(const auto &frame:m_canFrameVec)
-    {
-        if(frame->identifier==id)
-            return frame;
-    }
+    if(m_canFrameMap.find(id)!=m_canFrameMap.end())
+        return m_canFrameMap[id];
     return nullptr;
 }
 
@@ -437,21 +486,21 @@ std::vector<uint32_t> ArxmlHandle::getLinIdByDbNodeName(const std::string &nodeN
 
 AutosarFramePtr ArxmlHandle::getFbFrame(uint32_t slotId, uint16_t baseCycle, uint16_t cycleRepetition)
 {
-    for(const auto &frame:m_flexrayFrameVec)
-    {
-        if(frame->slotId==slotId&&frame->offset==baseCycle&&frame->repetation==cycleRepetition)
-            return frame;
-    }
+    std::string flag=std::to_string(slotId)+"_"+std::to_string(baseCycle)+"_"+std::to_string(cycleRepetition);
+    if(m_flexrayFrameMap.find(flag)!=m_flexrayFrameMap.end())
+        return m_flexrayFrameMap[flag];
     return nullptr;
 }
 
 AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
 {
-    for(const auto &frame:m_flexrayFrameVec)
+    for(const auto &frame:m_flexrayFrameMap)
     {
-        if((cycle - frame->offset) % frame->repetation==0)
+        if(frame.second->slotId!=slotId)
+            continue;
+        if((cycle-frame.second->offset)%frame.second->repetation==0)
         {
-            return frame;
+            return frame.second;
         }
     }
     return nullptr;
@@ -468,9 +517,11 @@ AutosarEcuPtr ArxmlHandle::getFlexrayNodeByName(const std::string &node)
 
 AutosarSignalPtr ArxmlHandle::getCanSignalByName(const std::string &name)
 {
-    for(const auto &frame:m_canFrameVec)
+    for(const auto &frame:m_canFrameMap)
     {
-        for(const auto &pdu:frame->containPdus)
+        if(!frame.second)
+            continue;
+        for(const auto &pdu:frame.second->containPdus)
         {
             for(const auto &signal:pdu->containSignals)
             {
@@ -484,9 +535,11 @@ AutosarSignalPtr ArxmlHandle::getCanSignalByName(const std::string &name)
 
 AutosarSignalPtr ArxmlHandle::getLinSignalByName(const std::string &name)
 {
-    for(const auto &frame:m_linFrameVec)
+    for(const auto &frame:m_linFrameMap)
     {
-        for(const auto &pdu:frame->containPdus)
+        if(!frame.second)
+            continue;
+        for(const auto &pdu:frame.second->containPdus)
         {
             for(const auto &signal:pdu->containSignals)
             {
@@ -500,9 +553,11 @@ AutosarSignalPtr ArxmlHandle::getLinSignalByName(const std::string &name)
 
 AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
 {
-    for(const auto &frame:m_flexrayFrameVec)
+    for(const auto &frame:m_flexrayFrameMap)
     {
-        for(const auto &pdu:frame->containPdus)
+        if(!frame.second)
+            continue;
+        for(const auto &pdu:frame.second->containPdus)
         {
             for(const auto &signal:pdu->containSignals)
             {
@@ -517,25 +572,40 @@ AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
 std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findSignalAndFrameByName(const std::string &name)
 {
     std::pair<AutosarSignalPtr, AutosarFramePtr> result={nullptr,nullptr};
-    for(const auto &frame:m_flexrayFrameVec)
+    for(const auto &frame:m_flexrayFrameMap)
     {
-        for(const auto &pdu:frame->containPdus)
+        for(const auto &pdu:frame.second->containPdus)
         {
             for(const auto &signal:pdu->containSignals)
             {
                 if(signal->name==name)
-                    result=std::make_pair(signal,frame);
+                    result=std::make_pair(signal,frame.second);
             }
         }
     }
     return result;
 }
 
+std::vector<Autosar::FlexrayClusterPtr> ArxmlHandle::getAllFlexrayClusters()
+{
+    std::vector<Autosar::FlexrayClusterPtr> result;
+    if(!p_arxmlLib)
+        return result;
+    return p_arxmlLib->getFlexrayCluster();
+}
+
+Autosar::FlexrayClusterPtr ArxmlHandle::getFirstFlexrayCluster()
+{
+    if(!p_arxmlLib||!p_arxmlLib->getFlexrayCluster().size())
+        return nullptr;
+    return p_arxmlLib->getFlexrayCluster()[0];
+}
+
 void ArxmlHandle::dealSignalsContainUB()
 {
-    for(auto flexrayFrame:m_flexrayFrameVec)
+    for(auto flexrayFrame:m_flexrayFrameMap)
     {
-        for(auto pdu:flexrayFrame->containPdus)
+        for(auto pdu:flexrayFrame.second->containPdus)
         {
             for(auto signal:pdu->containSignals)
             {
@@ -941,11 +1011,8 @@ bool AutosarSignal::setStartBitByPosition(uint16_t bitPosition)
 
 AutosarFramePtr ArxmlHandle::getLinFrameById(uint32_t id)
 {
-    for(const auto &linFrame:m_linFrameVec)
-    {
-        if(linFrame->identifier==id)
-            return linFrame;
-    }
+    if(m_linFrameMap.find(id)!=m_linFrameMap.end())
+        return m_linFrameMap[id];
     return nullptr;
 }
 

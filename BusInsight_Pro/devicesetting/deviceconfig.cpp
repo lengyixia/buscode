@@ -31,6 +31,8 @@
 #include "wizbus_types.h"
 #include "wizbus_basic_c++.h"
 #include "wizbus_ethernet.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 #include <QHostInfo>
 #include <sstream>
 #include <iostream>
@@ -2529,37 +2531,75 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
         }
     }
 
-    //加载ComboBox(Database和Controll)和数据库49个参数
-    auto *fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
-    if(fxrFile)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    if(isArxml)
     {
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
         ui->ckIsFR1DbUsed->setEnabled(true);
-        auto *fxrCluster = fxrFile->fibex()->getFirstCluster();
-        if(fxrCluster)
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
         {
-            ui->cbFR1DbName->addItem(fxrCluster->name());
-            auto *fxrChannel = fxrFile->fibex()->getChannelByName();
-            if(fxrChannel)
-            {
-                //排序
-                auto valuesList = fxrChannel->m_ecus.values();
-                std::sort(valuesList.begin(),valuesList.end(),[](ASAM::FIBEX::FBEcu *l,ASAM::FIBEX::FBEcu *r){
-                    return l->name() < r->name();
-                });
-                for(const auto &ecu : valuesList)
-                {
-                    ui->cbFR1Controller->addItem(ecu->name(),QVariant::fromValue(ecu));
-                }
-                //此处还需要设置下标，值由下位机提供
-                ui->cbFR1Controller->setCurrentText(getFxrControllerText(vChnName,isMaster));
-            }
+            ui->ckIsFR1DbUsed->setEnabled(false);
+            ui->ckIsFR1DbUsed->setChecked(false);
+            return;
         }
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto objCluster=arxmlHandle->getFirstFlexrayCluster();
+        if(!objCluster)
+        {
+            ui->ckIsFR1DbUsed->setEnabled(false);
+            ui->ckIsFR1DbUsed->setChecked(false);
+            return;
+        }
+        ui->cbFR1DbName->addItem(objCluster->shortName.data());
+        QStringList valueList;
+        auto flexrayEcus=arxmlHandle->getEcuFlexrayMap();
+        for(const auto &flexrayEcu:flexrayEcus)
+        {
+            if(!flexrayEcu.second->flexrayControllerPtr)
+                continue;
+            valueList<<flexrayEcu.second->flexrayControllerPtr->shortName.data();
+        }
+        for(const auto &ecu:valueList)
+        {
+            ui->cbFR1Controller->addItem(ecu,QVariant::fromValue(ecu));
+        }
+        ui->cbFR1Controller->setCurrentText(getFxrControllerText(vChnName,isMaster));
     }
     else
     {
-        ui->ckIsFR1DbUsed->setEnabled(false);
-        ui->ckIsFR1DbUsed->setChecked(false);
+        auto *fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
+        if(fxrFile)
+        {
+            ui->ckIsFR1DbUsed->setEnabled(true);
+            auto *fxrCluster = fxrFile->fibex()->getFirstCluster();
+            if(fxrCluster)
+            {
+                ui->cbFR1DbName->addItem(fxrCluster->name());
+                auto *fxrChannel = fxrFile->fibex()->getChannelByName();
+                if(fxrChannel)
+                {
+                    //排序
+                    auto valuesList = fxrChannel->m_ecus.values();
+                    std::sort(valuesList.begin(),valuesList.end(),[](ASAM::FIBEX::FBEcu *l,ASAM::FIBEX::FBEcu *r){
+                        return l->name() < r->name();
+                    });
+                    for(const auto &ecu : valuesList)
+                    {
+                        ui->cbFR1Controller->addItem(ecu->name(),QVariant::fromValue(ecu));
+                    }
+                    //此处还需要设置下标，值由下位机提供
+                    ui->cbFR1Controller->setCurrentText(getFxrControllerText(vChnName,isMaster));
+                }
+            }
+        }
+        else
+        {
+            ui->ckIsFR1DbUsed->setEnabled(false);
+            ui->ckIsFR1DbUsed->setChecked(false);
+        }
     }
+    //加载ComboBox(Database和Controll)和数据库49个参数
+
     ui->fxrGroupBox->setEnabled(true);
 }
 
@@ -2685,95 +2725,174 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
 //用于请求数据库的49个参数
 void DeviceConfig::queryFxrDbHelper(const QString &vChnName)
 {
-    const ASAM::FIBEX::FBCluster *cluster = nullptr;
-    ASAM::FIBEX::FRControllerType *controller = nullptr;
-    ASAM::FIBEX::FRConnectorType *connector = nullptr;
-
-    auto *fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
-    if(fxrFile)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    if(isArxml)
     {
-        cluster = fxrFile->fibex()->getFirstCluster();
-        if(cluster)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto ecuList=arxmlHandle->getEcuFlexrayMap();
+        if(!ecuList.size())
+            return;
+        auto objEcu=ecuList.begin()->second;
+        QVector<QString> parameterVec(49);
+        if(objEcu->flexrayClusterParaInfoPtr)
         {
-            if(ui->cbFR1Controller->count())
+            auto flexrayClusterParaInfoPtr=objEcu->flexrayClusterParaInfoPtr;
+            parameterVec[0]=QString::number(flexrayClusterParaInfoPtr->m_coldStartAttempts);
+            parameterVec[1]=QString::number(flexrayClusterParaInfoPtr->m_actionPointOffset);
+            parameterVec[2]=QString::number(flexrayClusterParaInfoPtr->m_casRxLowMax);
+            parameterVec[3]=QString::number(flexrayClusterParaInfoPtr->m_dynamicSlotIdlePhase);
+            parameterVec[4]=QString::number(flexrayClusterParaInfoPtr->m_minislotDuration);
+            parameterVec[5]=QString::number(flexrayClusterParaInfoPtr->m_minislotActionPointOffset);
+            parameterVec[6]=QString::number(flexrayClusterParaInfoPtr->m_staticSlotDuration);
+            parameterVec[7]=QString::number(flexrayClusterParaInfoPtr->m_symbolWindow);
+            parameterVec[8]=QString::number(flexrayClusterParaInfoPtr->m_transStartSeqDuration);
+            parameterVec[9]=QString::number(flexrayClusterParaInfoPtr->m_wakeUpRxIdle);
+            parameterVec[10]=QString::number(flexrayClusterParaInfoPtr->m_wakeRxLow);
+            parameterVec[11]=QString::number(flexrayClusterParaInfoPtr->m_wakeUpRxWindow);
+            parameterVec[12]=QString::number(flexrayClusterParaInfoPtr->m_wakeUpTxIdle);
+            parameterVec[13]=QString::number(flexrayClusterParaInfoPtr->m_wakeUpTxActive);
+            parameterVec[14]=QString::number(flexrayClusterParaInfoPtr->m_listenNoise);
+            parameterVec[15]=QString::number(flexrayClusterParaInfoPtr->m_macroPerCycle);
+            parameterVec[16]=QString::number(flexrayClusterParaInfoPtr->m_maxWithoutClockCorrectionFatal);
+            parameterVec[17]=QString::number(flexrayClusterParaInfoPtr->m_maxWithoutClockCorrectionPassive);
+            parameterVec[18]=QString::number(flexrayClusterParaInfoPtr->m_numberOfMinislots);
+            parameterVec[19]=QString::number(flexrayClusterParaInfoPtr->m_numberOfStaticSlots);
+            parameterVec[20]=QString::number(flexrayClusterParaInfoPtr->m_offsetCorrectionStart);
+            parameterVec[21]=QString::number(flexrayClusterParaInfoPtr->m_payloadLengthStatic);
+            parameterVec[22]=QString::number(flexrayClusterParaInfoPtr->m_syncFrameIdCountMax);
+            parameterVec[23]=QString::number(flexrayClusterParaInfoPtr->m_networkMVL);
+        }
+        if(objEcu->flexrayControllerPtr)
+        {
+            auto flexrayControllerPtr=objEcu->flexrayControllerPtr;
+            parameterVec[24] = QString::number(flexrayControllerPtr->m_allowHaltDueToClock);
+            parameterVec[25] = QString::number(flexrayControllerPtr->m_allowPassiveToActive);
+            parameterVec[26] = QString::number(flexrayControllerPtr->m_acceptedStartupRange);
+            parameterVec[27] = QString::number(flexrayControllerPtr->m_clusterDriftDamping);
+            parameterVec[28] = QString::number(flexrayControllerPtr->m_decodingCorrection);
+            parameterVec[29] = QString::number(flexrayControllerPtr->m_delayCompensatiion_a);
+            parameterVec[30] = QString::number(flexrayControllerPtr->m_delaycompensation_b);
+            parameterVec[31] = QString::number(flexrayControllerPtr->m_listenTimeout);
+            parameterVec[32] = QString::number(flexrayControllerPtr->m_externOffsetCorrection);
+            parameterVec[33] = QString::number(flexrayControllerPtr->m_externRateCorrection);
+            parameterVec[34] = QString::number(flexrayControllerPtr->m_keySlotId);
+            parameterVec[35] = QString::number(flexrayControllerPtr->m_keySlotUsedForSync);
+            parameterVec[36] = QString::number(flexrayControllerPtr->m_keySlotUsedForStartUp);
+            parameterVec[37] = QString::number(flexrayControllerPtr->m_latestTx);
+            parameterVec[38] = QString::number(flexrayControllerPtr->m_macroInitialOffset_a);
+            parameterVec[39] = QString::number(flexrayControllerPtr->m_macroInitialOffset_b);
+            parameterVec[40] = QString::number(flexrayControllerPtr->m_microInitialOffset_a);
+            parameterVec[41] = QString::number(flexrayControllerPtr->m_microInitialOffset_b);
+            parameterVec[42] = QString::number(flexrayControllerPtr->m_microPerCycle);
+            parameterVec[43] = QString::number(flexrayControllerPtr->m_offsetCorrectionOut);
+            parameterVec[44] = QString::number(flexrayControllerPtr->m_rateCorrectionOut);
+            parameterVec[45] = QString::number(flexrayControllerPtr->m_keySlotUsedForStartUp); // ?
+            //parameterVec[46];
+            parameterVec[47] = QString::number(flexrayControllerPtr->m_wakeUpPattern);
+            parameterVec[48] = QString::number(flexrayControllerPtr->m_maximumDynamicPayloadLength);
+        }
+        parameterVec[46] = QString::number(objEcu->wakeUpChannel);
+        for(int i =0;i<parameterVec.size();++i)
+        {
+            ui->tblFR1Protocol->item(i,2)->setText(parameterVec[i]);
+        }
+    }
+    else
+    {
+        const ASAM::FIBEX::FBCluster *cluster = nullptr;
+        ASAM::FIBEX::FRControllerType *controller = nullptr;
+        ASAM::FIBEX::FRConnectorType *connector = nullptr;
+
+        auto *fxrFile = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
+        if(fxrFile)
+        {
+            cluster = fxrFile->fibex()->getFirstCluster();
+            if(cluster)
             {
-                ASAM::FIBEX::FBEcu *ecu = ui->cbFR1Controller->currentData().value<ASAM::FIBEX::FBEcu *>();
-                if(ecu && ecu->m_fxEcu)
+                if(ui->cbFR1Controller->count())
                 {
-                    if(ecu->m_fxEcu->m_controllers.count()) controller = ecu->m_fxEcu->m_controllers.values().at(0);
-                    if(ecu->m_fxEcu->m_connectors.count()) connector = ecu->m_fxEcu->m_connectors.values().at(0);
+                    ASAM::FIBEX::FBEcu *ecu = ui->cbFR1Controller->currentData().value<ASAM::FIBEX::FBEcu *>();
+                    if(ecu && ecu->m_fxEcu)
+                    {
+                        if(ecu->m_fxEcu->m_controllers.count()) controller = ecu->m_fxEcu->m_controllers.values().at(0);
+                        if(ecu->m_fxEcu->m_connectors.count()) connector = ecu->m_fxEcu->m_connectors.values().at(0);
+                    }
                 }
             }
         }
+
+        QVector<QString> parameterVec(49);
+        if(cluster && cluster->m_frCluster)
+        {
+            const ASAM::FIBEX::FRClusterType *type = cluster->m_frCluster;
+            ASAM::FIBEX::FRWakeUp *wu = type->m_wakeUp;
+            parameterVec[0] = QString::number(type->m_coldStartAttempts);
+            parameterVec[1] = QString::number(type->m_actionPointOffset);
+            parameterVec[2] = QString::number(type->m_casRxLowMax);
+            parameterVec[3] = QString::number(type->m_dynamicSlotIdlePhase);
+            parameterVec[4] = QString::number(type->m_miniSlot);
+            parameterVec[5] = QString::number(type->m_minislotActionPointOffset);
+            parameterVec[6] = QString::number(type->m_staticSlot);
+            parameterVec[7] = QString::number(type->m_symbolWindow);
+            parameterVec[8] = QString::number(type->m_TSSTransmitter);
+            if(wu) parameterVec[9] = QString::number(wu->m_wakeUpSymbolRxIdle);
+            if(wu) parameterVec[10] = QString::number(wu->m_wakeUpSymbolRxLow);
+            if(wu) parameterVec[11] = QString::number(wu->m_wakeUpSymbolRxWindow);
+            if(wu && wu->m_wakeUpSymbolTxIdle) parameterVec[12] = QString::number(*wu->m_wakeUpSymbolTxIdle);
+            if(wu && wu->m_wakeUpSymbolTxLow) parameterVec[13] = QString::number(*wu->m_wakeUpSymbolTxLow);
+            parameterVec[14] = QString::number(type->m_listenNoise);
+            parameterVec[15] = QString::number(type->m_macroPerCycle);
+            parameterVec[16] = QString::number(type->m_maxWithoutClockCorrectionFatal);
+            parameterVec[17] = QString::number(type->m_maxWithoutClockCorrectionPassive);
+            parameterVec[18] = QString::number(type->m_numberOfMinislots);
+            parameterVec[19] = QString::number(type->m_numberOfStaticSlots);
+            parameterVec[20] = QString::number(type->m_offsetCorrectionStart);
+            parameterVec[21] = QString::number(type->m_payloadLengthStatic);
+            parameterVec[22] = QString::number(type->m_syncNodeMax);
+            parameterVec[23] = QString::number(type->m_networkManagementVectorLength);
+        }
+        if(controller)
+        {
+            parameterVec[24] = QString::number(controller->m_allowHaltDueToClock);
+            parameterVec[25] = QString::number(controller->m_allowPassiveToActive);
+            parameterVec[26] = QString::number(controller->m_acceptedStartupRange);
+            parameterVec[27] = QString::number(controller->m_clusterDriftDamping);
+            parameterVec[28] = QString::number(controller->m_decodingCorrection);
+            parameterVec[29] = QString::number(controller->m_delayCompensationA);
+            parameterVec[30] = QString::number(controller->m_delayCompensationB);
+            parameterVec[31] = QString::number(controller->m_listenTimeout);
+            parameterVec[32] = QString::number(controller->m_externOffsetCorrection);
+            parameterVec[33] = QString::number(controller->m_externRateCorrection);
+            parameterVec[34] = QString::number(controller->m_keySlotUsage.m_keySlotId);
+            parameterVec[35] = QString::number(controller->m_keySlotUsage.m_keySlotUsage == ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC?1:0);
+            parameterVec[36] = QString::number(controller->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE?1:0);
+            parameterVec[37] = QString::number(controller->m_latestTx);
+            parameterVec[38] = QString::number(controller->m_macroInitialOffsetA);
+            parameterVec[39] = QString::number(controller->m_macroInitialOffsetB);
+            parameterVec[40] = QString::number(controller->m_microInitialOffsetA);
+            parameterVec[41] = QString::number(controller->m_microInitialOffsetB);
+            parameterVec[42] = QString::number(controller->m_microPerCycle);
+            parameterVec[43] = QString::number(controller->m_offsetCorrectionOut);
+            parameterVec[44] = QString::number(controller->m_rateCorrectionOut);
+            parameterVec[45] = QString::number(controller->m_singleSlotEnabled);
+            //parameterVec[46];
+            parameterVec[47] = QString::number(controller->m_wakeUpPattern);
+            parameterVec[48] = QString::number(controller->m_maxDynamicPayloadLength);
+        }
+        if(connector)
+        {
+            parameterVec[46] = QString::number(connector->m_wakeUpChannel);
+        }
+
+        for(int i =0;i<parameterVec.size();++i)
+        {
+            ui->tblFR1Protocol->item(i,2)->setText(parameterVec[i]);
+        }
     }
 
-    QVector<QString> parameterVec(49);
-    if(cluster && cluster->m_frCluster)
-    {
-        const ASAM::FIBEX::FRClusterType *type = cluster->m_frCluster;
-        ASAM::FIBEX::FRWakeUp *wu = type->m_wakeUp;
-        parameterVec[0] = QString::number(type->m_coldStartAttempts);
-        parameterVec[1] = QString::number(type->m_actionPointOffset);
-        parameterVec[2] = QString::number(type->m_casRxLowMax);
-        parameterVec[3] = QString::number(type->m_dynamicSlotIdlePhase);
-        parameterVec[4] = QString::number(type->m_miniSlot);
-        parameterVec[5] = QString::number(type->m_minislotActionPointOffset);
-        parameterVec[6] = QString::number(type->m_staticSlot);
-        parameterVec[7] = QString::number(type->m_symbolWindow);
-        parameterVec[8] = QString::number(type->m_TSSTransmitter);
-        if(wu) parameterVec[9] = QString::number(wu->m_wakeUpSymbolRxIdle);
-        if(wu) parameterVec[10] = QString::number(wu->m_wakeUpSymbolRxLow);
-        if(wu) parameterVec[11] = QString::number(wu->m_wakeUpSymbolRxWindow);
-        if(wu && wu->m_wakeUpSymbolTxIdle) parameterVec[12] = QString::number(*wu->m_wakeUpSymbolTxIdle);
-        if(wu && wu->m_wakeUpSymbolTxLow) parameterVec[13] = QString::number(*wu->m_wakeUpSymbolTxLow);
-        parameterVec[14] = QString::number(type->m_listenNoise);
-        parameterVec[15] = QString::number(type->m_macroPerCycle);
-        parameterVec[16] = QString::number(type->m_maxWithoutClockCorrectionFatal);
-        parameterVec[17] = QString::number(type->m_maxWithoutClockCorrectionPassive);
-        parameterVec[18] = QString::number(type->m_numberOfMinislots);
-        parameterVec[19] = QString::number(type->m_numberOfStaticSlots);
-        parameterVec[20] = QString::number(type->m_offsetCorrectionStart);
-        parameterVec[21] = QString::number(type->m_payloadLengthStatic);
-        parameterVec[22] = QString::number(type->m_syncNodeMax);
-        parameterVec[23] = QString::number(type->m_networkManagementVectorLength);
-    }
-    if(controller)
-    {
-        parameterVec[24] = QString::number(controller->m_allowHaltDueToClock);
-        parameterVec[25] = QString::number(controller->m_allowPassiveToActive);
-        parameterVec[26] = QString::number(controller->m_acceptedStartupRange);
-        parameterVec[27] = QString::number(controller->m_clusterDriftDamping);
-        parameterVec[28] = QString::number(controller->m_decodingCorrection);
-        parameterVec[29] = QString::number(controller->m_delayCompensationA);
-        parameterVec[30] = QString::number(controller->m_delayCompensationB);
-        parameterVec[31] = QString::number(controller->m_listenTimeout);
-        parameterVec[32] = QString::number(controller->m_externOffsetCorrection);
-        parameterVec[33] = QString::number(controller->m_externRateCorrection);
-        parameterVec[34] = QString::number(controller->m_keySlotUsage.m_keySlotId);
-        parameterVec[35] = QString::number(controller->m_keySlotUsage.m_keySlotUsage == ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::STARTUP_SYNC?1:0);
-        parameterVec[36] = QString::number(controller->m_keySlotUsage.m_keySlotUsage != ASAM::FIBEX::FibexTypes::FRKeySlotUsageSt::NONE?1:0);
-        parameterVec[37] = QString::number(controller->m_latestTx);
-        parameterVec[38] = QString::number(controller->m_macroInitialOffsetA);
-        parameterVec[39] = QString::number(controller->m_macroInitialOffsetB);
-        parameterVec[40] = QString::number(controller->m_microInitialOffsetA);
-        parameterVec[41] = QString::number(controller->m_microInitialOffsetB);
-        parameterVec[42] = QString::number(controller->m_microPerCycle);
-        parameterVec[43] = QString::number(controller->m_offsetCorrectionOut);
-        parameterVec[44] = QString::number(controller->m_rateCorrectionOut);
-        parameterVec[45] = QString::number(controller->m_singleSlotEnabled);
-        //parameterVec[46];
-        parameterVec[47] = QString::number(controller->m_wakeUpPattern);
-        parameterVec[48] = QString::number(controller->m_maxDynamicPayloadLength);
-    }
-    if(connector)
-    {
-        parameterVec[46] = QString::number(connector->m_wakeUpChannel);
-    }
-
-    for(int i =0;i<parameterVec.size();++i)
-    {
-        ui->tblFR1Protocol->item(i,2)->setText(parameterVec[i]);
-    }
 }
 
 QString DeviceConfig::getFxrControllerText(const QString &vChnName,bool isMaster)

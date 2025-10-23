@@ -61,8 +61,11 @@ void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
             QStandardItem *messagesItem = new QStandardItem("Messages");
             chnNameItem->appendRow(messagesItem);
             auto arxmlHandle=arxmlLib->getArxmlHandle();
-            for(const auto &frame:arxmlHandle->getAllLinFrames())
+            for(const auto &frameMp:arxmlHandle->getAllLinFrames())
             {
+                auto frame=frameMp.second;
+                if(!frame)
+                    continue;
                 QStandardItem *msgItem = new QStandardItem(frame->name.data());
                 msgItem->setData(frame->identifier,Qt::UserRole);
                 messagesItem->appendRow(msgItem);

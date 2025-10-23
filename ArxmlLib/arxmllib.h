@@ -50,6 +50,7 @@ private:
     std::unordered_map<std::string,Autosar::UnitPtr> m_unitMap;
     std::unordered_map<std::string,Autosar::ISignalGroupPtr> m_isignalGroupMap;
     std::unordered_map<std::string,Autosar::SignalToPduMappingPtr> m_signalToPduMappingMap;
+    std::unordered_map<std::string,Autosar::FlexrayControllerPtr> m_flerxrayControllerMap;
     std::set<std::string> m_set;
 
     int parseBaseTypes();

@@ -36,6 +36,8 @@ struct CanCluster;
 struct FlexrayCluster;
 struct Unit;
 struct ISignalGroup;
+struct FlexrayController;
+struct FlexrayClusterParaInfo;
 
 // 类型重命名
 typedef std::shared_ptr<SwBaseType> SwBaseTypePtr;
@@ -64,6 +66,8 @@ typedef std::shared_ptr<CanCluster> CanClusterPtr;
 typedef std::shared_ptr<FlexrayCluster> FlexrayClusterPtr;
 typedef std::shared_ptr<Unit> UnitPtr;
 typedef std::shared_ptr<ISignalGroup> ISignalGroupPtr;
+typedef std::shared_ptr<FlexrayController> FlexrayControllerPtr;
+typedef std::shared_ptr<FlexrayClusterParaInfo> FlexrayClusterParaInfoPtr;
 
 // 类型定义
 struct SwBaseType
@@ -171,6 +175,7 @@ struct EcuInstance
 {
     std::string shortName;
     std::unordered_map<std::string,CommunicationConnectorPtr> connectors;
+    Autosar::FlexrayControllerPtr flexrayControllerPtr;
     int64_t diagnosticAddress;
     bool sleepSupported;
     bool wakeUpOverBusSusport;
@@ -202,12 +207,15 @@ struct FramePort
     std::string shortName;
     std::string direction;
     std::string belongEcu;
+    Autosar::CommunicationConnectorPtr belongConnectorPtr;
 };
 
 struct CommunicationConnector
 {
     std::string shortName;
+    Autosar::FlexrayControllerPtr flexrayControllerPtr;
     std::unordered_map<std::string,FramePortPtr> portInstances;
+    bool wakeUpChannel=false;
 };
 
 struct FlexrayFrameTriggering
@@ -265,6 +273,7 @@ struct FlexrayCluster
     std::vector<FlexrayChannelPtr> physicalChannels;
     std::string protocolName;
     std::string protocolVersion;
+    FlexrayClusterParaInfoPtr flexrayParaInfo;
 };
 
 struct ISignalGroup
@@ -272,6 +281,75 @@ struct ISignalGroup
     std::string shortName;
     std::vector<std::string> isignalstrs;
     std::vector<SignalToPduMappingPtr> isignals;
+};
+
+struct FlexrayClusterParaInfo
+{
+    uint8_t m_actionPointOffset=32;
+    float m_bit;
+    uint8_t m_casRxLowMax;
+    uint8_t m_coldStartAttempts=16;
+    float m_cycle=0;
+    uint16_t m_cycleCountMax=0;
+    bool m_detectNitError=false;
+    uint8_t m_dynamicSlotIdlePhase=0;
+    uint8_t m_ignoreAfterTx=0;
+    uint8_t m_listenNoise=8;
+    uint16_t m_macroPerCycle=8000;
+    float m_macrotickDuration=0;
+    uint8_t m_maxWithoutClockCorrectionFatal=1;
+    uint8_t m_maxWithoutClockCorrectionPassive=1;
+    uint8_t m_minislotActionPointOffset=16;
+    uint8_t m_minislotDuration=0;
+    uint16_t m_networkIdleTime=0;
+    uint16_t m_networkMVL=0;
+    uint16_t m_numberOfMinislots=4096;
+    uint16_t m_numberOfStaticSlots=512;
+    uint16_t m_offsetCorrectionStart=8192;
+    uint8_t m_payloadLengthStatic=64;
+    uint16_t m_safetyMargin=0;
+    float m_sampleClockPeriod=0;
+    uint16_t m_staticSlotDuration=0;
+    uint8_t m_symbolWindow=1;
+    uint16_t m_swapo=0;
+    uint16_t m_syncFrameIdCountMax=0;
+    uint16_t m_transStartSeqDuration=0;
+    uint16_t m_wakeUpRxIdle=0;
+    uint16_t m_wakeRxLow=0;
+    uint16_t m_wakeUpRxWindow=0;
+    uint16_t m_wakeUpTxActive=0;
+    uint16_t m_wakeUpTxIdle=0;
+};
+
+struct FlexrayController
+{
+    std::string shortName;
+    uint16_t m_acceptedStartupRange=0;
+    bool m_allowHaltDueToClock=false;
+    uint8_t m_allowPassiveToActive=0;
+    uint8_t m_clusterDriftDamping=0;
+    uint8_t m_decodingCorrection=0;
+    uint16_t m_delayCompensatiion_a=0;
+    uint16_t m_delaycompensation_b=0;
+    uint8_t m_externOffsetCorrection=0;
+    uint8_t m_externRateCorrection=0;
+    uint16_t m_keySlotId=0;
+    bool m_keySlotOnlyEanbled=false;
+    bool m_keySlotUsedForStartUp=false;
+    bool m_keySlotUsedForSync=false;
+    uint16_t m_latestTx=0;
+    uint32_t m_listenTimeout=0;
+    uint8_t m_macroInitialOffset_a=0;
+    uint8_t m_macroInitialOffset_b=0;
+    uint16_t m_maximumDynamicPayloadLength=0;
+    uint8_t m_microInitialOffset_a=0;
+    uint8_t m_microInitialOffset_b=0;
+    uint32_t m_microPerCycle=0;
+    float m_microtickDuration=0;
+    uint16_t m_offsetCorrectionOut=0;
+    uint16_t m_rateCorrectionOut=0;
+    uint8_t m_samplesPerMicrotick=0;
+    uint8_t m_wakeUpPattern=0;
 };
 
 }

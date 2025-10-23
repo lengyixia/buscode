@@ -640,8 +640,11 @@ void PanelSiganalDisplayDialog::createCanMessageDispersedItem(QStandardItem *chn
         QStandardItem *messagesItem=new QStandardItem("Discrete Signals");
         chnNameItem->appendRow(messagesItem);
         auto canFrames=arxmlHandle->getAllCanFrames();
-        for(const auto &canFrame:canFrames)
+        for(const auto &canFrameMp:canFrames)
         {
+            auto canFrame=canFrameMp.second;
+            if(!canFrame)
+                continue;
             QStandardItem *msgItem=new QStandardItem(canFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(canFrame->identifier)));
@@ -695,8 +698,11 @@ void PanelSiganalDisplayDialog::createCanMessageSimulationItem(QStandardItem *ch
         QStandardItem *messagesItem=new QStandardItem("Analog Signals");
         chnNameItem->appendRow(messagesItem);
         auto canFrames=arxmlHandle->getAllCanFrames();
-        for(const auto &canFrame:canFrames)
+        for(const auto &canFrameMp:canFrames)
         {
+            auto canFrame=canFrameMp.second;
+            if(!canFrame)
+                continue;
             QStandardItem *msgItem = new QStandardItem(canFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(canFrame->identifier)));
@@ -745,8 +751,11 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
         messagesItem->setData(signalType::signalGroup,Qt::UserRole+2);
         chnNameItem->appendRow(messagesItem);
         auto canFrames=arxmlHandle->getAllCanFrames();
-        for(const auto &canFrame:canFrames)
+        for(const auto &canFrameMp:canFrames)
         {
+            auto canFrame=canFrameMp.second;
+            if(!canFrame)
+                continue;
             if(canFrame->hasSignalGroup())
             {
                 QStandardItem *msgItem = new QStandardItem(canFrame->name.data());
@@ -812,8 +821,11 @@ void PanelSiganalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
         QStandardItem *signalsItem=new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);
         auto canFrames=arxmlHandle->getAllCanFrames();
-        for(const auto &canFrame:canFrames)
+        for(const auto &canFrameMp:canFrames)
         {
+            auto canFrame=canFrameMp.second;
+            if(!canFrame)
+                continue;
             for(const auto &pdu:canFrame->containPdus)
             {
                 for(const auto &signal:pdu->containSignals)
@@ -855,8 +867,9 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
         auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *messagesItem=new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
-        for(const auto &canFrame:arxmlHandle->getAllCanFrames())
+        for(const auto &canFrameMp:arxmlHandle->getAllCanFrames())
         {
+            auto canFrame=canFrameMp.second;
             QStandardItem *msgItem=new QStandardItem(canFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(canFrame->identifier)));
@@ -926,8 +939,9 @@ void PanelSiganalDisplayDialog::createFxrMessageDispersedItem(QStandardItem *chn
         chnNameItem->appendRow(messagesItem);
         auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
-        for(const auto &flexrayFrame:flexrayFrames)
+        for(const auto &flexrayFrameMp:flexrayFrames)
         {
+            auto flexrayFrame=flexrayFrameMp.second;
             QStandardItem *msgItem=new QStandardItem(flexrayFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));
@@ -981,8 +995,11 @@ void PanelSiganalDisplayDialog::createFxrMessageSimulationItem(QStandardItem *ch
         QStandardItem *messagesItem=new QStandardItem("Analog Signals");
         chnNameItem->appendRow(messagesItem);
         auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
-        for(const auto &flexrayFrame:flexrayFrames)
+        for(const auto &flexrayFrameMp:flexrayFrames)
         {
+            auto flexrayFrame=flexrayFrameMp.second;
+            if(!flexrayFrame)
+                continue;
             QStandardItem *msgItem=new QStandardItem(flexrayFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));
@@ -1051,8 +1068,11 @@ void PanelSiganalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
         auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *signalsItem = new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);
-        for(const auto &flexrayFrame:arxmlHandle->getAllFlexrayFrames())
+        for(const auto &flexrayFrameMp:arxmlHandle->getAllFlexrayFrames())
         {
+            auto flexrayFrame=flexrayFrameMp.second;
+            if(!flexrayFrame)
+                continue;
             for(const auto &pdu:flexrayFrame->containPdus)
             {
                 for(const auto &signal:pdu->containSignals)
@@ -1094,8 +1114,11 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
         auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *messagesItem=new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
-        for(const auto &flexrayFrame:arxmlHandle->getAllFlexrayFrames())
+        for(const auto &flexrayFrameMp:arxmlHandle->getAllFlexrayFrames())
         {
+            auto flexrayFrame=flexrayFrameMp.second;
+            if(!flexrayFrame)
+                continue;
             QStandardItem *msgItem=new QStandardItem(flexrayFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));

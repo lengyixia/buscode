@@ -104,8 +104,11 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
         chnNameItem->appendRow(messagesItem);
         auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto canFrames=arxmlHandle->getAllCanFrames();
-        for(const auto &canFrame:canFrames)
+        for(const auto &canFrameMp:canFrames)
         {
+            auto canFrame=canFrameMp.second;
+            if(!canFrame)
+                continue;
             QStandardItem *msgItem=new QStandardItem(canFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(canFrame->identifier)));
@@ -152,8 +155,11 @@ void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
             chnNameItem->appendRow(signalsItem);
             auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto linFrames=arxmlHandle->getAllLinFrames();
-            for(const auto &linFrame:linFrames)
+            for(const auto &linFrameMp:linFrames)
             {
+                auto linFrame=linFrameMp.second;
+                if(!linFrame)
+                    continue;
                 for(const auto &pdu:linFrame->containPdus)
                 {
                     for(const auto &signal:pdu->containSignals)
@@ -197,8 +203,11 @@ void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
         QStandardItem *messagesItem = new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
         auto linFrames=arxmlHandle->getAllLinFrames();
-        for(const auto &linFrame:linFrames)
+        for(const auto &linFrameMp:linFrames)
         {
+            auto linFrame=linFrameMp.second;
+            if(!linFrame)
+                continue;
             QStandardItem *msgItem=new QStandardItem(linFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
@@ -245,8 +254,11 @@ void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
         QStandardItem *signalsItem=new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);
         auto linFrames=arxmlHandle->getAllLinFrames();
-        for(const auto &linFrame:linFrames)
+        for(const auto &linFrameMp:linFrames)
         {
+            auto linFrame=linFrameMp.second;
+            if(!linFrame)
+                continue;
             for(const auto &pdu:linFrame->containPdus)
             {
                 for(const auto &signal:pdu->containSignals)
@@ -289,8 +301,11 @@ void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
         QStandardItem *messagesItem=new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
         auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
-        for(const auto &flexrayFrame:flexrayFrames)
+        for(const auto &flexrayFrameMp:flexrayFrames)
         {
+            auto flexrayFrame=flexrayFrameMp.second;
+            if(!flexrayFrame)
+                continue;
             QStandardItem *msgItem = new QStandardItem(flexrayFrame->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));
@@ -337,8 +352,11 @@ void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
         auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
         QStandardItem *signalsItem=new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);
-        for(const auto &flexrayFrame:flexrayFrames)
+        for(const auto &flexrayFrameMp:flexrayFrames)
         {
+            auto flexrayFrame=flexrayFrameMp.second;
+            if(!flexrayFrame)
+                continue;
             for(const auto &pdu:flexrayFrame->containPdus)
             {
                 for(const auto &signal:pdu->containSignals)

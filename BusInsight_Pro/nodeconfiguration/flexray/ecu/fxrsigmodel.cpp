@@ -146,6 +146,8 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
                                 return ("°F");
                         }
                     }
+                    if(unit.isEmpty())
+                        return "-";
                     return unit;
                     break;
                 }

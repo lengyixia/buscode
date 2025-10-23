@@ -65,8 +65,11 @@ void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
         if(frames.size()!=0)
         {
             chnNameItem->appendRow(messagesItem);
-            for(const auto &frame:frames)
+            for(const auto &frameMp:frames)
             {
+                auto frame=frameMp.second;
+                if(!frame)
+                    continue;
                 QStandardItem *msgItem = new QStandardItem(frame->name.data());
                 msgItem->setData(QVariant::fromValue(FibexFrameKey(frame->slotId,frame->offset,frame->repetation)),Qt::UserRole);
                 messagesItem->appendRow(msgItem);
@@ -119,17 +122,21 @@ void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
             for(auto txMsg:ecuInstance->txFrames)
             {
                 QStandardItem *msgItem = new QStandardItem(txMsg->name.data());
-                msgItem->setData(txMsg->identifier,Qt::UserRole);
+                msgItem->setData(QVariant::fromValue(FibexFrameKey(txMsg->slotId,txMsg->offset,txMsg->repetation)),Qt::UserRole);
                 txMsgItem->appendRow(msgItem);
-                txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->identifier)));
+                txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->slotId)));
+                txMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(txMsg->offset)));
+                txMsgItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(txMsg->repetation)));
             }
 
             for(auto rxMsg:ecuInstance->rxFrames)
             {
                 QStandardItem *msgItem = new QStandardItem(rxMsg->name.data());
-                msgItem->setData(rxMsg->identifier,Qt::UserRole);
+                msgItem->setData(QVariant::fromValue(FibexFrameKey(rxMsg->slotId,rxMsg->offset,rxMsg->repetation)),Qt::UserRole);
                 rxMsgItem->appendRow(msgItem);
-                rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->identifier)));
+                rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->slotId)));
+                rxMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(rxMsg->offset)));
+                rxMsgItem->setChild(msgItem->index().row(),4,new QStandardItem(Utils::Base::formatHexNum(rxMsg->repetation)));
             }
         }
     }
