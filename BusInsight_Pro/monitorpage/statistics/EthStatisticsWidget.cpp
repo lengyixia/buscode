@@ -75,11 +75,11 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
         EthStaticsticData staticData0;
         ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0);
         sawarn<<"wbReadEthVPortStatistic:"<<ret;
-        auto &&valueItems{createPort(deviceName,ethChannelItem,staticData0)};
+        auto &&vPortvalueItems{createPort(deviceName,ethChannelItem,staticData0)};
         if(ret!=0)
         {
             sawarn<<"wbReadEthVPortStatistic:"<<ret;
-            setItemsNull(valueItems);
+            setItemsNull(vPortvalueItems);
         }
     }
     ui->treeWidget->expandAll();
@@ -321,12 +321,12 @@ void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
 
 void EthStatisticsWidget::onUpdateValue()
 {
+    EthStaticsticData staticData;
     foreach(auto deviceName,m_gatewayNameList)
     {
         auto &&values{m_deviceValuesMap.value(deviceName+'.'+"CPort")};
         if(values.size()==29&&values[0]->checkState(0)==Qt::Checked)
         {
-            EthStaticsticData staticData;
             auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData)};
             if(ret!=0)
             {
@@ -360,18 +360,17 @@ void EthStatisticsWidget::onUpdateValue()
             auto &&values0{m_deviceValuesMap.value(deviceName+'.'+ethChannelName)};
             if(values0.size()==29&&values0[0]->checkState(0)==Qt::Checked)
             {
-                EthStaticsticData staticData0;
-                auto ret{wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0)};
+                auto ret{wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData)};
                 if(ret!=0)
                 {
                     sawarn<<"wbReadEthVPortStatistic:"<<ret;
                     continue;
                 }
-                updatePort(values0,staticData0);
+                updatePort(values0,staticData);
             }
             else
             {
-                setItemsNull(values);
+                setItemsNull(values0);
             }
         }
     }
