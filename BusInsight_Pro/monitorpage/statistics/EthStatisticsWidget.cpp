@@ -21,6 +21,7 @@ EthStatisticsWidget::EthStatisticsWidget(QWidget *parent) :
     connect(&m_updateValueTimer,&QTimer::timeout,this,&EthStatisticsWidget::onUpdateValue);
     m_updateValueTimer.start();
     wbSetDevChangeCallBack(deviceChangeCallback);
+    ui->treeWidget->header()->setSectionResizeMode(QHeaderView::Stretch);
 }
 
 EthStatisticsWidget::~EthStatisticsWidget()
@@ -322,12 +323,6 @@ void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
 
 void EthStatisticsWidget::onUpdateValue()
 {
-    const wb_uint16_t bufferLen{500};
-    wb_int8_t ethChannelNameBuffer[bufferLen]{0};
-    auto ret{wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen)};
-    sabug<<"wbGetAvaliableEthChns:"<<ret;
-
-    return;
     foreach(auto deviceName,m_gatewayNameList)
     {
         auto &&values{m_deviceValuesMap.value(deviceName+'.'+"CPort")};
@@ -346,7 +341,7 @@ void EthStatisticsWidget::onUpdateValue()
         {
             foreach(auto valueItem,values)
             {
-                valueItem->setData(1,Qt::DisplayRole,'-');
+                valueItem->setData(1,Qt::DisplayRole,"-");
             }
         }
 
@@ -385,7 +380,7 @@ void EthStatisticsWidget::onUpdateValue()
             {
                 foreach(auto valueItem,values0)
                 {
-                    valueItem->setData(1,Qt::DisplayRole,'-');
+                    valueItem->setData(1,Qt::DisplayRole,"-");
                 }
             }
         }
