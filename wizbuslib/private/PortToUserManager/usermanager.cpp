@@ -1063,8 +1063,7 @@ int UserManager::readEthVPortStatisticData(const string &portname, EthStaticstic
         p=openedPort.second;
     }
     wb_uint64_t time;
-    p->readBusStatistic(&time,data);
-    return SUCCESS;
+    return p->readBusStatistic(&time,data);
 }
 
 int UserManager::ClosePort(const std::string &port)

@@ -692,10 +692,10 @@ void PortBasic::readBusError(wb_uint64_t * time, wb_uint8_t * rxeff,wb_uint8_t *
     *time=stamp.alltime;
 }
 
-void PortBasic::readBusStatistic(wb_uint64_t *time, EthStaticsticData *stdata)
+int PortBasic::readBusStatistic(wb_uint64_t *time, EthStaticsticData *stdata)
 {
     if(!busStaticticsData)
-        return;
+        return NO_MESSAGE_RECIEVED;
     wb_uint64_t time_Us;
     time_Us=changeEndian(*(wb_uint64_t*)(busStaticticsData->data()+busStaticticsData->size()-sizeof(TIMESTAMP)));
     TIMESTAMP stamp;
