@@ -202,7 +202,7 @@ void IEngineConnect::readTask()
                     len = recv(m_socket, (char*)rxVector.data()+RXHEADERSIZE,RXBODYSIZE , 0);
                     if (len > 0)
                     {
-                        // coutVectorData(wbByteArray(rxVector.begin()+RXHEADERSIZE,rxVector.begin()+RXHEADERSIZE+len),"rx device data:");
+                        //coutVectorData(wbByteArray(rxVector.begin()+RXHEADERSIZE,rxVector.begin()+RXHEADERSIZE+len),"rx device data:");
                         int leftsize=lastTimeLeft.size();
                         int coeff=RXHEADERSIZE;
                         if(!lastTimeLeft.empty()&&leftsize<=RXHEADERSIZE)

@@ -23,6 +23,7 @@ private:
     static QList<EthStatisticsWidget*> m_ethStatisticsWidgetList;
     QTimer m_updateValueTimer;
     QMap<QString,QList<QTreeWidgetItem*>> m_deviceValuesMap;
+    QString m_deviceNamesStr;
     void createOneDeviceUi(const QString &deviceName);
     void createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData);
     inline void updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData);
@@ -34,12 +35,11 @@ private:
     };
 
 private slots:
-    void onDeviceConnectionChanged();
+    void onDeviceConnectionChanged(const QString &deviceNames);
     void onUpdateValue();
-
     void on_treeWidget_itemClicked(QTreeWidgetItem *item, int column);
 
 signals:
-    void sigDeviceConnectionChanged();
+    void sigDeviceConnectionChanged(const QString &deviceNames);
 };
 
