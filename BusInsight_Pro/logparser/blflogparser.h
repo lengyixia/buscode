@@ -19,10 +19,13 @@ public:
     std::shared_ptr<BusDataFrame> parseObject2ToCanFrame(const VBLCANMessage2_t &canMsg);
     std::shared_ptr<BusDataFrame> parseErrObjectToCanFrame(const VBLCANErrorFrameExt &canMsg);
     std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage64_1 &canFdMsg);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg);
+    std::shared_ptr<BusDataFrame> parseObjectToCanFdFrame(const VBLCANFDMessage &canFdMsg);
     std::shared_ptr<BusDataFrame> parseErrObjectToCanFdFrame(const VBLCANFDErrorFrame64 &canFdMsg);
     std::shared_ptr<BusDataFrame> parseObjectToLinFrame(const VBLLINMessage &linMsg);
     std::shared_ptr<BusDataFrame> parseObject2ToLinFrame(const VBLLINMessage2 &linMsg);
-    std::shared_ptr<BusDataFrame> parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg);
+    std::shared_ptr<BusDataFrame> parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsg &fxrMsg);
+    std::shared_ptr<BusDataFrame> parseObjectExToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg);
 
 private:
     qint64 calRelativeTime(const QString &key,qint64 absolutTime);

@@ -162,6 +162,7 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                   devs.append(devIfo[0]);
                 }
                 m_deviceList.swap(nameList);
+
                 getDeviceInfoCv.notify_all();
                 if(devCallBack)
                 {

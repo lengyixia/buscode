@@ -83,6 +83,46 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
     return frame;
 }
 
+std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCANFDMessage64_2 &canFdMsg)
+{
+    if(canFdMsg.mDLC>15) return nullptr;
+
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canFdMsg.mID&0x1fffffff;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->option.CanOption.option |= 0x80;
+    if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
+    frame->rxMsg->isTx = canFdMsg.mDir;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
+    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime);
+    return frame;
+}
+
+std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCANFDMessage &canFdMsg)
+{
+    if(canFdMsg.mDLC>15) return nullptr;
+
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
+    frame->rxMsg->m_Id.canId = canFdMsg.mID&0x1fffffff;
+    frame->rxMsg->protocol = BusCAN;
+    frame->rxMsg->option.CanOption.option |= 0x80;
+    if(canFdMsg.mCANFDFlags) frame->rxMsg->option.CanOption.option |= 0x40;
+    frame->rxMsg->isTx = bool(canFdMsg.mFlags);
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
+    frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
+    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime);
+    return frame;
+}
+
 std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFdFrame(const VBLCANFDErrorFrame64 &canFdMsg)
 {
     if(canFdMsg.mDLC>15) return nullptr;
@@ -98,6 +138,23 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFdFrame(const VBL
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
     memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime);
+    return frame;
+}
+
+std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToLinFrame(const VBLLINMessage &linMsg)
+{
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->vChnName = QString("LIN-%1").arg(static_cast<int>(linMsg.mChannel));
+    frame->rxMsg->m_Id.linId.linId = linMsg.mID;
+    frame->rxMsg->protocol = BusLIN;
+    frame->rxMsg->option.CanOption.option |= 0x80;
+    frame->rxMsg->isTx = linMsg.mDir;
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
+    frame->rxMsg->dataLeng = linMsg.mDLC;
+    memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
+    frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
     return frame;
@@ -120,7 +177,24 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObject2ToLinFrame(const VBLLINM
     return frame;
 }
 
-std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg)
+std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToFxrFrame(const VBLFLEXRAYVFrReceiveMsg &fxrMsg)
+{
+    auto frame = std::make_shared<BusDataFrame>();
+    frame->vChnName = QString("FlexRay-%1").arg(static_cast<int>(fxrMsg.mChannel));
+    frame->rxMsg->m_Id.flexrayId.slotId = fxrMsg.mFrameId;
+    frame->rxMsg->option.FrOption.cycleCount = fxrMsg.mCycle;
+    frame->rxMsg->protocol = BusFLEXRAY;
+    frame->rxMsg->isTx = (fxrMsg.mDir != 0);
+    frame->rxMsg->m_errCode.errCode.codeNumber = WB_SUCCESS;
+    frame->rxMsg->dataLeng = fxrMsg.mDataCount;
+    memcpy(frame->rxMsg->data,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
+    frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000;
+    frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
+    frame->currentTime = calCurrentTime(frame->absolutTime);
+    return frame;
+}
+
+std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectExToFxrFrame(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg)
 {
     auto frame = std::make_shared<BusDataFrame>();
     frame->vChnName = QString("FlexRay-%1").arg(static_cast<int>(fxrMsg.mChannel));

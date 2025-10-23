@@ -125,7 +125,6 @@ FORMS += \
     upgrade/updateDialog.ui
 
 HEADERS += \
-    Log2CsvConvertor/logparser.h \
     PWMSetting/iopwm.h \
     aboutdialog/aboutdialog.h \
     aboutdialog/languagesetdialog.h \
@@ -393,7 +392,6 @@ HEADERS += \
 
 
 SOURCES += \
-    Log2CsvConvertor/logparser.cpp \
     PWMSetting/iopwm.cpp \
     aboutdialog/aboutdialog.cpp \
     Log2CsvConvertor/log2csv.cpp \

@@ -132,7 +132,7 @@ void ReplayParseThread::ReplayBlfFrames()
             bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
             if(needParse(fxrFrm,chn))
             {
-                dataframe = m_blp.parseObjectToFxrFrame(fxrFrm);
+                dataframe = m_blp.parseObjectExToFxrFrame(fxrFrm);
             }
             bSuccess = bSuccess && BLFreeObject(m_blfFile,&fxrFrm.mHeader.mBase);
 

@@ -7,8 +7,8 @@
 
 #include <QCryptographicHash>
 
-DevClient::DevClient(const ConnectKey &key, QObject* parent)
-    : QObject(parent),m_DeviceName(key.getConnectName()),
+DevClient::DevClient(const ConnectKey &key, TagDeviceType maybeDevType, QObject* parent)
+    : QObject(parent),m_DeviceName(key.getConnectName()),devType(maybeDevType),
     dogTimer(nullptr),is_Valid(false),appState(App)
 {
     if(key.getConnectType()==CANCon::Connect_Type::NET_UDP||key.getConnectType()==CANCon::Connect_Type::NET_ALL)
@@ -19,9 +19,9 @@ DevClient::DevClient(const ConnectKey &key, QObject* parent)
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
-DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QObject *parent):
+DevClient::DevClient(const ConnectKey &key, const QString &address, int port, TagDeviceType maybeDevType, QObject *parent):
      QObject(parent),m_DeviceName(key.getConnectName()),udpAddress(address),udpPort(port),dogTimer(nullptr),
-     is_Valid(false)
+    is_Valid(false),devType(maybeDevType)
 {
     if(key.getConnectName()!="BootLoader")
         appState=App;
@@ -35,8 +35,8 @@ DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QO
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
-DevClient::DevClient(const ConnectKey& key, libusb_device *dev, QObject *parent)
-    : QObject(parent),m_DeviceName(key.getConnectName()),is_Valid(false)
+DevClient::DevClient(const ConnectKey& key, libusb_device *dev, TagDeviceType maybeDevType, QObject *parent)
+    : QObject(parent),m_DeviceName(key.getConnectName()),is_Valid(false),devType(maybeDevType)
 {
     if(key.getConnectName()!="BootLoader")
         appState=App;

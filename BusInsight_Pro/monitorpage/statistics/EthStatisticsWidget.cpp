@@ -1,4 +1,4 @@
-#include "EthStatisticsWidget.h"
+﻿#include "EthStatisticsWidget.h"
 #include "ui_EthStatisticsWidget.h"
 #include "wizbus_devsetting.h"
 #include "wizbus_ethernet.h"
@@ -288,6 +288,12 @@ void EthStatisticsWidget::onDeviceConnectionChanged()
 
 void EthStatisticsWidget::onUpdateValue()
 {
+    const wb_uint16_t bufferLen{500};
+    wb_int8_t ethChannelNameBuffer[bufferLen]{0};
+    auto ret{wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen)};
+    sabug<<"wbGetAvaliableEthChns:"<<ret;
+
+    return;
     foreach(auto deviceName,m_gatewayNameList)
     {
         auto &&values{m_deviceValuesMap.value(deviceName+'.'+"CPort")};

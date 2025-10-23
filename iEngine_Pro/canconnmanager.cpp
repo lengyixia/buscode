@@ -201,7 +201,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
 #endif
     if(m_AllDevMap.value(deviceKey.getConnectKeyStr(),nullptr))
         return;
-    DevClient* newClinet=new DevClient(deviceKey);
+    DevClient* newClinet=new DevClient(deviceKey,TagDeviceType::Wizbus);
     if(newClinet->startWork()<0)
     {
         QLOG_ERROR()<<QString("[Open dev error:]open FTDI %1 usb fail!").arg(deviceKey.getConnectName());
@@ -247,8 +247,8 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     /// @date: 2024.08.07 change by mahg
     /// @brief:当以太网连接的时候，监测和他同名的USB连接，禁用掉USB连接
     setDeviceEnable(key.getConnectName(),CANCon::Connect_Type::XILINX_ZYNQ_USB,false);
-
-    DevClient* newClinet=new DevClient(key,address,port);
+    TagDeviceType tp=key.getConnectName().contains("WBE",Qt::CaseInsensitive)?TagDeviceType::EthGateWay:TagDeviceType::Wizbus;
+    DevClient* newClinet=new DevClient(key,address,port,tp);
     if(newClinet->startWork()<0){
         QLOG_ERROR()<<QString("[Open dev error:]open UDP %1 socket fail!").arg(key.getConnectName());
         newClinet->deleteLater();
@@ -282,7 +282,7 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
 
 void CANConnManager::manageDev(const ConnectKey& key, libusb_device *dev)
 {
-    DevClient* newClinet=new DevClient(key,dev,nullptr);
+    DevClient* newClinet=new DevClient(key,dev,TagDeviceType::Wizbus,nullptr);
     if(newClinet->startWork()<0){
         QLOG_ERROR()<<QString("[Open dev error:]open xinlix usb %1 fail!").arg(key.getConnectName());
         newClinet->deleteLater();

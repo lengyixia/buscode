@@ -35,10 +35,10 @@ class DevClient:public QObject
 {
     Q_OBJECT
 public:
-    DevClient(const ConnectKey& key,QObject* parent=nullptr);
-    DevClient(const ConnectKey& key,const QString& address,int port,QObject* parent=nullptr
+    DevClient(const ConnectKey& key,TagDeviceType maybeDevType,QObject* parent=nullptr);
+    DevClient(const ConnectKey& key,const QString& address,int port,TagDeviceType maybeDevType,QObject* parent=nullptr
            );
-    DevClient(const ConnectKey& key,libusb_device *dev,QObject* parent=nullptr); //xilin_usb
+    DevClient(const ConnectKey& key,libusb_device *dev,TagDeviceType maybeDevType,QObject* parent=nullptr); //xilin_usb
     ~DevClient();
     const ConnectKey& getConnectKey()const{return connection->getConnectKey();}
     QString getDeviceName()const{return m_DeviceName;}
