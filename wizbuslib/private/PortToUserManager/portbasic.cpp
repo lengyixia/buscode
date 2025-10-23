@@ -256,6 +256,7 @@ void PortBasic::recvBusStatisticMessage(const SPData &data, const std::string &p
         busStatisticCallback(std::move(stdata));
         return;
     }
+
     busStaticticsData=data;
     return;
 }
@@ -694,16 +695,17 @@ void PortBasic::readBusError(wb_uint64_t * time, wb_uint8_t * rxeff,wb_uint8_t *
 
 int PortBasic::readBusStatistic(wb_uint64_t *time, EthStaticsticData *stdata)
 {
-    if(!busStaticticsData)
+    auto ptr=std::move(busStaticticsData);
+    if(!ptr)
         return NO_MESSAGE_RECIEVED;
     wb_uint64_t time_Us;
-    time_Us=changeEndian(*(wb_uint64_t*)(busStaticticsData->data()+busStaticticsData->size()-sizeof(TIMESTAMP)));
+    time_Us=changeEndian(*(wb_uint64_t*)(ptr->data()+ptr->size()-sizeof(TIMESTAMP)));
     TIMESTAMP stamp;
     stamp.stamp.time_t=time_Us/1000000;
     stamp.stamp.millisecond=(time_Us/1000)%1000;
     stamp.stamp.microsecond=time_Us%1000;
     *time=stamp.alltime;
-    parseDataToPara(*busStaticticsData,7,
+    parseDataToPara(*ptr,7,
                     stdata->Recieved.TotalRecvPackets.totalRecievePacket,
                     stdata->Recieved.TotalRecvPackets.totalArpPacket,
                     stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
@@ -733,6 +735,7 @@ int PortBasic::readBusStatistic(wb_uint64_t *time, EthStaticsticData *stdata)
                     stdata->Sended.Ipv6Packets.totalIpv6UnicastPacket,
                     stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket
                     );
+    return SUCCESS;
 }
 
 void PortBasic::clearDiagRespBuffer()

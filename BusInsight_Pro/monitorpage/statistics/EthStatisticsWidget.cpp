@@ -45,7 +45,7 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
     ret=wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData);
     if(ret!=0)
     {
-        sawarn<<"wbGetAvaliableEthChns:"<<ret;
+        sawarn<<"wbReadEthCPortStatistic:"<<ret;
         return;
     }
     createPort(deviceName,cPortItem,staticData);

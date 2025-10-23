@@ -8,11 +8,13 @@
 using namespace wizbus;
 
 
+
 typedef TxDataArray SPData;
 typedef std::pair<std::string,SPData> PortNameData;
 typedef std::shared_ptr<PortNameData> PPortNameData;
 typedef moodycamel::BlockingConcurrentQueue<PPortNameData> DevData;
 typedef std::function<void(int/*Fr:cycylecount,Others:not used*/,MessageID&,std::string& msgName)> IdCalcFunc;
+
 class Filter
 {
 public:
@@ -112,7 +114,7 @@ protected:
     //错误数据
     SPData busError=nullptr;
     //统计数据
-    SPData busStaticticsData=nullptr;
+    SPData busStaticticsData;
     void checkRxBufferSize();
     int allThrowAway=0;
     bool m_enablePolling;

@@ -1001,6 +1001,7 @@ void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticC
 
 int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *stdata)
 {
+    std::shared_lock<std::shared_mutex> lock(CPortStatisticMutex);
     auto iter=EthDevCPortStatisticData.find(devName);
     if(iter==EthDevCPortStatisticData.end())
         return NO_MESSAGE_RECIEVED;
