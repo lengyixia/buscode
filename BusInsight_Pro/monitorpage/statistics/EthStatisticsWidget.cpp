@@ -14,13 +14,13 @@ EthStatisticsWidget::EthStatisticsWidget(QWidget *parent) :
     ui(new Ui::EthStatisticsWidget)
 {
     ui->setupUi(this);
-    wbSetDevChangeCallBack(deviceChangeCallback);
-    onDeviceConnectionChanged();
+    onDeviceConnectionChanged("6666");
     m_ethStatisticsWidgetList.append(this);
     connect(this,&EthStatisticsWidget::sigDeviceConnectionChanged,this,&EthStatisticsWidget::onDeviceConnectionChanged);
     m_updateValueTimer.setInterval(1000);
     connect(&m_updateValueTimer,&QTimer::timeout,this,&EthStatisticsWidget::onUpdateValue);
     m_updateValueTimer.start();
+    wbSetDevChangeCallBack(deviceChangeCallback);
 }
 
 EthStatisticsWidget::~EthStatisticsWidget()
@@ -32,47 +32,55 @@ EthStatisticsWidget::~EthStatisticsWidget()
 
 void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 {
-//    auto ret{wbSetEthCPortStatisticEnable(deviceName.toUtf8().data(),true)};
-//    sabug<<"wbSetEthCPortStatisticEnable:"<<ret;
+    sabug;
+    auto ret{wbSetEthCPortStatisticEnable(deviceName.toUtf8().data(),true)};
+    sabug;
     QTreeWidgetItem* deviceNameItem{new QTreeWidgetItem{QStringList{deviceName}}};
-
-
     ui->treeWidget->insertTopLevelItem(ui->treeWidget->topLevelItemCount(),deviceNameItem);
+
     auto cPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("CPort")},(int)ItemType::CportType}};
     cPortItem->setData(0,Qt::UserRole,"CPort");
     cPortItem->setData(0,Qt::UserRole+1,deviceName);
+
     EthStaticsticData staticData;
-    auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData)};
-    sabug<<"wbReadEthCPortStatistic:"<<ret;
+    ret=wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData);
     if(ret!=0)
     {
+        sawarn<<"wbGetAvaliableEthChns:"<<ret;
         return;
     }
     createPort(deviceName,cPortItem,staticData);
-    //connect(cPortItem,&QTreeWidgetItem::itemChanged,this,[deviceName](){})
-
-    auto vPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("VPort")}}};
 
     const wb_uint16_t bufferLen{500};
-    wb_int8_t ethChannelNameBuffer[bufferLen]{0};
+    wb_int8_t ethChannelNameBuffer[bufferLen];
+    sabug;
     ret=wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen);
-    sabug<<"wbGetAvaliableEthChns:"<<ret;
+    sabug;
+    if(ret!=0)
+    {
+        sawarn<<"wbGetAvaliableEthChns:"<<ret;
+        return;
+    }
     auto ethChannelNameList{QString{ethChannelNameBuffer}.split(',',Qt::SkipEmptyParts)};
     if(ethChannelNameList.isEmpty())
     {
-        sabug<<"ethChannelNameList.isEmpty()";
+        sawarn<<"ethChannelNameList.isEmpty()";
         return;
     }
+
+    auto vPortItem{new QTreeWidgetItem{deviceNameItem,QStringList{tr("VPort")}}};
     foreach(auto &ethChannelName,ethChannelNameList)
     {
-        //wbSetEthVPortStatisticEnable(ethChannelName.toUtf8().data(),true);
+        wbSetEthVPortStatisticEnable(ethChannelName.toUtf8().data(),true);
         auto ethChannelItem{new QTreeWidgetItem{vPortItem,QStringList{ethChannelName},(int)ItemType::VportType}};
         ethChannelItem->setData(0,Qt::UserRole,ethChannelName);
         EthStaticsticData staticData0;
         ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0);
-        sabug<<"wbReadEthVPortStatistic:"<<ret;
         if(ret!=0)
+        {
+            sawarn<<"wbReadEthVPortStatistic:"<<ret;
             return;
+        }
         createPort(deviceName,ethChannelItem,staticData0);
     }
     ui->treeWidget->expandAll();
@@ -81,7 +89,7 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 void EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData)
 {
     portItem->setFlags(portItem->flags() | Qt::ItemIsUserCheckable);
-    portItem->setCheckState(0,Qt::Unchecked);
+    portItem->setCheckState(0,Qt::Checked);
 
 
     auto rxItem{new QTreeWidgetItem{portItem,QStringList{tr("RX")}}};
@@ -135,6 +143,7 @@ void EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *
 
     auto ipv6NeighborAdvertisementItem{new QTreeWidgetItem{ipv6Item,QStringList{tr("Neighbor Advertisement")}}};
     ipv6NeighborAdvertisementItem->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalNeighborAdvertisment);
+    valueItems.append(ipv6NeighborAdvertisementItem);
 
     auto ipv6NeighborSolicitationItem{new QTreeWidgetItem{ipv6Item,QStringList{tr("Neighbor Solicitation")}}};
     ipv6NeighborSolicitationItem->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalNeighborSolisitation);
@@ -156,61 +165,61 @@ void EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *
     auto totalPacketsItem0{new QTreeWidgetItem{txItem,QStringList{tr("Total Packets")}}};
 
     auto totalReceivePacketsItem0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("Send Total Packets")}}};
-    totalReceivePacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalRecievePacket);
+    totalReceivePacketsItem0->setData(1,Qt::DisplayRole,staticData.Sended.TotalSendPackets.totalSendPacket);
     valueItems.append(totalReceivePacketsItem0);
 
     auto arpPacketsItem0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("ARP Packets")}}};
-    arpPacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpPacket);
+    arpPacketsItem0->setData(1,Qt::DisplayRole,staticData.Sended.TotalSendPackets.totalSendArpPacket);
+    valueItems.append(arpPacketsItem0);
 
     auto arpPacketsReqForThisIp0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("ARP Request Packets ")}}};
-    arpPacketsReqForThisIp0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpReqThisIp);
+    arpPacketsReqForThisIp0->setData(1,Qt::DisplayRole,staticData.Sended.TotalSendPackets.totalSendArpReqPacket);
     valueItems.append(arpPacketsReqForThisIp0);
 
     auto arpReply0{new QTreeWidgetItem{totalPacketsItem0,QStringList{tr("Reply ARP")}}};
-    arpReply0->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpReply);
+    arpReply0->setData(1,Qt::DisplayRole,staticData.Sended.TotalSendPackets.totalSendArpReplyPacket);
     valueItems.append(arpReply0);
 
     auto ipv4Item0{new QTreeWidgetItem{txItem,QStringList{tr("IPV4")}}};
 
     auto totalIpv4PacketsItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Total Packets")}}};
-    totalIpv4PacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4Packet);
+    totalIpv4PacketsItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv4Packets.totalIpv4Packet);
     valueItems.append(totalIpv4PacketsItem0);
 
     auto Ipv4UnicastPacketItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Unicast Packets")}}};
-    Ipv4UnicastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4UnicastPacket);
+    Ipv4UnicastPacketItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv4Packets.totalIpv4UnicastPacket);
     valueItems.append(Ipv4UnicastPacketItem0);
 
     auto ipv4MulticastPacketItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Multicast Packets")}}};
-    ipv4MulticastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4MulticastPacket);
+    ipv4MulticastPacketItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv4Packets.totalIpv4MulticastPacket);
     valueItems.append(ipv4MulticastPacketItem0);
 
     auto ipv4BroadcastPacketItem0{new QTreeWidgetItem{ipv4Item0,QStringList{tr("Broadcast Packets")}}};
-    ipv4BroadcastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv4Packets.totalIpv4BroadcastPacket);
+    ipv4BroadcastPacketItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv4Packets.totalIpv4BroadcastPacket);
     valueItems.append(ipv4BroadcastPacketItem0);
 
     auto ipv6Item0{new QTreeWidgetItem{txItem,QStringList{tr("IPV6")}}};
 
     auto totalIpv6PacketsItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Total Packets")}}};
-    totalIpv6PacketsItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalIpv6Packet);
+    totalIpv6PacketsItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalIpv6Packet);
     valueItems.append(totalIpv6PacketsItem0);
 
     auto ipv6NeighborAdvertisementItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Neighbor Advertisement")}}};
-    ipv6NeighborAdvertisementItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalNeighborAdvertisment);
+    ipv6NeighborAdvertisementItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalNeighborAdvertisment);
     valueItems.append(ipv6NeighborAdvertisementItem0);
 
     auto ipv6NeighborSolicitationItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Neighbor Solicitation")}}};
-    ipv6NeighborSolicitationItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalNeighborSolisitation);
+    ipv6NeighborSolicitationItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalNeighborSolisitation);
     valueItems.append(ipv6NeighborSolicitationItem0);
 
     auto ipv6UnicastPacketItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Unicast Packets")}}};
-    ipv6UnicastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalIpv6UnicastPacket);
+    ipv6UnicastPacketItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalIpv6UnicastPacket);
     valueItems.append(ipv6UnicastPacketItem0);
 
     auto ipv6MulticastPacketItem0{new QTreeWidgetItem{ipv6Item0,QStringList{tr("Multicast Packets")}}};
-    ipv6MulticastPacketItem0->setData(1,Qt::DisplayRole,staticData.Recieved.Ipv6Packets.totalIpv6MulticastPacket);
+    ipv6MulticastPacketItem0->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalIpv6MulticastPacket);
     valueItems.append(ipv6MulticastPacketItem0);
     m_deviceValuesMap.insert(deviceName+'.'+portItem->data(0,Qt::UserRole).toString(),valueItems);
-    sabug<<"m_deviceValuesMap.size():"<<m_deviceValuesMap.size();
 }
 
 void EthStatisticsWidget::updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData)
@@ -247,41 +256,66 @@ void EthStatisticsWidget::updatePort(const QList<QTreeWidgetItem*> &values,const
 
 void EthStatisticsWidget::deviceChangeCallback(const char *deviceNames)
 {
-    Q_UNUSED(deviceNames);
+    QString deviceNamesStr{deviceNames};
     foreach(auto oneEthStatisticsWidget,m_ethStatisticsWidgetList)
     {
-        emit oneEthStatisticsWidget->sigDeviceConnectionChanged();
+        emit oneEthStatisticsWidget->sigDeviceConnectionChanged(deviceNamesStr);
     }
 }
 
-void EthStatisticsWidget::onDeviceConnectionChanged()
+void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
 {
-    for(int i{0};i!=ui->treeWidget->topLevelItemCount();++i)
-    {
-        ui->treeWidget->takeTopLevelItem(i);
-    }
+    sabug<<"deviceNames:"<<deviceNames;
+    sabug<<"m_deviceNamesStr:"<<m_deviceNamesStr;
+    if(deviceNames==m_deviceNamesStr)
+        return;
+    ui->treeWidget->clear();
+    //    for(int i{ui->treeWidget->topLevelItemCount()};i>0;--i)
+    //    {
+    //        sabug<<"aa";
+    //        ui->treeWidget->takeTopLevelItem(i);
+    //    }
     m_deviceValuesMap.clear();
     m_gatewayNameList.clear();
+    if(deviceNames.isEmpty())
+    {
+        m_deviceNamesStr=deviceNames;
+        return;
+    }
+    m_deviceNamesStr=deviceNames;
     const wb_uint16_t bufferLen{500};
     wb_int8_t nameListBuffer[bufferLen]{0};
     auto ret{wbGetDevNames(nameListBuffer,bufferLen)};
-    if(ret==0)
+    if(ret!=0)
     {
-        QString nameListStr{nameListBuffer};
-        auto &&nameList{nameListStr.split(',',Qt::SkipEmptyParts)};
-        if(nameList.isEmpty())
-            return;
-        wb_int8_t deviceType{0};
-        foreach(auto deviceName,nameList)
+        sabug<<"wbGetDevNames:"<<ret;
+        return;
+    }
+
+    QString nameListStr{nameListBuffer};
+    auto &&nameList{nameListStr.split(',',Qt::SkipEmptyParts)};
+    if(nameList.isEmpty())
+    {
+        sabug<<"nameList.isEmpty()";
+        return;
+    }
+    sabug<<"nameList:"<<nameList;
+    wb_int8_t deviceType{90};
+    foreach(auto deviceName,nameList)
+    {
+        sabug<<"deviceName:"<<deviceName;
+        ret=wbGetDevType(deviceName.toUtf8().data(),&deviceType);
+        if(ret!=0)
         {
-            ret=wbGetDevType(deviceName.toUtf8().data(),&deviceType);
-            if(ret!=0)
-                continue;
-            if(deviceType==1)//0=wizbus,1=网关
-            {
-                m_gatewayNameList.append(deviceName);
-                createOneDeviceUi(deviceName);
-            }
+            sawarn<<"Get device type failed.Error code="<<ret;
+            continue;
+        }
+        sabug<<"deviceType:"<<(int)deviceType;
+        if(deviceType==1)//0=wizbus,1=网关
+        {
+            m_gatewayNameList.append(deviceName);
+            sabug<<"m_gatewayNameList:"<<m_gatewayNameList;
+            createOneDeviceUi(deviceName);
         }
     }
 }
@@ -295,10 +329,12 @@ void EthStatisticsWidget::onUpdateValue()
         {
             EthStaticsticData staticData;
             auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData)};
-            if(ret==0)
+            if(ret!=0)
             {
-                updatePort(values,staticData);
+                sawarn<<"wbReadEthCPortStatistic:"<<ret;
+                continue;
             }
+            updatePort(values,staticData);
         }
         else
         {
@@ -310,13 +346,20 @@ void EthStatisticsWidget::onUpdateValue()
 
         const wb_uint16_t bufferLen{500};
         wb_int8_t ethChannelNameBuffer[bufferLen]{0};
+        sawarn<<"cc";
         auto ret{wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen)};
-        sabug<<"wbGetAvaliableEthChns:"<<ret;
+        sawarn<<"dd";
+        if(ret!=0)
+        {
+            sawarn<<"wbGetAvaliableEthChns:"<<ret;
+            continue;
+        }
+
         auto ethChannelNameList{QString{ethChannelNameBuffer}.split(',',Qt::SkipEmptyParts)};
         if(ethChannelNameList.isEmpty())
         {
-            sabug<<"ethChannelNameList.isEmpty()";
-            return;
+            sawarn<<"ethChannelNameList.isEmpty()";
+            continue;
         }
         foreach(auto &ethChannelName,ethChannelNameList)
         {
@@ -325,10 +368,12 @@ void EthStatisticsWidget::onUpdateValue()
             {
                 EthStaticsticData staticData;
                 auto ret{wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData)};
-                if(ret==0)
+                if(ret!=0)
                 {
-                    updatePort(values0,staticData);
+                    sawarn<<"wbReadEthVPortStatistic:"<<ret;
+                    continue;
                 }
+                updatePort(values0,staticData);
             }
             else
             {
@@ -347,16 +392,21 @@ void EthStatisticsWidget::on_treeWidget_itemClicked(QTreeWidgetItem *item, int c
         return;
     if(item->type()==(int)ItemType::CportType)
     {
-       auto ret{wbSetEthCPortStatisticEnable(item->data(0,Qt::UserRole+1).toString().toUtf8().data(),(wb_int8_t)item->checkState(0))};
-       sabug<<"wbSetEthCPortStatisticEnable:"<<ret<<":"<<item->checkState(0);
-       onUpdateValue();
+        auto ret{wbSetEthCPortStatisticEnable(item->data(0,Qt::UserRole+1).toString().toUtf8().data(),(wb_int8_t)item->checkState(0))};
+        if(ret!=0)
+        {
+            sawarn<<"wbSetEthCPortStatisticEnable:"<<ret;
+        }
+        onUpdateValue();
     }
     else if(item->type()==(int)ItemType::VportType)
     {
         auto ret{wbSetEthVPortStatisticEnable(item->data(0,Qt::UserRole).toString().toUtf8().data(),(wb_int8_t)item->checkState(0))};
-        sabug<<"wbSetEthVPortStatisticEnable:"<<ret<<":"<<item->checkState(0);
+        if(ret!=0)
+        {
+            sawarn<<"wbSetEthVPortStatisticEnable:"<<ret;
+        }
         onUpdateValue();
     }
 }
-
 
