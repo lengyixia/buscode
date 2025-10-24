@@ -355,7 +355,7 @@ void UserManager::messageFromDev(SMessage mess)
                     auto iter=userPortMap.find(name);
                     if(iter==userPortMap.end())
                         break;
-                    iter->second.second->recvBusLoadMessage(mess,name);
+                    iter->second.second->recvBusStatisticMessage(mess,name);
                 }
                 else
                 {

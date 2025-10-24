@@ -114,7 +114,7 @@ protected:
     //错误数据
     SPData busError=nullptr;
     //统计数据
-    SPData busStaticticsData;
+    SPData busStaticticsData=nullptr;
     void checkRxBufferSize();
     int allThrowAway=0;
     bool m_enablePolling;

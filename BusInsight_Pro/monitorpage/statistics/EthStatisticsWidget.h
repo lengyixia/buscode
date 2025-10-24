@@ -18,6 +18,11 @@ public:
     ~EthStatisticsWidget();
 
 private:
+    enum class ItemType:int
+    {
+        CportType=100,
+        VportType
+    };
     Ui::EthStatisticsWidget *ui;
     QStringList m_gatewayNameList;
     static QList<EthStatisticsWidget*> m_ethStatisticsWidgetList;
@@ -25,14 +30,10 @@ private:
     QMap<QString,QList<QTreeWidgetItem*>> m_deviceValuesMap;
     QString m_deviceNamesStr;
     void createOneDeviceUi(const QString &deviceName);
-    void createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData);
+    QList<QTreeWidgetItem*> createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData);
     inline void updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData);
     static void deviceChangeCallback(const char *deviceNames);
-    enum class ItemType:int
-    {
-        CportType=100,
-        VportType
-    };
+    void setItemsNull(const QList<QTreeWidgetItem*> &valueItems);
 
 private slots:
     void onDeviceConnectionChanged(const QString &deviceNames);
