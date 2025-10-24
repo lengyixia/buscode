@@ -282,5 +282,10 @@ private slots:
     void on_toolButton_saveAsProject_clicked();
     void on_toolButton_openProject_clicked();
     void on_toolButton_saveProject_clicked();
+    void on_toolButtonDiagnostics_toggled(bool checked);
+    void on_toolButtonCalibration_toggled(bool checked);
+    void on_comboBoxProtocolSettings_currentIndexChanged(int index);
+    void on_toolButton_start_clicked();
+    void on_toolButton_aboutUdsEcuSimulatoin_clicked();
 };
 #endif // ECUWIDGET_H

@@ -11,6 +11,7 @@
 #include"RequestWidget.h"
 #include"ResponseWidget.h"
 #include"DaqTreeModel.h"
+#include"aboutdialog.h"
 #include<QProcess>
 #include<QMenu>
 #include<QAction>
@@ -1525,8 +1526,6 @@ void EcuWidget::on_pushButton_apply_clicked()
     {
         wbClearRecvDoCanDataCallBack(portName.toUtf8().data());
         wbCloseCanChn(portName.toUtf8().data());
-        ui->pushButton_apply->setIcon(QIcon{":/icons/start .svg"});
-        ui->pushButton_apply->setToolTip(tr("Start"));
         m_doCanRunning=false;
         ui->comboBox_curCanPort->setEnabled(true);
     }
@@ -1559,9 +1558,6 @@ void EcuWidget::on_pushButton_apply_clicked()
             on_lineEdit_STmin_textChange(ui->lineEdit_STmin->text());
             on_lineEdit_blockSize_textChange(ui->lineEdit_blockSize->text());
             m_doCanRunning=true;
-
-            ui->pushButton_apply->setIcon(QIcon{":/icons/stop.svg"});
-            ui->pushButton_apply->setToolTip(tr("Stop"));
             ui->comboBox_curCanPort->setEnabled(false);
         }
         else
@@ -1578,8 +1574,6 @@ void EcuWidget::on_pushButton_apply_2_clicked()
     {
         wbClearMsgRecvCallBack(portName.toUtf8().data());
         wbCloseCanChn(currentOpenchn.toUtf8().data());
-        ui->pushButton_apply_2->setIcon(QIcon{":/icons/start .svg"});
-        ui->pushButton_apply_2->setToolTip(tr("Start"));
         m_isRunning=false;
     }
     else
@@ -1593,9 +1587,6 @@ void EcuWidget::on_pushButton_apply_2_clicked()
                     QByteArray byteArray(reinterpret_cast<const char*>(par->data), par->dataLeng);
                     emit sigGetCalibrationCanData(par->m_Id.msgid,byteArray);
                 })};
-            sainfo<<"wbSetRecvCallBackObj:"<<setCallBackRet;
-            ui->pushButton_apply_2->setIcon(QIcon{":/icons/stop.svg"});
-            ui->pushButton_apply_2->setToolTip(tr("Stop"));
             m_isRunning=true;
         }
         else
@@ -2030,8 +2021,6 @@ void EcuWidget::on_pushButton_linApply_clicked()
         wbClearRecvDoLinDataCallBack(chnName.data());
         wbEnableDoLin(chnName.data(),false);
         wbCloseLinChn(chnName.data());
-        ui->pushButton_linApply->setIcon(QIcon{":/icons/start .svg"});
-        ui->pushButton_linApply->setToolTip(tr("Start"));
         m_doLinRunning=false;
         ui->comboBox_curLinPort->setEnabled(true);
     }
@@ -2064,9 +2053,6 @@ void EcuWidget::on_pushButton_linApply_clicked()
             setSlaveNad(chnName.data());
 
             m_doLinRunning=true;
-
-            ui->pushButton_linApply->setIcon(QIcon{":/icons/stop.svg"});
-            ui->pushButton_linApply->setToolTip(tr("Stop"));
             ui->comboBox_curLinPort->setEnabled(false);
         }
         else
@@ -2625,8 +2611,6 @@ void EcuWidget::on_pushButton_listen_clicked()
         ui->label_connectedIP->setText(tr("Stoped."));
         ui->comboBox_curIP->setEnabled(true);
         ui->lineEdit_port->setEnabled(true);
-        ui->pushButton_listen->setIcon(QIcon{":/icons/start .svg"});
-        ui->pushButton_listen->setToolTip(tr("Start"));
         m_doIpRunning=false;
     }
     else
@@ -2634,20 +2618,16 @@ void EcuWidget::on_pushButton_listen_clicked()
         if (!m_udpSocket.bind(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Bind UDP port 13400 failed.\n")+m_udpSocket.errorString());
-            ui->pushButton_listen->setChecked(false);
             return;
         }
         if (!m_tcpServer.listen(QHostAddress{ui->comboBox_curIP->currentText()}, ui->lineEdit_port->text().toUInt()))
         {
             QMessageBox::information(this,tr("Listen Information"),tr("Listen TCP port 13400 failed.\n")+m_tcpServer.errorString());
-            ui->pushButton_listen->setChecked(false);
             return;
         }
         ui->label_connectedIP->setText(tr("Listening..."));
         ui->comboBox_curIP->setEnabled(false);
         ui->lineEdit_port->setEnabled(false);
-        ui->pushButton_listen->setIcon(QIcon{":/icons/stop.svg"});
-        ui->pushButton_listen->setToolTip(tr("Stop"));
         m_doIpRunning=true;
     }
 }
@@ -2952,4 +2932,110 @@ void EcuWidget::on_toolButton_openProject_clicked()
 void EcuWidget::on_toolButton_saveProject_clicked()
 {
     saveSetting();
+}
+
+void EcuWidget::on_toolButtonDiagnostics_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget->setCurrentIndex(0);
+    }
+}
+
+void EcuWidget::on_toolButtonCalibration_toggled(bool checked)
+{
+    if(checked)
+    {
+        ui->stackedWidget->setCurrentIndex(1);
+    }
+}
+
+void EcuWidget::on_comboBoxProtocolSettings_currentIndexChanged(int index)
+{
+    ui->stackedWidgetProtocolSettings->setCurrentIndex(index);
+}
+
+void EcuWidget::on_toolButton_start_clicked()
+{
+    if(ui->toolButtonDiagnostics->isEnabled())//启动
+    {
+        if(ui->stackedWidget->currentIndex()==0)//diagnostics
+        {
+            switch (ui->stackedWidgetProtocolSettings->currentIndex())
+            {
+            case 0:
+            {
+                on_pushButton_apply_clicked();
+                break;
+            }
+            case 1:
+            {
+                on_pushButton_linApply_clicked();
+                break;
+            }
+            case 2:
+            {
+                on_pushButton_listen_clicked();
+                break;
+            }
+            default:
+            {
+                sawarn<<"Wrong index.";
+            }
+            }
+            ui->comboBoxProtocolSettings->setEnabled(false);
+        }
+        else
+        {
+            on_pushButton_apply_2_clicked();
+        }
+        ui->toolButtonDiagnostics->setEnabled(false);
+        ui->toolButtonCalibration->setEnabled(false);
+        ui->toolButton_start->setIcon(QIcon{":/icons/stop.svg"});
+        ui->toolButton_start->setToolTip(tr("Stop"));
+
+    }
+    else
+    {
+        if(ui->stackedWidget->currentIndex()==0)//diagnostics
+        {
+            switch (ui->stackedWidgetProtocolSettings->currentIndex())
+            {
+            case 0:
+            {
+                on_pushButton_apply_clicked();
+                break;
+            }
+            case 1:
+            {
+                on_pushButton_linApply_clicked();
+                break;
+            }
+            case 2:
+            {
+                on_pushButton_listen_clicked();
+                break;
+            }
+            default:
+            {
+                sawarn<<"Wrong index.";
+            }
+            }
+            ui->comboBoxProtocolSettings->setEnabled(true);
+        }
+        else
+        {
+            on_pushButton_apply_2_clicked();
+        }
+        ui->toolButtonDiagnostics->setEnabled(true);
+        ui->toolButtonCalibration->setEnabled(true);
+        ui->toolButton_start->setIcon(QIcon{":/icons/start .svg"});
+        ui->toolButton_start->setToolTip(tr("Start"));
+    }
+}
+
+void EcuWidget::on_toolButton_aboutUdsEcuSimulatoin_clicked()
+{
+    AboutDialog dialog(this);
+    dialog.exec();
 }
