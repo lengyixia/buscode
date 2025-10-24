@@ -13,7 +13,7 @@
 AboutDialog::AboutDialog(QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("About UDS ECU Simulation"));
+    setWindowTitle(tr("About ECU Simulation"));
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
     QGridLayout *layout = new QGridLayout(this);
@@ -41,7 +41,7 @@ AboutDialog::AboutDialog(QWidget *parent)
         "Copyright(c) 2024-%6 %7. All rights reserved.<br/>"
         "<br/>"
         )
-        .arg("UDS ECU Simulation,Version:"+QString(Core::Constants::APP_VERSION_LONG),
+        .arg("ECU Simulation,Version:"+QString(Core::Constants::APP_VERSION_LONG),
              QString("Based on Qt 5.14.2 (x64)"),
              buildDateInfo,
              ideRev,

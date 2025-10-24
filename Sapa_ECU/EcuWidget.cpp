@@ -85,7 +85,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     ,mp_cellEdtorDialog{new CellEditorDialog{this}}
 {
     ui->setupUi(this);
-    setWindowTitle(tr("UDS ECU Simulation"));
+    setWindowTitle(tr("ECU Simulation"));
     m_projectFilePath=m_settings.value("m_projectFilePath",QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini").toString();
     if(!QFile::exists(m_projectFilePath))
     {
