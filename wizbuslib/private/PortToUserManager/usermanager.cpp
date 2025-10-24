@@ -355,7 +355,7 @@ void UserManager::messageFromDev(SMessage mess)
                     auto iter=userPortMap.find(name);
                     if(iter==userPortMap.end())
                         break;
-                    iter->second.second->recvBusLoadMessage(mess,name);
+                    iter->second.second->recvBusStatisticMessage(mess,name);
                 }
                 else
                 {
@@ -1001,6 +1001,7 @@ void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticC
 
 int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *stdata)
 {
+    std::shared_lock<std::shared_mutex> lock(CPortStatisticMutex);
     auto iter=EthDevCPortStatisticData.find(devName);
     if(iter==EthDevCPortStatisticData.end())
         return NO_MESSAGE_RECIEVED;
@@ -1063,8 +1064,7 @@ int UserManager::readEthVPortStatisticData(const string &portname, EthStaticstic
         p=openedPort.second;
     }
     wb_uint64_t time;
-    p->readBusStatistic(&time,data);
-    return SUCCESS;
+    return p->readBusStatistic(&time,data);
 }
 
 int UserManager::ClosePort(const std::string &port)
