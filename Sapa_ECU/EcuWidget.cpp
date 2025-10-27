@@ -129,6 +129,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     m_clearLogTimer.setInterval(60*1000*60);
     connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
     m_clearLogTimer.start();
+    on_checkBox_calibrationEnableCanFD_clicked(false);
 }
 
 EcuWidget::~EcuWidget()
@@ -224,6 +225,20 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
         }
     }
 
+}
+
+void EcuWidget::enableCalibrationCanfd(const bool enable)
+{
+
+    auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
+                                         enable,
+                                         ui->checkBox_calibrationEnableBrs->isChecked())};
+    sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
+    auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
+                                             enable,
+                                             ui->comboBox_calibrationCanFdDataLen->currentText().toUShort())};
+    sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
+    setCalibrationCanfdBaudrate();
 }
 
 void EcuWidget::onGetNewCtoDiagData(const QString &requestData)
@@ -1588,6 +1603,8 @@ void EcuWidget::on_pushButton_apply_2_clicked()
                     emit sigGetCalibrationCanData(par->m_Id.msgid,byteArray);
                 })};
             m_isRunning=true;
+            enableCalibrationCanfd(ui->checkBox_calibrationEnableCanFD->isChecked());
+            setCalibrationCanBaudrate();
         }
         else
         {
@@ -1739,6 +1756,37 @@ void EcuWidget::setCanBaudrate()
     }
 }
 
+void EcuWidget::setCalibrationCanBaudrate()
+{
+    bool ok=false;
+    QString baudrateText=ui->comboBox_calibrationCanBaudrate->currentText();
+    wb_uint64_t baudrate=0;
+    if(baudrateText.endsWith("K",Qt::CaseInsensitive))
+    {
+        QString numberString=baudrateText.left(baudrateText.length()-1);
+        long long baseBaudrate=numberString.toULongLong(&ok);
+        if(ok)
+        {
+            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+        }
+    }
+    else if(baudrateText.endsWith("M",Qt::CaseInsensitive))
+    {
+        QString numberString1=baudrateText.left(baudrateText.length()-1);
+        long long baseBaudrate=numberString1.toULongLong(&ok);
+        if(ok)
+        {
+            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+        }
+    }
+    auto ret{wbSetCanBaudrate(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),baudrate)};
+    sainfo<<"wbSetCanBaudrate:"<<ret;
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("Information！"),tr("Set CAN baudrate failed.Error code=%1").arg(ret));
+    }
+}
+
 void EcuWidget::setCanfdBaudrate()
 {
     bool ok=false;
@@ -1781,6 +1829,50 @@ void EcuWidget::setCanfdBaudrate()
     if(ret!=0)
     {
         QMessageBox::information(this,tr("canfd波特率设置提示"),tr("设置失败，请重试!"));
+    }
+}
+
+void EcuWidget::setCalibrationCanfdBaudrate()
+{
+    bool ok=false;
+    QString fdbaudrateText=ui->comboBox_calibrationCanFdBaudrate->currentText();
+    wb_uint64_t baudrate=0;
+    if(fdbaudrateText.endsWith("K",Qt::CaseInsensitive))
+    {
+        QString numberString=fdbaudrateText.left(fdbaudrateText.length()-1);
+        long long baseBaudrate=numberString.toULongLong(&ok);
+        if(ok)
+        {
+            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+
+        }
+    }
+    else if(fdbaudrateText.endsWith("M",Qt::CaseInsensitive))
+    {
+
+        QString numberString1=fdbaudrateText.left(fdbaudrateText.length()-1);
+        // 检查是否存在小数点，并处理
+        int dotIndex = numberString1.indexOf('.');
+        if (dotIndex != -1) {
+            double baseBaudrate1=numberString1.toDouble(&ok);
+            if(ok)
+            {
+                baudrate=static_cast<wb_uint64_t>(baseBaudrate1*1000000);
+            }
+        }
+        else
+        {
+            long long baseBaudrate=numberString1.toULongLong(&ok);
+            if(ok)
+            {
+                baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+            }
+        }
+    }
+    auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),baudrate)};
+    if(ret!=0)
+    {
+        QMessageBox::information(this,tr("Information!"),tr("Set CAN FD baudrate failed.Error code=%1").arg(ret));
     }
 }
 
@@ -3042,4 +3134,26 @@ void EcuWidget::on_toolButton_aboutUdsEcuSimulatoin_clicked()
 {
     AboutDialog dialog(this);
     dialog.exec();
+}
+
+void EcuWidget::on_checkBox_calibrationEnableCanFD_clicked(bool checked)
+{
+    if(checked)
+    {
+        ui->checkBox_calibrationEnableBrs->setEnabled(true);
+        ui->comboBox_calibrationCanFdBaudrate->setEnabled(true);
+        ui->comboBox_calibrationCanFdDataLen->setEnabled(true);
+        ui->label_23->setEnabled(true);
+        ui->label_2->setEnabled(true);
+        ui->labelEnableBrs_2->setEnabled(true);
+    }
+    else
+    {
+        ui->checkBox_calibrationEnableBrs->setEnabled(false);
+        ui->comboBox_calibrationCanFdBaudrate->setEnabled(false);
+        ui->comboBox_calibrationCanFdDataLen->setEnabled(false);
+        ui->label_23->setEnabled(false);
+        ui->label_2->setEnabled(false);
+        ui->labelEnableBrs_2->setEnabled(false);
+    }
 }

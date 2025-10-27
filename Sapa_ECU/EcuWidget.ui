@@ -947,6 +947,9 @@ ECU Simulation</string>
                       <bold>false</bold>
                      </font>
                     </property>
+                    <property name="currentText">
+                     <string>500K</string>
+                    </property>
                     <item>
                      <property name="text">
                       <string>100K</string>
@@ -1091,7 +1094,7 @@ ECU Simulation</string>
                       </font>
                      </property>
                      <property name="currentText">
-                      <string>100K</string>
+                      <string>2M</string>
                      </property>
                      <item>
                       <property name="text">
@@ -2870,7 +2873,7 @@ p, li { white-space: pre-wrap; }
                </widget>
               </item>
               <item row="1" column="1">
-               <widget class="QComboBox" name="comboBox_canBaudrate_2">
+               <widget class="QComboBox" name="comboBox_calibrationCanBaudrate">
                 <property name="font">
                  <font>
                   <weight>50</weight>
@@ -2878,7 +2881,7 @@ p, li { white-space: pre-wrap; }
                  </font>
                 </property>
                 <property name="currentText">
-                 <string>100K</string>
+                 <string>500K</string>
                 </property>
                 <item>
                  <property name="text">
@@ -2961,7 +2964,7 @@ p, li { white-space: pre-wrap; }
                 </widget>
                </item>
                <item row="1" column="1">
-                <widget class="QComboBox" name="comboBox_canFdBaudrate_2">
+                <widget class="QComboBox" name="comboBox_calibrationCanFdBaudrate">
                  <property name="font">
                   <font>
                    <weight>50</weight>
@@ -2969,7 +2972,7 @@ p, li { white-space: pre-wrap; }
                   </font>
                  </property>
                  <property name="currentText">
-                  <string>100K</string>
+                  <string>2M</string>
                  </property>
                  <item>
                   <property name="text">
@@ -3062,7 +3065,7 @@ p, li { white-space: pre-wrap; }
                 </widget>
                </item>
                <item row="2" column="1">
-                <widget class="QComboBox" name="comboBox_canFdDataLen_2">
+                <widget class="QComboBox" name="comboBox_calibrationCanFdDataLen">
                  <property name="font">
                   <font>
                    <family>Microsoft YaHei</family>
@@ -3073,6 +3076,9 @@ p, li { white-space: pre-wrap; }
                    <stylestrategy>PreferDefault</stylestrategy>
                    <kerning>true</kerning>
                   </font>
+                 </property>
+                 <property name="currentText">
+                  <string>64</string>
                  </property>
                  <item>
                   <property name="text">
@@ -3171,7 +3177,7 @@ p, li { white-space: pre-wrap; }
                    </spacer>
                   </item>
                   <item>
-                   <widget class="QCheckBox" name="checkBox_enableCanFD_2">
+                   <widget class="QCheckBox" name="checkBox_calibrationEnableCanFD">
                     <property name="font">
                      <font>
                       <weight>50</weight>
@@ -3237,7 +3243,7 @@ p, li { white-space: pre-wrap; }
                    </spacer>
                   </item>
                   <item>
-                   <widget class="QCheckBox" name="checkBox_enableBrs_2">
+                   <widget class="QCheckBox" name="checkBox_calibrationEnableBrs">
                     <property name="font">
                      <font>
                       <weight>50</weight>
