@@ -1721,9 +1721,15 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             {
                 if(!m_sig.m_valueList.isEmpty())
                 {
-                    editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
-                    auto splitted{splitSignalValueList(m_sig.m_valueList)};
-                    editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
+                    bool ok;
+                    m_sig.m_valueList[0].toUInt(&ok);
+                    if(!ok)
+                    {
+                        editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
+                        auto splitted{splitSignalValueList(m_sig.m_valueList)};
+                        editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
+                    }
+
                 }
                 else
                 {
