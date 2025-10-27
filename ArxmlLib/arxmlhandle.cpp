@@ -453,6 +453,28 @@ std::unordered_map<std::string,AutosarFramePtr> ArxmlHandle::getAllFlexrayFrames
     return m_flexrayFrameMap;
 }
 
+std::unordered_map<std::string, AutosarSignalGroupPtr> ArxmlHandle::getAllFlexraySignalGroups()
+{
+    std::unordered_map<std::string, AutosarSignalGroupPtr> result;
+    for(const auto &flexrayFrameMp:m_flexrayFrameMap)
+    {
+        auto flexrayFrame=flexrayFrameMp.second;
+        if(!flexrayFrame)
+            continue;
+        if(flexrayFrame->hasSignalGroup())
+        {
+            for(const auto &pdu:flexrayFrame->containPdus)
+            {
+                for(const auto &signalGroup:pdu->containSignalGroups)
+                {
+                    result.insert({signalGroup->name,signalGroup});
+                }
+            }
+        }
+    }
+    return result;
+}
+
 AutosarFramePtr ArxmlHandle::getCanFrameById(uint32_t id)
 {
     if(m_canFrameMap.find(id)!=m_canFrameMap.end())
@@ -569,7 +591,7 @@ AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
     return nullptr;
 }
 
-std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findSignalAndFrameByName(const std::string &name)
+std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findFlexraySignalAndFrameByName(const std::string &name)
 {
     std::pair<AutosarSignalPtr, AutosarFramePtr> result={nullptr,nullptr};
     for(const auto &frame:m_flexrayFrameMap)

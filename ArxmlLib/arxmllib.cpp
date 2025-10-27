@@ -936,7 +936,7 @@ int ArxmlLib::parseEcuInstance()
                     controller->m_keySlotUsedForSync=false;
                 }
                 try {
-                    controller->m_latestTx=std::stoul(getXmlElementText(".//ns:KEY-SLOT-USED-FOR-SYNC",p_curXpathctx));
+                    controller->m_latestTx=std::stoul(getXmlElementText(".//ns:LATEST-TX",p_curXpathctx));
                 } catch (std::exception &e) {
                     controller->m_latestTx=0;
                 }
@@ -1000,6 +1000,7 @@ int ArxmlLib::parseEcuInstance()
                 } catch (std::exception &e) {
                     controller->m_wakeUpPattern=0;
                 }
+
                 m_flerxrayControllerMap.insert({controller->shortName,controller});
             }
 

@@ -116,7 +116,7 @@ void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString sig
                 if(!arxmlLib||!arxmlLib->getArxmlHandle())
                     return;
                 auto arxmlHandle=arxmlLib->getArxmlHandle();
-                auto [signal,frame]=arxmlHandle->findSignalAndFrameByName(signalName.toUtf8().data());
+                auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
                 if(!signal)
                     return;
                 if(frame->offset==m->getOffset()&&frame->repetation==m->getRepetition())

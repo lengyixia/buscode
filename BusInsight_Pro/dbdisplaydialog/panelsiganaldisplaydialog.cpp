@@ -189,26 +189,61 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
     }
     else if(vname.contains("FlexRay"))
     {
-        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vname);
-        if(!network)
-            return;
-
-        auto [sig, frame] = network->findSignalAndFrameByName(signame);
-        if(!sig)
-            return;
-
-        fillSignalDetails(sig, frame->m_slotId);
-        sigInfo.m_baseCycle = frame->m_baseCycle;
-        sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
-        sigInfo.m_unit = sig->m_unit;
-        sigInfo.flexFrameName = frame->name();
-        auto phy = sig->getSigCurPhyValue();
-        sigInfo.defaultValue = phy;
-        sigInfo.decimalNumber = getDecimalPlaces(phy);
-    }
-
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vname));
+        if(isArxml)
+        {
+            auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vname);
+            if(!arxmlLib||!arxmlLib->getArxmlHandle())
                 return;
+            auto arxmlHandle=arxmlLib->getArxmlHandle();
+            auto [signal,flexrayFrame]=arxmlHandle->findFlexraySignalAndFrameByName(signame.toUtf8().data());
+            if(!signal||!flexrayFrame)
+                return;
+            sigInfo.m_msgId=flexrayFrame->slotId;
+            sigInfo.m_vname=vname;
+            sigInfo.m_sigName=signame;
+            auto signalDescriptions=signal->getSignalDescriptionValues();
+            for(const auto &signalDescriptionMp:signalDescriptions)
+            {
+                sigInfo.m_valueList<<signalDescriptionMp.second.data();
+            }
+            sigInfo.m_minPhyValue=signal->minimumPhyValue();
+            sigInfo.m_maxPhyValue=signal->maximumPhyValue();
+            defaultValue=signal->convertRawToPhysical(0);
+            if(signal->isDiscrete())
+            {
+                sigInfo.type=signalType::signalDiscrete;
+                sigInfo.defaultText=signal->getSignalDescriptionValue(defaultValue).data();
+            }
+            else
+            {
+                sigInfo.type=signalType::signalContinuous;
+                QString tmp=QString::number(defaultValue, 'f', 6);
+                sigInfo.m_valueList.append(tmp);
+            }
+        }
+        else
+        {
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vname);
+            if(!network)
+                return;
+
+            auto [sig, frame] = network->findSignalAndFrameByName(signame);
+            if(!sig)
+                return;
+
+            fillSignalDetails(sig, frame->m_slotId);
+            sigInfo.m_baseCycle = frame->m_baseCycle;
+            sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
+            sigInfo.m_unit = sig->m_unit;
+            sigInfo.flexFrameName = frame->name();
+            auto phy = sig->getSigCurPhyValue();
+            sigInfo.defaultValue = phy;
+            sigInfo.decimalNumber = getDecimalPlaces(phy);
+        }
     }
+    return;
+}
 
 void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStandardItem *item)
 {
@@ -1037,21 +1072,50 @@ void PanelSiganalDisplayDialog::createFxrMessageSimulationItem(QStandardItem *ch
 //信号组
 void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-    QStandardItem *messagesItem = new QStandardItem("Signal Groups");
-    chnNameItem->appendRow(messagesItem);
-    for(const auto &message : network->m_signalGroups)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        if(message->m_signals.size() != 0)
+        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
+        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            return;
+        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *messagesItem=new QStandardItem("Signal Groups");
+        chnNameItem->appendRow(messagesItem);
+        auto signalGroups=arxmlHandle->getAllFlexraySignalGroups();
+        for(const auto &signalGroupMp:signalGroups)
         {
-            QStandardItem *msgItem = new QStandardItem(message->name());
+            auto signalGroup=signalGroupMp.second;
+            if(!signalGroup)
+                continue;
+            QStandardItem *msgItem=new QStandardItem(signalGroup->name.data());
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem());
-            for(const auto &sig : message->m_signals)
+            for(const auto &signal:signalGroup->containSignals)
             {
-                QStandardItem *signalItem = new QStandardItem(sig->name());
+                QStandardItem *signalItem = new QStandardItem(signal->name.data());
                 signalItem->setData(Qt::UserRole+1);
                 msgItem->appendRow(signalItem);
+            }
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
+        QStandardItem *messagesItem = new QStandardItem("Signal Groups");
+        chnNameItem->appendRow(messagesItem);
+        for(const auto &message : network->m_signalGroups)
+        {
+            if(message->m_signals.size() != 0)
+            {
+                QStandardItem *msgItem = new QStandardItem(message->name());
+                messagesItem->appendRow(msgItem);
+                messagesItem->setChild(msgItem->index().row(),2,new QStandardItem());
+                for(const auto &sig : message->m_signals)
+                {
+                    QStandardItem *signalItem = new QStandardItem(sig->name());
+                    signalItem->setData(Qt::UserRole+1);
+                    msgItem->appendRow(signalItem);
+                }
             }
         }
     }

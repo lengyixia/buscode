@@ -214,15 +214,15 @@ void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKe
             for(const auto &pdu:frame->containPdus)
             {
                 QByteArray tmpData(pdu->length,0);
-                if(pdu->startPosition>=tmpData.size()-1)
-                    return;
                 for(const auto &signal:pdu->containSignals)
                 {
                     signal->encode((uint8_t*)tmpData.data(),signal->initValue);
                 }
                 memcpy(rawData.data()+pdu->startPosition,tmpData.data(),tmpData.size());
             }
+            qDebug()<<frame->name.data()<<"frame->length"<<frame->length;
             setMessage(rawData);
+            setMessageLen(rawData.size());
         }
         else
         {

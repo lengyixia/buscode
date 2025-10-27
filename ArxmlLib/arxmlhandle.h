@@ -186,6 +186,7 @@ public:
     std::unordered_map<uint32_t,AutosarFramePtr> getAllCanFrames();
     std::unordered_map<uint32_t,AutosarFramePtr> getAllLinFrames();
     std::unordered_map<std::string,AutosarFramePtr> getAllFlexrayFrames();
+    std::unordered_map<std::string,AutosarSignalGroupPtr> getAllFlexraySignalGroups();
     AutosarFramePtr getCanFrameById(uint32_t id);
     AutosarFramePtr getLinFrameById(uint32_t id);
     std::vector<uint32_t> getIdByDbNodeName(const std::string &nodeName);
@@ -196,7 +197,7 @@ public:
     AutosarSignalPtr getCanSignalByName(const std::string &name);
     AutosarSignalPtr getLinSignalByName(const std::string &name);
     AutosarSignalPtr getFlexraySignalByName(const std::string &name);
-    std::pair<AutosarSignalPtr,AutosarFramePtr> findSignalAndFrameByName(const std::string &name);
+    std::pair<AutosarSignalPtr,AutosarFramePtr> findFlexraySignalAndFrameByName(const std::string &name);
     std::vector<Autosar::FlexrayClusterPtr> getAllFlexrayClusters();
     Autosar::FlexrayClusterPtr getFirstFlexrayCluster();
     void dealSignalsContainUB();

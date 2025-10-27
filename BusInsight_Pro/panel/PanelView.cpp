@@ -923,7 +923,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
             if(!arxmlLib||!arxmlLib->getArxmlHandle())
                 return;
             auto arxmlHandle=arxmlLib->getArxmlHandle();
-            auto [signal,frame]=arxmlHandle->findSignalAndFrameByName(sigName.toUtf8().data());
+            auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(sigName.toUtf8().data());
             if(!signal||!frame)
                 return;
             bool ok;
@@ -945,23 +945,23 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
                     if(QString(valueDescription.second.data())==sigText)
                         rawValue=valueDescription.first;
                 }
-                auto msg=m_flexPeriodicMessages.begin();
-                while(msg!=m_flexPeriodicMessages.end())
+            }
+            auto msg=m_flexPeriodicMessages.begin();
+            while(msg!=m_flexPeriodicMessages.end())
+            {
+                if((*msg)->getId()==msgId&&(*msg)->getChnName()==vName&&(*msg)->getOffset()==frame->offset
+                        &&(*msg)->getRepetition()==frame->repetation)
                 {
-                    if((*msg)->getId()==msgId&&(*msg)->getChnName()==vName&&(*msg)->getOffset()==frame->offset
-                            &&(*msg)->getRepetition()==frame->repetation)
+                    QByteArray ba = (*msg)->getMessage();
+                    signal->encode((quint8*)ba.data(),rawValue);
+                    (*msg)->setMessage(ba);
+                    if(m_running)
                     {
-                        QByteArray ba = (*msg)->getMessage();
-                        signal->encode((quint8*)ba.data(),rawValue);
-                        (*msg)->setMessage(ba);
-                        if(m_running)
-                        {
-                            (*msg)->setEnable(true);
-                        }
-                        break;
+                        (*msg)->setEnable(true);
                     }
-                    msg++;
+                    break;
                 }
+                msg++;
             }
         }
         else
@@ -1104,21 +1104,36 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
         }
         else if(chnName.contains("FlexRay"))
         {
-            //不频繁调用，对性能影响不大，通过存储通道名+id+信号名应该可以确定一帧flexray消息
-            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
-            if(!network)
-                return;
-
-            const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
-                    const ASAM::FIBEX::FBFrame* framePtr = frame;
-                    if (!sig) {
-                framePtr = network->getFrameByName(signalName);
-                if (!framePtr)
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+            if(isArxml)
+            {
+                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName);
+                if(!arxmlLib||!arxmlLib->getArxmlHandle())
                     return;
+                auto arxmlHandle=arxmlLib->getArxmlHandle();
+                const auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
+                if(!signal||!frame)
+                    return;
+                m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(frame->slotId,frame->offset,frame->repetation));
             }
+            else
+            {
+                    //不频繁调用，对性能影响不大，通过存储通道名+id+信号名应该可以确定一帧flexray消息
+                    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+                    if(!network)
+                        return;
 
-            //在Flexray发送类中添加绑定的该帧消息
-            m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
+                    const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+                            const ASAM::FIBEX::FBFrame* framePtr = frame;
+                            if (!sig) {
+                        framePtr = network->getFrameByName(signalName);
+                        if (!framePtr)
+                            return;
+                    }
+
+                    //在Flexray发送类中添加绑定的该帧消息
+                    m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
+            }
         }
 //        if(m_type == msgType::canMsg)
 //        {

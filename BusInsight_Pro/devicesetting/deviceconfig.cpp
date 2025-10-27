@@ -6518,3 +6518,10 @@ void DeviceConfig::on_pushButtonSave_clicked()
         break;
     }
 }
+
+void DeviceConfig::on_tblFR1Protocol_itemChanged(QTableWidgetItem *item)
+{
+    int row=item->row();
+    int col=item->column();
+
+}
