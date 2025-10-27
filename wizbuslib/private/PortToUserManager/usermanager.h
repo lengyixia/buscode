@@ -1,6 +1,7 @@
 ﻿#ifndef USERMANAGER_H
 #define USERMANAGER_H
 
+#include "portbasic.h"
 #include "wizbus_message.h"
 #include "GlobalDefine.h"
 #include <functional>
@@ -213,7 +214,7 @@ private:
 
     //以太网网关的C口统计数据
     std::shared_mutex CPortStatisticMutex;
-    std::unordered_map<string,SPData> EthDevCPortStatisticData;
+    std::unordered_map<string,PStaticsticData> EthDevCPortStatisticData;
     std::unordered_map<string,EthDataStatisticCbObj> EthCPortStatisticCbMap;
 
 };

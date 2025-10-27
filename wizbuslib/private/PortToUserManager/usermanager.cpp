@@ -1005,13 +1005,9 @@ int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *
     auto iter=EthDevCPortStatisticData.find(devName);
     if(iter==EthDevCPortStatisticData.end())
         return NO_MESSAGE_RECIEVED;
-    auto& data=iter->second;
-    wb_uint64_t time_Us;
-    time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-    time->stamp.time_t=time_Us/1000000;
-    time->stamp.millisecond=(time_Us/1000)%1000;
-    time->stamp.microsecond=time_Us%1000;
-    parseDataToPara(*data,3,
+    auto& staticdata=iter->second;
+    *time=staticdata->time;
+    parseDataToPara(*staticdata->data,3,
                     stdata->Recieved.TotalRecvPackets.totalRecievePacket,
                     stdata->Recieved.TotalRecvPackets.totalArpPacket,
                     stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
@@ -1463,8 +1459,10 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
         }
       }
       {
+        auto dura=std::chrono::system_clock::now().time_since_epoch();
+        uint64_t us=std::chrono::duration_cast<std::chrono::microseconds>(dura).count();
         std::unique_lock<std::shared_mutex> lock(CPortStatisticMutex);
-        EthDevCPortStatisticData[name]=data;
+        EthDevCPortStatisticData[name]=std::make_shared<StaticsticData>(data,fromMicrosec(us));
       }
   }
 }

@@ -14,6 +14,14 @@ typedef std::pair<std::string,SPData> PortNameData;
 typedef std::shared_ptr<PortNameData> PPortNameData;
 typedef moodycamel::BlockingConcurrentQueue<PPortNameData> DevData;
 typedef std::function<void(int/*Fr:cycylecount,Others:not used*/,MessageID&,std::string& msgName)> IdCalcFunc;
+
+typedef struct StaticsticData{
+    StaticsticData(SPData dt,TIMESTAMP tm):data(dt),time(tm){}
+    SPData data;
+    TIMESTAMP time;
+}TagStaticsticData;
+using PStaticsticData=std::shared_ptr<StaticsticData>;
+
 class Filter
 {
 public:
@@ -113,7 +121,7 @@ protected:
     //错误数据
     SPData busError=nullptr;
     //统计数据
-    SPData busStaticticsData;
+    PStaticsticData busStaticticsData;
     void checkRxBufferSize();
     int allThrowAway=0;
     bool m_enablePolling;
