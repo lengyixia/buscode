@@ -524,7 +524,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         if(noResponse)
             return ;
         time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        QByteArray rspData=ret==0?QByteArray((char*)response,respSz):QByteArray();
+        QByteArray rspData=ret==0?QByteArray((char*)response,realRetSize):QByteArray();
         QMetaObject::invokeMethod(m_window,[=](){
             m_window->showDiagnoseData(time,serviceName,rspData,true,ret,retString);
         });

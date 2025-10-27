@@ -86,12 +86,11 @@ void UdsTraceModel::repaintPage()
     beginResetModel();
     endResetModel();
 }
-
+#include "lasaLog.h"
 void UdsTraceModel::appendData(const pUTD &&data)
 {
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     bsCore.eventUdsDataOperation("csvLogModule",BsCore::eUds, QVariant::fromValue(data.get()));
-
     beginResetModel();
     if(modelData.size()>10000)
         modelData.removeFirst();
