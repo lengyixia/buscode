@@ -21,10 +21,9 @@ int FxrSigModel::rowCount(const QModelIndex &parent) const
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(msg->getChnName());
-        if(arxmlLib&&arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(msg->getChnName());
+        if(arxmlHandle)
         {
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto fbFrame=arxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
             if(fbFrame)
             {
@@ -77,10 +76,9 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(msg->getChnName());
-        if(arxmlLib&&arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(msg->getChnName());
+        if(arxmlHandle)
         {
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto fbFrame=arxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
             AutosarSignalPtr objSignal=nullptr;
             if(fbFrame)
@@ -280,10 +278,10 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,fpm->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName);
+
+        if(!arxmlHandle)
             return false;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto fbFrame=arxmlHandle->getFbFrame(fpm->getId(),fpm->getOffset(),fpm->getRepetition());
         if(!fbFrame)
             return false;

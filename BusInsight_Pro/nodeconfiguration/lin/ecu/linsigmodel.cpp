@@ -19,10 +19,9 @@ int LinSigModel::rowCount(const QModelIndex &parent) const
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName());
+        if(!arxmlHandle)
             return 0;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         int count=0;
         auto linFrame=arxmlHandle->getLinFrameById(id);
         if(!linFrame)
@@ -71,10 +70,9 @@ QVariant LinSigModel::data(const QModelIndex &index, int role) const
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(linMsg->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+        if(!arxmlHandle)
             return QVariant();
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         int count=0;
         auto frame=arxmlHandle->getLinFrameById(linMsg->getId());
         if(!frame)
@@ -244,10 +242,9 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(linMsg->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+        if(!arxmlHandle)
             return false;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto linFrame=arxmlHandle->getLinFrameById(linMsg->getId());
         if(!linFrame)
             return false;

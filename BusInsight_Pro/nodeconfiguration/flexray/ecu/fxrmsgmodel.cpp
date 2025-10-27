@@ -66,10 +66,9 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
                     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msgData->getChnName()));
                     if(isArxml)
                     {
-                        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(msgData->getChnName());
-                        if(arxmlLib&&arxmlLib->getArxmlHandle())
+                        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(msgData->getChnName());
+                        if(arxmlHandle)
                         {
-                            auto arxmlHandle=arxmlLib->getArxmlHandle();
                             auto fbFrame=arxmlHandle->getFbFrame(msgData->getId(),msgData->getOffset(),msgData->getRepetition());
                             if(fbFrame)
                             {

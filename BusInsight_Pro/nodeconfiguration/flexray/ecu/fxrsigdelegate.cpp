@@ -29,10 +29,9 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     QWidget *editor = nullptr;
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(fxrMsg->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(fxrMsg->getChnName());
+        if(!arxmlHandle)
             return editor;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto fbFrame=arxmlHandle->getFbFrame(fxrMsg->getId(),fxrMsg->getOffset(),fxrMsg->getRepetition());
         if(!fbFrame)
             return editor;

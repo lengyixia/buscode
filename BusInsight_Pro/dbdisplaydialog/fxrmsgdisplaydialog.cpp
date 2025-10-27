@@ -56,11 +56,10 @@ void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        QStandardItem *messagesItem = new QStandardItem("Messages");
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        QStandardItem *messagesItem = new QStandardItem("Messages");
         auto frames=arxmlHandle->getAllFlexrayFrames();
         if(frames.size()!=0)
         {
@@ -102,12 +101,11 @@ void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto ecus=arxmlHandle->getEcuFlexrayMap();
         for(auto ecu:ecus)
         {

@@ -200,10 +200,9 @@ void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKe
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName.toUtf8().data());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName.toUtf8().data());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto frame=arxmlHandle->getFbFrame(key.m_slotId,key.m_baseCycle,key.m_cycleRepetition);
         if(frame)
         {

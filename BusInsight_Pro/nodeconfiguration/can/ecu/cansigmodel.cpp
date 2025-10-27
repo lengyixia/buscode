@@ -23,21 +23,17 @@ int CanSigModel::rowCount(const QModelIndex &parent) const
     if(isArxml)
     {
         int count=0;
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_periodicMessages[m_activedMsgIdx]->getChnName());
-        if(arxmlLib)
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_periodicMessages[m_activedMsgIdx]->getChnName());
+        if(arxmlHandle)
         {
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
-            if(arxmlHandle)
+            auto canFrame=arxmlHandle->getCanFrameById(m_periodicMessages[m_activedMsgIdx]->getId());
+            if(canFrame)
             {
-                auto canFrame=arxmlHandle->getCanFrameById(m_periodicMessages[m_activedMsgIdx]->getId());
-                if(canFrame)
+                auto containedPdus=canFrame->containPdus;
+                AutosarPduPtr objPdu=nullptr;
+                for(const auto &pdu:containedPdus)
                 {
-                    auto containedPdus=canFrame->containPdus;
-                    AutosarPduPtr objPdu=nullptr;
-                    for(const auto &pdu:containedPdus)
-                    {
-                        count+=pdu->containSignals.size();
-                    }
+                    count+=pdu->containSignals.size();
                 }
             }
         }
@@ -83,10 +79,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_periodicMessages[m_activedMsgIdx]->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_periodicMessages[m_activedMsgIdx]->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
-            return QVariant();
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_periodicMessages[m_activedMsgIdx]->getChnName());
         auto canFrame=arxmlHandle->getCanFrameById(m_periodicMessages[m_activedMsgIdx]->getId());
         if(canFrame)
         {
@@ -268,10 +261,9 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     auto message=m_periodicMessages[m_activedMsgIdx];
     if(isArxml)
     {
-        auto arxmlLib=obj.getCanArxmlLib(message->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=obj.getCanArxmlHandle(message->getChnName());
+        if(!arxmlHandle)
             return false;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         AutosarSignalPtr objSignal=nullptr;
         auto frame=arxmlHandle->getCanFrameById(message->getId());
         if(!frame)

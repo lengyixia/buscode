@@ -61,10 +61,10 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,msgdata->getChnName()));
                     if(isArxml)
                     {
-                        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(msgdata->getChnName());
-                        if(arxmlLib&&arxmlLib->getArxmlHandle())
+                        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(msgdata->getChnName());
+                        if(arxmlHandle)
                         {
-                            auto frame=arxmlLib->getArxmlHandle()->getCanFrameById(id);
+                            auto frame=arxmlHandle->getCanFrameById(id);
                             if(frame)
                                 return frame->name.data();
                         }
