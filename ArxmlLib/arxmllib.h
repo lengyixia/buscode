@@ -1,22 +1,19 @@
-#ifndef ARXMLLIB_H
+﻿#ifndef ARXMLLIB_H
 #define ARXMLLIB_H
 #include <libxml/tree.h>
 #include <libxml/xpath.h>
 #include <unordered_map>
 
 #include "data_structures.h"
-#include "arxmlLib_global.h"
-
-class ArxmlHandle;
 
 
-class LIBARXML_EXPORT ArxmlLib
+
+class  ArxmlLib
 {
 public:
     ArxmlLib();
     ~ArxmlLib();
-    int libInit(const std::string &filePath);
-    ArxmlHandle *getArxmlHandle();
+    int parse(const std::string &filePath);
 
     // 用于测试的接口
     std::unordered_map<std::string,Autosar::SwBaseTypePtr> getSwDataBaseMap() { return m_swBaseMap; }
@@ -33,7 +30,6 @@ public:
 private:
     xmlDoc* p_doc=nullptr;
     xmlXPathContext* p_curXpathctx=nullptr;
-    ArxmlHandle *p_arxmlHandle=nullptr;
     std::unordered_map<std::string,Autosar::SwBaseTypePtr> m_swBaseMap;
     std::unordered_map<std::string,Autosar::CompuMethodPtr> m_compuMethodMap;
     std::unordered_map<std::string,Autosar::SystemSignalPtr> m_systemSignalMap;

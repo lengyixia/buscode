@@ -1,4 +1,4 @@
-#include "arxmllib.h"
+﻿#include "arxmllib.h"
 
 #include <libxml/xpathInternals.h>
 #include <libxml/parser.h>
@@ -29,10 +29,10 @@ ArxmlLib::ArxmlLib()
 
 ArxmlLib::~ArxmlLib()
 {
-    delete p_arxmlHandle;
+
 }
 
-int ArxmlLib::libInit(const std::string &filePath)
+int ArxmlLib::parse(const std::string &filePath)
 {
     xmlDoc* doc=xmlReadFile(filePath.data(), nullptr, 0);
     if (doc==nullptr) {
@@ -76,32 +76,7 @@ int ArxmlLib::libInit(const std::string &filePath)
     parseFlexrayCluster();
     parseCanCluster();
     parseLinCluster();
-    p_arxmlHandle=new ArxmlHandle;
-    p_arxmlHandle->arxmlHandleInit(this);
-    auto flexrayClusters=p_arxmlHandle->getEcuFlexrayMap();
-    for(const auto &flexrayCluster:flexrayClusters)
-    {
-        if(flexrayCluster.first=="ACSM")
-        {
-            for(const auto &txFrame:flexrayCluster.second->txFrames)
-            {
-                std::cout<<txFrame->name+"_"+std::to_string(txFrame->slotId)+"_"+std::to_string(txFrame->offset)+"_"+std::to_string(txFrame->repetation)<<std::endl;
-                if(txFrame->name+"_"+std::to_string(txFrame->slotId)+"_"+std::to_string(txFrame->offset)+"_"+std::to_string(txFrame->repetation)=="SecocCntResyncReq_173_1_2")
-                    std::cout<<"ok"<<std::endl;
-            }
-            std::cout<<std::endl<<std::endl;
-            for(const auto &rxFrame:flexrayCluster.second->rxFrames)
-            {
-                std::cout<<rxFrame->name+"_"+std::to_string(rxFrame->slotId)+"_"+std::to_string(rxFrame->offset)+"_"+std::to_string(rxFrame->repetation)<<std::endl;
-            }
-        }
-    }
     return ArxmlLibReturnType::ArxmlLib_SUCCESS;
-}
-
-ArxmlHandle *ArxmlLib::getArxmlHandle()
-{
-    return p_arxmlHandle;
 }
 
 std::vector<Autosar::FramePtr> ArxmlLib::getCanFrame()

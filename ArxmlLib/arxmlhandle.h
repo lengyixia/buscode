@@ -1,8 +1,10 @@
-#ifndef ARXMLHANDLE_H
+﻿#ifndef ARXMLHANDLE_H
 #define ARXMLHANDLE_H
 
+#include "arxmlLib_global.h"
 #include "data_structures.h"
-#include "arxmllib.h"
+
+class ArxmlLib;
 
 struct AutosarEcu;
 struct AutosarFrame;
@@ -17,7 +19,7 @@ using AutosarPduPtr    = std::shared_ptr<AutosarPdu>;    ///< PDU对象的智能
 using AutosarSignalPtr = std::shared_ptr<AutosarSignal>; ///< 信号对象的智能指针
 using AutosarSignalGroupPtr = std::shared_ptr<AutosarSignalGroup>;
 
-struct LIBARXML_EXPORT AutosarEcu
+struct  AutosarEcu
 {
     std::string ecuName;
     Autosar::FlexrayClusterParaInfoPtr flexrayClusterParaInfoPtr;
@@ -27,7 +29,7 @@ struct LIBARXML_EXPORT AutosarEcu
     std::vector<AutosarFramePtr> rxFrames;
 };
 
-struct LIBARXML_EXPORT AutosarFrame
+struct  AutosarFrame
 {
     std::string     name;           ///< 帧名称
     bool            isTransmit{false};  ///< 是否为发送帧（true: 发送帧, false: 接收帧）
@@ -43,7 +45,7 @@ struct LIBARXML_EXPORT AutosarFrame
     bool hasSignalGroup();
 };
 
-struct LIBARXML_EXPORT AutosarPdu
+struct  AutosarPdu
 {
     std::string                   packingByteOrder;  ///< 数据打包的字节序（如："LittleEndian"、"BigEndian"）
     int32_t                       startPosition;     ///< 在帧中的起始位置（单位：位）
@@ -53,7 +55,7 @@ struct LIBARXML_EXPORT AutosarPdu
     std::vector<AutosarSignalGroupPtr> containSignalGroups;
 };
 
-struct LIBARXML_EXPORT AutosarSignal
+struct  AutosarSignal
 {
     std::string name;                                  ///< 信号名称
     bool hasUB;
@@ -175,11 +177,12 @@ struct AutosarSignalGroup
     std::vector<AutosarSignalPtr> containSignals;
 };
 
+using PArxmlLib=std::shared_ptr<ArxmlLib>;
 class LIBARXML_EXPORT ArxmlHandle
 {
 public:
-    ArxmlHandle();
-    void arxmlHandleInit(ArxmlLib *arxmlLib);
+    ArxmlHandle(const std::string& path);
+    int parse();
     std::unordered_map<std::string,AutosarEcuPtr> getEcuCanMap();
     std::unordered_map<std::string,AutosarEcuPtr> getEcuLinMap();
     std::unordered_map<std::string,AutosarEcuPtr> getEcuFlexrayMap();
@@ -210,7 +213,12 @@ private:
     std::unordered_map<uint32_t,AutosarFramePtr> m_canFrameMap;
     std::unordered_map<uint32_t,AutosarFramePtr> m_linFrameMap;
     std::unordered_map<std::string,AutosarFramePtr> m_flexrayFrameMap;
-    ArxmlLib *p_arxmlLib=nullptr;
+    std::string fileName;
+    PArxmlLib arxmlParser=nullptr;
+
+    void analysisCanModule();
+    void analysisLinModule();
+    void analysisFrModule();
 };
 
 #endif // ARXMLHANDLE_H
