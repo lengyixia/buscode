@@ -1827,7 +1827,7 @@ QStandardItem *PanelSiganalDisplayDialog::findItemByUserRoleData(QStandardItem *
         return nullptr;
 }
 
-void PanelSiganalDisplayDialog::setTextNodeEnable()
+ void PanelSiganalDisplayDialog::setTextNodeEnable()
 {
     if(!m_ethRootItem)
         return;

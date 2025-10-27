@@ -1047,6 +1047,7 @@ int ArxmlLib::parseEcuInstance()
                 ecuInstance->connectors.insert({connector->shortName,connector});
             }
         }
+        p_curXpathctx->node=node;
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FLEXRAY-COMMUNICATION-CONNECTOR",p_curXpathctx);
         if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
         {
