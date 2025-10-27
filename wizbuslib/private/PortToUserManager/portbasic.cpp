@@ -256,7 +256,9 @@ void PortBasic::recvBusStatisticMessage(const SPData &data, const std::string &p
         busStatisticCallback(std::move(stdata));
         return;
     }
-    busStaticticsData=data;
+    auto dura=std::chrono::system_clock::now().time_since_epoch();
+    uint64_t us=std::chrono::duration_cast<std::chrono::microseconds>(dura).count();
+    busStaticticsData=std::make_shared<StaticsticData>(data,fromMicrosec(us));
     return;
 }
 
@@ -696,12 +698,8 @@ int PortBasic::readBusStatistic(TIMESTAMP *time, EthStaticsticData *stdata)
 {
     if(!busStaticticsData)
         return NO_MESSAGE_RECIEVED;
-    wb_uint64_t time_Us;
-    time_Us=changeEndian(*(wb_uint64_t*)(busStaticticsData->data()+busStaticticsData->size()-sizeof(TIMESTAMP)));
-    time->stamp.time_t=time_Us/1000000;
-    time->stamp.millisecond=(time_Us/1000)%1000;
-    time->stamp.microsecond=time_Us%1000;
-    parseDataToPara(*busStaticticsData,7,
+    *time=busStaticticsData->time;
+    parseDataToPara(*busStaticticsData->data,7,
                     stdata->Recieved.TotalRecvPackets.totalRecievePacket,
                     stdata->Recieved.TotalRecvPackets.totalArpPacket,
                     stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
