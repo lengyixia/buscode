@@ -530,7 +530,7 @@ background-color: rgb(220, 220, 220);</string>
          </property>
          <property name="icon">
           <iconset resource="icons.qrc">
-           <normaloff>:/icons/calibration.svg</normaloff>:/icons/calibration.svg</iconset>
+           <normaloff>:/icons/calibration blue.svg</normaloff>:/icons/calibration blue.svg</iconset>
          </property>
          <property name="iconSize">
           <size>
@@ -1091,7 +1091,7 @@ ECU Simulation</string>
                       </font>
                      </property>
                      <property name="currentText">
-                      <string>2M</string>
+                      <string>100K</string>
                      </property>
                      <item>
                       <property name="text">
@@ -2661,7 +2661,7 @@ p, li { white-space: pre-wrap; }
            </property>
            <layout class="QVBoxLayout" name="verticalLayout_13">
             <item>
-             <layout class="QGridLayout" name="gridLayout_3" rowstretch="1,0,0,0,0,0,0">
+             <layout class="QGridLayout" name="gridLayout_3" rowstretch="1,0,0,0,0,0">
               <item row="0" column="0">
                <widget class="QLabel" name="Label_currentPort_4">
                 <property name="font">
@@ -2878,7 +2878,7 @@ p, li { white-space: pre-wrap; }
                  </font>
                 </property>
                 <property name="currentText">
-                 <string>500K</string>
+                 <string>100K</string>
                 </property>
                 <item>
                  <property name="text">
@@ -2969,7 +2969,7 @@ p, li { white-space: pre-wrap; }
                   </font>
                  </property>
                  <property name="currentText">
-                  <string>2M</string>
+                  <string>100K</string>
                  </property>
                  <item>
                   <property name="text">

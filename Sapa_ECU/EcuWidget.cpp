@@ -2939,6 +2939,8 @@ void EcuWidget::on_toolButtonDiagnostics_toggled(bool checked)
     if(checked)
     {
         ui->stackedWidget->setCurrentIndex(0);
+        ui->toolButtonDiagnostics->setIcon(QIcon{":/icons/diagnostics.svg"});
+        ui->toolButtonCalibration->setIcon(QIcon{":/icons/calibration blue.svg"});
     }
 }
 
@@ -2947,6 +2949,8 @@ void EcuWidget::on_toolButtonCalibration_toggled(bool checked)
     if(checked)
     {
         ui->stackedWidget->setCurrentIndex(1);
+        ui->toolButtonDiagnostics->setIcon(QIcon{":/icons/diagnostics blue.svg"});
+        ui->toolButtonCalibration->setIcon(QIcon{":/icons/calibration.svg"});
     }
 }
 
