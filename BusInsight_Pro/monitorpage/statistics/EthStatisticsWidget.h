@@ -1,4 +1,5 @@
 #pragma once
+#include "wizbus_message.h"
 #include <QWidget>
 #include <QTreeWidgetItem>
 #include <QTimer>
@@ -7,7 +8,8 @@
 namespace Ui {
 class EthStatisticsWidget;
 }
-class EthStaticsticData;
+//class EthStaticsticData;
+//class TIMESTAMP;
 
 class EthStatisticsWidget : public QWidget
 {
@@ -30,8 +32,12 @@ private:
     QMap<QString,QList<QTreeWidgetItem*>> m_deviceValuesMap;
     QString m_deviceNamesStr;
     void createOneDeviceUi(const QString &deviceName);
-    QList<QTreeWidgetItem*> createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData);
-    inline void updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData);
+    QList<QTreeWidgetItem*> createPort(const QString &deviceName,
+                                       QTreeWidgetItem *portItem,
+                                       const EthStaticsticData &staticData,
+                                       const wizbus::TIMESTAMP &currentDateTime);
+    inline void updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData,const wizbus::TIMESTAMP &currentDateTime);
+    inline void updateTime(const QList<QTreeWidgetItem*> &values,const wizbus::TIMESTAMP &currentDateTime);
     static void deviceChangeCallback(const char *deviceNames);
     void setItemsNull(const QList<QTreeWidgetItem*> &valueItems);
 

@@ -42,8 +42,10 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
     cPortItem->setData(0,Qt::UserRole+1,deviceName);
 
     EthStaticsticData staticData;
-    ret=wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData);
-    auto &&valueItems{createPort(deviceName,cPortItem,staticData)};
+    TIMESTAMP currentDateTime;
+    ret=wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData,&currentDateTime);
+    auto &&valueItems{createPort(deviceName,cPortItem,staticData,currentDateTime)};
+    updateTime(valueItems,currentDateTime);
     if(ret!=0)
     {
         sawarn<<"wbReadEthCPortStatistic:"<<ret;
@@ -73,9 +75,10 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
         auto ethChannelItem{new QTreeWidgetItem{vPortItem,QStringList{ethChannelName},(int)ItemType::VportType}};
         ethChannelItem->setData(0,Qt::UserRole,ethChannelName);
         EthStaticsticData staticData0;
-        ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0);
+        ret=wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0,&currentDateTime);
         sawarn<<"wbReadEthVPortStatistic:"<<ret;
-        auto &&vPortvalueItems{createPort(deviceName,ethChannelItem,staticData0)};
+        auto &&vPortvalueItems{createPort(deviceName,ethChannelItem,staticData0,currentDateTime)};
+        updateTime(vPortvalueItems,currentDateTime);
         if(ret!=0)
         {
             sawarn<<"wbReadEthVPortStatistic:"<<ret;
@@ -85,7 +88,10 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
     ui->treeWidget->expandAll();
 }
 
-QList<QTreeWidgetItem*> EthStatisticsWidget::createPort(const QString &deviceName,QTreeWidgetItem *portItem,const EthStaticsticData &staticData)
+QList<QTreeWidgetItem*> EthStatisticsWidget::createPort(const QString &deviceName,
+                                                        QTreeWidgetItem *portItem,
+                                                        const EthStaticsticData &staticData,
+                                                        const wizbus::TIMESTAMP &currentDateTime)
 {
     portItem->setFlags(portItem->flags() | Qt::ItemIsUserCheckable);
     portItem->setCheckState(0,Qt::Unchecked);
@@ -221,7 +227,7 @@ QList<QTreeWidgetItem*> EthStatisticsWidget::createPort(const QString &deviceNam
     return valueItems;
 }
 
-void EthStatisticsWidget::updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData)
+void EthStatisticsWidget::updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData,const wizbus::TIMESTAMP &currentDateTime)
 {
     values[1]->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalRecievePacket);
     values[2]->setData(1,Qt::DisplayRole,staticData.Recieved.TotalRecvPackets.totalArpPacket);
@@ -251,6 +257,21 @@ void EthStatisticsWidget::updatePort(const QList<QTreeWidgetItem*> &values,const
     values[26]->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalNeighborSolisitation);
     values[27]->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalIpv6UnicastPacket);
     values[28]->setData(1,Qt::DisplayRole,staticData.Sended.Ipv6Packets.totalIpv6MulticastPacket);
+    updateTime(values,currentDateTime);
+
+}
+
+void EthStatisticsWidget::updateTime(const QList<QTreeWidgetItem *> &values, const TIMESTAMP &currentDateTime)
+{
+    auto &&dateTime{QDateTime::fromSecsSinceEpoch(currentDateTime.stamp.time_t)};
+    auto timeStr{dateTime.toString("hh:mm:ss")};
+    sabug<<"currentDateTime.stamp.time_t:"<<currentDateTime.stamp.time_t;
+    sabug<<"currentDateTime.stamp.millisecond:"<<currentDateTime.stamp.millisecond;
+    sabug<<"currentDateTime.stamp.microsecond:"<<currentDateTime.stamp.microsecond;
+    for(int i{values.length()-1};i>0;--i)
+    {
+        values[i]->setData(2,Qt::DisplayRole,timeStr);
+    }
 }
 
 void EthStatisticsWidget::deviceChangeCallback(const char *deviceNames)
@@ -322,18 +343,19 @@ void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
 void EthStatisticsWidget::onUpdateValue()
 {
     EthStaticsticData staticData;
+    TIMESTAMP currentDateTime;
     foreach(auto deviceName,m_gatewayNameList)
     {
         auto &&values{m_deviceValuesMap.value(deviceName+'.'+"CPort")};
         if(values.size()==29&&values[0]->checkState(0)==Qt::Checked)
         {
-            auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData)};
+            auto ret{wbReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData,&currentDateTime)};
             if(ret!=0)
             {
                 sawarn<<"wbReadEthCPortStatistic:"<<ret;
                 continue;
             }
-            updatePort(values,staticData);
+            updatePort(values,staticData,currentDateTime);
         }
         else
         {
@@ -360,13 +382,13 @@ void EthStatisticsWidget::onUpdateValue()
             auto &&values0{m_deviceValuesMap.value(deviceName+'.'+ethChannelName)};
             if(values0.size()==29&&values0[0]->checkState(0)==Qt::Checked)
             {
-                auto ret{wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData)};
+                auto ret{wbReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData,&currentDateTime)};
                 if(ret!=0)
                 {
                     sawarn<<"wbReadEthVPortStatistic:"<<ret;
                     continue;
                 }
-                updatePort(values0,staticData);
+                updatePort(values0,staticData,currentDateTime);
             }
             else
             {
