@@ -441,7 +441,7 @@ void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signa
     {
         QStandardItem *item = m_model->item(row, 0)->child(row1,0);
         if(item==m_ethRootItem)
-            return;
+            continue;
         if (item)
         {
             //递归进行设置子项的可见性

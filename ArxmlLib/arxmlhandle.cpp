@@ -981,10 +981,11 @@ void AutosarSignal::initPhysicalValue()
 bool AutosarSignal::isDiscrete()
 {
     if(!compuMethod)
-        return true;
+        return false;
     if(compuMethod->category==Autosar::CompuMethodCategory::LINEAR
             ||compuMethod->category==Autosar::CompuMethodCategory::SCALE_LINEAR
-            ||compuMethod->category==Autosar::CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE)
+            ||compuMethod->category==Autosar::CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE
+            ||compuMethod->category==Autosar::CompuMethodCategory::INDENTICAL)
     {
         return false;
     }
