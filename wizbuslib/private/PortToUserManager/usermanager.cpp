@@ -999,13 +999,19 @@ void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticC
         EthCPortStatisticCbMap[devName]=obj;
 }
 
-int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *stdata)
+int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *stdata,TIMESTAMP* time)
 {
     std::shared_lock<std::shared_mutex> lock(CPortStatisticMutex);
     auto iter=EthDevCPortStatisticData.find(devName);
     if(iter==EthDevCPortStatisticData.end())
         return NO_MESSAGE_RECIEVED;
-    parseDataToPara(*iter->second,3,
+    auto& data=iter->second;
+    wb_uint64_t time_Us;
+    time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+    time->stamp.time_t=time_Us/1000000;
+    time->stamp.millisecond=(time_Us/1000)%1000;
+    time->stamp.microsecond=time_Us%1000;
+    parseDataToPara(*data,3,
                     stdata->Recieved.TotalRecvPackets.totalRecievePacket,
                     stdata->Recieved.TotalRecvPackets.totalArpPacket,
                     stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
@@ -1052,7 +1058,7 @@ int UserManager::setEthVPortStatisticDataCb(const string &portname, EthDataStati
     return SUCCESS;
 }
 
-int UserManager::readEthVPortStatisticData(const string &portname, EthStaticsticData *data)
+int UserManager::readEthVPortStatisticData(const string &portname, EthStaticsticData *data,TIMESTAMP* tm)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -1063,8 +1069,7 @@ int UserManager::readEthVPortStatisticData(const string &portname, EthStaticstic
         OpenedPort& openedPort= iter->second;
         p=openedPort.second;
     }
-    wb_uint64_t time;
-    return p->readBusStatistic(&time,data);
+    return p->readBusStatistic(tm,data);
 }
 
 int UserManager::ClosePort(const std::string &port)

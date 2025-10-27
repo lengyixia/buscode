@@ -1,4 +1,4 @@
-#ifndef WIZBUS_DEVSETTING_H
+﻿#ifndef WIZBUS_DEVSETTING_H
 #define WIZBUS_DEVSETTING_H
 #include "wizbus_types.h"
 #include "wizbus_message.h"
@@ -463,7 +463,7 @@ WB_SHARED_EXPORT int  wbGetEthDeviceWorkMode(const wb_int8_t *devName,
 //设置以太网网关的电脑口是否统计数据
 WB_SHARED_EXPORT int wbSetEthCPortStatisticEnable(const wb_int8_t *devName,wb_int8_t enable);
 WB_SHARED_EXPORT int wbGetEthCPortStatisticEnable(const wb_int8_t *devName,wb_int8_t *enable);
-WB_SHARED_EXPORT int wbReadEthCPortStatistic(const wb_int8_t *devName,EthStaticsticData* staticticData);
+WB_SHARED_EXPORT int wbReadEthCPortStatistic(const wb_int8_t *devName,EthStaticsticData* staticticData,TIMESTAMP* time);
 #ifdef __cplusplus
 } // extern "C"
 #endif

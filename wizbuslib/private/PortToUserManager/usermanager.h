@@ -149,11 +149,11 @@ public:
 
    //以太网C口统计数据读取
    void setEthStatisticDataCb(const string& devName,EthDataStatisticCbObj obj);
-   int readEthStatisticData(const string& devName,EthStaticsticData* data);
+   int readEthStatisticData(const string& devName, EthStaticsticData* data, TIMESTAMP *time);
 
    //以太网V口统计数据读取
    int setEthVPortStatisticDataCb(const string& portname,EthDataStatisticCbObj obj);
-   int readEthVPortStatisticData(const string& portname,EthStaticsticData* data);
+   int readEthVPortStatisticData(const string& portname, EthStaticsticData* data, TIMESTAMP *tm);
 private:
 
     //接收到的所有消息列表

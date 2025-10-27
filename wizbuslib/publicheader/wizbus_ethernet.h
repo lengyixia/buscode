@@ -1,4 +1,4 @@
-#ifndef WIZBUS_ETHERNET_H
+﻿#ifndef WIZBUS_ETHERNET_H
 #define WIZBUS_ETHERNET_H
 #include "wizbus_types.h"
 #include "wizbus_eth_data.h"
@@ -349,7 +349,7 @@ WB_SHARED_EXPORT int wbSetEthRawDataCallBack(EthRawDataCallback cb);
 //设置车载口是否统计数据
 WB_SHARED_EXPORT int wbSetEthVPortStatisticEnable(const wb_int8_t *chnName,wb_int8_t enable);
 WB_SHARED_EXPORT int wbGetEthVPortStatisticEnable(const wb_int8_t *chnName,wb_int8_t *enable);
-WB_SHARED_EXPORT int wbReadEthVPortStatistic(const wb_int8_t *chnName,EthStaticsticData *statistic);
+WB_SHARED_EXPORT int wbReadEthVPortStatistic(const wb_int8_t *chnName,EthStaticsticData *statistic,wizbus::TIMESTAMP* time);
 
 
 #ifdef __cplusplus

@@ -347,6 +347,13 @@ void CANConnManager::sendUdpDetectCommand()
             qint64 ret= udp->writeDatagram(arr, hostAddr, m_UdpDetectPort);
             QLOG_DEBUG()<<QString("Send %3 to address:%1,byte:%2")
                                 .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
+            if(ret<0)//写失败
+            {
+                QLOG_ERROR()<<QString("Send %3 to address fail:%1,byte:%2")
+                .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
+                m_UdpDetectSocketMap.remove(name);
+                udp->deleteLater();
+            }
         }
     }
 }

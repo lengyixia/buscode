@@ -14,7 +14,6 @@ typedef std::pair<std::string,SPData> PortNameData;
 typedef std::shared_ptr<PortNameData> PPortNameData;
 typedef moodycamel::BlockingConcurrentQueue<PPortNameData> DevData;
 typedef std::function<void(int/*Fr:cycylecount,Others:not used*/,MessageID&,std::string& msgName)> IdCalcFunc;
-
 class Filter
 {
 public:
@@ -86,7 +85,7 @@ public:
 
     void readBusLoad(wb_uint64_t* time,wb_uint16_t*);
     void readBusError(wb_uint64_t* time, wb_uint8_t*rxeff, wb_uint8_t *txeff, wb_uint32_t *lost);
-    int readBusStatistic(wb_uint64_t* time,EthStaticsticData* statistic);
+    int readBusStatistic(TIMESTAMP* time,EthStaticsticData* statistic);
 
     virtual void clearRxBuffer()=0;//清空当前缓冲区数据
     virtual void clearDiagRespBuffer();
@@ -114,7 +113,7 @@ protected:
     //错误数据
     SPData busError=nullptr;
     //统计数据
-    SPData busStaticticsData=nullptr;
+    SPData busStaticticsData;
     void checkRxBufferSize();
     int allThrowAway=0;
     bool m_enablePolling;
