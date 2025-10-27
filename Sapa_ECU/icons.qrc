@@ -152,5 +152,7 @@
         <file>icons/upArrow.svg</file>
         <file>icons/valid.svg</file>
         <file>icons/xcpSetting.svg</file>
+        <file>icons/calibration blue.svg</file>
+        <file>icons/diagnostics blue.svg</file>
     </qresource>
 </RCC>
