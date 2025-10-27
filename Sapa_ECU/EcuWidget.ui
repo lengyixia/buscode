@@ -1199,6 +1199,9 @@ ECU Simulation</string>
                        <kerning>true</kerning>
                       </font>
                      </property>
+                     <property name="currentText">
+                      <string>64</string>
+                     </property>
                      <item>
                       <property name="text">
                        <string>8</string>
@@ -2430,7 +2433,7 @@ p, li { white-space: pre-wrap; }
                 </widget>
                </item>
                <item>
-                <widget class="QLineEdit" name="lineEdit">
+                <widget class="QLineEdit" name="lineEditDiagnosticResponseFilter">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                    <horstretch>0</horstretch>
@@ -3394,7 +3397,7 @@ p, li { white-space: pre-wrap; }
                 </widget>
                </item>
                <item>
-                <widget class="QLineEdit" name="lineEdit_2">
+                <widget class="QLineEdit" name="lineEditCalibrationFilter">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                    <horstretch>0</horstretch>

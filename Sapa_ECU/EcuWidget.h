@@ -21,6 +21,8 @@
 #include<QComboBox>
 #include<QTimer>
 #include<QFile>
+#include<QTableWidget>
+
 //ECU
 struct ResponseTableData
 {
@@ -255,6 +257,7 @@ public:
 private:
     void sendDaqResponseData(const quint8 &command,const QByteArray &data=QByteArray{});
     void saveLastValue();
+    void findTableWidget(QTableWidget *tableWidget,const QString &key);
     QList<PDaqEvent> m_daqEventList;
     QList<ECU::DaqList> m_tmpDaqList;
     ECU::DaqPtr m_daqPtr;
@@ -291,5 +294,7 @@ private slots:
     void on_toolButton_start_clicked();
     void on_toolButton_aboutUdsEcuSimulatoin_clicked();
     void on_checkBox_calibrationEnableCanFD_clicked(bool checked);
+    void on_lineEditDiagnosticResponseFilter_textChanged(const QString &arg1);
+    void on_lineEditCalibrationFilter_textChanged(const QString &arg1);
 };
 #endif // ECUWIDGET_H

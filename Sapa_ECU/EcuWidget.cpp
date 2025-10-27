@@ -1103,6 +1103,27 @@ void EcuWidget::saveLastValue()
     }
 }
 
+void EcuWidget::findTableWidget(QTableWidget *tableWidget, const QString &key)
+{
+    if(key.isEmpty())
+    {
+        for(int i{0};i!=tableWidget->rowCount();++i)
+        {
+            tableWidget->showRow(i);
+        }
+        return;
+    }
+    auto &&items{tableWidget->findItems(key,Qt::MatchStartsWith)};
+    for(int i{0};i!=tableWidget->rowCount();++i)
+    {
+        tableWidget->hideRow(i);
+    }
+    foreach(auto &item,items)
+    {
+        tableWidget->showRow(item->row());
+    }
+}
+
 void EcuWidget::onSendDaqResponseData(const QByteArray &resp)
 {
     if(resp.isEmpty())
@@ -3156,4 +3177,14 @@ void EcuWidget::on_checkBox_calibrationEnableCanFD_clicked(bool checked)
         ui->label_2->setEnabled(false);
         ui->labelEnableBrs_2->setEnabled(false);
     }
+}
+
+void EcuWidget::on_lineEditDiagnosticResponseFilter_textChanged(const QString &arg1)
+{
+    findTableWidget(ui->tableWidget_canData,arg1);
+}
+
+void EcuWidget::on_lineEditCalibrationFilter_textChanged(const QString &arg1)
+{
+    findTableWidget(ui->tableWidget_CalibrationcanData,arg1);
 }
