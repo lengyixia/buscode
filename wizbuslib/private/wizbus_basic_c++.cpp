@@ -1,4 +1,4 @@
-#include "wizbus_basic_c++.h"
+﻿#include "wizbus_basic_c++.h"
 #include "icommunication.h"
 #include "usermanager.h"
 
@@ -181,4 +181,16 @@ int wbSetEthRawDataCallBackObj(EthRawDataCallbackObj obj)
 {
     CommInstance->setEthRawDataCallback(obj);
     return WB_SUCCESS;
+}
+
+int wbSetEthCPortStatisticCallBackObj(const wb_int8_t *devname, EthDataStatisticCbObj obj)
+{
+    Usermanager->setEthStatisticDataCb(devname,obj);
+    return SUCCESS;
+}
+
+int wbSetEthVPortStatisticCallBackObj(const wb_int8_t *portname, EthDataStatisticCbObj obj)
+{
+    Usermanager->setEthVPortStatisticDataCb(portname,obj);
+    return SUCCESS;
 }

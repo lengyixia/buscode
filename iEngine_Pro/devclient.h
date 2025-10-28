@@ -1,4 +1,4 @@
-
+﻿
 #ifndef DEVCLIENT_H
 #define DEVCLIENT_H
 
@@ -35,10 +35,10 @@ class DevClient:public QObject
 {
     Q_OBJECT
 public:
-    DevClient(const ConnectKey& key,QObject* parent=nullptr);
-    DevClient(const ConnectKey& key,const QString& address,int port,QObject* parent=nullptr
+    DevClient(const ConnectKey& key,TagDeviceType maybeDevType,QObject* parent=nullptr);
+    DevClient(const ConnectKey& key,const QString& address,int port,TagDeviceType maybeDevType,QObject* parent=nullptr
            );
-    DevClient(const ConnectKey& key,libusb_device *dev,QObject* parent=nullptr); //xilin_usb
+    DevClient(const ConnectKey& key,libusb_device *dev,TagDeviceType maybeDevType,QObject* parent=nullptr); //xilin_usb
     ~DevClient();
     const ConnectKey& getConnectKey()const{return connection->getConnectKey();}
     QString getDeviceName()const{return m_DeviceName;}
@@ -80,7 +80,8 @@ signals:
     void recieveUpdateUnswer(UPGRADESTEP,quint8);//执行更新时的信号
     void devCommError(int errocode,bool isTx); //下位机通信失败
     void recvDeviceErrorCode(const QString& name,const PChMessage& errcode);
-    void recvDIPortData(const QString& name,const PChMessage& data);
+    //下位机主动上报的数据
+    void recvDeviceReportData(const QString& name,const PChMessage& data);
 public slots:
     int startWork();
     void pauseWork();
@@ -144,7 +145,7 @@ private slots:
     void dealDevCommError(int errorcode,bool isTx);
     void disConnectWizbus();//与下位机断开连接
     int  connectToWizbus(); //连接下位机
-    void analysisCommandAnswer(QString &string, PChMessage &arr);
+    bool analysisCommandAnswer(QString &string, PChMessage &arr);
     //当正在升级固件时此函数不发任何数据
     int checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime, QString &name, PChMessage &rec);
     bool getPortIsValid(const QString& portname);//端口是否可用：端口没重名，或者在重名的第一个

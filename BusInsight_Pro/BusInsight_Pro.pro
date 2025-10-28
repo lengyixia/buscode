@@ -69,6 +69,7 @@ FORMS += \
     mainwindow.ui \
     monitorpage/graphicpage/graphicvaluechangedialog.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
+    monitorpage/statistics/EthStatisticsWidget.ui \
     monitorpage/statistics/canstatisticswidget.ui \
     monitorpage/statistics/linstatisticswidget.ui \
     monitorpage/tracepage/tracepage.ui \
@@ -124,7 +125,6 @@ FORMS += \
     upgrade/updateDialog.ui
 
 HEADERS += \
-    Log2CsvConvertor/logparser.h \
     PWMSetting/iopwm.h \
     aboutdialog/aboutdialog.h \
     aboutdialog/languagesetdialog.h \
@@ -225,6 +225,7 @@ HEADERS += \
     mainwindow.h \
     monitorpage/datawindow/datawindow.h \
     monitorpage/graphicpage/indexallocater.h \
+    monitorpage/statistics/EthStatisticsWidget.h \
     monitorpage/statistics/canstatisticswidget.h \
     monitorpage/statistics/linstatisticswidget.h \
     monitorpage/tracepage/DiagnosticParser.h \
@@ -391,7 +392,6 @@ HEADERS += \
 
 
 SOURCES += \
-    Log2CsvConvertor/logparser.cpp \
     PWMSetting/iopwm.cpp \
     aboutdialog/aboutdialog.cpp \
     Log2CsvConvertor/log2csv.cpp \
@@ -486,6 +486,7 @@ SOURCES += \
     mainwindow.cpp \
     monitorpage/datawindow/datawindow.cpp \
     monitorpage/graphicpage/indexallocater.cpp \
+    monitorpage/statistics/EthStatisticsWidget.cpp \
     monitorpage/statistics/canstatisticswidget.cpp \
     monitorpage/statistics/linstatisticswidget.cpp \
     monitorpage/tracepage/DiagnosticParser.cpp \

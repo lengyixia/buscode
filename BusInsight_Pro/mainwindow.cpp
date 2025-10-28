@@ -66,7 +66,7 @@
 #include "Log2CsvConvertor/log2csv.h"
 #include "someipserverclientsettingwindow.h"
 #include "graphicwidget.h"
-
+#include "EthStatisticsWidget.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -721,6 +721,9 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New LIN Statistics Window"));
     connect(pAct,&CustomAction::labelClick,this,&MainWindow::newLinStatisticWindow);
     m_statisticsMenu->addAction(pAct);
+    pAct = new CustomAction(tr("New Ethernet Statistics Window"));
+    connect(pAct,&CustomAction::labelClick,this,&MainWindow::newEthStatisticWindow);
+    m_statisticsMenu->addAction(pAct);
 
     //logging
     if(!m_logViewMenu) m_logViewMenu = new QMenu(this);
@@ -1047,6 +1050,20 @@ void MainWindow::newLinStatisticWindow()
     proSaveHelper.keepWorkWidget(l);
     int unused = 0;
     createWorkWidnow(m_statisticsMenu,l,tr("LIN Statistics Window"),unused,QSize(1145,700));
+}
+
+void MainWindow::newEthStatisticWindow()
+{
+    ProjectSaveHelper &proSaveHelper = AppSingleton<ProjectSaveHelper>::instance();
+    if(proSaveHelper.getEthStatWindowNum()!=0)
+    {
+        AppMessageBox::information(this,tr("Create Failed"),tr("Cannot create multiple Ethernet Statistics Window."));
+        return;
+    }
+    auto ethStatisticWindow{new EthStatisticsWidget};
+    proSaveHelper.keepWorkWidget(ethStatisticWindow);
+    int unused = 0;
+    createWorkWidnow(m_statisticsMenu,ethStatisticWindow,tr("Ethernet Statistics Window"),unused,QSize(1145,700));
 }
 
 void MainWindow::newLogViewWindow()

@@ -283,6 +283,11 @@ void ProjectSaveHelper::addWidget(LinStatisticsWidget *w)
     m_linStatisticsList.push_back(w);
 }
 
+void ProjectSaveHelper::addWidget(EthStatisticsWidget *w)
+{
+    m_ethStatisticsList.push_back(w);
+}
+
 void ProjectSaveHelper::addWidget(LogViewWidget *w)
 {
     m_loggingList.push_back(w);
@@ -358,6 +363,11 @@ void ProjectSaveHelper::removeWidget(CanStatisticsWidget *w)
 void ProjectSaveHelper::removeWidget(LinStatisticsWidget *w)
 {
     m_linStatisticsList.removeOne(w);
+}
+
+void ProjectSaveHelper::removeWidget(EthStatisticsWidget *w)
+{
+    m_ethStatisticsList.removeOne(w);
 }
 
 void ProjectSaveHelper::removeWidget(LogViewWidget *w)

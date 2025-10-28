@@ -62,7 +62,7 @@ public slots:
     void finishWork();
     void addLinkPort(const QString&, qintptr client);
     void removeLinkPort(const QList<PortClient>);
-    void rxDevDIPortData(const QString&, const PChMessage &data);
+    void rxDevReportData(const QString&, const PChMessage &data);
     void getConnectInfo(SocketInfoMap& infomp);
 private:
 

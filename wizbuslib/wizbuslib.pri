@@ -7,6 +7,7 @@ DEPENDPATH  += $$PWD
 SOURCES += \
     $$PWD/private/CommiEngine/ienginecomm.cpp \
     $$PWD/private/CommiEngine/ienginecommprotocol.cpp \
+    $$PWD/private/PortToUserManager/DecodeDataToMyPdu.cpp \
     $$PWD/private/PortToUserManager/canport.cpp \
     $$PWD/private/PortToUserManager/ethernetport.cpp \
     $$PWD/private/PortToUserManager/flexrayport.cpp \
@@ -32,6 +33,7 @@ SOURCES += \
 HEADERS += \
     $$PWD/private/CommiEngine/ienginecomm.h \
     $$PWD/private/CommiEngine/ienginecommprotocol.h \
+    $$PWD/private/PortToUserManager/DecodeDataToMyPdu.h \
     $$PWD/private/PortToUserManager/canport.h \
     $$PWD/private/PortToUserManager/ethernetport.h \
     $$PWD/private/PortToUserManager/flexrayport.h \

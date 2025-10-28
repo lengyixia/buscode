@@ -1,4 +1,4 @@
-#include "logviewthread.h"
+﻿#include "logviewthread.h"
 #include "utils.h"
 
 #include "blflogparser.h"
@@ -142,11 +142,6 @@ void LogViewThread::readOneTextPageBlfFramesToList()
     }
 
     bool bSuccess = true;
-    VBLCANMessage1 canFrm1;
-    VBLCANMessage2_t canFrmV2_1;
-    VBLCANFDMessage64_1 canFdFrm1;
-    VBLLINMessage2 linFrm;
-    VBLFLEXRAYVFrReceiveMsgEx fxrFrm;
     std::shared_ptr<BusDataFrame> dataframe;
 
     //开始解析数据
@@ -162,47 +157,110 @@ void LogViewThread::readOneTextPageBlfFramesToList()
         switch (base.mObjectType)
         {
             case BL_OBJ_TYPE_CAN_MESSAGE:
-            /// @date: 2025.02.11 change by MAHG
-            /// @brief:添加：CAN扩展帧标识
+        {
+            VBLCANMessage1 canFrm1;
+            canFrm1.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
+            dataframe = blp.parseObjectToCanFrame(canFrm1);
+            bSuccess = bSuccess && BLFreeObject(blfFile, &canFrm1.mHeader.mBase);
+        }
+
+            break;
             case BL_OBJ_TYPE_CAN_MESSAGE2:
             {
-            /// @date: 2025.02.11 change by name
-            /// @brief:此处可能应当判断 mHeaderVersion，根据版本来选择结构体，目前只用了1
-                canFrm1.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrm1.mHeader.mBase, sizeof(canFrm1));
-                dataframe = blp.parseObjectToCanFrame(canFrm1);
-                bSuccess = bSuccess && BLFreeObject(blfFile, &canFrm1.mHeader.mBase);
+            VBLCANMessage2_t canFrmV2_1;
+            canFrmV2_1.mHeader.mBase = base;
+            bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFrmV2_1.mHeader.mBase, sizeof(canFrmV2_1));
+            dataframe = blp.parseObject2ToCanFrame(canFrmV2_1);
+            bSuccess = bSuccess && BLFreeObject(blfFile, &canFrmV2_1.mHeader.mBase);
+            }
+            break;
+            case BL_OBJ_TYPE_CAN_ERROR_EXT:
+            {
+                VBLCANErrorFrameExt canError;
+                canError.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canError.mHeader.mBase, sizeof(canError));
+                dataframe = blp.parseErrObjectToCanFrame(canError);
+                bSuccess = bSuccess && BLFreeObject(blfFile, &canError.mHeader.mBase);
+            }
+            break;
+            case BL_OBJ_TYPE_CAN_FD_MESSAGE:
+            {
+                VBLCANFDMessage canFdFrm;
+                canFdFrm.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm.mHeader.mBase, sizeof(canFdFrm));
+                dataframe = blp.parseObjectToCanFdFrame(canFdFrm);
+                bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm.mHeader.mBase);
                 break;
             }
             case BL_OBJ_TYPE_CAN_FD_MESSAGE_64:
-                /// @date: 2025.02.11 change by mahg
-                /// @brief:添加另一个CANFD标识
-            case BL_OBJ_TYPE_CAN_FD_MESSAGE:
             {
-                canFdFrm1.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm1.mHeader.mBase, sizeof(canFdFrm1));
-                dataframe = blp.parseObjectToCanFdFrame(canFdFrm1);
-                bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm1.mHeader.mBase);
+                if(base.mHeaderVersion==1)
+                {
+                    VBLCANFDMessage64_1 canFdFrm64_1;
+                    canFdFrm64_1.mHeader.mBase = base;
+                    bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm64_1.mHeader.mBase, sizeof(canFdFrm64_1));
+                    dataframe = blp.parseObjectToCanFdFrame(canFdFrm64_1);
+                    bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm64_1.mHeader.mBase);
+                }
+                else
+                {
+                    VBLCANFDMessage64_2 canFdFrm64_2;
+                    canFdFrm64_2.mHeader.mBase = base;
+                    bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdFrm64_2.mHeader.mBase, sizeof(canFdFrm64_2));
+                    dataframe = blp.parseObjectToCanFdFrame(canFdFrm64_2);
+                    bSuccess = bSuccess && BLFreeObject(blfFile, &canFdFrm64_2.mHeader.mBase);
+                }
+                break;
+            }
+            case BL_OBJ_TYPE_CAN_FD_ERROR_64:
+            {
+                VBLCANFDErrorFrame64 canFdErr;
+                canFdErr.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile, &canFdErr.mHeader.mBase, sizeof(canFdErr));
+                dataframe = blp.parseErrObjectToCanFdFrame(canFdErr);
+                bSuccess = bSuccess && BLFreeObject(blfFile, &canFdErr.mHeader.mBase);
+            }
+            break;
+            case BL_OBJ_TYPE_LIN_MESSAGE:
+            {
+                VBLLINMessage  linfrm;
+                linfrm.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile,&linfrm.mHeader.mBase,sizeof(linfrm));
+                dataframe = blp.parseObjectToLinFrame(linfrm);
+                bSuccess = bSuccess && BLFreeObject(blfFile,&linfrm.mHeader.mBase);
                 break;
             }
             case BL_OBJ_TYPE_LIN_MESSAGE2:
-            case BL_OBJ_TYPE_LIN_MESSAGE:
             {
-                linFrm.mHeader.mBase = base;
-                bSuccess = bSuccess && BLReadObjectSecure(blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
-                dataframe = blp.parseObjectToLinFrame(linFrm);
-                bSuccess = bSuccess && BLFreeObject(blfFile,&linFrm.mHeader.mBase);
+                VBLLINMessage2 linFrm2;
+                linFrm2.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile,&linFrm2.mHeader.mBase,sizeof(linFrm2));
+                dataframe = blp.parseObject2ToLinFrame(linFrm2);
+                bSuccess = bSuccess && BLFreeObject(blfFile,&linFrm2.mHeader.mBase);
                 break;
             }
-            case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
+            case BL_OBJ_TYPE_FR_RCVMESSAGE:
             {
+
+                VBLFLEXRAYVFrReceiveMsg fxrFrm;
                 fxrFrm.mHeader.mBase = base;
                 bSuccess = bSuccess && BLReadObjectSecure(blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
                 dataframe = blp.parseObjectToFxrFrame(fxrFrm);
                 bSuccess = bSuccess && BLFreeObject(blfFile,&fxrFrm.mHeader.mBase);
                 break;
+
             }
-            default:
+            case BL_OBJ_TYPE_FR_RCVMESSAGE_EX:
+            {
+                VBLFLEXRAYVFrReceiveMsgEx fxrFrmEx;
+                fxrFrmEx.mHeader.mBase = base;
+                bSuccess = bSuccess && BLReadObjectSecure(blfFile,&fxrFrmEx.mHeader.mBase,sizeof(fxrFrmEx));
+                dataframe = blp.parseObjectExToFxrFrame(fxrFrmEx);
+                bSuccess = bSuccess && BLFreeObject(blfFile,&fxrFrmEx.mHeader.mBase);
+                break;
+            }
+            default: //不认识的帧
             {
                 bSuccess = bSuccess && BLSkipObject(blfFile, &base);
                 continue;

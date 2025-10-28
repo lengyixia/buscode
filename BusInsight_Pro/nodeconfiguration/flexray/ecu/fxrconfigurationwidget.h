@@ -56,6 +56,8 @@ private slots:
 
 
 
+    void on_addFromDbBtn_clicked();
+
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void initSigView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);

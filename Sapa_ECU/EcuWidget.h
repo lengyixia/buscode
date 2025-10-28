@@ -161,6 +161,8 @@ private:
      QTimer m_timer;
      quint32 m_responseValue{0};
      QTimer m_clearLogTimer;
+     QSettings m_settings{"DY","UDS ECU Simulation"};
+     QString m_projectFilePath;
 
 private slots:
     void onChNamesChanged(const QString &nameList);//端口变化处理
@@ -273,5 +275,17 @@ private slots:
     void on_checkBox_canPadding_stateChanged(int arg1);
     void on_checkBox_canFlowPadding_stateChanged(int arg1);
     void on_checkBox_linPadding_stateChanged(int arg1);
+    void on_toolButton_file_clicked();
+    void on_toolButton_configuration_clicked();
+    void on_toolButton_help_clicked();
+    void on_toolButton_hideToolBar_toggled(bool checked);
+    void on_toolButton_saveAsProject_clicked();
+    void on_toolButton_openProject_clicked();
+    void on_toolButton_saveProject_clicked();
+    void on_toolButtonDiagnostics_toggled(bool checked);
+    void on_toolButtonCalibration_toggled(bool checked);
+    void on_comboBoxProtocolSettings_currentIndexChanged(int index);
+    void on_toolButton_start_clicked();
+    void on_toolButton_aboutUdsEcuSimulatoin_clicked();
 };
 #endif // ECUWIDGET_H

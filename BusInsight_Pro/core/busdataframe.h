@@ -1,4 +1,4 @@
-#ifndef BUSDATAFRAME_H
+﻿#ifndef BUSDATAFRAME_H
 #define BUSDATAFRAME_H
 
 #include <QString>
@@ -35,6 +35,7 @@ public:
     qint64 relativeTime;        //相对上一个id相同帧的时间间隔
     qint64 currentTime = 0;     //下位机回上来的时间戳
     wb_uint8_t m_linChecksum{0};
+
 
 private:
     void fillDbFrameNameInfo();

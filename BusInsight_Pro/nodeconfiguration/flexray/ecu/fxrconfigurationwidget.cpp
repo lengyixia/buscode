@@ -549,3 +549,9 @@ void FxrConfigurationWidget::addMessage(const QString chnName, FibexFrameKey key
     //修改数据内容
     m_fxrPeriodicMsgs.last()->setDataFromDb(chnName,key);
 }
+
+void FxrConfigurationWidget::on_addFromDbBtn_clicked()
+{
+    ui->msgTableView->setCurrentIndex(m_msgModel->index(m_fxrPeriodicMsgs.size(),0));
+    setMessageFromDb();
+}

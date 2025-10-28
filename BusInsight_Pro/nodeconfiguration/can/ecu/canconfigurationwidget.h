@@ -65,6 +65,8 @@ private slots:
 
     void on_findBtn_clicked();
 
+    void on_addFromDbBtn_clicked();
+
 signals:
     void signalSelect(const QString& winName,const QString& signalName);
 

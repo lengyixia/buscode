@@ -1,4 +1,4 @@
-#ifndef MAINWINDOW_H
+﻿#ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
 #include <QMainWindow>
@@ -453,6 +453,8 @@ private:
 
     QTimer e2eSendTime;
     QTimer normalSendTime;
+
+    QTimer testGetChnTime;
 
 //    QList<long long> recvNum;
 };

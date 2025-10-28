@@ -101,6 +101,7 @@ private slots:
     void newDataWindow();
     void newCanStatisticWindow();
     void newLinStatisticWindow();
+    void newEthStatisticWindow();
     void newLogViewWindow();
     void newCanEcuWindow();
     void newLinEcuWindow();

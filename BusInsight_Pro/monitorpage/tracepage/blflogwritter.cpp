@@ -1,4 +1,4 @@
-#include "blflogwritter.h"
+﻿#include "blflogwritter.h"
 #include "logformat.h"
 
 
@@ -81,6 +81,25 @@ bool BlfLogWritter::initCanHead()
     m_canFdFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_CAN_FD_MESSAGE_64;
     m_canFdFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
     m_canFdFrm.mHeader.mBase.mObjectSize = sizeof(VBLCANFDMessage64_1);
+    //can error
+    memset(&m_canErrFrm, 0, sizeof(VBLCANErrorFrameExt));
+    m_canErrFrm.mHeader.mBase.mSignature=BL_OBJ_SIGNATURE;
+    m_canErrFrm.mHeader.mBase.mHeaderSize=sizeof(VBLObjectHeader);
+    m_canErrFrm.mHeader.mBase.mHeaderVersion=1;
+    m_canErrFrm.mHeader.mBase.mObjectType=BL_OBJ_TYPE_CAN_ERROR_EXT;
+    m_canErrFrm.mHeader.mObjectFlags=BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_canErrFrm.mHeader.mObjectVersion=1;
+    m_canErrFrm.mHeader.mBase.mObjectSize=sizeof(VBLCANErrorFrameExt);
+
+    //CAN FD Error
+    memset(&m_canFdErrFrm, 0, sizeof(VBLCANFDErrorFrame64));
+    m_canFdErrFrm.mHeader.mBase.mSignature=BL_OBJ_SIGNATURE;
+    m_canFdErrFrm.mHeader.mBase.mHeaderSize=sizeof(VBLObjectHeader);
+    m_canFdErrFrm.mHeader.mBase.mHeaderVersion=1;
+    m_canFdErrFrm.mHeader.mBase.mObjectType=BL_OBJ_TYPE_CAN_FD_ERROR_64;
+    m_canFdErrFrm.mHeader.mObjectFlags=BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_canFdErrFrm.mHeader.mObjectVersion=1;
+    m_canFdErrFrm.mHeader.mBase.mObjectSize=sizeof(VBLCANFDErrorFrame64);
 
     //lin
     memset(&m_linFrm,0,sizeof(VBLLINMessage2));
@@ -91,6 +110,22 @@ bool BlfLogWritter::initCanHead()
     m_linFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
     m_linFrm.mHeader.mBase.mObjectSize = sizeof(VBLLINMessage2);
 
+    //Lin Error
+    memset(&m_LinRecvErrFrm,0,sizeof(VBLLINReceiveError_t));
+    m_LinRecvErrFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_LinRecvErrFrm.mHeader.mBase.mHeaderSize = sizeof(m_LinRecvErrFrm.mHeader);
+    m_LinRecvErrFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_LinRecvErrFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_LIN_RCV_ERROR;
+    m_LinRecvErrFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_LinRecvErrFrm.mHeader.mBase.mObjectSize = sizeof(VBLLINReceiveError_t);
+
+    memset(&m_LinSendErrFrm,0,sizeof(VBLLINSendError_t));
+    m_LinSendErrFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
+    m_LinSendErrFrm.mHeader.mBase.mHeaderSize = sizeof(m_LinSendErrFrm.mHeader);
+    m_LinSendErrFrm.mHeader.mBase.mHeaderVersion = 1;
+    m_LinSendErrFrm.mHeader.mBase.mObjectType = BL_OBJ_TYPE_LIN_SND_ERROR;
+    m_LinSendErrFrm.mHeader.mObjectFlags = BL_OBJ_FLAG_TIME_ONE_NANS;
+    m_LinSendErrFrm.mHeader.mBase.mObjectSize = sizeof(VBLLINSendError_t);
     //fxr
     memset(&m_fxrFrm,0,sizeof(VBLFLEXRAYVFrReceiveMsgEx));
     m_fxrFrm.mHeader.mBase.mSignature = BL_OBJ_SIGNATURE;
@@ -161,6 +196,40 @@ void BlfLogWritter::closeFile()
 
 void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int chnIdx)
 {
+    /// @date: 2025.10.22 change by mahg
+    /// @brief:添加CAN 错误标识写入功能
+    if(frame->rxMsg->m_errCode.errCode.codeNumber)//帧有错误
+    {
+        if(frame->rxMsg->option.CanOption.option & 0x80)//canfd
+        {
+            //如果该帧的时间小于第一帧的时间，说明当前是多个设备再收发数据，直接记为0即可
+            //写入blf日志进行存储的时间单位为纳秒，BusDataFrame中存储的项目时间为微秒，需要转换
+            m_canFdErrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;
+            m_canFdErrFrm.mChannel = chnIdx;
+            m_canFdErrFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);
+            m_canFdErrFrm.mID = frame->getId();
+            m_canFdErrFrm.mFlags = frame->rxMsg->isTx;
+            m_canFdErrFrm.mExtFlags = frame->rxMsg->option.CanOption.option;
+            m_canFdErrFrm.mErrorCodeExt = frame->rxMsg->m_errCode.errCode.codeNumber;  //indicate the frame is CANFD
+            memcpy(m_canFdErrFrm.mData, frame->rxMsg->data, frame->rxMsg->dataLeng);
+            m_canFdErrFrm.reserved1 = frame->rxMsg->isTx ? 1 : 0;
+            m_canFdErrFrm.mBtrCfgArb = (frame->rxMsg->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
+            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFdErrFrm.mHeader.mBase);
+        }
+        else//canstd
+        {
+            m_canErrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;
+            m_canErrFrm.mChannel = chnIdx;
+            m_canErrFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);
+            m_canErrFrm.mID = frame->getId();
+            m_canErrFrm.mFlags =  frame->rxMsg->isTx;
+            m_canErrFrm.mFlagsExt =  frame->rxMsg->m_errCode.errCode.codeNumber;
+            memcpy(m_canErrFrm.mData, frame->rxMsg->data, frame->rxMsg->dataLeng);
+            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canErrFrm.mHeader.mBase);
+        }
+        return;
+    }
+
     if(frame->rxMsg->option.CanOption.option & 0x80)//canfd
     {
         //如果该帧的时间小于第一帧的时间，说明当前是多个设备再收发数据，直接记为0即可
@@ -190,6 +259,29 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
 
 void BlfLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, int chnIdx)
 {
+    if(frame->rxMsg->m_errCode.errCode.codeNumber)//帧有错误
+    {
+        if(frame->rxMsg->isTx){
+            m_LinSendErrFrm.mChannel=chnIdx;
+            m_LinSendErrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;;
+            m_LinSendErrFrm.mDLC = frame->rxMsg->dataLeng;
+            m_LinSendErrFrm.mID = frame->rxMsg->m_Id.linId.linId;
+            m_LinSendErrFrm.mFSMState = frame->rxMsg->m_errCode.errCode.codeNumber;
+            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_LinSendErrFrm.mHeader.mBase);
+        }
+        else
+        {
+            m_LinRecvErrFrm.mChannel=chnIdx;
+            m_LinRecvErrFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;;
+            m_LinRecvErrFrm.mDLC = frame->rxMsg->dataLeng;
+            m_LinRecvErrFrm.mID = frame->rxMsg->m_Id.linId.linId;
+            m_LinRecvErrFrm.mFSMState = frame->rxMsg->m_errCode.errCode.codeNumber;
+            m_LinRecvErrFrm.mShortError = frame->rxMsg->m_errCode.errCode.codeNumber;
+            m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_LinRecvErrFrm.mHeader.mBase);
+        }
+
+        return;
+    }
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mID = frame->rxMsg->m_Id.linId.linId;
     m_linFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;;
     //qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;

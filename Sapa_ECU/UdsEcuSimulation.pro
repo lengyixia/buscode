@@ -24,6 +24,7 @@ SOURCES += \
     RequestWidget.cpp \
     ResponseMappingDialog.cpp \
     ResponseWidget.cpp \
+    aboutdialog.cpp \
     lasaLog.cpp \
     main.cpp \
     EcuWidget.cpp \
@@ -41,6 +42,8 @@ HEADERS += \
     RequestWidget.h \
     ResponseMappingDialog.h \
     ResponseWidget.h \
+    aboutdialog.h \
+    app_version.h \
     lasaLog.h \
     reponsemodel.h\
     ResponseMappingModel.h

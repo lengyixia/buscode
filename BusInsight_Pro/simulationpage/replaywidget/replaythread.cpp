@@ -1,4 +1,4 @@
-#include "replaythread.h"
+﻿#include "replaythread.h"
 #include <QDebug>
 #include <string.h>
 #include "conversion.h"
@@ -121,7 +121,7 @@ void ReplayParseThread::ReplayBlfFrames()
             bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&linFrm.mHeader.mBase,sizeof(linFrm));
             if(needParse(linFrm,chn))
             {
-                dataframe = m_blp.parseObjectToLinFrame(linFrm);
+                dataframe = m_blp.parseObject2ToLinFrame(linFrm);
             }
             bSuccess = bSuccess && BLFreeObject(m_blfFile,&linFrm.mHeader.mBase);
             break;
@@ -132,7 +132,7 @@ void ReplayParseThread::ReplayBlfFrames()
             bSuccess = bSuccess && BLReadObjectSecure(m_blfFile,&fxrFrm.mHeader.mBase,sizeof(fxrFrm));
             if(needParse(fxrFrm,chn))
             {
-                dataframe = m_blp.parseObjectToFxrFrame(fxrFrm);
+                dataframe = m_blp.parseObjectExToFxrFrame(fxrFrm);
             }
             bSuccess = bSuccess && BLFreeObject(m_blfFile,&fxrFrm.mHeader.mBase);
 

@@ -1,4 +1,4 @@
-#include "wizbus_devsetting.h"
+﻿#include "wizbus_devsetting.h"
 #include "wizbus_error.h"
 #include "utils.h"
 #include "factoryglobal.h"
@@ -894,42 +894,7 @@ int wbGetEthDeviceWorkMode(const wb_int8_t *devName, char* mode)
     return ret;
 }
 
-constexpr size_t total_size() {
-    return 0;
-}
 
-template<typename T,typename... Args>
-void parseDataToPara(wbByteArray& srcData,int beginIndex,T& p1,Args&...p2)
-{
-    p1 = *static_cast<T*>(srcData.data()+beginIndex);
-    beginIndex+=sizeof(T);
-    parseDataToPara(srcData,beginIndex,p2...);
-}
-
-template <typename T, typename... Args>
-constexpr size_t total_size(const T& first, const Args&... rest) {
-    return sizeof(first) + total_size(rest...);
-}
-
-template<typename T,typename... Args>
-int getDeviceParamit(const wb_int8_t *devName,int code,T& p1,Args&... args)
-{
-    std::string ports(devName);
-    if (!CommInstance->checkDeviceConnect(ports))
-        return NO_DEVICE_FOUND;
-    wbByteArray arr{0xaf, 0x80};
-    arr.emplace_back(code);
-    wbByteArray response;
-    int ret = Usermanager->sendDevSettingCommandWaitAnswer(ports, arr, response, MAX_RESPONSE_TIME);
-    if(!ret){
-        constexpr int totalSize=3+total_size(p1,args...);
-        if (response.size() < totalSize)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        parseDataToPara(response,3,p1,args...);
-        return SUCCESS;
-    }
-    return ret;
-}
 
 int wbSetEthCPortStatisticEnable(const wb_int8_t *devName, wb_int8_t enable)
 {
@@ -960,4 +925,12 @@ int wbGetEthCPortStatisticEnable(const wb_int8_t *devName, wb_int8_t *enable)
 
     }
     return ret;
+}
+
+int wbReadEthCPortStatistic(const wb_int8_t *devName, EthStaticsticData *staticticData,TIMESTAMP* time)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    return Usermanager->readEthStatisticData(ports,staticticData,time);
 }

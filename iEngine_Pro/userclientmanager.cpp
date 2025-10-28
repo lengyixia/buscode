@@ -1,4 +1,4 @@
-#include "userclientmanager.h"
+﻿#include "userclientmanager.h"
 #include "QsLog.h"
 #include <QThread>
 #include "canconnmanager.h"
@@ -162,7 +162,7 @@ void UserClientManager::removeLinkPort(const QList<PortClient> po)
     emit updateConnectInfoDialog();
 }
 
-void UserClientManager::rxDevDIPortData(const QString& devname, const PChMessage &data)
+void UserClientManager::rxDevReportData(const QString& devname, const PChMessage &data)
 {
     data->name=devname;
     data->isPortData=false;

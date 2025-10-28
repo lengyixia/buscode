@@ -1,4 +1,4 @@
-
+﻿
 #include "devclient.h"
 #include <QThread>
 #include "canconnfactory.h"
@@ -7,8 +7,8 @@
 
 #include <QCryptographicHash>
 
-DevClient::DevClient(const ConnectKey &key, QObject* parent)
-    : QObject(parent),m_DeviceName(key.getConnectName()),
+DevClient::DevClient(const ConnectKey &key, TagDeviceType maybeDevType, QObject* parent)
+    : QObject(parent),m_DeviceName(key.getConnectName()),devType(maybeDevType),
     dogTimer(nullptr),is_Valid(false),appState(App)
 {
     if(key.getConnectType()==CANCon::Connect_Type::NET_UDP||key.getConnectType()==CANCon::Connect_Type::NET_ALL)
@@ -19,9 +19,9 @@ DevClient::DevClient(const ConnectKey &key, QObject* parent)
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
-DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QObject *parent):
+DevClient::DevClient(const ConnectKey &key, const QString &address, int port, TagDeviceType maybeDevType, QObject *parent):
      QObject(parent),m_DeviceName(key.getConnectName()),udpAddress(address),udpPort(port),dogTimer(nullptr),
-     is_Valid(false)
+    is_Valid(false),devType(maybeDevType)
 {
     if(key.getConnectName()!="BootLoader")
         appState=App;
@@ -35,8 +35,8 @@ DevClient::DevClient(const ConnectKey &key, const QString &address, int port, QO
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
-DevClient::DevClient(const ConnectKey& key, libusb_device *dev, QObject *parent)
-    : QObject(parent),m_DeviceName(key.getConnectName()),is_Valid(false)
+DevClient::DevClient(const ConnectKey& key, libusb_device *dev, TagDeviceType maybeDevType, QObject *parent)
+    : QObject(parent),m_DeviceName(key.getConnectName()),is_Valid(false),devType(maybeDevType)
 {
     if(key.getConnectName()!="BootLoader")
         appState=App;
@@ -202,7 +202,7 @@ int DevClient::connectToWizbus()
     return ret;
 }
 
-void DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
+bool DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
 {
     for(int i=0;i<functionList.size();i++)
     {
@@ -216,9 +216,10 @@ void DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
         if(ret==1)
         {
           functionList.removeAt(i);
-          break;
+          return true;
         }
     }
+    return false;
 }
 
 QString DevClient::getChannelNameByRec(const QByteArray &arr) const
@@ -493,12 +494,6 @@ void DevClient::recDevData(PLPChMessage list)
                   //-------------------
                   continue;
               }
-              //下位机上报的DI端口采集信息
-              if(iscommand&&command==0xab)
-              {
-                 emit recvDIPortData(m_DeviceName,pmsg);
-                 continue;
-              }
 
               if(iscommand&&command==0xa1) //下位机错误上报
               {
@@ -506,7 +501,10 @@ void DevClient::recDevData(PLPChMessage list)
                   continue;
               }
               QString dname="";
-              analysisCommandAnswer(dname,pmsg);
+              /// @date: 2025.10.22 change by mahg
+              /// @brief:修改：如果不是命令的回复，统一把数据上报给上位机，可能是下位机主动上传的数据
+              if(!analysisCommandAnswer(dname,pmsg))
+                  emit recvDeviceReportData(m_DeviceName,pmsg);
               continue;
           }
           case 0xe: //更新软件回复

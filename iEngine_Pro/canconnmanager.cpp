@@ -1,4 +1,4 @@
-#include "canconnmanager.h"
+﻿#include "canconnmanager.h"
 #include "canconnection.h"
 #include "QsLog.h"
 #include "settingsmanager.h"
@@ -201,7 +201,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
 #endif
     if(m_AllDevMap.value(deviceKey.getConnectKeyStr(),nullptr))
         return;
-    DevClient* newClinet=new DevClient(deviceKey);
+    DevClient* newClinet=new DevClient(deviceKey,TagDeviceType::Wizbus);
     if(newClinet->startWork()<0)
     {
         QLOG_ERROR()<<QString("[Open dev error:]open FTDI %1 usb fail!").arg(deviceKey.getConnectName());
@@ -223,7 +223,7 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
     }
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
-    connect(newClinet,&DevClient::recvDIPortData,UserClientManager::instance(),&UserClientManager::rxDevDIPortData);
+    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
 
     //要在获取下位机能力列表之后发送此信号
@@ -247,8 +247,8 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     /// @date: 2024.08.07 change by mahg
     /// @brief:当以太网连接的时候，监测和他同名的USB连接，禁用掉USB连接
     setDeviceEnable(key.getConnectName(),CANCon::Connect_Type::XILINX_ZYNQ_USB,false);
-
-    DevClient* newClinet=new DevClient(key,address,port);
+    TagDeviceType tp=key.getConnectName().contains("WBE",Qt::CaseInsensitive)?TagDeviceType::EthGateWay:TagDeviceType::Wizbus;
+    DevClient* newClinet=new DevClient(key,address,port,tp);
     if(newClinet->startWork()<0){
         QLOG_ERROR()<<QString("[Open dev error:]open UDP %1 socket fail!").arg(key.getConnectName());
         newClinet->deleteLater();
@@ -271,7 +271,7 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
-    connect(newClinet,&DevClient::recvDIPortData,UserClientManager::instance(),&UserClientManager::rxDevDIPortData);
+    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
         allValidPort.clear();
@@ -282,7 +282,7 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
 
 void CANConnManager::manageDev(const ConnectKey& key, libusb_device *dev)
 {
-    DevClient* newClinet=new DevClient(key,dev,nullptr);
+    DevClient* newClinet=new DevClient(key,dev,TagDeviceType::Wizbus,nullptr);
     if(newClinet->startWork()<0){
         QLOG_ERROR()<<QString("[Open dev error:]open xinlix usb %1 fail!").arg(key.getConnectName());
         newClinet->deleteLater();
@@ -303,7 +303,7 @@ void CANConnManager::manageDev(const ConnectKey& key, libusb_device *dev)
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
     connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
     connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
-    connect(newClinet,&DevClient::recvDIPortData,UserClientManager::instance(),&UserClientManager::rxDevDIPortData);
+    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::recvDeviceErrorCode,this,&CANConnManager::recvErrCode);
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
@@ -347,6 +347,13 @@ void CANConnManager::sendUdpDetectCommand()
             qint64 ret= udp->writeDatagram(arr, hostAddr, m_UdpDetectPort);
             QLOG_DEBUG()<<QString("Send %3 to address:%1,byte:%2")
                                 .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
+            if(ret<0)//写失败
+            {
+                QLOG_ERROR()<<QString("Send %3 to address fail:%1,byte:%2")
+                .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
+                m_UdpDetectSocketMap.remove(name);
+                udp->deleteLater();
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-#include "mainwindow.h"
+﻿#include "mainwindow.h"
 #include "ui_mainwindow.h"
 
 #include "wizbus_basic.h"
@@ -97,6 +97,14 @@ MainWindow::MainWindow(QWidget *parent)
     ui->listView->setModel(&masterDataModel);
     ui->listView_2->setModel(&slaveDataModel);
 
+    testGetChnTime.setInterval(1000);
+
+    connect(&testGetChnTime,&QTimer::timeout,this,[](){
+        char chn[500];
+        int ret=wbGetAvaliableEthChns(chn,500);
+        qDebug()<<"get ret:"<<ret<<QString(chn);
+    });
+    // testGetChnTime.start();
 }
 
 MainWindow::~MainWindow()

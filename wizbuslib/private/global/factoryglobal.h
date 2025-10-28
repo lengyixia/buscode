@@ -1,4 +1,4 @@
-#ifndef FACTORYGLOBAL_H
+﻿#ifndef FACTORYGLOBAL_H
 #define FACTORYGLOBAL_H
 
 #include <condition_variable>
@@ -52,6 +52,11 @@ T changeEndian(T& t){
     T t1(t);
     std::reverse((char*)&t1,(char*)&t1+sizeof(T));
     return t1;
+}
+
+template <typename T>
+void changeEndianSelf(T& t){
+    std::reverse((char*)&t,(char*)&t+sizeof(T));
 }
 
 template <typename T>

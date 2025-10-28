@@ -1,4 +1,4 @@
-#ifndef WIZBUS_BASIC_CP_H
+﻿#ifndef WIZBUS_BASIC_CP_H
 #define WIZBUS_BASIC_CP_H
 
 
@@ -234,6 +234,12 @@ WB_SHARED_EXPORT int wbReadPortMsgBlocked(const wb_int8_t *chnName, PRxMsgVec& v
 
 //读取someip SDK 发送的以太网数据接口
 WB_SHARED_EXPORT int wbSetEthRawDataCallBackObj(EthRawDataCallbackObj obj);
+
+//读取以太网网关C口统计数据回调
+typedef std::shared_ptr<EthStaticsticData> PEthStaticsticData;
+using EthDataStatisticCbObj=std::function<void(const PEthStaticsticData&& data)>;
+WB_SHARED_EXPORT int wbSetEthCPortStatisticCallBackObj(const wb_int8_t *devname,EthDataStatisticCbObj obj);
+WB_SHARED_EXPORT int wbSetEthVPortStatisticCallBackObj(const wb_int8_t *portname,EthDataStatisticCbObj obj);
 
 #ifdef __cplusplus
 } // extern "C"
