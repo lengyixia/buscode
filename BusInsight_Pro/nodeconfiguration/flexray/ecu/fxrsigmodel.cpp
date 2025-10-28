@@ -309,7 +309,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double r = value.toDouble(&ok);
                 if(!ok) return false;
                 QByteArray ba = fpm->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),r);
+                objSignal->encode((uint8_t*)ba.data(),r,ba.size());
                 fpm->setMessage(ba);
                 emit dataChanged(index, index);
                 return true;
@@ -323,7 +323,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double rawValue = objSignal->convertPhysicalToRaw(r);
 
                 QByteArray ba = fpm->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),rawValue);
+                objSignal->encode((uint8_t*)ba.data(),rawValue,ba.size());
                 fpm->setMessage(ba);
                 emit dataChanged(index, index);
                 return true;
@@ -337,7 +337,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                     double rawValue = objSignal->convertPhysicalToRaw(r);
 
                     QByteArray ba = fpm->getMessage();
-                    objSignal->encode((uint8_t*)ba.data(),rawValue);
+                    objSignal->encode((uint8_t*)ba.data(),rawValue,ba.size());
                     fpm->setMessage(ba);
                     emit dataChanged(index, index);
                     return true;

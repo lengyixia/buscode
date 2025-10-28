@@ -214,7 +214,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
                 auto containSignals=pdu->containSignals;
                 for(const auto &signal:containSignals)
                 {
-                    signal->encode((uint8_t*)tmpData2.data(),signal->initValue);
+                    signal->encode((uint8_t*)tmpData2.data(),signal->initValue,tmpData2.size());
                 }
                 memcpy(tmpdata.data()+pdu->startPosition,tmpData2.data(),tmpData2.size());
             }

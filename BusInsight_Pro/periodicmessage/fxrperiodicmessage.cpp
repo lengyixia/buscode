@@ -215,7 +215,7 @@ void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKe
                 QByteArray tmpData(pdu->length,0);
                 for(const auto &signal:pdu->containSignals)
                 {
-                    signal->encode((uint8_t*)tmpData.data(),signal->initValue);
+                    signal->encode((uint8_t*)tmpData.data(),signal->initValue,tmpData.size());
                 }
                 memcpy(rawData.data()+pdu->startPosition,tmpData.data(),tmpData.size());
             }

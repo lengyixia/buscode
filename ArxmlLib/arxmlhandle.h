@@ -84,7 +84,7 @@ public:
      * @param msgData 消息数据指针（输出）
      * @param rawValue 要编码的原始值
      */
-    void encode(uint8_t *msgData, unsigned long long rawValue) const;
+    void encode(uint8_t *msgData, unsigned long long rawValue, uint16_t bitLenn) const;
 
     /**
      * @brief 从原始消息数据中处理得到信号的物理值

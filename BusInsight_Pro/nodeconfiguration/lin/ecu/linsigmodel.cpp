@@ -272,7 +272,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double r = value.toDouble(&ok);
                 if(!ok) return false;
                 QByteArray ba = linMsg->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),r);
+                objSignal->encode((uint8_t*)ba.data(),r,ba.size());
                 linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
@@ -284,7 +284,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 if(!ok) return false;
                 double r = objSignal->convertPhysicalToRaw(p);
                 QByteArray ba = linMsg->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),r);
+                objSignal->encode((uint8_t*)ba.data(),r,ba.size());
                 linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
@@ -299,7 +299,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                     {
                         QByteArray ba = linMsg->getMessage();
                         r=description.first;
-                        objSignal->encode((uint8_t*)ba.data(),r);
+                        objSignal->encode((uint8_t*)ba.data(),r,ba.size());
                         linMsg->setMessage(ba);
                         emit dataChanged(index,index);
                         return true;

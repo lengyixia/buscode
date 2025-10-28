@@ -299,7 +299,7 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
         {
             for(const auto &signal:pdu->containSignals)
             {
-                signal->encode((uint8_t*)m_message.data(),signal->initValue);
+                signal->encode((uint8_t*)m_message.data(),signal->initValue,m_message.size());
             }
         }
 

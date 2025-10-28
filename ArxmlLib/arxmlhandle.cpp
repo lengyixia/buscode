@@ -730,7 +730,7 @@ uint64_t AutosarSignal::decode(const uint8_t *msgData) const
     return retVal;
 }
 
-void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue) const
+void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue, uint16_t bitLenn) const
 {
     unsigned int size=length;
     /* copy bits */
@@ -739,6 +739,8 @@ void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue) const
         unsigned int srcBit = startPosition;
         unsigned int dstBit = size - 1;
         while(size > 0) {
+            if(srcBit/8>=bitLenn)
+                break;
             /* copy bit */
             if (rawValue & (1ULL<<dstBit)) {
                 msgData[srcBit/8] |= (1<<(srcBit%8));
@@ -760,6 +762,8 @@ void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue) const
         unsigned int srcBit = startPosition;
         unsigned int dstBit = 0;
         while(size > 0) {
+            if(srcBit/8>=bitLenn)
+                break;
             /* copy bit */
             if (rawValue & (1ULL<<dstBit)) {
                 msgData[srcBit/8] |= (1<<(srcBit%8));
