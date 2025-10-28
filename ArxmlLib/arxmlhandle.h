@@ -178,6 +178,7 @@ struct AutosarSignalGroup
 };
 
 using PArxmlLib=std::shared_ptr<ArxmlLib>;
+
 class LIBARXML_EXPORT ArxmlHandle
 {
 public:
