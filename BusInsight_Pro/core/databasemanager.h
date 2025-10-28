@@ -8,7 +8,7 @@
 #include "FibexFile.h"
 #include <functional>
 
-class ArxmlLib;
+class ArxmlHandle;
 
 typedef enum {
     NotLoad=0,
@@ -30,9 +30,9 @@ public:
 
     Vector::DBC::DbcFile *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);
-    ArxmlLib *getCanArxmlLib(const QString &chnName);
-    ArxmlLib *getLinArxmlLib(const QString &chnName);
-    ArxmlLib *getFlexrayArxmlLib(const QString &chnName);
+    ArxmlHandle *getCanArxmlHandle(const QString &chnName);
+    ArxmlHandle *getLinArxmlHandle(const QString &chnName);
+    ArxmlHandle *getFlexrayArxmlHandle(const QString &chnName);
     /// @date: 2024.08.07 change by mahg
     /// @brief:按值返回改为按指针返回
 //    Vector::DBC::Message getDbcMessage(const QString &chnName,quint32 id,bool &ok);

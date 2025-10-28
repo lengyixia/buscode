@@ -627,10 +627,9 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getCan
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnName);
+        if(arxmlHandle)
             return sigInfo;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto signal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
         if(!signal)
             return sigInfo;

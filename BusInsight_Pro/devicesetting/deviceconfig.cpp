@@ -2534,15 +2534,15 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vChnName);
         ui->ckIsFR1DbUsed->setEnabled(true);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        if(!arxmlHandle)
         {
             ui->ckIsFR1DbUsed->setEnabled(false);
             ui->ckIsFR1DbUsed->setChecked(false);
             return;
         }
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
+
         auto objCluster=arxmlHandle->getFirstFlexrayCluster();
         if(!objCluster)
         {
@@ -2728,10 +2728,9 @@ void DeviceConfig::queryFxrDbHelper(const QString &vChnName)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vChnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto ecuList=arxmlHandle->getEcuFlexrayMap();
         if(!ecuList.size())
             return;

@@ -248,10 +248,9 @@ void BusDataFrame::fillCanDbFrameNameInfo()
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(vChnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vChnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto frame=arxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
         if(!frame)
             return;
@@ -270,10 +269,9 @@ void BusDataFrame::fillLinDbFrameNameInfo()
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(vChnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(vChnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto frame=arxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
         if(!frame)
             return;
@@ -292,10 +290,9 @@ void BusDataFrame::fillFxrDbFrameNameInfo()
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vChnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto fbFrame=arxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
         if(!fbFrame)
             return;
@@ -319,10 +316,9 @@ void BusDataFrame::fillCanDbSigInfo()
     Channel chn(Channel::CanChannel,vChnName);
     if(AppSingleton<DataBaseManager>::instance().isLoadArxml(chn))
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(vChnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vChnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto objFrame=arxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
         if(!objFrame)
             return;
@@ -370,10 +366,9 @@ void BusDataFrame::fillLinDbSigInfo()
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(vChnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(vChnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto linFrame=arxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
         if(!linFrame)
             return;
@@ -414,10 +409,9 @@ void BusDataFrame::fillFxrDbSigInfo()
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vChnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vChnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto fbFrame=arxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
         if(!fbFrame)
             return;

@@ -55,10 +55,9 @@ void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
         for(const auto &node:arxmlHandle->getEcuCanMap())
@@ -87,10 +86,9 @@ void NodeDisplayDialog::createLinNodeItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
         for(const auto &node:arxmlHandle->getEcuLinMap())
@@ -119,10 +117,7 @@ void NodeDisplayDialog::createFxrNodeItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
-            return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
         for(const auto &node:arxmlHandle->getEcuFlexrayMap())

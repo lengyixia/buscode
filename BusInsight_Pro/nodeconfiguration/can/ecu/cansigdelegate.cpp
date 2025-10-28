@@ -28,10 +28,9 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,msgdata->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=dbObj.getCanArxmlLib(msgdata->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=dbObj.getCanArxmlHandle(msgdata->getChnName());
+        if(!arxmlHandle)
             return nullptr;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto frame=arxmlHandle->getCanFrameById(msgdata->getId());
         AutosarSignalPtr signalPtr=nullptr;
         int count=0;

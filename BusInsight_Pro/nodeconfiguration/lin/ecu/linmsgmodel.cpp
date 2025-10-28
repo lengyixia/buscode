@@ -61,10 +61,9 @@ QVariant LinMsgModel::data(const QModelIndex &index, int role) const
             bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(linMsg->getChnName());
-                if(arxmlLib&&arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+                if(arxmlHandle)
                 {
-                    auto arxmlHandle=arxmlLib->getArxmlHandle();
                     auto frame=arxmlHandle->getLinFrameById(id);
                     if(frame)
                         return frame->name.data();

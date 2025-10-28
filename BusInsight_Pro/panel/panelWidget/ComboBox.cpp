@@ -178,6 +178,8 @@ void ComboBox::updateAppearanceBySysVar()
     gearMap.clear();
     for(int i=0;i<maplist.size();i++)
     {
+        if(i>=(number.size()-1))
+            break;
         ui->comboBox->addItem(maplist.at(i));
         gearMap[maplist.at(i)] = number.at(i);
     }

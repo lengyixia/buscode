@@ -26,10 +26,9 @@ QWidget *LinSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(linMsg->getChnName());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+        if(!arxmlHandle)
             return editor;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto frame=arxmlHandle->getLinFrameById(linMsg->getId());
         if(!frame)
             return editor;

@@ -97,12 +97,11 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
         QStandardItem *messagesItem=new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto canFrames=arxmlHandle->getAllCanFrames();
         for(const auto &canFrameMp:canFrames)
         {
@@ -148,27 +147,26 @@ void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+
+        if(!arxmlHandle)
+            return;
+        QStandardItem *signalsItem=new QStandardItem("Signals");
+        chnNameItem->appendRow(signalsItem);
+        auto linFrames=arxmlHandle->getAllLinFrames();
+        for(const auto &linFrameMp:linFrames)
         {
-            QStandardItem *signalsItem=new QStandardItem("Signals");
-            chnNameItem->appendRow(signalsItem);
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
-            auto linFrames=arxmlHandle->getAllLinFrames();
-            for(const auto &linFrameMp:linFrames)
+            auto linFrame=linFrameMp.second;
+            if(!linFrame)
+                continue;
+            for(const auto &pdu:linFrame->containPdus)
             {
-                auto linFrame=linFrameMp.second;
-                if(!linFrame)
-                    continue;
-                for(const auto &pdu:linFrame->containPdus)
+                for(const auto &signal:pdu->containSignals)
                 {
-                    for(const auto &signal:pdu->containSignals)
-                    {
-                        QStandardItem *sigItem=new QStandardItem(signal->name.data());
-                        sigItem->setData(linFrame->identifier,Qt::UserRole+1);
-                        signalsItem->appendRow(sigItem);
-                        signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
-                    }
+                    QStandardItem *sigItem=new QStandardItem(signal->name.data());
+                    sigItem->setData(linFrame->identifier,Qt::UserRole+1);
+                    signalsItem->appendRow(sigItem);
+                    signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
                 }
             }
         }
@@ -196,10 +194,9 @@ void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *messagesItem = new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
         auto linFrames=arxmlHandle->getAllLinFrames();
@@ -247,10 +244,9 @@ void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *signalsItem=new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);
         auto linFrames=arxmlHandle->getAllLinFrames();
@@ -294,10 +290,9 @@ void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *messagesItem=new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
         auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
@@ -345,10 +340,9 @@ void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
         QStandardItem *signalsItem=new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);

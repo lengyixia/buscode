@@ -55,22 +55,20 @@ void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
+            return;
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        for(const auto &frameMp:arxmlHandle->getAllLinFrames())
         {
-            QStandardItem *messagesItem = new QStandardItem("Messages");
-            chnNameItem->appendRow(messagesItem);
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
-            for(const auto &frameMp:arxmlHandle->getAllLinFrames())
-            {
-                auto frame=frameMp.second;
-                if(!frame)
-                    continue;
-                QStandardItem *msgItem = new QStandardItem(frame->name.data());
-                msgItem->setData(frame->identifier,Qt::UserRole);
-                messagesItem->appendRow(msgItem);
-                messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(frame->identifier)));
-            }
+            auto frame=frameMp.second;
+            if(!frame)
+                continue;
+            QStandardItem *msgItem = new QStandardItem(frame->name.data());
+            msgItem->setData(frame->identifier,Qt::UserRole);
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(frame->identifier)));
         }
     }
     else
@@ -93,10 +91,9 @@ void LinMsgDisplayDialog::createLinNodesItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnNameItem->text());
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
         auto linEcus=arxmlHandle->getEcuLinMap();

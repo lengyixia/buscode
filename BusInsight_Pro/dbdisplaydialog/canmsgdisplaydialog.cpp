@@ -67,10 +67,9 @@ void CanMsgDisplayDialog::createCanMessagesItem(QStandardItem *chnNameItem)
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id)));
         }
     }
-    auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
-    if(!arxmlLib||!arxmlLib->getArxmlHandle())
+    auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+    if(!arxmlHandle)
         return;
-    auto arxmlHandle=arxmlLib->getArxmlHandle();
     auto frames=arxmlHandle->getAllCanFrames();
     if(frames.size()!=0)
     {
@@ -120,10 +119,9 @@ void CanMsgDisplayDialog::createCanNodesItem(QStandardItem *chnNameItem)
             }
         }
     }
-    auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnNameItem->text());
-    if(!arxmlLib||!arxmlLib->getArxmlHandle())
+    auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+    if(!arxmlHandle)
         return;
-    auto arxmlHandle=arxmlLib->getArxmlHandle();
     auto ecus=arxmlHandle->getEcuCanMap();
     for(auto ecu:ecus)
     {
