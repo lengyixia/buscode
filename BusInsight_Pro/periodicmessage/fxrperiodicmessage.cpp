@@ -217,9 +217,16 @@ void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKe
                 {
                     signal->encode((uint8_t*)tmpData.data(),signal->initValue,tmpData.size());
                 }
-                memcpy(rawData.data()+pdu->startPosition,tmpData.data(),tmpData.size());
+                if(pdu->packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")
+                {
+                    memcpy(rawData.data()+pdu->startPosition,tmpData.data(),tmpData.size());
+                }
+                else
+                {
+                    std::reverse(tmpData.begin(),tmpData.end());
+                    memcpy(rawData.data()+pdu->startPosition,tmpData.data(),tmpData.size());
+                }
             }
-            qDebug()<<frame->name.data()<<"frame->length"<<frame->length;
             setMessage(rawData);
             setMessageLen(rawData.size());
         }
