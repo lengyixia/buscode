@@ -194,11 +194,10 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     }
     else
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnName);
-        if(arxmlLib&&arxmlLib->getArxmlHandle())
+        ArxmlHandle *arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnName);
+        if(arxmlHandle)
         {
-            ArxmlHandle *handle=arxmlLib->getArxmlHandle();
-            auto frame=handle->getCanFrameById(id);
+            auto frame=arxmlHandle->getCanFrameById(id);
             if(!frame)
                 return;
             this->m_id=frame->identifier;

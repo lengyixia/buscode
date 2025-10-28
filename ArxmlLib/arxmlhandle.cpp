@@ -678,7 +678,7 @@ uint64_t AutosarSignal::decode(const uint8_t *msgData) const
     unsigned int size2 = length;
 
     /* copy bits */
-    if (packingByteOrder == Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_FIRST) {
+    if (packingByteOrder == Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_FIRST||packingByteOrder == Autosar::ByteOrder::OPAQUE) {
         /* start with MSB */
         unsigned int srcBit = startPosition;
         unsigned int dstBit = size - 1;
@@ -734,7 +734,7 @@ void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue) const
 {
     unsigned int size=length;
     /* copy bits */
-    if (packingByteOrder == Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_FIRST) {
+    if (packingByteOrder == Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_FIRST||packingByteOrder == Autosar::ByteOrder::OPAQUE) {
         /* start with MSB */
         unsigned int srcBit = startPosition;
         unsigned int dstBit = size - 1;

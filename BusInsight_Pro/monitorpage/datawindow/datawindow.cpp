@@ -666,10 +666,9 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getLin
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(chnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnName);
+        if(!arxmlHandle)
             return sigInfo;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto signal=arxmlHandle->getLinSignalByName(sigName.toUtf8().data());
         if(!signal)
             return sigInfo;
@@ -706,10 +705,9 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getFxr
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName);
+        if(!arxmlHandle)
             return sigInfo;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto signal=arxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
         if(!signal)
             return sigInfo;

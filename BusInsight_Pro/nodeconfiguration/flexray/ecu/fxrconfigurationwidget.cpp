@@ -112,10 +112,9 @@ void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString sig
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(chnName);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnName);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHandle=arxmlLib->getArxmlHandle();
                 auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
                 if(!signal)
                     return;

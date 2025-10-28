@@ -48,10 +48,9 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_chnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(m_chnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_chnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto fbEcu=arxmlHandle->getFlexrayNodeByName(dbNodeName.toUtf8().data());
         if(!fbEcu)
             return;

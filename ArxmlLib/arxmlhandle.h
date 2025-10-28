@@ -7,9 +7,9 @@
 class ArxmlLib;
 
 struct AutosarEcu;
-struct AutosarFrame;
+class AutosarFrame;
 struct AutosarPdu;
-struct AutosarSignal;
+class AutosarSignal;
 struct AutosarSignalGroup;
 class FibexFrameKey;
 
@@ -29,8 +29,10 @@ struct  AutosarEcu
     std::vector<AutosarFramePtr> rxFrames;
 };
 
-struct  AutosarFrame
+class LIBARXML_EXPORT AutosarFrame
 {
+public:
+    AutosarFrame(){}
     std::string     name;           ///< 帧名称
     bool            isTransmit{false};  ///< 是否为发送帧（true: 发送帧, false: 接收帧）
     uint32_t        identifier;     ///< 帧标识符（CAN ID等）
@@ -55,8 +57,10 @@ struct  AutosarPdu
     std::vector<AutosarSignalGroupPtr> containSignalGroups;
 };
 
-struct  AutosarSignal
+class LIBARXML_EXPORT AutosarSignal
 {
+public:
+    AutosarSignal(){}
     std::string name;                                  ///< 信号名称
     bool hasUB;
     bool isUB;

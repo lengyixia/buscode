@@ -834,10 +834,9 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vName));
         if(isArxml)
         {
-            auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(vName);
-            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vName);
+            if(!arxmlHandle)
                 return;
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto signal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
             if(!signal)
                 return;
@@ -919,10 +918,9 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vName));
         if(isArxml)
         {
-            auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(vName);
-            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vName);
+            if(!arxmlHandle)
                 return;
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(sigName.toUtf8().data());
             if(!signal||!frame)
                 return;
@@ -1107,10 +1105,9 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(chnName);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHandle=arxmlLib->getArxmlHandle();
                 const auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
                 if(!signal||!frame)
                     return;

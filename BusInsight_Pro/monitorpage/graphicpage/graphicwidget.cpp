@@ -60,10 +60,9 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
     {
         if(type == Channel::CanChannel)
         {
-            auto arxmlLib=obj.getCanArxmlLib(chnName);
-            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            auto arxmlHandle=obj.getCanArxmlHandle(chnName);
+            if(!arxmlHandle)
                 return ret;
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto canSignal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
             if(!canSignal)
                 return ret;
@@ -78,10 +77,9 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
         }
         else if(type==Channel::LinChannel)
         {
-            auto arxmlLib=obj.getLinArxmlLib(chnName);
-            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            auto arxmlHandle=obj.getLinArxmlHandle(chnName);
+            if(!arxmlHandle)
                 return ret;
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto linSignal=arxmlHandle->getLinSignalByName(sigName.toUtf8().data());
             if(!linSignal)
                 return ret;
@@ -96,10 +94,9 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
         }
         else if(type==Channel::FxrChannel)
         {
-            auto arxmlLib=obj.getFlexrayArxmlLib(chnName);
-            if(!arxmlLib||!arxmlLib->getArxmlHandle())
+            auto arxmlHandle=obj.getFlexrayArxmlHandle(chnName);
+            if(!arxmlHandle)
                 return ret;
-            auto arxmlHandle=arxmlLib->getArxmlHandle();
             auto fxrSignal=arxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
             if(!fxrSignal)
                 return ret;

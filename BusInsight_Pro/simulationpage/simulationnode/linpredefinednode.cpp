@@ -51,10 +51,9 @@ void LinPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_chnName));
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getLinArxmlLib(m_chnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(m_chnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         auto idList=arxmlHandle->getLinIdByDbNodeName(dbNodeName.toUtf8().data());
 
         for(const auto &id : idList)

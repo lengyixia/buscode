@@ -271,11 +271,10 @@ void CheckBox::CheckBoxState(int state)
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_sig.m_vname);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHanlde=arxmlLib->getArxmlHandle();
-                auto signal=arxmlHanlde->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;
@@ -312,10 +311,9 @@ void CheckBox::CheckBoxState(int state)
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_sig.m_vname);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHandle=arxmlLib->getArxmlHandle();
                 auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;

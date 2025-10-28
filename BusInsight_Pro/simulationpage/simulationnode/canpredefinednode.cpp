@@ -90,10 +90,9 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
     if(isArxml)
     {
-        auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_chnName);
-        if(!arxmlLib||!arxmlLib->getArxmlHandle())
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_chnName);
+        if(!arxmlHandle)
             return;
-        auto arxmlHandle=arxmlLib->getArxmlHandle();
         std::vector<uint32_t> idList=arxmlHandle->getIdByDbNodeName(dbNodeName.toUtf8().data());
         for(const auto &id:idList)
         {

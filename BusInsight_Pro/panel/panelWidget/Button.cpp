@@ -204,10 +204,9 @@ void Button::on_pushButton_pressed()
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_sig.m_vname);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHandle=arxmlLib->getArxmlHandle();
                 auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
@@ -245,10 +244,9 @@ void Button::on_pushButton_pressed()
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(m_sig.m_vname);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHandle=arxmlLib->getArxmlHandle();
                 auto signal=arxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
@@ -329,10 +327,9 @@ void Button::on_pushButton_released()
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getCanArxmlLib(m_sig.m_vname);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHandle=arxmlLib->getArxmlHandle();
                 auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
@@ -370,10 +367,9 @@ void Button::on_pushButton_released()
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlLib=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlLib(m_sig.m_vname);
-                if(!arxmlLib||!arxmlLib->getArxmlHandle())
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
                     return;
-                auto arxmlHandle=arxmlLib->getArxmlHandle();
                 auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;

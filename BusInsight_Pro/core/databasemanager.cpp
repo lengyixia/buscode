@@ -290,7 +290,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             {
                 ArxmlHandle *arxmlHandle=new ArxmlHandle(dbName.toUtf8().data());
                 m_arxmlFileMap[chn]=qMakePair(IsLoding,nullptr);
-                auto func=std::bind((int(ArxmlLib::*)())&ArxmlHandle::parse,arxmlHandle);
+                auto func=std::bind((int(ArxmlHandle::*)())&ArxmlHandle::parse,arxmlHandle);
                 QFuture<int> result=QtConcurrent::run(func);
                 QFutureWatcher<int>* watch(new QFutureWatcher<int>());
                 connect(watch,&QFutureWatcher<int>::finished,this,[=](){
