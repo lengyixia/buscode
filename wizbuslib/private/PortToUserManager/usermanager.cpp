@@ -814,7 +814,7 @@ void UserManager::delIdCalcFunc(const std::string &name)
     IdCalFuncMap[name]=nullptr;
 }
 
-int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id, int& index, bool willDel)
+int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id, int& index)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -828,7 +828,7 @@ int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id
         p=openedPort.second;
     }
     auto fr=static_pointer_cast<FlexrayPort>(p);
-    index=fr->requestMsgIndex(id,willDel);
+    index=fr->requestMsgIndex(id);
     return SUCCESS;
 }
 
@@ -849,6 +849,24 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
     index=fr->getMsgIndex(id);
     return SUCCESS;
 
+}
+
+int UserManager::removeFrMsgIndex(const string & port, const MessageID &id)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        auto iter=userPortMap.find(port);
+        if(iter==userPortMap.end())
+            return PORT_NOT_OPEN;
+        OpenedPort& openedPort= iter->second;
+        if(WizbusFLEXRAY!=openedPort.first)
+            return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+        p=openedPort.second;
+    }
+    auto fr=static_pointer_cast<FlexrayPort>(p);
+    fr->removeMsgIndex(id);
+    return SUCCESS;
 }
 
 
