@@ -915,28 +915,38 @@ int AutosarSignal::getDecimalPlaces()
 
 double AutosarSignal::minimumRawValue() const
 {
+    bool flag=false;
     double min=std::numeric_limits<double>::max();
     if(!compuMethod||!compuMethod->compuscales.size())
         return 0.0;
     for(const auto &compuScale:compuMethod->compuscales)
     {
         if(min>compuScale->minimum)
+        {
             min=compuScale->minimum;
+            flag=true;
+        }
     }
-    return min;
+    if(flag)
+        return min;
+    return 0;
 }
 
 double AutosarSignal::maximumRawValue() const
 {
+    bool flag=false;
     double max=std::numeric_limits<double>::min();
     if(!compuMethod||!compuMethod->compuscales.size())
         return 0.0;
     for(const auto &compuScale:compuMethod->compuscales)
     {
         if(max<compuScale->maximum)
+        {
             max=compuScale->maximum;
+            flag=true;
+        }
     }
-    if(max!=std::numeric_limits<double>::min())
+    if(flag)
         return max;
     return pow(2,length)-1;
 }
