@@ -86,7 +86,7 @@ void UdsTraceModel::repaintPage()
     beginResetModel();
     endResetModel();
 }
-#include "lasaLog.h"
+
 void UdsTraceModel::appendData(const pUTD &&data)
 {
     BsCore &bsCore = AppSingleton<BsCore>::instance();
