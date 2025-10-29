@@ -135,7 +135,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             auto signal=arxmlHandle->getCanSignalByName(signame.toUtf8().data());
             if(!signal)
                 return;
-            double rawvalue=signal->initValue;
+            double rawvalue=signal->getInitValue();
             double phyValue=signal->convertRawToPhysical(rawvalue);
             sigInfo.defaultValue=phyValue;
             sigInfo.decimalNumber=signal->getDecimalPlaces();

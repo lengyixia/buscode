@@ -27,8 +27,9 @@ Autosar::CompuMethodCategory Autosar::compuMethodCategoryFromStringToEnum(std::s
         {"LINEAR", CompuMethodCategory::LINEAR},
         {"TEXTTABLE", CompuMethodCategory::TEXTTABLE},
         {"SCALE_LINEAR", CompuMethodCategory::SCALE_LINEAR},
-        {"SCALE_LINEAR_AND_TEXTABLE", CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE},
-        {"INDENTICAL", CompuMethodCategory::INDENTICAL}
+        {"SCALE_LINEAR_AND_TEXTTABLE", CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE},
+        {"IDENTICAL", CompuMethodCategory::INDENTICAL},
+        {"BITFIELD_TEXTTABLE", CompuMethodCategory::BITFIELD_TEXTTABLE}
     };
     if(stringToDataType.find(type)!=stringToDataType.end())
         return stringToDataType.at(type);
@@ -61,7 +62,10 @@ std::string Autosar::compuMethodCategoryFromEnumToString(Autosar::CompuMethodCat
         {CompuMethodCategory::LINEAR, "LINEAR"},
         {CompuMethodCategory::TEXTTABLE, "TEXTTABLE"},
         {CompuMethodCategory::SCALE_LINEAR, "SCALE_LINEAR"},
-        {CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE, "SCALE_LINEAR_AND_TEXTABLE"}
+        {CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE, "SCALE_LINEAR_AND_TEXTTABLE"},
+        {CompuMethodCategory::INDENTICAL, "INDENTICAL"},
+        {CompuMethodCategory::BITFIELD_TEXTTABLE,"BITFIELD_TEXTTABLE"}
+
     };
     if(stringToDataType.find(type)!=stringToDataType.end())
         return stringToDataType.at(type);

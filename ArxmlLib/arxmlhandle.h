@@ -69,9 +69,11 @@ public:
     uint16_t startPosition;                            ///< 在PDU中的起始位置（单位：位）
     Autosar::CompuMethodPtr compuMethod;               ///< 信号的计算方法（用于原始值与物理值转换）
     Autosar::SwBaseTypePtr baseType;                   ///< 信号的基础数据类型
+    Autosar::DataConstrsPtr dataConstr;
     uint32_t length;                                   ///< 信号长度（单位：位）
     double initValue;                                  ///< 信号的初始值（物理值）
     AutosarSignalPtr ubSignal;
+    uint32_t mask;
     /**
      * @brief 从原始消息数据中解码出信号的原始值
      * @param msgData 原始消息数据指针
@@ -173,6 +175,7 @@ public:
     bool isDiscrete();
     static uint16_t getStartBitByPosition(uint16_t bitPosition,bool isHighLowByteOrder,uint16_t bitSize);
     bool setStartBitByPosition(uint16_t bitPosition);
+    double getInitValue();
 };
 
 struct AutosarSignalGroup

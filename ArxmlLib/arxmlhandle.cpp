@@ -544,7 +544,19 @@ void ArxmlHandle::analysisFrModule()
                                     signalPtr->length=signal->isignal->length;
                                     signalPtr->baseType=signal->isignal->baseType;
                                     signalPtr->initValue=signal->isignal->initValue;
-                                    signalPtr->compuMethod=signal->isignal->compuMethod;
+                                    if(signal->isignal->systemSignal)
+                                    {
+                                        if(signal->isignal->systemSignal->compuMethod)
+                                        {
+                                            signalPtr->compuMethod=signal->isignal->systemSignal->compuMethod;
+                                        }
+                                    }
+                                    if(signal->isignal->compuMethod)
+                                    {
+                                        signalPtr->compuMethod=signal->isignal->compuMethod;
+                                    }
+                                    if(signal->isignal->systemSignal->dataConstr)
+                                        signalPtr->dataConstr=signal->isignal->systemSignal->dataConstr;
                                     signalPtr->startPosition=signal->startPosition;
                                     signalPtr->packingByteOrder=signal->packingByteOrder;
                                     signalPtr->initPhysicalValue();
@@ -571,6 +583,10 @@ void ArxmlHandle::analysisFrModule()
                                         signalPtr->compuMethod=containSignal->isignal->compuMethod;
                                         signalPtr->initValue=containSignal->isignal->initValue;
                                         signalPtr->ubPosition=containSignal->ubPosition;
+                                        if(containSignal->isignal->systemSignal)
+                                        {
+                                            signalPtr->dataConstr=containSignal->isignal->systemSignal->dataConstr;
+                                        }
                                         signalGroupPtr->containSignals.push_back(signalPtr);
                                     }
                                     pduPtr->containSignalGroups.push_back(signalGroupPtr);
@@ -593,6 +609,7 @@ void ArxmlHandle::analysisFrModule()
                                     signalPtr->baseType=pduPtrSignal->baseType;
                                     signalPtr->compuMethod=pduPtrSignal->compuMethod;
                                     signalPtr->packingByteOrder=pduPtrSignal->packingByteOrder;
+                                    signalPtr->dataConstr=pduPtrSignal->dataConstr;
                                     bool isHighLowByteOrder=signalPtr->packingByteOrder==Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_LAST?true:false;
                                     signalPtr->startPosition=signalPtr->getStartBitByPosition(pduPtrSignal->startPosition,isHighLowByteOrder,pduPtrSignal->length);
                                     tmpVec.push_back(signalPtr);
@@ -821,7 +838,8 @@ double AutosarSignal::convertRawToPhysical(double rawValue) const
     if(!compuMethod||!compuMethod->compuscales.size())
         return rawValue;
     if(compuMethod->category==Autosar::CompuMethodCategory::NONE||compuMethod->category==Autosar::CompuMethodCategory::TEXTTABLE
-            ||compuMethod->category==Autosar::CompuMethodCategory::INDENTICAL)
+            ||compuMethod->category==Autosar::CompuMethodCategory::INDENTICAL
+            ||compuMethod->category==Autosar::CompuMethodCategory::BITFIELD_TEXTTABLE)
     {
         return rawValue;
     }
@@ -852,7 +870,8 @@ double AutosarSignal::convertPhysicalToRaw(double physicalValue) const
     if(!compuMethod||!compuMethod->compuscales.size())
         return physicalValue;
     if(compuMethod->category==Autosar::CompuMethodCategory::NONE||compuMethod->category==Autosar::CompuMethodCategory::TEXTTABLE
-            ||compuMethod->category==Autosar::CompuMethodCategory::INDENTICAL)
+            ||compuMethod->category==Autosar::CompuMethodCategory::INDENTICAL
+            ||compuMethod->category==Autosar::CompuMethodCategory::BITFIELD_TEXTTABLE)
     {
         return physicalValue;
     }
@@ -909,35 +928,66 @@ double AutosarSignal::minimumRawValue() const
 
 double AutosarSignal::maximumRawValue() const
 {
+    double max=std::numeric_limits<double>::min();
+    if(!compuMethod||!compuMethod->compuscales.size())
+        return 0.0;
+    for(const auto &compuScale:compuMethod->compuscales)
+    {
+        if(max<compuScale->maximum)
+            max=compuScale->maximum;
+    }
+    if(max!=std::numeric_limits<double>::min())
+        return max;
     return pow(2,length)-1;
 }
 
 double AutosarSignal::minimumPhyValue() const
 {
+    if(dataConstr)
+        return dataConstr->lowwerLimit;
     return convertRawToPhysical(minimumRawValue());
 }
 
 double AutosarSignal::maximumPhyValue() const
 {
+    if(dataConstr)
+        return dataConstr->upperLimit;
     return convertRawToPhysical(maximumRawValue());
 }
 
 std::string AutosarSignal::getUnit() const
 {
-    if(!compuMethod)
+    if(!compuMethod&&!dataConstr)
         return "";
-    return compuMethod->unit;
+    if(compuMethod&&compuMethod->unit!="")
+        return compuMethod->unit;
+    if(dataConstr&&dataConstr->unit&&dataConstr->unit->displayName!="")
+        return dataConstr->unit->displayName;
+    return "";
 }
 
 std::string AutosarSignal::getSignalDescriptionValue(unsigned int key) const
 {
     if(!compuMethod)
         return "";
-    for(const auto &compuScale:compuMethod->compuscales)
+    if(compuMethod->category==Autosar::CompuMethodCategory::BITFIELD_TEXTTABLE)
     {
-        if(key>=compuScale->minimum&&key<=compuScale->maximum)
-            return compuScale->compuConst;
+        for(const auto &compuScale:compuMethod->compuscales)
+        {
+            uint32_t keyValue=key&compuScale->mask;
+            if(keyValue>=compuScale->minimum&&keyValue<=compuScale->maximum)
+                return compuScale->compuConst;
+        }
     }
+    else
+    {
+        for(const auto &compuScale:compuMethod->compuscales)
+        {
+            if(key>=compuScale->minimum&&key<=compuScale->maximum)
+                return compuScale->compuConst;
+        }
+    }
+
     return "";
 }
 
@@ -946,7 +996,7 @@ std::vector<std::pair<uint32_t,std::string>> AutosarSignal::getSignalDescription
     std::vector<std::pair<uint32_t,std::string>> result;
     if(!compuMethod)
         return result;
-    if(compuMethod->category==Autosar::CompuMethodCategory::TEXTTABLE)
+    if(compuMethod->category==Autosar::CompuMethodCategory::TEXTTABLE||compuMethod->category==Autosar::CompuMethodCategory::BITFIELD_TEXTTABLE)
     {
         for(const auto &compuScale:compuMethod->compuscales)
         {
@@ -1067,6 +1117,15 @@ bool AutosarSignal::setStartBitByPosition(uint16_t bitPosition)
     bool isHsb=packingByteOrder==Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_LAST?true:false;
     startPosition=getStartBitByPosition(bitPosition,isHsb,length);
     return true;
+}
+
+double AutosarSignal::getInitValue()
+{
+    double minRaw=minimumRawValue();
+    double maxRaw=maximumRawValue();
+    if(initValue>=minRaw&&initValue<=maxRaw)
+        return initValue;
+    return minRaw;
 }
 
 AutosarFramePtr ArxmlHandle::getLinFrameById(uint32_t id)

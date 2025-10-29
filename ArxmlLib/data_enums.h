@@ -27,7 +27,8 @@ enum class CompuMethodCategory
     TEXTTABLE,
     SCALE_LINEAR,
     SCALE_LINEAR_AND_TEXTABLE,
-    INDENTICAL
+    INDENTICAL,
+    BITFIELD_TEXTTABLE
 };
 
 enum class DataType
@@ -62,6 +63,13 @@ enum class TransferProperty
 enum class PackingByteOrder
 {
 
+};
+
+enum class SignalType
+{
+    Normal,
+    CHECK_SUM,
+    ALIVE_COUNTER
 };
 
 }
