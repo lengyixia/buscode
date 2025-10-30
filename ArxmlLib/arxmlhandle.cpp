@@ -695,7 +695,7 @@ void ArxmlHandle::analysisFrModule()
     }
 }
 
-uint64_t AutosarSignal::decode(const uint8_t *msgData, uint16_t dataLen) const
+uint64_t AutosarSignal::decodeRawFromPduData(const uint8_t *pduData, uint16_t dataLen) const
 {
     std::uint64_t retVal = 0;
     unsigned int size = bitSize;
@@ -708,7 +708,7 @@ uint64_t AutosarSignal::decode(const uint8_t *msgData, uint16_t dataLen) const
         unsigned int dstBit = size - 1;
         while(size > 0) {
             /* copy bit */
-            if (msgData[srcBit/8] & (1<<(srcBit%8))) {
+            if (pduData[srcBit/8] & (1<<(srcBit%8))) {
                 retVal |= (1ULL<<dstBit);
             }
 
@@ -727,7 +727,7 @@ uint64_t AutosarSignal::decode(const uint8_t *msgData, uint16_t dataLen) const
         unsigned int dstBit = 0;
         while(size > 0) {
             /* copy bit */
-            if (msgData[srcBit/8] & (1<<(srcBit%8))) {
+            if (pduData[srcBit/8] & (1<<(srcBit%8))) {
                 retVal |= (1ULL<<dstBit);
             }
 
@@ -754,7 +754,7 @@ uint64_t AutosarSignal::decode(const uint8_t *msgData, uint16_t dataLen) const
     return retVal;
 }
 
-void AutosarSignal::encode(uint8_t *msgData, uint16_t dataLen, unsigned long long rawValue) const
+void AutosarSignal::encodeRawToPduData(uint8_t *pduData, uint16_t dataLen, unsigned long long rawValue) const
 {
     unsigned int size=bitSize;
     /* copy bits */
@@ -767,9 +767,9 @@ void AutosarSignal::encode(uint8_t *msgData, uint16_t dataLen, unsigned long lon
                 break;
             /* copy bit */
             if (rawValue & (1ULL<<dstBit)) {
-                msgData[srcBit/8] |= (1<<(srcBit%8));
+                pduData[srcBit/8] |= (1<<(srcBit%8));
             } else {
-                msgData[srcBit/8] &= ~(1<<(srcBit%8));
+                pduData[srcBit/8] &= ~(1<<(srcBit%8));
             }
 
             /* calculate next position */
@@ -790,9 +790,9 @@ void AutosarSignal::encode(uint8_t *msgData, uint16_t dataLen, unsigned long lon
                 break;
             /* copy bit */
             if (rawValue & (1ULL<<dstBit)) {
-                msgData[srcBit/8] |= (1<<(srcBit%8));
+                pduData[srcBit/8] |= (1<<(srcBit%8));
             } else {
-                msgData[srcBit/8] &= ~(1<<(srcBit%8));
+                pduData[srcBit/8] &= ~(1<<(srcBit%8));
             }
             /* calculate next position */
             ++srcBit;
@@ -801,6 +801,8 @@ void AutosarSignal::encode(uint8_t *msgData, uint16_t dataLen, unsigned long lon
         }
     }
 }
+
+
 
 bool AutosarSignal::processAsDouble(const uint8_t *msgData, double &outValue) const
 {
@@ -1163,4 +1165,89 @@ bool AutosarFrame::hasSignalGroup()
         }
     }
     return flag;
+}
+
+std::vector<uint8_t> AutosarPdu::decodeDataFromFrameData(const std::vector<uint8_t> &fmData)
+{
+    int startByteInFrame=startPosition>>3;
+    auto bitoffset=startPosition&0x7;
+    if(bitoffset)//PDU不在整数字节上
+    {
+        std::vector<uint8_t> srcData(fmData.begin()+startByteInFrame,fmData.begin()+startByteInFrame+length+1);
+        //重新组合PDU
+        for(int i=1;i<srcData.size();i++){
+            srcData[i-1]=(srcData[i-1]<<bitoffset)|(srcData[i]>>(8-bitoffset));
+        }
+        srcData.resize(length);
+        return srcData;
+    }
+    return std::vector<uint8_t>(fmData.begin()+startByteInFrame,fmData.begin()+startByteInFrame+length);
+}
+
+std::vector<uint8_t> AutosarPdu::makePduData()
+{
+    std::vector<uint8_t> pduData(length,0);
+    for(auto& sig:containSignals)
+    {
+        sig->encodeRawToPduData(pduData.data(),pduData.size(),sig->initRawValue.intRaw);
+    }
+
+    if(packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")//大端序
+    {
+        std::reverse(pduData.begin(),pduData.end());
+    }
+    return pduData;
+}
+
+void AutosarPdu::encodeToFrameData(uint8_t *fmData, int32_t fmDataLen)
+{
+    auto data=makePduData();
+    encodeDataToFrameData(data,fmData,fmDataLen);
+}
+
+void AutosarPdu::encodeDataToFrameData(const std::vector<uint8_t> &pduData, uint8_t *fmData, int32_t fmDataLen)
+{
+    int startByteInFrame=startPosition>>3;
+    auto bitoffset=startPosition&0x7;
+    if(bitoffset)
+    {
+        //对于不是整数个byte开始的pdu,要对pdu数据进行重新布局
+        std::vector<uint8_t> pdudataoffset(length+1,0);
+        //把Data中该PDU区域先清零
+        pdudataoffset[0]=0xff>>bitoffset;
+        pdudataoffset[length]=0xff<<(8-bitoffset);
+        for(auto i=0;i<pdudataoffset.size();i++){
+            if(i+startByteInFrame>=fmDataLen)
+                break;
+            fmData[i+startByteInFrame]&=pdudataoffset[i];
+        }
+        //----------------------------------
+        memset(pdudataoffset.data(),0,pdudataoffset.size());
+        //无符号整数右移高位必定补零
+        pdudataoffset[0]=pduData[0]>>bitoffset;
+
+        for(int i=1;i<length+1;i++){
+            if(i==pduData.size()-1)//最后一个字节了
+            {
+                pdudataoffset[i]=pduData[i-1]<<(8-bitoffset);
+                break;
+            }
+            pdudataoffset[i]=(pduData[i-1]<<(8-bitoffset))|pduData[i]>>bitoffset;
+        }
+
+        //填充pdu数据到帧数据中
+        for(auto i=0;i<pdudataoffset.size();i++){
+            if(i+startByteInFrame>=fmDataLen)
+                break;
+            fmData[i+startByteInFrame]|=pdudataoffset[i];
+        }
+        return;
+    }
+    //填充pdu数据到帧数据中
+    for(auto i=0;i<pduData.size();i++){
+        if(i+startByteInFrame>=fmDataLen)
+            break;
+        fmData[i+startByteInFrame]=pduData[i];
+    }
+
 }

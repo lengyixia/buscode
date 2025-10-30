@@ -8,7 +8,7 @@ class ArxmlLib;
 
 struct AutosarEcu;
 class AutosarFrame;
-struct AutosarPdu;
+class AutosarPdu;
 class AutosarSignal;
 struct AutosarSignalGroup;
 class FibexFrameKey;
@@ -47,14 +47,20 @@ public:
     bool hasSignalGroup();
 };
 
-struct  AutosarPdu
+class  LIBARXML_EXPORT AutosarPdu
 {
+public:
     std::string                   packingByteOrder;  ///< 数据打包的字节序（如："LittleEndian"、"BigEndian"）
     int32_t                       startPosition;     ///< 在帧中的起始位置（单位：位）
     int32_t                       updateBitPosition; ///< 更新位位置（用于指示数据是否更新）
     int64_t                       length;            ///< PDU长度（单位：位）
     std::vector<AutosarSignalPtr> containSignals;    ///< PDU所包含的信号列表
     std::vector<AutosarSignalGroupPtr> containSignalGroups;
+
+    std::vector<uint8_t> decodeDataFromFrameData(const std::vector<uint8_t>& fmData);
+    std::vector<uint8_t> makePduData();
+    void encodeToFrameData(uint8_t* fmData,int32_t fmDataLen);
+    void encodeDataToFrameData(const std::vector<uint8_t>& pduData,uint8_t* fmData,int32_t fmDataLen);
 };
 
 class LIBARXML_EXPORT AutosarSignal
@@ -82,14 +88,14 @@ public:
      * @param msgData 原始消息数据指针
      * @return 解码后的原始值
      */
-    uint64_t decode(const uint8_t *msgData,uint16_t dataLen) const;
+    uint64_t decodeRawFromPduData(const uint8_t *msgData,uint16_t dataLen) const;
 
     /**
      * @brief 将信号的原始值编码到消息数据中
      * @param msgData 消息数据指针（输出）
      * @param rawValue 要编码的原始值
      */
-    void encode(uint8_t *msgData, uint16_t dataLen,unsigned long long rawValue) const;
+    void encodeRawToPduData(uint8_t *msgData, uint16_t dataLen,unsigned long long rawValue) const;
 
     /**
      * @brief 从原始消息数据中处理得到信号的物理值

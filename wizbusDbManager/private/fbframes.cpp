@@ -357,23 +357,8 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
         wbByteArray data(fbframes->length,0);
         for(auto & pdu:fbframes->containPdus)
         {
-            auto pdudatalen=(pdu->length>>3)+pdu->length&0x7?1:0;
-            wbByteArray pduData(pdudatalen,0);
-            for(auto& sig:pdu->containSignals)
-            {
-                sig->encode(pduData.data(),pduData.size(),sig->convertPhysicalToRaw(sig->initRawValue.uintRaw));
-            }
-            int startByte=0;
-            if(pdu->packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")//大端序
-            {
-                std::reverse(pduData.begin(),pduData.end());
-            }
-            startByte=pdu->startPosition>>3;//把PDU数据填充到Frame
-            for(auto i=0;i<pdudatalen;i++){
-                if(i+startByte>=data.size())
-                    break;
-                data[i+startByte]|=pduData[i];
-            }
+
+
         }
         FibexFrameKey key{fbframes->slotId,fbframes->offset,fbframes->repetation};
         cmdList.push_back(mkNoCounterMsgCmd(key,index,option,data));
