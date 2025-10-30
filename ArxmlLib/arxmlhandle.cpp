@@ -1223,8 +1223,12 @@ void AutosarPdu::encodeToFrameData(uint8_t *fmData, int32_t fmDataLen)
     encodeDataToFrameData(data,fmData,fmDataLen);
 }
 
-void AutosarPdu::encodeDataToFrameData(const std::vector<uint8_t> &pduData, uint8_t *fmData, int32_t fmDataLen)
+void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *fmData, int32_t fmDataLen)
 {
+    if(packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")
+    {
+        std::reverse(pduData.begin(),pduData.end());
+    }
     int startByteInFrame=startPosition>>3;
     auto bitoffset=startPosition&0x7;
     if(bitoffset)

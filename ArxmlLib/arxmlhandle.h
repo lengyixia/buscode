@@ -61,7 +61,7 @@ public:
     std::vector<uint8_t> decodeDataFromFrameData(const std::vector<uint8_t>& fmData);
     std::vector<uint8_t> makePduData();
     void encodeToFrameData(uint8_t* fmData,int32_t fmDataLen);
-    void encodeDataToFrameData(const std::vector<uint8_t>& pduData,uint8_t* fmData,int32_t fmDataLen);
+    void encodeDataToFrameData(std::vector<uint8_t>& pduData,uint8_t* fmData,int32_t fmDataLen);
 };
 
 class LIBARXML_EXPORT AutosarSignal

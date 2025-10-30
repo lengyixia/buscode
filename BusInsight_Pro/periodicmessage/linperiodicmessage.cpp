@@ -302,7 +302,8 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
             {
                 signal->encodeRawToPduData((uint8_t*)tmpData.data(),tmpData.size(),signal->getInitValue());
             }
-            pdu->encodeDataToFrameData(std::vector<uint8_t>(tmpData.data(),tmpData.data()+tmpData.size()),(uint8_t*)m_message.data(),m_message.size());
+            std::vector<uint8_t> tmpVec(tmpData.data(),tmpData.data()+tmpData.size());
+            pdu->encodeDataToFrameData(tmpVec,(uint8_t*)m_message.data(),m_message.size());
         }
     }
     else

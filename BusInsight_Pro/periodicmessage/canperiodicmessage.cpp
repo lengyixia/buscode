@@ -178,7 +178,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
         setChnName(chnName);
         this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
         //通过每个信号获取对应位置的值
-        QByteArray tmpdata(msg->frameSize,'0');
+        QByteArray tmpdata(msg->frameSize,0);
         for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
         {
             const Vector::DBC::PSignal pSignal = it.value();
@@ -202,17 +202,18 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
                 return;
             this->m_id=frame->identifier;
             setChnName(chnName);
-            QByteArray tmpdata(frame->length,'0');
+            QByteArray tmpdata(frame->length,0);
             auto pdus=frame->containPdus;
             for(const auto &pdu:pdus)
             {
-                QByteArray tmpData2(pdu->length,'0');
+                QByteArray tmpData2(pdu->length,0);
                 auto containSignals=pdu->containSignals;
                 for(const auto &signal:containSignals)
                 {
                     signal->encodeRawToPduData((uint8_t*)tmpData2.data(),tmpData2.size(),signal->getInitValue());
                 }
-                pdu->encodeDataToFrameData(std::vector<uint8_t>(tmpData2.data(),tmpData2.data()+tmpData2.size()),(uint8_t*)tmpdata.data(),tmpdata.size());
+                std::vector<uint8_t> tmpVec(tmpData2.data(),tmpData2.data()+tmpData2.size());
+                pdu->encodeDataToFrameData(tmpVec,(uint8_t*)tmpdata.data(),tmpdata.size());
             }
             this->m_message=tmpdata;
             setPeriod(frame->period);
