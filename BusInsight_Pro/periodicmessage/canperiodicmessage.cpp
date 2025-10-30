@@ -212,7 +212,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
                 {
                     signal->encodeRawToPduData((uint8_t*)tmpData2.data(),tmpData2.size(),signal->getInitValue());
                 }
-                pdu->encodeDataToFrameData(std::vector<uint8_t>(tmpData2.begin(),tmpData2.end()),(uint8_t*)tmpdata.data(),tmpdata.size());
+                pdu->encodeDataToFrameData(std::vector<uint8_t>(tmpData2.data(),tmpData2.data()+tmpData2.size()),(uint8_t*)tmpdata.data(),tmpdata.size());
             }
             this->m_message=tmpdata;
             setPeriod(frame->period);

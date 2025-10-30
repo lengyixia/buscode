@@ -328,9 +328,10 @@ void BusDataFrame::fillCanDbSigInfo()
             for(const auto &signal:pdu->containSignals)
             {
                 SigValueInfo info;
-                if(signal->belongPdu)
+                auto pduPtr=signal->belongPdu.lock();
+                if(pduPtr)
                 {
-                    auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                    auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
                     info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                 }
                 info.phyValue=signal->convertRawToPhysical(info.rawValue);
@@ -382,9 +383,10 @@ void BusDataFrame::fillLinDbSigInfo()
             for(const auto &signal:pdu->containSignals)
             {
                 SigValueInfo info;
-                if(signal->belongPdu)
+                auto pduPtr=signal->belongPdu.lock();
+                if(pduPtr)
                 {
-                    auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                    auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
                     info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                 }
                 info.phyValue=signal->convertRawToPhysical(info.rawValue);
@@ -431,9 +433,10 @@ void BusDataFrame::fillFxrDbSigInfo()
                 for(const auto &signal:pdu->containSignals)
                 {
                     SigValueInfo info;
-                    if(signal->belongPdu)
+                    auto pduPtr=signal->belongPdu.lock();
+                    if(pduPtr)
                     {
-                        auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                        auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
                         info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                     }
                     info.phyValue=signal->convertRawToPhysical(info.rawValue);
