@@ -102,18 +102,18 @@ QVariant LinSigModel::data(const QModelIndex &index, int role) const
             case LinSigColumn::RawValue:
             {
                 QByteArray ba = linMsg->getMessage();
-                return objSignal->decode((uint8_t*)ba.data());
+                return objSignal->decode((uint8_t*)ba.data(),ba.size());
             }
             case LinSigColumn::PhyValue:
             {
                 QByteArray ba = linMsg->getMessage();
-                uint64_t rawValue = objSignal->decode((uint8_t*)ba.data());
+                uint64_t rawValue = objSignal->decode((uint8_t*)ba.data(),ba.size());
                 return objSignal->convertRawToPhysical(rawValue);
             }
             case LinSigColumn::SymbolicValue:
             {
                 QByteArray ba = linMsg->getMessage();
-                uint64_t rawValue = objSignal->decode((uint8_t*)ba.data());
+                uint64_t rawValue = objSignal->decode((uint8_t*)ba.data(),ba.size());
                 QString s=objSignal->getSignalDescriptionValue(rawValue).data();
                 return s.isEmpty() ? "-" : s;
             }
@@ -272,7 +272,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double r = value.toDouble(&ok);
                 if(!ok) return false;
                 QByteArray ba = linMsg->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),r,ba.size());
+                objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
                 linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
@@ -284,7 +284,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 if(!ok) return false;
                 double r = objSignal->convertPhysicalToRaw(p);
                 QByteArray ba = linMsg->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),r,ba.size());
+                objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
                 linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
@@ -299,7 +299,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                     {
                         QByteArray ba = linMsg->getMessage();
                         r=description.first;
-                        objSignal->encode((uint8_t*)ba.data(),r,ba.size());
+                        objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
                         linMsg->setMessage(ba);
                         emit dataChanged(index,index);
                         return true;

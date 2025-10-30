@@ -328,7 +328,7 @@ void BusDataFrame::fillCanDbSigInfo()
             for(const auto &signal:pdu->containSignals)
             {
                 SigValueInfo info;
-                info.rawValue=signal->decode(rxMsg->data);
+                info.rawValue=signal->decode(rxMsg->data,rxMsg->dataLeng);
                 info.phyValue=signal->convertRawToPhysical(info.rawValue);
                 info.unit = signal->getUnit().data();
                 info.maxRawValue = signal->maximumRawValue();
@@ -378,7 +378,7 @@ void BusDataFrame::fillLinDbSigInfo()
             for(const auto &signal:pdu->containSignals)
             {
                 SigValueInfo info;
-                info.rawValue=signal->decode(rxMsg->data);
+                info.rawValue=signal->decode(rxMsg->data,rxMsg->dataLeng);
                 info.phyValue=signal->convertRawToPhysical(info.rawValue);
                 info.unit=signal->getUnit().data();
                 std::string valueString,valueDescription;
@@ -423,7 +423,7 @@ void BusDataFrame::fillFxrDbSigInfo()
                 for(const auto &signal:pdu->containSignals)
                 {
                     SigValueInfo info;
-                    info.rawValue=signal->decode(rxMsg->data);
+                    info.rawValue=signal->decode(rxMsg->data,rxMsg->dataLeng);
                     info.phyValue=signal->convertRawToPhysical(info.rawValue);
                     info.unit=signal->getUnit().data();
                     std::string valueString,valueDescription;

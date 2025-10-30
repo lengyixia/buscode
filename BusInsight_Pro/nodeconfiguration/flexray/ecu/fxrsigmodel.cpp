@@ -108,17 +108,17 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
                 }
                 case FxrSigColumn::RawValue:
                 {
-                    return objSignal->decode((uint8_t*)msg->getMessage().data());
+                    return objSignal->decode((uint8_t*)msg->getMessage().data(),msg->getMessage().size());
                     break;
                 }
                 case FxrSigColumn::PhyValue:
                 {
-                    return objSignal->convertRawToPhysical(objSignal->decode((uint8_t*)msg->getMessage().data()));
+                    return objSignal->convertRawToPhysical(objSignal->decode((uint8_t*)msg->getMessage().data(),msg->getMessage().size()));
                     break;
                 }
                 case FxrSigColumn::PhyDescription:
                 {
-                    qint64 rawValue = objSignal->decode((uint8_t*)msg->getMessage().data());
+                    qint64 rawValue = objSignal->decode((uint8_t*)msg->getMessage().data(),msg->getMessage().size());
                     QString description = objSignal->getSignalDescriptionValue(rawValue).data();
                     if(description.isEmpty())
                     {
@@ -309,7 +309,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double r = value.toDouble(&ok);
                 if(!ok) return false;
                 QByteArray ba = fpm->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),r,ba.size());
+                objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
                 fpm->setMessage(ba);
                 emit dataChanged(index, index);
                 return true;
@@ -323,7 +323,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double rawValue = objSignal->convertPhysicalToRaw(r);
 
                 QByteArray ba = fpm->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),rawValue,ba.size());
+                objSignal->encode((uint8_t*)ba.data(),ba.size(),rawValue);
                 fpm->setMessage(ba);
                 emit dataChanged(index, index);
                 return true;
@@ -337,7 +337,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                     double rawValue = objSignal->convertPhysicalToRaw(r);
 
                     QByteArray ba = fpm->getMessage();
-                    objSignal->encode((uint8_t*)ba.data(),rawValue,ba.size());
+                    objSignal->encode((uint8_t*)ba.data(),ba.size(),rawValue);
                     fpm->setMessage(ba);
                     emit dataChanged(index, index);
                     return true;
