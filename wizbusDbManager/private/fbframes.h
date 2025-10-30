@@ -45,6 +45,7 @@ public://funcitons
      int getFrFrameInfo(const QString& frameName, FibexFrameInfo *info);
      int getFrSignalInfo(const QString& sigName, FibexSignalInfo *info);
      int getFrMsgIdByName(const QString& frameName,wizbus::MessageID &id);
+
 private:
      void CalcFrMesageId(int,wizbus::MessageID& id,std::string& framename);
      QMap<QString, ASAM::FIBEX::FBFrame*> FBFramesInfoMap;
