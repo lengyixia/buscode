@@ -34,15 +34,15 @@ int getDecimalPlace(double factor)
     return decimalPlaces;
 }
 
-ArxmlHandle::ArxmlHandle(const std::string &path):fileName(path)
+ArxmlHandle::ArxmlHandle()
 {
 
 }
 
-int ArxmlHandle::parse()
+int ArxmlHandle::parse(const std::string& path)
 {
     arxmlParser.reset(new ArxmlLib);
-    auto ret= arxmlParser->parse(fileName);
+    auto ret= arxmlParser->parse(path);
     analysisCanModule();
     analysisLinModule();
     analysisFrModule();
@@ -74,7 +74,7 @@ std::unordered_map<uint32_t,AutosarFramePtr> ArxmlHandle::getAllLinFrames()
     return m_linFrameMap;
 }
 
-std::unordered_map<std::string,AutosarFramePtr> ArxmlHandle::getAllFlexrayFrames()
+std::unordered_map<std::string, AutosarFramePtr> &ArxmlHandle::getAllFlexrayFrames()
 {
     return m_flexrayFrameMap;
 }
@@ -152,6 +152,14 @@ AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
         }
     }
     return nullptr;
+}
+
+AutosarFramePtr ArxmlHandle::getFbFrame(const std::string &name)
+{
+    auto iter=m_flexrayFrameMap.find(name);
+    if(iter==m_flexrayFrameMap.end())
+        return nullptr;
+    return iter->second;
 }
 
 AutosarEcuPtr ArxmlHandle::getFlexrayNodeByName(const std::string &node)
@@ -307,7 +315,7 @@ void ArxmlHandle::analysisCanModule()
                                     {
                                         AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
                                         auto obtainedSignal=signal->isignal;
-                                        signalPtr->length=obtainedSignal->length;
+                                        signalPtr->bitSize=obtainedSignal->length;
                                         signalPtr->baseType=obtainedSignal->baseType;
                                         if(obtainedSignal->compuMethod)
                                         {
@@ -323,7 +331,7 @@ void ArxmlHandle::analysisCanModule()
                                         }
                                         signalPtr->startPosition=signal->startPosition;
                                         signalPtr->packingByteOrder=signal->packingByteOrder;
-                                        signalPtr->initValue=obtainedSignal->initValue;
+                                        signalPtr->initRawValue.intRaw=obtainedSignal->initValue;
                                         signalPtr->name=obtainedSignal->shortName;
                                         pduPtr->containSignals.push_back(signalPtr);
                                     }
@@ -339,10 +347,10 @@ void ArxmlHandle::analysisCanModule()
                                             signalGroupPtr->containSignals.push_back(signalPtr);
                                             if(obtainSignal->isignal)
                                             {
-                                                signalPtr->length=obtainSignal->isignal->length;
+                                                signalPtr->bitSize=obtainSignal->isignal->length;
                                                 signalPtr->name=obtainSignal->isignal->shortName;
                                                 signalPtr->baseType=obtainSignal->isignal->baseType;
-                                                signalPtr->initValue=obtainSignal->isignal->initValue;
+                                                signalPtr->initRawValue.intRaw=obtainSignal->isignal->initValue;
                                                 signalPtr->compuMethod=obtainSignal->isignal->compuMethod;
                                                 signalPtr->startPosition=obtainSignal->startPosition;
                                                 signalPtr->packingByteOrder=obtainSignal->packingByteOrder;
@@ -436,9 +444,9 @@ void ArxmlHandle::analysisLinModule()
                                 if(!signal->isignal)
                                     continue;
                                 signalPtr->name=signal->isignal->shortName;
-                                signalPtr->length=signal->isignal->length;
+                                signalPtr->bitSize=signal->isignal->length;
                                 signalPtr->baseType=signal->isignal->baseType;
-                                signalPtr->initValue=signal->isignal->initValue;
+                                signalPtr->initRawValue.intRaw=signal->isignal->initValue;
                                 signalPtr->compuMethod=signal->isignal->compuMethod;
                                 signalPtr->startPosition=signal->startPosition;
                                 signalPtr->packingByteOrder=signal->packingByteOrder;
@@ -541,10 +549,9 @@ void ArxmlHandle::analysisFrModule()
                                 {
                                     AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
                                     signalPtr->name=signal->isignal->shortName;
-                                    signalPtr->length=signal->isignal->length;
+                                    signalPtr->bitSize=signal->isignal->length;
                                     signalPtr->baseType=signal->isignal->baseType;
-                                    signalPtr->initValue=signal->isignal->initValue;
-                                    if(signal->isignal->systemSignal)
+                                    signalPtr->initRawValue.intRaw=signal->isignal->initValue;                                    if(signal->isignal->systemSignal)
                                     {
                                         if(signal->isignal->systemSignal->compuMethod)
                                         {
@@ -578,10 +585,10 @@ void ArxmlHandle::analysisFrModule()
                                         signalPtr->hasUB=containSignal->hasUB;
                                         signalPtr->startPosition=containSignal->startPosition;
                                         signalPtr->packingByteOrder=containSignal->packingByteOrder;
-                                        signalPtr->length=containSignal->isignal->length;
+                                        signalPtr->bitSize=containSignal->isignal->length;
                                         signalPtr->baseType=containSignal->isignal->baseType;
                                         signalPtr->compuMethod=containSignal->isignal->compuMethod;
-                                        signalPtr->initValue=containSignal->isignal->initValue;
+                                        signalPtr->initRawValue.intRaw=containSignal->isignal->initValue;
                                         signalPtr->ubPosition=containSignal->ubPosition;
                                         if(containSignal->isignal->systemSignal)
                                         {
@@ -605,13 +612,13 @@ void ArxmlHandle::analysisFrModule()
                                     AutosarSignalPtr signalPtr=std::make_shared<AutosarSignal>();
                                     signalPtr->isUB=true;
                                     signalPtr->name=pduPtrSignal->name+"_UB";
-                                    signalPtr->length=1;
+                                    signalPtr->bitSize=1;
                                     signalPtr->baseType=pduPtrSignal->baseType;
                                     signalPtr->compuMethod=pduPtrSignal->compuMethod;
                                     signalPtr->packingByteOrder=pduPtrSignal->packingByteOrder;
                                     signalPtr->dataConstr=pduPtrSignal->dataConstr;
                                     bool isHighLowByteOrder=signalPtr->packingByteOrder==Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_LAST?true:false;
-                                    signalPtr->startPosition=signalPtr->getStartBitByPosition(pduPtrSignal->startPosition,isHighLowByteOrder,pduPtrSignal->length);
+                                    signalPtr->startPosition=signalPtr->getStartBitByPosition(pduPtrSignal->startPosition,isHighLowByteOrder,pduPtrSignal->bitSize);
                                     tmpVec.push_back(signalPtr);
                                 }
                             }
@@ -688,11 +695,11 @@ void ArxmlHandle::analysisFrModule()
     }
 }
 
-uint64_t AutosarSignal::decode(const uint8_t *msgData) const
+uint64_t AutosarSignal::decode(const uint8_t *msgData, uint16_t dataLen) const
 {
     std::uint64_t retVal = 0;
-    unsigned int size = length;
-    unsigned int size2 = length;
+    unsigned int size = bitSize;
+    unsigned int size2 = bitSize;
 
     /* copy bits */
     if (packingByteOrder == Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_FIRST||packingByteOrder == Autosar::ByteOrder::OPAQUE) {
@@ -747,16 +754,16 @@ uint64_t AutosarSignal::decode(const uint8_t *msgData) const
     return retVal;
 }
 
-void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue, uint16_t bitLenn) const
+void AutosarSignal::encode(uint8_t *msgData, uint16_t dataLen, unsigned long long rawValue) const
 {
-    unsigned int size=length;
+    unsigned int size=bitSize;
     /* copy bits */
     if (packingByteOrder == Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_FIRST||packingByteOrder == Autosar::ByteOrder::OPAQUE) {
         /* start with MSB */
         unsigned int srcBit = startPosition;
         unsigned int dstBit = size - 1;
         while(size > 0) {
-            if(srcBit/8>=bitLenn)
+            if(srcBit/8>=dataLen)
                 break;
             /* copy bit */
             if (rawValue & (1ULL<<dstBit)) {
@@ -779,7 +786,7 @@ void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue, uint16
         unsigned int srcBit = startPosition;
         unsigned int dstBit = 0;
         while(size > 0) {
-            if(srcBit/8>=bitLenn)
+            if(srcBit/8>=dataLen)
                 break;
             /* copy bit */
             if (rawValue & (1ULL<<dstBit)) {
@@ -787,7 +794,6 @@ void AutosarSignal::encode(uint8_t *msgData, unsigned long long rawValue, uint16
             } else {
                 msgData[srcBit/8] &= ~(1<<(srcBit%8));
             }
-
             /* calculate next position */
             ++srcBit;
             ++dstBit;
@@ -805,7 +811,7 @@ bool AutosarSignal::processAsDouble(const uint8_t *msgData, double &outValue) co
 
     else if(this->baseType->encodingType==Autosar::EnodingType::SINT)
     {
-        int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, length, packingByteOrder);
+        int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=result;
         if(this->compuMethod&&this->compuMethod->compuscales.size())
         {
@@ -821,12 +827,12 @@ bool AutosarSignal::processAsDouble(const uint8_t *msgData, double &outValue) co
             this->baseType->encodingType==Autosar::EnodingType::BOOLEAN||
             this->baseType->encodingType==Autosar::EnodingType::NONE)
     {
-        uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, length, packingByteOrder);
+        uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
     }
     else if(this->baseType->encodingType==Autosar::EnodingType::FLOAT)
     {
-        float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, length, packingByteOrder);
+        float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
     }
     outValue = endResult;
@@ -948,7 +954,7 @@ double AutosarSignal::maximumRawValue() const
     }
     if(flag)
         return max;
-    return pow(2,length)-1;
+    return pow(2,bitSize)-1;
 }
 
 double AutosarSignal::minimumPhyValue() const
@@ -1028,7 +1034,7 @@ bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueStri
 
     else if(this->baseType->encodingType==Autosar::EnodingType::SINT)
     {
-        int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, length, packingByteOrder);
+        int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
@@ -1042,14 +1048,14 @@ bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueStri
             this->baseType->encodingType==Autosar::EnodingType::BOOLEAN||
             this->baseType->encodingType==Autosar::EnodingType::NONE)
     {
-        uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, length, packingByteOrder);
+        uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
     else if(this->baseType->encodingType==Autosar::EnodingType::FLOAT)
     {
-        float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, length, packingByteOrder);
+        float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
@@ -1125,7 +1131,7 @@ uint16_t AutosarSignal::getStartBitByPosition(uint16_t bitPosition, bool isHighL
 bool AutosarSignal::setStartBitByPosition(uint16_t bitPosition)
 {
     bool isHsb=packingByteOrder==Autosar::ByteOrder::MOST_SIGNIFICANT_BYTE_LAST?true:false;
-    startPosition=getStartBitByPosition(bitPosition,isHsb,length);
+    startPosition=getStartBitByPosition(bitPosition,isHsb,bitSize);
     return true;
 }
 
@@ -1133,8 +1139,8 @@ double AutosarSignal::getInitValue()
 {
     double minRaw=minimumRawValue();
     double maxRaw=maximumRawValue();
-    if(initValue>=minRaw&&initValue<=maxRaw)
-        return initValue;
+    if(initRawValue.intRaw>=minRaw&&initRawValue.intRaw<=maxRaw)
+        return initRawValue.intRaw;
     return minRaw;
 }
 

@@ -1,4 +1,4 @@
-#ifndef UTILITY_H
+﻿#ifndef UTILITY_H
 #define UTILITY_H
 
 #include <stdint.h>
@@ -298,15 +298,17 @@ s 5   47 46 45 44 43 42 41 40
 
     static double processDoubleSignal(const uint8_t *data, int startBit, int sigSize, ByteOrder byteOrder)
     {
-        double result = 0;
-        int bit;
-
-        if (byteOrder == ByteOrder::MOST_SIGNIFICANT_BYTE_LAST)
+        if(sigSize==64)//FLOAT64
         {
-            bit = startBit;
-            for (int bitpos = 0; bitpos < sigSize; bitpos++)
+            uint64_t result = 0;
+            int bit;
+
+            if (byteOrder == ByteOrder::MOST_SIGNIFICANT_BYTE_LAST)
             {
-                /*
+                bit = startBit;
+                for (int bitpos = 0; bitpos < sigSize; bitpos++)
+                {
+                    /*
                Bits
       7  6  5  4  3  2  1  0
 
@@ -319,17 +321,17 @@ s 5   47 46 45 44 43 42 41 40
   6   55 54 53 52 51 50 49 48
   7 < 63 62 61 60 59 58 57 56
 */
-                if (data[bit / 8] & (1 << (bit % 8)))
-                    result += (1ULL << bitpos);
-                bit++;
+                    if (data[bit / 8] & (1 << (bit % 8)))
+                        result |= (1ULL << bitpos);
+                    bit++;
+                }
             }
-        }
-        else //motorola / big endian mode
-        {
-            bit = startBit;
-            for (int bitpos = 0; bitpos < sigSize; bitpos++)
+            else //motorola / big endian mode
             {
-                /*
+                bit = startBit;
+                for (int bitpos = 0; bitpos < sigSize; bitpos++)
+                {
+                    /*
                Bits
       7  6  5  4  3  2  1  0
 
@@ -342,17 +344,77 @@ s 5   47 46 45 44 43 42 41 40
   6   55 54 53 52 51 50 49 48
   7   63 62 61 60 59 58 57 56 <-- LOW
 */
-                if (data[bit / 8] & (1 << (bit % 8)))
-                    result += (1ULL << (sigSize - bitpos - 1));
+                    if (data[bit / 8] & (1 << (bit % 8)))
+                        result |= (1ULL << (sigSize - bitpos - 1));
 
-                if ((bit % 8) == 0)
-                    bit += 15;
-                else bit--;
+                    if ((bit % 8) == 0)
+                        bit += 15;
+                    else bit--;
 
+                }
             }
+
+            return *reinterpret_cast<double*>(&result);
+        }
+        else if(sigSize==32)
+        {
+            uint32_t result = 0;
+            int bit;
+
+            if (byteOrder == ByteOrder::MOST_SIGNIFICANT_BYTE_LAST)
+            {
+                bit = startBit;
+                for (int bitpos = 0; bitpos < sigSize; bitpos++)
+                {
+                    /*
+               Bits
+      7  6  5  4  3  2  1  0
+
+  0   7  6  5  4  3  2  1  0 <-- LOW
+b 1   15 14 13 12 11 10 9  8
+y 2   23 22 21 20 19 18 17 16
+t 3   31 30 29 28 27 26 25 24
+e 4   39 38 37 36 35 34 33 32
+s 5   47 46 45 44 43 42 41 40
+  6   55 54 53 52 51 50 49 48
+  7 < 63 62 61 60 59 58 57 56
+*/
+                    if (data[bit / 8] & (1 << (bit % 8)))
+                        result |= (1ULL << bitpos);
+                    bit++;
+                }
+            }
+            else //motorola / big endian mode
+            {
+                bit = startBit;
+                for (int bitpos = 0; bitpos < sigSize; bitpos++)
+                {
+                    /*
+               Bits
+      7  6  5  4  3  2  1  0
+
+  0 < 7  6  5  4  3  2  1  0
+b 1   15 14 13 12 11 10 9  8
+y 2   23 22 21 20 19 18 17 16
+t 3   31 30 29 28 27 26 25 24
+e 4   39 38 37 36 35 34 33 32
+s 5   47 46 45 44 43 42 41 40
+  6   55 54 53 52 51 50 49 48
+  7   63 62 61 60 59 58 57 56 <-- LOW
+*/
+                    if (data[bit / 8] & (1 << (bit % 8)))
+                        result |= (1ULL << (sigSize - bitpos - 1));
+
+                    if ((bit % 8) == 0)
+                        bit += 15;
+                    else bit--;
+
+                }
+            }
+            return *reinterpret_cast<float*>(&result);
         }
 
-        return result;
+        return 0.0;
     }
 
     static quint64 getTimeStampFromStr(QString tsStr)
