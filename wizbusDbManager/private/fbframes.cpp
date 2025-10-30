@@ -762,7 +762,7 @@ int ChnFibex::generateData(const QString &frameName,wbByteArray& arr)
         wbByteArray data(fb->length,0);
         for(auto & pdu:fb->containPdus)
         {
-            auto pdudatalen=(pdu->length>>3)+pdu->length&0x7?1:0;
+            auto pdudatalen=(pdu->length>>3)+(pdu->length&0x7?1:0);
             wbByteArray pduData(pdudatalen,0);
             for(auto& sig:pdu->containSignals)
             {
@@ -838,9 +838,28 @@ int ChnFibex::setSigRawValueToFrameRaw(const QString &frameName, const QString &
     return DATABASE_NOT_LOADED;
 }
 
-int ChnFibex::setSigPhyValue(const QString &frameName, const QString &sigName, double rawValue)
+int ChnFibex::setSigPhyValue(const QString &frameName, const QString &sigName, double phyvalue)
 {
-
+    if(fibexFile)
+    {
+        ASAM::FIBEX::FBFrame *fbFrame = FBFramesInfoMap[QString(frameName)];
+        ASAM::FIBEX::FBSignal *pSignal;
+        pSignal = getSignalFromFrame(fbFrame, sigName.toStdString());
+        if (pSignal == nullptr) {
+            return SIGNAL_NAME_NOT_FOUND;
+        }
+        pSignal->setSigRawValue(pSignal->physicalToRawValue(phyvalue));
+        pSignal->setSigPhyValue(phyvalue);
+        return SUCCESS;
+    }
+    else if(arxmlFile){
+        auto sig=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+        if(!sig)
+            return SIGNAL_NAME_NOT_FOUND;
+        sig->initRawValue.uintRaw=sig->convertPhysicalToRaw(phyvalue);
+        return SUCCESS;
+    }
+    return DATABASE_NOT_LOADED;
 }
 
 int ChnFibex::setSigRawValue(const QString &frameName, const QString &sigName, uint64_t rawValue)

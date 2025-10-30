@@ -1,7 +1,7 @@
 ﻿#include "wizbusDbMng.h"
 #include <QTextStream>
 #include <QDomDocument>
-#include <QtXml>
+#include <QFile>
 #include "utils.h"
 #include <QPair>
 #include "FibexFile.h"
@@ -189,22 +189,6 @@ std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64
 }
 
 
-
-static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFrame *pFrame, const std::string &sigName)
-{
-    if (pFrame == nullptr || sigName.empty()) return nullptr;
-
-    for (auto iter = pFrame->m_signals.begin(); iter != pFrame->m_signals.end(); iter++)
-    {
-        if (iter.value()->name().toStdString() == sigName) {
-            return iter.value();
-        }
-    }
-    return nullptr;
-}
-
-
-
 int LoadFibexFile(const char *chnName, const char *fibexPath)
 {
     QString name(chnName);
@@ -259,7 +243,7 @@ int GetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     QString ecustr=list.join(",");
     if(length<ecustr.size()+1)
         return ERR_NO_ENOUGH_SPACE;
-    strcpy(ecuName,ecustr.toLatin1().data());
+    strncpy(ecuName,ecustr.toLatin1().data(),length);
     return SUCCESS;
 }
 
@@ -558,7 +542,6 @@ int ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *fi
 
     ASAM::FIBEX::FRConnectorType *frConnector=ecu->m_fxEcu->m_connectors.constBegin().value();
 
-
     info=doc.createElement("m_wakeUpChannel");
     text=doc.createTextNode(QString::number(frConnector?frConnector->m_wakeUpChannel:0));
     info.appendChild(text);
@@ -780,7 +763,7 @@ int ChangeFrSignalRawValue(const char *chnName, const char *frameName, const cha
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-
+    return pf->setSigRawValue(frameName,signalName,raw_Value);
 }
 
 int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phy_Nalue)
@@ -789,7 +772,6 @@ int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const cha
     if(!pf)
         return DATABASE_NOT_LOADED;
     return pf->setSigPhyValue(frameName,signalName,phy_Nalue);
-
 }
 
 int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, wb_uint8_t option, std::vector<wbByteArray> &cmdList)
@@ -799,7 +781,6 @@ int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index,
         return DATABASE_NOT_LOADED;
     return pf->mkSendFrameCmd(frameName,index,option,cmdList);
 }
-
 
 int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
 {
