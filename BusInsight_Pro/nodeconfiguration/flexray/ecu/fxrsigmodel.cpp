@@ -108,17 +108,28 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
                 }
                 case FxrSigColumn::RawValue:
                 {
-                    return objSignal->decode((uint8_t*)msg->getMessage().data(),msg->getMessage().size());
-                    break;
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(msg->getMessage().begin(),msg->getMessage().end()));
+                    return objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                }
+                break;
                 }
                 case FxrSigColumn::PhyValue:
                 {
-                    return objSignal->convertRawToPhysical(objSignal->decode((uint8_t*)msg->getMessage().data(),msg->getMessage().size()));
-                    break;
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(msg->getMessage().begin(),msg->getMessage().end()));
+                    return objSignal->convertRawToPhysical(objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size()));
+                }
+                break;
                 }
                 case FxrSigColumn::PhyDescription:
                 {
-                    qint64 rawValue = objSignal->decode((uint8_t*)msg->getMessage().data(),msg->getMessage().size());
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(msg->getMessage().begin(),msg->getMessage().end()));
+                    qint64 rawValue = objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                     QString description = objSignal->getSignalDescriptionValue(rawValue).data();
                     if(description.isEmpty())
                     {
@@ -128,6 +139,7 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
                     {
                         return QString("[")+QString::number(rawValue)+QString("]")+description;
                     }
+                }
                     break;
                 }
                 case FxrSigColumn::Unit:
@@ -309,7 +321,12 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double r = value.toDouble(&ok);
                 if(!ok) return false;
                 QByteArray ba = fpm->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                    objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+                    objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                }
                 fpm->setMessage(ba);
                 emit dataChanged(index, index);
                 return true;
@@ -323,7 +340,12 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double rawValue = objSignal->convertPhysicalToRaw(r);
 
                 QByteArray ba = fpm->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),ba.size(),rawValue);
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                    objSignal->encodeRawToPduData((uint8_t*)ba.data(),ba.size(),rawValue);
+                    objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t *)ba.data(),ba.size());
+                }
                 fpm->setMessage(ba);
                 emit dataChanged(index, index);
                 return true;
@@ -337,7 +359,12 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                     double rawValue = objSignal->convertPhysicalToRaw(r);
 
                     QByteArray ba = fpm->getMessage();
-                    objSignal->encode((uint8_t*)ba.data(),ba.size(),rawValue);
+                    if(objSignal->belongPdu)
+                    {
+                        std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                        objSignal->encodeRawToPduData((uint8_t*)ba.data(),ba.size(),rawValue);
+                        objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t *)ba.data(),ba.size());
+                    }
                     fpm->setMessage(ba);
                     emit dataChanged(index, index);
                     return true;

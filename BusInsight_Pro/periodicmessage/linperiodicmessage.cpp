@@ -297,12 +297,13 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
         setMessageLen(linFrame->length);
         for(const auto &pdu:linFrame->containPdus)
         {
+            QByteArray tmpData(pdu->length,0);
             for(const auto &signal:pdu->containSignals)
             {
-                signal->encode((uint8_t*)m_message.data(),m_message.size(),signal->getInitValue());
+                signal->encodeRawToPduData((uint8_t*)tmpData.data(),tmpData.size(),signal->getInitValue());
             }
+            pdu->encodeDataToFrameData(std::vector<uint8_t>(tmpData.begin(),tmpData.end()),(uint8_t*)m_message.data(),m_message.size());
         }
-
     }
     else
     {

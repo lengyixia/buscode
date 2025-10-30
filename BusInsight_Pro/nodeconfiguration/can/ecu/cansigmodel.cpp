@@ -291,8 +291,12 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             {
                 return false;
             }
-            objSignal->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),
-                              m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size(),r);
+            if(!objSignal->belongPdu)
+                return false;
+            auto &bjFrame=m_periodicMessages.at(m_activedMsgIdx)->getMessageRef();
+            auto tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(bjFrame.begin(),bjFrame.end()));
+            objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+            objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)bjFrame.data(),bjFrame.size());
             emit dataChanged(index,index);
             return true;
         }
@@ -302,10 +306,14 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             bool ok = false;
             double valueNum = value.toDouble(&ok);
             if(!ok) return false;
+            if(!objSignal->belongPdu)
+                return false;
             double rawValue = 0;
+            auto &bjFrame=m_periodicMessages.at(m_activedMsgIdx)->getMessageRef();
             rawValue = objSignal->convertPhysicalToRaw(valueNum);
-            objSignal->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),
-                              m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size(),rawValue);
+            auto tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(bjFrame.begin(),bjFrame.end()));
+            objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),rawValue);
+            objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)bjFrame.data(),bjFrame.size());
             emit dataChanged(index, index);
             return true;
         }

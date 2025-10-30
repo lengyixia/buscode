@@ -328,7 +328,11 @@ void BusDataFrame::fillCanDbSigInfo()
             for(const auto &signal:pdu->containSignals)
             {
                 SigValueInfo info;
-                info.rawValue=signal->decode(rxMsg->data,rxMsg->dataLeng);
+                if(signal->belongPdu)
+                {
+                    auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                    info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                }
                 info.phyValue=signal->convertRawToPhysical(info.rawValue);
                 info.unit = signal->getUnit().data();
                 info.maxRawValue = signal->maximumRawValue();
@@ -378,7 +382,11 @@ void BusDataFrame::fillLinDbSigInfo()
             for(const auto &signal:pdu->containSignals)
             {
                 SigValueInfo info;
-                info.rawValue=signal->decode(rxMsg->data,rxMsg->dataLeng);
+                if(signal->belongPdu)
+                {
+                    auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                    info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                }
                 info.phyValue=signal->convertRawToPhysical(info.rawValue);
                 info.unit=signal->getUnit().data();
                 std::string valueString,valueDescription;
@@ -423,7 +431,11 @@ void BusDataFrame::fillFxrDbSigInfo()
                 for(const auto &signal:pdu->containSignals)
                 {
                     SigValueInfo info;
-                    info.rawValue=signal->decode(rxMsg->data,rxMsg->dataLeng);
+                    if(signal->belongPdu)
+                    {
+                        auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                        info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                    }
                     info.phyValue=signal->convertRawToPhysical(info.rawValue);
                     info.unit=signal->getUnit().data();
                     std::string valueString,valueDescription;

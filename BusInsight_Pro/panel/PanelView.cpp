@@ -867,7 +867,9 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
             {
                 if(pmsg->getChnName()==vName&&pmsg->getId()==msgId)
                 {
-                    signal->encode((uint8_t*)pmsg->getMessageRef().data(),pmsg->getMessageRef().size(),rawValue);
+                    auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(pmsg->getMessageRef().begin(),pmsg->getMessageRef().end()));
+                    signal->encodeRawToPduData(tmpData.data(),tmpData.size(),rawValue);
+                    signal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)pmsg->getMessageRef().data(),pmsg->getMessageRef().size());
                     //为了刷新对应的界面
                     emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
                     if(m_running)
@@ -951,7 +953,12 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
                         &&(*msg)->getRepetition()==frame->repetation)
                 {
                     QByteArray ba = (*msg)->getMessage();
-                    signal->encode((quint8*)ba.data(),ba.size(),rawValue);
+                    if(signal->belongPdu)
+                    {
+                        auto tmpData=signal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                        signal->encodeRawToPduData(tmpData.data(),tmpData.size(),rawValue);
+                        signal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                    }
                     (*msg)->setMessage(ba);
                     if(m_running)
                     {

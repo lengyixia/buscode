@@ -102,19 +102,32 @@ QVariant LinSigModel::data(const QModelIndex &index, int role) const
             case LinSigColumn::RawValue:
             {
                 QByteArray ba = linMsg->getMessage();
-                return objSignal->decode((uint8_t*)ba.data(),ba.size());
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                    return objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                }
+                return QVariant();
             }
             case LinSigColumn::PhyValue:
             {
                 QByteArray ba = linMsg->getMessage();
-                uint64_t rawValue = objSignal->decode((uint8_t*)ba.data(),ba.size());
-                return objSignal->convertRawToPhysical(rawValue);
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                    return objSignal->convertRawToPhysical(objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size()));
+                }
+                return QVariant();
             }
             case LinSigColumn::SymbolicValue:
             {
                 QByteArray ba = linMsg->getMessage();
-                uint64_t rawValue = objSignal->decode((uint8_t*)ba.data(),ba.size());
-                QString s=objSignal->getSignalDescriptionValue(rawValue).data();
+                QString s;
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                    s=objSignal->getSignalDescriptionValue(objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size())).data();
+                }
                 return s.isEmpty() ? "-" : s;
             }
             case LinSigColumn::Unit:
@@ -272,7 +285,12 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 double r = value.toDouble(&ok);
                 if(!ok) return false;
                 QByteArray ba = linMsg->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                    objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+                    objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                }
                 linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
@@ -284,7 +302,12 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                 if(!ok) return false;
                 double r = objSignal->convertPhysicalToRaw(p);
                 QByteArray ba = linMsg->getMessage();
-                objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
+                if(objSignal->belongPdu)
+                {
+                    std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                    objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+                    objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                }
                 linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
@@ -299,7 +322,12 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
                     {
                         QByteArray ba = linMsg->getMessage();
                         r=description.first;
-                        objSignal->encode((uint8_t*)ba.data(),ba.size(),r);
+                        if(objSignal->belongPdu)
+                        {
+                            std::vector<uint8_t> tmpData=objSignal->belongPdu->decodeDataFromFrameData(std::vector<uint8_t>(ba.begin(),ba.end()));
+                            objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+                            objSignal->belongPdu->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                        }
                         linMsg->setMessage(ba);
                         emit dataChanged(index,index);
                         return true;
