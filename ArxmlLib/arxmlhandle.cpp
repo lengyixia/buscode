@@ -1188,9 +1188,18 @@ std::vector<uint8_t> AutosarPdu::decodeDataFromFrameData(const std::vector<uint8
             srcData[i-1]=(srcData[i-1]<<bitoffset)|(srcData[i]>>(8-bitoffset));
         }
         srcData.resize(length);
+        if(packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")//大端序
+        {
+            std::reverse(srcData.begin(),srcData.end());
+        }
         return srcData;
     }
-    return std::vector<uint8_t>(fmData.begin()+startByteInFrame,fmData.begin()+startByteInFrame+length);
+    std::vector<uint8_t> pduData(fmData.begin()+startByteInFrame,fmData.begin()+startByteInFrame+length);
+    if(packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")//大端序
+    {
+        std::reverse(pduData.begin(),pduData.end());
+    }
+    return pduData;
 }
 
 std::vector<uint8_t> AutosarPdu::makePduData()

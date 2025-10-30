@@ -16,6 +16,7 @@ class FibexFrameKey;
 using AutosarEcuPtr    = std::shared_ptr<AutosarEcu>;    ///< ECU对象的智能指针
 using AutosarFramePtr  = std::shared_ptr<AutosarFrame>;  ///< 帧对象的智能指针
 using AutosarPduPtr    = std::shared_ptr<AutosarPdu>;    ///< PDU对象的智能指针
+using AutosarWeakPduPtr    = std::weak_ptr<AutosarPdu>;    ///< PDU对象的智能指针
 using AutosarSignalPtr = std::shared_ptr<AutosarSignal>; ///< 信号对象的智能指针
 using AutosarSignalGroupPtr = std::shared_ptr<AutosarSignalGroup>;
 
@@ -82,7 +83,7 @@ public:
     }initRawValue;                                  ///< 信号的初始值（物理值）
     Autosar::DataConstrsPtr dataConstr;
     AutosarSignalPtr ubSignal;
-    AutosarPduPtr belongPdu;
+    AutosarWeakPduPtr belongPdu;
     uint32_t mask;
     /**
      * @brief 从原始消息数据中解码出信号的原始值
