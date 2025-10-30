@@ -637,8 +637,8 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getCan
         min=signal->minimumPhyValue();
         max=signal->maximumPhyValue();
         unit=signal->getUnit().data();
-        rawvalue=signal->initValue;
-        phyvalue=signal->convertRawToPhysical(signal->initValue);
+        rawvalue=signal->getInitValue();
+        phyvalue=signal->convertRawToPhysical(rawvalue);
     }
     else
     {
@@ -676,7 +676,7 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getLin
         min=signal->minimumRawValue();
         max=signal->maximumRawValue();
         unit=signal->getUnit().data();
-        rawvalue=signal->initValue;
+        rawvalue=signal->getInitValue();
         phyvalue=signal->convertRawToPhysical(rawvalue);
     }
     else
@@ -715,7 +715,7 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getFxr
         min=signal->minimumRawValue();
         max=signal->maximumRawValue();
         unit=signal->getUnit().data();
-        rawvalue=signal->initValue;
+        rawvalue=signal->getInitValue();
         phyvalue=signal->convertRawToPhysical(rawvalue);
     }
     else

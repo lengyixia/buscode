@@ -61,6 +61,7 @@ int ArxmlLib::parse(const std::string &filePath)
         xmlCleanupParser();
         return ArxmlLibReturnType::ArxmlLib_XPathRegister_Failed;
     }
+    parseDataConstr();
     parseBaseTypes();
     parseUnit();
     parseCompuMethods();
@@ -259,6 +260,11 @@ int ArxmlLib::parseCompuMethods()
                 compuScale->maximum=std::stod(getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathctx));
                 compuScale->minimum=std::stod(getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathctx));
                 compuScale->compuConst=getXmlElementText(".//ns:VT",p_curXpathctx);
+                try {
+                    compuScale->mask=std::stoul(getXmlElementText(".//ns:MASK",p_curXpathctx));
+                } catch (std::exception &e) {
+                    compuScale->mask=0;
+                }
                 xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:COMPU-NUMERATOR",p_curXpathctx);
                 if(xpathObj3&&xpathObj3->nodesetval&&xpathObj3->nodesetval->nodeNr)
                 {
@@ -322,7 +328,41 @@ int ArxmlLib::parseSystemSignal()
         {
             systemSignalPtr->compuMethod=m_compuMethodMap[compuMethodPath];
         }
+        std::vector<std::string> dataConstrList=Autosar::Stringsplit(getXmlElementText(".//ns:DATA-CONSTR-REF",p_curXpathctx),"/");
+        std::string dataConstr;
+        if(dataConstrList.size()!=0)
+            dataConstr=dataConstrList.back();
+        if(m_dataConstrMap.find(dataConstr)!=m_dataConstrMap.end())
+            systemSignalPtr->dataConstr=m_dataConstrMap[dataConstr];
         m_systemSignalMap.insert({shortName,systemSignalPtr});
+    }
+    return ArxmlLib_SUCCESS;
+}
+
+int ArxmlLib::parseDataConstr()
+{
+    xmlXPathObject* xpathObj;
+    xmlNodeSet* nodes;
+    xmlNode* node;
+    xpathObj=xmlXPathEvalExpression((xmlChar*)"//ns:DATA-CONSTR",p_curXpathctx);
+    if (!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
+        return ArxmlLib_CompuMethod_LoadFailed;
+    nodes=xpathObj->nodesetval;
+    for(int i=0;i<nodes->nodeNr;i++)
+    {
+        Autosar::DataConstrsPtr dataConstr=std::make_shared<Autosar::DataConstrs>();
+        node=nodes->nodeTab[i];
+        p_curXpathctx->node=node;
+        dataConstr->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
+        dataConstr->lowwerLimit=std::stod(getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathctx));
+        dataConstr->upperLimit=std::stod(getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathctx));
+        std::vector<std::string> unitRefList=Autosar::Stringsplit(getXmlElementText(".//ns:UNIT-REF",p_curXpathctx),"/");
+        std::string unitRefPath;
+        if(unitRefList.size()!=0)
+            unitRefPath=unitRefList.back();
+        if(m_unitMap.find(unitRefPath)!=m_unitMap.end())
+            dataConstr->unit=m_unitMap[unitRefPath];
+        m_dataConstrMap.insert({dataConstr->shortName,dataConstr});
     }
     return ArxmlLib_SUCCESS;
 }

@@ -38,6 +38,7 @@ struct Unit;
 struct ISignalGroup;
 struct FlexrayController;
 struct FlexrayClusterParaInfo;
+struct DataConstrs;
 
 // 类型重命名
 typedef std::shared_ptr<SwBaseType> SwBaseTypePtr;
@@ -68,6 +69,7 @@ typedef std::shared_ptr<Unit> UnitPtr;
 typedef std::shared_ptr<ISignalGroup> ISignalGroupPtr;
 typedef std::shared_ptr<FlexrayController> FlexrayControllerPtr;
 typedef std::shared_ptr<FlexrayClusterParaInfo> FlexrayClusterParaInfoPtr;
+typedef std::shared_ptr<DataConstrs> DataConstrsPtr;
 
 // 类型定义
 struct SwBaseType
@@ -107,12 +109,15 @@ struct CompuScale
     // 后续对这两个参数处理
     double minimumPhyValue;
     double maximumPhyvalue;
+    uint32_t mask;
 };
 
 struct SystemSignal
 {
     // 目前只知道里边会定义CompuMethod信息，后期如果还有别的信息再进行补充
     CompuMethodPtr compuMethod;
+    DataConstrsPtr dataConstr;
+    SignalType signalType;
 };
 
 struct ISignal
@@ -350,6 +355,14 @@ struct FlexrayController
     uint16_t m_rateCorrectionOut=0;
     uint8_t m_samplesPerMicrotick=0;
     uint8_t m_wakeUpPattern=0;
+};
+
+struct DataConstrs
+{
+    std::string shortName;
+    double lowwerLimit;
+    double upperLimit;
+    Autosar::UnitPtr unit;
 };
 
 }

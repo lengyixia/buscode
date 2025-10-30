@@ -113,7 +113,7 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
                 }
                 case FxrSigColumn::PhyValue:
                 {
-                    return objSignal->decode((uint8_t*)msg->getMessage().data());
+                    return objSignal->convertRawToPhysical(objSignal->decode((uint8_t*)msg->getMessage().data()));
                     break;
                 }
                 case FxrSigColumn::PhyDescription:

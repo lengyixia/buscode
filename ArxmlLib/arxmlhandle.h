@@ -74,7 +74,9 @@ public:
         uint64_t uintRaw;
         int64_t  intRaw;
     }initRawValue;                                  ///< 信号的初始值（物理值）
+    Autosar::DataConstrsPtr dataConstr;
     AutosarSignalPtr ubSignal;
+    uint32_t mask;
     /**
      * @brief 从原始消息数据中解码出信号的原始值
      * @param msgData 原始消息数据指针
@@ -176,6 +178,7 @@ public:
     bool isDiscrete();
     static uint16_t getStartBitByPosition(uint16_t bitPosition,bool isHighLowByteOrder,uint16_t bitSize);
     bool setStartBitByPosition(uint16_t bitPosition);
+    double getInitValue();
 };
 
 struct AutosarSignalGroup
