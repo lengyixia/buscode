@@ -61,6 +61,8 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
                     signalPtr->maximumRawValue(),
                     2,
                     editor);
+                qDebug()<<"signalPtr->minimumRawValue(),"<<signalPtr->minimumRawValue();
+                qDebug()<<"signalPtr->maximumRawValue(),"<<signalPtr->maximumRawValue();
                 validator->setNotation(QDoubleValidator::StandardNotation);
                 lineEdit->setValidator(validator);
                 editor = lineEdit;

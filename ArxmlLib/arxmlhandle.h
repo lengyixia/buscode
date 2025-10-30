@@ -76,6 +76,7 @@ public:
     }initRawValue;                                  ///< 信号的初始值（物理值）
     Autosar::DataConstrsPtr dataConstr;
     AutosarSignalPtr ubSignal;
+    AutosarPduPtr belongPdu;
     uint32_t mask;
     /**
      * @brief 从原始消息数据中解码出信号的原始值

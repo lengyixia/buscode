@@ -289,7 +289,6 @@ void ArxmlHandle::analysisCanModule()
                 for(auto& framePort:framePorts)
                 {
                     AutosarFramePtr frame=std::make_shared<AutosarFrame>();
-                    m_canFrameMap.insert({frame->identifier,frame});
                     frame->isTransmit=framePort->direction=="OUT"?true:false;
                     if(frameTriggering->frame)
                     {
@@ -371,6 +370,7 @@ void ArxmlHandle::analysisCanModule()
                                   });
                     }
                     frame->identifier=frameTriggering->identifier;
+                    m_canFrameMap.insert({frame->identifier,frame});
                     auto ecuName=framePort->belongEcu;
                     if(m_ecuCanMap.find(ecuName)!=m_ecuCanMap.end())
                     {
@@ -447,7 +447,14 @@ void ArxmlHandle::analysisLinModule()
                                 signalPtr->bitSize=signal->isignal->length;
                                 signalPtr->baseType=signal->isignal->baseType;
                                 signalPtr->initRawValue.intRaw=signal->isignal->initValue;
-                                signalPtr->compuMethod=signal->isignal->compuMethod;
+                                if(signal->isignal->systemSignal&&signal->isignal->systemSignal->compuMethod)
+                                {
+                                    signalPtr->compuMethod=signal->isignal->systemSignal->compuMethod;
+                                }
+                                if(signal->isignal->compuMethod)
+                                {
+                                    signalPtr->compuMethod=signal->isignal->compuMethod;
+                                }
                                 signalPtr->startPosition=signal->startPosition;
                                 signalPtr->packingByteOrder=signal->packingByteOrder;
                                 signalPtr->initPhysicalValue();
@@ -551,6 +558,7 @@ void ArxmlHandle::analysisFrModule()
                                     signalPtr->name=signal->isignal->shortName;
                                     signalPtr->bitSize=signal->isignal->length;
                                     signalPtr->baseType=signal->isignal->baseType;
+                                    signalPtr->belongPdu=pduPtr;
                                     signalPtr->initRawValue.intRaw=signal->isignal->initValue;                                    if(signal->isignal->systemSignal)
                                     {
                                         if(signal->isignal->systemSignal->compuMethod)
@@ -943,7 +951,7 @@ double AutosarSignal::maximumRawValue() const
     bool flag=false;
     double max=std::numeric_limits<double>::min();
     if(!compuMethod||!compuMethod->compuscales.size())
-        return 0.0;
+        return pow(2,bitSize)-1;
     for(const auto &compuScale:compuMethod->compuscales)
     {
         if(max<compuScale->maximum)
@@ -1012,7 +1020,8 @@ std::vector<std::pair<uint32_t,std::string>> AutosarSignal::getSignalDescription
     std::vector<std::pair<uint32_t,std::string>> result;
     if(!compuMethod)
         return result;
-    if(compuMethod->category==Autosar::CompuMethodCategory::TEXTTABLE||compuMethod->category==Autosar::CompuMethodCategory::BITFIELD_TEXTTABLE)
+    if(compuMethod->category==Autosar::CompuMethodCategory::TEXTTABLE||compuMethod->category==Autosar::CompuMethodCategory::BITFIELD_TEXTTABLE
+            ||compuMethod->category==Autosar::CompuMethodCategory::SCALE_LINEAR_AND_TEXTABLE)
     {
         for(const auto &compuScale:compuMethod->compuscales)
         {
