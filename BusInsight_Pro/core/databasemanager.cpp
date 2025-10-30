@@ -159,8 +159,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         {
             if(QFileInfo(dbName).suffix()=="arxml")
             {
-                ArxmlHandle *arxmlHandle=new ArxmlHandle(dbName.toUtf8().data());
-                if(!arxmlHandle->parse())
+                ArxmlHandle *arxmlHandle=new ArxmlHandle;
+                if(!arxmlHandle->parse(dbName.toUtf8().data()))
                 {
                     m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)arxmlHandle);
                     m_arxmlFilePathMap.insert(chn.name,dbName);
@@ -196,8 +196,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             if(QFileInfo(dbName).suffix()=="arxml")
             {
                 m_arxmlFileMap[chn]=qMakePair(IsLoding,nullptr);
-                ArxmlHandle *arxmlHandle=new ArxmlHandle(dbName.toUtf8().data());
-                auto func=std::bind((int(ArxmlHandle::*)())&ArxmlHandle::parse,arxmlHandle);
+                ArxmlHandle *arxmlHandle=new ArxmlHandle;
+                auto func=std::bind((int(ArxmlHandle::*)(const std::string &))&ArxmlHandle::parse,arxmlHandle,dbName.toUtf8().data());
                 QFuture<int> future=QtConcurrent::run(func);
                 QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
                 connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
@@ -253,8 +253,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         {
             if(QFileInfo(dbName).suffix()=="arxml")
             {
-                ArxmlHandle *arxmlHandle=new ArxmlHandle(dbName.toUtf8().data());
-                if(!arxmlHandle->parse())
+                ArxmlHandle *arxmlHandle=new ArxmlHandle;
+                if(!arxmlHandle->parse(dbName.toUtf8().data()))
                 {
                     noticeFunction(1);
                     m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)arxmlHandle);
@@ -288,9 +288,9 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         {
             if(QFileInfo(dbName).suffix()=="arxml")
             {
-                ArxmlHandle *arxmlHandle=new ArxmlHandle(dbName.toUtf8().data());
+                ArxmlHandle *arxmlHandle=new ArxmlHandle;
                 m_arxmlFileMap[chn]=qMakePair(IsLoding,nullptr);
-                auto func=std::bind((int(ArxmlHandle::*)())&ArxmlHandle::parse,arxmlHandle);
+                auto func=std::bind((int(ArxmlHandle::*)(const std::string&))&ArxmlHandle::parse,arxmlHandle,dbName.toUtf8().data());
                 QFuture<int> result=QtConcurrent::run(func);
                 QFutureWatcher<int>* watch(new QFutureWatcher<int>());
                 connect(watch,&QFutureWatcher<int>::finished,this,[=](){
@@ -346,8 +346,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
         {
             if(QFileInfo(dbName).suffix()=="arxml")
             {
-                ArxmlHandle *arxmlHandle=new ArxmlHandle(dbName.toUtf8().data());
-                if(!arxmlHandle->parse())
+                ArxmlHandle *arxmlHandle=new ArxmlHandle;
+                if(!arxmlHandle->parse(dbName.toUtf8().data()))
                 {
                     noticeFunction(1);
                     m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)arxmlHandle);
@@ -390,8 +390,8 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             if(QFileInfo(dbName).suffix()=="arxml")
             {
                 m_arxmlFileMap[chn]=qMakePair(IsLoding,(void*)nullptr);
-                ArxmlHandle *arxmlHandle=new ArxmlHandle(dbName.toUtf8().data());
-                auto func=std::bind((int(ArxmlHandle::*)())&ArxmlHandle::parse,arxmlHandle);
+                ArxmlHandle *arxmlHandle=new ArxmlHandle;
+                auto func=std::bind((int(ArxmlHandle::*)(const std::string&))&ArxmlHandle::parse,arxmlHandle,dbName.toUtf8().data());
                 QFuture<int> result=QtConcurrent::run(func);
                 QFutureWatcher<int>* watch(new QFutureWatcher<int>());
                 connect(watch,&QFutureWatcher<bool>::finished,this,[=](){

@@ -291,8 +291,8 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             {
                 return false;
             }
-            objSignal->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),r,
-                              m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size());
+            objSignal->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),
+                              m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size(),r);
             emit dataChanged(index,index);
             return true;
         }
@@ -304,8 +304,8 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
             if(!ok) return false;
             double rawValue = 0;
             rawValue = objSignal->convertPhysicalToRaw(valueNum);
-            objSignal->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),rawValue,
-                              m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size());
+            objSignal->encode((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),
+                              m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size(),rawValue);
             emit dataChanged(index, index);
             return true;
         }
