@@ -36,13 +36,15 @@ HEADERS += \
 INCLUDEPATH += $$PWD/../libqtfibex/inc \
                $$PWD/../wizbuslib/publicheader \
                $$PWD/../libqtdbc/inc \
-               $$PWD/../libqtldf/inc
+               $$PWD/../libqtldf/inc \
+               $$PWD/../ArxmlLib \
 
 
 LIBS += -L$$lib_out_dir \
         -llibqtfibex   \
         -llibqtdbc \
-        -llibQtLdf
+        -llibQtLdf \
+        -lArxmlLib
 
 
 

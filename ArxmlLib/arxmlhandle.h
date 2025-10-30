@@ -69,22 +69,25 @@ public:
     uint16_t startPosition;                            ///< 在PDU中的起始位置（单位：位）
     Autosar::CompuMethodPtr compuMethod;               ///< 信号的计算方法（用于原始值与物理值转换）
     Autosar::SwBaseTypePtr baseType;                   ///< 信号的基础数据类型
-    uint32_t length;                                   ///< 信号长度（单位：位）
-    double initValue;                                  ///< 信号的初始值（物理值）
+    uint32_t bitSize;                                   ///< 信号长度（单位：位）
+    union{
+        uint64_t uintRaw;
+        int64_t  intRaw;
+    }initRawValue;                                  ///< 信号的初始值（物理值）
     AutosarSignalPtr ubSignal;
     /**
      * @brief 从原始消息数据中解码出信号的原始值
      * @param msgData 原始消息数据指针
      * @return 解码后的原始值
      */
-    uint64_t decode(const uint8_t *msgData) const;
+    uint64_t decode(const uint8_t *msgData,uint16_t dataLen) const;
 
     /**
      * @brief 将信号的原始值编码到消息数据中
      * @param msgData 消息数据指针（输出）
      * @param rawValue 要编码的原始值
      */
-    void encode(uint8_t *msgData, unsigned long long rawValue, uint16_t bitLenn) const;
+    void encode(uint8_t *msgData, uint16_t dataLen,unsigned long long rawValue) const;
 
     /**
      * @brief 从原始消息数据中处理得到信号的物理值
@@ -186,14 +189,14 @@ using PArxmlLib=std::shared_ptr<ArxmlLib>;
 class LIBARXML_EXPORT ArxmlHandle
 {
 public:
-    ArxmlHandle(const std::string& path);
-    int parse();
+    ArxmlHandle();
+    int parse(const std::string& path);
     std::unordered_map<std::string,AutosarEcuPtr> getEcuCanMap();
     std::unordered_map<std::string,AutosarEcuPtr> getEcuLinMap();
     std::unordered_map<std::string,AutosarEcuPtr> getEcuFlexrayMap();
     std::unordered_map<uint32_t,AutosarFramePtr> getAllCanFrames();
     std::unordered_map<uint32_t,AutosarFramePtr> getAllLinFrames();
-    std::unordered_map<std::string,AutosarFramePtr> getAllFlexrayFrames();
+    std::unordered_map<std::string,AutosarFramePtr>& getAllFlexrayFrames();
     std::unordered_map<std::string,AutosarSignalGroupPtr> getAllFlexraySignalGroups();
     AutosarFramePtr getCanFrameById(uint32_t id);
     AutosarFramePtr getLinFrameById(uint32_t id);
@@ -201,6 +204,7 @@ public:
     std::vector<uint32_t> getLinIdByDbNodeName(const std::string &nodeName);
     AutosarFramePtr getFbFrame(uint32_t slotId,uint16_t baseCycle,uint16_t cycleRepetition);
     AutosarFramePtr getFbFrame(int slotId, quint8 cycle);
+    AutosarFramePtr getFbFrame(const std::string& name);
     AutosarEcuPtr getFlexrayNodeByName(const std::string &node);
     AutosarSignalPtr getCanSignalByName(const std::string &name);
     AutosarSignalPtr getLinSignalByName(const std::string &name);
@@ -218,7 +222,6 @@ private:
     std::unordered_map<uint32_t,AutosarFramePtr> m_canFrameMap;
     std::unordered_map<uint32_t,AutosarFramePtr> m_linFrameMap;
     std::unordered_map<std::string,AutosarFramePtr> m_flexrayFrameMap;
-    std::string fileName;
     PArxmlLib arxmlParser=nullptr;
 
     void analysisCanModule();
