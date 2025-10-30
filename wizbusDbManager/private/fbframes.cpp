@@ -134,13 +134,17 @@ int ChnFibex::calSignalRawValue(const QString &frameName, const QString &sigName
     }
     else if(arxmlFile)
     {
-        auto ptr=arxmlFile->getFlexraySignalByName(sigName.toStdString());
-        if(ptr)
+        auto sigptr=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+        if(!sigptr)
+            return SIGNAL_NAME_NOT_FOUND;
+        auto pduptr=sigptr->belongPdu.lock();
+        if(pduptr)
         {
-            ret=ptr->decode(data,dataLen);
+            auto pdudata=pduptr->decodeDataFromFrameData(std::vector<uint8_t>(data,data+dataLen));
+            ret=sigptr->decodeRawFromPduData(pdudata.data(),pdudata.size());
             return SUCCESS;
         }
-        return SIGNAL_NAME_NOT_FOUND;
+        return PDU_OF_SIGNAL_PARSE_FAIL;
     }
     return DATABASE_NOT_LOADED;
 }
@@ -162,14 +166,18 @@ int ChnFibex::calSignalPhyValue(const QString &frameName, const QString &sigName
     }
     else if(arxmlFile)
     {
-        auto ptr=arxmlFile->getFlexraySignalByName(sigName.toStdString());
-        if(ptr)
+        auto sigptr=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+        if(!sigptr)
+            return SIGNAL_NAME_NOT_FOUND;
+        auto pduptr=sigptr->belongPdu.lock();
+        if(pduptr)
         {
-            auto val=ptr->decode(data,dataLen);
-            ret=ptr->convertRawToPhysical(val);
+            auto pdudata=pduptr->decodeDataFromFrameData(std::vector<uint8_t>(data,data+dataLen));
+            auto raw=sigptr->decodeRawFromPduData(pdudata.data(),pdudata.size());
+            ret=sigptr->convertRawToPhysical(raw);
             return SUCCESS;
         }
-        return SIGNAL_NAME_NOT_FOUND;
+        return PDU_OF_SIGNAL_PARSE_FAIL;
     }
     return DATABASE_NOT_LOADED;
 }
@@ -747,23 +755,7 @@ int ChnFibex::generateData(const QString &frameName,wbByteArray& arr)
         wbByteArray data(fb->length,0);
         for(auto & pdu:fb->containPdus)
         {
-            auto pdudatalen=(pdu->length>>3)+(pdu->length&0x7?1:0);
-            wbByteArray pduData(pdudatalen,0);
-            for(auto& sig:pdu->containSignals)
-            {
-                sig->encode(pduData.data(),pduData.size(),sig->convertPhysicalToRaw(sig->initRawValue.uintRaw));
-            }
-            int startByte=0;
-            if(pdu->packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")//大端序
-            {
-                std::reverse(pduData.begin(),pduData.end());
-            }
-            startByte=pdu->startPosition>>3;//把PDU数据填充到Frame
-            for(auto i=0;i<pdudatalen;i++){
-                if(i+startByte>=data.size())
-                    break;
-                data[i+startByte]|=pduData[i];
-            }
+            pdu->encodeToFrameData(data.data(),data.size());
         }
         arr.swap(data);
         return SUCCESS;
@@ -791,7 +783,12 @@ int ChnFibex::setSigPhyValueToFrameRaw(const QString &frameName, const QString &
         auto ptr= arxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!ptr)
             return  SIGNAL_NAME_NOT_FOUND;
-        ptr->encode(data,len,ptr->convertPhysicalToRaw(value));
+        auto pduptr=ptr->belongPdu.lock();
+        if(!pduptr)
+            return PDU_OF_SIGNAL_PARSE_FAIL;
+        auto arr=pduptr->decodeDataFromFrameData(std::vector<uint8_t>(data,data+len));
+        ptr->encodeRawToPduData(arr.data(),arr.size(),ptr->convertPhysicalToRaw(value));
+        pduptr->encodeDataToFrameData(arr,data,len);
         return SUCCESS;
     }
     return DATABASE_NOT_LOADED;
@@ -817,7 +814,12 @@ int ChnFibex::setSigRawValueToFrameRaw(const QString &frameName, const QString &
         auto ptr= arxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!ptr)
             return  SIGNAL_NAME_NOT_FOUND;
-        ptr->encode(data,len,value);
+        auto pduptr=ptr->belongPdu.lock();
+        if(!pduptr)
+            return PDU_OF_SIGNAL_PARSE_FAIL;
+        auto arr=pduptr->decodeDataFromFrameData(std::vector<uint8_t>(data,data+len));
+        ptr->encodeRawToPduData(arr.data(),arr.size(),value);
+        pduptr->encodeDataToFrameData(arr,data,len);
         return SUCCESS;
     }
     return DATABASE_NOT_LOADED;
