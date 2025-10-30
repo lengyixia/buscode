@@ -89,7 +89,21 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
                     list<<QString("[%1]%2").arg(p.first).arg(p.second.data());
                 }
 
-                std::sort(list.begin(),list.end());
+                std::sort(list.begin(),list.end(),[](const QString& a, const QString& b) {
+                    // 正则表达式匹配"[数字]"部分，捕获数字
+                    static const QRegularExpression regex(R"(\[(\d+)\])"); // 匹配[数字]，捕获数字组
+
+                    // 提取a中的数字
+                    QRegularExpressionMatch matchA = regex.match(a);
+                    int numA = matchA.hasMatch() ? matchA.captured(1).toInt() : 0;
+
+                    // 提取b中的数字
+                    QRegularExpressionMatch matchB = regex.match(b);
+                    int numB = matchB.hasMatch() ? matchB.captured(1).toInt() : 0;
+
+                    // 按数字升序排序（若需降序则返回numA > numB）
+                    return numA < numB;
+                });
 
                 if(!list.size())
                 {
