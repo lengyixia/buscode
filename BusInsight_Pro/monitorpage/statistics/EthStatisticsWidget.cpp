@@ -265,9 +265,6 @@ void EthStatisticsWidget::updateTime(const QList<QTreeWidgetItem *> &values, con
 {
     auto &&dateTime{QDateTime::fromSecsSinceEpoch(currentDateTime.stamp.time_t)};
     auto timeStr{dateTime.toString("hh:mm:ss")};
-    sabug<<"currentDateTime.stamp.time_t:"<<currentDateTime.stamp.time_t;
-    sabug<<"currentDateTime.stamp.millisecond:"<<currentDateTime.stamp.millisecond;
-    sabug<<"currentDateTime.stamp.microsecond:"<<currentDateTime.stamp.microsecond;
     for(int i{values.length()-1};i>0;--i)
     {
         values[i]->setData(2,Qt::DisplayRole,timeStr);
@@ -290,6 +287,7 @@ void EthStatisticsWidget::setItemsNull(const QList<QTreeWidgetItem *> &valueItem
         for(int i{valueItems.size()-1};i>0;--i)
         {
             valueItems[i]->setData(1,Qt::DisplayRole,"-");
+            valueItems[i]->setData(2,Qt::DisplayRole,"-");
         }
     }
 }

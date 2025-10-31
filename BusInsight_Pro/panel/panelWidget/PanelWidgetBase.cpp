@@ -510,7 +510,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
                 auto leftIndex=fieldName.indexOf('[');
                 fieldName=fieldName.left(leftIndex);
             }
-            qDebug()<<fieldName;
             qDebug()<<"SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue)"<<SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue);
             SomeIpManager::Instance()->modifyVectorCppByRawData(fileName,itemInfo,QByteArray(tmpData.data(),tmpData.size()));
             auto item=AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
@@ -531,6 +530,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             tmp.m_vname=attri->getAttriValue("chnName").toString();
             tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
             m_sig.reset();
+
             AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
             if(!m_sig.m_sigName.isEmpty())
             {
@@ -549,7 +549,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
         quint32 id = attri->getAttriValue("groupID").toUInt();
         m_groupBox.clear();
         AppSingleton<PanelSiganalDisplayDialog>::instance().fillsigGroupInfo(m_groupBox,groupName,chnName,id);
-
         if(!m_groupBox.isEmpty())
         {
             updateAppearanceBySignal(m_sig);

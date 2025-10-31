@@ -21,6 +21,8 @@
 #include<QComboBox>
 #include<QTimer>
 #include<QFile>
+#include<QTableWidget>
+
 //ECU
 struct ResponseTableData
 {
@@ -88,6 +90,7 @@ private:
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin
     void onGetNewDiagData(const QString &requestData);//往界面写收到的数据
+    void enableCalibrationCanfd(const bool enable);
 
     void on_tableWidget_canData_cellDoubleClicke(int row, int column);//弹出编辑单元格对话框
     void on_checkBox_enableCanFD_clicke(bool checked);//设置CAN FD相关参数
@@ -102,7 +105,9 @@ private:
     void on_lineEdit_STmin_textChange(const QString &arg1);
     void on_lineEdit_blockSize_textChange(const QString &arg1);
     void setCanBaudrate();//设置can波特率
+    void setCalibrationCanBaudrate();
     void setCanfdBaudrate();//设置canfd波特率
+    void setCalibrationCanfdBaudrate();
     void setLinBaudrate();//设置lin波特率
     void on_comboBox_canFdDataLen_currentIndexChange(const QString &arg1);//设置CAN FD帧数据长度
     void setDoLinPadding(const char* chnName);//LIN数据填充
@@ -252,6 +257,7 @@ public:
 private:
     void sendDaqResponseData(const quint8 &command,const QByteArray &data=QByteArray{});
     void saveLastValue();
+    void findTableWidget(QTableWidget *tableWidget,const QString &key);
     QList<PDaqEvent> m_daqEventList;
     QList<ECU::DaqList> m_tmpDaqList;
     ECU::DaqPtr m_daqPtr;
@@ -287,5 +293,8 @@ private slots:
     void on_comboBoxProtocolSettings_currentIndexChanged(int index);
     void on_toolButton_start_clicked();
     void on_toolButton_aboutUdsEcuSimulatoin_clicked();
+    void on_checkBox_calibrationEnableCanFD_clicked(bool checked);
+    void on_lineEditDiagnosticResponseFilter_textChanged(const QString &arg1);
+    void on_lineEditCalibrationFilter_textChanged(const QString &arg1);
 };
 #endif // ECUWIDGET_H
