@@ -34,8 +34,7 @@ private:
     void createOneDeviceUi(const QString &deviceName);
     QList<QTreeWidgetItem*> createPort(const QString &deviceName,
                                        QTreeWidgetItem *portItem,
-                                       const EthStaticsticData &staticData,
-                                       const wizbus::TIMESTAMP &currentDateTime);
+                                       const EthStaticsticData &staticData);
     inline void updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData,const wizbus::TIMESTAMP &currentDateTime);
     inline void updateTime(const QList<QTreeWidgetItem*> &values,const wizbus::TIMESTAMP &currentDateTime);
     static void deviceChangeCallback(const char *deviceNames);
