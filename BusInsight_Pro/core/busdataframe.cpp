@@ -333,17 +333,17 @@ void BusDataFrame::fillCanDbSigInfo()
                 {
                     auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
                     info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                    info.phyValue=signal->convertRawToPhysical(info.rawValue);
+                    info.unit = signal->getUnit().data();
+                    info.maxRawValue = signal->maximumRawValue();
+                    info.minRawValue = signal->minimumRawValue();
+                    std::string valueString;
+                    std::string descriptionString;
+                    bool ret = signal->getTextValues(tmpData.data(),valueString,descriptionString);
+                    info.valueString=valueString.data();
+                    info.valueDescription=descriptionString.data();
+                    if(ret) sigMap.insert(signal->name.data(),info);
                 }
-                info.phyValue=signal->convertRawToPhysical(info.rawValue);
-                info.unit = signal->getUnit().data();
-                info.maxRawValue = signal->maximumRawValue();
-                info.minRawValue = signal->minimumRawValue();
-                std::string valueString;
-                std::string descriptionString;
-                bool ret = signal->getTextValues(rxMsg->data,valueString,descriptionString);
-                info.valueString=valueString.data();
-                info.valueDescription=descriptionString.data();
-                if(ret) sigMap.insert(signal->name.data(),info);
             }
         }
     }
@@ -388,13 +388,15 @@ void BusDataFrame::fillLinDbSigInfo()
                 {
                     auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
                     info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                    info.phyValue=signal->convertRawToPhysical(info.rawValue);
+                    info.unit=signal->getUnit().data();
+                    std::string valueString,valueDescription;
+                    signal->getTextValues(tmpData.data(),valueString,valueDescription);
+                    info.valueString=valueString.data();
+                    info.valueDescription=valueDescription.data();
+                    info.valueDescription=valueDescription.data();
+                    sigMap.insert(signal->name.data(),info);
                 }
-                info.phyValue=signal->convertRawToPhysical(info.rawValue);
-                info.unit=signal->getUnit().data();
-                std::string valueString,valueDescription;
-                signal->getTextValues(rxMsg->data,valueString,valueDescription);
-                info.valueDescription=valueDescription.data();
-                sigMap.insert(signal->name.data(),info);
             }
         }
     }

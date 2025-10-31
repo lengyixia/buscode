@@ -110,24 +110,39 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
                         case CanSigColumn::RawValue:
                         {
                             double p = 0;
-                            objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
-                            double r = objSignal->convertPhysicalToRaw(p);
-                            return static_cast<quint64>(llround(r));
+                            auto pduPtr=objSignal->belongPdu.lock();
+                            if(pduPtr)
+                            {
+                                auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data()+m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size()));
+                                p=objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                            }
+                            return static_cast<quint64>(llround(p));
                         }
                         case CanSigColumn::PhyValue:
                         {
                             double p = 0;
-                            objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
+                            auto pduPtr=objSignal->belongPdu.lock();
+                            if(pduPtr)
+                            {
+                                auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data()+m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size()));
+                                p=objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                                p=objSignal->convertRawToPhysical(p);
+                            }
                             return p;
                         }
                         case CanSigColumn::PhyDescription:
                         {
                             double p = 0;
-                            objSignal->processAsDouble((uint8_t*)m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),p);
-                            quint32 r = static_cast<quint64>(llround(objSignal->convertPhysicalToRaw(p)));
-                            QString s = objSignal->getSignalDescriptionValue(r).data();
+                            auto pduPtr=objSignal->belongPdu.lock();
+                            if(pduPtr)
+                            {
+                                auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data(),m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().data()+m_periodicMessages.at(m_activedMsgIdx)->getMessageRef().size()));
+                                p=objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                                p=objSignal->convertRawToPhysical(p);
+                            }
+                            QString s = objSignal->getSignalDescriptionValue(p).data();
                             if(s.isEmpty()) return p;
-                            return QString("[")+QString::number(r)+QString("]")+s;
+                            return QString("[")+QString::number(p)+QString("]")+s;
                         }
                         case CanSigColumn::Unit:
                         {

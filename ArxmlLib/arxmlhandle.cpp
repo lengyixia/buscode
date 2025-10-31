@@ -332,6 +332,7 @@ void ArxmlHandle::analysisCanModule()
                                         signalPtr->packingByteOrder=signal->packingByteOrder;
                                         signalPtr->initRawValue.intRaw=obtainedSignal->initValue;
                                         signalPtr->name=obtainedSignal->shortName;
+                                        signalPtr->belongPdu=pduPtr;
                                         pduPtr->containSignals.push_back(signalPtr);
                                     }
                                     if(signal->isignalGroup)
@@ -353,6 +354,7 @@ void ArxmlHandle::analysisCanModule()
                                                 signalPtr->compuMethod=obtainSignal->isignal->compuMethod;
                                                 signalPtr->startPosition=obtainSignal->startPosition;
                                                 signalPtr->packingByteOrder=obtainSignal->packingByteOrder;
+                                                signalPtr->belongPdu=pduPtr;
                                             }
                                         }
                                         pduPtr->containSignalGroups.push_back(signalGroupPtr);
@@ -458,6 +460,7 @@ void ArxmlHandle::analysisLinModule()
                                 signalPtr->startPosition=signal->startPosition;
                                 signalPtr->packingByteOrder=signal->packingByteOrder;
                                 signalPtr->initPhysicalValue();
+                                signalPtr->belongPdu=pduPtr;
                                 pduPtr->containSignals.push_back(signalPtr);
                             }
                             std::sort(pduPtr->containSignals.begin(), pduPtr->containSignals.end(),
@@ -810,16 +813,11 @@ void AutosarSignal::encodeRawToPduData(uint8_t *pduData, uint16_t dataLen, unsig
     }
 }
 
-
-
 bool AutosarSignal::processAsDouble(const uint8_t *msgData, double &outValue) const
 {
     double endResult=0;
 
-    if(!this->baseType)
-        return false;
-
-    else if(this->baseType->encodingType==Autosar::EnodingType::SINT)
+    if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::SINT)
     {
         int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=result;
@@ -828,19 +826,19 @@ bool AutosarSignal::processAsDouble(const uint8_t *msgData, double &outValue) co
             endResult=convertRawToPhysical(result);
         }
     }
-    else if(this->baseType->encodingType==Autosar::EnodingType::UINT||
+    else if(!this->baseType||(this->baseType->encodingType==Autosar::EnodingType::UINT||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_UCS_2||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_UTF_8||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_WINDOWS_1252||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_ISO_8859_2||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_ISO_8859_1||
             this->baseType->encodingType==Autosar::EnodingType::BOOLEAN||
-            this->baseType->encodingType==Autosar::EnodingType::NONE)
+            this->baseType->encodingType==Autosar::EnodingType::NONE))
     {
         uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
     }
-    else if(this->baseType->encodingType==Autosar::EnodingType::FLOAT)
+    else if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::FLOAT)
     {
         float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
@@ -897,7 +895,7 @@ double AutosarSignal::convertPhysicalToRaw(double physicalValue) const
         if (compuScale->factor==0)
             return 0;
         /* rawValue = (physicalValue - offset) / factor */
-        return (physicalValue-compuScale->offset)/compuScale->factor;
+        return (physicalValue*compuScale->denominator-compuScale->offset)/compuScale->factor;
     }
     else
     {
@@ -905,7 +903,9 @@ double AutosarSignal::convertPhysicalToRaw(double physicalValue) const
         {
             if(physicalValue>=compuScale->minimumPhyValue&&physicalValue<=compuScale->maximumPhyvalue)
             {
-                return (physicalValue*compuScale->denominator-compuScale->offset)/compuScale->factor;
+                if(compuScale->factor!=0)
+                    return (physicalValue*compuScale->denominator-compuScale->offset)/compuScale->factor;
+                else return physicalValue;
             }
         }
     }
@@ -969,16 +969,20 @@ double AutosarSignal::maximumRawValue() const
 
 double AutosarSignal::minimumPhyValue() const
 {
+    double result=0.0;
     if(dataConstr)
-        return dataConstr->lowwerLimit;
-    return convertRawToPhysical(minimumRawValue());
+        result=dataConstr->lowwerLimit;
+    double result2=convertRawToPhysical(minimumRawValue());
+    return result<result2?result:result2;
 }
 
 double AutosarSignal::maximumPhyValue() const
 {
+    double result=0.0;
     if(dataConstr)
-        return dataConstr->upperLimit;
-    return convertRawToPhysical(maximumRawValue());
+        result=dataConstr->upperLimit;
+    double result2=convertRawToPhysical(maximumRawValue());
+    return result>result2?result:result2;
 }
 
 std::string AutosarSignal::getUnit() const
@@ -1040,31 +1044,28 @@ bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueStri
     valueString.clear();
     descriptionString.clear();
 
-    if(!this->baseType)
-        return false;
-
-    else if(this->baseType->encodingType==Autosar::EnodingType::SINT)
+    if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::SINT)
     {
         int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
-    else if(this->baseType->encodingType==Autosar::EnodingType::UINT||
+    else if(!this->baseType||(this->baseType->encodingType==Autosar::EnodingType::UINT||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_UCS_2||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_UTF_8||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_WINDOWS_1252||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_ISO_8859_2||
             this->baseType->encodingType==Autosar::EnodingType::UINT8_N_ISO_8859_1||
             this->baseType->encodingType==Autosar::EnodingType::BOOLEAN||
-            this->baseType->encodingType==Autosar::EnodingType::NONE)
+            this->baseType->encodingType==Autosar::EnodingType::NONE))
     {
         uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
-    else if(this->baseType->encodingType==Autosar::EnodingType::FLOAT)
+    else if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::FLOAT)
     {
         float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, bitSize, packingByteOrder);
         endResult=convertRawToPhysical(result);
