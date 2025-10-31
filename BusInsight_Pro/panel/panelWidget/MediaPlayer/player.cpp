@@ -218,7 +218,7 @@ Player::Player(QWidget *parent)
     setTextFont(QFont("等线", 12));
 
     setModuleType(ItemType::MediaPlayer,signalType::signalAll,component::Display);
-    m_enterBorderWidth=1;
+    m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
     setMinimumWidth(50);
     setMinimumHeight(50);

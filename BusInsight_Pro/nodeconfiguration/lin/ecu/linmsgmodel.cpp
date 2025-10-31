@@ -2,6 +2,7 @@
 #include "linpredefinednode.h"
 #include "databasemanager.h"
 #include "utils.h"
+#include "lasaLog.h"
 
 LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster,QObject *parent)
     : QAbstractTableModel(parent)
@@ -237,6 +238,7 @@ bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
         case LinMsgColumn::Checksum:
         {
             linMsg->setChecksumData((quint8)value.toString().toInt(nullptr,16));
+            sabug;
             emit dataChanged(index,index);
             return true;
         }
@@ -266,7 +268,9 @@ bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
         {
             bool enable = (value.toInt()==Qt::Checked);
             linMsg->setUseUserChecksum(enable);
-
+            auto &&enableFrame{linMsg->getEnable()};
+            linMsg->setEnable(!enableFrame);
+            linMsg->setEnable(enableFrame);
             emit dataChanged(index,index);
             return true;
         }

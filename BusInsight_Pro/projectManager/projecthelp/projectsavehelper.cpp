@@ -132,8 +132,8 @@ bool ProjectSaveHelper::checkSaveProject()
 }
 
 //读取各个模块内容，最后保存到文件
-void ProjectSaveHelper::saveProject(const QString &path,bool isExport)
-{
+void ProjectSaveHelper::saveProject(const QString &path,bool isExport,const bool &isSaveAs)
+{ 
     savePath=path;
 
     initWorkAreaList();
@@ -161,8 +161,12 @@ void ProjectSaveHelper::saveProject(const QString &path,bool isExport)
     manager->saveConfgiToFile(path);
     manager->clearAllModule();
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    proObj.setProjectPath(path);
-    proObj.addHistoryPath(path);
+    if((!isSaveAs)&&proObj.getProjectPath().isEmpty())
+        proObj.setProjectPath(path);
+    if(!isSaveAs)
+    {
+        proObj.addHistoryPath(path);
+    }
     m_mainWindow->setRecentProjectAction();
 }
 
@@ -489,7 +493,7 @@ void ProjectSaveHelper::saveDatabaseWindow(const QString &path,bool isExport)
             pathArray->setAttribute(it.key(),proPath+"/"+name);
         }
         else
-          pathArray->setAttribute(it.key(),it.value());
+            pathArray->setAttribute(it.key(),it.value());
     }
     PAttriArray pathArraysp = module->creatAttribudeArray("SomeIpPath");
     QStringList pathList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();

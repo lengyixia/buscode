@@ -46,6 +46,7 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
         setTextColor(m_textColor);
     });
     m_allPanelWidget.append(this);
+    sabug<<"m_text:"<<m_text;
 }
 
 PanelWidgetBase::~PanelWidgetBase()
@@ -429,6 +430,7 @@ bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 void PanelWidgetBase::loadCfg(const PAttriArray &attri)
 {
     //基本参数
+    sabug;
     move(attri->getAttriValue("positionX").toInt(),attri->getAttriValue("positionY").toInt());
     setWidth(attri->getAttriValue("width").toInt());
     setHeight(attri->getAttriValue("height").toInt());
@@ -453,6 +455,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
 
     if(m_ItemType != ItemType::GroupBox)
     {
+        sabug;
         //信号参数
         if(attri->getAttriMap().contains("sysVarName"))
         {
@@ -531,6 +534,9 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             tmp.m_vname=attri->getAttriValue("chnName").toString();
             tmp.m_msgId=attri->getAttriValue("signalID").toUInt();
             m_sig.reset();
+            sabug<<"tmp.m_sigName:"<<tmp.m_sigName;
+            sabug<<"tmp.m_sigName:"<<tmp.m_sigName;
+            sabug<<"tmp.m_msgId:"<<tmp.m_msgId;
             AppSingleton<PanelSiganalDisplayDialog>::instance().fillSignalInfo(m_sig,tmp.m_vname,tmp.m_sigName,tmp.m_msgId);
             if(!m_sig.m_sigName.isEmpty())
             {
@@ -538,7 +544,11 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             }
             else
             {
+                sabug<<"tmp.m_sigName:"<<tmp.m_sigName;
+                sabug<<"tmp.m_sigName:"<<tmp.m_sigName;
+                sabug<<"tmp.m_msgId:"<<tmp.m_msgId;
                 sawarn<<"get signal from db failed.";
+                sabug<<"m_text:"<<m_text;
             }
         }
 
@@ -549,7 +559,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
         quint32 id = attri->getAttriValue("groupID").toUInt();
         m_groupBox.clear();
         AppSingleton<PanelSiganalDisplayDialog>::instance().fillsigGroupInfo(m_groupBox,groupName,chnName,id);
-
         if(!m_groupBox.isEmpty())
         {
             updateAppearanceBySignal(m_sig);

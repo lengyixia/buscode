@@ -45,24 +45,28 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     loadWorkArea();
     loadChannlWindow();
 
-    loadMappingWindow();
-    loadDatabaseWindow(path);
+    loadMappingWindow();sabug;
+    loadDatabaseWindow(path);sabug;
 
-    loadHardwareWindow();
-    loadTraceWinow();
-    loadSomeIpSimulationWindow(path);
+    loadHardwareWindow();sabug;
+    loadTraceWinow();sabug;
+    loadSomeIpSimulationWindow(path);sabug;
+    sabug;
     loadPanelWindow(path);
+    sabug;
     loadGraphicWindow(path);
+    sabug;
     loadDataWindow(path);
-    loadStatisticsWindow();
-    loadLoggingWindow();
-    loadEcuWindow();
-    loadMessagesWindow();
+    sabug;
+    loadStatisticsWindow();sabug;
+    loadLoggingWindow();sabug;
+    loadEcuWindow();sabug;
+    loadMessagesWindow();sabug;
     // loadCanPanelWindow();
     // loadFxrPanelWindow();
-    loadReplayWindow();
-    loadDiagnoseWindow();
-    loadSysVar();
+    loadReplayWindow();sabug;
+    loadDiagnoseWindow();sabug;
+    loadSysVar();sabug;
     //设置项目名称
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();

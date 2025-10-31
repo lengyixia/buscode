@@ -85,7 +85,7 @@ private:
     void keyPressEvent(QKeyEvent *event)override;
 
     bool saveProject();
-    bool saveAsProject();
+    bool saveAsProject(const bool &isSaveAs=true);
 
 
 public slots:
