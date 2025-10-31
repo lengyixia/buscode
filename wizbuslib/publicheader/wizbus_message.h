@@ -283,13 +283,13 @@ struct CanE2EOption{ //X86:40字节 ,X64:52字节
 
 struct EthStaticsticData{
     struct{
+        int totalRecievePacket;
         struct{
-            int totalRecievePacket;
             int totalArpPacket;
             int totalArpReqThisIp;
             int totalArpReqOtherIp;
             int totalArpReply;
-        }TotalRecvPackets;
+        }ArpPackets;
         struct{
             int totalIpv4Packet;
             int totalIpv4UnicastPacket;
@@ -303,17 +303,16 @@ struct EthStaticsticData{
             int totalIpv6UnicastPacket;
             int totalIpv6MulticastPacket;
         }Ipv6Packets;
-        int totalUnknownProtocolPacket;
     }Recieved;
 
     struct{
+        int totalSendPacket;
         struct
-        {
-            int totalSendPacket;
+        {           
             int totalSendArpPacket;
             int totalSendArpReqPacket;
             int totalSendArpReplyPacket;
-        }TotalSendPackets;
+        }ArpPackets;
 
         struct{
             int totalIpv4Packet;
@@ -330,6 +329,19 @@ struct EthStaticsticData{
             int totalIpv6MulticastPacket;
         }Ipv6Packets;
     }Sended;
+    struct{
+        int totalUnknownProtocolPacket;
+        int registerValue;
+        int registerCode;
+        int ethErrorPacket;
+        int ethErrorCode;
+        int arpErrorPacket;
+        int arpErrorCode;
+        int ipv4ErrorPacket;
+        int ipv4ErrorCode;
+        int ipv6ErrorPacket;
+        int ipv6ErrorCode;
+    }Other;
 };
 
 

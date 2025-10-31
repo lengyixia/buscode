@@ -1008,11 +1008,11 @@ int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *
     auto& staticdata=iter->second;
     *time=staticdata->time;
     parseDataToPara(*staticdata->data,3,
-                    stdata->Recieved.TotalRecvPackets.totalRecievePacket,
-                    stdata->Recieved.TotalRecvPackets.totalArpPacket,
-                    stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
-                    stdata->Recieved.TotalRecvPackets.totalArpReqOtherIp,
-                    stdata->Recieved.TotalRecvPackets.totalArpReply,
+                    stdata->Recieved.totalRecievePacket,
+                    stdata->Recieved.ArpPackets.totalArpPacket,
+                    stdata->Recieved.ArpPackets.totalArpReqThisIp,
+                    stdata->Recieved.ArpPackets.totalArpReqOtherIp,
+                    stdata->Recieved.ArpPackets.totalArpReply,
                     stdata->Recieved.Ipv4Packets.totalIpv4Packet,
                     stdata->Recieved.Ipv4Packets.totalIpv4UnicastPacket,
                     stdata->Recieved.Ipv4Packets.totalIpv4MulticastPacket,
@@ -1022,11 +1022,10 @@ int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *
                     stdata->Recieved.Ipv6Packets.totalNeighborSolisitation,
                     stdata->Recieved.Ipv6Packets.totalIpv6UnicastPacket,
                     stdata->Recieved.Ipv6Packets.totalIpv6MulticastPacket,
-                    stdata->Recieved.totalUnknownProtocolPacket,
-                    stdata->Sended.TotalSendPackets.totalSendPacket,
-                    stdata->Sended.TotalSendPackets.totalSendArpPacket,
-                    stdata->Sended.TotalSendPackets.totalSendArpReqPacket,
-                    stdata->Sended.TotalSendPackets.totalSendArpReplyPacket,
+                    stdata->Sended.totalSendPacket,
+                    stdata->Sended.ArpPackets.totalSendArpPacket,
+                    stdata->Sended.ArpPackets.totalSendArpReqPacket,
+                    stdata->Sended.ArpPackets.totalSendArpReplyPacket,
                     stdata->Sended.Ipv4Packets.totalIpv4Packet,
                     stdata->Sended.Ipv4Packets.totalIpv4UnicastPacket,
                     stdata->Sended.Ipv4Packets.totalIpv4MulticastPacket,
@@ -1035,7 +1034,21 @@ int UserManager::readEthStatisticData(const string &devName, EthStaticsticData *
                     stdata->Sended.Ipv6Packets.totalNeighborAdvertisment,
                     stdata->Sended.Ipv6Packets.totalNeighborSolisitation,
                     stdata->Sended.Ipv6Packets.totalIpv6UnicastPacket,
-                    stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket);
+                    stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket,
+
+                    //新增
+                    stdata->Other.totalUnknownProtocolPacket,
+                    stdata->Other.registerValue,
+                    stdata->Other.registerCode,
+                    stdata->Other.ethErrorPacket,
+                    stdata->Other.ethErrorCode,
+                    stdata->Other.arpErrorPacket,
+                    stdata->Other.arpErrorCode,
+                    stdata->Other.ipv4ErrorPacket,
+                    stdata->Other.ipv4ErrorCode,
+                    stdata->Other.ipv6ErrorPacket,
+                    stdata->Other.ipv6ErrorCode
+                    );
     return SUCCESS;
 }
 
@@ -1425,11 +1438,11 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
         if(iter!=EthCPortStatisticCbMap.end()){
             auto stdata=std::make_shared<EthStaticsticData>();
             parseDataToPara(*data,3,
-                            stdata->Recieved.TotalRecvPackets.totalRecievePacket,
-                            stdata->Recieved.TotalRecvPackets.totalArpPacket,
-                            stdata->Recieved.TotalRecvPackets.totalArpReqThisIp,
-                            stdata->Recieved.TotalRecvPackets.totalArpReqOtherIp,
-                            stdata->Recieved.TotalRecvPackets.totalArpReply,
+                            stdata->Recieved.totalRecievePacket,
+                            stdata->Recieved.ArpPackets.totalArpPacket,
+                            stdata->Recieved.ArpPackets.totalArpReqThisIp,
+                            stdata->Recieved.ArpPackets.totalArpReqOtherIp,
+                            stdata->Recieved.ArpPackets.totalArpReply,
                             stdata->Recieved.Ipv4Packets.totalIpv4Packet,
                             stdata->Recieved.Ipv4Packets.totalIpv4UnicastPacket,
                             stdata->Recieved.Ipv4Packets.totalIpv4MulticastPacket,
@@ -1439,11 +1452,10 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
                             stdata->Recieved.Ipv6Packets.totalNeighborSolisitation,
                             stdata->Recieved.Ipv6Packets.totalIpv6UnicastPacket,
                             stdata->Recieved.Ipv6Packets.totalIpv6MulticastPacket,
-                            stdata->Recieved.totalUnknownProtocolPacket,
-                            stdata->Sended.TotalSendPackets.totalSendPacket,
-                            stdata->Sended.TotalSendPackets.totalSendArpPacket,
-                            stdata->Sended.TotalSendPackets.totalSendArpReqPacket,
-                            stdata->Sended.TotalSendPackets.totalSendArpReplyPacket,
+                            stdata->Sended.totalSendPacket,
+                            stdata->Sended.ArpPackets.totalSendArpPacket,
+                            stdata->Sended.ArpPackets.totalSendArpReqPacket,
+                            stdata->Sended.ArpPackets.totalSendArpReplyPacket,
                             stdata->Sended.Ipv4Packets.totalIpv4Packet,
                             stdata->Sended.Ipv4Packets.totalIpv4UnicastPacket,
                             stdata->Sended.Ipv4Packets.totalIpv4MulticastPacket,
@@ -1452,7 +1464,20 @@ void UserManager::analysisUnexpectedData(const std::string &name, SPData &data)
                             stdata->Sended.Ipv6Packets.totalNeighborAdvertisment,
                             stdata->Sended.Ipv6Packets.totalNeighborSolisitation,
                             stdata->Sended.Ipv6Packets.totalIpv6UnicastPacket,
-                            stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket
+                            stdata->Sended.Ipv6Packets.totalIpv6MulticastPacket,
+
+                            //新增
+                            stdata->Other.totalUnknownProtocolPacket,
+                            stdata->Other.registerValue,
+                            stdata->Other.registerCode,
+                            stdata->Other.ethErrorPacket,
+                            stdata->Other.ethErrorCode,
+                            stdata->Other.arpErrorPacket,
+                            stdata->Other.arpErrorCode,
+                            stdata->Other.ipv4ErrorPacket,
+                            stdata->Other.ipv4ErrorCode,
+                            stdata->Other.ipv6ErrorPacket,
+                            stdata->Other.ipv6ErrorCode
             );
             iter->second(std::move(stdata));
             return;
