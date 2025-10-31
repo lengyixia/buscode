@@ -350,10 +350,25 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
         signalInfo tmp;
         for(auto signal : sig)
         {
-            for(const auto &message : signal->m_signals)
+            if(signal->name()==groupName)
             {
-                fillSignalInfo(tmp,vname,message->name(),id);
-                sigGroup[groupName].append(tmp);
+                for(const auto &message : signal->m_signals)
+                {
+                    fillSignalInfo(tmp,vname,message->name(),id);
+                    sigGroup[groupName].append(tmp);
+                }
+            }
+        }
+        auto &frames{network->m_frames};
+        foreach(auto &frame,frames)
+        {
+            if(frame->name()==groupName)
+            {
+                for(const auto &message : frame->m_signals)
+                {
+                    fillSignalInfo(tmp,vname,message->name(),id);
+                    sigGroup[groupName].append(tmp);
+                }
             }
         }
     }

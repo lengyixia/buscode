@@ -19,11 +19,6 @@ else()
     target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/libwizbus_lib.a")
 endif()
 
-# add_custom_command(
-#   TARGET ${PROJECT_NAME}
-#   POST_BUILD
-#   COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB_DIR}/libwizbus_lib.dll"
-# "$<TARGET_FILE_DIR:${PROJECT_NAME}>")
 
 
 

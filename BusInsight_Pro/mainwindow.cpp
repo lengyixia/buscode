@@ -1613,6 +1613,7 @@ void MainWindow::on_actionOpen_Project_triggered()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     isOpenPro = true;
+    auto &&projectPath{AppSingleton<ProjectObject>::instance().getProjectPath()};
     QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./",tr("Project File(*.xml *.bip)"));
     openPorject(fileName);
 
@@ -1919,13 +1920,14 @@ bool MainWindow::saveProject()
     curProPath = AppSingleton<ProjectObject>::instance().getProjectPath();
 
     if(curProPath.isEmpty())
-        return saveAsProject();
-    AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath,false);
+        return saveAsProject(false);
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(curProPath,false,false);
     return true;
 }
 
-bool MainWindow::saveAsProject()
+bool MainWindow::saveAsProject(const bool &isSaveAs)
 {
+    auto &&projectNameBeforeSave{AppSingleton<ProjectObject>::instance().getProjectPath()};
     QString dir = AppSingleton<ProjectObject>::instance().getProjectPath();
     if(dir.right(4)==".xml")
     {
@@ -1935,16 +1937,17 @@ bool MainWindow::saveAsProject()
 
     QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.bip)");
     if(fileName.isEmpty()) return false;
-    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName,false);
-
-    QFileInfo info(fileName);
-    QString proName = info.fileName();
-    if(proName.right(4)==".bip")
+    AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName,false,isSaveAs);
+    if((!isSaveAs)&&projectNameBeforeSave.isEmpty())
     {
-        proName = proName.left(proName.size()-4);
+        QFileInfo info(fileName);
+        QString proName = info.fileName();
+        if(proName.right(4)==".bip")
+        {
+            proName = proName.left(proName.size()-4);
+        }
+        this->setWindowTitle("BusInsight_Pro: "+proName);
     }
-    this->setWindowTitle("BusInsight_Pro: "+proName);
-
     return true;
 }
 
@@ -1968,7 +1971,6 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
     isOpenPro = false;
-    qDebug()<<"iosbdnamsywqepoujmsa,dmsalkfisa;l";
 }
 
 QTabWidget *MainWindow::getTabWidget() const

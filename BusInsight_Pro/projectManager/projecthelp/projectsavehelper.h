@@ -34,7 +34,7 @@ class ProjectSaveHelper
 {
 public:
     bool checkSaveProject();
-    void saveProject(const QString &path,bool isExport);
+    void saveProject(const QString &path,bool isExport,const bool &isSaveAs=true);
 
     void setMainwindow(MainWindow &mainWindow);
     MainWindow *getMainwindow();

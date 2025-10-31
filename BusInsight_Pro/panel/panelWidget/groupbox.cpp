@@ -122,6 +122,7 @@ void GroupBox::addItemToGroupBox()
         quint32 id=0;
         QString framename;
         const auto& itemList = m_groupBox.constBegin().value();
+        sabug<<"itemList.length():"<<itemList.length();
         PanelSignalForm *sigForm = nullptr;
         for(auto& item : itemList)
         {

@@ -101,6 +101,11 @@ void LinPeriodicMessage::setEnable(bool enable)
     }
 }
 
+bool LinPeriodicMessage::getEnable()
+{
+    return m_enable;
+}
+
 QString LinPeriodicMessage::setDataFromDbByScript(const QString &chnName, const QString &messageName)
 {
     setEnable(false);
@@ -336,7 +341,7 @@ QString LinPeriodicMessage::toString() const
          << QString::number(m_times)
          << m_comment
          <<QString::number(m_useUserChecksum)
-         <<QString::number((unsigned char)m_checksumData);
+        <<QString::number((unsigned char)m_checksumData);
     for(int i =0;i<m_message.size();++i)
     {
         list << QString::number((unsigned char)m_message[i]);

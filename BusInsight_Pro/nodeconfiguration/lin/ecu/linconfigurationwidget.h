@@ -39,7 +39,6 @@ private slots:
     void on_msgTableView_clicked(const QModelIndex &index);
     void onContextMenuRequested(const QPoint &pos);
     void on_findBtn_clicked();
-
     void on_addFromDbBtn_clicked();
 
 private:

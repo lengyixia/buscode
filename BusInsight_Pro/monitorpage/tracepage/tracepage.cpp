@@ -193,11 +193,13 @@ void TracePage::initToolBar()
     showColumnBtn->setMenu(m_showColumnMenu);
     toolBar->addWidget(showColumnBtn);
 
+    QStringList columnNames{"Time" ,"Name" , "Chn" , "ID" , "Cycle" , "Frame Type", "Brs", "Dir"  , "Data Len","Checksum" , "Error Info" , "Data"};
     QHeaderView *header = ui->treeView->header();
     for(int i =0;i<header->count();++i)
     {
         QAction *act = m_showColumnMenu->addAction(header->model()->headerData(i, header->orientation()).toString());
         act->setCheckable(true);
+        act->setData(columnNames[i]);
         act->setChecked(!ui->treeView->isColumnHidden(i));
         connect(act,&QAction::triggered,[i,header](bool checked){
             header->setSectionHidden(i,!checked);
@@ -368,9 +370,12 @@ void TracePage::saveConfig(PAttriArray attri)
 
     QStringList filterDataDirList{m_filterData.dirSet().values()};
     attri->setAttribute("filterDataDirList",filterDataDirList.join(';'));
+//    QStringList columnNames{"Time" ,"Name" , "Chn" , "ID" , "Cycle" , "Frame Type", "Brs", "Dir"  , "Data Len","Checksum" , "Error Info" , "Data"};
+//    int index{0};
     for(auto const &action:m_showColumnMenu->actions())
     {
-        attri->setAttribute(QString{"m_showColumnMenu.%1"}.arg(action->text().replace(' ','_')),action->isChecked());
+        attri->setAttribute(QString{"m_showColumnMenu.%1"}.arg(action->data().toString().replace(' ','_')),action->isChecked());
+        //++index;
     }
 }
 
@@ -422,11 +427,9 @@ void TracePage::setConfig(const PAttriArray attri)
         m_filterData.addIsTx(filterDataDir);
     }
     m_filterTreeWidget->updateUi();
-
     for(auto action:m_showColumnMenu->actions())
     {
-
-        checked=attri->getAttriValue(QString{"m_showColumnMenu.%1"}.arg(action->text().replace(' ','_'))).toBool();
+        checked=attri->getAttriValue(QString{"m_showColumnMenu.%1"}.arg(action->data().toString().replace(' ','_'))).toBool();
         action->setChecked(checked);
         emit action->triggered(checked);
     }

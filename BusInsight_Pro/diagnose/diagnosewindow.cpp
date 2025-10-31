@@ -914,7 +914,6 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime,const QString &ser
     {
         channelName="Eth";
     }
-
     pUTD dt;
     dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,channelName,retString});
     traceModel->appendData(std::move(dt));

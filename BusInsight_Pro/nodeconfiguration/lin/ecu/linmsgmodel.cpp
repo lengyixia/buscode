@@ -1,4 +1,4 @@
-#include "linmsgmodel.h"
+﻿#include "linmsgmodel.h"
 #include "linpredefinednode.h"
 #include "databasemanager.h"
 #include "utils.h"
@@ -282,7 +282,9 @@ bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
         {
             bool enable = (value.toInt()==Qt::Checked);
             linMsg->setUseUserChecksum(enable);
-
+            auto &&enableFrame{linMsg->getEnable()};
+            linMsg->setEnable(!enableFrame);
+            linMsg->setEnable(enableFrame);
             emit dataChanged(index,index);
             return true;
         }
