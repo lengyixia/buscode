@@ -73,6 +73,24 @@ void DatabasePage::resetDbFilePath(const QMap<QString, QString> &pathMap)
     }
 }
 
+void DatabasePage::resetArxmlFilePath(const QMap<QString, QString> &pathMap)
+{
+    for(auto &dbRow:m_dbLoadRowList)
+    {
+        auto [vName,path]=dbRow->getRowData();
+        if(!path.isEmpty())
+        {
+            dbRow->unloadDbFile();
+        }
+        if(pathMap.contains(vName))
+        {
+            if(pathMap[vName].isEmpty())
+                continue;
+            dbRow->loadDbFile(pathMap[vName],true);
+        }
+    }
+}
+
 void DatabasePage::onLoadOneRowDb(const QString &channelName, const QString dbFullName,bool &result)
 {
     for(auto oneRow:m_dbLoadRowList)

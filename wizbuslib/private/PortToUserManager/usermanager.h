@@ -135,9 +135,9 @@ public:
     void registerIdCalcFunc(const std::string&port, const IdCalcFunc&);
    void delIdCalcFunc(const std::string&);
 
-   int requestFrMsgIndex(const std::string&, const MessageID& id, int &index,bool willDel=false);//申请一个index
+   int requestFrMsgIndex(const std::string&, const MessageID& id, int &index);//申请一个index
    int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
-
+   int removeFrMsgIndex(const std::string&port, const MessageID& id);
    void* getDatabaseFuncAddr(const char *name);
 
    MODULE_HANDLE getBinLogHandle();

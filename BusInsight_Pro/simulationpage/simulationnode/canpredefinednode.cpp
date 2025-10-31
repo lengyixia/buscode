@@ -6,6 +6,8 @@
 #include "canconfigurationwidget.h"
 #include "appsingleton.h"
 #include "DBC.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -84,14 +86,32 @@ void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
 
 void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_chnName);
-    QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,dbNodeName);
-
-    for(const auto &id : idList)
+    Channel channel(Channel::ChannelType::CanChannel,m_chnName);
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
+    if(isArxml)
     {
-        CanPeriodicMessage *cpm = new CanPeriodicMessage;
-        cpm->setDataFromDb(m_chnName,id);
-        m_msgList.push_back(cpm);
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_chnName);
+        if(!arxmlHandle)
+            return;
+        std::vector<uint32_t> idList=arxmlHandle->getIdByDbNodeName(dbNodeName.toUtf8().data());
+        for(const auto &id:idList)
+        {
+            CanPeriodicMessage *cpm = new CanPeriodicMessage;
+            cpm->setDataFromDb(m_chnName,id);
+            m_msgList.push_back(cpm);
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_chnName);
+        QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,dbNodeName);
+
+        for(const auto &id : idList)
+        {
+            CanPeriodicMessage *cpm = new CanPeriodicMessage;
+            cpm->setDataFromDb(m_chnName,id);
+            m_msgList.push_back(cpm);
+        }
     }
 }
 

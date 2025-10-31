@@ -34,6 +34,7 @@ DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     connect(ui->okBtn,&QPushButton::clicked,this,&QDialog::accept);
     connect(ui->cancelBtn,&QPushButton::clicked,this,&QDialog::reject);
     connect(&AppSingleton<DataBaseManager>::instance(),&DataBaseManager::networkDbUpdated,this,&DbDisplayDialog::onDatabaseUpdate);
+    connect(&AppSingleton<DataBaseManager>::instance(),&DataBaseManager::networkArxmlUpdated,this,&DbDisplayDialog::onDatabaseUpdate);
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigSysVarUpdated,this,&DbDisplayDialog::onDatabaseUpdate);
 }
 

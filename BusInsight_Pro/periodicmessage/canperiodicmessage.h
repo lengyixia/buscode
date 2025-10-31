@@ -82,6 +82,7 @@ private:
     int m_delayProgress;    //已经延迟的时间
     bool m_active;          //所在节点是否激活
     int m_canIdx;           //序号-1，如CAN-1为0
+    bool m_isArxml=false;     //区分信号来源(Arxml/DBC)
 };
 
 #endif // CANPERIODICMESSAGE_H

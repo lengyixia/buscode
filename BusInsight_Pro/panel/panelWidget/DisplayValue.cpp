@@ -211,7 +211,14 @@ void DisplayValue::updateAppearanceBySignal(const signalInfo &signal)
     if(m_sig.type==signalType::signalDiscrete)
     {
         m_signalValueListMap=splitSignalValueList(m_sig.m_valueList);
-        ui->label->setText(m_signalValueListMap->value((qRound(signal.defaultValue))));
+        if(m_signalValueListMap->contains(qRound(signal.defaultValue)))
+        {
+            ui->label->setText(m_signalValueListMap->value((qRound(signal.defaultValue))));
+        }
+        else
+        {
+            ui->label->setText(QString::number(signal.defaultValue,'f',m_sig.decimalNumber));
+        }
     }
     else
     {
@@ -238,7 +245,14 @@ void DisplayValue::setvalue(const SigValueInfo &value)
 {
     if(m_sig.type==signalType::signalDiscrete&&m_signalValueListMap!=nullptr)
     {
-        ui->label->setText(m_signalValueListMap->value((qRound(value.phyValue))));
+        if(m_signalValueListMap->contains(qRound(value.phyValue)))
+        {
+            ui->label->setText(m_signalValueListMap->value((qRound(value.phyValue))));
+        }
+        else
+        {
+            ui->label->setText(QString::number(value.phyValue,'f',m_sig.decimalNumber));
+        }
     }
     else
     {

@@ -1,8 +1,9 @@
-#include "linmsgmodel.h"
+﻿#include "linmsgmodel.h"
 #include "linpredefinednode.h"
 #include "databasemanager.h"
 #include "utils.h"
-#include "lasaLog.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster,QObject *parent)
     : QAbstractTableModel(parent)
@@ -57,8 +58,22 @@ QVariant LinMsgModel::data(const QModelIndex &index, int role) const
         case LinMsgColumn::Name:
         {
             quint8 id = linMsg->getId();
-            auto message = AppSingleton<DataBaseManager>::instance().getLdfFrame(linMsg->getChnName(),id);
-            if(message) return message->name();
+            bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+            if(isArxml)
+            {
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+                if(arxmlHandle)
+                {
+                    auto frame=arxmlHandle->getLinFrameById(id);
+                    if(frame)
+                        return frame->name.data();
+                }
+            }
+            else
+            {
+                auto message = AppSingleton<DataBaseManager>::instance().getLdfFrame(linMsg->getChnName(),id);
+                if(message) return message->name();
+            }
             return Utils::Base::formatHexNum(id);
         }
         case LinMsgColumn::Id:
@@ -238,7 +253,6 @@ bool LinMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
         case LinMsgColumn::Checksum:
         {
             linMsg->setChecksumData((quint8)value.toString().toInt(nullptr,16));
-            sabug;
             emit dataChanged(index,index);
             return true;
         }

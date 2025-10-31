@@ -370,6 +370,8 @@ private slots:
 
     void on_pushButtonSave_clicked();
 
+    void on_tblFR1Protocol_itemChanged(QTableWidgetItem *item);
+
 signals:
     void deviceNumChanged(const QString  names);
 private:

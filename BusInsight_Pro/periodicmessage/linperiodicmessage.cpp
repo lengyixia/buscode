@@ -10,6 +10,8 @@
 
 #include "wizbus_lin.h"
 #include "wizbus_error.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 extern bool isChinese;
 LinPeriodicMessage::LinPeriodicMessage()
@@ -288,18 +290,42 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
     setEnable(false);
     m_chnName = chnName;
     m_id = id;
-    auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(chnName,id);
-    if(!pMessage) return;
-
-    setMessageLen(pMessage->size());
-    auto itEnd = pMessage->mySignals().constEnd();
-    for(auto it = pMessage->mySignals().constBegin();it!=itEnd;++it)
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_chnName));
+    if(isArxml)
     {
-        const ASAM::LDF::LdfSignal *pSignal = it.value().signal;
-        auto defValueVec = pSignal->defaultValue();
-        if(defValueVec.isEmpty()) continue;
-        double rawValue = defValueVec.at(0);
-        pMessage->encode((uint8_t*)m_message.data(),rawValue,pSignal->name());
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(m_chnName);
+        if(!arxmlHandle)
+            return;
+        auto linFrame=arxmlHandle->getLinFrameById(id);
+        if(!linFrame)
+            return;
+        setMessageLen(linFrame->length);
+        for(const auto &pdu:linFrame->containPdus)
+        {
+            QByteArray tmpData(pdu->length,0);
+            for(const auto &signal:pdu->containSignals)
+            {
+                signal->encodeRawToPduData((uint8_t*)tmpData.data(),tmpData.size(),signal->getInitValue());
+            }
+            std::vector<uint8_t> tmpVec(tmpData.data(),tmpData.data()+tmpData.size());
+            pdu->encodeDataToFrameData(tmpVec,(uint8_t*)m_message.data(),m_message.size());
+        }
+    }
+    else
+    {
+        auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(chnName,id);
+        if(!pMessage) return;
+
+        setMessageLen(pMessage->size());
+        auto itEnd = pMessage->mySignals().constEnd();
+        for(auto it = pMessage->mySignals().constBegin();it!=itEnd;++it)
+        {
+            const ASAM::LDF::LdfSignal *pSignal = it.value().signal;
+            auto defValueVec = pSignal->defaultValue();
+            if(defValueVec.isEmpty()) continue;
+            double rawValue = defValueVec.at(0);
+            pMessage->encode((uint8_t*)m_message.data(),rawValue,pSignal->name());
+        }
     }
     setEnable(true);
 }

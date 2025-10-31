@@ -303,10 +303,17 @@ void PanelPropertyEditorDialog::editCheck(const QString &propName,const QString 
     for(int i=0;i<map.size();i++)
     {
         QString item=map.at(i);
-        int endIndex = item.indexOf(']');
-        // 提取数字部分（包括'['但不包括']'）
-        QString numberPart = item.mid(1, endIndex - 1);
-        checkvalue->addItem(map.at(i),numberPart.toInt());
+        if(item.contains(']'))
+        {
+            int endIndex = item.indexOf(']');
+            // 提取数字部分（包括'['但不包括']'）
+            QString numberPart = item.mid(1, endIndex - 1);
+            checkvalue->addItem(map.at(i),numberPart.toInt());
+        }
+        else
+        {
+            checkvalue->addItem(item,item.toInt());
+        }
     }
     checkvalue->setCurrentText(value);
     connect(checkvalue, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int curIndex)

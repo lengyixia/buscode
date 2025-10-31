@@ -1,4 +1,4 @@
-#ifndef WIZBUS_ERROR_H
+﻿#ifndef WIZBUS_ERROR_H
 #define WIZBUS_ERROR_H
 #include "wizbus_types.h"
 
@@ -26,6 +26,7 @@ enum FunctionReturnCode{
  ERR_INVALID_HANDLE         =         -108,           //无效的HANDEL
  ERR_TOO_MANY_HANDLE_CREATED =        -109,            //HANDLE 数量过多,最多允许同时创建16个handle
  ERR_TOO_MANY_FR_MSG        =         -110,            //当一个Flexray端口fr消息数量超过最大时，返回此错误
+ ERR_FR_MSG_NOT_CONFIG        =         -111,            //当一个Flexray端口fr消息数量超过最大时，返回此错误
 
  ERR_BLF_CREATE_FAIL        =         -111,            //创建blf handle失败
  ERR_BLF_FRAME_TYPE         =         -112,            //传入错误的帧类型
@@ -45,6 +46,8 @@ enum FunctionReturnCode{
  VALUE_OVER_RANGE           =         -127,             //值超出范围
  DATABASE_ALREADY_LOADED    =         -128,             //端口已经加载数据库
  SIGNAL_NAME_NOT_FOUND      =         -129,             //信号名没找到
+ UNKNOWN_DATABASE_TYPE      =         -130,             //信号名没找到
+ PDU_OF_SIGNAL_PARSE_FAIL      =         -131,          //信号所属的PDU解析失败
 
 //LIN  Schedule
  SCHEDULE_NOT_FOUND         =          -201,

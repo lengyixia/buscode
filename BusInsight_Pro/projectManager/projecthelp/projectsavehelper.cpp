@@ -495,6 +495,18 @@ void ProjectSaveHelper::saveDatabaseWindow(const QString &path,bool isExport)
         else
             pathArray->setAttribute(it.key(),it.value());
     }
+    QMap<QString,QString> pathMapArxml=AppSingleton<DataBaseManager>::instance().getArxmlFilePathMap();
+    for(auto it=pathMapArxml.cbegin();it!=pathMapArxml.cend();++it)
+    {
+        if(isExport)
+        {
+            QFileInfo info(it.value());
+            QString name=info.fileName();
+            pathArray->setAttribute(it.key(),proPath+"/"+name);
+        }
+        else
+            pathArray->setAttribute(it.key(),it.value());
+    }
     PAttriArray pathArraysp = module->creatAttribudeArray("SomeIpPath");
     QStringList pathList = AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
     int index = 0;

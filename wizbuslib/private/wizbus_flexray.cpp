@@ -1,4 +1,4 @@
-#include "wizbus_flexray.h"
+﻿#include "wizbus_flexray.h"
 #include <list>
 #include <string>
 #include "wizbus_error.h"
@@ -123,7 +123,7 @@ int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_u
     if(ret)
         return ret;
     if(idex==-1)
-        return  ERR_TOO_MANY_FR_MSG;
+        return  ERR_FR_MSG_NOT_CONFIG;
     wbByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
@@ -341,7 +341,7 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
     id.flexrayId.offset=offset;
     id.flexrayId.repetition=repetition;
     int idex=-1;
-    int ret=Usermanager->requestFrMsgIndex(port,id,idex,false);
+    int ret=Usermanager->requestFrMsgIndex(port,id,idex);
     if(ret)
         return ret;
     if(idex==-1)
@@ -421,11 +421,12 @@ int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8
     id.flexrayId.offset=offset;
     id.flexrayId.repetition=repetition;
     int idex=-1;
-    int ret=Usermanager->requestFrMsgIndex(port,id,idex,false);
+    int ret=Usermanager->getFrMsgIndex(port,id,idex);
     if(ret)
         return ret;
     if(idex==-1)
-        return  ERR_TOO_MANY_FR_MSG;
+        return  ERR_FR_MSG_NOT_CONFIG;
+    Usermanager->removeFrMsgIndex(port,id);
     wbByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
@@ -664,7 +665,7 @@ int wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint
     if(!ret)
         return ret;
     if(index==-1)
-        return ERR_PARA_NOT_CONFIGURED;
+        return ERR_FR_MSG_NOT_CONFIG;
     cmd.emplace_back(index);
 
     //counter 字段

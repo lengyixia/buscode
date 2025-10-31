@@ -35,6 +35,8 @@
 #include"SysVar.h"
 #include"PanelWindow.h"
 #include"someiphelp.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -829,84 +831,195 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 
     if(vName.contains("CAN"))
     {
-        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
-        if(!network) return;
-        auto sig = network->findSignalByName(sigName);
-        if(!sig) return;
-
-        //由于参数sigvalue是string类型，建议保留此处的转化
-        //当sigvalue是[value]+description时也可以进行处理
-        bool ok;
-        double value = sigValue.toDouble(&ok);
-        double rawValue = 0;
-        if(ok)
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vName));
+        if(isArxml)
         {
-            rawValue = sig->physicalToRawValue(value);
-        }else
-        {
-            QString sigText = sigValue;
-            int pos = sigText.indexOf(']');
-            if(pos != -1) sigText = sigText.mid(pos+1);
-            sig->getValueDescriptionValue(sigText,rawValue);
-        }
-
-        QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
-        for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
-        {
-            if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
-            {
-                sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
-                //为了刷新对应的界面
-                emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
-
-                if(m_running)
-                    pmsg->setEnable(true);
-            }
-        }
-    }else if(vName.contains("FlexRay"))
-    {
-        auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
-        if(!network) return;
-        auto [sig, frame] = network->findSignalAndFrameByName(sigName);
-                if(!sig)
+            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vName);
+            if(!arxmlHandle)
                 return;
-
-                //由于参数sigvalue是string类型，建议保留此处的转化
-                //当sigvalue是[value]+description时也可以进行处理
-                bool ok;
-                double value = sigValue.toDouble(&ok);
-                double rawValue = 0;
-                if(ok) //滑动条
-        {
-            rawValue = sig->physicalToRawValue(value);
-        }
-        else //下拉框
-        {
-            /// 格式改为了:[值]信号描述，如[9]Reserve.
-            /// 所以要去掉sigValue前面的[值]
-            QString sigText = sigValue;
-            int pos = sigText.indexOf(']');
-            if(pos != -1) sigText = sigText.mid(pos+2);
-            sig->getValueDescriptionValue(sigText,rawValue);
-        }
-
-        auto msg = m_flexPeriodicMessages.begin();
-        while(msg != m_flexPeriodicMessages.end())
-        {
-            if((*msg)->getId() == msgId && (*msg)->getChnName() == vName && (*msg)->getOffset() == frame->m_baseCycle
-                    && (*msg)->getRepetition() == frame->m_cycleRepetition)
+            auto signal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
+            if(!signal)
+                return;
+            bool ok;
+            double value=sigValue.toDouble(&ok);
+            double rawValue=0;
+            if(ok)
             {
-                QByteArray ba = (*msg)->getMessage();
-                sig->encode((quint8*)ba.data(),rawValue);
-                (*msg)->setMessage(ba);
-                if(m_running)
-                {
-                    (*msg)->setEnable(true);
-                }
-
-                break;
+                rawValue=signal->convertPhysicalToRaw(value);
             }
-            msg++;
+            else
+            {
+                QString sigText=sigValue;
+                int pos=sigText.indexOf(']');
+                if(pos!=-1)
+                    sigText=sigText.mid(pos+1);
+                auto valuePairs=signal->getSignalDescriptionValues();
+                for(const auto &valuePair:valuePairs)
+                {
+                    auto value=valuePair.first;
+                    auto description=valuePair.second;
+                    if(QString(description.data())==sigText)
+                        rawValue=value;
+                }
+            }
+            QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+            for(const auto &pmsg:CanPeriodicMessage::m_allCycleMessage)
+            {
+                if(pmsg->getChnName()==vName&&pmsg->getId()==msgId)
+                {
+                    auto pduPtr=signal->belongPdu.lock();
+                    if(pduPtr)
+                    {
+                        auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(pmsg->getMessageRef().data(),pmsg->getMessageRef().data()+pmsg->getMessageRef().size()));
+                        signal->encodeRawToPduData(tmpData.data(),tmpData.size(),rawValue);
+                        pduPtr->encodeDataToFrameData(tmpData,(uint8_t*)pmsg->getMessageRef().data(),pmsg->getMessageRef().size());
+                        //为了刷新对应的界面
+                        emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+                    }
+
+                    if(m_running)
+                        pmsg->setEnable(true);
+                }
+            }
+        }
+        else
+        {
+            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vName);
+            if(!network) return;
+            auto sig = network->findSignalByName(sigName);
+            if(!sig) return;
+
+            //由于参数sigvalue是string类型，建议保留此处的转化
+            //当sigvalue是[value]+description时也可以进行处理
+            bool ok;
+            double value = sigValue.toDouble(&ok);
+            double rawValue = 0;
+            if(ok)
+            {
+                rawValue = sig->physicalToRawValue(value);
+            }else
+            {
+                QString sigText = sigValue;
+                int pos = sigText.indexOf(']');
+                if(pos != -1) sigText = sigText.mid(pos+1);
+                sig->getValueDescriptionValue(sigText,rawValue);
+            }
+
+            QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
+            for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)
+            {
+                if(pmsg->getChnName() == vName && pmsg->getId() == msgId)
+                {
+                    sig->encode((uint8_t*)pmsg->getMessageRef().data(),rawValue);
+                    //为了刷新对应的界面
+                    emit AppSingleton<ProjectObject>::instance().updateMsgModel(pmsg,true);
+
+                    if(m_running)
+                        pmsg->setEnable(true);
+                }
+            }
+        }
+    }
+    else if(vName.contains("FlexRay"))
+    {
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vName));
+        if(isArxml)
+        {
+            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vName);
+            if(!arxmlHandle)
+                return;
+            auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(sigName.toUtf8().data());
+            if(!signal||!frame)
+                return;
+            bool ok;
+            double value=sigValue.toDouble(&ok);
+            double rawValue=0;
+            if(ok)
+            {
+                rawValue=signal->convertPhysicalToRaw(value);
+            }
+            else
+            {
+                QString sigText=sigValue;
+                int pos=sigText.indexOf(']');
+                if(pos!=-1)
+                    sigText=sigText.mid(pos+2);
+                auto valueDescriptions=signal->getSignalDescriptionValues();
+                for(const auto &valueDescription:valueDescriptions)
+                {
+                    if(QString(valueDescription.second.data())==sigText)
+                        rawValue=valueDescription.first;
+                }
+            }
+            auto msg=m_flexPeriodicMessages.begin();
+            while(msg!=m_flexPeriodicMessages.end())
+            {
+                if((*msg)->getId()==msgId&&(*msg)->getChnName()==vName&&(*msg)->getOffset()==frame->offset
+                        &&(*msg)->getRepetition()==frame->repetation)
+                {
+                    QByteArray ba = (*msg)->getMessage();
+                    auto pduPtr=signal->belongPdu.lock();
+                    if(pduPtr)
+                    {
+                        auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(ba.data(),ba.data()+ba.size()));
+                        signal->encodeRawToPduData(tmpData.data(),tmpData.size(),rawValue);
+                        pduPtr->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                    }
+                    (*msg)->setMessage(ba);
+                    if(m_running)
+                    {
+                        (*msg)->setEnable(true);
+                    }
+                    break;
+                }
+                msg++;
+            }
+        }
+        else
+        {
+            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(vName);
+            if(!network) return;
+            auto [sig, frame] = network->findSignalAndFrameByName(sigName);
+                    if(!sig)
+                    return;
+
+                    //由于参数sigvalue是string类型，建议保留此处的转化
+                    //当sigvalue是[value]+description时也可以进行处理
+                    bool ok;
+                    double value = sigValue.toDouble(&ok);
+                    double rawValue = 0;
+                    if(ok) //滑动条
+            {
+                rawValue = sig->physicalToRawValue(value);
+            }
+            else //下拉框
+            {
+                /// 格式改为了:[值]信号描述，如[9]Reserve.
+                /// 所以要去掉sigValue前面的[值]
+                QString sigText = sigValue;
+                int pos = sigText.indexOf(']');
+                if(pos != -1) sigText = sigText.mid(pos+2);
+                sig->getValueDescriptionValue(sigText,rawValue);
+            }
+
+            auto msg = m_flexPeriodicMessages.begin();
+            while(msg != m_flexPeriodicMessages.end())
+            {
+                if((*msg)->getId() == msgId && (*msg)->getChnName() == vName && (*msg)->getOffset() == frame->m_baseCycle
+                        && (*msg)->getRepetition() == frame->m_cycleRepetition)
+                {
+                    QByteArray ba = (*msg)->getMessage();
+                    sig->encode((quint8*)ba.data(),rawValue);
+                    (*msg)->setMessage(ba);
+                    if(m_running)
+                    {
+                        (*msg)->setEnable(true);
+                    }
+
+                    break;
+                }
+                msg++;
+            }
         }
     }
 
@@ -1002,21 +1115,35 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
         }
         else if(chnName.contains("FlexRay"))
         {
-            //不频繁调用，对性能影响不大，通过存储通道名+id+信号名应该可以确定一帧flexray消息
-            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
-            if(!network)
-                return;
-
-            const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
-                    const ASAM::FIBEX::FBFrame* framePtr = frame;
-                    if (!sig) {
-                framePtr = network->getFrameByName(signalName);
-                if (!framePtr)
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+            if(isArxml)
+            {
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName);
+                if(!arxmlHandle)
                     return;
+                const auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
+                if(!signal||!frame)
+                    return;
+                m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(frame->slotId,frame->offset,frame->repetation));
             }
+            else
+            {
+                    //不频繁调用，对性能影响不大，通过存储通道名+id+信号名应该可以确定一帧flexray消息
+                    auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnName);
+                    if(!network)
+                        return;
 
-            //在Flexray发送类中添加绑定的该帧消息
-            m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
+                    const auto [sig, frame] = network->findSignalAndFrameByName(signalName);
+                            const ASAM::FIBEX::FBFrame* framePtr = frame;
+                            if (!sig) {
+                        framePtr = network->getFrameByName(signalName);
+                        if (!framePtr)
+                            return;
+                    }
+
+                    //在Flexray发送类中添加绑定的该帧消息
+                    m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(framePtr->m_slotId, framePtr->m_baseCycle, framePtr->m_cycleRepetition));
+            }
         }
 //        if(m_type == msgType::canMsg)
 //        {

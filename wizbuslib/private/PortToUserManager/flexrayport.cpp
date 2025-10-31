@@ -1,4 +1,4 @@
-#include "flexrayport.h"
+﻿#include "flexrayport.h"
 #include "global/factoryglobal.h"
 FlexrayPort::FlexrayPort(const std::string &portname, const PortOption & opti, wb_uint16_t maxbuffer):
 ListenSendPort(portname,opti,maxbuffer)
@@ -76,18 +76,14 @@ void FlexrayPort::recvDiagnoseMessage(const SPData &data)
 
 }
 
-int FlexrayPort::requestMsgIndex(const MessageID &id, bool willDelete)
+int FlexrayPort::requestMsgIndex(const MessageID &id)
 {
     int msgid=id.flexrayId.slotId<<16|id.flexrayId.offset<<8|id.flexrayId.repetition;
     int index=-1;
-    if(IdToIndex.find(msgid)!=IdToIndex.end())
+    auto iter=IdToIndex.find(msgid);
+    if(iter!=IdToIndex.end())
     {
-        index=IdToIndex.at(msgid);
-        if(willDelete)
-        {
-            IdToIndex.erase(msgid);
-            indexUsed[index]=false;
-        }
+        index=iter->second;
     }
     else
     {
@@ -96,11 +92,8 @@ int FlexrayPort::requestMsgIndex(const MessageID &id, bool willDelete)
             if(!indexUsed[i])
             {
                 index=i;
-                if(!willDelete)
-                {
-                    indexUsed[i]=true;
-                    IdToIndex[msgid]=index;
-                }
+                indexUsed[i]=true;
+                IdToIndex[msgid]=index;
                 break;
             }
         }
@@ -108,13 +101,26 @@ int FlexrayPort::requestMsgIndex(const MessageID &id, bool willDelete)
     return index;
 }
 
+void FlexrayPort::removeMsgIndex(const MessageID &id)
+{
+    int msgid=id.flexrayId.slotId<<16|id.flexrayId.offset<<8|id.flexrayId.repetition;
+    auto iter=IdToIndex.find(msgid);
+    if(iter!=IdToIndex.end())
+    {
+        indexUsed[iter->second]=false;
+        IdToIndex.erase(iter);       
+    }
+    return;
+}
+
 int FlexrayPort::getMsgIndex(const MessageID &id)
 {
     int msgid=id.flexrayId.slotId<<16|id.flexrayId.offset<<8|id.flexrayId.repetition;
     int index=-1;
-    if(IdToIndex.find(msgid)!=IdToIndex.end())
+    auto iter=IdToIndex.find(msgid);
+    if(iter!=IdToIndex.end())
     {
-        index=IdToIndex.at(msgid);
+        index=iter->second;
     }
     return index;
 }
