@@ -57,7 +57,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>4</number>
+      <number>5</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -98,6 +98,105 @@
                <property name="verticalSpacing">
                 <number>2</number>
                </property>
+               <item row="2" column="0">
+                <widget class="QLabel" name="label_72">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <family>等线</family>
+                   <pointsize>9</pointsize>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Download current settings from device:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="1">
+                <widget class="QPushButton" name="btnSaveConfig">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <family>等线</family>
+                   <pointsize>9</pointsize>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Download</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="0">
+                <widget class="QLabel" name="label_70">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <family>等线</family>
+                   <pointsize>9</pointsize>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Reboot the device:</string>
+                 </property>
+                </widget>
+               </item>
                <item row="3" column="1">
                 <widget class="QPushButton" name="btnRestore">
                  <property name="sizePolicy">
@@ -131,6 +230,39 @@
                  </property>
                 </widget>
                </item>
+               <item row="0" column="1">
+                <widget class="QPushButton" name="btnReboot">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <family>等线</family>
+                   <pointsize>9</pointsize>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Reboot</string>
+                 </property>
+                </widget>
+               </item>
                <item row="3" column="0">
                 <widget class="QLabel" name="label_73">
                  <property name="sizePolicy">
@@ -161,39 +293,6 @@
                  </property>
                  <property name="text">
                   <string>Restore factory settings:</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="2" column="0">
-                <widget class="QLabel" name="label_72">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>16777215</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>等线</family>
-                   <pointsize>9</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Download current settings from device:</string>
                  </property>
                 </widget>
                </item>
@@ -266,105 +365,6 @@
                  </property>
                  <property name="text">
                   <string>Upload</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="2" column="1">
-                <widget class="QPushButton" name="btnSaveConfig">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>16777215</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>等线</family>
-                   <pointsize>9</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Download</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="0" column="1">
-                <widget class="QPushButton" name="btnReboot">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>16777215</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>等线</family>
-                   <pointsize>9</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Reboot</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="0" column="0">
-                <widget class="QLabel" name="label_70">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>16777215</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>等线</family>
-                   <pointsize>9</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Reboot the device:</string>
                  </property>
                 </widget>
                </item>
@@ -593,15 +593,6 @@
              <string>Local IP Settings</string>
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_24">
-             <property name="spacing">
-              <number>3</number>
-             </property>
-             <property name="topMargin">
-              <number>4</number>
-             </property>
-             <property name="bottomMargin">
-              <number>4</number>
-             </property>
              <item>
               <widget class="QTabWidget" name="tabWidget_7">
                <property name="currentIndex">
@@ -1244,6 +1235,12 @@
                   <layout class="QHBoxLayout" name="horizontalLayout_22">
                    <item>
                     <widget class="QLabel" name="label_35">
+                     <property name="minimumSize">
+                      <size>
+                       <width>137</width>
+                       <height>0</height>
+                      </size>
+                     </property>
                      <property name="font">
                       <font>
                        <family>等线</family>
@@ -1262,7 +1259,7 @@
                      <property name="minimumSize">
                       <size>
                        <width>251</width>
-                       <height>0</height>
+                       <height>25</height>
                       </size>
                      </property>
                      <property name="font">
@@ -1296,7 +1293,7 @@
                     <widget class="QLabel" name="label_36">
                      <property name="minimumSize">
                       <size>
-                       <width>70</width>
+                       <width>137</width>
                        <height>0</height>
                       </size>
                      </property>
@@ -1315,6 +1312,12 @@
                    </item>
                    <item>
                     <widget class="QSpinBox" name="spinBox_3">
+                     <property name="minimumSize">
+                      <size>
+                       <width>100</width>
+                       <height>25</height>
+                      </size>
+                     </property>
                      <property name="font">
                       <font>
                        <family>等线</family>
@@ -1349,6 +1352,71 @@
                 </layout>
                </widget>
               </widget>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_132">
+               <item>
+                <widget class="QLabel" name="label_69">
+                 <property name="minimumSize">
+                  <size>
+                   <width>50</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>VLAN ID:</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="sp_Vlan">
+                 <property name="minimumSize">
+                  <size>
+                   <width>100</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBox">
+                 <property name="minimumSize">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_39">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>40</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
              </item>
              <item>
               <widget class="QWidget" name="gateWayIpWidget" native="true">
@@ -1789,7 +1857,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>641</width>
+               <width>857</width>
                <height>957</height>
               </rect>
              </property>
@@ -3945,7 +4013,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>244</width>
+               <width>857</width>
                <height>1072</height>
               </rect>
              </property>
@@ -5034,7 +5102,7 @@
              </font>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="page_15">
              <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0">
@@ -5317,7 +5385,7 @@
                   <number>3</number>
                  </property>
                  <item>
-                  <widget class="QTabWidget" name="tabWidget_6">
+                  <widget class="QTabWidget" name="sp_gatewayvlan_9">
                    <property name="minimumSize">
                     <size>
                      <width>0</width>
@@ -5325,7 +5393,7 @@
                     </size>
                    </property>
                    <property name="currentIndex">
-                    <number>0</number>
+                    <number>1</number>
                    </property>
                    <widget class="QWidget" name="tab_35">
                     <attribute name="title">
@@ -5356,7 +5424,7 @@
                         </size>
                        </property>
                        <property name="currentIndex">
-                        <number>0</number>
+                        <number>7</number>
                        </property>
                        <widget class="QWidget" name="tab_3">
                         <attribute name="title">
@@ -6339,6 +6407,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_1">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_27">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -7315,6 +7390,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_2">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_36">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -8287,6 +8369,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_3">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -9291,6 +9380,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_4">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_61">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -10287,6 +10383,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_5">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -11291,6 +11394,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_6">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_83">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -12287,6 +12397,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_7">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -13291,6 +13408,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gatewayvlan_8">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_131">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -13337,7 +13461,7 @@
                      <item>
                       <widget class="QTabWidget" name="tabWidget_4">
                        <property name="currentIndex">
-                        <number>0</number>
+                        <number>7</number>
                        </property>
                        <widget class="QWidget" name="tab_25">
                         <attribute name="title">
@@ -13735,6 +13859,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_1">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_172">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -14102,6 +14233,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_2">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -14477,6 +14615,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_3">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_165">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -14844,6 +14989,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_4">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -15219,6 +15371,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_5">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_167">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -15586,6 +15745,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_6">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -15961,6 +16127,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_7">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_170">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -16328,6 +16501,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="sp_gateway_ipv6_vlan_8">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -16839,6 +17019,13 @@
                        </widget>
                       </item>
                       <item>
+                       <widget class="QCheckBox" name="cb_router_vlan_1">
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
                        <spacer name="horizontalSpacer_120">
                         <property name="orientation">
                          <enum>Qt::Horizontal</enum>
@@ -17334,7 +17521,7 @@
                  <item row="1" column="0">
                   <widget class="QTabWidget" name="tabWidget_5">
                    <property name="currentIndex">
-                    <number>0</number>
+                    <number>1</number>
                    </property>
                    <widget class="QWidget" name="tab_33">
                     <attribute name="title">
@@ -17359,7 +17546,7 @@
                      <item>
                       <widget class="QTabWidget" name="tabWidget_3">
                        <property name="currentIndex">
-                        <number>0</number>
+                        <number>7</number>
                        </property>
                        <widget class="QWidget" name="tab_15">
                         <attribute name="title">
@@ -17884,6 +18071,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_1">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -18434,6 +18628,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_2">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_102">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -18976,6 +19177,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_3">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -19526,6 +19734,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_4">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_108">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -20068,6 +20283,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_5">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -20618,6 +20840,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_6">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_114">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -21160,6 +21389,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_7">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -21710,6 +21946,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv4Vlan_8">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_124">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -21756,7 +21999,7 @@
                      <item>
                       <widget class="QTabWidget" name="tabWidget_2">
                        <property name="currentIndex">
-                        <number>0</number>
+                        <number>7</number>
                        </property>
                        <widget class="QWidget" name="tab_5">
                         <attribute name="title">
@@ -21996,6 +22239,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_1">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -22248,6 +22498,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_2">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_151">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -22492,6 +22749,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_3">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -22744,6 +23008,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_4">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_155">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -22988,6 +23259,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_5">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
@@ -23240,6 +23518,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_6">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_157">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -23488,6 +23773,13 @@
                             </widget>
                            </item>
                            <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_7">
+                             <property name="text">
+                              <string/>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
                             <spacer name="horizontalSpacer_159">
                              <property name="orientation">
                               <enum>Qt::Horizontal</enum>
@@ -23732,6 +24024,13 @@
                              </property>
                              <property name="maximum">
                               <number>4095</number>
+                             </property>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QCheckBox" name="cb_brageIpv6Vlan_8">
+                             <property name="text">
+                              <string/>
                              </property>
                             </widget>
                            </item>
