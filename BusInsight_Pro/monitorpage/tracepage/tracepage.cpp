@@ -452,12 +452,12 @@ void TracePage::onDataFrameReadyRead(const PDataFrames &dataframes)
     if(m_pauseAct->isChecked()) return;
     for(int i =0;i<dataframes->size();++i)
     {
-        //如果该数据被过滤了，仅仅修改统计页面的值
-        if(!m_filterData.isNeedShow((*dataframes)[i]))
-        {
-            m_filterTreeWidget->appendData((*dataframes)[i],true);
-            continue;
-        }
+//        //如果该数据被过滤了，仅仅修改统计页面的值
+//        if(!m_filterData.isNeedShow((*dataframes)[i]))
+//        {
+//            m_filterTreeWidget->appendData((*dataframes)[i],true);
+//            continue;
+//        }
 
         //添加到模型、统计、日志
         getCurModel()->appendData((*dataframes)[i]);

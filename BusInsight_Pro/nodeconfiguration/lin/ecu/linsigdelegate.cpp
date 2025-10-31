@@ -2,6 +2,8 @@
 #include "linperiodicmessage.h"
 #include "linsigmodel.h"
 #include "databasemanager.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <QLineEdit>
 #include <QComboBox>
@@ -19,59 +21,137 @@ QWidget *LinSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     int msgIdx = model->getActivedMsgIdx();
     if(msgIdx<0 || msgIdx>=m_linPeriodicMsgs.size()) return nullptr;
 
-    LinPeriodicMessage *linMsg = static_cast<LinPeriodicMessage*>(m_linPeriodicMsgs[msgIdx]);
-    auto message = AppSingleton<DataBaseManager>::instance().getLdfFrame(linMsg->getChnName(),linMsg->getId());
-    if(!message) return nullptr;
-
-    auto sigMap = message->mySignals();
-    if(index.row()>=sigMap.size()) return nullptr;
-    auto it = sigMap.cbegin() + index.row();
-
     QWidget *editor = nullptr;
-    switch (LinSigColumn(index.column()))
+    LinPeriodicMessage *linMsg = static_cast<LinPeriodicMessage*>(m_linPeriodicMsgs[msgIdx]);
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+    if(isArxml)
     {
-        case LinSigColumn::RawValue:
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+        if(!arxmlHandle)
+            return editor;
+        auto frame=arxmlHandle->getLinFrameById(linMsg->getId());
+        if(!frame)
+            return editor;
+        int count=0;
+        AutosarSignalPtr objSignal=nullptr;
+        for(const auto &pdu:frame->containPdus)
         {
-            QLineEdit *lineEdit = new QLineEdit(parent);
-            QDoubleValidator *validator = new QDoubleValidator(
-                it->signal->minimumRawValue(),
-                it->signal->maximumRawValue(),
-                2,
-                editor);
-            validator->setNotation(QDoubleValidator::StandardNotation);
-            lineEdit->setValidator(validator);
-            editor = lineEdit;
-            break;
-        }
-        case LinSigColumn::PhyValue:
-        {
-            QLineEdit *lineEdit = new QLineEdit(parent);
-            QDoubleValidator *validator = new QDoubleValidator(
-                it->signal->minimumPhyValue(),
-                it->signal->maximumPhyValue(),
-                2,
-                editor);
-            validator->setNotation(QDoubleValidator::StandardNotation);
-            lineEdit->setValidator(validator);
-            editor = lineEdit;
-            break;
-        }
-        case LinSigColumn::SymbolicValue:
-        {
-            QComboBox *cb = new QComboBox(parent);
-            cb->addItems(it->signal->getValueDescriptionTextAll());
-            if(cb->count()==0)
+            for(const auto &signal:pdu->containSignals)
             {
-                cb->addItem("-");
+                if(count==index.row())
+                {
+                    objSignal=signal;
+                    break;
+                }
+                count++;
             }
-            editor = cb;
-            break;
         }
-        default:
+        if(!objSignal)
+            return editor;
+        switch (LinSigColumn(index.column()))
         {
-            return QStyledItemDelegate::createEditor(parent, option, index);
+            case LinSigColumn::RawValue:
+            {
+                QLineEdit *lineEdit = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                    objSignal->minimumRawValue(),
+                    objSignal->maximumRawValue(),
+                    2,
+                    editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                lineEdit->setValidator(validator);
+                editor = lineEdit;
+                break;
+            }
+            case LinSigColumn::PhyValue:
+            {
+                QLineEdit *lineEdit = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                    objSignal->minimumPhyValue(),
+                    objSignal->maximumPhyValue(),
+                    2,
+                    editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                lineEdit->setValidator(validator);
+                editor = lineEdit;
+                break;
+            }
+            case LinSigColumn::SymbolicValue:
+            {
+                QComboBox *cb = new QComboBox(parent);
+                QStringList strList;
+                auto descriptions=objSignal->getSignalDescriptionValues();
+                for (auto value : descriptions) {
+                    strList.append(value.second.data());
+                }
+                cb->addItems(strList);
+                if(cb->count()==0)
+                {
+                    cb->addItem("-");
+                }
+                editor = cb;
+                break;
+            }
+            default:
+            {
+                return QStyledItemDelegate::createEditor(parent, option, index);
+            }
         }
     }
+    else
+    {
+        auto message = AppSingleton<DataBaseManager>::instance().getLdfFrame(linMsg->getChnName(),linMsg->getId());
+        if(!message) return nullptr;
+
+        auto sigMap = message->mySignals();
+        if(index.row()>=sigMap.size()) return nullptr;
+        auto it = sigMap.cbegin() + index.row();
+        switch (LinSigColumn(index.column()))
+        {
+            case LinSigColumn::RawValue:
+            {
+                QLineEdit *lineEdit = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                    it->signal->minimumRawValue(),
+                    it->signal->maximumRawValue(),
+                    2,
+                    editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                lineEdit->setValidator(validator);
+                editor = lineEdit;
+                break;
+            }
+            case LinSigColumn::PhyValue:
+            {
+                QLineEdit *lineEdit = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                    it->signal->minimumPhyValue(),
+                    it->signal->maximumPhyValue(),
+                    2,
+                    editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                lineEdit->setValidator(validator);
+                editor = lineEdit;
+                break;
+            }
+            case LinSigColumn::SymbolicValue:
+            {
+                QComboBox *cb = new QComboBox(parent);
+                cb->addItems(it->signal->getValueDescriptionTextAll());
+                if(cb->count()==0)
+                {
+                    cb->addItem("-");
+                }
+                editor = cb;
+                break;
+            }
+            default:
+            {
+                return QStyledItemDelegate::createEditor(parent, option, index);
+            }
+        }
+    }
+
     return editor;
 }
 

@@ -4,6 +4,8 @@
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "projectobject.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 CanMsgModel::CanMsgModel(const QString &chnName, QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
@@ -56,8 +58,22 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                 case CanMsgColumn::Name:
                 {
                     quint32 id = msgdata->getId();
-                    auto message = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(msgdata->getChnName(),id);
-                    if(message) return message->name;
+                    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,msgdata->getChnName()));
+                    if(isArxml)
+                    {
+                        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(msgdata->getChnName());
+                        if(arxmlHandle)
+                        {
+                            auto frame=arxmlHandle->getCanFrameById(id);
+                            if(frame)
+                                return frame->name.data();
+                        }
+                    }
+                    else
+                    {
+                        auto message = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(msgdata->getChnName(),id);
+                        if(message) return message->name;
+                    }
                     return Utils::Base::formatHexNum(id);
                 }
                 case CanMsgColumn::Id:

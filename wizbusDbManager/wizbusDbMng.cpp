@@ -1,7 +1,7 @@
 ﻿#include "wizbusDbMng.h"
 #include <QTextStream>
 #include <QDomDocument>
-#include <QtXml>
+#include <QFile>
 #include "utils.h"
 #include <QPair>
 #include "FibexFile.h"
@@ -189,22 +189,6 @@ std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64
 }
 
 
-
-static inline ASAM::FIBEX::FBSignal *getSignalFromFrame(const ASAM::FIBEX::FBFrame *pFrame, const std::string &sigName)
-{
-    if (pFrame == nullptr || sigName.empty()) return nullptr;
-
-    for (auto iter = pFrame->m_signals.begin(); iter != pFrame->m_signals.end(); iter++)
-    {
-        if (iter.value()->name().toStdString() == sigName) {
-            return iter.value();
-        }
-    }
-    return nullptr;
-}
-
-
-
 int LoadFibexFile(const char *chnName, const char *fibexPath)
 {
     QString name(chnName);
@@ -244,7 +228,7 @@ int GetFibexByChn(const char *chnName, PFibex *pfibex)
         *pfibex=nullptr;
         return DATABASE_NOT_LOADED;
     }
-    *pfibex= ChnFibexMap[chnName]->getFibex();
+    *pfibex= ChnFibexMap[chnName]->fibexHandle();
     return SUCCESS;
 }
 
@@ -253,21 +237,13 @@ int GetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     QString name(chnName);
     if(!ChnFibexMap.contains(name))
         return DATABASE_NOT_LOADED;
-    auto file =ChnFibexMap[name]->getFibex() ;
-    if(file->filename().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    auto channel=file->fibex()->getChannelByName();
-    if(!channel)
-        return OPEN_DATABASE_FILE_FAIL;
     QStringList list;
-    for(auto ecu:channel->m_ecus)
-    {
-        list<<ecu->name();
-    }
+    ChnFibexMap[name]->getFrEcuList(list) ;
+
     QString ecustr=list.join(",");
     if(length<ecustr.size()+1)
         return ERR_NO_ENOUGH_SPACE;
-    strcpy(ecuName,ecustr.toLatin1().data());
+    strncpy(ecuName,ecustr.toLatin1().data(),length);
     return SUCCESS;
 }
 
@@ -276,7 +252,9 @@ int ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *fi
     QString name(chnName);
     if(!ChnFibexMap.contains(name))
         return DATABASE_NOT_LOADED;
-    auto file =ChnFibexMap[name]->getFibex() ;
+    /// @date: 2025.10.29 change by mahg
+    /// @brief:后续需要添加支持autosar功能
+    auto file =ChnFibexMap[name]->fibexHandle() ;
     if(file->fibex()==nullptr)
         return OPEN_DATABASE_FILE_FAIL;
     auto cluster=file->fibex()->getFirstCluster();
@@ -564,7 +542,6 @@ int ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *fi
 
     ASAM::FIBEX::FRConnectorType *frConnector=ecu->m_fxEcu->m_connectors.constBegin().value();
 
-
     info=doc.createElement("m_wakeUpChannel");
     text=doc.createTextNode(QString::number(frConnector?frConnector->m_wakeUpChannel:0));
     info.appendChild(text);
@@ -597,7 +574,9 @@ int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, wb_uint8_t
     QString name(portname);
     if(!ChnFibexMap.contains(name))
         return DATABASE_NOT_LOADED;
-    auto file =ChnFibexMap[name]->getFibex() ;
+    /// @date: 2025.10.29 change by mahg
+    /// @brief:后续需要添加支持autosar功能
+    auto file =ChnFibexMap[name]->fibexHandle() ;
     if(file->filename().isEmpty())
         return OPEN_DATABASE_FILE_FAIL;
     auto cluster=file->fibex()->getFirstCluster();
@@ -784,19 +763,7 @@ int ChangeFrSignalRawValue(const char *chnName, const char *frameName, const cha
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
-    ASAM::FIBEX::FBSignal *pSignal;
-    pSignal = getSignalFromFrame(fbFrame, signalName);
-    if (pSignal == nullptr) {
-        return SIGNAL_NAME_NOT_FOUND;
-    }
-    double rawValue = static_cast<double>(raw_Value);
-    if (rawValue < pSignal->minimumRawValue() || rawValue > pSignal->maximumRawValue())
-        return VALUE_OVER_RANGE;
-    pSignal->setSigRawValue(rawValue);
-    pSignal->setSigPhyValue(pSignal->rawToPhysicalValue(rawValue));
-
-    return 0;
+    return pf->setSigRawValue(frameName,signalName,raw_Value);
 }
 
 int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phy_Nalue)
@@ -804,19 +771,7 @@ int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const cha
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
-    ASAM::FIBEX::FBSignal *pSignal;
-    pSignal = getSignalFromFrame(fbFrame, signalName);
-    if (pSignal == nullptr) {
-        return SIGNAL_NAME_NOT_FOUND;
-    }
-    double raw_value = pSignal->physicalToRawValue(phy_Nalue);
-    if (raw_value < pSignal->minimumRawValue() || raw_value > pSignal->maximumRawValue())
-        return VALUE_OVER_RANGE;
-    pSignal->setSigRawValue(raw_value);
-    pSignal->setSigPhyValue(pSignal->rawToPhysicalValue(raw_value));
-
-    return SUCCESS;
+    return pf->setSigPhyValue(frameName,signalName,phy_Nalue);
 }
 
 int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, wb_uint8_t option, std::vector<wbByteArray> &cmdList)
@@ -827,22 +782,12 @@ int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index,
     return pf->mkSendFrameCmd(frameName,index,option,cmdList);
 }
 
-
 int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
-    ASAM::FIBEX::FBSignal *pSignal;
-    pSignal = getSignalFromFrame(fbFrame, signalName);
-    if (pSignal == nullptr) {
-        return SIGNAL_NAME_NOT_FOUND;
-    }
-    double raw;
-    pSignal->getSigCurRawValue(raw);
-    *rawValue=raw;
-    return SUCCESS;
+    return pf->getSigRawValue(frameName,signalName,rawValue);
 }
 
 int GetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
@@ -850,16 +795,7 @@ int GetFrSignalPhyValue(const char *chnName, const char *frameName, const char *
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
-    ASAM::FIBEX::FBSignal *pSignal;
-    pSignal = getSignalFromFrame(fbFrame, signalName);
-    if (pSignal == nullptr) {
-        return SIGNAL_NAME_NOT_FOUND;
-    }
-    double raw;
-    pSignal->getSigCurRawValue(raw);
-    *phyValue=pSignal->getSigCurPhyValue();
-    return SUCCESS;
+    return pf->getSigPhyValue(frameName,signalName,phyValue);
 }
 
 int GetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *length)
@@ -867,12 +803,13 @@ int GetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int 
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    memset(msgsName, 0, FRAMENAME_LEN* *length);
-    int i = 0;
-    for (auto& FBFrame : pf->FBFramesInfoMap) {
+    QStringList lsit;
+    pf->getAllFrameNames(lsit);
+    int i=0;
+    for (auto& FBFrame : lsit) {
         if(i>=*length)
             return ERR_NO_ENOUGH_SPACE;
-        memcpy(msgsName[i], FBFrame->name().toUtf8().data(), FBFrame->name().size() + 1);
+        memcpy(msgsName[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
         i++;
     }
     *length = i;
@@ -884,15 +821,15 @@ int GetAllFrSignalNames(const char *chnName, char signalNames[][SIGNAME_LEN], in
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
+    QStringList list;
+    pf->getAllSignalNames(list);
     memset(signalNames, 0, SIGNAME_LEN**length);
     int i = 0;
-    for (auto& FBFrame : pf->FBFramesInfoMap) {
-        for (auto& FBSig : FBFrame->m_signals) {
+    for (auto& FBFrame : list) {
             if(i>=*length)
                 return ERR_NO_ENOUGH_SPACE;
-            memcpy(signalNames[i], FBSig->name().toUtf8().data(), FBSig->name().size() + 1);
+            memcpy(signalNames[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
             i++;
-        }
     }
     *length = i;
     return SUCCESS;
@@ -903,15 +840,16 @@ int GetFrSignalsInFrame(const char *chnName, const char *frameName, char signalN
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    auto f=pf->FBFramesInfoMap.value(frameName);
-    if(!f)
-        return SIGNAL_NAME_NOT_FOUND;
+    QStringList list;
+    int ret=pf->getSigsInFrame(frameName,list);
+    if(ret)
+        return ret;
     memset(signalNames, 0, SIGNAME_LEN**length);
     int i=0;
-    for (auto& FBSig : f->m_signals) {
+    for (auto& FBSig : list) {
         if(i>=*length)
             return ERR_NO_ENOUGH_SPACE;
-        memcpy(signalNames[i], FBSig->name().toUtf8().data(), FBSig->name().size() + 1);
+        memcpy(signalNames[i], FBSig.toUtf8().data(), FBSig.size() + 1);
         i++;
     }
 
@@ -924,161 +862,16 @@ int GetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *m
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    bool isInOneNode = false;
-    quint8 i = 0;
-    for (auto iter = pf->FBFrmsInNodeMap.cbegin(); iter != pf->FBFrmsInNodeMap.cend(); iter++) {
-        if (iter.value().outputFrames.contains(frameName)) {
-            isInOneNode = true;
-            ASAM::FIBEX::FBFrame* FbFrame = iter.value().outputFrames[frameName];
-            msgInfo->baseCycle = FbFrame->m_baseCycle;
-            msgInfo->cycleCounter = FbFrame->m_cycleCounter;
-            msgInfo->cycleRepetition = FbFrame->m_cycleRepetition;
-            msgInfo->cycleTime = FbFrame->m_cycleTime;
-
-            memset(msgInfo->name, 0, sizeof(msgInfo->name));
-            memcpy(msgInfo->name, FbFrame->name().toUtf8().data(), FbFrame->name().size() + 1);
-            msgInfo->slotId = FbFrame->m_slotId;
-            msgInfo->isTimeTriggered = FbFrame->m_isTimeTriggered;
-            memset(msgInfo->transmitter, 0, sizeof(msgInfo->transmitter));
-            memcpy(msgInfo->transmitter, iter.key().toUtf8().data(), iter.key().size() + 1);
-            quint8 signalNum = 0;
-            for (auto& pSignal : FbFrame->m_signals) {
-                FibexSignalInfo sigInfo;
-                pSignal->getSigCurRawValue(sigInfo.defaultValue);
-                memset(sigInfo.description, 0, sizeof(sigInfo.description));
-                memcpy(sigInfo.description, pSignal->description().toUtf8().data(), pSignal->description().size() + 1);
-                sigInfo.factor = pSignal->m_factor;
-                sigInfo.offset = pSignal->m_offset;
-                sigInfo.maxPhyValue = pSignal->m_maximumPhysicalValue;
-                sigInfo.minPhyValue = pSignal->m_minimumPhysicalValue;
-                memset(sigInfo.name, 0, sizeof(sigInfo.name));
-                memcpy(sigInfo.name, pSignal->name().toUtf8().data(), pSignal->name().size() + 1);
-                quint8 j = 0;
-                for (QString& text : pSignal->getValueDescriptionTextAll()) {
-                    memset(sigInfo.valueRange[j], 0, sizeof(sigInfo.valueRange[j]));
-                    memcpy(sigInfo.valueRange[j], text.toUtf8().data(), text.size() + 1);
-                    j++;
-                }
-                sigInfo.valueRangeNum = j;
-                memset(sigInfo.transmitter, 0, sizeof(sigInfo.transmitter));
-                memcpy(sigInfo.transmitter, iter.key().toUtf8().data(), iter.key().size() + 1);
-                quint8 k = 0;
-                for (QString& receiver : pSignal->m_receivers) {
-                    memset(sigInfo.receivers[k], 0, sizeof(sigInfo.receivers[k]));
-                    memcpy(sigInfo.receivers[k], receiver.toUtf8().data(), receiver.size() + 1);
-                    k++;
-                }
-                sigInfo.receiversNum = k;
-                msgInfo->signalsList[signalNum] = sigInfo;
-                signalNum++;
-            }
-            msgInfo->signalsNum = signalNum;
-        } else if (iter.value().inputFrames.contains(frameName)) {
-            memset(msgInfo->receivers[i], 0, sizeof(msgInfo->receivers[i]));
-            memcpy(msgInfo->receivers[i], iter.key().toUtf8().data(), iter.key().size() + 1);
-            i++;
-        }
-    }
-    msgInfo->receiverNum = i;
-    if (!isInOneNode) {
-        if (pf->FBFramesInfoMap.contains(frameName)) {
-            ASAM::FIBEX::FBFrame* FbFrame = pf->FBFramesInfoMap[frameName];
-            msgInfo->baseCycle = FbFrame->m_baseCycle;
-            msgInfo->cycleCounter = FbFrame->m_cycleCounter;
-            msgInfo->cycleRepetition = FbFrame->m_cycleRepetition;
-            msgInfo->cycleTime = FbFrame->m_cycleTime;
-
-            memset(msgInfo->name, 0, sizeof(msgInfo->name));
-            memcpy(msgInfo->name, FbFrame->name().toUtf8().data(), FbFrame->name().size() + 1);
-            msgInfo->slotId = FbFrame->m_slotId;
-            msgInfo->isTimeTriggered = FbFrame->m_isTimeTriggered;
-            memset(msgInfo->transmitter, 0, sizeof(msgInfo->transmitter));
-            //memcpy(msgInfo->transmitter, iter.key().toUtf8().data(), iter.key().size() + 1);  //未定义在结点内的消息，没有tx
-            quint8 signalNum = 0;
-            for (auto& pSignal : FbFrame->m_signals) {
-                FibexSignalInfo sigInfo;
-                pSignal->getSigCurRawValue(sigInfo.defaultValue);
-                memset(sigInfo.description, 0, sizeof(sigInfo.description));
-                memcpy(sigInfo.description, pSignal->description().toUtf8().data(), pSignal->description().size() + 1);
-                sigInfo.factor = pSignal->m_factor;
-                sigInfo.offset = pSignal->m_offset;
-                sigInfo.maxPhyValue = pSignal->m_maximumPhysicalValue;
-                sigInfo.minPhyValue = pSignal->m_minimumPhysicalValue;
-                memset(sigInfo.name, 0, sizeof(sigInfo.name));
-                memcpy(sigInfo.name, pSignal->name().toUtf8().data(), pSignal->name().size() + 1);
-                quint8 j = 0;
-                for (QString& text : pSignal->getValueDescriptionTextAll()) {
-                    memset(sigInfo.valueRange[j], 0, sizeof(sigInfo.valueRange[j]));
-                    memcpy(sigInfo.valueRange[j], text.toUtf8().data(), text.size() + 1);
-                    j++;
-                }
-                sigInfo.valueRangeNum = j;
-                memset(sigInfo.transmitter, 0, sizeof(sigInfo.transmitter));
-                //memcpy(sigInfo.transmitter, iter.key().toUtf8().data(), iter.key().size() + 1);
-                quint8 k = 0;
-                for (QString& receiver : pSignal->m_receivers) {
-                    memset(sigInfo.receivers[k], 0, sizeof(sigInfo.receivers[k]));
-                    memcpy(sigInfo.receivers[k], receiver.toUtf8().data(), receiver.size() + 1);
-                    k++;
-                }
-                sigInfo.receiversNum = k;
-                msgInfo->signalsList[signalNum] = sigInfo;
-                signalNum++;
-            }
-            msgInfo->signalsNum = signalNum;
-        }
-    }
-    return SUCCESS;
+    return pf->getFrFrameInfo(frameName,msgInfo);
 }
 
 int GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *sigInfo)
 {
-    quint8 k = 0;
+
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    for (auto iter = pf->FBFrmsInNodeMap.cbegin(); iter != pf->FBFrmsInNodeMap.cend(); iter++) {
-        for (auto pFrame : iter.value().outputFrames) {
-            for (auto& pSignal : pFrame->m_signals) {
-                if (pSignal->name().toStdString() == std::string(signalName)) {
-                    pSignal->getSigCurRawValue(sigInfo->defaultValue);
-
-                    memset(sigInfo->description, 0, sizeof(sigInfo->description));
-                    memcpy(sigInfo->description, pSignal->description().toUtf8().data(), pSignal->description().size() + 1);
-                    sigInfo->factor = pSignal->m_factor;
-                    sigInfo->offset = pSignal->m_offset;
-                    sigInfo->maxPhyValue = pSignal->m_maximumPhysicalValue;
-                    sigInfo->minPhyValue = pSignal->m_minimumPhysicalValue;
-                    memset(sigInfo->unit, 0, sizeof(sigInfo->unit));
-                    memcpy(sigInfo->unit, pSignal->m_unit.toUtf8().data(), pSignal->m_unit.size() + 1);
-                    memset(sigInfo->name, 0, sizeof(sigInfo->name));
-                    memcpy(sigInfo->name, pSignal->name().toUtf8().data(), pSignal->name().size() + 1);
-                    quint8 j = 0;
-                    for (QString& text : pSignal->getValueDescriptionTextAll()) {
-                        memset(sigInfo->valueRange[j], 0, sizeof(sigInfo->valueRange[j]));
-                        memcpy(sigInfo->valueRange[j], text.toUtf8().data(), text.size() + 1);
-                        j++;
-                    }
-                    sigInfo->valueRangeNum = j;
-                    memset(sigInfo->transmitter, 0, sizeof(sigInfo->transmitter));
-                    memcpy(sigInfo->transmitter, iter.key().toUtf8().data(), iter.key().size() + 1);
-
-                    break;
-                }
-            }
-        }
-        for (auto& pFrame : iter.value().inputFrames) {
-            for (auto& pSignal : pFrame->m_signals) {
-                if (pSignal->name().toStdString() == std::string(signalName)) {
-                    memset(sigInfo->receivers[k], 0, sizeof(sigInfo->receivers[k]));
-                    memcpy(sigInfo->receivers[k], iter.key().toUtf8().data(), iter.key().size() + 1);
-                    k++;
-                }
-            }
-        }
-    }
-    sigInfo->receiversNum = k;
-    return SUCCESS;
+    return pf->getFrSignalInfo(signalName,sigInfo);
 }
 
 int getMsgIdByName(const char *chnName, const char *frameName, wizbus::MessageID &id)
@@ -1086,16 +879,7 @@ int getMsgIdByName(const char *chnName, const char *frameName, wizbus::MessageID
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
-    if (fbFrame == nullptr) {
-        return NAME_NOT_FOUND_IN_DATABASE;
-    }
-
-    id.flexrayId.slotId=fbFrame->m_slotId;
-    id.flexrayId.offset=fbFrame->m_baseCycle;
-    id.flexrayId.repetition=fbFrame->m_cycleRepetition;
-
-    return SUCCESS;
+    return pf->getFrMsgIdByName(frameName,id);
 }
 
 
@@ -1104,11 +888,7 @@ int getFrameRawData(const char *chnName, const char *frameName, wbByteArray &dat
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    ASAM::FIBEX::FBFrame *fbFrame = pf->FBFramesInfoMap[QString(frameName)];
-    if(!fbFrame)
-        return NAME_NOT_FOUND_IN_DATABASE;
-    data=pf->generateData(fbFrame);
-    return SUCCESS;
+    return pf->generateData(frameName,data);
 }
 
 int SetFibexByChn(const char *chnName, PFibex pfibex)
@@ -1147,24 +927,19 @@ int GetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsN
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
+
     memset(msgsName, 0, FRAMENAME_LEN* *number);
     int i = 0;
-    auto frmes=pf->FBFrmsInNodeMap.value(QString(ecuName));
-    if(isOutput)
-    {
-        for (auto& FBFrame : frmes.outputFrames) {
-            memcpy(msgsName[i], FBFrame->name().toUtf8().data(), FBFrame->name().size() + 1);
-            i++;
-        }
-    }
-    else
-    {
-        for (auto& FBFrame : frmes.inputFrames) {
-            memcpy(msgsName[i], FBFrame->name().toUtf8().data(), FBFrame->name().size() + 1);
-            i++;
-        }
+    QStringList list;
+    pf->getAllFrameNamesInEcu(ecuName,list,isOutput);
+    for (auto& FBFrame : list) {
+        if(i>=*number)
+            return ERR_NO_ENOUGH_SPACE;
+        memcpy(msgsName[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
+        i++;
     }
     *number = i;
+
     return SUCCESS;
 }
 

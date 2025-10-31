@@ -2,6 +2,8 @@
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
 #include "utils.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
@@ -50,48 +52,110 @@ StateMap LinMsgDisplayDialog::buildModels()
 
 void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-    QStandardItem *messagesItem = new QStandardItem("Messages");
-    chnNameItem->appendRow(messagesItem);
-    for(auto &msg : network->frames())
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *msgItem = new QStandardItem(msg->name());
-        msgItem->setData(msg->id(),Qt::UserRole);
-        messagesItem->appendRow(msgItem);
-        messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id())));
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
+            return;
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        for(const auto &frameMp:arxmlHandle->getAllLinFrames())
+        {
+            auto frame=frameMp.second;
+            if(!frame)
+                continue;
+            QStandardItem *msgItem = new QStandardItem(frame->name.data());
+            msgItem->setData(frame->identifier,Qt::UserRole);
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(frame->identifier)));
+        }
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+        QStandardItem *messagesItem = new QStandardItem("Messages");
+        chnNameItem->appendRow(messagesItem);
+        for(auto &msg : network->frames())
+        {
+            QStandardItem *msgItem = new QStandardItem(msg->name());
+            msgItem->setData(msg->id(),Qt::UserRole);
+            messagesItem->appendRow(msgItem);
+            messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id())));
+        }
     }
 }
 
 void LinMsgDisplayDialog::createLinNodesItem(QStandardItem *chnNameItem)
 {
-    auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-    QStandardItem *nodesItem = new QStandardItem("Nodes");
-    chnNameItem->appendRow(nodesItem);
-    for(auto &node : network->nodes())
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    if(isArxml)
     {
-        QStandardItem *nodeItem = new QStandardItem(node->name());
-        nodesItem->appendRow(nodeItem);
-        QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
-        nodeItem->appendRow(txMsgItem);
-        QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
-        nodeItem->appendRow(rxMsgItem);
-
-        //tx
-        for(auto &txMsg : network->getTxFramesForNode(node->name()))
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
+        if(!arxmlHandle)
+            return;
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        auto linEcus=arxmlHandle->getEcuLinMap();
+        for(const auto &pair:linEcus)
         {
-            QStandardItem *msgItem = new QStandardItem(txMsg->name());
-            msgItem->setData(txMsg->id(),Qt::UserRole);
-            txMsgItem->appendRow(msgItem);
-            txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->id())));
+            auto ecuName=pair.first;
+            auto ecu=pair.second;
+            QStandardItem *nodeItem = new QStandardItem(pair.first.data());
+            nodesItem->appendRow(nodeItem);
+            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            nodeItem->appendRow(txMsgItem);
+            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            nodeItem->appendRow(rxMsgItem);
+
+            for(const auto &txFrame:ecu->txFrames)
+            {
+                QStandardItem *msgItem = new QStandardItem(txFrame->name.data());
+                msgItem->setData(txFrame->identifier,Qt::UserRole);
+                txMsgItem->appendRow(msgItem);
+                txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txFrame->identifier)));
+            }
+
+            for(const auto &rxFrame:ecu->rxFrames)
+            {
+                QStandardItem *msgItem = new QStandardItem(rxFrame->name.data());
+                msgItem->setData(rxFrame->identifier,Qt::UserRole);
+                rxMsgItem->appendRow(msgItem);
+                rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxFrame->identifier)));
+            }
         }
-
-        //rx
-        for(auto &rxMsg : network->getTxFramesForNode(node->name()))
+    }
+    else
+    {
+        auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
+        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        chnNameItem->appendRow(nodesItem);
+        for(auto &node : network->nodes())
         {
-            QStandardItem *msgItem = new QStandardItem(rxMsg->name());
-            msgItem->setData(rxMsg->id(),Qt::UserRole);
-            rxMsgItem->appendRow(msgItem);
-            rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->id())));
+            QStandardItem *nodeItem = new QStandardItem(node->name());
+            nodesItem->appendRow(nodeItem);
+            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            nodeItem->appendRow(txMsgItem);
+            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            nodeItem->appendRow(rxMsgItem);
+
+            //tx
+            for(auto &txMsg : network->getTxFramesForNode(node->name()))
+            {
+                QStandardItem *msgItem = new QStandardItem(txMsg->name());
+                msgItem->setData(txMsg->id(),Qt::UserRole);
+                txMsgItem->appendRow(msgItem);
+                txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->id())));
+            }
+
+            //rx
+            for(auto &rxMsg : network->getTxFramesForNode(node->name()))
+            {
+                QStandardItem *msgItem = new QStandardItem(rxMsg->name());
+                msgItem->setData(rxMsg->id(),Qt::UserRole);
+                rxMsgItem->appendRow(msgItem);
+                rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->id())));
+            }
         }
     }
 }

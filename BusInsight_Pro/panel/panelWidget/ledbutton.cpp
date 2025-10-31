@@ -56,12 +56,24 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
             editor->insertSplitLine(tr("Module Setting"));
             int colorIndex = 0;
             int numColors = colors.size();
-            for (const auto& item : m_sig.m_valueList)
+            if(!m_sig.m_valueList.isEmpty())
             {
-                QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
-                editor->editColor(item,item, color);
-                itemColors.append(qMakePair(item, color));
-                colorIndex++;
+                for (const auto& item : m_sig.m_valueList)
+                {
+                    QColor color = colors[colorIndex % numColors]; // 循环使用颜色列表中的颜色
+                    editor->editColor(item,item, color);
+                    itemColors.append(qMakePair(item, color));
+                    colorIndex++;
+                }
+            }
+            else
+            {
+                for(int i=m_sig.m_minPhyValue;i<=m_sig.m_maxPhyValue;i++)
+                {
+                    QColor color=colors[i%numColors];
+                    editor->editColor(QString::number(i),QString::number(i),color);
+                    itemColors.append(qMakePair("["+QString::number(i)+"]",color));
+                }
             }
         }else
         {

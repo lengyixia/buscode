@@ -1,6 +1,8 @@
 #include "linsigmodel.h"
 #include "linperiodicmessage.h"
 #include "databasemanager.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 LinSigModel::LinSigModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs, QObject *parent)
     : QAbstractTableModel(parent)
@@ -14,10 +16,30 @@ int LinSigModel::rowCount(const QModelIndex &parent) const
 {
     if(m_activedMsgIdx == -1 || m_linPeriodicMsgs.size() <= m_activedMsgIdx) return 0;
     quint8 id = m_linPeriodicMsgs.at(m_activedMsgIdx)->getId();
-    auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(m_chnName,id);
-    if(!pMessage) return 0;
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName()));
+    if(isArxml)
+    {
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName());
+        if(!arxmlHandle)
+            return 0;
+        int count=0;
+        auto linFrame=arxmlHandle->getLinFrameById(id);
+        if(!linFrame)
+            return 0;
+        for(const auto &pdu:linFrame->containPdus)
+        {
+            count+=pdu->containSignals.size();
+        }
+        return count;
+    }
+    else
+    {
+        auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(m_chnName,id);
+        if(!pMessage) return 0;
 
-    return pMessage->mySignals().count();
+        return pMessage->mySignals().count();
+    }
+    return 0;
 }
 
 int LinSigModel::columnCount(const QModelIndex &parent) const
@@ -42,66 +64,161 @@ QVariant LinSigModel::data(const QModelIndex &index, int role) const
 
     if(m_activedMsgIdx == -1 || m_linPeriodicMsgs.size()<=m_activedMsgIdx) return QVariant();
     if(!index.isValid()) return QVariant();
-    LinPeriodicMessage *linMsg = m_linPeriodicMsgs[m_activedMsgIdx];
-    auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(m_chnName,linMsg->getId());
-    if(!pMessage) return QVariant();
-
     const int curRow = index.row();
     const int curCol = index.column();
-
-    auto mySignals = pMessage->mySignals();
-    if(mySignals.count() <= curRow) return QVariant();
-    auto ldfSig = (mySignals.begin() + curRow)->signal;
-    if(role != Qt::DisplayRole) return QVariant();
-    switch (LinSigColumn(curCol))
+    LinPeriodicMessage *linMsg = m_linPeriodicMsgs[m_activedMsgIdx];
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+    if(isArxml)
     {
-        case LinSigColumn::Name:
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+        if(!arxmlHandle)
+            return QVariant();
+        int count=0;
+        auto frame=arxmlHandle->getLinFrameById(linMsg->getId());
+        if(!frame)
+            return QVariant();
+        AutosarSignalPtr objSignal=nullptr;
+        for(const auto &pdu:frame->containPdus)
         {
-            return ldfSig->name();
-        }
-        case LinSigColumn::RawValue:
-        {
-            QByteArray ba = linMsg->getMessage();
-            return pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
-        }
-        case LinSigColumn::PhyValue:
-        {
-            QByteArray ba = linMsg->getMessage();
-            uint64_t rawValue = pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
-            return ldfSig->rawToPhysicalValue(rawValue);
-        }
-        case LinSigColumn::SymbolicValue:
-        {
-            QByteArray ba = linMsg->getMessage();
-            uint64_t rawValue = pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
-            QString s;
-            ldfSig->getValueDescription(rawValue,s);
-            return s.isEmpty() ? "-" : s;
-        }
-        case LinSigColumn::Unit:
-        {
-            QString unit = ldfSig->getUnit();
-            if(unit.size() == 3) {
-                QChar *p = unit.data();
-                if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
-                        (!((p[1] >='a' && p[1] <= 'z') || (p[1] >='A' && p[1] <= 'Z')))) {
-
-                    if(p[2] == 'C')
-                        return ("°C");
-                    else if(p[2] == 'F')
-                        return ("°F");
+            for(const auto &signal:pdu->containSignals)
+            {
+                if(count==curRow)
+                {
+                    objSignal=signal;
+                    break;
                 }
+                count++;
             }
-            return unit;
         }
-        case LinSigColumn::Comment:
+        if(!objSignal)
+            return QVariant();
+        if(role != Qt::DisplayRole) return QVariant();
+        switch (LinSigColumn(curCol))
         {
-            QString s = QString("Value Range: %1 ~ %2").arg(ldfSig->minimumPhyValue()).arg(ldfSig->maximumPhyValue());
-            return s;
+            case LinSigColumn::Name:
+            {
+                return objSignal->name.data();
+            }
+            case LinSigColumn::RawValue:
+            {
+                QByteArray ba = linMsg->getMessage();
+                auto pduPtr=objSignal->belongPdu.lock();
+                if(pduPtr)
+                {
+                    std::vector<uint8_t> tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(ba.data(),ba.data()+ba.size()));
+                    return objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                }
+                return QVariant();
+            }
+            case LinSigColumn::PhyValue:
+            {
+                QByteArray ba = linMsg->getMessage();
+                auto pduPtr=objSignal->belongPdu.lock();
+                if(pduPtr)
+                {
+                    std::vector<uint8_t> tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(ba.data(),ba.data()+ba.size()));
+                    return objSignal->convertRawToPhysical(objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size()));
+                }
+                return QVariant();
+            }
+            case LinSigColumn::SymbolicValue:
+            {
+                QByteArray ba = linMsg->getMessage();
+                QString s;
+                auto pduPtr=objSignal->belongPdu.lock();
+                if(pduPtr)
+                {
+                    std::vector<uint8_t> tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(ba.data(),ba.data()+ba.size()));
+                    s=objSignal->getSignalDescriptionValue(objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size())).data();
+                }
+                return s.isEmpty() ? "-" : s;
+            }
+            case LinSigColumn::Unit:
+            {
+                QString unit = objSignal->getUnit().data();
+                if(unit.size() == 3) {
+                    QChar *p = unit.data();
+                    if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
+                            (!((p[1] >='a' && p[1] <= 'z') || (p[1] >='A' && p[1] <= 'Z')))) {
+
+                        if(p[2] == 'C')
+                            return ("°C");
+                        else if(p[2] == 'F')
+                            return ("°F");
+                    }
+                }
+                return unit;
+            }
+            case LinSigColumn::Comment:
+            {
+                QString s = QString("Value Range: %1 ~ %2").arg(objSignal->minimumPhyValue()).arg(objSignal->maximumPhyValue());
+                return s;
+            }
+            default:
+            {
+                break;
+            }
         }
-        default:
+    }
+    else
+    {
+        auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(m_chnName,linMsg->getId());
+        if(!pMessage) return QVariant();
+
+        auto mySignals = pMessage->mySignals();
+        if(mySignals.count() <= curRow) return QVariant();
+        auto ldfSig = (mySignals.begin() + curRow)->signal;
+        if(role != Qt::DisplayRole) return QVariant();
+        switch (LinSigColumn(curCol))
         {
-            break;
+            case LinSigColumn::Name:
+            {
+                return ldfSig->name();
+            }
+            case LinSigColumn::RawValue:
+            {
+                QByteArray ba = linMsg->getMessage();
+                return pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
+            }
+            case LinSigColumn::PhyValue:
+            {
+                QByteArray ba = linMsg->getMessage();
+                uint64_t rawValue = pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
+                return ldfSig->rawToPhysicalValue(rawValue);
+            }
+            case LinSigColumn::SymbolicValue:
+            {
+                QByteArray ba = linMsg->getMessage();
+                uint64_t rawValue = pMessage->decode((uint8_t*)ba.data(),ldfSig->name());
+                QString s;
+                ldfSig->getValueDescription(rawValue,s);
+                return s.isEmpty() ? "-" : s;
+            }
+            case LinSigColumn::Unit:
+            {
+                QString unit = ldfSig->getUnit();
+                if(unit.size() == 3) {
+                    QChar *p = unit.data();
+                    if((!((p[0] >='a' && p[0] <= 'z') || (p[0] >='A' && p[0] <= 'Z'))) &&
+                            (!((p[1] >='a' && p[1] <= 'z') || (p[1] >='A' && p[1] <= 'Z')))) {
+
+                        if(p[2] == 'C')
+                            return ("°C");
+                        else if(p[2] == 'F')
+                            return ("°F");
+                    }
+                }
+                return unit;
+            }
+            case LinSigColumn::Comment:
+            {
+                QString s = QString("Value Range: %1 ~ %2").arg(ldfSig->minimumPhyValue()).arg(ldfSig->maximumPhyValue());
+                return s;
+            }
+            default:
+            {
+                break;
+            }
         }
     }
     return QVariant();
@@ -135,58 +252,153 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     if(m_activedMsgIdx == -1 || m_linPeriodicMsgs.size()<=m_activedMsgIdx) return false;
     if(!index.isValid()) return false;
     LinPeriodicMessage *linMsg = m_linPeriodicMsgs[m_activedMsgIdx];
-    auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(m_chnName,linMsg->getId());
-    if(!pMessage) return false;
 
     const int curRow = index.row();
     const int curCol = index.column();
-
-    auto mySignals = pMessage->mySignals();
-    if(mySignals.count() <= curRow) return false;
-    auto ldfSig = (mySignals.begin() + curRow)->signal;
-    switch (LinSigColumn(curCol))
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+    if(isArxml)
     {
-        case LinSigColumn::RawValue:
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
+        if(!arxmlHandle)
+            return false;
+        auto linFrame=arxmlHandle->getLinFrameById(linMsg->getId());
+        if(!linFrame)
+            return false;
+        int count=0;
+        AutosarSignalPtr objSignal=nullptr;
+        for(const auto &pdu:linFrame->containPdus)
         {
-            bool ok;
-            double r = value.toDouble(&ok);
-            if(!ok) return false;
-            QByteArray ba = linMsg->getMessage();
-            pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
-            linMsg->setMessage(ba);
-            emit dataChanged(index,index);
-            return true;
-        }
-        case LinSigColumn::PhyValue:
-        {
-            bool ok;
-            double p = value.toDouble(&ok);
-            if(!ok) return false;
-            double r = ldfSig->physicalToRawValue(p);
-            QByteArray ba = linMsg->getMessage();
-            pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
-            linMsg->setMessage(ba);
-            emit dataChanged(index,index);
-            return true;
-        }
-        case LinSigColumn::SymbolicValue:
-        {
-            quint64 r = 0;
-            if(ldfSig->getRawValueByDescription(r,value.toString()))
+            for(const auto &signal:pdu->containSignals)
             {
+                if(count==curRow)
+                {
+                    objSignal=signal;
+                    break;
+                }
+                count++;
+            }
+        }
+        if(!objSignal)
+            return false;
+        switch (LinSigColumn(curCol))
+        {
+            case LinSigColumn::RawValue:
+            {
+                bool ok;
+                double r = value.toDouble(&ok);
+                if(!ok) return false;
+                QByteArray ba = linMsg->getMessage();
+                auto pduPtr=objSignal->belongPdu.lock();
+                if(pduPtr)
+                {
+                    std::vector<uint8_t> tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(ba.data(),ba.data()+ba.size()));
+                    objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+                    pduPtr->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                }
+                linMsg->setMessage(ba);
+                emit dataChanged(index,index);
+                return true;
+            }
+            case LinSigColumn::PhyValue:
+            {
+                bool ok;
+                double p = value.toDouble(&ok);
+                if(!ok) return false;
+                double r = objSignal->convertPhysicalToRaw(p);
+                QByteArray ba = linMsg->getMessage();
+                auto pduPtr=objSignal->belongPdu.lock();
+                if(pduPtr)
+                {
+                    std::vector<uint8_t> tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(ba.data(),ba.data()+ba.size()));
+                    objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+                    pduPtr->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                }
+                linMsg->setMessage(ba);
+                emit dataChanged(index,index);
+                return true;
+            }
+            case LinSigColumn::SymbolicValue:
+            {
+                quint64 r = 0;
+                auto descriptions=objSignal->getSignalDescriptionValues();
+                for(const auto &description:descriptions)
+                {
+                    if(QString(description.second.data())==value.toString())
+                    {
+                        QByteArray ba = linMsg->getMessage();
+                        r=description.first;
+                        auto pduPtr=objSignal->belongPdu.lock();
+                        if(pduPtr)
+                        {
+                            std::vector<uint8_t> tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(ba.data(),ba.data()+ba.size()));
+                            objSignal->encodeRawToPduData(tmpData.data(),tmpData.size(),r);
+                            pduPtr->encodeDataToFrameData(tmpData,(uint8_t*)ba.data(),ba.size());
+                        }
+                        linMsg->setMessage(ba);
+                        emit dataChanged(index,index);
+                        return true;
+                    }
+                }
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+    else
+    {
+        auto pMessage = AppSingleton<DataBaseManager>::instance().getLdfFrame(m_chnName,linMsg->getId());
+        if(!pMessage) return false;
+        auto mySignals = pMessage->mySignals();
+        if(mySignals.count() <= curRow) return false;
+        auto ldfSig = (mySignals.begin() + curRow)->signal;
+        switch (LinSigColumn(curCol))
+        {
+            case LinSigColumn::RawValue:
+            {
+                bool ok;
+                double r = value.toDouble(&ok);
+                if(!ok) return false;
                 QByteArray ba = linMsg->getMessage();
                 pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
                 linMsg->setMessage(ba);
                 emit dataChanged(index,index);
                 return true;
             }
-            break;
-        }
-        default:
-        {
-            break;
+            case LinSigColumn::PhyValue:
+            {
+                bool ok;
+                double p = value.toDouble(&ok);
+                if(!ok) return false;
+                double r = ldfSig->physicalToRawValue(p);
+                QByteArray ba = linMsg->getMessage();
+                pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
+                linMsg->setMessage(ba);
+                emit dataChanged(index,index);
+                return true;
+            }
+            case LinSigColumn::SymbolicValue:
+            {
+                quint64 r = 0;
+                if(ldfSig->getRawValueByDescription(r,value.toString()))
+                {
+                    QByteArray ba = linMsg->getMessage();
+                    pMessage->encode((uint8_t*)ba.data(),r,ldfSig->name());
+                    linMsg->setMessage(ba);
+                    emit dataChanged(index,index);
+                    return true;
+                }
+                break;
+            }
+            default:
+            {
+                break;
+            }
         }
     }
+
     return false;
 }
 

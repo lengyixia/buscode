@@ -2,6 +2,8 @@
 #include"ui_ComboBox.h"
 #include"lasaLog.h"
 #include"someiphelp.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 #include<QMouseEvent>
 #include<QMenu>
 #include<QComboBox>
@@ -88,9 +90,19 @@ void ComboBox::setSomeipvalue(const double val)
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
-    for (int i = 0; i<number.size(); ++i)
+    if(number.size()!=str.size())
     {
-        editor->editStr(str.at(i),str.at(i), number.at(i),true);
+        for(int i=0;i<number.size();++i)
+        {
+            editor->editStr("","",number.at(i),true);
+        }
+    }
+    else
+    {
+        for(int i=0;i<number.size();++i)
+        {
+            editor->editStr(str.at(i),str.at(i),number.at(i),true);
+        }
     }
 }
 
@@ -100,26 +112,37 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
     number.clear();
     str.clear();
     maplist=signal.m_valueList;
-    for (int i=0;i<maplist.size();++i)
+    if(!maplist.isEmpty())
     {
-        QString item=maplist.at(i);
-        int endIndex = item.indexOf(']');
-        if (endIndex != -1) {
-            // 提取数字部分（包括'['但不包括']'）
-            QString numberPart = item.mid(1, endIndex - 1);
-            // 提取字符串部分（']'之后的部分）
-            QString stringPart = item.mid(endIndex + 1);
-            // 将结果添加到列表中
-            number.append(numberPart);
-            str.append(stringPart);
+        for (int i=0;i<maplist.size();++i)
+        {
+            QString item=maplist.at(i);
+            int endIndex = item.indexOf(']');
+            if (endIndex != -1) {
+                // 提取数字部分（包括'['但不包括']'）
+                QString numberPart = item.mid(1, endIndex - 1);
+                // 提取字符串部分（']'之后的部分）
+                QString stringPart = item.mid(endIndex + 1);
+                // 将结果添加到列表中
+                number.append(numberPart);
+                str.append(stringPart);
+            }
+        }
+        gearMap.clear();
+        for(int i=0;i<maplist.size();i++)
+        {
+            ui->comboBox->addItem(maplist.at(i));
+            gearMap[maplist.at(i)] = number.at(i);
         }
     }
-    gearMap.clear();
-    for(int i=0;i<maplist.size();i++)
+    else
     {
-        ui->comboBox->addItem(maplist.at(i));
-        gearMap[maplist.at(i)] = number.at(i);
+        for(int i=signal.m_minPhyValue;i<=signal.m_maxPhyValue;i++)
+        {
+            ui->comboBox->addItem(QString::number(i));
+        }
     }
+
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     if(!m_sig.m_fieldName.isEmpty())
@@ -137,7 +160,6 @@ void ComboBox::updateAppearanceBySysVar()
     for(auto &pair:m_sysVar->m_discreteMapping)
     {
         maplist+=QString{"[%1]%2"}.arg(pair.second).arg(pair.first);
-
     }
     for (int i=0;i<maplist.size();++i)
     {
@@ -156,6 +178,8 @@ void ComboBox::updateAppearanceBySysVar()
     gearMap.clear();
     for(int i=0;i<maplist.size();i++)
     {
+        if(i>=(number.size()-1))
+            break;
         ui->comboBox->addItem(maplist.at(i));
         gearMap[maplist.at(i)] = number.at(i);
     }
@@ -186,34 +210,78 @@ void ComboBox::onComboBoxTextChanged()
     {
         if(m_sig.m_vname.contains("CAN"))
         {
-            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-            if(!network) return;
-            auto sig = network->findSignalByName(m_sig.m_sigName);
-            if(!sig) return;
-            PanelNeedPara para;
-            para.sigName=m_sig.m_sigName;
-            para.chnName=m_sig.m_vname;
-            para.msgId=m_sig.m_msgId;
-            para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
-            para.pPanelControl=this;
-            QVariant inValue=QVariant::fromValue(&para);
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
+            if(isArxml)
+            {
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
+                    return;
+                auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+                if(!signal)
+                    return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+            }
+            else
+            {
+                auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
+                if(!network) return;
+                auto sig = network->findSignalByName(m_sig.m_sigName);
+                if(!sig) return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+            }
         }
         else if(m_sig.m_vname.contains("FlexRay")){
-            auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
-            if(!network) return;
-            auto sig = network->findSignalByName(m_sig.m_sigName);
-            if(!sig) return;
-            PanelNeedPara para;
-            para.sigName=m_sig.m_sigName;
-            para.chnName=m_sig.m_vname;
-            para.msgId=m_sig.m_msgId;
-            para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
-            para.pPanelControl=this;
-            QVariant inValue=QVariant::fromValue(&para);
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
+            if(isArxml)
+            {
+                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_sig.m_vname);
+                if(!arxmlHandle)
+                    return;
+                auto signal=arxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
+                if(!signal)
+                    return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+            }
+            else
+            {
+                auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+                if(!network) return;
+                auto sig = network->findSignalByName(m_sig.m_sigName);
+                if(!sig) return;
+                PanelNeedPara para;
+                para.sigName=m_sig.m_sigName;
+                para.chnName=m_sig.m_vname;
+                para.msgId=m_sig.m_msgId;
+                para.phyValue=gearMap[ui->comboBox->currentText()].toDouble();
+                para.pPanelControl=this;
+                QVariant inValue=QVariant::fromValue(&para);
+                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+            }
         }
         else
         {

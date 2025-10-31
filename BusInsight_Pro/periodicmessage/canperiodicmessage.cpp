@@ -5,6 +5,8 @@
 #include "projectobject.h"
 #include "DBCHelper.h"
 #include "canstatisticswidget.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <DBCHelper.h>
 
@@ -167,27 +169,60 @@ void CanPeriodicMessage::sendMessage()
 void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnName);
-    if(!network) return;
-    auto msg = network->findMsgByID(id);
-    if(!msg) return;
-
-    this->m_id = msg->id;
-    setChnName(chnName);
-    this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
-    //通过每个信号获取对应位置的值
-    QByteArray tmpdata(msg->frameSize,'0');
-    for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
+    if(network)
     {
-        const Vector::DBC::PSignal pSignal = it.value();
-        bool ok = false;
-        double rawvalue = DBCHelper::getDefaultSignalValue(pSignal.get(), network, &ok);
-        pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
+        auto msg = network->findMsgByID(id);
+        if(!msg) return;
+
+        this->m_id = msg->id;
+        setChnName(chnName);
+        this->m_fd = DBCHelper::isMessageForamtFD(msg, network);
+        //通过每个信号获取对应位置的值
+        QByteArray tmpdata(msg->frameSize,0);
+        for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
+        {
+            const Vector::DBC::PSignal pSignal = it.value();
+            bool ok = false;
+            double rawvalue = DBCHelper::getDefaultSignalValue(pSignal.get(), network, &ok);
+            pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
+        }
+        this->m_message = tmpdata;
+        setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
+        setFd(msg->isCanfd);
+        setBrs(msg->useBrs);
+        setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
     }
-    this->m_message = tmpdata;
-    setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
-    setFd(msg->isCanfd);
-    setBrs(msg->useBrs);
-    setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
+    else
+    {
+        ArxmlHandle *arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnName);
+        if(arxmlHandle)
+        {
+            auto frame=arxmlHandle->getCanFrameById(id);
+            if(!frame)
+                return;
+            this->m_id=frame->identifier;
+            setChnName(chnName);
+            QByteArray tmpdata(frame->length,0);
+            auto pdus=frame->containPdus;
+            for(const auto &pdu:pdus)
+            {
+                QByteArray tmpData2(pdu->length,0);
+                auto containSignals=pdu->containSignals;
+                for(const auto &signal:containSignals)
+                {
+                    signal->encodeRawToPduData((uint8_t*)tmpData2.data(),tmpData2.size(),signal->getInitValue());
+                }
+                std::vector<uint8_t> tmpVec(tmpData2.data(),tmpData2.data()+tmpData2.size());
+                pdu->encodeDataToFrameData(tmpVec,(uint8_t*)tmpdata.data(),tmpdata.size());
+            }
+            this->m_message=tmpdata;
+            setPeriod(frame->period);
+            setFd(frame->txBehavior=="CanFd"?true:false);
+            setDelay(qMax(uint8_t(0),frame->offset));
+            this->m_isArxml=true;
+        }
+    }
+
     /// @date: 2024.05.23 change by mahg
     /// @brief:解决panel添加信号会自动启动发送问题
     //    if(getPeriod()!=0) setEnable(true);

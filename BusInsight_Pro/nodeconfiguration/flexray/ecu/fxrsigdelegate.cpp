@@ -2,6 +2,8 @@
 #include "fxrperiodicmessage.h"
 #include "fxrsigmodel.h"
 #include "databasemanager.h"
+#include "arxmllib.h"
+#include "arxmlhandle.h"
 
 #include <QLineEdit>
 #include <QComboBox>
@@ -19,87 +21,205 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     int msgIdx = model->getActivedMsgIdx();
     if(msgIdx<0 || msgIdx>=m_fxrPeriodicMsgs.size()) return nullptr;
 
-    auto fxrMsg = static_cast<FxrPeriodicMessage*>(m_fxrPeriodicMsgs[msgIdx]);
-    QString chnName = fxrMsg->getChnName();
-    FibexFrameKey key(fxrMsg->getId(),fxrMsg->getOffset(),fxrMsg->getRepetition());
-    auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
-    if(!fbFrame) return nullptr;
     const int curRow = index.row();
     const int curCol = index.column();
 
-    if(fbFrame->m_signals.size()<=curRow) return nullptr;
-    auto values = fbFrame->m_signals.values();
-    std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
-        return lhs->name() < rhs->name();
-    });
-    auto fbSig = values[curRow];
-
+    auto fxrMsg = static_cast<FxrPeriodicMessage*>(m_fxrPeriodicMsgs[msgIdx]);
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,fxrMsg->getChnName()));
     QWidget *editor = nullptr;
-    switch (FxrSigColumn(curCol))
+    if(isArxml)
     {
-        case FxrSigColumn::RawValue:
+        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(fxrMsg->getChnName());
+        if(!arxmlHandle)
+            return editor;
+        auto fbFrame=arxmlHandle->getFbFrame(fxrMsg->getId(),fxrMsg->getOffset(),fxrMsg->getRepetition());
+        if(!fbFrame)
+            return editor;
+        int count=0;
+        AutosarSignalPtr signalPtr=nullptr;
+        for(const auto &pdu:fbFrame->containPdus)
         {
-            QLineEdit *lineEdit = new QLineEdit(parent);
-            QDoubleValidator *validator = new QDoubleValidator(
-                fbSig->minimumRawValue(),
-                fbSig->maximumRawValue(),
-                2,
-                editor);
-            validator->setNotation(QDoubleValidator::StandardNotation);
-            lineEdit->setValidator(validator);
-            editor = lineEdit;
-            break;
+            for(const auto &signal:pdu->containSignals)
+            {
+                if(count==curRow)
+                {
+                    signalPtr=signal;
+                    break;
+                }
+                count++;
+            }
         }
-        case FxrSigColumn::PhyValue:
+        if(!signalPtr)
+            return editor;
+        switch (FxrSigColumn(curCol))
         {
-        auto factorDecimalPlaces = getDecimalPlaces(fbSig->m_factor);
-        auto offsetDecimalPlaces = getDecimalPlaces(fbSig->m_offset);
-        auto dec = factorDecimalPlaces > offsetDecimalPlaces ? factorDecimalPlaces : offsetDecimalPlaces;
-            QLineEdit *lineEdit = new QLineEdit(parent);
-            QDoubleValidator *validator = new QDoubleValidator(
-                fbSig->minimumPhyValue(),
-                fbSig->maximumPhyValue(),
-                dec,
-                editor);
-            validator->setNotation(QDoubleValidator::StandardNotation);
-            lineEdit->setValidator(validator);
-            editor = lineEdit;
-            break;
-        }
-        case FxrSigColumn::PhyDescription:
-        {
-            QStringList dl = fbSig->getValueDescriptionTextAll();
-            if(dl.isEmpty())
+            case FxrSigColumn::RawValue:
             {
                 QLineEdit *lineEdit = new QLineEdit(parent);
                 QDoubleValidator *validator = new QDoubleValidator(
-                            fbSig->minimumPhyValue(),
-                            fbSig->maximumPhyValue(),
-                            2,
-                            editor);
+                    signalPtr->minimumRawValue(),
+                    signalPtr->maximumRawValue(),
+                    2,
+                    editor);
+                qDebug()<<"signalPtr->minimumRawValue(),"<<signalPtr->minimumRawValue();
+                qDebug()<<"signalPtr->maximumRawValue(),"<<signalPtr->maximumRawValue();
                 validator->setNotation(QDoubleValidator::StandardNotation);
                 lineEdit->setValidator(validator);
                 editor = lineEdit;
+                break;
             }
-            else
+            case FxrSigColumn::PhyValue:
             {
-                QComboBox *cb = new QComboBox(parent);
-                for(const QString &s : dl)
-                {
-                    auto st=s.indexOf('[')+1;
-                    auto dt=s.indexOf(']');
-                    QString val=s.mid(st,dt-st);
-                    cb->addItem(s,val);
-                }
-                editor = cb;
+                auto dec = signalPtr->getDecimalPlaces();
+                QLineEdit *lineEdit = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                    signalPtr->minimumPhyValue(),
+                    signalPtr->maximumPhyValue(),
+                    dec,
+                    editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                lineEdit->setValidator(validator);
+                editor = lineEdit;
+                break;
             }
-            break;
-        }
-        default:
-        {
-            return QStyledItemDelegate::createEditor(parent, option, index);
+            case FxrSigColumn::PhyDescription:
+            {
+                std::vector<std::pair<uint32_t,std::string>> dl = signalPtr->getSignalDescriptionValues();
+                QStringList list;
+                for(auto& p:dl)
+                {
+                    list<<QString("[%1]%2").arg(p.first).arg(p.second.data());
+                }
+
+                std::sort(list.begin(),list.end(),[](const QString& a, const QString& b) {
+                    // 正则表达式匹配"[数字]"部分，捕获数字
+                    static const QRegularExpression regex(R"(\[(\d+)\])"); // 匹配[数字]，捕获数字组
+
+                    // 提取a中的数字
+                    QRegularExpressionMatch matchA = regex.match(a);
+                    int numA = matchA.hasMatch() ? matchA.captured(1).toInt() : 0;
+
+                    // 提取b中的数字
+                    QRegularExpressionMatch matchB = regex.match(b);
+                    int numB = matchB.hasMatch() ? matchB.captured(1).toInt() : 0;
+
+                    // 按数字升序排序（若需降序则返回numA > numB）
+                    return numA < numB;
+                });
+
+                if(!list.size())
+                {
+                    QLineEdit *lineEdit = new QLineEdit(parent);
+                    QDoubleValidator *validator = new QDoubleValidator(
+                                signalPtr->minimumPhyValue(),
+                                signalPtr->maximumPhyValue(),
+                                2,
+                                editor);
+                    validator->setNotation(QDoubleValidator::StandardNotation);
+                    lineEdit->setValidator(validator);
+                    editor = lineEdit;
+                }
+                else
+                {
+                    QComboBox *cb = new QComboBox(parent);
+                    for(const auto &s : list)
+                    {
+                        auto bg=s.indexOf('[')+1;
+                        auto ed=s.indexOf(']');
+                        auto mid=s.mid(bg,ed-bg);
+                        cb->addItem(s,mid);
+                    }
+                    editor = cb;
+                }
+                break;
+            }
+            default:
+            {
+                return QStyledItemDelegate::createEditor(parent, option, index);
+            }
         }
     }
+    else
+    {
+        QString chnName = fxrMsg->getChnName();
+        FibexFrameKey key(fxrMsg->getId(),fxrMsg->getOffset(),fxrMsg->getRepetition());
+        auto fbFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(chnName,key);
+        if(!fbFrame) return nullptr;
+
+        if(fbFrame->m_signals.size()<=curRow) return nullptr;
+        auto values = fbFrame->m_signals.values();
+        std::sort(values.begin(),values.end(),[](ASAM::FIBEX::FBSignal *lhs,ASAM::FIBEX::FBSignal *rhs){
+            return lhs->name() < rhs->name();
+        });
+        auto fbSig = values[curRow];
+
+        switch (FxrSigColumn(curCol))
+        {
+            case FxrSigColumn::RawValue:
+            {
+                QLineEdit *lineEdit = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                    fbSig->minimumRawValue(),
+                    fbSig->maximumRawValue(),
+                    2,
+                    editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                lineEdit->setValidator(validator);
+                editor = lineEdit;
+                break;
+            }
+            case FxrSigColumn::PhyValue:
+            {
+            auto factorDecimalPlaces = getDecimalPlaces(fbSig->m_factor);
+            auto offsetDecimalPlaces = getDecimalPlaces(fbSig->m_offset);
+            auto dec = factorDecimalPlaces > offsetDecimalPlaces ? factorDecimalPlaces : offsetDecimalPlaces;
+                QLineEdit *lineEdit = new QLineEdit(parent);
+                QDoubleValidator *validator = new QDoubleValidator(
+                    fbSig->minimumPhyValue(),
+                    fbSig->maximumPhyValue(),
+                    dec,
+                    editor);
+                validator->setNotation(QDoubleValidator::StandardNotation);
+                lineEdit->setValidator(validator);
+                editor = lineEdit;
+                break;
+            }
+            case FxrSigColumn::PhyDescription:
+            {
+                QStringList dl = fbSig->getValueDescriptionTextAll();
+                if(dl.isEmpty())
+                {
+                    QLineEdit *lineEdit = new QLineEdit(parent);
+                    QDoubleValidator *validator = new QDoubleValidator(
+                                fbSig->minimumPhyValue(),
+                                fbSig->maximumPhyValue(),
+                                2,
+                                editor);
+                    validator->setNotation(QDoubleValidator::StandardNotation);
+                    lineEdit->setValidator(validator);
+                    editor = lineEdit;
+                }
+                else
+                {
+                    QComboBox *cb = new QComboBox(parent);
+                    for(const QString &s : dl)
+                    {
+                        auto st=s.indexOf('[')+1;
+                        auto dt=s.indexOf(']');
+                        QString val=s.mid(st,dt-st);
+                        cb->addItem(s,val);
+                    }
+                    editor = cb;
+                }
+                break;
+            }
+            default:
+            {
+                return QStyledItemDelegate::createEditor(parent, option, index);
+            }
+        }
+    }
+
     return editor;
 }
 
