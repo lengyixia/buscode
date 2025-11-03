@@ -1221,10 +1221,6 @@ std::vector<uint8_t> AutosarPdu::makePduData()
         sig->encodeRawToPduData(pduData.data(),pduData.size(),sig->initRawValue.intRaw);
     }
 
-    if(packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")//大端序
-    {
-        std::reverse(pduData.begin(),pduData.end());
-    }
     return pduData;
 }
 

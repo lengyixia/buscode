@@ -370,7 +370,6 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
         FibexFrameKey key{fbframes->slotId,fbframes->offset,fbframes->repetation};
         cmdList.push_back(mkNoCounterMsgCmd(key,index,option,data));
         return SUCCESS;
-
     }
     return DATABASE_NOT_LOADED;
 }
