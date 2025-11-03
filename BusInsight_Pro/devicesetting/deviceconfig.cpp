@@ -2551,6 +2551,7 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
     {
         for(int i =0;i<parameterVec.size();++i)
         {
+
             ui->tblFR1Protocol->item(i,1)->setText(parameterVec[i]);
         }
     }
@@ -2818,6 +2819,8 @@ void DeviceConfig::queryFxrDbHelper(const QString &vChnName)
             parameterVec[48] = QString::number(flexrayControllerPtr->m_maximumDynamicPayloadLength);
         }
         parameterVec[46] = QString::number(objEcu->wakeUpChannel);
+        if(!parameterVec[34].toUInt()||parameterVec[35].toUInt()||!parameterVec[36].toUInt())
+            QMessageBox::warning(this,tr("waring"),tr("The parameter in the database is incorrect. Please check it.(row: 35 36 37)"));
         for(int i =0;i<parameterVec.size();++i)
         {
             ui->tblFR1Protocol->item(i,2)->setText(parameterVec[i]);
@@ -7074,3 +7077,18 @@ void DeviceConfig::setVlanIdBySpinBoxAndCheckBox(const QString &chn, QCheckBox *
 
 }
 
+
+void DeviceConfig::on_ckIsFR1DbUsed_stateChanged(int arg1)
+{
+    for(int row=0;row<ui->tblFR1Protocol->rowCount();row++)
+    {
+        auto objItem=ui->tblFR1Protocol->item(row,FxrTableColumn::kFTDatabase);
+        if(objItem)
+        {
+            if(arg1)
+                objItem->setFlags(objItem->flags()|(Qt::ItemIsEditable));
+            else
+                objItem->setFlags(objItem->flags()&(~Qt::ItemIsEditable));
+        }
+    }
+}

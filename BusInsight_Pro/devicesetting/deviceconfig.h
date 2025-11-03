@@ -444,6 +444,8 @@ private slots:
     void setSpinBoxState(QCheckBox *checkbox,QSpinBox *spinbox,quint16 vlanId);
     void setVlanIdBySpinBoxAndCheckBox(const QString &chn,QCheckBox *checkbox,QSpinBox *spinbox);
 
+    void on_ckIsFR1DbUsed_stateChanged(int arg1);
+
 signals:
     void deviceNumChanged(const QString  names);
 private:
