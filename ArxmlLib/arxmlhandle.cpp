@@ -50,27 +50,27 @@ int ArxmlHandle::parse(const std::string& path)
     return ret;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> ArxmlHandle::getEcuCanMap()
+std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuCanMap()
 {
     return m_ecuCanMap;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> ArxmlHandle::getEcuLinMap()
+std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuLinMap()
 {
     return m_ecuLinMap;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> ArxmlHandle::getEcuFlexrayMap()
+std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuFlexrayMap()
 {
     return m_ecuFlexrayMap;
 }
 
-std::unordered_map<uint32_t,AutosarFramePtr> ArxmlHandle::getAllCanFrames()
+std::unordered_map<uint32_t, AutosarFramePtr> &ArxmlHandle::getAllCanFrames()
 {
     return m_canFrameMap;
 }
 
-std::unordered_map<uint32_t,AutosarFramePtr> ArxmlHandle::getAllLinFrames()
+std::unordered_map<uint32_t, AutosarFramePtr> &ArxmlHandle::getAllLinFrames()
 {
     return m_linFrameMap;
 }
