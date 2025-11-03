@@ -946,7 +946,7 @@ int wbGetVlanSettings(const wb_int8_t *devName, wb_uint16_t *vlanid)
     if(!ret){
         if (response.size() < 15)
             return ERR_DEVICE_RESPONSE_INVALID;
-        *vlanid=(response[3]|response[4]);
+        *vlanid=(response[3]<<8|response[4]);
         return SUCCESS;
     }
     return ret;

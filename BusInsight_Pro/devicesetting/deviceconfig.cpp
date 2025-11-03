@@ -7059,10 +7059,12 @@ void DeviceConfig::setSpinBoxState(QCheckBox *checkbox, QSpinBox *spinbox, quint
     if(vlanId&0x1<<15)
     {
         checkbox->setChecked(true);
+        spinbox->setEnabled(true);
     }
     else
     {
         checkbox->setChecked(false);
+        spinbox->setEnabled(false);
     }
     spinbox->setValue(vlanId&~(0x1<<15));
 }
