@@ -207,7 +207,7 @@ public:
     std::unordered_map<std::string,AutosarEcuPtr> getEcuFlexrayMap();
     std::unordered_map<uint32_t,AutosarFramePtr> getAllCanFrames();
     std::unordered_map<uint32_t,AutosarFramePtr> getAllLinFrames();
-    std::unordered_map<std::string,AutosarFramePtr>& getAllFlexrayFrames();
+    std::unordered_map<std::string/*slotid_offset_repetition*/,AutosarFramePtr>& getAllFlexrayFrames();
     std::unordered_map<std::string,AutosarSignalGroupPtr> getAllFlexraySignalGroups();
     AutosarFramePtr getCanFrameById(uint32_t id);
     AutosarFramePtr getLinFrameById(uint32_t id);

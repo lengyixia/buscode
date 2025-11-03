@@ -1,4 +1,4 @@
-#include "fxrsigmodel.h"
+﻿#include "fxrsigmodel.h"
 #include "fxrperiodicmessage.h"
 #include "databasemanager.h"
 
@@ -131,15 +131,12 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
                 case FxrSigColumn::PhyDescription:
                 {
                 auto pduPtr=objSignal->belongPdu.lock();
-                qDebug()<<"aaaaaaaaaa";
                 if(pduPtr)
                 {
-                    qDebug()<<"bbbbbbbbb";
                     auto tmpByteArray=msg->getMessage();
                     std::vector<uint8_t> tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(tmpByteArray.data(),tmpByteArray.data()+tmpByteArray.size()));
                     qint64 rawValue = objSignal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                     QString description = objSignal->getSignalDescriptionValue(rawValue).data();
-                    qDebug()<<"ccccccccc";
                     if(description.isEmpty())
                     {
                         return objSignal->convertRawToPhysical(rawValue);

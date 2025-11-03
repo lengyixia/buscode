@@ -8,10 +8,6 @@
 
 #include <QTextCodec>
 
-#ifndef BUILD_FOR_ARM
-#include "inc/canArxmlParser/autosararxmlparser.h"
-#endif
-
 //#define F_NO_DEBUG
 
 namespace idb {
@@ -770,21 +766,23 @@ EncodingFormat FileCharacterEncoding(const QString& fileName)
 Status DbcFile::load(const QString &fileName)
 {
 
-    if(fileName.endsWith(".arxml"))
-    {
-#ifndef BUILD_FOR_ARM
-        std::unique_ptr<AutosarArxmlParser> p(new AutosarArxmlParser);
-        if(!p->initParser(fileName.toUtf8().data()))
-            return Status::Error;
-        m_pNetwork->nodes.clear();
-        m_pNetwork->removeAllMessages();
-        p->copyParaToNetWork(m_pNetwork);
-        return Status::Ok;
-#else
+    /// @date: 2025.11.03 change by mahg
+    /// @brief:ARXML功能解析单组做成一个库
+//     if(fileName.endsWith(".arxml"))
+//     {
+// #ifndef BUILD_FOR_ARM
+//         std::unique_ptr<AutosarArxmlParser> p(new AutosarArxmlParser);
+//         if(!p->initParser(fileName.toUtf8().data()))
+//             return Status::Error;
+//         m_pNetwork->nodes.clear();
+//         m_pNetwork->removeAllMessages();
+//         p->copyParaToNetWork(m_pNetwork);
+//         return Status::Ok;
+// #else
 
-        return Status::Error;
-#endif
-    }
+//         return Status::Error;
+// #endif
+//     }
 
     QFile *inFile = new QFile(fileName);
     QString line;
