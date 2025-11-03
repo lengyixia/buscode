@@ -1,4 +1,4 @@
-#include "carconfigwindow.h"
+﻿#include "carconfigwindow.h"
 #include "ui_carconfigwindow.h"
 #include "appmessagebox.h"
 #include "pulleyfilter.h"
@@ -15,7 +15,6 @@
 #include <QComboBox>
 
 #include "wizbus_flexray.h"
-#include "wizbus_error.h"
 
 static const QString carCfgPrmFrameName = "CemBackBoneFr06";
 static const QList<QString> carConfigSignals { "VehCfgPrmBlkIDBytePosn1",

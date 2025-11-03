@@ -2,7 +2,6 @@
 #define DEVICECONFIG_H
 
 #include "wizbus_message.h"
-#include"wizbus_error.h"
 #include <QDialog>
 #include <QLineEdit>
 #include <QApplication>

@@ -40,6 +40,7 @@ include(../common.pri)
 
 INCLUDEPATH += $$(XML2_INCLUDE)
 INCLUDEPATH += $$(TMP_INCLUDE)
+INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 
 INCLUDEPATH += $$PWD/../DySomeIp/public
 

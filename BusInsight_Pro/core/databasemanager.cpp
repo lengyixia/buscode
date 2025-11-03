@@ -1,4 +1,4 @@
-#include "databasemanager.h"
+﻿#include "databasemanager.h"
 #include "DbcFile.h"
 #include "LdfFile.h"
 #include "devicelinkmanager.h"
@@ -9,7 +9,6 @@
 #include <functional>
 
 #include "wizbus_flexray.h"
-#include "wizbus_error.h"
 #include "arxmlhandle.h"
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
