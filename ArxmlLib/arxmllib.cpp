@@ -200,6 +200,7 @@ int ArxmlLib::parseUnit()
         unitPtr->longName=getXmlElementText(".//ns:LONG-NAME",p_curXpathctx);
         m_unitMap.insert({unitPtr->shortName,unitPtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -336,6 +337,7 @@ int ArxmlLib::parseSystemSignal()
             systemSignalPtr->dataConstr=m_dataConstrMap[dataConstr];
         m_systemSignalMap.insert({shortName,systemSignalPtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -364,6 +366,7 @@ int ArxmlLib::parseDataConstr()
             dataConstr->unit=m_unitMap[unitRefPath];
         m_dataConstrMap.insert({dataConstr->shortName,dataConstr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -444,6 +447,7 @@ int ArxmlLib::parseISignal()
         }
         m_isignalMap.insert({iSignalPtr->shortName,iSignalPtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -486,6 +490,7 @@ int ArxmlLib::parseISignalGroup()
         }
         m_isignalGroupMap.insert({isignalGroupPtr->shortName.data(),isignalGroupPtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -579,8 +584,10 @@ int ArxmlLib::parseISignalIPdu()
             }
 
         }
+        xmlXPathFreeObject(xpathObj2);
         m_isignalIPduMap.insert({iSignalIPduPtr->shortName,iSignalIPduPtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -608,6 +615,7 @@ int ArxmlLib::parsePdu()
         }
         m_pduMap.insert({pduPtr->shortname,pduPtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -684,6 +692,7 @@ int ArxmlLib::parseCanFrame()
         }
         m_canFrameMap.insert({framePtr->shortName,framePtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -758,6 +767,7 @@ int ArxmlLib::parseFlexrayFrame()
         }
         m_flexrayFrameMap.insert({framePtr->shortName,framePtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -830,8 +840,10 @@ int ArxmlLib::parseLinFrame()
             }
             framePtr->pduToFrameMappings.push_back(pduToFrameMapping);
         }
+        xmlXPathFreeObject(xpathObj2);
         m_linFrameMap.insert({framePtr->shortName,framePtr});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -1020,6 +1032,7 @@ int ArxmlLib::parseEcuInstance()
             }
 
         }
+        xmlXPathFreeObject(xpathObj2);
         p_curXpathctx->node=node;
         // 解析所有的CONNECTOR中的FramePort，用于确定帧流向
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:CAN-COMMUNICATION-CONNECTOR",p_curXpathctx);
@@ -1054,6 +1067,7 @@ int ArxmlLib::parseEcuInstance()
                 ecuInstance->connectors.insert({connector->shortName,connector});
             }
         }
+        xmlXPathFreeObject(xpathObj2);
         p_curXpathctx->node=node;
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:LIN-COMMUNICATION-CONNECTOR",p_curXpathctx);
         if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
@@ -1087,6 +1101,7 @@ int ArxmlLib::parseEcuInstance()
                 ecuInstance->connectors.insert({connector->shortName,connector});
             }
         }
+        xmlXPathFreeObject(xpathObj2);
         p_curXpathctx->node=node;
         xpathObj2=xmlXPathEvalExpression((xmlChar*)".//ns:FLEXRAY-COMMUNICATION-CONNECTOR",p_curXpathctx);
         if (xpathObj2&&xpathObj2->nodesetval&&xpathObj2->nodesetval->nodeNr)
@@ -1126,8 +1141,10 @@ int ArxmlLib::parseEcuInstance()
                 ecuInstance->connectors.insert({connector->shortName,connector});
             }
         }
+        xmlXPathFreeObject(xpathObj2);
         m_ecuMap.insert({ecuInstance->shortName,ecuInstance});
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -1418,9 +1435,11 @@ int ArxmlLib::parseFlexrayCluster()
                     flexrayCluster->physicalChannels.push_back(flexrayChannel);
                 }
             }
+            xmlXPathFreeObject(xpathObj2);
             m_flexrayClusterMap.insert({flexrayCluster->shortName,flexrayCluster});
         }
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -1545,9 +1564,11 @@ int ArxmlLib::parseCanCluster()
                     canCluster->physicalChannels.push_back(canChannel);
                 }
             }
+            xmlXPathFreeObject(xpathObj2);
             m_canClusterMap.insert({canCluster->shortName,canCluster});
         }
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 
@@ -1670,9 +1691,11 @@ int ArxmlLib::parseLinCluster()
                     linCluster->physicalChannels.push_back(linChannel);
                 }
             }
+            xmlXPathFreeObject(xpathObj2);
             m_linClusterMap.insert({linCluster->shortName,linCluster});
         }
     }
+    xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;
 }
 

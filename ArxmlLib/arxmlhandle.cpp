@@ -76,13 +76,13 @@ std::unordered_map<uint32_t, AutosarFramePtr> &ArxmlHandle::getAllLinFrames()
 
 std::unordered_map<std::string, AutosarFramePtr> &ArxmlHandle::getAllFlexrayFrames()
 {
-    return m_flexrayFrameMap;
+    return m_flexraynameFrameMap;
 }
 
 std::unordered_map<std::string, AutosarSignalGroupPtr> ArxmlHandle::getAllFlexraySignalGroups()
 {
     std::unordered_map<std::string, AutosarSignalGroupPtr> result;
-    for(const auto &flexrayFrameMp:m_flexrayFrameMap)
+    for(const auto &flexrayFrameMp:m_flexraynameFrameMap)
     {
         auto flexrayFrame=flexrayFrameMp.second;
         if(!flexrayFrame)
@@ -134,15 +134,18 @@ std::vector<uint32_t> ArxmlHandle::getLinIdByDbNodeName(const std::string &nodeN
 
 AutosarFramePtr ArxmlHandle::getFbFrame(uint32_t slotId, uint16_t baseCycle, uint16_t cycleRepetition)
 {
-    std::string flag=std::to_string(slotId)+"_"+std::to_string(baseCycle)+"_"+std::to_string(cycleRepetition);
-    if(m_flexrayFrameMap.find(flag)!=m_flexrayFrameMap.end())
-        return m_flexrayFrameMap[flag];
+    MessageID messageId;
+    messageId.flexrayId.slotId=slotId;
+    messageId.flexrayId.offset=baseCycle;
+    messageId.flexrayId.repetition=cycleRepetition;
+    if(m_flexrayIdFrameMap.find(messageId.msgid)!=m_flexrayIdFrameMap.end())
+        return m_flexrayIdFrameMap[messageId.msgid];
     return nullptr;
 }
 
 AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
 {
-    for(const auto &frame:m_flexrayFrameMap)
+    for(const auto &frame:m_flexrayIdFrameMap)
     {
         if(frame.second->slotId!=slotId)
             continue;
@@ -156,8 +159,8 @@ AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
 
 AutosarFramePtr ArxmlHandle::getFbFrame(const std::string &name)
 {
-    auto iter=m_flexrayFrameMap.find(name);
-    if(iter==m_flexrayFrameMap.end())
+    auto iter=m_flexraynameFrameMap.find(name);
+    if(iter==m_flexraynameFrameMap.end())
         return nullptr;
     return iter->second;
 }
@@ -209,7 +212,7 @@ AutosarSignalPtr ArxmlHandle::getLinSignalByName(const std::string &name)
 
 AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
 {
-    for(const auto &frame:m_flexrayFrameMap)
+    for(const auto &frame:m_flexraynameFrameMap)
     {
         if(!frame.second)
             continue;
@@ -228,7 +231,7 @@ AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
 std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findFlexraySignalAndFrameByName(const std::string &name)
 {
     std::pair<AutosarSignalPtr, AutosarFramePtr> result={nullptr,nullptr};
-    for(const auto &frame:m_flexrayFrameMap)
+    for(const auto &frame:m_flexraynameFrameMap)
     {
         for(const auto &pdu:frame.second->containPdus)
         {
@@ -259,7 +262,7 @@ Autosar::FlexrayClusterPtr ArxmlHandle::getFirstFlexrayCluster()
 
 void ArxmlHandle::dealSignalsContainUB()
 {
-    for(auto& flexrayFrame:m_flexrayFrameMap)
+    for(auto& flexrayFrame:m_flexraynameFrameMap)
     {
         for(auto& pdu:flexrayFrame.second->containPdus)
         {
@@ -681,7 +684,12 @@ void ArxmlHandle::analysisFrModule()
                         }
                         m_ecuFlexrayMap.insert({ecu->ecuName,ecu});
                     }
-                    m_flexrayFrameMap.insert({std::to_string(framePtr->slotId)+"_"+std::to_string(framePtr->offset)+"_"+std::to_string(framePtr->repetation),framePtr});
+                    MessageID messageId;
+                    messageId.flexrayId.slotId=framePtr->slotId;
+                    messageId.flexrayId.offset=framePtr->offset;
+                    messageId.flexrayId.repetition=framePtr->repetation;
+                    m_flexrayIdFrameMap.insert({messageId.msgid,framePtr});
+                    m_flexraynameFrameMap.insert({framePtr->name,framePtr});
                 }
             }
         }
