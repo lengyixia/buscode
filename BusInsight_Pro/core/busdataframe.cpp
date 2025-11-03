@@ -439,14 +439,14 @@ void BusDataFrame::fillFxrDbSigInfo()
                     {
                         auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
                         info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                        info.phyValue=signal->convertRawToPhysical(info.rawValue);
+                        info.unit=signal->getUnit().data();
+                        std::string valueString,valueDescription;
+                        signal->getTextValues(tmpData.data(),valueString,valueDescription);
+                        info.valueString=valueString.data();
+                        info.valueDescription=valueDescription.data();
+                        sigMap.insert(signal->name.data(),info);
                     }
-                    info.phyValue=signal->convertRawToPhysical(info.rawValue);
-                    info.unit=signal->getUnit().data();
-                    std::string valueString,valueDescription;
-                    signal->getTextValues(rxMsg->data,valueString,valueDescription);
-                    info.valueString=valueString.data();
-                    info.valueDescription=valueDescription.data();
-                    sigMap.insert(signal->name.data(),info);
                 }
             }
         }
