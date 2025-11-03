@@ -2568,3 +2568,23 @@ void MainWindow::on_spinBox_29_valueChanged(int arg1)
 }
 
 
+
+void MainWindow::on_pushButton_124_clicked()
+{
+    char sigs[1024][120];
+    int number=1024;
+    int ret=wbGetFrSignalsInFrame(FRCHANEL,ui->comboBox_21->currentText().toLatin1().data(),sigs,&number);
+    qDebug()<<"get sigs ret:"<<ret;
+    ui->comboBox_30->clear();
+    for(auto i=0;i<number;i++){
+        ui->comboBox_30->addItem(QString(sigs[i]));
+    }
+}
+
+
+void MainWindow::on_pushButton_164_clicked()
+{
+    int ret=wbChangeFrSignalPhyValue(FRCHANEL,ui->comboBox_21->currentText().toLatin1().data(),ui->comboBox_30->currentText().toLatin1().data(),ui->doubleSpinBox_3->value());
+    qDebug()<<"change FR signal ret:"<<ret;
+}
+

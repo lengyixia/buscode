@@ -365,8 +365,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
         wbByteArray data(fbframes->length,0);
         for(auto & pdu:fbframes->containPdus)
         {
-
-
+            pdu->encodeToFrameData(data.data(),data.size());
         }
         FibexFrameKey key{fbframes->slotId,fbframes->offset,fbframes->repetation};
         cmdList.push_back(mkNoCounterMsgCmd(key,index,option,data));
