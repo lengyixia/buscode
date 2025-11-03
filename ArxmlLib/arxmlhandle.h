@@ -12,6 +12,8 @@ class AutosarPdu;
 class AutosarSignal;
 struct AutosarSignalGroup;
 class FibexFrameKey;
+struct FLEXRAYID;
+union MessageID;
 
 using AutosarEcuPtr    = std::shared_ptr<AutosarEcu>;    ///< ECU对象的智能指针
 using AutosarFramePtr  = std::shared_ptr<AutosarFrame>;  ///< 帧对象的智能指针
@@ -195,6 +197,19 @@ struct AutosarSignalGroup
     std::vector<AutosarSignalPtr> containSignals;
 };
 
+struct FLEXRAYID
+{
+    uint32_t slotId:11; //bit0-bit110 :slotid
+    uint32_t reserve:5; //bit11-bit15 :reserve
+    uint32_t offset:8;     //bit16-bit23: offset
+    uint32_t repetition:8; //bit24-31： repetition
+};
+
+union MessageID{
+    FLEXRAYID flexrayId;
+    uint32_t msgid;
+};
+
 using PArxmlLib=std::shared_ptr<ArxmlLib>;
 
 class LIBARXML_EXPORT ArxmlHandle
@@ -207,7 +222,7 @@ public:
     std::unordered_map<std::string,AutosarEcuPtr> getEcuFlexrayMap();
     std::unordered_map<uint32_t,AutosarFramePtr> getAllCanFrames();
     std::unordered_map<uint32_t,AutosarFramePtr> getAllLinFrames();
-    std::unordered_map<std::string/*slotid_offset_repetition*/,AutosarFramePtr>& getAllFlexrayFrames();
+    std::unordered_map<std::string,AutosarFramePtr>& getAllFlexrayFrames();
     std::unordered_map<std::string,AutosarSignalGroupPtr> getAllFlexraySignalGroups();
     AutosarFramePtr getCanFrameById(uint32_t id);
     AutosarFramePtr getLinFrameById(uint32_t id);
@@ -232,7 +247,8 @@ private:
     // 记录当前Arxml文件中所有ECU拥有的Frame
     std::unordered_map<uint32_t,AutosarFramePtr> m_canFrameMap;
     std::unordered_map<uint32_t,AutosarFramePtr> m_linFrameMap;
-    std::unordered_map<std::string,AutosarFramePtr> m_flexrayFrameMap;
+    std::unordered_map<std::string,AutosarFramePtr> m_flexraynameFrameMap;
+    std::unordered_map<std::uint32_t,AutosarFramePtr> m_flexrayIdFrameMap;
     PArxmlLib arxmlParser=nullptr;
 
     void analysisCanModule();
