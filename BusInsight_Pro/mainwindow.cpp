@@ -52,7 +52,6 @@
 #include "wizbus_lin.h"
 #include "wizbus_flexray.h"
 #include "wizbus_can.h"
-#include "wizbus_error.h"
 #include "wizbus_ethernet.h"
 
 

@@ -23,7 +23,6 @@
 #include<vector>
 #include "qendian.h"
 #include "wizbus_basic.h"
-#include "wizbus_error.h"
 #include "wizbus_can.h"
 #include "wizbus_lin.h"
 #include "wizbus_flexray.h"

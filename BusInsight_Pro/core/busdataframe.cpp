@@ -7,7 +7,6 @@
 #include "wizbus_basic.h"
 #include "wizbus_lin.h"
 #include "wizbus_flexray.h"
-#include "wizbus_error.h"
 #include "conversion.h"
 #include "arxmllib.h"
 #include "arxmlhandle.h"

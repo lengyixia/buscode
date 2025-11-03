@@ -1,8 +1,7 @@
-#include "devicelinkmanager.h"
+﻿#include "devicelinkmanager.h"
 #include "periodicmsgreceiver.h"
 #include "databasemanager.h"
 
-#include "wizbus_error.h"
 #include "wizbus_basic.h"
 #include "wizbus_basic_c++.h"
 #include "wizbus_flexray.h"

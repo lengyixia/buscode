@@ -1,9 +1,8 @@
-#include "diagnosewindow.h"
+﻿#include "diagnosewindow.h"
 #include "ui_diagnosewindow.h"
 #include "devicelinkmanager.h"
 #include "servicemnu.h"
 #include "servicegroupsetting.h"
-#include "wizbus_error.h"
 #include "wizbus_devsetting.h"
 #include <QDebug>
 #include <QThread>
