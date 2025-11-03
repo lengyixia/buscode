@@ -663,13 +663,6 @@ MainWindow::MainWindow(QWidget *parent)
     PythonQt::self()->addSysPath(pythonlibpath);
     PythonQt::self()->addSysPath(pythonlibpath2);
 
-    qDebug()<<"start";
-    QTimer *timecustom=new QTimer(this);
-    connect(timecustom,&QTimer::timeout,[](){
-        //qDebug()<<"aaaaaaaaaasadasdddddddddtimeout";
-    });
-    timecustom->start(1000);
-
     /// @date: 2024.07.25 change by
     /// @brief:解决当TAB1有窗口显示时，新建TAB2，切换到TAB2再切换回TAB1时，窗口不显示问题
     m_curMdiArea = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());

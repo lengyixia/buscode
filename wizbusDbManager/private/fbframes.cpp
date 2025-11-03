@@ -66,7 +66,7 @@ ChnFibex::~ChnFibex()
 bool ChnFibex::loadFibex(const char *fibexPath)
 {
     QString path(fibexPath);
-    if(path.endsWith("xml"))
+    if(path.endsWith(".xml"))
     {
         if(arxmlFile&&!isUserFibex)
         {
@@ -98,7 +98,7 @@ bool ChnFibex::loadFibex(const char *fibexPath)
         }
         return false;
     }
-    else if(path.endsWith("arxml"))
+    else if(path.endsWith(".arxml"))
     {
         if(!isUserFibex&&fibexFile)
         {
@@ -935,7 +935,7 @@ void ChnFibex::getAllFrameNames(QStringList &list)
         auto& frs=arxmlFile->getAllFlexrayFrames();
         for(auto&fr: frs)
         {
-            list<<QString::fromStdString(fr.first);
+            list<<QString::fromStdString(fr.second->name);
         }
     }
 }
