@@ -934,3 +934,32 @@ int wbReadEthCPortStatistic(const wb_int8_t *devName, EthStaticsticData *statict
         return NO_DEVICE_FOUND;
     return Usermanager->readEthStatisticData(ports,staticticData,time);
 }
+
+int wbGetVlanSettings(const wb_int8_t *devName, wb_uint16_t *vlanid)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0Xc7};
+    wbByteArray response;
+    int ret = Usermanager->sendDevSettingCommandWaitAnswer(ports, arr, response, MAX_RESPONSE_TIME);
+    if(!ret){
+        if (response.size() < 15)
+            return ERR_DEVICE_RESPONSE_INVALID;
+        *vlanid=(response[3]|response[4]);
+        return SUCCESS;
+    }
+    return ret;
+}
+
+int wbSetVlanSettings(const wb_int8_t *devName, wb_uint16_t vlanid)
+{
+    std::string ports(devName);
+    if (!CommInstance->checkDeviceConnect(ports))
+        return NO_DEVICE_FOUND;
+    wbByteArray arr{0xaf,0x80,0Xc7};
+    arr.emplace_back((vlanid&0xff00)>>8);
+    arr.emplace_back(vlanid&0xff);
+    int ret = sendSetCommandCheckResult(devName, arr);
+    return ret;
+}
