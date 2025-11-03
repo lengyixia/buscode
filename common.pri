@@ -9,17 +9,19 @@ msvc*: {
     DEFINES+= _WINSOCKAPI_
 }
 
+cpubit=x64
 win32{
-    contains(QT_ARCH,i386) {      
-        out_dir = $$PWD/../make-out/Qt$${QT_VERSION}x86
+    contains(QT_ARCH,i386) {
+        cpubit=x86
+        out_dir = $$PWD/../make-out/Qt$${QT_VERSION}$${cpubit}
         msvc*:{
 
-            out_dir = $$PWD/../make-out/msvc_x86
+            out_dir = $$PWD/../make-out/msvc_$${cpubit}
         }
     }else {
-        out_dir = $$PWD/../make-out/Qt$${QT_VERSION}x64
+        out_dir = $$PWD/../make-out/Qt$${QT_VERSION}$${cpubit}
         msvc*:{
-            out_dir = $$PWD/../make-out/msvc_x64
+            out_dir = $$PWD/../make-out/msvc_$${cpubit}
         }
         }
 }
@@ -30,9 +32,10 @@ unix{
         ARCH=arm
     }
     contains(QT_ARCH,i386) {
-        out_dir = /home/guang/LinuxQtPrograme/make-out/$${ARCH}/Qt$${QT_VERSION}x86
+        cpubit=x86
+        out_dir = /home/guang/LinuxQtPrograme/make-out/$${ARCH}/Qt$${QT_VERSION}$${cpubit}
     }else {       
-        out_dir = /home/guang/LinuxQtPrograme/make-out/$${ARCH}/Qt$${QT_VERSION}x64
+        out_dir = /home/guang/LinuxQtPrograme/make-out/$${ARCH}/Qt$${QT_VERSION}$${cpubit}
         }
 
 }

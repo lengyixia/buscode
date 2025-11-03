@@ -42,15 +42,13 @@ INCLUDEPATH += $$(XML2_INCLUDE)
 
 INCLUDEPATH += $$PWD/../DySomeIp/public
 
-LIBS += -L$$(XML2_LIB) \
+LIBS += -L$$(XML2_LIB)\\$${cpubit} \
         -llibxml2-2 \
 
-
-LIBS +=   -lws2_32 \
-
-LIBS += -L$$(GZLIB) \
+LIBS += -L$$(GZLIB)\\$${cpubit} \
         -lzlib1
 
-LIBS += -L$$(ICONVLIB) \
+LIBS += -L$$(ICONVLIB)\\$${cpubit} \
         -llibiconv-2
 
+message($$LIBS)
