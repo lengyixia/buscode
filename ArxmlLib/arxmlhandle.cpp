@@ -1040,7 +1040,8 @@ std::vector<std::pair<uint32_t,std::string>> AutosarSignal::getSignalDescription
     {
         for(const auto &compuScale:compuMethod->compuscales)
         {
-            result.push_back({compuScale->minimum,compuScale->compuConst});
+            if(compuScale->compuConst!="")
+                result.push_back({compuScale->minimum,compuScale->compuConst});
         }
     }
     return result;
