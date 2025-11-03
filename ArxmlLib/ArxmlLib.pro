@@ -39,6 +39,7 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 include(../common.pri)
 
 INCLUDEPATH += $$(XML2_INCLUDE)
+INCLUDEPATH += $$(TMP_INCLUDE)
 
 INCLUDEPATH += $$PWD/../DySomeIp/public
 

@@ -12,8 +12,6 @@ class AutosarPdu;
 class AutosarSignal;
 struct AutosarSignalGroup;
 class FibexFrameKey;
-struct FLEXRAYID;
-union MessageID;
 
 using AutosarEcuPtr    = std::shared_ptr<AutosarEcu>;    ///< ECU对象的智能指针
 using AutosarFramePtr  = std::shared_ptr<AutosarFrame>;  ///< 帧对象的智能指针
@@ -195,19 +193,6 @@ struct AutosarSignalGroup
 {
     std::string name;
     std::vector<AutosarSignalPtr> containSignals;
-};
-
-struct FLEXRAYID
-{
-    uint32_t slotId:11; //bit0-bit110 :slotid
-    uint32_t reserve:5; //bit11-bit15 :reserve
-    uint32_t offset:8;     //bit16-bit23: offset
-    uint32_t repetition:8; //bit24-31： repetition
-};
-
-union MessageID{
-    FLEXRAYID flexrayId;
-    uint32_t msgid;
 };
 
 using PArxmlLib=std::shared_ptr<ArxmlLib>;

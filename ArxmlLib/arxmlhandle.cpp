@@ -7,6 +7,7 @@
 #include <iomanip>  // 包含此头文件以使用 std::setprecision
 #include <limits>
 #include "arxmllib.h"
+#include "wizbus_message.h"
 
 int getDecimalPlace(double factor)
 {
@@ -134,7 +135,7 @@ std::vector<uint32_t> ArxmlHandle::getLinIdByDbNodeName(const std::string &nodeN
 
 AutosarFramePtr ArxmlHandle::getFbFrame(uint32_t slotId, uint16_t baseCycle, uint16_t cycleRepetition)
 {
-    MessageID messageId;
+    wizbus::MessageID messageId;
     messageId.flexrayId.slotId=slotId;
     messageId.flexrayId.offset=baseCycle;
     messageId.flexrayId.repetition=cycleRepetition;
@@ -684,7 +685,7 @@ void ArxmlHandle::analysisFrModule()
                         }
                         m_ecuFlexrayMap.insert({ecu->ecuName,ecu});
                     }
-                    MessageID messageId;
+                    wizbus::MessageID messageId;
                     messageId.flexrayId.slotId=framePtr->slotId;
                     messageId.flexrayId.offset=framePtr->offset;
                     messageId.flexrayId.repetition=framePtr->repetation;
