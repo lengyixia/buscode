@@ -153,6 +153,8 @@ public:
 
         int64_t result = 0;
         int bit;
+        if(!data)
+            return result;
 
         if (byteOrder == ByteOrder::MOST_SIGNIFICANT_BYTE_LAST)
         {
@@ -240,6 +242,8 @@ s 5   47 46 45 44 43 42 41 40
     {
 
         uint64_t result = 0;
+        if(!data)
+            return result;
         int bit;
 
         if (byteOrder == ByteOrder::MOST_SIGNIFICANT_BYTE_LAST)
@@ -302,6 +306,8 @@ s 5   47 46 45 44 43 42 41 40
         {
             uint64_t result = 0;
             int bit;
+            if(!data)
+                return result;
 
             if (byteOrder == ByteOrder::MOST_SIGNIFICANT_BYTE_LAST)
             {

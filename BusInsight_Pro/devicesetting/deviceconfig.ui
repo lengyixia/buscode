@@ -57,7 +57,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>4</number>
+      <number>5</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -596,7 +596,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidget_7">
                <property name="currentIndex">
-                <number>1</number>
+                <number>0</number>
                </property>
                <widget class="QWidget" name="tab_37">
                 <attribute name="title">
@@ -5105,7 +5105,7 @@
              </font>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>2</number>
             </property>
             <widget class="QWidget" name="page_15">
              <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0">
@@ -5396,7 +5396,7 @@
                     </size>
                    </property>
                    <property name="currentIndex">
-                    <number>1</number>
+                    <number>0</number>
                    </property>
                    <widget class="QWidget" name="tab_35">
                     <attribute name="title">
@@ -5427,7 +5427,7 @@
                         </size>
                        </property>
                        <property name="currentIndex">
-                        <number>7</number>
+                        <number>0</number>
                        </property>
                        <widget class="QWidget" name="tab_3">
                         <attribute name="title">
@@ -13464,7 +13464,7 @@
                      <item>
                       <widget class="QTabWidget" name="tabWidget_4">
                        <property name="currentIndex">
-                        <number>7</number>
+                        <number>0</number>
                        </property>
                        <widget class="QWidget" name="tab_25">
                         <attribute name="title">
@@ -22002,7 +22002,7 @@
                      <item>
                       <widget class="QTabWidget" name="tabWidget_2">
                        <property name="currentIndex">
-                        <number>7</number>
+                        <number>0</number>
                        </property>
                        <widget class="QWidget" name="tab_5">
                         <attribute name="title">

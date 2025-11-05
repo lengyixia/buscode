@@ -367,7 +367,7 @@ void ArxmlHandle::analysisCanModule()
                             }
                             std::sort(pduPtr->containSignals.begin(), pduPtr->containSignals.end(),
                                       [](const AutosarSignalPtr& a, const AutosarSignalPtr& b) {
-                                          return a->startPosition < b->startPosition;
+                                          return a->name < b->name;
                                       });
                         }
                         std::sort(frame->containPdus.begin(), frame->containPdus.end(),
@@ -469,7 +469,7 @@ void ArxmlHandle::analysisLinModule()
                             }
                             std::sort(pduPtr->containSignals.begin(), pduPtr->containSignals.end(),
                                       [](const AutosarSignalPtr& a, const AutosarSignalPtr& b) {
-                                          return a->startPosition < b->startPosition;
+                                          return a->name < b->name;
                                       });
                         }
                         else if(pdu->pdu)
@@ -727,6 +727,8 @@ uint64_t AutosarSignal::decodeRawFromPduData(const uint8_t *pduData, uint16_t da
         unsigned int srcBit = startPosition;
         unsigned int dstBit = size - 1;
         while(size > 0) {
+            if((srcBit/8)>=dataLen)
+                return retVal;
             /* copy bit */
             if (pduData[srcBit/8] & (1<<(srcBit%8))) {
                 retVal |= (1ULL<<dstBit);
@@ -746,6 +748,8 @@ uint64_t AutosarSignal::decodeRawFromPduData(const uint8_t *pduData, uint16_t da
         unsigned int srcBit = startPosition;
         unsigned int dstBit = 0;
         while(size > 0) {
+            if((srcBit/8)>=dataLen)
+                return retVal;
             /* copy bit */
             if (pduData[srcBit/8] & (1<<(srcBit%8))) {
                 retVal |= (1ULL<<dstBit);
@@ -1049,15 +1053,13 @@ std::vector<std::pair<uint32_t,std::string>> AutosarSignal::getSignalDescription
 
 bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueString, std::string &descriptionString) const
 {
-    int endResult;
-
     valueString.clear();
     descriptionString.clear();
 
     if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::SINT)
     {
         int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
-        endResult=convertRawToPhysical(result);
+        double endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
@@ -1070,15 +1072,16 @@ bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueStri
             this->baseType->encodingType==Autosar::EnodingType::BOOLEAN||
             this->baseType->encodingType==Autosar::EnodingType::NONE))
     {
+        qDebug()<<startPosition<<bitSize<<(int)packingByteOrder;
         uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
-        endResult=convertRawToPhysical(result);
+        double endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
     else if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::FLOAT)
     {
         float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, bitSize, packingByteOrder);
-        endResult=convertRawToPhysical(result);
+        double endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
@@ -1189,6 +1192,9 @@ bool AutosarFrame::hasSignalGroup()
 
 std::vector<uint8_t> AutosarPdu::decodeDataFromFrameData(const std::vector<uint8_t> &fmData)
 {
+    std::vector<uint8_t> retData;
+    if(fmData.size()<((this->startPosition/8)+this->length+(this->startPosition%8)?1:0))
+        return retData;
     int startByteInFrame=startPosition>>3;
     auto bitoffset=startPosition&0x7;
     if(bitoffset)//PDU不在整数字节上
