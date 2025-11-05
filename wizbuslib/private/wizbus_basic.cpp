@@ -1,4 +1,4 @@
-#include "wizbus_basic.h"
+﻿#include "wizbus_basic.h"
 #include "app_version.h"
 #include <string>
 #include <vector>
@@ -31,8 +31,8 @@ using namespace wizbus;
 bool isSpdLogUsed=false;
 namespace Constants {
 const char CONFIG_FILESUBDIR[]          = "log";
-const char APP_SETTINGSVARIANT_STR[]    = "SapaProject";
-const char LOG_FILE_NAME[]              = "wizbusliblog.txt";
+const char APP_SETTINGSVARIANT_STR[]    = "DyProject";
+const char LOG_FILE_NAME[]              = "wbliblog.txt";
 }
 
 static std::string getLogFilePath()

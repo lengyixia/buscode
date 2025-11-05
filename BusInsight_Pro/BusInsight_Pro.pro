@@ -3,7 +3,7 @@ QT += core gui xml printsupport concurrent multimedia multimediawidgets
 QT += network
 QT += xlsx
 
-TARGET = BusInsight_Pro
+TARGET = BusSimulyzer
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
