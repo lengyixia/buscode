@@ -20,7 +20,11 @@
 #include "updatedialog.h"
 #include <QSharedPointer>
 #include <QProcess>
-
+/****
+ * 新主页面，版本1.7.0
+ *
+ *
+ */
 class QButtonGroup;
 class WorkMdiSubWindow;
 class ProjectSaveHelper;
@@ -86,8 +90,10 @@ private:
 
     bool saveProject();
     bool saveAsProject(const bool &isSaveAs=true);
-
-
+    void hideToolBar(const bool& hide);
+    void setLangToChinese();
+    void setLangToEnglish();
+    bool eventFilter(QObject *obj, QEvent *event)override;
 public slots:
     void newDefaultDiagsession();
     static void getLineNumbers(int& cannum,int& linnum);
@@ -132,27 +138,21 @@ private slots:
     void setFRnum(int num);
     void onAddPagebtnClicked();
     void closeTab(const int& index);
-    void on_actionMessage_Sender_triggered();
+    void on_DeviceDataView_clicked();
     void slotDel();
     void reName();
     void showCustomMenu();
-    void on_projectStartBtn_clicked();
-    void on_actionNew_Project_triggered();
-    void on_actionOpen_Project_triggered();
-    void on_actionSave_triggered();
-    void on_actionSave_As_triggered();
-    void on_actionExport_Project_triggered();
-    void on_actionImport_Project_triggered();
-    void on_actionExit_triggered();
-    void on_actionLog2Csv_triggered();
-    void on_actionabout_triggered();
-    void on_actionLIN_LDF_Browser_triggered();
-    void on_actionCAN_Db_Browser_triggered();
+    void on_newProject_clicked();
+    void on_openProject_clicked();
+    void on_exportProject_clicked();
+    void on_logToCsvBt_clicked();
+    void on_AboutInfoBt_clicked();
+    void on_linDbBrowserBt_clicked();
+    void on_canDbBrowserBt_clicked();
     void creatUpgradeWindow();
     void noticefyNewVersion();
-    void on_actionchinese_triggered();
-    void on_actionEnglish_triggered();
-    void on_actionNew_Version_triggered();
+
+    void on_checkVersionBt_clicked();
     void on_sapyide_clicked();
     void on_pythonWBtn_clicked();
     void on_diagnoseTask_clicked();
@@ -165,18 +165,20 @@ private slots:
     void on_sendMsgWBtn_clicked();
     void on_replayWBtn_clicked();
     void on_panelWBtn_clicked();
-    void on_tileSubWindow_clicked(bool checked);
-    void on_actionCarConfigure_triggered();
-    void on_actionCAN_E2E_Settings_triggered();
-    void on_ioController_triggered();
+    void on_tileorcas_clicked(bool checked);
+    void on_carConfigBt_clicked();
+    void on_canE2eSettingBt_clicked();
+    void on_IOController_clicked();
+    void on_someIpSetting_clicked();
 
-    void on_actionUDS_ECU_Simulation_triggered();
+    void on_saveproject_clicked();
+    void on_languageBt_clicked();
 
-    void on_pushButtonSystemVariables_clicked();
+    void on_openDemoBt_clicked();
+	void on_toolButtonHideToolBar_clicked();
+    void on_toolButtonUdsEcuSimulation_clicked();
 
-    void on_actionSomeIpSetting_triggered();
-
-    void on_actionOpenDemo_triggered();
+    void on_systemVariablesBt_clicked();
 
 private:
     Ui::MainWindow *ui;
