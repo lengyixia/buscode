@@ -338,10 +338,10 @@ void BusDataFrame::fillCanDbSigInfo()
                     info.minRawValue = signal->minimumRawValue();
                     std::string valueString;
                     std::string descriptionString;
-                    bool ret = signal->getTextValues(tmpData.data(),valueString,descriptionString);
+                    signal->getTextValues(tmpData.data(),valueString,descriptionString);
                     info.valueString=valueString.data();
                     info.valueDescription=descriptionString.data();
-                    if(ret) sigMap.insert(signal->name.data(),info);
+                    sigMap.insert(signal->name.data(),info);
                 }
             }
         }
@@ -445,6 +445,8 @@ void BusDataFrame::fillFxrDbSigInfo()
                         signal->getTextValues(tmpData.data(),valueString,valueDescription);
                         info.valueString=valueString.data();
                         info.valueDescription=valueDescription.data();
+                        qDebug()<<QByteArray::fromRawData((char*)tmpData.data(),tmpData.size()).toHex();
+                        qDebug()<<info.phyValue<<info.valueString;
                         sigMap.insert(signal->name.data(),info);
                     }
                 }

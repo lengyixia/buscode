@@ -4644,11 +4644,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 7, ui->leDutIpv6_sw8->text(), ui->spPrefix_sw8->value());
             if(ui->cb_brageIpv6Vlan_8->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 7, ui->sp_Ipv6Vlansw8->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 7, ui->sp_Ipv6Vlansw8->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 7, ui->sp_Ipv6Vlansw8->value());
+                ret = setEcuVlanIdIpv6(rChnName, 7, ui->sp_Ipv6Vlansw8->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 7, ui->leDutIpv6_sw8->text().toLatin1().data(), ui->spPrefix_sw8->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 7, ui->sp_Ipv6Vlansw8->value());
@@ -4658,11 +4658,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 6, ui->leDutIpv6_sw7->text(), ui->spPrefix_sw7->value());
             if(ui->cb_brageIpv6Vlan_7->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 6, ui->sp_Ipv6Vlansw7->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 6, ui->sp_Ipv6Vlansw7->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 6, ui->sp_Ipv6Vlansw7->value());
+                ret = setEcuVlanIdIpv6(rChnName, 6, ui->sp_Ipv6Vlansw7->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 6, ui->leDutIpv6_sw7->text().toLatin1().data(), ui->spPrefix_sw7->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 6, ui->sp_Ipv6Vlansw7->value());
@@ -4672,11 +4672,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 5, ui->leDutIpv6_sw6->text(), ui->spPrefix_sw6->value());
             if(ui->cb_brageIpv6Vlan_6->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 5, ui->sp_Ipv6Vlansw6->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 5, ui->sp_Ipv6Vlansw6->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 5, ui->sp_Ipv6Vlansw6->value());
+                ret = setEcuVlanIdIpv6(rChnName, 5, ui->sp_Ipv6Vlansw6->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 5, ui->leDutIpv6_sw6->text().toLatin1().data(), ui->spPrefix_sw6->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 5, ui->sp_Ipv6Vlansw6->value());
@@ -4686,11 +4686,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 4, ui->leDutIpv6_sw5->text(), ui->spPrefix_sw5->value());
             if(ui->cb_brageIpv6Vlan_5->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 4, ui->sp_Ipv6Vlansw5->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 4, ui->sp_Ipv6Vlansw5->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 4, ui->sp_Ipv6Vlansw5->value());
+                ret = setEcuVlanIdIpv6(rChnName, 4, ui->sp_Ipv6Vlansw5->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 4, ui->leDutIpv6_sw5->text().toLatin1().data(), ui->spPrefix_sw5->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 4, ui->sp_Ipv6Vlansw5->value());
@@ -4700,11 +4700,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 3, ui->leDutIpv6_sw4->text(), ui->spPrefix_sw4->value());
             if(ui->cb_brageIpv6Vlan_4->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 3, ui->sp_Ipv6Vlansw4->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 3, ui->sp_Ipv6Vlansw4->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 3, ui->sp_Ipv6Vlansw4->value());
+                ret = setEcuVlanIdIpv6(rChnName, 3, ui->sp_Ipv6Vlansw4->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 3, ui->leDutIpv6_sw4->text().toLatin1().data(), ui->spPrefix_sw4->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 3, ui->sp_Ipv6Vlansw4->value());
@@ -4714,11 +4714,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 2, ui->leDutIpv6_sw3->text(), ui->spPrefix_sw3->value());
             if(ui->cb_brageIpv6Vlan_3->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 2, ui->sp_Ipv6Vlansw3->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 2, ui->sp_Ipv6Vlansw3->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 2, ui->sp_Ipv6Vlansw3->value());
+                ret = setEcuVlanIdIpv6(rChnName, 2, ui->sp_Ipv6Vlansw3->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 2, ui->leDutIpv6_sw3->text().toLatin1().data(), ui->spPrefix_sw3->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 2, ui->sp_Ipv6Vlansw3->value());
@@ -4728,11 +4728,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 1, ui->leDutIpv6_sw2->text(), ui->spPrefix_sw2->value());
             if(ui->cb_brageIpv6Vlan_2->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 1, ui->sp_Ipv6Vlansw2->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 1, ui->sp_Ipv6Vlansw2->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 1, ui->sp_Ipv6Vlansw2->value());
+                ret = setEcuVlanIdIpv6(rChnName, 1, ui->sp_Ipv6Vlansw2->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 1, ui->leDutIpv6_sw2->text().toLatin1().data(), ui->spPrefix_sw2->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 1, ui->sp_Ipv6Vlansw2->value());
@@ -4742,11 +4742,11 @@ void DeviceConfig::configureEthSettings()
             setTargetEcuIpv6(rChnName, 0, ui->leDutIpv6_sw1->text(), ui->spPrefix_sw1->value());
             if(ui->cb_brageIpv6Vlan_1->isChecked())
             {
-                ret = setEcuVlanId(rChnName, 0, ui->sp_Ipv6Vlansw1->value()|(0x1<<15));
+                ret = setEcuVlanIdIpv6(rChnName, 0, ui->sp_Ipv6Vlansw1->value()|(0x1<<15));
             }
             else
             {
-                ret = setEcuVlanId(rChnName, 0, ui->sp_Ipv6Vlansw1->value());
+                ret = setEcuVlanIdIpv6(rChnName, 0, ui->sp_Ipv6Vlansw1->value());
             }
             //            wbSetTargetEcuIpv6(rChnName.toLatin1().data(), 0, ui->leDutIpv6_sw1->text().toLatin1().data(), ui->spPrefix_sw1->value());
             //            wbSetEcuVlanIdIpv6(rChnName.toLatin1().data(), 0, ui->sp_Ipv6Vlansw1->value());
@@ -4770,7 +4770,7 @@ void DeviceConfig::configureEthSettings()
                 + (ui->le_DUT_MASK3->text()==""?"0":ui->le_DUT_MASK3->text()) + "."
                 + (ui->le_DUT_MASK4->text()==""?"0":ui->le_DUT_MASK4->text());
         int dutVlanId = ui->spinBox_18->value();
-        if(ui->cb_router_vlan_1->checkState()==Qt::Checked)
+        if(ui->cb_router_vlan_1->isChecked())
         {
             ret = wbSetRoutingIpv4(rChnName.toLatin1().data(), dutIpv4.toLatin1().data(), dutIpv4Mask.toLatin1().data(), dutVlanId|(0x1<<15));
         }
