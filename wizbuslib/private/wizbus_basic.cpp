@@ -1645,3 +1645,12 @@ void parseErrorCodeToString(emErrorCode code, CodeString str)
 {
     parseReturnCodeToString(int(code),str);
 }
+
+int calcUdsKeyFromSeed(const char *dllPath, wb_uint8_t *seed, wb_uint16_t seedLen, wb_uint8_t* calRet, wb_uint8_t *keyBuffer, wb_uint16_t keyBufferLen, wb_uint16_t *kenLen)
+{
+    for(int i=0;i<seedLen;i++)
+        keyBuffer[i]=seed[i]+1;
+    *kenLen=seedLen;
+    *calRet=0;
+    return SUCCESS;
+}
