@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include"PanelPropertyEditorDialog.h"
 #include"PanelWidgetBase.h"
 #include<QWidget>
@@ -11,7 +11,6 @@ class ProgressBar;
 class ProgressBar : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(int CurrentValue WRITE setCurrentValue)
     Q_PROPERTY(int Orientation READ getOrientation WRITE setOrientation)
     Q_PROPERTY(int Format READ getFormat WRITE setFormat)
     Q_PROPERTY(QColor IndicatorColor READ getIndicatorColor WRITE setIndicatorColor)
@@ -58,6 +57,5 @@ private:
     void setSomeipvalue(const double val) override;
     virtual void refreshBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
-
 };
 

@@ -773,8 +773,8 @@ RESOURCES += \
 
 
 DISTFILES += \
-    resource/SapaPyLib_Jedi/SapaPyLib.py \
-    resource/SapaPyLib_Jedi/sapa_jedi.py \
+    resource/BusSimulyzerPy/BusSimulyzerPyLib.py \
+    resource/BusSimulyzerPy/BusSimulyzerjedi.py \
     script/src/src.pri
 
 TRANSLATIONS += \
@@ -784,7 +784,7 @@ TRANSLATIONS += \
 RC_FILE = app.rc
 
 # 使用xcopy命令复制所有.py文件
-TargetPy = $$PWD/resource/SapaPyLib_Jedi
+TargetPy = $$PWD/resource/BusSimulyzerPy
 TargetPy = $$replace(TargetPy, /, \\)  # 将正斜杠转换为反斜杠
 fin_out_dir = $$lib_out_dir
 fin_out_dir = $$replace(fin_out_dir, /, \\)

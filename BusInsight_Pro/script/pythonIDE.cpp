@@ -1,4 +1,4 @@
-#include "pythonIDE.h"
+﻿#include "pythonIDE.h"
 #include "ui_pythonIDE.h"
 #include "pythonCodeTextedit.h"
 #include "qsciscintilla.h"
@@ -29,6 +29,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QMenu>
+#include "globalconstants.h"
 
 extern bool isChinese;
 pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
@@ -46,18 +47,18 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     font.setPixelSize(16);
     this->setFont(font);
 
-    QString rootPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";
+    QString rootPath = QDir::homePath() + Constants::APP_CONFIG_PATH+"python/";
 
     QDir dir(rootPath);
     if (!dir.exists()) {
         dir.mkpath(rootPath);
     }
 
-    bool ok = QFile::copy(QCoreApplication::applicationDirPath()+"/SapaPyLib.py", QDir::homePath() + "/AppData/Local/SapaProject/python/SapaPyLib.py");
+    bool ok = QFile::copy(QCoreApplication::applicationDirPath()+"/BusSimulyzerPyLib.py", QDir::homePath() + Constants::APP_CONFIG_PATH+"python/BusSimulyzerPyLib.py");
     if (!ok) {
-        qInfo()<<"Copy SapaPyLib.py file fail!";
+        qInfo()<<"Copy BusSimulyzerPyLib.py file fail!";
     }
-    auto &&sysVarFileFullName{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
+    auto &&sysVarFileFullName{QDir::homePath() + Constants::APP_CONFIG_PATH+"python/SysVar.py"};
     QFileInfo sysVarFileInfo{sysVarFileFullName};
     if(!QFileInfo::exists(sysVarFileFullName))
     {
@@ -177,7 +178,7 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
     codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
     //codeEdit->setAutoCompletionUseSingle(QsciScintilla::AcusNever);
-    codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n");
+    codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
     pythonApis->load(":/resource/python_tips/Python-3.8.api");
@@ -259,7 +260,7 @@ void pythonIDE::setText(QString filePath)
         }
     }
     //设置文件标题
-    if (codeEdit->text() == "#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n")
+    if (codeEdit->text() == "#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n")
     {
         ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
     } else {
@@ -298,7 +299,7 @@ void pythonIDE::closeOneTabWidget(int index)
         codeEdit->clear();
         codeEdit->setFilePath("");
         ui->twCodeWindow->setTabText(0, "new0.sapy");
-        codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n");
+        codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n");
     }
     else
     {
@@ -425,7 +426,7 @@ bool pythonIDE::isMsgName(QString name, Vector::DBC::Node &node, Vector::DBC::Me
 
 pythonIDE::~pythonIDE()
 {
-    QDir dir(appsk::utils::execPyDir);
+    QDir dir(Constants::execPyDir);
     if (dir.exists()) {
         dir.removeRecursively();
     }
@@ -511,7 +512,7 @@ void pythonIDE::testRunSapy()
         {
             saveFile(index);
             auto filePath{codeEdit->getFilePath()};
-            QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+            QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
             if (pyPath.isEmpty())
             {
                 sawarn<<tr("Converting %1 to .py file failed.").arg(filePath);
@@ -649,7 +650,7 @@ void pythonIDE::initUi()
     ui->treeViewSymbols->expandAll();
 
     // 加载JSON文件
-    QFile file(":/resource/SapaPyLib_Jedi/help.json");
+    QFile file(":/resource/BusSimulyzerPyLib_Jedi/help.json");
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         qDebug() << "Failed to open JSON file.";
@@ -972,7 +973,7 @@ int pythonIDE::saveFile(int tabIndex)
 
     if(filePath == "")
     {
-        if(codeEdit->text()!="#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom SapaPyLib import *\n")
+        if(codeEdit->text()!="#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n")
         {
             QString title = "Save File";
             QString content = "Will you save the current file?";
@@ -999,7 +1000,7 @@ int pythonIDE::saveFile(int tabIndex)
             else
             {
                 auto filePath{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex))->getFilePath()};
-                QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+                QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
                 BsCore &bsCore = AppSingleton<BsCore>::instance();
                 bsCore.addSapyFile(filePath,ui->chanelList->currentText());
                 bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
@@ -1022,7 +1023,7 @@ int pythonIDE::saveFile(int tabIndex)
         QString text = codeEdit->text();
         file.write(text.toUtf8());
         file.close();
-        QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+        QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
         /// @date: 2024.10.17 change by mahg
         /// @brief:使用保存时的文件名来给tab重新命名
         QStringList list = filePath.split("/");
@@ -1046,11 +1047,11 @@ bool pythonIDE::saveFileAs(int tabIndex)
     file.close();
     auto &&lastFilePath{codeEdit->getFilePath()};
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    QString pyPath = appsk::utils::convertSapyToPy(lastFilePath, appsk::utils::execPyDir);
+    QString pyPath = appsk::utils::convertSapyToPy(lastFilePath, Constants::execPyDir);
     bsCore.removeSapyFile(filePath,ui->chanelList->currentText());
     bsCore.removeNodeFile(pyPath,ui->chanelList->currentText());
 
-    pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
     bsCore.addSapyFile(filePath,ui->chanelList->currentText());
     bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
     codeEdit->setFilePath(filePath);
@@ -1104,7 +1105,7 @@ void pythonIDE::openDemos()
         return;
     setText(filePath);
     QFileInfo fileInfo(filePath);
-    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
     if (pyPath.isEmpty())
         return;
     BsCore &bsCore = AppSingleton<BsCore>::instance();
@@ -1171,7 +1172,7 @@ void pythonIDE::on_newFile_clicked()
     QString text = codeEditor->text();
     file.write(text.toUtf8());
     file.close();
-    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
     QFileInfo info{pyPath};
     ui->twCodeWindow->addTab(codeEditor, info.fileName());
     BsCore &bsCore = AppSingleton<BsCore>::instance();
@@ -1202,7 +1203,7 @@ void pythonIDE::on_openFile_clicked()
     }
     appconfig.writeConfig();
     openFile(filePath);
-    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
     if (pyPath.isEmpty())
         return;
     BsCore &bsCore = AppSingleton<BsCore>::instance();
@@ -1267,7 +1268,7 @@ void pythonIDE::on_twCodeWindow_tabCloseRequested(int index)
     QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));
     QString filePath = codeEdit->getFilePath();
     BsCore &bsCore = AppSingleton<BsCore>::instance();
-    QString pyPath = appsk::utils::convertSapyToPy(filePath, appsk::utils::execPyDir);
+    QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
     bsCore.removeSapyFile(filePath,ui->chanelList->currentText());
     bsCore.removeNodeFile(pyPath,ui->chanelList->currentText());
 }

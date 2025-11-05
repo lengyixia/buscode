@@ -430,7 +430,7 @@ void DeviceConfig::on_btnRefresh_clicked()
     on_treeWidget_itemClicked(ui->treeWidget->currentItem(),0);
 }
 
-void DeviceConfig::on_btnSave_clicked()
+void DeviceConfig::saveConfig()
 {
     int ret = 0;
     QString curDevName = ui->groupBox_curDevice->title();
@@ -6696,7 +6696,7 @@ void DeviceConfig::on_pushButtonSave_clicked()
     {
     case IndexDeviceInfo:
     {
-        on_btnSave_clicked();
+        saveConfig();
         break;
     }
     case IndexCyclicMessage:

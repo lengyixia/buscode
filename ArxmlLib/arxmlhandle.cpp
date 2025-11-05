@@ -1255,7 +1255,7 @@ void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *f
         //无符号整数右移高位必定补零
         pdudataoffset[0]=pduData[0]>>bitoffset;
 
-        for(int i=1;i<length+1;i++){
+        for(size_t i=1;i<length+1;i++){
             if(i==pduData.size()-1)//最后一个字节了
             {
                 pdudataoffset[i]=pduData[i-1]<<(8-bitoffset);
@@ -1265,7 +1265,7 @@ void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *f
         }
 
         //填充pdu数据到帧数据中
-        for(auto i=0;i<pdudataoffset.size();i++){
+        for(size_t i=0;i<pdudataoffset.size();i++){
             if(i+startByteInFrame>=fmDataLen)
                 break;
             fmData[i+startByteInFrame]|=pdudataoffset[i];
@@ -1273,10 +1273,9 @@ void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *f
         return;
     }
     //填充pdu数据到帧数据中
-    for(auto i=0;i<pduData.size();i++){
+    for(size_t i=0;i<pduData.size();i++){
         if(i+startByteInFrame>=fmDataLen)
             break;
         fmData[i+startByteInFrame]=pduData[i];
     }
-
 }

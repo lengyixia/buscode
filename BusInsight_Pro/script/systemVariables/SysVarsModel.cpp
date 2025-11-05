@@ -1,4 +1,4 @@
-#include "SysVarsModel.h"
+﻿#include "SysVarsModel.h"
 #include"lasaLog.h"
 #include<QColor>
 #include"bscore.h"
@@ -8,6 +8,7 @@
 #include<QFileInfo>
 #include<QDir>
 #include<QSettings>
+#include "globalconstants.h"
 
 SysVarsModel::SysVarsModel(const quint8 &filterState,QObject *parent):
     QAbstractTableModel{parent},
@@ -217,14 +218,14 @@ void SysVarsModel::updataPythonSrc()
         pySourceCode.append(QString{"\t%1='%2'\n"}.arg(sysVar.m_name,sysVar.m_name));
     }
 
-    QFileInfo info{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
+    QFileInfo info{QDir::homePath() + Constants::APP_CONFIG_PATH+"python/SysVar.py"};
 
     if(!info.exists())
     {
         QDir dir;
         auto ret{dir.mkdir(info.path())};
     }
-    QFile file{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
+    QFile file{QDir::homePath() + Constants::APP_CONFIG_PATH+"python/SysVar.py"};
     if(!file.open(QIODevice::WriteOnly|QIODevice::Truncate))
     {
         QMessageBox::information(nullptr,tr("Information"),tr("Open temporary SysVar.py failed. Error:%1").arg(file.errorString()));
@@ -233,37 +234,6 @@ void SysVarsModel::updataPythonSrc()
     file.write(pySourceCode.toUtf8());
     file.close();
 
-    //    QString pySourceCode{"class SysVar:\n\t_private_str = 'SysVar'"};
-    //    auto &sysVarList{AppSingleton<BsCore>::instance().m_sysVarList};
-    //    if(sysVarList.length()>0)
-    //    {
-    //        pySourceCode.append('\n');
-    //    }
-    //    for(auto &sysVar:sysVarList)
-    //    {
-    //        pySourceCode.append(QString{"\t%1='%2'\n"}.arg(sysVar.m_name).arg(sysVar.m_name));
-    //    }
-    //    auto sysVarFilePath{QCoreApplication::applicationDirPath()+"/SysVar.py"};
-    //    QFile file{sysVarFilePath};
-    //    if(!file.open(QIODevice::WriteOnly|QIODevice::Truncate))
-    //    {
-    //        QMessageBox::information(nullptr,tr("Information"),tr("Open SysVar.py failed. Error:%1").arg(file.errorString()));
-    //        return;
-    //    }
-    //    file.write(pySourceCode.toUtf8());
-    //    file.close();
-    //    QFileInfo info{QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py"};
-    //    if(info.exists())
-    //    {
-    //        file.setFileName(QDir::homePath() + "/AppData/Local/SapaProject/python/SysVar.py");
-    //        if(!file.open(QIODevice::WriteOnly|QIODevice::Truncate))
-    //        {
-    //            QMessageBox::information(nullptr,tr("Information"),tr("Open temporary SysVar.py failed. Error:%1").arg(file.errorString()));
-    //            return;
-    //        }
-    //        file.write(pySourceCode.toUtf8());
-    //        file.close();
-    //    }
 }
 
 void SysVarsModel::setFilter(const quint8 &filterState)

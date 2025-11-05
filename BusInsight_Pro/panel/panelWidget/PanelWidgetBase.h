@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include"PanelPropertyEditorDialog.h"
 #include"GlobalDefine.h"
 #include"channel.h"
@@ -31,9 +31,8 @@ class PanelWidgetBase: public QFrame
     Q_PROPERTY(QFont TextFont WRITE setTextFont READ getTextFont MEMBER m_textFont)
     Q_PROPERTY(int Width READ getWidth WRITE setWidth)
     Q_PROPERTY(int Height READ getHeight WRITE setHeight)
-    Q_PROPERTY(int EnterBorderWidth WRITE setEnterBorderWidth)
-    Q_PROPERTY(int LeaveBorderWidth WRITE setLeaveBorderWidth)
-    //Q_PROPERTY(int SymbolType WRITE setSymbolType)
+    Q_PROPERTY(int EnterBorderWidth READ getEnterBorderWidth WRITE setEnterBorderWidth)
+    Q_PROPERTY(int LeaveBorderWidth READ getLeaveBorderWidth WRITE setLeaveBorderWidth)
 
 public:
     explicit PanelWidgetBase(QWidget *parent = nullptr);
@@ -90,6 +89,10 @@ public:
     void setPanelToolTips(const QString &tips);
     static void setProjectSaveStatus(bool isExport,const QString& path);
     SysVar* getSysVar() { return m_sysVar; }
+
+    int getEnterBorderWidth() const;
+
+    int getLeaveBorderWidth() const;
 
 public slots:
     void setModuleName(const QString &moduleName);

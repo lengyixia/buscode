@@ -1,11 +1,13 @@
-#ifndef GLOBALCONSTANTS_H
+﻿#ifndef GLOBALCONSTANTS_H
 #define GLOBALCONSTANTS_H
 #include <QString>
 /// @date: 2023.08.30 change by name
 /// @brief:
 namespace Constants {
 
-extern QString CONFIG_FILENAME;
+extern const QString CONFIG_FILENAME;
+extern const QString APP_CONFIG_PATH;
+extern const QString execPyDir;
 extern const char CONFIG_LICENSEFILENAME[];
 extern const char CONFIG_FILESUBDIR[];
 extern const char STR_CANFORMAT_STD[];
