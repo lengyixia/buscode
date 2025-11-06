@@ -563,16 +563,16 @@ int main()
     }
 
     //退出诊断
-    wb_uint8_t enableDoCan{0};
-    ret=wbEnableDoCanByChn(can1.c_str(),enableDoCan);//关闭通道DoCan功能
-    if(ret!=FunctionReturnCode::SUCCESS)
-        cout<<"wbEnableDoCanByChn:"<<std::dec<<(wb_int32_t)ret<<endl;
-
     wb_uint8_t dataLengthCode{64};//一帧消息的字节数
     bool openDoCanfd{false};//关闭CAN FD诊断功能
     ret=wbEnableDoCanCanfd(can1.c_str(),openDoCanfd,dataLengthCode);
     if(ret!=FunctionReturnCode::SUCCESS)
         cout<<"wbEnableDoCanCanfd:"<<std::dec<<(wb_int32_t)ret<<endl;
+
+    wb_uint8_t enableDoCan{0};
+    ret=wbEnableDoCanByChn(can1.c_str(),enableDoCan);//关闭通道DoCan功能
+    if(ret!=FunctionReturnCode::SUCCESS)
+        cout<<"wbEnableDoCanByChn:"<<std::dec<<(wb_int32_t)ret<<endl;
 
     ret=wbCloseCanChn(can1.c_str());//关闭通道
     if(ret!=FunctionReturnCode::SUCCESS)
