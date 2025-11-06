@@ -6,7 +6,7 @@
 #include <chrono>
 #include <thread>
 #include <mutex>
-
+#include <atomic>
 /*
 运行条件：
 1.连接上鼎煜汽车Wizbus盒子并打开iEngine
@@ -278,6 +278,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,wb_uint8_t *data,c
     wb_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
     wb_uint8_t  respData[64]{0};//响应数据缓冲区
     wb_uint16_t respDataLen{64};//响应数据长度
+    //请求进入扩展会话
     auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),data,dataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -288,49 +289,89 @@ bool enterExtendedDiagnosticSession(const string &channelName,wb_uint8_t *data,c
     else
     {
         //判断肯定或者否定响应
-        if(respDataLen>0&&respData[0]==0x50)
+        if(respDataLen>0&&respData[0]==0x50)//肯定响应
         {
-            return true;
+            return true;//进入扩展会话成功
         }
-        else
+        else//否定响应，继续执行解锁
         {
-            wb_uint8_t requestSeedData[]{0x27,0x01};
+            wb_uint8_t requestSeedData[]{0x27,0x01};//请求种子
             wb_uint16_t requestSeedDataLen{sizeof(requestSeedData)};
             respDataLen=64;
+            //发送请求种子请求
             ret=wbSendDoCanDataWaitResp(channelName.c_str(),requestSeedData,requestSeedDataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen);
-            if(ret!=0)
+            if(ret!=FunctionReturnCode::SUCCESS)
             {
-                //处理诊断错误
                 cout<<"Request seed failed.error code="<<ret<<endl;
                 return false;
             }
-            else if(respDataLen>2)
+            else if(respDataLen>2)//处理请求种子结果
             {
-                vector<wb_uint8_t> seed{respData+2,respData+respDataLen};
-                string dllPath{""};
-                wb_uint16_t keyBufferLen{64};
-                wb_uint8_t keyBuffer[64]{0};
-                //调用SDK计算key
-                wb_uint8_t sendSeedData[]{0x27,0x02,0xc9,0xa9};
-                wb_uint16_t sendSeedDataLen{sizeof(sendSeedData)};
-                respDataLen=64;
-                ret=wbSendDoCanDataWaitResp(channelName.c_str(),sendSeedData,sendSeedDataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen);
-                if(ret!=0)
+                if(respData[0]==0x67)//正响应，获取种子成功
                 {
-                    //处理诊断错误
-                    cout<<"Send seed failed.error code="<<ret<<endl;
-                    return false;
-                }
-                else if(respDataLen>1)
-                {
-                    if(respData[0]==0x67&&respData[1]==0x02)
+                    vector<wb_uint8_t> seed{respData+2,respData+respDataLen};
+
+                    cout<<"Seed:";//打印种子
+                    for(const auto &data:seed)
                     {
-                        return true;
+                        cout<<hex<<(int)data;
                     }
-                    else
+                    cout<<dec<<endl;
+
+                    //调用dll计算Key
+                    string dllPath{"C:/Users/lai/Desktop/BusInsight_Pro/businsight4/wizbuslibDemo/demo C++/doCan/seedAndKey.dll"};
+                    wb_uint16_t keyBufferLen{64};
+                    wb_uint8_t keyBuffer[64]{0};
+                    wb_uint8_t calRet{0};
+                    wb_uint16_t keyLen{0};
+                    ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),&calRet,keyBuffer,keyBufferLen,&keyLen);
+                    if(ret!=FunctionReturnCode::SUCCESS)
                     {
+                        cout<<"calcUdsKeyFromSeed:"<<ret<<endl;
                         return false;
                     }
+                    if(keyLen<=0||calRet!=0)//Key为空或者dll返回计算失败
+                    {
+                        cout<<"keyLen<=0"<<endl;
+                        return false;
+                    }
+
+                    cout<<"Key:";//打印计算得到的Key
+                    for(int i{0};i!=keyLen;++i)
+                    {
+                        cout<<hex<<(int)keyBuffer[i];
+                    }
+                    cout<<dec<<endl;
+
+                    vector<wb_uint8_t> sendSeedData{0x27,0x02};//发送Key命令
+                    sendSeedData.resize(keyLen+2);
+                    for(int i{0};i!=keyLen;++i)
+                    {
+                        sendSeedData[i+2]=keyBuffer[i];
+                    }
+                    respDataLen=64;//充值buffer的长度
+                    //发送Key
+                    ret=wbSendDoCanDataWaitResp(channelName.c_str(),sendSeedData.data(),sendSeedData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen);
+                    if(ret!=FunctionReturnCode::SUCCESS)
+                    {
+                        cout<<"Send seed failed.error code="<<ret<<endl;
+                        return false;
+                    }
+                    else if(respDataLen>1)//发送Key有响应数据
+                    {
+                        if(respData[0]==0x67&&respData[1]==0x02)//正响应，解锁成功
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            return false;//解锁失败
+                        }
+                    }
+                }
+                else//请求种子负响应，请求种子失败
+                {
+                    return false;//进入扩展会话失败
                 }
             }
             return false;
@@ -419,7 +460,7 @@ void startTesterPresentAndReadDtc(const string &channelName)
 {
     vector<wb_uint8_t> testerPresentCmd{0x3E,0x00};//诊断数据,保持会话
     bool enableDoCanFd{false};//不启用CAN FD可变波特率
-    thread testerPresentThread(testerPresent,channelName,testerPresentCmd,enableDoCanFd);//在子线程中周期性发送保持会话
+    thread testerPresentThread(testerPresent,std::ref(channelName),std::ref(testerPresentCmd),std::ref(enableDoCanFd));//在子线程中周期性发送保持会话
 
     int cycleCount{10};
     vector<wb_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
@@ -451,7 +492,7 @@ void startTesterPresentAndReadDtc(const string &channelName)
                 cout<<endl;
             }
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
         --cycleCount;
     }
     g_docanFinished=true;//设置标志位，结束会话保持子线程
