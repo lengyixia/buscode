@@ -1,4 +1,4 @@
-#include "TextEditor.h"
+﻿#include "TextEditor.h"
 #include "ui_TextEditor.h"
 #include"lasaLog.h"
 #include"globalconstants.h"
@@ -103,7 +103,7 @@ QFont TextEditor::getContentTextFont() const
 void TextEditor::saveCustomComponentPara(const QString &customComponentName)
 {
     PanelWidgetBase::saveCustomComponentPara(customComponentName);
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     settings.beginGroup(customComponentName);
     settings.setValue("displayMode",m_displayMode);
@@ -116,7 +116,7 @@ void TextEditor::saveCustomComponentPara(const QString &customComponentName)
 
 void TextEditor::loadCustomComponentPara(const QString &customComponentName)
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
@@ -201,4 +201,9 @@ void TextEditor::on_textEdit_textChanged()
     {
         m_sysVar->setValue(ui->textEdit->toPlainText());
     }
+}
+
+bool TextEditor::getAddMode() const
+{
+    return m_addMode;
 }

@@ -1,4 +1,4 @@
-#include "pycontainer.h"
+﻿#include "pycontainer.h"
 #include "PythonQt.h"
 #include "PythonQtScriptingConsole.h"
 #include "bscore.h"
@@ -21,9 +21,9 @@ PyContainer::PyContainer(QObject *parent)
     , m_console(nullptr)
 {
     {
-        m_wrapperModule = PythonQt::self()->createModuleFromFile("SapaPyLib", "SapaPyLib.py"); //加载"SapaPyLib.py"的python模块
+        m_wrapperModule = PythonQt::self()->createModuleFromFile("BusSimulyzerPyLib", "BusSimulyzerPyLib.py"); //加载"BusSimulyzerPyLib.py"的python模块
         m_context = PythonQt::self()->getMainModule(); //获取主python模块
-        QString runPath = QDir::homePath() + "/AppData/Local/SapaProject/python/";
+        QString runPath = QDir::homePath() + "/AppData/Local/DyProject/python/";
         QString code = "import sys\nif \'" + runPath + "\' not in sys.path:\n    sys.path.append(\'" + runPath +"\')";
         m_context.evalScript(code); //将目录添加到Python系统路径中
     }

@@ -1,4 +1,4 @@
-#include"PanelWindow.h"
+﻿#include"PanelWindow.h"
 #include"GlobalDefine.h"
 #include"ui_PanelWindow.h"
 #include"lasaLog.h"
@@ -511,7 +511,7 @@ void PanelWindow::onLoadCustomComponent()
     {
         delete item;
     }
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     sm_componentNameList=settings.value("panelComponentList","").toStringList();
     sm_componentNameList.removeAll("");//去掉空字符串
@@ -704,7 +704,7 @@ void PanelWindow::on_treeWidget_customContextMenuRequested(const QPoint &pos)
     }
     QMenu menu;
     menu.addAction(tr("Delete"),[&](){
-        const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+        const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
         QSettings settings{fileName,QSettings::IniFormat};
         sm_componentNameList=settings.value("panelComponentList","").toStringList();
         if(sm_componentNameList.length()>0)

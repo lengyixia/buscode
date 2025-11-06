@@ -177,7 +177,6 @@ private slots:
     void on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeWidgetItem *item, int column);
     void on_btnCancel_clicked();
     void on_btnApply_clicked();
-    void on_btnSave_clicked();
     void on_btnRefresh_clicked();
     void on_btnRestore_clicked();
     void on_btnReboot_clicked();
@@ -308,7 +307,7 @@ private:
     bool gwHasipConflicts(int num, QString &warnInfo);
     void installLineEditFilter();
     int saveUserConfigByChannel(const QString &virtualName);
-
+    void saveConfig();
 private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
@@ -339,13 +338,9 @@ private slots:
     void on_canFreq1_activated(int index);
     void on_fdDataFreq1_activated(int index);
     void clearSamplePointText(bool isCanfd);
-
     void showGateWaySettingItem();
     void hideGateWaySettingItem();
-
     void on_checkBox_isEnableFlexRayChannel2_clicked(bool checked);
-
-
 
     void on_le_PhyAddress_editingFinished();
 

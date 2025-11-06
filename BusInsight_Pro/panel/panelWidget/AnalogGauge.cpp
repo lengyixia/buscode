@@ -1,4 +1,4 @@
-#include "AnalogGauge.h"
+﻿#include "AnalogGauge.h"
 #include "ui_AnalogGauge.h"
 #include"lasaLog.h"
 #include"globalconstants.h"
@@ -250,7 +250,7 @@ void AnalogGauge::copyControl(PanelWidgetBase *control)
 void AnalogGauge::saveCustomComponentPara(const QString &customComponentName)
 {
     PanelWidgetBase::saveCustomComponentPara(customComponentName);
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     settings.beginGroup(customComponentName);
     settings.setValue("lowerRange",ui->widget->getLowerRange());
@@ -262,7 +262,7 @@ void AnalogGauge::saveCustomComponentPara(const QString &customComponentName)
 
 void AnalogGauge::loadCustomComponentPara(const QString &customComponentName)
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))

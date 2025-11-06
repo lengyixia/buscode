@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include"PanelPropertyEditorDialog.h"
 #include"PanelWidgetBase.h"
 #include <QWidget>
@@ -10,8 +10,7 @@ class DisplayValue;
 class DisplayValue : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(QColor UnitColor WRITE setUnitColor)
-    Q_PROPERTY(QFont UnitFont WRITE setUnitFont)
+    Q_PROPERTY(QColor UnitColor READ getUnitColor WRITE setUnitColor)
     Q_PROPERTY(QFont TextFont  READ getTextFont WRITE setTextFont)
     Q_PROPERTY(QFont UnitFont WRITE setUnitFont READ getUnitFont)
     Q_PROPERTY(int TextAlign READ getTextAlign WRITE setTextAlign)

@@ -23,7 +23,7 @@ public:
     void loadCustomComponentPara(const QString &customComponentName) override;
     void displayRealValue(double trueValue);
     virtual void copyControl(PanelWidgetBase* control) override;
-    void setSomeipvalue(const double val);
+    void setSomeipvalue(const double val)override;
 
 private:
     Ui::VerticalTrackBar *ui;

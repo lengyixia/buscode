@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include"PanelWidgetBase.h"
 #include <QWidget>
 
@@ -10,8 +10,8 @@ class TextEditor : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(bool WordWrap READ getWordWrap WRITE setWordWrap)
-    Q_PROPERTY(bool AddMode WRITE setAddMode)
-    Q_PROPERTY(QFont ContentTextFont  WRITE setContentTextFont)
+    Q_PROPERTY(bool AddMode READ getAddMode WRITE setAddMode)
+    Q_PROPERTY(QFont ContentTextFont READ getContentTextFont  WRITE setContentTextFont)
     Q_PROPERTY(QFont TextFont  WRITE setTextFont READ getTextFont)
 
 public:
@@ -29,6 +29,8 @@ public:
     QFont getContentTextFont() const;
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
+
+    bool getAddMode() const;
 
 public slots:
     void setWordWrap(const bool displayMode);

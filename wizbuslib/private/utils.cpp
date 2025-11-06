@@ -1,4 +1,4 @@
-#include "utils.h"
+﻿#include "utils.h"
 
 #include <string>
 #include <vector>
@@ -114,4 +114,4 @@ std::string simplifyIPv6(const std::string& ipstr) {
 }
 
 } // namespace utils
-} // namespace sapa
+}

@@ -68,7 +68,7 @@ int Player::sm_widgetCount=-1;
 Player::Player(QWidget *parent)
     : PanelWidgetBase(parent)
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     m_path=settings.value("mediaPath",QDir::currentPath()).toString();
     m_player = new QMediaPlayer(this);
@@ -229,7 +229,7 @@ Player::Player(QWidget *parent)
 
 Player::~Player()
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     settings.setValue("mediaPath",m_path);
 }

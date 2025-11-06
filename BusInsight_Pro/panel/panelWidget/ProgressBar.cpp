@@ -1,4 +1,4 @@
-#include "ProgressBar.h"
+﻿#include "ProgressBar.h"
 #include "ui_ProgressBar.h"
 #include"lasaLog.h"
 #include"globalconstants.h"
@@ -210,7 +210,7 @@ void ProgressBar::copyControl(PanelWidgetBase *control)
 void ProgressBar::saveCustomComponentPara(const QString &customComponentName)
 {
     PanelWidgetBase::saveCustomComponentPara(customComponentName);
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     settings.beginGroup(customComponentName);
     settings.setValue("orientation",m_orientation);
@@ -222,7 +222,7 @@ void ProgressBar::saveCustomComponentPara(const QString &customComponentName)
 
 void ProgressBar::loadCustomComponentPara(const QString &customComponentName)
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
@@ -316,26 +316,4 @@ void ProgressBar::decreaseModuleCount(const int &subtrahend)
 {
     sm_widgetCount-=subtrahend;
 }
-
-//QString ProgressBar::color2rgb(const QColor &color, const QString &colorFormat)
-//{
-//    if (colorFormat == "RGBA")
-//    {
-//        return QString("rgba(%1,%2,%3,%4)")
-//                .arg(color.red())
-//                .arg(color.green())
-//                .arg(color.blue())
-//                .arg(color.alpha());
-//    }
-//    else if (colorFormat == "RGB")
-//    {
-//        return QString("rgb(%1,%2,%3)")
-//                .arg(color.red())
-//                .arg(color.green())
-//                .arg(color.blue());
-//    }
-//    return color.name();
-//}
-
-
 
