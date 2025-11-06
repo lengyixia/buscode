@@ -31,13 +31,7 @@ const char * const APP_REVISION_STR      = "";
 #ifdef APP_SETTINGSVARIANT
 const char * const APP_SETTINGSVARIANT_STR      = STRINGIFY(APP_SETTINGSVARIANT);
 #else
-const char * const APP_SETTINGSVARIANT_STR      = "SapaProject";
-#endif
-
-#ifdef APP_COPY_SETTINGS_FROM_VARIANT
-const char * const APP_COPY_SETTINGS_FROM_VARIANT_STR = STRINGIFY(APP_COPY_SETTINGS_FROM_VARIANT);
-#else
-const char * const APP_COPY_SETTINGS_FROM_VARIANT_STR = "Sapa";
+const char * const APP_SETTINGSVARIANT_STR      = "DyProject";
 #endif
 
 

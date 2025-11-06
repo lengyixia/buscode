@@ -4,7 +4,6 @@
 #include "wizbus_ethernet.h"
 #include "wizbus_basic.h"
 #include "lasaLog.h"
-#include "wizbus_error.h"
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 

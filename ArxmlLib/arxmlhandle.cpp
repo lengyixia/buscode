@@ -7,6 +7,7 @@
 #include <iomanip>  // 包含此头文件以使用 std::setprecision
 #include <limits>
 #include "arxmllib.h"
+#include "wizbus_message.h"
 
 int getDecimalPlace(double factor)
 {
@@ -49,40 +50,40 @@ int ArxmlHandle::parse(const std::string& path)
     return ret;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> ArxmlHandle::getEcuCanMap()
+std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuCanMap()
 {
     return m_ecuCanMap;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> ArxmlHandle::getEcuLinMap()
+std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuLinMap()
 {
     return m_ecuLinMap;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> ArxmlHandle::getEcuFlexrayMap()
+std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuFlexrayMap()
 {
     return m_ecuFlexrayMap;
 }
 
-std::unordered_map<uint32_t,AutosarFramePtr> ArxmlHandle::getAllCanFrames()
+std::unordered_map<uint32_t, AutosarFramePtr> &ArxmlHandle::getAllCanFrames()
 {
     return m_canFrameMap;
 }
 
-std::unordered_map<uint32_t,AutosarFramePtr> ArxmlHandle::getAllLinFrames()
+std::unordered_map<uint32_t, AutosarFramePtr> &ArxmlHandle::getAllLinFrames()
 {
     return m_linFrameMap;
 }
 
 std::unordered_map<std::string, AutosarFramePtr> &ArxmlHandle::getAllFlexrayFrames()
 {
-    return m_flexrayFrameMap;
+    return m_flexraynameFrameMap;
 }
 
 std::unordered_map<std::string, AutosarSignalGroupPtr> ArxmlHandle::getAllFlexraySignalGroups()
 {
     std::unordered_map<std::string, AutosarSignalGroupPtr> result;
-    for(const auto &flexrayFrameMp:m_flexrayFrameMap)
+    for(const auto &flexrayFrameMp:m_flexraynameFrameMap)
     {
         auto flexrayFrame=flexrayFrameMp.second;
         if(!flexrayFrame)
@@ -134,15 +135,18 @@ std::vector<uint32_t> ArxmlHandle::getLinIdByDbNodeName(const std::string &nodeN
 
 AutosarFramePtr ArxmlHandle::getFbFrame(uint32_t slotId, uint16_t baseCycle, uint16_t cycleRepetition)
 {
-    std::string flag=std::to_string(slotId)+"_"+std::to_string(baseCycle)+"_"+std::to_string(cycleRepetition);
-    if(m_flexrayFrameMap.find(flag)!=m_flexrayFrameMap.end())
-        return m_flexrayFrameMap[flag];
+    wizbus::MessageID messageId;
+    messageId.flexrayId.slotId=slotId;
+    messageId.flexrayId.offset=baseCycle;
+    messageId.flexrayId.repetition=cycleRepetition;
+    if(m_flexrayIdFrameMap.find(messageId.msgid)!=m_flexrayIdFrameMap.end())
+        return m_flexrayIdFrameMap[messageId.msgid];
     return nullptr;
 }
 
 AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
 {
-    for(const auto &frame:m_flexrayFrameMap)
+    for(const auto &frame:m_flexrayIdFrameMap)
     {
         if(frame.second->slotId!=slotId)
             continue;
@@ -156,8 +160,8 @@ AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
 
 AutosarFramePtr ArxmlHandle::getFbFrame(const std::string &name)
 {
-    auto iter=m_flexrayFrameMap.find(name);
-    if(iter==m_flexrayFrameMap.end())
+    auto iter=m_flexraynameFrameMap.find(name);
+    if(iter==m_flexraynameFrameMap.end())
         return nullptr;
     return iter->second;
 }
@@ -209,7 +213,7 @@ AutosarSignalPtr ArxmlHandle::getLinSignalByName(const std::string &name)
 
 AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
 {
-    for(const auto &frame:m_flexrayFrameMap)
+    for(const auto &frame:m_flexraynameFrameMap)
     {
         if(!frame.second)
             continue;
@@ -228,7 +232,7 @@ AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
 std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findFlexraySignalAndFrameByName(const std::string &name)
 {
     std::pair<AutosarSignalPtr, AutosarFramePtr> result={nullptr,nullptr};
-    for(const auto &frame:m_flexrayFrameMap)
+    for(const auto &frame:m_flexraynameFrameMap)
     {
         for(const auto &pdu:frame.second->containPdus)
         {
@@ -259,7 +263,7 @@ Autosar::FlexrayClusterPtr ArxmlHandle::getFirstFlexrayCluster()
 
 void ArxmlHandle::dealSignalsContainUB()
 {
-    for(auto& flexrayFrame:m_flexrayFrameMap)
+    for(auto& flexrayFrame:m_flexraynameFrameMap)
     {
         for(auto& pdu:flexrayFrame.second->containPdus)
         {
@@ -363,7 +367,7 @@ void ArxmlHandle::analysisCanModule()
                             }
                             std::sort(pduPtr->containSignals.begin(), pduPtr->containSignals.end(),
                                       [](const AutosarSignalPtr& a, const AutosarSignalPtr& b) {
-                                          return a->startPosition < b->startPosition;
+                                          return a->name < b->name;
                                       });
                         }
                         std::sort(frame->containPdus.begin(), frame->containPdus.end(),
@@ -465,7 +469,7 @@ void ArxmlHandle::analysisLinModule()
                             }
                             std::sort(pduPtr->containSignals.begin(), pduPtr->containSignals.end(),
                                       [](const AutosarSignalPtr& a, const AutosarSignalPtr& b) {
-                                          return a->startPosition < b->startPosition;
+                                          return a->name < b->name;
                                       });
                         }
                         else if(pdu->pdu)
@@ -681,7 +685,12 @@ void ArxmlHandle::analysisFrModule()
                         }
                         m_ecuFlexrayMap.insert({ecu->ecuName,ecu});
                     }
-                    m_flexrayFrameMap.insert({std::to_string(framePtr->slotId)+"_"+std::to_string(framePtr->offset)+"_"+std::to_string(framePtr->repetation),framePtr});
+                    wizbus::MessageID messageId;
+                    messageId.flexrayId.slotId=framePtr->slotId;
+                    messageId.flexrayId.offset=framePtr->offset;
+                    messageId.flexrayId.repetition=framePtr->repetation;
+                    m_flexrayIdFrameMap.insert({messageId.msgid,framePtr});
+                    m_flexraynameFrameMap.insert({framePtr->name,framePtr});
                 }
             }
         }
@@ -718,6 +727,8 @@ uint64_t AutosarSignal::decodeRawFromPduData(const uint8_t *pduData, uint16_t da
         unsigned int srcBit = startPosition;
         unsigned int dstBit = size - 1;
         while(size > 0) {
+            if((srcBit/8)>=dataLen)
+                return retVal;
             /* copy bit */
             if (pduData[srcBit/8] & (1<<(srcBit%8))) {
                 retVal |= (1ULL<<dstBit);
@@ -737,6 +748,8 @@ uint64_t AutosarSignal::decodeRawFromPduData(const uint8_t *pduData, uint16_t da
         unsigned int srcBit = startPosition;
         unsigned int dstBit = 0;
         while(size > 0) {
+            if((srcBit/8)>=dataLen)
+                return retVal;
             /* copy bit */
             if (pduData[srcBit/8] & (1<<(srcBit%8))) {
                 retVal |= (1ULL<<dstBit);
@@ -1031,7 +1044,8 @@ std::vector<std::pair<uint32_t,std::string>> AutosarSignal::getSignalDescription
     {
         for(const auto &compuScale:compuMethod->compuscales)
         {
-            result.push_back({compuScale->minimum,compuScale->compuConst});
+            if(compuScale->compuConst!="")
+                result.push_back({compuScale->minimum,compuScale->compuConst});
         }
     }
     return result;
@@ -1039,15 +1053,13 @@ std::vector<std::pair<uint32_t,std::string>> AutosarSignal::getSignalDescription
 
 bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueString, std::string &descriptionString) const
 {
-    int endResult;
-
     valueString.clear();
     descriptionString.clear();
 
     if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::SINT)
     {
         int64_t result = Autosar::Utility::processSignedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
-        endResult=convertRawToPhysical(result);
+        double endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
@@ -1060,15 +1072,16 @@ bool AutosarSignal::getTextValues(const uint8_t *msgData, std::string &valueStri
             this->baseType->encodingType==Autosar::EnodingType::BOOLEAN||
             this->baseType->encodingType==Autosar::EnodingType::NONE))
     {
+        qDebug()<<startPosition<<bitSize<<(int)packingByteOrder;
         uint64_t result=Autosar::Utility::processUnsighedIntegerSignal(msgData, startPosition, bitSize, packingByteOrder);
-        endResult=convertRawToPhysical(result);
+        double endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
     else if(this->baseType&&this->baseType->encodingType==Autosar::EnodingType::FLOAT)
     {
         float result=Autosar::Utility::processDoubleSignal(msgData, startPosition, bitSize, packingByteOrder);
-        endResult=convertRawToPhysical(result);
+        double endResult=convertRawToPhysical(result);
         valueString=std::to_string(endResult);
         descriptionString=this->getSignalDescriptionValue(endResult);
     }
@@ -1179,6 +1192,9 @@ bool AutosarFrame::hasSignalGroup()
 
 std::vector<uint8_t> AutosarPdu::decodeDataFromFrameData(const std::vector<uint8_t> &fmData)
 {
+    std::vector<uint8_t> retData;
+    if(fmData.size()<((this->startPosition/8)+this->length+(this->startPosition%8)?1:0))
+        return retData;
     int startByteInFrame=startPosition>>3;
     auto bitoffset=startPosition&0x7;
     if(bitoffset)//PDU不在整数字节上
@@ -1211,10 +1227,6 @@ std::vector<uint8_t> AutosarPdu::makePduData()
         sig->encodeRawToPduData(pduData.data(),pduData.size(),sig->initRawValue.intRaw);
     }
 
-    if(packingByteOrder=="MOST-SIGNIFICANT-BYTE-LAST")//大端序
-    {
-        std::reverse(pduData.begin(),pduData.end());
-    }
     return pduData;
 }
 
@@ -1249,7 +1261,7 @@ void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *f
         //无符号整数右移高位必定补零
         pdudataoffset[0]=pduData[0]>>bitoffset;
 
-        for(int i=1;i<length+1;i++){
+        for(size_t i=1;i<length+1;i++){
             if(i==pduData.size()-1)//最后一个字节了
             {
                 pdudataoffset[i]=pduData[i-1]<<(8-bitoffset);
@@ -1259,7 +1271,7 @@ void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *f
         }
 
         //填充pdu数据到帧数据中
-        for(auto i=0;i<pdudataoffset.size();i++){
+        for(size_t i=0;i<pdudataoffset.size();i++){
             if(i+startByteInFrame>=fmDataLen)
                 break;
             fmData[i+startByteInFrame]|=pdudataoffset[i];
@@ -1267,10 +1279,9 @@ void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *f
         return;
     }
     //填充pdu数据到帧数据中
-    for(auto i=0;i<pduData.size();i++){
+    for(size_t i=0;i<pduData.size();i++){
         if(i+startByteInFrame>=fmDataLen)
             break;
         fmData[i+startByteInFrame]=pduData[i];
     }
-
 }

@@ -1,4 +1,4 @@
-#ifndef QTCSVWRITER_H
+﻿#ifndef QTCSVWRITER_H
 #define QTCSVWRITER_H
 
 #include <QString>

@@ -1,4 +1,4 @@
-#include"HelpDialog.h"
+﻿#include"HelpDialog.h"
 #include"ui_HelpDialog.h"
 #include"lasaLog.h"
 #include"pythonIDE.h"
@@ -13,7 +13,7 @@ HelpDialog::HelpDialog(QWidget *parent) :
 {
     ui->setupUi(this);
     initUi();
-    QFile file{":/resource/SapaPyLib_Jedi/help.html"};
+    QFile file{":/resource/BusSimulyzerPy/help.html"};
     if(!file.open(QIODevice::ReadOnly))
     {
         sabug<<"open failed.";
@@ -47,7 +47,7 @@ void HelpDialog::initUi()
     setWindowFlags(windowFlags()& ~Qt::WindowContextHelpButtonHint|Qt::WindowMinMaxButtonsHint);
 
     // 加载JSON文件
-    QFile file(":/resource/SapaPyLib_Jedi/help.json");
+    QFile file(":/resource/BusSimulyzerPy/help.json");
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         qDebug() << "Failed to open JSON file.";

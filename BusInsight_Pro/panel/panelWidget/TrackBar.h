@@ -9,8 +9,7 @@ class TrackBar;
 class TrackBar : public PanelWidgetBase
 {
 	Q_OBJECT
-    Q_PROPERTY(int Orientation WRITE setOrientation)
-    //Q_PROPERTY(QColor IndicatorColor READ getIndicatorColor WRITE setIndicatorColor)
+    Q_PROPERTY(int Orientation READ getOrientation WRITE setOrientation)
 
 public:
     explicit TrackBar(QWidget *parent = 0);
@@ -38,6 +37,8 @@ private:
     virtual void updateAppearanceBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
     void setInputValue(const double phyValue) override;
+
+    int m_Orientation;
 
 private slots:
     void initForm();

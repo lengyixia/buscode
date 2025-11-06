@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2014-2021 Alex Spataru <https://github.com/alex-spataru>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -33,6 +33,7 @@
 #include <math.h>
 
 #include "downloader.h"
+#include "globalconstants.h"
 
 static const QString PARTIAL_DOWN(".part");
 
@@ -53,7 +54,7 @@ Downloader::Downloader(QWidget *parent)
 //   m_mandatoryUpdate = false;
 
    /* Set download directory */
-   m_downloadDir.setPath(QDir::homePath() + "/AppData/Local/SapaProject/");
+   m_downloadDir.setPath(QDir::homePath() + Constants::APP_CONFIG_PATH);
 
    /* Make the window look like a modal dialog */
    setWindowIcon(QIcon());
@@ -328,7 +329,7 @@ void Downloader::updateProgress(qint64 received, qint64 total)
  */
 void Downloader::calculateTimeRemaining(qint64 received, qint64 total)
 {
-   uint difference = QDateTime::currentDateTime().toSecsSinceEpoch() - m_startTime;
+   uint difference = QDateTime::currentSecsSinceEpoch() - m_startTime;
 
    if (difference > 0)
    {

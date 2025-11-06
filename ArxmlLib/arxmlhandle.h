@@ -202,11 +202,11 @@ class LIBARXML_EXPORT ArxmlHandle
 public:
     ArxmlHandle();
     int parse(const std::string& path);
-    std::unordered_map<std::string,AutosarEcuPtr> getEcuCanMap();
-    std::unordered_map<std::string,AutosarEcuPtr> getEcuLinMap();
-    std::unordered_map<std::string,AutosarEcuPtr> getEcuFlexrayMap();
-    std::unordered_map<uint32_t,AutosarFramePtr> getAllCanFrames();
-    std::unordered_map<uint32_t,AutosarFramePtr> getAllLinFrames();
+    std::unordered_map<std::string,AutosarEcuPtr>& getEcuCanMap();
+    std::unordered_map<std::string,AutosarEcuPtr>& getEcuLinMap();
+    std::unordered_map<std::string,AutosarEcuPtr>& getEcuFlexrayMap();
+    std::unordered_map<uint32_t,AutosarFramePtr>& getAllCanFrames();
+    std::unordered_map<uint32_t,AutosarFramePtr>& getAllLinFrames();
     std::unordered_map<std::string,AutosarFramePtr>& getAllFlexrayFrames();
     std::unordered_map<std::string,AutosarSignalGroupPtr> getAllFlexraySignalGroups();
     AutosarFramePtr getCanFrameById(uint32_t id);
@@ -232,7 +232,8 @@ private:
     // 记录当前Arxml文件中所有ECU拥有的Frame
     std::unordered_map<uint32_t,AutosarFramePtr> m_canFrameMap;
     std::unordered_map<uint32_t,AutosarFramePtr> m_linFrameMap;
-    std::unordered_map<std::string,AutosarFramePtr> m_flexrayFrameMap;
+    std::unordered_map<std::string,AutosarFramePtr> m_flexraynameFrameMap;
+    std::unordered_map<std::uint32_t,AutosarFramePtr> m_flexrayIdFrameMap;
     PArxmlLib arxmlParser=nullptr;
 
     void analysisCanModule();

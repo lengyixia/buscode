@@ -1,4 +1,4 @@
-#include "wizbus_basic.h"
+﻿#include "wizbus_basic.h"
 #include "app_version.h"
 #include <string>
 #include <vector>
@@ -31,8 +31,8 @@ using namespace wizbus;
 bool isSpdLogUsed=false;
 namespace Constants {
 const char CONFIG_FILESUBDIR[]          = "log";
-const char APP_SETTINGSVARIANT_STR[]    = "SapaProject";
-const char LOG_FILE_NAME[]              = "wizbusliblog.txt";
+const char APP_SETTINGSVARIANT_STR[]    = "DyProject";
+const char LOG_FILE_NAME[]              = "wbliblog.txt";
 }
 
 static std::string getLogFilePath()
@@ -1644,4 +1644,13 @@ void parseReturnCodeToString(int ret, CodeString str)
 void parseErrorCodeToString(emErrorCode code, CodeString str)
 {
     parseReturnCodeToString(int(code),str);
+}
+
+int calcUdsKeyFromSeed(const char *dllPath, wb_uint8_t *seed, wb_uint16_t seedLen, wb_uint8_t* calRet, wb_uint8_t *keyBuffer, wb_uint16_t keyBufferLen, wb_uint16_t *kenLen)
+{
+    for(int i=0;i<seedLen;i++)
+        keyBuffer[i]=seed[i]+1;
+    *kenLen=seedLen;
+    *calRet=0;
+    return SUCCESS;
 }

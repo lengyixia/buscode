@@ -396,6 +396,10 @@ private slots:
     void on_spinBox_29_valueChanged(int arg1);
     void on_pushButton_7_clicked();
 
+    void on_pushButton_124_clicked();
+
+    void on_pushButton_164_clicked();
+
 signals:
     void stopTestLin();
     void stopTestRecvLin();

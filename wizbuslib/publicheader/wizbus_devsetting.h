@@ -358,6 +358,10 @@ WB_SHARED_EXPORT int  wbGetIpSettings(const wb_int8_t *devName,
                                      wb_uint32_t* gateway
                                      );
 
+WB_SHARED_EXPORT int  wbGetVlanSettings(const wb_int8_t *devName,
+                                     wb_uint16_t* vlanid
+                                     );
+
 /*!
  *  Set the IPv4 address of a device.
  * \param@in devName: the device's name to be operate
@@ -372,6 +376,9 @@ WB_SHARED_EXPORT int  wbSetIpAddress(const wb_int8_t *devName,
                                     wb_uint32_t gateway
                                     );
 
+WB_SHARED_EXPORT int  wbSetVlanSettings(const wb_int8_t *devName,
+                                     wb_uint16_t vlanid
+                                    );
 /**
  * @brief wbSetIPV6Address set theIPV6 addr of a gateway,only used On Module Gateway
  * @param chnName

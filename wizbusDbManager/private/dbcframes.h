@@ -1,10 +1,11 @@
-#ifndef DBCFRAMES_H
+﻿#ifndef DBCFRAMES_H
 #define DBCFRAMES_H
 
 #include "DbcFile.h"
 #include "wizbus_message.h"
 #include <QString>
 #include <QSharedPointer>
+#include "arxmlhandle.h"
 
 typedef Vector::DBC::Signal DyDbcSignal;
 
@@ -62,6 +63,7 @@ public:
 private:
     QString m_chnName;
     Vector::DBC::DbcFile * pDbcFile=nullptr;
+    ArxmlHandle* arxmlFile;
     bool isUserDbc=false;
 
     void CalcCanMsgById(int,const wizbus::MessageID &, std::string & msgName);

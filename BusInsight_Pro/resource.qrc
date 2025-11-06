@@ -2,8 +2,6 @@
     <qresource prefix="/">
         <file>resource/busCN.qm</file>
         <file>resource/busEN.qm</file>
-        <file>resource/SapaPyLib_Jedi/sapa_jedi.py</file>
-        <file>resource/SapaPyLib_Jedi/SapaPyLib.py</file>
         <file>resource/monitorpage/circle.png</file>
         <file>resource/monitorpage/cross.png</file>
         <file>resource/monitorpage/diamond.png</file>
@@ -212,10 +210,8 @@
         <file>resource/mainwindow/systemVariable.svg</file>
         <file>resource/mainwindow/systemVariable.png</file>
         <file>resource/python/newVariable.svg</file>
-        <file>resource/SapaPyLib_Jedi/help.json</file>
         <file>resource/python/function.svg</file>
         <file>resource/python/help.svg</file>
-        <file>resource/SapaPyLib_Jedi/help.html</file>
         <file>resource/mainwindow/newWorkSpace.svg</file>
         <file>resource/mainwindow/newIcon/canE2E.svg</file>
         <file>resource/mainwindow/newIcon/device_mgt.svg</file>
@@ -262,5 +258,9 @@
         <file>resource/mainwindow/DEMO_12.svg</file>
         <file>resource/mainwindow/demo0.svg</file>
         <file>resource/monitorpage/addFromDb.svg</file>
+        <file>resource/BusSimulyzerPy/BusSimulyzerjedi.py</file>
+        <file>resource/BusSimulyzerPy/BusSimulyzerPyLib.py</file>
+        <file>resource/BusSimulyzerPy/help.html</file>
+        <file>resource/BusSimulyzerPy/help.json</file>
     </qresource>
 </RCC>

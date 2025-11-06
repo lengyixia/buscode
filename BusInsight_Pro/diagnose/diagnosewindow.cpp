@@ -1,9 +1,8 @@
-#include "diagnosewindow.h"
+﻿#include "diagnosewindow.h"
 #include "ui_diagnosewindow.h"
 #include "devicelinkmanager.h"
 #include "servicemnu.h"
 #include "servicegroupsetting.h"
-#include "wizbus_error.h"
 #include "wizbus_devsetting.h"
 #include <QDebug>
 #include <QThread>
@@ -178,7 +177,7 @@ DiagnoseWindow::DiagnoseWindow(const QString &titile, int canm, int linm, QWidge
     ui->sourceAddess->setText(dydoipSetting.sourceAddress);
     ui->targetAddess->setText(dydoipSetting.targetAddress);
     //初始化单播ipv4地址
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     dydoipSetting.unicastIp=settings.value("doipEntityIpAddr","192.168.1.1").toString();
     udpWorkAddress=dydoipSetting.unicastIp.split('.');
@@ -1118,7 +1117,7 @@ void DiagnoseWindow::on_applySettings_clicked()
         }
         setRoatingActiveType(doipInstance,dydoipSetting.activeType);
         setDoipAddress(doipInstance,dydoipSetting.sourceAddress.toUInt(nullptr,16),dydoipSetting.targetAddress.toUInt(nullptr,16));
-        const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+        const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
         QSettings settings{fileName,QSettings::IniFormat};
         settings.setValue("doipEntityIpAddr",ui->le_Ipv41->text()+"."+ui->le_Ipv42->text()+"."+ui->le_Ipv43->text()+"."+ui->le_Ipv44->text());
         emit notifyCustomCheckBoxStateChanged(false);
@@ -2641,7 +2640,7 @@ void DiagnoseWindow::updateVehicleInfo(tagVehicleInfo info)
 
 void DiagnoseWindow::on_pushButtonLoadCdd_clicked()
 {
-    const QString settingsfileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString settingsfileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{settingsfileName,QSettings::IniFormat};
     auto &&cddPath{settings.value("cddPath","C:/Users/lai/Desktop/UDS study/CDD/").toString()};
     QString fileName = QFileDialog::getOpenFileName(this, QString("Load CDD"), cddPath, "*.cdd");

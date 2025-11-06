@@ -88,7 +88,7 @@ void DisplayValue::saveCfg(PAttriArray &attri)
 void DisplayValue::saveCustomComponentPara(const QString &customComponentName)
 {
     PanelWidgetBase::saveCustomComponentPara(customComponentName);
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     settings.beginGroup(customComponentName);
     settings.setValue("unitFontPointSize",ui->label_unit->font().pointSize());
@@ -101,7 +101,7 @@ void DisplayValue::saveCustomComponentPara(const QString &customComponentName)
 
 void DisplayValue::loadCustomComponentPara(const QString &customComponentName)
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))

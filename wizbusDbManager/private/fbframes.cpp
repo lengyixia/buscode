@@ -66,7 +66,7 @@ ChnFibex::~ChnFibex()
 bool ChnFibex::loadFibex(const char *fibexPath)
 {
     QString path(fibexPath);
-    if(path.endsWith("xml"))
+    if(path.endsWith(".xml"))
     {
         if(arxmlFile&&!isUserFibex)
         {
@@ -98,7 +98,7 @@ bool ChnFibex::loadFibex(const char *fibexPath)
         }
         return false;
     }
-    else if(path.endsWith("arxml"))
+    else if(path.endsWith(".arxml"))
     {
         if(!isUserFibex&&fibexFile)
         {
@@ -365,13 +365,11 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
         wbByteArray data(fbframes->length,0);
         for(auto & pdu:fbframes->containPdus)
         {
-
-
+            pdu->encodeToFrameData(data.data(),data.size());
         }
         FibexFrameKey key{fbframes->slotId,fbframes->offset,fbframes->repetation};
         cmdList.push_back(mkNoCounterMsgCmd(key,index,option,data));
         return SUCCESS;
-
     }
     return DATABASE_NOT_LOADED;
 }
@@ -935,7 +933,7 @@ void ChnFibex::getAllFrameNames(QStringList &list)
         auto& frs=arxmlFile->getAllFlexrayFrames();
         for(auto&fr: frs)
         {
-            list<<QString::fromStdString(fr.first);
+            list<<QString::fromStdString(fr.second->name);
         }
     }
 }

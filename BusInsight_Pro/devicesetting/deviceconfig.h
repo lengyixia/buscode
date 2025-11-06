@@ -2,7 +2,6 @@
 #define DEVICECONFIG_H
 
 #include "wizbus_message.h"
-#include"wizbus_error.h"
 #include <QDialog>
 #include <QLineEdit>
 #include <QApplication>
@@ -11,6 +10,8 @@
 #include <QSet>
 #include <QRegExp>
 #include <QDebug>
+#include <QSpinBox>
+#include <QCheckBox>
 class QTableWidgetItem;
 class QTreeWidgetItem;
 
@@ -176,7 +177,6 @@ private slots:
     void on_treeWidget_itemClicked(/*const QModelIndex &index,*/QTreeWidgetItem *item, int column);
     void on_btnCancel_clicked();
     void on_btnApply_clicked();
-    void on_btnSave_clicked();
     void on_btnRefresh_clicked();
     void on_btnRestore_clicked();
     void on_btnReboot_clicked();
@@ -307,7 +307,7 @@ private:
     bool gwHasipConflicts(int num, QString &warnInfo);
     void installLineEditFilter();
     int saveUserConfigByChannel(const QString &virtualName);
-
+    void saveConfig();
 private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
@@ -338,13 +338,9 @@ private slots:
     void on_canFreq1_activated(int index);
     void on_fdDataFreq1_activated(int index);
     void clearSamplePointText(bool isCanfd);
-
     void showGateWaySettingItem();
     void hideGateWaySettingItem();
-
     void on_checkBox_isEnableFlexRayChannel2_clicked(bool checked);
-
-
 
     void on_le_PhyAddress_editingFinished();
 
@@ -371,6 +367,78 @@ private slots:
     void on_pushButtonSave_clicked();
 
     void on_tblFR1Protocol_itemChanged(QTableWidgetItem *item);
+
+    void on_checkBox_stateChanged(int arg1);
+
+    void on_cb_router_vlan_1_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_1_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_2_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_3_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_4_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_5_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_6_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_7_stateChanged(int arg1);
+
+    void on_sp_gatewayvlan_8_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_1_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_2_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_3_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_4_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_5_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_6_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_7_stateChanged(int arg1);
+
+    void on_sp_gateway_ipv6_vlan_8_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_1_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_2_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_3_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_4_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_5_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_6_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_7_stateChanged(int arg1);
+
+    void on_cb_brageIpv4Vlan_8_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_1_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_2_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_3_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_4_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_5_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_6_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_7_stateChanged(int arg1);
+
+    void on_cb_brageIpv6Vlan_8_stateChanged(int arg1);
+    void setSpinBoxState(QCheckBox *checkbox,QSpinBox *spinbox,quint16 vlanId);
+    void setVlanIdBySpinBoxAndCheckBox(const QString &chn,QCheckBox *checkbox,QSpinBox *spinbox);
+
+    void on_ckIsFR1DbUsed_stateChanged(int arg1);
 
 signals:
     void deviceNumChanged(const QString  names);

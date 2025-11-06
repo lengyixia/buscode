@@ -39,16 +39,17 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 include(../common.pri)
 
 INCLUDEPATH += $$(XML2_INCLUDE)
+INCLUDEPATH += $$(TMP_INCLUDE)
+INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 
 INCLUDEPATH += $$PWD/../DySomeIp/public
 
-LIBS += -L$$(XML2_LIB) \
-        -llibxml2-2 \
+LIBS += -L$$(XML2_LIB)\\$${cpubit} \
+        -llibxml2-16 \
 
-LIBS +=   -lws2_32 \
-
-LIBS += -L$$(GZLIB) \
+LIBS += -L$$(GZLIB)\\$${cpubit} \
         -lzlib1
 
-LIBS += -L$$(ICONVLIB) \
+LIBS += -L$$(ICONVLIB)\\$${cpubit} \
         -llibiconv-2
+

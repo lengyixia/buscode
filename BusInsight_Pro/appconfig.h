@@ -1,4 +1,4 @@
-#ifndef APPCONFIG_H
+﻿#ifndef APPCONFIG_H
 #define APPCONFIG_H
 
 #include <QObject>
@@ -39,8 +39,8 @@ signals:
 private:
     void readConfig();
 
-    const QString m_company = "SAPA";
-    const QString m_appName = "BusInsight";
+    const QString m_company = "Dingyu";
+    const QString m_appName = "BusSimulyzer";
 };
 
 #endif // APPCONFIG_H

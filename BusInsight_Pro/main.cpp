@@ -94,7 +94,7 @@ static inline QString getConfigPath()
     configPath += QLatin1String("/data");
 #endif
     configPath += QLatin1Char('/')
-            + QLatin1String("SapaProject");
+            + QLatin1String("DyProject");
 
     return configPath;
 }

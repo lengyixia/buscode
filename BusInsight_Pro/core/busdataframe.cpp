@@ -7,7 +7,6 @@
 #include "wizbus_basic.h"
 #include "wizbus_lin.h"
 #include "wizbus_flexray.h"
-#include "wizbus_error.h"
 #include "conversion.h"
 #include "arxmllib.h"
 #include "arxmlhandle.h"
@@ -339,10 +338,10 @@ void BusDataFrame::fillCanDbSigInfo()
                     info.minRawValue = signal->minimumRawValue();
                     std::string valueString;
                     std::string descriptionString;
-                    bool ret = signal->getTextValues(tmpData.data(),valueString,descriptionString);
+                    signal->getTextValues(tmpData.data(),valueString,descriptionString);
                     info.valueString=valueString.data();
                     info.valueDescription=descriptionString.data();
-                    if(ret) sigMap.insert(signal->name.data(),info);
+                    sigMap.insert(signal->name.data(),info);
                 }
             }
         }
@@ -440,14 +439,16 @@ void BusDataFrame::fillFxrDbSigInfo()
                     {
                         auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
                         info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
+                        info.phyValue=signal->convertRawToPhysical(info.rawValue);
+                        info.unit=signal->getUnit().data();
+                        std::string valueString,valueDescription;
+                        signal->getTextValues(tmpData.data(),valueString,valueDescription);
+                        info.valueString=valueString.data();
+                        info.valueDescription=valueDescription.data();
+                        qDebug()<<QByteArray::fromRawData((char*)tmpData.data(),tmpData.size()).toHex();
+                        qDebug()<<info.phyValue<<info.valueString;
+                        sigMap.insert(signal->name.data(),info);
                     }
-                    info.phyValue=signal->convertRawToPhysical(info.rawValue);
-                    info.unit=signal->getUnit().data();
-                    std::string valueString,valueDescription;
-                    signal->getTextValues(rxMsg->data,valueString,valueDescription);
-                    info.valueString=valueString.data();
-                    info.valueDescription=valueDescription.data();
-                    sigMap.insert(signal->name.data(),info);
                 }
             }
         }

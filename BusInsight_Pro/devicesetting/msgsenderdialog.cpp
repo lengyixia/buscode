@@ -10,7 +10,6 @@
 #include "wizbus_types.h"
 #include "wizbus_devsetting.h"
 #include "wizbus_basic_c++.h"
-#include "wizbus_error.h"
 
 MsgSenderDialog::MsgSenderDialog(QWidget *parent) :
     QDialog(parent),

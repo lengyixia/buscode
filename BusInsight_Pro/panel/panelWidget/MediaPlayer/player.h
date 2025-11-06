@@ -1,4 +1,4 @@
-#ifndef PLAYER_H
+﻿#ifndef PLAYER_H
 #define PLAYER_H
 #include"PanelWidgetBase.h"
 #include <QWidget>
@@ -28,13 +28,6 @@ class PlayerControls;
 class Player : public PanelWidgetBase
 {
     Q_OBJECT
-    Q_PROPERTY(QString PlaySignal WRITE setPlaySignal)
-    Q_PROPERTY(QString NextSignal WRITE setNextSignal)
-    Q_PROPERTY(QString VolumeSignal WRITE setVolumeSignal)
-    Q_PROPERTY(int PlayValue WRITE setPlayValue)
-    Q_PROPERTY(int PauseValue WRITE setPauseValue)
-    Q_PROPERTY(int NextValue WRITE setNextValue)
-    Q_PROPERTY(int PreviousValue WRITE setPreviousValue)
 
 public:
     explicit Player(QWidget *parent = nullptr);

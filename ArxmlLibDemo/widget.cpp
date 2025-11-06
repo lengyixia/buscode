@@ -1,4 +1,4 @@
-#include "widget.h"
+﻿#include "widget.h"
 #include "ui_widget.h"
 
 #include <QFileDialog>
@@ -58,61 +58,15 @@ void Widget::on_pushButton_clicked()
     QString filePath=QFileDialog::getOpenFileName(this,"Select Arxml File","","ARXML Files (*.arxml);;所有文件 (*)");
     if(!filePath.isEmpty())
     {
-        p_arxmlLib=new ArxmlLib();
-        int ret=p_arxmlLib->libInit(filePath.toUtf8().data());
+        p_arxmlLib=new ArxmlHandle();
+        int ret=p_arxmlLib->parse(filePath.toUtf8().data());
         if(ret)
         {
             qDebug()<<QString("Error[%1]").arg(ret);
         }
-        queryDataBaseInfo();
-        ui->lineEdit->setText(filePath);
     }
 }
 
-void Widget::queryDataBaseInfo()
-{
-    switch (ui->stackedWidget->currentIndex())
-    {
-    case 0:
-        querySwDataTypesInfo();
-        break;
-    default:
-        break;
-    }
-}
 
-void Widget::querySwDataTypesInfo()
-{
-    removeAllTableRows(ui->tabv_BaseType);
-    auto map=p_arxmlLib->getSwDataBaseMap();
-    for(auto it=map.begin();it!=map.end();it++)
-    {
-        int rowCount=ui->tabv_BaseType->rowCount();
-        auto swDataType=it->second;
-        ui->tabv_BaseType->insertRow(rowCount);
-        QTableWidgetItem *shortNameItem=new QTableWidgetItem(swDataType->shortName.data());
-        QTableWidgetItem *encodingItem=new QTableWidgetItem(Autosar::encodeingTypeFromEnumToString(swDataType->encodingType).data());
-        QTableWidgetItem *absoluteSizeItem=new QTableWidgetItem(QString::number(swDataType->absoluteSize));
-        ui->tabv_BaseType->setItem(rowCount,0,shortNameItem);
-        ui->tabv_BaseType->setItem(rowCount,1,encodingItem);
-        ui->tabv_BaseType->setItem(rowCount,2,absoluteSizeItem);
-    }
-}
 
-//void Widget::queryCompuMethodsInfo()
-//{
-//    clearTreeWidgetItems(ui->treev_CompuMethod);
-//    auto map=p_arxmlLib->getCompuMethodMap();
-//    for(auto it=map.begin();it!=map.end();it++)
-//    {
-//        int rowCount=ui->tabv_BaseType->rowCount();
-//        auto swDataType=it->second;
-//        ui->tabv_BaseType->insertRow(rowCount);
-//        QTableWidgetItem *shortNameItem=new QTableWidgetItem(swDataType->shortName.data());
-//        QTableWidgetItem *encodingItem=new QTableWidgetItem(Autosar::encodeingTypeFromEnumToString(swDataType->encodingType).data());
-//        QTableWidgetItem *absoluteSizeItem=new QTableWidgetItem(QString::number(swDataType->absoluteSize));
-//        ui->tabv_BaseType->setItem(rowCount,0,shortNameItem);
-//        ui->tabv_BaseType->setItem(rowCount,1,encodingItem);
-//        ui->tabv_BaseType->setItem(rowCount,2,absoluteSizeItem);
-//    }
-//}
+

@@ -1,4 +1,4 @@
-#include"PanelWidgetBase.h"
+﻿#include"PanelWidgetBase.h"
 #include"lasaLog.h"
 #include"panelsiganaldisplaydialog.h"
 #include"xmodule.h"
@@ -416,10 +416,6 @@ void PanelWidgetBase::setLeaveBorderWidth(int leaveBorderWidth)
     setFrameWidth(leaveBorderWidth);
 }
 
-//void PanelWidgetBase::setSymbolType(const int &symbolType)
-//{
-//    //m_symbolType=symbolType;
-//}
 
 bool PanelWidgetBase::operator==(const PanelWidgetBase &item)
 {
@@ -668,7 +664,7 @@ bool PanelWidgetBase::zValueLessThan(const PanelWidgetBase *left, const PanelWid
 void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName)
 {
     PanelWindow::sm_componentNameList.append(customComponentName);
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     settings.setValue("panelComponentList",PanelWindow::sm_componentNameList);
     settings.beginGroup(customComponentName);
@@ -688,7 +684,7 @@ void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName
 
 void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName)
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
@@ -1789,4 +1785,12 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
 }
 
 
+int PanelWidgetBase::getEnterBorderWidth() const
+{
+    return m_enterBorderWidth;
+}
 
+int PanelWidgetBase::getLeaveBorderWidth() const
+{
+    return m_leaveBorderWidth;
+}

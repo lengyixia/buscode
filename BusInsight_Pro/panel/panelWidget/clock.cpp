@@ -151,7 +151,7 @@ void Clock::copyControl(PanelWidgetBase *control)
 void Clock::saveCustomComponentPara(const QString &customComponentName)
 {
     PanelWidgetBase::saveCustomComponentPara(customComponentName);
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     settings.beginGroup(customComponentName);
     settings.setValue("clockMode",(int)clockType);
@@ -160,7 +160,7 @@ void Clock::saveCustomComponentPara(const QString &customComponentName)
 
 void Clock::loadCustomComponentPara(const QString &customComponentName)
 {
-    const QString fileName = QDir::homePath() + "/AppData/Local/SapaProject/"+Constants::CONFIG_FILENAME;
+    const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))

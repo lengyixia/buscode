@@ -1,4 +1,4 @@
-#include "updatedialog.h"
+﻿#include "updatedialog.h"
 #include "ui_updateDialog.h"
 #include <QDebug>
 #include "app_version.h"
@@ -28,10 +28,10 @@ UpdateDialog::UpdateDialog(QWidget *parent) :
     connect(m_simpleUpdater, &QSimpleUpdater::networkReplyError, this, &UpdateDialog::networkReplayError);
     m_simpleUpdater->setDownloaderEnabled(jsonUrl, true);
     connect(ui->label_10, &QLabel::linkActivated, this, &UpdateDialog::showBusInsightLog);
-    ui->lbLink->setText(" <a href = www.sapaauto.com>...View More</a>");
+    ui->lbLink->setText(" <a href = www.dingyuauto.com>...View More</a>");
     ui->lbLink->setOpenExternalLinks(true);
 
-    ui->label->setText(QString("    View ")+" <a href = www.sapaauto.com>...View More</a>"+" to get newest firmware!");
+    ui->label->setText(QString("    View ")+" <a href = www.dingyuauto.com>...View More</a>"+" to get newest firmware!");
     ui->label->setOpenExternalLinks(true);
 
 }
@@ -59,11 +59,11 @@ void UpdateDialog::updateBusInsightUpdateInfo(const QString &url)
         QString text1,text2;
         if (changeLog.size() >=2) {
             text1 = changeLog[0];
-            text2 = changeLog[1] + " <a href = www.sapaauto.com>...View More</a>";
+            text2 = changeLog[1] + " <a href = www.dingyuauto.com>...View More</a>";
             ui->label_9->setText(text1);
             ui->label_10->setText(text2);
         } else {
-            text1 = changeLog[0] + " <a href = www.sapaauto.com>...View More</a>";
+            text1 = changeLog[0] + " <a href = www.dingyuauto.com>...View More</a>";
             text2 = "";
             ui->label_9->setText(text1);
             ui->label_10->setText(text2);
@@ -113,34 +113,7 @@ void UpdateDialog::showWizbusLog()
 
 void UpdateDialog::updateWIZBUSUpdateInfo(const QString &)
 {
-    /*
-    QString WIZBUSLatestVer = m_simpleUpdater->getLatestVersion(url, softWareType[m_devIndex]);
-    if (url == jsonUrl) {
-       ui->lbWizbusLastestVersion->setText(WIZBUSLatestVer);
-    }
-    if (m_devIndex != -1) {
-        QString wizbusLastestVer = m_simpleUpdater->getLatestVersion(url, softWareType[m_devIndex]);
-        if (compare(wizbusLastestVer, m_devVersion)) {
-            m_simpleUpdater->setUpdateAvailable(url, softWareType[m_devIndex], true);
-            m_newVersionList.append(softWareType[m_devIndex]);
-            ui->pbWizbusUpdate->setEnabled(true);
-            QStringList  changeLog= m_simpleUpdater->getChangelog(jsonUrl, softWareType[m_devIndex]).split("\r\n");
-            QString text1,text2;
-            if (changeLog.size() >=2) {
-                text1 = changeLog[0];
-                text2 = changeLog[1] + " <a href = www.sapaauto.com>...View More</a>";
-            } else {
-                text1 = changeLog[0] + " <a href = www.sapaauto.com>...View More</a>";
-                text2 = "";
-            }
-            ui->lbWizbusChangeLog1->setText(text1);
-            ui->lbWizbusChangeLog2->setVisible(true);
-            ui->lbWizbusChangeLog2->setText(text2);
-            if (text2.isEmpty())
-                ui->lbWizbusChangeLog2->setVisible(false);
-        }
-    }
-*/
+
 }
 
 void UpdateDialog::updateNewProductText(const QString &filepath)

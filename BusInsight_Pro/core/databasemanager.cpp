@@ -1,4 +1,4 @@
-#include "databasemanager.h"
+﻿#include "databasemanager.h"
 #include "DbcFile.h"
 #include "LdfFile.h"
 #include "devicelinkmanager.h"
@@ -9,7 +9,6 @@
 #include <functional>
 
 #include "wizbus_flexray.h"
-#include "wizbus_error.h"
 #include "arxmlhandle.h"
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
@@ -146,6 +145,7 @@ ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName,int slo
 //根据端口名称和数据库路径进行数据库的加载
 void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction,bool isSync)
 {
+
     unLoadDatabase(chn);    //解绑当前的数据库
     if(chn.type == Channel::CanChannel)
     {
@@ -197,7 +197,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             {
                 m_arxmlFileMap[chn]=qMakePair(IsLoding,nullptr);
                 ArxmlHandle *arxmlHandle=new ArxmlHandle;
-                auto func=std::bind((int(ArxmlHandle::*)(const std::string &))&ArxmlHandle::parse,arxmlHandle,dbName.toUtf8().data());
+                auto func=std::bind((int(ArxmlHandle::*)(const std::string &))&ArxmlHandle::parse,arxmlHandle,dbName.toStdString());
                 QFuture<int> future=QtConcurrent::run(func);
                 QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
                 connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
@@ -290,7 +290,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             {
                 ArxmlHandle *arxmlHandle=new ArxmlHandle;
                 m_arxmlFileMap[chn]=qMakePair(IsLoding,nullptr);
-                auto func=std::bind((int(ArxmlHandle::*)(const std::string&))&ArxmlHandle::parse,arxmlHandle,dbName.toUtf8().data());
+                auto func=std::bind((int(ArxmlHandle::*)(const std::string&))&ArxmlHandle::parse,arxmlHandle,dbName.toStdString());
                 QFuture<int> result=QtConcurrent::run(func);
                 QFutureWatcher<int>* watch(new QFutureWatcher<int>());
                 connect(watch,&QFutureWatcher<int>::finished,this,[=](){
@@ -348,11 +348,11 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             {
                 ArxmlHandle *arxmlHandle=new ArxmlHandle;
                 if(!arxmlHandle->parse(dbName.toUtf8().data()))
-                {
-                    noticeFunction(1);
+                {                
                     m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)arxmlHandle);
                     m_arxmlFilePathMap.insert(chn.name,dbName);
                     emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
+                    noticeFunction(1);
                 }
                 else
                 {
@@ -391,15 +391,15 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             {
                 m_arxmlFileMap[chn]=qMakePair(IsLoding,(void*)nullptr);
                 ArxmlHandle *arxmlHandle=new ArxmlHandle;
-                auto func=std::bind((int(ArxmlHandle::*)(const std::string&))&ArxmlHandle::parse,arxmlHandle,dbName.toUtf8().data());
+                auto func=std::bind((int(ArxmlHandle::*)(const std::string&))&ArxmlHandle::parse,arxmlHandle,dbName.toStdString());
                 QFuture<int> result=QtConcurrent::run(func);
                 QFutureWatcher<int>* watch(new QFutureWatcher<int>());
                 connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
                     if(result.result()==0)
                     {
-                        noticeFunction(1);
                         m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)arxmlHandle);
                         m_arxmlFilePathMap.insert(chn.name,dbName);
+                        noticeFunction(1);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
                     }
                     else

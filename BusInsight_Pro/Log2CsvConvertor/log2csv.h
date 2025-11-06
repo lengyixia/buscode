@@ -1,4 +1,4 @@
-#ifndef LOG2CSV_H
+﻿#ifndef LOG2CSV_H
 #define LOG2CSV_H
 
 #include <QDialog>
@@ -10,9 +10,6 @@ namespace Ui {
 class Log2Csv;
 }
 
-namespace Ui {
-class Log2Csv;
-}
 
 class Log2Csv : public QDialog
 {

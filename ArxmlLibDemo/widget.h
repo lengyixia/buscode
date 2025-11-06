@@ -1,8 +1,8 @@
-#ifndef WIDGET_H
+﻿#ifndef WIDGET_H
 #define WIDGET_H
 
 #include <QWidget>
-#include "arxmllib.h"
+#include "arxmlhandle.h"
 #include <QTreeWidget>
 
 QT_BEGIN_NAMESPACE
@@ -23,10 +23,6 @@ private slots:
 
 private:
     Ui::Widget *ui;
-    ArxmlLib *p_arxmlLib=nullptr;
-
-    void queryDataBaseInfo();
-    void querySwDataTypesInfo();
-    void queryCompuMethodsInfo();
+    ArxmlHandle *p_arxmlLib=nullptr;
 };
 #endif // WIDGET_H

@@ -6,8 +6,6 @@
 
 #include "data_structures.h"
 
-
-
 class  ArxmlLib
 {
 public:
