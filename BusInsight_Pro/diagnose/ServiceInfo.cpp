@@ -290,15 +290,13 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
     return ret;
 }
 
-void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,DiagnoseScriptPara &scriptPara)
+void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,DiagnoseScriptPara &scriptPara,const QString pythonScriptData)
 {
     QString path;
-    auto ret{scriptPara.result};
     QByteArray serviceDataFromScript;
-    if(ret.canConvert<QVariantList>())
+    if(!pythonScriptData.isEmpty())
     {
-        QSequentialIterable iterable = ret.value<QSequentialIterable>();
-        serviceDataFromScript=QByteArray::fromHex(iterable.at(1).toString().toUtf8());
+        serviceDataFromScript=QByteArray::fromHex(pythonScriptData.toUtf8());
     }
 
     scriptPara.result.clear();

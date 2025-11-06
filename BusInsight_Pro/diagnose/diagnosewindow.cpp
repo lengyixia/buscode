@@ -1699,6 +1699,8 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
 {
     QString name;
     int pro,op;
+    QString nextExecName;
+    QStringList nextExecServiceData;
     if(this->getneededInfo(name,pro,op))
     {
         QList<ModelItem*> serviceItemList=modelItem->child;
@@ -1712,7 +1714,8 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             QMutexLocker lock(&mutex);
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
-        while(scriptPara.result.toString()!="false")
+        // 不用进行下一步只有一种情况就是返回了一个false字符串
+        while(!(scriptPara.result.canConvert<QString>()&&scriptPara.result.toString()=="false"))
         {
             if(!isDiagnosing)
             {
@@ -1725,14 +1728,20 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             {
                 QSequentialIterable iterable = scriptPara.result.value<QSequentialIterable>();
                 serviceName=iterable.at(0).toString();
+                nextExecServiceData=iterable.at(1).toStringList();
+                qDebug()<<nextExecServiceData;
             }
             else if(scriptPara.result.canConvert<QString>())
             {
                 serviceName=scriptPara.result.toString();
+                if(!nextExecName.isEmpty()&&nextExecName!=serviceName)
+                    nextExecServiceData.clear();
             }
 
             if(serviceName.isEmpty())
             {
+                if(!nextExecServiceData.isEmpty())
+                    serviceName=nextExecName;
                 nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
             }
             else
@@ -1748,7 +1757,15 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             {
                 return;
             }
-            nextExecItem->startDiagnose(pro,name,op,scriptPara);
+            if(!nextExecServiceData.isEmpty())
+            {
+                nextExecItem->startDiagnose(pro,name,op,scriptPara,nextExecServiceData.front());
+                nextExecServiceData.pop_front();
+            }
+            else
+            {
+                nextExecItem->startDiagnose(pro,name,op,scriptPara);
+            }
             execItem=nextExecItem;
             diagcondition.wait(&mutex,modelItem->userDefineData.toInt());
         }
@@ -1764,6 +1781,7 @@ void DiagnoseWindow::updateReqIpAddress()
 
 void DiagnoseWindow::updateVehicleInfo()
 {
+
     activeVehicleInfoMap.clear();
     ui->cb_VehicleInfo->clear();
     int realNumber=-1;
