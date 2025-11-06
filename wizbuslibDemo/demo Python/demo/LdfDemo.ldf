@@ -1,0 +1,401 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*  Description:   LIN Description file                                       */
+/*  System:        ZSDB122403                                                 */
+/*  Variant:       BX1E_High_12V                                              */
+/*  Cluster:       IHU_LIN2                                                   */
+/*  Master:        IHU_LIN2                                                   */
+/*  Generated at:  2023-01-11 17:24                                           */
+/*                                                                            */
+/* ************************************************************************** */
+
+LIN_description_file;
+LIN_protocol_version = "2.1";
+LIN_language_version = "2.1";
+LIN_speed = 19.2 kbps;
+
+Channel_name = "IHU_LIN2";
+
+Nodes {
+	Master: IHU_IHU_LIN2, 5.000 ms, 1.000 ms;
+	Slaves: CDSM_IHU_LIN2, CSM_IHU_LIN2,MENTOR_XXX_IHU_LIN2;
+}
+
+Signals {
+	ActvnOfSwtIllmnCen_IHU_LIN2: 1, 0, IHU_IHU_LIN2;
+	AutActvACCOnOFF_IHU_LIN2: 1, 0, IHU_IHU_LIN2;
+	BtnIllmn6_IHU_LIN2: 1, 0, IHU_IHU_LIN2;
+	BtnIllmnForWinDefrstFrnt_IHU_LIN2: 1, 0, IHU_IHU_LIN2;
+	CNSLIninSts_IHU_LIN2: 2, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	CNSLIntFltActrFlt1_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	CNSLIntFltActrFlt2_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	CNSLIntFltActrFlt3_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	CNSLIntFltActrFlt4_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	CNSLIntFltActrFlt5_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	CNSLIntFltTmrFlt_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	CNSLPosn_IHU_LIN2: 5, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	ConsoleSldgReq_IHU_LIN2: 5, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	CSCMSwt_IHU_LIN2: 2, 1, IHU_IHU_LIN2;
+	FilGearAdjReq_IHU_LIN2: 3, 0, IHU_IHU_LIN2;
+	FilStsRstReq_IHU_LIN2: 1, 0, IHU_IHU_LIN2;
+	IntrBriSts_IHU_LIN2: 4, 0, IHU_IHU_LIN2;
+	ReInPm25SnsrActnReq_IHU_LIN2: 1, 0, IHU_IHU_LIN2;
+	SldgCSDIninSts_IHU_LIN2: 2, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDIntFltActrFlt1_IHU_LIN2: 1, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDIntFltActrFlt2_IHU_LIN2: 1, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDIntFltActrFlt3_IHU_LIN2: 1, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDIntFltActrFlt4_IHU_LIN2: 1, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDIntFltActrFlt5_IHU_LIN2: 1, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDIntFltTmrFlt_IHU_LIN2: 1, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDPosn_IHU_LIN2: 3, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	SldgCSDPosnCmd_IHU_LIN2: 2, 0, IHU_IHU_LIN2, CDSM_IHU_LIN2;
+	StoAmbLiStngBlue_IHU_LIN2: 8, 0, IHU_IHU_LIN2;
+	StoAmbLiStngGreen_IHU_LIN2: 8, 0, IHU_IHU_LIN2;
+	StoAmbLiStngIntensity_IHU_LIN2: 5, 0, IHU_IHU_LIN2;
+	StoAmbLiStngRed_IHU_LIN2: 8, 0, IHU_IHU_LIN2;
+	StoAmbLiStngSynchDelay_IHU_LIN2: 7, 0, IHU_IHU_LIN2;
+	StoAmbLiStngTransitionTime_IHU_LIN2: 8, 0, IHU_IHU_LIN2;
+	SwtOfKeyTone_IHU_LIN2: 2, 0, IHU_IHU_LIN2;
+	TwliBriSts_IHU_LIN2: 1, 0, IHU_IHU_LIN2;
+	UsrVolToggleSeInBackwd_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	UsrVolToggleSeInFwd_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+	VehModMngtGlbSafe1CarModSts1_IHU_LIN2: 3, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1CarModSubtypWdCarModSubtyp_IHU_LIN2: 3, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1Chks_IHU_LIN2: 8, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1Cntr_IHU_LIN2: 4, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1EgyLvlElecMai_IHU_LIN2: 4, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1EgyLvlElecSubtyp_IHU_LIN2: 4, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1FltEgyCnsWdSts_IHU_LIN2: 1, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1PwrLvlElecMai_IHU_LIN2: 4, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1PwrLvlElecSubtyp_IHU_LIN2: 4, 0, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	VehModMngtGlbSafe1UsgModSts_IHU_LIN2: 4, 1, IHU_IHU_LIN2, CSM_IHU_LIN2;
+	ErrRespCDSM_IHU_LIN2: 1, 0, CDSM_IHU_LIN2, IHU_IHU_LIN2;
+	ErrRespCSM_IHU_LIN2: 1, 0, CSM_IHU_LIN2, IHU_IHU_LIN2;
+}
+
+
+Diagnostic_signals {
+	MasterReqB0: 8, 0;
+	MasterReqB1: 8, 0;
+	MasterReqB2: 8, 0;
+	MasterReqB3: 8, 0;
+	MasterReqB4: 8, 0;
+	MasterReqB5: 8, 0;
+	MasterReqB6: 8, 0;
+	MasterReqB7: 8, 0;
+	SlaveRespB0: 8, 0;
+	SlaveRespB1: 8, 0;
+	SlaveRespB2: 8, 0;
+	SlaveRespB3: 8, 0;
+	SlaveRespB4: 8, 0;
+	SlaveRespB5: 8, 0;
+	SlaveRespB6: 8, 0;
+	SlaveRespB7: 8, 0;
+}
+
+Frames {
+	CdsmIhu_Lin2Fr01_IHU_LIN2: 0x1C, CDSM_IHU_LIN2, 5 {
+		SldgCSDIninSts_IHU_LIN2, 4;
+		SldgCSDIntFltActrFlt1_IHU_LIN2, 8;
+		SldgCSDIntFltActrFlt2_IHU_LIN2, 9;
+		SldgCSDIntFltActrFlt3_IHU_LIN2, 10;
+		SldgCSDIntFltActrFlt4_IHU_LIN2, 11;
+		SldgCSDIntFltActrFlt5_IHU_LIN2, 12;
+		SldgCSDIntFltTmrFlt_IHU_LIN2, 13;
+		SldgCSDPosn_IHU_LIN2, 1;
+		ErrRespCDSM_IHU_LIN2, 39; 
+	}
+	CsmIhu_Lin2Fr01_IHU_LIN2: 0x1B, CSM_IHU_LIN2, 5 {
+		CNSLIninSts_IHU_LIN2, 0;
+		CNSLIntFltActrFlt1_IHU_LIN2, 2;
+		CNSLIntFltActrFlt2_IHU_LIN2, 3;
+		CNSLIntFltActrFlt3_IHU_LIN2, 4;
+		CNSLIntFltActrFlt4_IHU_LIN2, 5;
+		CNSLIntFltActrFlt5_IHU_LIN2, 6;
+		CNSLIntFltTmrFlt_IHU_LIN2, 7;
+		CNSLPosn_IHU_LIN2, 8;
+		UsrVolToggleSeInBackwd_IHU_LIN2, 13;
+		UsrVolToggleSeInFwd_IHU_LIN2, 14;
+		ErrRespCSM_IHU_LIN2, 39; 
+	}
+	IhuIhu_Lin2Fr01_IHU_LIN2: 0x10, IHU_IHU_LIN2, 7 {
+		AutActvACCOnOFF_IHU_LIN2, 43;
+		FilGearAdjReq_IHU_LIN2, 48;
+		FilStsRstReq_IHU_LIN2, 51;
+		ReInPm25SnsrActnReq_IHU_LIN2, 52;
+		VehModMngtGlbSafe1CarModSts1_IHU_LIN2, 37;
+		VehModMngtGlbSafe1CarModSubtypWdCarModSubtyp_IHU_LIN2, 34;
+		VehModMngtGlbSafe1Chks_IHU_LIN2, 0;
+		VehModMngtGlbSafe1Cntr_IHU_LIN2, 12;
+		VehModMngtGlbSafe1EgyLvlElecMai_IHU_LIN2, 8;
+		VehModMngtGlbSafe1EgyLvlElecSubtyp_IHU_LIN2, 20;
+		VehModMngtGlbSafe1FltEgyCnsWdSts_IHU_LIN2, 33;
+		VehModMngtGlbSafe1PwrLvlElecMai_IHU_LIN2, 16;
+		VehModMngtGlbSafe1PwrLvlElecSubtyp_IHU_LIN2, 28;
+		VehModMngtGlbSafe1UsgModSts_IHU_LIN2, 24;
+	}
+	IhuIhu_Lin2Fr03_IHU_LIN2: 0x14, IHU_IHU_LIN2, 8 {
+		ActvnOfSwtIllmnCen_IHU_LIN2, 49;
+		BtnIllmn6_IHU_LIN2, 53;
+		BtnIllmnForWinDefrstFrnt_IHU_LIN2, 52;
+		IntrBriSts_IHU_LIN2, 56;
+		StoAmbLiStngBlue_IHU_LIN2, 16;
+		StoAmbLiStngGreen_IHU_LIN2, 24;
+		StoAmbLiStngIntensity_IHU_LIN2, 0;
+		StoAmbLiStngRed_IHU_LIN2, 32;
+		StoAmbLiStngSynchDelay_IHU_LIN2, 8;
+		StoAmbLiStngTransitionTime_IHU_LIN2, 40;
+		SwtOfKeyTone_IHU_LIN2, 60;
+		TwliBriSts_IHU_LIN2, 48;
+	}
+	IhuIhu_Lin2Fr07_IHU_LIN2: 0x15, IHU_IHU_LIN2, 8 {
+		ConsoleSldgReq_IHU_LIN2, 48;
+		CSCMSwt_IHU_LIN2, 53;
+		SldgCSDPosnCmd_IHU_LIN2, 60;
+	}
+	AccIhu_Lin2Fr01_IHU_LIN2: 0x0D, MENTOR_XXX_IHU_LIN2, 8 {
+	}
+	Ccsm3Ihu_Lin2PartNrFr01_IHU_LIN2: 0x27, MENTOR_XXX_IHU_LIN2, 8 {
+	}
+	Ccsm3Ihu_Lin2PartNrFr02_IHU_LIN2: 0x29, MENTOR_XXX_IHU_LIN2, 7 {
+	}
+	Ccsm3Ihu_Lin2SerNrFr01_IHU_LIN2: 0x2A, MENTOR_XXX_IHU_LIN2, 4 {
+	}
+	CcsmIhu_Lin2Fr01_IHU_LIN2: 0x08, MENTOR_XXX_IHU_LIN2, 5 {
+	}
+	CscmIhu_Lin2Fr01_IHU_LIN2: 0x18, MENTOR_XXX_IHU_LIN2, 8 {
+	}
+}
+
+Diagnostic_frames {
+	MasterReq: 60 {
+		MasterReqB0, 0;
+		MasterReqB1, 8;
+		MasterReqB2, 16;
+		MasterReqB3, 24;
+		MasterReqB4, 32;
+		MasterReqB5, 40;
+		MasterReqB6, 48;
+		MasterReqB7, 56;
+	}
+	SlaveResp: 61 {
+		SlaveRespB0, 0;
+		SlaveRespB1, 8;
+		SlaveRespB2, 16;
+		SlaveRespB3, 24;
+		SlaveRespB4, 32;
+		SlaveRespB5, 40;
+		SlaveRespB6, 48;
+		SlaveRespB7, 56;
+	}
+}
+
+Node_attributes {
+	CDSM_IHU_LIN2 {
+		LIN_protocol = "2.1";
+		configured_NAD = 0x79;
+		initial_NAD = 0x79;
+		product_id = 0x00, 0x00, 0;
+		response_error = ErrRespCDSM_IHU_LIN2;
+		configurable_frames {
+			CdsmIhu_Lin2Fr01_IHU_LIN2;
+			IhuIhu_Lin2Fr07_IHU_LIN2;
+		}
+	}
+	CSM_IHU_LIN2 {
+		LIN_protocol = "2.1";
+		configured_NAD = 0x77;
+		initial_NAD = 0x77;
+		product_id = 0x00, 0x00, 0;
+		response_error = ErrRespCSM_IHU_LIN2;
+		configurable_frames {
+			CsmIhu_Lin2Fr01_IHU_LIN2;
+			IhuIhu_Lin2Fr01_IHU_LIN2;
+			IhuIhu_Lin2Fr07_IHU_LIN2;
+		}
+	}
+}
+
+Schedule_tables {
+	Ihu_Lin2DiagRequestSchedule_IHU_LIN2 {
+		MasterReq delay 15.000 ms;
+	}
+	Ihu_Lin2DiagResponseSchedule_IHU_LIN2 {
+		SlaveResp delay 15.000 ms;
+	}
+	Ihu_Lin2ScheduleSerNrPartNr_IHU_LIN2 {
+		Ccsm3Ihu_Lin2PartNrFr01_IHU_LIN2 delay 15.000 ms;
+		Ccsm3Ihu_Lin2PartNrFr02_IHU_LIN2 delay 10.000 ms;
+		Ccsm3Ihu_Lin2SerNrFr01_IHU_LIN2 delay 10.000 ms;
+	}
+	Ihu_Lin2ScheduleTable_IHU_LIN2 {
+		AccIhu_Lin2Fr01_IHU_LIN2 delay 15.000 ms;
+		IhuIhu_Lin2Fr03_IHU_LIN2 delay 15.000 ms;
+		CcsmIhu_Lin2Fr01_IHU_LIN2 delay 10.000 ms;
+		IhuIhu_Lin2Fr01_IHU_LIN2 delay 10.000 ms;
+		IhuIhu_Lin2Fr07_IHU_LIN2 delay 15.000 ms;
+		CdsmIhu_Lin2Fr01_IHU_LIN2 delay 10.000 ms;
+		CscmIhu_Lin2Fr01_IHU_LIN2 delay 15.000 ms;
+		CsmIhu_Lin2Fr01_IHU_LIN2 delay 10.000 ms;
+	}
+}
+
+Signal_encoding_types {
+	AdjReq_IHU_LIN2 {
+		logical_value, 0, "AdjReq_Off";
+		logical_value, 1, "AdjReq_Mute";
+		logical_value, 2, "AdjReq_Comfortable";
+		logical_value, 3, "AdjReq_Stronge";
+		logical_value, 4, "AdjReq_Auto";
+	}
+	Boolean_IHU_LIN2 {
+		logical_value, 0, "Boolean_FALSE";
+		logical_value, 1, "Boolean_TRUE";
+	}
+	CarModSts1_IHU_LIN2 {
+		logical_value, 0, "CarModSts1_CarModNorm";
+		logical_value, 1, "CarModSts1_CarModTrnsp";
+		logical_value, 2, "CarModSts1_CarModFcy";
+		logical_value, 3, "CarModSts1_CarModCrash";
+		logical_value, 5, "CarModSts1_CarModDyno";
+	}
+	DispPosnCmd_IHU_LIN2 {
+		logical_value, 0, "DispPosnCmd_NoCmd";
+		logical_value, 1, "DispPosnCmd_PosnA";
+		logical_value, 2, "DispPosnCmd_PosnB";
+	}
+	Flt_IHU_LIN2 {
+		logical_value, 0, "Flt_NoFault";
+		logical_value, 1, "Flt_Fault";
+	}
+	FltEgyCns1_IHU_LIN2 {
+		logical_value, 0, "FltEgyCns1_NoFlt";
+		logical_value, 1, "FltEgyCns1_Flt";
+	}
+	IninSts_IHU_LIN2 {
+		logical_value, 0, "IninSts_NoInin";
+		logical_value, 1, "IninSts_IninFail";
+		logical_value, 2, "IninSts_IninSucc";
+	}
+	IntrBriSts1_IHU_LIN2 {
+		physical_value, 0, 15, 1.0, 0.0, "Unitless";
+	}
+	Nr5_IHU_LIN2 {
+		physical_value, 0, 7, 1.0, 0.0, "Unitless";
+	}
+	OnOff1_IHU_LIN2 {
+		logical_value, 0, "OnOff1_Off";
+		logical_value, 1, "OnOff1_On";
+	}
+	OnOffNoReq_IHU_LIN2 {
+		logical_value, 0, "OnOffNoReq_NoReq";
+		logical_value, 1, "OnOffNoReq_On";
+		logical_value, 2, "OnOffNoReq_Off";
+	}
+	PosnTyp_IHU_LIN2 {
+		logical_value, 0, "PosnTyp_PosnUkwn";
+		logical_value, 1, "PosnTyp_PosnMin";
+		logical_value, 2, "PosnTyp_PercSldg5";
+		logical_value, 3, "PosnTyp_PercSldg10";
+		logical_value, 4, "PosnTyp_PercSldg15";
+		logical_value, 5, "PosnTyp_PercSldg20";
+		logical_value, 6, "PosnTyp_PercSldg25";
+		logical_value, 7, "PosnTyp_PercSldg30";
+		logical_value, 8, "PosnTyp_PercSldg35";
+		logical_value, 9, "PosnTyp_PercSldg40";
+		logical_value, 10, "PosnTyp_PercSldg45";
+		logical_value, 11, "PosnTyp_PercSldg50";
+		logical_value, 12, "PosnTyp_PercSldg55";
+		logical_value, 13, "PosnTyp_PercSldg60";
+		logical_value, 14, "PosnTyp_PercSldg65";
+		logical_value, 15, "PosnTyp_PercSldg70";
+		logical_value, 16, "PosnTyp_PercSldg75";
+		logical_value, 17, "PosnTyp_PercSldg80";
+		logical_value, 18, "PosnTyp_PercSldg85";
+		logical_value, 19, "PosnTyp_PercSldg90";
+		logical_value, 20, "PosnTyp_PercSldg95";
+		logical_value, 21, "PosnTyp_PosnMax";
+		logical_value, 22, "PosnTyp_Resd1";
+		logical_value, 23, "PosnTyp_Resd2";
+		logical_value, 24, "PosnTyp_Resd3";
+		logical_value, 25, "PosnTyp_Resd4";
+		logical_value, 26, "PosnTyp_Resd5";
+		logical_value, 27, "PosnTyp_Resd6";
+		logical_value, 28, "PosnTyp_Resd7";
+		logical_value, 29, "PosnTyp_Resd8";
+		logical_value, 30, "PosnTyp_Resd9";
+		logical_value, 31, "PosnTyp_Movg";
+	}
+	PsdNotPsd_IHU_LIN2 {
+		logical_value, 0, "PsdNotPsd_NotPsd";
+		logical_value, 1, "PsdNotPsd_Psd";
+	}
+	SldgCSDPosn_IHU_LIN2 {
+		logical_value, 0, "SldgCSDPosn_Unknow";
+		logical_value, 1, "SldgCSDPosn_MidPosn";
+		logical_value, 2, "SldgCSDPosn_CopilotPosn";
+		logical_value, 3, "SldgCSDPosn_SlidingLe";
+		logical_value, 4, "SldgCSDPosn_SlidingRi";
+		logical_value, 5, "SldgCSDPosn_Error";
+		logical_value, 6, "SldgCSDPosn_Reserved1";
+		logical_value, 7, "SldgCSDPosn_Reserved2";
+	}
+	TwliBriSts1_IHU_LIN2 {
+		logical_value, 0, "TwliBriSts1_Night";
+		logical_value, 1, "TwliBriSts1_Day";
+	}
+	UInt2_IHU_LIN2 {
+		physical_value, 0, 3, 1.0, 0.0, "Unitless";
+	}
+	UInt4_IHU_LIN2 {
+		physical_value, 0, 15, 1.0, 0.0, "Unitless";
+	}
+	Uint5_IHU_LIN2 {
+		physical_value, 0, 31, 1.0, 0.0, "Unitless";
+	}
+	UInt7_IHU_LIN2 {
+		physical_value, 0, 127, 1.0, 0.0, "Unitless";
+	}
+	UInt8_IHU_LIN2 {
+		physical_value, 0, 255, 1.0, 0.0, "Unitless";
+	}
+	UsgModSts1_IHU_LIN2 {
+		logical_value, 0, "UsgModSts1_UsgModAbdnd";
+		logical_value, 1, "UsgModSts1_UsgModInActv";
+		logical_value, 2, "UsgModSts1_UsgModCnvinc";
+		logical_value, 11, "UsgModSts1_UsgModActv";
+		logical_value, 13, "UsgModSts1_UsgModDrvg";
+	}
+}
+
+Signal_representation {
+	AdjReq_IHU_LIN2 : FilGearAdjReq_IHU_LIN2;
+	Boolean_IHU_LIN2 : ActvnOfSwtIllmnCen_IHU_LIN2;
+	CarModSts1_IHU_LIN2 : VehModMngtGlbSafe1CarModSts1_IHU_LIN2;
+	DispPosnCmd_IHU_LIN2 : SldgCSDPosnCmd_IHU_LIN2;
+	Flt_IHU_LIN2 : CNSLIntFltActrFlt1_IHU_LIN2, CNSLIntFltActrFlt2_IHU_LIN2, CNSLIntFltActrFlt3_IHU_LIN2,
+		CNSLIntFltActrFlt4_IHU_LIN2, CNSLIntFltActrFlt5_IHU_LIN2, CNSLIntFltTmrFlt_IHU_LIN2,
+		SldgCSDIntFltActrFlt1_IHU_LIN2, SldgCSDIntFltActrFlt2_IHU_LIN2, SldgCSDIntFltActrFlt3_IHU_LIN2,
+		SldgCSDIntFltActrFlt4_IHU_LIN2, SldgCSDIntFltActrFlt5_IHU_LIN2, SldgCSDIntFltTmrFlt_IHU_LIN2;
+	FltEgyCns1_IHU_LIN2 : VehModMngtGlbSafe1FltEgyCnsWdSts_IHU_LIN2;
+	IninSts_IHU_LIN2 : CNSLIninSts_IHU_LIN2, SldgCSDIninSts_IHU_LIN2;
+	IntrBriSts1_IHU_LIN2 : IntrBriSts_IHU_LIN2;
+	Nr5_IHU_LIN2 : VehModMngtGlbSafe1CarModSubtypWdCarModSubtyp_IHU_LIN2;
+	OnOff1_IHU_LIN2 : AutActvACCOnOFF_IHU_LIN2, BtnIllmn6_IHU_LIN2, BtnIllmnForWinDefrstFrnt_IHU_LIN2,
+		FilStsRstReq_IHU_LIN2, ReInPm25SnsrActnReq_IHU_LIN2;
+	OnOffNoReq_IHU_LIN2 : CSCMSwt_IHU_LIN2;
+	PosnTyp_IHU_LIN2 : CNSLPosn_IHU_LIN2, ConsoleSldgReq_IHU_LIN2;
+	PsdNotPsd_IHU_LIN2 : UsrVolToggleSeInBackwd_IHU_LIN2, UsrVolToggleSeInFwd_IHU_LIN2;
+	SldgCSDPosn_IHU_LIN2 : SldgCSDPosn_IHU_LIN2;
+	TwliBriSts1_IHU_LIN2 : TwliBriSts_IHU_LIN2;
+	UInt2_IHU_LIN2 : SwtOfKeyTone_IHU_LIN2;
+	UInt4_IHU_LIN2 : VehModMngtGlbSafe1Cntr_IHU_LIN2, VehModMngtGlbSafe1EgyLvlElecMai_IHU_LIN2,
+		VehModMngtGlbSafe1EgyLvlElecSubtyp_IHU_LIN2, VehModMngtGlbSafe1PwrLvlElecMai_IHU_LIN2,
+		VehModMngtGlbSafe1PwrLvlElecSubtyp_IHU_LIN2;
+	Uint5_IHU_LIN2 : StoAmbLiStngIntensity_IHU_LIN2;
+	UInt7_IHU_LIN2 : StoAmbLiStngSynchDelay_IHU_LIN2;
+	UInt8_IHU_LIN2 : StoAmbLiStngBlue_IHU_LIN2, StoAmbLiStngGreen_IHU_LIN2, StoAmbLiStngRed_IHU_LIN2,
+		StoAmbLiStngTransitionTime_IHU_LIN2, VehModMngtGlbSafe1Chks_IHU_LIN2;
+	UsgModSts1_IHU_LIN2 : VehModMngtGlbSafe1UsgModSts_IHU_LIN2;
+}
+

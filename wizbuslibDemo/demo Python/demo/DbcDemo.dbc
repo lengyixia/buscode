@@ -1,0 +1,2224 @@
+VERSION ""
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: GLO_NASS SHM Tester T_box PEPS PDCM HUT HMI GW ESCL DSM DDCM BCM AMP AC
+VAL_TABLE_ HazActv 1 "Active" 0 "Inactive" ;
+VAL_TABLE_ SAS_Sts 3 "Permanent Error Detected" 2 "Intermittent Error Detected" 1 "SAS Not Calibrated" 0 "SAS Angle And Speed Correct" ;
+VAL_TABLE_ QuietVoiceReq 1 "ON" 0 "OFF" ;
+VAL_TABLE_ ACFrtBlwSpd 15 " Ini" 14 "Auto blower level" 1 "0x1 ~ 0x7: Blower level 1 ~ 7" 0 "ETC (Blower) off" ;
+VAL_TABLE_ RvcOperationState 4 "System not available (Video Output)" 2 "System not available (No video Output)" 1 "Operation" 0 "Standby" ;
+VAL_TABLE_ ACClimateSwReq 0 "No request" 1 "Short press" 2 "Long press" 3 "Reserved" ;
+VAL_TABLE_ Eng_start_stop_act 3 "Waiting for key start " 2 "Start stop mode active" 1 "Key start " 0 "Start stop deactivated " ;
+VAL_TABLE_ SSSSetSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ NextracDrivingModSwErrorSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ NextracDrivingModReq 3 "Reserved" 2 "4WD  " 1 "2WD" 0 "Auto  " ;
+VAL_TABLE_ AVMSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ DrivingModeDis_D 4 "0x4~0xF:Reserved" 3 "Mode Selection Not Possible" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_TABLE_ DrivingModeDis_G 4 "0x4~0xF:Reserved" 3 "Mode Selection Not Possible" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_TABLE_ AdjustvolSwSync 1 "Synchronization On" 0 "Synchronization Off" ;
+VAL_TABLE_ ACRotationSwErrorSts 1 "0x1~0x3:Reserved" 0 "No Error" ;
+VAL_TABLE_ ACRotationSwSts 2 "0x02~0x3F:Scale 2 Wind~Scale 63 Wind" 1 "Scale 1 Wind" 0 "Scale 0 Wind" ;
+VAL_TABLE_ ACRotationSwSync 1 "Synchronization On" 0 "Synchronization Off" ;
+VAL_TABLE_ BeepVolSetSts 15 "Invalid Value" 9 "0x9~0xE: Reserved" 8 " Beep volume step 39" 7 " Beep volume step 35" 6 " Beep volume step 30" 5 " Beep volume step 25" 4 " Beep volume step 20" 3 " Beep volume step 15" 2 " Beep volume step 10" 1 " Beep volume step 5" 0 " Beep volume step 0" ;
+VAL_TABLE_ BeepVolSet 15 " Invalid Value" 9 "0x9~0xE: Reserved" 8 "Beep volume step 39" 7 "Beep volume step 35" 6 "Beep volume step 30" 5 "Beep volume step 25" 4 "Beep volume step 20" 3 "Beep volume step 15" 2 "Beep volume step 10" 1 "Beep volume step 5" 0 "Beep volume step 0" ;
+VAL_TABLE_ CurrTime_Month 13 "0x0D~0x0F:Reserved" 1 "0x01~0x0C:valid month" 0 "Invalid" ;
+VAL_TABLE_ OffReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ CurrTime_Year_Right 10 "0xA~0xF:Invalid" 0 "0x0~0x9:Valid year" ;
+VAL_TABLE_ CurrTime_Year_Left 10 "0xA~0xF:Invalid" 0 "0x0~0x9:Valid" ;
+VAL_TABLE_ Fold_UnfoldSts 1 "Fold" 0 "Unfold" ;
+VAL_TABLE_ MirrorFoldSigSWBCM 1 "Fold" 0 "Unfold" ;
+VAL_TABLE_ RSDS_Right_LED_status__status 1 "Error" 0 "No Error" ;
+VAL_TABLE_ RSDS_Left_LED_status_BCM 1 "Error" 0 "No Error" ;
+VAL_TABLE_ FRBlindSpotVisionSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ VolSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ ACOffSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ VolSwReq 1 "Request" 0 "No request" ;
+VAL_TABLE_ NaviOffSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ NaviOffSwReq 1 "Request" 0 " No request" ;
+VAL_TABLE_ FRBlindSpotVisionSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ FRBlindSpotVisionSwReq 1 "Request" 0 "No request" ;
+VAL_TABLE_ HeatRearWndSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ HeatRearWndSwReq4 1 "Request" 0 "No request" ;
+VAL_TABLE_ ACFrntDefrostSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ ACClimateSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ SSSSet 1 "ON" 0 "OFF" ;
+VAL_TABLE_ MediaCallSourceSet 11 "0x0B~0x0F:Reserved£®CH I CH II£©" 10 "T-BOX Call" 9 "BT-Call" 8 "RT" 7 "TA" 6 "IPOD
+" 5 "SDL" 4 "BT-Audio" 3 "AUX" 2 "USB/SD" 1 "CD/DVD" 0 "FM/AM" ;
+VAL_TABLE_ BSD_LCA_Switch 1 "ON" 0 "OFF" ;
+VAL_TABLE_ ESCLUnlockReq 1 "Request" 0 "No Request" ;
+VAL_TABLE_ IP_Err 1 "Error" 0 "No error" ;
+VAL_TABLE_ CurrTime_Year 0 "0x00-0xFF:Valid Year" ;
+VAL_TABLE_ DrvSeatMassgLvlSet 3 "Reserved" 2 "Level 2" 1 "Level 1" 0 "No action" ;
+VAL_TABLE_ ACDispSts 1 "Active (Display)" 0 "Inactive (no display)" ;
+VAL_TABLE_ HMI_ECO_SwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ HMI_DrvModReq 3 "Reserved" 2 "4WD" 1 "2WD" 0 "Auto" ;
+VAL_TABLE_ HMI_2WDSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_4WDSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ LDW_LKASts 6 "0x6~0x7:Reserved" 5 "LKA on" 4 "LDW on" 3 "LDW_LKA off" 2 "LKA selected" 1 "LDW selected" 0 "Default (OFF)" ;
+VAL_TABLE_ DriverModeReqDis 15 "Invalid Value" 14 "Failed" 8 "0x8~0xD:Reserved" 7 "Mode Unknown" 6 "Economic" 5 "Reserved" 4 "Sand" 3 "Mud" 2 "Snow" 1 "Sport" 0 "Auto
+" ;
+VAL_TABLE_ EPBErrorSts 3 "Diagnosis" 2 "Error" 1 "No Error" 0 "Undefined" ;
+VAL_TABLE_ DriveMode_D 7 "Reserved" 6 "Mode Selection Not Possible" 5 "ECO Mode selection" 4 "Sport Mode selection" 3 "Normal Mode selection" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_TABLE_ DriveMode_G 7 "Reserved" 6 "Mode Selection Not Possible" 5 "ECO Mode selection" 4 "Sport Mode selection" 3 "Normal Mode selection" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_TABLE_ CheckSum_DCT1 0 "0x0~0xFF:Valid values" ;
+VAL_TABLE_ VolumeSwSts 1 "0x1~0x3F£∫volume number" 0 "Release" ;
+VAL_TABLE_ ReturnSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ VolumeSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ Mfsw_NextTrackSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ Mfsw_LastTrackSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ Mfsw_ModSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ BTPhoneSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ VoiceCtrlSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ PageUpSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ PageDownSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ EnterSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ DrivingModeReq 15 "Invalid Value" 4 "Sport" 3 "Ecomomic" 0 "Standard/Normal Mode " ;
+VAL_TABLE_ ACRotationSwReq 3 "Reserved" 2 "AC Decrease" 1 "AC Increase" 0 "Stop" ;
+VAL_TABLE_ ACRotationSwReqSts 2 "0x02~0x3F: Scale 2 wind ~ Scale 63 wind" 1 "Scale 1 wind" 0 "No wind" ;
+VAL_TABLE_ ACFrntDefrostSwReq 3 "Reserved" 2 "Long press" 1 "Short press" 0 "No request" ;
+VAL_TABLE_ AdjustvolSWDir 3 "Reserved" 2 "Volume Decrease" 1 "Volume Increase" 0 "Stop" ;
+VAL_TABLE_ AdjustvolSwSts 2 "0x02~0x3F: Scale 2 volume ~ Scale 63 volume" 1 "Scale 1 volume" 0 "No volume" ;
+VAL_TABLE_ VolOnOFFSW 3 "Reserved" 2 "Long press" 1 "Short press" 0 "No request" ;
+VAL_TABLE_ Touch_Screen_Cmd 9 "0x09-0x0F: Reserved" 8 "Vertical Steering Angle Indicat" 7 "Parallel Steering Angle Indicati" 6 "Vertical Parking Lot Adjustment" 5 "Parallel Parking Lot Adjustment " 4 "EOL/Test Touched" 3 "Blackbox Touched" 2 "Large Single View Touched" 1 "Main Screen Touched" 0 "No Commands" ;
+VAL_TABLE_ RvsGearSts 3 "Invalid" 2 "Unknown" 1 "Active (in reverse gear)" 0 "Inactive (not in reverse gear)" ;
+VAL_TABLE_ DCT_FaultWarn 1 "Warning" 0 "No warning" ;
+VAL_TABLE_ DCT_FunctionLimWarn 1 "Warning" 0 "No warning" ;
+VAL_TABLE_ TGS_LEVER 15 "0xF:Invalid " 14 "0xE:Intermediate position" 9 "0x09°´0xD:Reserved" 8 "Select lever in position M" 7 "Select lever in position R" 6 "Select lever in position N" 5 "Select lever in position D" 4 "Reserved" 3 "Reserved" 2 "Reserved" 1 "Reserved" 0 "Select lever in position P" ;
+VAL_TABLE_ CURRENT_GEAR 9 "0x9~0xF:Reserved" 8 "Current gear R" 7 "Current gear 7" 6 "Current gear 6" 5 "Current gear 5" 4 "Current gear 4" 3 "Current gear 3" 2 "Current gear 2" 1 "Current gear 1" 0 "Current gear N or P" ;
+VAL_TABLE_ CurrentGearValid 1 "Valid" 0 "Invalid " ;
+VAL_TABLE_ TRANS_OIL_TEMP 255 "0xFF:Invalid" 0 "0x00~0xFE:Valid values" ;
+VAL_TABLE_ TgtEngSpd 0 "0x0000~0x1FFF:Valid values" ;
+VAL_TABLE_ EngCrkEnad_QF 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ EngCrkEna 1 "Yes" 0 "No" ;
+VAL_TABLE_ Lamp4WDLock 3 "Unused" 2 "Lamp On" 1 "Blink Lamp" 0 "Lamp Off" ;
+VAL_TABLE_ Lamp4WDAuto 3 "Unused" 2 "Lamp On" 1 "Blink Lamp" 0 "Lamp Off" ;
+VAL_TABLE_ Lamp2WD 3 "Unused" 2 "Lamp On" 1 "Blink Lamp" 0 "Lamp Off" ;
+VAL_TABLE_ RollingCounter_ABM1 15 "0xF:Nmax" 0 "0x0:Nmin" ;
+VAL_TABLE_ CrashOutputSts 17 "0x11~0xFF:Reserved" 16 ":Left hand side" 9 "0x09-0x0F:Reserved" 8 "Right hand side" 3 "0x03~0x07:Reserved" 2 "Front First level" 1 "Reserved" 0 "No crash" ;
+VAL_TABLE_ PsngrSBR 1 "Reminder" 0 "No reminder" ;
+VAL_TABLE_ SecRightSBR 1 "Reminder" 0 "No reminder" ;
+VAL_TABLE_ DriverSBR 1 "Reminder" 0 "No reminder" ;
+VAL_TABLE_ SecMiddleSBR 1 "Reminder" 0 "No reminder" ;
+VAL_TABLE_ AirBagFailCmd 1 ":Lamp on" 0 "Lamp off" ;
+VAL_TABLE_ SecLeftSBR 1 "Reminder" 0 "No reminder" ;
+VAL_TABLE_ PABSwitchCmd 1 "0x1:Lamp on" 0 "0x0:Lamp off" ;
+VAL_TABLE_ CheckSum_ABM1 1 "0xFF:Nmax" 0 "0x00:Nmin" ;
+VAL_TABLE_ SteeringWheelSpeedSign 1 "Right (Negative)" 0 "Left (Positive)" ;
+VAL_TABLE_ SteeringWheelAngleSign 1 "Right (Negative)" 0 "Left (Positive)" ;
+VAL_TABLE_ SteeringWheelAngle 32767 "0x7FFF:Invalid" 7801 "0x1E79~0x7FFE:Reserved" 0 "0x0000~0x1E78: Valid" ;
+VAL_TABLE_ ESPBrakeLightCtrl 1 "Brake light on" 0 "Brake light off" ;
+VAL_TABLE_ ESPFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ VehicleSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ VehicleSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_TABLE_ ABSCtrlActive 1 "Active" 0 "Not active" ;
+VAL_TABLE_ ABSFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ RRWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_TABLE_ RRWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ RLWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid
+" ;
+VAL_TABLE_ RLWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ FRWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_TABLE_ FRWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ FLWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_TABLE_ FLWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ Start_Stop_Sts_D 7 "Invalid" 6 "Engine auto-stopping  " 5 "Engine Operation" 4 "Engine restart  " 3 "Starter restart" 2 "Engine Stopped" 1 "Engine standby  " 0 "non-start/stop mode" ;
+VAL_TABLE_ BrakePedalStatus_D 3 "Error" 2 "Reserved" 1 "Pressed" 0 "Not pressed" ;
+VAL_TABLE_ EngCoolTmpValidity 2 "Init value" 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ EngCoolantTempWrn 1 "Yes" 0 "No" ;
+VAL_TABLE_ ACCompRelaySts 1 "On" 0 "Off" ;
+VAL_TABLE_ EngCoolantTemp 0 "
+0x00~0xFF:Valid value" ;
+VAL_TABLE_ BaroPressure 255 "0xFF:Invalid value" 0 "0x00~0xFE:Valid value" ;
+VAL_TABLE_ EngineSVSSignal 1 "SVS on" 0 "SVS off" ;
+VAL_TABLE_ EngState 3 "Stalling£®4C20:DFCO£©" 2 "Running" 1 "Cranking" 0 "Stopped" ;
+VAL_TABLE_ MILSts 1 "On" 0 "Off" ;
+VAL_TABLE_ ClutchPedValidity 1 "Not available" 0 "Available" ;
+VAL_TABLE_ ClutchPedalPos 255 "0xFF:Invalid value" 0 "0x00~0xFE:Valid value" ;
+VAL_TABLE_ FuelConsumption 0 "0x0000- 0xFFFF:Valid" ;
+VAL_TABLE_ Disable_auth_req 1 "stop and start enable" 0 "stop and start disable" ;
+VAL_TABLE_ EngSpdValidity 3 "Reserved" 2 "Init value" 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ EngSpd 0 "0x0000- 0xFFFF:Valid" ;
+VAL_TABLE_ Start_Stop_Sts_G 7 "Invalid" 6 "Engine auto-stopping  " 5 "Engine Operation" 4 "Engine restart " 3 "Starter restart   " 2 "Engine Stopped" 1 "Engine standby  " 0 "non-start/stop mode " ;
+VAL_TABLE_ EMS_AuthenResult 3 "Reserved" 2 "Authentication success  " 1 "Authentication/authenti failure" 0 "Nothing  " ;
+VAL_TABLE_ GearInNeutralStatus 3 "Reserved" 2 "Not available" 1 "Actived" 0 "Not Actived" ;
+VAL_TABLE_ BrakePedalStatus_G 3 "Error" 2 "Reserved" 1 "Pressed" 0 "Not pressed" ;
+VAL_TABLE_ BSD_LCA_warningReqLeft 3 "Reserved" 2 "Warning level 2" 1 "Warning level 1" 0 "No warning" ;
+VAL_TABLE_ CTA_warningReqLeft 3 "Reserved" 2 "Warning level 2" 1 "Reserved" 0 "No warning" ;
+VAL_TABLE_ BSD_LCA_warningReqRight 3 "Reserved" 2 "Warning level 2" 1 "Warning level 1" 0 "No warning" ;
+VAL_TABLE_ CTA_warningReqRight 3 "Reserved" 2 "Warning level 2" 1 "Reserved" 0 "No warning" ;
+VAL_TABLE_ RPAS_SensorFaultStsRRC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_TABLE_ RPAS_SensorFaultStsRRM 1 "Sensor fault" 0 " Sensor normal" ;
+VAL_TABLE_ RPAS_SensorFaultStsRLM 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_TABLE_ RPAS_SensorFaultStsRLC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_TABLE_ FPAS_SensorFaultStsFRC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_TABLE_ FPAS_SensorFaultStsFRM 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_TABLE_ FPAS_SensorFaultStsFLM 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_TABLE_ FPAS_SensorFaultStsFLC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_TABLE_ RPAS_SoundIndication 4 "0x4~0x7: Reserved" 3 "Tone 3 - 3Hz" 2 "Tone 2 - 1.5 Hz" 1 "Tone 1 - Long beep" 0 "Tone 0 - No warning" ;
+VAL_TABLE_ RPAS_SoundFreq 3 "Frequency 4 (1500Hz)" 2 "Frequency 3 (1200Hz)" 1 "Frequency 2 (1000Hz)" 0 "Frequency 1 (750Hz)" ;
+VAL_TABLE_ RPAS_WorkSts 3 "Failed" 2 "Active" 1 "Enable" 0 "Disable" ;
+VAL_TABLE_ FPAS_SoundIndication 4 "0x4~0x7: Reserved" 3 "Tone 3 - 3Hz" 2 "Tone 2 - 1.5 Hz" 1 "Tone 1 - Long beep" 0 " Tone 0 - No warning" ;
+VAL_TABLE_ FPAS_SoundFreq 3 "Frequency 4 (1500Hz)" 2 "Frequency 3 (1200Hz)" 1 "Frequency 2 (1000Hz)" 0 "Frequency 1 (750Hz)" ;
+VAL_TABLE_ FPAS_WorkSts 3 "Failed" 2 "Active" 1 "Enable" 0 "Disable" ;
+VAL_TABLE_ PAS_ObjectSts_RRC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ PAS_ObjectSts_RRM 8 "0x08~0x0F: Reserved" 7 "Object In zone 7, 121~150cm" 6 "Object In zone 6, 101~120cm" 5 "Object In zone 5, 81~100cm" 4 "Object In zone 4, 61~80cm" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ PAS_ObjectSts_RLM 8 "0x08~0x0F: Reserved" 7 "Object In zone 7, 121~150cm" 6 "Object In zone 6, 101~120cm" 5 "Object In zone 5, 81~100cm" 4 "Object In zone 4, 61~80cm" 3 " Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ PAS_ObjectSts_RLC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 " Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ PAS_ObjectSts_FRC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ PAS_ObjectSts_FRM 6 "0x6~0x0F:  Reserved" 5 "Object In zone 5, 81~100cm" 4 " Object In zone 4, 61~80cm" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ PAS_ObjectSts_FLM 6 "0x6~0x0F:  Reserved" 5 "Object In zone 5, 81~100cm" 4 "Object In zone 4, 61~80cm" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 " Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ PAS_ObjectSts_FLC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_TABLE_ RRTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ RRTirePressure 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ RLTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ RLTirePressure 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ FRTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ FRTirePressure 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ FLTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ FLTirePressure 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_TABLE_ TPMS_AutoLocateSts 6 "0x6~0xF: Reserved" 5 "Auto-Locate timeout" 4 "Auto-Learn timeout" 3 "Auto-Locate complete" 2 "Auto-Locate in progress" 1 " Auto-Learn/Locate in progress" 0 "Auto-Learn/Locate not in progres" ;
+VAL_TABLE_ RRTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_TABLE_ RRTirePressIndSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_TABLE_ RLTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_TABLE_ FRTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_TABLE_ FLTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_TABLE_ RLTirePressIndSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_TABLE_ TPMSFailureInd 2 "0x2~0x3:Reserved" 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ FRTirePressIndSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_TABLE_ FLTirePressIndSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_TABLE_ EngOilPrsLw 1 "True" 0 "False" ;
+VAL_TABLE_ BattChargeSts 1 "True" 0 "False" ;
+VAL_TABLE_ FuelLvLw 3 "Reserved" 2 "Internal Error" 1 "True" 0 "False" ;
+VAL_TABLE_ VehTotalMileageValid 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ FuelLv 101 "0x65~0xFF:Invalid Value" 100 "100 L" 2 "2 L" 1 "1 L" 0 "0 L" ;
+VAL_TABLE_ VehTotalMileage 1000000 "0xF4240~0xFFFFF:Invalid" 0 "0x00000~0xF423F:0~999999  km" ;
+VAL_TABLE_ EPBSts 3 "unknown" 2 "In progress" 1 "Closed" 0 "Released" ;
+VAL_TABLE_ ACC_AEB_ON_OFF 1 "AEB OFF" 0 "AEB ON" ;
+VAL_TABLE_ ACC_FCW_ON_OFF 1 "FCW OFF" 0 "FCW ON" ;
+VAL_TABLE_ IP_Fail 1 "Error" 0 "No error" ;
+VAL_TABLE_ IP_CurrTheme 4 "0x4~0x7:Reserved" 3 "Initial value" 2 "Dynamic Theme-red" 1 "Classic Theme-blue" 0 "Modern Theme-gold" ;
+VAL_TABLE_ Overlay_Op_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Eol_Not_Completed 1 "True" 0 "False" ;
+VAL_TABLE_ Mfg_Test_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Pgs_Op_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Right_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Left_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Rear_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Front_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Video_Output_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Controller_Op_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Can_Com_Failed 1 "True" 0 "False" ;
+VAL_TABLE_ Bat_Volt_Out_Of_Range 1 "True" 0 "False" ;
+VAL_TABLE_ Steering_Wheel_Icon_Status 9 "0x9~0xf: Reserved" 8 "Green, Right" 7 "Green, Left" 6 "Red, Turning Right" 5 "Red, Turning Left" 4 "Blue, Right" 3 "Blue, Left" 2 " Blue, Turning Right" 1 "Blue, Turning Left" 0 "Blue, Center" ;
+VAL_TABLE_ Drive_Direction_Indication 3 "Reserved" 2 "Reverse Indication" 1 "Drive Indication" 0 "No Indication" ;
+VAL_TABLE_ Guid_Overlay_Status 3 "No Guidance Overlay Display" 2 "Only Single  Guidance Overlay" 1 "Only Around View Guidance" 0 "Both Around and Single Guidance " ;
+VAL_TABLE_ Avm_Hmi_Index 10 "0xA~0xF: Reserved" 8 " Vertical Steering Angle Indica" 7 "Parallel Steering Angle Indicat" 6 "Vertical Parking Lot Adjust" 5 "Parallel Parking Lot Adjust" 4 "EOL/Test" 3 "Blackbox" 2 "Large Single View" 1 "Main Screen" 0 "HMI in Transition" ;
+VAL_TABLE_ Sgl_View_Ind 6 "0x6~0x7: Reserved" 5 "Rear of Right View" 4 "Rear of Left View" 3 " Front of Right View" 2 "Front of Left View" 1 "Rear View" 0 "Front View" ;
+VAL_TABLE_ Avm_Op_State 4 "0x4~0xF: Reserved" 3 " TEST State" 2 "EOL State" 1 "NORMAL State" 0 "STANDBY State" ;
+VAL_TABLE_ WiperReq 7 "Invalid" 4 "0x4~0x6: Reserved" 3 "Speed2 (Hi)" 2 "Speed1 (Lo)" 1 "Wiper action once" 0 "Wiper Off" ;
+VAL_TABLE_ WiperSwitchSts 7 "reserved" 5 "Wash in Auto Mode" 4 "Wiper Wash" 3 "High Speed" 2 "Low Speed" 1 "Wiper Auto" 0 "Wiper Off" ;
+VAL_TABLE_ ACRotationDecSwReq 1 "Request" 0 "No request" ;
+VAL_TABLE_ ACRotationIncSwReq 1 "Request" 0 " No request" ;
+VAL_TABLE_ HeatRearWndSwReq 3 "Reserved" 2 "Long press" 1 "Short press" 0 "No request" ;
+VAL_TABLE_ ACOffSwReq 3 "Reserved" 2 "Long press" 1 "Short press" 0 "ACOffSwReq" ;
+VAL_TABLE_ ReturnSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ EnterSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ PageDownSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ PageUpSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ VoiceCtrlSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ BuletoothSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ ModeSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ LastTrackSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ NextTrackSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ VolumeDownSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ VolumeUpSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ PASWorkCmd 1 "ON" 0 "OFF" ;
+VAL_TABLE_ PABSwitchlmpSts 1 "Error" 0 "No Error  " ;
+VAL_TABLE_ RemoteModeSts 1 "Remote mode" 0 "Normal mode" ;
+VAL_TABLE_ PASSwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ PASSwSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ HeadLampWashCmd 1 "ON" 0 "OFF" ;
+VAL_TABLE_ APASwErrSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ APASwCmd 1 "ON" 0 "OFF" ;
+VAL_TABLE_ BlindSpotSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ BlindSpotSwSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ LaneDepartSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ LaneDepartSwSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ DDDSetSts 3 "Not available" 2 "Reserved" 1 "ON" 0 "OFF" ;
+VAL_TABLE_ SuperLockSteSts 3 "Not available" 2 "Reserved" 1 "Enable" 0 "Disable" ;
+VAL_TABLE_ LockAnnounceSetSts 3 "Not available" 2 "Reserved" 1 "Only Flashing" 0 "Flashing and Horn" ;
+VAL_TABLE_ SpeedAutoLockSetSts 3 "Not available" 2 "40km/h" 1 ":30km/h" 0 "15km/h" ;
+VAL_TABLE_ AntitheSetSts 7 "Not available" 4 "4~6:Reserved" 3 "30min" 2 "20min" 1 "10min" 0 "OFF" ;
+VAL_TABLE_ RLS_SetSts 3 "Not available" 2 "Reserved" 1 "Europe Mode" 0 "Asia Mode" ;
+VAL_TABLE_ FollowMeDelaySetSts 7 "Not available" 4 "4~6:Reserved" 3 "3minutes" 2 "2minutes" 1 "1minutes" 0 "30seconds" ;
+VAL_TABLE_ DomeLampDelaySetSts 7 "0x7:,Not available" 4 "0x4~0x6:Reserved" 3 "30seconds" 2 "20seconds" 1 "10seconds" 0 "3seconds" ;
+VAL_TABLE_ GlobePWSetSts 7 "Not available" 6 "Reserved" 5 "Drop Driver's Only" 4 "Drop All " 3 "Drop Disable" 2 "Upgrade Disable" 1 "Upgrade enable" 0 "Invalid" ;
+VAL_TABLE_ BattSaveDelaySetSts 3 "Not available" 2 "30minutes" 1 "20minutes" 0 "10minutes" ;
+VAL_TABLE_ BCM_LimphomeStat 3 "No square wave input" 2 "Input frequency out of the range" 1 "Input is normal" 0 "Input initialize" ;
+VAL_TABLE_ BCM_PRDErr 1 "Error" 0 "No Error" ;
+VAL_TABLE_ BCM_PROStat 7 "ACC&IGN1&IGN2 connected" 6 "IGN1&IGN2 connected, ACC not" 5 "IGN1&ACC connected, IGN2 not" 4 "IGN1 connected, others are not" 3 "ACC&IGN2 connected, IGN1 not" 2 "IGN2 connected, others are not" 1 "ACC connected, others are not" 0 "ACC&IGN1&IGN2 are disconnected" ;
+VAL_TABLE_ BCM_CurPMM 3 "BCM master control mode" 2 "PEPS master control sub mode 3" 1 "PEPS master control sub mode 2" 0 "PEPS master control sub mode 1" ;
+VAL_TABLE_ BCM_HandShakeFail 1 "This time hand shake failure" 0 "This time hand shake success" ;
+VAL_TABLE_ BCM_AliveCyclicCnt 0 "0x0~0xF" ;
+VAL_TABLE_ EPSSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_TABLE_ EPSSwSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ VehicleSoakTime 4095 "0XFFF:not available" 1001 "0X3E9~FFE :Reserved" 0 "0x000~0x3E8(Min)" ;
+VAL_TABLE_ ISASwitch 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_TABLE_ AutoSSSwSts 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_TABLE_ HazardLightSwSts 1 "On" 0 "Off" ;
+VAL_TABLE_ PowerModeBackup 3 "Crank" 2 "ON" 1 "ACC" 0 "OFF" ;
+VAL_TABLE_ PowerModBackEnable 1 ":Power mode backup enable" 0 "Power mode backup disable" ;
+VAL_TABLE_ NetworkState_BCM 15 "not available" 9 "9°´E:Reserved" 8 "Sleep acknowledge" 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "Sleep indication" 3 "Reserved" 2 "Normal operation" 1 "Reserved" 0 "abnormal operation" ;
+VAL_TABLE_ AutoLampSwSts 1 "Auto" 0 "Non-Auto" ;
+VAL_TABLE_ EngineSwStsBackup 1 ":SSSW is pressed" 0 "SSSW is not pressed" ;
+VAL_TABLE_ ESCLLockEnable 1 "ESCL Lock Enable" 0 "ESCL Lock disable" ;
+VAL_TABLE_ DoorLockSts 3 "All doors unlocked" 2 " Driver door unlocked" 1 "All doors locked" 0 "NA" ;
+VAL_TABLE_ DrivDoorLockSts 1 "Unlock" 0 "Lock" ;
+VAL_TABLE_ AntitheftSts 3 "Alarmed" 2 "Prearmed" 1 "Armed" 0 "Disarmed" ;
+VAL_TABLE_ RLSFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ ReverseLightFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ RightTurnSWSts 1 "On" 0 "Off" ;
+VAL_TABLE_ LeftTurnSWSts 1 "On" 0 "Off" ;
+VAL_TABLE_ ParkLampSts 1 "On" 0 "Off" ;
+VAL_TABLE_ LandLightSigCmd 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_TABLE_ TransMode 3 "Not available" 2 "Description for the value '0x2'" 1 "Transportation Mode" 0 "Normal mode" ;
+VAL_TABLE_ HoodSts 1 "Open" 0 "Closed" ;
+VAL_TABLE_ ReversGearSts 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_TABLE_ DDDWarning 3 "Not available" 2 "Warning 2" 1 "Warning 1" 0 "No warning" ;
+VAL_TABLE_ ParkBrakeSts 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_TABLE_ RearFogLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ BackgroundLightLvl 0 "0x00~0xFF:Valid Value" ;
+VAL_TABLE_ InputVoltForBCM 127 "0x7F:Invalid Value" 0 "0x00~0x7E:Valid Value" ;
+VAL_TABLE_ BrakePedFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ BrakePedSts 1 "On" 0 "Off" ;
+VAL_TABLE_ WindShieldWiperActSts 1 "Active" 0 "No active" ;
+VAL_TABLE_ FrontFogLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ RRDoorSts 1 "Open" 0 "Closed" ;
+VAL_TABLE_ PassengerDoorSts 1 "Open" 0 "Closed" ;
+VAL_TABLE_ RLDoorSts 1 "Open" 0 "Closed" ;
+VAL_TABLE_ DriverDoorSts 1 "Open" 0 "Closed" ;
+VAL_TABLE_ TrunkSts 1 "Open" 0 "Closed" ;
+VAL_TABLE_ BrakeLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ RightTurnLampSts 1 "On" 0 "Off" ;
+VAL_TABLE_ LeftTurnLampSts 1 "On" 0 "Off" ;
+VAL_TABLE_ HighBeamSts 1 "On" 0 "Off" ;
+VAL_TABLE_ LowBeamSts 1 "On" 0 "Off" ;
+VAL_TABLE_ RearFogLmpSts 1 "On" 0 "Off" ;
+VAL_TABLE_ FrontFogLmpSts 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_TABLE_ AC_CDBackgroundLightCmd 1 "Backlight ON" 0 "Backlight OFF" ;
+VAL_TABLE_ IPBackgroundLightCmd 1 "Backlight ON" 0 "Backlight OFF" ;
+VAL_TABLE_ DRLFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ DRLSts 1 "On" 0 "Off" ;
+VAL_TABLE_ LicPlateLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ RHPosLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ LHPosLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ PosLmpOutputSts 1 "On" 0 "Off" ;
+VAL_TABLE_ GreetFunction 1 "Greet" 0 "No action" ;
+VAL_TABLE_ PLevelStopWarning 1 "Warning" 0 "Off" ;
+VAL_TABLE_ WarningKeyLowBattery 1 "Warning" 0 "Off" ;
+VAL_TABLE_ SSSWError 1 "Error" 0 "No Error" ;
+VAL_TABLE_ PowerRelayFault 1 "ACC/IGN1/IGN2 Relay failure" 0 "No failure
+" ;
+VAL_TABLE_ WarnEngStartNotMet 1 "Warning" 0 "Off" ;
+VAL_TABLE_ WarningKeyInTrunk 1 "Warning" 0 "Off" ;
+VAL_TABLE_ WarningValidKeyNotFound 1 "Warning" 0 "Off" ;
+VAL_TABLE_ WarningKeyInCarWhenExit 1 "Warning" 0 "Off" ;
+VAL_TABLE_ WarningPowerNotInOffPosition 1 "Warning" 0 "Off" ;
+VAL_TABLE_ AntennaLostFlag 1 "Antenna Lost" 0 "Not Lost" ;
+VAL_TABLE_ PEPS_PRDErr 7 "ACC & IGN1 & IGN2 driver error" 6 ":IGN1 & IGN2 driver error" 5 "IGN1 & ACC driver error" 4 "IGN1 driver error" 3 "ACC & IGN2 driver error" 2 "IGN2 driver error" 1 "ACC driver error" 0 "No error" ;
+VAL_TABLE_ PEPS_DiagSts 3 "Diagnose is normal" 2 "Diagnose isrestart" 1 "Diagnoseis startfor  first time" 0 "Diagnose is closed" ;
+VAL_TABLE_ TrunkCloseSW 1 "Pressed" 0 "No Action" ;
+VAL_TABLE_ TrunkOpenOrTouchSenSW 1 "Pressed" 0 "No Action" ;
+VAL_TABLE_ DrivDoorMicroSW 1 "Pressed" 0 "Unpressed" ;
+VAL_TABLE_ PassDoorMicroSW 1 "Pressed" 0 "Unpressed" ;
+VAL_TABLE_ DrivDoorTouchSenLockSW 1 "Actived" 0 "Not Actived" ;
+VAL_TABLE_ PassDoorTouchSenLockSW 1 "Actived" 0 "Not Actived" ;
+VAL_TABLE_ DrivDoorTouchSenUnlockSW 1 "Actived" 0 "Not Actived
+" ;
+VAL_TABLE_ PassDoorTouchSenUnlockSW 1 "Actived" 0 "Not Actived" ;
+VAL_TABLE_ SSSWSts 1 "On" 0 "Off" ;
+VAL_TABLE_ GearInParkSW 1 "Not P" 0 "P" ;
+VAL_TABLE_ SystemPowerModeValid 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ BrakeOrClutchSW 1 "Actived" 0 ":Not Actived" ;
+VAL_TABLE_ SystemPowerMode 5 "0x5~0x7:Reserved" 4 "Run" 3 "Crank" 2 "ON" 1 "ACC" 0 "OFF" ;
+VAL_TABLE_ KeyInTrunkProtectStatus 1 "Protect active" 0 "Protect not active" ;
+VAL_TABLE_ PkeProtectActive 3 "Actived by RKELock" 2 "Actived by Micro SW" 1 "Actived by Touch Sensor" 0 "No Active" ;
+VAL_TABLE_ PEPS_PROStat 7 "ACC & IGN1 & IGN2 connected" 6 "IGN1&IGN2 connected, ACCdisconne" 5 "IGN1&ACCconnected, IGN2disconne" 4 "IGN1connected, others disconnect" 3 "ACC & IGN2 connected, IGN1 dis" 2 "IGN2 connected,others disconnect" 1 "ACC connected, others disconnect" 0 "ACC & IGN1 & IGN2 disconnected" ;
+VAL_TABLE_ LockActiveKeyNo 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "lock Active by Key4" 3 "lock Active by Key3" 2 ":lock Active by Key2" 1 "lock Active by Key1" 0 "lock Not Active" ;
+VAL_TABLE_ PEPS_StrtAuthReq 1 "StartAuthentication Request " 0 "No action" ;
+VAL_TABLE_ UnlockActiveKeyNo 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "Unlock Active by Key4" 3 "Unlock Active by Key3" 2 "Unlock Active by Key2" 1 "Unlock Active by Key1" 0 "Unlock Not Active" ;
+VAL_TABLE_ PKEDoorUnlockCmd 3 "Reserved" 2 "Reserved" 1 "PKE door unlock" 0 "No Action" ;
+VAL_TABLE_ PKEDoorLockCmd 3 "Reserved" 2 "Window Comfort close" 1 "PKE door Lock" 0 "No Action" ;
+VAL_TABLE_ PKETrunkButtPressed 1 "PKE trunk action" 0 "No Action" ;
+VAL_TABLE_ EngineStartReq 3 "Reserved" 2 "Start Engine via Immo" 1 "Start Engine Request" 0 ":No Action" ;
+VAL_TABLE_ RKEVehSearchCmd 1 "Vehicvle search" 0 "No Action" ;
+VAL_TABLE_ RKETrunkButtPressed 1 "RKE trunk action" 0 "No Action" ;
+VAL_TABLE_ RKEDoorUnlockCmd 3 "Reserved" 2 "Window comfort open" 1 ":RKE door unlock" 0 "No Action" ;
+VAL_TABLE_ RKEDoorLockCmd 3 "Reserved" 2 "Window comfort close" 1 "RKE door lock" 0 "No Action" ;
+VAL_TABLE_ TrailerRightTurnSigLampFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ TrailerLeftTurnSigLampFailSts 1 "Failure" 0 "No failure" ;
+VAL_TABLE_ TrailerSts 1 "Trailer on" 0 "Trailer off" ;
+VAL_TABLE_ T_box_Error 2 "0x02-0x1F:Reserved" 1 "Error" 0 "No error" ;
+VAL_TABLE_ StopReq_T 3 "Reserved" 2 "Reserved" 1 "Stop" 0 "No action" ;
+VAL_TABLE_ StartReq_T 3 "Reserved" 2 "Reserved" 1 "Start" 0 "No action" ;
+VAL_TABLE_ AutoReq_T 3 "Reserved" 2 "Active" 1 "Inactive(reserved)" 0 "No action" ;
+VAL_TABLE_ PassTempReq_T 32 "0x20~0x3F:Reserved" 1 "0x01~0x1F:Phys = 0.5 * raw + 16 " 0 "No action" ;
+VAL_TABLE_ DrvTempReq_T 32 "0x20~0x3F:Reserved" 1 "0x1~0x1F:Phys=0.5 * raw +16     " 0 "No action" ;
+VAL_TABLE_ T_Box_VehSearchCmd 1 ":Vehicle search" 0 "No Action" ;
+VAL_TABLE_ T_Box_DoorrUnlockCmd 3 "Window comfort open" 2 "RTB All doors unlock" 1 "RTB driver door nlock" 0 "No Action" ;
+VAL_TABLE_ T_Box_DoorLockCmd 3 "Reserved" 2 "Window comfort close" 1 "RTB door lock" 0 "No Action" ;
+VAL_TABLE_ OneTouchRclEnable 1 "Enable" 0 "Disable" ;
+VAL_TABLE_ KeyMemoPosEnableSts 1 "Enable" 0 "Disable" ;
+VAL_TABLE_ PrsMemStg 12 "0xC~0xF:Reserved" 11 "See ground retrun" 10 "See ground" 7 "0x7~0x9:Reserved" 6 "Key #3" 5 "Key #2" 4 "Key #1" 3 "Memory button #3" 2 "Memory button #2" 1 "Memory button #1" 0 "Factory default" ;
+VAL_TABLE_ PrsMemRq 3 "Reserved" 2 "Recall" 1 "Set" 0 "No command
+" ;
+VAL_TABLE_ PrsStpRclMot 1 "True" 0 "False" ;
+VAL_TABLE_ VRVolumeSetSts 63 "0x3F:Invalid Value" 40 "0x28~0x3E:Reserved" 0 "0x00~0x27:VR Volume step 0~39" ;
+VAL_TABLE_ AMPPowerSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ MainVolumeSetState 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: Main volume step 0-39" ;
+VAL_TABLE_ NaviVolumeSetState 2 "0x3F: Invalid Value" 1 "0x28~0x3E: Reserved" 0 "0x00~0x27: Navi volume step 0-39" ;
+VAL_TABLE_ TTSVolSetSts 2 "0x3F: Invalid Value" 1 "0x28~0x3E: Reserved" 0 "0x00~0x27: TTS volume step 0-39" ;
+VAL_TABLE_ HFMVolSetSts 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "HFM/RT/Tbox-I&B Call volume0-39" ;
+VAL_TABLE_ SurroundSetState 1 "Surround" 0 "Stereo" ;
+VAL_TABLE_ TrebleSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0x0A:0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_TABLE_ GetHUTInfoSts 1 "Action" 0 "No action" ;
+VAL_TABLE_ T_box_ECallSts 1 "ON" 0 "OFF" ;
+VAL_TABLE_ MidrangeSetState 21 "0x15~0x15:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0x0A:0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_TABLE_ MuteState 1 "Mute" 0 "Unmute" ;
+VAL_TABLE_ BassSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0x0A:0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_TABLE_ DriveSideSts 1 "RHD" 0 "LHD" ;
+VAL_TABLE_ FadeSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:Front+1 ~ Front+10" 10 "0x0A:Center" 0 "0x00~0x09:Rear+10 ~ Rear+1" ;
+VAL_TABLE_ VSCModeState 3 "HI" 2 "MID" 1 "LOW" 0 "OFF" ;
+VAL_TABLE_ BalanceSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:Rch+1 ~ Rch+10" 10 "0x0A:Center" 0 "0x00~0x09:Lch+10 ~ Lch+1" ;
+VAL_TABLE_ NaviModeState 8 "0x08~0x0F:Reserved" 7 "Beep on" 6 "PA on" 5 "TTS on" 4 "VR on" 3 "Navi on" 2 "T_box-IB call" 1 "HFM/RT on" 0 "None" ;
+VAL_TABLE_ AudioModeState 6 "0x06~0x0F:Reserved" 5 "Mirror link" 4 "BT-Audio" 3 "AUX" 2 "USB/SD" 1 "CD/DVD" 0 "FM/AM" ;
+VAL_TABLE_ AMP_VolValue 255 "0xFF:Invalid value" 0 "0x0~0xFE:Amplifier voltage " ;
+VAL_TABLE_ AMP_TempSts 3 "Invalid temperature value" 2 "higher than working temperature" 1 "lower than working temperature" 0 "Temperature normal" ;
+VAL_TABLE_ AMP_TempValue 255 "0xFF:Invalid value" 0 "0x0~0xFE:Amplifier  temperature " ;
+VAL_TABLE_ AMP_Chan8DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_Chan7DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_Chan6DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_Chan5DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_Chan4DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_Chan3DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_Chan2DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_Chan1DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_TABLE_ AMP_HWVersion 1 "Byte1:Minor Change" 0 "Byte0:Sample Phase" ;
+VAL_TABLE_ AMP_SWVersion 1 "Byte1:Minor Version" 0 "Byte0:Major Version" ;
+VAL_TABLE_ ESCL_AuthRequest 1 "Request" 0 "No Request" ;
+VAL_TABLE_ StrgClmnLckVisNot 1 "Warning" 0 "Off" ;
+VAL_TABLE_ UnlockRtryPshIndOn 1 "Warning" 0 "Off" ;
+VAL_TABLE_ LockStsV 1 "Valid" 0 "Invalid" ;
+VAL_TABLE_ LockSts 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "Reserved" 3 "Unlocked unsuccessful" 2 "Locked unsuccessful" 1 "Unlocked" 0 "Locked" ;
+VAL_TABLE_ StrngClmnLckTT 3 "0x3~0x7:Reserved" 2 "Error 2" 1 "Error 1" 0 "No Error" ;
+VAL_TABLE_ ESCL_AuthResult 2 "0x2~0x3:Reserved" 1 "True" 0 "False" ;
+VAL_TABLE_ ACAutoMode 1 "Active" 0 "Inactive" ;
+VAL_TABLE_ ACFrntPassSetTemp 34 "0x22 ~ 0x3F: Reserved" 33 "0x21: Ini" 32 "0x20: High" 1 "0x01 ~ 0x1F: Valid value" 0 "Low" ;
+VAL_TABLE_ AQSIconCmd 1 "Active" 0 "Inactive" ;
+VAL_TABLE_ ACAirInlet 3 "Ini" 2 "Auto recirculation" 1 "Fresh Air" 0 "Recirculation" ;
+VAL_TABLE_ ACFrntPassAirDistriMode 3 "Auto air distribution mode" 2 "Foot" 1 "Face/Foot" 0 "Face" ;
+VAL_TABLE_ ACDrvAirDistriMode 7 "Auto air distribution mode" 6 "Face/Defrost" 5 "Face/Foot/Defrost" 4 "Defrost" 3 "Foot/Defrost" 2 "Foot" 1 "Face/Foot" 0 "Face" ;
+VAL_TABLE_ ACDrvSetTemp 34 "0x22 ~ 0x3F: Reserved." 33 "
+0x21: Ini" 32 "0x20: High" 1 "0x01 ~ 0x1F: Valid value" 0 "0x00: Low" ;
+VAL_TABLE_ ACDualMode 1 "Dual" 0 "Mono" ;
+VAL_TABLE_ ACAmbtTemp 255 "0xFF: Failure" 254 "0xFE: Init
+" 0 "0x00 ~ 0xFD: Valid value" ;
+VAL_TABLE_ ACEngRunningReq 1 "Prohibit engine stop" 0 "Release engine stop" ;
+VAL_TABLE_ ACFrtBlwSpd 15 "0xF: Ini" 14 "0xE: Auto blower level" 8 "0x8 ~ 0xD: Reserved" 1 "0x1 ~ 0x7: Blower level 1 ~ 7" 0 "ETC (Blower) off" ;
+VAL_TABLE_ ACDispCmd 2 "Display,AC staus no change" 1 "Active" 0 "Inactive" ;
+VAL_TABLE_ ACCmprOnOffIconCmd 1 "On" 0 "Off" ;
+VAL_TABLE_ ACOnOffIconCmd 1 "On" 0 "Off" ;
+VAL_TABLE_ ACCmprReq 3 "Reserved" 2 "Disengage immediately (for EVDC)" 1 "Engage" 0 "Disengage" ;
+VAL_TABLE_ ACHtdRrWnd 1 "Active" 0 "Inactive" ;
+VAL_TABLE_ ACFrntDefrost 1 "Active" 0 "Inactive" ;
+VAL_TABLE_ ACRearLockSts 1 "Lock, rear control disable" 0 "unlock, rear contorl enable" ;
+VAL_TABLE_ ACRearSetTemp 34 "0x22 ~ 0x3F: Reserved." 33 "0x21: Ini" 32 "0x20: High" 1 "0x01 ~ 0x1F: Valid value" 0 "Low" ;
+VAL_TABLE_ ACRearAirDistriMode 3 "Auto air distribution mode" 2 "Foot" 1 "Face/Foot" 0 "Face" ;
+VAL_TABLE_ ACReartBlwSpd 15 "0xF: Ini" 14 "0xE: Auto blower level" 8 "0x8 ~ 0xD: Reserved" 1 "0x1 ~ 0x7: Blower level 1 ~ 7" 0 "ETC (Blower) off" ;
+VAL_TABLE_ ACCompOffCode 31 "0x1F: Invalide Value" 19 "0x13 ~ 0x1E: Reserved" 18 "Burn out" 17 "Pressrue Error" 16 "Compressure PWM error(Reserved)" 15 "N Max Pressure Error" 14 "Low Evaporator Temperature" 13 "High Battery Voltage." 12 "Reserved" 11 "High Engine Coolant Temperature" 10 " Low Battery Voltage" 9 "Reserve." 8 " Low outside ambient temperature" 7 "AC off mode" 6 "Copressor Request off" 5 "Engine off time too short" 4 "Reserve" 3 "Underpressure" 2 "Blower Voltage Fault" 1 "Over Pressure" 0 "No off code" ;
+VAL_TABLE_ ACRearStsCmd 1 "On" 0 "Off" ;
+VAL_TABLE_ CbnTemp 255 "0xFF: Failure" 254 "0xFE: Init" 0 "0x00 ~ 0xFD: Valid value" ;
+VAL_TABLE_ ModeSWSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ ECOSWErrorSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ ECO_STATE 1 "ECO_Active" 0 "ECO_Negative" ;
+VAL_TABLE_ SwErrorSts 1 "Error" 0 "No Error " ;
+VAL_TABLE_ HMI_CombKeycmd 5 "0x5~0x7:Reserved" 4 "MEDIA + PHONE=capture  picture" 3 "ACK + MEDIA= logging" 2 "PHONE+MENU=enter engineer menu" 1 "Phone+BACK=updating" 0 "No action" ;
+VAL_TABLE_ HMI_JoyStickPosnErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_JoyStickPosn 9 "0x9~0xF:Reserved" 8 "Down right" 7 "Down left" 6 "Up right" 5 "Up left" 4 "Right" 3 "Left" 2 "Down" 1 "Up" 0 "Joy stick middle" ;
+VAL_TABLE_ HMI_RotyPosnfBack 2 "0xF:Reserved" 1 "0x1-0xE:1-14" 0 "0x0:No operation" ;
+VAL_TABLE_ HMI_RotyPosnfFor 15 "0xF:Reserved" 1 "0x1-0xE:1-14" 0 "0x0:No operation" ;
+VAL_TABLE_ HMI_RotyPosnErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_MediaSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_MediaSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ HMI_TelSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_TelSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ HMI_RadioSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_RadioSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ HMI_SetupSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_SetupSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ HMI_RotyPushBtnErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_RotyPushBtnSts 1 "Pressed" 0 "Rekeased" ;
+VAL_TABLE_ HMI_BackSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_BackSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ HMI_MenuSwErrSts 1 "Error" 0 "No error" ;
+VAL_TABLE_ HMI_MenuSwSts 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ RSDS_Right_LED_status 1 "error" 0 "no error" ;
+VAL_TABLE_ MirrorFoldSigSW_PDCM 3 "Reserved" 2 "Unfold" 1 "Fold" 0 "None" ;
+VAL_TABLE_ DomeLampDelayTSet_PDCM 4 "0x4~0x7:Reserved" 3 "Thirty(30) seconds" 2 "Twenty(20) seconds" 1 "Ten(10) seconds" 0 "Three(3) seconds" ;
+VAL_TABLE_ PFold_UnfoldSts 1 "Fold" 0 "Unfold" ;
+VAL_TABLE_ RVMFoldModSts_PDCM 1 "Manual" 0 "Automatical" ;
+VAL_TABLE_ BattSaveDelaySet_PDCM 3 "Reserved" 2 "Thirty(30) minutes" 1 "Twenty(20) minutes" 0 "Ten(10) minutes" ;
+VAL_TABLE_ Mir_Sw_Pas_right 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ Mir_Sw_Pas_left 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ Mir_Sw_Pas_down 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ Mir_Sw_Pas_up 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ Mir_Sw_Drv_right 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ Mir_Sw_Drv_left 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ Mir_Sw_Drv_down 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ Mir_Sw_Drv_up 1 "Pressed" 0 "Released" ;
+VAL_TABLE_ MirrorFoldSigSWDDCM 3 "Reserved" 2 "Unfold" 1 "Fold" 0 "None" ;
+VAL_TABLE_ DFold_UnfoldSts 1 "Fold" 0 "Unfold" ;
+VAL_TABLE_ RVMFoldModSts_DDCM_PDCM 1 "Manual" 0 "Automatical" ;
+VAL_TABLE_ FBDomeLampDelayTSet_DDCM 4 "0x4~0x7:Reserved" 3 "Thirty(30) seconds" 2 "Twenty(20) seconds" 1 ":Ten(10) seconds" 0 "Three(3) seconds" ;
+VAL_TABLE_ FBBattSaveDelaySet_DDCM 3 "Reserved" 2 "Thirty(30) minutes" 1 "Twenty(20) minutes" 0 "Ten(10) minutes" ;
+VAL_TABLE_ RSDS_Left_LED_status 1 "error" 0 "no error" ;
+VAL_TABLE_ DomeLampDelayTSet_DDCM 4 "0x4~0x7:Reserved" 3 "Thirty(30) seconds" 2 "Twenty(20) seconds" 1 "Ten(10) seconds" 0 "Three(3) seconds" ;
+VAL_TABLE_ RVMFoldModSts_DDCM 1 "Manual" 0 "Automatical" ;
+VAL_TABLE_ BattSaveDelaySet_DDCM 3 "Reserved" 2 "Thirty(30) minutes" 1 "Twenty(20) minutes" 0 "Ten(10) minutes" ;
+VAL_TABLE_ FuelLidLockSW 1 "ON" 0 "OFF" ;
+VAL_TABLE_ PLGCentrlSwCmd 1 "Action" 0 "No Action" ;
+VAL_TABLE_ HUT_IFCSensSetting 3 "Reserved" 2 "Low sensitivity" 1 "High sensitivity" 0 "Normal" ;
+VAL_TABLE_ HUT_AEB_ON_OFF 1 "AEB OFF" 0 "AEB ON" ;
+VAL_TABLE_ HUT_FCW_ON_OFF 1 "FCW OFF" 0 "FCW ON" ;
+VAL_TABLE_ TimeSet_Day 1 "0x01~0x1F:valid day" 0 "Invalid" ;
+VAL_TABLE_ TimeSet_Month 13 "0x0D~0x0F:Reserved" 1 "0x01~0x0C:valid Month" 0 ":Invalid" ;
+VAL_TABLE_ TimeSet_Year_Right 10 "0x0A~0x0F:Reserved" 0 "0x00~0x09:valid Year" ;
+VAL_TABLE_ TimeSet_Year_Left 10 "0x0A~0x0F:Reserved" 0 "0x00~0x09:valid" ;
+VAL_TABLE_ TimeSet_Second 60 "0x3C~0x3F:Reserved" 0 "0x00~0x3B:valid sencond" ;
+VAL_TABLE_ TimeSet_Minutes 60 "0x3C~0x3F:Reserved" 0 "0x00~0x3B:valid min" ;
+VAL_TABLE_ TimeSet_Hour 24 "0x18~0x1F:Reserved" 0 "0x00~0x17:valid hour" ;
+VAL_TABLE_ Sgl_View_Sel 7 "0x07~0x0F: Reserved" 6 " Rear of Right View" 5 "Rear of Left View" 4 "Front of Right View" 3 "Front of Left View" 2 "Rear View" 1 "Front View" 0 "No Commands" ;
+VAL_TABLE_ Guid_Ovl_Display_Cmd 1 "Request ChangeGuidancOverlay" 0 "No Commands" ;
+VAL_TABLE_ Screen_Coord_Y 720 "0x2D0-0x7FF: Invalid" 0 "0x000-0x2CF: Valid" ;
+VAL_TABLE_ Avm_Hmi_Cmd 7 "0x07-0x0F: Reserved" 6 "Enter Steering Angle Indication" 5 "Enter Vertical ParkingLot Adjust" 4 "Enter Parallel Parking Lot Adjus" 3 "Enter Blackbox" 2 "Enter Large Single View" 1 " Enter Main Screen" 0 "No Commands" ;
+VAL_TABLE_ Parking_Lot_Sel 1 "Select Left Parking Lot" 0 "Select Right Parking Lot" ;
+VAL_TABLE_ Screen_Coord_X 1280 "0x500-0x7FF: Invalid" 0 "0x000-0x4FF: Valid" ;
+VAL_TABLE_ Bb_Rec_Month 13 "0x0D-0x0F: Reserved" 1 "0x01-0x0C: Month" 0 "0x00: Invalid" ;
+VAL_TABLE_ Bb_Rec_Min 60 "0x3C-0x3F: Invalid" 0 "0x00-0x3B: Minute" ;
+VAL_TABLE_ Bb_Rec_Hour 24 "0x18-0x1F: Invalid" 0 "0x00-0x17: Hour" ;
+VAL_TABLE_ Bb_Rec_Day 1 "0x01-0x1F: Day" 0 "Invalid" ;
+VAL_TABLE_ Bb_Video_Cmd 3 "Reserved" 2 "Pause Video Replay" 1 "Start Video Replay" 0 "No Commands" ;
+VAL_TABLE_ Bb_Rec_Sec 60 "0x3C-0x3F: Invalid" 0 "0x00-0x3B: Second" ;
+VAL_TABLE_ Bb_Rec_L_Year 10 "0x0A-0x0F:  Reserved" 0 "0x00-0x09: Year Element" ;
+VAL_TABLE_ Bb_Rec_R_Year 10 "0xA-0xF: Reserved" 0 "0x0-0x9: Year Element" ;
+VAL_TABLE_ Emerg_Rec_Cmd 1 "Start Emergency Video Recording" 0 "No Commands" ;
+VAL_TABLE_ Bb_Time_Search_Cmd 1 " Search Video by Time" 0 "No Commands" ;
+VAL_TABLE_ Bb_Rec_List_Cmd 3 "Reserved" 2 "Page Down" 1 "Page Up" 0 "No Commands" ;
+VAL_TABLE_ Bb_Rec_Sel 6 "0x06-0x0F Reserved" 5 "Select Video No.5" 4 "elect Video No.4" 3 "Select Video No.3" 2 "Select Video No.2" 1 "Select Video No.1" 0 "No Command" ;
+VAL_TABLE_ Bb_Video_Prog_Bar_Percen 101 "0x65-0x7F: Invalid" 0 "0x00-0x64:Valid" ;
+VAL_TABLE_ Bb_Video_Prog_Bar_Cmd 1 "Change the Percentag" 0 "No Command" ;
+VAL_TABLE_ AirInletReq_VR 3 "Reserved" 2 "Recirculation" 1 "Fresh" 0 "no action" ;
+VAL_TABLE_ FrntAirDistriModeReq_VR 7 "Defrost" 6 "Face/Foot/Defrost" 5 "Face/Defrost" 4 "Foot/Defrost" 3 "Foot" 2 "Face/Foot" 1 "Face" 0 "no action" ;
+VAL_TABLE_ FrntDefrostReq_VR 3 "reserved" 2 "active" 1 "inactive" 0 "no action" ;
+VAL_TABLE_ DrvTempReq_VR 34 "0x22~0x3F:Reserved" 33 "0x21:HI  " 2 "(0x02- 0x20) = 0.5 * raw+15.5" 1 "0x01:Lo" 0 "0x00:No action" ;
+VAL_TABLE_ BlwrSpdReq_VR 8 "0x08~0x0F: Reserved" 1 "0x01~0x07: speed 1~7" 0 "0x00: no action" ;
+VAL_TABLE_ HvacPowerReq_VR 3 "reserved" 2 "power on" 1 "power off" 0 "no action" ;
+VAL_TABLE_ ACCmprReq_VR 3 "reserved" 2 "active" 1 "inactive" 0 "no action" ;
+VAL_TABLE_ AutoReq_VR 3 "reserved" 2 "active" 1 "inactive(reserved)" 0 "no action" ;
+VAL_TABLE_ PassSeatMassageSet 3 "Reserved" 2 "Level 2" 1 "Level 1" 0 "No action" ;
+VAL_TABLE_ DriverSeatMassageSet 3 ":Reserved" 2 "Level 2" 1 "Level 1" 0 "No action" ;
+VAL_TABLE_ PassSeatVentSet 3 "Level 3" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_TABLE_ DriverSeatVentSet 3 "Level 3" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_TABLE_ PassSeatHeatSet 3 "Level 3" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_TABLE_ DriverSeatHeatSet 3 ":Level 3" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_TABLE_ PassSeatSupportSet 6 "0x06~0x07:Reserved" 5 "Level 5" 4 "Level 4" 3 "Level 3" 2 "Level 2" 1 ":Level 1" 0 "No action" ;
+VAL_TABLE_ DriverSeatSupportSet 6 "0x06~0x07:Reserved" 5 "Level 5" 4 "Level 4" 3 ":Level 3" 2 "Level 2" 1 "Level 1" 0 "No action" ;
+VAL_TABLE_ VRVolumeSet 63 "0x3F:Invalid Value" 40 "0x28~0x3E:Reserved" 0 "0x00~0x27:VR Volume step 0~39" ;
+VAL_TABLE_ GetDTCInfo 1 "Get info" 0 "No action" ;
+VAL_TABLE_ GetAMP_VolValue 1 "Get info" 0 "No action" ;
+VAL_TABLE_ GetTempValue 1 ":Get info" 0 "No action" ;
+VAL_TABLE_ AMPPowerSet 1 "ON" 0 "OFF" ;
+VAL_TABLE_ GetHWInfo 1 "Get info" 0 "No action" ;
+VAL_TABLE_ GetSWInfo 1 "Get info" 0 "No action" ;
+VAL_TABLE_ MainVolumeSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: Main volume step 0-39" ;
+VAL_TABLE_ NaviVolumeSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: Navi volume step 0-39" ;
+VAL_TABLE_ TTSVolSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: TTS volume step 0-39" ;
+VAL_TABLE_ HFMVolSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: HFM volume step 0-39" ;
+VAL_TABLE_ SurroundSet 1 "Surround" 0 "Stereo" ;
+VAL_TABLE_ T_box_ECallSet 1 "action" 0 "No action" ;
+VAL_TABLE_ TrebleSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_TABLE_ MidrangeSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_TABLE_ Mute 1 "Mute" 0 "Unmute" ;
+VAL_TABLE_ BassSet 21 "0x15~0x1F:Reserve" 11 "0x0B~0x14:+1 ~ +10" 10 "0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_TABLE_ DriveSideSet 1 "RHD" 0 "LHD" ;
+VAL_TABLE_ FadeSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x014:Front+1 ~ Front+10" 10 "0x0A:Center" 0 "0x00~0x09:Rear+10 ~ Rear+1" ;
+VAL_TABLE_ VSCMode 3 "HI" 2 "MID" 1 "LOW" 0 "OFF" ;
+VAL_TABLE_ BalanceSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:Rch+1 ~ Rch+10" 10 "0x0A:Center" 0 "0x00~0x09:Lch+10 ~ Lch+1" ;
+VAL_TABLE_ NaviModeSet 8 "0x08~0x0F:Reserved" 7 "Beep on" 6 "PA on" 5 "TTS on" 4 "VR on" 3 "Navi on" 2 "T_box-IB call" 1 "HFM/RT on" 0 "None" ;
+VAL_TABLE_ AudioMode 6 "0x06~0x0F:Reserved" 5 "Mirror link" 4 "BT-Audio" 3 "AUX" 2 ":USB/SD" 1 "CD/DVD" 0 "FM/AM" ;
+VAL_TABLE_ ACHMIDisp 1 " Active (Display)" 0 "Inactive (no display)" ;
+VAL_TABLE_ ACCoDrvTempIncReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACCoDrvTempDecReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACDrvTempIncReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ KeyMemoPosEnable 1 "Enable" 0 "Disable" ;
+VAL_TABLE_ ACDrvTempDecReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACDrvAirModReq_TC 5 "0x05~0x07: Reserved" 4 "Foot+Defrost" 3 "Foot" 2 "Face+Foot" 1 "Face" 0 "No action" ;
+VAL_TABLE_ ACFrtBlwSpdIncReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ DDDSet 1 "ON" 0 "OFF" ;
+VAL_TABLE_ ALSDrivingSideSet 1 "Temporary Mode" 0 "Normal Mode" ;
+VAL_TABLE_ RLSSet 1 "Europe Mode" 0 "Asia Mode" ;
+VAL_TABLE_ ACFrtBlwSpdDecReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ FrntDfstReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACCompReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ AQSReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACFreReciReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACAutoReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACDualReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_TABLE_ ACRotationSwSet_TC 3 "Reserved" 2 "Blower speed" 1 "Temperature" 0 "No action" ;
+VAL_TABLE_ LanguageSet 8 "0x08~0x0F:Reserved" 7 "Portuguese" 6 "Spanish" 5 "Italian" 4 "French" 3 "German" 2 "Russian" 1 "English" 0 "Chinese" ;
+VAL_TABLE_ BattSaveDelaySet 3 "Reserved" 2 "30minutes" 1 "20minutes" 0 "10minutes" ;
+VAL_TABLE_ RearViewMirrorSet 1 "Manual" 0 "Automatical" ;
+VAL_TABLE_ FollowMeDelayTSet 4 "0x04~0x07: Reserved" 3 "3minutes" 2 "2minutes" 1 "1minutes" 0 "30seconds" ;
+VAL_TABLE_ DomeLampDelayTSet 4 "0x04~0x07: Reserved" 3 "30seconds" 2 "20second" 1 "10seconds" 0 "3seconds" ;
+
+
+BO_ 3221225472 VECTOR__INDEPENDENT_SIG_MSG: 0 Vector__XXX
+ SG_ VehicleSoakTime : 0|12@0+ (1,0) [0|4085] "min" Vector__XXX
+ SG_ RvsGearSts : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ DCT_FaultWarn : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ DCT_FunctionLimWarn : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ TgtEngSpd : 0|13@0+ (2,0) [0|16382] "rpm" Vector__XXX
+ SG_ EngCrkEnad_QF : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACRotationDecSwReq : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACRotationIncSwReq : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ HeatRearWndSwReq : 0|2@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACFrntDefrostSwReq : 0|2@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACOffSwReq : 0|2@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACClimateSwReq : 0|2@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ VolumeDownSwSts : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ VolumeUpSwSts : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ BCM_LimphomeSta : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ BCM_PRDErr : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ BCM_PROStat : 0|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ BCM_CurPMM : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ BCM_HandShakeFail : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ BCM_AliveCyclicCnt : 0|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ ACHMIDisp : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ SteeringWheelSpeedSign : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ IP_Fail : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACRotationSwReq : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ ACRotationSwReqSts : 0|6@0+ (1,0) [0|63] "" Vector__XXX
+ SG_ AdjustvolSWDir : 0|2@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PASSwErrSts : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PASSwSts : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ HeadLampWashCmd : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ TimeSet_Month : 0|4@0+ (1,0) [0|12] "" Vector__XXX
+ SG_ Lamp2WD : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ Lamp4WDLock : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ Lamp4WDAuto : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ NaviOffSwErrorSts : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ NaviOffSwReq : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ NextracDrivingModSwErrorSts : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ NextracDrivingModReq : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ DrivingModeDis_D : 0|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ Start_Stop_Sts_D : 0|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ BrakePedalStatus_D : 0|2@0+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 1999 HMI_Phy_Resp: 8 HMI
+ SG_ HMI_Phy_Resp : 7|8@0+ (1,0) [0|0] ""  Tester
+
+BO_ 1935 HMI_Phy_Req: 8 Tester
+ SG_ HMI_Phy_Req : 7|8@0+ (1,0) [0|0] ""  HMI
+
+BO_ 1950 GLO_NASS_Phy_Req: 8 Tester
+
+BO_ 2014 GLO_NASS_Phy_Resp: 8 GLO_NASS
+
+BO_ 86 GLO_NASS1: 8 GLO_NASS
+ SG_ QuietVoiceReq : 7|1@0+ (1,0) [0|1] ""  HUT
+
+BO_ 657 RVC1: 8 GW
+ SG_ RvcOperationState : 2|3@0+ (1,0) [0|7] ""  HUT
+
+BO_ 1895 SHM_Phy_Resp: 8 Tester
+ SG_ SHM_Phy_Req : 7|64@0+ (1,0) [0|0] ""  SHM,GW
+
+BO_ 57 PEPS7: 8 PEPS
+ SG_ ESCLUnlockReq : 15|1@0+ (1,0) [0|1] ""  ESCL
+
+BO_ 1960 PEPS_Phy_Resp: 8 PEPS
+ SG_ PEPS_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1957 BCM_Phy_Resp: 8 BCM
+ SG_ BCM_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1969 Trailer_Phy_Resp: 8 Vector__XXX
+ SG_ Trailer_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1982 T_box_Phy_Resp: 8 T_box
+ SG_ T_box_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1979 DSM_Phy_Resp: 8 DSM
+ SG_ DSM_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1961 ESCL_Phy_Resp: 8 ESCL
+ SG_ ESCL_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1955 AC_Phy_Resp: 8 AC
+ SG_ AC_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1981 PDCM_Phy_Resp: 8 PDCM
+ SG_ PDCM_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1980 DDCM_Phy_Resp: 8 DDCM
+ SG_ DDCM_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1971 HUT_Phy_Resp: 8 HUT
+ SG_ HUT_Phy_Resp : 7|64@0+ (1,0) [0|0] ""  Tester,GW
+
+BO_ 1896 PEPS_Phy_Req: 8 Tester
+ SG_ PEPS_Phy_Req : 7|64@0+ (1,0) [0|0] ""  PEPS,GW
+
+BO_ 1893 BCM_Phy_Req: 8 Tester
+ SG_ BCM_Phy_Req : 7|64@0+ (1,0) [0|0] ""  BCM,GW
+
+BO_ 1905 Trailer_Phy_Req: 8 Tester
+ SG_ Trailer_Phy_Req : 7|64@0+ (1,0) [0|0] ""  GW
+
+BO_ 1918 T_box_Phy_Req: 8 Tester
+ SG_ T_box_Phy_Req : 7|64@0+ (1,0) [0|0] ""  T_box,GW
+
+BO_ 1915 DSM_Phy_Req: 8 Tester
+ SG_ DSM_Phy_Req : 7|64@0+ (1,0) [0|0] ""  DSM,GW
+
+BO_ 1897 ESCL_Phy_Req: 8 Tester
+ SG_ ESCL_Phy_Req : 7|64@0+ (1,0) [0|0] ""  ESCL,GW
+
+BO_ 1891 AC_Phy_Req: 8 Tester
+ SG_ AC_Phy_Req : 7|64@0+ (1,0) [0|0] ""  AC,GW
+
+BO_ 1917 PDCM_Phy_Req: 8 Tester
+ SG_ PDCM_Phy_Req : 7|64@0+ (1,0) [0|0] ""  PDCM,GW
+
+BO_ 1916 DDCM_Phy_Req: 8 Tester
+ SG_ DDCM_Phy_Req : 7|64@0+ (1,0) [0|0] ""  DDCM,GW
+
+BO_ 1907 HUT_Phy_Req: 8 Tester
+ SG_ HUT_Phy_Req : 7|64@0+ (1,0) [0|0] ""  HUT,GW
+
+BO_ 1888 Diag_Fun_Req: 8 Tester
+ SG_ Diag_Fun_Req : 7|64@0+ (1,0) [0|0] ""  SHM,PEPS,BCM,T_box,DSM,AMP,ESCL,AC,HMI,PDCM,DDCM,HUT,GW
+
+BO_ 1167 HUT_NM1: 8 HUT
+ SG_ HUT_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,GW,ESCL,DSM,DDCM,BCM,AC
+
+BO_ 1166 PDCM_NM1: 8 PDCM
+ SG_ PDCM_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,HUT,GW,ESCL,DSM,DDCM,BCM,AC
+
+BO_ 1165 DDCM_NM1: 8 DDCM
+ SG_ DDCM_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,HUT,GW,ESCL,DSM,BCM,AC
+
+BO_ 1164 DSM_NM1: 8 DSM
+ SG_ DSM_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,HUT,GW,ESCL,DDCM,BCM,AC
+
+BO_ 1162 AC_NM1: 8 AC
+ SG_ AC_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,HUT,GW,ESCL,DSM,DDCM,BCM
+
+BO_ 1160 T_box_NM1: 8 T_box
+ SG_ T_box_NM1 : 7|64@0+ (1,0) [0|0] ""  PEPS,PDCM,HUT,GW,ESCL,DSM,DDCM,BCM,AC
+
+BO_ 1159 Trailer_NM1: 8 Vector__XXX
+ SG_ Trailer_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,HUT,GW,ESCL,DSM,DDCM,BCM,AC
+
+BO_ 1158 BCM_NM1: 8 BCM
+ SG_ BCM_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,HUT,GW,ESCL,DSM,DDCM,AC
+
+BO_ 1155 ESCL_NM1: 8 ESCL
+ SG_ ESCL_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,HUT,GW,DSM,DDCM,BCM,AC
+
+BO_ 1154 PEPS_NM1: 8 PEPS
+ SG_ PEPS_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PDCM,HUT,GW,ESCL,DSM,DDCM,BCM,AC
+
+BO_ 1153 GW_NM1: 8 GW
+ SG_ GW_NM1 : 7|64@0+ (1,0) [0|0] ""  T_box,PEPS,PDCM,HUT,ESCL,DSM,DDCM,BCM,AC
+
+BO_ 627 Trailer1: 8 Vector__XXX
+ SG_ TrailerRightTurnSigLampFailSts : 5|1@0+ (1,0) [0|1] ""  BCM
+ SG_ TrailerLeftTurnSigLampFailSts : 6|1@0+ (1,0) [0|1] ""  BCM
+ SG_ TrailerSts : 7|1@0+ (1,0) [0|1] ""  BCM,HUT,GW
+
+BO_ 1001 T_box3: 8 T_box
+ SG_ T_box_Error : 7|5@0+ (1,0) [0|1] ""  GW
+
+BO_ 54 T_box2: 8 T_box
+ SG_ PEPSAuth_T : 7|64@0+ (1,0) [0|1.84467440737096E+019] ""  PEPS,BCM
+
+BO_ 51 T_box1: 8 T_box
+ SG_ StopReq_T : 53|2@0+ (1,0) [0|3] ""  PEPS,BCM
+ SG_ StartReq_T : 55|2@0+ (1,0) [0|3] ""  PEPS,BCM
+ SG_ AutoReq_T : 17|2@0+ (1,0) [0|3] ""  AC
+ SG_ PassTempReq_T : 23|6@0+ (0.5,16) [16.5|31.5] "°„C"  AC
+ SG_ DrvTempReq_T : 15|6@0+ (0.5,16) [16.5|31.5] "°„C"  AC
+ SG_ T_Box_VehSearchCmd : 3|1@0+ (1,0) [0|1] ""  BCM
+ SG_ T_Box_DoorrUnlockCmd : 5|2@0+ (1,0) [0|3] ""  BCM
+ SG_ T_Box_DoorLockCmd : 7|2@0+ (1,0) [0|3] ""  BCM
+
+BO_ 55 PEPS6: 8 PEPS
+ SG_ ESCLAuth_PEPS : 7|64@0+ (1,0) [0|1.84467440737096E+019] ""  ESCL
+
+BO_ 53 PEPS5: 8 PEPS
+ SG_ T_boxAuth_PEPS : 7|64@0+ (1,0) [0|1.84467440737096E+019] ""  BCM,T_box
+
+BO_ 770 PEPS4: 8 PEPS
+ SG_ GreetFunction : 18|1@0+ (1,0) [0|1] ""  PDCM,DDCM
+ SG_ PLevelStopWarning : 19|1@0+ (1,0) [0|1] ""  GW
+ SG_ SSSWError : 21|1@0+ (1,0) [0|1] ""  GW
+ SG_ PowerRelayFault : 22|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ WarnEngStartNotMet : 23|1@0+ (1,0) [0|1] ""  GW
+ SG_ WarningKeyInTrunk : 8|1@0+ (1,0) [0|1] ""  BCM
+ SG_ WarningValidKeyNotFound : 9|1@0+ (1,0) [0|1] ""  GW
+ SG_ WarningKeyInCarWhenExit : 10|1@0+ (1,0) [0|1] ""  GW
+ SG_ WarningPowerNotInOffPosition : 11|1@0+ (1,0) [0|1] ""  GW
+ SG_ AntennaLostFlag : 12|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PEPS_PRDErr : 15|3@0+ (1,0) [0|7] ""  T_box,DSM,PDCM,DDCM
+
+BO_ 135 PEPS3: 8 PEPS
+ SG_ EngineAuth_PEPS : 7|64@0+ (1,0) [0|0] ""  GW
+
+BO_ 661 PEPS2: 8 PEPS
+ SG_ PEPS_DiagSts : 28|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ PEPS_VoltageSts : 39|16@0+ (1,0) [0|65535] "" Vector__XXX
+ SG_ TrunkCloseSW : 17|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ TrunkOpenOrTouchSenSW : 18|1@0+ (1,0) [0|1] ""  BCM
+ SG_ DrivDoorMicroSW : 25|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PassDoorMicroSW : 26|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ DrivDoorTouchSenLockSW : 19|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PassDoorTouchSenLockSW : 20|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ DrivDoorTouchSenUnlockSW : 21|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PassDoorTouchSenUnlockSW : 22|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ SSSWSts : 8|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ GearInParkSW : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ SystemPowerModeValid : 13|1@0+ (1,0) [0|1] ""  SHM,T_box,DSM,ESCL,PDCM,DDCM,HUT,GW
+ SG_ BrakeOrClutchSW : 4|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ KeyInTrunkProtectStatus : 5|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PkeProtectActive : 12|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ SystemPowerMode : 3|2@0+ (1,0) [0|7] ""  SHM,BCM,T_box,DSM,ESCL,AC,PDCM,DDCM,HUT,GW
+ SG_ PEPS_PROStat : 31|3@0+ (1,0) [0|7] ""  PDCM,DDCM,GW
+
+BO_ 165 PEPS1: 8 PEPS
+ SG_ LockActiveKeyNo : 26|3@0+ (1,0) [0|7] ""  DSM
+ SG_ PEPS_StrtAuthReq : 27|1@0+ (1,0) [0|1] ""  GW
+ SG_ UnlockActiveKeyNo : 30|3@0+ (1,0) [0|7] ""  DSM
+ SG_ PKEDoorUnlockCmd : 11|2@0+ (1,0) [0|3] ""  BCM,DSM,PDCM,DDCM
+ SG_ PKEDoorLockCmd : 13|2@0+ (1,0) [0|3] ""  ESCL,BCM,DSM,PDCM,DDCM
+ SG_ PKETrunkButtPressed : 15|1@0+ (1,0) [0|1] ""  BCM
+ SG_ EngineStartReq : 1|2@0+ (1,0) [0|3] ""  GW
+ SG_ RKEVehSearchCmd : 2|1@0+ (1,0) [0|1] ""  BCM
+ SG_ RKETrunkButtPressed : 3|1@0+ (1,0) [0|1] ""  BCM
+ SG_ RKEDoorUnlockCmd : 5|2@0+ (1,0) [0|3] ""  BCM,DSM,PDCM,DDCM
+ SG_ RKEDoorLockCmd : 7|2@0+ (1,0) [0|3] ""  ESCL,BCM,DSM,PDCM,DDCM
+
+BO_ 717 PDCM1: 8 PDCM
+ SG_ RSDS_Right_LED_status : 16|1@0+ (1,0) [0|1] ""  GW
+ SG_ MirrorFoldSigSW_PDCM : 18|2@0+ (1,0) [0|3] ""  DDCM
+ SG_ DomeLampDelayTSet_PDCM : 13|3@0+ (1,0) [0|7] ""  DDCM
+ SG_ PFold_UnfoldSts : 14|1@0+ (1,0) [0|1] ""  HUT,GW
+ SG_ RVMFoldModSts_PDCM : 15|1@0+ (1,0) [0|1] ""  DDCM
+ SG_ BattSaveDelaySet_PDCM : 5|2@0+ (1,0) [0|3] ""  DDCM
+
+BO_ 710 HUT8: 8 HUT
+ SG_ SSSSet : 0|1@0+ (1,0) [0|1] ""  GW
+ SG_ IFC_SnvtySet : 3|2@0+ (1,0) [0|4] "" Vector__XXX
+ SG_ AEBSwSts : 5|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ FCWSwSts : 7|1@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 68 HUT7: 8 HUT
+ SG_ TimeSet_Month : 51|4@0+ (1,0) [0|12] ""  GW
+ SG_ TimeSet_Year_Right : 43|4@0+ (1,0) [0|15] ""  GW
+ SG_ TimeSet_Year_Left : 47|4@0+ (1,0) [0|15] ""  GW
+ SG_ TimeSet_Day : 60|5@0+ (1,0) [0|31] ""  GW
+ SG_ TimeSet_Second : 37|6@0+ (1,0) [0|63] ""  GW
+ SG_ TimeSet_Minutes : 31|6@0+ (1,0) [0|63] ""  BCM,GW
+ SG_ TimeSet_Hour : 23|5@0+ (1,0) [0|31] ""  BCM,GW
+
+BO_ 74 HUT6: 8 HUT
+ SG_ Touch_Screen_Cmd : 47|4@0+ (1,0) [0|15] ""  GW
+ SG_ Sgl_View_Sel : 35|4@0+ (1,0) [0|15] ""  GW
+ SG_ Guid_Ovl_Display_Cmd : 36|1@0+ (1,0) [0|1] ""  GW
+ SG_ Screen_Coord_Y : 31|11@0+ (1,0) [0|2047] "pixel"  GW
+ SG_ Avm_Hmi_Cmd : 19|4@0+ (1,0) [0|15] ""  GW
+ SG_ Parking_Lot_Sel : 20|1@0+ (1,0) [0|1] ""  GW
+ SG_ Screen_Coord_X : 15|11@0+ (1,0) [0|2047] "pixel"  GW
+
+BO_ 48 HUT5: 8 HUT
+ SG_ Bb_Rec_Month : 63|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ Bb_Rec_Min : 53|6@0+ (1,0) [0|63] "" Vector__XXX
+ SG_ Bb_Rec_Hour : 42|5@0+ (1,0) [0|31] "" Vector__XXX
+ SG_ Bb_Rec_Day : 47|5@0+ (1,0) [0|31] "" Vector__XXX
+ SG_ Bb_Video_Cmd : 33|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ Bb_Rec_Sec : 39|6@0+ (1,0) [0|63] "" Vector__XXX
+ SG_ Bb_Rec_L_Year : 27|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ Bb_Rec_R_Year : 31|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ Emerg_Rec_Cmd : 16|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bb_Time_Search_Cmd : 17|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ Bb_Rec_List_Cmd : 19|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ Bb_Rec_Sel : 23|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ Bb_Video_Prog_Bar_Percent : 14|7@0+ (1,0) [0|127] "%" Vector__XXX
+ SG_ Bb_Video_Prog_Bar_Cmd : 15|1@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 877 HUT4: 8 HUT
+ SG_ AirInletReq_VR : 52|2@0+ (1,0) [0|3] ""  AC
+ SG_ DrvAirDistribModReq_VR : 55|3@0+ (1,0) [0|7] ""  AC
+ SG_ FrntDefrostReq_VR : 41|2@0+ (1,0) [0|3] ""  AC
+ SG_ DrvTempReq_VR : 47|6@0+ (0.5,15.5) [16|32] "°„C"  AC
+ SG_ BlwrSpdReq_VR : 35|4@0+ (1,0) [0|15] ""  AC
+ SG_ ACPowerReq_VR : 37|2@0+ (1,0) [0|3] ""  AC
+ SG_ CmprReq_VR : 39|2@0+ (1,0) [0|3] ""  AC
+ SG_ AutoModReq_VR : 25|2@0+ (1,0) [0|3] ""  AC
+ SG_ PassSeatMassgLvlSet : 17|2@0+ (1,0) [0|2] "" Vector__XXX
+ SG_ DrvSeatMassgLvlSet : 20|2@0+ (1,0) [0|2] "" Vector__XXX
+ SG_ PassSeatVentnLvlSet : 23|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ DrvSeatVentnLvlSet : 9|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ PassSeatHeatLvlSet : 12|2@0+ (1,0) [0|3] ""  SHM
+ SG_ DrvSeatHeatLvlSet : 15|2@0+ (1,0) [0|3] ""  SHM
+ SG_ PassSeatSupportLvlSet : 2|3@0+ (1,0) [0|5] "" Vector__XXX
+ SG_ DrvSeatSupportLvlSet : 7|3@0+ (1,0) [0|5] "" Vector__XXX
+
+BO_ 875 HUT3: 8 HUT
+ SG_ BeepVolSet : 47|4@0+ (1,0) [0|15] ""  AMP
+ SG_ ReminderVolSet : 63|6@0+ (1,0) [0|39] ""  AMP
+ SG_ GetDTCReq : 49|1@0+ (1,0) [0|1] ""  AMP
+ SG_ GetIntVoltReq : 40|1@0+ (1,0) [0|1] ""  AMP
+ SG_ GetTempReq : 41|1@0+ (1,0) [0|1] ""  AMP
+ SG_ PowerSet : 42|1@0+ (1,0) [0|1] ""  AMP
+ SG_ GetHWInfo : 32|1@0+ (1,0) [0|1] ""  AMP
+ SG_ GetSWInfoReq : 33|1@0+ (1,0) [0|1] ""  AMP
+ SG_ MainVolSet : 31|6@0+ (1,0) [0|39] ""  AMP
+ SG_ NaviVolSet : 23|6@0+ (1,0) [0|39] ""  AMP
+ SG_ VR_TTSVolSet : 15|6@0+ (1,0) [0|39] ""  AMP
+ SG_ HFMVolSet : 7|6@0+ (1,0) [0|39] ""  AMP
+
+BO_ 873 HUT2: 8 HUT
+ SG_ BeepSourceSet : 39|4@0+ (1,0) [0|39] ""  AMP
+ SG_ MediaCallSourceSet : 7|4@0+ (1,0) [0|15] ""  AMP
+ SG_ StereoSurroundSet : 49|1@0+ (1,0) [0|1] ""  AMP
+ SG_ T_box_ECallSet : 50|1@0+ (1,0) [0|1] ""  AMP
+ SG_ HighFrqSet : 55|5@0+ (1,0) [0|20] ""  AMP
+ SG_ MidFrqSet : 47|5@0+ (1,0) [0|20] ""  AMP
+ SG_ MuteSet : 25|1@0+ (1,0) [0|1] ""  AMP
+ SG_ LowFrqSet : 31|5@0+ (1,0) [0|20] ""  AMP
+ SG_ DrvSideSet : 17|1@0+ (1,0) [0|1] ""  AMP
+ SG_ FaderSet : 23|5@0+ (1,0) [0|20] ""  AMP
+ SG_ VSCModReq : 9|2@0+ (1,0) [0|3] ""  AMP
+ SG_ BalanceSet : 15|5@0+ (1,0) [0|20] ""  AMP
+ SG_ NaviSourceSet : 3|4@0+ (1,0) [0|7] ""  AMP
+
+BO_ 871 HUT1: 8 HUT
+ SG_ OffReq_TC : 63|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ ACDispSts : 49|1@0+ (1,0) [0|1] ""  AC
+ SG_ FrntPassTempIncReq_TC : 51|2@0+ (1,0) [0|3] ""  AC
+ SG_ FrntPassTempDecReq_TC : 53|2@0+ (1,0) [0|3] ""  AC
+ SG_ DrvTempIncReq_TC : 55|2@0+ (1,0) [0|3] ""  AC
+ SG_ KeyMemPosnEnable : 40|1@0+ (1,0) [0|1] ""  DSM
+ SG_ DrvTempDecReq_TC : 42|2@0+ (1,0) [0|3] ""  AC
+ SG_ DrvAirDistribModReq_TC : 45|3@0+ (1,0) [0|3] ""  AC
+ SG_ FrntBlwrSpdIncReq_TC : 47|2@0+ (1,0) [0|3] ""  AC
+ SG_ DDDSet : 36|1@0+ (1,0) [0|1] ""  BCM
+ SG_ ALS_DrvSideModSet : 38|1@0+ (1,0) [0|1] ""  BCM
+ SG_ RLSModSet : 39|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ FrntBlwrSpdDecReq_TC : 25|2@0+ (1,0) [0|3] ""  AC
+ SG_ FrntDefrstReq_TC : 27|2@0+ (1,0) [0|3] ""  AC
+ SG_ CmprReq_TC : 29|2@0+ (1,0) [0|3] ""  AC
+ SG_ AQSReq_TC : 31|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ AirInletReq_TC : 17|2@0+ (1,0) [0|3] ""  AC
+ SG_ AutoModReq_TC : 19|2@0+ (1,0) [0|3] ""  AC
+ SG_ DualReq_TC : 21|2@0+ (1,0) [0|3] ""  AC
+ SG_ LanguageSet : 11|4@0+ (1,0) [0|15] ""  GW
+ SG_ BattSaveDelayTimeSet : 13|2@0+ (1,0) [0|3] ""  BCM,DDCM
+ SG_ RearviewFoldModSet : 14|1@0+ (1,0) [0|1] ""  DDCM
+ SG_ FolwMeHomeDelayTimeSet : 3|3@0+ (1,0) [0|7] ""  BCM
+ SG_ DomeLampDelayTimeSet : 7|3@0+ (1,0) [0|7] ""  BCM,DDCM
+
+BO_ 718 HMI1: 8 HMI
+ SG_ HMI_2WDSwErrSts : 40|1@0+ (1,0) [0|1] ""  GW
+ SG_ HMI_CombKeycmd : 34|3@0+ (1,0) [0|7] ""  HUT
+ SG_ HMI_JoyStickPosnErrSts : 35|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_JoyStickPosn : 39|4@0+ (1,0) [0|15] ""  HUT
+ SG_ HMI_RotySwPosn_Backwd : 27|4@0+ (1,0) [0|15] ""  HUT
+ SG_ HMI_RotySwPosn_Frwd : 31|4@0+ (1,0) [0|15] ""  HUT
+ SG_ HMI_RotySwErrSts : 16|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_MediaSwErrSts : 18|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_MediaSwSts : 19|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_TelSwErrSts : 20|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_TelSwSts : 21|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_RadioSwErrSts : 22|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_RadioSwSts : 23|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_SetupSwErrSts : 8|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_SetupSwSts : 9|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_RotyPushBtnErrSts : 10|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_RotyPushBtnSts : 11|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_BackSwErrSts : 12|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_BackSwSts : 13|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_MenuSwErrSts : 14|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HMI_MenuSwSts : 15|1@0+ (1,0) [0|1] ""  HUT
+
+BO_ 917 TPMS2: 8 GW
+ SG_ RRTireTemp : 63|8@0+ (1,-50) [-50|204] "°„C"  T_box
+ SG_ RRTirePress : 55|8@0+ (1.3725,0) [0|348.615] "kPa"  T_box
+ SG_ RLTireTemp : 47|8@0+ (1,-50) [-50|204] "°„C"  T_box
+ SG_ RLTirePress : 39|8@0+ (1.3725,0) [0|348.615] "kPa"  T_box
+ SG_ FRTireTemp : 31|8@0+ (1,-50) [-50|204] "°„C"  T_box
+ SG_ FRTirePress : 23|8@0+ (1.3725,0) [0|348.615] "kPa"  T_box
+ SG_ FLTireTemp : 15|8@0+ (1,-50) [-50|204] "°„C"  T_box
+ SG_ FLTirePress : 7|8@0+ (1.3725,0) [0|348.615] "kPa"  T_box
+
+BO_ 833 TPMS1: 8 GW
+ SG_ TPMS_AutoLocateSts : 39|4@0+ (1,0) [0|5] ""  T_box
+ SG_ RRTireTempSts : 25|2@0+ (1,0) [0|1] ""  T_box
+ SG_ RLTireTempSts : 27|2@0+ (1,0) [0|1] ""  T_box
+ SG_ FRTireTempSts : 29|2@0+ (1,0) [0|1] ""  T_box
+ SG_ FLTireTempSts : 31|2@0+ (1,0) [0|1] ""  T_box
+ SG_ RRTirePressIndcrSts : 20|3@0+ (1,0) [0|4] ""  T_box
+ SG_ RLTirePressIndcrSts : 23|3@0+ (1,0) [0|4] ""  T_box
+ SG_ FailrIndcn : 9|2@0+ (1,0) [0|1] ""  T_box
+ SG_ FRTirePressIndcrSts : 12|3@0+ (1,0) [0|4] ""  T_box
+ SG_ FLTirePressIndcrSts : 15|3@0+ (1,0) [0|4] ""  T_box
+
+BO_ 161 SAS1: 8 GW
+ SG_ SAS_Sts : 7|2@0+ (1,0) [0|3] ""  BCM
+ SG_ SteerWheelAngleSign : 16|1@0+ (1,0) [0|1] ""  BCM,HUT
+ SG_ SteerWheelAngle : 15|15@0+ (0.1,0) [0|780] "°„"  BCM,HUT
+
+BO_ 341 RSDS_R1: 8 GW
+ SG_ BSD_LCA_Switch : 23|1@0+ (1,0) [0|1] ""  BCM
+ SG_ BSD_LCA_warningReqRight : 9|2@0+ (1,0) [0|3] ""  BCM,PDCM,DDCM
+ SG_ CTA_warningReqRight : 11|2@0+ (1,0) [0|3] ""  BCM,PDCM,DDCM
+
+BO_ 367 RSDS_L1: 8 GW
+ SG_ BSD_LCA_warningReqLeft : 13|2@0+ (1,0) [0|3] ""  BCM,PDCM,DDCM
+ SG_ CTA_warningReqLeft : 15|2@0+ (1,0) [0|3] ""  BCM,PDCM,DDCM
+
+BO_ 642 PAS1: 8 GW
+ SG_ RPAS_SensorFaultStsRRC : 48|1@0+ (1,0) [0|1] ""  HUT
+ SG_ RPAS_SensorFaultStsRRM : 49|1@0+ (1,0) [0|1] ""  HUT
+ SG_ RPAS_SensorFaultStsRLM : 50|1@0+ (1,0) [0|1] ""  HUT
+ SG_ RPAS_SensorFaultStsRLC : 51|1@0+ (1,0) [0|1] ""  HUT
+ SG_ FPAS_SensorFaultStsFRC : 52|1@0+ (1,0) [0|1] ""  HUT
+ SG_ FPAS_SensorFaultStsFRM : 53|1@0+ (1,0) [0|1] ""  HUT
+ SG_ FPAS_SensorFaultStsFLM : 54|1@0+ (1,0) [0|1] ""  HUT
+ SG_ FPAS_SensorFaultStsFLC : 55|1@0+ (1,0) [0|1] ""  HUT
+ SG_ RPAS_SoundIndication : 42|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ RPAS_SoundFreq : 45|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ RPAS_WorkSts : 47|2@0+ (1,0) [0|3] ""  HUT
+ SG_ FPAS_SoundIndication : 34|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ FPAS_SoundFreq : 37|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ FPAS_WorkSts : 39|2@0+ (1,0) [0|3] ""  HUT
+ SG_ PAS_ObjectSts_RRM : 31|4@0+ (1,0) [0|15] ""  HUT
+ SG_ PAS_ObjectSts_RRC : 27|4@0+ (1,0) [0|15] ""  HUT
+ SG_ PAS_ObjectSts_RLM : 19|4@0+ (1,0) [0|15] ""  HUT
+ SG_ PAS_ObjectSts_RLC : 23|4@0+ (1,0) [0|15] ""  HUT
+ SG_ PAS_ObjectSts_FRM : 15|4@0+ (1,0) [0|15] ""  HUT
+ SG_ PAS_ObjectSts_FRC : 11|4@0+ (1,0) [0|15] ""  HUT
+ SG_ PAS_ObjectSts_FLM : 3|4@0+ (1,0) [0|15] ""  HUT
+ SG_ PAS_ObjectSts_FLC : 7|4@0+ (1,0) [0|15] ""  HUT
+
+BO_ 639 IP2: 8 GW
+ SG_ IP_Err : 52|1@0+ (1,0) [0|1] ""  T_box
+ SG_ EngOilPressLowLmpSts : 41|2@0+ (1,0) [0|3] ""  T_box
+ SG_ BattChrgLmpSts : 43|2@0+ (1,0) [0|3] ""  T_box
+ SG_ FuelLvlLowLmpSts : 45|2@0+ (1,0) [0|3] ""  T_box
+ SG_ FuelLvl : 39|8@0+ (1,0) [0|100] "L"  T_box
+ SG_ VehTotDistance : 11|20@0+ (1,0) [0|999999] "km"  T_box,AC,HUT
+ SG_ VehTotDistanceValid : 46|1@0+ (1,0) [0|1] ""  T_box,AC,HUT
+
+BO_ 686 GWC_1: 8 GW
+ SG_ ACC_AEB_ON_OFF : 6|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACC_FCW_ON_OFF : 7|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ LDW_LKASts : 39|3@0+ (1,0) [0|7] ""  BCM
+ SG_ DriverModeReqDis : 35|4@0+ (1,0) [0|15] ""  BCM
+ SG_ EPBErrorSts : 27|2@0+ (1,0) [0|3] ""  T_box
+ SG_ ESPBrakeLightCtrl : 24|1@0+ (1,0) [0|1] ""  BCM
+ SG_ ESPFailSts : 25|1@0+ (1,0) [0|1] ""  T_box
+ SG_ DCT_FaultWarn : 22|1@0+ (1,0) [0|1] ""  T_box
+ SG_ DCT_FunctionLimWarn : 23|1@0+ (1,0) [0|1] ""  T_box
+ SG_ EPBSts : 29|2@0+ (1,0) [0|3] ""  T_box
+ SG_ IP_CurrTheme : 20|3@0+ (1,0) [0|7] ""  HUT
+
+BO_ 131 ECM6: 8 GW
+ SG_ Engine_Auth : 7|64@0+ (1,0) [0|0] ""  PEPS
+
+BO_ 291 ECM5: 8 GW
+ SG_ DriveMode_D : 38|3@0+ (1,0) [0|7] ""  BCM
+
+BO_ 881 ECM3: 8 GW
+ SG_ SSSSetSts : 58|1@0+ (1,0) [0|1] ""  HUT
+ SG_ EngCoolTmpValidity : 55|2@0+ (1,0) [0|2] ""  AC,HUT
+ SG_ ACCompRelaySts : 41|1@0+ (1,0) [0|1] ""  AC
+ SG_ EngCoolantTempWrn : 40|1@0+ (1,0) [0|1] ""  T_box
+ SG_ EngCoolantTemp : 31|8@0+ (0.75,-48) [-48|143.25] "Deg C"  HUT,T_box,AC
+ SG_ BaroPressure : 15|8@0+ (0.59,0) [0|149.86] "kPa"  HUT
+
+BO_ 625 ECM2: 8 GW
+ SG_ EngineSVSSignal : 56|1@0+ (1,0) [0|1] ""  T_box
+ SG_ EngState : 60|2@0+ (1,0) [0|3] ""  PEPS,BCM,T_box,ESCL,AC,PDCM,DDCM,HUT
+ SG_ MILSts : 63|1@0+ (1,0) [0|1] ""  T_box
+ SG_ ClutchPedValidity : 50|1@0+ (1,0) [0|1] ""  PEPS
+ SG_ ClutchPedalPos : 23|8@0+ (0.3937,0) [0|99.9998] "%"  PEPS
+ SG_ FuelConsumption : 7|16@0+ (2,0) [0|131070] "¶Ãl"  T_box
+
+BO_ 273 ECM1: 8 GW
+ SG_ Eng_start_stop_act : 13|2@0+ (1,0) [0|3] ""  HUT
+ SG_ DrivingModeDis_G : 31|4@0+ (1,0) [0|15] ""  BCM
+ SG_ DriveMode_G : 22|3@0+ (1,0) [0|7] ""  BCM
+ SG_ EngSpdValidity : 63|2@0+ (1,0) [0|2] ""  T_box,ESCL,AC
+ SG_ EngSpd : 47|16@0+ (0.125,0) [0|8191.875] "rpm"  T_box,ESCL,AC
+ SG_ Start_Stop_Sts_G : 39|3@0+ (1,0) [0|7] ""  PEPS,AC
+ SG_ EMS_AuthenResult : 25|2@0+ (1,0) [0|3] ""  BCM
+ SG_ GearInNeutralStatus : 27|2@0+ (1,0) [0|3] ""  PEPS
+
+BO_ 545 DCT5: 8 GW
+ SG_ TGS_LEVER : 51|4@0+ (1,0) [0|15] ""  HUT,PEPS,BCM,T_box,DSM,PDCM,DDCM
+ SG_ CURRENT_GEAR : 55|4@0+ (1,0) [0|15] ""  PEPS
+ SG_ CurrentGearValid : 18|1@0+ (1,0) [0|1] ""  PEPS
+ SG_ TRANS_OIL_TEMP : 15|8@0+ (1,-40) [-40|214] "°„C"  T_box,HUT
+
+BO_ 133 DCT1: 8 GW
+ SG_ CheckSum_DCT1 : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ EngCrkEna : 63|1@0+ (1,0) [0|1] ""  PEPS
+
+BO_ 409 AVM1: 8 GW
+ SG_ AVMSts : 51|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ Overlay_Op_Failed : 52|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Eol_Not_Completed : 43|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Mfg_Test_Failed : 44|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Pgs_Op_Failed : 46|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Right_Camera_Input_Failed : 32|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Left_Camera_Input_Failed : 33|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Rear_Camera_Input_Failed : 34|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Front_Camera_Input_Failed : 35|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Video_Output_Failed : 36|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Controller_Op_Failed : 37|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Can_Com_Failed : 38|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Bat_Volt_Out_Of_Range : 39|1@0+ (1,0) [0|1] ""  HUT
+ SG_ Steering_Wheel_Icon_Status : 27|4@0+ (1,0) [0|15] ""  HUT
+ SG_ Drive_Direction_Indication : 29|2@0+ (1,0) [0|3] ""  HUT
+ SG_ Guid_Overlay_Status : 31|2@0+ (1,0) [0|3] ""  HUT
+ SG_ Avm_Hmi_Index : 11|4@0+ (1,0) [0|15] ""  HUT
+ SG_ Sgl_View_Ind : 14|3@0+ (1,0) [0|7] ""  HUT
+ SG_ Avm_Op_State : 3|4@0+ (1,0) [0|15] ""  HUT
+
+BO_ 613 ABS3: 8 GW
+ SG_ HazActv : 30|1@0+ (1,0) [0|1] ""  BCM
+ SG_ VehicleSpdValid : 13|1@0+ (1,0) [0|1] ""  PEPS,BCM,T_box,DSM,AMP,AC,PDCM,DDCM,HUT
+ SG_ VehicleSpd : 12|13@0+ (0.5625,0) [0|299.98125] "km/h"  PEPS,BCM,T_box,DSM,AMP,AC,PDCM,DDCM,HUT
+ SG_ ABSCtrlActive : 31|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ABSFailSts : 15|1@0+ (1,0) [0|1] ""  T_box
+
+BO_ 582 ABS2: 8 GW
+ SG_ RollingCounter_ABS2 : 59|4@0+ (1,0) [0|15] ""  ESCL
+ SG_ RRWheelSpd : 28|13@0+ (0.05625,0) [0|299.98125] "km/h"  ESCL
+ SG_ RRWheelSpdValid : 29|1@0+ (1,0) [0|1] ""  ESCL
+ SG_ RLWheelSpd : 12|13@0+ (0.05625,0) [0|299.98125] "km/h"  ESCL
+ SG_ RLWheelSpdValid : 13|1@0+ (1,0) [0|1] ""  ESCL
+ SG_ CheckSum_ABS2 : 7|8@0+ (1,0) [0|255] ""  ESCL
+
+BO_ 561 ABS1: 8 GW
+ SG_ RollingCounter_ABS1 : 59|4@0+ (1,0) [0|15] ""  ESCL
+ SG_ FRWheelSpd : 28|13@0+ (0.05625,0) [0|299.98125] "km/h"  ESCL
+ SG_ FRWheelSpdValid : 29|1@0+ (1,0) [0|1] ""  ESCL
+ SG_ FLWheelSpd : 12|13@0+ (0.05625,0) [0|299.98125] "km/h"  ESCL
+ SG_ FLWheelSpdValid : 13|1@0+ (1,0) [0|1] ""  ESCL
+ SG_ CheckSum_ABS1 : 7|8@0+ (1,0) [0|255] ""  ESCL
+
+BO_ 849 ABM1: 8 GW
+ SG_ RollingCounter_ABM1 : 59|4@0+ (1,0) [0|15] ""  BCM
+ SG_ CrashOutputSts : 23|8@0+ (1,0) [0|255] ""  BCM,T_box
+ SG_ PassSBR : 9|1@0+ (1,0) [0|1] ""  T_box
+ SG_ SecRightSBR : 10|1@0+ (1,0) [0|1] ""  BCM
+ SG_ DriverSBR : 11|1@0+ (1,0) [0|1] ""  T_box
+ SG_ SecMiddleSBR : 12|1@0+ (1,0) [0|1] ""  BCM
+ SG_ AirBagFailCmd : 13|1@0+ (1,0) [0|1] ""  T_box
+ SG_ SecLeftSBR : 14|1@0+ (1,0) [0|1] ""  BCM
+ SG_ PABSwitchCmd : 15|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CheckSum_ABM1 : 7|8@0+ (1,0) [0|255] ""  BCM
+
+BO_ 771 ESCL2: 8 ESCL
+ SG_ RotSteerWheel : 21|1@0+ (1,0) [0|1] ""  PEPS,GW
+ SG_ UnlockRtryPshIndOn : 22|1@0+ (1,0) [0|1] ""  PEPS,T_box,GW
+ SG_ ESCL_LockStsValid : 23|1@0+ (1,0) [0|1] ""  PEPS
+ SG_ ESCL_LockSts : 10|3@0+ (1,0) [0|3] ""  PEPS,BCM
+ SG_ StrngClmnLckTT : 13|3@0+ (1,0) [0|7] ""  GW,PEPS,T_box
+
+BO_ 52 ESCL1: 8 ESCL
+ SG_ ESCL_Auth : 7|64@0+ (1,0) [0|1.84467440737096E+019] ""  PEPS
+
+BO_ 705 DSM1: 8 DSM
+ SG_ OneTouchRclEnable : 23|1@0+ (1,0) [0|1] ""  PDCM,DDCM
+ SG_ KeyMemoPosEnableSts : 9|1@0+ (1,0) [0|1] ""  HUT
+ SG_ PrsMemStg : 15|4@0+ (1,0) [8|15] ""  PDCM,DDCM
+ SG_ PrsMemRq : 2|2@0+ (1,0) [0|3] ""  PDCM,DDCM
+ SG_ PrsStpRclMot : 7|1@0+ (1,0) [0|1] ""  PDCM,DDCM
+
+BO_ 714 DDCM1: 8 DDCM
+ SG_ Mir_Sw_Pas_right : 54|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ Mir_Sw_Pas_left : 55|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ Mir_Sw_Pas_down : 40|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ Mir_Sw_Pas_up : 41|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ Mir_Sw_Drv_right : 42|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ Mir_Sw_Drv_left : 43|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ Mir_Sw_Drv_down : 44|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ Mir_Sw_Drv_up : 45|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ MirrorFoldSigSW : 47|2@0+ (1,0) [0|3] ""  PDCM
+ SG_ DFold_UnfoldSts : 32|1@0+ (1,0) [0|1] ""  HUT,GW
+ SG_ RVMFoldModSts_DDCM_PDCM : 33|1@0+ (1,0) [0|1] ""  PDCM
+ SG_ FBDomeLampDelayTSet_DDCM : 36|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ FBBattSaveDelaySet_DDCM : 38|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ RSDS_Left_LED_status : 24|1@0+ (1,0) [0|1] ""  GW
+ SG_ DomeLampDelayTSet_DDCM : 30|3@0+ (1,0) [0|7] ""  PDCM
+ SG_ RVMFoldModSts_DDCM : 31|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ BattSaveDelaySet_DDCM : 20|2@0+ (1,0) [0|3] ""  PDCM
+ SG_ FuelLidLockSW : 21|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PLGCentrlSwCmd : 23|1@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 671 BCM8: 8 BCM
+ SG_ AdjustvolSwSts : 63|6@0+ (1,0) [0|63] ""  HUT
+ SG_ AdjustvolSwSync : 48|1@0+ (1,0) [0|1] ""  HUT
+ SG_ ACRotationSwErrorSts : 1|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ ACRotationSwSts : 15|6@0+ (1,0) [0|63] ""  AC
+ SG_ ACRotationSwSync : 2|1@0+ (1,0) [0|0] ""  AC
+ SG_ Fold_UnfoldSts : 44|1@0+ (1,0) [0|0] "" Vector__XXX
+ SG_ MirrorFoldSigSW : 45|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ RSDS_Right_LED_status_BCM : 46|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ RSDS_Left_LED_status_BCM : 47|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ DrivingModeReq : 19|4@0+ (1,0) [0|15] ""  GW
+ SG_ WiperReq : 51|3@0+ (1,0) [0|7] ""  GW
+ SG_ WiperSwitchSts : 54|3@0+ (1,0) [0|7] ""  AC,GW
+ SG_ PASWorkCmd : 3|1@0+ (1,0) [0|1] "1"  HUT,GW
+ SG_ PABSwIndcnLmpFailrSts : 4|1@0+ (1,0) [0|1] "1"  GW
+ SG_ RemoteModeSts : 7|1@0+ (1,0) [0|1] "1" Vector__XXX
+
+BO_ 652 BCM6: 8 BCM
+ SG_ VolSwErrorSts : 46|1@0+ (1,0) [0|1] ""  HUT
+ SG_ ACOffSwErrorSts : 47|1@0+ (1,0) [0|1] ""  AC
+ SG_ VolSwReq : 16|1@0+ (1,0) [0|1] ""  HUT
+ SG_ HeatRearWndSwErrorSts : 10|1@0+ (1,0) [0|1] ""  AC
+ SG_ HeatRearWndSwReq : 11|1@0+ (1,0) [0|1] ""  AC
+ SG_ ACFrntDefrostSwErrorSts : 12|1@0+ (1,0) [0|1] ""  AC
+ SG_ ACClimateSwErrorSts : 7|1@0+ (1,0) [0|1] ""  HUT,AC
+ SG_ ACOffSwReq : 17|1@0+ (1,0) [0|1] ""  AC
+ SG_ ACFrntDefrostSwReq : 13|1@0+ (1,0) [0|1] ""  AC
+ SG_ ACClimateSwReq : 15|1@0+ (1,0) [0|1] ""  HUT,AC
+ SG_ APASwErrSts : 49|1@0+ (1,0) [0|1] ""  GW
+ SG_ APASwCmd : 50|1@0+ (1,0) [0|1] ""  GW
+ SG_ BlindSpotSwErrorSts : 51|1@0+ (1,0) [0|1] ""  GW
+ SG_ BlindSpotSwSts : 52|1@0+ (1,0) [0|1] ""  GW
+ SG_ LaneDepartSwErrorSts : 53|1@0+ (1,0) [0|1] ""  GW
+ SG_ LaneDepartSwSts : 54|1@0+ (1,0) [0|1] ""  GW
+
+BO_ 807 BCM5: 8 BCM
+ SG_ DDDSetSts : 25|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ SuperLockSteSts : 27|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ LockAnnounceSetSts : 29|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ SpeedAutoLockSetSts : 31|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ AntitheSetSts : 18|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ FollowMeDelaySetSts : 23|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ DomeLampDelaySetSts : 10|3@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ GlobePWSetSts : 13|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ BattSaveDelaySetSts : 15|2@0+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 837 BCM3: 8 BCM
+ SG_ EPSSwErrorSts : 60|1@0+ (1,0) [0|1] ""  GW
+ SG_ EPSSwSts : 61|1@0+ (1,0) [0|1] ""  GW
+ SG_ VehicleSoakTime : 31|12@0+ (1,0) [0|4095] "min"  AC,GW
+ SG_ HazardLightSwSts : 8|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ NetworkState_BCM : 15|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ AutoLampSwSts : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ EngineSwStsBackup : 1|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ DoorLockSts : 4|2@0+ (1,0) [0|3] ""  PEPS
+ SG_ DrivDoorLockSts : 5|1@0+ (1,0) [0|1] ""  GW,PEPS,T_box,DSM,PDCM,DDCM
+ SG_ AntitheftSts : 7|2@0+ (1,0) [0|3] ""  PEPS,T_box,PDCM,DDCM
+
+BO_ 793 BCM1: 8 BCM
+ SG_ RLSFailSts : 63|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ ReverseLightFailSts : 48|1@0+ (1,0) [0|1] ""  T_box
+ SG_ RightTurnSWSts : 49|1@0+ (1,0) [0|1] ""  GW
+ SG_ LeftTurnSWSts : 50|1@0+ (1,0) [0|1] ""  GW
+ SG_ ParkLampSts : 51|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ LandLightSigCmd : 53|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ TransMode : 55|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ HoodSts : 40|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ ReversGearSts : 42|2@0+ (1,0) [0|3] ""  DDCM,PDCM,DSM,GW
+ SG_ DDDWarning : 44|2@0+ (1,0) [0|3] ""  GW
+ SG_ ParkBrakeSts : 46|2@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ RearFogLmpFailSts : 47|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ BackgroundLightLvl : 39|8@0+ (1,0) [0|255] ""  T_box,HUT,GW
+ SG_ InputVoltForBCM : 30|7@0+ (0.25,0) [0|31.5] "V"  HUT
+ SG_ BrakePedFailSts : 31|1@0+ (1,0) [0|1] ""  GW
+ SG_ BrakePedSts : 16|1@0+ (1,0) [0|1] ""  GW
+ SG_ WindShieldWiperActSts : 17|1@0+ (1,0) [0|1] ""  GW
+ SG_ FrontFogLmpFailSts : 18|1@0+ (1,0) [0|1] ""  T_box
+ SG_ RRDoorSts : 19|1@0+ (1,0) [0|1] ""  PEPS,T_box,PDCM,DDCM,HUT,GW
+ SG_ PassengerDoorSts : 20|1@0+ (1,0) [0|1] ""  PEPS,T_box,DSM,ESCL,PDCM,DDCM,HUT,GW
+ SG_ RLDoorSts : 21|1@0+ (1,0) [0|1] ""  PEPS,T_box,PDCM,DDCM,HUT,GW
+ SG_ DriverDoorSts : 22|1@0+ (1,0) [0|1] ""  PEPS,T_box,DSM,ESCL,PDCM,DDCM,HUT,GW
+ SG_ TrunkSts : 23|1@0+ (1,0) [0|1] ""  PEPS,T_box,PDCM,DDCM,HUT,GW
+ SG_ BrakeLmpFailSts : 8|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ RightTurnLampSts : 9|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ LeftTurnLampSts : 10|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ HighBeamSts : 11|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ LowBeamSts : 12|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ RearFogLmpSts : 13|1@0+ (1,0) [0|1] ""  T_box,GW
+ SG_ FrontFogLmpSts : 15|2@0+ (1,0) [0|3] ""  GW
+ SG_ AC_CDBackgroundLightCmd : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ IPBackgroundLightCmd : 1|1@0+ (1,0) [0|1] ""  GW
+ SG_ DRLFailSts : 2|1@0+ (1,0) [0|1] ""  T_box
+ SG_ DRLSts : 3|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ LicPlateLmpFailSts : 4|1@0+ (1,0) [0|1] ""  T_box
+ SG_ RHPosLmpFailSts : 5|1@0+ (1,0) [0|1] ""  T_box
+ SG_ LHPosLmpFailSts : 6|1@0+ (1,0) [0|1] ""  T_box
+ SG_ PosLmpOutputSts : 7|1@0+ (1,0) [0|1] ""  T_box,HUT,GW
+
+BO_ 997 AMP3: 8 AMP
+ SG_ BeepVolSetSts : 47|4@0+ (1,0) [0|15] ""  HUT
+ SG_ AMPPowerSts : 42|1@0+ (1,0) [0|1] ""  HUT
+ SG_ MainVolumeSetState : 31|6@0+ (1,0) [0|39] ""  HUT
+ SG_ NaviVolumeSetState : 23|6@0+ (1,0) [0|39] ""  HUT
+ SG_ VR_TTSVolSetSts : 15|6@0+ (1,0) [0|39] ""  HUT
+ SG_ HFMVolSetSts : 7|6@0+ (1,0) [0|39] ""  HUT
+
+BO_ 995 AMP2: 8 AMP
+ SG_ BeepSourceSts : 3|4@0+ (1,0) [0|39] ""  HUT
+ SG_ SurroundSetState : 49|1@0+ (1,0) [0|1] ""  HUT
+ SG_ TrebleSetState : 55|5@0+ (1,0) [0|20] ""  HUT
+ SG_ GetHUTInfoSts : 41|1@0+ (1,0) [0|1] ""  HUT
+ SG_ T_box_ECallSts : 42|1@0+ (1,0) [0|1] ""  HUT
+ SG_ MidrangeSetState : 47|5@0+ (1,0) [0|20] ""  HUT
+ SG_ MuteState : 25|1@0+ (1,0) [0|1] ""  HUT
+ SG_ BassSetState : 31|5@0+ (1,0) [0|20] ""  HUT
+ SG_ DriveSideSts : 17|1@0+ (1,0) [0|1] ""  HUT
+ SG_ FadeSetState : 23|5@0+ (1,0) [0|20] ""  HUT
+ SG_ VSCModeState : 9|2@0+ (1,0) [0|3] ""  HUT
+ SG_ BalanceSetState : 15|5@0+ (1,0) [0|20] ""  HUT
+ SG_ NaviSourceState : 39|3@0+ (1,0) [0|7] ""  HUT
+ SG_ AudioModeState : 7|4@0+ (1,0) [0|15] ""  HUT
+
+BO_ 993 AMP1: 8 AMP
+ SG_ AMP_VolValue : 63|8@0+ (0.1,0) [0|255] ""  HUT
+ SG_ AMP_TempSts : 55|2@0+ (1,0) [0|3] ""  HUT
+ SG_ AMP_TempValue : 47|8@0+ (1,-50) [-50|204] ""  HUT
+ SG_ AMP_Chan8DTCInfo : 32|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_Chan7DTCInfo : 33|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_Chan6DTCInfo : 34|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_Chan5DTCInfo : 35|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_Chan4DTCInfo : 36|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_Chan3DTCInfo : 37|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_Chan2DTCInfo : 38|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_Chan1DTCInfo : 39|1@0+ (1,0) [0|1] ""  HUT
+ SG_ AMP_HWVersion : 23|16@0+ (1,0) [0|65535] ""  HUT
+ SG_ AMP_SWVersion : 7|16@0+ (1,0) [0|65535] ""  HUT
+
+BO_ 901 AC2: 8 AC
+ SG_ ACAutoMode : 55|1@0+ (1,0) [0|1] ""  T_box,HUT
+ SG_ ACFrntPassSetTemp : 45|6@0+ (0.5,16) [0|0] "°„C"  T_box,HUT,GW
+ SG_ AQSIconCmd : 32|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACAirInlet : 34|2@0+ (1,0) [0|3] ""  HUT
+ SG_ ACFrntPassAirDistriMode : 36|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ ACDrvAirDistriMode : 39|3@0+ (1,0) [0|7] ""  HUT
+ SG_ ACDrvSetTemp : 29|6@0+ (0.5,16) [0|0] "°„C"  T_box,HUT,GW
+ SG_ ACDualMode : 31|1@0+ (1,0) [0|1] ""  HUT
+ SG_ ACAmbtTemp : 23|8@0+ (0.5,-40) [-40|86.5] "°„C"  BCM,PDCM,DDCM,HUT,GW
+ SG_ ACEngRunningReq : 9|1@0+ (1,0) [0|1] ""  GW
+ SG_ ACFrtBlwSpd : 15|4@0+ (1,0) [0|15] ""  T_box,HUT,GW
+ SG_ ACDispCmd : 1|2@0+ (1,0) [0|3] ""  HUT
+ SG_ ACCmprOnOffIconCmd : 2|1@0+ (1,0) [0|1] ""  HUT
+ SG_ ACOnOffIconCmd : 3|1@0+ (1,0) [0|1] ""  BCM,T_box,HUT
+ SG_ ACCmprReq : 5|2@0+ (1,0) [0|3] ""  GW
+ SG_ ACHtdRrWnd : 6|1@0+ (1,0) [0|1] ""  BCM,PDCM,DDCM,GW
+ SG_ ACFrntDefrost : 7|1@0+ (1,0) [0|1] ""  BCM,HUT,GW
+
+BO_ 765 AC1: 8 AC
+ SG_ ACRearLockSts : 55|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ACRearSetTemp : 45|6@0+ (0.5,16) [0|0] "°„C" Vector__XXX
+ SG_ ACRearAirDistriMode : 47|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ ACReartBlwSpd : 39|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ ACCompOffCode : 28|5@0+ (1,0) [0|31] "" Vector__XXX
+ SG_ ACRearStsCmd : 31|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CbnTemp : 15|8@0+ (0.5,-40) [-40|86.5] "°„C"  T_box
+
+
+
+CM_ BO_ 3221225472 "This is a message for not used signals, created by Vector CANdb++ DBC OLE DB Provider.";
+BA_DEF_ SG_  "NWM_WakeupAllowed" ENUM  "No","Yes";
+BA_DEF_ SG_  "GenSigStartValue" FLOAT 0 1215752192;
+BA_DEF_ SG_  "GenSigEnvVarType" ENUM  "int","float","undef";
+BA_DEF_ BU_  "NmStationAddress" HEX 0 127;
+BA_DEF_ BU_  "NmNode" ENUM  "No","Yes";
+BA_DEF_ BU_  "NmCAN" INT 0 2;
+BA_DEF_ BU_  "GenNodSleepTime" INT 0 1000000;
+BA_DEF_ BO_  "NmBaseAddress" HEX 0 0;
+BA_DEF_  "GenNWMTalkNM" STRING ;
+BA_DEF_  "GenNWMSleepTime" INT 0 1000000;
+BA_DEF_  "GenNWMGotoMode_BusSleep" STRING ;
+BA_DEF_  "GenNWMGotoMode_Awake" STRING ;
+BA_DEF_  "GenNWMApCanWakeUp" STRING ;
+BA_DEF_  "GenNWMApCanSleep" STRING ;
+BA_DEF_  "GenNWMApCanOn" STRING ;
+BA_DEF_  "GenNWMApCanOff" STRING ;
+BA_DEF_  "GenNWMApCanNormal" STRING ;
+BA_DEF_  "GenNWMApBusSleep" STRING ;
+BA_DEF_  "GenEnvVarPrefix" STRING ;
+BA_DEF_  "GenEnvVarEndingSnd" STRING ;
+BA_DEF_  "GenEnvVarEndingDsp" STRING ;
+BA_DEF_ BO_  "NmMessage" ENUM  "No","Yes";
+BA_DEF_ BO_  "GenMsgSendType" ENUM  "cyclic","NoMsgSendType","event";
+BA_DEF_ BO_  "GenMsgDelayTime" INT 1 1000;
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ EV_  "GenEnvMsgOffset" INT 0 2147483647;
+BA_DEF_ EV_  "GenEnvMsgName" STRING ;
+BA_DEF_ EV_  "GenEnvIsGeneratedSnd" ENUM  "No","Yes";
+BA_DEF_ EV_  "GenEnvIsGeneratedDsp" ENUM  "No","Yes";
+BA_DEF_ EV_  "GenEnvAutoGenCtrl" ENUM  "No","Yes";
+BA_DEF_  "BusType" STRING ;
+BA_DEF_ BU_  "NodeLayerModules" STRING ;
+BA_DEF_ BU_  "ECU" STRING ;
+BA_DEF_ BU_  "CANoeJitterMax" INT 0 0;
+BA_DEF_ BU_  "CANoeJitterMin" INT 0 0;
+BA_DEF_ BU_  "CANoeDrift" INT 0 0;
+BA_DEF_ BU_  "CANoeStartDelay" INT 0 0;
+BA_DEF_DEF_  "NWM_WakeupAllowed" "Yes";
+BA_DEF_DEF_  "GenSigStartValue" 0;
+BA_DEF_DEF_  "GenSigEnvVarType" "undef";
+BA_DEF_DEF_  "NmStationAddress" 0;
+BA_DEF_DEF_  "NmNode" "Yes";
+BA_DEF_DEF_  "NmCAN" 1;
+BA_DEF_DEF_  "GenNodSleepTime" 0;
+BA_DEF_DEF_  "NmBaseAddress" 1152;
+BA_DEF_DEF_  "GenNWMTalkNM" "TalkNM()";
+BA_DEF_DEF_  "GenNWMSleepTime" 5000;
+BA_DEF_DEF_  "GenNWMGotoMode_BusSleep" "GotoMode_BusSleep()";
+BA_DEF_DEF_  "GenNWMGotoMode_Awake" "GotoMode_Awake()";
+BA_DEF_DEF_  "GenNWMApCanWakeUp" "apCanWakeUp()";
+BA_DEF_DEF_  "GenNWMApCanSleep" "apCanSleep()";
+BA_DEF_DEF_  "GenNWMApCanOn" "apCanOn()";
+BA_DEF_DEF_  "GenNWMApCanOff" "apCanOff()";
+BA_DEF_DEF_  "GenNWMApCanNormal" "apCanNormal()";
+BA_DEF_DEF_  "GenNWMApBusSleep" "apBusSleep()";
+BA_DEF_DEF_  "GenEnvVarPrefix" "c";
+BA_DEF_DEF_  "GenEnvVarEndingSnd" "_s";
+BA_DEF_DEF_  "GenEnvVarEndingDsp" "_d";
+BA_DEF_DEF_  "NmMessage" "Yes";
+BA_DEF_DEF_  "GenMsgSendType" "cyclic";
+BA_DEF_DEF_  "GenMsgDelayTime" 1;
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_DEF_DEF_  "GenEnvMsgOffset" 0;
+BA_DEF_DEF_  "GenEnvMsgName" "";
+BA_DEF_DEF_  "GenEnvIsGeneratedSnd" "No";
+BA_DEF_DEF_  "GenEnvIsGeneratedDsp" "No";
+BA_DEF_DEF_  "GenEnvAutoGenCtrl" "No";
+BA_DEF_DEF_  "BusType" "CAN";
+BA_DEF_DEF_  "NodeLayerModules" "";
+BA_DEF_DEF_  "ECU" "";
+BA_DEF_DEF_  "CANoeJitterMax" 0;
+BA_DEF_DEF_  "CANoeJitterMin" 0;
+BA_DEF_DEF_  "CANoeDrift" 0;
+BA_DEF_DEF_  "CANoeStartDelay" 0;
+BA_ "GenMsgSendType" BO_ 1999 2;
+BA_ "GenMsgSendType" BO_ 1935 2;
+BA_ "GenMsgCycleTime" BO_ 1950 0;
+BA_ "GenMsgSendType" BO_ 1950 2;
+BA_ "GenMsgSendType" BO_ 2014 2;
+BA_ "GenMsgSendType" BO_ 86 2;
+BA_ "GenMsgCycleTime" BO_ 657 100;
+BA_ "GenMsgSendType" BO_ 1895 2;
+BA_ "GenMsgSendType" BO_ 57 2;
+BA_ "GenMsgCycleTime" BO_ 57 0;
+BA_ "GenMsgCycleTime" BO_ 1960 0;
+BA_ "GenMsgSendType" BO_ 1960 2;
+BA_ "GenMsgCycleTime" BO_ 1957 0;
+BA_ "GenMsgSendType" BO_ 1957 2;
+BA_ "GenMsgCycleTime" BO_ 1969 0;
+BA_ "GenMsgSendType" BO_ 1969 2;
+BA_ "GenMsgCycleTime" BO_ 1982 0;
+BA_ "GenMsgSendType" BO_ 1982 2;
+BA_ "GenMsgCycleTime" BO_ 1979 0;
+BA_ "GenMsgSendType" BO_ 1979 2;
+BA_ "GenMsgCycleTime" BO_ 1961 0;
+BA_ "GenMsgSendType" BO_ 1961 2;
+BA_ "GenMsgCycleTime" BO_ 1955 0;
+BA_ "GenMsgSendType" BO_ 1955 2;
+BA_ "GenMsgCycleTime" BO_ 1981 0;
+BA_ "GenMsgSendType" BO_ 1981 2;
+BA_ "GenMsgCycleTime" BO_ 1980 0;
+BA_ "GenMsgSendType" BO_ 1980 2;
+BA_ "GenMsgCycleTime" BO_ 1971 0;
+BA_ "GenMsgSendType" BO_ 1971 2;
+BA_ "GenMsgCycleTime" BO_ 1896 0;
+BA_ "GenMsgSendType" BO_ 1896 2;
+BA_ "GenMsgCycleTime" BO_ 1893 0;
+BA_ "GenMsgSendType" BO_ 1893 2;
+BA_ "GenMsgCycleTime" BO_ 1905 0;
+BA_ "GenMsgSendType" BO_ 1905 2;
+BA_ "GenMsgCycleTime" BO_ 1918 0;
+BA_ "GenMsgSendType" BO_ 1918 2;
+BA_ "GenMsgCycleTime" BO_ 1915 0;
+BA_ "GenMsgSendType" BO_ 1915 2;
+BA_ "GenMsgCycleTime" BO_ 1897 0;
+BA_ "GenMsgSendType" BO_ 1897 2;
+BA_ "GenMsgCycleTime" BO_ 1891 0;
+BA_ "GenMsgSendType" BO_ 1891 2;
+BA_ "GenMsgCycleTime" BO_ 1917 0;
+BA_ "GenMsgSendType" BO_ 1917 2;
+BA_ "GenMsgCycleTime" BO_ 1916 0;
+BA_ "GenMsgSendType" BO_ 1916 2;
+BA_ "GenMsgCycleTime" BO_ 1907 0;
+BA_ "GenMsgSendType" BO_ 1907 2;
+BA_ "GenMsgCycleTime" BO_ 1888 0;
+BA_ "GenMsgSendType" BO_ 1888 2;
+BA_ "GenMsgSendType" BO_ 1167 2;
+BA_ "GenMsgCycleTime" BO_ 1167 0;
+BA_ "GenMsgSendType" BO_ 1166 2;
+BA_ "GenMsgCycleTime" BO_ 1166 0;
+BA_ "GenMsgSendType" BO_ 1165 2;
+BA_ "GenMsgCycleTime" BO_ 1165 0;
+BA_ "GenMsgSendType" BO_ 1164 2;
+BA_ "GenMsgCycleTime" BO_ 1164 0;
+BA_ "GenMsgSendType" BO_ 1162 2;
+BA_ "GenMsgCycleTime" BO_ 1162 0;
+BA_ "GenMsgSendType" BO_ 1160 2;
+BA_ "GenMsgCycleTime" BO_ 1160 0;
+BA_ "GenMsgSendType" BO_ 1159 2;
+BA_ "GenMsgCycleTime" BO_ 1159 0;
+BA_ "GenMsgSendType" BO_ 1158 2;
+BA_ "GenMsgCycleTime" BO_ 1158 0;
+BA_ "GenMsgSendType" BO_ 1155 2;
+BA_ "GenMsgCycleTime" BO_ 1155 0;
+BA_ "GenMsgSendType" BO_ 1154 2;
+BA_ "GenMsgCycleTime" BO_ 1154 0;
+BA_ "GenMsgCycleTime" BO_ 1153 200;
+BA_ "GenMsgCycleTime" BO_ 627 50;
+BA_ "GenMsgCycleTime" BO_ 1001 1000;
+BA_ "GenMsgSendType" BO_ 54 2;
+BA_ "GenMsgCycleTime" BO_ 54 0;
+BA_ "GenMsgSendType" BO_ 51 2;
+BA_ "GenMsgCycleTime" BO_ 51 0;
+BA_ "GenMsgSendType" BO_ 55 2;
+BA_ "GenMsgCycleTime" BO_ 55 0;
+BA_ "GenMsgSendType" BO_ 53 2;
+BA_ "GenMsgCycleTime" BO_ 53 0;
+BA_ "GenMsgCycleTime" BO_ 770 200;
+BA_ "GenMsgSendType" BO_ 135 2;
+BA_ "GenMsgCycleTime" BO_ 135 0;
+BA_ "GenMsgCycleTime" BO_ 661 50;
+BA_ "GenMsgSendType" BO_ 165 2;
+BA_ "GenMsgCycleTime" BO_ 165 0;
+BA_ "GenMsgCycleTime" BO_ 717 100;
+BA_ "GenMsgCycleTime" BO_ 710 100;
+BA_ "GenMsgSendType" BO_ 68 2;
+BA_ "GenMsgCycleTime" BO_ 68 0;
+BA_ "GenMsgSendType" BO_ 74 2;
+BA_ "GenMsgCycleTime" BO_ 74 0;
+BA_ "GenMsgSendType" BO_ 48 2;
+BA_ "GenMsgCycleTime" BO_ 48 0;
+BA_ "GenMsgSendType" BO_ 877 2;
+BA_ "GenMsgCycleTime" BO_ 877 0;
+BA_ "GenMsgSendType" BO_ 875 2;
+BA_ "GenMsgCycleTime" BO_ 875 0;
+BA_ "GenMsgSendType" BO_ 873 2;
+BA_ "GenMsgCycleTime" BO_ 873 0;
+BA_ "GenMsgSendType" BO_ 871 2;
+BA_ "GenMsgCycleTime" BO_ 871 0;
+BA_ "GenMsgCycleTime" BO_ 718 100;
+BA_ "GenMsgCycleTime" BO_ 917 500;
+BA_ "GenMsgCycleTime" BO_ 833 500;
+BA_ "GenMsgCycleTime" BO_ 341 20;
+BA_ "GenMsgCycleTime" BO_ 367 20;
+BA_ "GenMsgCycleTime" BO_ 642 100;
+BA_ "GenMsgCycleTime" BO_ 639 50;
+BA_ "GenMsgCycleTime" BO_ 686 100;
+BA_ "GenMsgSendType" BO_ 131 2;
+BA_ "GenMsgCycleTime" BO_ 131 0;
+BA_ "GenMsgCycleTime" BO_ 881 100;
+BA_ "GenMsgCycleTime" BO_ 625 20;
+BA_ "GenMsgCycleTime" BO_ 545 20;
+BA_ "GenMsgCycleTime" BO_ 409 50;
+BA_ "GenMsgCycleTime" BO_ 613 20;
+BA_ "GenMsgCycleTime" BO_ 582 20;
+BA_ "GenMsgCycleTime" BO_ 561 20;
+BA_ "GenMsgCycleTime" BO_ 849 500;
+BA_ "GenMsgCycleTime" BO_ 771 200;
+BA_ "GenMsgSendType" BO_ 52 2;
+BA_ "GenMsgCycleTime" BO_ 52 0;
+BA_ "GenMsgCycleTime" BO_ 705 100;
+BA_ "GenMsgCycleTime" BO_ 714 100;
+BA_ "GenMsgCycleTime" BO_ 671 100;
+BA_ "GenMsgCycleTime" BO_ 652 100;
+BA_ "GenMsgSendType" BO_ 807 2;
+BA_ "GenMsgCycleTime" BO_ 807 0;
+BA_ "GenMsgCycleTime" BO_ 837 50;
+BA_ "GenMsgCycleTime" BO_ 793 50;
+BA_ "GenMsgSendType" BO_ 997 2;
+BA_ "GenMsgCycleTime" BO_ 997 0;
+BA_ "GenMsgSendType" BO_ 995 2;
+BA_ "GenMsgCycleTime" BO_ 995 0;
+BA_ "GenMsgSendType" BO_ 993 2;
+BA_ "GenMsgCycleTime" BO_ 993 0;
+BA_ "GenMsgCycleTime" BO_ 901 100;
+BA_ "GenMsgCycleTime" BO_ 765 100;
+BA_ "GenSigStartValue" SG_ 3221225472 RvsGearSts 2;
+BA_ "GenSigStartValue" SG_ 51 PassTempReq_T 0;
+BA_ "GenSigStartValue" SG_ 51 DrvTempReq_T 0;
+BA_ "GenSigStartValue" SG_ 717 DomeLampDelayTSet_PDCM 3;
+BA_ "GenSigStartValue" SG_ 710 SSSSet 1;
+BA_ "GenSigStartValue" SG_ 68 TimeSet_Year_Left 15;
+BA_ "GenSigStartValue" SG_ 68 TimeSet_Second 63;
+BA_ "GenSigStartValue" SG_ 68 TimeSet_Minutes 63;
+BA_ "GenSigStartValue" SG_ 68 TimeSet_Hour 31;
+BA_ "GenSigStartValue" SG_ 877 DrvTempReq_VR 0;
+BA_ "GenSigStartValue" SG_ 875 BeepVolSet 4;
+BA_ "GenSigStartValue" SG_ 875 ReminderVolSet 10;
+BA_ "GenSigStartValue" SG_ 875 PowerSet 1;
+BA_ "GenSigStartValue" SG_ 875 MainVolSet 10;
+BA_ "GenSigStartValue" SG_ 875 NaviVolSet 10;
+BA_ "GenSigStartValue" SG_ 875 VR_TTSVolSet 10;
+BA_ "GenSigStartValue" SG_ 875 HFMVolSet 10;
+BA_ "GenSigStartValue" SG_ 873 BeepSourceSet 4;
+BA_ "GenSigStartValue" SG_ 873 HighFrqSet 10;
+BA_ "GenSigStartValue" SG_ 873 MidFrqSet 10;
+BA_ "GenSigStartValue" SG_ 873 MuteSet 1;
+BA_ "GenSigStartValue" SG_ 873 LowFrqSet 10;
+BA_ "GenSigStartValue" SG_ 873 FaderSet 10;
+BA_ "GenSigStartValue" SG_ 873 BalanceSet 10;
+BA_ "GenSigStartValue" SG_ 871 KeyMemPosnEnable 1;
+BA_ "GenSigStartValue" SG_ 871 DDDSet 1;
+BA_ "GenSigStartValue" SG_ 871 ALS_DrvSideModSet 1;
+BA_ "GenSigStartValue" SG_ 871 FolwMeHomeDelayTimeSet 1;
+BA_ "GenSigStartValue" SG_ 871 DomeLampDelayTimeSet 1;
+BA_ "GenSigStartValue" SG_ 917 RRTireTemp 50;
+BA_ "GenSigStartValue" SG_ 917 RLTireTemp 50;
+BA_ "GenSigStartValue" SG_ 917 FRTireTemp 50;
+BA_ "GenSigStartValue" SG_ 917 FLTireTemp 50;
+BA_ "GenSigStartValue" SG_ 686 IP_CurrTheme 3;
+BA_ "GenSigStartValue" SG_ 881 SSSSetSts 1;
+BA_ "GenSigStartValue" SG_ 881 EngCoolTmpValidity 2;
+BA_ "GenSigStartValue" SG_ 881 EngCoolantTemp 0;
+BA_ "GenSigStartValue" SG_ 625 ClutchPedValidity 1;
+BA_ "GenSigStartValue" SG_ 273 EngSpdValidity 2;
+BA_ "GenSigStartValue" SG_ 545 TGS_LEVER 14;
+BA_ "GenSigStartValue" SG_ 545 TRANS_OIL_TEMP 40;
+BA_ "GenSigStartValue" SG_ 409 Avm_Hmi_Index 1;
+BA_ "GenSigStartValue" SG_ 409 Sgl_View_Ind 1;
+BA_ "GenSigStartValue" SG_ 849 PassSBR 1;
+BA_ "GenSigStartValue" SG_ 849 SecRightSBR 1;
+BA_ "GenSigStartValue" SG_ 849 DriverSBR 1;
+BA_ "GenSigStartValue" SG_ 849 SecMiddleSBR 1;
+BA_ "GenSigStartValue" SG_ 849 AirBagFailCmd 1;
+BA_ "GenSigStartValue" SG_ 849 SecLeftSBR 1;
+BA_ "GenSigStartValue" SG_ 849 PABSwitchCmd 1;
+BA_ "GenSigStartValue" SG_ 705 KeyMemoPosEnableSts 1;
+BA_ "GenSigStartValue" SG_ 714 FBDomeLampDelayTSet_DDCM 3;
+BA_ "GenSigStartValue" SG_ 714 DomeLampDelayTSet_DDCM 3;
+BA_ "GenSigStartValue" SG_ 671 DrivingModeReq 0;
+BA_ "GenSigStartValue" SG_ 807 DDDSetSts 1;
+BA_ "GenSigStartValue" SG_ 807 DomeLampDelaySetSts 3;
+BA_ "GenSigStartValue" SG_ 793 BackgroundLightLvl 128;
+BA_ "GenSigStartValue" SG_ 793 InputVoltForBCM 12;
+BA_ "GenSigStartValue" SG_ 997 BeepVolSetSts 4;
+BA_ "GenSigStartValue" SG_ 997 AMPPowerSts 1;
+BA_ "GenSigStartValue" SG_ 997 MainVolumeSetState 10;
+BA_ "GenSigStartValue" SG_ 997 NaviVolumeSetState 10;
+BA_ "GenSigStartValue" SG_ 997 VR_TTSVolSetSts 10;
+BA_ "GenSigStartValue" SG_ 997 HFMVolSetSts 10;
+BA_ "GenSigStartValue" SG_ 995 BeepSourceSts 4;
+BA_ "GenSigStartValue" SG_ 995 TrebleSetState 10;
+BA_ "GenSigStartValue" SG_ 995 GetHUTInfoSts 1;
+BA_ "GenSigStartValue" SG_ 995 MidrangeSetState 10;
+BA_ "GenSigStartValue" SG_ 995 BassSetState 10;
+BA_ "GenSigStartValue" SG_ 995 FadeSetState 10;
+BA_ "GenSigStartValue" SG_ 995 BalanceSetState 10;
+BA_ "GenSigStartValue" SG_ 993 AMP_TempValue 50;
+BA_ "GenSigStartValue" SG_ 901 ACFrntPassSetTemp 33;
+BA_ "GenSigStartValue" SG_ 901 ACAirInlet 3;
+BA_ "GenSigStartValue" SG_ 901 ACFrntPassAirDistriMode 3;
+BA_ "GenSigStartValue" SG_ 901 ACDrvAirDistriMode 7;
+BA_ "GenSigStartValue" SG_ 901 ACDrvSetTemp 33;
+BA_ "GenSigStartValue" SG_ 901 ACAmbtTemp 254;
+BA_ "GenSigStartValue" SG_ 901 ACEngRunningReq 1;
+BA_ "GenSigStartValue" SG_ 901 ACFrtBlwSpd 15;
+BA_ "GenSigStartValue" SG_ 901 ACDispCmd 1;
+BA_ "GenSigStartValue" SG_ 901 ACOnOffIconCmd 1;
+BA_ "GenSigStartValue" SG_ 765 ACRearSetTemp 33;
+BA_ "GenSigStartValue" SG_ 765 ACRearAirDistriMode 3;
+BA_ "GenSigStartValue" SG_ 765 ACReartBlwSpd 15;
+BA_ "GenSigStartValue" SG_ 765 ACRearStsCmd 1;
+BA_ "GenSigStartValue" SG_ 765 CbnTemp 254;
+VAL_ 3221225472 VehicleSoakTime 4095 "0XFFF:not available" 1001 "0X3E9~FFE :Reserved" 0 "0x000~0x3E8(Min)" ;
+VAL_ 3221225472 RvsGearSts 3 "Invalid" 2 "Unknown" 1 "Active (in reverse gear)" 0 "Inactive (not in reverse gear)" ;
+VAL_ 3221225472 DCT_FaultWarn 1 "Warning" 0 "No warning" ;
+VAL_ 3221225472 DCT_FunctionLimWarn 1 "Warning" 0 "No warning" ;
+VAL_ 3221225472 TgtEngSpd 0 "0x0000~0x1FFF:Valid values" ;
+VAL_ 3221225472 EngCrkEnad_QF 1 "Valid" 0 "Invalid" ;
+VAL_ 3221225472 ACRotationDecSwReq 1 "Request" 0 "No request" ;
+VAL_ 3221225472 ACRotationIncSwReq 1 "Request" 0 " No request" ;
+VAL_ 3221225472 HeatRearWndSwReq 3 "Reserved" 2 "Long press" 1 "Short press" 0 "No request" ;
+VAL_ 3221225472 ACFrntDefrostSwReq 3 "Reserved" 2 "Long press" 1 "Short press" 0 "No request" ;
+VAL_ 3221225472 ACOffSwReq 3 "Reserved" 2 "Long press" 1 "Short press" 0 "ACOffSwReq" ;
+VAL_ 3221225472 ACClimateSwReq 3 "Reserved" 2 "Long press" 1 "Short press" 0 "No request" ;
+VAL_ 3221225472 VolumeDownSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 3221225472 VolumeUpSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 3221225472 BCM_LimphomeSta 3 "No square wave input" 2 "Input frequency out of the range" 1 "Input is normal" 0 "Input initialize" ;
+VAL_ 3221225472 BCM_PRDErr 1 "Error" 0 "No Error" ;
+VAL_ 3221225472 BCM_PROStat 7 "ACC&IGN1&IGN2 connected" 6 "IGN1&IGN2 connected, ACC not" 5 "IGN1&ACC connected, IGN2 not" 4 "IGN1 connected, others are not" 3 "ACC&IGN2 connected, IGN1 not" 2 "IGN2 connected, others are not" 1 "ACC connected, others are not" 0 "ACC&IGN1&IGN2 are disconnected" ;
+VAL_ 3221225472 BCM_CurPMM 3 "BCM master control mode" 2 "PEPS master control sub mode 3" 1 "PEPS master control sub mode 2" 0 "PEPS master control sub mode 1" ;
+VAL_ 3221225472 BCM_HandShakeFail 1 "This time hand shake failure" 0 "This time hand shake success" ;
+VAL_ 3221225472 BCM_AliveCyclicCnt 0 "0x0~0xF" ;
+VAL_ 3221225472 ACHMIDisp 1 " Active (Display)" 0 "Inactive (no display)" ;
+VAL_ 3221225472 SteeringWheelSpeedSign 1 "Right (Negative)" 0 "Left (Positive)" ;
+VAL_ 3221225472 IP_Fail 1 "Error" 0 "No error" ;
+VAL_ 3221225472 ACRotationSwReq 3 "Reserved" 2 "AC Decrease" 1 "AC Increase" 0 "Stop" ;
+VAL_ 3221225472 ACRotationSwReqSts 2 "0x02~0x3F: Scale 2 wind ~ Scale 63 wind" 1 "Scale 1 wind" 0 "No wind" ;
+VAL_ 3221225472 AdjustvolSWDir 3 "Reserved" 2 "Volume Decrease" 1 "Volume Increase" 0 "Stop" ;
+VAL_ 3221225472 PASSwErrSts 1 "Error" 0 "No Error" ;
+VAL_ 3221225472 PASSwSts 1 "ON" 0 "OFF" ;
+VAL_ 3221225472 HeadLampWashCmd 1 "ON" 0 "OFF" ;
+VAL_ 3221225472 TimeSet_Month 13 "0x0D~0x0F:Reserved" 1 "0x01~0x0C:valid Month" 0 ":Invalid" ;
+VAL_ 3221225472 Lamp2WD 3 "Unused" 2 "Lamp On" 1 "Blink Lamp" 0 "Lamp Off" ;
+VAL_ 3221225472 Lamp4WDLock 3 "Unused" 2 "Lamp On" 1 "Blink Lamp" 0 "Lamp Off" ;
+VAL_ 3221225472 Lamp4WDAuto 3 "Unused" 2 "Lamp On" 1 "Blink Lamp" 0 "Lamp Off" ;
+VAL_ 3221225472 NaviOffSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 3221225472 NaviOffSwReq 1 "Request" 0 " No request" ;
+VAL_ 3221225472 NextracDrivingModSwErrorSts 1 "Error" 0 "No error" ;
+VAL_ 3221225472 NextracDrivingModReq 3 "Reserved" 2 "4WD  " 1 "2WD" 0 "Auto  " ;
+VAL_ 3221225472 DrivingModeDis_D 4 "0x4~0xF:Reserved" 3 "Mode Selection Not Possible" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_ 3221225472 Start_Stop_Sts_D 7 "Invalid" 6 "Engine auto-stopping  " 5 "Engine Operation" 4 "Engine restart  " 3 "Starter restart" 2 "Engine Stopped" 1 "Engine standby  " 0 "non-start/stop mode" ;
+VAL_ 3221225472 BrakePedalStatus_D 3 "Error" 2 "Reserved" 1 "Pressed" 0 "Not pressed" ;
+VAL_ 86 QuietVoiceReq 1 "ON" 0 "OFF" ;
+VAL_ 657 RvcOperationState 3 "Reverse" 4 "System not available (Video Output)" 2 "System not available (No video Output)" 1 "Operation" 0 "Standby" ;
+VAL_ 57 ESCLUnlockReq 1 "Request" 0 "No Request" ;
+VAL_ 627 TrailerRightTurnSigLampFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 627 TrailerLeftTurnSigLampFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 627 TrailerSts 1 "Trailer on" 0 "Trailer off" ;
+VAL_ 1001 T_box_Error 2 "0x02-0x1F:Reserved" 1 "Error" 0 "No error" ;
+VAL_ 51 StopReq_T 3 "Reserved" 2 "Reserved" 1 "Stop" 0 "No action" ;
+VAL_ 51 StartReq_T 3 "Reserved" 2 "Reserved" 1 "Start" 0 "No action" ;
+VAL_ 51 AutoReq_T 3 "Reserved" 2 "Active" 1 "Inactive(reserved)" 0 "No action" ;
+VAL_ 51 PassTempReq_T 32 "0x20~0x3F:Reserved" 1 "0x01~0x1F:Phys = 0.5 * raw + 16 " 0 "No action" ;
+VAL_ 51 DrvTempReq_T 32 "0x20~0x3F:Reserved" 1 "0x1~0x1F:Phys=0.5 * raw +16     " 0 "No action" ;
+VAL_ 51 T_Box_VehSearchCmd 1 ":Vehicle search" 0 "No Action" ;
+VAL_ 51 T_Box_DoorrUnlockCmd 3 "Window comfort open" 2 "RTB All doors unlock" 1 "RTB driver door nlock" 0 "No Action" ;
+VAL_ 51 T_Box_DoorLockCmd 3 "Reserved" 2 "Window comfort close" 1 "RTB door lock" 0 "No Action" ;
+VAL_ 770 GreetFunction 1 "Greet" 0 "No action" ;
+VAL_ 770 PLevelStopWarning 1 "Warning" 0 "Off" ;
+VAL_ 770 SSSWError 1 "Error" 0 "No Error" ;
+VAL_ 770 PowerRelayFault 1 "ACC/IGN1/IGN2 Relay failure" 0 "No failure
+" ;
+VAL_ 770 WarnEngStartNotMet 1 "Warning" 0 "Off" ;
+VAL_ 770 WarningKeyInTrunk 1 "Warning" 0 "Off" ;
+VAL_ 770 WarningValidKeyNotFound 1 "Warning" 0 "Off" ;
+VAL_ 770 WarningKeyInCarWhenExit 1 "Warning" 0 "Off" ;
+VAL_ 770 WarningPowerNotInOffPosition 1 "Warning" 0 "Off" ;
+VAL_ 770 AntennaLostFlag 1 "Antenna Lost" 0 "Not Lost" ;
+VAL_ 770 PEPS_PRDErr 7 "ACC & IGN1 & IGN2 driver error" 6 ":IGN1 & IGN2 driver error" 5 "IGN1 & ACC driver error" 4 "IGN1 driver error" 3 "ACC & IGN2 driver error" 2 "IGN2 driver error" 1 "ACC driver error" 0 "No error" ;
+VAL_ 661 PEPS_DiagSts 3 "Diagnose is normal" 2 "Diagnose isrestart" 1 "Diagnoseis startfor  first time" 0 "Diagnose is closed" ;
+VAL_ 661 TrunkCloseSW 1 "Pressed" 0 "No Action" ;
+VAL_ 661 TrunkOpenOrTouchSenSW 1 "Pressed" 0 "No Action" ;
+VAL_ 661 DrivDoorMicroSW 1 "Pressed" 0 "Unpressed" ;
+VAL_ 661 PassDoorMicroSW 1 "Pressed" 0 "Unpressed" ;
+VAL_ 661 DrivDoorTouchSenLockSW 1 "Actived" 0 "Not Actived" ;
+VAL_ 661 PassDoorTouchSenLockSW 1 "Actived" 0 "Not Actived" ;
+VAL_ 661 DrivDoorTouchSenUnlockSW 1 "Actived" 0 "Not Actived
+" ;
+VAL_ 661 PassDoorTouchSenUnlockSW 1 "Actived" 0 "Not Actived" ;
+VAL_ 661 SSSWSts 1 "On" 0 "Off" ;
+VAL_ 661 GearInParkSW 1 "Not P" 0 "P" ;
+VAL_ 661 SystemPowerModeValid 1 "Valid" 0 "Invalid" ;
+VAL_ 661 BrakeOrClutchSW 1 "Actived" 0 ":Not Actived" ;
+VAL_ 661 KeyInTrunkProtectStatus 1 "Protect active" 0 "Protect not active" ;
+VAL_ 661 PkeProtectActive 3 "Actived by RKELock" 2 "Actived by Micro SW" 1 "Actived by Touch Sensor" 0 "No Active" ;
+VAL_ 661 SystemPowerMode 3 "Crank" 2 "ON" 1 "ACC" 0 "OFF" ;
+VAL_ 661 PEPS_PROStat 7 "ACC & IGN1 & IGN2 connected" 6 "IGN1&IGN2 connected, ACCdisconne" 5 "IGN1&ACCconnected, IGN2disconne" 4 "IGN1connected, others disconnect" 3 "ACC & IGN2 connected, IGN1 dis" 2 "IGN2 connected,others disconnect" 1 "ACC connected, others disconnect" 0 "ACC & IGN1 & IGN2 disconnected" ;
+VAL_ 165 LockActiveKeyNo 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "lock Active by Key4" 3 "lock Active by Key3" 2 ":lock Active by Key2" 1 "lock Active by Key1" 0 "lock Not Active" ;
+VAL_ 165 PEPS_StrtAuthReq 1 "StartAuthentication Request " 0 "No action" ;
+VAL_ 165 UnlockActiveKeyNo 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "Unlock Active by Key4" 3 "Unlock Active by Key3" 2 "Unlock Active by Key2" 1 "Unlock Active by Key1" 0 "Unlock Not Active" ;
+VAL_ 165 PKEDoorUnlockCmd 3 "Reserved" 2 "Reserved" 1 "PKE door unlock" 0 "No Action" ;
+VAL_ 165 PKEDoorLockCmd 3 "Reserved" 2 "Reserved" 1 "PKE door unlock" 0 "No Action" ;
+VAL_ 165 PKETrunkButtPressed 1 "PKE trunk action" 0 "No Action" ;
+VAL_ 165 EngineStartReq 3 "Reserved" 2 "Start Engine via Immo" 1 "Start Engine Request" 0 ":No Action" ;
+VAL_ 165 RKEVehSearchCmd 1 "Vehicvle search" 0 "No Action" ;
+VAL_ 165 RKETrunkButtPressed 1 "RKE trunk action" 0 "No Action" ;
+VAL_ 165 RKEDoorUnlockCmd 3 "Reserved" 2 "Window comfort open" 1 ":RKE door unlock" 0 "No Action" ;
+VAL_ 165 RKEDoorLockCmd 3 "Reserved" 2 "Window comfort close" 1 "RKE door lock" 0 "No Action" ;
+VAL_ 717 RSDS_Right_LED_status 1 "error" 0 "no error" ;
+VAL_ 717 MirrorFoldSigSW_PDCM 3 "Reserved" 2 "Unfold" 1 "Fold" 0 "None" ;
+VAL_ 717 DomeLampDelayTSet_PDCM 4 "0x4~0x7:Reserved" 3 "Thirty(30) seconds" 2 "Twenty(20) seconds" 1 "Ten(10) seconds" 0 "Three(3) seconds" ;
+VAL_ 717 PFold_UnfoldSts 1 "Fold" 0 "Unfold" ;
+VAL_ 717 RVMFoldModSts_PDCM 1 "Manual" 0 "Automatical" ;
+VAL_ 717 BattSaveDelaySet_PDCM 3 "Reserved" 2 "Thirty(30) minutes" 1 "Twenty(20) minutes" 0 "Ten(10) minutes" ;
+VAL_ 710 SSSSet 1 "ON" 0 "OFF" ;
+VAL_ 710 IFC_SnvtySet 3 "Reserved" 2 "Low sensitivity" 1 "High sensitivity" 0 "Normal" ;
+VAL_ 710 AEBSwSts 1 "AEB OFF" 0 "AEB ON" ;
+VAL_ 710 FCWSwSts 1 "FCW OFF" 0 "FCW ON" ;
+VAL_ 68 TimeSet_Month 13 "0x0D~0x0F:Reserved" 1 "0x01~0x0C:valid month" 0 "Invalid" ;
+VAL_ 68 TimeSet_Year_Right 10 "0xA~0xF:Invalid" 0 "0x0~0x9:Valid year" ;
+VAL_ 68 TimeSet_Year_Left 10 "0xA~0xF:Invalid" 0 "0x0~0x9:Valid" ;
+VAL_ 68 TimeSet_Day 1 "0x01~0x1F:valid day" 0 "Invalid" ;
+VAL_ 68 TimeSet_Second 60 "0x3C~0x3F:Reserved" 0 "0x00~0x3B:valid sencond" ;
+VAL_ 68 TimeSet_Minutes 60 "0x3C~0x3F:Reserved" 0 "0x00~0x3B:valid min" ;
+VAL_ 68 TimeSet_Hour 24 "0x18~0x1F:Reserved" 0 "0x00~0x17:valid hour" ;
+VAL_ 74 Touch_Screen_Cmd 9 "0x09-0x0F: Reserved" 8 "Vertical Steering Angle Indicat" 7 "Parallel Steering Angle Indicati" 6 "Vertical Parking Lot Adjustment" 5 "Parallel Parking Lot Adjustment " 4 "EOL/Test Touched" 3 "Blackbox Touched" 2 "Large Single View Touched" 1 "Main Screen Touched" 0 "No Commands" ;
+VAL_ 74 Sgl_View_Sel 7 "0x07~0x0F: Reserved" 6 "Rear Zoom-In View" 5 "Front Zoom-In View" 4 "Right View" 3 "Left View" 2 "Rear View" 1 "Front View" 0 "No Commands" ;
+VAL_ 74 Guid_Ovl_Display_Cmd 1 "Request ChangeGuidancOverlay" 0 "No Commands" ;
+VAL_ 74 Screen_Coord_Y 720 "0x2D0-0x7FF: Invalid" 0 "0x000-0x2CF: Valid" ;
+VAL_ 74 Avm_Hmi_Cmd 7 "0x07-0x0F: Reserved" 6 "Enter Steering Angle Indication" 5 "Enter Vertical ParkingLot Adjust" 4 "Enter Parallel Parking Lot Adjus" 3 "Enter Blackbox" 2 "Enter Large Single View" 1 " Enter Main Screen" 0 "No Commands" ;
+VAL_ 74 Parking_Lot_Sel 1 "Select Left Parking Lot" 0 "Select Right Parking Lot" ;
+VAL_ 74 Screen_Coord_X 1280 "0x500-0x7FF: Invalid" 0 "0x000-0x4FF: Valid" ;
+VAL_ 48 Bb_Rec_Month 13 "0x0D-0x0F: Reserved" 1 "0x01-0x0C: Month" 0 "0x00: Invalid" ;
+VAL_ 48 Bb_Rec_Min 60 "0x3C-0x3F: Invalid" 0 "0x00-0x3B: Minute" ;
+VAL_ 48 Bb_Rec_Hour 24 "0x18-0x1F: Invalid" 0 "0x00-0x17: Hour" ;
+VAL_ 48 Bb_Rec_Day 1 "0x01-0x1F: Day" 0 "Invalid" ;
+VAL_ 48 Bb_Video_Cmd 3 "Reserved" 2 "Pause Video Replay" 1 "Start Video Replay" 0 "No Commands" ;
+VAL_ 48 Bb_Rec_Sec 60 "0x3C-0x3F: Invalid" 0 "0x00-0x3B: Second" ;
+VAL_ 48 Bb_Rec_L_Year 10 "0x0A-0x0F:  Reserved" 0 "0x00-0x09: Year Element" ;
+VAL_ 48 Bb_Rec_R_Year 10 "0xA-0xF: Reserved" 0 "0x0-0x9: Year Element" ;
+VAL_ 48 Emerg_Rec_Cmd 1 "Start Emergency Video Recording" 0 "No Commands" ;
+VAL_ 48 Bb_Time_Search_Cmd 1 " Search Video by Time" 0 "No Commands" ;
+VAL_ 48 Bb_Rec_List_Cmd 3 "Reserved" 2 "Page Down" 1 "Page Up" 0 "No Commands" ;
+VAL_ 48 Bb_Rec_Sel 6 "0x06-0x0F Reserved" 5 "Select Video No.5" 4 "elect Video No.4" 3 "Select Video No.3" 2 "Select Video No.2" 1 "Select Video No.1" 0 "No Command" ;
+VAL_ 48 Bb_Video_Prog_Bar_Percent 101 "0x65-0x7F: Invalid" 0 "0x00-0x64:Valid" ;
+VAL_ 48 Bb_Video_Prog_Bar_Cmd 1 "Change the Percentag" 0 "No Command" ;
+VAL_ 877 AirInletReq_VR 3 "Reserved" 2 "Recirculation" 1 "Fresh" 0 "no action" ;
+VAL_ 877 DrvAirDistribModReq_VR 5 "
+0x05~0x07: Reserved" 4 "Foot+Defrost" 3 "Foot" 2 "Face+Foot" 1 "Face" 0 "no action" ;
+VAL_ 877 FrntDefrostReq_VR 3 "reserved" 2 "active" 1 "inactive" 0 "no action" ;
+VAL_ 877 DrvTempReq_VR 34 "0x22~0x3F:Reserved" 33 "0x21:HI  " 2 "(0x02- 0x20) = 0.5 * raw+15.5" 1 "0x01:Lo" 0 "0x00:No action" ;
+VAL_ 877 BlwrSpdReq_VR 8 "0x08~0x0F: Reserved" 1 "0x01~0x07: speed 1~7" 0 "0x00: no action" ;
+VAL_ 877 ACPowerReq_VR 3 "reserved" 2 "power on" 1 "power off" 0 "no action" ;
+VAL_ 877 CmprReq_VR 3 "reserved" 2 "active" 1 "inactive" 0 "no action" ;
+VAL_ 877 AutoModReq_VR 3 "reserved" 2 "active" 1 "inactive(reserved)" 0 "no action" ;
+VAL_ 877 PassSeatMassgLvlSet 3 "Reserved" 2 "Level 2" 1 "Level 1" 0 "No action" ;
+VAL_ 877 DrvSeatMassgLvlSet 3 "Reserved" 2 "Level 2" 1 "Level 1" 0 "No action" ;
+VAL_ 877 PassSeatVentnLvlSet 3 "Level 3" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_ 877 DrvSeatVentnLvlSet 3 "Level 3" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_ 877 PassSeatHeatLvlSet 3 "Reserved" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_ 877 DrvSeatHeatLvlSet 3 "Reserved" 2 "Level 2" 1 "Level 1" 0 "OFF" ;
+VAL_ 877 PassSeatSupportLvlSet 6 "0x06~0x07:Reserved" 5 "Level 5" 4 "Level 4" 3 "Level 3" 2 "Level 2" 1 ":Level 1" 0 "No action" ;
+VAL_ 877 DrvSeatSupportLvlSet 6 "0x06~0x07:Reserved" 5 "Level 5" 4 "Level 4" 3 ":Level 3" 2 "Level 2" 1 "Level 1" 0 "No action" ;
+VAL_ 875 BeepVolSet 15 " Invalid Value" 9 "0x9~0xE: Reserved" 8 "Beep volume step 39" 7 "Beep volume step 35" 6 "Beep volume step 30" 5 "Beep volume step 25" 4 "Beep volume step 20" 3 "Beep volume step 15" 2 "Beep volume step 10" 1 "Beep volume step 5" 0 "Beep volume step 0" ;
+VAL_ 875 ReminderVolSet 63 "0x3F:Invalid Value" 40 "0x28~0x3E:Reserved" 0 "0x00~0x27:VR Volume step 0~39" ;
+VAL_ 875 GetDTCReq 1 "Get info" 0 "No action" ;
+VAL_ 875 GetIntVoltReq 1 "Get info" 0 "No action" ;
+VAL_ 875 GetTempReq 1 ":Get info" 0 "No action" ;
+VAL_ 875 PowerSet 1 "ON" 0 "OFF" ;
+VAL_ 875 GetHWInfo 1 "Get info" 0 "No action" ;
+VAL_ 875 GetSWInfoReq 1 "Get info" 0 "No action" ;
+VAL_ 875 MainVolSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: Main volume step 0-39" ;
+VAL_ 875 NaviVolSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: Navi volume step 0-39" ;
+VAL_ 875 VR_TTSVolSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x0~0x27:VR_TTS volume step 0-39" ;
+VAL_ 875 HFMVolSet 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: HFM volume step 0-39" ;
+VAL_ 873 BeepSourceSet 2 "0x02~0x07:Reserved£®CH III)" 1 "Beep on" 0 "None" ;
+VAL_ 873 MediaCallSourceSet 11 "0x0B~0x0F:Reserved£®CH I CH II£©" 10 "T-BOX Call" 9 "BT-Call" 8 "RT" 7 "TA" 6 "IPOD
+" 5 "SDL" 4 "BT-Audio" 3 "AUX" 2 "USB/SD" 1 "CD/DVD" 0 "FM/AM" ;
+VAL_ 873 StereoSurroundSet 1 "Surround" 0 "Stereo" ;
+VAL_ 873 T_box_ECallSet 1 "action" 0 "No action" ;
+VAL_ 873 HighFrqSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_ 873 MidFrqSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_ 873 MuteSet 1 "Mute" 0 "Unmute" ;
+VAL_ 873 LowFrqSet 21 "0x15~0x1F:Reserve" 11 "0x0B~0x14:+1 ~ +10" 10 "0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_ 873 DrvSideSet 1 "RHD" 0 "LHD" ;
+VAL_ 873 FaderSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x014:Front+1 ~ Front+10" 10 "0x0A:Center" 0 "0x00~0x09:Rear+10 ~ Rear+1" ;
+VAL_ 873 VSCModReq 3 "HI" 2 "MID" 1 "LOW" 0 "OFF" ;
+VAL_ 873 BalanceSet 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:Rch+1 ~ Rch+10" 10 "0x0A:Center" 0 "0x00~0x09:Lch+10 ~ Lch+1" ;
+VAL_ 873 NaviSourceSet 4 "0x04~0x07:Reserved£®CH IV£©" 3 "TTS on" 2 "VR on" 1 "Navi on" 0 "None" ;
+VAL_ 871 OffReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 ACDispSts 1 "Active (Display)" 0 "Inactive (no display)" ;
+VAL_ 871 FrntPassTempIncReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 FrntPassTempDecReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 DrvTempIncReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 KeyMemPosnEnable 1 "Enable" 0 "Disable" ;
+VAL_ 871 DrvTempDecReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 DrvAirDistribModReq_TC 5 "0x05~0x07: Reserved" 4 "Foot+Defrost" 3 "Foot" 2 "Face+Foot" 1 "Face" 0 "No action" ;
+VAL_ 871 FrntBlwrSpdIncReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 DDDSet 1 "ON" 0 "OFF" ;
+VAL_ 871 ALS_DrvSideModSet 1 "Temporary Mode" 0 "Normal Mode" ;
+VAL_ 871 RLSModSet 1 "Europe Mode" 0 "Asia Mode" ;
+VAL_ 871 FrntBlwrSpdDecReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 FrntDefrstReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 CmprReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 AQSReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 AirInletReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 AutoModReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 DualReq_TC 3 "Reserved" 2 "Reserved" 1 "Pressed" 0 "No action" ;
+VAL_ 871 LanguageSet 8 "0x08~0x0F:Reserved" 7 "Portuguese" 6 "Spanish" 5 "Italian" 4 "French" 3 "German" 2 "Russian" 1 "English" 0 "Chinese" ;
+VAL_ 871 BattSaveDelayTimeSet 3 "Reserved" 2 "30minutes" 1 "20minutes" 0 "10minutes" ;
+VAL_ 871 RearviewFoldModSet 1 "Manual" 0 "Automatical" ;
+VAL_ 871 FolwMeHomeDelayTimeSet 4 "0x04~0x07: Reserved" 3 "3minutes" 2 "2minutes" 1 "1minutes" 0 "30seconds" ;
+VAL_ 871 DomeLampDelayTimeSet 4 "0x04~0x07: Reserved" 3 "30seconds" 2 "20second" 1 "10seconds" 0 "3seconds" ;
+VAL_ 718 HMI_2WDSwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_CombKeycmd 5 "0x5~0x7:Reserved" 4 "MEDIA + PHONE=capture  picture" 3 "ACK + MEDIA= logging" 2 "PHONE+MENU=enter engineer menu" 1 "Phone+BACK=updating" 0 "No action" ;
+VAL_ 718 HMI_JoyStickPosnErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_JoyStickPosn 9 "0x9~0xF:Reserved" 8 "Down right" 7 "Down left" 6 "Up right" 5 "Up left" 4 "Right" 3 "Left" 2 "Down" 1 "Up" 0 "Joy stick middle" ;
+VAL_ 718 HMI_RotySwPosn_Backwd 2 "0xF:Reserved" 1 "0x1-0xE:1-14" 0 "0x0:No operation" ;
+VAL_ 718 HMI_RotySwPosn_Frwd 15 "0xF:Reserved" 1 "0x1-0xE:1-14" 0 "0x0:No operation" ;
+VAL_ 718 HMI_RotySwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_MediaSwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_MediaSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 718 HMI_TelSwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_TelSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 718 HMI_RadioSwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_RadioSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 718 HMI_SetupSwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_SetupSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 718 HMI_RotyPushBtnErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_RotyPushBtnSts 1 "Pressed" 0 "Rekeased" ;
+VAL_ 718 HMI_BackSwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_BackSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 718 HMI_MenuSwErrSts 1 "Error" 0 "No error" ;
+VAL_ 718 HMI_MenuSwSts 1 "Pressed" 0 "Released" ;
+VAL_ 917 RRTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 917 RRTirePress 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 917 RLTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 917 RLTirePress 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 917 FRTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 917 FRTirePress 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 917 FLTireTemp 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 917 FLTirePress 255 "0xFF:Invalid Value" 0 "0x00~0xFE:Valid Value" ;
+VAL_ 833 TPMS_AutoLocateSts 6 "0x6~0xF: Reserved" 5 "Auto-Locate timeout" 4 "Auto-Learn timeout" 3 "Auto-Locate complete" 2 "Auto-Locate in progress" 1 " Auto-Learn/Locate in progress" 0 "Auto-Learn/Locate not in progres" ;
+VAL_ 833 RRTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_ 833 RLTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_ 833 FRTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_ 833 FLTireTempSts 2 "0x2~0x3:Reserved" 1 "High" 0 "Normal" ;
+VAL_ 833 RRTirePressIndcrSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_ 833 RLTirePressIndcrSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_ 833 FailrIndcn 2 "0x2~0x3:Reserved" 1 "Failure" 0 "No failure" ;
+VAL_ 833 FRTirePressIndcrSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_ 833 FLTirePressIndcrSts 5 "0x5~0x7:Reserved" 4 "Not available" 3 "High" 2 "Reserved" 1 "Low" 0 "Normal" ;
+VAL_ 161 SAS_Sts 3 "Permanent Error Detected" 2 "Intermittent Error Detected" 1 "SAS Not Calibrated" 0 "SAS Angle And Speed Correct" ;
+VAL_ 161 SteerWheelAngleSign 1 "Right (Negative)" 0 "Left (Positive)" ;
+VAL_ 161 SteerWheelAngle 32767 "0x7FFF:Invalid" 7801 "0x1E79~0x7FFE:Reserved" 0 "0x0000~0x1E78: Valid" ;
+VAL_ 341 BSD_LCA_Switch 1 "ON" 0 "OFF" ;
+VAL_ 341 BSD_LCA_warningReqRight 3 "Reserved" 2 "Warning level 2" 1 "Warning level 1" 0 "No warning" ;
+VAL_ 341 CTA_warningReqRight 3 "Reserved" 2 "Warning level 2" 1 "Reserved" 0 "No warning" ;
+VAL_ 367 BSD_LCA_warningReqLeft 3 "Reserved" 2 "Warning level 2" 1 "Warning level 1" 0 "No warning" ;
+VAL_ 367 CTA_warningReqLeft 3 "Reserved" 2 "Warning level 2" 1 "Reserved" 0 "No warning" ;
+VAL_ 642 RPAS_SensorFaultStsRRC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_ 642 RPAS_SensorFaultStsRRM 1 "Sensor fault" 0 " Sensor normal" ;
+VAL_ 642 RPAS_SensorFaultStsRLM 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_ 642 RPAS_SensorFaultStsRLC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_ 642 FPAS_SensorFaultStsFRC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_ 642 FPAS_SensorFaultStsFRM 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_ 642 FPAS_SensorFaultStsFLM 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_ 642 FPAS_SensorFaultStsFLC 1 "Sensor fault" 0 "Sensor normal" ;
+VAL_ 642 RPAS_SoundIndication 4 "0x4~0x7: Reserved" 3 "Tone 3 - 3Hz" 2 "Tone 2 - 1.5 Hz" 1 "Tone 1 - Long beep" 0 "Tone 0 - No warning" ;
+VAL_ 642 RPAS_SoundFreq 3 "Frequency 4 (1500Hz)" 2 "Frequency 3 (1200Hz)" 1 "Frequency 2 (1000Hz)" 0 "Frequency 1 (750Hz)" ;
+VAL_ 642 RPAS_WorkSts 3 "Failed" 2 "Active" 1 "Enable" 0 "Disable" ;
+VAL_ 642 FPAS_SoundIndication 4 "0x4~0x7: Reserved" 3 "Tone 3 - 3Hz" 2 "Tone 2 - 1.5 Hz" 1 "Tone 1 - Long beep" 0 " Tone 0 - No warning" ;
+VAL_ 642 FPAS_SoundFreq 3 "Frequency 4 (1500Hz)" 2 "Frequency 3 (1200Hz)" 1 "Frequency 2 (1000Hz)" 0 "Frequency 1 (750Hz)" ;
+VAL_ 642 FPAS_WorkSts 3 "Failed" 2 "Active" 1 "Enable" 0 "Disable" ;
+VAL_ 642 PAS_ObjectSts_RRM 8 "0x08~0x0F: Reserved" 7 "Object In zone 7, 121~150cm" 6 "Object In zone 6, 101~120cm" 5 "Object In zone 5, 81~100cm" 4 "Object In zone 4, 61~80cm" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 642 PAS_ObjectSts_RRC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 642 PAS_ObjectSts_RLM 8 "0x08~0x0F: Reserved" 7 "Object In zone 7, 121~150cm" 6 "Object In zone 6, 101~120cm" 5 "Object In zone 5, 81~100cm" 4 "Object In zone 4, 61~80cm" 3 " Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 642 PAS_ObjectSts_RLC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 " Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 642 PAS_ObjectSts_FRM 6 "0x6~0x0F:  Reserved" 5 "Object In zone 5, 81~100cm" 4 " Object In zone 4, 61~80cm" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 642 PAS_ObjectSts_FRC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 642 PAS_ObjectSts_FLM 6 "0x6~0x0F:  Reserved" 5 "Object In zone 5, 81~100cm" 4 "Object In zone 4, 61~80cm" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 " Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 642 PAS_ObjectSts_FLC 4 "0x4~0xF: Reserved" 3 "Object In zone 3, 41~60cm" 2 "Object In zone 2, 21~40cm" 1 "Object in zone 1, 0~20cm" 0 "No object" ;
+VAL_ 639 IP_Err 1 "Error" 0 "No error" ;
+VAL_ 639 EngOilPressLowLmpSts 3 "Reserved" 2 "Internal Error" 1 "ON" 0 "OFF" ;
+VAL_ 639 BattChrgLmpSts 3 "Reserved" 2 "Internal Error" 1 "ON" 0 "OFF" ;
+VAL_ 639 FuelLvlLowLmpSts 3 "Reserved" 2 "Internal Error" 1 "ON" 0 "OFF" ;
+VAL_ 639 FuelLvl 101 "0x65~0xFF:Invalid Value" 100 "100 L" 2 "2 L" 1 "1 L" 0 "0 L" ;
+VAL_ 639 VehTotDistance 1000000 "0xF4240~0xFFFFF:Invalid" 0 "0x00000~0xF423F:0~999999  km" ;
+VAL_ 639 VehTotDistanceValid 1 "Valid" 0 "Invalid" ;
+VAL_ 686 ACC_AEB_ON_OFF 1 "AEB OFF" 0 "AEB ON" ;
+VAL_ 686 ACC_FCW_ON_OFF 1 "FCW OFF" 0 "FCW ON" ;
+VAL_ 686 LDW_LKASts 6 "0x6~0x7:Reserved" 5 "LKA on" 4 "LDW on" 3 "LDW_LKA off" 2 "LKA selected" 1 "LDW selected" 0 "Default (OFF)" ;
+VAL_ 686 DriverModeReqDis 15 "Invalid Value" 14 "Failed" 8 "0x8~0xD:Reserved" 7 "Mode Unknown" 6 "Economic" 5 "Reserved" 4 "Sand" 3 "Mud" 2 "Snow" 1 "Sport" 0 "Auto
+" ;
+VAL_ 686 EPBErrorSts 3 "Diagnosis" 2 "Error" 1 "No Error" 0 "Undefined" ;
+VAL_ 686 ESPBrakeLightCtrl 1 "Brake light on" 0 "Brake light off" ;
+VAL_ 686 ESPFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 686 DCT_FaultWarn 1 "Warning" 0 "No warning
+" ;
+VAL_ 686 DCT_FunctionLimWarn 1 "Warning" 0 "No warning" ;
+VAL_ 686 EPBSts 3 "unknown" 2 "In progress" 1 "Closed" 0 "Released" ;
+VAL_ 686 IP_CurrTheme 4 "0x4~0x7:Reserved" 3 "Initial value" 2 "Dynamic Theme-red" 1 "Classic Theme-blue" 0 "Modern Theme-gold" ;
+VAL_ 291 DriveMode_D 7 "Reserved" 6 "Mode Selection Not Possible" 5 "ECO Mode selection" 4 "Sport Mode selection" 3 "Normal Mode selection" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_ 881 SSSSetSts 1 "ON" 0 "OFF" ;
+VAL_ 881 EngCoolTmpValidity 2 "Init value" 1 "Valid" 0 "Invalid" ;
+VAL_ 881 ACCompRelaySts 1 "On" 0 "Off" ;
+VAL_ 881 EngCoolantTempWrn 1 "Yes" 0 "No" ;
+VAL_ 881 EngCoolantTemp 0 "
+0x00~0xFF:Valid value" ;
+VAL_ 881 BaroPressure 255 "0xFF:Invalid value" 0 "0x00~0xFE:Valid value" ;
+VAL_ 625 EngineSVSSignal 1 "SVS on" 0 "SVS off" ;
+VAL_ 625 EngState 3 "DFCO" 2 "Running" 1 "Cranking" 0 "Stopped" ;
+VAL_ 625 MILSts 1 "On" 0 "Off" ;
+VAL_ 625 ClutchPedValidity 1 "Not available" 0 "Available" ;
+VAL_ 625 ClutchPedalPos 255 "0xFF:Invalid value" 0 "0x00~0xFE:Valid value" ;
+VAL_ 625 FuelConsumption 0 "0x0000- 0xFFFF:Valid" ;
+VAL_ 273 Eng_start_stop_act 3 "Waiting for key start " 2 "Start stop mode active" 1 "Key start " 0 "Start stop deactivated " ;
+VAL_ 273 DrivingModeDis_G 4 "0x4~0xF:Reserved" 3 "Mode Selection Not Possible" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_ 273 DriveMode_G 7 "Reserved" 6 "Mode Selection Not Possible" 5 "ECO Mode selection" 4 "Sport Mode selection" 3 "Normal Mode selection" 2 "ECO Mode" 1 "Sport Mode" 0 "Normal Mode" ;
+VAL_ 273 EngSpdValidity 3 "Reserved" 2 "Init value" 1 "Valid" 0 "Invalid" ;
+VAL_ 273 EngSpd 0 "0x0000- 0xFFFF:Valid" ;
+VAL_ 273 Start_Stop_Sts_G 7 "Invalid" 6 "Engine auto-stopping  " 5 "Engine Operation" 4 "Engine restart " 3 "Starter restart   " 2 "Engine Stopped" 1 "Engine standby  " 0 "non-start/stop mode " ;
+VAL_ 273 EMS_AuthenResult 3 "Reserved" 2 "Authentication success  " 1 "Authentication/authenti failure" 0 "Nothing  " ;
+VAL_ 273 GearInNeutralStatus 3 "Reserved" 2 "Not available" 1 "Actived" 0 "Not Actived" ;
+VAL_ 545 TGS_LEVER 15 "0xF:Invalid " 14 "0xE:Intermediate position" 9 "0x09°´0xD:Reserved" 8 "Select lever in position M" 7 "Select lever in position R" 6 "Select lever in position N" 5 "Select lever in position D" 4 "Reserved" 3 "Reserved" 2 "Reserved" 1 "Reserved" 0 "Select lever in position P" ;
+VAL_ 545 CURRENT_GEAR 9 "0x9~0xF:Reserved" 8 "Current gear R" 7 "Current gear 7" 6 "Current gear 6" 5 "Current gear 5" 4 "Current gear 4" 3 "Current gear 3" 2 "Current gear 2" 1 "Current gear 1" 0 "Current gear N or P" ;
+VAL_ 545 CurrentGearValid 1 "Valid" 0 "Invalid " ;
+VAL_ 545 TRANS_OIL_TEMP 255 "0xFF:Invalid" 0 "0x00~0xFE:Valid values" ;
+VAL_ 133 CheckSum_DCT1 0 "0x0~0xFF:Valid values" ;
+VAL_ 133 EngCrkEna 1 "Yes" 0 "No" ;
+VAL_ 409 AVMSts 1 "ON" 0 "OFF" ;
+VAL_ 409 Overlay_Op_Failed 1 "True" 0 "False" ;
+VAL_ 409 Eol_Not_Completed 1 "True" 0 "False" ;
+VAL_ 409 Mfg_Test_Failed 1 "True" 0 "False" ;
+VAL_ 409 Pgs_Op_Failed 1 "True" 0 "False" ;
+VAL_ 409 Right_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_ 409 Left_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_ 409 Rear_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_ 409 Front_Camera_Input_Failed 1 "True" 0 "False" ;
+VAL_ 409 Video_Output_Failed 1 "True" 0 "False" ;
+VAL_ 409 Controller_Op_Failed 1 "True" 0 "False" ;
+VAL_ 409 Can_Com_Failed 1 "True" 0 "False" ;
+VAL_ 409 Bat_Volt_Out_Of_Range 1 "True" 0 "False" ;
+VAL_ 409 Steering_Wheel_Icon_Status 9 "0x9~0xf: Reserved" 8 "Green, Right" 7 "Green, Left" 6 "Red, Turning Right" 5 "Red, Turning Left" 4 "Blue, Right" 3 "Blue, Left" 2 " Blue, Turning Right" 1 "Blue, Turning Left" 0 "Blue, Center" ;
+VAL_ 409 Drive_Direction_Indication 3 "Reserved" 2 "Reverse Indication" 1 "Drive Indication" 0 "No Indication" ;
+VAL_ 409 Guid_Overlay_Status 3 "No Guidance Overlay Display" 2 "Only Single  Guidance Overlay" 1 "Only Around View Guidance" 0 "Both Around and Single Guidance " ;
+VAL_ 409 Avm_Hmi_Index 10 "0xA~0xF: Reserved" 8 " Vertical Steering Angle Indica" 7 "Parallel Steering Angle Indicat" 6 "Vertical Parking Lot Adjust" 5 "Parallel Parking Lot Adjust" 4 "EOL/Test" 3 "Blackbox" 2 "Large Single View" 1 "Main Screen" 0 "HMI in Transition" ;
+VAL_ 409 Sgl_View_Ind 6 "0x6~0x7: Reserved" 5 "Rear of Right View" 4 "Rear of Left View" 3 " Front of Right View" 2 "Front of Left View" 1 "Rear View" 0 "Front View" ;
+VAL_ 409 Avm_Op_State 4 "0x4~0xF: Reserved" 3 " TEST State" 2 "EOL State" 1 "NORMAL State" 0 "STANDBY State" ;
+VAL_ 613 HazActv 1 "Active" 0 "Inactive" ;
+VAL_ 613 VehicleSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_ 613 VehicleSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_ 613 ABSCtrlActive 1 "Active" 0 "Not active" ;
+VAL_ 613 ABSFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 582 RRWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_ 582 RRWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_ 582 RLWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid
+" ;
+VAL_ 582 RLWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_ 561 FRWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_ 561 FRWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_ 561 FLWheelSpd 5334 "0x14D6~0x1FFF:Reserved" 0 "0x0000~0x14D5:Valid" ;
+VAL_ 561 FLWheelSpdValid 1 "Valid" 0 "Invalid" ;
+VAL_ 849 RollingCounter_ABM1 15 "0xF:Nmax" 0 "0x0:Nmin" ;
+VAL_ 849 CrashOutputSts 17 "0x11~0xFF:Reserved" 16 ":Left hand side" 9 "0x09-0x0F:Reserved" 8 "Right hand side" 3 "0x03~0x07:Reserved" 2 "Front First level" 1 "Reserved" 0 "No crash" ;
+VAL_ 849 PassSBR 1 "Reminder" 0 "No reminder" ;
+VAL_ 849 SecRightSBR 1 "Reminder" 0 "No reminder" ;
+VAL_ 849 DriverSBR 1 "Reminder" 0 "No reminder" ;
+VAL_ 849 SecMiddleSBR 1 "Reminder" 0 "No reminder" ;
+VAL_ 849 AirBagFailCmd 1 ":Lamp on" 0 "Lamp off" ;
+VAL_ 849 SecLeftSBR 1 "Reminder" 0 "No reminder" ;
+VAL_ 849 PABSwitchCmd 1 "0x1:Lamp on" 0 "0x0:Lamp off" ;
+VAL_ 849 CheckSum_ABM1 1 "0xFF:Nmax" 0 "0x00:Nmin" ;
+VAL_ 771 RotSteerWheel 1 "Warning" 0 "Off" ;
+VAL_ 771 UnlockRtryPshIndOn 1 "Warning" 0 "Off" ;
+VAL_ 771 ESCL_LockStsValid 1 "Valid" 0 "Invalid" ;
+VAL_ 771 ESCL_LockSts 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "Reserved" 3 "Unlocked unsuccessful" 2 "Locked unsuccessful" 1 "Unlocked" 0 "Locked" ;
+VAL_ 771 StrngClmnLckTT 3 "0x3~0x7:Reserved" 2 "Error 2" 1 "Error 1" 0 "No Error" ;
+VAL_ 705 OneTouchRclEnable 1 "Enable" 0 "Disable" ;
+VAL_ 705 KeyMemoPosEnableSts 1 "Enable" 0 "Disable" ;
+VAL_ 705 PrsMemStg 12 "0xC~0xF:Reserved" 11 "See ground retrun" 10 "See ground" 7 "0x7~0x9:Reserved" 6 "Key #3" 5 "Key #2" 4 "Key #1" 3 "Memory button #3" 2 "Memory button #2" 1 "Memory button #1" 0 "Factory default" ;
+VAL_ 705 PrsMemRq 3 "Reserved" 2 "Recall" 1 "Set" 0 "No command
+" ;
+VAL_ 705 PrsStpRclMot 1 "True" 0 "False" ;
+VAL_ 714 Mir_Sw_Pas_right 1 "Pressed" 0 "Released" ;
+VAL_ 714 Mir_Sw_Pas_left 1 "Pressed" 0 "Released" ;
+VAL_ 714 Mir_Sw_Pas_down 1 "Pressed" 0 "Released" ;
+VAL_ 714 Mir_Sw_Pas_up 1 "Pressed" 0 "Released" ;
+VAL_ 714 Mir_Sw_Drv_right 1 "Pressed" 0 "Released" ;
+VAL_ 714 Mir_Sw_Drv_left 1 "Pressed" 0 "Released" ;
+VAL_ 714 Mir_Sw_Drv_down 1 "Pressed" 0 "Released" ;
+VAL_ 714 Mir_Sw_Drv_up 1 "Pressed" 0 "Released" ;
+VAL_ 714 MirrorFoldSigSW 3 "Reserved" 2 "Unfold" 1 "Fold" 0 "None" ;
+VAL_ 714 DFold_UnfoldSts 1 "Fold" 0 "Unfold" ;
+VAL_ 714 RVMFoldModSts_DDCM_PDCM 1 "Manual" 0 "Automatical" ;
+VAL_ 714 FBDomeLampDelayTSet_DDCM 4 "0x4~0x7:Reserved" 3 "Thirty(30) seconds" 2 "Twenty(20) seconds" 1 ":Ten(10) seconds" 0 "Three(3) seconds" ;
+VAL_ 714 FBBattSaveDelaySet_DDCM 3 "Reserved" 2 "Thirty(30) minutes" 1 "Twenty(20) minutes" 0 "Ten(10) minutes" ;
+VAL_ 714 RSDS_Left_LED_status 1 "error" 0 "no error" ;
+VAL_ 714 DomeLampDelayTSet_DDCM 4 "0x4~0x7:Reserved" 3 "Thirty(30) seconds" 2 "Twenty(20) seconds" 1 "Ten(10) seconds" 0 "Three(3) seconds" ;
+VAL_ 714 RVMFoldModSts_DDCM 1 "Manual" 0 "Automatical" ;
+VAL_ 714 BattSaveDelaySet_DDCM 3 "Reserved" 2 "Thirty(30) minutes" 1 "Twenty(20) minutes" 0 "Ten(10) minutes" ;
+VAL_ 714 FuelLidLockSW 1 "ON" 0 "OFF" ;
+VAL_ 714 PLGCentrlSwCmd 1 "Action" 0 "No Action" ;
+VAL_ 671 AdjustvolSwSts 2 "0x02~0x3F: Scale 2 volume ~ Scale 63 volume" 1 "Scale 1 volume" 0 "No volume" ;
+VAL_ 671 AdjustvolSwSync 1 "Synchronization On" 0 "Synchronization Off" ;
+VAL_ 671 ACRotationSwErrorSts 1 "0x1~0x3:Reserved" 0 "No Error" ;
+VAL_ 671 ACRotationSwSts 2 "0x02~0x3F:Scale 2 Wind~Scale 63 Wind" 1 "Scale 1 Wind" 0 "Scale 0 Wind" ;
+VAL_ 671 ACRotationSwSync 1 "Synchronization On" 0 "Synchronization Off" ;
+VAL_ 671 Fold_UnfoldSts 1 "Fold" 0 "Unfold" ;
+VAL_ 671 MirrorFoldSigSW 1 "Fold" 0 "Unfold" ;
+VAL_ 671 RSDS_Right_LED_status_BCM 1 "Error" 0 "No Error" ;
+VAL_ 671 RSDS_Left_LED_status_BCM 1 "Error" 0 "No Error" ;
+VAL_ 671 DrivingModeReq 15 "Invalid Value" 4 "Sport" 3 "Ecomomic" 0 "Standard/Normal Mode " ;
+VAL_ 671 WiperReq 7 "Invalid" 4 "0x4~0x6: Reserved" 3 "Speed2 (Hi)" 2 "Speed1 (Lo)" 1 "Wiper action once" 0 "Wiper Off" ;
+VAL_ 671 WiperSwitchSts 7 "reserved" 5 "Wash in Auto Mode" 4 "Wiper Wash" 3 "High Speed" 2 "Low Speed" 1 "Wiper Auto" 0 "Wiper Off" ;
+VAL_ 671 PASWorkCmd 1 "ON" 0 "OFF" ;
+VAL_ 671 PABSwIndcnLmpFailrSts 1 "Failure" 0 "No failure" ;
+VAL_ 671 RemoteModeSts 1 "Remote mode" 0 "Normal mode" ;
+VAL_ 652 VolSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 652 ACOffSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 652 VolSwReq 1 "Request" 0 "No request" ;
+VAL_ 652 HeatRearWndSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 652 HeatRearWndSwReq 1 "Request" 0 "No request" ;
+VAL_ 652 ACFrntDefrostSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 652 ACClimateSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 652 ACOffSwReq 1 "Request" 0 "No request" ;
+VAL_ 652 ACFrntDefrostSwReq 1 "Request" 0 "No request" ;
+VAL_ 652 ACClimateSwReq 1 "Request" 0 "No request" ;
+VAL_ 652 APASwErrSts 1 "Error" 0 "No Error" ;
+VAL_ 652 APASwCmd 1 "ON" 0 "OFF" ;
+VAL_ 652 BlindSpotSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 652 BlindSpotSwSts 1 "ON" 0 "OFF" ;
+VAL_ 652 LaneDepartSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 652 LaneDepartSwSts 1 "ON" 0 "OFF" ;
+VAL_ 807 DDDSetSts 3 "Not available" 2 "Reserved" 1 "ON" 0 "OFF" ;
+VAL_ 807 SuperLockSteSts 3 "Not available" 2 "Reserved" 1 "Enable" 0 "Disable" ;
+VAL_ 807 LockAnnounceSetSts 3 "Not available" 2 "Reserved" 1 "Only Flashing" 0 "Flashing and Horn" ;
+VAL_ 807 SpeedAutoLockSetSts 3 "Not available" 2 "40km/h" 1 ":30km/h" 0 "15km/h" ;
+VAL_ 807 AntitheSetSts 7 "Not available" 4 "4~6:Reserved" 3 "30min" 2 "20min" 1 "10min" 0 "OFF" ;
+VAL_ 807 FollowMeDelaySetSts 7 "Not available" 4 "4~6:Reserved" 3 "3minutes" 2 "2minutes" 1 "1minutes" 0 "30seconds" ;
+VAL_ 807 DomeLampDelaySetSts 7 "0x7:,Not available" 4 "0x4~0x6:Reserved" 3 "30seconds" 2 "20seconds" 1 "10seconds" 0 "3seconds" ;
+VAL_ 807 GlobePWSetSts 7 "Not available" 6 "Reserved" 5 "Drop Driver's Only" 4 "Drop All " 3 "Drop Disable" 2 "Upgrade Disable" 1 "Upgrade enable" 0 "Invalid" ;
+VAL_ 807 BattSaveDelaySetSts 3 "Not available" 2 "30minutes" 1 "20minutes" 0 "10minutes" ;
+VAL_ 837 EPSSwErrorSts 1 "Error" 0 "No Error" ;
+VAL_ 837 EPSSwSts 1 "ON" 0 "OFF" ;
+VAL_ 837 VehicleSoakTime 4095 "0XFFF:not available" 1001 "0X3E9~FFE :Reserved" 0 "0x000~0x3E8(Min)" ;
+VAL_ 837 HazardLightSwSts 1 "On" 0 "Off" ;
+VAL_ 837 NetworkState_BCM 15 "not available" 9 "9°´E:Reserved" 8 "Sleep acknowledge" 7 "Reserved" 6 "Reserved" 5 "Reserved" 4 "Sleep indication" 3 "Reserved" 2 "Normal operation" 1 "Reserved" 0 "abnormal operation" ;
+VAL_ 837 AutoLampSwSts 1 "Auto" 0 "Non-Auto" ;
+VAL_ 837 EngineSwStsBackup 1 ":SSSW is pressed" 0 "SSSW is not pressed" ;
+VAL_ 837 DoorLockSts 3 "All doors unlocked" 2 " Driver door unlocked" 1 "All doors locked" 0 "NA" ;
+VAL_ 837 DrivDoorLockSts 1 "Unlock" 0 "Lock" ;
+VAL_ 837 AntitheftSts 3 "Alarmed" 2 "Prearmed" 1 "Armed" 0 "Disarmed" ;
+VAL_ 793 RLSFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 ReverseLightFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 RightTurnSWSts 1 "On" 0 "Off" ;
+VAL_ 793 LeftTurnSWSts 1 "On" 0 "Off" ;
+VAL_ 793 ParkLampSts 1 "On" 0 "Off" ;
+VAL_ 793 LandLightSigCmd 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_ 793 TransMode 3 "Not available" 1 "Transportation Mode" 0 "Normal mode" ;
+VAL_ 793 HoodSts 1 "Open" 0 "Closed" ;
+VAL_ 793 ReversGearSts 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_ 793 DDDWarning 3 "Not available" 2 "Warning 2" 1 "Warning 1" 0 "No warning" ;
+VAL_ 793 ParkBrakeSts 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_ 793 RearFogLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 BackgroundLightLvl 0 "0x00~0xFF:Valid Value" ;
+VAL_ 793 InputVoltForBCM 127 "0x7F:Invalid Value" 0 "0x00~0x7E:Valid Value" ;
+VAL_ 793 BrakePedFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 BrakePedSts 1 "On" 0 "Off" ;
+VAL_ 793 WindShieldWiperActSts 1 "Active" 0 "No active" ;
+VAL_ 793 FrontFogLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 RRDoorSts 1 "Open" 0 "Closed" ;
+VAL_ 793 PassengerDoorSts 1 "Open" 0 "Closed" ;
+VAL_ 793 RLDoorSts 1 "Open" 0 "Closed" ;
+VAL_ 793 DriverDoorSts 1 "Open" 0 "Closed" ;
+VAL_ 793 TrunkSts 1 "Open" 0 "Closed" ;
+VAL_ 793 BrakeLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 RightTurnLampSts 1 "On" 0 "Off" ;
+VAL_ 793 LeftTurnLampSts 1 "On" 0 "Off" ;
+VAL_ 793 HighBeamSts 1 "On" 0 "Off" ;
+VAL_ 793 LowBeamSts 1 "On" 0 "Off" ;
+VAL_ 793 RearFogLmpSts 1 "On" 0 "Off" ;
+VAL_ 793 FrontFogLmpSts 3 "Not available" 2 "Reserved" 1 "On" 0 "Off" ;
+VAL_ 793 AC_CDBackgroundLightCmd 1 "Backlight ON" 0 "Backlight OFF" ;
+VAL_ 793 IPBackgroundLightCmd 1 "Backlight ON" 0 "Backlight OFF" ;
+VAL_ 793 DRLFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 DRLSts 1 "On" 0 "Off" ;
+VAL_ 793 LicPlateLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 RHPosLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 LHPosLmpFailSts 1 "Failure" 0 "No failure" ;
+VAL_ 793 PosLmpOutputSts 1 "On" 0 "Off" ;
+VAL_ 997 BeepVolSetSts 15 "Invalid Value" 9 "0x9~0xE: Reserved" 8 " Beep volume step 39" 7 " Beep volume step 35" 6 " Beep volume step 30" 5 " Beep volume step 25" 4 " Beep volume step 20" 3 " Beep volume step 15" 2 " Beep volume step 10" 1 " Beep volume step 5" 0 " Beep volume step 0" ;
+VAL_ 997 AMPPowerSts 1 "ON" 0 "OFF" ;
+VAL_ 997 MainVolumeSetState 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "0x00~0x27: Main volume step 0-39" ;
+VAL_ 997 NaviVolumeSetState 2 "0x3F: Invalid Value" 1 "0x28~0x3E: Reserved" 0 "0x00~0x27: Navi volume step 0-39" ;
+VAL_ 997 VR_TTSVolSetSts 2 "0x3F: Invalid Value" 1 "0x28~0x3E: Reserved" 0 "0x00~0x27: TTS volume step 0-39" ;
+VAL_ 997 HFMVolSetSts 63 "0x3F: Invalid Value" 40 "0x28~0x3E: Reserved" 0 "HFM/RT/Tbox-I&B Call volume0-39" ;
+VAL_ 995 BeepSourceSts 2 "0x02~0x07:Reserved£®CH III£©" 1 "Beep on" 0 "None" ;
+VAL_ 995 SurroundSetState 1 "Surround" 0 "Stereo" ;
+VAL_ 995 TrebleSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0x0A:0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_ 995 GetHUTInfoSts 1 "Action" 0 "No action" ;
+VAL_ 995 T_box_ECallSts 1 "ON" 0 "OFF" ;
+VAL_ 995 MidrangeSetState 21 "0x15~0x15:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0x0A:0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_ 995 MuteState 1 "Mute" 0 "Unmute" ;
+VAL_ 995 BassSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:+1 ~ +10" 10 "0x0A:0" 0 "0x00~0x09:-10 ~ -1" ;
+VAL_ 995 DriveSideSts 1 "RHD" 0 "LHD" ;
+VAL_ 995 FadeSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:Front+1 ~ Front+10" 10 "0x0A:Center" 0 "0x00~0x09:Rear+10 ~ Rear+1" ;
+VAL_ 995 VSCModeState 3 "HI" 2 "MID" 1 "LOW" 0 "OFF" ;
+VAL_ 995 BalanceSetState 21 "0x15~0x1F:Reserved" 11 "0x0B~0x14:Rch+1 ~ Rch+10" 10 "0x0A:Center" 0 "0x00~0x09:Lch+10 ~ Lch+1" ;
+VAL_ 995 NaviSourceState 4 "0x04~0x07:Reserved" 3 "TTS on" 2 "VR on" 1 "Navi on" 0 "None" ;
+VAL_ 995 AudioModeState 6 "0x06~0x0F:Reserved" 5 "Mirror link" 4 "BT-Audio" 3 "AUX" 2 "USB/SD" 1 "CD/DVD" 0 "FM/AM" ;
+VAL_ 993 AMP_VolValue 255 "0xFF:Invalid value" 0 "0x0~0xFE:Amplifier voltage " ;
+VAL_ 993 AMP_TempSts 3 "Invalid temperature value" 2 "higher than working temperature" 1 "lower than working temperature" 0 "Temperature normal" ;
+VAL_ 993 AMP_TempValue 255 "0xFF:Invalid value" 0 "0x0~0xFE:Amplifier  temperature " ;
+VAL_ 993 AMP_Chan8DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_Chan7DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_Chan6DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_Chan5DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_Chan4DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_Chan3DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_Chan2DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_Chan1DTCInfo 1 "Short to ground/short to ACC" 0 "No error in this channel" ;
+VAL_ 993 AMP_HWVersion 1 "Byte1:Minor Change" 0 "Byte0:Sample Phase" ;
+VAL_ 993 AMP_SWVersion 1 "Byte1:Minor Version" 0 "Byte0:Major Version" ;
+VAL_ 901 ACAutoMode 1 "Active" 0 "Inactive" ;
+VAL_ 901 ACFrntPassSetTemp 34 "0x22 ~ 0x3F: Reserved" 33 "0x21: Ini" 32 "0x20: High" 1 "0x01 ~ 0x1F: Valid value" 0 "Low" ;
+VAL_ 901 AQSIconCmd 1 "Active" 0 "Inactive" ;
+VAL_ 901 ACAirInlet 3 "Ini" 2 "Auto recirculation" 1 "Fresh Air" 0 "Recirculation" ;
+VAL_ 901 ACFrntPassAirDistriMode 3 "Auto air distribution mode" 2 "Foot" 1 "Face/Foot" 0 "Face" ;
+VAL_ 901 ACDrvAirDistriMode 7 "Auto air distribution mode" 6 "Reserved" 5 "Reserved" 4 "Defrost" 3 "Foot & Defrost" 2 "Foot" 1 "Face & Foot" 0 "Face" ;
+VAL_ 901 ACDrvSetTemp 34 "0x22 ~ 0x3F: Reserved." 33 "
+0x21: Ini" 32 "0x20: High" 1 "0x01 ~ 0x1F: Valid value" 0 "0x00: Low" ;
+VAL_ 901 ACDualMode 1 "Dual" 0 "Mono" ;
+VAL_ 901 ACAmbtTemp 255 "0xFF: Failure" 254 "0xFE: Init
+" 0 "0x00 ~ 0xFD: Valid value" ;
+VAL_ 901 ACEngRunningReq 1 "Prohibit engine stop" 0 "Release engine stop" ;
+VAL_ 901 ACFrtBlwSpd 15 "0xF: Ini" 14 "0xE: Auto blower level" 8 "0x8 ~ 0xD: Reserved" 1 "0x1 ~ 0x7: Blower level 1 ~ 7" 0 "ETC (Blower) off" ;
+VAL_ 901 ACDispCmd 2 "Display,AC staus no change" 1 "Active" 0 "Inactive" ;
+VAL_ 901 ACCmprOnOffIconCmd 1 "On" 0 "Off" ;
+VAL_ 901 ACOnOffIconCmd 1 "On" 0 "Off" ;
+VAL_ 901 ACCmprReq 3 "Reserved" 2 "Reserved" 1 "Engage" 0 "Disengage" ;
+VAL_ 901 ACHtdRrWnd 1 "Active" 0 "Inactive" ;
+VAL_ 901 ACFrntDefrost 1 "Active" 0 "Inactive" ;
+VAL_ 765 ACRearLockSts 1 "Lock, rear control disable" 0 "unlock, rear contorl enable" ;
+VAL_ 765 ACRearSetTemp 34 "0x22 ~ 0x3F: Reserved." 33 "0x21: Ini" 32 "0x20: High" 1 "0x01 ~ 0x1F: Valid value" 0 "Low" ;
+VAL_ 765 ACRearAirDistriMode 3 "Auto air distribution mode" 2 "Foot" 1 "Face/Foot" 0 "Face" ;
+VAL_ 765 ACReartBlwSpd 15 "0xF: Ini" 14 "0xE: Auto blower level" 8 "0x8 ~ 0xD: Reserved" 1 "0x1 ~ 0x7: Blower level 1 ~ 7" 0 "ETC (Blower) off" ;
+VAL_ 765 ACCompOffCode 31 "0x1F: Invalide Value" 19 "0x13 ~ 0x1E: Reserved" 18 "Burn out" 17 "Pressrue Error" 16 "Compressure PWM error(Reserved)" 15 "N Max Pressure Error" 14 "Low Evaporator Temperature" 13 "High Battery Voltage." 12 "Reserved" 11 "High Engine Coolant Temperature" 10 " Low Battery Voltage" 9 "Reserve." 8 " Low outside ambient temperature" 7 "AC off mode" 6 "Copressor Request off" 5 "Engine off time too short" 4 "Reserve" 3 "Underpressure" 2 "Blower Voltage Fault" 1 "Over Pressure" 0 "No off code" ;
+VAL_ 765 ACRearStsCmd 1 "On" 0 "Off" ;
+VAL_ 765 CbnTemp 255 "0xFF: Failure" 254 "0xFE: Init" 0 "0x00 ~ 0xFD: Valid value" ;
+

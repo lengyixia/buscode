@@ -31,7 +31,7 @@ std::atomic<bool> stop_flag(false); // 线程安全的标志位
 void handleRecv(const WB_HANDLE handle)//handle接收线程，一个Handle可以同时接收多个通道的消息
 {
     using namespace std;
-    int ret;
+    int ret{0};
     RxDataMessage message[100];//接收消息缓冲数组
     wb_uint32_t bufferLen = 100;
     wb_uint32_t maxWaitTime = 2000;//接收消息最长等待时间为2000ms，若为0则默认为10ms
@@ -41,7 +41,7 @@ void handleRecv(const WB_HANDLE handle)//handle接收线程，一个Handle可以
             break;
         ret = wbRecvMsgByHandle(handle,message,&bufferLen,maxWaitTime);//接收绑定到该句柄上的所有消息，一次性接收多帧消息
         cout<<"wbRecvMsgByHandle:"<<ret<<endl;
-        if(ret == -5)//未接收到消息则继续循环
+        if(ret == -5)//未接收到消息则继续循环，使用枚举
         {
             continue;
         }
