@@ -32,7 +32,7 @@
       <set>QAbstractItemView::NoEditTriggers</set>
      </property>
      <property name="selectionBehavior">
-      <enum>QAbstractItemView::SelectColumns</enum>
+      <enum>QAbstractItemView::SelectRows</enum>
      </property>
      <attribute name="headerHighlightSections">
       <bool>true</bool>

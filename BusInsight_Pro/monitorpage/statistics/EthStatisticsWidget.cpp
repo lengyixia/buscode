@@ -106,7 +106,7 @@ QList<QTreeWidgetItem*> EthStatisticsWidget::createPort(const QString &deviceNam
     rxItem->setData(1,Qt::DisplayRole,staticData.Recieved.totalRecievePacket);
     valueItems.append(rxItem);
 
-    auto ArpPacketsItem{new QTreeWidgetItem{rxItem,QStringList{tr("Arp")}}};
+    auto ArpPacketsItem{new QTreeWidgetItem{rxItem,QStringList{tr("ARP")}}};
     ArpPacketsItem->setData(1,Qt::DisplayRole,staticData.Recieved.ArpPackets.totalArpPacket);
     valueItems.append(ArpPacketsItem);
 
@@ -164,7 +164,7 @@ QList<QTreeWidgetItem*> EthStatisticsWidget::createPort(const QString &deviceNam
     txItem->setData(1,Qt::DisplayRole,staticData.Sended.totalSendPacket);
     valueItems.append(txItem);
 
-    auto arpPacketsItem0{new QTreeWidgetItem{txItem,QStringList{tr("ARP Packets")}}};
+    auto arpPacketsItem0{new QTreeWidgetItem{txItem,QStringList{tr("ARP")}}};
     arpPacketsItem0->setData(1,Qt::DisplayRole,staticData.Sended.ArpPackets.totalSendArpPacket);
     valueItems.append(arpPacketsItem0);
 
