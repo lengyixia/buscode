@@ -124,8 +124,19 @@ private slots:
     void on_cmbDTCSnapShotRecord0x19_currentIndexChanged(int index);
 
 
+    void on_cmbDTCBytesHigh0x18_0x19_currentIndexChanged(int index);
+
+    void on_cmbDTCBytesMedium0x18_0x19_currentIndexChanged(int index);
+
+    void on_cmbDTCBytesLow0x18_0x19_currentIndexChanged(int index);
+
+    void on_cmbDTCSnapShotRecord0x18_0x19_currentIndexChanged(int index);
+
+    void on_cmbMemorySelection0x18_0x19_currentIndexChanged(int index);
+
 private:
     Ui::Service_19 *ui;
+    void subFunction0x19SubPageInit(int index);
 };
 
 #endif // Service_2e_H

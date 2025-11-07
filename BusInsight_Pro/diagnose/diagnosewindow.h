@@ -192,7 +192,7 @@ public slots:
 //发送诊断数据并等待回复
     void sendCycServiceDiagnoseCmd();
     void showDiagnoseData(const QString &dateTime,const QString &serviceName,const QByteArray& data,bool isResponse,int ret,const QString& retString);
-    void callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result);
+    void callPythonScript(const QString &dateTime, const QByteArray &requestData,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result);
     void showKeyValueCalculationFailurePromptBox(int retValue);
     void showKeyOrDllErrorDialog();
     void showKeyOrDllLoadErrorDialog();

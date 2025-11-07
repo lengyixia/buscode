@@ -1795,7 +1795,8 @@ void MainWindow::on_toolButtonUdsEcuSimulation_clicked()
         }
         return;
     }
-    m_udsEcuSimulationProcess->start("\""+udsEcuSimulationPath+"\"");
+    m_udsEcuSimulationProcess->start(udsEcuSimulationPath);
+    qDebug()<<udsEcuSimulationPath;
     if(!m_udsEcuSimulationProcess->waitForStarted(5000))
     {
         QMessageBox::information(this,tr("Information"),tr("Start UDS ECU Simulation Failed.\n%1").arg(m_udsEcuSimulationProcess->errorString()));

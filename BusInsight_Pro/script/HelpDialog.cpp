@@ -48,11 +48,17 @@ void HelpDialog::initUi()
 
     // 加载JSON文件
     QFile file(":/resource/BusSimulyzerPy/help.json");
+    if (file.exists()) {
+        qDebug() << "资源文件存在";
+    } else {
+        qDebug() << "资源文件不存在！";
+    }
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         qDebug() << "Failed to open JSON file.";
         return ;
     }
+
     QByteArray jsonData = file.readAll();
     file.close();
     QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData);

@@ -58,6 +58,7 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     if (!ok) {
         qInfo()<<"Copy BusSimulyzerPyLib.py file fail!";
     }
+    qDebug()<<QCoreApplication::applicationDirPath()+"/BusSimulyzerPyLib.py"<<QDir::homePath() + Constants::APP_CONFIG_PATH+"python/BusSimulyzerPyLib.py";
     auto &&sysVarFileFullName{QDir::homePath() + Constants::APP_CONFIG_PATH+"python/SysVar.py"};
     QFileInfo sysVarFileInfo{sysVarFileFullName};
     if(!QFileInfo::exists(sysVarFileFullName))
@@ -650,7 +651,7 @@ void pythonIDE::initUi()
     ui->treeViewSymbols->expandAll();
 
     // 加载JSON文件
-    QFile file(":/resource/BusSimulyzerPyLib_Jedi/help.json");
+    QFile file(":/resource/BusSimulyzerPy/help.json");
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         qDebug() << "Failed to open JSON file.";
