@@ -1,4 +1,4 @@
-#include "wizbus_lin.h"
+﻿#include "wizbus_lin.h"
 #include "wizbus_error.h"
 #include "factoryglobal.h"
 #include "wizbus_basic.h"
@@ -513,17 +513,17 @@ int wbEnableDoLin(const wb_int8_t *chnName,
     if(ret)
         return ret;
     }
+    /// @date: 2025.11.06 change by mahg
+    /// @brief:只有使能的时候要发A3使能命令，禁用的时候不需要发
+    if(enable)
+    {
     wbByteArray cmd{0x01};
     cmd.emplace_back(enable);
-    int r= sendLinSetCommandCheckOk(port,cmd,true);
-
-    /// @date: 2024.08.15 change by mahg
-    /// @brief:不需要接收普通消息
-    if(r==SUCCESS)
-    {
-         wbEnableRecvByLinChn(chnName,true);
+    int retret= sendLinSetCommandCheckOk(port,cmd,true);
+    return retret;
     }
-    return r;
+
+    return SUCCESS;
 }
 
 int wbGetDoLinEnableState(const wb_int8_t *chnName,
@@ -1163,7 +1163,7 @@ int wbAddScheduleData(const char *chnName, const char *scheduleTableName, wb_uin
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     LINID linId;
     linId.linId=id;
-    ScheduleData shdata(linId,data,dataLen,autoCheckSum,checkSumData,delayTime);
+    PScheduleData shdata=std::make_unique<NormalScheduleData>(linId,data,dataLen,autoCheckSum,checkSumData,delayTime);
     std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
     return SUCCESS;
 }
@@ -1189,8 +1189,7 @@ int wbAddScheduleLdfFrame(const char *chnName, const char *scheduleTableName, co
     {
         if(!sendData)
             data.clear();
-        ScheduleData shdata(id.linId,data.data(),data.size(),bool(useUserChecksum),userCheckSum,delayTime);
-        shdata.id.linId=id.linId.linId;
+        PScheduleData shdata=std::make_unique<NormalScheduleData>(id.linId,data.data(),data.size(),bool(useUserChecksum),userCheckSum,delayTime);
         std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
         return SUCCESS;
     }
@@ -1236,7 +1235,7 @@ int wbRemoveScheduleLdfFrame(const char *chnName, const char *scheduleTableName,
     return ret;
 }
 
-int wbStartScheduleTable(const char *chnName, const char *scheduleTableName)
+int wbStartScheduleTable(const char *chnName)
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
@@ -1244,7 +1243,7 @@ int wbStartScheduleTable(const char *chnName, const char *scheduleTableName)
         return PORT_NOT_OPEN;
     if(openPort.first!=WizbusLIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    std::static_pointer_cast<LinPort>(openPort.second)->startSchedule(std::string(scheduleTableName));
+    std::static_pointer_cast<LinPort>(openPort.second)->startSchedule();
     return SUCCESS;
 }
 
@@ -1323,4 +1322,22 @@ int wbClearDoLinRespBuffer(const wb_int8_t *chnName)
 {
     std::string port(chnName);
     return Usermanager->clearDiagRespBuffer(port,NOT_CERTAIN);
+}
+
+int wbAddScheduleDataExt(const char *chnName, const char *scheduleTableName, LinScheduleTableMsg *msg)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    PScheduleData shdata=std::make_unique<NormalScheduleData>(msg->id,msg->data,msg->dataLen,msg->useUserCheckSum,msg->UserCheckSum,msg->delay);
+    std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
+    return SUCCESS;
+}
+
+int wbSetScheduleEnabled(const char *chnName, const char *scheduleTableName, bool enable)
+{
+
 }

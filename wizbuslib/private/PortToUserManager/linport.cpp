@@ -163,16 +163,21 @@ int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
 
 void LinPort::creatSchedule(const std::string &name)
 {
-    if(ScheduleMap.find(name)!=ScheduleMap.end())
-        return;
-    ScheduleMap.insert(std::make_pair(name,std::make_unique<ScheduleTable>()));
+    for(auto& sch:ScheduTableList)
+        if(sch.tableName==name)
+            return;
+    ScheduTableList.push_back({name,true,std::make_unique<ScheduleTable>()});
 }
 
 void LinPort::destroySchedule(const std::string &name)
 {
-    if(name==currentRunningSchedule)
-        stopSchedule();
-    ScheduleMap.erase(name);
+    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
+        if(iter->tableName==name)
+        {
+            ScheduTableList.erase(iter);
+            return;
+        }
+    }
 }
 
 void LinPort::stopSchedule()
@@ -183,44 +188,53 @@ void LinPort::stopSchedule()
         ScheduleThread.join();
 }
 
-int LinPort::addScheduleData(const std::string &name, const ScheduleData &data)
+int LinPort::addScheduleData(const std::string &name, PScheduleData &data)
 {
-    if(ScheduleMap.find(name)==ScheduleMap.end())
-        return SCHEDULE_NOT_FOUND;
-    ScheduleMap.at(name)->push_back(data);
-    return SUCCESS;
+    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
+        if(iter->tableName==name){
+            iter->table->emplace_back(std::move(data));
+            return SUCCESS;
+        }
+    }
+    return SCHEDULE_NOT_FOUND;
 }
 
 int LinPort::removeScheduleData(const std::string &name, LINID id)
 {
-    if(ScheduleMap.find(name)==ScheduleMap.end())
-        return SCHEDULE_NOT_FOUND;
-    auto iter=ScheduleMap.at(name)->begin();
-    auto end=ScheduleMap.at(name)->end();
-    for(;iter!=end;iter++)
-    {
-        if(iter->id.linId==id.linId)
-        {
-            ScheduleMap.at(name)->erase(iter);
-            break;
+    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
+        if(iter->tableName==name){
+            for(auto siter=iter->table->begin();siter!=iter->table->end();siter++){
+                if(siter->get()->dataType==ScheduleDataType::NORMALLINDATA){
+                    auto normal=std::static_pointer_cast<NormalScheduleData>(*siter);
+                    if(normal->id.linId==id.linId)
+                    {
+                        iter->table->erase(siter);
+                        return SUCCESS;
+                    }
+                }
+
+            }
         }
     }
-    return  SUCCESS;
+    return SCHEDULE_NOT_FOUND;
 }
 
-int LinPort::startSchedule(const std::string &name)
+int LinPort::setSchetableEnabled(const std::string &name)
 {
-    auto iter=ScheduleMap.find(name);
-    if(iter==ScheduleMap.end())
-        return SCHEDULE_NOT_FOUND;
-    auto&& ptr=iter->second;
-    if(ptr->empty())
-        return SCHEDULE_IS_EMPTY;
-    stopSchedule();
-    ScheduleRunningState=true;
-    ScheduleThread=std::thread(&LinPort::runSchedule,this,*ptr);
-    return SUCCESS;
 
+}
+
+int LinPort::startSchedule()
+{
+    if(ScheduTableList.empty())
+        return NO_SCHEDULE_TO_START;
+    if(ScheduleRunningState)
+    {
+        stopSchedule();
+    }
+    ScheduleRunningState=true;
+    ScheduleThread=std::thread(&LinPort::runSchedule,this);
+    return SUCCESS;
 }
 
 void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
@@ -270,24 +284,86 @@ wbByteArray LinPort::packSendCommand(const wbByteArray &command, bool isDiagnose
     return wbByteArray(dest.begin()+size,dest.begin()+size+3);
 }
 
-void LinPort::runSchedule(const ScheduleTable& table)
+void LinPort::runSchedule()
 {
-    auto iter=table.begin();
+    std::mutex condiMutex; //给条件变量使用
+    std::unique_lock<std::mutex> condiLock(condiMutex);
     while(true)
     {
+        bool allTableEmpty=false;
         std::unique_lock<std::mutex> lock(ScheduleMutex);
-        runCondition.wait_for(lock,std::chrono::milliseconds(iter->m_delay));
+        for(auto& schtable:ScheduTableList)
+        {
+            allTableEmpty|=bool(!schtable.table->empty());
+            if(!schtable.enable)
+                continue;
+            for(auto& shc:*schtable.table)
+            {
+                if(shc->dataType==ScheduleDataType::NORMALLINDATA){
+                    auto msglin=std::static_pointer_cast<NormalScheduleData>(shc);
+                    TxDataMessage msg;
+                    msg.m_Id.linId=msglin->id;
+                    msg.data=msglin->txdata.data();
+                    msg.dataLen=msglin->txdata.size();
+                    msg.option.LinOption.needAddChecksum=msglin->useUserChecksum?0:1;
+                    sendData(&msg);
+                    runCondition.wait_for(condiLock,std::chrono::milliseconds(msglin->m_delay));
+                    if(!ScheduleRunningState)
+                        return;
+                }
+                if(shc->dataType==ScheduleDataType::DIAGREQUEST){
+                    auto msgdiag=std::static_pointer_cast<DiagScheduleData>(shc);
+                    TxDataMessage msg;
+                    msg.data=msgdiag->reqData.data();
+                    msg.dataLen=msgdiag->reqData.size();
+                    msg.m_Id.msgid=0;
+                    msg.option.LinOption.needAddChecksum=msgdiag->useNad7f;
+                    wbByteArray resp;
+                    uint8_t recvNRC78=0;
+                    int ret=sendDiagnoseDataWaitResp(&msg,msgdiag->maxSendReqTime,msgdiag->needResp,msgdiag->recvRespDelay,resp,recvNRC78,
+                                                       msgdiag->maxRecvRespTime,msgdiag->maxTimeIfNRC78);
+                    if(msgdiag->respCallBack){
+                        LinDiagScheduleRespData respData;
+                        memset(&respData,0,sizeof(LinDiagScheduleRespData));
+                        respData.name=msgdiag->name.c_str();
+                        respData.errorcode.errCodeRaw=ret;
+                        respData.recvNRC78Times=recvNRC78;
+                        if(ret==SUCCESS)
+                        {
+                            wbByteArray last(resp.end()-8-2,resp.end());
+                            if(last.at(1))
+                            {
+                                respData.respDataLen=0;
+                                respData.errorcode.errCodeRaw=changeEndian(*(wb_uint16_t*)(last.data()));
+                            }
+                            else
+                            {
+                                respData.errorcode.errCodeRaw=0;
+                                respData.respNad=resp.at(6);
+                                resp.erase(resp.begin(),
+                                           resp.begin()+2/*协议头和实例*/+1/*控制字节*/+4/*id字段*/);
+                                resp.erase(resp.end()-8/*时间戳*/-2/*故障码*/,resp.end());
+                                respData.respDataLen=resp.size();
+                                respData.respData=resp.data();
+                            }
+                            msgdiag->respCallBack(&respData);
+                        }
+                        else
+                        {
+                            msgdiag->respCallBack(&respData);
+                        }
+
+                    }
+                    runCondition.wait_for(condiLock,std::chrono::milliseconds(msgdiag->m_delay));
+                    if(!ScheduleRunningState)
+                        return;
+                }
+            }
+        }
         if(!ScheduleRunningState)
             return;
-        TxDataMessage msg;
-        msg.m_Id.linId=iter->id;
-        msg.data=iter->txdata.data();
-        msg.dataLen=iter->txdata.size();
-        msg.option.LinOption.needAddChecksum=iter->useUserChecksum?0:1;
-        sendData(&msg);
-
-        if(++iter==table.end())
-            iter=table.begin();
+        if(allTableEmpty)
+            runCondition.wait_for(condiLock,std::chrono::milliseconds(1000));
     }
 }
 

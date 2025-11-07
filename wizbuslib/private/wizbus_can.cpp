@@ -455,12 +455,14 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
     ret=Usermanager->sendDevSettingCommand(std::get<2>(option).first,cmd);
     if(ret)
         return ret;
-
-    wbByteArray arr={0x01};
-    arr.emplace_back(enbale);
-    ret=sendCanSetCommandCheckOk(port,arr,true);
-//    if(ret==SUCCESS)
-//        wbEnableRecvByCanChn(portname,true); //启用接收功能
+    /// @date: 2025.11.06 change by mahg
+    /// @brief:当禁用时，已经从系统层面把A2命令给禁用了，所以禁用时不用发A2命令
+    if(enbale)
+    {
+        wbByteArray arr={0x01};
+        arr.emplace_back(enbale);
+        ret=sendCanSetCommandCheckOk(port,arr,true);
+    }
     return ret;
 }
 

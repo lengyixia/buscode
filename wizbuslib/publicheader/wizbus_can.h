@@ -1,4 +1,4 @@
-#ifndef WIZBUS_CAN_H
+﻿#ifndef WIZBUS_CAN_H
 #define WIZBUS_CAN_H
 
 #include "wizbus_types.h"
@@ -670,6 +670,11 @@ WB_SHARED_EXPORT int  wbGetCanSignalPhyValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            double* phyValue);
+//获取物理值的字符串形式
+WB_SHARED_EXPORT int  wbGetCanSignalPhyValueStr(const char* chnName,
+                                            const char *frameName,
+                                            const char *signalName,
+                                            double* phyValue);
 
 /*!
  * \brief wbGetCanSignalPhyValueFromRaw 将某个信号的原始值转换为物理值

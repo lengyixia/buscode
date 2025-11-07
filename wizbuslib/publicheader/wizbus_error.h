@@ -52,6 +52,7 @@ enum FunctionReturnCode{
 //LIN  Schedule
  SCHEDULE_NOT_FOUND         =          -201,
  SCHEDULE_IS_EMPTY          =          -202,
+ NO_SCHEDULE_TO_START       =          -203,
 
 //E2E
  FRAME_E2E_OPTION_NOT_CONFIG   =       -301,             //E2E参数没配置
