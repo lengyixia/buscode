@@ -1,4 +1,4 @@
-#ifndef WIZBUS_LIN_H
+﻿#ifndef WIZBUS_LIN_H
 #define WIZBUS_LIN_H
 #include "wizbus_types.h"
 #include "wizbus_message.h"
@@ -693,6 +693,9 @@ WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,
                                         wb_uint8_t autoCheckSum=true,
                                         wb_uint8_t checkSumData=0,
                                         wb_uint32_t delayTime=30);
+WB_SHARED_EXPORT int wbAddScheduleDataExt(const char* chnName,
+                                       const char* scheduleTableName,
+                                       LinScheduleTableMsg* msg);
 
 /**
  * @brief wbAddScheduleLdfFrame：向调度表添加LDF数据库中的帧
@@ -708,7 +711,7 @@ WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,
 WB_SHARED_EXPORT int wbAddScheduleLdfFrame(const char* chnName,
                                            const char* scheduleTableName,
                                            const char* frameName,
-                                           wb_uint8_t sendData=0,
+                                           wb_uint8_t sendData=0, //是否发送数据
                                            wb_uint8_t useUserChecksum=0,
                                            wb_uint8_t userCheckSum=0,
                                            wb_uint32_t delayTime=30);
@@ -733,13 +736,18 @@ WB_SHARED_EXPORT int wbRemoveScheduleLdfFrame(const char* chnName,
                                               const char* scheduleTableName,
                                               const char* frameName);
 
+//使能/禁用一个调度表
+WB_SHARED_EXPORT int wbSetScheduleEnabled(const char* chnName,
+                                              const char* scheduleTableName,
+                                              bool enable);
+
 /**
  * @brief wbStartScheduleTable：启动调度表
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbStartScheduleTable(const char* chnName,const char* scheduleTableName);
+WB_SHARED_EXPORT int wbStartScheduleTable(const char* chnName);
 
 /**
  * @brief wbStopScheduleTable：停止调度表

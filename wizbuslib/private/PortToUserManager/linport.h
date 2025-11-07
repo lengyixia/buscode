@@ -1,4 +1,4 @@
-#ifndef LINPORT_H
+﻿#ifndef LINPORT_H
 #define LINPORT_H
 
 #include "listensendport.h"
@@ -7,21 +7,60 @@
 #include <condition_variable>
 #include <thread>
 
-struct ScheduleData{
+enum class ScheduleDataType{
+    NORMALLINDATA,
+    DIAGREQUEST
+};
+class ScheduleDataBase
+{
+protected:
+    ScheduleDataBase(ScheduleDataType tp):dataType(tp){}
+public:
+    const ScheduleDataType dataType;
+};
+
+class NormalScheduleData:public ScheduleDataBase{
+public:
     LINID id;
     std::vector<uint8_t> txdata;
     bool useUserChecksum;
     uint32_t m_delay;
-    ScheduleData(LINID lid,uint8_t* data,uint8_t len,bool UserChecksum,uint8_t sum,uint32_t delay):
-        id(lid),txdata(data,data+len),useUserChecksum(UserChecksum),m_delay(delay){
+    NormalScheduleData(LINID lid,uint8_t* data,uint8_t len,bool UserChecksum,uint8_t sum,uint32_t delay):
+        ScheduleDataBase(ScheduleDataType::NORMALLINDATA),id(lid),txdata(data,data+len),useUserChecksum(UserChecksum),m_delay(delay){
         if(useUserChecksum)
           txdata.push_back(sum);
     }
 };
+class DiagScheduleData:public ScheduleDataBase{
+public:
+    std::string name;
+    std::vector<uint8_t> reqData;
+    bool useNad7f;
+    wb_uint32_t  maxSendReqTime; //ms，发送3C和数据最长等待时间
+    bool   needResp;      //是否需要接收回复
+    wb_uint16_t  recvRespDelay; //ms，发送万3C数据到发送3D等待的时间
+    wb_uint32_t  maxRecvRespTime; //ms，第一次接收到回复最长等待时间
+    wb_uint32_t  maxTimeIfNRC78;//ms，回复78时继续等待的时间
+    uint32_t m_delay;
+    LinDiagScheduleRespCb respCallBack;
+    DiagScheduleData(const LinDiagScheduleTableMsg* msg):
+        ScheduleDataBase(ScheduleDataType::DIAGREQUEST),reqData(msg->reqData,msg->reqData+msg->reqDataLen),
+        useNad7f(msg->useNad7f),maxSendReqTime(msg->maxSendReqTime),needResp(msg->needResp),
+        recvRespDelay(msg->recvRespDelay),maxRecvRespTime(msg->maxRecvRespTime),
+        maxTimeIfNRC78(msg->maxTimeIfNRC78),m_delay(msg->delay),respCallBack(msg->respCallBack){
+        if(msg->diagName)
+            name=std::string(msg->diagName);
+        }
+};
+using PScheduleData=std::shared_ptr<ScheduleDataBase>;
+typedef std::list<PScheduleData>ScheduleTable;
 
-typedef std::list<ScheduleData>ScheduleTable;
-
-typedef std::unique_ptr<ScheduleTable> Pst;
+typedef std::unique_ptr<ScheduleTable> PScheduleTable;
+struct Pst{
+    std::string tableName;
+    bool enable=true;
+    PScheduleTable table;
+};
 
 enum LIN_VERSION{
     LIN1_3 = 0,
@@ -52,10 +91,11 @@ public:
 
     void creatSchedule(const std::string& name);
     void destroySchedule(const std::string& name);
-    int addScheduleData(const std::string& name,const ScheduleData& data);
+    int addScheduleData(const std::string& name,PScheduleData& data);
     int removeScheduleData(const std::string& name ,LINID id);
-
-    int startSchedule(const std::string& name);
+    int removeScheduleData(const std::string& name ,const std::string& diagName);
+    int setSchetableEnabled(const std::string& name);
+    int startSchedule();
     void stopSchedule();
 private:
     virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
@@ -63,16 +103,14 @@ private:
     virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
     DOLINDATA_FUNCTION_OBJ doLinRecvCallBack;
 
-    std::map<std::string,Pst> ScheduleMap;
-    std::string currentRunningSchedule;
+    std::vector<Pst> ScheduTableList;
     std::condition_variable runCondition;
     std::thread ScheduleThread;
     bool ScheduleRunningState=false;
     std::mutex ScheduleMutex;
 
-    void runSchedule(const ScheduleTable& table);
+    void runSchedule();
     int dealDiagResp(const TxDataMessage& msg3d,std::unique_lock<std::mutex>& lock,wbByteArray& respData,uint8_t& recv78Times,int nrc78waitime);
-
 };
 
 #endif // LINPORT_H

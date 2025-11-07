@@ -177,7 +177,7 @@ typedef void (*CommStateCallBack)(bool);
 typedef void (*DIInputCallBack)(int);
 //计算e2e,并把CRC和 counter 填充到数据的回调函数
 typedef void (*updateE2eCallbackFunc)(const char* frameName,wb_uint32_t canID,int rollingCounter,wb_uint8_t* data,wb_uint32_t dataLen);
-}
+
 
 typedef struct{
     wb_int8_t name[MAX_PORTNAME_LEN];
@@ -344,5 +344,41 @@ struct EthStaticsticData{
     }Other;
 };
 
+struct LinScheduleTableMsg{
+    LINID id;
+    wb_uint8_t* data;
+    wb_uint8_t  dataLen;
+    wb_uint8_t  useUserCheckSum; //是否使用用户自定义的checksum
+    wb_uint8_t  UserCheckSum; //使用用户自定义的checksum时指定checmsum
+    wb_uint16_t delay;        //delay时间：单位毫秒
+};
+struct LinDiagScheduleRespData{
+    const wb_int8_t*  name;
+    ErrCode  errorcode; //诊断请求执行结果
+    wb_uint8_t  recvNRC78Times;//收到NRC78回复的次数，最大5次
+    wb_uint8_t  respNad;
+    const wb_uint8_t*  respData;
+    wb_uint16_t respDataLen;
+    TIMESTAMP time;
+};
+using LinDiagScheduleRespCb= void (*)( LinDiagScheduleRespData* respTag);
 
+struct LinDiagScheduleTableMsg{
+    wb_int8_t*  diagName;//用户自定义的名称，用于区分不同的请求
+    wb_uint8_t* reqData;
+    wb_uint8_t  reqDataLen;
+    wb_uint8_t  useNad7f; //是否使用0x7f作为NAD发送request
+    wb_uint32_t  maxSendReqTime; //ms，发送3C和数据最长等待时间
+    wb_uint8_t   needResp;      //是否需要接收回复
+    wb_uint16_t  recvRespDelay; //ms，发送万3C数据到发送3D等待的时间
+    wb_uint32_t  maxRecvRespTime; //ms，第一次接收到回复最长等待时间
+    wb_uint32_t  maxTimeIfNRC78;//ms，回复78时继续等待的时间
+    wb_uint16_t delay;         //诊断完等待的时间，单位：ms
+    LinDiagScheduleRespCb respCallBack=nullptr;
+
+};
+
+
+
+}//namespace
 #endif // MESSAGE_H
