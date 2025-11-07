@@ -191,7 +191,7 @@ int setBusParameter(const string &channelName)
  * @param isCanfd 是否检验CAN FD
  * @return true=总线连接正常，false=总线连接异常
  */
-bool checkBusState(const string &channelName,const bool &isCanfd)
+int checkBusState(const string &channelName,const bool &isCanfd)
 {
     wbMessageFilter filter;
     wb_uint32_t messageId{0x11};
@@ -207,13 +207,13 @@ bool checkBusState(const string &channelName,const bool &isCanfd)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetRecvFilter:"<<ret<<endl;
-        return false;
+        return WB_FAIL;
     }
     ret=wbClearRecvQueue(channelName.c_str());//清空通道原有消息
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbClearRecvQueue:"<<ret<<endl;
-        return false;
+        return WB_FAIL;
     }
     wb_uint8_t data1[]{0x11,0x22,0x33};
     wb_uint8_t sendCanfd{isCanfd};//是否发送CAN FD消息
@@ -226,28 +226,28 @@ bool checkBusState(const string &channelName,const bool &isCanfd)
     wb_uint16_t errCode{0};
     wb_uint32_t maxWaitTime{3000};
 
-    bool isSuccess{true};
+    int isSuccess{FunctionReturnCode::SUCCESS};
     for(int frameCount{0};frameCount!=100;++frameCount)
     {
         ret=wbSendCanDataMsg(channelName.c_str(),messageId,data1,sizeof(data1),sendCanfd);//发送一个消息，sendCanfd=1，发送CAN FD，sendCanfd=0发送CAN
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbSendCanDataMsg "<<ret<<endl;
-            isSuccess=false;
+            isSuccess=WB_FAIL;
             break;
         }
         ret=wbRecvCanMsg(channelName.c_str(),&flag,&id,data0,&dataLen0,&timeStamp,&errCode,maxWaitTime);//接收消息
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbRecvCanMsg "<<ret<<endl;
-            isSuccess=false;
+            isSuccess=WB_FAIL;
             break;
         }
         if(id!=messageId||errCode!=0||data0[0]!=0x11)//检测是否发生错误
         {
             cout<<"send can frame errCode="<<errCode<<endl;
             cout<<"Check hardware connection and bus parameter please."<<endl;
-            isSuccess=false;
+            isSuccess=WB_FAIL;
             break;
         }
     }
@@ -255,7 +255,7 @@ bool checkBusState(const string &channelName,const bool &isCanfd)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbClearRecvFilter:"<<ret<<endl;
-        return false;
+        return WB_FAIL;
     }
     return isSuccess;
 }
@@ -508,79 +508,63 @@ int main()
     std::string iEnginePath{"C:/Users/lai/Desktop/BusInsight_Pro/businsight4/wizbuslibDemo/lib/IEngine_Pro/iEngine_Pro.exe"};
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
     ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+    if(ret==FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
-        return 0;
-    }
-
-    wb_int8_t canChns[100];
-    ret=wbGetAvaliableCanChns(canChns,sizeof(canChns));//获取下位机盒子上所有可用的CAN通道，返回"CAN1,CAN2,CAN3"
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
+        wb_int8_t canChns[100];
+        ret=wbGetAvaliableCanChns(canChns,sizeof(canChns));//获取下位机盒子上所有可用的CAN通道，返回"CAN1,CAN2,CAN3"
         cout<<"wbGetAvaliableCanChns:"<<ret<<endl;
-        return 0;
-    }
-    string canChannelNames{canChns};
-    cout<<"canChannelNames:"<<canChannelNames<<endl;
-
-    string can1{"CAN1"};//假设打印出的通道名中有CAN1通道
-    ret=setBusParameter(can1);
-    cout<<"setBusParameter success. "<<endl;
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"setBusParameter:"<<ret<<endl;
-        return 0;
-    }
-
-    bool checkCanfd{false};//设置检验CAN FD总线还是CAN总线
-    if(!checkBusState(can1,checkCanfd))
-    {
-        cout<<"checkBusState failed. "<<endl;
-        return 0;
-    }
-    cout<<"checkBusState success. "<<endl;
-    bool enableDoCanfd{false};//不使用CAN FD诊断
-    ret=setUdsParameter(can1,enableDoCanfd);
-    cout<<"setUdsParameter success. "<<endl;
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"setUdsParameter:"<<ret<<endl;
-        return 0;
-    }
-
-    wb_uint8_t data[] = {0x10,0x03};//诊断数据,切换到扩展会话
-    wb_uint16_t dataLen = sizeof (data);
-    bool enableCanFdBrs{false};//针对CAN FD诊断时是否启用可变波特率
-    if(enterExtendedDiagnosticSession(can1,data,dataLen,enableCanFdBrs))//进入扩展会话
-    {
-        cout<<"Enter extended diagnostics session success. "<<endl;
-        startTesterPresentAndReadDtc(can1);
-    }
-    else
-    {
-        cout<<"Enter extended diagnostics session failed. "<<endl;
-    }
-
-    //退出诊断
-    wb_uint8_t dataLengthCode{64};//一帧消息的字节数
-    bool openDoCanfd{false};//关闭CAN FD诊断功能
-    ret=wbEnableDoCanCanfd(can1.c_str(),openDoCanfd,dataLengthCode);
-    if(ret!=FunctionReturnCode::SUCCESS)
+        string can1{"CAN1"};//假设打印出的通道名中有CAN1通道
+        if(ret==FunctionReturnCode::SUCCESS)
+        {
+            string canChannelNames{canChns};
+            cout<<"canChannelNames:"<<canChannelNames<<endl;
+            ret=setBusParameter(can1);
+            cout<<"setBusParameter:"<<ret<<endl;
+            if(ret==FunctionReturnCode::SUCCESS)
+            {
+                bool checkCanfd{false};//设置检验CAN FD总线还是CAN总线
+                ret=checkBusState(can1,checkCanfd);
+                cout<<"checkBusState:"<<endl;
+                if(ret==FunctionReturnCode::SUCCESS)
+                {
+                    bool enableDoCanfd{false};//不使用CAN FD诊断
+                    ret=setUdsParameter(can1,enableDoCanfd);
+                    cout<<"setUdsParameter:"<<ret<<endl;
+                    if(ret==FunctionReturnCode::SUCCESS)
+                    {
+                        wb_uint8_t data[] = {0x10,0x03};//诊断数据,切换到扩展会话
+                        wb_uint16_t dataLen = sizeof (data);
+                        bool enableCanFdBrs{false};//针对CAN FD诊断时是否启用可变波特率
+                        if(enterExtendedDiagnosticSession(can1,data,dataLen,enableCanFdBrs))//进入扩展会话
+                        {
+                            cout<<"Enter extended diagnostics session success. "<<endl;
+                            startTesterPresentAndReadDtc(can1);
+                        }
+                        else
+                        {
+                            cout<<"Enter extended diagnostics session failed. "<<endl;
+                        }
+                    }
+                }
+            }
+        }
+        //退出诊断
+        wb_uint8_t dataLengthCode{64};//一帧消息的字节数
+        bool openDoCanfd{false};//关闭CAN FD诊断功能
+        ret=wbEnableDoCanCanfd(can1.c_str(),openDoCanfd,dataLengthCode);
         cout<<"wbEnableDoCanCanfd:"<<std::dec<<(wb_int32_t)ret<<endl;
 
-    wb_uint8_t enableDoCan{0};
-    ret=wbEnableDoCanByChn(can1.c_str(),enableDoCan);//关闭通道DoCan功能
-    if(ret!=FunctionReturnCode::SUCCESS)
+        wb_uint8_t enableDoCan{0};
+        ret=wbEnableDoCanByChn(can1.c_str(),enableDoCan);//关闭通道DoCan功能
         cout<<"wbEnableDoCanByChn:"<<std::dec<<(wb_int32_t)ret<<endl;
 
-    ret=wbCloseCanChn(can1.c_str());//关闭通道
-    if(ret!=FunctionReturnCode::SUCCESS)
+        ret=wbCloseCanChn(can1.c_str());//关闭通道
         cout<<"wbCloseCanChn:"<<std::dec<<ret<<endl;
 
-    ret=wbLibExit();//清除连接、结束后台线程等
-    if(ret!=FunctionReturnCode::SUCCESS)
+        ret=wbLibExit();//清除连接、结束后台线程等
         cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+    }
     return 0;
 }
 
