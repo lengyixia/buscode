@@ -21,6 +21,43 @@ Service_19::Service_19(ModelItem *item, QWidget *parent)
             }
     }
 
+    ui->cmbDTCStatusMask0x19->blockSignals(true);
+    ui->cmbDTCExtendedDataRecord0x02_0x19->blockSignals(true);
+    ui->cmbDTCBytesHighExtDataRecord0x19->blockSignals(true);
+    ui->cmbDTCBytesMediumExtDataRecord0x19->blockSignals(true);
+    ui->cmbDTCExtendedDataRecord0x19->blockSignals(true);
+    ui->cmbFunctionalGroupIdentifier0x55_0x19->blockSignals(true);
+    ui->cmbFunctionalGroupIdentifier0x42_0x19->blockSignals(true);
+    ui->cmbDTCSeverityMask0x42_0x19->blockSignals(true);
+    ui->cmbDTCStatusMask0x42_0x19->blockSignals(true);
+    ui->cmbDTCBytesHighSeverity0x19->blockSignals(true);
+    ui->cmbDTCBytesMediumSeverity0x19->blockSignals(true);
+    ui->cmbDTCBytesLowSeverity0x19->blockSignals(true);
+    ui->cmbDTCSeverityMask0x19->blockSignals(true);
+    ui->cmbDTCStatusMaskSeverity0x19->blockSignals(true);
+    ui->cmbDTCBytesHigh0x19_0x19->blockSignals(true);
+    ui->cmbDTCBytesMedium0x19_0x19->blockSignals(true);
+    ui->cmbDTCBytesLow0x19_0x19->blockSignals(true);
+    ui->cmbDTCExtendedDataRecord0x19_0x19->blockSignals(true);
+    ui->cmbMemorySelection0x19_0x19->blockSignals(true);
+
+    ui->cmbDTCBytesHigh0x18_0x19->blockSignals(true);
+    ui->cmbDTCBytesMedium0x18_0x19->blockSignals(true);
+    ui->cmbDTCBytesLow0x18_0x19->blockSignals(true);
+    ui->cmbDTCSnapShotRecord0x18_0x19->blockSignals(true);
+    ui->cmbMemorySelection0x18_0x19->blockSignals(true);
+
+    ui->cmbDTCStatusMask0x17_0x19->blockSignals(true);
+    ui->cmbMemorySelection0x17_0x19->blockSignals(true);
+
+    ui->cmbDTCStoredDataRecordNumber0x19->blockSignals(true);
+
+    ui->cmbDTCBytesHigh0x04_0x19->blockSignals(true);
+    ui->cmbDTCBytesMedium0x04_0x19->blockSignals(true);
+    ui->cmbDTCBytesLow0x04_0x19->blockSignals(true);
+    ui->cmbDTCSnapShotRecord0x19->blockSignals(true);
+
+    ui->cmbDTCBytesLowExtDataRecord0x19->blockSignals(true);
     for(int i=0;i<=0xff;i++)
     {
       QString base = QString("$%1: ").arg(i, 2, 16, QLatin1Char('0')).toUpper();
@@ -63,7 +100,47 @@ Service_19::Service_19(ModelItem *item, QWidget *parent)
       ui->cmbDTCBytesLowExtDataRecord0x19->addItem(base);
 
     }
+    ui->cmbDTCStatusMask0x19->blockSignals(false);
+    ui->cmbDTCExtendedDataRecord0x02_0x19->blockSignals(false);
+    ui->cmbDTCBytesHighExtDataRecord0x19->blockSignals(false);
+    ui->cmbDTCBytesMediumExtDataRecord0x19->blockSignals(false);
+    ui->cmbDTCExtendedDataRecord0x19->blockSignals(false);
+    ui->cmbFunctionalGroupIdentifier0x55_0x19->blockSignals(false);
+    ui->cmbFunctionalGroupIdentifier0x42_0x19->blockSignals(false);
+    ui->cmbDTCSeverityMask0x42_0x19->blockSignals(false);
+    ui->cmbDTCStatusMask0x42_0x19->blockSignals(false);
+    ui->cmbDTCBytesHighSeverity0x19->blockSignals(false);
+    ui->cmbDTCBytesMediumSeverity0x19->blockSignals(false);
+    ui->cmbDTCBytesLowSeverity0x19->blockSignals(false);
+    ui->cmbDTCSeverityMask0x19->blockSignals(false);
+    ui->cmbDTCStatusMaskSeverity0x19->blockSignals(false);
+    ui->cmbDTCBytesHigh0x19_0x19->blockSignals(false);
+    ui->cmbDTCBytesMedium0x19_0x19->blockSignals(false);
+    ui->cmbDTCBytesLow0x19_0x19->blockSignals(false);
+    ui->cmbDTCExtendedDataRecord0x19_0x19->blockSignals(false);
+    ui->cmbMemorySelection0x19_0x19->blockSignals(false);
+
+    ui->cmbDTCBytesHigh0x18_0x19->blockSignals(false);
+    ui->cmbDTCBytesMedium0x18_0x19->blockSignals(false);
+    ui->cmbDTCBytesLow0x18_0x19->blockSignals(false);
+    ui->cmbDTCSnapShotRecord0x18_0x19->blockSignals(false);
+    ui->cmbMemorySelection0x18_0x19->blockSignals(false);
+
+    ui->cmbDTCStatusMask0x17_0x19->blockSignals(false);
+    ui->cmbMemorySelection0x17_0x19->blockSignals(false);
+
+    ui->cmbDTCStoredDataRecordNumber0x19->blockSignals(false);
+
+    ui->cmbDTCBytesHigh0x04_0x19->blockSignals(false);
+    ui->cmbDTCBytesMedium0x04_0x19->blockSignals(false);
+    ui->cmbDTCBytesLow0x04_0x19->blockSignals(false);
+    ui->cmbDTCSnapShotRecord0x19->blockSignals(false);
+
+    ui->cmbDTCBytesLowExtDataRecord0x19->blockSignals(false);
+    ui->cmbSubFunction0x19->blockSignals(true);
     ui->cmbSubFunction0x19->setCurrentIndex(item->serviceData.at(0)&0x7f);
+    ui->cmbSubFunction0x19->blockSignals(false);
+    subFunction0x19SubPageInit(item->serviceData.at(0)&0x7f);
     ui->ckSuppressPosRes0x19->setChecked(item->serviceData.at(0)&0x80);
 
     //用户数据初始化
@@ -226,9 +303,16 @@ void Service_19::on_cmbSubFunction0x19_currentIndexChanged(int index)
     case Service_19::reportEmissionsOBDDTCByStatusMask:
         stkWidgetIndex = 17;
         {
+        if(item->userDefineData.isEmpty())
+        {
             QByteArray arr;
             arr.append(ui->cmbDTCStatusMask0x19->currentIndex());
             setUserDefineDataArray(arr);
+        }
+        else
+        {
+            ui->cmbDTCStatusMask0x19->setCurrentIndex(item->userDefineData.toUInt());
+        }
         }
         break;
     case Service_19::reportDTCStoredDataByRecordNumber:
@@ -246,12 +330,12 @@ void Service_19::on_cmbSubFunction0x19_currentIndexChanged(int index)
     case Service_19::reportDTCSnapshotRecordByDTCNumber:
         stkWidgetIndex = 3;
         {
-            QByteArray arr;
-            arr.append(ui->cmbDTCBytesHigh0x04_0x19->currentIndex());
-            arr.append(ui->cmbDTCBytesMedium0x04_0x19->currentIndex());
-            arr.append(ui->cmbDTCBytesLow0x04_0x19->currentIndex());
-            arr.append(ui->cmbDTCSnapShotRecord0x19->currentIndex());
-            setUserDefineDataArray(arr);
+                QByteArray arr;
+                arr.append(ui->cmbDTCBytesHigh0x04_0x19->currentIndex());
+                arr.append(ui->cmbDTCBytesMedium0x04_0x19->currentIndex());
+                arr.append(ui->cmbDTCBytesLow0x04_0x19->currentIndex());
+                arr.append(ui->cmbDTCSnapShotRecord0x19->currentIndex());
+                setUserDefineDataArray(arr);
         }
         break;
     case Service_19::reportDTCExtDataRecordByDTCNumber:
@@ -681,6 +765,348 @@ void Service_19::on_cmbDTCSnapShotRecord0x19_currentIndexChanged(int index)
     arr.append(ui->cmbDTCBytesLow0x04_0x19->currentIndex());
     arr.append(ui->cmbDTCSnapShotRecord0x19->currentIndex());
     setUserDefineDataArray(arr);
+}
+
+void Service_19::on_cmbDTCBytesHigh0x18_0x19_currentIndexChanged(int index)
+{
+    QByteArray arr;
+    arr.append(ui->cmbDTCBytesHigh0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesMedium0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesLow0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCSnapShotRecord0x18_0x19->currentIndex());
+    arr.append(ui->cmbMemorySelection0x18_0x19->currentIndex());
+    setUserDefineDataArray(arr);
+}
+
+void Service_19::on_cmbDTCBytesMedium0x18_0x19_currentIndexChanged(int index)
+{
+    QByteArray arr;
+    arr.append(ui->cmbDTCBytesHigh0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesMedium0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesLow0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCSnapShotRecord0x18_0x19->currentIndex());
+    arr.append(ui->cmbMemorySelection0x18_0x19->currentIndex());
+    setUserDefineDataArray(arr);
+}
+
+void Service_19::on_cmbDTCBytesLow0x18_0x19_currentIndexChanged(int index)
+{
+    QByteArray arr;
+    arr.append(ui->cmbDTCBytesHigh0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesMedium0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesLow0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCSnapShotRecord0x18_0x19->currentIndex());
+    arr.append(ui->cmbMemorySelection0x18_0x19->currentIndex());
+    setUserDefineDataArray(arr);
+}
+
+void Service_19::on_cmbDTCSnapShotRecord0x18_0x19_currentIndexChanged(int index)
+{
+    QByteArray arr;
+    arr.append(ui->cmbDTCBytesHigh0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesMedium0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesLow0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCSnapShotRecord0x18_0x19->currentIndex());
+    arr.append(ui->cmbMemorySelection0x18_0x19->currentIndex());
+    setUserDefineDataArray(arr);
+}
+
+void Service_19::on_cmbMemorySelection0x18_0x19_currentIndexChanged(int index)
+{
+    QByteArray arr;
+    arr.append(ui->cmbDTCBytesHigh0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesMedium0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCBytesLow0x18_0x19->currentIndex());
+    arr.append(ui->cmbDTCSnapShotRecord0x18_0x19->currentIndex());
+    arr.append(ui->cmbMemorySelection0x18_0x19->currentIndex());
+    setUserDefineDataArray(arr);
+}
+
+void Service_19::subFunction0x19SubPageInit(int index)
+{
+    int stkWidgetIndex = 0;
+    item->useDataKind=0;
+    Service_19::SUB_FUNCTION_TYPE type = static_cast<SUB_FUNCTION_TYPE>(index);
+    switch (type) {
+    case Service_19::reportDTCReserved:
+    case Service_19::reportSupportedDTC:
+    case Service_19::reportFirstTestFailedDTC:
+    case Service_19::reportFirstConfirmedDTC:
+    case Service_19::reportMostRecentTestFailedDTC:
+    case Service_19::reportMostRecentConfirmedDTC:
+    case Service_19::reportDTCFaultDetectionCounter:
+    case Service_19::reportDTCWithPermanentStatus:
+        stkWidgetIndex = 0;
+        item->useDataKind=2;
+        break;
+    case Service_19::reportDTCExtDataRecordByRecordNumber:
+        stkWidgetIndex = 2;
+        {
+        if(item->userDefineData.isEmpty())
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCExtendedDataRecord0x02_0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            ui->cmbDTCExtendedDataRecord0x02_0x19->setCurrentIndex(static_cast<uint8_t>(item->userDefineData.at(0)));
+        }
+        }
+        break;
+    case Service_19::reportNumberOfDTCByStatusMask:
+    case Service_19::reportDTCByStatusMask:
+    case Service_19::reportMirrorMemoryDTCByStatusMask:
+    case Service_19::reportNumberOfMirrorMemoryDTCByStatusMask:
+    case Service_19::reportNumberOfEmissionsOBDDTCByStatusMask:
+    case Service_19::reportEmissionsOBDDTCByStatusMask:
+        stkWidgetIndex = 17;
+        {
+        if(item->userDefineData.isEmpty())
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCStatusMask0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            ui->cmbDTCStatusMask0x19->setCurrentIndex(static_cast<uint8_t>(item->userDefineData.at(0)));
+        }
+        }
+        break;
+    case Service_19::reportDTCStoredDataByRecordNumber:
+        stkWidgetIndex = 4;
+        {
+        if(item->userDefineData.isEmpty())
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCStoredDataRecordNumber0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            ui->cmbDTCStoredDataRecordNumber0x19->setCurrentIndex(static_cast<uint8_t>(item->userDefineData.at(0)));
+        }
+        }
+        break;
+    case Service_19::reportDTCSnapshotIdentification:
+        stkWidgetIndex = 0;
+        item->useDataKind=2;
+        break;
+    case Service_19::reportDTCSnapshotRecordByDTCNumber:
+        stkWidgetIndex = 3;
+        {
+        if(item->userDefineData.size()<4)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCBytesHigh0x04_0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesMedium0x04_0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesLow0x04_0x19->currentIndex());
+            arr.append(ui->cmbDTCSnapShotRecord0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 highIndex, mediumIndex, lowIndex, snapShotIndex;
+            in >> highIndex >> mediumIndex >> lowIndex >> snapShotIndex;
+            ui->cmbDTCBytesHigh0x04_0x19->setCurrentIndex(highIndex);
+            ui->cmbDTCBytesMedium0x04_0x19->setCurrentIndex(mediumIndex);
+            ui->cmbDTCBytesLow0x04_0x19->setCurrentIndex(lowIndex);
+            ui->cmbDTCSnapShotRecord0x19->setCurrentIndex(snapShotIndex);
+        }
+        }
+        break;
+    case Service_19::reportDTCExtDataRecordByDTCNumber:
+    case Service_19::reportMirrorMemoryDTCExtDataRecordByDTCNumber:
+        stkWidgetIndex = 16;
+        {
+        if(item->userDefineData.size()<4)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCBytesHighExtDataRecord0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesMediumExtDataRecord0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesLowExtDataRecord0x19->currentIndex());
+            arr.append(ui->cmbDTCExtendedDataRecord0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 highIndex, mediumIndex, lowIndex, snapShotIndex;
+            in >> highIndex >> mediumIndex >> lowIndex >> snapShotIndex;
+            ui->cmbDTCBytesHighExtDataRecord0x19->setCurrentIndex(highIndex);
+            ui->cmbDTCBytesMediumExtDataRecord0x19->setCurrentIndex(mediumIndex);
+            ui->cmbDTCBytesLowExtDataRecord0x19->setCurrentIndex(lowIndex);
+            ui->cmbDTCExtendedDataRecord0x19->setCurrentIndex(snapShotIndex);
+        }
+        }
+        break;
+    case Service_19::reportNumberOfDTCBySeverityMaskRecord:
+    case Service_19::reportDTCBySeverityMaskRecord:
+        stkWidgetIndex = 8;
+        {
+        if(item->userDefineData.size()<2)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCSeverityMask0x19->currentIndex());
+            arr.append(ui->cmbDTCStatusMaskSeverity0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 securityMask, statusMask;
+            in >> securityMask >> statusMask;
+            ui->cmbDTCSeverityMask0x19->setCurrentIndex(securityMask);
+            ui->cmbDTCStatusMaskSeverity0x19->setCurrentIndex(statusMask);
+        }
+        }
+        break;
+    case Service_19::reportSeverityInformationOfDTC:
+        stkWidgetIndex = 9;
+        {
+        if(item->userDefineData.size()<3)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCBytesHighSeverity0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesMediumSeverity0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesLowSeverity0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 highIndex, mediumIndex, lowIndex;
+            in >> highIndex >> mediumIndex >> lowIndex;
+            ui->cmbDTCBytesHighSeverity0x19->setCurrentIndex(highIndex);
+            ui->cmbDTCBytesMediumSeverity0x19->setCurrentIndex(mediumIndex);
+            ui->cmbDTCBytesLowSeverity0x19->setCurrentIndex(lowIndex);
+        }
+        }
+        break;
+    case Service_19::reportUserDefMemoryDTCSnapshotRecordByDTCNumber:
+        stkWidgetIndex = 6;
+        {
+        if(item->userDefineData.size()<5)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCBytesHigh0x18_0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesMedium0x18_0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesLow0x18_0x19->currentIndex());
+            arr.append(ui->cmbDTCSnapShotRecord0x18_0x19->currentIndex());
+            arr.append(ui->cmbMemorySelection0x18_0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 high, medium, low, snapShot, memorySelection;
+            in >> high >> medium >> low >> snapShot >> memorySelection;
+            ui->cmbDTCBytesHigh0x18_0x19->setCurrentIndex(high);
+            ui->cmbDTCBytesMedium0x18_0x19->setCurrentIndex(medium);
+            ui->cmbDTCBytesLow0x18_0x19->setCurrentIndex(low);
+            ui->cmbDTCSnapShotRecord0x18_0x19->setCurrentIndex(snapShot);
+            ui->cmbMemorySelection0x18_0x19->setCurrentIndex(memorySelection);
+        }
+        }
+        break;
+    case Service_19::reportUserDefMemoryDTCExtDataRecordByDTCNumber:
+        stkWidgetIndex = 7;
+        {
+        if(item->userDefineData.size() < 5)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCBytesHigh0x19_0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesMedium0x19_0x19->currentIndex());
+            arr.append(ui->cmbDTCBytesLow0x19_0x19->currentIndex());
+            arr.append(ui->cmbDTCExtendedDataRecord0x19_0x19->currentIndex());
+            arr.append(ui->cmbMemorySelection0x19_0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 high, medium, low, extendedDataRecord, memorySelection;
+            in >> high >> medium >> low >> extendedDataRecord >> memorySelection;
+            ui->cmbDTCBytesHigh0x19_0x19->setCurrentIndex(high);
+            ui->cmbDTCBytesMedium0x19_0x19->setCurrentIndex(medium);
+            ui->cmbDTCBytesLow0x19_0x19->setCurrentIndex(low);
+            ui->cmbDTCExtendedDataRecord0x19_0x19->setCurrentIndex(extendedDataRecord);
+            ui->cmbMemorySelection0x19_0x19->setCurrentIndex(memorySelection);
+        }
+
+        }
+        break;
+    case Service_19::reportWWHOBDDTCByMaskRecord:
+        stkWidgetIndex = 10;
+        {
+        if(item->userDefineData.size()<12)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbFunctionalGroupIdentifier0x42_0x19->currentIndex());
+            arr.append(ui->cmbDTCSeverityMask0x42_0x19->currentIndex());
+            arr.append(ui->cmbDTCStatusMask0x42_0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 aNum, bNum, cNum;
+            in >> aNum >> bNum >> cNum;
+            ui->cmbFunctionalGroupIdentifier0x42_0x19->setCurrentIndex(aNum);
+            ui->cmbDTCSeverityMask0x42_0x19->setCurrentIndex(bNum);
+            ui->cmbDTCStatusMask0x42_0x19->setCurrentIndex(cNum);
+        }
+        }
+        break;
+    case Service_19::reportWWHOBDDTCWithPermanentStatus:
+        stkWidgetIndex = 11;
+        {
+        if(item->userDefineData.isEmpty())
+        {
+            QByteArray arr;
+            arr.append(ui->cmbFunctionalGroupIdentifier0x55_0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            ui->cmbFunctionalGroupIdentifier0x55_0x19->setCurrentIndex(item->userDefineData.toUInt());
+        }
+        }
+        break;
+    case Service_19::reportUserDefMemoryDTCByStatusMask:
+        stkWidgetIndex = 5;
+        {
+        if(item->userDefineData.size()<2)
+        {
+            QByteArray arr;
+            arr.append(ui->cmbDTCStatusMask0x17_0x19->currentIndex());
+            arr.append(ui->cmbMemorySelection0x17_0x19->currentIndex());
+            setUserDefineDataArray(arr);
+        }
+        else
+        {
+            QDataStream in(&item->userDefineData, QIODevice::ReadOnly);
+            quint8 aNum, bNum;
+            in >> aNum >> bNum;
+            ui->cmbDTCStatusMask0x17_0x19->setCurrentIndex(aNum);
+            ui->cmbMemorySelection0x17_0x19->setCurrentIndex(bNum);
+        }
+        }
+        break;
+    default:
+        stkWidgetIndex = 0;
+        item->useDataKind=2;
+    }
+    ui->stkWidgetReadDTC->setCurrentIndex(stkWidgetIndex);
+
+    QByteArray arr;
+    char ch=index;
+    if(ui->ckSuppressPosRes0x19->isChecked())
+        ch|=0x80;
+    arr.append(ch);
+    setServiceData(arr);
 }
 
 

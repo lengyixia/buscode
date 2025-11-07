@@ -384,6 +384,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Qt::BlockingQueuedConnection,
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
@@ -394,6 +395,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         {
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,sz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
@@ -455,6 +457,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Qt::BlockingQueuedConnection,
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
@@ -465,6 +468,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         {
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,respSz)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
@@ -501,6 +505,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Qt::BlockingQueuedConnection,
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),
@@ -511,6 +516,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         {
             QMetaObject::invokeMethod(m_window,"callPythonScript",
                                       Q_ARG(const QString&,time),
+                                      Q_ARG(const QByteArray&,data),
                                       Q_ARG(const QByteArray&,QByteArray((char*)response,realRetSize)),
                                       Q_ARG(bool,true),
                                       Q_ARG(int,ret),

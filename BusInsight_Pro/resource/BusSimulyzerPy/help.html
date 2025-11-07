@@ -639,13 +639,13 @@
 
 <div class="section">
     <h2 id="register_uds_service_process_function">register_uds_service_process_function</h2>
-    <p>仅用于插入处理诊断结果数据的回调函数相关代码，插入代码如下，两个返回值均为可选，顺序不可变，'3c3d'是下一个被指定服务发送的数据，比如计算得到的Key值，必须是十六进制的字符串，如果数据是bytes类型，使用data.hex()转换。</p>
+    <p>仅用于插入接收诊断请求数据和处理诊断结果数据的回调函数相关代码，插入代码如下，两个参数为必选，参数1是诊断请求数据，参数2是诊断回复数据，两个返回值均为可选，顺序不可变，['540016ff','540655ff','c10087ff',]是解析来若干被指定服务发送的数据，比如1902返回的若干dtc code，必须是十六进制的字符串，如果数据是bytes类型，使用data.hex()转换。</p>
     <pre>
     <code>
-    def processUdsData(uds_data):
+    def processUdsData(request_data, uds_data):
         print(uds_data.toHex())
-        return 'Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_3','3c3d'#指定下一个执行服务和相应数据，可不返回值，返回'false'中断服务组继续执行
-    registerFuc(EventType.eUds, 'processUdsData','Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')
+        return 'Diagnostic Window 1.Diagnostic Task 1.19_Read DTC Information_2',['540016ff','540655ff','c10087ff',]#返回值1为str类型指示接下来要执行服务的名称，返回值2为list类型指示接下来要执行的若干服务所需的数据
+    registerFuc(EventType.eUds, 'processUdsData','process_0x1902_uds_data','Diagnostic Window 1.Diagnostic Task 1.19_Read DTC Information_1')
     </code>
     </pre>
 </div>

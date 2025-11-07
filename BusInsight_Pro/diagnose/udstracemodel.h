@@ -9,6 +9,7 @@ struct UdsTraceData{
     QString time;
     bool type{false};
     int ret{0};
+    QByteArray requestData;
     QByteArray data;
     QString m_serviceName;
     QString m_channelName;

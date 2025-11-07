@@ -914,14 +914,14 @@ void DiagnoseWindow::showDiagnoseData(const QString &dateTime,const QString &ser
         channelName="Eth";
     }
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,channelName,retString});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,QByteArray(), data,serviceName,channelName,retString});
     traceModel->appendData(std::move(dt));
 }
 
-void DiagnoseWindow::callPythonScript(const QString &dateTime,const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result)
+void DiagnoseWindow::callPythonScript(const QString &dateTime, const QByteArray &requestData, const QByteArray &data,bool isResponse,int ret,const QString &serviceName,QVariant *result)
 {
     pUTD dt;
-    dt.reset(new UdsTraceData{dateTime,isResponse,ret,data,serviceName,"",""});
+    dt.reset(new UdsTraceData{dateTime,isResponse,ret,requestData,data,serviceName,"",""});
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     *result=bsCore.eventOperation(BsCore::eUds, QVariant::fromValue(dt.get()));
 }
@@ -1728,21 +1728,28 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
             {
                 QSequentialIterable iterable = scriptPara.result.value<QSequentialIterable>();
                 serviceName=iterable.at(0).toString();
+                nextExecName=serviceName;
                 nextExecServiceData=iterable.at(1).toStringList();
                 qDebug()<<nextExecServiceData;
             }
             else if(scriptPara.result.canConvert<QString>())
             {
                 serviceName=scriptPara.result.toString();
-                if(!nextExecName.isEmpty()&&nextExecName!=serviceName)
+                if(!serviceName.isEmpty()&&!nextExecName.isEmpty()&&nextExecName!=serviceName)
                     nextExecServiceData.clear();
             }
 
             if(serviceName.isEmpty())
             {
                 if(!nextExecServiceData.isEmpty())
+                {
                     serviceName=nextExecName;
-                nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
+                    nextExecItem=getModelItemByName(serviceName,serviceItemList);
+                }
+                else
+                {
+                    nextExecItem=getNextExecDiagnose(execItem,serviceItemList);
+                }
             }
             else
             {
