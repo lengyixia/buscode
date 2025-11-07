@@ -12,7 +12,7 @@
 1.连接上鼎煜汽车Wizbus盒子并打开iEngine
 2.其中一个端口的名称为CAN1
 3.CAN1端口连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
-4.编译条件：MSVC2019或者MSVC2022
+4.编译条件：C++11及以上版本
 Demo功能：
 1.展示使用Wizbus SDK进行CAN诊断
 2.进入扩展会话
@@ -189,7 +189,7 @@ int setBusParameter(const string &channelName)
  * @brief checkBusState 检查总线是否通路，发送一千帧消息，然后检测是否有错误帧，如果没有错误帧则总线连接正常
  * @param channelName 通道名，比如CAN1
  * @param isCanfd 是否检验CAN FD
- * @return true=总线连接正常，false=总线连接异常
+ * @return 0=总线连接正常，1=总线连接异常
  */
 int checkBusState(const string &channelName,const bool &isCanfd)
 {
@@ -519,6 +519,7 @@ int main()
         {
             string canChannelNames{canChns};
             cout<<"canChannelNames:"<<canChannelNames<<endl;
+
             ret=setBusParameter(can1);
             cout<<"setBusParameter:"<<ret<<endl;
             if(ret==FunctionReturnCode::SUCCESS)
