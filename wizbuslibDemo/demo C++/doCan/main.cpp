@@ -9,17 +9,18 @@
 #include <atomic>
 /*
 运行条件：
-1.连接上鼎煜汽车Wizbus盒子并打开iEngine
+1.连接上鼎煜汽车Wizbus设备
 2.其中一个端口的名称为CAN1
 3.CAN1端口连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
 4.编译条件：C++11及以上版本
-Demo功能：
-1.展示使用Wizbus SDK进行CAN诊断
-2.进入扩展会话
-3.子线程中周期性发送保持会话命令
-4.读取一百次DTC
-5.结束保持会话子线程
-6.退出库
+Demo功能：展示使用Wizbus SDK的API开发CAN诊断的流程。用户可基于此DEMO流程，开发自己的业务逻辑。
+具体实现：
+1.初始化设备：打开CAN通道，设定通信参数。
+2.检查Wizbus设备和被诊断设备之间通信是否准确（CAN 参数是否匹配）。如已通过其他方式确认，此步可忽略。
+3.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
+4.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
+5.读取一百次DTC数据.(19服务)
+6.结束诊断，退出程序
 */
 
 using  namespace std;
@@ -103,11 +104,11 @@ void testerPresent(const string &channelName,vector<wb_uint8_t> &requestData,con
 }
 
 /**
- * @brief setBusParameter 打开通道和设置波特率采样点
+ * @brief openCANforDiag 打开用于诊断的端口并设置总线参数
  * @param channelName 通道名
  * @return 成功返回0，失败返回1
  */
-int setBusParameter(const string &channelName)
+int openCANforDiag(const string &channelName)
 {
     wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
     auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};//使能通道
@@ -191,7 +192,7 @@ int setBusParameter(const string &channelName)
  * @param isCanfd 是否检验CAN FD
  * @return 0=总线连接正常，1=总线连接异常
  */
-int checkBusState(const string &channelName,const bool &isCanfd)
+int checkCanBusState(const string &channelName,const bool &isCanfd)
 {
     wbMessageFilter filter;
     wb_uint32_t messageId{0x11};
@@ -452,6 +453,25 @@ int setUdsParameter(const string &channelName,const bool &enableDoCanfd)
     return FunctionReturnCode::SUCCESS;
 }
 
+void stopDiagnostic()
+{
+    //结束诊断流程
+    wb_uint8_t dataLengthCode{64};//一帧消息的字节数
+    bool openDoCanfd{false};//关闭CAN FD诊断功能
+    ret=wbEnableDoCanCanfd(can1.c_str(),openDoCanfd,dataLengthCode);
+    cout<<"wbEnableDoCanCanfd:"<<std::dec<<(wb_int32_t)ret<<endl;
+
+    wb_uint8_t enableDoCan{0};
+    ret=wbEnableDoCanByChn(can1.c_str(),enableDoCan);//关闭通道DoCan功能
+    cout<<"wbEnableDoCanByChn:"<<std::dec<<(wb_int32_t)ret<<endl;
+
+    ret=wbCloseCanChn(can1.c_str());//关闭通道
+    cout<<"wbCloseCanChn:"<<std::dec<<ret<<endl;
+
+    ret=wbLibExit();//清除连接、结束后台线程等
+    cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+}
+
 /**
  * @brief startTesterPresentAndReadDtc 启动诊断仪在线报文和读取DTC
  * @param channelName 通道名称
@@ -500,72 +520,66 @@ void startTesterPresentAndReadDtc(const string &channelName)
     //如果还要继续诊断则继续调用 wbSendDoCanDataWaitResp
 }
 
+void startDiagnosticWork(){
+    wb_uint8_t data[] = {0x10,0x03};//诊断数据,切换到扩展会话
+    wb_uint16_t dataLen = sizeof (data);
+    bool enableCanFdBrs{false};//针对CAN FD诊断时是否启用可变波特率
+    if(enterExtendedDiagnosticSession(can1,data,dataLen,enableCanFdBrs))//进入扩展会话
+    {
+        cout<<"Enter extended diagnostics session success. "<<endl;
+        startTesterPresentAndReadDtc(can1);
+    }
+}
 
 int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
-    //iEngine_pro路径
+    //1.初始化库并检查可用的端口
+    //iEngine_pro路径，实际使用需修改为，iengine_pro实际的目录
     std::string iEnginePath{"C:/Users/lai/Desktop/BusInsight_Pro/businsight4/wizbuslibDemo/lib/IEngine_Pro/iEngine_Pro.exe"};
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
     ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
     cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
-    if(ret==FunctionReturnCode::SUCCESS)
+    if(ret)
     {
-        wb_int8_t canChns[100];
-        ret=wbGetAvaliableCanChns(canChns,sizeof(canChns));//获取下位机盒子上所有可用的CAN通道，返回"CAN1,CAN2,CAN3"
-        cout<<"wbGetAvaliableCanChns:"<<ret<<endl;
-        string can1{"CAN1"};//假设打印出的通道名中有CAN1通道
-        if(ret==FunctionReturnCode::SUCCESS)
-        {
-            string canChannelNames{canChns};
-            cout<<"canChannelNames:"<<canChannelNames<<endl;
-
-            ret=setBusParameter(can1);
-            cout<<"setBusParameter:"<<ret<<endl;
-            if(ret==FunctionReturnCode::SUCCESS)
-            {
-                bool checkCanfd{false};//设置检验CAN FD总线还是CAN总线
-                ret=checkBusState(can1,checkCanfd);
-                cout<<"checkBusState:"<<endl;
-                if(ret==FunctionReturnCode::SUCCESS)
-                {
-                    bool enableDoCanfd{false};//不使用CAN FD诊断
-                    ret=setUdsParameter(can1,enableDoCanfd);
-                    cout<<"setUdsParameter:"<<ret<<endl;
-                    if(ret==FunctionReturnCode::SUCCESS)
-                    {
-                        wb_uint8_t data[] = {0x10,0x03};//诊断数据,切换到扩展会话
-                        wb_uint16_t dataLen = sizeof (data);
-                        bool enableCanFdBrs{false};//针对CAN FD诊断时是否启用可变波特率
-                        if(enterExtendedDiagnosticSession(can1,data,dataLen,enableCanFdBrs))//进入扩展会话
-                        {
-                            cout<<"Enter extended diagnostics session success. "<<endl;
-                            startTesterPresentAndReadDtc(can1);
-                        }
-                        else
-                        {
-                            cout<<"Enter extended diagnostics session failed. "<<endl;
-                        }
-                    }
-                }
-            }
-        }
-        //退出诊断
-        wb_uint8_t dataLengthCode{64};//一帧消息的字节数
-        bool openDoCanfd{false};//关闭CAN FD诊断功能
-        ret=wbEnableDoCanCanfd(can1.c_str(),openDoCanfd,dataLengthCode);
-        cout<<"wbEnableDoCanCanfd:"<<std::dec<<(wb_int32_t)ret<<endl;
-
-        wb_uint8_t enableDoCan{0};
-        ret=wbEnableDoCanByChn(can1.c_str(),enableDoCan);//关闭通道DoCan功能
-        cout<<"wbEnableDoCanByChn:"<<std::dec<<(wb_int32_t)ret<<endl;
-
-        ret=wbCloseCanChn(can1.c_str());//关闭通道
-        cout<<"wbCloseCanChn:"<<std::dec<<ret<<endl;
-
-        ret=wbLibExit();//清除连接、结束后台线程等
-        cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+        stopDiagnostic();
+        return 1;
     }
+    wb_int8_t canChns[100];
+    wbGetAvaliableCanChns(canChns,sizeof(canChns));//获取下位机盒子上所有可用的CAN通道，返回"CAN1,CAN2,CAN3"
+    //2.使用通道名称为“CAN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
+    string can1{"CAN1"};
+    ret=openCANforDiag(can1);
+    if(ret)
+    {
+        cout<<"打开端口失败，请检查端口是否存在"<<endl;
+        stopDiagnostic();
+        return 2;
+    }
+    //3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可胡罗）
+    bool ifUseCanfdToDiag{false};//如果用户需使用CAN FD诊断，请将此值设为true
+    ret=checkCanBusState(can1,ifUseCanfdToDiag);
+    if(ret)
+    {
+        cout<<"检测到通信不正常，请确认总线参数是否和被诊断设备一致"<<endl;
+        stopDiagnostic();
+        return 3;
+    }
+    //4.设定UDS诊断的相关参数
+    ret=setUdsParameter(can1,ifUseCanfdToDiag);
+    if(ret)
+    {
+        cout<<"设置诊断参数失败，请检查设备连接状态"<<endl;
+        stopDiagnostic();
+        return 4;
+    }
+
+    //5.开始诊断
+    startDiagnosticWork();
+
+
+    //6.诊断任务结束，清理资源，退出
+    stopDiagnostic();
     return 0;
 }
 
