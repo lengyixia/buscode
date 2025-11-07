@@ -227,7 +227,7 @@ int checkBusState(const string &channelName,const bool &isCanfd)
     wb_uint32_t maxWaitTime{3000};
 
     int isSuccess{FunctionReturnCode::SUCCESS};
-    for(int frameCount{0};frameCount!=100;++frameCount)
+    for(int frameCount{0};frameCount!=1000;++frameCount)
     {
         ret=wbSendCanDataMsg(channelName.c_str(),messageId,data1,sizeof(data1),sendCanfd);//发送一个消息，sendCanfd=1，发送CAN FD，sendCanfd=0发送CAN
         if(ret!=FunctionReturnCode::SUCCESS)
@@ -462,7 +462,7 @@ void startTesterPresentAndReadDtc(const string &channelName)
     bool enableDoCanFd{false};//不启用CAN FD可变波特率
     thread testerPresentThread(testerPresent,std::ref(channelName),std::ref(testerPresentCmd),std::ref(enableDoCanFd));//在子线程中周期性发送保持会话
 
-    int cycleCount{10};
+    int cycleCount{100};
     vector<wb_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
     while (cycleCount>0)//读100次DTC
     {
