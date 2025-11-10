@@ -353,7 +353,7 @@ struct LinScheduleTableMsg{
     wb_uint16_t delay;        //delay时间：单位毫秒
 };
 struct LinDiagScheduleRespData{
-    const wb_int8_t*  name;
+    const wb_int8_t*  diagName;
     ErrCode  errorcode; //诊断请求执行结果
     wb_uint8_t  recvNRC78Times;//收到NRC78回复的次数，最大5次
     wb_uint8_t  respNad;
@@ -364,7 +364,6 @@ struct LinDiagScheduleRespData{
 using LinDiagScheduleRespCb= void (*)( LinDiagScheduleRespData* respTag);
 
 struct LinDiagScheduleTableMsg{
-    wb_int8_t*  diagName;//用户自定义的名称，用于区分不同的请求
     wb_uint8_t* reqData;
     wb_uint8_t  reqDataLen;
     wb_uint8_t  useNad7f; //是否使用0x7f作为NAD发送request
