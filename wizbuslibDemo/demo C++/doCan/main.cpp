@@ -604,6 +604,10 @@ void runDiagnosticWork(const string &channelName)
     }
 }
 
+/**
+ * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @return 0=成功，1=失败
+ */
 int initLibAndStartIengine()
 {
     //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
