@@ -125,6 +125,7 @@ void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLe
                 {
                     portCallback(portString.c_str());
                 }
+                isPortRequest=true;
                 getPortInfoCv.notify_all();
             }
 
@@ -253,6 +254,28 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
         }
         return list.empty()?NO_PORT_FOUND:SUCCESS;
     }
+}
+
+int ICommunication::getAllPorts()
+{
+    while(getConnectState()==IEngineConnect::ConnectNotStart)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    }
+    if(getConnectState()==IEngineConnect::ConnectFail)
+    {
+        return IENGINE_CONNECT_FAIL;
+    }
+    getAllDevices();
+    TxDataArray txarr(new wbByteArray());
+    makeIengineFuncData(RequestPort,txarr);
+    addDataToTxList(txarr);
+    std::unique_lock<std::mutex> lock(getInfoMutex);
+    auto cvret=getPortInfoCv.wait_for(lock,std::chrono::milliseconds(3000));
+    if(cvret==std::cv_status::timeout)
+        SPDLOG_DEBUG("getPortInfoCv ret:{}","TimeOut");
+    std::shared_lock<std::shared_mutex> mlock(portMapMutex);
+    return SUCCESS;
 }
 
 int ICommunication::getAllDevices(std::list<std::string> &list)

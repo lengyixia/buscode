@@ -1287,9 +1287,6 @@ void parseReturnCodeToString(int ret, CodeString str)
     case SCHEDULE_NOT_FOUND:
         sprintf(str, "SCHEDULE_NOT_FOUND");
         return;
-    case SCHEDULE_IS_EMPTY:
-        sprintf(str, "SCHEDULE_IS_EMPTY");
-        return;
     case FRAME_E2E_OPTION_NOT_CONFIG:
         sprintf(str, "FRAME_E2E_OPTION_NOT_CONFIG");
         return;

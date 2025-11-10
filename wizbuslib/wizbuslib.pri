@@ -5,6 +5,7 @@ DEPENDPATH  += $$PWD
 
 
 SOURCES += \
+    $$PWD/private/WbDocan_Ext.cpp \
     $$PWD/private/CommiEngine/ienginecomm.cpp \
     $$PWD/private/CommiEngine/ienginecommprotocol.cpp \
     $$PWD/private/PortToUserManager/DecodeDataToMyPdu.cpp \
@@ -26,6 +27,7 @@ SOURCES += \
     $$PWD/private/wizbus_basic_c++.cpp \
     $$PWD/private/wizbus_can.cpp \
     $$PWD/private/wizbus_devsetting.cpp \
+    $$PWD/private/wizbus_dolin.cpp \
     $$PWD/private/wizbus_ethernet.cpp \
     $$PWD/private/wizbus_flexray.cpp \
     $$PWD/private/wizbus_lin.cpp \
@@ -68,6 +70,7 @@ HEADERS += \
     $$PWD/publicheader/wizbus_lin.h \
     $$PWD/publicheader/wizbus_message.h \
     $$PWD/publicheader/wizbus_types.h \
+    $$PWD/publicheader/WbDocan_Ext.h \
 
 win32{
     LIBS += -lws2_32 -lshell32

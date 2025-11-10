@@ -49,6 +49,8 @@ int wbOpenFrChn(const wb_int8_t *portname, wb_uint16_t buffersize)
     std::string port(portname);
     if(Usermanager->portIsOpen(port))
         return SUCCESS;
+    if(!CommInstance->getIsPortHasRequested())
+        CommInstance->getAllPorts();
     if(!CommInstance->isPortNameValid(port))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(port);

@@ -153,6 +153,8 @@ int wbOpenEthChannel(const char *portname,wb_uint16_t bufferSize)
 {
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
+    if(!CommInstance->getIsPortHasRequested())
+        CommInstance->getAllPorts();
     if(!CommInstance->isPortNameValid(portname))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(portname);

@@ -1,4 +1,4 @@
-#ifndef ICOMMUNICATION_H
+﻿#ifndef ICOMMUNICATION_H
 #define ICOMMUNICATION_H
 
 #include "ienginecomm.h"
@@ -42,6 +42,7 @@ public:
     void removeListenPort(const std::string& name);
     IEngineConnect::ConnectState getConnectState()const{return m_EngConnect->getConnectState();}
     int getAllPorts(WizbusProtocol type,std::list<std::string>& list);
+    int getAllPorts();
     int getAllDevices(std::list<std::string>& list);
     std::string getDevFirmware(const std::string& name);
     std::string getDeviceKey(const std::string& name);
@@ -65,7 +66,7 @@ public:
     void getDevChnInfo(const std::string& devName,std::vector<ChannelInfo>& info);
     int setiEngineDeviceHighSpeedEnable(const std::string& devName,bool b);
     void setEthRawDataCallback(EthRawDataCallbackObj cb);
-
+    bool getIsPortHasRequested()const{return isPortRequest;}
 private:
     IEngineConnect* m_EngConnect=nullptr;
     PortInfoMap m_PortMap;
@@ -110,7 +111,7 @@ private:
     /// @date: 2025.08.01 change by mahg
     /// @brief:有时数据添加到队列里notifyall，但是发送线程已经执行到wait前，导致刚添加的数据不会立即发送
     std::atomic<bool> needSend=false;
-
+    bool isPortRequest=false;
 };
 extern std::shared_ptr<ICommunication> CommInstance;
 }

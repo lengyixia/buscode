@@ -49,6 +49,8 @@ int wbOpenCanChn(const wb_int8_t *portname, wb_uint16_t buffersize)
 {
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
+    if(!CommInstance->getIsPortHasRequested())
+        CommInstance->getAllPorts();
     if(!CommInstance->isPortNameValid(portname))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(portname);
