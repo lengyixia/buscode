@@ -2237,6 +2237,7 @@ void DeviceConfig::configureCanSettings()
             sample.baudrate = ui->canFreq1->currentData().toLongLong();
             sample.sample = ui->leCan1BtSpt->currentData().toFloat();
             sample.pro_seg = ui->leCan1BtPrs->text().toUInt();
+            qDebug()<<"pro_seg:"<<ui->leCan1BtPrs->text();
             sample.phase_seg1 = ui->leCan1BtPs1->text().toUInt();
             sample.phase_seg2 = ui->leCan1BtPs2->text().toUInt();
             sample.preDivider = ui->leCan1BtBrp->text().toUInt();
