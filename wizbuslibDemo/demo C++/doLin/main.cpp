@@ -5,6 +5,9 @@
 #include <string>
 #include <thread>
 #include <atomic>
+#include <memory>
+#include <mutex>
+
 
 /*
 运行条件：
@@ -22,69 +25,51 @@ SDK的API开发CAN诊断的流程。用户可基于此DEMO流程，开发自己�
 6.结束诊断，退出程序
 */
 
-using namespace std;
-
-std::atomic<bool> g_docanFinished{false};
+using  namespace std;
+std::atomic<bool> g_docanFinished{false};//诊断结束标志位
+std::atomic<bool> g_enableTesterPresent{false};//是否使能发送Tester present 命令
+std::chrono::steady_clock::time_point g_lastTesterPresentTimePoint{std::chrono::steady_clock::now()};
+std::mutex g_timePointMutex;
 
 /**
  * @brief sendDoLinData 发送诊断数据
- * @param channel LIN 通道名
+ * @param channelName LIN 通道名
  * @param data 诊断数据指针
  * @param dataLen 诊断数据长度，即字节数
  * @return true=发送成功，false=发送失败
  */
-bool sendDoLinData(const wb_int8_t *channel,wb_uint8_t *data,const wb_uint16_t &dataLen)
+vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &requestData)
 {
-    wb_uint8_t  recvNRC78Times{0};
-    wb_uint8_t  respNad{0};
-    wb_uint8_t  respData[64]{0};
-    wb_uint16_t respDataLen{64};
-    auto ret{wbSendDoLinDataWaitResp(channel,
-                                data,
-                                dataLen,
-                                1,//启用NAD 7f功能
-                                1000,//发送3C或者其他数据时超过1000毫秒还没发送成功视为发送失败
-                                1,//需要回复响应数据
-                                100,//3C 3D间隔100毫秒
-                                3000,//诊断发送成功后超过3秒没收到响应视为诊断失败
-                                5000,//收到NRC78后超过5秒没收到进一步响应视为诊断失败
-                                &recvNRC78Times,//获取收到NRC78的次数，最多5次
-                                &respNad,//响应的Nad值
-                                respData,//响应的诊断数据
-                                &respDataLen)};//诊断数据的长度
-    cout<<"wbSendDoLinDataWaitResp:"<<ret<<endl;
-    if(ret!=0)//处理错误
+    {
+        std::unique_lock<std::mutex> guard{g_timePointMutex};
+        g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
+    }
+
+    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
+    wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
+    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
+    wb_uint8_t respNad{0};
+    wb_uint8_t  respData[64]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{64};//响应数据长度
+    //请求进入扩展会话
+    auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"DoLin error.error code="<<ret<<endl;
-        return false;
+        return vector<wb_uint8_t>();
     }
-    else//诊断成功，处理诊断结果
+    else
     {
-        for(int i{0};i!=respDataLen;++i)
-        {
-            cout<<"respData["<<i<<"]="<<std::hex<<(int)respData[i]<<endl;
-        }
-        return true;
-    }
-}
-
-/**
- * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
- * @param channel LIN 通道名
- * @param data 诊断数据指针
- * @param dataLen 诊断数据长度，即字节数
- */
-void testerPresent(const wb_int8_t *channel,wb_uint8_t *data,const wb_uint16_t &dataLen)
-{
-    while(!g_docanFinished)//读取完DTC后退出会话保持
-    {
-        sendDoLinData(channel,data,dataLen);//发送会话保持数据
-        std::this_thread::sleep_for(std::chrono::seconds(1));//线程休眠一秒钟
+        return vector<wb_uint8_t>(respData,respData+respDataLen);
     }
 }
 
 
-int openLinForDiag(const string &channelName)
+int openAndConfigureLinChannel(const string &channelName)
 {
     wb_uint16_t bufferSize = 1000;//通道可缓存1000帧消息
     auto ret{wbOpenLinChn(channelName.c_str(),bufferSize)};//打开”LIN1“通道
@@ -101,20 +86,14 @@ int openLinForDiag(const string &channelName)
         return WB_FAIL;
     }
 
-    ret = wbSetLinVersion(channelName.c_str(),1);//设置LIN总线协议为2.0版本
+    wb_uint8_t linTwoPointZeroVersion{1};
+    ret = wbSetLinVersion(channelName.c_str(),linTwoPointZeroVersion);//设置LIN总线协议为2.0版本
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetLinVersion:"<<ret<<endl;
         return WB_FAIL;
     }
 
-    wb_int8_t enable = 1;
-    ret = wbEnableRecvByLinChn(channelName.c_str(),enable);//使能通道接收数据
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbEnableRecvByLinChn:"<<ret<<endl;
-        return WB_FAIL;
-    }
     return FunctionReturnCode::SUCCESS;
 }
 
@@ -133,95 +112,394 @@ void exitDemo(const string &channelName)
 }
 
 
-int checkLinBusState(const string &channelName)
-{
 
+/**
+ * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @return 0=成功，1=失败
+ */
+int initLibAndStartIengine()
+{
+    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
+    char iEnginePathBuffer[1000]{0};
+    wb_uint16_t iEnginePathBufferLen{1000};
+    auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"getDllPath:"<<ret<<endl;
+        return WB_FAIL;
+    }
+    std::string iEnginePath{iEnginePathBuffer};
+    iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
+
+    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
+    ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+        return WB_FAIL;
+    }
+
+    return FunctionReturnCode::SUCCESS;
+}
+
+int setDoLinParameters(const string &channelName)
+{
+    wb_uint8_t enableDoLin{true};
+    auto ret{wbEnableDoLin(channelName.c_str(),enableDoLin)};//使能LIN1通道DoLin功能
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbEnableDoLin:"<<ret<<endl;
+        return WB_FAIL;
+    }
+
+    wb_uint8_t enablePadding{true};
+    wb_uint8_t paddingData{0xcc};
+    ret = wbSetDoLinPadding(channelName.c_str(),enablePadding,paddingData);//帧填充=cc，可选
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSetDoLinPadding:"<<ret<<endl;
+        return WB_FAIL;
+    }
+
+    wb_uint8_t mode{0};//1:slave 0:master
+    ret  = wbSetDoLinMode(channelName.c_str(),mode);//设置下位机在使用dolin时的工作模式,默认为master,可选
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSetDoLinMode:"<<ret<<endl;
+        return WB_FAIL;
+    }
+
+    wb_uint8_t nadValue{0x2};
+    ret = wbSetDoLinMasterNad(channelName.c_str(),nadValue);//设置Nad
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSetDoLinMasterNad:"<<ret<<endl;
+        return WB_FAIL;
+    }
+
+    return FunctionReturnCode::SUCCESS;
+}
+
+bool unlock(const string &channelName,const string &dllPath)
+{
+    wb_uint8_t data[]{0x27,0x01};//诊断数据,切换到扩展会话
+    const wb_uint16_t &dataLen{sizeof(data)};
+    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
+    wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
+    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
+    wb_uint8_t respNad{0};
+    wb_uint8_t  respData[64]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{64};//响应数据长度
+    //请求进入扩展会话
+    auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),data,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        //处理诊断错误
+        cout<<"Reqest seed failed.error code="<<ret<<endl;
+        return false;
+    }
+    else if(respDataLen>2)//处理请求种子结果
+    {
+        if(respData[0]==0x67)//正响应，获取种子成功
+        {
+            vector<wb_uint8_t> seed{respData+2,respData+respDataLen};
+
+            cout<<"Seed:";//打印种子
+            for(const auto &data:seed)
+            {
+                cout<<hex<<(int)data;
+            }
+            cout<<dec<<endl;
+
+            //调用dll计算Key
+            wb_uint16_t keyBufferLen{64};
+            wb_uint8_t keyBuffer[64]{0};
+            wb_uint8_t calRet{0};
+            wb_uint16_t keyLen{0};
+            ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),&calRet,keyBuffer,keyBufferLen,&keyLen);
+            if(ret!=FunctionReturnCode::SUCCESS)
+            {
+                cout<<"calcUdsKeyFromSeed:"<<ret<<endl;
+                return false;
+            }
+            if(keyLen<=0||calRet!=0)//Key为空或者dll返回计算失败
+            {
+                cout<<"keyLen<=0"<<endl;
+                return false;
+            }
+
+            cout<<"Key:";//打印计算得到的Key
+            for(int i{0};i!=keyLen;++i)
+            {
+                cout<<hex<<(int)keyBuffer[i];
+            }
+            cout<<dec<<endl;
+
+            vector<wb_uint8_t> sendKeyData{0x27,0x02};//发送Key命令
+            sendKeyData.resize(keyLen+2);
+            for(int i{0};i!=keyLen;++i)
+            {
+                sendKeyData[i+2]=keyBuffer[i];
+            }
+            respDataLen=64;//重置buffer的长度
+            //发送Key
+            ret=wbSendDoLinDataWaitResp(channelName.c_str(),sendKeyData.data(),sendKeyData.size(),enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen);
+            if(ret!=FunctionReturnCode::SUCCESS)
+            {
+                cout<<"Send seed failed.error code="<<ret<<endl;
+                return false;
+            }
+            else if(respDataLen>1)//发送Key有响应数据
+            {
+                if(respData[0]==0x67&&respData[1]==0x02)//正响应，解锁成功
+                {
+                    return true;
+                }
+                else
+                {
+                    return false;//解锁失败
+                }
+            }
+        }
+        else//请求种子负响应，请求种子失败
+        {
+            return false;//进入扩展会话失败
+        }
+    }
+    return false;
+}
+
+
+/**
+ * @brief enterExtendedDiagnosticSession 进入扩展会话，解锁
+ * @param channelName 通道名称
+ * @param enableCanFdBrs 是否使能CAN FD可变波特率
+ * @return
+ */
+bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返回出去
+{
+    wb_uint8_t data[]{0x10,0x03};//诊断数据,切换到扩展会话
+    const wb_uint16_t &&dataLen{sizeof(data)};
+    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
+    wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
+    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
+    wb_uint8_t respNad{0};
+    wb_uint8_t  respData[64]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{64};//响应数据长度
+    //请求进入扩展会话
+    auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),data,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        //处理诊断错误
+        cout<<"Enter extended diagnostic session failed.error code="<<ret<<endl;
+        return false;
+    }
+    else
+    {
+        //判断肯定或者否定响应
+        if(respDataLen>0&&respData[0]==0x50)//肯定响应
+        {
+            return true;//进入扩展会话成功
+        }
+        else if(respDataLen>2&&((respData[0]==0x7f)&&(respData[1]==0x10)&&(respData[2]==0x33)))//否定响应，明确返回需要解锁才能进入扩展会话
+        {
+            char dllPathBuffer[1000]{0};
+            wb_uint16_t dllPathLen{1000};
+            auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取wizbus_lib.dll路径
+            if(ret!=FunctionReturnCode::SUCCESS)
+            {
+                cout<<"getDllPath:"<<ret<<endl;
+                return false;
+            }
+            std::string seedAndKeyDllPath{dllPathBuffer};
+            seedAndKeyDllPath.append("\\..\\GenerateKey.dll");//根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
+            return unlock(channelName,seedAndKeyDllPath);
+        }
+        else//只是返回普通否定响应则判断为进入扩展会话失败
+        {
+            return false;
+        }
+    }
+}
+
+
+/**
+ * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
+ * @param channel CAN 通道名
+ * @param data 诊断数据指针
+ * @param dataLen 诊断数据长度，即字节数
+ */
+void testerPresent(const string channelName)//改成定时器
+{
+    wb_uint8_t requestData[]{0x3E,0x00};//诊断数据,切换到扩展会话
+    const wb_uint16_t &dataLen{sizeof(requestData)};
+    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
+    wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
+    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
+    wb_uint8_t respNad{0};
+    wb_uint8_t  respData[64]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{64};//响应数据长度
+    while(!g_docanFinished)//读取完DTC后退出会话保持
+    {
+        std::unique_lock<std::mutex> lock{g_timePointMutex};
+        if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-g_lastTesterPresentTimePoint).count()>3800))
+        {
+            lock.unlock();
+            //请求进入扩展会话
+            auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),requestData,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
+            if(ret!=FunctionReturnCode::SUCCESS)
+            {
+                cout<<"Send tester present failed.error code="<<ret<<endl;
+            }
+            else
+            {
+                lock.lock();
+                g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
+                lock.unlock();
+            }
+        }
+        else
+        {
+            lock.unlock();
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));//线程休眠100毫秒
+        }
+    }
+}
+
+/**
+ * @brief startTesterPresent 启动会话保持子线程
+ * @param channelName 会话保持命令发送CAN通道
+ * @param enableDoCanFdBrs 是否使能CAN FD可变波特率
+ * @return
+ */
+shared_ptr<thread> startTesterPresent(const string &channelName)
+{
+    shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName)};//在子线程中周期性发送保持会话
+    return testerPresentThread;
+}
+
+
+/**
+ * @brief startReadDtc 读取DTC
+ * @param channelName 通道名称
+ * @param enableDoCanFd 是否启用CAN FD诊断
+ */
+void startReadDtc(const string &channelName)
+{
+    int cycleCount{100};
+    vector<wb_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
+    while (cycleCount>0)//读100次DTC
+    {
+        auto ret{sendDoLinData(channelName,readDtcCmd)};
+        if(ret.empty())
+        {
+            cout<<"Read DTC Failed."<<endl;
+        }
+        else
+        {
+            if(ret[0]==0x59)
+            {
+                cout<<"Read DTC success.DTC=";
+                for(auto i{ret.cbegin()+2};i!=ret.cend();++i)
+                {
+                    cout<<std::hex<<(int)*i;
+                }
+                cout<<endl;
+            }
+            else
+            {
+                cout<<"Read DTC failed.response=";
+                for(auto i{ret.cbegin()};i!=ret.cend();++i)
+                {
+                    cout<<std::hex<<(int)*i;
+                }
+                cout<<endl;
+            }
+        }
+        //std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+        --cycleCount;
+    }
+    //如果还要继续诊断则继续调用 wbSendDoCanDataWaitResp
+}
+
+
+/**
+ * @brief runDiagnosticWork 开始诊断部分
+ * @param channelName 进行诊断的CAN 通道
+ */
+void runDiagnosticWork(const string &channelName)
+{
+    wb_int8_t enableReceive{true};
+    auto ret{wbEnableRecvByLinChn(channelName.c_str(),enableReceive)};//使能通道接收数据
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbEnableRecvByLinChn:"<<ret<<endl;
+        return;
+    }
+
+    if(enterExtendedDiagnosticSession(channelName))//进入扩展会话
+    {
+        cout<<"Enter extended diagnostics session success."<<endl;
+        auto &&testerPresentThread{startTesterPresent(channelName)};
+
+        startReadDtc(channelName);
+
+        g_docanFinished=true;//设置标志位，结束会话保持子线程
+        testerPresentThread->join();//等待子线程执行完成
+    }
+    else
+    {
+        cout<<"Enter extended diagnostics session failed."<<endl;
+    }
 }
 
 int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
     //1.初始化库并检查可用的端口
-
-    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
-    char iEnginePathBuffer[200]{0};
-    wb_uint16_t iEnginePathBufferLen{200};
-    ret=getDllPath(iEnginePathBuffer,iEnginePathBufferLen);
-    if(ret||(iEnginePathBufferLen==0))
-        return 1;
-    std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
-
-    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
-    cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+    ret=initLibAndStartIengine();
     if(ret)
+    {
+        cout<<"启动iEngine_Pro失败，请检查路径是否有误"<<endl;
         return 1;
+    }
 
-    wb_int8_t linChns[100];
-    wbGetAvaliableLinChns(linChns,sizeof(linChns));//获取下位机盒子上所有可用的CAN通道，返回"CAN1,CAN2,CAN3"
     //2.使用通道名称为“LIN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
-    cout<<"wbGetAvaliableLinChns:"<<ret<<endl;
-    string portNames{linChns};
-    cout<<"portNames:"<<portNames<<endl;
-
     string lin1{"LIN1"};//假设打印出的通道名中有LIN1通道，通道名可在iEngine_Pro上修改
-    ret=openLinForDiag(lin1);
+    ret=openAndConfigureLinChannel(lin1);
     if(ret)
     {
         cout<<"打开端口失败，请检查端口是否存在"<<endl;
         exitDemo(lin1);
         return 2;
     }
-//3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
-    ret=checkLinBusState(lin1);
+
+    //3.设定诊断传输层相关的参数
+    ret=setDoLinParameters(lin1);
     if(ret)
     {
-        cout<<"检测到通信不正常，请确认总线参数是否和被诊断设备一致"<<endl;
+        cout<<"设置诊断参数失败，请检查设备连接状态"<<endl;
         exitDemo(lin1);
         return 3;
     }
-    ret = wbEnableDoLin(lin1,enable);//使能LIN1通道DoLin功能
-    cout<<"wbEnableDoLin:"<<ret<<endl;
 
-    ret = wbSetDoLinPadding(lin1,true,0xcc);//帧填充=cc，可选
-    cout<<"wbSetDoLinPadding:"<<ret<<endl;
+    //5.开始诊断
+    runDiagnosticWork(lin1);
 
-    ret = wbSetDoLinStMin(lin1,0);//设置lin stmin,可选
-    cout<<"wbSetDoLinStMin:"<<ret<<endl;
-
-    wb_uint8_t mode = 0;//1:slave 0:master
-    ret  = wbSetDoLinMode(lin1,mode);//设置下位机在使用dolin时的工作模式,默认为master,可选
-    cout<<"wbSetDoLinMode:"<<ret<<endl;
-
-    wb_uint8_t nadValue = 0x2;
-    ret = wbSetDoLinMasterNad(lin1,nadValue);//设置Nad
-    cout<<"wbSetDoLinMasterNad:"<<ret<<endl;
-
-    wb_uint8_t data[] = {0x10,0x03};//诊断请求数据
-    wb_uint16_t dataLen = sizeof(data);//请求数据长度
-    if(sendDoLinData(lin1,data,dataLen))//发送诊断数据
-    {
-        //在子线程运行保持会话
-        wb_uint8_t testerPresentCmd[] = {0x3E,0x00};//诊断数据,保持会话
-        wb_uint16_t testerPresentCmdLen = sizeof (testerPresentCmd);
-        thread testerPresentThread(testerPresent,lin1,testerPresentCmd,testerPresentCmdLen);//在子线程中周期性发送保持会话
-
-        int cycleCount{100};
-        wb_uint8_t readDtcCmd[] = {0x19,0x03,0x08};//诊断数据,读取DTC
-        wb_uint16_t readDtcCmdLen = sizeof (readDtcCmd);
-        while (cycleCount>0)//读100次DTC
-        {
-            sendDoLinData(lin1,readDtcCmd,readDtcCmdLen);
-            std::this_thread::sleep_for(std::chrono::seconds(1));//线程休眠一秒钟
-            --cycleCount;
-        }
-        g_docanFinished=true;//设置标志位，结束会话保持子线程
-        testerPresentThread.join();//等待子线程执行完成
-        //如果还要继续诊断则继续调用 wbSendDoLinDataWaitResp
-    }
-
-
+    //6.诊断任务结束，清理资源，退出
+    exitDemo(lin1);
     return 0;
 }
 

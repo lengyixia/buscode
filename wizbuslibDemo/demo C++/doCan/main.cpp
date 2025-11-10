@@ -71,22 +71,24 @@ vector<wb_uint8_t> sendDocanData(const string &channelName,vector<wb_uint8_t> &r
  * @param data 诊断数据指针
  * @param dataLen 诊断数据长度，即字节数
  */
-void testerPresent(const string channelName,vector<wb_uint8_t> requestData,const bool enableDoCanFdBrs)//改成定时器
+void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成定时器
 {
+    vector<wb_uint8_t> requestData{0x3E,0x00};//诊断数据,保持会话
+    wb_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
+    wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
+    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
+    wb_uint8_t  respData[64]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{64};//响应数据长度
+
     while(!g_docanFinished)//读取完DTC后退出会话保持
     {
         std::unique_lock<std::mutex> lock{g_timePointMutex};
         if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-g_lastTesterPresentTimePoint).count()>3800))
         {
             lock.unlock();
-            wb_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
-            wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-            wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
-            wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
-            wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
-            wb_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
-            wb_uint8_t  respData[64]{0};//响应数据缓冲区
-            wb_uint16_t respDataLen{64};//响应数据长度
             auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
             if(ret!=0)
             {
@@ -94,7 +96,9 @@ void testerPresent(const string channelName,vector<wb_uint8_t> requestData,const
             }
             else
             {
+                lock.lock();
                 g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
+                lock.unlock();
             }
         }
         else
@@ -527,8 +531,7 @@ void exitDemo(const string &channelName)
  */
 shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enableDoCanFdBrs)
 {
-    vector<wb_uint8_t> testerPresentCmd{0x3E,0x00};//诊断数据,保持会话
-    shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName,testerPresentCmd,enableDoCanFdBrs)};//在子线程中周期性发送保持会话
+    shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName,enableDoCanFdBrs)};//在子线程中周期性发送保持会话
     return testerPresentThread;
 }
 

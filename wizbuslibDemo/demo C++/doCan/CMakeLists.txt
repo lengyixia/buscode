@@ -20,7 +20,5 @@ else()
     target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/libwizbus_lib.a")
 endif()
 
-# target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/wizbus_lib.lib")
-# target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/libwizbus_lib.a")
 
 

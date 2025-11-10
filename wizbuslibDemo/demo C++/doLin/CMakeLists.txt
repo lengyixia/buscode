@@ -11,9 +11,11 @@ add_executable(${PROJECT_NAME}
 )
 
 set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../lib)
-
 target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
-
-target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/wizbus_lib.lib")
+if(MSVC)
+    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/wizbus_lib.lib")
+else()
+    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/libwizbus_lib.a")
+endif()
 
 
