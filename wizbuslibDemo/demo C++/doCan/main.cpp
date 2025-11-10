@@ -1,6 +1,7 @@
 ﻿#include "wizbus_basic.h"
 #include "wizbus_can.h"
 #include "wizbus_docan.h"
+#include "WbDocan_Ext.h"
 #include <iostream>
 #include <string>
 #include <chrono>
@@ -113,8 +114,6 @@ int openAndConfigureCanChannel(const string &channelName)
 {
     wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
     auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};//使能通道
-    cout<<"channelName:"<<channelName<<endl;
-    cout<<"channelName:"<<(*(channelName.c_str()))<<endl;
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbOpenCanChn:"<<ret<<endl;
@@ -351,7 +350,7 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
 /**
  * @brief enterExtendedDiagnosticSession 进入扩展会话，解锁
  * @param channelName 通道名称
- * @param isDoCanfd 是否进行CAN FD诊断
+ * @param enableCanFdBrs 是否使能CAN FD可变波特率
  * @return
  */
 bool enterExtendedDiagnosticSession(const string &channelName,const bool &enableCanFdBrs)//回复数据返回出去
@@ -405,26 +404,37 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
 /**
  * @brief setDoCanParameters 设置诊断数据
  * @param channelName 通道名称
- * @param enableDoCanfd 是否使用CAN FD诊断
+ * @param diagOverCanFd 是否使用CAN FD诊断
  * @return WB_SUCCESS=都设置成功，WB_FAIL=设置失败
  */
 int setDoCanParameters(const string &channelName,const bool &diagOverCanFd)
 {
+    // wb_uint8_t enableDoCan{true};
+    // wb_uint8_t enableDoCanFd{true};
+    // auto ret{wbEnableDoCanByChn(channelName.c_str(),enableDoCan)};//使能通道DoCan功能
+    // if(ret!=FunctionReturnCode::SUCCESS)
+    // {
+    //     cout<<"wbEnableDoCanByChn:"<<ret<<endl;
+    //     return WB_FAIL;
+    // }
+
+    // wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
+    // ret=wbEnableDoCanCanfd(channelName.c_str(),diagOverCanFd,dataLengthCode);//使能CAN FD诊断功能，并且设置一帧CAN FD的数据长度为64字节
+    // if(ret!=FunctionReturnCode::SUCCESS)
+    // {
+    //     cout<<"wbEnableDoCanCanfd:"<<ret<<endl;
+    //     return WB_FAIL;
+    // }//#新增这两个接口合并
+
     wb_uint8_t enableDoCan{true};
-    auto ret{wbEnableDoCanByChn(channelName.c_str(),enableDoCan)};//使能通道DoCan功能
+    wb_uint8_t enableDoCanFd{true};
+    wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
+    auto ret{DyEnableDoCANByChn(channelName.c_str(),enableDoCan,enableDoCanFd,dataLengthCode)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbEnableDoCanByChn:"<<ret<<endl;
+        cout<<"DyEnableDoCANByChn:"<<ret<<endl;
         return WB_FAIL;
     }
-
-    wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
-    ret=wbEnableDoCanCanfd(channelName.c_str(),diagOverCanFd,dataLengthCode);//使能CAN FD诊断功能，并且设置一帧CAN FD的数据长度为64字节
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbEnableDoCanCanfd:"<<ret<<endl;
-        return WB_FAIL;
-    }//#新增这两个接口合并
 
     wb_uint32_t reqId = 0x1;//诊断请求id为0x1
     wb_uint32_t resId = 0x2;//诊断回复id为0x2
@@ -435,25 +445,35 @@ int setDoCanParameters(const string &channelName,const bool &diagOverCanFd)
         return WB_FAIL;
     }
 
+    // wb_uint8_t requestFramePaddingData{0xcc};
+    // wb_uint8_t enableRequestFramePadding{false};
+    // ret=wbSetDoCanReqPaddingData(channelName.c_str(),requestFramePaddingData,enableRequestFramePadding);//设置帧填充，可选，是否需要填充，填充内容由ECU决定
+    // if(ret!=FunctionReturnCode::SUCCESS)
+    // {
+    //     cout<<"wbSetDoCanReqPaddingData:"<<ret<<endl;
+    //     return WB_FAIL;
+    // }
+
+    // wb_uint8_t flowControlPaddingData{0xcc};
+    // wb_uint8_t enableFlowControlPadding{false};
+    // ret=wbSetDoCanFlowControlPaddingData(channelName.c_str(),flowControlPaddingData,enableFlowControlPadding);//设置发送方流控帧填充，可选，根据ECU具体决定填充值
+    // if(ret!=FunctionReturnCode::SUCCESS)
+    // {
+    //     cout<<"wbSetDoCanFlowControlPaddingData:"<<ret<<endl;
+    //     return WB_FAIL;
+    // }//#两个padding函数也合并，函数名去掉Data
 
     wb_uint8_t requestFramePaddingData{0xcc};
     wb_uint8_t enableRequestFramePadding{false};
-    ret=wbSetDoCanReqPaddingData(channelName.c_str(),requestFramePaddingData,enableRequestFramePadding);//设置帧填充，可选，是否需要填充，填充内容由ECU决定
+    wb_uint8_t flowControlPaddingData{0xcc};
+    wb_uint8_t enableFlowControlPadding{false};
+    ret=DySetDoCANPadding(channelName.c_str(),enableRequestFramePadding,requestFramePaddingData,enableFlowControlPadding,flowControlPaddingData);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbSetDoCanReqPaddingData:"<<ret<<endl;
+        cout<<"DySetDoCANPadding:"<<ret<<endl;
         return WB_FAIL;
     }
 
-    wb_uint8_t flowControlPaddingData{0xcc};
-    wb_uint8_t enableFlowControlPadding{false};
-    ret=wbSetDoCanFlowControlPaddingData(channelName.c_str(),flowControlPaddingData,enableFlowControlPadding);//设置发送方流控帧填充，可选，根据ECU具体决定填充值
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbSetDoCanFlowControlPaddingData:"<<ret<<endl;
-        return WB_FAIL;
-    }
-    //#两个padding函数也合并，函数名去掉Data
     //如需设置扩展ID
     // wb_uint8_t reqExtId{0x11};//请求扩展ID
     // wb_uint8_t enableReqExtId{false};//不使能
@@ -499,20 +519,27 @@ void exitDemo(const string &channelName)
     cout<<"wbLibExit:"<<std::dec<<ret<<endl;
 }
 
+/**
+ * @brief startTesterPresent 启动会话保持子线程
+ * @param channelName 会话保持命令发送CAN通道
+ * @param enableDoCanFdBrs 是否使能CAN FD可变波特率
+ * @return
+ */
 shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enableDoCanFdBrs)
 {
     vector<wb_uint8_t> testerPresentCmd{0x3E,0x00};//诊断数据,保持会话
     shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName,testerPresentCmd,enableDoCanFdBrs)};//在子线程中周期性发送保持会话
     return testerPresentThread;
 }
+
 /**
- * @brief startReadDtc 启动诊断仪在线报文和读取DTC
+ * @brief startReadDtc 读取DTC
  * @param channelName 通道名称
  * @param enableDoCanFd 是否启用CAN FD诊断
  */
 void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
 {
-    int cycleCount{5};
+    int cycleCount{100};
     vector<wb_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
     while (cycleCount>0)//读100次DTC
     {
@@ -542,7 +569,7 @@ void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
                 cout<<endl;
             }
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+        //std::this_thread::sleep_for(std::chrono::milliseconds(5000));
         --cycleCount;
     }
     //如果还要继续诊断则继续调用 wbSendDoCanDataWaitResp
@@ -562,7 +589,7 @@ void runDiagnosticWork(const string &channelName)
         return;
     }
 
-    bool enableDoCanFdBrs{false};//针对CAN FD诊断时是否启用可变波特率
+    bool enableDoCanFdBrs{true};//针对CAN FD诊断时是否启用可变波特率
     if(enterExtendedDiagnosticSession(channelName,enableDoCanFdBrs))//进入扩展会话
     {
         auto &&testerPresentThread{startTesterPresent(channelName,enableDoCanFdBrs)};
@@ -614,17 +641,6 @@ int main()
         return 1;
     }
 
-    //std::this_thread::sleep_for(chrono::milliseconds(5000));
-    char channelBuffer[8*512]{0};
-    wb_uint16_t bufferLen{8*512};
-    ret=wbGetAvaliableCanChns(channelBuffer,bufferLen);
-    if(ret)
-    {
-        cout<<"获取CAN 端口失败"<<endl;
-        return 1;
-    }
-    cout<<"channelBuffer:"<<string{channelBuffer}<<endl;
-
     //2.使用通道名称为“CAN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
     string can1{"CAN1"};
     ret=openAndConfigureCanChannel(can1);
@@ -646,7 +662,7 @@ int main()
     // }
 
     //4.设定诊断传输层ISO15765-2相关的参数
-    bool diagOverCanFd{false};//如果用户需使用CAN FD诊断，请将此值设为true
+    bool diagOverCanFd{true};//如果用户需使用CAN FD诊断，请将此值设为true
     ret=setDoCanParameters(can1,diagOverCanFd);
     if(ret)
     {
@@ -657,8 +673,7 @@ int main()
 
     //5.开始诊断
     runDiagnosticWork(can1);
-    cout<<"Diagnostics finished."<<endl;
-    std::this_thread::sleep_for(chrono::seconds(20));
+
     //6.诊断任务结束，清理资源，退出
     exitDemo(can1);
     return 0;
