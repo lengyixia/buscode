@@ -55,7 +55,9 @@ vector<wb_uint8_t> sendDocanData(const string &channelName,vector<wb_uint8_t> &r
     auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"Send and recive DoCan data failed.error code="<<std::hex<<ret<<endl;
+        CodeString errstring;
+        parseReturnCodeToString(ret,errstring);
+        cout<<"Send and recive DoCan data failed.error code="<<string(errstring)<<endl;
         return vector<wb_uint8_t>();
     }
     else
@@ -64,6 +66,17 @@ vector<wb_uint8_t> sendDocanData(const string &channelName,vector<wb_uint8_t> &r
     }
 }
 
+std::chrono::steady_clock::time_point getLastTime()
+{
+  std::unique_lock<std::mutex> lock{g_timePointMutex};
+    return  g_lastTesterPresentTimePoint;
+}
+
+void setLastTime()
+{
+    std::unique_lock<std::mutex> lock{g_timePointMutex};
+    g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
+}
 
 /**
  * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
@@ -85,10 +98,9 @@ void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成
 
     while(!g_docanFinished)//读取完DTC后退出会话保持
     {
-        std::unique_lock<std::mutex> lock{g_timePointMutex};
-        if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-g_lastTesterPresentTimePoint).count()>3800))
+
+        if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
         {
-            lock.unlock();
             auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
             if(ret!=0)
             {
@@ -96,14 +108,11 @@ void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成
             }
             else
             {
-                lock.lock();
-                g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
-                lock.unlock();
+                setLastTime();
             }
         }
         else
         {
-            lock.unlock();
             std::this_thread::sleep_for(std::chrono::milliseconds(100));//线程休眠100毫秒
         }
     }
@@ -117,13 +126,15 @@ void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成
 int openAndConfigureCanChannel(const string &channelName)
 {
     wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
-    auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};//使能通道
+    //打开CAN通道
+    auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbOpenCanChn:"<<ret<<endl;
         return WB_FAIL;
     }
 
+    //设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
     wb_uint8_t enableCanfd{true};//启用CAN FD功能
     wb_uint8_t enableCanfdBrs{true};//启用可变波特率功能
     ret=wbSetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
@@ -132,22 +143,27 @@ int openAndConfigureCanChannel(const string &channelName)
         cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
         return WB_FAIL;
     }
-
-    ret=wbSetCanBaudrate(channelName.c_str(),BAUDRATE_500000);//设置CAN总线仲裁段波特率,默认值500K bps，如果波特率与ECU不匹配将导致通信失败可选
+    //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
+    ret=wbSetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanBaudrate:"<<ret<<endl;
         return WB_FAIL;
     }
-    ret=wbSetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);//设置CAN FD数据段波特率，默认2M bps
+    //设置CAN FD数据段波特率，默认2Mbps
+    ret=wbSetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanDataBaudrate:"<<ret<<endl;
         return WB_FAIL;
     }
 
-    //整个获取和设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，也可使用BusInsight_Pro设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
+    //设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，
+    //也可使用BusInsight_Pro设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
     //如默认值不符合需求，到BusInsight_Pro->Hardware Setting->CAN Settings获取相应参数
+    //设备出厂时仲裁段默认采样点85%，数据段默认采样点85%
+
+    //设置仲裁段采样点为80%
     SamplePoint samplePoint;
     samplePoint.baudrate=BAUDRATE_500000;//1，按自己的需求修改仲裁段波特率和采样点
     samplePoint.sample=80.0;
@@ -166,8 +182,8 @@ int openAndConfigureCanChannel(const string &channelName)
         cout<<"wbSetCanSamplePoint:"<<ret<<endl;
         return WB_FAIL;
     }
-
-    isDataField=true;//切换到数据域
+    //设置数据段采样点为80%
+    isDataField=true;
     samplePoint.baudrate=BAUDRATE_2000000;//1，按自己的需求修改数据域波特率和采样点
     samplePoint.sample=80.0;
     samplePoint.pro_seg=0;
@@ -303,9 +319,11 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
             //调用dll计算Key
             wb_uint16_t keyBufferLen{64};
             wb_uint8_t keyBuffer[64]{0};
-            wb_uint8_t calRet{0};
+            wb_int32_t calRet{0};
             wb_uint16_t keyLen{0};
-            ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),&calRet,keyBuffer,keyBufferLen,&keyLen);
+            wb_uint32_t acctype{0};
+
+            ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),acctype,nullptr,&calRet,keyBuffer,keyBufferLen,&keyLen);
             if(ret!=FunctionReturnCode::SUCCESS)
             {
                 cout<<"calcUdsKeyFromSeed:"<<ret<<endl;
@@ -415,12 +433,14 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
 /**
  * @brief setDoCanParameters 设置诊断数据
  * @param channelName 通道名称
+ * @param diagOverCanFd 是否使用CAN FD诊断
  * @return WB_SUCCESS=都设置成功，WB_FAIL=设置失败
  */
-int setDoCanParameters(const string &channelName)
+int setDoCanParameters(const string &channelName,const bool &diagOverCanFd)
 {
-    wb_uint8_t enableDoCan{true};//使能CAN诊断
-    wb_uint8_t enableDoCanFd{true};//使能CAN FD诊断
+    //使能端口诊断功能并设置是否使用CANFD诊断
+    wb_uint8_t enableDoCan{true};
+    wb_uint8_t enableDoCanFd{true};
     wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
     auto ret{DyEnableDoCANByChn(channelName.c_str(),enableDoCan,enableDoCanFd,dataLengthCode)};
     if(ret!=FunctionReturnCode::SUCCESS)
@@ -429,8 +449,9 @@ int setDoCanParameters(const string &channelName)
         return WB_FAIL;
     }
 
-    wb_uint32_t reqId = 0x1;//诊断请求id为0x1
-    wb_uint32_t resId = 0x2;//诊断回复id为0x2
+    //设置诊断通信的CAN ID
+    wb_uint32_t reqId = 0x1;
+    wb_uint32_t resId = 0x2;
     ret = wbSetDoCanIds(channelName.c_str(),reqId,resId);//设置ID,必须与ECU对应
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -438,6 +459,7 @@ int setDoCanParameters(const string &channelName)
         return WB_FAIL;
     }
 
+    //设置诊断通信中的padding
     wb_uint8_t requestFramePaddingData{0xcc};
     wb_uint8_t enableRequestFramePadding{false};
     wb_uint8_t flowControlPaddingData{0xcc};
@@ -509,7 +531,7 @@ shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enab
 /**
  * @brief startReadDtc 读取DTC
  * @param channelName 通道名称
- * @param enableDoCanFdBrs 是否启用CAN FD诊断
+ * @param enableDoCanFd 是否启用CAN FD诊断
  */
 void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
 {
@@ -611,7 +633,7 @@ int initLibAndStartIengine()
 int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
-    //1.初始化库并检查可用的端口
+    //1.初始化库并启动驱动程序
     ret=initLibAndStartIengine();
     if(ret)
     {
@@ -640,7 +662,8 @@ int main()
     // }
 
     //4.设定诊断传输层ISO15765-2相关的参数
-    ret=setDoCanParameters(can1);
+    bool diagOverCanFd{true};//如果用户需使用CAN FD诊断，请将此值设为true
+    ret=setDoCanParameters(can1,diagOverCanFd);
     if(ret)
     {
         cout<<"设置诊断参数失败，请检查设备连接状态"<<endl;
