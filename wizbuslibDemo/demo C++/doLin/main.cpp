@@ -68,7 +68,11 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
     }
 }
 
-
+/**
+ * @brief openAndConfigureLinChannel 使能和配置LIN通道
+ * @param channelName LIN通道名称
+ * @return 0=成功，1=失败
+ */
 int openAndConfigureLinChannel(const string &channelName)
 {
     wb_uint16_t bufferSize = 1000;//通道可缓存1000帧消息
@@ -97,7 +101,6 @@ int openAndConfigureLinChannel(const string &channelName)
     return FunctionReturnCode::SUCCESS;
 }
 
-
 void exitDemo(const string &channelName)
 {
     wb_uint8_t enableDoLin{false};
@@ -110,8 +113,6 @@ void exitDemo(const string &channelName)
     ret=wbLibExit();//清除连接、结束后台线程等
     cout<<"wbLibExit:"<<ret<<endl;
 }
-
-
 
 /**
  * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
@@ -142,6 +143,11 @@ int initLibAndStartIengine()
     return FunctionReturnCode::SUCCESS;
 }
 
+/**
+ * @brief setDoLinParameters 设置LIN诊断相关参数
+ * @param channelName LIN通道名称
+ * @return 0=成功，1=失败
+ */
 int setDoLinParameters(const string &channelName)
 {
     wb_uint8_t enableDoLin{true};
@@ -273,7 +279,6 @@ bool unlock(const string &channelName,const string &dllPath)
     return false;
 }
 
-
 /**
  * @brief enterExtendedDiagnosticSession 进入扩展会话，解锁
  * @param channelName 通道名称
@@ -330,7 +335,6 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
     }
 }
 
-
 /**
  * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
  * @param channel CAN 通道名
@@ -381,7 +385,6 @@ void testerPresent(const string channelName)//改成定时器
 /**
  * @brief startTesterPresent 启动会话保持子线程
  * @param channelName 会话保持命令发送CAN通道
- * @param enableDoCanFdBrs 是否使能CAN FD可变波特率
  * @return
  */
 shared_ptr<thread> startTesterPresent(const string &channelName)
@@ -390,11 +393,9 @@ shared_ptr<thread> startTesterPresent(const string &channelName)
     return testerPresentThread;
 }
 
-
 /**
  * @brief startReadDtc 读取DTC
  * @param channelName 通道名称
- * @param enableDoCanFd 是否启用CAN FD诊断
  */
 void startReadDtc(const string &channelName)
 {
@@ -454,7 +455,7 @@ void runDiagnosticWork(const string &channelName)
         cout<<"Enter extended diagnostics session success."<<endl;
         auto &&testerPresentThread{startTesterPresent(channelName)};
 
-        startReadDtc(channelName);
+        startReadDtc(channelName);//读取DTC
 
         g_docanFinished=true;//设置标志位，结束会话保持子线程
         testerPresentThread->join();//等待子线程执行完成
