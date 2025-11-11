@@ -87,7 +87,6 @@ bool ProjectSaveHelper::checkSaveProject()
     m_mainWindow->initAllWinNum();
 
     //关闭dialog
-    closeDialog(m_mainWindow->interfacepage);
     closeDialog(m_mainWindow->mappingpage);
     closeDialog(m_mainWindow->databasepage);
     closeDialog(m_mainWindow->m_devConfig);

@@ -37,6 +37,14 @@ private slots:
     void on_okBtn_clicked();
     void on_closeBtn_clicked();
 
+    void on_canNumCmb_currentIndexChanged(const QString &arg1);
+
+    void on_linNumCmb_currentIndexChanged(const QString &arg1);
+
+    void on_fxrNumCmb_currentIndexChanged(const QString &arg1);
+
+    void on_ethNumCmb_currentIndexChanged(const QString &arg1);
+
 private:
     void bindAll();
     void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);

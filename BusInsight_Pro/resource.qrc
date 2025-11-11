@@ -262,5 +262,6 @@
         <file>resource/BusSimulyzerPy/BusSimulyzerPyLib.py</file>
         <file>resource/BusSimulyzerPy/help.html</file>
         <file>resource/BusSimulyzerPy/help.json</file>
+        <file>resource/mainwindow/addQuick.svg</file>
     </qresource>
 </RCC>

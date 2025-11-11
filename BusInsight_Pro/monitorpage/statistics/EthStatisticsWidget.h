@@ -10,7 +10,7 @@ class EthStatisticsWidget;
 }
 //class EthStaticsticData;
 //class TIMESTAMP;
-
+using namespace wizbus;
 class EthStatisticsWidget : public QWidget
 {
     Q_OBJECT
