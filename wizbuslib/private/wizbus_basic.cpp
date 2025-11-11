@@ -714,12 +714,12 @@ enum FR_ASC_FRAME_FLAG {
     FLAG_PDU_WITH_UPDATE_BIT    = 0x400000
 };
 
-typedef StlDllLoad::Function<BLF_FILE_HANDLE,LPCSTR,DWORD > BLCreateFileObject;
-typedef StlDllLoad::Function<bool,HANDLE, BYTE, BYTE, BYTE, BYTE> BLSetApplicationObject;
-typedef StlDllLoad::Function<bool,HANDLE , DWORD , DWORD > BLSetWriteOptionsObject;
-typedef StlDllLoad::Function<bool,HANDLE> ClseBlHandleObject;
-typedef StlDllLoad::Function<bool,HANDLE , const LPSYSTEMTIME > BlSetMeasurementStartTimeObject;
-typedef StlDllLoad::Function<bool,HANDLE, VBLObjectHeaderBase* > BLWriteObjectObject;
+typedef StlDllLoad::StlFunction<BLF_FILE_HANDLE,LPCSTR,DWORD > BLCreateFileObject;
+typedef StlDllLoad::StlFunction<bool,HANDLE, BYTE, BYTE, BYTE, BYTE> BLSetApplicationObject;
+typedef StlDllLoad::StlFunction<bool,HANDLE , DWORD , DWORD > BLSetWriteOptionsObject;
+typedef StlDllLoad::StlFunction<bool,HANDLE> ClseBlHandleObject;
+typedef StlDllLoad::StlFunction<bool,HANDLE , const LPSYSTEMTIME > BlSetMeasurementStartTimeObject;
+typedef StlDllLoad::StlFunction<bool,HANDLE, VBLObjectHeaderBase* > BLWriteObjectObject;
 
 int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 {
@@ -1643,11 +1643,15 @@ void parseErrorCodeToString(emErrorCode code, CodeString str)
     parseReturnCodeToString(int(code),str);
 }
 
-int calcUdsKeyFromSeed(const char *dllPath, wb_uint8_t *seed, wb_uint16_t seedLen, wb_uint8_t* calRet, wb_uint8_t *keyBuffer, wb_uint16_t keyBufferLen, wb_uint16_t *kenLen)
+
+
+int calcUdsKeyFromSeed(const char *dllPath, wb_uint8_t *seed, wb_uint16_t seedLen, wb_uint32_t accType, const char* variantData,wb_int32_t *calRet, wb_uint8_t *keyBuffer, wb_uint16_t keyBufferLen, wb_uint16_t *keyLen)
 {
-    for(int i=0;i<seedLen;i++)
-        keyBuffer[i]=seed[i]+1;
-    *kenLen=seedLen;
-    *calRet=0;
-    return SUCCESS;
+    string var=variantData?string(variantData):string();
+    wbByteArray key(keyBuffer,keyBuffer+keyBufferLen);
+    int ret= Usermanager->generateUDSkeyFromSeed(string(dllPath),wbByteArray(seed,seed+seedLen)
+                                               ,accType,var,*calRet,key);
+    *keyLen=key.size();
+    memcpy(keyBuffer,key.data(),key.size());
+    return ret;
 }

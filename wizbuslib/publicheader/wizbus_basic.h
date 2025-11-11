@@ -684,7 +684,15 @@ WB_SHARED_EXPORT int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_ui
 WB_SHARED_EXPORT int encodeDataByPhy(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,double factor,double offset,double phy);
 
 //UDS calc key from seed
-WB_SHARED_EXPORT int calcUdsKeyFromSeed(const char* dllPath,wb_uint8_t* seed,wb_uint16_t seedLen,wb_uint8_t* calRet,wb_uint8_t* keyBuffer,wb_uint16_t keyBufferLen,wb_uint16_t* keyLen);
+WB_SHARED_EXPORT int calcUdsKeyFromSeed(const char* dllPath,
+                                        wb_uint8_t* seed,
+                                        wb_uint16_t seedLen,
+                                        wb_uint32_t accType,
+                                        const char* variantData,
+                                        wb_int32_t* calRet,
+                                        wb_uint8_t* keyBuffer,
+                                        wb_uint16_t keyBufferLen,
+                                        wb_uint16_t* keyLen);
 
 #ifdef __cplusplus
 } // extern "C"

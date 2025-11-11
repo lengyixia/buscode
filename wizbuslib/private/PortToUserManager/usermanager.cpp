@@ -7,6 +7,8 @@
 #include "flexrayport.h"
 #include "icommunication.h"
 #include "DecodeDataToMyPdu.h"
+#include "std_dllapi.h"
+#include "utils.h"
 
 using namespace  std ;
 
@@ -1097,6 +1099,172 @@ int UserManager::readEthVPortStatisticData(const string &portname, EthStaticstic
         p=openedPort.second;
     }
     return p->readBusStatistic(tm,data);
+}
+
+
+enum VKeyGenResultEx
+{
+    KGRE_Ok = 0,
+    KGRE_BufferToSmall = 1,
+    KGRE_SecurityLevelInvalid = 2,
+    KGRE_VariantInvalid = 3,
+    KGRE_UnspecifiedError = 4,
+
+
+    KGRE_GET_SEED_FROM_MAP_FAIL = 5,
+    KGRE_FUNCTION_NOTFOUND = 6,
+    KGRE_FUNCTION_NOTFOUND_AND_EXEC32_FAIL = 7
+};
+
+struct tagCalSeedInfo
+{
+    uint32_t iSeedArrSize;
+    uint8_t seed[64];
+    uint32_t iSecurityLevel;
+    char ipVariant[128];
+    char dllPath[512];
+};
+
+struct tagCalKeyResult
+{
+    VKeyGenResultEx calRet;
+    uint32_t realkeySize;
+    uint8_t key[64];
+};
+
+typedef StlDllLoadByPath::StlFunction<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
+                 const char*,uint8_t*,unsigned int,unsigned int&> dllFuncEx;
+
+typedef StlDllLoadByPath::StlFunction<uint8_t,const uint8_t*,const uint8_t*,
+                 uint8_t*,uint8_t> dllFunc;
+
+#ifdef _WIN32  // Windows平台
+#define pclose _pclose
+int exec(const WCHAR* cmd,std::string& result) {
+    FILE* pipe = _wpopen(cmd, L"r");
+    if (!pipe)
+        return -1;
+    char buffer[128];
+    while (fgets(buffer, sizeof(buffer), pipe)) {
+        result += buffer;
+    }
+    pclose(pipe);
+    return 0;
+}
+#elif __linux__
+int exec(const char* cmd,std::string& result) {
+    FILE* pipe = popen(cmd, "r");
+    if (!pipe) return -1;
+    char buffer[128];
+    while (fgets(buffer, sizeof(buffer), pipe) != nullptr) {
+        result += buffer;
+    }
+    pclose(pipe);
+    return result;
+}
+
+#endif
+
+std::string vectorToHexString(const std::vector<wb_uint8_t>& data) {
+    std::stringstream ss;
+    // 设置 16 进制输出、填充字符为 '0'、每个字节输出两位
+    ss << std::hex << std::setfill('0');
+    for (unsigned char c : data) { // 用 unsigned char 避免符号位问题
+        ss << std::setw(2) << static_cast<int>(c);
+    }
+    return ss.str();
+}
+
+bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &key)
+{
+        if(wizbusLibDllPath.empty())
+        {
+#ifdef _WIN32  // Windows平台
+            wizbusLibDllPath=GetDynamicLibraryPathW();
+#elif __linux__
+            wizbusLibDllPath=GetDynamicLibraryPath();
+#endif
+        }
+        //设置动态库搜索路径
+#ifdef _WIN32  // Windows平台
+        SetDllDirectoryW(wizbusLibDllPath.c_str());
+        std::wstring exe32path=wizbusLibDllPath+L"/exe32/CalKeyFromSeed32.exe";
+        std::wcout<<"exe32path:"<<exe32path<<std::endl;
+#elif __linux__
+        std::string binLogFilepath=wizbusLibDllPath+"/exe32/CalKeyFromSeed32";
+        std::cout<<"dll path:"<<binLogFilepath<<std::endl;
+#endif
+
+    wbByteArray paramit=wbByteArray((wb_uint8_t*)&seed,(wb_uint8_t*)&seed+sizeof(tagCalSeedInfo));
+    auto hexArr=vectorToHexString(paramit);
+    wstring whexarr(hexArr.begin(),hexArr.end());
+    exe32path += L" ";
+    exe32path+=whexarr;
+    string exeCout;
+    bool ret=false;
+    if(exec(whexarr.c_str(),exeCout)==0)
+    {
+        wbByteArray arr=wizbus::utils::hexString2Vector(exeCout);
+        memcpy(&key,arr.data(),sizeof(tagCalKeyResult));
+        ret=true;
+    }
+    return ret;
+}
+
+int UserManager::generateUDSkeyFromSeed(const string &dllPath, const wbByteArray &seed, uint32_t acctype,const string& variant,int& dllRret,wbByteArray &retKey)
+{
+    string  funName("GenerateKeyEx");
+    dllFuncEx funcex(dllPath.c_str(),funName.c_str());
+    funcex.resolveFunction();
+
+    const char* funcName="GenerateKey";
+    dllFunc func(dllPath.c_str(),funcName);
+    func.resolveFunction();
+
+    if(funcex.adress())
+    {
+        wbByteArray keyData(64, 0); //assume the size of the key equals size of seed
+        unsigned int oActualKeyArraySize = 0;
+        VKeyGenResultEx ret = funcex(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),acctype,variant.c_str(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+        dllRret=ret;
+        keyData.resize(oActualKeyArraySize);
+        retKey.swap(keyData);
+        return SUCCESS;
+    }
+    else if(func.adress())
+    {
+        wbByteArray key(64,0);
+        dllRret=func(seed.data(),(uint8_t*)variant.c_str(),
+             key.data(),(uint8_t)seed.size());
+        retKey.swap(key);
+        return SUCCESS;
+    }
+    else //2个函数都没找到，可能是和当前架构不同的动态库
+    {
+        tagCalSeedInfo info;
+        memset(&info,0,sizeof(tagCalSeedInfo));
+        info.iSeedArrSize=seed.size();
+        memcpy(info.seed,seed.data(),seed.size());
+        memcpy(info.ipVariant,seed.data(),seed.size());
+        info.iSecurityLevel=acctype;
+        strcpy(info.dllPath,dllPath.c_str());
+        info.iSecurityLevel=acctype;
+        tagCalKeyResult key;
+        if(sendSeedCakKey32(info,key))
+        {
+            dllRret=key.calRet;
+            if(key.calRet==KGRE_Ok)
+            {
+                retKey.clear();
+                retKey.insert(retKey.end(),(uint8_t*)key.key,(uint8_t*)key.key+key.realkeySize);
+                return SUCCESS;
+            }
+            else
+                return CAL_UDSKey_Exe32_FAIL;
+        }
+        dllRret=KGRE_FUNCTION_NOTFOUND_AND_EXEC32_FAIL;
+        return OPEN_UDSKey_Exe32_FAIL;
+    }
 }
 
 int UserManager::ClosePort(const std::string &port)
