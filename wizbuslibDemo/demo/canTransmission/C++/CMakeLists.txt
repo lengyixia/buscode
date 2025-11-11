@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+﻿cmake_minimum_required(VERSION 3.16)
 
 set(PROJECT_NAME canTransmission)
 project(${PROJECT_NAME} LANGUAGES CXX)
@@ -10,7 +10,7 @@ add_executable(${PROJECT_NAME}
   main.cpp
 )
 
-set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../lib)
+set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../lib)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
 
