@@ -66,12 +66,19 @@ vector<wb_uint8_t> sendDocanData(const string &channelName,vector<wb_uint8_t> &r
     }
 }
 
+/**
+ * @brief getLastTime 加锁获取上一次发送CAN 消息时间
+ * @return 取上一次发送CAN 消息时间
+ */
 std::chrono::steady_clock::time_point getLastTime()
 {
-  std::unique_lock<std::mutex> lock{g_timePointMutex};
+    std::unique_lock<std::mutex> lock{g_timePointMutex};
     return  g_lastTesterPresentTimePoint;
 }
 
+/**
+ * @brief setLastTime 加锁更新时间
+ */
 void setLastTime()
 {
     std::unique_lock<std::mutex> lock{g_timePointMutex};
@@ -81,8 +88,7 @@ void setLastTime()
 /**
  * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
  * @param channel CAN 通道名
- * @param data 诊断数据指针
- * @param dataLen 诊断数据长度，即字节数
+ * @param enableDoCanFdBrs 是否使能CAN FD可变波特率
  */
 void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成定时器
 {
@@ -98,7 +104,6 @@ void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成
 
     while(!g_docanFinished)//读取完DTC后退出会话保持
     {
-
         if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
         {
             auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
@@ -322,7 +327,6 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
             wb_int32_t calRet{0};
             wb_uint16_t keyLen{0};
             wb_uint32_t acctype{0};
-
             ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),acctype,nullptr,&calRet,keyBuffer,keyBufferLen,&keyLen);
             if(ret!=FunctionReturnCode::SUCCESS)
             {
@@ -433,10 +437,9 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
 /**
  * @brief setDoCanParameters 设置诊断数据
  * @param channelName 通道名称
- * @param diagOverCanFd 是否使用CAN FD诊断
  * @return WB_SUCCESS=都设置成功，WB_FAIL=设置失败
  */
-int setDoCanParameters(const string &channelName,const bool &diagOverCanFd)
+int setDoCanParameters(const string &channelName)
 {
     //使能端口诊断功能并设置是否使用CANFD诊断
     wb_uint8_t enableDoCan{true};
@@ -531,7 +534,7 @@ shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enab
 /**
  * @brief startReadDtc 读取DTC
  * @param channelName 通道名称
- * @param enableDoCanFd 是否启用CAN FD诊断
+ * @param enableDoCanFdBrs 是否启用CAN FD可变波特率
  */
 void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
 {
@@ -588,9 +591,11 @@ void runDiagnosticWork(const string &channelName)
     bool enableDoCanFdBrs{true};//针对CAN FD诊断时是否启用可变波特率
     if(enterExtendedDiagnosticSession(channelName,enableDoCanFdBrs))//进入扩展会话
     {
-        auto &&testerPresentThread{startTesterPresent(channelName,enableDoCanFdBrs)};
         cout<<"Enter extended diagnostics session success."<<endl;
+        auto &&testerPresentThread{startTesterPresent(channelName,enableDoCanFdBrs)};
+
         startReadDtc(channelName,enableDoCanFdBrs);
+
         g_docanFinished=true;//设置标志位，结束会话保持子线程
         testerPresentThread->join();//等待子线程执行完成
     }
@@ -662,8 +667,7 @@ int main()
     // }
 
     //4.设定诊断传输层ISO15765-2相关的参数
-    bool diagOverCanFd{true};//如果用户需使用CAN FD诊断，请将此值设为true
-    ret=setDoCanParameters(can1,diagOverCanFd);
+    ret=setDoCanParameters(can1);
     if(ret)
     {
         cout<<"设置诊断参数失败，请检查设备连接状态"<<endl;

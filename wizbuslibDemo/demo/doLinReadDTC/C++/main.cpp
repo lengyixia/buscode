@@ -18,11 +18,10 @@
 SDK的API开发CAN诊断的流程。用户可基于此DEMO流程，开发自己的业务逻辑。
 具体实现：
 1.初始化设备：打开LIN通道，设定通信参数。
-2.检查Wizbus设备和被诊断设备之间通信是否准确（LIN参数是否匹配）。如已通过其他方式确认，此步可忽略。
-3.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
-4.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
-5.读取一百次DTC数据.(19服务)
-6.结束诊断，退出程序
+2.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
+3.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
+4.读取一百次DTC数据.(19服务)
+5.结束诊断，退出程序
 */
 
 using  namespace std;
@@ -71,7 +70,7 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
 /**
  * @brief openAndConfigureLinChannel 使能和配置LIN通道
  * @param channelName LIN通道名称
- * @return 0=成功，1=失败
+ * @return 成功返回0，失败返回1
  */
 int openAndConfigureLinChannel(const string &channelName)
 {
@@ -158,8 +157,8 @@ int setDoLinParameters(const string &channelName)
         return WB_FAIL;
     }
 
-    wb_uint8_t enablePadding{true};
-    wb_uint8_t paddingData{0xcc};
+    wb_uint8_t enablePadding{true};//使能诊断帧填充
+    wb_uint8_t paddingData{0xcc};//填充值
     ret = wbSetDoLinPadding(channelName.c_str(),enablePadding,paddingData);//帧填充=cc，可选
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -224,9 +223,10 @@ bool unlock(const string &channelName,const string &dllPath)
             //调用dll计算Key
             wb_uint16_t keyBufferLen{64};
             wb_uint8_t keyBuffer[64]{0};
-            wb_uint8_t calRet{0};
+            wb_int32_t calRet{0};
             wb_uint16_t keyLen{0};
-            ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),&calRet,keyBuffer,keyBufferLen,&keyLen);
+            wb_uint32_t acctype{0};
+            ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),acctype,nullptr,&calRet,keyBuffer,keyBufferLen,&keyLen);
             if(ret!=FunctionReturnCode::SUCCESS)
             {
                 cout<<"calcUdsKeyFromSeed:"<<ret<<endl;
@@ -282,7 +282,6 @@ bool unlock(const string &channelName,const string &dllPath)
 /**
  * @brief enterExtendedDiagnosticSession 进入扩展会话，解锁
  * @param channelName 通道名称
- * @param enableCanFdBrs 是否使能CAN FD可变波特率
  * @return
  */
 bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返回出去
@@ -336,10 +335,27 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
 }
 
 /**
+ * @brief getLastTime 加锁获取上一次发送CAN 消息时间
+ * @return 取上一次发送CAN 消息时间
+ */
+std::chrono::steady_clock::time_point getLastTime()
+{
+    std::unique_lock<std::mutex> lock{g_timePointMutex};
+    return  g_lastTesterPresentTimePoint;
+}
+
+/**
+ * @brief setLastTime 加锁更新时间
+ */
+void setLastTime()
+{
+    std::unique_lock<std::mutex> lock{g_timePointMutex};
+    g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
+}
+
+/**
  * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
  * @param channel CAN 通道名
- * @param data 诊断数据指针
- * @param dataLen 诊断数据长度，即字节数
  */
 void testerPresent(const string channelName)//改成定时器
 {
@@ -357,10 +373,8 @@ void testerPresent(const string channelName)//改成定时器
     wb_uint16_t respDataLen{64};//响应数据长度
     while(!g_docanFinished)//读取完DTC后退出会话保持
     {
-        std::unique_lock<std::mutex> lock{g_timePointMutex};
-        if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-g_lastTesterPresentTimePoint).count()>3800))
+        if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
         {
-            lock.unlock();
             //请求进入扩展会话
             auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),requestData,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
             if(ret!=FunctionReturnCode::SUCCESS)
@@ -369,14 +383,11 @@ void testerPresent(const string channelName)//改成定时器
             }
             else
             {
-                lock.lock();
-                g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
-                lock.unlock();
+                setLastTime();
             }
         }
         else
         {
-            lock.unlock();
             std::this_thread::sleep_for(std::chrono::milliseconds(100));//线程休眠100毫秒
         }
     }
@@ -399,9 +410,9 @@ shared_ptr<thread> startTesterPresent(const string &channelName)
  */
 void startReadDtc(const string &channelName)
 {
-    int cycleCount{100};
+    int cycleCount{100};//读取100次DTC
     vector<wb_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
-    while (cycleCount>0)//读100次DTC
+    while (cycleCount>0)
     {
         auto ret{sendDoLinData(channelName,readDtcCmd)};
         if(ret.empty())
@@ -442,8 +453,8 @@ void startReadDtc(const string &channelName)
  */
 void runDiagnosticWork(const string &channelName)
 {
-    wb_int8_t enableReceive{true};
-    auto ret{wbEnableRecvByLinChn(channelName.c_str(),enableReceive)};//使能通道接收数据
+    wb_int8_t enableReceive{true};//使能通道接收数据
+    auto ret{wbEnableRecvByLinChn(channelName.c_str(),enableReceive)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbEnableRecvByLinChn:"<<ret<<endl;
@@ -469,7 +480,7 @@ void runDiagnosticWork(const string &channelName)
 int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
-    //1.初始化库并检查可用的端口
+    //1.初始化库并启动驱动程序
     ret=initLibAndStartIengine();
     if(ret)
     {
@@ -496,10 +507,10 @@ int main()
         return 3;
     }
 
-    //5.开始诊断
+    //4.开始诊断
     runDiagnosticWork(lin1);
 
-    //6.诊断任务结束，清理资源，退出
+    //5.诊断任务结束，清理资源，退出
     exitDemo(lin1);
     return 0;
 }
