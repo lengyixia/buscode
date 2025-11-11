@@ -71,22 +71,24 @@ vector<wb_uint8_t> sendDocanData(const string &channelName,vector<wb_uint8_t> &r
  * @param data 诊断数据指针
  * @param dataLen 诊断数据长度，即字节数
  */
-void testerPresent(const string channelName,vector<wb_uint8_t> requestData,const bool enableDoCanFdBrs)//改成定时器
+void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成定时器
 {
+    vector<wb_uint8_t> requestData{0x3E,0x00};//诊断数据,保持会话
+    wb_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
+    wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
+    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
+    wb_uint8_t  respData[64]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{64};//响应数据长度
+
     while(!g_docanFinished)//读取完DTC后退出会话保持
     {
         std::unique_lock<std::mutex> lock{g_timePointMutex};
         if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-g_lastTesterPresentTimePoint).count()>3800))
         {
             lock.unlock();
-            wb_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
-            wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-            wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
-            wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
-            wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
-            wb_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
-            wb_uint8_t  respData[64]{0};//响应数据缓冲区
-            wb_uint16_t respDataLen{64};//响应数据长度
             auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
             if(ret!=0)
             {
@@ -94,7 +96,9 @@ void testerPresent(const string channelName,vector<wb_uint8_t> requestData,const
             }
             else
             {
+                lock.lock();
                 g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
+                lock.unlock();
             }
         }
         else
@@ -145,18 +149,18 @@ int openAndConfigureCanChannel(const string &channelName)
     //整个获取和设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，也可使用BusInsight_Pro设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
     //如默认值不符合需求，到BusInsight_Pro->Hardware Setting->CAN Settings获取相应参数
     SamplePoint samplePoint;
-    samplePoint.baudrate=BAUDRATE_500000;//2，按自己的需求修改仲裁段波特率和采样点
+    samplePoint.baudrate=BAUDRATE_500000;//1，按自己的需求修改仲裁段波特率和采样点
     samplePoint.sample=80.0;
     samplePoint.pro_seg=0;
     samplePoint.phase_seg1=14;
     samplePoint.phase_seg2=3;
     samplePoint.preDivider=3;
     samplePoint.rJumpwidth=1;
-    wb_uint8_t userCustomSamplePoint{true};//使用设备预定义好的采样点
+    wb_uint8_t userCustomSamplePoint{true};//使用用户自定义的采样点
     wb_uint8_t isDataField{false};//设置仲裁段
 
     samplePoint.baudrate=BAUDRATE_500000;
-    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//3，设置总线仲裁段波特率和采样点
+    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanSamplePoint:"<<ret<<endl;
@@ -164,14 +168,14 @@ int openAndConfigureCanChannel(const string &channelName)
     }
 
     isDataField=true;//切换到数据域
-    samplePoint.baudrate=BAUDRATE_2000000;//2，按自己的需求修改数据域波特率和采样点
+    samplePoint.baudrate=BAUDRATE_2000000;//1，按自己的需求修改数据域波特率和采样点
     samplePoint.sample=80.0;
     samplePoint.pro_seg=0;
     samplePoint.phase_seg1=14;
     samplePoint.phase_seg2=3;
     samplePoint.preDivider=0;
     samplePoint.rJumpwidth=1;
-    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//3，设置总线仲裁段波特率和采样点
+    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanSamplePoint:"<<ret<<endl;
@@ -256,6 +260,13 @@ int openAndConfigureCanChannel(const string &channelName)
 //     return isSuccess;
 // }
 
+/**
+ * @brief unlock 解锁ECU
+ * @param channelName 通信CAN通道名称
+ * @param dllPath 计算Key的dll路径
+ * @param enableCanFdBrs 是否使用CAN FD可变波特率
+ * @return true=解锁成功，false=解锁失败
+ */
 bool unlock(const string &channelName,const string &dllPath,const bool &enableCanFdBrs)
 {
     wb_uint8_t enableBrs{enableCanFdBrs};//使用CAN FD时是否使用可变波特率
@@ -341,7 +352,7 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
         }
         else//请求种子负响应，请求种子失败
         {
-            return false;//进入扩展会话失败
+            return false;
         }
     }
     return false;
@@ -409,23 +420,6 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
  */
 int setDoCanParameters(const string &channelName,const bool &diagOverCanFd)
 {
-    // wb_uint8_t enableDoCan{true};
-    // wb_uint8_t enableDoCanFd{true};
-    // auto ret{wbEnableDoCanByChn(channelName.c_str(),enableDoCan)};//使能通道DoCan功能
-    // if(ret!=FunctionReturnCode::SUCCESS)
-    // {
-    //     cout<<"wbEnableDoCanByChn:"<<ret<<endl;
-    //     return WB_FAIL;
-    // }
-
-    // wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
-    // ret=wbEnableDoCanCanfd(channelName.c_str(),diagOverCanFd,dataLengthCode);//使能CAN FD诊断功能，并且设置一帧CAN FD的数据长度为64字节
-    // if(ret!=FunctionReturnCode::SUCCESS)
-    // {
-    //     cout<<"wbEnableDoCanCanfd:"<<ret<<endl;
-    //     return WB_FAIL;
-    // }//#新增这两个接口合并
-
     wb_uint8_t enableDoCan{true};
     wb_uint8_t enableDoCanFd{true};
     wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
@@ -444,24 +438,6 @@ int setDoCanParameters(const string &channelName,const bool &diagOverCanFd)
         cout<<"wbSetDoCanIds:"<<ret<<endl;
         return WB_FAIL;
     }
-
-    // wb_uint8_t requestFramePaddingData{0xcc};
-    // wb_uint8_t enableRequestFramePadding{false};
-    // ret=wbSetDoCanReqPaddingData(channelName.c_str(),requestFramePaddingData,enableRequestFramePadding);//设置帧填充，可选，是否需要填充，填充内容由ECU决定
-    // if(ret!=FunctionReturnCode::SUCCESS)
-    // {
-    //     cout<<"wbSetDoCanReqPaddingData:"<<ret<<endl;
-    //     return WB_FAIL;
-    // }
-
-    // wb_uint8_t flowControlPaddingData{0xcc};
-    // wb_uint8_t enableFlowControlPadding{false};
-    // ret=wbSetDoCanFlowControlPaddingData(channelName.c_str(),flowControlPaddingData,enableFlowControlPadding);//设置发送方流控帧填充，可选，根据ECU具体决定填充值
-    // if(ret!=FunctionReturnCode::SUCCESS)
-    // {
-    //     cout<<"wbSetDoCanFlowControlPaddingData:"<<ret<<endl;
-    //     return WB_FAIL;
-    // }//#两个padding函数也合并，函数名去掉Data
 
     wb_uint8_t requestFramePaddingData{0xcc};
     wb_uint8_t enableRequestFramePadding{false};
@@ -527,8 +503,7 @@ void exitDemo(const string &channelName)
  */
 shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enableDoCanFdBrs)
 {
-    vector<wb_uint8_t> testerPresentCmd{0x3E,0x00};//诊断数据,保持会话
-    shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName,testerPresentCmd,enableDoCanFdBrs)};//在子线程中周期性发送保持会话
+    shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName,enableDoCanFdBrs)};//在子线程中周期性发送保持会话
     return testerPresentThread;
 }
 
@@ -539,9 +514,9 @@ shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enab
  */
 void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
 {
-    int cycleCount{100};
+    int cycleCount{100};//读取100次DTC
     vector<wb_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
-    while (cycleCount>0)//读100次DTC
+    while (cycleCount>0)
     {
         auto ret{sendDocanData(channelName,readDtcCmd,enableDoCanFdBrs)};
         if(ret.empty())
