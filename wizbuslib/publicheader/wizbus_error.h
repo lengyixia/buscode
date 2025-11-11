@@ -50,9 +50,11 @@ enum FunctionReturnCode{
  PDU_OF_SIGNAL_PARSE_FAIL      =         -131,          //信号所属的PDU解析失败
 
 //LIN  Schedule
- SCHEDULE_NOT_FOUND         =          -201,
- SCHEDULE_IS_EMPTY          =          -202,
- NO_SCHEDULE_TO_START       =          -203,
+ SCHEDULE_TABLE_IS_EMPTY    =          -201,
+ SCHEDULE_NOT_FOUND         =          -202,
+ SCHEDULE_IS_RUNNING        =          -203,
+ SCHEDULE_IS_EXIST          =          -204,
+ SCHEDULE_ITEM_NOT_FOUND    =          -205,
 
 //E2E
  FRAME_E2E_OPTION_NOT_CONFIG   =       -301,             //E2E参数没配置
@@ -62,7 +64,10 @@ enum FunctionReturnCode{
 
 //UDS
  RECV_NRC78_OVER_TIMES          =      -400,              //UDS诊断接收NRC78超次数
- RECV_Diag_RESP_OVERTIME        =      -401
+ RECV_Diag_RESP_OVERTIME        =      -401,
+ CAL_UDSKey_FAIL                =      -402,
+ CAL_UDSKey_Exe32_FAIL          =      -403,
+ OPEN_UDSKey_Exe32_FAIL         =      -404
 };
 
 

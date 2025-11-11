@@ -57,7 +57,7 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>5</number>
+      <number>2</number>
      </property>
      <widget class="QWidget" name="deviceInfo">
       <layout class="QGridLayout" name="gridLayout_24">
@@ -1860,8 +1860,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>641</width>
-               <height>957</height>
+               <width>856</width>
+               <height>1025</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -4016,8 +4016,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>244</width>
-               <height>1072</height>
+               <width>248</width>
+               <height>1110</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_11">

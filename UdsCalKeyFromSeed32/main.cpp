@@ -1,4 +1,4 @@
-#include <iostream>
+﻿#include <iostream>
 #include <Windows.h>
 #include "std_dllapi.h"
 #include <thread>
@@ -51,8 +51,10 @@ struct tagCalKeyResult
     typedef Function<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
     const char*,uint8_t*,unsigned int,unsigned int&> dllFuncEx;
 
-    typedef Function<uint8_t,const uint8_t*,const uint8_t*,
-                uint8_t*,uint8_t> dllFunc;
+/// @date: 2025.11.11 change by mahg
+/// @brief:基础版密钥算法原型原来错误
+    typedef Function<uint8_t/*返回值：生成的密钥字节数*/,const uint8_t*,int/*种子长度*/,
+                uint8_t*,int/*密钥缓存区长度*/> dllFunc;
 
 void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
     SPDLOG_DEBUG("start cal key,seedsize = {},seed={},level={},varient={}", info->iSeedArrSize,
@@ -74,10 +76,18 @@ void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
         dllFunc func(info->dllPath,funcName);
         func.resolveFunction();
         if(func.adress()){
-            func(info->seed,(const uint8_t*)info->ipVariant,
-                                       key.key,(uint8_t)info->iSeedArrSize);
+            int len=func(info->seed,info->iSeedArrSize,
+                 key.key,sizeof(key.key));
+            if(len<0)
+            {
+                key.realkeySize=0;
+                key.calRet=KGRE_UnspecifiedError;
+            }
+            else
+            {
+            key.realkeySize=len;
             key.calRet=KGRE_Ok;
-            key.realkeySize=info->iSeedArrSize;
+            }
         }
         else
         {
@@ -197,5 +207,6 @@ int main(int argc, char *argv[])
        sendKey(key);
     SPDLOG_DEBUG("Cal key end");
     shutDownSpd();
+
     return 0;
 }

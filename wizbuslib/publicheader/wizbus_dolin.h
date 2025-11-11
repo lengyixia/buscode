@@ -1,6 +1,7 @@
-#ifndef WIZBUS_DOLIN_H
+﻿#ifndef WIZBUS_DOLIN_H
 #define WIZBUS_DOLIN_H
 #include "wizbus_types.h"
+#include "wizbus_message.h"
 typedef void (*DOLINRECVFUNC)(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t datalen,int error);
 #ifdef __cplusplus
 extern "C" {
@@ -161,6 +162,23 @@ WB_SHARED_EXPORT int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
                                              wb_uint8_t*  respData,
                                              wb_uint16_t* respDataLen
                                                   );
+
+/// @date: 2025.11.10 change by mahg
+/// @brief:使用调度表来进行诊断，调度表通过wbCreateScheduleTable 函数进行创建
+WB_SHARED_EXPORT int wbAddDiagnosticReqToSchedule(const char* chnName,
+                                       const char* scheduleTableName,
+                                       const char* diagName,
+                                       const wizbus::LinDiagScheduleTableMsg* diagMsg);
+WB_SHARED_EXPORT int wbRemoveDiagnosticReqFromSchedule(const char* chnName,
+                                                   const char* scheduleTableName,
+                                                   const char* diagName);
+WB_SHARED_EXPORT int wbChangeDiagnosticReqDataInSchedule(const char* chnName,
+                                                       const char* scheduleTableName,
+                                                       const char* diagName,
+                                                       const wb_uint8_t* data,
+                                                       wb_uint16_t dataLen);
+
+///
 
 
 #ifdef __cplusplus

@@ -31,7 +31,8 @@ typedef std::function<bool(const std::string&,TxDataArray&)> GlobalResponseFunct
 //用户数据管理：主要管理该客户端连接下位机哪些端口
 using namespace std;
 namespace wizbus {
-
+struct tagCalSeedInfo;
+struct tagCalKeyResult;
 class UserManager
 {
 public:
@@ -155,6 +156,9 @@ public:
    //以太网V口统计数据读取
    int setEthVPortStatisticDataCb(const string& portname,EthDataStatisticCbObj obj);
    int readEthVPortStatisticData(const string& portname, EthStaticsticData* data, TIMESTAMP *tm);
+
+   //UDS根据用户给的dll路径计算key
+   int generateUDSkeyFromSeed(const string& dllPath, const wbByteArray& seed, uint32_t acctype, const string &variant, int &dllRret, wbByteArray& key);
 private:
 
     //接收到的所有消息列表
@@ -200,7 +204,7 @@ private:
 
     //处理下位机主动上传的数据，如DI端口采集的数据
     void analysisUnexpectedData(const std::string &name, SPData &data);
-
+    bool sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &key);
     //数据库加载的管理
     std::shared_mutex CalcIdMutex;
     std::map<string,IdCalcFunc> IdCalFuncMap;

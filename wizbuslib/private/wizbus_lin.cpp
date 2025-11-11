@@ -32,6 +32,8 @@ int wbOpenLinChn(const wb_int8_t *chnName, wb_uint16_t buffersize)
     std::string port(chnName);
     if(Usermanager->portIsOpen(port))
         return SUCCESS;
+    if(!CommInstance->getIsPortHasRequested())
+        CommInstance->getAllPorts();
     if(!CommInstance->isPortNameValid(port))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(port);
@@ -1339,5 +1341,11 @@ int wbAddScheduleDataExt(const char *chnName, const char *scheduleTableName, Lin
 
 int wbSetScheduleEnabled(const char *chnName, const char *scheduleTableName, bool enable)
 {
-
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==WizbusUNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=WizbusLIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    return std::static_pointer_cast<LinPort>(openPort.second)->setSchetableEnabled(std::string(scheduleTableName),enable);
 }

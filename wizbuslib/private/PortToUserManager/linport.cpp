@@ -11,7 +11,10 @@ LinPort::LinPort(const std::string &portname, const PortOption &opt, uint16_t ma
 
 LinPort::~LinPort()
 {
-    stopSchedule();
+    ScheduleRunningState=false;
+    runCondition.notify_all();
+    if(ScheduleThread.joinable())
+        ScheduleThread.join();
 }
 
 extern
@@ -161,35 +164,40 @@ int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
     return ret;
 }
 
-void LinPort::creatSchedule(const std::string &name)
+int LinPort::creatSchedule(const std::string &name)
 {
+    if(ScheduleRunningState)
+        return SCHEDULE_IS_RUNNING;
     for(auto& sch:ScheduTableList)
         if(sch.tableName==name)
-            return;
+            return SCHEDULE_IS_EXIST;
     ScheduTableList.push_back({name,true,std::make_unique<ScheduleTable>()});
+    return SUCCESS;
 }
 
-void LinPort::destroySchedule(const std::string &name)
+int LinPort::destroySchedule(const std::string &name)
 {
+    if(ScheduleRunningState)
+        return SCHEDULE_IS_RUNNING;
     for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
         if(iter->tableName==name)
         {
             ScheduTableList.erase(iter);
-            return;
+            return SUCCESS;
         }
     }
+    return SCHEDULE_NOT_FOUND;
 }
 
 void LinPort::stopSchedule()
 {
     ScheduleRunningState=false;
-    runCondition.notify_all();
-    if(ScheduleThread.joinable())
-        ScheduleThread.join();
 }
 
 int LinPort::addScheduleData(const std::string &name, PScheduleData &data)
 {
+    if(ScheduleRunningState)
+        return SCHEDULE_IS_RUNNING;
     for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
         if(iter->tableName==name){
             iter->table->emplace_back(std::move(data));
@@ -201,6 +209,8 @@ int LinPort::addScheduleData(const std::string &name, PScheduleData &data)
 
 int LinPort::removeScheduleData(const std::string &name, LINID id)
 {
+    if(ScheduleRunningState)
+        return SCHEDULE_IS_RUNNING;
     for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
         if(iter->tableName==name){
             for(auto siter=iter->table->begin();siter!=iter->table->end();siter++){
@@ -219,19 +229,64 @@ int LinPort::removeScheduleData(const std::string &name, LINID id)
     return SCHEDULE_NOT_FOUND;
 }
 
-int LinPort::setSchetableEnabled(const std::string &name)
+int LinPort::removeScheduleData(const std::string &name, const std::string &diagName)
 {
+    if(ScheduleRunningState)
+        return SCHEDULE_IS_RUNNING;
+    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
+        if(iter->tableName==name){
+            for(auto siter=iter->table->begin();siter!=iter->table->end();siter++){
+                if(siter->get()->dataType==ScheduleDataType::DIAGREQUEST){
+                    auto normal=std::static_pointer_cast<DiagScheduleData>(*siter);
+                    if(normal->name==diagName)
+                        iter->table->erase(siter);
+                    return SUCCESS;
+                }
+            }
+            return SCHEDULE_ITEM_NOT_FOUND;
+        }
+    }
+    return SCHEDULE_NOT_FOUND;
+}
 
+int LinPort::changeScheduleData(const std::string &name, const std::string &diagName, wbByteArray &data)
+{
+    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
+        if(iter->tableName==name){
+            for(auto& msg:*iter->table)
+            {
+                if(msg->dataType==ScheduleDataType::DIAGREQUEST)
+                {
+                    auto diagmsg=std::static_pointer_cast<DiagScheduleData>(msg);
+                    diagmsg->reqData=std::move(data);
+                    return SUCCESS;
+                }
+            }
+            return SCHEDULE_ITEM_NOT_FOUND;
+        }
+    }
+    return SCHEDULE_NOT_FOUND;
+}
+
+int LinPort::setSchetableEnabled(const std::string &name,bool enable)
+{
+    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
+        if(iter->tableName==name){
+            iter->enable=enable;
+            return SUCCESS;
+        }
+    }
+    return SCHEDULE_NOT_FOUND;
 }
 
 int LinPort::startSchedule()
 {
     if(ScheduTableList.empty())
-        return NO_SCHEDULE_TO_START;
+        return SCHEDULE_TABLE_IS_EMPTY;
     if(ScheduleRunningState)
-    {
-        stopSchedule();
-    }
+        return SUCCESS;
+    if(ScheduleThread.joinable())
+        ScheduleThread.join();
     ScheduleRunningState=true;
     ScheduleThread=std::thread(&LinPort::runSchedule,this);
     return SUCCESS;
@@ -325,7 +380,7 @@ void LinPort::runSchedule()
                     if(msgdiag->respCallBack){
                         LinDiagScheduleRespData respData;
                         memset(&respData,0,sizeof(LinDiagScheduleRespData));
-                        respData.name=msgdiag->name.c_str();
+                        respData.diagName=msgdiag->name.c_str();
                         respData.errorcode.errCodeRaw=ret;
                         respData.recvNRC78Times=recvNRC78;
                         if(ret==SUCCESS)
