@@ -1135,8 +1135,8 @@ struct tagCalKeyResult
 typedef StlDllLoadByPath::StlFunction<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
                  const char*,uint8_t*,unsigned int,unsigned int&> dllFuncEx;
 
-typedef StlDllLoadByPath::StlFunction<uint8_t,const uint8_t*,const uint8_t*,
-                 uint8_t*,uint8_t> dllFunc;
+typedef StlDllLoadByPath::StlFunction<uint8_t/*返回值：生成的密钥字节数*/,const uint8_t*,int/*种子长度*/,
+                 uint8_t*,int/*密钥缓存区长度*/> dllFunc;
 
 #ifdef _WIN32  // Windows平台
 #define pclose _pclose
@@ -1188,7 +1188,7 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
         //设置动态库搜索路径
 #ifdef _WIN32  // Windows平台
         SetDllDirectoryW(wizbusLibDllPath.c_str());
-        std::wstring exe32path=wizbusLibDllPath+L"/exe32/CalKeyFromSeed32.exe";
+        std::wstring exe32path=wizbusLibDllPath+L"\\exe32\\CalKeyFromSeed32.exe";
         std::wcout<<"exe32path:"<<exe32path<<std::endl;
 #elif __linux__
         std::string binLogFilepath=wizbusLibDllPath+"/exe32/CalKeyFromSeed32";
@@ -1202,7 +1202,7 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
     exe32path+=whexarr;
     string exeCout;
     bool ret=false;
-    if(exec(whexarr.c_str(),exeCout)==0)
+    if(exec(exe32path.c_str(),exeCout)==0)
     {
         wbByteArray arr=wizbus::utils::hexString2Vector(exeCout);
         memcpy(&key,arr.data(),sizeof(tagCalKeyResult));
@@ -1234,10 +1234,19 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const wbByteArray
     else if(func.adress())
     {
         wbByteArray key(64,0);
-        dllRret=func(seed.data(),(uint8_t*)variant.c_str(),
-             key.data(),(uint8_t)seed.size());
-        retKey.swap(key);
-        return SUCCESS;
+        int calret=func(seed.data(),seed.size(),
+             key.data(),key.size());
+        if(calret>0)
+        {
+            key.resize(calret);
+            retKey.swap(key);
+            return SUCCESS;
+        }
+        else
+        {
+            retKey.clear();
+            return   CAL_UDSKey_FAIL;
+        }
     }
     else //2个函数都没找到，可能是和当前架构不同的动态库
     {
@@ -1245,10 +1254,9 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const wbByteArray
         memset(&info,0,sizeof(tagCalSeedInfo));
         info.iSeedArrSize=seed.size();
         memcpy(info.seed,seed.data(),seed.size());
-        memcpy(info.ipVariant,seed.data(),seed.size());
+        strcpy(info.ipVariant,variant.c_str());
         info.iSecurityLevel=acctype;
         strcpy(info.dllPath,dllPath.c_str());
-        info.iSecurityLevel=acctype;
         tagCalKeyResult key;
         if(sendSeedCakKey32(info,key))
         {

@@ -65,8 +65,9 @@ enum FunctionReturnCode{
 //UDS
  RECV_NRC78_OVER_TIMES          =      -400,              //UDS诊断接收NRC78超次数
  RECV_Diag_RESP_OVERTIME        =      -401,
- CAL_UDSKey_Exe32_FAIL          =      -402,
- OPEN_UDSKey_Exe32_FAIL         =     -403
+ CAL_UDSKey_FAIL                =      -402,
+ CAL_UDSKey_Exe32_FAIL          =      -403,
+ OPEN_UDSKey_Exe32_FAIL         =      -404
 };
 
 
