@@ -1,4 +1,4 @@
-#include "wizbus_basic.h"
+﻿#include "wizbus_basic.h"
 #include "wizbus_lin.h"
 #include "wizbus_dolin.h"
 #include <iostream>
@@ -59,7 +59,7 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
     auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"DoLin error.error code="<<ret<<endl;
+        cout<<"DoLin error.error code="<<std::dec<<ret<<endl;
         return vector<wb_uint8_t>();
     }
     else

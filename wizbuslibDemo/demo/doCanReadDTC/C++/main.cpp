@@ -433,14 +433,12 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
 /**
  * @brief setDoCanParameters 设置诊断数据
  * @param channelName 通道名称
- * @param diagOverCanFd 是否使用CAN FD诊断
  * @return WB_SUCCESS=都设置成功，WB_FAIL=设置失败
  */
-int setDoCanParameters(const string &channelName,const bool &diagOverCanFd)
+int setDoCanParameters(const string &channelName)
 {
-    //使能端口诊断功能并设置是否使用CANFD诊断
-    wb_uint8_t enableDoCan{true};
-    wb_uint8_t enableDoCanFd{true};
+    wb_uint8_t enableDoCan{true};//使能CAN诊断
+    wb_uint8_t enableDoCanFd{true};//使能CAN FD诊断
     wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
     auto ret{DyEnableDoCANByChn(channelName.c_str(),enableDoCan,enableDoCanFd,dataLengthCode)};
     if(ret!=FunctionReturnCode::SUCCESS)
@@ -531,7 +529,7 @@ shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enab
 /**
  * @brief startReadDtc 读取DTC
  * @param channelName 通道名称
- * @param enableDoCanFd 是否启用CAN FD诊断
+ * @param enableDoCanFdBrs 是否启用CAN FD诊断
  */
 void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
 {
@@ -662,8 +660,7 @@ int main()
     // }
 
     //4.设定诊断传输层ISO15765-2相关的参数
-    bool diagOverCanFd{true};//如果用户需使用CAN FD诊断，请将此值设为true
-    ret=setDoCanParameters(can1,diagOverCanFd);
+    ret=setDoCanParameters(can1);
     if(ret)
     {
         cout<<"设置诊断参数失败，请检查设备连接状态"<<endl;
