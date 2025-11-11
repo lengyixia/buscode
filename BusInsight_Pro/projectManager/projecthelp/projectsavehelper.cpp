@@ -59,7 +59,11 @@ bool ProjectSaveHelper::checkSaveProject()
     if(!confirmCloseProject()) return false;
     auto ui = m_mainWindow->ui;
     //停止项目
-    if(AppSingleton<ProjectObject>::instance().isRunning()) ui->projectStartBtn->click();
+    if(AppSingleton<ProjectObject>::instance().isRunning())
+    {
+        ui->projectStartBtn->click();
+        ui->projectStartBtn->setIcon(QIcon(":/resource/python/start.svg"));
+    }
 
     //删除所有按钮上的action
     clearToolBtnAction(m_mainWindow->m_diagMenu);
