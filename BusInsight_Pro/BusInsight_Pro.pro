@@ -25,7 +25,6 @@ FORMS += \
     canE2eSetting/cane2e.ui \
     carconfig/carconfigwindow.ui \
     configurepage/databasepage.ui \
-    configurepage/interfacepage.ui \
     configurepage/mappingpage.ui \
     dbdisplaydialog/arxmlfiledialog.ui \
     dbdisplaydialog/configvectorsizedialog.ui \
@@ -111,6 +110,7 @@ FORMS += \
     script/systemVariables/SysVarTableDialog.ui \
     script/systemVariables/SystemVariableEditor.ui \
     script/systemVariables/SystemVariablesDialog.ui \
+    shortcutconfigdialog.ui \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
@@ -139,7 +139,6 @@ HEADERS += \
     canbittiming.h \
     carconfig/carconfigwindow.h \
     configurepage/databasepage.h \
-    configurepage/interfacepage.h \
     configurepage/mappingpage.h \
     conversion.h \
     core/arxmlserviceinfo.h \
@@ -333,6 +332,7 @@ HEADERS += \
     script/systemVariables/SysVarEditor.h \
     script/systemVariables/SysVarTableDialog.h \
     script/systemVariables/SysVarsModel.h \
+    shortcutconfigdialog.h \
     simplecontrols/appinputdialog.h \
     simplecontrols/appmessagebox.h \
     simplecontrols/databaseloadrow.h \
@@ -404,7 +404,6 @@ SOURCES += \
     canbittiming.cpp \
     carconfig/carconfigwindow.cpp \
     configurepage/databasepage.cpp \
-    configurepage/interfacepage.cpp \
     configurepage/mappingpage.cpp \
     conversion.cpp \
     core/arxmlserviceinfo.cpp \
@@ -592,6 +591,7 @@ SOURCES += \
     script/systemVariables/SysVarEditor.cpp \
     script/systemVariables/SysVarTableDialog.cpp \
     script/systemVariables/SysVarsModel.cpp \
+    shortcutconfigdialog.cpp \
     simplecontrols/appinputdialog.cpp \
     simplecontrols/appmessagebox.cpp \
     simplecontrols/databaseloadrow.cpp \
@@ -775,6 +775,7 @@ RESOURCES += \
 DISTFILES += \
     resource/BusSimulyzerPy/BusSimulyzerPyLib.py \
     resource/BusSimulyzerPy/BusSimulyzerjedi.py \
+    resource/mainwindow/addQuick.svg \
     script/src/src.pri
 
 TRANSLATIONS += \

@@ -101,7 +101,6 @@ private:
     void removeWidget(SomeipServerClientSettingWindow *w);
 
 private:
-    //void saveMainWindow();
     void initWorkAreaList();
     void saveWorkArea();
     void saveChannlWindow();

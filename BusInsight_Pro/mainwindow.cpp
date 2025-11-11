@@ -13,6 +13,7 @@
 #include <QMdiArea>
 #include <QSettings>
 #include <QTime>
+#include <QToolButton>
 
 #include "projectobject.h"
 #include "tracepage.h"
@@ -66,6 +67,7 @@
 #include "someipserverclientsettingwindow.h"
 #include "graphicwidget.h"
 #include "EthStatisticsWidget.h"
+#include "shortcutconfigdialog.h"
 
 extern bool isChinese;
 int MainWindow::cannums=0;
@@ -271,11 +273,6 @@ MainWindow::MainWindow(QWidget *parent)
     mappingpage->setModal(false);
     mappingpage->resize(590,400);
 
-    //设置默认接口数量，默认接口数量为刚打开软件时，能监测到的接口数量
-    interfacepage = new InterfacePage(this);
-    interfacepage->setModal(false);
-    interfacepage->resize(410,237);
-
     /// @date: 2024.05.18 change by MAHG
     /// @brief:添加端口自动绑定功能
     char ch[4096];
@@ -365,6 +362,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigNewEcuWindowByScript,this,&MainWindow::newEcuWindowByScript);
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigNewMessageWindowByScript,this,&MainWindow::newMessageWindowByScript);
     connect(&AppSingleton<BsCore>::instance(),&BsCore::sigAddSendMessageByScript,this,&MainWindow::onAddSendMessageByScript);
+
+    // 初始化快捷键
+    initShortCuts();
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -463,15 +463,45 @@ void MainWindow::on_diagnoseTask_clicked()
     m_diagMenu->exec();
 }
 
+void MainWindow::diagnoseTask_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Diagnostics"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_diagMenu->move(button->mapToGlobal(QPoint(0,button->height())));
+    m_diagMenu->exec();
+}
+
 void MainWindow::on_traceWBtn_clicked()
 {
     m_traceMenu->move(ui->traceWBtn->mapToGlobal(QPoint(0,ui->traceWBtn->height())));
     m_traceMenu->exec();
 }
 
+void MainWindow::traceWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Trace"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_traceMenu->move(button->mapToGlobal(QPoint(0,button->height())));
+    m_traceMenu->exec();
+}
+
 void MainWindow::on_graphicWBtn_clicked()
 {
     m_graphicMenu->move(ui->graphicWBtn->mapToGlobal(QPoint(0,ui->graphicWBtn->height())));
+    m_graphicMenu->exec();
+}
+
+void MainWindow::graphicWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Graphics"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_graphicMenu->move(button->mapToGlobal(QPoint(0,button->height())));
     m_graphicMenu->exec();
 }
 
@@ -487,9 +517,29 @@ void MainWindow::on_busloadWBtn_clicked()
     m_statisticsMenu->exec();
 }
 
+void MainWindow::busloadWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Statistics"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_statisticsMenu->move(button->mapToGlobal(QPoint(0,button->height())));
+    m_statisticsMenu->exec();
+}
+
 void MainWindow::on_logviewWBtn_clicked()
 {
     m_logViewMenu->move(ui->logviewWBtn->mapToGlobal(QPoint(0,ui->logviewWBtn->height())));
+    m_logViewMenu->exec();
+}
+
+void MainWindow::logviewWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Logging"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_logViewMenu->move(button->mapToGlobal(QPoint(0,button->height())));
     m_logViewMenu->exec();
 }
 
@@ -499,9 +549,29 @@ void MainWindow::on_ecuWBtn_clicked()
     m_ecuMenu->exec();
 }
 
+void MainWindow::ecuWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["ECU Node"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_ecuMenu->move(button->mapToGlobal(QPoint(0,button->height())));
+    m_ecuMenu->exec();
+}
+
 void MainWindow::on_sendMsgWBtn_clicked()
 {
     m_sendMsgMenu->move(ui->sendMsgWBtn->mapToGlobal(QPoint(0,ui->sendMsgWBtn->height())));
+    m_sendMsgMenu->exec();
+}
+
+void MainWindow::sendMsgWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Send Message"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_sendMsgMenu->move(button->mapToGlobal(QPoint(0,button->height())));
     m_sendMsgMenu->exec();
 }
 
@@ -511,9 +581,29 @@ void MainWindow::on_replayWBtn_clicked()
     m_replayMenu->exec();
 }
 
+void MainWindow::replayWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Replay"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_replayMenu->move(button->mapToGlobal(QPoint(0,button->height())));
+    m_replayMenu->exec();
+}
+
 void MainWindow::on_panelWBtn_clicked()
 {
     m_panelMenu->move(ui->panelWBtn->mapToGlobal(QPoint(0,ui->panelWBtn->height())));
+    m_panelMenu->exec();
+}
+
+void MainWindow::panelWBtn_shortCut_clicked()
+{
+    QToolButton *button = m_shortCutMap["Panel"];
+    if(!button)
+        return;
+    button->clearFocus(); // 点击后清除焦点
+    m_panelMenu->move(button->mapToGlobal(QPoint(0,button->height())));
     m_panelMenu->exec();
 }
 
@@ -960,6 +1050,16 @@ void MainWindow::getLineNumbers(int &m_cannum, int &m_linnum)
     m_linnum=linnums;
 }
 
+void MainWindow::initShortCuts()
+{
+    QSettings *settings = SettingsManager::instance()->getSettings();
+    settings->beginGroup("ShortCutToolButton");
+    QStringList shortCutList = settings->value("short cut list").toString().split(";");
+    qDebug() << "shortCutList" << shortCutList;
+    settings->endGroup();
+    addShortCut(shortCutList);
+}
+
 void MainWindow::quickCreateGraphic()
 {
     newGraphicWindow();
@@ -1088,11 +1188,6 @@ void MainWindow::setLINnum(int num)
 void MainWindow::setFRnum(int num)
 {
     frnums = num;
-}
-
-void MainWindow::on_interfaceBtn_clicked()
-{
-    interfacepage->show();
 }
 
 void MainWindow::on_mappingBtn_clicked()
@@ -1655,6 +1750,160 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
     return QMainWindow::eventFilter(obj,event);
 }
 
+QToolButton *MainWindow::getShortCutToolButton(const QString &iconPath, const QString &text)
+{
+    QToolButton *toolBth = new QToolButton;
+    toolBth->setToolTip(text);
+    m_shortCutMap.insert(text, toolBth);
+    toolBth->setIcon(QIcon(iconPath));
+    toolBth->setIconSize(QSize(35, 35));
+    toolBth->setText(text);
+    toolBth->setMinimumSize(QSize(45, 45));
+    return toolBth;
+}
+
+void MainWindow::addShortCut(const QStringList shortCutList)
+{
+    QMap<QString, int> shortCutMap = {{"Channel Mapping", 1}, {"Load DataBase", 2}, {"ECU Node", 3},
+                                               {"Send Message", 4}, {"Panel", 5}, {"Replay", 6}, {"Trace", 7},
+                                               {"Graphics", 8}, {"Statistics", 9}, {"Logging", 10}, {"Hardware Setting", 11},
+                                               {"Diagnostics", 12}, {"Log To CSV Convertor", 13}, {"UDS ECU Simulation", 14},
+                                               {"SomeIp Setting", 15}};
+    // 所有支持快捷键的按键
+    QSet<QString> shortCutSet = {"Channel Mapping", "Load DataBase", "ECU Node", "Send Message", "Panel", "Replay", "Trace", "Graphics", "Statistics", "Logging", "Hardware Setting",
+                                "Diagnostics", "Log To CSV Convertor", "UDS ECU Simulation", "SomeIp Setting"};
+
+    for(const auto &result : shortCutList)
+    {
+        shortCutSet.remove(result);
+        // 函数执行成功后shortCutSet留下的是没有被添加的Button， 根据这个set去删除layout中的toolbutton
+        if(m_shortCutMap.contains(result))
+            continue;
+        int count = ui->leftToolBarFrame->layout()->count();
+        int key = shortCutMap.value(result);
+        switch (key) {
+        case 1:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/chnmapping.png", "Channel Mapping");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_mappingBtn_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 2:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/lddatabase.png", "Load DataBase");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_loadDatabaseBtn_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 3:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/ecuNodeWin.png", "ECU Node");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::ecuWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 4:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/sendMsgWin.png", "Send Message");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::sendMsgWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 5:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/panelWin.png", "Panel");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::panelWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 6:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/replayWin.png", "Replay");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::replayWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 7:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/traceWin.png", "Trace");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::traceWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 8:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/graphicWin.png", "Graphics");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::graphicWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 9:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/statisticWin.png", "Statistics");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::busloadWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 10:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/logWin.png", "Logging");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::logviewWBtn_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 11:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/hwsetting.png", "Hardware Setting");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_hardwareBtn_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 12:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/newIcon/diagnose.svg", "Diagnostics");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::diagnoseTask_shortCut_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 13:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/convert.png", "Log To CSV Convertor");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_logToCsvBt_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 14:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/uds ECU.svg", "UDS ECU Simulation");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_toolButtonUdsEcuSimulation_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        case 15:
+        {
+            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/newIcon/SOMEIP.svg", "SomeIp Setting");
+            connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_someIpSetting_clicked);
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
+        }
+        break;
+        default:
+            break;
+        }
+    }
+    for(const auto &shortCutButton : shortCutSet)
+    {
+        if(m_shortCutMap.contains(shortCutButton))
+        {
+            auto toolButton = m_shortCutMap[shortCutButton];
+            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->removeWidget(toolButton);
+            toolButton->setParent(nullptr); // 避免部件仍显示在原容器中
+            delete toolButton;
+            m_shortCutMap.remove(shortCutButton);
+        }
+    }
+}
+
 void MainWindow::on_tileorcas_clicked(bool checked)
 {
     QMdiArea *area = static_cast<QMdiArea*>(ui->tabWidget->currentWidget());
@@ -1825,3 +2074,24 @@ void MainWindow::on_systemVariablesBt_clicked()
     m_sysVarTableDialog->exec();
 }
 
+
+void MainWindow::on_addShortCut_clicked()
+{
+    ShortCutConfigDialog dialog(m_shortCutMap);
+    bool isAccept = false;
+    QStringList results = dialog.getSelectResults(isAccept);
+    if(!isAccept)
+        return;
+    addShortCut(results);
+    // 保存到系统配置目录
+    QSettings *settings = SettingsManager::instance()->getSettings();
+    settings->beginGroup("ShortCutToolButton");
+    QStringList shortCutList;
+    for(const auto &key : m_shortCutMap.keys())
+    {
+        shortCutList.append(key);
+    }
+    qDebug() << shortCutList;
+    settings->setValue("short cut list", shortCutList.join(";"));
+    settings->endGroup();
+}

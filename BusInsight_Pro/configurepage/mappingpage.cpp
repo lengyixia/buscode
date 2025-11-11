@@ -19,11 +19,30 @@ MappingPage::MappingPage(QWidget *parent) :
     connect(&obj,&ProjectObject::fxrNumChange,this,&MappingPage::onFxrNumChange);
     connect(&obj,&ProjectObject::ethNumChange,this,&MappingPage::onEthNumChange);
 
+    ui->canNumCmb->blockSignals(true);
+    ui->linNumCmb->blockSignals(true);
+    ui->fxrNumCmb->blockSignals(true);
+    ui->ethNumCmb->blockSignals(true);
+
+    for(auto i:ProjectObject::CanNumList)
+        ui->canNumCmb->addItem(QString::number(i),i);
+    for(auto i:ProjectObject::LinNumList)
+        ui->linNumCmb->addItem(QString::number(i),i);
+    for(auto i:ProjectObject::FrNumList)
+        ui->fxrNumCmb->addItem(QString::number(i),i);
+    for(auto i:ProjectObject::EthNumList)
+        ui->ethNumCmb->addItem(QString::number(i),i);
+
+    ui->canNumCmb->blockSignals(false);
+    ui->linNumCmb->blockSignals(false);
+    ui->fxrNumCmb->blockSignals(false);
+    ui->ethNumCmb->blockSignals(false);
+
     //初始化数量
-    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
-    onLinNumChange(obj.getChannelNum(Channel::LinChannel));
-    onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
-    onEthNumChange(obj.getChannelNum(Channel::EthChannel));
+    ui->canNumCmb->setCurrentText(QString::number(obj.getChannelNum(Channel::CanChannel)));
+    ui->linNumCmb->setCurrentText(QString::number(obj.getChannelNum(Channel::LinChannel)));
+    ui->fxrNumCmb->setCurrentText(QString::number(obj.getChannelNum(Channel::FxrChannel)));
+    ui->ethNumCmb->setCurrentText(QString::number(obj.getChannelNum(Channel::EthChannel)));
 }
 
 MappingPage::~MappingPage()
@@ -91,8 +110,20 @@ void MappingPage::autoBind()
 }
 
 //为了确保上一次修改了设置但点击了取消，再次打开会还原
+// 根据ProjectObject获取不同协议类型通道数量
+// 根据DeviceLinkManager获取vname与rname映射Map
 void MappingPage::showEvent(QShowEvent *)
 {
+    int canNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
+    int linNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::LinChannel);
+    int flexrayNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
+    int ethNum = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::EthChannel);
+
+    ui->canNumCmb->setCurrentText(QString::number(canNum));
+    ui->linNumCmb->setCurrentText(QString::number(linNum));
+    ui->fxrNumCmb->setCurrentText(QString::number(flexrayNum));
+    ui->ethNumCmb->setCurrentText(QString::number(ethNum));
+
     QMap<QString,QString> connMap = AppSingleton<DeviceLinkManager>::instance().getDevConnMap();
     for(auto &mapRow : m_mappingLoadRowList)
     {
@@ -105,28 +136,40 @@ void MappingPage::showEvent(QShowEvent *)
 //界面会重新设置加载CAN映射控件的行数
 void MappingPage::onCanNumChange(int num)
 {
+    ui->canNumCmb->blockSignals(true);
+    ui->canNumCmb->setCurrentText(QString::number(num));
     setControlRowNum(Channel::CanChannel,ui->canLayout,"CAN",num);
+    ui->canNumCmb->blockSignals(false);
 }
 
 //当项目重新设置可用的LIN接口时会调用的槽函数
 //界面会重新设置加载LIN映射控件的行数
 void MappingPage::onLinNumChange(int num)
 {
+    ui->linNumCmb->blockSignals(true);
+    ui->linNumCmb->setCurrentText(QString::number(num));
     setControlRowNum(Channel::LinChannel,ui->linLayout,"LIN",num);
+    ui->linNumCmb->blockSignals(false);
 }
 
 //当项目重新设置可用的FlexRay接口时会调用的槽函数
 //界面会重新设置加载FlexRay映射控件的行数
 void MappingPage::onFxrNumChange(int num)
 {
+    ui->fxrNumCmb->blockSignals(true);
+    ui->fxrNumCmb->setCurrentText(QString::number(num));
     setControlRowNum(Channel::FxrChannel,ui->flexrayLayout,"FlexRay",num);
+    ui->fxrNumCmb->blockSignals(false);
 }
 
 //当项目重新设置可用的Ethernet接口时会调用的槽函数
 //界面会重新设置加载Ethernet映射控件的行数
 void MappingPage::onEthNumChange(int num)
 {
+    ui->ethNumCmb->blockSignals(true);
+    ui->ethNumCmb->setCurrentText(QString::number(num));
     setControlRowNum(Channel::EthChannel,ui->ethernetLayout,"Ethernet",num);
+    ui->ethNumCmb->blockSignals(false);
 }
 
 //找到没有被绑定的真实端口，并根据协议类型，填写到真实端口为空的控件上
@@ -231,6 +274,10 @@ void MappingPage::on_okBtn_clicked()
         return;
     }
 
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel, ui->canNumCmb->currentText().toUInt());
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel, ui->linNumCmb->currentText().toUInt());
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel, ui->fxrNumCmb->currentText().toUInt());
+    AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel, ui->ethNumCmb->currentText().toUInt());
     close();
     bindAll();
 }
@@ -304,4 +351,28 @@ void MappingPage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layou
             delete m;
         }
     }
+}
+
+void MappingPage::on_canNumCmb_currentIndexChanged(const QString &arg1)
+{
+    int canNum = arg1.toUInt();
+    onCanNumChange(canNum);
+}
+
+void MappingPage::on_linNumCmb_currentIndexChanged(const QString &arg1)
+{
+    int linNum = arg1.toUInt();
+    onLinNumChange(linNum);
+}
+
+void MappingPage::on_fxrNumCmb_currentIndexChanged(const QString &arg1)
+{
+    int fxrNum = arg1.toUInt();
+    onFxrNumChange(fxrNum);
+}
+
+void MappingPage::on_ethNumCmb_currentIndexChanged(const QString &arg1)
+{
+    int ethNum = arg1.toUInt();
+    onEthNumChange(ethNum);
 }

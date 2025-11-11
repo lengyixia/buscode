@@ -7,7 +7,6 @@
 
 #include "deviceconfig.h"
 #include <QSettings>
-#include "interfacepage.h"
 #include "databasepage.h"
 #include "mappingpage.h"
 #include <QToolButton>
@@ -94,9 +93,12 @@ private:
     void setLangToChinese();
     void setLangToEnglish();
     bool eventFilter(QObject *obj, QEvent *event)override;
+    QToolButton *getShortCutToolButton(const QString &iconPath, const QString &text);
+    void addShortCut(const QStringList shortCutList);
 public slots:
     void newDefaultDiagsession();
     static void getLineNumbers(int& cannum,int& linnum);
+    void initShortCuts();
 
 
 private slots:
@@ -129,7 +131,6 @@ private slots:
     void newFxrMsgWindow();
     void newReplayWindow();
     void newPanelDesigner();
-    void on_interfaceBtn_clicked();
     void on_mappingBtn_clicked();
     void on_loadDatabaseBtn_clicked();
     void on_hardwareBtn_clicked();
@@ -156,15 +157,24 @@ private slots:
     void on_sapyide_clicked();
     void on_pythonWBtn_clicked();
     void on_diagnoseTask_clicked();
+    void diagnoseTask_shortCut_clicked();
     void on_traceWBtn_clicked();
+    void traceWBtn_shortCut_clicked();
     void on_graphicWBtn_clicked();
+    void graphicWBtn_shortCut_clicked();
     void on_dataWBtn_clicked();
     void on_busloadWBtn_clicked();
+    void busloadWBtn_shortCut_clicked();
     void on_logviewWBtn_clicked();
+    void logviewWBtn_shortCut_clicked();
     void on_ecuWBtn_clicked();
+    void ecuWBtn_shortCut_clicked();
     void on_sendMsgWBtn_clicked();
+    void sendMsgWBtn_shortCut_clicked();
     void on_replayWBtn_clicked();
+    void replayWBtn_shortCut_clicked();
     void on_panelWBtn_clicked();
+    void panelWBtn_shortCut_clicked();
     void on_tileorcas_clicked(bool checked);
     void on_carConfigBt_clicked();
     void on_canE2eSettingBt_clicked();
@@ -179,6 +189,8 @@ private slots:
     void on_toolButtonUdsEcuSimulation_clicked();
 
     void on_systemVariablesBt_clicked();
+
+    void on_addShortCut_clicked();
 
 private:
     Ui::MainWindow *ui;
@@ -208,7 +220,6 @@ private:
 
     QDialog *m_interfaceDialog = nullptr;
 
-    InterfacePage *interfacepage = nullptr;
     MappingPage *mappingpage = nullptr;
     DatabasePage *databasepage = nullptr;
 
@@ -237,5 +248,6 @@ private:
     QString curProPath;  //存储当前项目路径
     SysVarTableDialog* m_sysVarTableDialog{nullptr};
     QProcess* m_udsEcuSimulationProcess{nullptr};
+    QMap<QString, QToolButton*> m_shortCutMap;
 };
 #endif // MAINWINDOW_H
