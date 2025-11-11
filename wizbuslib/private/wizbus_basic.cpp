@@ -1643,8 +1643,6 @@ void parseErrorCodeToString(emErrorCode code, CodeString str)
     parseReturnCodeToString(int(code),str);
 }
 
-
-
 int calcUdsKeyFromSeed(const char *dllPath, wb_uint8_t *seed, wb_uint16_t seedLen, wb_uint32_t accType, const char* variantData,wb_int32_t *calRet, wb_uint8_t *keyBuffer, wb_uint16_t keyBufferLen, wb_uint16_t *keyLen)
 {
     string var=variantData?string(variantData):string();
