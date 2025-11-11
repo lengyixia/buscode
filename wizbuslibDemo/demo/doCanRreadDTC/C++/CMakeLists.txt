@@ -10,7 +10,7 @@ add_executable(${PROJECT_NAME}
   main.cpp
 )
 
-set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../lib)
+set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../lib)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
 
