@@ -769,14 +769,14 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
             return true;
     bool istx=data->at(1)&0x40;
     switch (filter->directionFilter) {
-    case 0:
-            if(istx)
-             return false;
-       break;
-    case 1:
-       if(!istx)
-             return false;
-       break;
+    case OnlyRx:
+        if(istx)
+            return false;
+        break;
+    case OnlyTx:
+        if(!istx)
+            return false;
+        break;
     default:
             break;
     }

@@ -11,23 +11,24 @@
 #include <memory>
 
 /*
-运行条件：
+ * Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程。
+ * 用户可基于此DEMO流程，开发自己的业务逻辑。
+具体实现：
+1.初始化设备：打开CAN通道，设定通信参数。
+2.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
+3.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
+4.读取一百次DTC数据.(19服务)
+5.结束诊断，退出程序
+
+Demo运行条件：
 1.连接上鼎煜汽车Wizbus设备
 2.其中一个端口的名称为CAN1
 3.CAN1端口连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
 4.编译条件：C++11及以上版本
-Demo功能：展示使用Wizbus SDK的API开发CAN诊断的流程。用户可基于此DEMO流程，开发自己的业务逻辑。
-具体实现：
-1.初始化设备：打开CAN通道，设定通信参数。
-2.检查Wizbus设备和被诊断设备之间通信是否准确（CAN 参数是否匹配）。如已通过其他方式确认，此步可忽略。
-3.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
-4.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
-5.读取一百次DTC数据.(19服务)
-6.结束诊断，退出程序
 */
 
 using  namespace std;
-std::atomic<bool> g_docanFinished{false};//诊断结束标志位
+std::atomic<bool> g_DiagFinished{false};//诊断结束标志位
 std::atomic<bool> g_enableTesterPresent{false};//是否使能发送Tester present 命令
 std::chrono::steady_clock::time_point g_lastTesterPresentTimePoint{std::chrono::steady_clock::now()};
 std::mutex g_timePointMutex;
@@ -47,12 +48,12 @@ vector<wb_uint8_t> sendDocanData(const string &channelName,vector<wb_uint8_t> &r
     }
     wb_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
     wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
-    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
-    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t   needResp{true};//需要ECU回复响应时设为true，不需要响应时设为false（如抑制正响应）。
+    wb_uint32_t  maxRecvRespTime{3000};//等待收到第一个诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//如果收到ECU第一个响应是否定响应0x78后继续等待的时间，超时则判定为诊断失败
     wb_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
-    wb_uint8_t  respData[64]{0};//响应数据缓冲区
-    wb_uint16_t respDataLen{64};//响应数据长度
+    wb_uint8_t  respData[4095]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{4095};//响应数据长度
     auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -96,14 +97,14 @@ void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成
     vector<wb_uint8_t> requestData{0x3E,0x00};//诊断数据,保持会话
     wb_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
     wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
-    wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
-    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint8_t   needResp{true};//需要ECU回复响应时设为true，不需要响应时设为false（如抑制正响应）。
+    wb_uint32_t  maxRecvRespTime{3000};//等待收到第一个诊断响应的最长时间
+    wb_uint32_t  maxTimeIfNRC78{5000};//如果收到ECU第一个响应是否定响应0x78后继续等待的时间，超时则判定为诊断失败
     wb_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
-    wb_uint8_t  respData[64]{0};//响应数据缓冲区
-    wb_uint16_t respDataLen{64};//响应数据长度
+    wb_uint8_t  respData[4095]{0};//响应数据缓冲区
+    wb_uint16_t respDataLen{4095};//响应数据长度
 
-    while(!g_docanFinished)//读取完DTC后退出会话保持
+    while(!g_DiagFinished)//读取完DTC后退出会话保持
     {
         if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
         {
@@ -171,7 +172,7 @@ int openAndConfigureCanChannel(const string &channelName)
 
     //设置仲裁段采样点为80%
     SamplePoint samplePoint;
-    samplePoint.baudrate=BAUDRATE_500000;//1，按自己的需求修改仲裁段波特率和采样点
+    samplePoint.baudrate=BAUDRATE_500000;//按自己的需求修改仲裁段波特率和采样点
     samplePoint.sample=80.0;
     samplePoint.pro_seg=0;
     samplePoint.phase_seg1=14;
@@ -416,6 +417,9 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
         }
         else if(respDataLen>2&&((respData[0]==0x7f)&&(respData[1]==0x10)&&(respData[2]==0x33)))//否定响应，明确返回需要解锁才能进入扩展会话
         {
+             //----------在demo程序中计算密钥的GenerateKey.dll放在SDL路径的上一层，
+            //在demo中使用的相对路径去查找dll，用户在使用时,需替换成自己的密钥dll，
+            //也可以直接指定绝对路径
             char dllPathBuffer[1000]{0};
             wb_uint16_t dllPathLen{1000};
             auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取wizbus_lib.dll路径
@@ -425,7 +429,9 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
                 return false;
             }
             std::string seedAndKeyDllPath{dllPathBuffer};
-            seedAndKeyDllPath.append("\\..\\GenerateKey.dll");//根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
+            //根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
+            seedAndKeyDllPath.append("\\..\\GenerateKey.dll");
+            //---------------------------
             return unlock(channelName,seedAndKeyDllPath,enableCanFdBrs);
         }
         else//只是返回普通否定响应则判断为进入扩展会话失败
@@ -445,7 +451,8 @@ int setDoCanParameters(const string &channelName)
     //使能端口诊断功能并设置是否使用CANFD诊断
     wb_uint8_t enableDoCan{true};
     wb_uint8_t enableDoCanFd{true};
-    wb_uint8_t dataLengthCode{64};//DLC:一帧消息的字节数
+    //DLC:设定在发送诊断帧时每帧帧的DLC，CAN通常为8，CAN FD时设定需符合CAN FD帧长度规则
+    wb_uint8_t dataLengthCode{64};
     auto ret{DyEnableDoCANByChn(channelName.c_str(),enableDoCan,enableDoCanFd,dataLengthCode)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -593,12 +600,13 @@ void runDiagnosticWork(const string &channelName)
     if(enterExtendedDiagnosticSession(channelName,enableDoCanFdBrs))//进入扩展会话
     {
         cout<<"Enter extended diagnostics session success."<<endl;
-        auto &&testerPresentThread{startTesterPresent(channelName,enableDoCanFdBrs)};
+        auto testerPresentThread=startTesterPresent(channelName,enableDoCanFdBrs);
 
         startReadDtc(channelName,enableDoCanFdBrs);
 
-        g_docanFinished=true;//设置标志位，结束会话保持子线程
-        testerPresentThread->join();//等待子线程执行完成
+        g_DiagFinished=true;//设置标志位，结束会话保持子线程
+        if(testerPresentThread->joinable())
+            testerPresentThread->join();//等待子线程执行完成
     }
     else
     {
@@ -613,6 +621,7 @@ void runDiagnosticWork(const string &channelName)
 int initLibAndStartIengine()
 {
     //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
+    //也可以直接使用BusInsight_Pro目录下的iEngine_pro程序
     char iEnginePathBuffer[1000]{0};
     wb_uint16_t iEnginePathBufferLen{1000};
     auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};

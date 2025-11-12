@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+﻿cmake_minimum_required(VERSION 3.16)
 
 set(PROJECT_NAME canFilter)
 project(${PROJECT_NAME} LANGUAGES CXX)
@@ -16,7 +16,7 @@ message(INCLUDE_DIR ${LIB_DIR}/headfiles)
 if(MSVC)
     target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/wizbus_lib.lib")
 else()
-    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/libwizbus_lib.a")
+    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/wizbus_lib.dll")
 endif()
 
 # add_custom_command(
