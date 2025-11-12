@@ -217,7 +217,6 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //暂停
-//    m_stopAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_pause.png"),tr("Pause"));
     m_stopAct=toolBar->addAction(QIcon(":/resource/trace/stop.png"),tr("Pause"));
     m_stopAct->setCheckable(true);
         connect(m_stopAct,&QAction::triggered,[&]()
@@ -237,26 +236,6 @@ GraphicWidget::GraphicWidget(QWidget *parent)
                         "{"
                         "width:0px;"
                         "}");
-
-
-
-//    //暂停
-//    m_pauseAct = toolBar->addAction(QIcon(":/resource/trace/stop.png"),tr("Pause"));
-//    m_pauseAct->setCheckable(true);
-//    connect(m_pauseAct,&QAction::triggered,[&]()
-//    {
-//        if(m_pauseAct->isChecked())
-//        {
-//            m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
-//            m_pauseAct->setToolTip(tr("Resume"));
-//        }
-//        else
-//        {
-//            m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
-//            m_pauseAct->setToolTip(tr("Pause"));
-//            emit continueAppendData(1);
-//        }
-//    });
     //游标
     m_cursorBtn = new QToolButton(this);
     QMenu *cursorMenu = new QMenu(this);
@@ -285,26 +264,26 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(uniaxialAct,&QAction::triggered,this,&GraphicWidget::onUniaxialActTriggered);
     QAction *multiaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),tr("Separate Axis Mode"));
     connect(multiaxisAct,&QAction::triggered,this,&GraphicWidget::onMultiaxisActActTriggered);
-//    QAction *SignalaxisAct = axisMenu->addAction(QIcon(":/resource/monitorpage/seperate_axis_mode.png"),tr("Separate Axis Mode"));
-//    connect(SignalaxisAct,&QAction::triggered,this,&GraphicWidget::onMultiaxisActActTriggered);
 
-//    //点模式
-//    QToolButton *pointBtn = new QToolButton(this);
-//    QMenu *pointMenu = new QMenu(this);
-//    pointBtn->setToolTip(tr("Set Point Style"));
-//    pointBtn->setPopupMode(QToolButton::InstantPopup);
-//    pointBtn->setIcon(QIcon(":/resource/monitorpage/none.png"));
-//    pointBtn->setMenu(pointMenu);
-//    toolBar->addWidget(pointBtn);
+    //点模式
+    m_dotBth = new QToolButton(this);
+    QMenu *pointMenu = new QMenu(this);
+    addDotStyleAction(pointMenu);
+    m_dotBth->setToolTip(tr("Set Point Style"));
+    m_dotBth->setPopupMode(QToolButton::InstantPopup);
+    m_dotBth->setMenu(pointMenu);
+    toolBar->addWidget(m_dotBth);
+    setDotStyleButtonIcon();
 
-//    //线模式
-//    QToolButton *lineBtn = new QToolButton(this);
-//    QMenu *lineMenu = new QMenu(this);
-//    lineBtn->setToolTip(tr("Set Line Style"));
-//    lineBtn->setPopupMode(QToolButton::InstantPopup);
-//    lineBtn->setIcon(QIcon(":/resource/monitorpage/disc.png"));
-//    lineBtn->setMenu(lineMenu);
-//    toolBar->addWidget(lineBtn);
+    //线模式
+    m_lineBtn = new QToolButton(this);
+    QMenu *lineMenu = new QMenu(this);
+    addLineStyleAction(lineMenu);
+    m_lineBtn->setToolTip(tr("Set Line Style"));
+    m_lineBtn->setPopupMode(QToolButton::InstantPopup);
+    m_lineBtn->setMenu(lineMenu);
+    toolBar->addWidget(m_lineBtn);
+    setLineStyleButtonIcon();
 
     //查找信号
     QAction *findAction = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),tr("Find Signal"));
@@ -679,7 +658,8 @@ void GraphicWidget::addAxisRect(int row,const QColor &color,const QString &chnNa
     QCPGraph *graph = m_customPlot->addGraph(axisRect->axis(QCPAxis::atBottom), axisRect->axis(QCPAxis::atLeft));
     m_graphMap.insert(rName,graph);
     graph->setPen(color);
-    graph->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssDisc,color,color,5));
+    graph->setScatterStyle(QCPScatterStyle(m_dotStyle, color, 5));
+    graph->setLineStyle(m_lineStyle);
 
     //添加到tracer中
     QCPItemTracer *tracer = new QCPItemTracer(m_customPlot);
@@ -946,6 +926,82 @@ void GraphicWidget::updateCursor()
     plot->replot();
 }
 
+void GraphicWidget::addLineStyleAction(QMenu *menu)
+{
+    menu->addAction(QIcon(":/resource/monitorpage/none.png"), "None", this, SLOT(lineStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/line.png"), "Line", this, SLOT(lineStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/stepLeft.png"), "StepLeft", this, SLOT(lineStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/stepRight.png"), "StepRight", this, SLOT(lineStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/stepCenter.png"), "StepCenter",this,  SLOT(lineStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/impulse.png"), "Impulse", this, SLOT(lineStyleChanged()));
+}
+
+void GraphicWidget::addDotStyleAction(QMenu *menu)
+{
+    menu->addAction(QIcon(":/resource/monitorpage/cross.png"), "Cross", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/plus.svg"), "Plus", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/circle.png"), "Circle", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/disc.png"), "Disc", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/square.png"), "Square", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/diamond.png"), "Diamond", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/monitorpage/triangle.png"), "Triangle", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/mainwindow/hengxian.svg"), "Custom", this, SLOT(dotStyleChanged()));
+}
+
+void GraphicWidget::setLineStyleButtonIcon()
+{
+    switch (m_lineStyle) {
+    case QCPGraph::lsNone:
+        m_lineBtn->setIcon(QIcon(":/resource/monitorpage/none.png"));
+        break;
+    case QCPGraph::lsLine:
+        m_lineBtn->setIcon(QIcon(":/resource/monitorpage/line.png"));
+        break;
+    case QCPGraph::lsStepLeft:
+        m_lineBtn->setIcon(QIcon(":/resource/monitorpage/stepLeft.png"));
+        break;
+    case QCPGraph::lsStepRight:
+        m_lineBtn->setIcon(QIcon(":/resource/monitorpage/stepRight.png"));
+        break;
+    case QCPGraph::lsStepCenter:
+        m_lineBtn->setIcon(QIcon(":/resource/monitorpage/stepCenter.png"));
+        break;
+    case QCPGraph::lsImpulse:
+        m_lineBtn->setIcon(QIcon(":/resource/monitorpage/impulse.png"));
+        break;
+    }
+}
+
+void GraphicWidget::setDotStyleButtonIcon()
+{
+    switch (m_dotStyle) {
+    case QCPScatterStyle::ssCross:
+        m_dotBth->setIcon(QIcon(":/resource/monitorpage/cross.png"));
+        break;
+    case QCPScatterStyle::ssPlus:
+        m_dotBth->setIcon(QIcon(":/resource/monitorpage/plus.svg"));
+        break;
+    case QCPScatterStyle::ssCircle:
+        m_dotBth->setIcon(QIcon(":/resource/monitorpage/circle.png"));
+        break;
+    case QCPScatterStyle::ssDisc:
+        m_dotBth->setIcon(QIcon(":/resource/monitorpage/disc.png"));
+        break;
+    case QCPScatterStyle::ssSquare:
+        m_dotBth->setIcon(QIcon(":/resource/monitorpage/square.png"));
+        break;
+    case QCPScatterStyle::ssDiamond:
+        m_dotBth->setIcon(QIcon(":/resource/monitorpage/diamond.png"));
+        break;
+    case QCPScatterStyle::ssTriangle:
+        m_dotBth->setIcon(QIcon(":/resource/monitorpage/triangle.png"));
+        break;
+    case QCPScatterStyle::ssCustom:
+        m_dotBth->setIcon(QIcon(":/resource/mainwindow/hengxian.svg"));
+        break;
+    }
+}
+
 void GraphicWidget::onAddActTriggered()
 {
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
@@ -1149,6 +1205,40 @@ QCPAxisRect* GraphicWidget::getMouseInRect(int x, int y)
     return nullptr;
 }
 
+QCPGraph::LineStyle GraphicWidget::getLineStyleButtonIcon()
+{
+    return m_lineStyle;
+}
+
+QCPScatterStyle::ScatterShape GraphicWidget::getDotStyleButtonIcon()
+{
+    return m_dotStyle;
+}
+
+void GraphicWidget::setLineStyle(const int keyEnumValue)
+{
+    auto lineStyle = QCPGraph::LineStyle(keyEnumValue);
+    for(auto iter = m_graphMap.begin(); iter != m_graphMap.end(); iter++)
+    {
+        iter.value()->setLineStyle(lineStyle);
+    }
+    m_lineStyle = lineStyle;
+    updatePlot();
+    setLineStyleButtonIcon();
+}
+
+void GraphicWidget::setDotStyle(const int keyEnumValue)
+{
+    QCPScatterStyle::ScatterShape dotStyle = QCPScatterStyle::ScatterShape(keyEnumValue);
+    for(auto iter = m_graphMap.begin(); iter != m_graphMap.end(); iter++)
+    {
+        iter.value()->setScatterStyle(QCPScatterStyle(dotStyle, 5));
+    }
+    m_dotStyle = dotStyle;
+    updatePlot();
+    setDotStyleButtonIcon();
+}
+
 void GraphicWidget::onPlotMouseRelease(QMouseEvent *event)
 {
     if(event->button() != Qt::LeftButton) return;
@@ -1345,6 +1435,33 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
             }
         }
     }
+}
+
+void GraphicWidget::lineStyleChanged()
+{
+    QAction *action = qobject_cast<QAction*>(sender());
+    for(auto iter = m_graphMap.begin(); iter != m_graphMap.end(); iter++)
+    {
+        iter.value()->setLineStyle(m_lineStyleMap.value(action->text()));
+    }
+    if(m_lineStyleMap.contains(action->text()))
+        m_lineStyle = m_lineStyleMap[action->text()];
+    updatePlot();
+    setLineStyleButtonIcon();
+}
+
+void GraphicWidget::dotStyleChanged()
+{
+    QAction *action = qobject_cast<QAction*>(sender());
+    for(auto iter = m_graphMap.begin(); iter != m_graphMap.end(); iter++)
+    {
+        iter.value()->setScatterStyle(QCPScatterStyle(m_dotStyleMap.value(action->text()), 5));
+    }
+    qDebug() << "action->text()" << action->text();
+    if(m_dotStyleMap.contains(action->text()))
+        m_dotStyle = m_dotStyleMap[action->text()];
+    updatePlot();
+    setDotStyleButtonIcon();
 }
 
 void GraphicWidget::setNoCursorText()

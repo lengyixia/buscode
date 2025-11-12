@@ -453,6 +453,44 @@ void MainWindow::initbutton()
     pAct = new CustomAction(tr("New Replay Window"));
     connect(pAct,&CustomAction::labelClick,this,[=](){newReplayWindow();});
     m_replayMenu->addAction(pAct);
+
+    // openProject
+    if(!m_openProjectMenu)
+    {
+        m_openProjectMenu = new QMenu(this);
+        m_openRecent = new QMenu(m_openProjectMenu);
+        m_openRecent->setTitle("Open Recent Projects");
+        m_openRecent->setIcon(QIcon(":/resource/mainwindow/Open Recent.svg"));
+        m_openProjectMenu->addMenu(m_openRecent);
+        setRecentProjectAction();
+        QAction *pact = new QAction(tr("Open Project In Other Path"));
+        pact->setIcon(QIcon(":/resource/mainwindow/openProject1.svg"));
+        connect(pact, &QAction::triggered, this, &MainWindow::openProject);
+        m_openProjectMenu->addAction(pact);
+    }
+
+    if(!m_saveMenu)
+    {
+        m_saveMenu = new QMenu(this);
+        QAction *pact = new QAction(tr("Save"));
+        pact->setIcon(QIcon(":/resource/mainwindow/save.png"));
+        connect(pact, &QAction::triggered, this, &MainWindow::saveProject);
+        m_saveMenu->addAction(pact);
+        pact = new QAction(tr("Save As"));
+        pact->setIcon(QIcon(":/resource/mainwindow/saveas.png"));
+        connect(pact, &QAction::triggered, this, [=](){
+            if(windowTitle() == "BusInsight Pro:New Project")
+                saveAsProject(false);
+            else
+                saveAsProject(true);
+        });
+        m_saveMenu->addAction(pact);
+        pact = new QAction(tr("Export"));
+        pact->setIcon(QIcon(":/resource/mainwindow/export.png"));
+        connect(pact, &QAction::triggered, this, [=](){on_exportProject_clicked();});
+        m_saveMenu->addAction(pact);
+    }
+
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -727,9 +765,7 @@ void MainWindow::onLeftBtnsClicked(int idx)
 void MainWindow::openRecentProject(QAction *action)
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
-    QMenu *menu = static_cast<QMenu*>(sender());
-    int idx = menu->actions().indexOf(action);
-    QString path = AppSingleton<ProjectObject>::instance().getHistoryPath()[idx];
+    QString path = action->text();
     QFileInfo info(path);
     if(!info.isFile())
     {
@@ -750,7 +786,7 @@ void MainWindow::openRecentProject(QAction *action)
         }
         AppMessageBox::critical(this,windowName,info,list);
         AppSingleton<ProjectObject>::instance().removeHistoryPath(path);
-        // setRecentProjectAction();
+        setRecentProjectAction();
         return;
     }
     if(!m_projectLoadHelper->loadProject(path))
@@ -1115,6 +1151,16 @@ void MainWindow::addPage(int idx, const QString &name)
 
 void MainWindow::setRecentProjectAction()
 {
+    QStringList historyProjects = AppSingleton<ProjectObject>::instance().getHistoryPath();
+    m_openRecent->clear();
+    for(const auto &historyProject : historyProjects)
+    {
+        QAction *historyAction = new QAction(historyProject);
+        connect(historyAction, &QAction::triggered, this, [=](){
+            emit openRecentProject(historyAction);
+        });
+        m_openRecent->addAction(historyAction);
+    }
     /// @date: 2025.04.29 change by mahg
     /// @brief:要重做
     /*
@@ -1312,6 +1358,12 @@ void MainWindow::on_newProject_clicked()
 }
 
 void MainWindow::on_openProject_clicked()
+{
+    m_openProjectMenu->move(ui->openProject->mapToGlobal(QPoint(0,ui->openProject->height())));
+    m_openProjectMenu->exec();
+}
+
+void MainWindow::openProject()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     isOpenPro = true;
@@ -1966,7 +2018,8 @@ void MainWindow::on_someIpSetting_clicked()
 
 void MainWindow::on_saveproject_clicked()
 {
-    saveProject();
+    m_saveMenu->move(ui->saveproject->mapToGlobal(QPoint(0,ui->saveproject->height())));
+    m_saveMenu->exec();
 }
 
 void MainWindow::on_languageBt_clicked()

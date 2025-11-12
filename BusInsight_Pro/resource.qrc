@@ -263,5 +263,9 @@
         <file>resource/BusSimulyzerPy/help.html</file>
         <file>resource/BusSimulyzerPy/help.json</file>
         <file>resource/mainwindow/addQuick.svg</file>
+        <file>resource/monitorpage/plus.svg</file>
+        <file>resource/mainwindow/Open Recent.svg</file>
+        <file>resource/mainwindow/openProject1.svg</file>
+        <file>resource/mainwindow/hengxian.svg</file>
     </qresource>
 </RCC>

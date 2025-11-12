@@ -25,6 +25,7 @@
 typedef void* PFibex;
 typedef void* PDbc;
 typedef void* PLdf;
+using namespace wizbus;
 /*!
  * 给一个flexray端口加载数据库文件
  * \param fibexPath fibex文件路径

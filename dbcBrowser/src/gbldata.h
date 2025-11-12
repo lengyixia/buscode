@@ -12,6 +12,7 @@
 
 #include "DBC.h"
 
+
 #define DBC_ATTR_DBNAME "DBName"
 
 #define ITEM_ICON_Network   QStringLiteral("itemNetwork")

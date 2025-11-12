@@ -149,7 +149,7 @@ void Dialog_Signal::updateTableViewMessages()
     item = new QStandardItem(QStringLiteral("CAN Standard"));
     m_modelMessages->setItem(row, col++, item);
 
-    item = new QStandardItem(QString::number(pMsg->size, 10));
+    item = new QStandardItem(QString::number(pMsg->frameSize, 10));
     m_modelMessages->setItem(row, col++, item);
 
     postbuildTableView(ui->m_tblMessages, m_modelMessages);
