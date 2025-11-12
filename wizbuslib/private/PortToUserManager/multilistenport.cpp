@@ -1,4 +1,4 @@
-#include "multilistenport.h"
+﻿#include "multilistenport.h"
 #include "global/factoryglobal.h"
 #include "icommunication.h"
 MultiListenPort::MultiListenPort(wb_uint16_t maxBuffer):PortBasic(maxBuffer,true)
@@ -43,11 +43,11 @@ bool MultiListenPort::ifMessageMatchFilter(const SPData &data)
         return true;
     bool istx=data->at(1)&0x40;
     switch (filter->directionFilter) {
-    case 0:
+    case OnlyRx:
         if(istx)
             return false;
         break;
-    case 1:
+    case OnlyTx:
         if(!istx)
             return false;
         break;

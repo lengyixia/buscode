@@ -105,9 +105,11 @@ struct TxDataMessage{
 };
 
 enum FilterDirection:wb_uint8_t{
-    OnlyRx,
+    /// @date: 2025.11.12 change by mahg
+    /// @brief:调整下方向过滤的值，使得更符合逻辑
+    BothRxAndTx,
     OnlyTx,
-    BothRxAndTx
+    OnlyRx
 };
 enum FilterType:wb_uint8_t{
     IdSegment,

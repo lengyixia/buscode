@@ -10,22 +10,24 @@
 
 
 /*
-运行条件：
-1.连接上鼎煜汽车Wizbus盒子并打开iEngine
-2.其中一个通道的名称为LIN1
-3.LIN1通道连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
-4.编译条件：C++11及以上版本
-SDK的API开发CAN诊断的流程。用户可基于此DEMO流程，开发自己的业务逻辑。
-具体实现：
+ * 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
+具体实现功能：
 1.初始化设备：打开LIN通道，设定通信参数。
 2.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
 3.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
 4.读取一百次DTC数据.(19服务)
 5.结束诊断，退出程序
+
+Demo运行条件：
+1.连接上鼎煜汽车Wizbus盒子并打开iEngine
+2.其中一个通道的名称为LIN1
+3.LIN1通道连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
+4.编译条件：C++11及以上版本
+
 */
 
 using  namespace std;
-std::atomic<bool> g_docanFinished{false};//诊断结束标志位
+std::atomic<bool> diagFinished{false};//诊断结束标志位
 std::atomic<bool> g_enableTesterPresent{false};//是否使能发送Tester present 命令
 std::chrono::steady_clock::time_point g_lastTesterPresentTimePoint{std::chrono::steady_clock::now()};
 std::mutex g_timePointMutex;
@@ -35,7 +37,7 @@ std::mutex g_timePointMutex;
  * @param channelName LIN 通道名
  * @param data 诊断数据指针
  * @param dataLen 诊断数据长度，即字节数
- * @return true=发送成功，false=发送失败
+ * @return 接收到的诊断回复数据
  */
 vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &requestData)
 {
@@ -47,7 +49,7 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
     wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
     wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
-    wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
+    wb_uint16_t recvRespDelay{200};//ms，发送完3C数据到发送3D等待的时间
     wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
     wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
     wb_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
@@ -68,7 +70,7 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
 }
 
 /**
- * @brief openAndConfigureLinChannel 使能和配置LIN通道
+ * @brief openAndConfigureLinChannel 打开LIN通道并配置参数
  * @param channelName LIN通道名称
  * @return 成功返回0，失败返回1
  */
@@ -82,15 +84,16 @@ int openAndConfigureLinChannel(const string &channelName)
         return WB_FAIL;
     }
 
-    ret = wbSetLinBaudrate(channelName.c_str(),19200);//设置LIN总线波特率为19200
+    //设置LIN总线波特率：范围1K-20Kbps,出厂默认19.2Kbps
+    ret = wbSetLinBaudrate(channelName.c_str(),19200);//设置LIN总线波特率为19200bps
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetLinBaudrate:"<<ret<<endl;
         return WB_FAIL;
     }
-
-    wb_uint8_t linTwoPointZeroVersion{1};
-    ret = wbSetLinVersion(channelName.c_str(),linTwoPointZeroVersion);//设置LIN总线协议为2.0版本
+    //设置LIN总线协议版本，支持1.3和2.x版本，出厂默认版本是2.0
+    LinVersion versionn{LinVersion::VERSION2_0};
+    ret = wbSetLinVersion(channelName.c_str(),versionn);//设置LIN总线协议为2.0版本
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetLinVersion:"<<ret<<endl;
@@ -114,7 +117,7 @@ void exitDemo(const string &channelName)
 }
 
 /**
- * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动Wizbus的驱动程序iEngine_Pro
  * @return 0=成功，1=失败
  */
 int initLibAndStartIengine()
@@ -166,14 +169,16 @@ int setDoLinParameters(const string &channelName)
         return WB_FAIL;
     }
 
-    wb_uint8_t mode{0};//1:slave 0:master
-    ret  = wbSetDoLinMode(channelName.c_str(),mode);//设置下位机在使用dolin时的工作模式,默认为master,可选
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbSetDoLinMode:"<<ret<<endl;
-        return WB_FAIL;
-    }
+    //设定LIN诊断模式，默认运行在Master模式，除非有Slave模式需求，否则不需要设置
+    // wb_uint8_t mode{0};//1:slave 0:master
+    // ret  = wbSetDoLinMode(channelName.c_str(),mode);//设置下位机在使用dolin时的工作模式,默认为master,可选
+    // if(ret!=FunctionReturnCode::SUCCESS)
+    // {
+    //     cout<<"wbSetDoLinMode:"<<ret<<endl;
+    //     return WB_FAIL;
+    // }
 
+    //设置发送DoLin数据使用的NAD
     wb_uint8_t nadValue{0x2};
     ret = wbSetDoLinMasterNad(channelName.c_str(),nadValue);//设置Nad
     if(ret!=FunctionReturnCode::SUCCESS)
@@ -282,22 +287,22 @@ bool unlock(const string &channelName,const string &dllPath)
 /**
  * @brief enterExtendedDiagnosticSession 进入扩展会话，解锁
  * @param channelName 通道名称
- * @return
+ * @return 是否进入扩展会话成功
  */
 bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返回出去
 {
     wb_uint8_t data[]{0x10,0x03};//诊断数据,切换到扩展会话
-    const wb_uint16_t &&dataLen{sizeof(data)};
-    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    const wb_uint16_t &dataLen{sizeof(data)};
+    wb_uint8_t enableNad7f{false};//是否使用NAD 7F发次此诊断请求，使用场景较少，一般为false
     wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
-    wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
+    wb_uint8_t   needResp{true};//需要ECU回复正响应数据是为true，如果抑制正响应，此值要设为false
+    wb_uint16_t recvRespDelay{200};//ms，从发送完3C数据到发送3D之间间隔的时间(P2Time)
     wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
-    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint32_t  maxTimeIfNRC78{5000};//如果收到否定响应78后继续等待的时间，超时则判定为诊断失败
     wb_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
-    wb_uint8_t respNad{0};
-    wb_uint8_t  respData[64]{0};//响应数据缓冲区
-    wb_uint16_t respDataLen{64};//响应数据长度
+    wb_uint8_t respNad{0};        //ECU的NAD
+    wb_uint8_t  respData[4095]{0};//响应数据缓冲区，UDS一包最长为4095字节，所以此处一次性申请足够的空间存储
+    wb_uint16_t respDataLen{4095};//响应数据长度，必须和respData数组长度一致
     //请求进入扩展会话
     auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),data,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
@@ -335,8 +340,8 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
 }
 
 /**
- * @brief getLastTime 加锁获取上一次发送CAN 消息时间
- * @return 取上一次发送CAN 消息时间
+ * @brief getLastTime 加锁获取上一次发送诊断消息时间
+ * @return
  */
 std::chrono::steady_clock::time_point getLastTime()
 {
@@ -345,7 +350,7 @@ std::chrono::steady_clock::time_point getLastTime()
 }
 
 /**
- * @brief setLastTime 加锁更新时间
+ * @brief setLastTime 加锁更新最新发送的诊断消息时间
  */
 void setLastTime()
 {
@@ -357,21 +362,21 @@ void setLastTime()
  * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
  * @param channel CAN 通道名
  */
-void testerPresent(const string channelName)//改成定时器
+void testerPresent(const string channelName)
 {
     wb_uint8_t requestData[]{0x3E,0x00};//诊断数据,切换到扩展会话
     const wb_uint16_t &dataLen{sizeof(requestData)};
-    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    wb_uint8_t enableNad7f{false};//是否使用NAD 7F发次此诊断请求，使用场景较少，一般为false
     wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-    wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
-    wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
+    wb_uint8_t   needResp{true};//需要ECU回复正响应数据是为true，如果抑制正响应，此值要设为false
+    wb_uint16_t recvRespDelay{200};//ms，从发送完3C数据到发送3D之间间隔的时间(P2Time)
     wb_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
-    wb_uint32_t  maxTimeIfNRC78{5000};//收到78命令后最长的等待时间，超时则判定为诊断失败
+    wb_uint32_t  maxTimeIfNRC78{5000};//如果收到否定响应78后继续等待的时间，超时则判定为诊断失败
     wb_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
-    wb_uint8_t respNad{0};
-    wb_uint8_t  respData[64]{0};//响应数据缓冲区
-    wb_uint16_t respDataLen{64};//响应数据长度
-    while(!g_docanFinished)//读取完DTC后退出会话保持
+    wb_uint8_t respNad{0};        //ECU的NAD
+    wb_uint8_t  respData[4095]{0};//响应数据缓冲区，UDS一包最长为4095字节，所以此处一次性申请足够的空间存储
+    wb_uint16_t respDataLen{4095};//响应数据长度，必须和respData数组长度一致
+    while(!diagFinished)
     {
         if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
         {
@@ -468,7 +473,7 @@ void runDiagnosticWork(const string &channelName)
 
         startReadDtc(channelName);//读取DTC
 
-        g_docanFinished=true;//设置标志位，结束会话保持子线程
+        diagFinished=true;//设置标志位，结束会话保持子线程
         testerPresentThread->join();//等待子线程执行完成
     }
     else
@@ -489,7 +494,7 @@ int main()
     }
 
     //2.使用通道名称为“LIN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
-    string lin1{"LIN1"};//假设打印出的通道名中有LIN1通道，通道名可在iEngine_Pro上修改
+    string lin1{"LIN1"};
     ret=openAndConfigureLinChannel(lin1);
     if(ret)
     {

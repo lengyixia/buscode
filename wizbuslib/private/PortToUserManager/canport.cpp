@@ -1,4 +1,4 @@
-#include "canport.h"
+﻿#include "canport.h"
 #include "factoryglobal.h"
 
 CanPort::CanPort(const std::string &portname, const PortOption &op, wb_uint16_t maxbuffer):
@@ -59,11 +59,11 @@ bool CanPort::ifMessageMatchFilter(const SPData &data)
             return true;
     bool istx=data->at(1)&0x40;
     switch (filter->directionFilter) {
-    case 0:
+    case OnlyRx:
             if(istx)
                 return false;
             break;
-    case 1:
+    case OnlyTx:
             if(!istx)
                 return false;
             break;
