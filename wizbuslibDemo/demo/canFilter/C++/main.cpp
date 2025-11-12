@@ -1,4 +1,5 @@
-#include "wizbus_basic.h"
+﻿#include "wizbus_basic.h"
+#include "wizbus_error.h"
 #include <iostream>
 #include <string>
 #include <iomanip>
@@ -44,7 +45,7 @@ int main(int argc, char *argv[])
     cout<<"wbGetRecvFilter CAN2:"<<ret<<endl;
     filter.filterMode=FilterMode::Black;//黑名单模式
     MessageID idBlacklist[2];
-    uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
+    wb_uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
     switch (filterType)
     {
     case 0://id端过滤

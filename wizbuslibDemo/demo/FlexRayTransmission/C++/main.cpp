@@ -1,4 +1,4 @@
-#include "wizbus_basic.h"
+﻿#include "wizbus_basic.h"
 #include "wizbus_flexray.h"
 #include <iostream>
 #include <thread>
@@ -125,7 +125,7 @@ int main()
     ret = wbEnableRecvByFrChn(fr1,enable);//启用根据该FLEXRAY通道名接收数据功能，默认为关闭，如果不启用，wbRecvMsg函数将读取不到该通道消息
     cout << "wbEnableRecvByFrChn:" <<ret << endl;
     //实际运行时需要替换路径，数据库在样例路径下
-    wb_int8_t fibexPath[] = "C:/Users/lai/Desktop/BusInsight_Pro/businsight4/wizbuslibDemo/demo/FlexRayTransmission/FlexRayDataBase.xml";
+    wb_int8_t fibexPath[] = "C:/Users/lai/Desktop/BusInsight_Pro/businsight4/wizbuslibDemo/demo/FlexRayTransmission/C++/FlexRayDataBase.xml";
     ret = wbLoadFibexFile(fr1,fibexPath);//加载数据库文件
     cout << "wbLoadFibexFile:" <<ret << endl;
 
