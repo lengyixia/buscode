@@ -5,6 +5,7 @@
 #include <string>
 #include <iomanip>
 #include <atomic>
+#include <memory>
 
 /*
 运行条件：
@@ -26,6 +27,7 @@ Demo功能：
 
 using namespace std;
 std::atomic<bool> stop_flag(false); // 线程安全的标志位
+
 /**
  * @brief handleRecv 使用句柄接收消息
  * @param handle 绑定了通道的句柄
@@ -122,7 +124,6 @@ void recvData(const string &channelName)
     }
 }
 
-
 /**
  * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
  * @return 0=成功，1=失败
@@ -151,8 +152,6 @@ int initLibAndStartIengine()
 
     return FunctionReturnCode::SUCCESS;
 }
-
-
 
 /**
  * @brief openCanChannel 打开用于诊断的端口并设置总线参数
@@ -239,7 +238,6 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
     return FunctionReturnCode::SUCCESS;
 }
 
-
 /**
  * @brief exitDemo 退出应用
  * @param channelNames CAN通道名称
@@ -271,7 +269,7 @@ int enableChannelReceive(const vector<string> &channelNames)
     return FunctionReturnCode::SUCCESS;
 }
 
-void startSendAndRecvMsg(const string &channel1,const string &channel2)
+void sendAndRecvRawMsg(const string &channel1,const string &channel2)
 {
     WB_HANDLE  handle;
     wb_uint16_t maxbuffer{1000}; //handle接收缓冲区大小
@@ -301,6 +299,97 @@ void startSendAndRecvMsg(const string &channel1,const string &channel2)
     recvthread.join();
 }
 
+void unloadDbc(const string &channel1,const string &channel2)
+{
+    auto ret{wbUnloadDbcFile(channel1.c_str())};
+    cout<<"wbUnloadDbcFile1:"<<ret<<endl;
+    wbUnloadDbcFile(channel2.c_str());
+    cout<<"wbUnloadDbcFile2:"<<ret<<endl;
+}
+void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
+{
+    wb_int8_t dllPathBuffer[500]{0};
+    wb_uint16_t bufferLen{sizeof(dllPathBuffer)};
+    auto ret{getDllPath(dllPathBuffer,bufferLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"getDllPath:"<<ret<<endl;
+        return;
+    }
+
+    string dllPath{dllPathBuffer};
+    auto dbcPath{dllPath+"\\..\\db\\demoDBC.dbc"};
+    ret=wbLoadDbcFile(channel1.c_str(),dbcPath.c_str());
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbLoadDbcFile1:"<<ret<<endl;
+        return;
+    }
+
+    ret=wbLoadDbcFile(channel2.c_str(),dbcPath.c_str());
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbLoadDbcFile2:"<<ret<<endl;
+        wbUnloadDbcFile(channel1.c_str());
+        return;
+    }
+    char msgsName[1000][120]{{0}};
+    int msgNumber{1000};
+
+    ret=wbGetAllCanFrameNames(channel1.c_str(),msgsName,&msgNumber);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbGetAllCanFrameNames:"<<ret<<endl;
+        return unloadDbc(channel1,channel2);
+    }
+    for(int i{0};i!=msgNumber;++i)
+    {
+        string name{msgsName[i]};
+        cout<<"Message Name"<<i<<":"<<name<<endl;
+    }
+
+    ret=wbClearRecvQueue(channel2.c_str());
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbClearRecvQueue:"<<ret<<endl;
+        return unloadDbc(channel1,channel2);
+    }
+
+    ret=wbSendCanFrame(channel1.c_str(),msgsName[0],true);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSendCanFrame:"<<ret<<endl;
+        return unloadDbc(channel1,channel2);
+    }
+
+    wb_uint8_t flag{0};
+    wb_uint32_t id{0};
+    wb_uint8_t data[200];
+    wb_uint8_t dataLen{sizeof(data)};
+    wb_uint64_t timeStamp{0};
+    wb_uint16_t errCode{0};
+    wb_int8_t   msgNameBuffer[120]{0} ;
+    wb_uint32_t maxWaitTime{5000};
+    ret=wbRecvCanMsgExt(channel2.c_str(),&flag,&id,data,&dataLen,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbRecvCanMsgExt:"<<ret<<endl;
+        return unloadDbc(channel1,channel2);
+    }
+
+    string msgName{msgNameBuffer};
+    cout<<"msgName:"<<msgName<<endl;
+
+    cout<<"data:";
+    for(int i{0};i!=dataLen;++i)
+    {
+        cout<<hex<<(int)data[i];
+    }
+    cout<<endl;
+
+    unloadDbc(channel1,channel2);
+}
+
 
 int main(int argc, char *argv[])
 {
@@ -325,7 +414,6 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-
     ret=enableChannelReceive(channelNames);
     if(ret)
     {
@@ -334,7 +422,9 @@ int main(int argc, char *argv[])
         return 3;
     }
 
-    startSendAndRecvMsg(can1,can2);
+    sendAndRecvRawMsg(can1,can2);
+
+    sendAndRecvDbcMsg(can1,can2);
 
     exitDemo(channelNames);
     return 0;
