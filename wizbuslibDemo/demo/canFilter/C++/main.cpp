@@ -1,0 +1,301 @@
+﻿#include "wizbus_basic.h"
+#include "wizbus_can.h"
+#include "wizbus_error.h"
+#include <iostream>
+#include <string>
+#include <iomanip>
+
+/*
+运行条件：
+1.连接上鼎煜汽车Wizbus盒子并打开iEngine
+2.有名称为CAN1和CAN2的两个通道，且可互相通信
+3.先运行cyclicMessage demo从CAN1发送周期性消息
+4.CAN和LIN的消息过滤方式一样，以CAN为例
+5.编译条件：MSVC2019或者MSVC2022
+Demo功能：
+1.展示对CAN通道接收到的消息使用ID进行过滤
+2.向总线安装消息过滤器
+3.清空接收队列
+4.接收1000帧消息，从Console中查看是否实现了过滤效果
+5.退出库
+*/
+
+using namespace std;
+
+/**
+ * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @return 0=成功，1=失败
+ */
+int initLibAndStartIengine()
+{
+    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
+    char iEnginePathBuffer[1000]{0};
+    wb_uint16_t iEnginePathBufferLen{1000};
+    auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"getDllPath:"<<ret<<endl;
+        return ret;
+    }
+    std::string iEnginePath{iEnginePathBuffer};
+    iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
+
+    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
+    ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+        return ret;
+    }
+
+    return FunctionReturnCode::SUCCESS;
+}
+
+
+/**
+ * @brief openCanChannel 打开用于诊断的端口并设置总线参数
+ * @param channelName 通道名
+ * @return 成功返回0，失败返回1
+ */
+int openAndConfigureCanChannel(const string &channelName)
+{
+    wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
+    //打开CAN通道
+    auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbOpenCanChn:"<<ret<<endl;
+        return ret;
+    }
+
+    //设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
+    wb_uint8_t enableCanfd{true};//启用CAN FD功能
+    wb_uint8_t enableCanfdBrs{true};//启用可变波特率功能
+    ret=wbSetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
+        return ret;
+    }
+    //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
+    ret=wbSetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSetCanBaudrate:"<<ret<<endl;
+        return ret;
+    }
+    //设置CAN FD数据段波特率，默认2Mbps
+    ret=wbSetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSetCanDataBaudrate:"<<ret<<endl;
+        return ret;
+    }
+
+    //设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，
+    //也可使用BusInsight_Pro设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
+    //如默认值不符合需求，到BusInsight_Pro->Hardware Setting->CAN Settings获取相应参数
+    //设备出厂时仲裁段默认采样点85%，数据段默认采样点85%
+
+    //设置仲裁段采样点为80%
+    SamplePoint samplePoint;
+    samplePoint.baudrate=BAUDRATE_500000;//1，按自己的需求修改仲裁段波特率和采样点
+    samplePoint.sample=80.0;
+    samplePoint.pro_seg=0;
+    samplePoint.phase_seg1=14;
+    samplePoint.phase_seg2=3;
+    samplePoint.preDivider=3;
+    samplePoint.rJumpwidth=1;
+    wb_uint8_t userCustomSamplePoint{true};//使用用户自定义的采样点
+    wb_uint8_t isDataField{false};//设置仲裁段
+
+    samplePoint.baudrate=BAUDRATE_500000;
+    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSetCanSamplePoint:"<<ret<<endl;
+        return ret;
+    }
+    //设置数据段采样点为80%
+    isDataField=true;
+    samplePoint.baudrate=BAUDRATE_2000000;//1，按自己的需求修改数据域波特率和采样点
+    samplePoint.sample=80.0;
+    samplePoint.pro_seg=0;
+    samplePoint.phase_seg1=14;
+    samplePoint.phase_seg2=3;
+    samplePoint.preDivider=0;
+    samplePoint.rJumpwidth=1;
+    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSetCanSamplePoint:"<<ret<<endl;
+        return ret;
+    }
+
+    return FunctionReturnCode::SUCCESS;
+}
+
+
+/**
+ * @brief exitDemo 退出应用
+ * @param channelName CAN通道名称
+ */
+void exitDemo(const char *channelName)
+{
+    auto ret{wbCloseCanChn(channelName)};//关闭通道
+    cout<<"wbCloseCanChn:"<<std::dec<<ret<<endl;
+
+    ret=wbLibExit();//清除连接、结束后台线程等
+    cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+}
+
+int setFilter(const char *channelName)
+{
+    //添加消息过滤
+    wbMessageFilter filter;
+    filter.filterMode=FilterMode::Black;//黑名单模式，ID名单中的不接收
+    filter.directionFilter=FilterDirection::BothRxAndTx;//RX和TX都可以通过
+    MessageID idBlacklist[2];
+    uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
+    switch (filterType)
+    {
+    case 0://id段过滤
+    {
+        cout<<"IdSegment"<<endl;
+        filter.filterType=FilterType::IdSegment;
+        idBlacklist[0].canId=0x03;
+        idBlacklist[1].canId=0x06;//过滤掉ID为0x03到0x06帧
+        filter.idList=idBlacklist;
+        break;
+    }
+    case 1://mask过滤
+    {
+        //掩码和模板计算规则：掩码为1的bit，则比较被过滤的ID和模板的位是不是相同，如相同为真
+        //掩码为0的bit位对应的ID的bit位不作比较
+        //下面有些例子可做参考
+        cout<<"IdMask"<<endl;
+        filter.filterType=FilterType::IdMask;
+        idBlacklist[0].canId=0x03;//模板
+        idBlacklist[1].canId=0x0F;//掩码，此组合过滤掉ID为0x3的帧（因为是黑名单）
+
+        // idBlacklist[0].canId=0x03;//模板
+        // idBlacklist[1].canId=0x03;//掩码，此组合过滤掉0x03-0xf3的帧（因为是黑名单）
+
+        // idBlacklist[0].canId=0x05;//模板
+        // idBlacklist[1].canId=0x04;//掩码，此组合过滤掉ID的bit2为1的所有帧
+
+        // idBlacklist[0].canId=0x05;//模板
+        // idBlacklist[1].canId=0x05;//掩码，此组合过滤掉ID的bit2和bit0为1的所有帧
+
+        // idBlacklist[0].canId=0x05;//模板
+        // idBlacklist[1].canId=0x0D;//掩码，此组合过滤掉ID的bit2和bit0为1,bit3为0的所有帧
+
+
+        filter.idList=idBlacklist;
+        break;
+    }
+    case 2://id列表过滤
+    {
+        cout<<"IdList"<<endl;
+        filter.filterType=FilterType::IdList;
+        idBlacklist[0].canId=0x03;
+        idBlacklist[1].canId=0x05;
+        filter.idLeng=sizeof(idBlacklist);
+        filter.idList=idBlacklist;
+        break;
+    }
+    default:
+        break;
+    }
+    auto ret{wbSetRecvFilter(channelName,&filter)};//过滤器设置到总线上
+    if(ret)
+    {
+        cout<<"wbSetRecvFilter:"<<ret<<endl;
+        return ret;
+    }
+    ret=wbClearRecvQueue(channelName);//清空CAN2接收队列
+    if(ret)
+    {
+        cout<<"wbClearRecvQueue:"<<ret<<endl;
+        return ret;
+    }
+    return FunctionReturnCode::SUCCESS;
+}
+
+int checkFilterResult(const char *channelName)
+{
+    wb_uint8_t enableReceive{true};
+    auto ret{wbEnableRecvByChn(channelName,enableReceive)};//使能通道接收数据
+    if(ret)
+    {
+        cout<<"wbEnableRecvByChn:"<<ret<<endl;
+        return ret;
+    }
+
+    int frameCount{0};
+    int maxWaitTime{500};
+    wb_uint32_t bufferLen{500};
+    RxDataMessage message[500];//接收帧数组
+    while(frameCount<1000)//循环接收1000帧消息
+    {
+        bufferLen=500;
+        auto ret = wbRecvMsg(channelName,message,&bufferLen,maxWaitTime);//读取存在缓存队列里的所有帧
+        if(ret==0)
+        {
+            frameCount+=bufferLen;
+            for (auto i = 0; i < bufferLen; ++i)//打印消息
+            {
+                cout << "message "<<hex<<"0x"<<message[i].m_Id.canId<<": ";
+                for (auto j = 0; j < message[i].dataLeng; ++j)
+                {
+                    cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
+                    if (j < (message[i].dataLeng - 1) && message[i].data[j + 1] != '\0') cout << " ";
+                }
+                cout << endl;
+            }
+        }
+    }
+    return FunctionReturnCode::SUCCESS;
+}
+
+
+int main(int argc, char *argv[])
+{
+    int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
+    //1.初始化库并启动驱动程序
+    ret=initLibAndStartIengine();
+    if(ret)
+    {
+        cout<<"启动iEngine_Pro失败，请检查路径是否有误"<<endl;
+        return 1;
+    }
+
+    wb_int8_t can2[] = "CAN2";//假设获取到的通道名有CAN2
+    ret=openAndConfigureCanChannel(can2);
+    if(ret)
+    {
+        cout<<"打开端口失败，请检查端口是否存在"<<endl;
+        exitDemo(can2);
+        return 2;
+    }
+
+    ret=setFilter(can2);
+    if(ret)
+    {
+        cout<<"setFilter:"<<ret<<endl;
+        exitDemo(can2);
+        return 3;
+    }
+
+    ret=checkFilterResult(can2);
+    if(ret)
+    {
+        cout<<"setFilter:"<<ret<<endl;
+        exitDemo(can2);
+        return 4;
+    }
+
+    exitDemo(can2);
+    return 0;
+}
+

@@ -5,7 +5,6 @@
 #include <string>
 #include <iomanip>
 #include <atomic>
-#include <memory>
 
 /*
  * Demo功能：
@@ -142,7 +141,7 @@ int initLibAndStartIengine()
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
     iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
@@ -152,7 +151,7 @@ int initLibAndStartIengine()
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     return FunctionReturnCode::SUCCESS;
