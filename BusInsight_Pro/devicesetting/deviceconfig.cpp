@@ -1687,7 +1687,7 @@ void DeviceConfig::clearIdListTable(QTableWidget *idListTable)
 void DeviceConfig::configureCanFilter()
 {
     if(!ui->groupBox_canMain->isEnabled()) return;
-    const QString vChnName = ui->canGroupBox->title();
+    const QString vChnName = ui->canGroupBox->title().split(":").at(1);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
 
@@ -1811,7 +1811,7 @@ void DeviceConfig::configureCanFilter()
     {
         QMessageBox::warning(this,tr("Apply Warning"),tr("Set filter failed:%1").arg(ret));
     }
-    //wbBindFilterToHandle(m_handle,BusCAN,&filter);
+    // wbBindFilterToHandle(m_handle,BusCAN,&filter);
 }
 
 void DeviceConfig::queryLinFilter(int index)
