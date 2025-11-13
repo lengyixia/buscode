@@ -1198,6 +1198,7 @@ void MainWindow::loadRecentOpenProject()
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
     QStringList pathList{settings.value("historyProject","").toStringList()};
+    std::reverse(pathList.begin(), pathList.end());
     const int size = pathList.size();
     for(int i =0;i<size;++i)
     {
