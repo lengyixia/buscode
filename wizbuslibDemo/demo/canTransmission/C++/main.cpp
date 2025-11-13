@@ -27,7 +27,7 @@
 
 */
 
-#define  RECVMSG_BY_HANDLE
+//#define  RECVMSG_BY_HANDLE
 
 using namespace std;
 std::atomic<bool> stop_flag(false); // 线程安全的标志位
