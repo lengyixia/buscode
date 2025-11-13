@@ -1,6 +1,10 @@
 TEMPLATE = subdirs
 DEFINES += QT_MESSAGELOGCONTEXT
-SUBDIRS +=wizbuslib\
+SUBDIRS += arxmlLib \
+           DyDoip \
+           libArxml \
+
+wizbuslib\
 libqxtbase\
 libqtldf\
 libqtfibex\
